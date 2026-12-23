@@ -262,3 +262,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - Colours given to copies of a mesh (MultiMesh instance colours) are not converted either: use `srgb_to_linear()`.
 - When building the browser version from a script, never cut its output short (`| head`): the export stops half way
   and leaves the old `index.pck` in place with no error.
+
+## Reduced copies of a mesh made by hand (found 23 Dec 2026, the solid cliffs)
+- `ImporterMesh.generate_lods()` measures how the faces are lit as well as their shape. Rock made of flat slabs with sharp edges
+  hardly got any copies from it: the first one was 0.5 to 0.7 m "off", so it came in only beyond 250 m.
+- `SurfaceTool.generate_lod(error, 3)` measures the shape alone and keeps the mesh's outline, so pieces side by side still meet. The
+  error counts in shares of the mesh's longest side: give metres divided by that side. Leaving out points that change the rock by less
+  than 5 cm took away six triangles out of ten with no change to be seen from 16 m.
+- Such copies go into `ArrayMesh.add_surface_from_arrays(..., lods)` as {error in metres: triangles}. Godot takes a copy when its error is
+  smaller than a dot of the screen divided by `lod_bias`. See `tools/pack_cliffs.gd`.
+- A static var that holds a function (`SeaLanes._h`) makes a headless run end with an error (134) on closing. Empty it before `quit()`.
+
+## A picture that is moved along at every repeat shows a dotted line there (found 23 Dec 2026)
+- Where a shader shifts each repeat of a tile (`uv.y + fract(floor(uv.x) * 0.618)`), a card works out the wrong size of the picture right on
+  the seam, also with `textureGrad`. Cure: let the tile be one flat colour in its last few columns, and let the shader put that colour there
+  itself within a dot and a half of the seam (`shaders/cliff_solid.gdshader`).

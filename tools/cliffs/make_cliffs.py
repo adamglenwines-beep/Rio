@@ -117,6 +117,7 @@ class Isle:
         F = C['foot']
         tall = gaussian_filter(maximum_filter(np.where(s.sd > 0, s.h, 0.0), int(2 * F['look'] + 1)), 4.0)
         s.tall = smoothstep(F['under'][0], F['under'][1], tall)
+        s.boats = distance_transform_edt(raw[5 + 3 * k:5 + 4 * k].reshape(n, n) < 0.5) * s.cell       # metres to where boats may sail
         B = C['shape']
         s.beta = np.radians(B['lean'])
         s.slope_map()
@@ -126,6 +127,7 @@ class Isle:
         hi = (max(u.max(), u2.max()) + 5, max(t.max(), t2.max()) + 12)
         s.faces = Planes(s.seed + 9, lo, hi, B['faces'][:2])
         s.bits = Planes(s.seed + 10, lo, hi, B['bits'][:2])
+        s.blocks = Blocks(s.seed + 12)
         s.plates = None
         s.want = s.cover()
         s.make_plates()
@@ -334,20 +336,51 @@ class Isle:
         return w
 
     def shelf(s, x, y, z):
-        """The low broken rock at the foot of a cliff: slanting slabs that slope down into the water, here further out, there hardly."""
+        """The low broken rock at the foot of a cliff: blocks side by side, each with a flat top that leans its own way; high against
+        the wall, lower and with water between them further out, here further out than there."""
         F = s.C['foot']
-        S, Q = s.at(s.S, x, z), s.at(s.Q, x, z)
+        S, sd = s.at(s.S, x, z), s.at(s.sd, x, z)
         out = F['out'][0] + (F['out'][1] - F['out'][0]) * smoothstep(-1.2, 0.5, s.n2(S / F['bays'], 2.0, 0.0))
-        u, t = s.ut(S, s.at(s.V, x, z) * 0.5 + 0.7 * s.at(s.sd, x, z))
-        lumps = s.bits(u * 1.2, t * 1.7 + 40.0) * F['rough'] + 0.15 * F['rough'] * s.n3(x / 1.5, y / 3.0, z / 1.5)
-        # each slab leans: its upper side stands a little out of the next one
-        k = S / F['wide'] + 0.6 * s.n3(x / 7.0, 0.0, z / 7.0)
-        lumps = lumps + F['rough'] * 1.2 * (np.mod(k, 1.0) - 0.5) * np.minimum(1.0, 5.0 * (1.0 - np.mod(k, 1.0)))
-        q = np.maximum(0.6 - s.at(s.sd, x, z), 0.0) / (out + 0.6)
-        top = F['high'] - (F['high'] + 0.7) * smoothstep(0.6, 1.0, q) - 0.6 * np.maximum(q - 1.0, 0.0) * out + lumps
-        m = F['high'] + 0.5                                         # and none stands high: they level off
-        top = np.where(top > m - 0.4, m - 0.4 * np.exp(-np.maximum(top - m + 0.4, 0.0) / 0.4), top)
+        w = F['block']
+        a, b = S / w[0] - 0.3 * sd / w[1], -sd / w[1]                 # rows of them, slanting
+        cell, da, db, gap = s.blocks(a, b)
+        r = s.blocks.r[tuple(cell.T)]
+        k = np.clip((b + db) * w[1] / out, 0.0, 1.5)                 # how far out the block's middle lies
+        top = F['high'][0] + (F['high'][1] - F['high'][0]) * np.minimum(k, 1.0) + F['rough'] * r[:, 0] * (1.0 - 0.35 * k)
+        top = np.where(r[:, 1] < -1.0 + 2.0 * F['holes'] * k, -0.9, top)                       # some lie under water
+        top = top - (da * (F['tilt'] * (0.8 + r[:, 2])) * w[0] + db * F['tilt'] * r[:, 3] * w[1])
+        top = top - F['gap'] * np.exp(-(gap / 0.10) ** 2)
+        top = top - 1.6 * np.maximum(-sd - out, 0.0) - 3.0 * np.maximum(F['boats'] - s.at(s.boats, x, z), 0.0)
+        top = top + 0.10 * s.n3(x / 1.1, y / 1.1, z / 1.1)
         return (top - y) * 0.8 - 3.0 * (1.0 - s.at(s.tall, x, z))
+
+
+class Blocks:
+    """Broken pieces lying side by side: scattered middles, every place belongs to the nearest one."""
+    def __init__(s, seed):
+        r = np.random.default_rng(seed)
+        s.at = 0.5 + r.uniform(-0.42, 0.42, (64, 64, 2))
+        s.r = r.uniform(-1, 1, (64, 64, 4))
+
+    def __call__(s, a, b):
+        """Whose piece a place belongs to, how far its middle is (across, along), and how far the next piece."""
+        i, j = np.floor(a).astype(int), np.floor(b).astype(int)
+        best = np.full(len(a), 1e9)
+        next_ = best.copy()
+        cell = np.zeros((len(a), 2), int)
+        da, db = np.zeros(len(a)), np.zeros(len(a))
+        for u in (-1, 0, 1):
+            for v in (-1, 0, 1):
+                p, q = (i + u) % 64, (j + v) % 64
+                x = i + u + s.at[p, q, 0] - a
+                y = j + v + s.at[p, q, 1] - b
+                d = np.hypot(x, y)
+                m = d < best
+                next_ = np.where(m, best, np.minimum(next_, d))
+                best = np.where(m, d, best)
+                cell[m] = np.stack([p, q], 1)[m]
+                da, db = np.where(m, x, da), np.where(m, y, db)
+        return cell, da, db, next_ - best
 
 
 def nets(I, x0, z0, size, step):
@@ -588,10 +621,10 @@ def spots(I, tiles):
             y, n = surface(I, x[m], z[m])
             out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), kind)])
     # stones on the low rock at the water
-    m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (r.random(len(x)) < P['shore_stones'])
+    m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (I.at(I.boats, x, z) > C['foot']['boats']) & (r.random(len(x)) < P['shore_stones'])
     if m.any():
         y, n = surface(I, x[m], z[m])
-        ok = (y > -0.6) & (y < 1.1) & (n[:, 1] > 0.45)              # none clings to the face
+        ok = (y > -0.6) & (y < 2.2) & (n[:, 1] > 0.45)              # none clings to the face
         out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
     # ledges and cracks: from the skin's own points
     for p, n, c, uv, uv2, t in tiles:

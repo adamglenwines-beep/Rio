@@ -5960,6 +5960,8 @@ func _crag_slope(p: Vector2) -> Vector3:
 ## Hide crags that stand where the town is built (after every re-plan).
 func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
+	if field != null and not cliffs.is_empty():                # D1
+		Cliffs.keep_clear(field.services)
 	for cl in cliffs:                                          # C2
 		cl.follow(field_mat)
 	if crag_holder != null:

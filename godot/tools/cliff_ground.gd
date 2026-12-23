@@ -15,6 +15,13 @@ func _init() -> void:
 	Island.only_home = false
 	Island.ready()
 	PlotField.valley_parts(0.0, 0.0)
+	# where boats may sail, in the same squares as in the game (PlotField.sea_path): the low rock at the water keeps out of them
+	var all := Rect2()
+	for s in Island.isles:
+		var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
+		all = sq if all.size == Vector2.ZERO else all.merge(sq)
+	SeaLanes.setup(func(x: float, z: float) -> float: return PlotField.height(x, z), all)
+	SeaLanes._build()
 	for s in Island.isles:
 		var n: int = s.n
 		var top := PackedFloat32Array()                       # the ground as it is drawn, with its terraces
@@ -27,6 +34,13 @@ func _init() -> void:
 		f.store_buffer(top.to_byte_array())
 		f.store_buffer((s.tw as PackedFloat32Array).to_byte_array())
 		f.store_buffer((s.sd as PackedFloat32Array).to_byte_array())
+		var boats := PackedFloat32Array()
+		boats.resize(n * n)
+		for k in n * n:
+			var c := SeaLanes._cell(Vector2(k % n, k / n) * float(s.cell) - Vector2.ONE * float(s.half) + (s.at as Vector2))
+			boats[k] = 1.0 if SeaLanes._free(c.x, c.y) else 0.0
+		f.store_buffer(boats.to_byte_array())
 		f.close()
 		print("%s: %d by %d points" % [s.name, n, n])
+	SeaLanes._h = Callable()                                   # a function kept in a class makes Godot stop with an error on closing
 	quit()

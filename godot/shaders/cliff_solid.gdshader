@@ -18,6 +18,8 @@ uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 wear_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
 uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 cut_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
+uniform sampler2D works_tex : filter_linear, repeat_disable, hint_default_black;     // piers, breakwalls, boat ramps, berths (Cliffs.keep_clear); lies as wear_tex
+uniform float clear = 0.7;                     // how much more room it makes than what is built takes (metres each way)
 uniform vec3 pale = vec3(0.47, 0.445, 0.40);
 uniform vec3 dark = vec3(0.24, 0.232, 0.22);
 uniform vec3 cream = vec3(0.62, 0.555, 0.44);
@@ -55,10 +57,19 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// where people have trodden or built, the rock sinks out of the way
+	// (the points of a flat face lie up to a few metres apart, so each looks a little way round itself too)
 	vec3 spot = isle_spot(wp.xz);
-	float worn = textureLod(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw, 0.0).r * spot.z;
-	float cut = textureLod(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw, 0.0).r * spot.z;
-	VERTEX.y -= 7.0 * max(smoothstep(0.12, 0.4, worn), step(0.05, cut));
+	float worn = 0.0;
+	float cut = 0.0;
+	for (int i = 0; i < 5; i++) {
+		vec2 p = spot.xy + (i == 0 ? vec2(0.0) : vec2(i < 3 ? clear : -clear, (i & 1) == 0 ? clear : -clear));
+		worn = max(worn, textureLod(wear_tex, (p - wear_rect.xy) * wear_rect.zw, 0.0).r);
+		cut = max(cut, textureLod(cut_tex, (p - cut_rect.xy) * cut_rect.zw, 0.0).r);
+	}
+	if (wp.y < 3.0) {
+		cut = max(cut, textureLod(works_tex, (spot.xy - wear_rect.xy) * wear_rect.zw, 0.0).r - 0.3);       // only the low rock at the water
+	}
+	VERTEX.y -= 7.0 * spot.z * max(smoothstep(0.12, 0.4, worn), step(0.05, cut));
 }
 
 // One look at the slab tile, for a face along which a counts metres. up = the way a grows, on the face.
@@ -139,7 +150,7 @@ void fragment() {
 	// dark stains where water runs down, narrow, from high up on the face
 	c *= 1.0 - stains * smoothstep(0.56, 0.74, st1 * 0.6 + texture(noise_tex, vec2(a * 0.55 + 0.13, v * 0.019)).r * 0.4) * smoothstep(0.35, 0.6, st2);
 	c = mix(c * crack, c, open);
-	float air = smoothstep(0.0, 0.8, COLOR.r);
+	float air = smoothstep(0.0, 0.65, COLOR.r);
 	c *= mix(mix(crack, vec3(1.0), 0.35), vec3(1.0), mix(1.0, air, shade));
 	// grass and small plants in the wider cracks, in clumps, high enough above the salt
 	float gn = texture(noise_tex, vec2(a * 0.09 + 0.2, v * 0.06)).r;
@@ -165,8 +176,8 @@ void fragment() {
 	}
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
-	float sky = 1.0 - sky_less * smoothstep(0.1, 0.8, nn.y);
-	AO = sky_share * mix(0.35, 1.0, COLOR.r) * mix(0.5, 1.0, open) * mix(sky * (1.0 - 0.55 * smoothstep(0.25, 0.9, edge)), 1.0, gr);
+	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);
+	AO = sky_share * mix(0.35, 1.0, air) * mix(0.5, 1.0, open) * mix(sky * (1.0 - 0.75 * smoothstep(0.2, 0.8, edge)), 1.0, gr);
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft;
 	EMISSION = c * own_light;

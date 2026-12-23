@@ -172,6 +172,31 @@ static func standing() -> Array:
 	return all.filter(func(r): return not cleared.has(int(r.id)))
 
 
+## Where rocks would be in the way of something built in the sea or beside it: [shapes nothing may come up through, shapes of the
+## water where boats lie]. Also what the cliffs' low rock at the water makes room for (D1, Cliffs.keep_clear).
+static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
+	if s.has("site"):
+		return [[], []]
+	match str(s.kind):
+		"dock", "pier":
+			var L := Piers.line_of(s, dock_walk)
+			return [Piers.shapes(L, 0.5), Piers.shapes(L, float(Piers.cfg.course_keep))]
+		"breakwall":
+			if s.has("pts"):
+				return [Breakwall.shapes(s.pts, 0.5), []]
+		"quay":
+			if s.has("poly"):                                  # Q1: none under it, none where boats lie along it
+				return [Quay.parts(s.poly, 0.4), Quay.parts(s.poly, float(Piers.cfg.course_keep))]
+		"slipway":
+			return [[], [PlotField.service_shape(s, 2.0)]]
+		"boatyard":                                            # S1 (v1.316): the water its boats are launched into and lie on
+			var B: Array = cfg.get("yard_clear", [16.0, 9.0])
+			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var sd := Vector2(-d.y, d.x) * float(B[1])
+			return [[], [PackedVector2Array([s.at - sd, s.at + sd, s.at + sd + d * float(B[0]), s.at - sd + d * float(B[0])])]]
+	return [[], []]
+
+
 ## Clear the rocks that are in the way of what is built. Returns true if any changed.
 static func update(services: Array, dock_walk: float) -> bool:
 	if not on or all.is_empty():
@@ -180,29 +205,10 @@ static func update(services: Array, dock_walk: float) -> bool:
 	var deck := float(cfg.get("deck_clear", 1.0))
 	var berth_top := float(cfg.get("berth_top", -1.0))
 	for s in services:
-		if s.has("site"):
-			continue
 		var kind := str(s.kind)
-		var under := []
-		var near := []
-		if kind in ["dock", "pier"]:
-			var L := Piers.line_of(s, dock_walk)
-			under = Piers.shapes(L, 0.5)
-			near = Piers.shapes(L, float(Piers.cfg.course_keep))
-		elif kind == "breakwall" and s.has("pts"):
-			under = Breakwall.shapes(s.pts, 0.5)
-		elif kind == "quay" and s.has("poly"):                  # Q1: none under it, none where boats lie along it
-			under = Quay.parts(s.poly, 0.4)
-			near = Quay.parts(s.poly, float(Piers.cfg.course_keep))
-		elif kind == "slipway":
-			near = [PlotField.service_shape(s, 2.0)]
-		elif kind == "boatyard":                               # S1 (v1.316): the water its boats are launched into and lie on
-			var B: Array = cfg.get("yard_clear", [16.0, 9.0])
-			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
-			var sd := Vector2(-d.y, d.x) * float(B[1])
-			near = [PackedVector2Array([s.at - sd, s.at + sd, s.at + sd + d * float(B[0]), s.at - sd + d * float(B[0])])]
-		else:
-			continue
+		var w := in_the_way(s, dock_walk)
+		var under: Array = w[0]
+		var near: Array = w[1]
 		for r in all:
 			if cleared.has(int(r.id)):
 				continue

@@ -195,19 +195,71 @@ static func look_solid(m: ShaderMaterial) -> void:
 				4: m.set_shader_parameter(k, Vector4(v[0], v[1], v[2], v[3]))
 		elif not v is String:
 			m.set_shader_parameter(k, float(v))
-	var o: Array = C.look.own_light
-	m.set_shader_parameter("own_light", Vector3(o[0], o[1], o[2]) * _day)
+	_light(m)
 
 
-## D1: the rock's own light in shade follows the day (day: 0 at night, 1 in full daylight).
+## D1: by day the sky's light is blue, so the rock takes only a share of it and has a little warm light of its own instead; at night
+## it is lit as everything else is (day: 0 at night, 1 in full daylight).
 static var _day := 1.0
 static func daylight(day: float) -> void:
 	if absf(day - _day) < 0.001:
 		return
 	_day = day
 	if mat != null and solid():
-		var o: Array = S().look.own_light
-		mat.set_shader_parameter("own_light", Vector3(o[0], o[1], o[2]) * day)
+		_light(mat)
+
+
+static func _light(m: ShaderMaterial) -> void:
+	var L: Dictionary = S().look
+	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day)
+	m.set_shader_parameter("sky_share", lerpf(L.sky_share[0], L.sky_share[1], _day))
+
+
+## D1: the low rock at the water makes room for what stands in the sea or beside it: piers and docks, breakwalls, quays, boat ramps and the
+## water where boats lie (SeaRocks.in_the_way). One small map for all islands, a metre to a square, painted again only when one of them changes.
+static var _works := PackedByteArray()
+static var _works_key := 0
+static func keep_clear(services: Array) -> void:
+	if mat == null or not solid():
+		return
+	SeaRocks.ready()
+	PropKit.ready()
+	var dock_walk := PlotField.dock_length() - Piers.head()
+	var shapes := []
+	for s in services:
+		var w := SeaRocks.in_the_way(s, dock_walk)
+		shapes.append_array(w[0])
+		shapes.append_array(w[1])
+	var r := PlotField.maps_rect()
+	var key := hash([shapes, r])
+	if key == _works_key:
+		return
+	_works_key = key
+	var wide := int(r.size.x)
+	var high := int(r.size.y)
+	_works = PackedByteArray()
+	_works.resize(wide * high)
+	for shape in shapes:
+		var poly := PackedVector2Array(shape)
+		var lo := poly[0]
+		var hi := poly[0]
+		for q in poly:
+			lo = lo.min(q)
+			hi = hi.max(q)
+		for z in range(floori(lo.y), ceili(hi.y) + 1):
+			for x in range(floori(lo.x), ceili(hi.x) + 1):
+				var q := PlotField.map_spot(Vector2(x, z)) - r.position
+				if q.x >= 0.0 and q.y >= 0.0 and q.x < wide and q.y < high and Geometry2D.is_point_in_polygon(Vector2(x, z), poly):
+					_works[int(q.y) * wide + int(q.x)] = 255
+	mat.set_shader_parameter("works_tex", ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works)))
+
+
+static func _in_works(p: Vector2) -> bool:
+	if _works.is_empty():
+		return false
+	var r := PlotField.maps_rect()
+	var q := PlotField.map_spot(p) - r.position
+	return q.x >= 0.0 and q.y >= 0.0 and q.x < r.size.x and q.y < r.size.y and _works[int(q.y) * int(r.size.x) + int(q.x)] > 0
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
@@ -222,5 +274,6 @@ func follow(ground: ShaderMaterial) -> void:
 	for b in _many:
 		for i in b[1].size():
 			var t: Transform3D = b[1][i]
-			var built := cover != null and cover.wear_at(Vector2(t.origin.x, t.origin.z)) > 0.12
+			var at := Vector2(t.origin.x, t.origin.z)
+			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 3.0 and _in_works(at))
 			(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else t)
