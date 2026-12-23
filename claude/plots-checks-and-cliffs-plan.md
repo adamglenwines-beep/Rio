@@ -171,7 +171,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* the ground of his picture, laid out by the game, stands beside his picture, and there are six more places on Capraia, on
     flat, sloping and bent lanes, before and after, planned and built.
 
-- [ ] **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
+- [x] v1.352 **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
   - Keep today's ring, following the road, with as many houses as now. Join each scrap in the middle to the house that can best take it
     in. That also makes the houses less alike, which he asked for.
   - Close the thin gaps where that is easy. What is left in the middle stays open ground or paving.
@@ -277,7 +277,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
   it back and stop this chunk there. Part done is fine.
 
-- [ ] **F4 · A list of the old switches** (a report; **take nothing out**)
+- [x] (tools only) **F4 · A list of the old switches** (a report; **take nothing out**)
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 
