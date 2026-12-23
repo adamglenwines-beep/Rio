@@ -94,7 +94,8 @@ func _init() -> void:
 	pl.paths.clear()
 	pl.fixed = []
 	pl.add_path([Vector2(0, 0), Vector2(70, 0)], false)
-	pl.add_path([Vector2(35, 0), Vector2(35, 0) + Vector2.from_angle(deg_to_rad(27)) * 34.0], false)
+	# (B4, v1.351: 14 degrees, not 27 as before. At 27 degrees the backs of the two rows now run on until they meet, and nothing is left there to pave.)
+	pl.add_path([Vector2(35, 0), Vector2(35, 0) + Vector2.from_angle(deg_to_rad(14)) * 24.0], false)
 	pl.generate()
 	ok(pl.strips.size() >= 3, "a sharp junction has paving between its plots (%d strips)" % pl.strips.size())
 	var by := {}                                               # strip -> the plots it lies against
