@@ -147,7 +147,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
     ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
 
-- [ ] **B2 · Corner houses** (layout answer 1)
+- [x] v1.349 **B2 · Corner houses** (layout answer 1)
   - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
     most. Adam left the 56 m² corner house in his picture as it was.
 
@@ -256,7 +256,7 @@ Each on its own. Skip one after two tries.
   simple shape is enough.
 - [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
-- [ ] **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
+- [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
 
 ## Part F: the inside of the code
