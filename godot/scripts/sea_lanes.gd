@@ -42,6 +42,8 @@ static func reset() -> void:
 	_nz = 0
 	_ok = PackedByteArray()
 	_paths = {}
+	_rows = PackedInt32Array()
+	_sea = PackedInt32Array()
 	_blocked = {}
 
 
