@@ -39,6 +39,10 @@ func _init() -> void:
 		f.pz_keep = true
 		f._ghost = {"kind": "wood_store", "at": Vector2(5, 5), "turn": 0, "why": "", "hover": Vector2(5, 5)}
 		f._take_warn = {"kind": "wood_store", "at": Vector2(5, 5)}
+		f.edit_drag = 2
+		f.edit_ghost = [Vector2(1, 1), Vector2(4, 1), Vector2(4, 4)]
+		f.edit_last_ok = [Vector2(1, 1), Vector2(4, 1), Vector2(4, 4)]
+		f.edit_ghost_why = "too narrow"
 		f.ask_from = Vector2(1, 1)
 		f.ask_preview = {"pts": PackedVector2Array([Vector2(1, 1), Vector2(4, 1)]), "side": 1.0}
 		var box := PanelContainer.new()
@@ -50,11 +54,13 @@ func _init() -> void:
 				left.append(s)
 		if not f.quays().pts.is_empty():
 			left.append("the quay")
-		for v in ["wall_tint", "wall_why", "_ghost", "_take_warn", "ask_preview"]:
+		for v in ["wall_tint", "wall_why", "_ghost", "_take_warn", "ask_preview", "edit_ghost", "edit_last_ok", "edit_ghost_why"]:
 			if not f.get(v).is_empty():
 				left.append(v)
 		if f.pier_keep or f.pz_keep:
 			left.append("the last answer kept instead of the first hint")
+		if f.edit_drag >= 0:
+			left.append("a corner still held")
 		if f.ask_from != null:
 			left.append("ask_from")
 		if f.second_box != null or not box.is_queued_for_deletion():

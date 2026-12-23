@@ -36,7 +36,7 @@ func run(main) -> void:
 		m.get_tree().quit(1)
 		return
 	print("shore at (%.1f, %.1f), the way out (%.2f, %.2f), another start at (%.1f, %.1f)" % [s0.x, s0.y, sea.x, sea.y, s1.x, s1.y])
-	var parts := {"breakwall": _breakwall, "pier": _pier, "quay": _quay, "piazzetta": _piazzetta, "lane": _lane, "question": _question, "ghost": _ghost, "warning": _warning}
+	var parts := {"breakwall": _breakwall, "pier": _pier, "quay": _quay, "piazzetta": _piazzetta, "lane": _lane, "question": _question, "ghost": _ghost, "warning": _warning, "corner": _corner}
 	var only := QA.arg("halfonly")
 	for p in parts:
 		if only == "" or p in only.split(","):
@@ -413,6 +413,58 @@ func _warning() -> void:
 		await _click(spot)
 		ok(_count("wood_store") == n0 + 1, "and clicking it twice still gives the plots up: %d built" % (_count("wood_store") - n0))
 	await _esc_twice()
+
+
+## With Draw plots off (the old way): the corner of a suggested plot being pulled when a letter picks another tool, the button still held.
+func _corner() -> void:
+	f.zd_switch(false)
+	f.set_tool("suggest")
+	var ln: Dictionary = f.plots.lines[0]
+	for g in [1.0, -1.0]:                                      # both sides of the lane ask for plots
+		var by: Vector2 = (ln.pts[ln.pts.size() / 2] as Vector2) + (ln.nrm[ln.pts.size() / 2] as Vector2) * g * (f.plots.half_w + 3.0)
+		await _look(by, 60.0)
+		await _click(by)
+		f.finish_steps()
+		await _frames(3)
+	var h = null
+	for p in f._empty:
+		if h == null and f.edit_can_pick(p) and p.has("poly") and (p.poly as Array).size() == 4:
+			h = p
+	if h == null:
+		ok(false, "no suggested plot for the corner")
+		return
+	await _look(h.c, 50.0)
+	await m._wl_tool("edit")
+	await _click(h.c)
+	var c: Vector2 = h.poly[2]
+	var to := c.move_toward(h.c, 1.2)
+	await m._in_move(_at(c))
+	_button(_at(c), true)
+	await _frames(2)
+	for k in 4:
+		var mv := InputEventMouseMotion.new()
+		mv.position = _at(c.lerp(to, (k + 1) / 4.0))
+		mv.global_position = mv.position
+		mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(mv)
+		await _frames(2)
+	var pulled: bool = f.edit_drag >= 0 and not (f.edit_last_ok as Array).is_empty()
+	await m._in_key(KEY_H)
+	_button(_at(to), false)
+	await _frames(3)
+	await m._wl_tool("edit")
+	ok(pulled and (f.edit_last_ok as Array).is_empty() and f.edit_drag < 0, "a plot's corner being pulled (%s), left by the letter H: back at the tool the white outline of the new shape is %s" % ["yes" if pulled else "NO", "gone" if (f.edit_last_ok as Array).is_empty() else "STILL THERE"])
+	await _esc_twice()
+	f.zd_switch(true)
+
+
+func _button(sp: Vector2, down: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.position = sp
+	ev.global_position = sp
+	ev.pressed = down
+	Input.parse_input_event(ev)
 
 
 # ---------------------------------------------------------------- pictures
