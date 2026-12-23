@@ -45,6 +45,7 @@ func run(main) -> void:
 	check(_stands() == was.stands, "the harbour is not the same after a save and a load")
 	await _take_away()
 	await _draw_out()
+	await _no_way_on()
 	print("Drawn quays: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(0 if bad == 0 else 1)
 
@@ -179,10 +180,8 @@ func _take_away() -> void:
 func _away(q: Vector2) -> void:
 	await _click(q)
 	await _frames(4)
-	for b in m.get_tree().root.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and str(b.text).strip_edges().begins_with("Take it away"):
-			await m._in_click(b.get_global_rect().get_center())
-			break
+	for b in _buttons("Take it away").slice(0, 1):
+		await m._in_click(b.get_global_rect().get_center())
 	await _frames(6)
 	await m._in_key(KEY_ESCAPE)
 
@@ -210,7 +209,40 @@ func _draw_out() -> void:
 	check((s.turns as Array).size() == 2 and s.pts.size() == 4, "its corners are corners")
 	check(PlotField.height_raw(110.0, -30.0) < -1.0 and Quay.away(s.poly, Vector2(110.0, -30.0)) == 0.0, "there is paving where the sea was")
 	check(absf(f.walk_y(Vector2(109, -30)) - float(s.y_deck)) < 0.05, "people walk on it at its height")
+	check(Q.joined(s) != str(f.note).contains(str(Quay.cfg.words.no_way)), "the game says whether a lane touches it")
 	await m._in_key(KEY_ESCAPE)
+	await _click(Vector2(107.5, -30))
+	await _frames(4)
+	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
+	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
+	await m._in_key(KEY_ESCAPE)
+
+
+## Every button on the screen whose words begin so.
+func _buttons(t: String) -> Array:
+	return m.get_tree().root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and str(b.text).strip_edges().begins_with(t))
+
+
+## A quay that no lane touches says so; with a lane to its edge people walk on to it.
+func _no_way_on() -> void:
+	var Q = f.quays()
+	f.remove_service(_quays()[0].at, _quays()[0])
+	f.plots.remove_path(0)
+	f.refresh()
+	await _look(Vector2(103, 18))
+	await _build("quay")
+	for q in CURVE:
+		await _click(q)
+	await m._in_key(KEY_ENTER)
+	await _frames(6)
+	var s: Dictionary = _quays()[0]
+	check(not Q.joined(s) and str(f.note).contains(str(Quay.cfg.words.no_way)), "a quay that no lane touches says so")
+	var on := Vector2(92, 13)                                     # from here straight to the paving
+	while Quay.away(s.poly, on) > 0.3:
+		on.x += 0.1
+	f.plots.add_path([Vector2(80, 10), on], false)
+	f.refresh()
+	check(Q.joined(s), "a lane drawn to its edge leads on to it")
 
 
 func _pictures() -> void:

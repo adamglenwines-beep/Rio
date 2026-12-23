@@ -336,11 +336,14 @@ func build(P: Dictionary) -> String:
 	f._save_services()
 	f.quays_changed()
 	drop()
-	_say(str(Quay.cfg.words.built) % [float(P.area), int(c.stone), int(c.coin)])
+	var said := str(Quay.cfg.words.built) % [float(P.area), int(c.stone), int(c.coin)]
+	_say(said)
 	if Households.on:
 		f.refresh(false)
 	else:
 		f.services_changed()
+	if not joined(placed):
+		_say(said + " " + str(Quay.cfg.words.no_way))
 	return ""
 
 
@@ -549,6 +552,11 @@ func ways(s: Dictionary) -> Array:
 	return kept[key]
 
 
+## D3: can people walk on to it from a lane or a piazza? (Out over the water in front of a row of houses nothing may touch it.)
+func joined(s: Dictionary) -> bool:
+	return not StoneRun.on("walk") or ways(s).any(func(w): return str(w.kind) in ["level", "stairs", "steps", "way"])
+
+
 ## A lane that runs close by but does not touch it: the short stone way there, as a boat ramp has one (RampJoin):
 ## {"at" (on the quay's edge), "r"}, or {}.
 func lane_way(s: Dictionary) -> Dictionary:
@@ -682,8 +690,35 @@ func _find_ways(s: Dictionary) -> Array:
 
 
 ## The best place for steps along where a lane or piazza touches: the least height, then the middle of the stretch.
+## D3: behind a quay on the open shore the paving's edge is ragged and the paving often only 3 m deep, and a lane drawn to it afterwards
+## found no place for its steps three times in four. So where there is none, the edge is taken as if it were even (walk.ragged), and if
+## that is not enough the steps are steeper (rise_most, tread_least, as at a boat ramp), and then narrower too (half_least).
 func _flight(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
 	var W: Dictionary = Quay.cfg.walk
+	var out := _flight_at(s, at_, solid, 0.0, [W.rise, W.tread, W.half, 0.7])
+	if not out.is_empty():
+		return out
+	var even := []
+	for c in at_:
+		var way := Vector2.ZERO
+		for o in at_:
+			if (o[0] as Vector2).distance_to(c[0]) < float(W.half) + 0.4:
+				way += o[1]
+		if way.length() > 0.1:
+			even.append([c[0], way.normalized(), c[2], c[3], c[4]])
+	for how in [[W.rise, W.tread, W.half, 0.7], [W.rise_most, W.tread_least, W.half, 0.5], [W.rise_most, W.tread_least, W.half_least, 0.5]]:
+		out = _flight_at(s, even, solid, float(W.ragged), how)
+		if not out.is_empty():
+			break
+	return out
+
+
+## off = how ragged the edge may be under the head of the flight; how = [one step's height, its depth, half the width, metres to step
+## off at its foot].
+func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array) -> Dictionary:
+	var W: Dictionary = Quay.cfg.walk
+	var half := float(how[2])
+	var room := float(how[3])
 	var y := float(s.y_deck)
 	var best := {}
 	var bs := INF
@@ -694,24 +729,25 @@ func _flight(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
 		var dy := float(c[2]) - y
 		if dy > float(W.most) or dy < -float(W.below):
 			continue
-		var steps := maxi(1, ceili(absf(dy) / float(W.rise)))
-		var long := steps * float(W.tread)
+		var steps := maxi(1, ceili(absf(dy) / float(how[0])))
+		var long := steps * float(how[1])
 		var way: Vector2 = -(c[1] as Vector2)                      # down on to the quay
 		var top: Vector2 = c[0]
 		if dy < 0.0:
 			way = -way                                             # or down off it, on to the lane
-		var side := way.orthogonal() * float(W.half)
+		var side := way.orthogonal() * half
 		if dy > 0.0:                                             # the whole flight on the paving, with room to step off
 			var ok := true
-			for e: Array in [[side, 0.15], [-side, 0.15], [side, long + 0.7], [-side, long + 0.7], [Vector2.ZERO, long + 0.9]]:
-				ok = ok and Geometry2D.is_point_in_polygon(top + (e[0] as Vector2) + way * float(e[1]), PackedVector2Array(s.poly))
+			for e: Array in [[side, 0.15], [-side, 0.15], [side, long + room], [-side, long + room], [Vector2.ZERO, long + room + 0.2]]:
+				var p := top + (e[0] as Vector2) + way * float(e[1])
+				ok = ok and (Geometry2D.is_point_in_polygon(p, PackedVector2Array(s.poly)) or (off > 0.0 and float(e[1]) < 0.5 and Quay.away(s.poly, p) < off))
 			if not ok:
 				continue
 			for e: Vector2 in [side, -side]:                       # and its head against what it comes from
-				ok = ok and at_.any(func(o): return (o[0] as Vector2).distance_to(top + e) < 0.6)
+				ok = ok and at_.any(func(o): return (o[0] as Vector2).distance_to(top + e) < 0.6 + off)
 			if not ok:
 				continue
-		if not _clear(top, -way, long + 0.8, float(W.half), solid):
+		if not _clear(top, -way, long + 0.8, half, solid):
 			continue
 		var cost := absf(dy) * 6.0 + top.distance_to(mid)
 		if cost < bs:
@@ -724,7 +760,7 @@ func _flight(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
 				ys.append(maxf(float(c[2]), y) - absf(dy) * k / cuts)
 			pts.append(top + way * (long + 0.5))
 			ys.append(minf(float(c[2]), y))
-			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long}
+			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long, "half": half}
 	return best
 
 
@@ -749,7 +785,7 @@ func steps_y(p: Vector2) -> float:
 			if str(w.kind) != "steps":
 				continue
 			var d := (p - (w.top as Vector2)).dot(w["in"])
-			if d > -0.4 and d < float(w.long) + 0.05 and absf((p - (w.top as Vector2)).dot((w["in"] as Vector2).orthogonal())) < float(Quay.cfg.walk.half):
+			if d > -0.4 and d < float(w.long) + 0.05 and absf((p - (w.top as Vector2)).dot((w["in"] as Vector2).orthogonal())) < float(w.half):
 				return lerpf(float(w.y), float(w.low), clampf(d / float(w.long), 0.0, 1.0))
 	return -INF
 

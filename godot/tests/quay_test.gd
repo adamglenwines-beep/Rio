@@ -71,6 +71,7 @@ func _init() -> void:
 	_lines(W)
 	_curves(W)
 	_out(W)
+	_steps_down()
 	var c := Quay.cost(256.0)
 	ok(int(c.stone) == 26 and int(c.coin) == 77, "price of 256 m2: %s" % str(c))
 	ok(int(Quay.back(c, 0.5).stone) == 13, "half comes back")
@@ -237,6 +238,38 @@ func _out(W: Dictionary) -> void:
 	# a straight mole: land near its start, but none behind it
 	var mole := Quay.plan([Vector2(0, 0.3), Vector2(0, -9)], 1.2, shore(0.05))
 	ok(mole.why == str(W.afloat), "one with only water behind it is refused: " + str(mole.why))
+
+
+## A lane that ends at the back of a quay, higher than it: steps down on to the paving, easy ones where there is room, steeper and
+## narrower ones where there is little, and none on a ledge.
+func _steps_down() -> void:
+	var Q := QuayTool.new(null)
+	var K: Dictionary = Quay.cfg.walk
+	for ragged: float in [0.0, 0.2]:
+		for deep: float in [8.0, 3.4, 2.7, 1.5]:
+			var poly := [Vector2(0, 0), Vector2(20, 0)]             # the sea at y = 0, the paving so deep, its back edge even or ragged
+			for k in 41:
+				poly.append(Vector2(20.0 - k * 0.5, deep + (ragged if k % 2 == 1 else 0.0)))
+			var s := {"poly": poly, "y_deck": 1.2}
+			var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(poly)), 0.5)
+			var at_ := []
+			for i in ring.size():
+				var p := (ring[i] + ring[(i + 1) % ring.size()]) * 0.5
+				var t := (ring[(i + 1) % ring.size()] - ring[i]).normalized()
+				if p.y > deep - 0.01 and absf(p.x - 10.0) < 2.0:
+					at_.append([p, Vector2(t.y, -t.x), 2.15, Vector2(10, deep + 0.4), i])
+			var w: Dictionary = Q._flight(s, at_, [])
+			var what := "paving %.1f m deep%s" % [deep, ", ragged behind" if ragged > 0.0 else ""]
+			if deep < 2.0:
+				ok(w.is_empty(), "no steps on a ledge: " + what)
+				continue
+			ok(not w.is_empty(), "steps down from a lane: " + what)
+			if w.is_empty():
+				continue
+			var foot: Vector2 = (w.top as Vector2) + (w["in"] as Vector2) * (float(w.long) + 0.45)
+			ok(Geometry2D.is_point_in_polygon(foot, PackedVector2Array(poly)), "with room to step off: " + what)
+			ok((w["in"] as Vector2).dot(Vector2(0, -1)) > 0.95, "square to the edge as a whole: " + what)
+			ok(float(w.half) == float(K.half) and int(w.n) == 5 and absf(float(w.long) - 5 * float(K.tread)) < 0.01 if deep > 5.0 else 0.95 / int(w.n) <= float(K.rise_most) + 0.001, "easy where there is room, else never too steep: " + what)
 
 
 func size_of(p: PackedVector2Array) -> float:

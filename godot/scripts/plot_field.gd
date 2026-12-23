@@ -13838,6 +13838,19 @@ func _fill_picker() -> void:
 	picker.visible = true
 
 
+## What comes back when a thing is taken away. D3: a quay, pier or breakwall gives back part of what was paid for it (its button said
+## "0 coin back").
+func _back_words(s: Dictionary) -> String:
+	var share := float(Coin.cfg.refund_share)
+	var back := {"coin": int(floor(Coin.cost(s.kind) * share))}
+	match str(s.kind):
+		"quay": back = Quay.back(s.get("paid", {}), share)
+		"pier": back = Piers.back(s.get("paid", {}), share)
+		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	var words := Piers.price(back)
+	return words if words != "free" else "0 coin"
+
+
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
@@ -13923,6 +13936,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if berths_on and land == "island":                       # H2
 			docks_by_town()
 			body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
+		body.text += "\n" + str(Quay.cfg.words.no_way)
 	if s.has("outpost") and Play.on:                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
@@ -14293,7 +14308,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	if Play.on:
-		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
+		GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at, s)
 			close_picker()))
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))

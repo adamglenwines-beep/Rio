@@ -137,7 +137,7 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 ## Q2: a flight of steps up to a lane or piazza, between two low walls of its own stone.
 static func _steps(sw: StoneWall, w: Dictionary, tint: Color, key: int) -> void:
 	LaneStone.ready()
-	var hw := float(Quay.cfg.walk.half)
+	var hw := float(w.get("half", Quay.cfg.walk.half))
 	var d: Vector2 = w["in"]
 	var side := d.orthogonal()
 	var n := int(w.n)
