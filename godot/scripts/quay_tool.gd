@@ -551,7 +551,7 @@ func ways(s: Dictionary) -> Array:
 	for o in f.services:
 		if o != s and (o.at as Vector2).distance_to(s.at) < 90.0:
 			sig.append([o.at, o.kind, o.has("site"), o.get("pad_y", 0.0), o.get("dir", 0), o.get("n", 0), o.get("lane_entries", [])])
-	var quick := hash([sig, f.plots.houses.size()])
+	var quick := hash([sig, f._standing_no])
 	if _ways.has(s.at) and int(_ways[s.at][2]) == quick:
 		return _ways[s.at][1]
 	sig.append(f.houses_near(s.at, float(s.far) + 30.0))
