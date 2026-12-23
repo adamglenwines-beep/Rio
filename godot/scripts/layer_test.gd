@@ -85,7 +85,7 @@ func _layer_of(o: Node, n: Node3D, v: String) -> String:
 		return "roads and yards"
 	if v in ["services_node", "works_node", "trade_props", "sites_node"]:
 		return "other buildings"
-	if v in ["life_mi", "life_props", "dress_mi", "pots_node", "live_view", "movers"]:
+	if v in ["life_mi", "life_props", "dress_mi", "live_view", "movers"]:
 		return "town life"
 	return "boats" if v in ["boats_node", "moored_node"] else "marks"
 

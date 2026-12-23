@@ -96,7 +96,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Trade colours | house colours by trade | v1.123 |
 | Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
 | Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
-| Pots by rule | pots round the piazza and its steps, clay colour | v1.124 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Cargo on deck | goods drawn on boats | v1.98 |
@@ -169,25 +168,12 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | Tries at placing a rock at the water's edge; only below ground this high | same | `boulders.tries`, `above_height` | 2,000, 4 m / 1,300, 6 m |
 | Own light on cliff rock away from Capraia (share of its colour) | `ground.json` | `rock.fill_other_islands` | 0.45 |
 
-## V2 · Pots by rule (v1.124)
+## V2 · The colour of pots (v1.124; the pots on piazzas went in v1.355)
 
-All in `godot/data/dressing.json`.
-
-| What it does | Key | Now |
-|---|---|---|
-| Distance between spots tried round the rim | `piazza.spacing` | 1.9 m |
-| How far in from the rim the pots stand | `piazza.inset` | 0.8 m |
-| Kept clear either side of a lane's middle | `piazza.lane_clear` | 2.6 m |
-| Kept clear of house walls | `piazza.wall_clear` | 1.5 m |
-| Kept clear of stalls and buildings | `piazza.thing_clear` | 2.4 m |
-| Most the ground may differ from the middle (unlevelled piazza) | `piazza.slope_most` | 0.45 m |
-| Share of free spots that get a pot, by town level 1 to 6 | `piazza.share` | 0.3, 0.5, 0.65, 0.8, 0.9, 1.0 |
-| Tall pieces beside a lane's mouth: piece, kind, from level | `piazza.gate` | bay tree 2, lemon tree 3, agave urn 2, flowering urns 5 |
-| Other pieces: piece, kind, from level | `piazza.pieces` | 18 entries |
-| Steps: from which level, every how many treads, how far in | `steps.from_level`, `every`, `inset` | 1, 2, 0.28 m |
-| Bowls round the well: from level, how many, how far out | `well.from_level`, `count`, `r` | 4, 4, 3.15 m |
-| Pots take the clay's colour; how much darker the weathered parts | `clay.on`, `clay.aged` | true, 0.22 |
-| Chances of plants on houses by wealth (v1.45) | `plants.json` `wealth` | unchanged |
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Pots take the clay's colour; how much darker the weathered parts | `dressing.json` | `clay.on`, `clay.aged` | true, 0.22 |
+| Chances of plants on houses by wealth (v1.45) | `plants.json` | `wealth` | unchanged |
 
 ## V1 · Trade colours finished (v1.123)
 
