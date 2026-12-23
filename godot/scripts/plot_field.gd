@@ -115,6 +115,7 @@ var _click_pos := Vector2.ZERO
 var view_btn: Button
 var fill_btn: Button
 var slope_btn: Button
+var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var uses_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
@@ -15842,6 +15843,11 @@ func _ui() -> void:
 		Plots.fill_on = not Plots.fill_on
 		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
 		refresh())
+	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close (data/plots.json -> rows, with one on/off line for each part). Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
+		PlotRows.off = not PlotRows.off
+		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
+		zd_plan_again()
+		refresh())
 	if hill:
 		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
 			Plots.slope_on = not Plots.slope_on
@@ -16581,6 +16587,16 @@ func zd_plan(ids: Array) -> String:
 	if n > 0:
 		return PlotDraw.say("planned") % PlotDraw.houses_n(n)
 	return PlotDraw.say("none") % (str(whys[0]) if not whys.is_empty() else PlotDraw.say("no_room"))
+
+
+## v1.347: Test tools "Tidier rows" was switched: the shapes that are ticked but not approved get their houses afresh.
+func zd_plan_again() -> void:
+	var open := PlotDraw.zones.keys().filter(func(zid): return not bool(PlotDraw.zones[zid].get("locked", false)))
+	for zid in open:
+		PlotDraw.zones[zid].wedges = []
+	if not open.is_empty():
+		zd_plan(open)
+		_zd_changed()
 
 
 ## The sides a zone's houses can face: first every road it touches (houses at a corner face both), then each

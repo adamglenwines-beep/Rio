@@ -143,7 +143,7 @@ words in chunk D1.
 One switch for the whole part, on by default: Test tools "Tidier rows", `--oldrows`. In the data, one on/off line for each chunk, so that
 one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
-- [ ] **B1 · Row ends** (layout answers 2, 3 and 6)
+- [x] v1.347 **B1 · Row ends** (layout answers 2, 3 and 6)
   - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
     ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
 
