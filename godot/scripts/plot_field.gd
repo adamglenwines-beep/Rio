@@ -3179,7 +3179,8 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var met := false
 	var on_quay := quays().at((s.at as Vector2) - d * 0.9, 0.3)
 	if not on_quay.is_empty():                                # Q1: the quay is its landing: just up to the paving
-		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2)
+		var run := quays().run_at(s.at)                          # (D3: where the edge bulges, as far in as its sides need)
+		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2) + (float(Quay.beside(run[0], run[1], float(C.half) * 2.0)[3]) if not run.is_empty() else 0.0)
 		met = true
 	while not met and back < float(SL.landing_max):
 		var low := INF
@@ -4152,11 +4153,11 @@ func dockhouse_spot(click: Vector2) -> Dictionary:
 		if not StoneRun.on("quay") or Quay.away(s.poly, click) > float(Z.snap) + 4.0 or bd < 4.0:
 			continue
 		var tries := []
-		for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-			var n := maxi(1, int(float(L.len) / float(Quay.cfg.berths.house_every)))
+		for h in quays().hosts(s):
+			var n := maxi(1, int(float(h.line.len) / float(Quay.cfg.berths.house_every)))
 			for k in n:
-				var at: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * (k + 0.5) / n
-				tries.append([at.distance_to(click), at, L.out])
+				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(1)[0]))   # (D3: along a curve, where its front touches)
+				tries.append([(by[0] as Vector2).distance_to(click), by[0], by[2]])
 		tries.sort_custom(func(a, b): return a[0] < b[0])
 		for k in mini(3, tries.size()):                        # the nearest place, or the next if there is no room
 			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": 1})
@@ -4209,9 +4210,10 @@ func berth_depths(tid: int) -> Array:
 	var more := []                                            # Q3: along a quay's edge
 	for s in quays().standing():
 		if int(s.get("town", 0)) == tid and StoneRun.on("quay"):
-			for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-				for k in int(floor(float(L.len) / float(B.every) + 0.001)):
-					more.append((L.at as Vector2) + (L.dir as Vector2) * (k + 0.5) * float(B.every) + (L.out as Vector2) * float(B.off))
+			for h in quays().hosts(s):
+				for k in int(floor(float(h.line.len) / float(B.every) + 0.001)):
+					var by := Quay.spot(h.line, (k + 0.5) * float(B.every))
+					more.append((by[0] as Vector2) + (by[2] as Vector2) * float(B.off))
 	for s in services:                                        # H3: a dockhouse takes the berths under it
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			var sz := dockhouse_size(int(s.get("level", 1)))
@@ -13515,6 +13517,9 @@ func _unhandled_input(e: InputEvent) -> void:
 					if _hover_ok:
 						_update_ghost()
 					_draw_preview()
+			KEY_V:
+				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
+					quays().bend(not quays().curved)
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
@@ -15917,7 +15922,7 @@ func tool_hint() -> String:
 			if Piers.on and berths_on and land == "island":       # H2
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
-			t = str(Quay.cfg.words.off) if not Quay.on() else str(Quay.cfg.words.first if quays().pts.is_empty() else Quay.cfg.words.next)
+			t = quays().hint()
 		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:

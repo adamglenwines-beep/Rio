@@ -162,6 +162,8 @@ func room_words(hs) -> String:                                # one line, or eac
 	var key := str(version)
 	for h in all:
 		key += str([(h.line.at as Vector2).snapped(Vector2(0.5, 0.5)), (h.line.dir as Vector2).snapped(Vector2(0.02, 0.02)), snappedf(h.line.len, 0.5)])
+		if h.line.has("bend"):
+			key += str((h.line["out"] as Vector2).snapped(Vector2(0.05, 0.05)))   # (which way and how far it bends)
 	if _room[0] != key:
 		var W := {"solids": _solid_things(), "depth": func(p: Vector2) -> float: return -PlotField.height(p.x, p.y)}
 		var n := [0, 0]
@@ -342,8 +344,10 @@ func buoys(tid: int, big: bool) -> Array:
 		for o in hosts():
 			var L: Dictionary = o.line
 			if L.has("quay"):                                     # the water in front of a quay, all along it
-				var m: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * 0.5
-				keep.append(HarbourMaster.solid(HarbourMaster.strip(m, m + (L.out as Vector2) * float(Quay.cfg.berths.front_clear), float(L.len) + 4.0, 0.0)))
+				var few: PackedVector2Array = L.get("few", PackedVector2Array([L.at, (L.at as Vector2) + (L.dir as Vector2) * float(L.len)]))
+				for j in few.size() - 1:
+					var m := (few[j] + few[j + 1]) * 0.5
+					keep.append(HarbourMaster.solid(HarbourMaster.strip(m, m + few[j].direction_to(few[j + 1]).orthogonal() * -float(L.side) * float(Quay.cfg.berths.front_clear), few[j].distance_to(few[j + 1]) + 4.0, 0.0)))
 				continue
 			keep.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) + (L.dir as Vector2) * float(L.len), (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + float(Y.clear_head)), float(Y.head_half) * 2.0, 0.0)))
 		for path in _lanes:
@@ -521,8 +525,11 @@ func _round_docks(c: PackedVector2Array, start: int) -> PackedVector2Array:
 				while k < 45.0:                                 # out past the head, until both halves are clear
 					var w: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + k)
 					if L.has("quay"):                             # out from whichever end of the run is nearer
-						var e: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) if c[i].distance_to(L.at) + c[i + 1].distance_to(L.at) > float(L.len) + c[i].distance_to((L.at as Vector2) + (L.dir as Vector2) * float(L.len)) + c[i + 1].distance_to((L.at as Vector2) + (L.dir as Vector2) * float(L.len)) - float(L.len) else 0.0)
-						w = e + (L.out as Vector2) * k
+						var e := Quay.spot(L, 0.0)
+						var e2 := Quay.spot(L, float(L.len))
+						if c[i].distance_to(e[0]) + c[i + 1].distance_to(e[0]) > c[i].distance_to(e2[0]) + c[i + 1].distance_to(e2[0]):
+							e = e2
+						w = (e[0] as Vector2) + (e[2] as Vector2) * k
 					if PlotField.height(w.x, w.y) < -0.6 and not decks.any(func(q): return Plots._overlap(HarbourMaster.strip(c[i], w, 3.0, 0.0), q) or Plots._overlap(HarbourMaster.strip(w, c[i + 1], 3.0, 0.0), q)):
 						c.insert(i + 1, w)
 						i += 1

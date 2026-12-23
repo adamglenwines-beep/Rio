@@ -2,9 +2,12 @@ class_name QuayTool
 extends RefCounted
 ## Q1 (stone and quay run): the Quay tool, and the quays that stand, for plot_field.gd: what the player clicks, the preview, building
 ## and taking away. Rules in scripts/quay.gd, drawing in scripts/quay_stone.gd, numbers and words in data/quay.json.
+## D3 (plots, checks and cliffs run): each stretch of its edge is straight or curved, chosen with the key V or two buttons in the strip.
 
 var f: PlotField
-var pts := []                               # the corners clicked so far
+var pts := []                               # the places clicked so far
+var bent := []                              # D3: is the stretch from each to the next one a curve
+static var curved = null                    # D3: is the stretch in hand a curve (kept from one quay to the next)
 var plan := {}                              # what would be built of them
 var _hover := Vector2.INF                   # ... with the pointer as the next corner
 var _hover_plan := {}
@@ -13,6 +16,8 @@ var _hover_plan := {}
 func _init(field: PlotField) -> void:
 	f = field
 	Quay.ready()
+	if curved == null:
+		curved = str(Quay.cfg.curve.start) == "curved"
 
 
 static func deck() -> float:
@@ -31,23 +36,27 @@ func at(p: Vector2, near := 0.0) -> Dictionary:
 	return {}
 
 
-## The way out to sea from a spot on a quay's edge (square to it), or ZERO.
-func seaward(p: Vector2) -> Vector2:
+## The run of a quay's edge a spot is on, and how far along it: [run, metres], or [].
+func run_at(p: Vector2) -> Array:
 	for s in standing():
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 1.0:
 			continue
 		var best := 0.6
-		var way := Vector2.ZERO
-		for i in s.pts.size() - 1:
-			var d: float = Geometry2D.get_closest_point_to_segment(p, s.pts[i], s.pts[i + 1]).distance_to(p)
-			if d < best:
-				best = d
-				way = ((s.pts[i + 1] as Vector2) - s.pts[i]).normalized().orthogonal()
-				if Geometry2D.is_point_in_polygon(p + way * 0.8, PackedVector2Array(s.poly)):
-					way = -way
-		if way != Vector2.ZERO:
-			return way
-	return Vector2.ZERO
+		var out := []
+		for L in Quay.runs(s.poly, s.pts, 0.0, s.get("turns")):
+			var e := Quay.nearest(L, p)
+			if e[0] < best:
+				best = e[0]
+				out = [L, e[1]]
+		if not out.is_empty():
+			return out
+	return []
+
+
+## The way out to sea from a spot on a quay's edge (square to it), or ZERO.
+func seaward(p: Vector2) -> Vector2:
+	var r := run_at(p)
+	return Quay.spot(r[0], r[1])[2] if not r.is_empty() else Vector2.ZERO
 
 
 ## Where a ramp leaves a quay its edge has no cap stones: [[middle, half width], ...]
@@ -72,6 +81,8 @@ func world(mid: Vector2, far: float, but := {}) -> Dictionary:
 		if box.grow(1.0).has_point(mid) or Rect2(mid - Vector2.ONE * far, Vector2.ONE * far * 2.0).intersects(box):
 			list.append([p, box, name])
 	for h in f.plots.houses:
+		if (h.poly[0] as Vector2).distance_squared_to(mid) > (far + 30.0) * (far + 30.0):
+			continue                                             # D3: (most are nowhere near; growing them all took half the time)
 		if not Play.on or h.has("pid") or h.has("of_pid") or Play.is_approved(h) or str(h.get("kind", "")) == "annex":
 			add.call(_grown(h.poly, keep), "house")
 	for id in Play.fixed:
@@ -111,16 +122,25 @@ func world(mid: Vector2, far: float, but := {}) -> Dictionary:
 		for i in p.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(mid, p[i], p[i + 1]).distance_to(mid) < far + hw:
 				lanes.append([p[i], p[i + 1]])
+	var own := PackedVector2Array(but.get("poly", []))
+	var cells := {}                                            # D3: what is near each 2 m square, looked up once: hardly any has something
 	return {
 		"ground": func(p: Vector2) -> float:
-			if not but.is_empty() and Geometry2D.is_point_in_polygon(p, PackedVector2Array(but.poly)):
+			if not own.is_empty() and Geometry2D.is_point_in_polygon(p, own):
 				return PlotField.height_raw(p.x, p.y)
 			return PlotField.height(p.x, p.y),
+		"land": func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y),
 		"stop": func(p: Vector2) -> String:
-			for e in list:
+			var c := Vector2i((p * 0.5).floor())
+			if not cells.has(c):
+				var box := Rect2(Vector2(c) * 2.0, Vector2(2, 2)).grow(0.01)
+				var m := box.get_center()
+				cells[c] = [list.filter(func(e): return box.intersects(e[1])),
+					lanes.filter(func(l): return Geometry2D.get_closest_point_to_segment(m, l[0], l[1]).distance_to(m) < hw + 1.5)]
+			for e in cells[c][0]:
 				if (e[1] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, e[0]):
 					return e[2]
-			for l in lanes:
+			for l in cells[c][1]:
 				if Geometry2D.get_closest_point_to_segment(p, l[0], l[1]).distance_squared_to(p) < hw * hw:
 					return "lane"
 			return ""}
@@ -131,7 +151,9 @@ static func _grown(poly: Array, by: float) -> Array:
 	return Array(g[0]) if not g.is_empty() else poly
 
 
-func look(p: Array) -> Dictionary:
+## What a quay along these points would be (turns: its corners; null = every point is one).
+var _seen := []                             # D3: [middle, how far, world() there]: kept while one quay is drawn
+func look(p: Array, turns = null) -> Dictionary:
 	if p.size() < 2:
 		return {}
 	var mid := Vector2.ZERO
@@ -140,7 +162,36 @@ func look(p: Array) -> Dictionary:
 	var far := 0.0
 	for q in p:
 		far = maxf(far, mid.distance_to(q))
-	return Quay.plan(p, deck(), world(mid, far + float(Quay.cfg.deep_most) + 3.0))
+	far += maxf(float(Quay.cfg.deep_most), float(Quay.cfg.out_most) * 1.5) + 3.0
+	if _seen.is_empty() or (_seen[0] as Vector2).distance_to(mid) + far > float(_seen[1]):
+		_seen = [mid, far + 20.0, world(mid, far + 20.0)]
+	return Quay.plan(p, deck(), _seen[2], turns)
+
+
+## D3: the edge the clicks make so far, with `to` as the next place if there is one: {"pts", "turns"}.
+func edge(to := Vector2.INF) -> Dictionary:
+	return Quay.line(pts, bent) if is_inf(to.x) else Quay.line(pts + [to], bent + [curved])
+
+
+## D3: the stretch in hand as a curve, or straight. The preview shows it at once.
+func bend(yes: bool) -> void:
+	curved = yes
+	_hover_plan = {}
+	f._draw_preview()
+	if f.game_ui:
+		f.game_ui.update()
+
+
+## What the tool strip shows for it, in a word (it is laid out again when this changes).
+func ui_key() -> String:
+	return str(curved) if drawing() else ""
+
+
+func hint() -> String:
+	var T: Dictionary = Quay.cfg.words
+	if not Quay.on():
+		return str(T.off)
+	return str(T.first) if pts.is_empty() else str(T.curved if curved else T.straight)
 
 
 ## Why this quay may not be built ("" = it may), with its price and the harbours checked too.
@@ -172,15 +223,19 @@ func click() -> void:
 		if h > float(Quay.cfg.edge_land):
 			_say(str(Quay.cfg.words.inland))
 		elif h < -float(Quay.cfg.max_depth):
-			_say(str(Quay.cfg.words.deep))
+			_say(str(Quay.cfg.words.deep) % int(Quay.cfg.max_depth))
+		elif h < 0.0 and is_inf(Quay._to_land(f._hover, func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y)).x):
+			_say(str(Quay.cfg.words.out) % int(Quay.cfg.out_most))
 		else:
+			drop()
 			pts = [f._hover]
 			f.note = str(Quay.cfg.words.next)
 	elif (pts[-1] as Vector2).distance_to(f._hover) < float(Quay.cfg.least_run):
 		_say(str(Quay.cfg.words.short) % [int(Quay.cfg.least_m), int(Quay.cfg.least_run)])
 	else:
 		pts.append(f._hover)
-		plan = look(pts)
+		bent.append(curved)
+		_look_again()
 		f.note = words(plan)
 	f._draw_preview()
 	f._status()
@@ -194,8 +249,13 @@ func words(P: Dictionary) -> String:
 	if float(P.area) <= 0.0:
 		return why
 	if why == "" and HarbourMaster.on():                         # Q3: how many boats would find room
-		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
+		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
+
+
+func _look_again() -> void:
+	var E := edge()
+	plan = look(E.pts, E.turns)
 
 
 func _say(t: String) -> void:
@@ -209,10 +269,11 @@ func finish() -> bool:
 	if not drawing() or pts.is_empty():
 		return false
 	if pts.size() < 2:
-		pts = []
+		drop()
 		f._draw_preview()
 		return true
-	plan = look(pts)
+	_seen = []
+	_look_again()
 	var why := build(plan)
 	if why != "":
 		_say(why)
@@ -220,15 +281,14 @@ func finish() -> bool:
 	return true
 
 
-## Build it. Returns why not, or "".
 ## Q3: where goods come and go on a quay: a little in from the middle of its longest run, and the way out to sea there.
-static func front(poly: Array, pts: Array) -> Array:
+static func front(poly: Array, pts: Array, turns = null) -> Array:
 	var best := -1.0
 	var out := [Vector2.ZERO, Vector2(1, 0)]
-	for L in Quay.runs(poly, pts, 0.0):
+	for L in Quay.runs(poly, pts, 0.0, turns):
 		if float(L.len) > best:
 			best = float(L.len)
-			var m: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * 0.5
+			var m: Vector2 = Quay.spot(L, float(L.len) * 0.5)[0]
 			var back := float(Quay.cfg.berths.front)
 			while back > 0.5 and not Geometry2D.is_point_in_polygon(m - (L.out as Vector2) * (back + 0.8), PackedVector2Array(poly)):
 				back -= 0.25
@@ -236,18 +296,19 @@ static func front(poly: Array, pts: Array) -> Array:
 	return out
 
 
+## Build it. Returns why not, or "".
 func build(P: Dictionary) -> String:
 	var why := check(P, true)
 	if why != "":
 		return why
 	var tid: int = f.owner_town(P.pts[0], true) if Play.on else 0
 	var c := Quay.cost(float(P.area))
-	var fr := front(P.poly, P.pts)
+	var fr := front(P.poly, P.pts, P.turns)
 	var mid: Vector2 = fr[0]
 	var far := 0.0
 	for q in P.poly:
 		far = maxf(far, mid.distance_to(q))
-	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
+	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "turns": (P.turns as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
 	if Play.on:
 		var b := Towns.book(tid)
 		if Origins.on:
@@ -260,9 +321,7 @@ func build(P: Dictionary) -> String:
 	f.services.append(placed)
 	f._save_services()
 	f.quays_changed()
-	pts = []
-	plan = {}
-	_hover_plan = {}
+	drop()
 	_say(str(Quay.cfg.words.built) % [float(P.area), int(c.stone), int(c.coin)])
 	if Households.on:
 		f.refresh(false)
@@ -285,7 +344,8 @@ func undo() -> bool:
 	if not drawing() or pts.is_empty():
 		return false
 	pts.pop_back()
-	plan = look(pts)
+	bent.resize(maxi(0, pts.size() - 1))
+	_look_again()
 	_hover_plan = {}
 	f._draw_preview()
 	f._status()
@@ -294,8 +354,10 @@ func undo() -> bool:
 
 func drop() -> void:
 	pts = []
+	bent = []
 	plan = {}
 	_hover_plan = {}
+	_seen = []
 
 
 func again() -> bool:
@@ -308,7 +370,8 @@ func again() -> bool:
 	return true
 
 
-## The quay being drawn: its paving tinted white where it may be built and red where not, its edge as a line.
+## The quay being drawn: its paving tinted white where it may be built and red where not, its edge as a line (D3: bent as it will be),
+## with a stud at each place clicked.
 func preview(mb: MeshBuilder) -> void:
 	var lift := deck() + 0.12
 	var ok := Color(1, 1, 1, 0.9)
@@ -316,15 +379,16 @@ func preview(mb: MeshBuilder) -> void:
 	if pts.is_empty():
 		if f._hover_ok:
 			var h := PlotField.height(f._hover.x, f._hover.y)
-			f._dot(mb, f._hover, 0.9, ok if h <= float(Quay.cfg.edge_land) and h >= -float(Quay.cfg.max_depth) else bad)
+			mb.box("preview", Vector3(f._hover.x, maxf(h, 0.0) + 0.14, f._hover.y), Vector3(0.9, 0.06, 0.9), Basis(Vector3.UP, PI / 4), ok if h <= float(Quay.cfg.edge_land) and h >= -float(Quay.cfg.max_depth) else bad)
 		return
 	var P := plan
-	var line := pts.duplicate()
-	if f._hover_ok and (pts[-1] as Vector2).distance_to(f._hover) > float(Quay.cfg.least_run):
-		line.append(f._hover)
+	var on := f._hover_ok and (pts[-1] as Vector2).distance_to(f._hover) > float(Quay.cfg.least_run)
+	var E := edge(f._hover if on else Vector2.INF)
+	var line: Array = E.pts
+	if on:
 		if _hover.distance_to(f._hover) > 0.4 or _hover_plan.is_empty():
 			_hover = f._hover
-			_hover_plan = look(line)
+			_hover_plan = look(line, E.turns)
 		P = _hover_plan
 	var col := ok if not P.is_empty() and check(P) == "" else bad
 	if not P.is_empty() and not (P.poly as Array).is_empty():
@@ -341,6 +405,8 @@ func preview(mb: MeshBuilder) -> void:
 		var b: Vector2 = line[i + 1]
 		var n := (b - a).orthogonal().normalized() * 0.16
 		mb.quad("preview", Vector3(a.x - n.x, lift + 0.05, a.y - n.y), Vector3(a.x + n.x, lift + 0.05, a.y + n.y), Vector3(b.x + n.x, lift + 0.05, b.y + n.y), Vector3(b.x - n.x, lift + 0.05, b.y - n.y), Vector3.UP, col)
+	for q: Vector2 in pts:
+		mb.box("preview", Vector3(q.x, lift + 0.08, q.y), Vector3(0.45, 0.06, 0.45), Basis(Vector3.UP, PI / 4), col)
 	if not P.is_empty():
 		f.note = words(P)
 	if f.game_ui and f.game_ui.strip_hint:
@@ -389,12 +455,17 @@ func forget() -> void:
 
 ## ---- Q3: boats at it
 
-## Its straight runs, as the harbour master reads a pier (HarbourMaster hosts): boats on the sea side only.
+## Its runs from corner to corner, as the harbour master reads a pier (HarbourMaster hosts): boats on the sea side only.
+var _hosts := {}                            # (D3: asked for many times over, so kept: a quay's spot -> [its outline, what follows])
 func hosts(s: Dictionary) -> Array:
+	if s.has("kind") and _hosts.has(s.at) and is_same(_hosts[s.at][0], s.poly):
+		return _hosts[s.at][1]
 	var out := []
-	var R := Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least))
+	var R := Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least), s.get("turns"))
 	for i in R.size():
 		out.append({"id": "quay@%s:%d" % [str(s.at), i], "town": int(s.get("town", 0)), "line": R[i], "sides": [R[i].side]})
+	if s.has("kind"):
+		_hosts[s.at] = [s.poly, out]
 	return out
 
 
@@ -653,7 +724,7 @@ func ground(s: Dictionary) -> Dictionary:
 	for o in f.services:
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
 			spots.append(o.at)
-	return {"at": s.at, "y": float(s.y_deck), "outline": PackedVector2Array(s.poly), "blocks": blocks, "spots": spots, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
+	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
 
 
 ## Bollards along the water and heaps of gear along the back: [{"props": [[id, version, spot, turn, height], ...], "at", "poly"}].
@@ -668,6 +739,7 @@ func things(s: Dictionary) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "things"])
 	var poly := PackedVector2Array(s.poly)
+	var plain := Quay.outline(s.poly)
 	var off := float(C.off)
 	var free := func(p: Vector2, more: float) -> bool:          # clear of every way on and off
 		for w in ws:
@@ -676,17 +748,13 @@ func things(s: Dictionary) -> Array:
 					return false
 		return true
 	var out := []
-	var pts: Array = s.pts
-	for i in pts.size() - 1:                                    # the bollards
-		var a: Vector2 = pts[i]
-		var b: Vector2 = pts[i + 1]
-		var t := (b - a).normalized()
-		var into := t.orthogonal()
-		if not Geometry2D.is_point_in_polygon((a + b) * 0.5 + into * 0.5, poly):
-			into = -into
-		var cuts := maxi(1, roundi(a.distance_to(b) / float(C.bollard_every)))
+	var sea_edge := Quay.plainer(PackedVector2Array(s.pts), 0.1, false)
+	for L in Quay.runs(s.poly, s.pts, 0.0, s.get("turns")):     # the bollards
+		var cuts := maxi(1, roundi(float(L.len) / float(C.bollard_every)))
 		for k in cuts:
-			var p := a.lerp(b, (k + 0.5) / cuts) + into * float(C.bollard_in)
+			var by := Quay.spot(L, float(L.len) * (k + 0.5) / cuts)
+			var t: Vector2 = by[1]
+			var p: Vector2 = (by[0] as Vector2) - (by[2] as Vector2) * float(C.bollard_in)
 			var roped := rng.randf() < float(C.roped)
 			var turn := rng.randf_range(0.0, 360.0)
 			if not Geometry2D.is_point_in_polygon(p, poly) or not free.call(p, -0.9):
@@ -713,8 +781,8 @@ func things(s: Dictionary) -> Array:
 		o = Vector2(o.y, -o.x)
 		var m := (a + b) * 0.5
 		var sea := false
-		for k in pts.size() - 1:
-			sea = sea or Geometry2D.get_closest_point_to_segment(m, pts[k], pts[k + 1]).distance_to(m) < 1.2
+		for k in sea_edge.size() - 1:
+			sea = sea or Geometry2D.get_closest_point_to_segment(m, sea_edge[k], sea_edge[k + 1]).distance_to(m) < 1.2
 		if not sea:
 			spots.append([m - o * float(C["in"]), o, rng.randf()])
 	spots.sort_custom(func(p, q): return p[2] < q[2])
@@ -735,7 +803,7 @@ func things(s: Dictionary) -> Array:
 		var big := PackedVector2Array(_grown(box, 0.9))
 		if base.any(func(b): return not Geometry2D.intersect_polygons(big, PackedVector2Array(b)).is_empty()):
 			continue
-		if f.plots.nearest_sample(p)[2] < f.plots.half_w + 2.0 or places.size() > 1 and OpenGround.shut_by({"y": s.y_deck, "outline": poly, "blocks": base}, PackedVector2Array(box), places) != "":
+		if f.plots.nearest_sample(p)[2] < f.plots.half_w + 2.0 or places.size() > 1 and OpenGround.shut_by({"y": s.y_deck, "outline": plain, "blocks": base}, PackedVector2Array(box), places) != "":
 			continue
 		var turn := rad_to_deg(atan2(-o.x, -o.y))
 		var props := []

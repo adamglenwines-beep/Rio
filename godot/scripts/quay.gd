@@ -3,6 +3,8 @@ extends RefCounted
 ## Q1 (stone and quay run, 23 Dec 2026): a stone quay. The player draws its sea edge; the ground between that edge and what
 ## stands behind it is paved. Rules only: what is paved, what it costs and why it may be refused. quay_stone.gd draws it,
 ## quay_tool.gd holds the tool. Numbers and words in data/quay.json.
+## D3 (plots, checks and cliffs run): the edge may be curved, and may stand a little out over the water. "pts" is the edge as a line
+## fine enough to look round, "turns" the numbers of its points that are corners; from one corner to the next is one run.
 
 static var cfg := {}
 
@@ -33,9 +35,10 @@ static func back(paid: Dictionary, share: float) -> Dictionary:
 	return {"stone": floori(float(paid.get("stone", 0)) * share), "coin": floori(float(paid.get("coin", 0)) * share)}
 
 
-## The paving's outline cut into pieces without a bay in them, for the checks that want those.
+## The paving's outline cut into pieces without a bay in them, for the checks that want those (D3: a curve a little plainer than it is
+## drawn, or it would come in dozens of slivers).
 static func parts(poly: Array, extra := 0.0) -> Array:
-	var p := PackedVector2Array(poly)
+	var p := plainer(PackedVector2Array(poly), 0.08, true)
 	if absf(extra) > 0.001:
 		var g := Geometry2D.offset_polygon(p, extra, Geometry2D.JOIN_MITER)
 		if not g.is_empty():
@@ -46,57 +49,178 @@ static func parts(poly: Array, extra := 0.0) -> Array:
 	return out if not out.is_empty() else [Array(p)]
 
 
-## What a quay along `pts` would be. deck = its height. W: "ground"(Vector2) -> height as the land and the piazzas are;
-## "stop"(Vector2) -> what stands there: "" = nothing, "lane", "piazza", or a building's name.
-## {"why" ("" = it may be built), "pts" (its edge, ends trimmed to what stands beside it), "poly" (the paving), "area", "len", "side"}
-static func plan(raw: Array, deck: float, W: Dictionary) -> Dictionary:
+## D3: the edge the player's clicks make: {"pts", "turns"}. bent[i] = the stretch from click i to the next one is a curve. A curve runs
+## smoothly through the clicks, as the circle through each and its neighbours does, and leaves a straight stretch in its direction.
+## A bend of curve.corner degrees or more between two clicks stays a corner, and so does every bend between two straight stretches.
+static func line(clicks: Array, bent: Array) -> Dictionary:
+	ready()
+	var n := clicks.size()
+	var way := PackedVector2Array()                            # the edge's direction at each click; ZERO = an end or a corner
+	for i in n:
+		var w := Vector2.ZERO
+		if i > 0 and i < n - 1 and (bent[i - 1] or bent[i]):
+			var u: Vector2 = clicks[i] - clicks[i - 1]
+			var v: Vector2 = clicks[i + 1] - clicks[i]
+			if rad_to_deg(absf(u.angle_to(v))) < float(cfg.curve.corner):
+				if not bent[i - 1]:
+					w = u
+				elif not bent[i]:
+					w = v
+				else:
+					w = u * (v.length() / maxf(u.length(), 0.01)) + v * (u.length() / maxf(v.length(), 0.01))
+		way.append(w.normalized())
+	var pts := [clicks[0]] if n > 0 else []
+	var turns := []
+	for i in n - 1:
+		var a: Vector2 = clicks[i]
+		var b: Vector2 = clicks[i + 1]
+		var t0 := way[i]
+		var t1 := way[i + 1]
+		if bent[i] and (t0 != Vector2.ZERO or t1 != Vector2.ZERO):
+			var c := (b - a).normalized()
+			if t0 == Vector2.ZERO:                                # a free end: the arc goes on evenly to it
+				t0 = t1.reflect(c)
+			elif t1 == Vector2.ZERO:
+				t1 = t0.reflect(c)
+			var long := a.distance_to(b) * 2.0 / 3.0
+			pts.append_array(_bend(a, a + t0 * long / (1.0 + maxf(0.0, t0.dot(c))), b - t1 * long / (1.0 + maxf(0.0, t1.dot(c))), b))
+		pts.append(b)
+		if i < n - 2 and way[i + 1] == Vector2.ZERO:
+			turns.append(pts.size() - 1)
+	return {"pts": pts, "turns": turns}
+
+
+## What lies between a and b on a curve that sets off towards p and comes in from q: points evenly spaced, near enough together that
+## no piece turns more than curve.piece_turn degrees.
+static func _bend(a: Vector2, p: Vector2, q: Vector2, b: Vector2) -> Array:
+	var fine := PackedVector2Array([a])
+	var far := PackedFloat32Array([0.0])
+	var turned := 0.0
+	for k in range(1, 33):
+		fine.append(a.bezier_interpolate(p, q, b, k / 32.0))
+		far.append(far[k - 1] + fine[k].distance_to(fine[k - 1]))
+		if k > 1:
+			turned += absf((fine[k - 1] - fine[k - 2]).angle_to(fine[k] - fine[k - 1]))
+	var n := clampi(ceili(rad_to_deg(turned) / float(cfg.curve.piece_turn)), 1, maxi(1, floori(far[32] / float(cfg.curve.piece_least))))
+	var out := []
+	var j := 1
+	for k in range(1, n):
+		var s := far[32] * k / n
+		while far[j] < s:
+			j += 1
+		out.append(a.bezier_interpolate(p, q, b, (j - 1 + (s - far[j - 1]) / maxf(far[j] - far[j - 1], 0.0001)) / 32.0))
+	return out
+
+
+## The runs of an edge: [[first point, last point], ...], one from each corner to the next. turns null = every point is a corner.
+static func stretches(n: int, turns) -> Array:
+	var out := []
+	var from := 0
+	for t in (range(1, n - 1) if turns == null else turns) + [n - 1]:
+		out.append([from, int(t)])
+		from = int(t)
+	return out
+
+
+## What a quay along `raw` would be. deck = its height. W: "ground"(Vector2) -> height as the land and the piazzas are; "land" (if
+## given) -> the same without anything built; "stop"(Vector2) -> what stands there: "" = nothing, "lane", "piazza", or a building's name.
+## {"why" ("" = it may be built), "pts" (its edge, ends trimmed to what stands beside it), "turns", "poly" (the paving), "area", "len", "side"}
+static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictionary:
 	ready()
 	var T: Dictionary = cfg.words
-	var R := {"why": "", "pts": raw, "poly": [], "area": 0.0, "len": length(raw), "side": 1.0}
+	var R := {"why": "", "pts": raw, "turns": turns if turns != null else range(1, maxi(1, raw.size() - 1)), "poly": [], "area": 0.0, "len": length(raw), "side": 1.0}
 	if raw.size() < 2:
 		R.why = str(T.first)
 		return R
-	var pts := _trim(raw, W.stop)
-	R.pts = pts
-	R.len = length(pts)
-	for i in pts.size() - 1:
-		if (pts[i] as Vector2).distance_to(pts[i + 1]) < float(cfg.least_run):
-			R.why = str(T.short) % [int(cfg.least_m), int(cfg.least_run)]
+	_free_ends(R, W.stop)
+	var pts: Array = R.pts
+	var too_short := str(T.short) % [int(cfg.least_m), int(cfg.least_run)]
+	var S := stretches(pts.size(), R.turns)
+	for e in S:
+		if length(pts.slice(e[0], e[1] + 1)) < float(cfg.least_run):
+			R.why = too_short
 			return R
-		if i > 0 and rad_to_deg(absf(((pts[i] as Vector2) - pts[i - 1]).angle_to((pts[i + 1] as Vector2) - pts[i]))) > float(cfg.turn_most):
+		if e[0] > 0 and rad_to_deg(absf(((pts[e[0]] as Vector2) - pts[e[0] - 1]).angle_to((pts[e[0] + 1] as Vector2) - pts[e[0]]))) > float(cfg.turn_most):
 			R.why = str(T.sharp)
 			return R
 	if float(R.len) < float(cfg.least_m):
-		R.why = str(T.short) % [int(cfg.least_m), int(cfg.least_run)]
+		R.why = too_short
 		return R
 	if float(R.len) > float(cfg.most_m):
 		R.why = str(T.long) % int(cfg.most_m)
 		return R
 	# which side the land is on: the higher one
 	var up := 0.0
-	for i in pts.size() - 1:
-		var t: Vector2 = ((pts[i + 1] as Vector2) - pts[i]).normalized()
-		for f: float in [0.2, 0.5, 0.8]:
-			var p: Vector2 = (pts[i] as Vector2).lerp(pts[i + 1], f)
-			for d: float in [3.0, 6.0]:
-				up += clampf(float(W.ground.call(p + t.orthogonal() * d)), -4.0, 4.0) - clampf(float(W.ground.call(p - t.orthogonal() * d)), -4.0, 4.0)
+	var looks := maxi(3, roundi(float(R.len) / 2.5))
+	for k in looks:
+		var e := _on_line(pts, float(R.len) * (k + 0.5) / looks)
+		var o: Vector2 = (e[1] as Vector2).orthogonal()
+		for d: float in [3.0, 6.0, float(cfg.out_most) + 1.0]:
+			up += clampf(float(W.ground.call(e[0] + o * d)), -4.0, 4.0) - clampf(float(W.ground.call(e[0] - o * d)), -4.0, 4.0)
 	var side := 1.0 if up >= 0.0 else -1.0                       # 1 = the land is on the side orthogonal() points to
 	R.side = side
+	var land: Callable = W.get("land", W.ground)
+	var bars := []                                             # D3: lines the paving may not cross, where the edge bends far round
+	var straight_in := Vector2.ZERO                            # D3: a quay drawn out from the shore and back to it is paved this one way
+	var tip := 0.0                                             # ... and this far from the line between its ends to its outermost place
+	var askew := {}                                            # D3: 0 and/or the last point -> the way up the shore from that end
+	var chord: Vector2 = (pts[0] as Vector2).direction_to(pts[-1])
+	if _turned(pts) >= float(cfg.closed_from):
+		for i in pts.size() - 1:
+			bars.append([pts[i], pts[i + 1]])
+		for i in bars.size():
+			for j in range(i + 2, bars.size()):
+				if Geometry2D.segment_intersects_segment(bars[i][0], bars[i][1], bars[j][0], bars[j][1]) != null:
+					R.why = str(T.loops)
+					return R
+		var ends := [0, pts.size() - 1]                            # an end where the edge goes out from the shore, not along it
+		var up_at := ends.map(func(i): return _uphill(pts[i], land))
+		var square := range(2).map(func(e): return (pts[maxi(ends[e], 1) - 1] as Vector2).direction_to(pts[maxi(ends[e], 1)]).orthogonal().dot(up_at[e]) * side)
+		for e in 2:
+			if square[e] < (0.6 if square[1 - e] >= 0.6 else 0.8):
+				askew[ends[e]] = up_at[e]
+		if askew.size() == 2:
+			straight_in = chord.orthogonal() * side
+			for q: Vector2 in pts:
+				tip = maxf(tip, ((pts[0] as Vector2) - q).dot(straight_in))
+			askew = {}
+		else:
+			for i in [0, pts.size() - 1]:                           # nothing beyond its ends
+				bars.append([pts[i], (pts[i] as Vector2) + (askew.get(i, (pts[maxi(i, 1) - 1] as Vector2).direction_to(pts[maxi(i, 1)]).orthogonal() * side) as Vector2) * 25.0])
 	# rays from the edge into the land; where the edge turns away from the land, a fan of them
 	var from := PackedVector2Array()
 	var dirs := PackedVector2Array()
 	var run := PackedFloat32Array()
+	var of := PackedInt32Array()                               # the piece of the edge each starts from (-1 = one of a fan at a corner, -2 = at an end)
 	var s := 0.0
+	var round_ := {}                                           # the pieces of curves
+	for e in S:
+		if e[1] > e[0] + 1:
+			for i in range(e[0], e[1]):
+				round_[i] = true
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i]
 		var b: Vector2 = pts[i + 1]
 		var n := (b - a).normalized().orthogonal() * side
-		var cuts := maxi(2, ceili(a.distance_to(b) / float(cfg.step)))
+		var cuts := maxi(2, ceili(a.distance_to(b) / float(cfg.step))) if not round_.has(i) else maxi(1, roundi(a.distance_to(b) / float(cfg.step)))
+		if i == 0 and askew.has(0):
+			for k in range(ceili(absf(n.angle_to(askew[0])) / deg_to_rad(5.0)), 0, -1):
+				from.append(a)
+				dirs.append(n.rotated(n.angle_to(askew[0]) * k / ceilf(absf(n.angle_to(askew[0])) / deg_to_rad(5.0))))
+				run.append(0.0)
+				of.append(-2)
 		for k in cuts + 1:
 			from.append(a.lerp(b, float(k) / cuts))
 			dirs.append(n)
 			run.append(s + a.distance_to(b) * k / cuts)
+			of.append(i)
 		s += a.distance_to(b)
+		if i == pts.size() - 2 and askew.has(i + 1):
+			for k in range(1, ceili(absf(n.angle_to(askew[i + 1])) / deg_to_rad(5.0)) + 1):
+				from.append(b)
+				dirs.append(n.rotated(n.angle_to(askew[i + 1]) * k / ceilf(absf(n.angle_to(askew[i + 1])) / deg_to_rad(5.0))))
+				run.append(s)
+				of.append(-2)
 		if i < pts.size() - 2:
 			var n2 := ((pts[i + 2] as Vector2) - b).normalized().orthogonal() * side
 			var turn := n.angle_to(n2)
@@ -106,14 +230,16 @@ static func plan(raw: Array, deck: float, W: Dictionary) -> Dictionary:
 					from.append(b)
 					dirs.append(n.rotated(turn * k / fan))
 					run.append(s)
+					of.append(-1)
 	var dist := PackedFloat32Array()
+	var shut := PackedByteArray()                              # 1 = this ray ended at one of `bars`
+	var adrift := PackedInt32Array()                           # the rays that ended over water
 	var steep := 0
-	var afloat := 0
 	var inland := 0
 	for i in from.size():
 		var g0 := float(W.ground.call(from[i]))
 		if g0 < -float(cfg.max_depth):
-			R.why = str(T.deep)
+			R.why = str(T.deep) % int(cfg.max_depth)
 			return R
 		if g0 > float(cfg.edge_land):
 			inland += 1
@@ -121,45 +247,55 @@ static func plan(raw: Array, deck: float, W: Dictionary) -> Dictionary:
 		if st != "" and i > 1 and i < from.size() - 2:
 			R.why = str(T.crosses) % st
 			return R
-		var m := _reach(from[i], dirs[i], deck, W)
+		var most := float(cfg.deep_most) if of[i] != -2 else float(cfg.on_land)
+		if straight_in != Vector2.ZERO:
+			most = maxf(most, tip + float(cfg.on_land)) - tip + ((pts[0] as Vector2) - from[i]).dot(straight_in)
+			if of[i] < 0 or dirs[i].dot(straight_in) < 0.02:         # a side of it: what is inside is reached from its front
+				most = 0.0
+			dirs[i] = straight_in
+		var m := _reach(from[i], dirs[i], g0, deck, W, most, _wall(from[i], dirs[i], of[i], pts, bars))
+		if float(m[2]) > float(cfg.out_most) and is_inf(_to_land(from[i], land).x):
+			R.why = str(T.out) % int(cfg.out_most)
+			return R
 		dist.append(m[0])
+		shut.append(1 if str(m[3]) == "edge" else 0)
 		if m[1]:                                                   # stopped by the hill: hardly any room, or a cliff
 			var foot := float(W.ground.call(from[i] + dirs[i] * float(m[0])))
 			var over := float(W.ground.call(from[i] + dirs[i] * (float(m[0]) + 2.0)))
 			if m[0] < float(cfg.thin) * 1.6 or over - foot > float(cfg.cliff) * 2.0:
 				steep += 1
-		if float(W.ground.call(from[i] + dirs[i] * maxf(m[0] - 0.3, 0.0))) < 0.0:
-			afloat += 1
+		if not (str(m[3]) in ["edge", "quay"]) and float(W.ground.call(from[i] + dirs[i] * maxf(m[0] - 0.3, 0.0))) < 0.0:
+			adrift.append(i)
 	if inland > from.size() * 0.2:
 		R.why = str(T.inland)
 		return R
 	if steep > from.size() * float(cfg.steep):
 		R.why = str(T.steep)
 		return R
-	if afloat > from.size() * float(cfg.afloat):
-		R.why = str(T.afloat)
-		return R
 	# the back edge comes and goes no faster than `slope`, so there are no thin slots beside a corner
 	var even := dist.duplicate()
 	for i in from.size():
 		for j in range(maxi(0, i - 30), mini(from.size(), i + 31)):
-			even[i] = minf(even[i], dist[j] + float(cfg.slope) * absf(run[i] - run[j]))
+			if shut[j] == 0:
+				even[i] = minf(even[i], dist[j] + float(cfg.slope) * absf(run[i] - run[j]))
 	var lo := 0                                                # a thin end is left off
 	var hi := from.size() - 1
-	while lo < hi and even[lo] < float(cfg.thin):
+	while lo < hi and even[lo] < float(cfg.thin) and shut[lo] == 0:
 		lo += 1
-	while hi > lo and even[hi] < float(cfg.thin):
+	while hi > lo and even[hi] < float(cfg.thin) and shut[hi] == 0:
 		hi -= 1
 	if run[hi] - run[lo] < float(cfg.least_m):
 		R.why = str(T.steep)
 		return R
-	pts = _between(pts, run[lo], run[hi])
+	var cut := _between(pts, R.turns, run[lo], run[hi])
+	pts = cut[0]
 	R.pts = pts
+	R.turns = cut[1]
 	R.len = length(pts)
 	var poly := PackedVector2Array()
 	for i in range(lo, hi):
-		var d0 := maxf(even[i], 0.35)
-		var d1 := maxf(even[i + 1], 0.35)
+		var d0 := maxf(even[i], 0.35 if shut[i] == 0 else 0.02)
+		var d1 := maxf(even[i + 1], 0.35 if shut[i + 1] == 0 else 0.02)
 		var q := PackedVector2Array([from[i], from[i + 1], from[i + 1] + dirs[i + 1] * d1, from[i] + dirs[i] * d0])
 		if from[i].distance_to(from[i + 1]) < 0.01:
 			q.remove_at(1)
@@ -175,24 +311,43 @@ static func plan(raw: Array, deck: float, W: Dictionary) -> Dictionary:
 			if not Geometry2D.is_polygon_clockwise(c) and size(c) > size(best):
 				best = c
 		poly = best
+	if not bars.is_empty() or not round_.is_empty():
+		poly = _slots_filled(poly, pts, deck, W)
 	poly = tidy(poly, pts, float(cfg.simple))
 	R.poly = Array(poly)
 	R.area = size(poly)
-	if poly.size() < 4 or float(R.area) < float(cfg.least_m) * float(cfg.thin):
+	var open := 0                                              # rays that ended over water where no other part of the paving is: nothing behind it
+	for i in adrift:
+		if PiazzaShape.edge_dist(poly, from[i] + dirs[i] * maxf(0.0, even[i] - 0.1)) > -0.4:
+			open += 1
+	if open > from.size() * float(cfg.afloat):
+		R.why = str(T.afloat)
+		R.poly = []
+		R.area = 0.0
+	elif poly.size() < 4 or float(R.area) < float(cfg.least_m) * float(cfg.thin):
 		R.why = str(T.steep)
 	return R
 
 
-## How far the paving goes from a spot on the edge: [metres, was it stopped by rising ground].
-static func _reach(a: Vector2, d: Vector2, deck: float, W: Dictionary) -> Array:
+## How far the paving goes from a spot on the edge: [metres, was it stopped by rising ground, metres to the land (INF = it met none),
+## what stopped it]. g0 = the ground at that spot; most = metres at most (0 = none from here); wall = metres to a line it may not
+## cross. Land it meets from out over the water is paved for on_land metres at least (D3).
+static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary, most: float, wall := INF) -> Array:
+	if most <= 0.0:
+		return [0.0, false, 0.0 if g0 >= 0.0 else INF, "edge"]
 	var rise := -1.0
-	var step := 0.35
-	var m := step
-	while m <= float(cfg.deep_most):
+	var shore := 0.0 if g0 >= 0.0 else INF
+	var far := maxf(most, float(cfg.out_most) * 1.5)           # land is looked for this far
+	var was := 0.0
+	var before := g0
+	var m := 0.35
+	while true:
+		if m >= wall:
+			return [wall if rise < 0.0 else rise, rise >= 0.0, shore, "edge"]
 		var p := a + d * m
 		var st := str(W.stop.call(p))
 		if st != "":
-			var lo := m - step                                       # just where it begins
+			var lo := was                                            # just where it begins
 			var hi := m
 			for k in 5:
 				var mid := (lo + hi) * 0.5
@@ -201,38 +356,135 @@ static func _reach(a: Vector2, d: Vector2, deck: float, W: Dictionary) -> Array:
 				else:
 					lo = mid
 			if st in ["lane", "piazza"] or rise < 0.0:
-				return [lo, false]
-			return [rise, true]
+				return [lo, false, shore, st]
+			return [rise, true, shore, st]
 		var g := float(W.ground.call(p))
+		if g >= 0.0 and is_inf(shore):
+			shore = lerpf(was, m, before / (before - g)) if before < g else m
+			most = maxf(most, shore + float(cfg.on_land))
 		if g > deck + float(cfg.rise_stop) and rise < 0.0:
-			rise = m - step
+			rise = was
 		if g > deck + float(cfg.cut_most):
 			break
-		m += step
-	return [rise, true] if rise >= 0.0 else [float(cfg.deep_most), false]
+		was = m
+		before = g
+		var end := far if is_inf(shore) else most
+		if m >= end - 0.15:
+			break
+		m = minf(m + 0.35, end)
+	return [rise, true, shore, ""] if rise >= 0.0 else [most, false, shore, ""]
 
 
-## The edge with its ends drawn back from what stands there, so it stops cleanly beside it.
-static func _trim(raw: Array, stop: Callable) -> Array:
-	var pts := raw.duplicate()
+## D3: narrow slots in the back of a bent quay's paving filled, where nothing stands in them and the ground is not above it.
+static func _slots_filled(poly: PackedVector2Array, pts: Array, deck: float, W: Dictionary) -> PackedVector2Array:
+	var fat := Geometry2D.offset_polygon(poly, float(cfg.slot) * 0.5, Geometry2D.JOIN_ROUND)
+	var all := Geometry2D.offset_polygon(fat[0], float(cfg.slot) * -0.5, Geometry2D.JOIN_ROUND) if not fat.is_empty() else []
+	if all.size() != 1:
+		return poly
+	for c in Geometry2D.clip_polygons(all[0], poly):
+		if Geometry2D.is_polygon_clockwise(c) or size(c) < 0.03:
+			continue
+		var free := true
+		for i in c.size():
+			for q: Vector2 in [c[i], (c[i] + c[(i + c.size() / 2) % c.size()]) * 0.5]:
+				free = free and str(W.stop.call(q)) == "" and float(W.ground.call(q)) < deck + float(cfg.rise_stop) and not on_edge(q, pts, 0.1)
+		if not free:
+			continue
+		for f in Geometry2D.merge_polygons(poly, Geometry2D.offset_polygon(c, 0.02)[0]):
+			if not Geometry2D.is_polygon_clockwise(f) and size(f) > size(poly):
+				poly = f
+	return poly
+
+
+## D3: the nearest land to a spot, at most out_most metres off, or INF.
+static func _to_land(p: Vector2, land: Callable) -> Vector2:
+	if float(land.call(p)) >= 0.0:
+		return p
+	var r := 1.0
+	while r <= float(cfg.out_most) + 0.01:
+		var best := Vector2.INF                                   # (the highest of the first land met: the straightest way to it)
+		var high := 0.0
+		for k in 16:
+			var q := p + Vector2.from_angle(TAU * k / 16.0) * r
+			var h := float(land.call(q))
+			if h >= high:
+				high = h
+				best = q
+		if not is_inf(best.x):
+			return best
+		r += 1.0
+	return Vector2.INF
+
+
+## D3: how far round an edge bends in all, degrees (its bends to one side and the other set against each other).
+static func _turned(pts: Array) -> float:
+	var heading := 0.0
+	var lo := 0.0
+	var hi := 0.0
+	for i in range(1, pts.size() - 1):
+		heading += rad_to_deg(((pts[i] as Vector2) - pts[i - 1]).angle_to((pts[i + 1] as Vector2) - pts[i]))
+		lo = minf(lo, heading)
+		hi = maxf(hi, heading)
+	return hi - lo
+
+
+## D3: the way the ground rises round a spot.
+static func _uphill(p: Vector2, land: Callable) -> Vector2:
+	var out := Vector2.ZERO
+	for k in 16:
+		var d := Vector2.from_angle(TAU * k / 16.0)
+		for r: float in [3.0, 7.0]:
+			out += d * clampf(float(land.call(p + d * r)), -4.0, 4.0)
+	return out.normalized()
+
+
+## D3: metres from a spot on piece `own` of the edge to the first of the lines its paving may not cross, straight back (INF = none).
+static func _wall(a: Vector2, d: Vector2, own: int, pts: Array, bars: Array) -> float:
+	if bars.is_empty() or own < 0:
+		return INF
+	var from := a.move_toward(((pts[own] as Vector2) + pts[own + 1]) * 0.5, 0.03)   # (from a corner: a hair to its own side of it)
+	var to := from + d * (float(cfg.out_most) * 1.5 + float(cfg.on_land))
+	var best := INF
+	for i in bars.size():
+		if i == own:
+			continue
+		var hit = Geometry2D.segment_intersects_segment(from, to, bars[i][0], bars[i][1])
+		if hit != null:
+			best = minf(best, from.distance_to(hit))
+	return best
+
+
+## The place `s` metres along a line, and the line's direction there.
+static func _on_line(pts: Array, s: float) -> Array:
+	for i in pts.size() - 1:
+		var L := (pts[i] as Vector2).distance_to(pts[i + 1])
+		if s <= L or i == pts.size() - 2:
+			return [(pts[i] as Vector2).lerp(pts[i + 1], clampf(s / maxf(L, 0.001), 0.0, 1.0)), (pts[i] as Vector2).direction_to(pts[i + 1])]
+		s -= L
+	return [pts[0], Vector2.RIGHT]
+
+
+## The ends of a planned edge drawn back from what stands there, so it stops cleanly beside it.
+static func _free_ends(R: Dictionary, stop: Callable) -> void:
+	var S := stretches(R.pts.size(), R.turns)
+	var whole := length(R.pts)
+	var back := [0.0, 0.0]
 	for e in 2:
-		if e == 1:
-			pts.reverse()
-		var a: Vector2 = pts[0]
-		var b: Vector2 = pts[1]
-		var L := a.distance_to(b)
-		var m := 0.0
-		while m < minf(L - 0.5, 7.0) and str(stop.call(a.move_toward(b, m))) != "":
-			m += 0.1
-		pts[0] = a.move_toward(b, m)
-		if e == 1:
-			pts.reverse()
-	return pts
+		var E: Array = S[0] if e == 0 else S[-1]
+		var L := length(R.pts.slice(E[0], E[1] + 1))
+		while back[e] < minf(L - 0.5, 7.0) and str(stop.call(_on_line(R.pts, back[e] if e == 0 else whole - back[e])[0])) != "":
+			back[e] += 0.1
+	if back[0] > 0.0 or back[1] > 0.0:
+		var cut := _between(R.pts, R.turns, back[0], whole - back[1])
+		R.pts = cut[0]
+		R.turns = cut[1]
+		R.len = length(R.pts)
 
 
-## The part of the edge from s0 to s1 metres along it.
-static func _between(pts: Array, s0: float, s1: float) -> Array:
+## The part of the edge from s0 to s1 metres along it: [its points, its corners].
+static func _between(pts: Array, turns: Array, s0: float, s1: float) -> Array:
 	var out := []
+	var at := []
 	var s := 0.0
 	for i in pts.size() - 1:
 		var L := (pts[i] as Vector2).distance_to(pts[i + 1])
@@ -240,9 +492,11 @@ static func _between(pts: Array, s0: float, s1: float) -> Array:
 			var a: Vector2 = (pts[i] as Vector2).lerp(pts[i + 1], clampf((s0 - s) / L, 0.0, 1.0))
 			if out.is_empty():
 				out.append(a)
+			elif turns.has(i):
+				at.append(out.size() - 1)
 			out.append((pts[i] as Vector2).lerp(pts[i + 1], clampf((s1 - s) / L, 0.0, 1.0)))
 		s += L
-	return out
+	return [out, at]
 
 
 static func size(poly: PackedVector2Array) -> float:
@@ -262,6 +516,11 @@ static func tidy(poly: PackedVector2Array, pts: Array, tol: float) -> PackedVect
 				best = i
 		if best >= 0:
 			p[best] = q
+		elif q == pts[0] or q == pts[-1]:                          # D3: an end that the side of the paving runs straight on from
+			for i in p.size():
+				if Geometry2D.get_closest_point_to_segment(q, p[i - 1], p[i]).distance_to(q) < 0.12:
+					p.insert(i, q)
+					break
 	var changed := true
 	while changed and p.size() > 4:
 		changed = false
@@ -278,25 +537,135 @@ static func tidy(poly: PackedVector2Array, pts: Array, tol: float) -> PackedVect
 	return p
 
 
-## True where a piece of the outline lies on the edge that was drawn.
-## Q3: its straight runs along the sea as lines (as Piers.line_of): boats lie on `side`; "out" = the way to sea.
-static func runs(poly: Array, pts: Array, least: float) -> Array:
+## Q3: its runs along the sea as lines (as Piers.line_of): boats lie on `side`; "out" = the way to sea. D3: a curved run also has "bend",
+## its points, "along", metres to each of them, "ways", the edge's direction at each, and "few", a plainer copy of its points; "dir"
+## and "out" are then only its rough direction and the way to sea from its middle: ask spot() for a place on it.
+static func runs(poly: Array, pts: Array, least: float, turns = null) -> Array:
 	var out := []
 	var ring := PackedVector2Array(poly)
-	for i in pts.size() - 1:
-		var a: Vector2 = pts[i]
-		var b: Vector2 = pts[i + 1]
+	for e in stretches(pts.size(), turns):
+		var a: Vector2 = pts[e[0]]
+		var b: Vector2 = pts[e[1]]
 		var L := a.distance_to(b)
+		if e[1] > e[0] + 1:
+			L = length(pts.slice(e[0], e[1] + 1))
 		if L < maxf(least, 0.1):
 			continue
-		var d := (b - a) / L
-		var side := 1.0
-		if Geometry2D.is_point_in_polygon((a + b) * 0.5 + Vector2(-d.y, d.x) * 0.4, ring):
-			side = -1.0
-		out.append({"at": a, "dir": d, "walk": L, "len": L, "walk_w": 0.0, "head_w": 0.0, "quay": true, "side": side, "out": Vector2(-d.y, d.x) * side, "in": float(cfg.berths["in"]), "keep": float(cfg.berths.keep)})
+		var d := a.direction_to(b)
+		var run := {"at": a, "dir": d, "walk": L, "len": L, "walk_w": 0.0, "head_w": 0.0, "quay": true, "side": 1.0, "in": float(cfg.berths["in"]), "keep": float(cfg.berths.keep)}
+		if e[1] > e[0] + 1:
+			var p := PackedVector2Array(pts.slice(e[0], e[1] + 1))
+			var along := PackedFloat32Array([0.0])
+			var ways := PackedVector2Array([p[0].direction_to(p[1])])
+			for i in range(1, p.size()):
+				along.append(along[i - 1] + p[i].distance_to(p[i - 1]))
+				ways.append((p[i - 1].direction_to(p[i]) + p[mini(i, p.size() - 2)].direction_to(p[mini(i + 1, p.size() - 1)])).normalized())
+			run.merge({"bend": p, "along": along, "ways": ways, "few": plainer(p, float(cfg.curve.few), false)})
+		var mid := spot(run, L * 0.5)
+		if Geometry2D.is_point_in_polygon((mid[0] as Vector2) + (mid[2] as Vector2) * 0.4, ring):
+			run.side = -1.0
+			mid[2] = -(mid[2] as Vector2)
+		run["out"] = mid[2]
+		out.append(run)
 	return out
 
 
+## The place `t` metres along a run (or a pier): [place, the way it runs there, the way to sea there].
+static func spot(L: Dictionary, t: float) -> Array:
+	var p: Vector2 = L.at
+	var d: Vector2 = L.dir
+	if L.has("bend"):
+		var i := clampi((L.along as PackedFloat32Array).bsearch(t), 1, L.along.size() - 1)
+		var u: float = (t - L.along[i - 1]) / maxf(L.along[i] - L.along[i - 1], 0.001)
+		p = (L.bend[i - 1] as Vector2).lerp(L.bend[i], u)
+		d = (L.ways[i - 1] as Vector2).lerp(L.ways[i], clampf(u, 0.0, 1.0)).normalized()
+	else:
+		p += d * t
+	return [p, d, Vector2(-d.y, d.x) * float(L.side)]
+
+
+## Where something `long` metres long lies along a run with its middle `t` metres along: [the place on the edge beside its middle, the
+## way it lies, the way to sea, how far the edge strays from a straight line there]. The place is as far out as the edge gets there.
+static func beside(L: Dictionary, t: float, long: float) -> Array:
+	var e := spot(L, t)
+	if not L.has("bend"):
+		return e + [0.0]
+	var a: Vector2 = spot(L, t - long * 0.5)[0]
+	var b: Vector2 = spot(L, t + long * 0.5)[0]
+	var d := a.direction_to(b)
+	var out := Vector2(-d.y, d.x) * float(L.side)
+	var lo := 0.0
+	var hi := 0.0
+	for i in L.along.size():
+		if L.along[i] > t - long * 0.5 and L.along[i] < t + long * 0.5:
+			var m := ((L.bend[i] as Vector2) - a).dot(out)
+			lo = minf(lo, m)
+			hi = maxf(hi, m)
+	return [(a + b) * 0.5 + out * hi, d, out, hi - lo]
+
+
+## The nearest place on a run to a spot: [how far off, metres along].
+static func nearest(L: Dictionary, p: Vector2) -> Array:
+	if not L.has("bend"):
+		var t := clampf((p - (L.at as Vector2)).dot(L.dir), 0.0, float(L.len))
+		return [p.distance_to((L.at as Vector2) + (L.dir as Vector2) * t), t]
+	var best := [INF, 0.0]
+	for i in range(1, L.bend.size()):
+		var q := Geometry2D.get_closest_point_to_segment(p, L.bend[i - 1], L.bend[i])
+		var d := q.distance_to(p)
+		if d < best[0]:
+			best = [d, L.along[i - 1] + q.distance_to(L.bend[i - 1])]
+	return best
+
+
+## Its paving's outline plain enough for ways and foam: a curve of it in a few straight pieces.
+static func outline(poly: Array) -> PackedVector2Array:
+	ready()
+	return plainer(PackedVector2Array(poly), float(cfg.curve.few), true)
+
+
+## The same line with fewer points: none left out was more than `tol` metres off it. ring = it closes on itself.
+static func plainer(p: PackedVector2Array, tol: float, ring: bool) -> PackedVector2Array:
+	var n := p.size()
+	if n < (5 if ring else 3):
+		return p
+	var keep := PackedByteArray()
+	keep.resize(n + 1)
+	var todo := []
+	keep[0] = 1
+	if ring:                                                   # from its first point to the one furthest from it, and back
+		var far := 0
+		for i in n:
+			if p[i].distance_squared_to(p[0]) > p[far].distance_squared_to(p[0]):
+				far = i
+		keep[far] = 1
+		todo = [[0, far], [far, n]]
+	else:
+		keep[n - 1] = 1
+		todo = [[0, n - 1]]
+	while not todo.is_empty():
+		var e: Array = todo.pop_back()
+		var a := p[e[0]]
+		var b := p[int(e[1]) % n]
+		var most := tol
+		var at := -1
+		for i in range(e[0] + 1, e[1]):
+			var d := Geometry2D.get_closest_point_to_segment(p[i], a, b).distance_to(p[i])
+			if d > most:
+				most = d
+				at = i
+		if at >= 0:
+			keep[at] = 1
+			todo.append([e[0], at])
+			todo.append([at, e[1]])
+	var out := PackedVector2Array()
+	for i in n:
+		if keep[i] == 1:
+			out.append(p[i])
+	return out if out.size() >= (3 if ring else 2) else p
+
+
+## True where a piece of the outline lies on the edge that was drawn.
 static func on_edge(p: Vector2, pts: Array, within := 0.08) -> bool:
 	for i in pts.size() - 1:
 		if Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1]).distance_to(p) < within:

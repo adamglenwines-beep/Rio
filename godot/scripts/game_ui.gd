@@ -498,10 +498,10 @@ static func square_style(b: Button, chosen: bool, tint: bool) -> void:
 
 
 ## B5: a quiet hint: small key caps (they can be clicked too) and what they do.
-func _key_hint(keys: Array, word: String, action: Callable) -> void:
+func _key_hint(keys: Array, word: String, action: Callable, row: HBoxContainer = strip_box) -> void:
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 5)
-	strip_box.add_child(box)
+	row.add_child(box)
 	for k in keys:
 		var b := _button(box, str(k), word, action)
 		b.add_theme_font_size_override("font_size", int(cfg.sizes.quiet))
@@ -516,6 +516,19 @@ func _key_hint(keys: Array, word: String, action: Callable) -> void:
 	var l := style_label(Label.new(), "quiet")
 	l.text = word
 	box.add_child(l)
+
+
+## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing.
+func _quay_row() -> void:
+	var T: Dictionary = Quay.cfg.words
+	for c: bool in [false, true]:
+		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str(T.curved if c else T.straight), func(): field.quays().bend(c))
+		b.name = "Quay_curved" if c else "Quay_straight"
+		style_button(b, field.quays().curved == c)
+	_key_hint(["V"], str(T.swap), func(): field.quays().bend(not field.quays().curved), strip_cards)
+	_key_hint(["Enter", "Right-click"], "Finish", field.quays().finish, strip_cards)
+	_key_hint(["Backspace"], "Undo point", field.quays().undo, strip_cards)
+	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
 ## B4: a tall card: the picture, the name, and what it costs as small badges along the bottom.
@@ -976,7 +989,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1133,6 +1146,8 @@ func _fill_strip() -> void:
 						if Coin.cannot_afford(k) != "":
 							b.add_theme_color_override("font_color", col("problem"))
 							b.tooltip_text = Coin.cannot_afford(k)
+			if not cards_open and field.quays().drawing() and Quay.on():
+				_quay_row()
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint() if not pictures() else field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
