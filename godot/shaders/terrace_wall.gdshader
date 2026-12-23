@@ -22,6 +22,12 @@ uniform float top_light = 1.3;       // the top row against the face
 uniform float foot_dark = 0.5;       // brightness of the face at the foot
 uniform float foot_up = 0.8;         // up to this height
 uniform float shift = 0.26;          // every other row starts this much further along (the top row half as much again, the foot half)
+uniform float dusk = 0.12;           // light from all round while the sun stands low, as a share of the sun's: a wall in evening shade stays warm and paler than the soil
+uniform float calm_from = 45.0;      // from this many metres off the joints, the stones' own tones and their tilt fade ...
+uniform float calm_to = 130.0;       // ... until here, so that a far wall is a calm pale line over a darker one, not a row of crumbs
+uniform float far_joint = 0.7;       // brightness of the joints there
+uniform float joint_dark = 0.3;      // brightness of the joints near by, as the pieces were made with
+uniform float far_top = 1.15;        // the top row there, against near by
 uniform float bounce = 0.3;          // light the sunny ground throws back on to the face, as a share of what the ground gets
 
 varying flat vec3 tone;
@@ -52,13 +58,18 @@ void vertex() {
 	float r1 = h1(place + UV2.y * 3.7);
 	float r2 = h1(place.yx + UV2.y * 5.3 + 0.31);
 	float r3 = h1(place + UV2.y * 9.1 + 0.77);
+	float calm = smoothstep(calm_from, calm_to, length((VIEW_MATRIX * vec4(w.top, 1.0)).xyz));
 	tone = vec3(1.0 + stone_vary * (2.0 * r1 - 1.0)) * (r3 < odd_share ? odd_dark : 1.0) * (vec3(1.0) + vec3(1.0, 0.0, -1.0) * warm_vary * (2.0 * r2 - 1.0));
+	tone = mix(tone, vec3(1.0), calm * 0.75);
+	if (UV2.x + UV2.y == 0.0) {
+		tone = vec3(mix(1.0, far_joint / max(joint_dark, 0.05), calm));      // (the dark sheet behind the stones)
+	}
 	vec3 face = normalize(w.out_dir + vec3(0.0, w.lean, 0.0));
 	if (z < 0.0) {
 		z -= w.push;                          // what lies behind reaches the ground however far the top stands out
 	}
 	if (top_row) {
-		tone = mix(vec3(1.0), tone, 0.6) * top_light;
+		tone = mix(vec3(1.0), tone, 0.6) * top_light * mix(1.0, far_top, calm);
 		face = w.out_dir;
 	} else if (UV2.x >= 0.75) {
 		float k = smoothstep(0.5, 1.4, w.high);
@@ -70,7 +81,8 @@ void vertex() {
 	z *= z > 0.0 ? w.thick : 1.0;
 	vec3 p = w.top + vec3(0.0, y, 0.0) + w.out_dir * (z - min(y, 0.0) * w.lean);
 	p = mix(vec3(0.0, -60.0, 0.0), p, w.drawn);
-	vec3 n = normalize(w.along * NORMAL.x + vec3(0.0, NORMAL.y, 0.0) + face * NORMAL.z);
+	vec3 nl = top_row || abs(NORMAL.x) > 0.7 || NORMAL.y > 0.7 ? NORMAL : mix(NORMAL, vec3(0.0, 0.0, 1.0), calm);
+	vec3 n = normalize(w.along * nl.x + vec3(0.0, nl.y, 0.0) + face * nl.z);
 	v_side = 1.0 - abs(n.y);
 	v_high = y + w.high;
 	v_uv = UV + vec2(r1, r3) * 7.0;
@@ -100,7 +112,8 @@ void light() {
 	float straight = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
 	float back = 0.0;
 	if (LIGHT_IS_DIRECTIONAL) {
-		back = bounce * max(0.0, dot(normalize(v_up), LIGHT)) * v_side * mix(0.3, 1.0, ATTENUATION);
+		float up = max(0.0, dot(normalize(v_up), LIGHT));
+		back = bounce * up * v_side * mix(0.3, 1.0, ATTENUATION) + dusk * (1.0 - smoothstep(0.1, 0.6, up));
 	}
 	DIFFUSE_LIGHT += (straight + back) * LIGHT_COLOR / PI;
 }

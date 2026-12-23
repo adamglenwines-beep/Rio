@@ -261,9 +261,10 @@ static func wall_material() -> ShaderMaterial:
 		_wall_mat.set_shader_parameter("col_tex", load("res://textures/wall_stone_c.jpg"))
 		_wall_mat.set_shader_parameter("nrm_tex", load("res://textures/rock_face_03_n.jpg"))
 		_wall_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		for k in ["upright", "stand_out", "detail", "bump", "stone_vary", "warm_vary", "odd_share", "odd_dark", "foot_dark", "foot_up", "bounce", "shift", "patch_vary", "patch_m"]:
+		for k in ["upright", "stand_out", "detail", "bump", "stone_vary", "warm_vary", "odd_share", "odd_dark", "foot_dark", "foot_up", "bounce", "dusk", "calm_from", "calm_to", "far_joint", "joint_dark", "shift", "patch_vary", "patch_m"]:
 			_wall_mat.set_shader_parameter(k, float(W[k]))
 		_wall_mat.set_shader_parameter("top_light", float(T.light))
+		_wall_mat.set_shader_parameter("far_top", float(T.far_light))
 	return _wall_mat
 
 
