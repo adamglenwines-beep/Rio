@@ -635,15 +635,15 @@ func houses_near(at: Vector2, far: float) -> int:
 	return n
 
 
-## W2: what a ramp at this spot would join (Q2: `lanes_only` and `half` for a quay's way to a lane).
-func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) -> Dictionary:
-	if not lanes_only and not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
+## W2: what a ramp at this spot would join (a quay's own way to a lane: QuayTool.lane_way).
+func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
+	if not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
 		return {}
 	var C := RampJoin.cfg()
 	var within := float(C.within)
 	var targets := []
 	for s in services:
-		if lanes_only or not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
+		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
 			continue
 		var m := float(Levelling.cfg.margin)
 		for k in 48:
@@ -669,16 +669,31 @@ func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) 
 			var stepped := i > 0 and absf(lane_ys[li][i] - lane_ys[li][i - 1]) > 0.12
 			if not stepped:
 				targets.append({"kind": "lane", "at": pts[i] + n * plots.half_w, "in": -n, "y": float(lane_ys[li][i]), "of": pts[i]})
-	var stand := []
-	for h in plots.houses:
-		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
-			stand.append(PackedVector2Array(h.poly))
-	for s in services:
-		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
-			stand.append(PackedVector2Array(service_shape(s)))
+	var stand := ramp_stand(at, within)
 	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
 		func(p: Vector2) -> float: return height_raw(p.x, p.y),
-		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)), half)
+		func(p: Vector2) -> bool: return stand.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(p, b[2])))
+
+
+## The houses and buildings a stone way within so many metres of a spot has to keep clear of: [[middle, half its size, outline], ...]
+func ramp_stand(at: Vector2, within: float) -> Array:
+	var shapes := []
+	for h in plots.houses:
+		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
+			shapes.append(PackedVector2Array(h.poly))
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
+			shapes.append(PackedVector2Array(service_shape(s)))
+	var out := []
+	for w: PackedVector2Array in shapes:
+		var mid := Vector2.ZERO
+		for q in w:
+			mid += q / w.size()
+		var far := 0.0
+		for q in w:
+			far = maxf(far, q.distance_to(mid))
+		out.append([mid, far, w])
+	return out
 
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
@@ -3271,6 +3286,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var isle := isle_name(s.at)
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle)))
 	var ground := func(p: Vector2) -> float: return height_raw(p.x, p.y)
+	var poly: PackedVector2Array = s.get("poly", PackedVector2Array())   # D3: a quay's way: steps may stand on its paving, and what lies level on that is not laid again
+	var paved := func(p: Vector2) -> bool: return not poly.is_empty() and Geometry2D.is_point_in_polygon(p, poly)
 	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "ramp"]))
 	sw.datum = _rows_from(s.at)
 	sw.few = int(LaneStone.cfg.few)
@@ -3312,6 +3329,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			a = e[0]
 			na = e[1] * hw
 			ya = y2
+		if maxf(ya, yb) < deck + 0.012 and paved.call(a - na) and paved.call(a + na) and paved.call(b - nb) and paved.call(b + nb):
+			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
@@ -3328,9 +3347,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
+		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
 		for i in n:
 			var p := line[i] + nrm[i] * hw * sd
+			on.append(1 if paved.call(p) else 0)
 			var g := minf(height_raw(p.x, p.y), minf(height_raw(p.x + nrm[i].x * sd * 0.4, p.y + nrm[i].y * sd * 0.4), ys[i]))
+			if on[i] == 1:
+				g = deck
 			E.pts.append(p)
 			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
@@ -3340,11 +3363,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
+		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+			i += 1
 		while i < n - 1:
 			var j := i
-			while j < n - 1 and E.kind[j] == E.kind[i]:
+			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
-			lane_stone._run(sw, foot, E, i, j, E.kind[i], tint)
+			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
 	# the ramp's own body: upright stone sides and foot under the slab, a plain sheet below the stones
 	var d: Vector2 = s.dir
@@ -4740,7 +4765,7 @@ func sync_pads() -> void:
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
 		if str(s.kind) == "quay" and s.has("poly"):
-			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12})
+			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
 	Levelling.pads_new()
 
 
@@ -8993,13 +9018,23 @@ func _cut_pads() -> void:
 			continue
 		var cells := PackedInt32Array()
 		var sh: Vector2 = m0 - at
-		var r := float(p.r) - 0.05
-		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
-			for ix in range(maxi(0, int((m0.x - r - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + r - mr.position.x) / CUT_CELL) + 1)):
+		var back := float(p.get("back", -0.05))                    # D3: behind a quay's back wall a little beyond its edge, else the ground hangs over the stones here and there
+		var r := float(p.r) + back if p.has("back") else float(p.r) - 0.05
+		var box := Rect2(m0 - Vector2(r, r), Vector2(r, r) * 2.0)
+		if p.has("poly"):                                          # (D3: no need to look further than its outline)
+			var own := Rect2(p.poly[0], Vector2.ZERO)
+			for q in p.poly:
+				own = own.expand(q)
+			own = own.grow(maxf(back, 0.0) + CUT_CELL)
+			own.position += sh
+			box = box.intersection(own)
+		for iz in range(maxi(0, int((box.position.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((box.end.y - mr.position.y) / CUT_CELL) + 1)):
+			for ix in range(maxi(0, int((box.position.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((box.end.x - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
 				var inside := w.distance_to(at) <= r
 				if inside and p.has("poly"):                        # follow-on B: its own outline
-					inside = PiazzaShape.edge_dist(p.poly, w) <= -0.05
+					var off := PiazzaShape.edge_dist(p.poly, w)
+					inside = off <= -0.05 or (off <= back and height_raw(w.x, w.y) > float(p.y) + 0.2)
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
 					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
@@ -9692,7 +9727,7 @@ func walk_y(p: Vector2) -> float:
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
 		y = maxf(y, lane_ys[ns[0]][ns[1]])
-	y = maxf(y, quays().steps_y(p))
+	y = quays().steps_y(p, y)
 	for s in services:
 		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
 			continue

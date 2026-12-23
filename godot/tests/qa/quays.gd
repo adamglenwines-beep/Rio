@@ -209,13 +209,33 @@ func _draw_out() -> void:
 	check((s.turns as Array).size() == 2 and s.pts.size() == 4, "its corners are corners")
 	check(PlotField.height_raw(110.0, -30.0) < -1.0 and Quay.away(s.poly, Vector2(110.0, -30.0)) == 0.0, "there is paving where the sea was")
 	check(absf(f.walk_y(Vector2(109, -30)) - float(s.y_deck)) < 0.05, "people walk on it at its height")
-	check(Q.joined(s) != str(f.note).contains(str(Quay.cfg.words.no_way)), "the game says whether a lane touches it")
+	check(Q.joined(s) and not str(f.note).contains(str(Quay.cfg.words.no_way)), "the lane behind it leads on to it")
+	var D: Array = Q.doors(s)
+	check(D.size() == 1 and float(D[0][2].steps_from) < float(D[0][2].on), "by a flight of steps that begins on the paving, for the land behind stands higher")
+	await _on_foot(Vector2(94.9, -36), Vector2(108, -30))
 	await m._in_key(KEY_ESCAPE)
 	await _click(Vector2(107.5, -30))
 	await _frames(4)
 	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
 	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
 	await m._in_key(KEY_ESCAPE)
+
+
+## People walk from a spot on a lane to one on a quay: by a short way, up and down its steps, never dropping or jumping.
+func _on_foot(from: Vector2, to: Vector2) -> void:
+	var p: PackedVector2Array = f.track_way(from, to)
+	var far := 0.0
+	var jump := 0.0
+	var was := 0.0
+	for i in p.size() - 1:
+		var cuts := maxi(1, ceili(p[i].distance_to(p[i + 1]) / 0.1))
+		for k in range(0 if i == 0 else 1, cuts + 1):
+			var y: float = f.walk_y(p[i].lerp(p[i + 1], float(k) / cuts))
+			jump = maxf(jump, absf(y - was) if i + k > 0 else 0.0)
+			was = y
+		far += p[i].distance_to(p[i + 1])
+	check(p.size() > 1 and far < from.distance_to(to) * 1.5, "a short way on foot (%.1f m for %.1f)" % [far, from.distance_to(to)])
+	check(p.size() > 1 and jump < 0.16, "step by step, with no drop (%.2f m at most)" % jump)
 
 
 ## Every button on the screen whose words begin so.
@@ -243,6 +263,7 @@ func _no_way_on() -> void:
 	f.plots.add_path([Vector2(80, 10), on], false)
 	f.refresh()
 	check(Q.joined(s), "a lane drawn to its edge leads on to it")
+	await _on_foot(Vector2(84, 10.6), Vector2(104, 14))
 	await _click(Vector2(104, 14))
 	check(str(f.note) == str(Quay.cfg.words.taken), "a new quay does not begin on one that stands")
 	await _look(Vector2(103, 0))

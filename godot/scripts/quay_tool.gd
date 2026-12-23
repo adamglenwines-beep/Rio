@@ -490,7 +490,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 		for e in ds:                                             # Q2: its way to the lane
-			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO}, e[2], float(s.y_deck) - 0.05)
+			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO, "poly": PackedVector2Array(s.poly)}, e[2], float(s.y_deck) - 0.05)
 	root.add_child((_laid[s.at][1] as Node3D).duplicate())
 	if StoneRun.on("quay"):                                     # Q2: what stands on it
 		for t in things(s):
@@ -582,38 +582,131 @@ func joined(s: Dictionary, seen := []) -> bool:
 
 
 ## A lane that runs close by but does not touch it: the short stone way there, as a boat ramp has one (RampJoin):
-## {"at" (on the quay's edge), "r"}, or {}.
+## {"at" (on the quay's edge), "r"}, or {}. D3: also where one touches it but gives no way on to it (a thin corner of the paving that
+## just reaches a lane left the whole quay without one). Where the land stands too high right behind the paving, its steps begin on the
+## paving itself (walk.way_in); and where none can set off square to the edge, it sets off at an angle towards the lane (walk.way_turn).
+## Along the shore of a town, with its lanes above the water, hardly any quay had a way on to it before.
 func lane_way(s: Dictionary) -> Dictionary:
 	var C := RampJoin.cfg()
+	var W: Dictionary = Quay.cfg.walk
 	var hw := f.plots.half_w
-	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 1.0)
+	var within := float(C.within)
+	var poly := PackedVector2Array(s.poly)
+	var reach := float(s.far) + hw + within
+	var lanes := PackedVector2Array()                           # the lanes' points near enough to matter
+	var ends := []                                             # ... and where a way could end there: the lanes' edges, to both sides
+	for li in f.plots.lines.size():
+		var L: Dictionary = f.plots.lines[li]
+		for i in (L.pts as PackedVector2Array).size():
+			var q: Vector2 = L.pts[i]
+			if q.distance_squared_to(s.at) > reach * reach:
+				continue
+			lanes.append(q)
+			if li >= f.lane_ys.size() or f._on_pad(q) or (i > 0 and absf(f.lane_ys[li][i] - f.lane_ys[li][i - 1]) > 0.12):
+				continue
+			for n: Vector2 in [L.nrm[i], -L.nrm[i]]:
+				ends.append({"kind": "lane", "at": q + n * hw, "in": -n, "y": float(f.lane_ys[li][i]), "of": q})
+	if lanes.is_empty():
+		return {}
+	var ring := QuayStone.fine(QuayStone.outward(poly), 1.0)
 	var near := []
+	var touches := false
 	for i in ring.size():
 		var p := (ring[i] + ring[(i + 1) % ring.size()]) * 0.5
 		var t := (ring[(i + 1) % ring.size()] - ring[i]).normalized()
 		var d := INF
-		for L in f.plots.lines:
-			var pts: PackedVector2Array = L.pts
-			for k in pts.size():
-				d = minf(d, pts[k].distance_to(p))
-		if d < hw + float(Quay.cfg.lane_keep) + float(Quay.cfg.walk.near):
-			return {}                                           # it touches
-		if d < hw + float(C.within):
-			near.append([d, p, Vector2(t.y, -t.x)])
+		var to := Vector2.ZERO
+		for q in lanes:
+			var far := q.distance_squared_to(p)
+			if far < d:
+				d = far
+				to = q
+		d = sqrt(d)
+		if d < hw + float(Quay.cfg.lane_keep) + float(W.near):
+			touches = true
+		elif d < hw + within:
+			near.append([d, p, Vector2(t.y, -t.x), to])
+	if touches:
+		var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
+		var touch := _touch(s)
+		for k in touch:
+			if not touch[k].has("of") and not _on_from(s, touch[k], solid).is_empty():
+				return {}
 	near.sort_custom(func(a, b): return a[0] < b[0])
-	var best := {}
+	var stand := f.ramp_stand(s.at, reach)
+	for b in stand:                                            # (its inside: where the straight line to a lane goes through that, no way bends round it)
+		b.append(Geometry2D.offset_polygon(b[2], -0.6))
+	var U := []                                                # for each of those places: what a way from there could end at, and what stands near
 	for e in near:
-		if not best.is_empty() and float(e[0]) - hw > float(best.r.long):
-			break
-		for hw_: float in Quay.cfg.walk.way_half:                 # as wide as there is room for
-			var r := f.ramp_join_at(e[1], -(e[2] as Vector2), true, hw_)
-			if r.is_empty():
-				continue
-			if best.is_empty() or float(r.long) - hw_ < float(best.r.long) - float(best.r.half):
-				r["quay"] = true
-				best = {"at": e[1], "r": r}
-			break
+		U.append([])
+	var best := {}
+	for turn: float in W.way_turn:
+		for in_: float in W.way_in:
+			for k in near.size():
+				var e: Array = near[k]
+				if not best.is_empty() and float(e[0]) - hw > float(best.r.long):
+					break
+				var by := (e[2] as Vector2).angle_to((e[3] as Vector2) - (e[1] as Vector2))   # how far the lane is off the way straight out
+				if turn > 0.0 and absf(by) < 0.2:
+					continue
+				by = clampf(by, -deg_to_rad(turn), deg_to_rad(turn))
+				if (U[k] as Array).is_empty():
+					var at_: Vector2 = e[1]
+					var by_it := stand.filter(func(b): return (b[0] as Vector2).distance_to(at_) < float(b[1]) + within + 4.0)
+					U[k] = [ends.filter(func(t): return (t.at as Vector2).distance_to(at_) < within + 1.0 and not by_it.any(func(b): return _through(b, at_, t.at))), by_it]
+				if (U[k][0] as Array).is_empty() or _way_from(poly, e, by, in_, float(W.way_half[-1]), U[k]).is_empty():   # (no room for the narrowest: none for a wider one)
+					continue
+				for hw_: float in W.way_half:                            # as wide as there is room for
+					var r := _way_from(poly, e, by, in_, hw_, U[k])
+					if r.is_empty():
+						continue
+					if best.is_empty() or float(r.long) - hw_ < float(best.r.long) - float(best.r.half):
+						best = {"at": e[1], "r": r}
+					break
+			if not best.is_empty():
+				return best
 	return best
+
+
+## Does the straight line from a to b go through a house ([middle, half its size, outline, its inside])?
+static func _through(b: Array, a: Vector2, to: Vector2) -> bool:
+	if Geometry2D.get_closest_point_to_segment(b[0], a, to).distance_to(b[0]) > float(b[1]):
+		return false
+	return (b[3] as Array).any(func(c): return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, to]), c).is_empty())
+
+
+## A stone way from a place on its edge ([.., the place, straight out]) that sets off turned `by` from straight out, so wide to each
+## side, or {}. Its steps begin `in_` metres further in than at a ramp. Both corners of its beginning lie on the paving; turned, it leaves
+## a wider gap in the edge. U = [what it could end at, what stands near].
+func _way_from(poly: PackedVector2Array, e: Array, by: float, in_: float, half: float, U: Array) -> Dictionary:
+	var C := RampJoin.cfg()
+	var to := (e[2] as Vector2).rotated(by)
+	var start := float(C.start)
+	var at_ := (e[1] as Vector2) - to * (in_ + maxf(0.0, (half * sin(absf(by)) + 0.05) / cos(by) - start))
+	for sd: float in [half, -half]:
+		if not Geometry2D.is_point_in_polygon(at_ - to * (start - 0.05) + to.orthogonal() * sd, poly):
+			return {}
+	var y := deck() - 0.05
+	var q := (e[1] as Vector2) + to * 0.5                        # (quickly: could the steepest steps be over the land right behind the paving? They begin 0.4 m on)
+	if PlotField.height_raw(q.x, q.y) > y + maxf(0.0, at_.distance_to(q) - 0.4) * float(C.rise_most) / float(C.tread_least) + float(C.slope) * 0.3 + float(C.bury) + 0.05:
+		return {}
+	var r := RampJoin.find(at_, -to, y, U[0],
+		func(p: Vector2) -> float: return y - 0.05 if Geometry2D.is_point_in_polygon(p, poly) else PlotField.height_raw(p.x, p.y),   # (the land is cut away under the paving)
+		func(p: Vector2) -> bool: return (U[1] as Array).any(func(b): return Geometry2D.is_point_in_polygon(p, b[2])), half, at_.distance_to(e[1]))
+	if not r.is_empty():
+		r["quay"] = true
+		r["gap"] = half / cos(by)
+		r["on"] = start + at_.distance_to(e[1])                    # so many metres of it lie on the paving
+	return r
+
+
+## The steps of its ways to a lane that stand on the paving, as shapes in the way of whoever walks about there.
+func _on_paving(s: Dictionary) -> Array:
+	var out := []
+	for e in doors(s):
+		if float(e[2].on) > float(e[2].steps_from) + 0.2:
+			out.append(RampJoin.shape(e[2], RampJoin.half_of(e[2]) + 0.1, float(e[2].steps_from), float(e[2].on) + 0.4))
+	return out
 
 
 ## Where that way leaves the quay: [[place, half width], ...]
@@ -622,23 +715,28 @@ func doors(s: Dictionary) -> Array:
 	var J := f.ramp_joins()
 	for at_ in J:
 		if not J[at_].is_empty() and J[at_].has("quay") and Quay.away(s.poly, at_) < 0.1:
-			out.append([at_, float(J[at_].half) + 0.1, J[at_]])
+			out.append([at_, float(J[at_].gap) + 0.1, J[at_]])
 	return out
 
 
-func _find_ways(s: Dictionary) -> Array:
+## The piazzas and lanes that touch it: {name: {"of" (the piazza), "at": [[middle of the edge piece, way out, height there, the spot
+## to walk from, the piece's number], ...]}}
+func _touch(s: Dictionary) -> Dictionary:
 	var W: Dictionary = Quay.cfg.walk
-	var y := float(s.y_deck)
-	var poly := QuayStone.outward(PackedVector2Array(s.poly))
-	var ring := QuayStone.fine(poly, 0.5)
+	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 0.5)
 	var n := ring.size()
 	var outs := PackedVector2Array()
 	for i in n:
 		var t := (ring[(i + 1) % n] - ring[i]).normalized()
 		outs.append(Vector2(t.y, -t.x))
-	var out := []
-	var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
-	# piazzas and lanes that touch it: [middle of the edge piece, way out, height there, the spot to walk from]
+	var reach := f.plots.half_w + float(Quay.cfg.lane_keep) + float(W.near)
+	var close := []                                            # the pieces of each lane that are near enough to touch it at all
+	for L in f.plots.lines:
+		var some := []
+		for k in L.pts.size() - 1:
+			if (L.pts[k] as Vector2).distance_to(s.at) < float(s.far) + reach + 3.0 + (L.pts[k] as Vector2).distance_to(L.pts[k + 1]):
+				some.append(k)
+		close.append(some)
 	var touch := {}
 	for i in n:
 		var p := (ring[i] + ring[(i + 1) % n]) * 0.5
@@ -655,34 +753,62 @@ func _find_ways(s: Dictionary) -> Array:
 			continue
 		for li in f.plots.lines.size():
 			var L: PackedVector2Array = f.plots.lines[li].pts
-			for k in L.size() - 1:
-				var q := Geometry2D.get_closest_point_to_segment(p, L[k], L[k + 1])
-				if q.distance_to(p) > f.plots.half_w + float(Quay.cfg.lane_keep) + float(W.near) or outs[i].dot(q - p) < 0.0:
+			var best := []                                          # (D3: its nearest spot, not the first of it within reach: that lies higher or lower on a sloping lane)
+			var bd := reach
+			for k: int in close[li]:
+				if p.distance_squared_to(L[k]) > 25.0 + reach * reach and p.distance_to(L[k]) > reach + L[k].distance_to(L[k + 1]):
 					continue
+				var q := Geometry2D.get_closest_point_to_segment(p, L[k], L[k + 1])
+				if q.distance_to(p) > bd or outs[i].dot(q - p) < 0.0:
+					continue
+				bd = q.distance_to(p)
 				var u := q.distance_to(L[k]) / maxf(0.01, L[k].distance_to(L[k + 1]))
-				var ly: float = lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y)
-				touch.get_or_add("l%d" % li, {"at": []}).at.append([p, outs[i], ly, q, i])
-				break
+				best = [p, outs[i], lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y), q, i]
+			if not best.is_empty():
+				touch.get_or_add("l%d" % li, {"at": []}).at.append(best)
+	return touch
+
+
+## The ways on to it from one of those: straight on where it is level, a piazza's own stairs, or a flight of steps.
+func _on_from(s: Dictionary, T: Dictionary, solid: Array) -> Array:
+	var W: Dictionary = Quay.cfg.walk
+	var y := float(s.y_deck)
+	var out := []
+	var level: Array = T.at.filter(func(c): return absf(float(c[2]) - y) <= float(W.level))
+	if not level.is_empty():
+		var last := Vector2.INF
+		for c in level:
+			if (c[0] as Vector2).distance_to(last) >= float(W.every) and _clear(c[0], c[1], 1.0, 0.5, solid):
+				last = c[0]
+				out.append({"kind": "level", "top": c[0], "in": -(c[1] as Vector2), "pts": [c[3], c[0], (c[0] as Vector2) - (c[1] as Vector2) * 0.9], "ys": [c[2], y, y]})
+		return out
+	var down := []
+	if T.has("of"):                                             # its own stairs may come down on the quay
+		down = f.pad_stairs(T.of).filter(func(st): return Quay.away(s.poly, st[0]) < 0.6)
+	for st in down:
+		var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
+		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y]})
+	if down.is_empty():
+		var w := _flight(s, T.at, solid)
+		if not w.is_empty():
+			out.append(w)
+	return out
+
+
+func _find_ways(s: Dictionary) -> Array:
+	var W: Dictionary = Quay.cfg.walk
+	var y := float(s.y_deck)
+	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 0.5)
+	var n := ring.size()
+	var outs := PackedVector2Array()
+	for i in n:
+		var t := (ring[(i + 1) % n] - ring[i]).normalized()
+		outs.append(Vector2(t.y, -t.x))
+	var out := []
+	var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
+	var touch := _touch(s)
 	for k in touch:
-		var T: Dictionary = touch[k]
-		var level: Array = T.at.filter(func(c): return absf(float(c[2]) - y) <= float(W.level))
-		if not level.is_empty():
-			var last := Vector2.INF
-			for c in level:
-				if (c[0] as Vector2).distance_to(last) >= float(W.every) and _clear(c[0], c[1], 1.0, 0.5, solid):
-					last = c[0]
-					out.append({"kind": "level", "top": c[0], "in": -(c[1] as Vector2), "pts": [c[3], c[0], (c[0] as Vector2) - (c[1] as Vector2) * 0.9], "ys": [c[2], y, y]})
-			continue
-		var down := []
-		if T.has("of"):                                          # its own stairs may come down on the quay
-			down = f.pad_stairs(T.of).filter(func(st): return Quay.away(s.poly, st[0]) < 0.6)
-		for st in down:
-			var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
-			out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y]})
-		if down.is_empty():
-			var w := _flight(s, T.at, solid)
-			if not w.is_empty():
-				out.append(w)
+		out.append_array(_on_from(s, touch[k], solid))
 	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
 		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
 			continue
@@ -698,7 +824,8 @@ func _find_ways(s: Dictionary) -> Array:
 				last = e[0]
 				out.append({"kind": "quay", "of": o, "top": e[0], "in": -(e[1] as Vector2), "pts": [(e[0] as Vector2) + (e[1] as Vector2) * 0.9, e[0], (e[0] as Vector2) - (e[1] as Vector2) * 0.9], "ys": [y, y, y]})
 	for e in doors(s):                                          # (walked as a lane of its own: _hh_lanes)
-		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [e[2].line[0], e[0]], "ys": [y, y]})
+		var a0: Vector2 = e[2].line[0]
+		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [a0, a0.move_toward(e[0], float(RampJoin.cfg().start))], "ys": [y, y]})
 	for o in f.services:                                        # what starts from it
 		if o.has("site") or not (str(o.kind) in ["dock", "pier", "slipway", "dockhouse"]) or Quay.away(s.poly, o.at) > 0.8:
 			continue
@@ -809,8 +936,9 @@ func _clear(p: Vector2, out: Vector2, long: float, half: float, solid: Array) ->
 	return not solid.any(func(b): return not Geometry2D.intersect_polygons(strip, PackedVector2Array(b)).is_empty())
 
 
-## The height of a quay's steps at a spot, or -INF beside them.
-func steps_y(p: Vector2) -> float:
+## The height people walk at on a quay's steps at a spot; beside them y (the height of the lane or ground there). D3: on a flight its own
+## height and not the higher of the two: by the end of a lane they walked on level over the top steps, and then dropped.
+func steps_y(p: Vector2, y := -INF) -> float:
 	for s in standing():
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
@@ -819,13 +947,14 @@ func steps_y(p: Vector2) -> float:
 				for e in doors(s):
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
-						return float(b[2]) + 0.05
+						return maxf(y, float(b[2]) + 0.05)
 			if str(w.kind) != "steps":
 				continue
 			var d := (p - (w.top as Vector2)).dot(w["in"])
 			if d > -0.4 and d < float(w.long) + 0.05 and absf((p - (w.top as Vector2)).dot((w["in"] as Vector2).orthogonal())) < float(w.half):
-				return lerpf(float(w.y), float(w.low), clampf(d / float(w.long), 0.0, 1.0))
-	return -INF
+				var on := lerpf(float(w.y), float(w.low), clampf(d / float(w.long), 0.0, 1.0))
+				return on if d > 0.0 else maxf(y, on)
+	return y
 
 
 ## The quay as open ground for households.gd (OpenGround.of).
@@ -836,6 +965,7 @@ func ground(s: Dictionary) -> Dictionary:
 			blocks.append(b)
 	for t in things(s):
 		blocks.append(t.poly)
+	blocks.append_array(_on_paving(s))
 	var spots := PackedVector2Array()
 	for o in f.services:
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
@@ -888,6 +1018,7 @@ func things(s: Dictionary) -> Array:
 			base.append(b)
 	for t in out:
 		base.append(t.poly)
+	base.append_array(_on_paving(s))
 	var places := []
 	for w in ws:
 		places.append([w.pts[-1], "way"])

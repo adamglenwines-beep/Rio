@@ -275,7 +275,7 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 			if of[i] < 0 or dirs[i].dot(straight_in) < 0.02:         # a side of it: what is inside is reached from its front
 				most = 0.0
 			dirs[i] = straight_in
-		var m := _reach(from[i], dirs[i], g0, deck, W, most, _wall(from[i], dirs[i], of[i], pts, bars))
+		var m := _reach(from[i], dirs[i], g0, deck, W, most, _wall(from[i], dirs[i], of[i], pts, bars), not (bars.is_empty() and round_.is_empty()))
 		if float(m[2]) > float(cfg.out_most) and is_inf(_to_land(from[i], land).x):
 			R.why = str(T.out) % int(cfg.out_most)
 			return R
@@ -334,7 +334,7 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 				best = c
 		poly = best
 	if not bars.is_empty() or not round_.is_empty():
-		poly = _slots_filled(poly, pts, deck, W)
+		poly = _tongues_off(_slots_filled(poly, pts, deck, W), pts)
 	if not bars.is_empty():
 		poly = _bare_ends_off(R, poly)
 		pts = R.pts
@@ -361,8 +361,10 @@ static func _to_side(n: Vector2, along: Vector2, end: int) -> float:
 
 ## How far the paving goes from a spot on the edge: [metres, was it stopped by rising ground, metres to the land (INF = it met none),
 ## what stopped it]. g0 = the ground at that spot; most = metres at most (0 = none from here); wall = metres to a line it may not
-## cross. Land it meets from out over the water is paved for on_land metres at least (D3).
-static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary, most: float, wall := INF) -> Array:
+## cross. Land it meets from out over the water is paved for on_land metres at least (D3). exact = it stops just where the ground has
+## risen too far (D3: a bent quay's rays lie close together, and the back edge would go in and out like a saw); else at the last look
+## before that, as a straight quay always has.
+static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary, most: float, wall := INF, exact := false) -> Array:
 	if most <= 0.0:
 		return [0.0, false, 0.0 if g0 >= 0.0 else INF, "edge"]
 	var rise := -1.0
@@ -393,7 +395,7 @@ static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary
 			shore = lerpf(was, m, before / (before - g)) if before < g else m
 			most = maxf(most, shore + float(cfg.on_land))
 		if g > deck + float(cfg.rise_stop) and rise < 0.0:
-			rise = was
+			rise = lerpf(was, m, clampf((deck + float(cfg.rise_stop) - before) / (g - before), 0.0, 1.0)) if exact and g > before else was
 		if g > deck + float(cfg.cut_most):
 			break
 		was = m
@@ -423,6 +425,29 @@ static func _slots_filled(poly: PackedVector2Array, pts: Array, deck: float, W: 
 		for f in Geometry2D.merge_polygons(poly, Geometry2D.offset_polygon(c, 0.02)[0]):
 			if not Geometry2D.is_polygon_clockwise(f) and size(f) > size(poly):
 				poly = f
+	return poly
+
+
+## D3: a thin tongue of a bent quay's paving that runs up into the land by itself is left off (one ray from its edge came as far as a
+## lane, those beside it were stopped by the ground before).
+static func _tongues_off(poly: PackedVector2Array, pts: Array) -> PackedVector2Array:
+	var half := float(cfg.slot) * 0.5
+	var thin := [poly]                                           # what no circle of the slot's width fits into
+	for body in Geometry2D.offset_polygon(poly, -half, Geometry2D.JOIN_MITER):
+		for wide in Geometry2D.offset_polygon(body, half + 0.01, Geometry2D.JOIN_MITER):
+			var left := []
+			for c in thin:
+				left.append_array(Geometry2D.clip_polygons(c, wide))
+			thin = left
+	for c: PackedVector2Array in thin:
+		if Geometry2D.is_polygon_clockwise(c) or size(c) < 0.3 or Array(c).any(func(q): return on_edge(q, pts, 0.1)):
+			continue                                                 # (a hole; the point of a corner; paving along the water)
+		var best := PackedVector2Array()
+		for r in Geometry2D.clip_polygons(poly, Geometry2D.offset_polygon(c, 0.02)[0]):
+			if not Geometry2D.is_polygon_clockwise(r) and size(r) > size(best):
+				best = r
+		if size(best) > size(poly) * 0.7:
+			poly = best
 	return poly
 
 
