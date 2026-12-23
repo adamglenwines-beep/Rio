@@ -821,7 +821,13 @@ func run(f: PlotField, days_most := -1) -> bool:
 		if step_i >= plan.size():
 			after += 1
 			if after > int(cfg.coin.days_after):
-				break
+				if (cfg.marks as Dictionary).keys().all(func(k): return marks.has(k)) or after > int(cfg.coin.days_after) + int(cfg.coin.days_more):
+					break
+				var post := TradePost.of(Towns.book(int(towns[0])))   # C1: something not reached yet: he plays on a little, and leaves the ship room for it
+				for g in cfg.coin.ship_less:
+					if post.export.has(g):
+						TradePost.toggle_export(post, str(g))
+						_say("he sells no more %s for now, so that the trading ship has room for the rest" % str(g))
 		elif day - last_done_day > int(cfg.stuck_days):
 			print("Fresh start: STUCK for %d days at step %d (%s): %s" % [int(cfg.stuck_days), step_i, str(plan[step_i].get("say", plan[step_i].do)), blocked + ("" if _no_ground == "" else "; plots: " + _no_ground)])
 			break
