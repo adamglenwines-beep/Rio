@@ -484,15 +484,15 @@ These change how the work is done, not what you see.
 
 ## Small faults found on the way
 
-This page only lists them. Nothing here is mended yet.
+This page only lists them. The five buttons and the help text of "Live fish" were mended in v1.353; the rest is as it was.
 
 | What | How I know |
 |---|---|
-| In a game that has just started, five buttons in Test tools say "off" while the thing is on: Real carrying, New time, Tiled roofs, Clear sea at Cala, Sea floor at Cala. One press then switches the thing off, and the button still says "off". After you load a save they are right. | Tried in the game |
+| In a game that has just started, five buttons in Test tools say "off" while the thing is on: Real carrying, New time, Tiled roofs, Clear sea at Cala, Sea floor at Cala. One press then switches the thing off, and the button still says "off". After you load a save they are right. **Mended in v1.353.** | Tried in the game |
 | "Cliff rocks" pressed twice brings the old rocks back on top of the new cliffs, until the cliffs are drawn again. | Tried in the game |
 | "New time" switches off a part of Real carrying and leaves the rest on. | Tried in the game |
 | "Stone walls: bumps" and "Stone walls: mix" do nothing while "Level 1 stone houses" is on. "Crooked" does nothing on the island. | Read in the code |
-| The help text of "Live fish" says that off is the game's rule. It is on. | Read in the code |
+| The help text of "Live fish" says that off is the game's rule. It is on. **Mended in v1.353.** | Read in the code |
 | The help text of "Piazza stonework" speaks only of a piazza's walls and kerb. The switch also reaches the piazza's floor, lanes, garden walls, breakwalls and boat ramps. | Lanes and garden walls tried in the game, the rest read in the code |
 | Work for nothing at every start: the first figures for people are loaded (1.2 MB) and never shown, and the old cliff rocks are placed and hidden. | Read in the code |
 | Work for nothing while you play: strips of paving inside a ring of lanes are worked out at every plan and not drawn. A box version of each building site is made and thrown away. The first plaster is worked out on every wall and painted over. | Read in the code |
