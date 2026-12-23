@@ -108,7 +108,7 @@ words in chunk D1.
   - Then mend the three known ones if it is simple: `piers_test` and `sea_lanes_test` pass and then crash while closing; `sea_sets_test`
     fails 2 of 4. If one is not simple, list it by name as known, so that the runner still shows it and still fails on any new one.
 
-- [ ] **A5 · The picture check looks at houses** (tools only)
+- [x] (tools only) **A5 · The picture check looks at houses** (tools only)
   - `--redrawcheck` compares lanes, yards, buildings, plants and ground, but not the houses. Add them: outline, height, trade colour,
     wealth, stone, roof and pieces.
   - It is very slow on a whole game. Make it quick enough to run on a late save before each release, or check a fair sample and say so.

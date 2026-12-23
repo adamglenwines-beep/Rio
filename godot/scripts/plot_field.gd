@@ -295,6 +295,7 @@ func _ready() -> void:
 ## picture of their own, so the game never stands still for all of them together. The town stays as it was until then.
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
+	_f2_no += 1
 	by_parts = by_parts and spread and _frames_up > 5
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
@@ -931,7 +932,7 @@ func _keep_watered(list: Array) -> Array:
 	for s in _hh_services():
 		svk.append([str(s.kind), s.at, s.get("y", 0.0), s.get("town", 0), s.get("edge_r", 0.0), s.get("rim", null)])
 	var wkey := hash([spots, held, _hh_lanes(), svk, Cisterns.cfg, WaterLine.cfg])
-	if wkey != _watered_key or _watered_eff.size() != spots.size() or OS.get_cmdline_user_args().has("--redrawcheck"):
+	if wkey != _watered_key or _watered_eff.size() != spots.size() or _f2_whole():
 		var fresh := water_efforts(spots, held)
 		if wkey == _watered_key and str(fresh) + str(water_by) != str(_watered_eff) + str(_watered_by):
 			f2_faults.append("water line differs")
@@ -17315,7 +17316,9 @@ func zd_can_rotate() -> bool:
 ## Each drawing step keeps a short record (a key) of everything it was last drawn from, and skips itself when that is
 ## the same. No single "did anything change?" test. The families' day and settling always run. Switch: Test tools,
 ## "Draw only what changed" (data/play.json f2_on; --noredrawskip). --redrawcheck: after each rebuild every step is
-## drawn again with nothing skipped and the results compared.
+## drawn again with nothing skipped and the results compared, and every house is held against what it should be now (houses_stale).
+## Drawing it all twice is slow, so --redrawcheck=20 does that at one rebuild in twenty; the houses are looked at every time.
+## Before a release: tools/run/redraw_check.sh, on a late save.
 static var f2_on := true
 static var _f2_read := false
 var _f2_keys := {}
@@ -17454,15 +17457,10 @@ func _f2_digest(n: Node) -> String:
 	var walk := func(self_fn: Callable, x: Node) -> void:
 		if x is MeshInstance3D and (x as MeshInstance3D).mesh != null:
 			var m: Mesh = (x as MeshInstance3D).mesh
-			for i in m.get_surface_count():
-				var a: Array = m.surface_get_arrays(i)
-				parts.append(var_to_bytes(a[Mesh.ARRAY_VERTEX]).hex_encode().md5_text() + str((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+			parts.append(m.resource_path if m.resource_path != "" else _f2_mesh(m))   # (a model from a file never changes)
 		if x is MultiMeshInstance3D and (x as MultiMeshInstance3D).multimesh != null:
 			var mm: MultiMesh = (x as MultiMeshInstance3D).multimesh
-			var t := PackedStringArray()
-			for i in mm.instance_count:
-				t.append(str(mm.get_instance_transform(i)))
-			parts.append("\n".join(t).md5_text())
+			parts.append("%d/%d/%d" % [mm.instance_count, mm.visible_instance_count, hash(mm.buffer)])   # (without a window Godot keeps no places: 0 here)
 		if x is Node3D and x != n:                             # (not its name: Godot renames a new node while the old one is still going)
 			parts.append(x.get_class() + str((x as Node3D).transform) + str((x as Node3D).visible) + x.scene_file_path)
 		for c in x.get_children():
@@ -17473,10 +17471,18 @@ func _f2_digest(n: Node) -> String:
 	return "\n".join(parts).md5_text()
 
 
+## A mesh made in code: its points, colours and picture places, as one number for each surface.
+func _f2_mesh(m: Mesh) -> String:
+	var out := ""
+	for i in m.get_surface_count():
+		var d := RenderingServer.mesh_get_surface(m.get_rid(), i)
+		out += "%d/%d/%d " % [int(d.get("vertex_count", 0)), hash(d.get("vertex_data", 0)), hash(d.get("attribute_data", 0))]
+	return out
+
+
 func _f2_outputs() -> Dictionary:
 	var gc := get_parent().get_node_or_null("GroundCover") if get_parent() else null
 	var out := {
-		"uphill": (str(yards) + str(cut) + str(dug) + str(plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {})]))).md5_text(),
 		"lanes": _f2_digest(lanes_mi),
 		"yards": _f2_digest(yards_mi) + _f2_digest(rows_mi) + _f2_digest(bases_mi),
 		"life": _f2_digest(life_mi) + _f2_digest(life_props),
@@ -17494,9 +17500,73 @@ func _f2_outputs() -> Dictionary:
 	return out
 
 
-## --redrawcheck: after a rebuild, draw every step again with nothing skipped and compare.
+static var _f2_every := -1               # --redrawcheck: how many rebuilds to one that is drawn again as a whole (0 = no check)
+var _f2_no := 0                          # rebuilds so far
+var f2_houses := 0                       # houses looked at by the check so far
+
+static func f2_every() -> int:
+	if _f2_every < 0:
+		_f2_every = 0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--redrawcheck"):
+				_f2_every = maxi(1, int(a.trim_prefix("--redrawcheck").trim_prefix("=")))
+	return _f2_every
+
+
+## Is this rebuild one that is drawn again as a whole?
+func _f2_whole() -> bool:
+	return f2_every() > 0 and _f2_no % f2_every() == 0
+
+
+## A5: every house, held against what it should be now. What a house is built from (house_spec) holds all of it that shows: outline, height,
+## wall colour, wealth, stone, roof, doors and other pieces. It was kept when the house was drawn (house_drawn), so nothing has to be built to
+## compare. Returns the faults in words.
+const SPEC_WORDS := {"footprint": "outline", "pos": "place", "rot": "place", "base_y": "place", "floors": "height", "eaves": "height", "wealth": "wealth",
+	"tint": "wall colour", "ground_tint": "wall colour", "trim": "trim", "shutter": "shutters", "stone_tint": "stone", "bare_tint": "stone", "mat_roof": "roof"}
+
+func houses_stale() -> Array:
+	var out := []
+	if not show_houses:
+		return out
+	var want := {}
+	for h in plots.houses:
+		want[h.key] = h
+	for key in house_nodes:
+		if not want.has(key):
+			out.append("a house that is gone still stands (%s)" % str(key).left(60))
+	for key in want:
+		var h: Dictionary = want[key]
+		f2_houses += 1
+		var at := "%d, %d" % [roundi(h.m.x), roundi(h.m.y)]
+		if not house_nodes.has(key):
+			out.append("the house at %s is not drawn" % at)
+			continue
+		if not (house_nodes[key] as Node3D).visible and _site_for(house_id(h)) == null:
+			out.append("the house at %s is hidden, with no building site" % at)
+		if h.has("cottage"):                                    # (a ready-made model: its label holds all that it is made of)
+			continue
+		var was: Dictionary = house_drawn[key].spec
+		var now := house_spec(h.duplicate(), key, int(house_drawn[key].avoid))
+		if str(was) != str(now):
+			var what := {}
+			for k in now:
+				if str(was.get(k)) != str(now[k]):
+					what[SPEC_WORDS.get(k, "pieces")] = true
+			for k in was:
+				if not now.has(k):
+					what[SPEC_WORDS.get(k, "pieces")] = true
+			out.append("the house at %s (%s) shows an old %s" % [at, str(h.use), ", ".join(what.keys())])
+	return out
+
+
+## --redrawcheck: after a rebuild, look at the houses, then draw every step again with nothing skipped and compare.
 func _f2_check() -> void:
-	if _f2_checking or not OS.get_cmdline_user_args().has("--redrawcheck"):
+	if _f2_checking or f2_every() == 0:
+		return
+	for t in houses_stale():
+		f2_faults.append(t)
+		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
+	if not _f2_whole():
 		return
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	_f2_checking = true
