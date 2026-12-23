@@ -1179,6 +1179,39 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.348 · Half-drawn things go away
+- **A half-drawn breakwall goes away when another tool is picked** (E1), or a card of the Build menu, the same card again too. Before, it was back
+  on the water when the breakwall was picked again, and the next click added a corner to it.
+- **The same for everything else that is drawn or placed in steps.** A pier begun and left was built, and paid for, by the first click on coming
+  back; a piazzetta too. The question "a new town or a second well?" stayed on the screen. The outline of the last building stayed at its old spot
+  when another building's card was picked. And one click could give approved plots up, because the warning from before the other tool still counted.
+- **Backspace on a breakwall** now also takes away the pale mark of calmer water that belonged to the stretch taken back.
+- One list: `drop_half_done()` in `scripts/plot_field.gd`, called by `set_tool()`. A new tool that is drawn in steps adds its points there. A lane,
+  a quay and a drawn plot shape were dropped before too, and still are (Undo brings the plot shape back). How a building is turned (R, T) is kept.
+- Checked: `tests/qa/half_drawn.gd` does it all with the real mouse and keys: 32 of 32 right, 11 of 31 on v1.339. A breakwall, a pier and a
+  piazzetta drawn to the end are still built. New rule test `tests/half_drawn_test.gd`.
+- Picture: `docs/progress/plots-checks-cliffs/e1-half-drawn-breakwall.jpg`.
+
+## v1.347 · Row ends take in the scraps
+Part B of the plots, checks and cliffs run: how houses fit together. This is its first step (B1): Adam's answers 2, 3 and 6 of the layout review.
+
+- **The last house of a row takes in the triangle or scrap beside it.** It gets four plain walls, or five where four would leave much ground out.
+- **Where that would make it too wide, or much larger than the house beside it, the last two share the ground**, cut square to the lane.
+- **Small gaps in the middle of a straight row close.**
+- It works in drawn shapes and in Suggest plots.
+- **Only planned houses change. Approved and built ones never do.** A test approves every second house of a shape, draws the ground round them
+  again and lays a lane beside them: none of 310 moved (`tests/qa/keeps.gd`).
+- No two planned houses overlap any more: an added piece or a house on a leftover is now cut back to its neighbours' walls.
+- Where the lane is steep, a longer front would climb more than the 1.30 m a front may. There the scrap stays, as before.
+- Over 96 made-up layouts on Capraia: added scraps 107 -> 76, houses 1,539 -> 1,542, plots under 24 m² 267 -> 254, overlaps 6 -> 0. Ticking a
+  shape takes as long as before.
+- **Switch:** Test tools "Tidier rows", or the start flag `--oldrows`. It holds for the whole of Part B. Shapes not approved yet are planned
+  again at once. Each step also has its own on/off line in `data/plots.json` -> `rows`.
+- Code: `scripts/plot_rows.gd` (new), called by `Plots.generate()`. Numbers: `data/plots.json` -> `rows`.
+- For whoever works on it: `tests/qa/rows.gd` plans the review's places by name with the old and the new rows, `tests/qa/layouts.gd --both` does
+  that for made-up ones, `tools/run/draw_plans.py` draws the plans, `tests/qa/rows_shot.gd` takes the pictures in the game.
+- Picture: `docs/progress/plots-checks-cliffs/b1-row-ends.jpg`.
+
 ## v1.346 · Small things in the Plots tool
 **Small things in the Plots tool (A9).**
 

@@ -518,6 +518,9 @@ func generate() -> void:
 		_stretch_backs()
 	if (planning or not fill_for.is_empty()) and fill_on and cfg.has("fill"):
 		_fill_pockets()
+	for h in houses:                                          # (notes for the rows only: not to be kept with the plots)
+		h.erase("own")
+		h.erase("lined")
 	strips = wedges.duplicate()
 	_faces()
 	if yards_on:
@@ -2267,6 +2270,8 @@ static func _without(ground: PackedVector2Array, cut: PackedVector2Array) -> Arr
 
 func _pocket_part(poly: Array, first_new: int) -> void:
 	var F: Dictionary = cfg.fill
+	if PlotRows.fills(self):
+		poly = PlotRows.clear(self, poly)                     # (v1.347: off every house round it, not only the stored ones)
 	# R1 (v1.173): a pocket's outline is traced and then smoothed, so it can lap over a neighbour; it is
 	# cut back to keep clear of every stored plot (the biggest piece left is used)
 	var bb := Rect2(poly[0], Vector2.ZERO)
@@ -2371,12 +2376,16 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var least := float(F.plot_area) if not PlotRows.in_ring(self, c) else minf(float(F.plot_area), float(cfg.rows.loops.own_area))   # (B5)
 	if fill_for.is_empty() and lane_best >= float(F.plot_front) and area >= least and fat >= float(F.plot_fat):
 		kind = "infill"
-		if PlotRows.fills(self):                              # (v1.347: with no spike: nowhere thinner than a back wall may be)
-			var trim := PlotRows.no_spikes(poly, float(cfg.house.back_min) * 0.5)
-			if trim.size() >= 3 and _area(trim) < area - 0.5:
+		if PlotRows.fills(self):                              # (v1.347: with no spike: nowhere thinner than a back wall may be, or than half of one)
+			for part in [0.5, 0.25]:
+				var trim := PlotRows.no_spikes(poly, float(cfg.house.back_min) * part)
+				if trim.size() < 3 or _area(trim) >= area - 0.5:
+					break
 				if _area(trim) >= least:
 					_pocket_part(trim, first_new)
-				return
+					return
+				if part < 0.5:
+					return
 	elif owner >= 0 and sh >= float(F.annex_shared) and area >= float(F.annex_area) and fat >= float(F.annex_fat) \
 			and fronts.get(owner, 0.0) < sh * 0.5 and (lane_len > 0.3 or area < float(F.yard_area)):
 		kind = "annex"

@@ -115,6 +115,7 @@ var _click_pos := Vector2.ZERO
 var view_btn: Button
 var fill_btn: Button
 var slope_btn: Button
+var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var uses_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
@@ -8275,6 +8276,7 @@ func wall_undo() -> bool:
 		return false
 	wall_pts.pop_back()
 	wall_why = wall_check(wall_pts) if wall_pts.size() >= 2 else ""
+	_wall_tint_make()                                         # E1: the calmer water is that of the wall as it is now
 	_draw_preview()
 	_status()
 	return true
@@ -15366,12 +15368,35 @@ func cancel_path() -> void:
 	_status()
 
 
+## E1: whatever is half drawn or half placed goes when a tool or a card of the Build menu is picked, the same one again too: a lane, a
+## quay, a breakwall, a pier, a piazzetta, the question about a second well, the outline of the building to be placed, the stretch asked
+## for with Suggest plots, the corner being pulled with Change plots, and the leave a first click asked to build on approved plots.
+## A new tool that is drawn in steps adds itself here.
+func drop_half_done() -> void:
+	drawing = []
+	quays().drop()                                            # Q1
+	wall_pts = []
+	wall_tint = []
+	wall_why = ""
+	pier_pts = []
+	pier_keep = false
+	pz_pts = []
+	pz_keep = false
+	ask_from = null
+	ask_preview = {}
+	edit_drag = -1
+	edit_ghost = []
+	edit_last_ok = []
+	edit_ghost_why = ""
+	_ghost = {}
+	_take_warn = {}
+	_close_second()                                           # B4
+
+
 func set_tool(t: String) -> void:
 	if tool == "edit" and t != "edit":                        # plan G1: the pick and the undo steps last while the tool is open
 		PlotEdit.clear_pick()
 		PlotEdit.undo = []
-		edit_drag = -1
-		edit_ghost = []
 	if _paint_dragging or _paint_pending:                     # F1: the tool changed in the middle of an approve drag
 		paint_flush()
 	if tool == "zone" and t != "zone":                        # plot drawing: a shape half drawn is dropped (Undo brings it back)
@@ -15381,13 +15406,12 @@ func set_tool(t: String) -> void:
 		zd_drag = -1
 		zd_hover = {}
 		_zd_cursor(false)
+	drop_half_done()                                          # E1
 	tool = t
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	drawing = []
-	quays().drop()                                            # Q1: a quay half drawn is not kept for later
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
@@ -15841,6 +15865,11 @@ func _ui() -> void:
 	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
 		Plots.fill_on = not Plots.fill_on
 		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
+		refresh())
+	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close (data/plots.json -> rows, with one on/off line for each part). Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
+		PlotRows.off = not PlotRows.off
+		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
+		zd_plan_again()
 		refresh())
 	if hill:
 		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
@@ -16581,6 +16610,16 @@ func zd_plan(ids: Array) -> String:
 	if n > 0:
 		return PlotDraw.say("planned") % PlotDraw.houses_n(n)
 	return PlotDraw.say("none") % (str(whys[0]) if not whys.is_empty() else PlotDraw.say("no_room"))
+
+
+## v1.347: Test tools "Tidier rows" was switched: the shapes that are ticked but not approved get their houses afresh.
+func zd_plan_again() -> void:
+	var open := PlotDraw.zones.keys().filter(func(zid): return not bool(PlotDraw.zones[zid].get("locked", false)))
+	for zid in open:
+		PlotDraw.zones[zid].wedges = []
+	if not open.is_empty():
+		zd_plan(open)
+		_zd_changed()
 
 
 ## The sides a zone's houses can face: first every road it touches (houses at a corner face both), then each

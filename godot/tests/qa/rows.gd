@@ -10,7 +10,7 @@ func _list(_n: int, _kinds: Array, _rng: RandomNumberGenerator) -> Array:
 	var out := []
 	for k in PLACES:
 		var p: Dictionary = PLACES[k]
-		out.append({"name": k, "kind": p.get("kind", "named"), "lanes": p.lanes, "shape": p.shape, "closed": p.get("closed", [])})
+		out.append({"name": k, "kind": "named"}.merged(p))
 	for across in [12.0, 14.0, 15.0, 18.0, 24.0]:               # loops, by the ground inside the lanes, each with its road
 		var r: float = across * 0.5 + 1.5
 		var c := Vector2(76, -34)
@@ -32,6 +32,10 @@ const PLACES := {
 	# review 3: a row that ends against another at nearly a right angle
 	"rowend": {"lanes": [[Vector2(58, -46), Vector2(76, -47), Vector2(96, -46)], [Vector2(74, -46), Vector2(77, -30), Vector2(79, -10)]],
 		"shape": [Vector2(58, -45), Vector2(94, -45), Vector2(93, -34), Vector2(90, -14), Vector2(66, -14), Vector2(58, -34)]},
+	# review 4: a small loop, half round, against the shore road
+	"smallloop": {"lanes": [[Vector2(95.2, -46), Vector2(94.0, -26), Vector2(92.6, -4), Vector2(92.0, 10)],
+		[Vector2(94.5, -34), Vector2(88, -35), Vector2(81.5, -32.5), Vector2(77.6, -27.5), Vector2(77, -22), Vector2(79.6, -17), Vector2(85, -13.6), Vector2(93.2, -13)]],
+		"shape": [Vector2(94, -33), Vector2(88, -34), Vector2(82, -31.5), Vector2(78.6, -27), Vector2(78, -22), Vector2(80.4, -17.8), Vector2(85.4, -14.6), Vector2(93, -14)]},
 	# review 5: two lanes that come together slowly
 	"converge": {"lanes": [[Vector2(94, -50), Vector2(92.5, -30), Vector2(91, -4)], [Vector2(74, -50), Vector2(82, -28), Vector2(90.4, -5)]],
 		"shape": [Vector2(76, -50), Vector2(94, -50), Vector2(92, -30), Vector2(91, -6), Vector2(84, -24)]},

@@ -116,6 +116,18 @@ static func carve(P: Plots, want: Array, keep: Array, skip: Dictionary) -> Array
 	return want
 
 
+## A leftover's outline, straightened, can lap over a wall beside it: cut back along that wall.
+static func clear(P: Plots, poly: Array) -> Array:
+	var core := []
+	for bit in Geometry2D.offset_polygon(PackedVector2Array(poly), -0.45, Geometry2D.JOIN_MITER):
+		if core.is_empty() or Plots._area(Array(bit)) > Plots._area(core):
+			core = Array(bit)
+	if core.size() < 3:
+		return poly                                           # (a strip under a metre wide: paving, or nothing)
+	var got := carve(P, poly, core, {})
+	return got if got.size() >= 3 else poly
+
+
 ## Fewer corners: the ones that matter least go, one by one, until there are `most` or fewer and no wall is shorter than `wall`. The front (the
 ## first two corners) stays, and so does all of `keep` but `slack` metres. [] if that cannot be done.
 static func plainer(poly: Array, keep: Array, most: int, wall: float, slack := 0.25) -> Array:
@@ -273,24 +285,24 @@ static func climb(P: Plots, a: Vector2, b: Vector2) -> float:
 ## planned? `was`: how much its front climbed before (a front that climbs no more than that is all right).
 static func good(P: Plots, poly: Array, was: float, most: int) -> bool:
 	if poly.size() < 4 or poly.size() > most or Plots._min_corner(poly) < num(P, "corner_min"):
-		note("corners: %d, sharpest %.0f" % [poly.size(), Plots._min_corner(poly) if poly.size() > 2 else 0.0])
+		if say: note("corners: %d, sharpest %.0f" % [poly.size(), Plots._min_corner(poly) if poly.size() > 2 else 0.0])
 		return false
 	var w := (poly[0] as Vector2).distance_to(poly[1])
 	if w > float(P.cfg.house.width_max) + 0.01 or w < float(P.cfg.house.width_min) - 0.01 or Plots._area(poly) > num(P, "area_max"):
-		note("size: %.1f wide, %.0f m2" % [w, Plots._area(poly)])
+		if say: note("size: %.1f wide, %.0f m2" % [w, Plots._area(poly)])
 		return false
 	if climb(P, poly[0], poly[1]) > maxf(float(P.cfg.slope.front_rise), was) + 0.02:
-		note("climbs %.2f" % climb(P, poly[0], poly[1]))
+		if say: note("climbs %.2f" % climb(P, poly[0], poly[1]))
 		return false
 	if P.zone_only and not P.in_zones(poly):
-		note("outside the shape: %s" % str(poly))
+		if say: note("outside the shape: %s" % str(poly))
 		return false
 	return true
 
 
 static func apply(P: Plots, j: int, poly: Array) -> void:
 	var h: Dictionary = P.houses[j]
-	note("%d: %.0f m2 becomes %.0f" % [j, Plots._area(h.poly), Plots._area(poly)])
+	if say: note("%d: %.0f m2 becomes %.0f" % [j, Plots._area(h.poly), Plots._area(poly)])
 	if str(h.kind) != "wedge":
 		h.s0 = float(h.s0) - ((h.a as Vector2) - poly[0]).dot(h.dir)
 		h.s1 = float(h.s1) + ((poly[1] as Vector2) - h.b).dot(h.dir)
@@ -303,7 +315,6 @@ static func apply(P: Plots, j: int, poly: Array) -> void:
 		h.na = ((poly[-1] as Vector2) - h.a).normalized()
 		h.nb = ((poly[2] as Vector2) - h.b).normalized()
 	P._set_shape(h, poly)
-	h["tidied"] = true
 
 
 ## The planned row house that begins where house j's side wall stands, on the same side of the same lane (at_b: beyond its second front corner,
@@ -454,6 +465,7 @@ static func own_house(P: Plots, poly: Array) -> bool:
 	if area < float(F.plot_area) and not (area >= float(P.cfg.rows.loops.own_area) and in_ring(P, Plots._centre(poly))):
 		return false
 	var A := around(P, poly)
+	if say: note("own house? %.1f m2 at %.1f, %.1f: front %.1f, fat %.2f, open %.1f of %.1f, %d corners" % [area, Plots._centre(poly).x, Plots._centre(poly).y, A.front, 2.0 * area / float(A.round), A.open, A.round, poly.size()])
 	return float(A.front) >= float(F.plot_front) and 2.0 * area / float(A.round) >= float(F.plot_fat) and float(A.open) < float(A.round) * 0.4
 
 
@@ -531,7 +543,7 @@ static func fitted(P: Plots, room: Array, keep: Array, was: float) -> Array:
 static func take_in(P: Plots, poly: Array) -> bool:
 	var area := Plots._area(poly)
 	var A := around(P, poly)
-	note("leftover %.1f m2 at %.1f, %.1f: lane %.1f, open %.1f of %.1f, beside %s" % [area, Plots._centre(poly).x, Plots._centre(poly).y, A.lane, A.open, A.round, str(A.walls)])
+	if say: note("leftover %.1f m2 at %.1f, %.1f: lane %.1f, open %.1f of %.1f, beside %s" % [area, Plots._centre(poly).x, Plots._centre(poly).y, A.lane, A.open, A.round, str(A.walls)])
 	if float(A.open) > float(A.round) * 0.4:
 		return false                                          # mostly open land after all
 	if float(A.lane) < 0.3 and area >= float(P.cfg.fill.yard_area):
@@ -594,7 +606,7 @@ static func better(P: Plots, best: Dictionary, set_: Dictionary, poly: Array, ar
 		if str(P.houses[j].kind) != "wedge":
 			front += (set_[j][0] as Vector2).distance_to(set_[j][1]) - float(P.houses[j].w)
 			corners += maxi(0, set_[j].size() - maxi(4, (P.houses[j].poly as Array).size()))
-	note("%s: covers %.1f, %.1f more in all, fronts %.1f longer, %d corners too many" % [str(set_.keys()), covered, more, front, corners])
+	if say: note("%s: covers %.1f, %.1f more in all, fronts %.1f longer, %d corners too many" % [str(set_.keys()), covered, more, front, corners])
 	if covered < area * num(P, "cover") or more < minf(area * 0.4, 2.5):
 		return best
 	var worth := covered + clampf(front, 0.0, 3.0) - 1.0 * (set_.size() - 1) - 1.0 * corners - less
@@ -652,14 +664,14 @@ static func ring_with(P: Plots, j: int, poly: Array) -> Array:
 	var keep: Array = h.poly
 	var room := carve(P, hull(keep + poly), keep, {j: true})
 	if room.size() < 4:
-		note("%d: no ground free" % j)
+		if say: note("%d: no ground free" % j)
 		return []
 	room = from_front(room, keep[0], keep[1])
 	if room.is_empty() or (room[0] as Vector2).distance_to(keep[0]) > 0.3 or (room[1] as Vector2).distance_to(keep[1]) > 0.3:
-		note("%d: its front would move" % j)
+		if say: note("%d: its front would move" % j)
 		return []
 	room = plainer(room, keep, int(P.cfg.rows.loops.corners), num(P, "wall_min"), 0.4)
-	note("%d in the ring: %d corners, %.0f m2, sharpest %.0f" % [j, room.size(), Plots._area(room) if room.size() > 2 else 0.0, Plots._min_corner(room) if room.size() > 2 else 0.0])
+	if say: note("%d in the ring: %d corners, %.0f m2, sharpest %.0f" % [j, room.size(), Plots._area(room) if room.size() > 2 else 0.0, Plots._min_corner(room) if room.size() > 2 else 0.0])
 	if room.size() < 4 or Plots._area(room) > num(P, "area_max") or Plots._min_corner(room) < num(P, "corner_min") or P.zone_only and not P.in_zones(room):
 		return []
 	return room
@@ -812,11 +824,17 @@ static func deep(P: Plots, pi: int, f: Vector2, u: Vector2, far: float) -> float
 	var own := P.path_bit(pi)
 	var t := 0.15
 	while t < far:
-		var on_it := P.lane_at(f + u * t)
-		if (on_it & ~own) != 0 or on_it != 0 and t > 1.0:       # (its own edge is marked too, a little way in)
+		if _lane_behind(P, f + u * t, own, t):
+			while t > 0.2 and _lane_behind(P, f + u * (t - 0.15), own, t - 0.15):
+				t -= 0.15
 			return maxf(t - 0.1, 0.0)
-		t += 0.15
+		t += 0.6                                               # (a lane is 3 m wide: none is stepped over)
 	return far
+
+
+static func _lane_behind(P: Plots, at: Vector2, own: int, t: float) -> bool:
+	var on_it := P.lane_at(at)
+	return (on_it & ~own) != 0 or on_it != 0 and t > 1.0        # (its own edge is marked too, a little way in)
 
 
 ## B3: where the ground between two lanes narrows to a point too fine for a corner house, the row ends with one last house about as wide as its
@@ -852,10 +870,10 @@ static func narrow_ends(P: Plots) -> void:
 					if d < 0.5:
 						point = s
 						break
-				s += 0.25 * way
+				s += way * (clampf((d - least) * 0.5, 0.25, 1.5) if thin < 0.0 else 0.25)
 			if point < 0.0 and thin >= 0.0 and before < 1.3 and (s < 0.0 or s > float(E.all)):
 				point = clampf(s, 0.0, float(E.all))          # (the lane stops just before the other)
-			note("row end at %.1f, %.1f: thin at %.1f, point at %.1f of %.1f" % [last.c.x, last.c.y, thin, point, E.all])
+			if say: note("row end at %.1f, %.1f: thin at %.1f, point at %.1f of %.1f" % [last.c.x, last.c.y, thin, point, E.all])
 			if thin < 0.0 or point < 0.0 or absf(point - thin) < float(R.slow) * least:
 				continue                                      # (a sharper corner than that has a corner house, or is no point at all)
 			_last_houses(P, row, E, way, thin, point, R)
@@ -912,7 +930,7 @@ static func _lay_last(P: Plots, row: Array, E: Dictionary, way: int, point: floa
 		var y: Array = walls[i + 1] if way > 0 else walls[i]
 		var poly := [x[0], y[0], y[2], x[2]]
 		if Plots._min_corner(poly) < num(P, "corner_min") or Plots._area(poly) < 14.0 or P.zone_only and not P.in_zones(poly) or climb(P, x[0], y[0]) > float(P.cfg.slope.front_rise) + 0.02:
-			note("no good last house: sharpest %.0f, %.0f m2, climbs %.2f, %s" % [Plots._min_corner(poly), Plots._area(poly), climb(P, x[0], y[0]), str(poly)])
+			if say: note("no good last house: sharpest %.0f, %.0f m2, climbs %.2f, %s" % [Plots._min_corner(poly), Plots._area(poly), climb(P, x[0], y[0]), str(poly)])
 			return false
 		new_ones.append([poly, x, y])
 		all.append_array(poly)
@@ -930,12 +948,12 @@ static func _lay_last(P: Plots, row: Array, E: Dictionary, way: int, point: floa
 			if not Plots._overlap(ground, _smaller(h.poly, 0.15)):
 				continue
 			if not may(h):
-				note("something stands in the point that stays")
+				if say: note("something stands in the point that stays")
 				return false
 		out.append(i)
 		if mine:
 			reuse.append(h)
-	note("point at %.1f, %.1f: %d houses become %d of %.1f m" % [tip.x, tip.y, out.size(), new_ones.size(), float(best.w)])
+	if say: note("point at %.1f, %.1f: %d houses become %d of %.1f m" % [tip.x, tip.y, out.size(), new_ones.size(), float(best.w)])
 	for i in new_ones.size():
 		var x: Array = new_ones[i][1]
 		var y: Array = new_ones[i][2]
@@ -956,7 +974,6 @@ static func _lay_last(P: Plots, row: Array, E: Dictionary, way: int, point: floa
 		if i >= reuse.size():
 			h.seed = hash([roundi(h.a.x * 2.0), roundi(h.a.y * 2.0)]) % 100000
 		P._set_shape(h, new_ones[i][0])
-		h["tidied"] = true
 		P.houses.append(h)
 	for i in out:
 		P.houses[i]["gone"] = true
@@ -1224,7 +1241,7 @@ static func _corners(P: Plots, runs: Array, R: Dictionary) -> void:
 			var by: Vector2 = y.back
 			var det := bx.cross(by)
 			var meet := Vector2(float(x.d) * by.y - float(y.d) * bx.y, float(y.d) * bx.x - float(x.d) * by.x) / det
-			note("junction at %.1f, %.1f: %.0f degrees, lines meet %.1f m back" % [at.x, at.y, inside, meet.length()])
+			if say: note("junction at %.1f, %.1f: %.0f degrees, lines meet %.1f m back" % [at.x, at.y, inside, meet.length()])
 			var u := meet.normalized()
 			if rad_to_deg(absf(u.angle_to(-(x.t as Vector2)))) < 42.0 or rad_to_deg(absf(u.angle_to(-(y.t as Vector2)))) < 42.0:
 				continue

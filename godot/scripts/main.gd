@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.346 · Small things in the Plots tool"
+const VERSION := "v1.348 · Half-drawn things go away"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1992,6 +1992,8 @@ func _ready() -> void:
 			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			_backlane_test(arg == "--backlaneonly")
+		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
+			PlotRows.off = true
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled

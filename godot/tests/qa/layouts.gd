@@ -4,7 +4,7 @@ extends "res://tests/qa/stories.gd"
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/layouts.gd
 ## Flags: --layouts=216  --ways (each layout also with every lane drawn from its other end, and with the lanes drawn in the other order)
 ##        --kinds=loop,bend (only these)  --each (a line for every layout)  --seed=1  --only=12,40 (only these numbers)
-##        --both (B6: each layout with the old rows and with "Tidier rows", taking turns)
+##        --both (B6: each layout with the old rows and with "Tidier rows", taking turns)  --steps=ends,corners (only these steps of them on)
 ##        --plans=<file.json> (every plan written down; tools/run/draw_plans.py draws them, old beside new)
 
 const KINDS := ["bend", "spur", "tee", "sharp", "cross", "converge", "loop", "free", "pair", "loop_end", "grid", "wave"]
@@ -22,6 +22,7 @@ func run(main) -> void:
 	var ways: Array = ["as drawn", "other end", "other order"] if QA.has("ways") else (["old rows", "tidier rows"] if QA.has("both") else ["as drawn"])
 	var only: Array = Array(QA.arg("only").split(",")) if QA.arg("only") != "" else []
 	var plans := []                                            # for --plans
+	QA.row_steps(f.plots)
 	f.new_game()
 	f.finish_steps()
 	f.after_refresh = Callable()                              # (plants and trees are not looked at here, and take most of the time)
