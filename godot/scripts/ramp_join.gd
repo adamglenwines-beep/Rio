@@ -140,6 +140,16 @@ static func beside(r: Dictionary, p: Vector2) -> Array:
 	return best
 
 
+## G1: the height somebody stands at there (b = what beside() said): where the way is steps, that of the tread, as it is drawn.
+static func tread_y(r: Dictionary, b: Array) -> float:
+	var n := int(r.get("steps", 0))
+	var from := float(r.get("steps_from", 0.0))
+	var run := float(r.get("steps_to", 0.0)) - from
+	if n < 1 or run <= 0.0 or b[0] <= from or b[0] >= from + run:
+		return b[2]
+	return float(r.y0) + (float(r.y2) - float(r.y0)) * (floorf((b[0] - from) / run * n) + 0.5) / n
+
+
 ## The way's own paving as one shape, from its start to its end (D3: or from so many metres along it to so many).
 static func shape(r: Dictionary, half: float, from := 0.0, to := INF) -> PackedVector2Array:
 	var line: PackedVector2Array = r.line
