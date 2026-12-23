@@ -6,8 +6,17 @@ extends CartLoads
 ## shape for all of them. The arms are bent to hold it in shaders/people.gdshader, from kit/people/holds.res
 ## (tools/bake_holds.gd): the chest's movement carries the arms and the load, so the load stays in the hands at every step.
 
+## The pictures of the pieces that are made in code (the others are PropKit's models).
+const OWN_FILES := {
+	"bucket": ["res://kit/props/dockhouse/dockhouse_DockTimber_c.jpg"],
+	"pole": ["res://kit/props/dockhouse/dockhouse_DockBark_c.jpg"],
+	"open_sack": ["res://kit/props/resources/sack_pile_SackPlain_c.jpg", "res://kit/props/resources/sack_pile_SackPlain_n.jpg"],
+}
+
 static var hand_cfg := {}
 
+var wait := true                       # false (as the game has it): a load's files are read in the background the first time it is wanted, and the
+                                       # hands stay empty for that moment, so that the game does not stop for it. true: read at once (tests, pictures)
 var holds := {}                        # holds.res: "holds" (their order), and for man and woman "chest", "points", "tall", "frames", "far"
 var _here := {}                        # good -> how many -> {"way", "hold": its number, "parts": [[MultiMesh, Transform3D], ...], "box": Transform3D, "side", "top"}
 var _spots := {}                       # who -> hold -> where a load goes in each moment of the walk, then standing still: [Transform3D x 17]
@@ -15,6 +24,7 @@ var _looks := {}                       # "man 3 far" -> the figure's material in
 var _boxes: Array = []                 # the simple shapes this frame: Transform3D, its load (of _here), Transform3D, ...
 var _shades: Array = []                # near ones: only their shadow
 var _simple: Array = []                # [MultiMeshInstance3D seen, MultiMeshInstance3D shadow only]
+var _files := {}                       # the files read so far: path -> what is in it
 var _room := 0                         # how much one person could carry when _here was worked out (Real carrying changes it)
 
 
@@ -121,6 +131,8 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 		_here[good] = by_n
 	var H = by_n.get(n)
 	if H == null:
+		if not wait and bool(hand_cfg.on) and not _read(good):
+			return 0
 		H = _worked_out(good, level(n, int(Movers.cfg.per_trip.people), good))
 		by_n[n] = H
 	if H.hold == 0:
@@ -138,6 +150,27 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 	_shades.append(at * (H.box as Transform3D))
 	_shades.append(H)
 	return H.hold
+
+
+## Are the files of this load there? If not they are read in the background, and it is asked again in the next frame.
+func _read(good: String) -> bool:
+	var there := true
+	PropKit.ready()
+	for p in (hand_cfg.goods.get(good, hand_cfg.default) as Dictionary).parts:
+		for path: String in OWN_FILES.get(str(p.prop), ["res://" + str((PropKit.pieces.get(str(p.prop), {}) as Dictionary).get("file", ""))]):
+			if _files.has(path):
+				continue
+			var how := ResourceLoader.load_threaded_get_status(path)
+			if how == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:   # not asked for yet
+				if ResourceLoader.has_cached(path) or not ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path) != OK:
+					_files[path] = null                             # (somebody else has it, or it cannot be read this way)
+					continue
+				there = false
+			elif how == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				there = false
+			else:
+				_files[path] = ResourceLoader.load_threaded_get(path)
+	return there
 
 
 ## A load, made ready once: how it is held, its pieces, and the simple shape's size and colours. "hold" 0 = not to be shown.

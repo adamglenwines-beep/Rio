@@ -70,6 +70,7 @@ func _ready() -> void:
 			looks[kind + "_shade"] = m
 		hands = HandLoads.new()
 		hands.name = "HandLoads"
+		hands.wait = false
 		add_child(hands)
 	for kind in walkers:
 		_mm[kind] = []
