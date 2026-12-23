@@ -1,8 +1,9 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;         // rough stone: light reaches a little round a corner (by ROUGHNESS), nothing shines
 // D1 (plots, checks and cliffs run): the sea cliffs as solid rock (tools/cliffs/make_cliffs.py, scripts/cliffs.gd). What each point
-// knows: UV = metres along the cliff and across it, UV2.x = metres up it, UV2.y = 1 on the broken rock at its foot, COLOR.r = how much open air it sees, COLOR.g = smooth face or broken, COLOR.b =
-// how much it is rock (0 at its edge, where it is under the ground), COLOR.a = 1 where the pattern lies across the cliff instead.
+// knows: UV = metres along the level line of its face and up it, UV2.x = 1 on the side of a step, UV2.y = 1 on the broken rock at the
+// foot, COLOR.r = how much open air it sees, COLOR.g = smooth face or broken, COLOR.b = how much it is rock (0 at its edge, where it is
+// under the ground), COLOR.a = how light the whole piece of rock is that it belongs to.
 // Everything that looks like shape but is too fine for the points (cracks, thin beds, edges of slabs) comes out of slab_tex, the same
 // tile the rock was pushed out by, so the two always agree. Numbers: data/cliff_look.json solid.look
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -29,6 +30,7 @@ uniform float rim_by = 0.6;                            // how far in it lies
 uniform sampler2D dry_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;      // the ground's own picture of it, and its size in metres
 uniform float tile_near = 4.0;
 uniform vec4 tones = vec4(0.9, 0.8, 0.8, 0.4);        // light and dark: by the slab, by the stretch of cliff, by streaks down the face, by the stone
+uniform float piece_tone = 0.5;                        // and by the great piece
 uniform vec3 green = vec3(0.12, 0.125, 0.05);
 uniform float green_by = 0.75;
 uniform float cream_by = 0.55;
@@ -41,6 +43,7 @@ uniform float sky_less = 0.55;                         // how much less of the s
 uniform float soft = 0.3;                              // how far light reaches round a corner
 uniform float foot_flat = 0.7;                         // how flat and sharp the sides of the broken rock at the foot are
 uniform float relief = 1.0;
+uniform float clean = 0.35;                            // how much of its cracks a smooth face shows (1: all)
 uniform float gaps = 0.9;
 uniform float shade = 0.85;
 uniform float grain = 0.75;
@@ -75,7 +78,7 @@ void vertex() {
 		worn = max(worn, textureLod(wear_tex, (p - wear_rect.xy) * wear_rect.zw, 0.0).r);
 		cut = max(cut, textureLod(cut_tex, (p - cut_rect.xy) * cut_rect.zw, 0.0).r);
 	}
-	if (wp.y < 3.0) {
+	if (wp.y < 4.5) {
 		cut = max(cut, textureLod(works_tex, (spot.xy - wear_rect.xy) * wear_rect.zw, 0.0).r - 0.3);       // only the low rock at the water
 	}
 	VERTEX.y -= 7.0 * spot.z * max(smoothstep(0.12, 0.4, worn), step(0.05, cut));
@@ -120,21 +123,16 @@ void fragment() {
 	float open = 0.0;
 	float tone = 0.0;
 	float edge = 0.0;                                    // the steep side of a slab: it sees little of the sky, so it is dark, not blue
-	float side = smoothstep(0.35, 0.65, COLOR.a);
 	float way = 1.0;                                     // which way the pattern grows along the face's level line
-	if (side < 0.99) {
-		slab_look(UV.x, UV2.x, n, tilt, open, tone, edge, way, 1.0 - side);
-	}
-	if (side > 0.01) {
-		slab_look(UV.y, UV2.x, n, tilt, open, tone, edge, way, side);
-	}
+	slab_look(UV.x, UV.y, n, tilt, open, tone, edge, way, 1.0);
 	float broken = COLOR.g;
-	tilt *= relief * mix(slab_out.x, slab_out.y, broken);        // as strongly as the rock itself was pushed out there
+	float busy = mix(clean, 1.0, smoothstep(0.05, 0.5, broken));       // some great faces are nearly bare
+	tilt *= relief * mix(slab_out.x, slab_out.y, broken) * busy;
 	// the broken rock at the foot: plain stone, or the beds would be drawn out over it like cloth
 	tilt *= 1.0 - 0.9 * low;
 	tone = mix(tone, 0.42, low);
-	float a = mix(UV.x, UV.y, step(0.5, side));
-	float v = UV2.x;
+	float a = UV.x;
+	float v = UV.y;
 	// close by, the grain of the stone itself: a stone picture drawn out along the beds, so that its cracks run with them
 	vec2 q = vec2(a * slab_lean.x - v * slab_lean.y, a * slab_lean.y + v * slab_lean.x);
 	vec2 guv = vec2(q.y, -q.x) / grain_m;
@@ -156,7 +154,7 @@ void fragment() {
 	}
 	open = mix(open, 0.95, 0.85 * low);
 	float gap = open;
-	open = mix(1.0, open * open, gaps * mix(0.85, 1.0, broken));
+	open = mix(1.0, open * open, gaps * busy);
 	vec3 nn = normalize(n - (tilt - n * dot(tilt, n)));
 	// ---- colour: two greys by the slab, streaks that run down the face, cream and a little rust
 	// (what only some places need is looked up only there: dx, dy = how far the next dot of the screen is)
@@ -164,10 +162,11 @@ void fragment() {
 	vec2 dy = vec2(dFdy(a), dFdy(v));
 	vec2 wx = dFdx(wp.xz);
 	vec2 wy = dFdy(wp.xz);
-	float big = texture(noise_tex, vec2(a * 0.011, v * 0.008)).r;
+	float big = texture(noise_tex, wp.xz * 0.009 + wp.y * vec2(0.011, 0.007)).r;
 	float st1 = texture(noise_tex, vec2(a * 0.21, v * 0.011)).r;
 	float st2 = texture(noise_tex, vec2(a * 0.067 + 0.31, v * 0.0075 + 0.4)).r;
 	float t = clamp(0.5 + (tone - 0.5) * tones.x + (big - 0.5) * tones.y + (st1 - 0.5) * tones.z + (g_far - 1.0) * tones.w, 0.0, 1.0);
+	t = clamp(t + (COLOR.a - 0.5) * piece_tone, 0.0, 1.0);
 	vec3 c = mix(dark, pale, t);
 	c = mix(c, cream * (0.75 + 0.4 * t), cream_by * smoothstep(0.52, 0.74, st2 * 0.7 + st1 * 0.3));
 	c = mix(c, rust * (0.7 + 0.6 * t), rust_by * smoothstep(0.62, 0.8, texture(noise_tex, vec2(a * 0.043 + 0.7, v * 0.013)).r));

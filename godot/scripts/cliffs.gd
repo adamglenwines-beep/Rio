@@ -225,7 +225,7 @@ static func look(m: ShaderMaterial) -> void:
 ## D1: the solid rock's colours and its slabs (shaders/cliff_solid.gdshader).
 static func look_solid(m: ShaderMaterial) -> void:
 	var C := S()
-	var a := deg_to_rad(float(C.shape.lean))
+	var a := deg_to_rad(float(C.masses.lean[0]))
 	m.set_shader_parameter("slab_tex", load("res://textures/cliff_slabs.webp"))
 	m.set_shader_parameter("rock_tex", load("res://textures/rock_face_03_c.jpg"))
 	m.set_shader_parameter("rock_nrm", load("res://textures/rock_face_03_n.jpg"))
@@ -336,5 +336,5 @@ func follow(ground: ShaderMaterial) -> void:
 		for i in b[1].size():
 			var t: Transform3D = b[1][i]
 			var at := Vector2(t.origin.x, t.origin.z)
-			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 3.0 and _in_works(at, t.basis.x.length() * 0.5))
+			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 4.5 and _in_works(at, t.basis.x.length() * 0.5))
 			(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else t)
