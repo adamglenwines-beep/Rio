@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.352 · Small loops keep their ring of houses
+Fifth step of Part B (B5): Adam's answer 4 of the layout review.
+
+- **Small loops keep their ring of houses along the road, with as many homes as before.** Each scrap in the middle goes to the house that can best
+  take it in, so the houses are less alike.
+- Thin gaps between them close where that is easy. What is left in the middle stays open ground or paving.
+- Homes inside the loop, before -> now: small loop on the shore road 7 -> 7, 12 m across 2 -> 2, 14 m 4 -> 5, 15 m 5 -> 6, 18 m 8 -> 8, 24 m 14 -> 14. Scraps in all six: 8 -> 0.
+- This step alone: `data/plots.json` -> `rows.loops.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b5-small-loops.jpg`.
+
 ## v1.351 · Rows share one straight back
 Fourth step of Part B (B4): Adam's purple lines (`docs/mockups/plots/1-crossing-adam-purple-lines-MAIN.jpg`).
 
