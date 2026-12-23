@@ -1,5 +1,6 @@
 #!/bin/bash
 # The stories of the drawn plots review, played in the real game with the real mouse and keys (godot/tests/qa/stories.gd).
+# This is the one command that runs them all. (The game's flag --drawtest starts them too, since C1, v1.354; the old draw test is gone.)
 #   tools/run/stories.sh [3,4,5] [extra game flags...]      (run from the repo root; "" = all of them; about ten seconds a story)
 #   PC=1 tools/run/stories.sh 3 --storyshots=<dir>          with the PC renderer, for pictures (slow without a graphics card)
 # Prints one line a story and "Stories: N of M passed". Fails when one fails, and when the game stops before the end.

@@ -154,7 +154,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 - [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
-- [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
+- [x] v1.351 **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
   - Look at his picture closely, then at `docs/progress/layout-review/1b-crossing.jpg`, which is the same ground.
   - **What his lines say:**
     1. Along a straight stretch of lane, the backs of the houses stand on **one straight line**. Today each stops at its own depth, which
@@ -178,13 +178,13 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Use the loops in `docs/progress/layout-review/4b-loop-sizes.jpg` (12, 14, 15 and 18 m across) and `4-small-loop.jpg`.
   - *Done when* no size has fewer homes than now, and pictures show all five, before and after.
 
-- [ ] **B6 · Check the whole of Part B** (tools only)
+- [x] (tools only) **B6 · Check the whole of Part B** (tools only)
   - The layout review's 280 random layouts, off and on: houses, scraps, small plots, overlaps. The review's numbers are the ones to beat.
   - Approved and built houses never move: the review's test again. All ten stories. The full rule tests. A late save in real frames.
 
 ## Part C: the checks play Adam's way
 
-- [ ] **C1 · The scripted game draws its own plots** (tools only)
+- [x] v1.354 **C1 · The scripted game draws its own plots** (tools only)
   - The main check (`--freshstart`) turns Draw plots off and suggests plots along every road. Adam plays the other way. Run his way it
     stops at step 3 of 92, because it does not know how to draw a zone. So "PASS" can be printed while his game is broken.
   - Teach it to draw zones and approve them with the real tool and real clicks. The drawn plots review did this for 52 houses over 108
@@ -263,7 +263,7 @@ Each on its own. Skip one after two tries.
 Last, because it touches the most. **No other session may be working on the game while this part runs**: check that nobody else has pushed
 to `godot-v1` in the last hour. Adam sees nothing new from it.
 
-- [ ] **F1 · One walking map**
+- [x] v1.353 **F1 · One walking map**
   - At least seven places ask for the walking map, and do not all give it the same facts. The one that decides which town a plot belongs to
     leaves out piazzas and boat ramps. One remembered map is not renewed when a piazza is raised (7 of 80 routes were out of date).
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
