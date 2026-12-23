@@ -110,17 +110,20 @@ static func zone_of(pid: String) -> int:
 
 ## ---- snapping (Adam: the mockup's snapping feels good; its distances are in screen points as well as metres)
 
-## How near the pointer must be, in metres, when one metre is `px_per_m` screen points here.
-static func reach(px_per_m: float) -> float:
+## How near the pointer must be, in metres, when one metre is `px_per_m` screen points here. A lane or a piazza catches a point from at least
+## snap_min_m however far you zoom in (A9, v1.346: a shape that stops just short of its lane got houses that turn away from it); a house's
+## walls and corners from snap_min_house_m, so that you can still draw close beside one.
+static func reach(px_per_m: float, house := false) -> float:
 	ready()
-	return clampf(float(cfg.snap_px) / maxf(px_per_m, 0.001), float(cfg.snap_min_m), float(cfg.snap_max_m))
+	return clampf(float(cfg.snap_px) / maxf(px_per_m, 0.001), float(cfg.snap_min_house_m if house else cfg.snap_min_m), float(cfg.snap_max_m))
 
 
 ## A snapped point: corners first, then the nearest edge. `rings`: [{"r": PackedVector2Array, "closed": bool,
 ## "id": String, "kind": "lane" / "piazza" / "house"}]. `in_lane` (Vector2 -> the nearest lane edge point, or
 ## null when the spot is not on a lane): inside a lane the nearer edge is taken however far it is.
+## `r_house`: the reach of houses (-1 = the same as r).
 ## Returns {"p", "ring" ("" = free), "s" (place along the ring: segment + share), "corner", "kind"}.
-static func snap(p: Vector2, rings: Array, r: float, in_lane := Callable()) -> Dictionary:
+static func snap(p: Vector2, rings: Array, r_lane: float, in_lane := Callable(), r_house := -1.0) -> Dictionary:
 	ready()
 	var free := {"p": p, "ring": "", "s": 0.0, "corner": false, "kind": ""}
 	if not snap_on:
@@ -135,6 +138,7 @@ static func snap(p: Vector2, rings: Array, r: float, in_lane := Callable()) -> D
 		if n < 2:
 			continue
 		var closed: bool = g.closed
+		var r := r_house if r_house >= 0.0 and str(g.kind) == "house" else r_lane
 		var bb: Rect2 = g.get("bb", Rect2())
 		if bb.size != Vector2.ZERO and not bb.grow(r).has_point(p):
 			continue

@@ -1179,6 +1179,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.346 · Small things in the Plots tool
+**Small things in the Plots tool (A9).**
+
+- **Points catch a lane from 2.5 m, at any zoom.** Before, zoomed in close, you had to be within a few centimetres. House walls and corners
+  catch from 1.1 m, so a point can still go close beside a house. X turns catching off, as before.
+- **The round buttons keep out of the way.** They come with the third point, not with the first, and stand on the side you have already drawn,
+  clear of your lines and of the pointer. They no longer move about. For a third of a second after they appear a click goes to the ground,
+  not to them. Before the third point: right-click takes a point back, Esc drops the shape.
+- **Minus brings added pieces back.** Plus used to take the small added pieces away for good. Now the leftover ground is worked out afresh after
+  every plus and minus.
+- **The message after plus counts both:** "11 houses planned in this part of the shape, 14 in the whole shape."
+
+**Tests:** story 11 (real clicks) fails on v1.339 and passes now, and so do the ten stories before it. Picture (four points clicked at the
+same four spots; on v1.339 the third click landed on a button): `docs/progress/plots-checks-cliffs/a9-plots-tool.jpg`.
+
 ## v1.345 · Three plot faults mended
 **Three faults mended (A8).**
 

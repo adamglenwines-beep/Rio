@@ -37,6 +37,7 @@ var zone_slack := 0.3            # D2: how far a plot's corner may stand outside
 var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
 var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
 var wedges := []                 # each: Array of 4 Vector2
+var fill_for := {}               # A9 (v1.346): ids of planned houses. When there are any, no rows are laid out: these houses only get the ground left over beside them
 var strips := []                 # A7 (v1.344): the ones of these that were laid out with the houses (gaps between neighbours, tips, paved leftovers); the rest are aprons before the fronts, which every plan makes afresh
 var _strips_put := []            # A7: the ones the stored plots brought with them
 var _strips_seen := {}
@@ -128,7 +129,7 @@ func clear() -> void:
 	paths.clear()
 	_save()
 	var new := Plots.new()
-	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "wedges", "strips", "_strips_put", "_strips_seen", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
+	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "fill_for", "wedges", "strips", "_strips_put", "_strips_seen", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
 			"_rs_box", "_rs_shift", "_ox", "_oz", "_nx", "_nz", "_lane", "_lane_on", "_mark", "_buckets", "_tips", "_lane_polys", "_boxes",
 			"_line_polys", "_line_cells", "_length", "_length_n", "_near_kept", "_enclosed", "_enclosed_of", "_laid", "too_steep", "inland_spots"]:
 		set(n, new.get(n))
@@ -487,7 +488,7 @@ func generate() -> void:
 		lines[-1]["cart"] = bool(p.get("cart", false))          # carts plan D1
 	_raster()
 	_put_fixed()
-	var planning := not (zone_only and zones.is_empty())       # D2: with the switch on and no zone being planned, only the stored plots
+	var planning := not (zone_only and zones.is_empty()) and fill_for.is_empty()   # D2: with the switch on and no zone being planned, only the stored plots
 	if planning:
 		_wedge_houses()
 	var face: Dictionary = zones[0].get("face", {}) if zone_only and not zones.is_empty() else {}
@@ -508,6 +509,7 @@ func generate() -> void:
 		_free_front(face.line)
 	if planning and fill_on and cfg.has("fill"):
 		_stretch_backs()
+	if (planning or not fill_for.is_empty()) and fill_on and cfg.has("fill"):
 		_fill_pockets()
 	strips = wedges.duplicate()
 	_faces()
@@ -2124,7 +2126,7 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	for q in poly:
 		bb = bb.expand(q)
 	for o in houses:
-		if not (o.has("pid") or o.has("of_pid")) or not bb.grow(float(o.r)).has_point(o.c):
+		if not (o.has("pid") or o.has("of_pid")) or fill_for.has(str(o.get("pid", ""))) or not bb.grow(float(o.r)).has_point(o.c):
 			continue
 		var best := PackedVector2Array()
 		var best_a := 0.0
@@ -2212,14 +2214,14 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var owner := -1
 	var sh := 0.0
 	for j in shared:
-		if shared[j] > sh and houses[j].kind != "wedge" and not houses[j].has("pid") and not houses[j].has("of_pid"):   # R1: nothing is added to a stored plot
+		if shared[j] > sh and houses[j].kind != "wedge" and (not houses[j].has("pid") or fill_for.has(str(houses[j].pid))) and not houses[j].has("of_pid"):   # R1: nothing is added to a stored plot
 			sh = shared[j]
 			owner = j
 	var fat := 2.0 * area / perim                               # roughly the radius of the biggest circle inside
 	if closed_len / perim < 0.6:
 		return                                                    # mostly open land after all
 	var kind := ""
-	if lane_best >= float(F.plot_front) and area >= float(F.plot_area) and fat >= float(F.plot_fat):
+	if fill_for.is_empty() and lane_best >= float(F.plot_front) and area >= float(F.plot_area) and fat >= float(F.plot_fat):
 		kind = "infill"
 	elif owner >= 0 and sh >= float(F.annex_shared) and area >= float(F.annex_area) and fat >= float(F.annex_fat) \
 			and fronts.get(owner, 0.0) < sh * 0.5 and (lane_len > 0.3 or area < float(F.yard_area)):

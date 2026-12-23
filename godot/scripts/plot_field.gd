@@ -16138,7 +16138,8 @@ func _zd_in_lane(p: Vector2):
 
 
 func _zd_snapped() -> Dictionary:
-	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(_zd_ppm(_hover)), Callable(self, "_zd_in_lane"))
+	var ppm := _zd_ppm(_hover)
+	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(ppm), Callable(self, "_zd_in_lane"), PlotDraw.reach(ppm, true))
 
 
 ## The dots that can be pulled now: the shape being drawn, else the picked zone's.
@@ -16553,6 +16554,7 @@ func zd_finish() -> void:
 	var ids := []
 	for pc in pieces:
 		ids.append(PlotDraw.add_zone(pts, pc, owner_town(pc.at, true)))
+		PlotDraw.zones[ids[-1]]["shape"] = ids[0]                  # A9: which parts were one shape
 	PlotDraw.picked = int(ids[0])
 	zd_ms["t0"] = Time.get_ticks_msec()
 	var said := zd_plan(ids)
@@ -16978,6 +16980,9 @@ func zd_button_spot() -> Dictionary:
 	var pts := PackedVector2Array()
 	var what := ""
 	if not PlotDraw.drawing.is_empty():
+		if PlotDraw.drawing.size() < int(PlotDraw.cfg.min_points):   # A9: nothing to tick yet (a right-click takes a point back, Esc drops the shape)
+			_zd_spot_shown = Vector2(-1e5, -1e5)
+			return {}
 		for q in PlotDraw.drawing:
 			pts.append(q.p)
 		what = "draw"
@@ -16998,33 +17003,57 @@ func zd_button_spot() -> Dictionary:
 		bb = bb.expand(s)
 	var pick := _zd_spot_by(bb)
 	if what == "draw":
-		# while drawing: round the shape, the spot furthest from its lines and from the pointer; still once the pointer comes near
-		var mouse := get_viewport().get_mouse_position()
-		if _zd_spot_shown.x > -1e4 and mouse.distance_to(_zd_spot_shown) < 120.0:
-			pick = _zd_spot_shown
-		else:
-			pick = _zd_spot_clear(sc, bb, mouse)
+		pick = _zd_spot_draw(sc, bb, get_viewport().get_mouse_position())
+		if pick.distance_to(_zd_spot_shown) > 2.0:
+			_zd_spot_ms = Time.get_ticks_msec()
 	_zd_spot_shown = pick if what == "draw" else Vector2(-1e5, -1e5)
 	return {"at": pick, "what": what}
 
 
+## A9 (v1.346): the round buttons beside a shape being drawn never take a click that was meant for the next point. They come with the third
+## point, stand on the side where the shape is already drawn (the next point goes beyond the line from the last point to the first), clear of
+## its lines and never put under the pointer, and stay there; and for a moment after they come or move, a click there is a click on the ground.
 var _zd_spot_shown := Vector2(-1e5, -1e5)
-func _zd_spot_clear(sc: PackedVector2Array, bb: Rect2, mouse: Vector2) -> Vector2:
+var _zd_spot_ms := 0                                           # when they came there
+var _zd_spot_at := -1                                          # which of the eight places round the shape
+func _zd_spot_draw(sc: PackedVector2Array, bb: Rect2, mouse: Vector2) -> Vector2:
 	var vs := get_viewport().get_visible_rect().size
 	var g := bb.grow(75.0)
 	var cands := [g.position, Vector2(g.get_center().x, g.position.y), Vector2(g.end.x, g.position.y), Vector2(g.end.x, g.get_center().y),
 		g.end, Vector2(g.get_center().x, g.end.y), Vector2(g.position.x, g.end.y), Vector2(g.position.x, g.get_center().y)]
-	var best: Vector2 = cands[5]
+	var n := sc.size()
+	var mid := (sc[0] + sc[n - 1]) * 0.5
+	var c := Vector2.ZERO
+	for q in sc:
+		c += q / float(n)
+	var drawn := (sc[0] - sc[n - 1]).orthogonal().normalized()   # from the open side to the drawn side
+	if drawn.dot(c - mid) < 0.0:
+		drawn = -drawn
+	var from := float(PlotDraw.cfg.buttons_from_px)
+	var best := -1
 	var bs := -INF
-	for c in cands:
-		var cc := Vector2(clampf(c.x, 100.0, vs.x - 100.0), clampf(c.y, 70.0, vs.y - 190.0))
-		var d := cc.distance_to(mouse)
-		for i in sc.size():
-			d = minf(d, Geometry2D.get_closest_point_to_segment(cc, sc[i], sc[(i + 1) % sc.size()]).distance_to(cc))
-		if d > bs:
-			bs = d
-			best = cc
-	return best
+	for i in cands.size():
+		var cc := Vector2(clampf(cands[i].x, 100.0, vs.x - 100.0), clampf(cands[i].y, 70.0, vs.y - 190.0))
+		cands[i] = cc
+		var d := INF
+		for k in n:
+			d = minf(d, Geometry2D.get_closest_point_to_segment(cc, sc[k], sc[(k + 1) % n]).distance_to(cc))
+		if Geometry2D.is_point_in_polygon(cc, sc):
+			d = 0.0
+		var dm := cc.distance_to(mouse)
+		var behind := drawn.dot(cc - mid)
+		if i == _zd_spot_at and _zd_spot_shown.x > -1e4 and d >= from and behind > 0.0:
+			return cc                                                # it stands well where it is
+		var score := behind if d >= from and dm >= float(PlotDraw.cfg.buttons_mouse_px) else minf(d, dm) - 1e5
+		if score > bs:
+			bs = score
+			best = i
+	_zd_spot_at = best
+	return cands[best]
+
+
+func zd_spot_settled() -> bool:
+	return Time.get_ticks_msec() - _zd_spot_ms >= int(PlotDraw.cfg.buttons_wait_ms)
 func _zd_spot_by(bb: Rect2, away := Vector2(-1e5, -1e5)) -> Vector2:
 	var vs := get_viewport().get_visible_rect().size
 	var mx := clampf(bb.get_center().x, 110.0, vs.x - 110.0)
@@ -17296,12 +17325,56 @@ func zd_more(step: int) -> String:
 		p["zone"] = zid
 		p["hand"] = true
 		z.houses[pid] = p
+	_zd_pieces(zid)
 	_route_obs = null
 	replan_plots()
 	zd_ms["plus" if step > 0 else "minus"] = Time.get_ticks_msec() - t0
-	_zd_say(PlotDraw.say("planned") % PlotDraw.houses_n((z.houses as Dictionary).size()))
+	var here := PlotDraw.houses_n((z.houses as Dictionary).size())
+	var whole := 0                                             # A9 (v1.346): a shape cut in parts by a lane: say both numbers
+	var parts := 0
+	for o in PlotDraw.zones:
+		if int(PlotDraw.zones[o].get("shape", o)) == int(z.get("shape", zid)):
+			parts += 1
+			whole += (PlotDraw.zones[o].houses as Dictionary).size()
+	_zd_say(PlotDraw.say("planned") % here if parts < 2 else PlotDraw.say("planned_part") % [here, whole])
 	_zd_changed()
 	return ""
+
+
+## A9 (v1.346): the pieces added to a zone's houses, and the paving between them, worked out afresh for the houses it has now (plus and minus:
+## before, plus took them away and minus did not bring them back). Its houses stay as they are.
+func _zd_pieces(zid: int) -> void:
+	var z: Dictionary = PlotDraw.zones[zid]
+	var town_houses: Array = plots.houses
+	var town_rows: Array = plots.yard_rows
+	z["planning"] = true
+	z.wedges = []
+	for pid in z.houses:
+		z.houses[pid].annexes = []
+		plots.fill_for[str(pid)] = true
+	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": {}}]
+	_set_piazza_fronts()
+	plots.fixed = _plan_fixed()
+	_ask_lines()
+	plots.yards_on = false
+	plots.generate()
+	plots.yards_on = true
+	plots.fill_for = {}
+	_zd_planning = []
+	for h in plots.houses:
+		if str(h.get("kind", "")) == "annex" and not h.has("of_pid"):
+			var pid := str(plots.houses[int(h.owner)].get("pid", ""))
+			if z.houses.has(pid):
+				var c: Dictionary = h.duplicate(true)
+				c.erase("owner")
+				c["of_pid"] = pid
+				z.houses[pid].annexes.append(c)
+	for w in plots.strips:
+		if not plots._strips_put.has(w) and Geometry2D.is_point_in_polygon(PlotDraw.strip(w).c, z.poly):
+			z.wedges.append(w)
+	plots.houses = town_houses
+	plots.yard_rows = town_rows
+	z.erase("planning")
 
 
 ## D3: the picked zone's houses face the next side (every road, then each lane side or piazza edge in turn).

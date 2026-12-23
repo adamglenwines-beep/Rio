@@ -1821,8 +1821,10 @@ func zone_buttons_place() -> void:
 		_zone_build(str(spot.get("what", "")))
 	var clay := Color(0.72, 0.27, 0.16)
 	if spot.has("at"):
+		var takes: bool = str(spot.what) != "draw" or field.zd_spot_settled()   # A9: a click just after they moved is meant for the ground
 		for nm in _zone_group:
 			var b: Button = _zone_group[nm][0]
+			b.mouse_filter = Control.MOUSE_FILTER_STOP if takes else Control.MOUSE_FILTER_IGNORE
 			b.position = (spot.at as Vector2) + (_zone_group[nm][1] as Vector2) - b.size * 0.5
 			b.visible = true
 	else:

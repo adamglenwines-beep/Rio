@@ -35,8 +35,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10}
-	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10, 11: _story_11}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages", 11: "points, buttons and pieces in the Plots tool"}
 	var want := QA.arg("stories")
 	after = loading                                            # a story loaded a game, and this script was started again: on from there
 	loading = {}
@@ -683,3 +683,58 @@ func _story_10() -> void:
 	check(gone.is_empty(), "%d of %d cottages are gone, %d of them with a family" % [gone.size(), cots.size(), gone.filter(func(id): return id in lived).size()])
 	if say:
 		print("  %d houses, %d cottages, %d of them with a family; %d gone" % [mine.size(), cots.size(), lived.size(), gone.size()])
+
+
+## Small things in the Plots tool (A9): zoomed in, a lane catches a point from 2.5 m and X turns that off; no round button takes a click meant
+## for the next point, and the tick still works; plus and minus keep the added pieces; and the words count the whole shape.
+func _story_11() -> void:
+	place = Vector2(74, -40)
+	place_dist = 70.0
+	await _town([SHORE, [Vector2(93, -42), Vector2(84, -34), Vector2(75, -26), Vector2(66, -18)]])
+	await _tool("zone")
+	var near := _beside(1, 16, 1.0, 2.2)                        # 2.2 m from the edge of the lane, seen from close by
+	await m._in_look(near, 22.0)
+	for on in [true, false]:
+		if not on:
+			await m._in_key(KEY_X)
+		await m._in_click(m._in_at(near))
+		var ring := str(PlotDraw.drawing[-1].ring) if not PlotDraw.drawing.is_empty() else "no point"
+		check(ring.begins_with("l1") if on else ring == "", "catching %s: a point 2.2 m from the lane is on '%s'" % ["on" if on else "off", ring])
+		await m._in_key(KEY_ESCAPE)
+	await m._in_key(KEY_X)
+	await _tool("zone")
+	await m._in_look(Vector2(72, -46), 70.0)                      # each next point just where the buttons stood, or have just come
+	var c: Vector2 = m.get_viewport().get_visible_rect().size * 0.5
+	var spots := [c, c + Vector2(-109, -100), c + Vector2(-230, 40)]
+	for k in 5:
+		var at: Vector2 = spots[k] if k < 3 else f._zd_spot_shown
+		await m._in_click(at)
+		if PlotDraw.drawing.size() != k + 1:
+			fails.append("click %d of the shape, where the round buttons are, did not add a point (%d points)" % [k + 1, PlotDraw.drawing.size()])
+			break
+	await m.get_tree().create_timer(0.5).timeout
+	var n0: int = PlotDraw.zones.size()
+	await _round("Zone_tick")
+	check(PlotDraw.drawing.is_empty() and PlotDraw.zones.size() > n0, "the tick did not finish the shape")
+	await _ctrl(KEY_Z)
+	await m._in_key(KEY_ESCAPE)
+	PlotDraw.reset()
+	f.replan_plots()
+	await _draw([Vector2(93.4, -33), Vector2(79, -22), Vector2(61, -26), Vector2(53, -42), Vector2(61, -58), Vector2(79.8, -62.3), Vector2(92.8, -50.9)], 85.0)
+	var tried := 0
+	for zid in PlotDraw.zones.keys():
+		PlotDraw.picked = zid
+		f._zd_changed()
+		var was := _size(_pieces((PlotDraw.zones[zid].houses as Dictionary).keys()))
+		if was == 0 or f.zd_more_why(1) != "":
+			continue
+		tried += 1
+		var got := []
+		for b in ["Zone_plus", "Zone_minus"]:
+			await _round(b)
+			got.append(_size(_pieces((PlotDraw.zones[zid].houses as Dictionary).keys())))
+			check(str(_planned().size()) + " in the whole shape" in str(f.note), "after %s the game says '%s' (%d houses planned)" % [b, f.note, _planned().size()])
+		check(got[1] >= was, "%d added pieces, %d after plus, %d after minus" % [was, got[0], got[1]])
+		if say:
+			print("  %d added pieces, %d after plus, %d after minus" % [was, got[0], got[1]])
+	check(tried > 0, "no part of the shape has an added piece and room for a house more")

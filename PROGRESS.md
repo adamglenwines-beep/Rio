@@ -20,7 +20,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **A6, v1.343:** the ground is cut from the edge of a shape inwards, so a lane may be drawn from either end and a loop before or after its road: the same houses (stories 1 and 2; 216 made-up layouts drawn three ways: 31 differed by five or more, now 1; 9% more houses). Undo of an approval on a bend no longer loses a house.
 - **A7, v1.344:** an approved house keeps the pieces added to it and the paving between it and its neighbours, through a new lane, a new day, undo and redo, a save and a load (story 9). The late save's picture check: 0 faults.
 - **A8, v1.345:** no more second house on top of a first, plus and minus work on rows that turn a corner, shapes without houses can be binned; stories 6, 7 and 8 (fail on v1.339, pass now); the 216 layouts give the same 3,450 houses
-- Where it is: A9 next (coded, being checked); Part B started; cliffs (D1), quays (D3, G) and tools (C2, E) are being made side by side by helpers. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **A9, v1.346:** points catch a lane from 2.5 m at any zoom, the round buttons keep clear of the next click, minus brings added pieces back, the message counts the part and the whole shape; story 11 (fails on v1.339, passes now)
+- Where it is: Part B (B1 to B5 are being written together, each with its own switch in the data); cliffs (D1), quays (D3, G) and tools (C2, E) are being made side by side by helpers. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

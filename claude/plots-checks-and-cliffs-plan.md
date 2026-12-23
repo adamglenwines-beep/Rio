@@ -132,7 +132,7 @@ words in chunk D1.
   - Work out what plus and minus would do only when he points at them, so that a loop costs nothing at the tick.
   - *Done when* stories 6, 7 and 8 pass.
 
-- [ ] **A9 · Small things in the Plots tool** (one version)
+- [x] v1.346 **A9 · Small things in the Plots tool** (one version)
   - Points catch a lane from 2.5 m at any zoom (`plot_draw.json` `snap_min_m`). X still turns catching off.
   - A round button must never take a click meant for the next point: while a shape is being drawn, keep the buttons clear of the pointer
     and of the shape, or let a click there fall through to the ground.
