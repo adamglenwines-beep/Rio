@@ -1,0 +1,313 @@
+# Plots, checks and cliffs run: the plan and checklist (Adam, 23 Dec 2026)
+
+This file is the whole brief for the run. Do the next unticked chunk, tick it off here with its version, and carry on until every
+box is ticked or marked. It gathers every review of 22 and 23 December and Adam's answers to them.
+Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed no game code). Fetch first and build on the newest
+`godot-v1`.
+
+**Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
+
+**PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
+
+## Read first
+1. `CLAUDE.md`, `godot/README.md`, `claude/engine-facts.md`, `claude/handoff-2026-12-23-stone-and-quay-run.md`.
+2. `docs/progress/drawn-plots-review/report.md`: the drawn plots review. Its last section says where each fault is in the code.
+3. `docs/progress/layout-review/report.md`: the layout review, with a picture of each change.
+4. The code review of 23 Dec. It is not in the repo, so what matters from it is written into the chunks below.
+
+**The two reports say trial code for their fixes was made in a private copy, and ten test "stories" with it. None of it is on GitHub
+under a name that says so.** If this is the session that wrote them, use that code. If not, write it again from the reports.
+
+## The pictures
+
+| Where | What to take from it |
+|---|---|
+| `docs/mockups/plots/1-crossing-adam-purple-lines-MAIN.jpg` (this repo) | **Adam's target for how rows of houses fit together.** Left: the game now. Middle: the layout review's change. Right: the same with his purple lines on it. His words: "Little less chaotic / leans on shared walls a little more" |
+| `cliffs/1-MAIN-grey-slanted-rock-under-stacked-houses.jpg` (private repo `Rio-reference`) | **The cliff target.** Adam chose it |
+| `cliffs/2` to `cliffs/5` (same place) | Only what `cliffs/README.md` says to take from each |
+
+The cliff photos belong to other people. **Never copy them, or any sheet that shows them, into this public repo.** Comparison sheets
+that contain them go in `Rio-reference/progress/cliffs-2026-12/`. If `Rio-reference` is not attached to this session, work from the
+words in chunk D1.
+
+## What Adam decided (23 Dec)
+
+**Drawn plots**
+- Ctrl+Z keeps homes that have families in them, takes back the rest, and says so. *(His answer.)*
+- A point catches a lane from 2.5 m, at any zoom. A shape where no house fits stays until he bins it. *(Not answered. Claude took
+  the report's picks and told him so. List both in the handoff.)*
+
+**Layout**
+- Triangle beside a square plot, sliver at the end of a row, lanes that converge, scrap at the end of a back-to-back row: all "good".
+- Sharp junctions and crossings: as his purple lines (B2 and B4).
+- **Small loop: he strongly disagrees with the square block of four.** His reasons: far too uniform, does not follow the shape of the
+  road, far too much wasted space. He leans 80% to today's ring, because it fits as many houses on as possible, though its shapes are
+  "a little too uniform". **Do not build the block.**
+- Stay exactly as they are: the inside of bends, large loops, houses round a piazza.
+- **An approved or built house never moves, turns or changes shape.**
+
+**Code review:** "Agree with all this", including its order.
+
+**After the stone and quay run**
+- Keep: the new people, the honey stone on the poorest houses, the new mooring, the narrow boat ramp, the quay's price.
+- Terraces: bolder walls on the same ground. **Do not touch the vines**; they come later.
+- Quay: curved edges next.
+- Cliffs: they should look less like clumps of boulders. Photo 1 is the target.
+
+## Rules for the run
+- **Read this file again after every chunk** (fetch `godot-v1` first). Adam may add to it. Merge his changes in.
+- Each finished chunk is its own published version: bump `VERSION`, commit on `godot-v1`, push, then push `godot-v1:main`. Where a chunk
+  below says "tools only", push it without a new version. Never force-push. Nothing half done on `godot-v1` or `main`.
+- Before the first change, write the starting commit in `PROGRESS.md` as the **rollback point**.
+- **Three real tries a chunk.** Then keep the part that works, mark the line `[part: why]` or `[skipped: why]`, and go on to the next
+  chunk that does not need it.
+- **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
+- Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
+  next one finds it and carries on from there.
+- If a published version turns out to be broken, mend it or put the last good one back as a new version before going on.
+- Where this plan is silent, take the most sensible reading, note it as a "Claude's pick", and go on.
+- **Match the checks to the chunk.** Every chunk: the rule tests it touches. Plot chunks: the stories so far as well. The full sweep is
+  after Part B, after Part D, during Part F, and in Z1.
+- **Test the way Adam plays:** `--plotdraw --askplots`. Scripted runs turn both off unless told.
+- Every number goes in data under `godot/data/`, with an "about" line in plain words. Every random choice is seeded from the place.
+- Do not add a Test tools switch for a fault that is mended. The game already has over 100 old switches. Only the ones named below.
+- Pictures: real ones from the game in the PC renderer, before and after, from the same place. Keep them in
+  `docs/progress/plots-checks-cliffs/`.
+- **Speed.** Adam's PC is a GTX 1050 Ti with an i7-3770. Time old and new taking turns. If a chunk costs over about 5% of a frame, or
+  lengthens a whole-town redraw or ticking a shape by over about 5%, make it cheaper before going on. Never report cloud times as his.
+- Old saves do not matter. Saving and loading within the same version must work.
+
+---
+
+## Part A: faults
+
+- [ ] **A1 · Ctrl+Z keeps homes with families in them** (drawn plots fault 1; the worst fault found)
+  - Ctrl+Z and the Undo button in the Plots tool put back the whole list of approved houses as it was, whatever has happened since. In
+    tests that took away 6 homes with their families, and 5 cottages round a cistern that he never drew.
+  - A home with a family always stays, cottages included. Houses nobody lives in go back to planned, as now.
+  - A house comes back, by undo or redo, only where its ground is still free: not on a lane, building, piazza or other house.
+  - Say what happened, for example: "Undone. 6 homes have families, so they stay."
+  - `plot_draw.gd` `_put`, `plot_field.gd` `_zd_after_undo`.
+  - *Done when* stories 3, 4, 5 and 10 of the report are in the game and pass.
+
+- [ ] **A2 · A house always takes its new trade colour**
+  - The label that decides whether a house is drawn again uses only the **first letter** of its trade, so woodcutter to winemaker looks
+    like no change. `plot_field.gd`, the two places with `use.left(1)` (about lines 12951 and 12962). Use the whole trade name.
+  - Look at the other cut-short parts of that label too (`wealth`, `look_stone`, `house_roof`). Mend any where two values share letters.
+  - *Done when* a test changes houses between every pair of trades that share a first letter, and all of them change colour.
+
+- [ ] **A3 · New game starts clean**
+  - Two known leftovers: ground cleared with the older Change plots tool still refuses plots (`PlotEdit.reset()` is only called by a
+    test), and the old town's garden walls stay on the empty ground (`_draw_backyards` stops early when there are no yards).
+  - Make **one list** of everything New game must clear, used by `new_game()`, so that a new feature has one place to add itself.
+  - *Done when* a test plays a town that uses every tool, starts a new game, and finds it the same as a first new game.
+
+- [ ] **A4 · The test runner notices crashes** (tools only)
+  - `tools/run/tests.sh` looks for the word "failed". A test that crashes, prints nothing or runs out of time counts as fine. Make each
+    of those a fail, and print which it was.
+  - Then mend the three known ones if it is simple: `piers_test` and `sea_lanes_test` pass and then crash while closing; `sea_sets_test`
+    fails 2 of 4. If one is not simple, list it by name as known, so that the runner still shows it and still fails on any new one.
+
+- [ ] **A5 · The picture check looks at houses** (tools only)
+  - `--redrawcheck` compares lanes, yards, buildings, plants and ground, but not the houses. Add them: outline, height, trade colour,
+    wealth, stone, roof and pieces.
+  - It is very slow on a whole game. Make it quick enough to run on a late save before each release, or check a fair sample and say so.
+  - *Done when* it finds the A2 fault with A2 taken out, and passes with it in. Add "run it on a late save before each release" to
+    `CLAUDE.md`, in one line.
+
+- [ ] **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
+  - The same lane gave 11 houses drawn one way and 5 the other. The report has the cause and the trial that worked: give the shape's edge
+    and a hole's rim the same slack, and cut first the lane pieces that are joined to the edge.
+  - *Done when* stories 1 and 2 pass and the 216-layout test gives numbers close to the report's.
+
+- [ ] **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
+  - `play.gd` (about line 171) empties `annexes` when a plot is approved, and `plot_draw.gd` (about line 85) drops the shape and its
+    paving. They vanish at the next redraw. Keep both, save both with the town, and include the paving in the undo step. Binning a
+    shape takes its paving with it.
+  - *Done when* story 9 passes, before and after a save and a load.
+
+- [ ] **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
+  - Two houses on one spot. A shape where no house fits cannot be binned, and leaves paving behind. Plus and minus stop working on a
+    strong bend.
+  - Work out what plus and minus would do only when he points at them, so that a loop costs nothing at the tick.
+  - *Done when* stories 6, 7 and 8 pass.
+
+- [ ] **A9 · Small things in the Plots tool** (one version)
+  - Points catch a lane from 2.5 m at any zoom (`plot_draw.json` `snap_min_m`). X still turns catching off.
+  - A round button must never take a click meant for the next point: while a shape is being drawn, keep the buttons clear of the pointer
+    and of the shape, or let a click there fall through to the ground.
+  - Plus takes an added piece away for good. Minus should bring it back.
+  - The message after plus counts only the part of the shape he picked. Say which part, or count the whole shape.
+
+## Part B: how houses fit together
+One switch for the whole part, on by default: Test tools "Tidier rows", `--oldrows`. In the data, one on/off line for each chunk, so that
+one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
+
+- [ ] **B1 · Row ends** (layout answers 2, 3 and 6)
+  - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
+    ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
+
+- [ ] **B2 · Corner houses** (layout answer 1)
+  - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
+    most. Adam left the 56 m² corner house in his picture as it was.
+
+- [ ] **B3 · Lanes that converge** (layout answer 5)
+  - One last house about as wide as its neighbours, then paving to the point. Needs A7.
+
+- [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
+  - Look at his picture closely, then at `docs/progress/layout-review/1b-crossing.jpg`, which is the same ground.
+  - **What his lines say:**
+    1. Along a straight stretch of lane, the backs of the houses stand on **one straight line**. Today each stops at its own depth, which
+       makes a jagged edge.
+    2. Where the rows of two lanes come near each other, they run back until their back lines **meet**, and the houses share walls there.
+    3. The leftover in the middle (the green +11) is taken in by the house that can reach it (the 23 m² one). What no house can take in
+       stays as open ground. **This replaces the layout review's own pick of building it as a small block.**
+    4. At the bottom, the 44 m² house is trimmed a little to the shared line, the 30 m² one grows back to it, and it shares a slanted
+       wall with the house below.
+  - He asked for "a *little* less chaotic", not for a grid. Keep different widths, and let the line change from one stretch to the next.
+  - Limits: every rule on the size, depth and slope of a plot still holds. On a bend the back line bends with the lane, or the row is
+    left as it is now: **inside bends, large loops and houses round a piazza stay as they are.** On steep ground some steps stay.
+  - It must not cost homes: at most 1 in 50 fewer over the random layouts.
+  - *Done when* the ground of his picture, laid out by the game, stands beside his picture, and there are six more places on Capraia, on
+    flat, sloping and bent lanes, before and after, planned and built.
+
+- [ ] **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
+  - Keep today's ring, following the road, with as many houses as now. Join each scrap in the middle to the house that can best take it
+    in. That also makes the houses less alike, which he asked for.
+  - Close the thin gaps where that is easy. What is left in the middle stays open ground or paving.
+  - Use the loops in `docs/progress/layout-review/4b-loop-sizes.jpg` (12, 14, 15 and 18 m across) and `4-small-loop.jpg`.
+  - *Done when* no size has fewer homes than now, and pictures show all five, before and after.
+
+- [ ] **B6 · Check the whole of Part B** (tools only)
+  - The layout review's 280 random layouts, off and on: houses, scraps, small plots, overlaps. The review's numbers are the ones to beat.
+  - Approved and built houses never move: the review's test again. All ten stories. The full rule tests. A late save in real frames.
+
+## Part C: the checks play Adam's way
+
+- [ ] **C1 · The scripted game draws its own plots** (tools only)
+  - The main check (`--freshstart`) turns Draw plots off and suggests plots along every road. Adam plays the other way. Run his way it
+    stops at step 3 of 92, because it does not know how to draw a zone. So "PASS" can be printed while his game is broken.
+  - Teach it to draw zones and approve them with the real tool and real clicks. The drawn plots review did this for 52 houses over 108
+    days, so it can be done.
+  - Make his way the **default**. Keep the old way behind a flag, and run it now and then.
+  - Replace the broken `--drawtest` with the ten stories. Keep them in `godot/tests/qa/`, with one command that runs them all.
+
+- [ ] **C2 · The tests run by themselves at every push** (tools only)
+  - A GitHub workflow that runs the rule tests (about 3.5 minutes) at every push to `godot-v1`, and the ten stories if they run there. A
+    push that changes only `.md` files or pictures runs nothing. No game build, nothing published.
+  - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
+    needs to add it by hand, and mark this `[part]`.
+
+## Part D: the look
+
+- [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+  - **What is wrong.** Adam: real cliffs "look less like clumps of boulders". That is what the code draws. `godot/tools/bake_cliffs.gd`
+    `_rock` pushes the rock out in two sizes of block from a cell pattern (`cliff_look.json` `rock.shape`: 4.6 m and 1.9 m across), each
+    with a dark gap round it and sharp faces (`facet` 0.85).
+  - **What the photos show:**
+    1. One solid mass. You see the whole face first and the cracks second.
+    2. Long cracks, slanted and roughly side by side, some running nearly the full height of the cliff.
+    3. Large, fairly smooth areas, with rougher ones between them.
+    4. The big shapes are hollows, ribs and leaning faces. They are not lumps stuck on.
+    5. Colour runs **down** the face in streaks: grey, cream, a little rust. The rock is a warm grey, not a blue one.
+    6. Bushes in the cracks and hanging over the top edge.
+    7. Broken rock at the foot, near the water. In photo 1 it makes a low, rough shelf.
+  - **How, as a start.** Take out the cells. Build the shape from slow, large hollows and ribs; one slanted set of beds and long cracks
+    with a direction that holds over a whole cliff and drifts slowly; and fine roughness in the picture rather than the shape. Keep the
+    beds steep: they are in the real place (`Rio-reference/art-target-v2/cliff-strata-notes.md` has the reasons and a palette of greys).
+  - **The "organ pipes" on the sheer west cliff** are most likely because the skin's points stand on a flat grid, half a metre apart as
+    seen from above. A sheer face then gets very few points from top to bottom, and they stretch. Check this, then give steep faces points
+    spread over the face itself.
+  - **The plain grey strip** where rock meets terraces (`terrace_clear` 2.5 m): let the rock end in grass, soil and a few stones.
+  - Single flat triangles must not show from 20 m.
+  - Loose boulders only at the foot. None in a lane, plot, building or landing place, on a boat's way in, or where a quay or pier can stand.
+  - **Drawing only.** The height map and every rule stay as they are. Rock still sinks away where something is built.
+  - True caves and deep overhangs are not expected. Do not spend a try on them.
+  - Speed: the present cliffs already made a close view about 13% slower. **The new ones must be no slower than v1.339, close and wide.**
+    Aim to win some of it back.
+  - All four islands. The old blocks stay behind `--blockcliffs`, with no new button.
+  - Up to **four** tries for this one. After each, look at it beside photo 1, from Adam's usual height (about 150 m) and from 40 m, at
+    midday and in the evening, and write down plainly what still falls short. *Done when* a fresh look at the pictures no longer says
+    "pile of boulders".
+
+- [ ] **D2 · Bolder terrace walls, same ground**
+  - The target is `docs/mockups/stone-and-quay/18-cliffs-terraces-target-MAIN.jpg`: paler, thicker walls that you notice before the
+    vines. `cliff_look.json` `wall`, `top`, `shade`; `scripts/terrace_walls.gd`.
+  - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
+  - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
+
+- [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+  - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
+  - The face, cap stones, wet band, foam, paving, bollards and low wall behind all follow the curve, with no gaps or steps.
+  - The rules follow the same line as the picture: size and price, where people walk, and where piers, ramps and boats join.
+  - Small boats still lie nose in, square to the edge. A big boat needs a stretch straight enough to lie along, or that berth is refused.
+  - The price stays as it is. `tests/quay_test.gd` grows with it.
+  - *Done when* a curved quay at Porto Vecchio stands with boats, a pier and a dockhouse on it, survives a save and a load, and is pictured
+    beside `docs/mockups/stone-and-quay/6-wide-target-quay-ramp-MAIN.jpg`.
+
+## Part E: faults left over from the stone and quay run
+Each on its own. Skip one after two tries.
+
+- [ ] **E1 · A half-drawn breakwall goes away** when he picks another tool.
+- [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
+  use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
+  simple shape is enough.
+- [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
+  different ways first. No change to the catch or to trip rules.
+- [ ] **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
+  why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
+
+## Part F: the inside of the code
+Last, because it touches the most. **No other session may be working on the game while this part runs**: check that nobody else has pushed
+to `godot-v1` in the last hour. Adam sees nothing new from it.
+
+- [ ] **F1 · One walking map**
+  - At least seven places ask for the walking map, and do not all give it the same facts. The one that decides which town a plot belongs to
+    leaves out piazzas and boat ramps. One remembered map is not renewed when a piazza is raised (7 of 80 routes were out of date).
+  - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
+  - Walks may shift a little. Count how many houses gain or lose water, market or church in the late save. More than 1 in 50 is a fault.
+
+- [ ] **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
+  no change in what anything does.** Every flag still works.
+
+- [ ] **F3 · Split `plot_field.gd`** (17,549 lines), one piece at a time: boats and harbour first, then screens, then the daily rules, then
+  drawing. **Moving only.** After **each** piece: the full rule tests, the scripted game with the same coin, goods, families and levels as
+  before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
+  it back and stop this chunk there. Part done is fine.
+
+- [ ] **F4 · A list of the old switches** (a report; **take nothing out**)
+  - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
+    suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
+
+## Part Z: finish
+
+- [ ] **Z1 · Checks and handoff**
+  - The full rule tests, the scripted game his way and the old way, the ten stories, the picture check on a late save, and a late save in real
+    frames (`--playtimes`). Speed: v1.339 against the last version, taking turns.
+  - `claude/handoff-<date>-plots-checks-cliffs-run.md`, in plain words. Adam is not a developer. In it:
+    1. The version he should see, and the five things to look at first, with where to find them.
+    2. What was done, part done and skipped, with why.
+    3. What got worse.
+    4. Every "Claude's pick", with the two drawn-plots answers he never gave at the top.
+    5. How to turn off or roll back each part.
+    6. **One speed check for his PC**: the exact steps, a few at most. His PC has not been timed since the new
+       stone, cliffs, quay and people went in.
+    7. Questions as tick boxes, with a picture beside each. He answers them in chat, so number them and keep them short.
+  - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
+
+## The order, and what to do if time runs out
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, Z1.
+
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. The rest stand alone: **if one is stuck, go on.**
+- If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.
+- Do not start F3 unless there is time to finish at least one piece and its checks.
+
+## Honest limits (Claude, 23 Dec)
+- Parts A to C are well understood. Most of their fixes were already tried once in a copy.
+- B4 is new. It will probably need a second round after Adam has seen it.
+- Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
+- F3 is large. Finishing one or two pieces is a good result.
+
+## Not in this run
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts, boat sizes, the parked
+review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches.
