@@ -72,7 +72,7 @@ You could no longer compare: paving and stalls as they were between v1.88 and v1
 |---|---|---|---|---|
 | **Short paving.** Paving stops 1.4 m in front of a house, even where the lane bends away. Bare ground shows between. | `--shortapron` | v1.179 | The game's own check `--aprontest` compares old and new. | A fault put right. |
 | **Paving behind houses.** A lane drawn behind a house paves the ground at its back wall. | button "No paving behind houses", `--backpaving` | v1.188 | The check `--backlanetest` compares old and new. | You asked for the new rule. |
-| **Paved ground inside a ring of lanes.** All ground inside a ring of lanes is cobbled. On a slope it is cut into level steps with walls. | `--blockpaving`, `plots.json`: `fill.block_paving` | v1.178 | The check `--blocktest` compares old and new. | Nothing uses it, and part of the old work is still done at every plan and thrown away. |
+| **Paved ground inside a ring of lanes.** All ground inside a ring of lanes is cobbled. On a slope it is cut into level steps with walls. | `--blockpaving`, `plots.json`: `fill.block_paving` | v1.178 | The check `--blocktest` compares old and new. | You asked for plain ground there. Part of the old work is still done at every plan and thrown away. |
 | **Two boxes for one house.** In the boxes view, a house and the piece added to it are two boxes, and only one lights up. | `--splitannex` | v1.182 | Nothing. | You asked for one box. |
 | **All lanes cobbled.** Every lane is cobbled from the start. Now a lane starts as earth and is paved as its houses rise. | button "Lanes", `--plainlanes`, `play.json`: `lane_surface.on` | v1.153 | Nothing. | The new way has been on for ten days. |
 | **Stalls that do not reach the ground.** On a sloping piazza a stall stands at the height under its middle, so some legs hang and some sink in. | button "Stall legs reach the ground", `--nostalllegs`, `households.json`: `services.stall_legs.on` | v1.99 | Nothing. | A fault put right. |
@@ -89,39 +89,39 @@ You could no longer compare: where the planner puts plots and lanes now with whe
 | **Lane across a piazza.** A lane may be drawn straight over a piazza. | `--pavinglanes`, `plots.json`: `lane.paving.on` | v1.176 | The check `--pavingtest` tries the old way once. | You said a lane there is not needed. |
 | **Lane through a house.** A lane runs straight through houses and buildings, not round them. | `--noround`, `plots.json`: `lane.round.on` | v1.174 | Nothing. | A fault put right. |
 | **Approved plots move.** Approved plots are planned again with the rest, so they may move or change shape. | `--nofixed` | v1.173 | `fixed_plots_test` turns it off once. | Against your rule: an approved or built house never moves. |
-| **Houses on top of buildings.** A house may be planned where a placed building stands. | `--overlap` | v1.57 | Nothing. | A fault put right. |
+| **Houses on top of buildings.** A house may be planned where a placed building stands, and a building may be placed so that it overlaps a house. | `--overlap` | v1.57 | Nothing. | A fault put right. |
 | **Building square to the map.** A building you place does not turn its door to the lane. | `--noface`, `play.json`: `place.face` | v1.180 | The checks `--facetest` and `--ghosttest` turn it off for a moment. | A fault put right. |
 | **Building not drawn to the lane.** A building you place stays where the mouse is, even close to a lane. | `play.json`: `place.snap` | v1.147 | Nothing. | The new way has been on for ten days. |
-| **Piazza is not open ground.** People cannot cross a piazza from one lane to another, only walk to its well. | `--nopiazzaopen`, `households.json`: `effort.piazza_open` | v1.175 | `piazza_open_test` and `reach_test` compare old and new. | A fault put right. |
+| **Piazza is not open ground.** People cannot cross a piazza from one lane to another, only walk to its well. | `--nopiazzaopen`, `households.json`: `effort.piazza_open` | v1.175 | `piazza_open_test` and `reach_test` compare old and new; one line of `households_test` names it. | A fault put right. |
 | **One way out of each door.** A door joins a lane at one point only, so some walks are far too long. | `--onehook` | v1.175 | The same two tests. | A fault put right. |
 | **Hill plots by the shore's rule.** Fewer plots uphill: steep ground is judged by the stricter rule for the shore. | `--noinland` | v1.168 | Nothing. | You asked for the new rule. |
-| **Lanes meet a piazza mid-side.** A lane runs into the middle of a piazza's side, not to a corner. | `--nomeet`, `towns.json`: `natural_piazza.meet_lanes` | v1.165 | Nothing. | The new way has been on for nine days. |
-| **Round piazzas.** Every piazza is a perfect circle. | button "Piazza shape", `--roundpiazza`, `towns.json`: `natural_piazza.on` | v1.151 | Handoff of 14 Dec names it. | Replaced. The round shape stays in the code for spots where no other fits. |
+| **Lanes meet a piazza mid-side.** A lane runs into the middle of a piazza's side, not to a corner. | `--nomeet`, `towns.json`: `natural_piazza.meet_lanes` | v1.165 | Handoff of 14 Dec asks if you want to keep the new way. | You have not answered that yet. My pick is to keep it: on 20 Dec you said the piazza works well. |
+| **Round piazzas.** Every piazza is a perfect circle. | button "Piazza shape", `--roundpiazza`, `towns.json`: `natural_piazza.on` | v1.151 | Handoff of 13 Dec asks if you want to keep the new shape; handoff of 14 Dec names it. | You have not answered that yet. My pick is to keep it: on 20 Dec you said the piazza works well. The round shape stays in the code for spots where no other fits. |
 | **No houses round a piazza.** No plots face a piazza. | `--nopiazzaplots`, `plots.json`: `piazza_front.on` | v1.169 | Nothing. | You asked for the new way. |
 | **Gaps beside stalls.** A plot that touches a stall or shrine is dropped, which leaves a gap. | `plots.json`: `piazza_front.fit_round_buildings` | v1.169 | Nothing. | A fault put right. |
 | **Gaps between houses.** Odd corners and gaps between houses stay empty. | button "Gap filling", `--nofill` | v1.20 | Nothing. | Two weeks old, and Part B of the plan builds on the new way. |
 | **Slopes ignored.** The same plots on a steep slope as on flat ground. | button "Steepness rules", `--noslope` | v1.27 | Nothing. | Two weeks old. |
 | **Old rule for buildings on a slope.** A building is refused on ground where it can now stand on a stone base. | `households.json`: `services.slope_rule.on` | v1.150 | The check `--slopetest` compares old and new. | A fault put right. |
 | **Piazza lies on the slope.** A piazza follows the slope, with no platform, wall or steps. | button "Piazza levelling", `levelling.json`: `on` | v1.120 | `levelling_test` turns it off once; one test picture (`--piazzaflat`) uses it. | Replaced long ago. |
-| **Lanes over cliffs.** A lane may run over a cliff. | `--nocliffrule`, `plots.json`: `lane.cliff.on` | v1.210 | `gorgona_test` turns the rule off by its own number, not by this switch. | A fault put right. |
+| **Lanes over cliffs.** A lane may run over a cliff. | `--nocliffrule`, `plots.json`: `lane.cliff.on` | v1.210 | Handoff of 15 Dec asks if you want to keep the rule for good. `gorgona_test` turns the rule off by its own number, not by this switch. | A fault put right. You have not answered the question yet. My pick is to keep the rule. |
 
 ### D · Boats and harbour
 
-**Remove. 10 switches, about 190 lines (130 of them are checks that only test the old way or compare with it).** Old boat ramps, the old boatyard, boats that sail over land. Two of these lines do nothing at all.
+**Remove. 10 switches, about 190 lines (130 of them are checks that only test the old way or compare with it).** Old boat ramps, the old boatyard, boats that sail over land. One of these switches does nothing at all, and one matters only for saves from before v1.199.
 
 You could no longer compare: the harbour as it was before v1.181, and the second ship at its first size.
 
 | The old way | Where | Since | Still used by | Why it can go |
 |---|---|---|---|---|
 | **Ramps for show.** A boat that never moves lies on every ramp. No fishing boat uses it, and there is no stone under it. | `--noramps`, `harbour.json`: `slipway.boat`, `slipway.ramp_boats`, `slipway.solid`, `slipway.landing` | v1.181 | `ramp_test` checks that the data line stays on the new way. | A stand-in from before. |
-| **Dockhouse on the shore.** The dockhouse is placed at the shore, not on a pier. | button "Dockhouse on a pier", `--olddockhouse`, `harbour.json`: `dockhouse.on_pier` | v1.200 | The check `--dockhouserules` is about old saves only; `dockhouse_test` reads the line. | Replaced, and old saves do not matter. |
+| **Dockhouse on the shore.** The dockhouse is placed at the shore, not on a pier. | button "Dockhouse on a pier", `--olddockhouse`, `harbour.json`: `dockhouse.on_pier` | v1.200 | Half of the check `--dockhouserules` (the other half tests today's rules and must stay); `dockhouse_test` looks at the line. | Replaced, and old saves do not matter. |
 | **Boatyard as a box.** The boatyard is a plain dark box with a ramp. | `--boatyardbox` | v1.268 | Handoff of 17 Dec names it. | A stand-in from before. |
 | **Fishing boats never sail.** Fishing boats stay in the harbour all day. | `--nosail`, `trades.json`: `boats.sail.on` | v1.74 | Nothing. | Replaced long ago. |
 | **Boats sail over land.** Boats go in a straight line, over islands too. | button "Boats steer round land", `--nosealanes`, `sea_lanes.json`: `on` | v1.96 | `sea_lanes_test` turns it off once. | A fault put right. |
 | **Boats sail through piers.** Boats take no notice of piers. | `harbour.json`: `pier.steer` | v1.198 | Nothing. | A fault put right. |
 | **Big second ship.** The tartana is nearly as big as the leudo. | `--oldtartana` | v1.291 | Handoff of 20 Dec names it. | You asked for the smaller one. |
 | **Empty decks.** Founding, route and outpost boats and the trading ship show no cargo. | button "Cargo on deck", `cargo.json`: `on` | v1.98 | `cargo_test` turns it off once. | Replaced long ago. Looks only. |
-| **Old routes need no deep water.** A boat route from a save made before v1.199 may use a harbour that is too shallow. | `routes.json`: `berths.old_routes_free` | v1.199 | `berths_test` reads the line; the check `--oldroutetest` is about old saves only. | Old saves do not matter. |
+| **Old routes need no deep water.** A boat route from a save made before v1.199 may use a harbour that is too shallow. | `routes.json`: `berths.old_routes_free` | v1.199 | One check in `berths_test`; the check `--oldroutetest` is about old saves only. | Old saves do not matter. |
 | **Breakwall on/off.** Nothing. The line is never read. | `breakwall.json`: `on` | v1.221 | Nothing. | A dead line. |
 
 ### E · Cards, top bar and panels
@@ -133,7 +133,7 @@ You could no longer compare: the old house card, the old top bar and the build b
 | The old way | Where | Since | Still used by | Why it can go |
 |---|---|---|---|---|
 | **Old house card.** The house card of v1.282. | button "New house card", `--oldhousecard`, `ui.json`: `house_card.new_card` | v1.285 | Half of the check `--housecard`; handoff of 20 Dec names it. | You approved the new card on 20 Dec. |
-| **Old top bar.** The top bar with words and the version name, before the row of pictures. | `--oldbar`, `ui.json`: `top_bar.on` | v1.201 | Nothing. | Replaced nine days ago. |
+| **Old top bar.** The top bar with words and the version name, before the row of pictures. | `--oldbar`, `ui.json`: `top_bar.on` | v1.201 | `town_bar_test` checks that the new bar is on. | Replaced nine days ago. |
 | **Words, not pictures.** The build bar and top bar with words on every button. | `--noicons`, `ui.json`: `icons.on` | v1.67, v1.272 | Nothing. An old plan (`build-bar-plan.md`) asks that the words keep working. | Nobody plays with it, and every new button has to be made twice. |
 | **Test switches all over the screen.** The test switches spread over the screen, not in one panel. | `--oldtesttools` | v1.160 | Nothing. | Replaced ten days ago. |
 
@@ -147,38 +147,38 @@ You could no longer compare: houses, yards, roofs and piazza walls as they were 
 |---|---|---|---|---|
 | **Every house a plain home.** Every house is a plain home. The work you chose is ignored, and no house shows an awning or a sign. | button "Uses", `--nouses` | v1.29 | Nothing. | Two weeks old, and the town has no trades with it. |
 | **Bare yards.** No pots, washing lines, woodpiles or benches in the yards. | button "Yard things", `--nolife` | v1.32 | Nothing. | Two weeks old. |
-| **Hillside stone drawn by the program.** Plain shapes under a house on a slope, in place of modelled stones, cellar doors and steps. | button "Hillside stone", `--drawnbases`, `plots.json`: `hill.upper_door.on` | v1.42, v1.43 | Nothing. | Replaced long ago. |
+| **Hillside stone drawn by the program.** Plain shapes under a house on a slope, in place of modelled stones, cellar doors and steps. No door on an upper floor where a lane passes at that height. | button "Hillside stone", `--drawnbases`, `plots.json`: `hill.upper_door.on` | v1.42, v1.43 | Nothing. | Replaced long ago. |
 | **First plaster.** Plain plaster, without faded patches and rain streaks. | button "Walls", `--plainwalls` | v1.16 | Nothing. | Two weeks old. The old plaster is still worked out on every wall, then painted over. |
-| **Stone that does not show.** A building looks the same whatever stone it was built of, and no roof is slate. | button "Local materials", `stone.json`: `looks.on` | v1.109 | `origins_test` turns it off once. | Replaced long ago. Looks only. |
-| **Rich and poor look the same.** Every house is drawn as if its families were of middle means. | button "Wealth shown on houses", `households.json`: `shows.wealth_on` | v1.112 | Nothing. | Replaced long ago. Looks only. |
+| **Stone that does not show.** A building looks the same whatever stone it was built of, and no roof is slate. The poorest houses get plaster, not bare stone. | button "Local materials", `stone.json`: `looks.on` | v1.109 | `origins_test` turns it off once. | Replaced long ago. Looks only. You kept the honey stone on the poorest houses, and this switch takes it away. |
+| **Rich and poor look the same.** Every house is drawn as if its families were of middle means. | button "Wealth shown on houses", `households.json`: `shows.wealth_on` | v1.112 | One line of `households_test` checks that the switch is there. | Replaced long ago. Looks only. |
 | **Kiln without smoke.** No smoke or glow at the lime kiln. | button "Kiln smoke", `--nosmoke`, `smoke.json`: `on` | v1.197 | Nothing. | A small look that nobody turns off. |
 | **Weak shade under roofs.** A weak dark band under the roof edge. | button "Roof edge shade", `--noroofshade`, `kit.json`: `rules.roof_shade.on` | v1.237 | Handoff of 17 Dec names it. | The new shade is part of the look you approved. |
-| **Flat roofs.** Painted roofs near the camera too, without round tiles. | button "Tiled roofs", `--notiledroofs`, `roofs.json`: `on`, `swap` | v1.243 | Handoff of 17 Dec asks for your frame rate with and without. | "Layers drawn" answers the speed question. The painted roof stays for far-off houses. |
+| **Flat roofs.** Painted roofs near the camera too, without round tiles. (The line `swap` does the opposite: round tiles on far-off houses too.) | button "Tiled roofs", `--notiledroofs`, `roofs.json`: `on`, `swap` | v1.243 | Handoff of 17 Dec asks for your frame rate with and without. | "Layers drawn" answers the speed question. The painted roof stays for far-off houses. |
 | **Redder roofs.** The stronger red of the first tiled roofs. | button "Roof colour", `--nopaleroofs`, `roofs.json`: `pale.on` | v1.271 | Nothing. | You asked for the paler roofs. |
 | **One roof colour for all islands.** The same orange roofs on every island. | `--oneroof`, `roofs.json`: `by_island.on` | v1.284 | Nothing. | You asked for a colour for each island. |
 | **Strong trade colours.** House colours for each trade at full strength. | `--strongcolours`, `trades.json`: `colours.soften.on` | v1.282 | Nothing. | You asked for softer ones. |
 | **No trade colour on bare houses.** A bare stone house does not show its trade on its shutters. | `trades.json`: `colours.bare_shutters` | v1.123 | Nothing. | Replaced long ago. |
 | **No trade colours at all.** House colours come from the town's palette and say nothing about the trade. | button "Trade colours", `--notradecolours` | v1.59 | One line of the picture check `house_colours.gd` sets it on. | Replaced long ago. |
-| **First osteria.** The osteria with one awning and metal tables. | button "Osteria fronts", `--noshopfronts`, `shop_fronts.json`: `on` | v1.266 | Handoff of 17 Dec names it. | You asked for the new fronts. |
+| **First osteria.** The osteria with one awning and metal tables. | button "Osteria fronts", `--noshopfronts`, `shop_fronts.json`: `on` | v1.266 | Handoff of 17 Dec asks for your frame rate with and without. | You asked for the new fronts. |
 | **House sites made of boxes.** A house being built is a set of plain boxes and poles. | `play.json`: `building.kit` | v1.79 | Nothing. | A stand-in from before. The boxes are still made each time and thrown away. |
 | **Town sites made of boxes.** A new town's building site is a set of plain boxes. | `towns.json`: `founding.kit` | v1.79 | Nothing. | A stand-in from before. |
-| **Old piazza walls.** A flat stone picture on a piazza's walls and a cream kerb. | button "Piazza stonework", `--oldpiazza`, `piazza_look.json`: `on` | v1.292 | The check `--piazzatime` compares old and new; handoff of 20 Dec names it. | The plan you approved said it stays on. The bulk of the old stone goes only with "New stonework" (see Keep). |
+| **Old piazza walls.** A flat stone picture on a piazza's walls, the old floor and a cream kerb. Lanes, garden walls, breakwalls and boat ramps go back to the old stone too. | button "Piazza stonework", `--oldpiazza`, `piazza_look.json`: `on` | v1.292 | The check `--piazzatime` compares old and new; handoff of 20 Dec names it. | The plan you approved said that the new stone stays on. The old stone on lanes, breakwalls and ramps stays behind "New stonework" (see "Should stay"). |
 | **Piazza floor without wear.** A piazza floor with no worn paths and no weeds. | `--nopiazzawear`, `piazza_look.json`: `wear.on` | v1.295 | Handoff of 20 Dec names it. | Part of the same look. |
 
 ### G · The sea's first looks
 
-**Remove. 9 switches, about 220 lines.** Nine steps from the flat blue sheet to the sea of v1.306. The newest sea step (v1.307) is not here: see Keep.
+**Remove. 9 switches, about 220 lines.** Nine steps from the flat blue sheet to the sea of v1.306. The newest sea step (v1.307) is not here: see "Should stay".
 
 You could no longer compare: the sea of v1.38 to v1.135.
 
 | The old way | Where | Since | Still used by | Why it can go |
 |---|---|---|---|---|
 | **First shore.** A flat sheet with a ruled edge: no foam line, shallows or damp sand. | button "Shore", `--oldshore`, `water.json`: `on` | v1.39 | Nothing. | Replaced long ago. |
-| **No waves.** A still shore. | button "Waves", `--nowaves`, `water.json`: `waves.on` | v1.40 | Nothing. | Replaced long ago. |
+| **No waves.** A still shore and a flat sea. | button "Waves", `--nowaves`, `water.json`: `waves.on` | v1.40 | Nothing. | Replaced long ago. |
 | **Flat sea.** The surface does not rise and fall, and boats do not ride it. | button "Sea: rolling / flat", `--flatsea`, `water.json`: `rolling.on` | v1.56 | Nothing. | Replaced long ago. |
 | **Colour by distance.** The sea's colour comes from the distance to land, not from the depth. | button "Sea: depth colour", `--nodepthsea`, `water.json`: `depth.on` | v1.131 | Nothing. | Replaced. Its code stays: the first test town uses it. |
 | **Plain sea floor.** Flat colours on the sea floor. | button "Sea: painted floor", `--nopaintedfloor`, `water.json`: `floor.on` | v1.132 | Nothing. | Replaced. |
-| **Plain open sea.** No sets of higher waves, no glitter and no haze far out. | button "Sea: open-sea polish", `--nopolish`, `water.json`: `rolling.polish.on` | v1.133 | Nothing. | Replaced. |
+| **Plain open sea.** No sets of higher waves, no glitter and no haze far out. | button "Sea: open-sea polish", `--nopolish`, `water.json`: `rolling.polish.on` | v1.133 | `sea_sets_test` compares old and new. | Replaced. |
 | **Hard shore.** More and whiter foam, with a bright stepped edge from far off. | button "Sea: soft shore", `--nosoftshore`, `water.json`: `soft.on` | v1.134 | Nothing. | Replaced. |
 | **Flat pebbles close up.** Pebbles under water have no depth when you look close. | button "Sea: close-up water", `--noclosewater`, `water.json`: `close.on` | v1.135 | Nothing. | Replaced. |
 | **Sea inside boats.** Sea water shows inside the hulls. | `--nohulls`, `water.json`: `rolling.hulls.on` | v1.167 | Nothing. | A fault put right. |
@@ -196,12 +196,12 @@ You could no longer compare: the land as it was before each change.
 | **Painted ground.** Flat painted ground, without grass, soil and plants. | `--plainground` | v1.36 | Nothing. | Two weeks old. |
 | **No worn ground.** No trodden earth beside lanes and at doors. | `--nowear` | v1.36 | Nothing. | Two weeks old. |
 | **Paler ground.** The paler ground from before 17 December. | button "Ground: darker", `--oldground`, `look.json`: `g1.on` | v1.246 | Nothing. | You said yes to the darker one. The old colours stay in the data: the ground eases back to them at dusk. |
-| **Painted rock.** Rock, pebbles and boulders without a stone picture. | button "Rock", `--paintedrock`, `ground.json`: `rock.on` | v1.47 | Nothing. | Replaced long ago. |
+| **Painted rock.** Rock, pebbles and boulders without a stone picture, and terrace walls in their first stone. | button "Rock", `--paintedrock`, `ground.json`: `rock.on` | v1.47 | Nothing. | Replaced long ago. |
 | **No pebbles on the dry beach.** The dry beach is plain sand. | `--nobeachpebbles`, `ground.json`: `rock.beach.on` | v1.282 | Nothing. | You asked for the pebbles. |
 | **Far ridges.** Nothing now. Higher hills behind the valley test ground were tried and are off. | `--noridges`, `ground.json`: `far_ridges.on` | v1.50 | Nothing. | A try that was dropped. |
 | **Flat terrace walls.** Terrace walls as flat faces, not separate stones. | button "Terrace walls", `--flatterraces`, `ground.json`: `terrace_walls.on` | v1.48 | Nothing. | Replaced long ago. The flat faces stay for far-off walls. |
 | **Ruled terraces.** Terraces in even, straight lines. | button "Natural terraces", `--ruledterraces`, `ground.json`: `terraces_natural.on` | v1.122 | Nothing. | Replaced long ago. |
-| **Bare other islands.** Giannutri and Palmaria without rocks, stones and built terrace walls. | button "Other islands dressed", `--bareislands`, `sea.json`: `islands.1.decoration`, `islands.2.decoration`, `islands.3.decoration` | v1.125 | Nothing. | Replaced long ago. |
+| **Bare other islands.** Giannutri, Palmaria and Gorgona without rocks, stones and built terrace walls. | button "Other islands dressed", `--bareislands`, `sea.json`: `islands.1.decoration`, `islands.2.decoration`, `islands.3.decoration` | v1.125 | Nothing. | Replaced long ago. |
 | **Sticks for trees.** No real trees: sticks with green blobs for olives and lemons. | `--notrees`, `trees.json`: `on` | v1.230 | Nothing. | A stand-in from before. |
 | **Without the three new trees.** No lemon trees, date palms or oleanders. | `--nonewtrees`, `trees.json`: `new_on` | v1.236 | Handoff of 17 Dec (plot drawing) names it. | The new trees are in, and you approved the lemon tree. |
 | **Nobody picks lemons.** Nobody walks to the lemon trees. The lemons just appear at the grower's house. | `--nogather`, `gather.json`: `on` | v1.281 | Nothing. | You asked for the new way. Looks only. |
@@ -220,7 +220,7 @@ You could no longer compare: the day's light with the old haze, the old shade an
 |---|---|---|---|---|
 | **Old haze.** Haze over the island all day. | button "Haze", `--haze`, `look.json`: `a1.on` | v1.245 | Handoff of 17 Dec names it. | You said yes to the thin haze. |
 | **No colour grade.** Shadows not cooled, light parts not warmed. | button "Grade", `--nograde` | v1.9 | Nothing. | On since the first days. |
-| **No soft dark edges.** No soft shade in corners and under eaves in the sun. | button "Soft dark edges", `--noedges`, `look.json`: `s1.edges.on` | v1.248 | Handoff of 17 Dec names it. | You ticked it. The cloud test found a cost of about 3%. |
+| **No soft dark edges.** No soft shade in corners and under eaves in the sun. | button "Soft dark edges", `--noedges`, `look.json`: `s1.edges.on` | v1.248 | Handoff of 17 Dec asks for your frame rate with and without. | You ticked it. The button saves hardly any speed (about 3% in the cloud), as the shade is worked out either way. "Smoothest" under Picture in the menu leaves it out. |
 | **Other steps of shade.** Three other steps: as before, darker and darkest. | button "Shade", `--shade=` | v1.248, v1.282 | Handoff of 17 Dec names it. | You chose "softer" on 20 Dec, and it is the one in use. |
 
 ### J · Old rules that only a line in a data file can bring back
@@ -248,7 +248,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 ### K · Start flags that do nothing any more
 
-**Remove. 19 start flags, about 40 lines.** Each asks for something that is already on. They were useful while the new thing was still off. No test and no script uses them, and you lose nothing.
+**Remove. 19 start flags, about 40 lines.** Each asks for something that is already on. They were useful while the new thing was still off. No rule test and no script uses them, and you lose nothing. Some help texts in the data still name them; those words go too.
 
 `--paintedwalls`, `--nohaze`, `--newground`, `--bushes`, `--edges`, `--stonebumps`, `--stonemix`, `--tiledroofs`, `--paleroofs`, `--softcolours`, `--realcarry`, `--gather`, `--livefish`, `--cleanview`, `--sea1`, `--sea2`, `--searocks`, `--depthsea`, `--basic`.
 
@@ -288,7 +288,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | Berths and water depth | button "Berths and water depth", `--noberths`, `routes.json`: `berths.on` | Any number of boats at any dock, however shallow. | v1.199 | Check `--f3test`. |
 | Pier tool | button "Pier tool", `--nopiers`, `harbour.json`: `pier.on` | No tool for piers. | v1.198 | Nothing. |
 | Anchovy boats at night | `--nonightboats`, `trades.json`: `trades.anchovy.night` | Anchovy boats go out by day, without a lamp. | v1.214 | Nothing. |
-| Carrying free | button "Carrying free", `carrying.json`: `on` | Goods on land are never short of carriers. | v1.105 | Nothing. |
+| Carrying free | button "Carrying free", `carrying.json`: `on` | Goods on land are never short of carriers. | v1.105 | Nothing switches it off. Six rule tests switch it on when they start. |
 | Boats free | button "Boats free", `boatyard.json`: `on` | Boats cost nothing and are never short. | v1.116 | `boatyard_test`. |
 | Building over water | button "Building over water", `water_build.json`: `on` | A store house or osteria needs dry ground. | v1.129 | `water_build_test`. |
 | Boat routes | button "Boat routes", `routes.json`: `on` | No boat route sails. | v1.92 | Nothing. |
@@ -336,8 +336,8 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | Cala piazza model | button "Cala piazza model", `--piazzamodel`, `--nopiazzamodel`, `piazza_models.json`: `on` | The piazza at Cala del Ceppo as a fixed 3D model with three ways in. | v1.267, v1.289 | Handoff of 20 Dec asks you: dropped or kept? | Yours to say. You asked for work on it on 20 Dec, and it has been off since. |
 | Entrances of that model | `--noentrances`, `piazza_models.json`: `models.0.entrances_on` | The ways in of the model. Off with it. | v1.289 | Nothing. | Goes with the model. |
 | Night work spread out | `--spreadnight`, `--nospreadnight`, `time.json`: `spread_night.on` | Works out each town's day during the night, one town a frame. | v1.262 | Nothing. | Remove. It was tried, measured and left off. |
-| Night: looks only | button "Night: looks only", `--nightlooks`, `real_carry.json`: `night_looks_only.on` | Work goes on round the clock, and only the light changes. | v1.298 | Handoff of 21 Dec tells you about it. | Keep until you have tried it. |
-| New time | button "New time", `--newtime`, `--nonewtime`, `time.json`: `on` | A half state. Real carrying switches New time on by itself, so this button and `--nonewtime` only undo a part of it. | v1.255 | `live_fish_test`, `t_towns.gd`. | Remove the button. The rules must stay as long as Real carrying can be switched off. |
+| Night: looks only | button "Night: looks only", `--nightlooks`, `real_carry.json`: `night_looks_only.on` | Work goes on round the clock, and only the light changes. | v1.298 | Handoff of 21 Dec tells you about it; `rc_review_check.gd`. | Keep until you have tried it. |
+| New time | button "New time", `--newtime`, `--nonewtime`, `time.json`: `on` | A half state. Real carrying switches New time on by itself, so this button and `--nonewtime` only undo a part of it. | v1.255 | `live_fish_test`, `t_towns.gd`, `t1_check.gd`, `t4_check.gd`. | Remove the button. The rules must stay as long as Real carrying can be switched off. |
 
 ### P · Help for a slow computer
 
@@ -350,7 +350,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 |---|---|---|---|---|
 | Trees | button "Trees" | No trees. | v1.230 | Nothing. |
 | Ground plants | button "Ground plants", `--noplants`, `ground.json`: `plants.on` | No grass, flowers and low plants near the camera. | v1.36 | Nothing. |
-| Plants | button "Plants", `plants.json`: `on` | No flower boxes and pots at the houses. | v1.45 | Nothing. |
+| Plants | button "Plants", `--noplants`, `plants.json`: `on` | No flower boxes and pots at the houses. (`--noplants` takes the ground plants away too.) | v1.45 | Nothing. |
 | Hill bushes | button "Hill bushes", `--nobushes`, `look.json`: `b1.on` | No bushes on the hills. You said yes to them on 17 Dec. | v1.247 | Handoff of 17 Dec names it. |
 | Parallax | button "Parallax", `--parallax=` | Paving stones drawn flat, not raised. | v1.7 | Nothing. |
 
@@ -366,8 +366,8 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | First test town | button "< Back to the town" | The ready-made town of the first days. | v1.0 | `fixed_views.sh` takes pictures of it. |
 | Crooked | button "Crooked", `--straight`, `--crooked=` | Bends the walls of houses. It only reaches the first test town, so on the island it does nothing. | v1.11 | Nothing. |
 | Game rules | button "Game rules" | Every plot is built at once, and nobody has to approve it. | v1.58 | `island_views.sh` starts without the rules. |
-| Growth | button "Growth" | With the game rules off: families arrive one at a time, or all at once. | v1.34 | Nothing. |
-| Households | button "Households" | With the game rules off: houses do not show how their families fare. | v1.54 | Nothing. |
+| Growth | button "Growth", `--grow=` | With the game rules off: families arrive one at a time, or all at once. | v1.34 | Nothing. |
+| Households | button "Households", `--householdson` | With the game rules off: houses do not show how their families fare. | v1.54 | Nothing. |
 | Fountains anywhere | button "Fountains", `households.json`: `springs.anywhere` | A well can be placed away from a spring. | v1.53 | Check `--placetest`. |
 
 ## Should stay
@@ -405,7 +405,7 @@ A test of the game's rules, or a check inside the game, uses these to set up its
 | Fishing families feed themselves first | `--noquietown`, `trades.json`: `trades.fishing.own_quiet` | The family's own meal comes out of the fish for the stall. | v1.211 | `quiet_own_test` and six other tests. |
 | Fishing fleet | `--nofleet`, `trades.json`: `trades.fishing.fleet.on` | One gozzo for each fishing family, no tuna. | v1.212 | `boatyard_test`, `fleet_test`. |
 | Carrying order (food first) | button "Carrying order", `--nocarryorder`, `carrying.json`: `order.on` | First come, first carried. | v1.193 | `mule_locks_test`, `land_roads_test`, `carry_order_test`. |
-| Boat loading free | button "Boat loading free", `haul.json`: `on` | Boats load and land all they hold at once. | v1.107 | `berths_test`, `origins_test`, `routes_test`. |
+| Boat loading free | button "Boat loading free", `haul.json`: `on` | Boats load and land all they hold at once. | v1.107 | `berths_test`, `haul_test`, `origins_test`, `routes_test`. |
 | Docks matter | button "Docks matter", `haul.json`: `dockhouse.on` | A dockhouse is for looks only. | v1.126 | `haul_test`, `docks_test`. |
 | One island | `--oneisland`, `sea.json`: `on` | The home island alone in the sea. | v1.89 | `islands_test`. |
 | Sea chart | button "Sea chart", `--nochart`, `--chart`, `chart.json`: `on` | Every island is known from the start. | v1.128 | The scripted game, `chart_test`, two checks. |
@@ -420,7 +420,7 @@ A test of the game's rules, or a check inside the game, uses these to set up its
 |---|---|---|---|---|
 | Draw plots | button "Draw plots", `--plotdraw`, `--noplotdraw`, `plot_draw.json`: `on` | The game suggests all plots. | v1.231 | You play with it; `stories.sh`, `redraw_check.sh`; chunk C1 of the plan keeps the old way behind it. |
 | Suggest plots only when asked | button "Suggest plots", `--askplots`, `suggest.json`: `start` | Every new road brings suggested plots. | v1.220 | The same. |
-| Real carrying | button "Real carrying", `--norealcarry`, `real_carry.json`: `on` | The town of v1.297: short days, and goods that appear. | v1.298 | You asked for it: off is the old game; `t_towns.gd`. |
+| Real carrying | button "Real carrying", `--norealcarry`, `real_carry.json`: `on` | The town of v1.297: short days, and goods that appear. | v1.298 | You asked for it. Off is the old game. `t_towns.gd`, `rc2_check.gd` and `rc_review_check.gd` use it. |
 
 ### Needed for speed work
 
