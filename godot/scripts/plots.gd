@@ -2429,6 +2429,8 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var ordered := []
 	for i in m2:
 		ordered.append(shape[(fi + i) % m2])
+	if kind == "infill" and PlotRows.fills(self):
+		ordered = PlotRows.built_well(self, ordered, least)
 	var a: Vector2 = ordered[0]
 	var b: Vector2 = ordered[1]
 	var dir := (b - a).normalized()
