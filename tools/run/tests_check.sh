@@ -13,6 +13,7 @@ put passed    'func _init() -> void:\n\tprint("passed_test: 3 passed, 0 failed")
 put wrong     'func _init() -> void:\n\tprint("FAIL: two and two make four")\n\tprint("5 checks, 1 failed")\n\tquit()'
 put crash     'func _init() -> void:\n\tprint("half way")\n\tOS.crash("on purpose")'
 put closing   'func _init() -> void:\n\tprint("7 checks, 0 failed")\n\tquit()\nfunc _finalize() -> void:\n\tOS.crash("on purpose")'
+put killed    'func _init() -> void:\n\tprint("half way")\n\tOS.kill(OS.get_process_id())'
 put silent    'func _init() -> void:\n\tquit()'
 put no_total  'func _init() -> void:\n\tprint("all is well")\n\tquit()'
 put endless   'func _init() -> void:\n\tprint("waiting")'
@@ -39,6 +40,7 @@ want passed    ok    "3 checks"
 want wrong     FAIL  "FAILED: 1 of its 5 checks"
 want crash     FAIL  "CRASHED before its end: exit code 134, SIGABRT"
 want closing   FAIL  "CRASHED WHILE CLOSING, after its 7 checks"
+want killed    FAIL  "KILLED FROM OUTSIDE"
 want silent    FAIL  "SILENT"
 want no_total  FAIL  "NO TOTAL"
 want endless   FAIL  "OUT OF TIME: it hangs"
