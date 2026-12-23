@@ -171,7 +171,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* the ground of his picture, laid out by the game, stands beside his picture, and there are six more places on Capraia, on
     flat, sloping and bent lanes, before and after, planned and built.
 
-- [ ] **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
+- [x] v1.352 **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
   - Keep today's ring, following the road, with as many houses as now. Join each scrap in the middle to the house that can best take it
     in. That also makes the houses less alike, which he asked for.
   - Close the thin gaps where that is easy. What is left in the middle stays open ground or paving.
