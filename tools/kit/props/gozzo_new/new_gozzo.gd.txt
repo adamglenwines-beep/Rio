@@ -1,0 +1,64 @@
+class_name NewGozzo
+## MOCK-UP ONLY: the new gozzo, its man and child, put in place of the old model for pictures.
+static var on := false
+static var crew := true
+static var _m := {}
+static var _t := {}
+const DIR := "/home/claude/gd/new/"
+static var sh: Shader
+static func tex(n: String) -> Texture2D:
+	if not _t.has(n):
+		var im := Image.load_from_file(DIR + n + ".png")
+		im.generate_mipmaps(n.ends_with("_n"))
+		_t[n] = ImageTexture.create_from_image(im)
+	return _t[n]
+static func mesh(n: String) -> ArrayMesh:
+	if _m.has(n):
+		return _m[n]
+	var f := FileAccess.open(DIR + n + ".bin", FileAccess.READ)
+	var c := f.get_32()
+	var p := f.get_buffer(c * 12).to_float32_array()
+	var no := f.get_buffer(c * 12).to_float32_array()
+	var u := f.get_buffer(c * 8).to_float32_array()
+	var fl := f.get_buffer(c * 4).to_float32_array()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in c:
+		st.set_normal(Vector3(no[3 * i], no[3 * i + 1], no[3 * i + 2]))
+		st.set_uv(Vector2(u[2 * i], u[2 * i + 1]))
+		st.set_color(Color(fl[i], 0, 0))
+		st.add_vertex(Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2]))
+	st.generate_tangents()
+	_m[n] = st.commit()
+	return _m[n]
+static func look(n: String, hull: Color, trim: Color) -> ShaderMaterial:
+	if sh == null:
+		sh = Shader.new()
+		sh.code = "shader_type spatial;\nuniform sampler2D c : source_color, filter_linear_mipmap_anisotropic; uniform sampler2D n : hint_normal, filter_linear_mipmap_anisotropic; uniform sampler2D m : filter_linear_mipmap_anisotropic; uniform vec3 hull : source_color; uniform vec3 trim : source_color; uniform float wood = 1.0;\nvoid fragment(){ vec3 a = texture(c, UV).rgb; vec3 k = texture(m, UV).rgb; vec3 p = mix(hull, trim, step(0.5, COLOR.r)) * 1.22; float ao = mix(1.0, k.b, 0.75); ALBEDO = a * mix(vec3(wood), p, k.r) * ao; ROUGHNESS = k.g; SPECULAR = 0.35; NORMAL_MAP = texture(n, UV).rgb; }"
+	var k := n + hull.to_html() + trim.to_html()
+	if _t.has(k):
+		return _t[k]
+	var s := ShaderMaterial.new()
+	s.shader = sh
+	for q in ["c", "n", "m"]:
+		s.set_shader_parameter(q, tex(n + "_" + q))
+	s.set_shader_parameter("hull", hull)
+	s.set_shader_parameter("trim", trim)
+	s.set_shader_parameter("wood", 0.86 if n == "boat" else 1.0)
+	_t[k] = s
+	return s
+static func dress(inst: Node3D, colours: Dictionary, with_crew: bool) -> void:
+	inst.set_meta("newgozzo", true)
+	for mi in inst.find_children("*_boat", "MeshInstance3D", true, false):
+		var h: Color = colours.get("HullPaint", Color(0.2, 0.42, 0.52))
+		var t: Color = colours.get("HullTrim", Color(0.92, 0.88, 0.78))
+		mi.mesh = mesh("boat")
+		mi.material_override = look("boat", h, t)
+		var list := [["oars_out" if with_crew else "oars_in", "boat"]]
+		if with_crew:
+			list += [["man", "man"], ["boy", "boy"]]
+		for e in list:
+			var o := MeshInstance3D.new()
+			o.mesh = mesh(e[0])
+			o.material_override = look(e[1], h, t)
+			mi.add_child(o)

@@ -1,0 +1,92 @@
+--- godot/scripts/main.gd	2026-12-24 02:55:09.386184393 +1100
++++ /home/claude/gd/game/scripts/main.gd	2026-12-24 04:06:21.268403781 +1100
+@@ -1326,27 +1326,40 @@
+ 						spots.append(q)
+ 				if spots.size() >= 3:
+ 					break
+-			var far := (spots[0] as Vector2) + ((spots[0] as Vector2) - w0).normalized() * 140.0 if not spots.is_empty() else w0
+-			var show := [["gozzo", "Afloat", spots[0] if spots.size() > 0 else w0, "gozzo_calm"], ["tartana", "Afloat", spots[1] if spots.size() > 1 else w0, "tartana"],
+-				["leudo", "Afloat", spots[2] if spots.size() > 2 else w0, "leudo"], ["gozzo", "Afloat", far, "gozzo_swell"]]
+-			var nodes := []
++			var B_: Dictionary = Trades.cfg.boats
++			var H_ := func(i: int) -> Dictionary: return {"HullPaint": Color(B_.hulls[i][0], B_.hulls[i][1], B_.hulls[i][2]), "HullTrim": Color(B_.trim[0], B_.trim[1], B_.trim[2])}
++			var o_ := (spots[0] as Vector2)
++			var c_ := o_ + (o_ - w0).normalized() * 14.0
++			var show := [[c_, 35.0, 1], [c_ + Vector2(13, 5), 80.0, 0], [c_ + Vector2(-9, 13), -20.0, 3]]
+ 			for e in show:
+-				var bt := PropKit.add(field, str(e[0]), Vector3((e[2] as Vector2).x, 0.0, (e[2] as Vector2).y), 35.0, str(e[1]))
++				var bt := PropKit.add(field, "gozzo", Vector3((e[0] as Vector2).x, 0.0, (e[0] as Vector2).y), float(e[1]), "Afloat", H_.call(int(e[2])))
+ 				if field.float_boat.is_valid():
+ 					field.float_boat.call(bt)
+-				nodes.append(bt)
+ 			for fr in 20:
+ 				await get_tree().process_frame
+-			print("Hull show: boats at %s; the sea is fed %d boats" % [str(show.map(func(e): return [e[3], e[2]])), int(valley_sea.mat.get_shader_parameter("boat_count"))])
+-			for i in show.size():
+-				var at: Vector2 = show[i][2]
+-				var dist := 9.0 if str(show[i][0]) == "gozzo" else 17.0
+-				cam.set_view({"target": Vector3(at.x, 0.3, at.y), "yaw": 200.0, "pitch": -38.0, "dist": dist, "fov": 50.0})
++			var v3 := Vector3(c_.x, 0.45, c_.y)
++			for n_ in get_tree().root.find_children("*", "CanvasLayer", true, false):
++				(n_ as CanvasLayer).visible = false
++			var best_y := 0.0
++			var best_h := INF
++			for k in 24:                                         # look from out at sea, towards the land
++				cam.set_view({"target": v3, "yaw": 15.0 * k, "pitch": -34.0, "dist": 90.0, "fov": 50.0})
++				await get_tree().process_frame
++				var cp: Vector3 = cam.global_position
++				var hh := 0.0
++				for q in 6:
++					var w_ := v3.lerp(cp, (q + 1) / 6.0)
++					hh = maxf(hh, field.height(w_.x, w_.z) + 30.0) if q > 0 else hh
++				if hh < best_h:
++					best_h = hh
++					best_y = 15.0 * k
++			print("Gozzo view: yaw %.0f, highest ground on the way %.1f, boat over %.1f m" % [best_y, best_h - 30.0, -field.height(c_.x, c_.y)])
++			for v in [["1-close", 35.0 + 52.0, -22.0, 8.5], ["2-stern", 35.0 + 150.0, -30.0, 7.5], ["5-crew", 35.0 + 205.0, -24.0, 4.4], ["7-above", 35.0 + 90.0, -72.0, 10.0], ["3-middle", best_y, -30.0, 24.0], ["4-usual", best_y, -38.0, 60.0], ["6-far", best_y, -40.0, 140.0]]:
++				cam.set_view({"target": v3, "yaw": float(v[1]), "pitch": float(v[2]), "dist": float(v[3]), "fov": 50.0})
+ 				for fr in 12:
+ 					await get_tree().process_frame
+-				if out_dir != "":
+-					DirAccess.make_dir_recursive_absolute(out_dir)
+-					get_viewport().get_texture().get_image().save_png(out_dir + "/%s.png" % str(show[i][3]))
++				DirAccess.make_dir_recursive_absolute(out_dir)
++				get_viewport().get_texture().get_image().save_png(out_dir + "/%s.png" % str(v[0]))
+ 			get_tree().quit()
+ 		if arg.begins_with("--hilllane") and field:          # v1.168: a lane up from a town's well and along the hillside (--hilllane=town id), for the inland plots' check and pictures
+ 			var htid := int(arg.trim_prefix("--hilllane").trim_prefix("=")) if arg.contains("=") else 0
+@@ -8270,6 +8283,8 @@
+ ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
+ ## a gozzo's 2.6 x 0.9 m.
+ func _hull_half(boat: Node3D) -> Vector2:
++	if boat.has_meta("newgozzo"):
++		return Vector2(2.82, 0.99)
+ 	var box := AABB()
+ 	var any := false
+ 	var todo: Array = [boat]
+--- godot/scripts/sea.gd	2026-12-24 02:55:09.394184394 +1100
++++ /home/claude/gd/game/scripts/sea.gd	2026-12-24 04:06:21.262247888 +1100
+@@ -227,6 +227,12 @@
+ ## can stay inside it at every height. Before, one outline was taken from the widest point in a band and widened, and a
+ ## boat drawn smaller than its model (the tartana) got the hole of the full-size one.
+ static func hull_shape(boat: Node3D) -> Dictionary:
++	if boat.has_meta("newgozzo"):                        # mock-up: the same hull, read from the old model
++		var was := (load("res://kit/props/boat/gozzo.glb") as PackedScene).instantiate() as Node3D
++		was.get_node("Beached").free()
++		var out := hull_shape(was)
++		was.free()
++		return out
+ 	var H: Dictionary = cfg.get("hulls", {})
+ 	var lo := float(H.get("low", -0.6))
+ 	var hi := float(H.get("high", 0.9))
+--- godot/scripts/prop_kit.gd	2026-12-24 02:55:09.390184394 +1100
++++ /home/claude/gd/game/scripts/prop_kit.gd	2026-12-24 03:58:45.042616612 +1100
+@@ -91,6 +91,8 @@
+ 				c.free()
+ 	_id = id
+ 	_paint(inst, colours)
++	if id == "gozzo" and OS.get_cmdline_user_args().has("--newgozzo"):
++		NewGozzo.dress(inst, colours, variant == "Afloat" and NewGozzo.crew)
+ 	inst.position = at
+ 	inst.rotation_degrees.y = yaw_deg
+ 	inst.scale = Vector3.ONE * scale * BoatSizes.scale(id)   # B1: a shrunk boat model (boats.json sizes) is shrunk wherever it is drawn
