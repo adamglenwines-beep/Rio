@@ -105,7 +105,7 @@ class Isle:
         s.sd = raw[5 + 2 * k:5 + 3 * k].reshape(n, n)
         s.name = os.path.basename(file).split('.')[0]
         s.seed = sum(ord(c) * (i + 1) for i, c in enumerate(s.name)) % 1000 + int(C['seed'])
-        s.S, s.Q, s.V = along.solve(s.h, float(C['shape']['turn']))
+        s.S, s.Q, _ = along.solve(s.h, float(C['shape']['turn']))
         s.S = s.S * float(C['way'].get(s.name, 1.0))
         s.low, s.px, s.split = tile
         hs = gaussian_filter(s.h, C['ease'])
@@ -232,14 +232,14 @@ class Isle:
         # never behind the ground itself, whose straight pieces stand out at a sharp brow
         g = (s.ground(x, z) - y) * c + 0.2 * w - 0.6 * (1.0 - w)
         f = np.maximum(f, g)
-        foot = near & (np.abs(y) < 7.0)
+        foot = near & (y < 16.0) & (y > -4.0)
         if foot.any():
             a, b, e = x[foot], y[foot], z[foot]
             k = f[foot]
             if low:
                 k = np.maximum(k, s.shelf(a, b, e))
-            # no rock where a hull may come: only what the ground itself does there
-            f[foot] = np.minimum(k, np.maximum(g[foot], s.at(s.boats, a, e) - s.C['foot']['hull'] + 4.0 * smoothstep(2.5, 4.0, b)))
+            # no rock where a hull may come, and little over a passing mast: only what the ground itself does there
+            f[foot] = np.minimum(k, np.maximum(g[foot], s.at(s.boats, a, e) - s.C['foot']['hull'] + s.C['foot']['mast'] * np.maximum(b - 2.5, 0.0)))
         return (f, who) if piece else f
 
     def edge(s, x, y, z):
@@ -523,7 +523,7 @@ def one(a):
     return r
 
 
-def thin(tiles, folder, C):
+def thin(tiles, folder, C, by):
     """Godot takes out the points each piece can spare and makes its reduced copies (tools/thin_cliffs.gd). Returns for every piece the
     lists of triangles, the whole one first."""
     raw = os.path.join(folder, 'thin.raw')
@@ -534,7 +534,7 @@ def thin(tiles, folder, C):
             f.write(p.astype('<f4').tobytes())
             f.write(t[:, ::-1].astype('<i4').tobytes())
     subprocess.run(['timeout', '600', 'godot', '--headless', '--path', GODOT, '-s', 'res://tools/thin_cliffs.gd', '--', '--file=' + raw,
-                    '--by=' + ','.join(str(v) for v in [C['spare']] + C['copies'])], check=True, stdout=subprocess.DEVNULL)
+                    '--by=' + ','.join(str(v) for v in [C['spare'] * by] + C['copies'])], check=True, stdout=subprocess.DEVNULL)
     b = np.fromfile(raw + '.out', '<i4')
     os.remove(raw)
     os.remove(raw + '.out')
@@ -786,7 +786,7 @@ def main():
         I = Isle(os.path.join(folder, name + '.ground'), C, (maps[0], P['px'], split))
         I.quick = lambda q: I.solid(*q.T, True, False)
         raw = bake(I, box)
-        lists = thin(raw, folder, C)
+        lists = thin(raw, folder, C, float(C['step_isle'].get(name, C['step'])) / float(C['step']))
         if 'count' in opt:
             print('   %d triangles, %d after thinning' % (sum(len(t[1]) for t in raw), sum(len(t[0]) for t in lists)))
             continue

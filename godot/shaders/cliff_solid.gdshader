@@ -132,6 +132,11 @@ void fragment() {
 	// the broken rock at the foot: plain stone, or the beds would be drawn out over it like cloth
 	tilt *= 1.0 - 0.9 * low;
 	tone = mix(tone, 0.42, low);
+	// and so on the sides of steps, on ledges and in gullies: there the beds are seen from another side
+	float off_face = 0.75 * UV2.x;
+	tilt *= 1.0 - off_face;
+	tone = mix(tone, 0.36, off_face);
+	open = mix(open, 0.85, off_face);
 	float a = UV.x;
 	float v = UV.y;
 	// close by, the grain of the stone itself: a stone picture drawn out along the beds, so that its cracks run with them
@@ -214,7 +219,7 @@ void fragment() {
 		c = vec3(0.4) * mix(1.0, air, shade);
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	}
-	c *= mix(evening, vec3(1.0), gr);
+	c *= mix(evening, vec3(1.0), gr) * mix(vec3(1.0), vec3(1.07, 1.0, 0.9), off_face);       // (the sides of steps lie in shade, where light is blue)
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
 	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);

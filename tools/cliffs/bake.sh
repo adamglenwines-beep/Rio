@@ -5,7 +5,8 @@
 #   tools/cliffs/bake.sh capraia         only that one
 # Needs python3 with numpy, scipy and Pillow, and godot on the path. Writes godot/kit/cliffs/<island>.res and
 # godot/textures/cliff_slabs.webp. The three steps: godot/tools/cliff_ground.gd writes the ground as the game sees it, make_cliffs.py
-# makes the rock, godot/tools/pack_cliffs.gd packs it for the game.
+# makes the rock (masses.py its great shapes, strata.py its fine pattern; godot/tools/thin_cliffs.gd takes out points it can spare), and
+# godot/tools/pack_cliffs.gd packs it for the game.
 set -e
 top=$(cd "$(dirname "$0")/../.." && pwd)
 work=${CLIFF_WORK:-$(mktemp -d)}

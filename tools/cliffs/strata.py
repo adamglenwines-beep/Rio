@@ -218,7 +218,7 @@ class Tile:
             m = int(B['breaks'][2])
             cuts = np.sort((np.arange(m) + r.uniform(-0.25, 0.25, m)) * s.T / m)
             sl = -B['cross'] * r.uniform(0.3, 1.2)
-            line = cuts[0] - sl * (s.uu[idx] - at[i]) - s.steps[idx] * 0.9
+            line = cuts[0] - sl * (s.uu[idx] - at[i]) - s.steps[idx] * 0.3
             q = np.mod(s.tt[idx] - line, s.T)
             s.tu[idx] = q + line
             e = np.append(cuts - cuts[0], s.T)
