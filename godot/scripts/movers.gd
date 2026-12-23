@@ -253,3 +253,22 @@ static func where(t: Dictionary, now: float) -> Dictionary:
 		slope = (ys[i1] - ys[i0]) / maxf(0.5, cum[i1] - cum[i0])
 	return {"seen": true, "at": path[i - 1].lerp(path[i], u), "dir": -dir if back else dir, "y": y,
 		"walked": s if not back else 2.0 * float(t.len) - s, "i": i, "u": u, "back": back, "still": not back and s >= float(t.len), "slope": -slope if back else slope}
+
+
+## E2: what somebody on foot has with them now, by the trips above: [good, how many], or [] for empty hands. `w` is what
+## where() gives. A load goes out and is put down half way through the stop (as a cart's); a picker has what is picked so
+## far, then all of it on the way home; and who fetches water has an empty bucket until it is filled ("water_empty").
+static func carries(t: Dictionary, w: Dictionary, now: float) -> Array:
+	var why = t.get("why")
+	if why == "gather":
+		var n := Gather.count(t, now, int(t.n), float(t.get("beat", 0.0)))
+		return [t.good, n] if n > 0 else []
+	var out_yet: bool = not w.back
+	if out_yet and w.still:                                   # standing there: until half way through the stop
+		out_yet = now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5
+	if why == "water":
+		return ["water_empty", 1] if out_yet else ["water", 1]
+	if not out_yet:
+		return []
+	var good = t.get("good", t.get("looks"))
+	return [good, int(t.get("n", 0))] if good != null and int(t.get("n", 0)) > 0 else []

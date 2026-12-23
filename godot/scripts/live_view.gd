@@ -195,10 +195,9 @@ func _process(_delta: float) -> void:
 			if w.has("w"):
 				itm["w"] = w.w
 				carriers.append({"tid": tid, "carrier": str(itm.carrier), "ld": ld, "back": false, "at": Vector3(w.at.x, float(w.w.y), w.at.y)})
-			if str(ld.who) == "cart":                          # v1.339: all it carries, whatever the map shows: seen in the cart
-				for b in ld.get("items", []):
-					itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
-					itm["load"] = LiveFish.food_of(b)
+			for b in ld.get("items", []):                       # v1.339: all it carries, whatever the map shows: seen in the cart (E2: or in its hands)
+				itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
+				itm["load"] = LiveFish.food_of(b)
 			items.append(itm)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
 		for tid in LiveFish.towns:
