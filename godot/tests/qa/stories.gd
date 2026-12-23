@@ -28,7 +28,7 @@ func run(main) -> void:
 	m = main
 	f = m.field
 	say = QA.has("storysay")
-	shots = QA.arg("storyshots")
+	shots = QA.arg("storyshots", QA.arg("drawtest"))            # (--drawtest=<dir>, the old draw test's flag, starts the stories since C1)
 	if shots != "":
 		DirAccess.make_dir_recursive_absolute(shots)
 	Growth.speed = "slow"
