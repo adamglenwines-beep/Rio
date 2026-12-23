@@ -4059,7 +4059,7 @@ func in_sea_block(p: Vector2) -> bool:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s%s;" % [str(s.at), str(s.get("pts", "")), str(s.get("n", ""))]
+			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
 		_blocks = _pier_block_polys()
@@ -7497,11 +7497,16 @@ func _service_km() -> Dictionary:
 	return {"Stone": mats["service_stone"]}
 
 
-## Take away the service nearest a spot, if one is within reach of the click. True if one went.
-func remove_service(at: Vector2) -> bool:
+## Take away the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one
+## (D3: a quay's panel took away the pier that starts from it, if that began near its middle).
+func remove_service(at: Vector2, that := {}) -> bool:
 	var best := -1
 	var bd := 3.0
 	for i in services.size():
+		if not that.is_empty():
+			if is_same(services[i], that):
+				best = i
+			continue
 		var d: float = (services[i].at as Vector2).distance_to(at)
 		if str(services[i].kind) == "dockhouse" and services[i].has("dir") and Plots._inside(dockhouse_rect(services[i]), at):   # H3: anywhere on it
 			d = 0.0
@@ -11625,7 +11630,7 @@ func calm_at(q: Vector2) -> String:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "dock", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s;" % [str(s.at), str(s.get("pts", s.get("n", "")))]
+			sig += "%s%d;" % [str(s.at), hash(s.get("pts", s.get("n", 0)))]
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
@@ -14289,7 +14294,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
-			remove_service(s.at)
+			remove_service(s.at, s)
 			close_picker()))
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits

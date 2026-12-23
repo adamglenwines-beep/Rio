@@ -11,6 +11,11 @@ static var curved = null                    # D3: is the stretch in hand a curve
 var plan := {}                              # what would be built of them
 var _hover := Vector2.INF                   # ... with the pointer as the next corner
 var _hover_plan := {}
+var _looked := 0                            # D3: when that was worked out (it takes some hundredths of a second)
+var _later := false                         # ... and is it to be done again in a moment
+var _words := ""                            # what is said of the plan shown, whose words they are, and since when
+var _words_of := {}
+var _said := 0
 
 
 func _init(field: PlotField) -> void:
@@ -386,9 +391,18 @@ func preview(mb: MeshBuilder) -> void:
 	var E := edge(f._hover if on else Vector2.INF)
 	var line: Array = E.pts
 	if on:
-		if _hover.distance_to(f._hover) > 0.4 or _hover_plan.is_empty():
+		var moved := _hover.distance_to(f._hover) > 0.4
+		if _hover_plan.is_empty() or (moved and Time.get_ticks_msec() - _looked >= int(Quay.cfg.curve.look_every)):
 			_hover = f._hover
 			_hover_plan = look(line, E.turns)
+			_words = ""
+			_looked = Time.get_ticks_msec()
+		elif moved and not _later:                               # D3: the line follows the pointer at once, the paving and its price a moment after
+			_later = true
+			f.get_tree().create_timer(float(Quay.cfg.curve.look_every) / 1000.0).timeout.connect(func() -> void:
+				_later = false
+				if is_instance_valid(f) and drawing() and not pts.is_empty():
+					f._draw_preview())
 		P = _hover_plan
 	var col := ok if not P.is_empty() and check(P) == "" else bad
 	if not P.is_empty() and not (P.poly as Array).is_empty():
@@ -414,7 +428,11 @@ func preview(mb: MeshBuilder) -> void:
 		mb.box("preview", Vector3(q.x, lift + 0.09, q.y), Vector3(0.72, 0.05, 0.72), Basis(Vector3.UP, PI / 4), rim)
 		mb.box("preview", Vector3(q.x, lift + 0.14, q.y), Vector3(0.5, 0.06, 0.5), Basis(Vector3.UP, PI / 4), Color(1.0, 0.85, 0.2, 0.98))
 	if not P.is_empty():
-		f.note = words(P)
+		if _words == "" or not is_same(P, _words_of) or Time.get_ticks_msec() - _said > 1000:
+			_words = words(P)
+			_words_of = P
+			_said = Time.get_ticks_msec()
+		f.note = _words
 	if f.game_ui and f.game_ui.strip_hint:
 		f.game_ui.strip_hint.text = f.tool_hint()
 
