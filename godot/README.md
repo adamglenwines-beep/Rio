@@ -1179,6 +1179,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.354 · The scripted game plays your way
+Part C, step 1 (C1). The scripted game now plays the way you play, and it found two faults, both mended.
+
+- **Mended: pausing no longer starts the wait for the next family again.** Every pause set it back to nothing. Whoever paused every few minutes, to draw plots,
+  got hardly any families.
+- **Mended: a shape that carries on a row from its last house follows the lane round a bend.** Before, its edge went straight across, and where the lane bent away
+  the game said "No houses fit here".
+- **Mended: the "Freeze log" button in Test tools shows on or off again.** It did switch, but its words never changed.
+- **`tools/run/fresh_start.sh` plays a whole game of about 100 days your way**: every plot is drawn with the Plots tool, ticked, and approved with the hammer,
+  with real clicks and keys. Two runs give the same coin, goods, families and levels to the last number. It takes 4 to 7 minutes.
+- **It fails when your way is broken.** Tried on purpose: a hammer, a tick, a button, a click or a planner that does nothing, and an approved house that moves. Each
+  time it stops and says at which step and why.
+- In that game: 14 shapes with 63 clicks, 59 houses, and every goal of the plan reached in 104 days.
+- The old way is kept for now and then: `tools/run/fresh_start.sh --old`. From v1.351 it no longer sold salted fish to the trading ship in time, because stone and
+  tiles filled the ship. The script now stops selling those two at the end of the game.
+- `--drawtest` starts the stories (now 12). The old draw test, about 1,100 lines, is gone from `main.gd`.
+
 ## v1.353 · One walking map
 First step of Part F (F1). Nothing looks different; walks are no longer worked out from old facts.
 
@@ -1221,7 +1238,7 @@ Fourth step of Part B (B4): Adam's purple lines (`docs/mockups/plots/1-crossing-
   (14 degrees), because at its old one (27 degrees) the two rows meet and nothing is left to pave.
 - Falls short: Capraia has hardly any flat ground, so "flat" in the pictures is its gentlest (about 1 in 4). Where the ground is steep some backs still step.
 - This step alone: `data/plots.json` -> `rows.backs.on`.
-- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game). Six more places follow.
+- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game), `b4-six-places-1.jpg` and `-2.jpg` (six more places, planned and built, before and now).
 
 ## v1.350 · Lanes that come together end in paving
 Third step of Part B (B3): Adam's answer 5 of the layout review.

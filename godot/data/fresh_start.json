@@ -1,5 +1,5 @@
 {
- "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days; days_after = days played on once the plan is done; dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
+ "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days; days_after = days played on once the plan is done; days_more = so many more at most while something in marks has not been reached. ship_less = what he sells no more of in those days: the trading ship carries 40 units a call and loads stone and roof tiles before salted fish, so a town with a pile of tiles never gets its salted fish aboard (C1, seen in the old way since v1.352); dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
  "days_most": 200,
  "ticks_per_day": 60,
  "stuck_days": 50,
@@ -9,6 +9,31 @@
   "trades": ["woodcutter", "quarry", "winemaker", "fibre_gatherer", "lemon_grower"]
  },
  "keep_plain": 2,
+ "drawn": {
+  "about": "C1 (v1.354): the way Adam plays, and since v1.354 the way --freshstart plays: plots are drawn with the Plots tool, with real clicks (scripts/fresh_plots.gd). A brush step, and a lane with brush_side, then means: draw shapes along the lanes of that town, on free ground nearest its well first, until the town has `free` free places (approved homes nobody lives in yet). The spots of the step (pts, brush_side) are the old way's only (--freshold). `free` of each step = the free places the old way had after the same step, so both towns grow at the same pace. Below, in metres unless it says otherwise. along_each = a shape follows the lane for so many metres for each house he still wants, but at least along_some and at most along_most (a shape over the lane has two sides, so half of it); a rest of free ground shorter than along_least goes with the shape beside it, and no shape is shorter than that. deep = how far back it goes from the lane's edge; the next number is tried where the back would cross itself, on the inside of a sharp bend. look_out = the ground beside a lane counts as free when it is free at each of these distances from the lane's edge; dry_m = and at least so high above the sea. over_lane_every = every so many shapes one goes over the lane and takes the ground on both its sides, where both are free (the tool cuts it in two); the others keep to one side. back_every, back_off = the back of a shape has a corner more, at most one every back_every, where the lane bends more than back_off away from a straight line. look_from = how high the camera looks down from; when a click does not reach the ground he starts again from the next height. shapes_most = the most shapes in one go. empty_most = when so many shapes one after another get no house, though the ground is free and neither too steep nor too far from water, the game is broken. shared_most = square metres: at the end two houses that share more ground than this are a fault, and so is one that no longer stands where it was planned. button_frames = how many pictures long he waits for a round button to come and take clicks. more = when a town has fewer than `below` free places, he draws until it has `free`, at most every `every` days and while it has fewer than homes_most houses: when the next step waits there, for a reason with one of the words of `when` in it, and in a town founded later as soon as more people would come (the plan has plot steps for the first town and only a lane for the others).",
+  "along_each": 7,
+  "along_some": 14,
+  "along_most": 34,
+  "along_least": 9,
+  "deep": [13, 10, 8],
+  "look_out": [1.0, 3.0, 5.5],
+  "dry_m": 0.6,
+  "over_lane_every": 3,
+  "back_every": 6,
+  "back_off": 1.0,
+  "look_from": [75, 95, 60],
+  "shapes_most": 6,
+  "empty_most": 3,
+  "shared_most": 0.5,
+  "button_frames": 240,
+  "more": {
+   "when": ["families", "plain home", "settlers"],
+   "below": 2,
+   "free": 5,
+   "every": 3,
+   "homes_most": 60
+  }
+ },
  "marks": {
   "level3": "a house at level 3",
   "town_level": "the town raised a level",
@@ -33,6 +58,8 @@
   "pile_above": 300,
   "pile_days_most": 6,
   "days_after": 8,
+  "days_more": 10,
+  "ship_less": ["stone", "tiles"],
   "dear_days_least": 8,
   "print_every": 5
  },
@@ -78,6 +105,7 @@
   },
   {
    "do": "brush",
+   "free": 6,
    "pts": [
     [
      74.0,
@@ -142,6 +170,7 @@
   },
   {
    "do": "brush",
+   "free": 7,
    "pts": [
     [
      85.4,
@@ -246,6 +275,7 @@
   },
   {
    "do": "brush",
+   "free": 8,
    "pts": [
     [
      88.1,
@@ -339,6 +369,7 @@
   },
   {
    "do": "brush",
+   "free": 6,
    "pts": [
     [
      87.1,
@@ -451,6 +482,7 @@
   },
   {
    "do": "brush",
+   "free": 8,
    "pts": [
     [
      85.5,
@@ -641,6 +673,7 @@
   },
   {
    "do": "lane",
+   "free": 8,
    "town": 0,
    "pts": [
     [
@@ -738,6 +771,7 @@
   },
   {
    "do": "lane",
+   "free": 6,
    "town": 1,
    "island": "giannutri",
    "pts": [

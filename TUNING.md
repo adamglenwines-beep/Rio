@@ -519,7 +519,8 @@ the leudo (450 m a day) takes two days, as before.
 ## K1 · The fresh-start game (v1.95)
 
 These were retuned so a new town can pay its way from nothing. The fresh-start game
-(`tools/run/fresh_start.sh`, about a minute and a half) shows what a change does: it prints the coin curve.
+(`tools/run/fresh_start.sh`, three to ten minutes) shows what a change does: it prints the coin curve. Since C1 (23 Dec 2026) it plays
+the way Adam plays: every plot is drawn with the Plots tool by real clicks. `tools/run/fresh_start.sh --old` plays the old way.
 
 | What it does | File | Key | Now (was) |
 |---|---|---|---|
@@ -529,7 +530,11 @@ These were retuned so a new town can pay its way from nothing. The fresh-start g
 | What the trading ship pays for one unit | `trade_post.json` | `goods.<good>.sell` | fish 0.5 · shellfish 0.75 · lemons 0.5 · wine 0.75 · clothing 1.5 · stone 1 · wood 0.5 (were 2, 3, 3, 5, 6, 2, 1) |
 | What a town pays the ship for stone | `trade_post.json` | `goods.stone.buy` | 4 (5) |
 | The town is worked out again every rent day | `play.json` | `day_turn` | true |
-| What the scripted player does, in order | `fresh_start.json` | `plan` | 55 steps |
+| What the scripted player does, in order | `fresh_start.json` | `plan` | 92 steps |
+| How long the shapes are that the scripted player draws along a lane | `fresh_start.json` | `drawn.along_each`, `along_some`, `along_most`, `along_least` | 7 m for each house wanted, 14 to 34 m; none under 9 m |
+| How deep those shapes are | `fresh_start.json` | `drawn.deep` | 13 m (10 or 8 inside a sharp bend) |
+| How many free places he draws for | `fresh_start.json` | plan steps `free`; `drawn.more` | 6 to 8 a step; 5 more when a town has under 2 |
+| When the scripted game says the Plots tool is broken | `fresh_start.json` | `drawn.empty_most`, `shared_most` | 3 shapes in a row without a house; two houses sharing over 0.5 m2 |
 | When the scripted player gives a house a trade on its own | `fresh_start.json` | `reflex` | 3 families short of a need |
 | What counts as coin piling up in that game | `fresh_start.json` | `coin` | over 300 coin on more than 6 days, or the dearest building saved for in under 8 days late on |
 
