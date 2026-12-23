@@ -7,6 +7,12 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Run: plots, checks and cliffs, v1.340 on (from 23 Dec 2026)
+Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; details per version in `godot/README.md`.
+- **Rollback point: `4469e29`** on `godot-v1` (the plan itself). The last game code before the run is `10d8d9c`, v1.339, which is also
+  where `main` stood. To go back to the game as it was: put the files of `10d8d9c` back as a new version.
+- Where it is: starting A1. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
 save with its own carts; the stone, clay and lime are plainer than the other loads.
