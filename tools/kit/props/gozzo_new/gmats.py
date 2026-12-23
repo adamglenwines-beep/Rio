@@ -74,7 +74,7 @@ def iron():
 def oar():
     g,rp,l,ac,k,x,y,z=base('oar');c,h,gr,fi,big=timber(g,rp,l,ac,k,(.36,.25,.145),(.235,.150,.082),(.40,.30,.19),.35,.5);mid=g.noise(rp,15,6,.7,.3)
     th=g.mul(g.ss(l,.84,.845),g.ss(l,1.165,1.16));le=g.mix(g.ss(mid,.35,.65),(.085,.050,.030),(.15,.090,.052));c=g.mix(th,c,le);h=g.add(h,g.mul(th,1.));sw=g.mul(g.ss(l,.14,.02),.6);c=g.mix(sw,c,(.13,.082,.048))
-    d=g.add(mid,g.mul(g.sub(gr,.5),.5));p=g.mul(g.ss(l,3.29,3.295),g.ss(d,.62,.58));c=g.mix(p,c,(.72,.71,.68));w=g.ss(l,2.7,3.45);c=g.mix(g.mul(w,.30,g.sub(1.,p)),c,(.12,.10,.07));return finish(g,c,g.ss(gr,.3,.7,.5,.74),h,.0012,p)
+    d=g.add(mid,g.mul(g.sub(gr,.5),.5));p=g.mul(g.ss(l,3.49,3.495),g.ss(d,.62,.58));c=g.mix(p,c,(.72,.71,.68));w=g.ss(l,2.9,3.65);c=g.mix(g.mul(w,.30,g.sub(1.,p)),c,(.12,.10,.07));return finish(g,c,g.ss(gr,.3,.7,.5,.74),h,.0012,p)
 def image(name,files):
     g=mats.G('img_'+name);uv=g.n('ShaderNodeUVMap',uv_map='src').outputs[0];o=[]
     for f,cs in zip(files,('sRGB','Non-Color')):

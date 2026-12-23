@@ -14,7 +14,7 @@ def write(name,L):
     with open(OUT+name+'.bin','wb') as f: np.array([len(P)],np.int32).tofile(f);[a.astype(np.float32).tofile(f) for a in(P,N_,U,F)]
     print(name,len(P)//3)
 write('boat',[(p['V'],p['T'],p['uv'],p['trim'],.7) for n,p in D.items() if n!='oar'])
-o=D['oar'];L=[];S_=[]
+o=D['oar'];write('oar_one',[(o['V'],o['T'],o['uv'],0,.7)]);L=[];S_=[]
 for st,d,sd in C['oars']:
     x=np.array(d);y=np.cross([0,0,1.],x);y/=np.linalg.norm(y);z=np.cross(x,y);R=np.stack([x,z,-y],1);L.append(((R@o['V'].T).T+st,o['T'],o['uv'],0,.7))
     R=np.stack([[0,1.,0],[-1,0,0],[0,0,1]],1).astype(float);a=math.radians(1.2*sd);R=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]])@R;S_.append(((R@o['V'].T).T+np.array([.50*sd,-1.75,.345]),o['T'],o['uv'],0,.7))

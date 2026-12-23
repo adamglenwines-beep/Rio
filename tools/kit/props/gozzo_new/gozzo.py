@@ -174,7 +174,7 @@ def build():
     for y in THOLES:
         s = y/(L_/2); p = P(s, 1.); d = P(s+.01, 1.)-P(s-.01, 1.); d /= np.linalg.norm(d); a = np.cross([0, 0, 1.], d); a /= np.linalg.norm(a); up = np.cross(d, a)
         for sd in(1, -1):
-            M = np.array([sd, 1, 1.]); c = (p-np.array([.030, 0, 0])+[0, 0, .046]); q.box(c*M, (d*M, a*M, up), (.15, .030, .016), 84+y, .92, ('d',)); tube(q, [(c+[0, 0, -.01])*M, (c+[0, 0, .10])*M, (c+[0, 0, .155])*M], [.019, .018, .013], 85+y, 6, (0, 1, 0), (0, 1))
+            M = np.array([sd, 1, 1.]); c = (p-np.array([.030, 0, 0])+[0, 0, .040]); q.box(c*M, (d*M, a*M, up), (.15, .030, .010), 84+y, .92, ('d',)); tube(q, [(c+[0, 0, -.01])*M, (c+[0, 0, .10])*M, (c+[0, 0, .155])*M], [.019, .018, .013], 85+y, 6, (0, 1, 0), (0, 1))
             an = np.arange(8)*np.pi/4; tube(ro, [(c+[.034*math.cos(t)-.012, .044*math.sin(t), .052+.016*math.cos(t)])*M for t in an], .0085, 86, 4, (0, 0, 1), closed=True)
     # ---- the post on the foredeck, with the mooring line made up round it and coiled beside
     s = -.875; y = s*L_/2; z = sheer(s)+.02; q.box((0, y, z+.075), ((0, 1, 0), (1, 0, 0), (0, 0, 1)), (.036, .036, .095), 88.2, .9, ('d',)); q.box((0, y, z+.105), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (.105, .014, .014), 89.1, .9)
@@ -191,12 +191,12 @@ def build():
     tube(q, [c+[0, 0, a] for a, _ in pr], [b for _, b in pr], 91, 9, (0, 1, 0), (0, 1)); tube(q, [c+[.09, 0, .17], c+[.135, 0, .22], c+[.105, 0, .27], c+[.045, 0, .275]], .010, 92, 4, (0, 1, 0))
     q = Pt('bailer', 'seat', .8); c = np.array([.44, -1.12, FLOOR]); tube(q, [c, c+[0, 0, .13]], [.075, .09], 93, 9, (0, 1, 0), (0, 0)); tube(q, [c+[0, 0, .131], c+[0, 0, .03]], [.080, .066], 94, 9, (0, 1, 0), (0, 0)); n0 = len(q.F)-9; q.F[n0:] = [f[::-1] for f in q.F[n0:]]; cc = sum(len(f) for f in q.F[:n0]); q.uv[cc:] = [x for i in range(9) for x in q.uv[cc+4*i:cc+4*i+4][::-1]]; q.poly([c+[.066*math.cos(t), .066*math.sin(t), .03] for t in np.arange(9)*2*np.pi/9], [(5+.066*math.cos(t), .066*math.sin(t)) for t in np.arange(9)*2*np.pi/9], 95, (0, 0, 1)); tube(q, [c+[.085, 0, .10], c+[.26, .02, .13]], [.012, .014], 96, 5, (0, 1, 0), (0, 1))
     return parts
-SEATZ = [-.215, -.135, -.215]
+SEATZ = [-.215, -.095, -.215]
 def seat_z(i): return sheer(SEATS[i][0])+SEATZ[i]
 SEATS = [(-.44, .23), (.02, .27), (.50, .24)]
 THOLES = [-.98, .52]
 FLOOR = keel_z(0)+.17+.02
-def oar(length=3.60):
+def oar(length=3.80):
     """one oar along +X: handle end at x=0; an own small mesh, so that it can be moved"""
     bl = .74; x = [0, .11, .125, 1.0, length-bl-.22, length-bl, length-.42, length-.05, length]; w = [.017, .019, .030, .034, .030, .052, .074, .076, .062]; t = [.017, .019, .030, .034, .030, .018, .012, .010, .009]
     q = Pt('oar', 'oar', .75); tube(q, [(a, 0, 0) for a in x], np.c_[t, w], 100, 6, (0, 1., 0), (1, 1)); return q

@@ -39,6 +39,25 @@ class Poser:
             for k,c in enumerate(curl): t+=c;s.Q[f'{x}_0{k+1}_{sd}']=axr(a,np.radians(t))@H
         for k,t in enumerate((thumb[0]*.5,thumb[0],thumb[0]+thumb[1])): s.Q[f'thumb_0{k+1}_{sd}']=axr(a,np.radians(t))@axr(unit(d),np.radians(0))@H
         return wrist
+    def grip(s,sd,c,ax,r,pole,skin=.0085,palm=.013,reach=.088,roll=0.,flat=1.,it=7):
+        """close the hand over a round handle: c = the middle of the hold, ax = along the handle to the thumb's side, r = its radius.
+        The wrist stays in line with the forearm (as far as the handle allows), every finger is laid against the handle joint by joint, the thumb goes under."""
+        J=s.J;f=lambda k:J[f'{k}_{sd}'];c=np.asarray(c,float);ax=unit(ax);d0=f('middle_01')-f('hand');u0=f('index_01')-f('pinky_01');u0=u0-unit(d0)*(u0@unit(d0));n0=np.cross(unit(d0),unit(u0));n0*=np.sign((f('thumb_02')-f('index_01'))@n0) or 1.
+        hnd=np.sign(np.cross(unit(d0),unit(u0))@n0);sh=s.pos()['upperarm_'+sd];fore=unit(c-sh)
+        for _ in range(it):
+            d=unit(fore-ax*(fore@ax));d=axr(ax,np.radians(roll))@d;n=np.cross(d,ax)*hnd;H=np.stack([d,ax,np.cross(d,ax)],1)@np.stack([unit(d0),unit(u0),np.cross(unit(d0),unit(u0))],1).T
+            mid=H@((f('index_01')+f('middle_01')+f('ring_01')+f('pinky_01'))/4-f('hand'))                 # knuckles from the wrist
+            wrist=c-n*(r+palm)-d*(reach-.012)-ax*(mid@ax);e=s.limb('upperarm_'+sd,'lowerarm_'+sd,'hand_'+sd,wrist,pole,(0,1,0));fore=unit(s.Q['lowerarm_'+sd]@(f('hand')-f('lowerarm')))
+        lo='lowerarm_'+sd;from scipy.spatial.transform import Rotation as R;rv=R.from_matrix(H@s.Q[lo].T).as_quat();ang=2*np.arctan2(rv[:3]@fore,rv[3]);ang=(ang+np.pi)%(2*np.pi)-np.pi;s.bend=np.degrees(np.arccos(np.clip(fore@d,-1,1)));s.tw=np.degrees(ang)
+        s.Q[lo]=axr(fore,ang*.55)@s.Q[lo];s.Q['hand_'+sd]=H;Rg=r+skin;turn=np.cross(d,n)                    # fingers turn from d towards the palm
+        def lay(b,nx,sense,slant=0.,k=1.):
+            p=s.pos()[b];v=c-p;v=v-ax*(v@ax);D=np.linalg.norm(v);v/=D;g=np.arcsin(min(1.,Rg*k/D));t=axr(turn,-sense*g)@v;t=unit(t+ax*slant);rd=(J[nx] if nx else s.B.T[b])-J[b];s.Q[b]=frame2(t,ax)@frame2(rd,u0).T
+        for x in('index','middle','ring','pinky'):
+            for k in(1,2,3): lay(f'{x}_0{k}_{sd}',f'{x}_0{k+1}_{sd}' if k<3 else None,1.,0.,.94 if x=='pinky' else 1.)
+        s.Q[f'thumb_01_{sd}']=axr(d,np.radians(s.TH[0])*hnd)@axr(turn,np.radians(s.TH[1]))@H
+        for b in(f'thumb_02_{sd}',f'thumb_03_{sd}'): s.Q[b]=s.Q[f'thumb_01_{sd}']
+        for k,sl in((2,s.TH[2]),(3,s.TH[3])): lay(f'thumb_0{k}_{sd}',f'thumb_03_{sd}' if k==2 else None,-1.,sl)
+    TH=(28,18,.55,.25)
     def full(s): return s.B.mats(s.Q,s.J,s.off)
 def dress(ps,n=46,hold=26,log=True):
     """let the clothes fall into the pose; returns the light model's points and triangles, in the pose"""

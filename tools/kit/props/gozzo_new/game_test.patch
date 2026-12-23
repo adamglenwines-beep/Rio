@@ -1,6 +1,6 @@
---- godot/scripts/main.gd	2026-12-24 02:55:09.386184393 +1100
-+++ /home/claude/gd/game/scripts/main.gd	2026-12-24 04:06:21.268403781 +1100
-@@ -1326,27 +1326,40 @@
+--- a/godot/scripts/main.gd
++++ b/godot/scripts/main.gd
+@@ -1326,27 +1326,79 @@
  						spots.append(q)
  				if spots.size() >= 3:
  					break
@@ -27,6 +27,45 @@
 -				var dist := 9.0 if str(show[i][0]) == "gozzo" else 17.0
 -				cam.set_view({"target": Vector3(at.x, 0.3, at.y), "yaw": 200.0, "pitch": -38.0, "dist": dist, "fov": 50.0})
 +			var v3 := Vector3(c_.x, 0.45, c_.y)
++			if "--rowclip" in OS.get_cmdline_user_args():       # mock-up: him rowing past, frame by frame
++				for n_ in get_tree().root.find_children("*", "CanvasLayer", true, false):
++					(n_ as CanvasLayer).visible = false
++				DirAccess.make_dir_recursive_absolute(out_dir)
++				var bs: Array = field.get_children().filter(func(q): return q.has_meta("newgozzo"))
++				var b0: Node3D = bs[0]
++				var yb := deg_to_rad(35.0)
++				var fw := Vector3(sin(yb), 0.0, cos(yb))
++				var gone := 0.0
++				var n := 0
++				var only := ""
++				for a_ in OS.get_cmdline_user_args():
++					if a_.begins_with("--only="):
++						only = a_.trim_prefix("--only=")
++				# name, moments, yaw from the bow at start and end, pitch, distance, fov, height, along the boat (+ bow)
++				for sh in [["a", 112, 138.0, 164.0, -22.0, 6.2, 46.0, 0.55, -0.4], ["b", 84, 176.0, 188.0, -27.0, 3.1, 34.0, 0.80, -0.25], ["c", 84, 92.0, 80.0, -13.0, 8.0, 46.0, 0.5, -0.1], ["d", 112, 150.0, 150.0, -38.0, 42.0, 50.0, 0.4, 0.0], ["e", 84, 212.0, 204.0, -30.0, 3.1, 17.0, 0.83, -0.42]]:
++					if only != "" and not only.contains(sh[0]):
++						continue
++					for i in range(-10, int(sh[1])):
++						var ph := fposmod(float(n) / 56.0, 1.0)
++						gone += 1.4 * (1.0 + 0.2 * sin(TAU * (ph - 0.13))) / 24.0
++						for q in bs.size():
++							NewGozzo.pose(bs[q], n + q * 23)
++						n += 1
++						var at_ := Vector3(c_.x, 0.0, c_.y) + fw * (gone - 8.0)
++						field.move_boat.call(b0, Transform3D(Basis(Vector3.UP, yb), at_))
++						for q in range(1, bs.size()):               # the others row the same way, further from the cliff
++							var y2 := deg_to_rad([0.0, 40.0, 33.0][q])
++							var f2 := Vector3(sin(y2), 0.0, cos(y2))
++							var s2: Vector3 = Vector3(c_.x, 0.0, c_.y) + Vector3(-0.82, 0.0, 0.57) * [0.0, 11.0, 5.5][q] + fw * [0.0, 5.0, -21.0][q]
++							field.move_boat.call(bs[q], Transform3D(Basis(Vector3.UP, y2), s2 + f2 * gone * [0.0, 0.96, 1.03][q]))
++						var k_ := clampf(float(i) / float(sh[1]), 0.0, 1.0)
++						cam.set_view({"target": Vector3(at_.x, float(sh[7]), at_.z) + fw * float(sh[8]), "yaw": 35.0 + lerpf(float(sh[2]), float(sh[3]), k_), "pitch": float(sh[4]), "dist": float(sh[5]), "fov": float(sh[6])})
++						await get_tree().process_frame
++						if i >= 0:
++							await RenderingServer.frame_post_draw
++							get_viewport().get_texture().get_image().save_jpg(out_dir + "/%s_%04d.jpg" % [sh[0], i], 0.94)
++				get_tree().quit()
++				return
 +			for n_ in get_tree().root.find_children("*", "CanvasLayer", true, false):
 +				(n_ as CanvasLayer).visible = false
 +			var best_y := 0.0
@@ -55,7 +94,7 @@
  			get_tree().quit()
  		if arg.begins_with("--hilllane") and field:          # v1.168: a lane up from a town's well and along the hillside (--hilllane=town id), for the inland plots' check and pictures
  			var htid := int(arg.trim_prefix("--hilllane").trim_prefix("=")) if arg.contains("=") else 0
-@@ -8270,6 +8283,8 @@
+@@ -8270,6 +8322,8 @@
  ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
  ## a gozzo's 2.6 x 0.9 m.
  func _hull_half(boat: Node3D) -> Vector2:
@@ -64,8 +103,8 @@
  	var box := AABB()
  	var any := false
  	var todo: Array = [boat]
---- godot/scripts/sea.gd	2026-12-24 02:55:09.394184394 +1100
-+++ /home/claude/gd/game/scripts/sea.gd	2026-12-24 04:06:21.262247888 +1100
+--- a/godot/scripts/sea.gd
++++ b/godot/scripts/sea.gd
 @@ -227,6 +227,12 @@
  ## can stay inside it at every height. Before, one outline was taken from the widest point in a band and widened, and a
  ## boat drawn smaller than its model (the tartana) got the hole of the full-size one.
@@ -79,8 +118,8 @@
  	var H: Dictionary = cfg.get("hulls", {})
  	var lo := float(H.get("low", -0.6))
  	var hi := float(H.get("high", 0.9))
---- godot/scripts/prop_kit.gd	2026-12-24 02:55:09.390184394 +1100
-+++ /home/claude/gd/game/scripts/prop_kit.gd	2026-12-24 03:58:45.042616612 +1100
+--- a/godot/scripts/prop_kit.gd
++++ b/godot/scripts/prop_kit.gd
 @@ -91,6 +91,8 @@
  				c.free()
  	_id = id
