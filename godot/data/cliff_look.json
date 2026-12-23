@@ -94,7 +94,7 @@
    "rust_by": 0.42, "cream_by": 0.5, "crack": [0.12, 0.11, 0.1], "pale": [0.46, 0.45, 0.425], "dark": [0.15, 0.148, 0.142], "tones": [1.2, 0.7, 1.1, 0.45],
    "green": [0.12, 0.125, 0.05], "green_by": 0.6, "earth": [0.29, 0.215, 0.135], "band": [1.05, 0.96, 0.8], "band_at": [0.4, 1.3, 0.5], "soft": 0.16, "stains": 0.5,
    "grain_m": [4.8, 2.6], "sky_less": 0.65, "sky_share": [0.7, 0.32], "evening": [0.78, 0.97, 1.19], "clear": 0.7, "foot_flat": 0.75, "rim_by": 0.4, "clean": 0.35,
-   "piece_tone": 0.8, "form": 0.6, "low_less": 0.7
+   "piece_tone": 0.8, "form": 0.6, "low_less": 0.35
   },
   "bushes": {
    "about": "range_m = the bushes are drawn up to here; shadow = they cast shadows; far_copies = how soon their simpler copies take over (1 = usual, larger = later).",
