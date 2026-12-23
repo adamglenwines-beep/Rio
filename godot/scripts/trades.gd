@@ -292,7 +292,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			out.supplied[cfg.goods[g].need] = {}
 	var houses: Array = town.get("houses", [])
 	var services: Array = town.get("services", [])
-	hh.set_lanes(town.get("lanes", []), Households.piazzas_of(services))   # R3: a piazza is open ground for carrying too
+	hh.set_lanes(town.get("lanes", []), Households.piazzas_in(town), int(town.get("walk_key", 0)))   # R3: a piazza is open ground for carrying too
 	var at := {}
 	for h in houses:
 		at[h.id] = hh.hooks(h.at, float(h.get("y", 0.0)))
