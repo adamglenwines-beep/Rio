@@ -1,0 +1,132 @@
+# The tests run by themselves (C2 of the plots, checks and cliffs run, 23 Dec 2026).
+#
+# At every push to godot-v1 a machine of GitHub's fetches Godot and the game's folder, and runs
+#   the rule tests    tools/run/tests.sh      do the game's rules still hold?
+#   the stories       tools/run/stories.sh    the real game, played with a mouse and keys that a script moves
+# Nothing is built and nothing is published.
+#
+# Where to look: on GitHub a green tick or a red cross stands beside each commit. Click the cross, then "Details": the run's own page
+# ("Summary") names each test that failed and why, and all that the tests printed can be fetched at its foot for a week.
+# "Re-run all jobs" on that page plays it once more.
+#
+# No run for a push that changes only notes (.md) or pictures, or only things the tests never see (docs, the scripts that make the
+# models, the old browser game).
+#
+# What it costs: no money, as the repo is public (GitHub's standard machines are free for public repos). About 4 minutes a push, 5 when
+# everything has to be fetched and imported anew. Timed on 23 Dec 2026 in a clean Ubuntu 24.04 with four slow cores, not on GitHub's own
+# machine: import 1 to 2 minutes the first time and 10 seconds after that, 89 rule tests 2 minutes, 4 stories a minute and a half.
+name: Tests
+
+on:
+  push:
+    branches: [godot-v1]
+    paths:                                  # a later line beats an earlier one
+      - 'godot/**'
+      - 'tools/run/**'
+      - '.github/workflows/tests.yml'
+      - '!**.md'
+      - '!**.png'
+      - '!**.jpg'
+      - '!**.jpeg'
+      - '!**.webp'
+      - '!**.svg'
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable               # the same as on Adam's PC. For another one change both lines: the sum stands in SHA512-SUMS.txt, beside the download
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+
+jobs:
+  tests:
+    name: Rule tests and stories
+    runs-on: ubuntu-24.04                   # by its number, not "latest": the packages below have these names in this one
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: The game's folder as it is in this push
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            godot
+            tools/run
+          persist-credentials: false
+
+      - name: Where Godot goes, and what the tests print
+        run: |
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/logs"
+
+      - name: Godot, if it was kept from an earlier run
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Godot, fetched and checked
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          file=Godot_v${GODOT_VERSION}_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$file.zip"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          mkdir -p ~/godot
+          unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
+          mv ~/godot/"$file" ~/godot/godot
+
+      - name: The import, if it was kept from an earlier run
+        id: kept
+        uses: actions/cache/restore@v6
+        with:
+          path: godot/.godot
+          key: import-${{ env.GODOT_VERSION }}-${{ hashFiles('godot/project.godot', 'godot/kit/**', 'godot/textures/**', 'godot/ui/**') }}
+          restore-keys: import-${{ env.GODOT_VERSION }}-
+
+      # Godot looks through what was kept and makes only what has changed anew
+      - name: Import
+        id: import
+        run: timeout 1200 godot --headless --path godot --import > "$RUNNER_TEMP/logs/import.log" 2>&1 || { tail -40 "$RUNNER_TEMP/logs/import.log"; exit 1; }
+
+      - name: Keep the import for the next push
+        if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: godot/.godot
+          key: ${{ steps.kept.outputs.cache-primary-key }}
+
+      - name: Rule tests
+        run: LOGS="$RUNNER_TEMP/logs/rules" tools/run/tests.sh | tee "$RUNNER_TEMP/rules.txt"
+
+      # these two also when a rule test failed: both answers from one push
+      - name: A window without a screen, for the stories
+        id: window
+        if: ${{ !cancelled() && steps.import.conclusion == 'success' }}
+        run: |
+          sudo apt-get update -qq || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 > /dev/null
+
+      - name: Stories
+        if: ${{ !cancelled() && steps.window.conclusion == 'success' }}
+        run: LOG="$RUNNER_TEMP/logs/stories.log" tools/run/stories.sh | tee "$RUNNER_TEMP/stories.txt"
+
+      - name: The result, on the run's own page
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '```'
+            grep -av '^ok ' "$RUNNER_TEMP/rules.txt" || echo "The rule tests did not start."
+            echo
+            cat "$RUNNER_TEMP/stories.txt" || echo "The stories did not start."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null
+
+      - name: All that the tests printed, when something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: what-the-tests-printed
+          path: ${{ runner.temp }}/logs
+          retention-days: 7
