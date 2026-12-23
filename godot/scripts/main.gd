@@ -19118,7 +19118,8 @@ func _play_times() -> void:
 			field.finish_path()
 			field.set_tool("select")
 			await _ft_watch("finishing a road %d" % done, 4.0)
-	get_viewport().get_texture().get_image().save_png("user://playtimes.png")
+	if DisplayServer.get_name() != "headless":              # B6: without a window there is no picture; the rest of the check works all the same
+		get_viewport().get_texture().get_image().save_png("user://playtimes.png")
 	get_tree().quit()
 
 

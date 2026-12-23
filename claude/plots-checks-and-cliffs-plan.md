@@ -178,7 +178,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Use the loops in `docs/progress/layout-review/4b-loop-sizes.jpg` (12, 14, 15 and 18 m across) and `4-small-loop.jpg`.
   - *Done when* no size has fewer homes than now, and pictures show all five, before and after.
 
-- [ ] **B6 · Check the whole of Part B** (tools only)
+- [x] (tools only) **B6 · Check the whole of Part B** (tools only)
   - The layout review's 280 random layouts, off and on: houses, scraps, small plots, overlaps. The review's numbers are the ones to beat.
   - Approved and built houses never move: the review's test again. All ten stories. The full rule tests. A late save in real frames.
 
