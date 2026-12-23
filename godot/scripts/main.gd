@@ -5049,6 +5049,7 @@ func _island_boulders() -> void:
 	rng.seed = 3131
 	SeaWash.boulders.clear()
 	var mbs := {}                                            # X3: one mesh per island, so an uncharted one can hide its rocks
+	var aside := MeshBuilder.new()                           # D1: never shown (the other rocks stay as they were)
 	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
 		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
 			continue
@@ -5070,7 +5071,8 @@ func _island_boulders() -> void:
 			var g := rng.randf_range(0.30, 0.46)
 			if y < 0.1:
 				SeaWash.boulders.append([p, r])
-			mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
+			var hangs := Cliffs.solid() and y > 2.0          # D1: it would stick to a sheer wall of rock
+			(aside if hangs else mb).rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
 				Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
 	var bm := StandardMaterial3D.new()
 	bm.vertex_color_use_as_albedo = true

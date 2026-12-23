@@ -2,9 +2,9 @@
 
     python3 tools/cliffs/make_cliffs.py <folder with the .ground files> [island ...] [--box=x0,z0,x1,z1] [--tile]
 
-The ground is taken as a solid. Where it is steep the rock is pushed out of it: slow ribs, hollows and leaning faces first, a cleft
-here and there, then the slabs of strata.py. The skin of the result is laid with points spread evenly over the face itself (surface
-nets), so a sheer wall gets as many points for its size as a slope. Written: <island>.clf (points, triangles and what each point knows)
+The ground is taken as a solid. Where it is steep the rock is laid on it in flat faces (masses.py): buttresses, slabs along the beds,
+ledges, gullies, and broken beds at the foot. The skin of the result is laid by dual contouring, which keeps sharp edges sharp, and
+godot/tools/thin_cliffs.gd takes out the points a flat face does not need. strata.py makes the fine pattern on the slabs. Written: <island>.clf (points, triangles and what each point knows)
 and, with --tile, the picture of the slabs that the shader reads (godot/textures/cliff_slabs.webp).
 Numbers: godot/data/cliff_look.json solid.
 """
