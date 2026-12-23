@@ -147,6 +147,7 @@ static func load_into_statics(slot: String) -> bool:
 		return false
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
+	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play

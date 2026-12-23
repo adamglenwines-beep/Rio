@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.341 · A house always takes its new trade colour"
+const VERSION := "v1.342 · New game starts clean"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -4394,6 +4394,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		trees.name = "IslandTrees"
 		trees.cover = cover
 		trees.field = field
+		field.trees = trees
 		add_child(trees)
 		trees.build()
 		for tn in trees.holders:
@@ -4969,6 +4970,7 @@ var sea_rocks_node: Node3D = null
 func _sea_rocks_draw() -> void:
 	SeaRocks.ready()
 	if sea_rocks_node != null:
+		remove_child(sea_rocks_node)                           # (out at once, so the new one gets its name)
 		sea_rocks_node.queue_free()
 		sea_rocks_node = null
 	SeaRocks.redraw_due = false

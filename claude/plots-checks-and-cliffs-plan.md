@@ -96,7 +96,7 @@ words in chunk D1.
   - Look at the other cut-short parts of that label too (`wealth`, `look_stone`, `house_roof`). Mend any where two values share letters.
   - *Done when* a test changes houses between every pair of trades that share a first letter, and all of them change colour.
 
-- [ ] **A3 · New game starts clean**
+- [x] v1.342 **A3 · New game starts clean**
   - Two known leftovers: ground cleared with the older Change plots tool still refuses plots (`PlotEdit.reset()` is only called by a
     test), and the old town's garden walls stay on the empty ground (`_draw_backyards` stops early when there are no yards).
   - Make **one list** of everything New game must clear, used by `new_game()`, so that a new feature has one place to add itself.

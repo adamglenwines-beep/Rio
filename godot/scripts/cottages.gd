@@ -27,6 +27,7 @@ static func on() -> bool:
 static func reset() -> void:
 	next = 1
 	removed = []
+	why = {}
 
 
 static func to_save() -> Dictionary:

@@ -39,15 +39,11 @@ static func ready() -> void:
 
 
 ## A new game: the starting purse, the first goal.
+## Every town's book as new, and the purse a game starts with. (All that a new game clears: scripts/new_game.gd.)
 static func reset() -> void:
 	ready()
 	Towns.reset_books()
-	Routes.reset()
-	Records.reset()
-	Suggest.reset()
-	PlotDraw.reset()                                          # plot drawing: a new game has no zones (the switch stays as it is)
-	BuildingWorks.reset()                                     # U1
-	LiveFish.reset()                                          # L2                                           # P1: a new game has asked for no plots yet
+	last_stone = ""
 	purse = int(cfg.start)
 	clock = 0.0
 

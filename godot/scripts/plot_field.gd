@@ -26,6 +26,8 @@ const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by th
 const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
 
 var plots := Plots.new()
+var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
+var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var palette_changed := Callable()           # supplied by main.gd: the palette was switched (roofs, paving, sea, sky)
@@ -230,10 +232,11 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
+	NewGame.remember(self)                                    # A3: what a new game puts back
 	forget_heights()
 	_point_uses_here()
 	if Coin.cfg.is_empty():
-		Coin.reset()                                           # the first game of this run starts with the purse (v1.60)
+		NewGame.forget()                                       # the first game of this run starts with the purse (v1.60)
 	base_kit.name = "BaseKit"
 	add_child(base_kit)
 	step_kit.name = "StepKit"
@@ -10219,6 +10222,7 @@ func _stone_yards(H: Dictionary) -> void:
 
 func _draw_backyards(mb: MeshBuilder) -> void:
 	if not hill or yards.is_empty():
+		lane_stone.only_yards({})                              # A3 (v1.342): the last yard is gone, so its garden walls go too
 		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
@@ -12276,28 +12280,9 @@ func load_game(slot: String) -> void:
 
 
 ## A new game: no lanes, nothing placed, nobody living anywhere.
+## Menu, New game: everything the old town left goes. What that is stands in one list: scripts/new_game.gd (A3).
 func new_game() -> void:
-	drawing = []
-	plots.clear()
-	services = []
-	saved_services = []
-	Uses.choices = []
-	Play.reset()
-	Coin.reset()
-	Trades.reset()
-	Voyages.reset()
-	Chart.reset(str(Island.sea.get("home", "")) if land == "island" else "")   # X3: only the home island is charted
-	boat_load = {}
-	last_fams = []
-	fams_by = {}
-	town_sum = {}
-	trade_by = {}
-	_cam_town = -1
-	_own_sig = ""
-	households = Households.new()
-	hh = {}
-	close_picker()
-	refresh()
+	NewGame.start(self)
 
 
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
@@ -12972,6 +12957,7 @@ func _sync_houses() -> void:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
 			house_drawn.erase(key)
+	_drop_sites()
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
 	if not show_houses:
@@ -12990,6 +12976,19 @@ func _sync_houses() -> void:
 		house_nodes[key] = build_house.call(spec)
 		_house_stage(h, key)
 	_stage_new = false
+
+
+## A3 (v1.342): the scaffold of a house that is gone goes with it (before, it stood on by itself until its time was up).
+func _drop_sites() -> void:
+	if sites.is_empty():
+		return
+	var ids := {}
+	for h in plots.houses:
+		ids[house_id(h)] = true
+	for i in range(sites.size() - 1, -1, -1):
+		if not ids.has(sites[i].id):
+			(sites[i].root as Node).queue_free()
+			sites.remove_at(i)
 
 
 ## V1: the shade the nearest neighbour of the same trade shows, for this house not to take as well (-1 = there is none).

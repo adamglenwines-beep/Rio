@@ -1179,6 +1179,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.342 · New game starts clean
+**Menu, New game now gives a clean island.** (Plots, checks and cliffs plan, A3.)
+
+![A late town, then New game before and now](../docs/progress/plots-checks-cliffs/a3-new-game.jpg)
+
+- **What used to stay from the old town:** the garden walls, the date palms, the scaffold of houses being built, ground cleared with
+  Change plots, a half-drawn breakwall or lane, the levels of a raised piazza, sea rocks taken away for a quay, and the boats' map
+  with the old piers in it.
+- **One list.** What a new game puts back stands in one file, `scripts/new_game.gd`. Loading a saved game uses the same list first.
+  Whoever adds something the game remembers adds it there: to `forget()` for the rules, to `FIELD` for the town, to `strip()` for
+  things that stand on the map.
+- **Also in ordinary play:** when a house goes while it is still being built, its scaffold now goes with it. Before, it stood there
+  by itself until its time was up.
+- **The test:** `tests/qa/new_game.gd` plays a town for 106 days, uses every other building tool on it, starts a new game and compares
+  1,357 things with a first new game: every remembered value, every drawn thing. Before the change about 20 real things were left
+  over. Now none.
+
 ## v1.341 · A house always takes its new trade colour
 Plots, checks and cliffs run, A2.
 - **A house that changes its trade always changes its colour.** The label that decides whether a house is drawn again held only the first letter of the trade,

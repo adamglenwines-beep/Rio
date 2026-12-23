@@ -120,9 +120,15 @@ func remove_path(index: int) -> void:
 		_save()
 
 
+## No lanes, and nothing kept of what was planned along them: as a plan just made (A3, v1.342).
 func clear() -> void:
 	paths.clear()
 	_save()
+	var new := Plots.new()
+	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "wedges", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
+			"_rs_box", "_rs_shift", "_ox", "_oz", "_nx", "_nz", "_lane", "_lane_on", "_mark", "_buckets", "_tips", "_lane_polys", "_boxes",
+			"_line_polys", "_line_cells", "_length", "_length_n", "_near_kept", "_enclosed", "_enclosed_of", "_laid", "too_steep", "inland_spots"]:
+		set(n, new.get(n))
 
 
 func load_example(name: String) -> bool:

@@ -710,6 +710,18 @@ func toast(text: String) -> void:
 	_toast_t = float(cfg.toast_seconds)
 
 
+## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
+func new_town() -> void:
+	production.visible = false
+	chain.visible = false
+	build_group = ""
+	cards_open = false
+	toast_panel.visible = false
+	_toast_t = 0.0
+	_bar_cycle = {}
+	bar_facts = {}
+
+
 ## Show or hide the test switches: the old right-hand panel and main.gd's rows of buttons.
 func set_test(on: bool) -> void:
 	test_open = on
