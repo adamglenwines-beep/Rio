@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.344 · Added pieces and paving stay
+**What was wrong (A7).** The planner closes odd corners in two ways: a small piece added to a house, and a strip of paving between two houses.
+Both were in the plan you approved and gone at the next redraw, because approving a drawn shape stored only the houses. In the test town all
+3 added pieces were lost, and 44 strips of the 394 that lay in the plans.
+
+**Now both stay.** An approved house is stored with its added pieces and with the paving that lies against it, so they are there after a new
+lane, a new day, a save and a load. Ctrl+Z and Ctrl+Y bring back the same pieces and the same paving. Binning a shape takes its paving with it,
+and taking one house back takes the paving between it and its neighbour. If a new lane makes a house turn round, a piece that would stand in
+front of its new door goes. The step an undo keeps costs half a thousandth of a second more on a late town.
+
+**Tests:** story 9 (real clicks: approve, undo, redo, a new lane, bin another shape, four days, save and load, another lane), 8 new rule checks
+in `fixed_plots_test.gd`, and the picture check on a late save (25 changes, 3,217 houses looked at, none wrong). Picture:
+`docs/progress/plots-checks-cliffs/a7-added-pieces.jpg`.
+
 ## v1.343 · The same houses, whichever way a lane is drawn
 **What was wrong (A6).** The same lane gave a different number of houses depending on which end it was drawn from, and a loop drawn before
 its road gave far fewer than one drawn after it. A shape on both sides of a side lane: 10 houses with the lane drawn inwards from the main

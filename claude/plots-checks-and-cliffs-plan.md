@@ -120,7 +120,7 @@ words in chunk D1.
     and a hole's rim the same slack, and cut first the lane pieces that are joined to the edge.
   - *Done when* stories 1 and 2 pass and the 216-layout test gives numbers close to the report's.
 
-- [ ] **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
+- [x] v1.344 **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
   - `play.gd` (about line 171) empties `annexes` when a plot is approved, and `plot_draw.gd` (about line 85) drops the shape and its
     paving. They vanish at the next redraw. Keep both, save both with the town, and include the paving in the undo step. Binning a
     shape takes its paving with it.

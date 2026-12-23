@@ -452,6 +452,8 @@ static func _known(s: Dictionary) -> Dictionary:
 static func _drop_pieces(h: Dictionary, free: Callable, knew: Dictionary) -> void:
 	if h.has("annexes"):
 		h.annexes = (h.annexes as Array).filter(func(x): return bool(free.call(x, knew)))
+	if h.has("paving"):                                       # (A7)
+		h.paving = (h.paving as Array).filter(func(w): return bool(free.call(strip(w), knew)))
 
 
 ## A strip of paving as a shape to ask about: its outline, middle and reach.

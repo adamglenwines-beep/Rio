@@ -342,7 +342,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_owed = _owed or _replanned
 	_replanned = _owed
 	if Play.on:
-		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
+		Play.fix_plots(_planned, plots.strips)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
@@ -5113,18 +5113,19 @@ func _after_plan() -> void:
 	if zd_on() and _zd_roads_arrive():                        # plot drawing D4: a road reached planned houses: plan round them as they are now
 		plots.fixed = _plan_fixed()
 		plots.generate()
+	if Play.on and PlotEdit.on() and not PlotEdit.hand.is_empty():
+		var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
+		if n > 0:
+			plots.fixed = _plan_fixed()
+			plots.generate()
+			note = PlotEdit.say("cut", PlotEdit.plots_n(n) + " you had changed")
+			if game_ui:
+				game_ui.toast(note)
 	if zd_on():                                               # plot drawing D2: the paving between a zone's planned houses
 		for zid in PlotDraw.zones:
-			plots.wedges.append_array(PlotDraw.zones[zid].get("wedges", []))
-	if not Play.on or not PlotEdit.on() or PlotEdit.hand.is_empty():
-		return
-	var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
-	if n > 0:
-		plots.fixed = _plan_fixed()
-		plots.generate()
-		note = PlotEdit.say("cut", PlotEdit.plots_n(n) + " you had changed")
-		if game_ui:
-			game_ui.toast(note)
+			var n0 := plots.wedges.size()
+			plots.put_strips(PlotDraw.zones[zid].get("wedges", []))
+			plots.strips.append_array(plots.wedges.slice(n0))      # A7: they are stored with the houses once those are approved
 
 
 ## P1: the lane or piazza edge nearest a spot, as {"pts", "i" (its place in plots.lines, -1 for a piazza edge)},
@@ -5302,7 +5303,7 @@ func replan_plots() -> void:
 	_after_plan()
 	_planned = asked_only(plots.houses)
 	_plan_key_was = _plan_key()
-	Play.fix_plots(_planned)
+	Play.fix_plots(_planned, plots.strips)
 	_usable = _keep_watered(_keep_clear(_planned))
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
 	_empty = st.empty
@@ -5563,7 +5564,7 @@ func edit_approve() -> int:
 			n += 1
 	if n == 0:
 		return 0
-	Play.fix_plots(_planned)
+	Play.fix_plots(_planned, plots.strips)
 	PlotEdit.fixed_extra(Play.fixed)                          # the approved hand-made plots are the game's stored plots now
 	PlotEdit.undo = []
 	PlotEdit.clear_pick()
@@ -12176,7 +12177,7 @@ func _paint(shift: bool) -> void:
 	var n := Play.brush(_usable, _hover, float(Play.cfg.approve.radius), add, func(h: Dictionary) -> int: return owner_town(h.m, true))
 	if n == 0:
 		return
-	Play.fix_plots(_planned)                                  # R1: an approved plot is stored at once
+	Play.fix_plots(_planned, plots.strips)                                  # R1: an approved plot is stored at once
 	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
 	if add and Play.waiting > 0 and not _paint_dragging:
@@ -16709,10 +16710,10 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 			c.erase("owner")
 			c["of_pid"] = pid
 			z.houses[pid].annexes.append(c)
-	for w in plots.wedges:                                    # the paving between two of its houses
+	for w in plots.strips:                                    # the paving between two of its houses
 		var q: Array = w
 		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
-		if Geometry2D.is_point_in_polygon(c, z.poly):
+		if Geometry2D.is_point_in_polygon(c, z.poly) and not (z.wedges as Array).has(q) and not plots._strips_put.has(q):   # (A7: not the ones that belong to a stored plot)
 			z.wedges.append(q)
 	plots.houses = town_houses
 	plots.yard_rows = town_rows
@@ -17143,7 +17144,7 @@ func zd_approve(list: Array) -> String:
 			for h in todo:                                         # one approved on its own: the rest of its zone is fixed as it stands
 				if PlotDraw.zones.has(int(h.zone)) and todo.size() < (PlotDraw.zones[int(h.zone)].houses as Dictionary).size():
 					PlotDraw.zones[int(h.zone)].locked = true
-		Play.fix_plots(_planned)
+		Play.fix_plots(_planned, plots.strips)
 		PlotDraw.fixed_extra(Play.fixed)                      # the approved ones are the game's stored plots now
 		_route_obs = null
 		if Play.waiting > 0:
@@ -17184,6 +17185,8 @@ func zd_bin(pids: Array) -> void:
 		if not PlotDraw.zones.has(zid):
 			continue
 		var z: Dictionary = PlotDraw.zones[zid]
+		if z.houses.has(str(pid)):
+			Play.unpave(z.houses[str(pid)])                       # A7: also the paving that an approved neighbour keeps
 		PlotDraw.drop_house(z, str(pid))
 		if pids.size() < all_n:
 			z.locked = true                                       # one taken away on its own: the rest of its zone is fixed as it stands
@@ -17331,7 +17334,7 @@ func _zd_roads_arrive() -> bool:
 				var turned := PlotEdit.shape(h, [q[2], q[3], q[0], q[1]])
 				turned["road"] = true
 				turned["turned"] = true
-				turned["annexes"] = []
+				turned["annexes"] = (h.get("annexes", []) as Array).filter(func(x): return ((x.c as Vector2) - ((turned.a as Vector2) + turned.b) * 0.5).dot(turned.back) > 0.3)   # A7: a piece now in front of its door goes, the others stay
 				z.houses[pid] = turned
 				changed = true
 	if changed:
@@ -17663,6 +17666,7 @@ func _generate_near() -> void:
 		for w in PlotDraw.zones[zid].get("wedges", []):
 			zone_w[str(w)] = true
 	var old_wedges := (plots.wedges as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
+	var old_strips := (plots.strips as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
 	var old_rows := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) != isle)
 	plots.fixed = plots.fixed + keep
 	var want_was := plots.want_line
@@ -17676,6 +17680,7 @@ func _generate_near() -> void:
 	var mine_w := (plots.wedges as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle)
 	var mine_r := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) == isle)
 	plots.wedges = mine_w + old_wedges                        # paving and yards elsewhere: exactly as the last plan left them
+	plots.strips = (plots.strips as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle) + old_strips
 	plots.yard_rows = mine_r + old_rows
 	for h in plots.houses:                                    # the kept ones are not stored plots: as they were
 		if bool(h.get("near_keep", false)):

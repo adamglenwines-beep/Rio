@@ -134,10 +134,13 @@ static func follow_plots(moved: Dictionary) -> void:
 ## in whose middle is nearest (the outline of a plot that fills a pocket can lap over its neighbour). A spot
 ## in no plot at all (its plot was lost before plots were stored) is dropped, so ground that is planned
 ## afresh is never approved without the player. A plot with families in it is never dropped.
-static func fix_plots(planned: Array) -> int:
+## `paving`: the strips of paving laid out with the plan (plots.gd strips). A7 (v1.344): those that lie against a plot are stored with it, as its
+## added pieces are, so they stay when the plan is made again and go when the plot goes.
+static func fix_plots(planned: Array, paving := []) -> int:
 	var n := 0
 	if not fix_on:
 		return 0
+	var known := {}                                            # strip of paving -> the plots it lies against, worked out when first asked for
 	var owned := {}                                            # plan index -> true
 	for si in range(approved.size() - 1, -1, -1):
 		var a: Vector2 = approved[si]
@@ -167,9 +170,7 @@ static func fix_plots(planned: Array) -> int:
 			if bool(h.get("hand", false)):                       # plan G1: a hand-made plot is stored under its own id once it is approved
 				if owned.has(i):
 					h.erase("hand")
-					var kept: Dictionary = h.duplicate(true)
-					kept["annexes"] = []
-					fixed[str(h.pid)] = kept
+					fixed[str(h.pid)] = _whole_plot(planned, i, str(h.pid), paving, known)
 					n += 1
 				continue
 			h.erase("pid")
@@ -190,17 +191,39 @@ static func fix_plots(planned: Array) -> int:
 			id = "%s#%d" % [plot_id(h), k]
 			k += 1
 		h["pid"] = id
-		var keep: Dictionary = h.duplicate(true)
-		keep["annexes"] = []
-		for x in planned:
-			if str(x.get("kind", "")) == "annex" and x.has("owner") and int(x.owner) == i:
-				x["of_pid"] = id
-				var xc: Dictionary = (x as Dictionary).duplicate(true)
-				xc.erase("owner")
-				keep.annexes.append(xc)
-		fixed[id] = keep
+		fixed[id] = _whole_plot(planned, i, id, paving, known)
 		n += 1
 	return n
+
+
+## What is stored of an approved plot: the plot as it stands in the plan, the pieces added to it, and the paving that lies against it.
+static func _whole_plot(planned: Array, i: int, id: String, paving: Array, known: Dictionary) -> Dictionary:
+	var h: Dictionary = planned[i]
+	var keep: Dictionary = h.duplicate(true)
+	keep["annexes"] = []
+	for x in planned:
+		if str(x.get("kind", "")) == "annex" and x.has("owner") and int(x.owner) == i:
+			x["of_pid"] = id
+			var xc: Dictionary = (x as Dictionary).duplicate(true)
+			xc.erase("owner")
+			keep.annexes.append(xc)
+	keep["paving"] = []
+	for k in paving.size():
+		if (paving[k][0] as Vector2).distance_to(h.c) > float(h.r) + 20.0:
+			continue
+		if not known.has(k):
+			known[k] = Plots.strip_by(paving[k], planned)
+		if i in known[k]:
+			keep.paving.append((paving[k] as Array).duplicate())
+	return keep
+
+
+## A7: a plot goes: the paving between it and its stored neighbours goes as well.
+static func unpave(h: Dictionary) -> void:
+	for id in fixed:
+		var p: Array = fixed[id].get("paving", [])
+		if not p.is_empty() and (fixed[id].c as Vector2).distance_to(h.c) < float(fixed[id].r) + float(h.r) + 6.0:
+			fixed[id]["paving"] = p.filter(func(w): return Plots._gap(w, h.poly) >= 0.3)
 
 
 ## Does this approval spot lie in a stored plot other than `h`?
@@ -223,6 +246,7 @@ static func _take_back(h: Dictionary) -> void:
 			Cottages.removed.append(h.c)
 		fixed.erase(str(h.pid))
 		h.erase("pid")
+		unpave(h)
 
 
 ## The stored plots as a list for the planner (plots.gd `fixed`), in a steady order.

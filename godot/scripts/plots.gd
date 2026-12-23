@@ -37,6 +37,9 @@ var zone_slack := 0.3            # D2: how far a plot's corner may stand outside
 var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
 var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
 var wedges := []                 # each: Array of 4 Vector2
+var strips := []                 # A7 (v1.344): the ones of these that were laid out with the houses (gaps between neighbours, tips, paved leftovers); the rest are aprons before the fronts, which every plan makes afresh
+var _strips_put := []            # A7: the ones the stored plots brought with them
+var _strips_seen := {}
 var yard_rows := []              # each: [x0, x1, z0, z1]
 var blocks := 0                  # how many separate enclosed blocks
 var half_w := 1.5
@@ -125,7 +128,7 @@ func clear() -> void:
 	paths.clear()
 	_save()
 	var new := Plots.new()
-	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "wedges", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
+	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "wedges", "strips", "_strips_put", "_strips_seen", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
 			"_rs_box", "_rs_shift", "_ox", "_oz", "_nx", "_nz", "_lane", "_lane_on", "_mark", "_buckets", "_tips", "_lane_polys", "_boxes",
 			"_line_polys", "_line_cells", "_length", "_length_n", "_near_kept", "_enclosed", "_enclosed_of", "_laid", "too_steep", "inland_spots"]:
 		set(n, new.get(n))
@@ -463,6 +466,9 @@ func generate() -> void:
 	lines.clear()
 	houses = []                                               # v1.310: new lists, not the old ones emptied: replan_plots, _zd_plan_zone and refresh
 	wedges = []                                               # put the last ones aside while this runs, and must get them back whole
+	strips = []
+	_strips_put = []
+	_strips_seen = {}
 	_tips.clear()
 	yard_rows = []
 	blocks = 0
@@ -503,6 +509,7 @@ func generate() -> void:
 	if planning and fill_on and cfg.has("fill"):
 		_stretch_backs()
 		_fill_pockets()
+	strips = wedges.duplicate()
 	_faces()
 	if yards_on:
 		_yards()
@@ -522,6 +529,8 @@ func _put_fixed() -> void:
 		var h: Dictionary = (f as Dictionary).duplicate(true)
 		var extra: Array = h.get("annexes", [])
 		h.erase("annexes")
+		put_strips(h.get("paving", []))
+		h.erase("paving")
 		if not bool(h.get("front", false)) and str(h.get("kind", "")) != "wedge" and int(h.get("path", -1)) >= 0:
 			var n := nearest(h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5)
 			h["path"] = int(n.path) if float(n.dist) < half_w + 2.5 else -1
@@ -534,6 +543,60 @@ func _put_fixed() -> void:
 			if h.has("pid"):                                      # v1.273: another island's suggested plot, kept as it was (F4), has none
 				c["of_pid"] = h.pid
 			houses.append(c)
+
+
+## A7 (v1.344): strips of paving that were kept (with a stored plot, or with a drawn zone) go on the plan as they were, each once, but not where
+## a lane or a building has come since.
+func put_strips(list: Array) -> void:
+	for w in list:
+		var key := hash(w)
+		if _strips_seen.has(key):
+			continue
+		_strips_seen[key] = true
+		var c: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
+		var free := lane_dist(c) >= half_w - 0.1
+		for ko in keep_out:
+			free = free and not _inside(ko, c)
+		if free:
+			wedges.append(w)
+			_strips_put.append(w)
+
+
+## A7: which plots of a list a strip of paving belongs to: every one it lies against (a piece added to a house counts as that house), or the
+## nearest one when it lies against none (the middle of a paved leftover). Their places in the list.
+static func strip_by(w: Array, list: Array) -> Array:
+	var c: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
+	var r := 0.0
+	for q in w:
+		r = maxf(r, c.distance_to(q))
+	var out := []
+	var near := -1
+	var nd := INF
+	for i in list.size():
+		var h: Dictionary = list[i]
+		if c.distance_to(h.c) - float(h.r) - r > 6.0 or bool(h.get("bare", false)):
+			continue
+		var gap := _gap(w, h.poly)
+		var own := int(h.owner) if str(h.get("kind", "")) == "annex" and h.has("owner") else i
+		if gap < 0.3 and not out.has(own):
+			out.append(own)
+		if gap < nd:
+			nd = gap
+			near = own
+	return out if not out.is_empty() or near < 0 else [near]
+
+
+## The distance between two outlines (0 when they lap over each other).
+static func _gap(a: Array, b: Array) -> float:
+	var best := INF
+	for two in [[a, b], [b, a]]:
+		var other: Array = two[1]
+		for p in two[0]:
+			if _inside(other, p):
+				return 0.0
+			for e in other.size():
+				best = minf(best, Geometry2D.get_closest_point_to_segment(p, other[e], other[(e + 1) % other.size()]).distance_to(p))
+	return best
 
 
 ## v1.169 (Adam, issue 5): plots round a piazza, as along a lane. Each run of a piazza's edges that is not
@@ -1866,6 +1929,17 @@ func _fill_pockets() -> void:
 		for iz in range(maxi(0, int(floor((plo.y - _oz) / cell)) - z0), mini(hgt, int(floor((phi.y - _oz) / cell)) - z0 + 1)):
 			for ix in range(maxi(0, int(floor((plo.x - _ox) / cell)) - x0), mini(w, int(floor((phi.x - _ox) / cell)) - x0 + 1)):
 				if _inside(poly, Vector2(_ox + (ix + x0 + 0.5) * cell, _oz + (iz + z0 + 0.5) * cell) - hs):
+					occ[iz * w + ix] = 2
+	for w0 in _strips_put:                                     # A7: ground that a stored plot's paving lies on is not left over: it would be paved twice
+		var ps: Vector2 = rs(w0[0]) - w0[0]
+		var plo := Vector2(1e9, 1e9)
+		var phi := Vector2(-1e9, -1e9)
+		for q in w0:
+			plo = plo.min(q + ps)
+			phi = phi.max(q + ps)
+		for iz in range(maxi(0, int(floor((plo.y - _oz) / cell)) - z0), mini(hgt, int(floor((phi.y - _oz) / cell)) - z0 + 1)):
+			for ix in range(maxi(0, int(floor((plo.x - _ox) / cell)) - x0), mini(w, int(floor((phi.x - _ox) / cell)) - x0 + 1)):
+				if occ[iz * w + ix] == 0 and _inside(w0, Vector2(_ox + (ix + x0 + 0.5) * cell, _oz + (iz + z0 + 0.5) * cell) - ps):
 					occ[iz * w + ix] = 2
 	# closing: grow everything built by `close`, then shrink it again; what is left over and
 	# was open ground is a gap narrower than twice that

@@ -17,6 +17,9 @@ var place_yaw := 60.0
 var place_dist := 85.0
 var shot_days := 6                     # days that go by before the picture, so that houses stand (0 = the plan is wanted, not the houses)
 
+static var loading := {}               # set by a story that wants a saved game loaded: {"slot", and what it wants to know afterwards}; it is then called again
+var after := {}                        # the same, once the game is loaded ({} = the story is at its beginning)
+
 const WELL := Vector2(66, -66)         # the spring in the port's cove, as in the scripted game
 const SHORE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
 
@@ -32,22 +35,29 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 10: _story_10}
-	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 10: "Ctrl+Z after a cistern has brought cottages"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 9: _story_9, 10: _story_10}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages"}
 	var want := QA.arg("stories")
-	var good := 0
-	var n := 0
+	after = loading                                            # a story loaded a game, and this script was started again: on from there
+	loading = {}
+	var good := int(after.get("good", 0))
+	var n := int(after.get("n", 1)) - 1
 	for id in all:
-		if want != "" and not str(id) in want.split(","):
+		if want != "" and not str(id) in want.split(",") or id < int(after.get("id", 0)):
 			continue
 		n += 1
-		fails = PackedStringArray()
+		fails = PackedStringArray(after.get("fails", []))
 		place = Vector2(94, -22)
 		place_yaw = 60.0
 		place_dist = 85.0
 		shot_days = 6
 		var t0 := Time.get_ticks_msec()
 		await (all[id] as Callable).call()
+		if not loading.is_empty():
+			loading.merge({"id": id, "good": good, "n": n, "fails": fails})
+			f.load_game(str(loading.slot))
+			return
+		after = {}
 		if shots != "":
 			await _shot("story-%d" % id)
 		good += int(fails.is_empty())
@@ -487,6 +497,86 @@ func _story_5() -> void:
 	_all_clear(f.plots.houses.filter(func(h): return h.kind != "annex"), "built: ")
 	if say:
 		print("  %d approved, %d after Ctrl+Y, %d built" % [n, again, f.plots.houses.filter(func(h): return h.kind != "annex").size()])
+
+
+## Houses with added pieces and paving are approved; a lane is drawn elsewhere, days go by, the town is saved and loaded: every piece and every
+## strip of paving is still there. A shape that is binned takes its paving with it, and Ctrl+Z puts nothing there twice.
+func _story_9() -> void:
+	place = Vector2(74, -40)
+	place_dist = 70.0
+	if after.is_empty():
+		await _town([SHORE, [Vector2(93, -42), Vector2(83, -36), Vector2(73, -29), Vector2(62, -23)]])
+		await _draw([Vector2(93.4, -33), Vector2(79, -22), Vector2(61, -26), Vector2(53, -42), Vector2(61, -58), Vector2(79.8, -62.3), Vector2(92.8, -50.9)], 85.0)
+		var mine := _planned().map(func(h): return str(h.pid))
+		var planned := _pieces(mine)
+		var paved := _strips()
+		check(_size(planned) >= 2 and paved.size() >= 2, "the plan has only %d pieces and %d strips of paving: nothing to look at" % [_size(planned), paved.size()])
+		await _round("Zone_hammer_all")
+		check(Play.fixed.size() == mine.size() and mine.size() >= 6, "%d of %d approved" % [Play.fixed.size(), mine.size()])
+		_same(planned, paved, mine, "once approved")
+		await _ctrl(KEY_Z)
+		_same(planned, paved, mine, "after Ctrl+Z")
+		await _ctrl(KEY_Y)
+		_same(planned, paved, mine, "after Ctrl+Y")
+		await _road([_beside(0, 78, 1.0, -1.5), _beside(0, 78, 1.0, 12.0), _beside(0, 78, 1.0, 20.0)], _beside(0, 78, 1.0, 8.0))
+		_same(planned, paved, mine, "after a new lane")
+		var before := _strips()                                 # a shape that is binned takes its paving with it
+		await _draw(_along(0, 6, 34, 1.0), 60.0)
+		await _tool("zone")
+		await _round("Zone_bin_all")
+		check(_planned().is_empty(), "the bin left %d houses" % _planned().size())
+		check(_strips().keys().all(func(k): return before.has(k)), "a binned shape left its paving")
+		await _days(4)
+		_same(planned, paved, mine, "after four days")
+		check(f.plots.houses.any(func(h): return h.kind == "annex" and h.has("of_pid")), "no added piece was built")
+		f.save_game("story-9")
+		loading = {"slot": "story-9", "planned": planned, "paved": paved, "mine": mine}
+		return
+	_same(after.planned, after.paved, after.mine, "after a save and a load")
+	await _days(1)
+	_same(after.planned, after.paved, after.mine, "a day after the load")
+	await _tool("zone")
+	await _road([_beside(0, 84, -1.0, -1.5), _beside(0, 84, -1.0, 7.0)], _beside(0, 84, 1.0, 4.0))
+	_same(after.planned, after.paved, after.mine, "after another lane")
+	if say:
+		print("  %d houses, %d pieces and %d strips of paving kept" % [after.mine.size(), _size(after.planned), after.paved.size()])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path("story-9")))
+
+
+## The pieces added to these houses, as the plan has them: {id: [outline, ...]}.
+func _pieces(mine: Array) -> Dictionary:
+	var out := {}
+	for h in f._planned:
+		if h.kind == "annex" and str(h.get("of_pid", "")) in mine:
+			if not out.has(str(h.of_pid)):
+				out[str(h.of_pid)] = []
+			out[str(h.of_pid)].append(str(h.poly))
+	return out
+
+
+func _size(d: Dictionary) -> int:
+	return d.values().reduce(func(n, x): return n + x.size(), 0)
+
+
+## The paving laid out with the houses: strip -> how many times it lies there.
+func _strips() -> Dictionary:
+	var out := {}
+	for w in f.plots.strips:
+		out[str(w)] = int(out.get(str(w), 0)) + 1
+	return out
+
+
+func _same(pieces: Dictionary, paved: Dictionary, mine: Array, when: String) -> void:
+	var now := _pieces(mine)
+	if str(now) != str(pieces):
+		fails.append("%s: %d added pieces, not %d" % [when, _size(now), _size(pieces)])
+	var there := _strips()
+	var gone := paved.keys().filter(func(k): return not there.has(k)).size()
+	if gone > 0:
+		fails.append("%s: %d of %d strips of paving are gone" % [when, gone, paved.size()])
+	var twice := there.values().filter(func(k): return k > 1).size()
+	if twice > 0:
+		fails.append("%s: %d strips of paving lie there twice" % [when, twice])
 
 
 ## Two houses approved, a cistern built, cottages come and families move in: one Ctrl+Z takes no cottage away.
