@@ -237,6 +237,8 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
 
 - [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+  - **Added 23 Dec: Adam wants to choose straight or curved while he draws, and to draw a little out into the water (G6).** Build D3 with those
+    controls from the start, so that the quay is not made twice. G6 is then a check of what is left.
   - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
   - The face, cap stones, wet band, foam, paving, bollards and low wall behind all follow the curve, with no gaps or steps.
   - The rules follow the same line as the picture: size and price, where people walk, and where piers, ramps and boats join.
@@ -279,6 +281,45 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 
+## Part G: Adam's feedback on v1.339 (added 23 Dec, during the run)
+Adam, 23 Dec: "add to end of run". Porto Vecchio, as he played it. In this order, each its own version, **with a picture of each before and
+after**. If time runs short, these come before F3 (Claude's pick): they are things he sees.
+
+- [ ] **G1 · People walk down a piazza's steps.** They drop instead.
+  - Seen on the flight from the levelled piazza down to the shore by the slipway: one stride past the top they are at ground level and walk
+    through the stairs.
+  - Likely cause, from reading the code, not tested: `Movers._fine` (`movers.gd`) puts a point every 0.6 m along each way, and
+    `movers_view.gd` takes each point's height from `PlotField.walk_y`. `walk_y` knows lanes, quay steps (`quays().steps_y`), the slipway and
+    levelled courts, but not the flights that `pad_stairs(s)` returns (`[foot, foot height, top]`). So every point between top and foot gets
+    the ground under the stairs.
+  - Wanted: `walk_y` gives the stair's own height along each piazza flight, from `pad_y` at the top to the foot's height at the foot, within
+    the flight's width, so that people and the follow camera go tread by tread, up and down. Check the piazza-to-quay flights too (kind
+    "stairs" in the ways of `quay_tool.gd`), which may have the same gap.
+
+- [ ] **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
+  pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
+  (`facade.gd`) alone.**
+
+- [ ] **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+  piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
+  place walkable. Report what was found either way.
+
+- [ ] **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
+  and the water show through. The rocks should wrap the whole head without a break.
+
+- [ ] **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
+  nothing can get on to it. It should come down gradually to ground level, or to the quay's level where it joins a quay, so that people,
+  mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
+  and carts need a gentle enough grade.
+
+- [ ] **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
+  - Today a quay is drawn in straight runs. Adam wants the choice of straight or curved **while drawing**, the way road drawing works in city
+    builders such as Manor Lords: look at how such games let the player bend a road while placing it, pick the controls that fit this game
+    best, and build it. No need to ask first.
+  - The curved quay needs its stone, edge blocks, steps, bollards and walking surface to follow the curve.
+  - His last line: "add in ability to draw them out into water a little".
+  - **Tell Adam how to draw a curve when the version is reported.**
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -296,7 +337,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. The rest stand alone: **if one is stuck, go on.**
 - If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.
