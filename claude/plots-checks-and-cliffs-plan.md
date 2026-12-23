@@ -102,7 +102,7 @@ words in chunk D1.
   - Make **one list** of everything New game must clear, used by `new_game()`, so that a new feature has one place to add itself.
   - *Done when* a test plays a town that uses every tool, starts a new game, and finds it the same as a first new game.
 
-- [ ] **A4 · The test runner notices crashes** (tools only)
+- [x] (tools only) **A4 · The test runner notices crashes** (tools only)
   - `tools/run/tests.sh` looks for the word "failed". A test that crashes, prints nothing or runs out of time counts as fine. Make each
     of those a fail, and print which it was.
   - Then mend the three known ones if it is simple: `piers_test` and `sea_lanes_test` pass and then crash while closing; `sea_sets_test`
