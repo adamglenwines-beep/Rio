@@ -17,6 +17,7 @@ import time
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_opening, label, map_coordinates, maximum_filter, spline_filter
 from scipy.interpolate import LinearNDInterpolator
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -90,7 +91,10 @@ class Isle:
         s.sd = raw[5 + 2 * k:5 + 3 * k].reshape(n, n)
         s.name = os.path.basename(file).split('.')[0]
         s.seed = sum(ord(c) * (i + 1) for i, c in enumerate(s.name)) % 1000 + int(C['seed'])
-        s.S, s.Q, s.V = along.solve(s.h)
+        s.S, s.Q, s.V = along.solve(s.h, float(C['shape']['turn']))
+        # beds are flat planes in the ground, so their lines are straight whether the face is steep or gentle; following the slope a
+        # little keeps them from being drawn out too long on the gentle parts
+        s.V = s.V * float(C['shape']['follow'])
         s.V = s.V + np.minimum(s.sd - 0.6, 0.0)                     # out over the low rock at the water the pattern goes on, a metre for a metre
         s.S = s.S * float(C['way'].get(s.name, 1.0))
         s.low, s.px, s.split = tile
@@ -122,7 +126,9 @@ class Isle:
         hi = (max(u.max(), u2.max()) + 5, max(t.max(), t2.max()) + 12)
         s.faces = Planes(s.seed + 9, lo, hi, B['faces'][:2])
         s.bits = Planes(s.seed + 10, lo, hi, B['bits'][:2])
+        s.plates = None
         s.want = s.cover()
+        s.make_plates()
 
     def slope_map(s):
         """Which of the two ways of laying the pattern a place takes: along the cliffs (0) or across them (1)."""
@@ -191,7 +197,7 @@ class Isle:
         """Where the face is broken (1) and where it is smooth (0): a slow change along it. Rock on a gentle slope is mostly broken, and
         so is the foot, where the sea works on it."""
         Z = s.C['shape']['zones']
-        return np.maximum(np.maximum(smoothstep(Z[2], Z[3], s.n4(u / Z[0], t / Z[1], q / 60.0)), 0.85 * (1.0 - smoothstep(0.32, 0.55, steep))), smoothstep(4.0, 1.0, y))
+        return np.maximum(np.maximum(smoothstep(Z[2], Z[3], s.n4(u / Z[0], t / Z[1], q / 60.0)), 0.85 * (1.0 - smoothstep(0.32, 0.55, steep))), smoothstep(s.C['foot']['up'], 1.0, y))
 
     # ---- the solid
     def rock(s, x, y, z, slabs=True):
@@ -213,12 +219,12 @@ class Isle:
                 continue
             ribs = s.n2(u / B['ribs'][0], t / B['ribs'][1], q / 40.0) * B['ribs'][2]
             faces = s.faces(u, t) * B['faces'][2]
-            c = np.abs(s.n3(u / B['clefts'][0], t / B['clefts'][1], q / 50.0 + 11.0))
-            cleft = np.exp(-(c / B['clefts'][2]) ** 2) * B['clefts'][3] * smoothstep(-0.4, 0.7, s.n3(u / 30.0 + 5.0, t / 45.0, q / 60.0))
+            c = np.abs(s.n3(u / B['clefts'][0], t / B['clefts'][1], q / 50.0 + 11.0)) / B['clefts'][2]
+            cleft = np.exp(-c * c / (c + 0.35)) * B['clefts'][3] * smoothstep(-0.4, 0.7, s.n3(u / 30.0 + 5.0, t / 45.0, q / 60.0))
             sl = 0.0
             if slabs:
                 ro = s.rough(u, t, q, steep, y)
-                sl = s.slabs(u, t) * (B['slabs'][0] + (B['slabs'][1] - B['slabs'][0]) * ro) + s.bits(u, t) * B['bits'][2] * ro * (1.0 + 1.2 * smoothstep(4.0, 1.0, y))
+                sl = s.slabs(u, t) * (B['slabs'][0] + (B['slabs'][1] - B['slabs'][0]) * ro) + s.bits(u, t) * B['bits'][2] * ro * (1.0 + s.C['foot']['rubble'] * smoothstep(s.C['foot']['up'], 1.0, y))
             out = out + w * (ribs + faces - cleft + sl)
         k = B['gentle'] + (1.0 - B['gentle']) * much
         k = k * (B['lip'] + (1.0 - B['lip']) * smoothstep(0.0, 4.0, s.at(s.inland, x, z)))       # it comes thin out of the grass
@@ -232,6 +238,68 @@ class Isle:
         t = t + np.mod(np.floor(u / U) * 0.6180339887, 1.0) * T
         return map_coordinates(s.low if of is None else of, [np.mod(t, T) / s.px - 0.5, np.mod(u, U) / s.px - 0.5], order=1, mode='grid-wrap')
 
+    # ---- plates: the smooth ground becomes flat faces that meet at edges
+    def in_beds(s, x, y, z):
+        """A place measured across the beds, along them and into the cliff, in plates' sizes."""
+        P = s.C['plates']['size']
+        S, Q = s.at(s.S, x, z), s.at(s.Q, x, z)
+        dr = s.drift(x, y, z)
+        w = s.at(s.side, x, z) > 0.5
+        u, t = s.ut(np.where(w, Q, S) + dr, y + s.at(s.V, x, z))
+        return np.stack([u / P[0], t / P[1], np.where(w, S, Q) / P[2]], 1)
+
+    def make_plates(s):
+        """Places spread evenly over the bare face, each with the flat face that touches the ground there, turned and shifted a little."""
+        P = s.C['plates']
+        r = np.random.default_rng(s.seed + 21)
+        # the bare face, as points about a metre and a half apart: walk up and down every spot of the map as far as its neighbours reach
+        k = np.arange(-s.half + 1.0, s.half - 1.0, 1.0)
+        z, x = [a.ravel() for a in np.meshgrid(k, k, indexing='ij')]
+        w = (s.at(s.want, x, z) > 0.02) & (s.at(s.steep, x, z) > 0.1)
+        x, z = x[w], z[w]
+        rise = np.hypot(s.at(s.gx, x, z), s.at(s.gz, x, z)) / s.cell
+        many = np.clip(np.ceil(rise / 1.5), 1, 12).astype(int)
+        i = np.repeat(np.arange(len(x)), many)
+        x, z = x[i] + r.uniform(-0.5, 0.5, len(i)), z[i] + r.uniform(-0.5, 0.5, len(i))
+        y = s.at(s.hs, x, z, 3)
+        a = s.in_beds(x, y, z)
+        tree = cKDTree(a)
+        free = np.ones(len(x), bool)
+        keep = []
+        for j in r.permutation(len(x)):
+            if free[j]:
+                keep.append(j)
+                free[tree.query_ball_point(a[j], 1.0)] = False
+        keep = np.array(keep)
+        hw = gaussian_filter(s.h, P['smooth'] / s.cell)
+        gz, gx = np.gradient(hw, s.cell)
+        n = np.stack([-s.at(gx, x[keep], z[keep]), np.ones(len(keep)), -s.at(gz, x[keep], z[keep])], 1)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        n += r.normal(0, P['turned'], n.shape)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        p = np.stack([x[keep], y[keep], z[keep]], 1) + n * r.normal(0, P['shifted'], (len(keep), 1))
+        s.plates = (cKDTree(a[keep]), p, n)
+        print('   flat faces: %d' % len(keep))
+
+    def flat(s, x, y, z):
+        """Inside (more than 0) or outside the nearest flat face, in metres; close to where two meet, a little of both."""
+        tree, p, n = s.plates
+        d, i = tree.query(s.in_beds(x, y, z), k=3)
+        w = np.exp(-(d - d[:, :1]) / s.C['plates']['soft'])
+        X = np.stack([x, y, z], 1)[:, None, :]
+        f = ((p[i] - X) * n[i]).sum(2)
+        return (w * f).sum(1) / w.sum(1)
+
+    def flatter(s, x, y, z, base):
+        """What has to be added to the smooth ground (base: metres inside it) to make it flat faces: all of it well inside the rock."""
+        P = s.C['plates']
+        k = smoothstep(1.0, P['whole_in'], s.at(s.inland, x, z)) * smoothstep(0.2, 0.42, s.at(s.steep, x, z)) * P['much']
+        d = np.zeros_like(base)
+        i = k > 0.01
+        if i.any():
+            d[i] = k[i] * P['most'] * np.tanh((s.flat(x[i], y[i], z[i]) - base[i]) / P['most'])
+        return d
+
     def solid(s, x, y, z):
         """More than 0 inside the rock."""
         hs = s.at(s.hs, x, z, 3)
@@ -241,7 +309,8 @@ class Isle:
         near = np.abs(base) < 6.0
         d = np.zeros_like(base)
         if near.any():
-            d[near] = s.rock(x[near], y[near], z[near])
+            a, b, e = x[near], y[near], z[near]
+            d[near] = s.rock(a, b, e) + s.flatter(a, b, e, base[near])
         f = base + d * w - 0.6 * (1.0 - w)
         f = np.minimum(f, s.at(s.top, x, z) + s.C['shape']['brow'] + 0.4 * (d - s.C['shape']['out']) - y)
         # never behind the ground itself, whose straight pieces stand out at a sharp brow
@@ -562,7 +631,7 @@ def field_cache(I, step=0.8):
         if near.any():
             a, b, e = x[near], y[near], z[near]
             w = I.at(I.want, a, e)
-            d = I.rock(a, b, e, False)
+            d = I.rock(a, b, e, False) + I.flatter(a, b, e, base[near])
             out[near] = np.minimum(base[near] + w * d, I.at(I.top, a, e) + I.C['shape']['brow'] + 0.4 * (d - I.C['shape']['out']) - b)
         return out
     return quick

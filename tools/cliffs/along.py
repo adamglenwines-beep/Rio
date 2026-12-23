@@ -19,7 +19,8 @@ def smoothstep(a, b, x):
 
 
 def solve(h, reach=18.0, step=2):
-    """h: heights, one metre apart. Returns S, Q and V on the same grid."""
+    """h: heights, one metre apart. reach: how slowly the direction of S may turn (metres): small follows every bend of a cliff, large
+    goes straight on, as beds in the rock do. Returns S, Q and V on the same grid."""
     n = h.shape[0]
     hs = gaussian_filter(np.maximum(h, -4.0), 2.5)
     gz, gx = np.gradient(hs)

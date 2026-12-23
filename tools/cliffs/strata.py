@@ -66,12 +66,12 @@ class Tile:
         s.crack[idx] = np.maximum(s.crack[idx], np.exp(-(d / w) ** 2) * (0.10 + 0.25 * much + 0.65 * o))
         return idx[d < 0], idx[d >= 0], d
 
-    def face(s, idx, c, size, much):
-        """Give a new piece a face of its own."""
+    def face(s, idx, c, wide, much):
+        """Give a new piece a face of its own: how far it stands out, and a lean across and along."""
         B = s.B
         r = s.rng
         du, dt = s.local(idx, c)
-        k = min(1.0, size / 4.0)
+        k = min(1.0, wide / 2.5)
         a = r.normal(0, B['out']) * (0.35 + 0.65 * k) * much
         lu = r.normal(0, B['lean'][0]) * (1.6 - 0.6 * k) * much
         lt = r.normal(0, B['lean'][1]) * (1.6 - 0.6 * k) * much
@@ -87,27 +87,51 @@ class Tile:
             return
         c, wu, wt = s.centre(idx, c)
         area = len(idx) * s.px * s.px
+        wide = area / max(wt, 0.1)
         if level > 0:
-            s.face(idx, c, np.sqrt(area), much)
-        if area < B['stop'][0] or (area < B['stop'][1] and r.random() < B['keep']):
-            if wt > 1.6 * wu and wu > 1.0 and r.random() < B['slate']:
+            s.face(idx, c, wide, much)
+        if r.random() < np.interp(wide, B['whole'][0], B['whole'][1]) and wt < B['longest'] * r.uniform(0.7, 1.3):
+            if wide > 1.0 and r.random() < B['slate']:
                 s.foliate(idx, c, wu)
+            else:
+                for _ in range(r.poisson(area / B['splinters'][0])):
+                    s.splinter(idx, c, wu, wt)
             return
-        across = wt > wu * r.uniform(*B['slim']) and wu < B['broad']   # only a long thin piece breaks across, all others along the beds
+        across = wt > wide * r.uniform(*B['slim']) and (wide < B['broad'] or wt > B['longest'])   # only a long thin piece breaks across, all others along the beds
         if across:
             phi = np.pi / 2 - B['cross'] * r.uniform(0.3, 1.6) * (1 if r.random() < 0.75 else -1)
             at = r.uniform(-0.32, 0.32) * wt
             gape = r.uniform(-0.25, 0.25)
-            wide = B['joint']
+            wid = B['joint']
         else:
-            phi = r.normal(0, B['fan'])
-            at = r.uniform(-0.3, 0.3) * wu
+            phi = B['fan'] * float(np.clip(r.normal(0, 1.0), -1.8, 1.8))
+            at = r.uniform(-B['uneven'], B['uneven']) * wu                                       # a sliver beside a broad slab
             gape = r.uniform(0.0, 0.75) * (1.0 if area > 60 else 0.6)
-            wide = B['gap']
-        a, b, _ = s.cut(idx, c, phi, at, gape, wide, float(np.clip(np.sqrt(area / B['great']), 0.12, 1.0)))
+            wid = B['gap']
+        a, b, _ = s.cut(idx, c, phi, at, gape, wid, float(np.clip((wide / B['great']) ** 1.2, 0.12, 1.0)))
         k = B['across'] if across else 1.0
         s.split(a, c, level + 1, k)
         s.split(b, c, level + 1, k)
+
+    def splinter(s, idx, c, wu, wt):
+        """A crack inside a slab that begins at a small break and dies out along the beds; on one side a splinter has come off, so
+        there is a narrow wedge that lies deeper, on the other the lip stands up a little."""
+        r = s.rng
+        B = s.B
+        du, dt = s.local(idx, c)
+        ln = r.uniform(*B['splinters'][1])
+        d = du - r.uniform(-0.42, 0.42) * wu + s.wan[idx] + dt * r.normal(0, 0.03)
+        f = ((dt - r.uniform(-0.5, 0.5) * wt) * (1 if r.random() < 0.5 else -1) + s.steps[idx]) / ln      # 0 at its mouth, 1 where it ends
+        f = np.clip(f, 0, 1)
+        m = np.clip(f / r.uniform(0.15, 0.5), 0, 1)
+        k = (1.0 - f) ** 0.8 * m * m * (3 - 2 * m)
+        side = 1.0 if r.random() < 0.5 else -1.0
+        d = d * side
+        wedge = r.uniform(0.25, 1.1) * k + 1e-3
+        deep = r.uniform(0.06, B['splinters'][2]) * k
+        s.H[idx] += np.where(d >= 0, 0.35 * deep * np.exp(-np.maximum(d, 0) / 0.9), -deep * np.clip(1.0 + d / wedge, 0, 1) ** 0.6)
+        w = B['gap'][0] + (B['gap'][1] - B['gap'][0]) * 0.5 * k
+        s.crack[idx] = np.maximum(s.crack[idx], np.exp(-(d / w) ** 2) * k * (0.45 + 0.4 * np.clip(s.op[idx], -1, 1)))
 
     def foliate(s, idx, c, wu):
         """Thin beds, like slate, inside one piece."""
@@ -153,6 +177,24 @@ class Tile:
                     C[cc, run] = np.maximum(C[cc, run], g)
         return C.ravel()
 
+    def veins(s):
+        """Pale veins: thin lines that cross the beds at a slant, whatever the cracks do."""
+        r = s.rng
+        px, nt, nu = s.px, s.nt, s.nu
+        C = np.zeros((nt, nu))
+        for _ in range(int(s.B['veins'])):
+            n = int(r.uniform(9.0, 26.0) / px)
+            f = np.linspace(0, 1, n)
+            path = r.uniform(0, s.T) + r.uniform(0.25, 0.9) * (1 if r.random() < 0.6 else -1) * f * n * px + np.interp(f, np.linspace(0, 1, 14), r.normal(0, 0.10, 14))
+            run = (int(r.uniform(0, nu)) + np.arange(n)) % nu
+            w = r.uniform(0.035, 0.09) * (0.6 + 0.8 * np.interp(f, np.linspace(0, 1, 18), r.random(18)))
+            a = np.interp(f, np.linspace(0, 1, 22), r.random(22)) ** 0.7 * np.sin(np.pi * np.clip(f, 0.01, 0.99)) ** 0.4
+            ci = np.floor(path / px).astype(int)
+            for o in range(-6, 7):
+                cc = (ci + o) % nt
+                C[cc, run] = np.maximum(C[cc, run], a * np.exp(-(((ci + o + 0.5) * px - path) / w) ** 2))
+        return C
+
     def make(s):
         r = s.rng
         B = s.B
@@ -160,7 +202,7 @@ class Tile:
         sh = (s.nt, s.nu)
         # the first cracks run the whole height of the tile; the one at u = 0 is where the next tile begins, moved along
         n = int(B['long'])
-        at = np.sort((np.arange(1, n) + r.uniform(-0.28, 0.28, n - 1)) * s.U / n)
+        at = np.sort((np.arange(1, n) + r.uniform(-B['uneven'], B['uneven'], n - 1)) * s.U / n)
         at = np.concatenate([[0.0], at, [s.U]])
         ease = np.minimum(np.minimum(s.uu, s.U - s.uu) / 1.5, 1.0)
         d = s.uu + s.wan * 1.6 * ease
@@ -200,14 +242,18 @@ class Tile:
         H += noise(r, sh, (2.2 / px, 1.1 / px)) * B['swell'] + noise(r, sh, (0.7 / px, 0.35 / px)) * B['swell'] * 0.35
         ro = s.rough.reshape(sh)
         ro = np.clip(gaussian_filter(ro, 0.3 / px, mode='wrap') + np.clip(noise(r, sh, (4.0 / px, 2.2 / px)) * 0.5, 0, 1), 0, 1)
-        gr = noise(r, sh, (0.42 / px, 0.16 / px)) * 0.6 + noise(r, sh, (0.13 / px, 0.07 / px)) * 0.4
-        H += gr * B['grain'] * (0.4 + 1.6 * ro)
+        line = noise(r, sh, (1.5 / px, 0.11 / px)) * 0.6 + noise(r, sh, (0.55 / px, 0.05 / px)) * 0.4
+        gr = line * 0.75 + noise(r, sh, (0.16 / px, 0.08 / px)) * 0.35
+        H += gr * B['grain'] * (0.5 + 1.5 * ro)
+        # the same lines in the stone's own grey, and a few pale veins straight through slabs and cracks
+        fine = (line * 0.6 + noise(r, sh, (4.5 / px, 0.3 / px)) * 0.5 + noise(r, sh, (0.3 / px, 0.12 / px)) * 0.3) * B['fine'] * (0.7 + 0.6 * ro)
+        fine += s.veins() * 0.35
         cr = s.crack.reshape(sh)
         # at the seam between two repeats (a crack) both sides stand level, because the next repeat is moved along
-        k = np.clip(np.minimum(s.uu, s.U - s.uu) / 1.2, 0, 1).reshape(sh)
-        H -= gaussian_filter(H, (1.0 / px, 0.5 / px), mode='nearest') * (1.0 - k * k * (3 - 2 * k))
+        k = np.clip(np.minimum(s.uu, s.U - s.uu) / 0.6, 0, 1).reshape(sh)
+        H -= gaussian_filter(H, (1.0 / px, 0.25 / px), mode='nearest') * (1.0 - k * k * (3 - 2 * k))
         H = gaussian_filter(H, B['worn'] / px, mode='wrap') - cr * B['deep']
-        return {'H': H, 'crack': cr, 'tone': s.tone.reshape(sh), 'rough': ro, 'px': px}
+        return {'H': H, 'crack': cr, 'tone': s.tone.reshape(sh), 'fine': fine, 'rough': ro, 'px': px}
 
 
 def make(B):
@@ -223,10 +269,13 @@ def maps(P, B):
     du = (np.roll(hi, -1, 1) - np.roll(hi, 1, 1)) / (2 * px)
     dt = (np.roll(hi, -1, 0) - np.roll(hi, 1, 0)) / (2 * px)
     ao = np.ones_like(H)
-    for s, k in ((0.12, 0.8), (0.4, 0.75), (1.1, 0.22)):
+    for s, k in ((0.07, 0.9), (0.26, 0.7), (0.9, 0.2)):
         d = gaussian_filter(H, s / px, mode='wrap') - H
         ao *= 1.0 - np.clip(d / s * k * 1.2, 0, 0.75)
     ao *= 1.0 - 0.5 * np.clip(P['crack'], 0, 1)
     tone = gaussian_filter(P['tone'], 0.05 / px, mode='wrap')
-    tone = np.clip(0.5 + float(B['tones']) * tone, 0, 1)
-    return low, du, dt, np.clip(ao, 0, 1), tone
+    tone = np.clip(0.5 + float(B['tones']) * tone + P['fine'], 0, 1)
+    # where one repeat ends and the next, moved along, begins, a graphics card mixes the two: the last few points are the same all the way
+    e = (np.arange(H.shape[1]) + 0.5) * px
+    k = np.clip(1.6 - np.minimum(e, e[-1] + 0.5 * px - e) / 0.12, 0, 1)[None, :]
+    return low, du * (1 - k), dt * (1 - k), np.clip(ao, 0, 1) * (1 - k) + 0.42 * k, tone * (1 - k) + 0.42 * k

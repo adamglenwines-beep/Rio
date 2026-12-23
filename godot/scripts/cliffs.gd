@@ -189,7 +189,10 @@ static func look_solid(m: ShaderMaterial) -> void:
 	for k in C.look:
 		var v = C.look[k]
 		if v is Array:
-			m.set_shader_parameter(k, Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3]))
+			match v.size():
+				2: m.set_shader_parameter(k, Vector2(v[0], v[1]))
+				3: m.set_shader_parameter(k, Vector3(v[0], v[1], v[2]))
+				4: m.set_shader_parameter(k, Vector4(v[0], v[1], v[2], v[3]))
 		elif not v is String:
 			m.set_shader_parameter(k, float(v))
 	var o: Array = C.look.own_light

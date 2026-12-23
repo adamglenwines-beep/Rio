@@ -31,13 +31,15 @@ uniform float rust_by = 0.35;
 uniform float stains = 0.4;
 uniform vec3 band = vec3(1.1, 0.95, 0.66);             // the stained band over the water: times the rock's colour
 uniform vec3 band_at = vec3(0.6, 2.4, 0.7);            // from, to (metres over the sea), how strong
+uniform float sky_share = 0.7;                         // the share of the sky's light and of light thrown back that the rock takes
+uniform float sky_less = 0.55;                         // how much less of the sky's light a face takes that looks up
 uniform float soft = 0.3;                              // how far light reaches round a corner
 uniform float relief = 1.0;
 uniform float gaps = 0.9;
 uniform float shade = 0.85;
 uniform float grain = 0.75;
 uniform float grain_bump = 0.6;
-uniform float grain_m = 4.5;
+uniform vec2 grain_m = vec2(6.5, 2.4);                 // its size along the beds and across them
 uniform vec3 own_light = vec3(0.0);
 uniform vec3 crack = vec3(0.16, 0.12, 0.085);
 uniform float wet_height = 0.0;
@@ -60,10 +62,13 @@ void vertex() {
 }
 
 // One look at the slab tile, for a face along which a counts metres. up = the way a grows, on the face.
-void slab_look(float a, float v, vec3 n, inout vec3 tilt, inout float open, inout float tone, inout float edge, float w) {
+void slab_look(float a, float v, vec3 n, inout vec3 tilt, inout float open, inout float tone, inout float edge, inout float way, float w) {
 	vec2 q = vec2(a * slab_lean.x - v * slab_lean.y, a * slab_lean.y + v * slab_lean.x);
 	vec2 uv = q / slab_size;
 	vec4 t = textureGrad(slab_tex, vec2(uv.x, uv.y + fract(floor(uv.x) * 0.6180339887)), dFdx(uv), dFdy(uv));
+	// right on the crack between two repeats a card may read the wrong size of the picture: there the crack's own colour stands
+	float f = fract(uv.x);
+	t = mix(vec4(0.5, 0.5, 0.42, 0.42), t, smoothstep(0.7, 1.5, min(f, 1.0 - f) / max(length(vec2(dFdx(uv.x), dFdy(uv.x))), 1e-7)));
 	vec2 g = (t.rg * 2.0 - 1.0) * slab_slope;
 	// which way a grows: along the level line of the face, one way or the other
 	vec3 lv = normalize(vec3(-n.z, 0.0, n.x) + vec3(1e-5, 0.0, 0.0));
@@ -72,7 +77,8 @@ void slab_look(float a, float v, vec3 n, inout vec3 tilt, inout float open, inou
 	vec3 r1 = cross(py, n);
 	vec3 r2 = cross(n, px);
 	vec3 grow = (r1 * dFdx(a) + r2 * dFdy(a)) * sign(dot(px, r1));
-	lv *= dot(grow, lv) < 0.0 ? -1.0 : 1.0;
+	way = dot(grow, lv) < 0.0 ? -1.0 : 1.0;
+	lv *= way;
 	vec3 up = normalize(vec3(0.0, 1.0, 0.0) - n * n.y + vec3(1e-5, 0.0, 0.0));
 	vec3 s = g.x * (lv * slab_lean.x - up * slab_lean.y) + g.y * (lv * slab_lean.y + up * slab_lean.x);
 	tilt += s * w;
@@ -90,30 +96,36 @@ void fragment() {
 	float tone = 0.0;
 	float edge = 0.0;                                    // the steep side of a slab: it sees little of the sky, so it is dark, not blue
 	float side = smoothstep(0.35, 0.65, COLOR.a);
+	float way = 1.0;                                     // which way the pattern grows along the face's level line
 	if (side < 0.99) {
-		slab_look(UV.x, UV2.x, n, tilt, open, tone, edge, 1.0 - side);
+		slab_look(UV.x, UV2.x, n, tilt, open, tone, edge, way, 1.0 - side);
 	}
 	if (side > 0.01) {
-		slab_look(UV.y, UV2.x, n, tilt, open, tone, edge, side);
+		slab_look(UV.y, UV2.x, n, tilt, open, tone, edge, way, side);
 	}
 	float broken = COLOR.g;
 	tilt *= relief * mix(slab_out.x, slab_out.y, broken);        // as strongly as the rock itself was pushed out there
 	float a = mix(UV.x, UV.y, step(0.5, side));
 	float v = UV2.x;
-	// close by, the grain of the stone itself
-	vec2 guv = vec2(a, -v) / grain_m;
+	// close by, the grain of the stone itself: a stone picture drawn out along the beds, so that its cracks run with them
+	vec2 q = vec2(a * slab_lean.x - v * slab_lean.y, a * slab_lean.y + v * slab_lean.x);
+	vec2 guv = vec2(q.y, -q.x) / grain_m;
+	vec2 gx = dFdx(guv);
+	vec2 gy = dFdy(guv);
 	vec3 mean = textureLod(rock_tex, vec2(0.5), 20.0).rgb;
 	vec3 lum = vec3(0.3, 0.55, 0.15);
-	float g_far = dot(texture(rock_tex, guv * 0.19 + 0.37).rgb, lum) / dot(mean, lum);
+	float g_far = dot(texture(rock_tex, guv * 0.31 + 0.37).rgb, lum) / dot(mean, lum);
 	float g_near = 1.0;
 	if (far < 1.0) {
-		g_near = mix(dot(texture(rock_tex, guv).rgb, lum) / dot(mean, lum), 1.0, far);
-		vec2 gn = (texture(rock_nrm, guv).rg * 2.0 - 1.0) * grain_bump * (1.0 - far);
-		vec3 lv = normalize(vec3(-n.z, 0.0, n.x) + vec3(1e-5, 0.0, 0.0));
-		tilt -= lv * gn.x + vec3(0.0, 1.0, 0.0) * gn.y;
+		guv.x += fract(floor(guv.y) * 0.6180339887);            // every row of the picture is moved along, so that nothing repeats side by side
+		g_near = mix(dot(textureGrad(rock_tex, guv, gx, gy).rgb, lum) / dot(mean, lum), 1.0, far);
+		vec2 gn = (textureGrad(rock_nrm, guv, gx, gy).rg * 2.0 - 1.0) * grain_bump * (1.0 - far);
+		vec3 lv = normalize(vec3(-n.z, 0.0, n.x) + vec3(1e-5, 0.0, 0.0)) * way;
+		vec3 up = vec3(0.0, 1.0, 0.0);
+		tilt -= (lv * slab_lean.y + up * slab_lean.x) * gn.x + (lv * slab_lean.x - up * slab_lean.y) * gn.y;
 	}
 	float gap = open;
-	open = mix(1.0, open * sqrt(open), gaps * mix(0.8, 1.0, broken));
+	open = mix(1.0, open * open, gaps * mix(0.85, 1.0, broken));
 	vec3 nn = normalize(n - (tilt - n * dot(tilt, n)));
 	// ---- colour: two greys by the slab, streaks that run down the face, cream and a little rust
 	float big = texture(noise_tex, vec2(a * 0.011, v * 0.008)).r;
@@ -132,12 +144,13 @@ void fragment() {
 	// grass and small plants in the wider cracks, in clumps, high enough above the salt
 	float gn = texture(noise_tex, vec2(a * 0.09 + 0.2, v * 0.06)).r;
 	float tuft = texture(noise_tex, vec2(a, v) * 1.7).r;
-	float gp = smoothstep(0.60, 0.36, gap + (tuft - 0.5) * 0.7) * smoothstep(0.48, 0.60, gn) * smoothstep(3.0, 9.0, wp.y) * green_by;
+	float gp = smoothstep(0.74, 0.44, gap + (tuft - 0.5) * 0.7) * smoothstep(0.45, 0.58, gn) * smoothstep(3.0, 9.0, wp.y) * green_by;
 	c = mix(c, green * (0.35 + 1.5 * tuft), gp);
 	// grass and earth on level ledges and at the edge
 	float n3 = texture(noise_tex, wp.xz * 0.8).r;
 	float n2 = texture(noise_tex, wp.xz * 0.12).r;
 	float gr = smoothstep(0.84, 0.94, n.y + (n2 - 0.5) * 0.25 + (n3 - 0.5) * 0.3) * smoothstep(1.5, 4.0, wp.y);
+	gr *= 1.0 - smoothstep(0.55, 0.9, COLOR.b);          // only where the rock ends, not in the middle of a face
 	c = mix(c, grass * (0.5 + 0.6 * n3 + 0.6 * n2), gr * 0.85);
 	c = mix(c, c * 0.55, smoothstep(0.25, -0.3, wp.y));
 	float swash = wp.y + (texture(noise_tex, vec2(a * 0.13, 0.7)).r - 0.5) * 1.2;
@@ -151,7 +164,9 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	}
 	ALBEDO = c;
-	AO = mix(0.35, 1.0, COLOR.r) * mix(0.5, 1.0, open) * (1.0 - 0.55 * smoothstep(0.25, 0.9, edge) * (1.0 - gr));
+	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
+	float sky = 1.0 - sky_less * smoothstep(0.1, 0.8, nn.y);
+	AO = sky_share * mix(0.35, 1.0, COLOR.r) * mix(0.5, 1.0, open) * mix(sky * (1.0 - 0.55 * smoothstep(0.25, 0.9, edge)), 1.0, gr);
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft;
 	EMISSION = c * own_light;
