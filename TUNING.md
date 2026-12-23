@@ -534,6 +534,7 @@ the way Adam plays: every plot is drawn with the Plots tool by real clicks. `too
 | How long the shapes are that the scripted player draws along a lane | `fresh_start.json` | `drawn.along_each`, `along_some`, `along_most`, `along_least` | 7 m for each house wanted, 14 to 34 m; none under 9 m |
 | How deep those shapes are | `fresh_start.json` | `drawn.deep` | 13 m (10 or 8 inside a sharp bend) |
 | How many free places he draws for | `fresh_start.json` | plan steps `free`; `drawn.more` | 6 to 8 a step; 5 more when a town has under 2 |
+| How long the scripted player plays on for something not reached yet, and what he then sells no more of | `fresh_start.json` | `coin.days_more`, `coin.ship_less` | 10 days at most; stone and roof tiles |
 | When the scripted game says the Plots tool is broken | `fresh_start.json` | `drawn.empty_most`, `shared_most` | 3 shapes in a row without a house; two houses sharing over 0.5 m2 |
 | When the scripted player gives a house a trade on its own | `fresh_start.json` | `reflex` | 3 families short of a need |
 | What counts as coin piling up in that game | `fresh_start.json` | `coin` | over 300 coin on more than 6 days, or the dearest building saved for in under 8 days late on |
