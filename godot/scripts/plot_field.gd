@@ -10974,6 +10974,8 @@ func _play_tick(delta: float) -> void:
 	var coming := {}                                          # each town has its own arrival clock (F1)
 	var second := false
 	for tid in Towns.ids():
+		if speed <= 0.0:                                         # C1 (v1.347): paused: the wait for the next family stands still. (It began again: who paused every few minutes, to draw plots, got no families at all.)
+			break
 		var b := Towns.book(tid)
 		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
