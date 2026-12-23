@@ -1,0 +1,608 @@
+"""D1 (plots, checks and cliffs run), step 2 of 3: the sea cliffs as solid rock. tools/cliffs/bake.sh runs all three steps.
+
+    python3 tools/cliffs/make_cliffs.py <folder with the .ground files> [island ...] [--box=x0,z0,x1,z1] [--tile]
+
+The ground is taken as a solid. Where it is steep the rock is pushed out of it: slow ribs, hollows and leaning faces first, a cleft
+here and there, then the slabs of strata.py. The skin of the result is laid with points spread evenly over the face itself (surface
+nets), so a sheer wall gets as many points for its size as a slope. Written: <island>.clf (points, triangles and what each point knows)
+and, with --tile, the picture of the slabs that the shader reads (godot/textures/cliff_slabs.webp).
+Numbers: godot/data/cliff_look.json solid.
+"""
+import json
+import multiprocessing
+import os
+import sys
+import time
+
+import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_opening, label, map_coordinates, maximum_filter, spline_filter
+from scipy.interpolate import LinearNDInterpolator
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import along  # noqa: E402
+import strata  # noqa: E402
+
+GODOT = os.path.join(HERE, '..', '..', 'godot')
+
+
+def smoothstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def disc(r):
+    k = int(np.ceil(r))
+    a = np.arange(-k, k + 1)
+    return a[:, None] ** 2 + a[None, :] ** 2 <= r * r + 0.1
+
+
+def soft_floor(x, lo, k):
+    """x, but never under lo; the bend is k wide."""
+    return lo + k * np.logaddexp(0.0, (x - lo) / k)
+
+
+class Noise3:
+    """Smooth random numbers in space, repeating every 32 steps; spread about 1."""
+    def __init__(s, seed):
+        r = np.random.default_rng(seed)
+        g = r.standard_normal((32, 32, 32)).astype(np.float32)
+        s.c = spline_filter(g, order=3, mode='grid-wrap')
+
+    def __call__(s, a, b, c):
+        a, b, c = np.broadcast_arrays(a, b, c)
+        return map_coordinates(s.c, [np.mod(a, 32), np.mod(b, 32), np.mod(c, 32)], order=3, mode='grid-wrap', prefilter=False) * 1.55
+
+
+class Planes:
+    """Leaning faces: random heights at scattered places, straight between them, so there are flat faces and creases, no bumps."""
+    def __init__(s, seed, lo, hi, size):
+        r = np.random.default_rng(seed)
+        na = int((hi[0] - lo[0]) / size[0]) + 4
+        nb = int((hi[1] - lo[1]) / size[1]) + 4
+        a, b = np.meshgrid(np.arange(na) - 1.5, np.arange(nb) - 1.5, indexing='ij')
+        a = a + 0.5 * (np.arange(nb) % 2)[None, :] + r.uniform(-0.33, 0.33, a.shape)
+        b = b + r.uniform(-0.33, 0.33, b.shape)
+        s.lo, s.size = lo, size
+        s.f = LinearNDInterpolator(np.c_[a.ravel(), b.ravel()], r.normal(0, 1, a.size), fill_value=0.0)
+        k = 0.12
+        ga = np.arange(-1.0, na - 2.0, k)
+        gb = np.arange(-1.0, nb - 2.0, k)
+        s.k = k
+        G = s.f(*np.meshgrid(ga, gb, indexing='ij'))
+        s.G = gaussian_filter(G, 0.7).astype(np.float32)
+
+    def __call__(s, a, b):
+        x = ((a - s.lo[0]) / s.size[0] + 1.0) / s.k
+        y = ((b - s.lo[1]) / s.size[1] + 1.0) / s.k
+        return map_coordinates(s.G, [x, y], order=1, mode='nearest')
+
+
+class Isle:
+    def __init__(s, file, C, tile):
+        s.C = C
+        raw = np.fromfile(file, '<f4').astype(float)
+        s.n = n = int(raw[0])
+        s.half, s.cell, s.ax, s.az = raw[1], raw[2], raw[3], raw[4]
+        k = n * n
+        s.h = raw[5:5 + k].reshape(n, n)
+        s.tw = raw[5 + k:5 + 2 * k].reshape(n, n)
+        s.sd = raw[5 + 2 * k:5 + 3 * k].reshape(n, n)
+        s.name = os.path.basename(file).split('.')[0]
+        s.seed = sum(ord(c) * (i + 1) for i, c in enumerate(s.name)) % 1000 + int(C['seed'])
+        s.S, s.Q, s.V = along.solve(s.h)
+        s.V = s.V + np.minimum(s.sd - 0.6, 0.0)                     # out over the low rock at the water the pattern goes on, a metre for a metre
+        s.S = s.S * float(C['way'].get(s.name, 1.0))
+        s.low, s.px = tile
+        hs = gaussian_filter(s.h, C['ease'])
+        s.hs = spline_filter(hs, order=3)
+        gz, gx = np.gradient(gaussian_filter(s.h, max(C['ease'], 1.4)))
+        g = np.hypot(gx, gz)
+        s.cos = 1.0 / np.sqrt(1 + g * g)
+        s.gx, s.gz = gx, gz
+        # as cliffs.gd's steepness: over a couple of metres
+        e = 1.25
+        z, x = np.meshgrid(np.arange(n, dtype=float), np.arange(n, dtype=float), indexing='ij')
+        H = lambda dz, dx: map_coordinates(s.h, [z + dz, x + dx], order=1, mode='nearest')
+        a, b = H(0, -e) - H(0, e), H(-e, 0) - H(e, 0)
+        s.steep = 1.0 - 2 * e / np.sqrt(a * a + b * b + 4 * e * e)
+        s.n1, s.n2, s.n3, s.n4 = (Noise3(s.seed + i) for i in range(4))
+        # the rock may not rise above the highest ground near it, or it would stand up like a fin at the brow of a sheer face
+        s.top = gaussian_filter(maximum_filter(s.h, 11), 0.8)
+        # low broken rock at the water, only under real cliffs
+        F = C['foot']
+        tall = gaussian_filter(maximum_filter(np.where(s.sd > 0, s.h, 0.0), int(2 * F['look'] + 1)), 4.0)
+        s.tall = smoothstep(F['under'][0], F['under'][1], tall)
+        B = C['shape']
+        s.beta = np.radians(B['lean'])
+        s.slope_map()
+        u, t = s.ut(s.S, s.h + s.V)
+        u2, t2 = s.ut(s.Q, s.h + s.V)
+        lo = (min(u.min(), u2.min()) - 5, min(t.min(), t2.min()) - 12)
+        hi = (max(u.max(), u2.max()) + 5, max(t.max(), t2.max()) + 12)
+        s.faces = Planes(s.seed + 9, lo, hi, B['faces'][:2])
+        s.bits = Planes(s.seed + 10, lo, hi, B['bits'][:2])
+        s.want = s.cover()
+
+    def slope_map(s):
+        """Which of the two ways of laying the pattern a place takes: along the cliffs (0) or across them (1)."""
+        hs = gaussian_filter(np.maximum(s.h, -4), 3.0)
+        gz, gx = np.gradient(hs)
+        g = np.hypot(gx, gz) + 1e-6
+        sz, sx = np.gradient(s.S)
+        st = np.abs(sx * -gz / g + sz * gx / g) / (np.hypot(sx, sz) + 1e-6)
+        w = gaussian_filter(np.minimum(g, 1.0), 2.0) + 1e-3
+        st = gaussian_filter(st * np.minimum(g, 1.0), 2.0) / w
+        s.side = 1.0 - smoothstep(0.42, 0.58, st)
+
+    # ---- looking things up (x, z in the island's own metres)
+    def at(s, grid, x, z, order=1):
+        return map_coordinates(grid, [(z + s.half) / s.cell, (x + s.half) / s.cell], order=order, mode='nearest', prefilter=False)
+
+    def ut(s, S, y):
+        """Across the beds and along them. The beds lean, and the way they lean drifts slowly from place to place."""
+        c, d = np.cos(s.beta), np.sin(s.beta)
+        return S * d - y * c, S * c + y * d
+
+    def drift(s, x, y, z):
+        B = s.C['shape']
+        a, L = B['drift']
+        b, M = B['wave']
+        return a * s.n1(x / L, y / L, z / L) + b * s.n1(x / M + 7.3, y / (2.2 * M) + 3.1, z / M + 1.7)
+
+    def cover(s):
+        """How much of a place is rock, seen from above: 0 none, 1 all."""
+        C = s.C
+        n = s.n
+        z, x = np.meshgrid(np.arange(n) * s.cell - s.half, np.arange(n) * s.cell - s.half, indexing='ij')
+        u, t = s.ut(s.S + s.drift(x, s.h, z), s.h + s.V)
+        K = C['cover']
+        ragged = s.n2(u / K['patch'][0], t / K['patch'][1], s.Q / 60.0) * K['ragged'] + s.n2(x / 2.6, s.h / 6.0, z / 2.6) * K['ragged'] * 0.35
+        w = smoothstep(K['steep'][0], K['steep'][1], s.steep + ragged)
+        w[s.h < C['deepest'] - 1.0] = 0.0
+        d = distance_transform_edt(s.tw <= 0.02) * s.cell
+        w *= smoothstep(K['terrace_clear'], K['terrace_clear'] + 1.5, d)
+        s.inland = gaussian_filter(np.minimum(distance_transform_edt(w > 0.5) * s.cell, 12.0), 0.8)   # metres in from the rock's edge
+        # no crumbs and no thin rings: only rock at least a few metres across
+        k = grey_opening(w, footprint=disc(K['least'][0]))
+        lab, many = label(k > 0.4)
+        if many:
+            size = np.bincount(lab.ravel())
+            size[0] = 0
+            k[(size[lab] < K['least'][1]) & (lab > 0)] = 0.0
+        w = np.minimum(w, k)
+        w = gaussian_filter(w, 1.1)                                  # it fades over a few metres, so that its edge can go under the grass
+        w[s.tw > 0.02] = 0.0
+        # and the low rock in front of the cliffs' feet
+        F = C['foot']
+        far = F['out'][1] + 2.0
+        return np.maximum(w, smoothstep(-far - 1.0, -far, s.sd) * smoothstep(3.0, 1.5, s.sd) * smoothstep(0.02, 0.3, s.tall))
+
+    def ground(s, x, z):
+        """The ground exactly as the game lays it: every square cut from its first corner to the opposite one."""
+        a, b = (x + s.half) / s.cell, (z + s.half) / s.cell
+        i, j = np.clip(np.floor(a).astype(int), 0, s.n - 2), np.clip(np.floor(b).astype(int), 0, s.n - 2)
+        a, b = np.clip(a - i, 0, 1), np.clip(b - j, 0, 1)
+        h00, h10, h01, h11 = s.h[j, i], s.h[j, i + 1], s.h[j + 1, i], s.h[j + 1, i + 1]
+        return h00 + np.where(a >= b, a * (h10 - h00) + b * (h11 - h10), b * (h01 - h00) + a * (h11 - h01))
+
+    def rough(s, u, t, q, steep):
+        """Where the face is broken (1) and where it is smooth (0): a slow change along it. Rock on a gentle slope is mostly broken."""
+        Z = s.C['shape']['zones']
+        return np.maximum(smoothstep(Z[2], Z[3], s.n4(u / Z[0], t / Z[1], q / 60.0)), 0.85 * (1.0 - smoothstep(0.32, 0.55, steep)))
+
+    # ---- the solid
+    def rock(s, x, y, z, slabs=True):
+        """How far the rock stands out of the smoothed ground here (metres). slabs False: the great shapes only."""
+        B = s.C['shape']
+        S, Q = s.at(s.S, x, z), s.at(s.Q, x, z)
+        side = s.at(s.side, x, z)
+        dr = s.drift(x, y, z)
+        steep = s.at(s.steep, x, z)
+        much = smoothstep(B['sheer'][0], B['sheer'][1], steep) * smoothstep(0.0, B['thin_edge'], s.at(s.inland, x, z))
+        much = much * (B['notch'][0] + (1.0 - B['notch'][0]) * smoothstep(0.0, B['notch'][1], y))        # the sea has eaten into the foot
+        v = y + s.at(s.V, x, z)
+        out = 0.0
+        lowest = 0.0
+        ua, ta = s.ut(S + dr, v)
+        ub, tb = s.ut(Q + dr, v)
+        for u, t, w, q in ((ua, ta, 1.0 - side, Q), (ub, tb, side, S)):
+            if not np.any(w > 0.001):
+                continue
+            ribs = s.n2(u / B['ribs'][0], t / B['ribs'][1], q / 40.0) * B['ribs'][2]
+            faces = s.faces(u, t) * B['faces'][2]
+            c = np.abs(s.n3(u / B['clefts'][0], t / B['clefts'][1], q / 50.0 + 11.0))
+            cleft = np.exp(-(c / B['clefts'][2]) ** 2) * B['clefts'][3] * smoothstep(-0.4, 0.7, s.n3(u / 30.0 + 5.0, t / 45.0, q / 60.0))
+            sl = 0.0
+            if slabs:
+                ro = s.rough(u, t, q, steep)
+                sl = s.slabs(u, t) * (B['slabs'][0] + (B['slabs'][1] - B['slabs'][0]) * ro) + s.bits(u, t) * B['bits'][2] * ro
+            out = out + w * (ribs + faces - cleft + sl)
+        k = B['gentle'] + (1.0 - B['gentle']) * much
+        k = k * (B['lip'] + (1.0 - B['lip']) * smoothstep(0.0, 4.0, s.at(s.inland, x, z)))       # it comes thin out of the grass
+        d = B['out'] * k + out * k
+        d = soft_floor(d, 0.16, 0.22)
+        return d
+
+    def slabs(s, u, t):
+        """The slab tile: every repeat is moved along its beds, so that no two stand alike side by side."""
+        U, T = s.low.shape[1] * s.px, s.low.shape[0] * s.px
+        t = t + np.mod(np.floor(u / U) * 0.6180339887, 1.0) * T
+        return map_coordinates(s.low, [np.mod(t, T) / s.px - 0.5, np.mod(u, U) / s.px - 0.5], order=1, mode='grid-wrap')
+
+    def solid(s, x, y, z):
+        """More than 0 inside the rock."""
+        hs = s.at(s.hs, x, z, 3)
+        c = np.maximum(s.at(s.cos, x, z), 0.1)
+        w = s.edge(x, y, z)
+        base = (hs - y) * c
+        near = np.abs(base) < 6.0
+        d = np.zeros_like(base)
+        if near.any():
+            d[near] = s.rock(x[near], y[near], z[near])
+        f = base + d * w - 0.6 * (1.0 - w)
+        f = np.minimum(f, s.at(s.top, x, z) + s.C['shape']['brow'] + 0.4 * (d - s.C['shape']['out']) - y)
+        # never behind the ground itself, whose straight pieces stand out at a sharp brow
+        g = (s.ground(x, z) - y) * c + 0.2 * w - 0.6 * (1.0 - w)
+        f = np.maximum(f, g)
+        foot = near & (np.abs(y) < 4.0)
+        if foot.any():
+            f[foot] = np.maximum(f[foot], s.shelf(x[foot], y[foot], z[foot]))
+        return f
+
+    def edge(s, x, y, z):
+        """How much rock (cover), with a broken edge."""
+        w = s.at(s.want, x, z)
+        k = (w > 0.0) & (w < 1.0)
+        if k.any():
+            a, b, c = x[k], y[k], z[k]
+            u, t = s.ut(s.at(s.S, a, c), b + s.at(s.V, a, c))
+            r = 0.75 * s.n2(u / 1.7, t / 5.0, a / 40.0) + 0.45 * s.n3(a / 1.5, b / 1.5, c / 1.5)
+            v = w[k]
+            w[k] = np.maximum(smoothstep(0.25, 0.75, v + r * s.C['cover']['broken'] * 4.0 * v * (1.0 - v)), smoothstep(0.55, 0.85, v))
+        return w
+
+    def shelf(s, x, y, z):
+        """The low broken rock at the foot of a cliff: slanting slabs that slope down into the water, here further out, there hardly."""
+        F = s.C['foot']
+        S, Q = s.at(s.S, x, z), s.at(s.Q, x, z)
+        out = F['out'][0] + (F['out'][1] - F['out'][0]) * smoothstep(-1.0, 1.2, s.n2(S / F['bays'], 2.0, 0.0))
+        u, t = s.ut(S, s.at(s.V, x, z) * 0.5 + 0.7 * s.at(s.sd, x, z))
+        lumps = s.bits(u * 1.2, t * 1.7 + 40.0) * F['rough'] + 0.15 * F['rough'] * s.n3(x / 1.5, y / 3.0, z / 1.5)
+        # each slab leans: its upper side stands a little out of the next one
+        k = S / F['wide'] + 0.6 * s.n3(x / 7.0, 0.0, z / 7.0)
+        lumps = lumps + F['rough'] * 1.2 * (np.mod(k, 1.0) - 0.5) * np.minimum(1.0, 5.0 * (1.0 - np.mod(k, 1.0)))
+        sd = s.at(s.sd, x, z)
+        top = F['high'] - (F['high'] + 0.4) * np.maximum(0.6 - sd, 0.0) / out + lumps
+        m = F['high'] + 0.5                                         # and none stands high: they level off
+        top = np.where(top > m - 0.4, m - 0.4 * np.exp(-np.maximum(top - m + 0.4, 0.0) / 0.4), top)
+        return (top - y) * 0.8 - 3.0 * (1.0 - s.at(s.tall, x, z))
+
+
+def nets(I, x0, z0, size, step):
+    """The skin of the solid in one square: points, triangles. The squares share their edges to the last digit."""
+    C = I.C
+    m = int(round(size / step))
+    gx = x0 + (np.arange(m + 3) - 1) * step
+    gz = z0 + (np.arange(m + 3) - 1) * step
+    X, Z = np.meshgrid(gx, gz, indexing='ij')
+    w = I.at(I.want, X.ravel(), Z.ravel()).reshape(X.shape)
+    h = I.at(I.h, X.ravel(), Z.ravel()).reshape(X.shape)
+    use = w > 0.02
+    if not use.any() or h[use].max() < C['deepest']:
+        return None
+    lo = max(np.floor((h[use].min() - 3.0) / step) * step, np.floor(C['deepest'] / step) * step)
+    hi = h[use].max() + 5.0
+    ny = int(np.ceil((hi - lo) / step)) + 2
+    gy = lo + np.arange(ny) * step
+    # only close to the ground: work out where first
+    c = np.maximum(I.at(I.cos, X.ravel(), Z.ravel()).reshape(X.shape), 0.1)
+    F = (h[:, None, :] - gy[None, :, None]) * c[:, None, :]
+    reach = 5.0
+    band = (np.abs(F) < reach) & use[:, None, :]
+    i, j, k = np.nonzero(band)
+    F = np.clip(F, -reach, reach)
+    F[i, j, k] = I.solid(gx[i], gy[j], gz[k])
+    whole = use[:-1, :-1] & use[1:, :-1] & use[:-1, 1:] & use[1:, 1:]  # no rock wanted: nothing to lay a skin on
+    s = F > 0
+    # one point in every small cube the surface goes through, in the middle of where it cuts the cube's edges
+    a = s[:-1, :-1, :-1]
+    n1 = np.zeros(a.shape, int)
+    P = np.zeros(a.shape + (3,))
+    idx = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, 1), (1, 0, 1), (0, 1, 1), (1, 1, 1)]
+    sl = lambda d: tuple(slice(d[q], F.shape[q] - 1 + d[q]) for q in range(3))
+    for p in idx:
+        for ax in range(3):
+            if p[ax]:
+                continue
+            q = list(p)
+            q[ax] = 1
+            f0, f1 = F[sl(p)], F[sl(q)]
+            cut = (f0 > 0) != (f1 > 0)
+            with np.errstate(divide='ignore', invalid='ignore'):
+                r = np.where(cut, f0 / (f0 - f1), 0.0)
+            n1 += cut
+            for q2 in range(3):
+                P[..., q2] += np.where(cut, p[q2] + (r if q2 == ax else 0.0), 0.0)
+    has = (n1 > 0) & whole[:, None, :]
+    number = np.full(a.shape, -1)
+    number[has] = np.arange(has.sum())
+    ci, cj, ck = np.nonzero(has)
+    P = P[has] / n1[has][:, None]
+    pos = np.c_[gx[ci] + P[:, 0] * step, gy[cj] + P[:, 1] * step, gz[ck] + P[:, 2] * step]
+    quads = []
+    # every edge of the lattice that the surface cuts gives one four-sided piece between the four cubes round it
+    for ax, (e1, e2) in ((0, (1, 2)), (1, (2, 0)), (2, (0, 1))):
+        d = [0, 0, 0]
+        d[ax] = 1
+        f0 = s[tuple(slice(0, F.shape[q] - d[q]) for q in range(3))]
+        f1 = s[tuple(slice(d[q], F.shape[q]) for q in range(3))]
+        ii = np.stack(np.nonzero(f0 != f1), 1)
+        ok = np.ones(len(ii), bool)
+        for q in range(3):
+            if q == 1:
+                ok &= (ii[:, q] >= (0 if q == ax else 1)) & (ii[:, q] < F.shape[q] - 1)
+            else:
+                ok &= (ii[:, q] >= 1) & (ii[:, q] < m + 1)          # the last row belongs to the next square
+        ii = ii[ok]
+        side = f0[ii[:, 0], ii[:, 1], ii[:, 2]]
+        off = np.zeros((4, 3), int)
+        off[1, e1] = -1
+        off[2, e1] = -1
+        off[2, e2] = -1
+        off[3, e2] = -1
+        v = np.stack([number[tuple((ii + o).T)] for o in off], 1)
+        v[~side] = v[~side][:, ::-1]
+        quads.append(v)
+    q = np.concatenate(quads)
+    q = q[(q >= 0).all(1)]
+    if len(q) == 0:
+        return None
+    # settle the points on the surface itself
+    near = np.zeros(len(pos), bool)
+    near[np.unique(q)] = True
+    keep = np.nonzero(near)[0]
+    new = np.full(len(pos), -1)
+    new[keep] = np.arange(len(keep))
+    pos = pos[keep]
+    q = new[q]
+    for _ in range(2):
+        f, g = grad(I, pos, 0.18)
+        st = np.clip(-f / np.maximum((g * g).sum(1), 0.05), -0.5 * step, 0.5 * step)
+        pos = pos + g * st[:, None] * 0.9
+    # the shorter way across each four-sided piece
+    d0 = ((pos[q[:, 0]] - pos[q[:, 2]]) ** 2).sum(1)
+    d1 = ((pos[q[:, 1]] - pos[q[:, 3]]) ** 2).sum(1)
+    t = np.where((d0 < d1)[:, None], np.c_[q[:, 0], q[:, 1], q[:, 2], q[:, 0], q[:, 2], q[:, 3]], np.c_[q[:, 0], q[:, 1], q[:, 3], q[:, 1], q[:, 2], q[:, 3]])
+    return pos, t.reshape(-1, 3)
+
+
+def grad(I, p, e):
+    x, y, z = p.T
+    f = I.solid(x, y, z)
+    g = np.stack([(I.solid(x + e, y, z) - I.solid(x - e, y, z)), (I.solid(x, y + e, z) - I.solid(x, y - e, z)), (I.solid(x, y, z + e) - I.solid(x, y, z - e))], 1) / (2 * e)
+    return f, g
+
+
+def openness(I, pos, nrm, C):
+    """How much of the sky and the open air a point sees (0 to 1): what makes clefts dark and ribs stand out."""
+    A = C['shade']
+    r = np.random.default_rng(3)
+    many = int(A['rays'])
+    # directions spread over a ball, the same for every point; those behind the face do not count
+    k = np.arange(many) + 0.5
+    ph = np.arccos(1 - 2 * k / many)
+    th = np.pi * (1 + 5 ** 0.5) * k
+    D = np.c_[np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)]
+    steps = np.array(A['steps'])
+    seen = np.zeros(len(pos))
+    total = np.zeros(len(pos))
+    for d in D:
+        c = nrm @ d
+        w = np.clip(c, 0, None) * (1.0 + 0.6 * d[1])                 # more light comes from above
+        ok = w > 0.02
+        if not ok.any():
+            continue
+        p = pos[ok] + nrm[ok] * 0.15
+        free = np.ones(ok.sum())
+        for st in steps:
+            q = p + d * st
+            f = I.quick(q)
+            free = np.minimum(free, np.clip(1.0 - (f + 0.02 * st) / (0.22 * st), 0.0, 1.0))
+        seen[ok] += w[ok] * free
+        total[ok] += w[ok]
+    return seen / np.maximum(total, 1e-6)
+
+
+def bake(I, box=None):
+    C = I.C
+    out = []
+    size = float(C['tile'])
+    step = size / round(size / float(C['step']))                     # a whole number of steps to a piece, so that neighbours meet
+    tiles = []
+    x = -I.half
+    while x < I.half:
+        z = -I.half
+        while z < I.half:
+            if box is None or (x + size > box[0] and x < box[2] and z + size > box[1] and z < box[3]):
+                tiles.append((x, z))
+            z += size
+        x += size
+    global HERE_ISLE
+    HERE_ISLE = I
+    with multiprocessing.get_context('fork').Pool(max(1, min(3, os.cpu_count() - 1))) as pool:
+        for r in pool.imap(one, [(x0, z0, size, step) for x0, z0 in tiles]):
+            if r is not None:
+                out.append(r)
+    return out, sum(len(t[5]) for t in out)
+
+
+def one(a):
+    I = HERE_ISLE
+    r = nets(I, *a)
+    if r is None:
+        return None
+    pos, tri = r
+    f, g = grad(I, pos, 0.3)
+    nrm = -g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+    return finish(I, pos, nrm, tri)
+
+
+def finish(I, pos, nrm, tri):
+    """What each point tells the shader."""
+    x, y, z = pos.T
+    C = I.C
+    dr = I.drift(x, y, z)
+    S = I.at(I.S, x, z) + dr
+    Q = I.at(I.Q, x, z) + dr
+    side = I.at(I.side, x, z)
+    want = I.at(I.want, x, z)
+    op = openness(I, pos, nrm, C)
+    v = y + I.at(I.V, x, z)
+    u, t = I.ut(np.where(side < 0.5, S, Q), v)
+    col = np.stack([op, I.rough(u, t, np.where(side < 0.5, Q, S), I.at(I.steep, x, z)), want, side], 1)
+    uv = np.stack([S, Q], 1)
+    uv2 = np.stack([v, v * 0.0], 1)
+    p = pos + np.array([I.ax, 0, I.az])
+    return p, nrm, col, uv, uv2, tri
+
+
+def surface(I, x, z, up=5.0, down=1.5, step=0.2):
+    """Where a line from above first meets the rock or the ground: height and which way the face looks."""
+    h = I.ground(x, z)
+    y = h + up
+    left = np.ones(len(x), bool)
+    for k in range(int((up + down) / step)):
+        f = I.solid(x[left], y[left], z[left])
+        q = np.nonzero(left)[0]
+        left[q[f > 0]] = False
+        y[left] -= step
+        if not left.any():
+            break
+    y = np.maximum(y, h)
+    _, g = grad(I, np.stack([x, y, z], 1), 0.5)
+    n = -g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+    return y, n
+
+
+def spots(I, tiles):
+    """Where bushes grow (along the top edge, on ledges, in deep cracks) and where fallen stones lie: x, y, z, the way the face
+    looks (3), kind (0 bush at the edge, 1 bush in a crack or on a ledge, 2 stone at the rock's edge on land, 3 stone at the water)."""
+    C = I.C
+    P = C['plants']
+    r = np.random.default_rng(I.seed + 77)
+    out = []
+    # a scatter of places over the whole island, 1.2 m apart
+    k = np.arange(-I.half + 1.0, I.half - 1.0, 1.2)
+    z, x = [a.ravel() for a in np.meshgrid(k, k, indexing='ij')]
+    x = x + r.uniform(-0.55, 0.55, x.shape)
+    z = z + r.uniform(-0.55, 0.55, z.shape)
+    gx, gz = I.at(I.gx, x, z), I.at(I.gz, x, z)
+    g = np.hypot(gx, gz) + 1e-6
+    ux, uz = gx / g, gz / g
+    w = I.at(I.want, x, z)
+    h = I.at(I.h, x, z)
+    above = I.at(I.want, x + 2.6 * ux, z + 2.6 * uz)
+    below = I.at(I.want, x - 2.6 * ux, z - 2.6 * uz)
+    drop = h - I.at(I.h, x - 4.0 * ux, z - 4.0 * uz)
+    clump = I.n4(x / 7.0, 3.0, z / 7.0)
+    tw = I.at(I.tw, x, z)
+    top = (w > 0.1) & (w < 0.9) & (above < 0.15) & (drop > P['brow_drop']) & (h > 4.0) & (tw < 0.01)
+    top &= r.random(len(x)) < np.clip(P['brow'] * (0.5 + 0.8 * clump), 0, 1)
+    edge = (w > 0.02) & (w < 0.7) & (tw < 0.01) & (h > 0.4)
+    low = edge & (above > 0.6) & (r.random(len(x)) < P['stones'])
+    side = edge & ~top & ~low & (r.random(len(x)) < P['stones'] * 0.35)
+    for m, kind in ((top, 0), (low | side, 2)):
+        if m.any():
+            y, n = surface(I, x[m], z[m])
+            out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), kind)])
+    # stones on the low rock at the water
+    m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (r.random(len(x)) < P['shore_stones'])
+    if m.any():
+        y, n = surface(I, x[m], z[m])
+        ok = (y > -0.7) & (y < 2.0)
+        out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
+    # ledges and cracks: from the skin's own points
+    for p, n, c, uv, uv2, t in tiles:
+        a, b, e = p[:, 0] - I.ax, p[:, 1], p[:, 2] - I.az
+        inner = (I.at(I.inland, a, e) > 1.5) & (b > 5.0)
+        ledge = inner & (n[:, 1] > 0.78) & (c[:, 0] > 0.45) & (r.random(len(p)) < P['ledge'])
+        crack = inner & (c[:, 0] < P['dark']) & (n[:, 1] > -0.1) & (r.random(len(p)) < P['crack'])
+        m = ledge | crack
+        if m.any():
+            out.append(np.c_[p[m], n[m], np.full(m.sum(), 1)])
+    return np.concatenate(out) if out else np.zeros((0, 7))
+
+
+def write_clf(path, tiles):
+    with open(path, 'wb') as f:
+        f.write(np.uint32(len(tiles)).tobytes())
+        for p, n, c, u, u2, t in tiles:
+            f.write(np.array([len(p), t.size], '<u4').tobytes())
+            for a in (p, n, c, u, u2):
+                f.write(np.asarray(a, '<f4').tobytes())
+            f.write(np.asarray(t[:, ::-1], '<i4').tobytes())
+
+
+def field_cache(I, step=0.8):
+    """A coarse copy of the solid for the many looks of openness()."""
+    def quick(q):
+        x, y, z = q.T
+        hs = I.at(I.h, x, z)
+        c = np.maximum(I.at(I.cos, x, z), 0.1)
+        base = (hs - y) * c
+        near = np.abs(base) < 4.0
+        out = base + 0.3
+        if near.any():
+            a, b, e = x[near], y[near], z[near]
+            w = I.at(I.want, a, e)
+            d = I.rock(a, b, e, False)
+            out[near] = np.minimum(base[near] + w * d, I.at(I.top, a, e) + I.C['shape']['brow'] + 0.4 * (d - I.C['shape']['out']) - b)
+        return out
+    return quick
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    opt = dict((a[2:].split('=') + ['1'])[:2] for a in sys.argv[1:] if a.startswith('--'))
+    folder = args[0]
+    look = json.load(open(opt.get('look', os.path.join(GODOT, 'data', 'cliff_look.json'))))
+    C = look['solid']
+    B = C['slabs']
+    t0 = time.time()
+    P = strata.make(B)
+    maps = strata.maps(P, B)
+    print('slabs: %.1f s' % (time.time() - t0))
+    if 'tile' in opt:
+        write_tile(maps, C, opt.get('png', os.path.join(GODOT, 'textures', 'cliff_slabs.webp')))
+    if opt.get('mesh', '1') == '0':
+        return
+    box = [float(v) for v in opt['box'].split(',')] if 'box' in opt else None
+    for name in args[1:] or ['capraia', 'gorgona', 'palmaria', 'giannutri']:
+        t0 = time.time()
+        I = Isle(os.path.join(folder, name + '.ground'), C, (maps[0], P['px']))
+        I.quick = field_cache(I)
+        tiles, tris = bake(I, box)
+        write_clf(os.path.join(folder, name + '.clf'), tiles)
+        sp = spots(I, tiles)
+        np.asarray(sp, '<f4').tofile(os.path.join(folder, name + '.spots'))
+        (np.clip(I.want, 0, 1) * 255 + 0.5).astype(np.uint8).tofile(os.path.join(folder, name + '.cover'))
+        print('   bushes along the top %d, in cracks and on ledges %d; stones on land %d, at the water %d' % tuple((sp[:, 6] == k).sum() for k in range(4)))
+        print('%s: %d pieces, %d points, %d triangles, %.0f s' % (name, len(tiles), sum(len(t[0]) for t in tiles), tris, time.time() - t0))
+
+
+def write_tile(maps, C, path):
+    from PIL import Image
+    _, du, dt, ao, tone = maps
+    k = float(C['slabs']['slope_max'])
+    a = np.stack([np.clip(0.5 + 0.5 * du / k, 0, 1), np.clip(0.5 + 0.5 * dt / k, 0, 1), ao, tone], -1)
+    im = Image.fromarray((a * 255 + 0.5).astype(np.uint8), 'RGBA')
+    if path.endswith('.webp'):
+        im.save(path, quality=88, alpha_quality=80, exact=True, method=5)
+    else:
+        im.save(path, optimize=True)
+    print('wrote', path, os.path.getsize(path))
+
+
+if __name__ == '__main__':
+    main()

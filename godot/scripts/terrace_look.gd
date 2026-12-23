@@ -195,7 +195,7 @@ static func ground_look(m: ShaderMaterial) -> void:
 	ready()
 	var S: Dictionary = cfg.soil
 	Cliffs.look(m)
-	m.set_shader_parameter("cliff_on", 1.0 if on() else 0.0)
+	m.set_shader_parameter("cliff_on", (2.0 if Cliffs.solid() else 1.0) if on() else 0.0)     # D1: 2 = rock only where the solid cliffs are
 	m.set_shader_parameter("terr_on", 1.0 if on() else 0.0)
 	m.set_shader_parameter("terr_dry", Vector3(S.dry[0], S.dry[1], S.dry[2]))
 	m.set_shader_parameter("terr_grass", Vector3(S.grass[0], S.grass[1], S.grass[2]))

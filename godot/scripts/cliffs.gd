@@ -1,7 +1,9 @@
 class_name Cliffs
 extends Node3D
-## C2 (stone and quay run): one island's skin of broken rock, with fallen stones at its foot and shrubs on its ledges. Drawing only.
-## The skin is made beforehand (tools/bake_cliffs.gd -> kit/cliffs/<island>.res); the numbers are in data/cliff_look.json rock.
+## C2 (stone and quay run): one island's skin of rock, with fallen stones at its foot and shrubs on its ledges. Drawing only.
+## D1 (plots, checks and cliffs run): the skin is solid rock in slanting slabs, made beforehand by tools/cliffs/bake.sh into
+## kit/cliffs/<island>.res; the numbers are in data/cliff_look.json solid. The blocks of v1.339 are still there behind the start flag
+## --blockcliffs (kit/cliffs/<island>_blocks.res, tools/bake_cliffs.gd, cliff_look.json rock).
 
 static var mat: ShaderMaterial
 var cover: GroundCover
@@ -18,29 +20,95 @@ static func R() -> Dictionary:
 	return TerraceLook.cfg.rock
 
 
+## D1: solid rock, or the blocks of v1.339.
+static var _solid := -1
+static func solid() -> bool:
+	if _solid < 0:
+		_solid = 0 if OS.get_cmdline_user_args().has("--blockcliffs") else 1
+	return _solid == 1
+
+
+static func S() -> Dictionary:
+	TerraceLook.ready()
+	return TerraceLook.cfg.solid
+
+
+static func _file(isle: String) -> String:
+	return "res://kit/cliffs/%s%s.res" % [isle, "" if solid() else "_blocks"]
+
+
+## How much of each metre of an island's ground is covered by solid rock (0 to 255; empty: none, or the old blocks). The ground
+## draws grass, soil and stones everywhere else, however steep it is (shaders/field.gdshader).
+static func rock_map(isle: String, n: int) -> PackedByteArray:
+	if not solid() or PlotField.land != "island" or not ResourceLoader.exists(_file(isle)):
+		return PackedByteArray()
+	var skin: Dictionary = (load(_file(isle)) as Resource).get_meta("skin")
+	return skin.cover if int(skin.n) == n else PackedByteArray()
+
+
 ## Load the skin of an island (nothing if there is none for it).
 func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 	cover = cover_
 	name = "Cliffs_" + isle
 	add_child(_in)
-	var file := "res://kit/cliffs/%s.res" % isle
+	var file := _file(isle)
 	if not ResourceLoader.exists(file):
 		return
 	var skin: Dictionary = (load(file) as Resource).get_meta("skin")
 	if mat == null:
 		mat = ShaderMaterial.new()
-		mat.shader = load("res://shaders/cliff_skin.gdshader")
+		mat.shader = load("res://shaders/cliff_solid.gdshader" if solid() else "res://shaders/cliff_skin.gdshader")
 		mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		look(mat)
+		if solid():
+			look_solid(mat)
+		else:
+			look(mat)
 	for m in skin.tiles:
 		var mi := MeshInstance3D.new()
 		mi.mesh = m
 		mi.material_override = mat
-		mi.visibility_range_end = float(R().range_m)
+		mi.visibility_range_end = float(S().range_m if solid() else R().range_m)
+		if solid():
+			mi.lod_bias = float(S().far_copies)
 		_in.add_child(mi)
-	_scatter(skin.ledge, "shrub")
-	_scatter(skin.foot, "stone")
+	if solid():
+		for what in ["brow", "ledge", "stone", "shore"]:
+			_grow(skin[what], what)
+	else:
+		_scatter(skin.ledge, "shrub")
+		_scatter(skin.foot, "stone")
 	follow(ground)
+
+
+## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; stones where it ends in
+## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on.
+func _grow(at: PackedVector3Array, what: String) -> void:
+	if at.is_empty() or cover == null:
+		return
+	var C: Dictionary = S()[what]
+	var bush := what == "brow" or what == "ledge"
+	var meshes: Array = cover._meshes["bush_new" if bush else "stone"]
+	var lists := {}
+	for i in at.size() / 2:
+		var p := at[i * 2]
+		var n := at[i * 2 + 1]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([int(roundf(p.x * 10.0)), int(roundf(p.z * 10.0)), what])
+		var up := Vector3.UP.lerp(n, float(C.lean)).normalized()
+		for k in rng.randi_range(int(C.each[0]), int(C.each[1])):
+			var s := lerpf(float(C.size[0]), float(C.size[1]), pow(rng.randf(), 1.6))
+			var q := p
+			if k > 0:                                         # its neighbours keep to the face
+				var o := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.6), rng.randf_range(-1.0, 1.0)) * float(C.spread)
+				q += o - n * o.dot(n)
+			var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
+			if not bush:
+				turn = turn * Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)))
+			var cell := Vector3i(0, floori(q.x / 64.0), floori(q.z / 64.0))
+			if not lists.has(cell):
+				lists[cell] = []
+			lists[cell].append(Transform3D(turn.scaled(Vector3.ONE * s), q - up * s * float(C.sink)))
+	_draw_many(lists, meshes, C, cover._mat if bush else _stone())
 
 
 func _scatter(at: PackedVector3Array, what: String) -> void:
@@ -62,6 +130,10 @@ func _scatter(at: PackedVector3Array, what: String) -> void:
 			if not lists.has(cell):
 				lists[cell] = []
 			lists[cell].append(Transform3D(Basis.from_euler(Vector3(0, rng.randf() * TAU, 0)).scaled(Vector3.ONE * s), q - Vector3(0, s * float(C.sink), 0)))
+	_draw_many(lists, meshes, C, cover._mat if what == "shrub" else _stone())
+
+
+func _draw_many(lists: Dictionary, meshes: Array, C: Dictionary, m: Material) -> void:
 	for cell in lists:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -69,7 +141,7 @@ func _scatter(at: PackedVector3Array, what: String) -> void:
 		mm.instance_count = lists[cell].size()
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.material_override = cover._mat if what == "shrub" else _stone()
+		mi.material_override = m
 		mi.visibility_range_end = float(C.range_m)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(C.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_in.add_child(mi)
@@ -80,7 +152,7 @@ static var _smat: ShaderMaterial
 func _stone() -> ShaderMaterial:
 	if _smat == null:
 		_smat = cover._stone_mat.duplicate()
-		var c: Array = R().stone.colour
+		var c: Array = S().stone.colour if solid() else R().stone.colour
 		_smat.set_shader_parameter("colour", Color(c[0], c[1], c[2]))
 	return _smat
 
@@ -96,6 +168,24 @@ static func look(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("cliff_" + k, float(L[k]))
 	for k in ["grass_from", "facet"]:
 		m.set_shader_parameter(k, float(L[k]))
+
+
+## D1: the solid rock's colours and its slabs (shaders/cliff_solid.gdshader).
+static func look_solid(m: ShaderMaterial) -> void:
+	var C := S()
+	var a := deg_to_rad(float(C.shape.lean))
+	m.set_shader_parameter("slab_tex", load("res://textures/cliff_slabs.webp"))
+	m.set_shader_parameter("rock_tex", load("res://textures/rock_face_03_c.jpg"))
+	m.set_shader_parameter("rock_nrm", load("res://textures/rock_face_03_n.jpg"))
+	m.set_shader_parameter("slab_size", Vector2(C.slabs.size[0], C.slabs.size[1]))
+	m.set_shader_parameter("slab_lean", Vector2(sin(a), cos(a)))
+	m.set_shader_parameter("slab_slope", float(C.slabs.slope_max))
+	for k in C.look:
+		var v = C.look[k]
+		if v is Array:
+			m.set_shader_parameter(k, Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3]))
+		elif not v is String:
+			m.set_shader_parameter(k, float(v))
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
