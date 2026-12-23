@@ -1,8 +1,8 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
-## E2: the people who carry, seen close by from two sides, at 20 m and from Adam's height, on a real save (--qasave=<slot>).
+## E2: the people who carry, seen close by from two sides, from 30 m, from 60 m and from Adam's height, on a real save (--qasave=<slot>).
 ## For each kind (water home, water out, porter, picker, shopper, fisher) the hour and the place where most of them are
-## together; --out=<dir>, --only=water,porter  --views=near,back,mid,high. Works on versions before E2 too (for the before
+## together; --out=<dir>, --only=water,porter  --views=near,back,mid,far,high. Works on versions before E2 too (for the before
 ## picture from the same place: --spots=<file> keeps the places found, and uses them if the file is there).
 ## --click: as a player: from up high, zoomed in on a carrier with the mouse wheel, then a click on it: what its card says must be
 ## what it has in its hands. --time: what the people cost a frame, with every trip of the day out at once --times over.
@@ -21,13 +21,13 @@ func run(m) -> void:
 			break
 	print("QA hands: %d trips" % f.movers.trips.size())
 	var only := QA.arg("only", "water,bucket,porter,picker,shopper,fisher").split(",")
-	var views := QA.arg("views", "near,back,mid,high").split(",")
+	var views := QA.arg("views", "near,back,mid,far,high").split(",")
 	var day := float(Coin.cfg.rent.every_seconds)
 	var kept := QA.arg("spots", "")
 	if kept != "" and FileAccess.file_exists(kept):          # the same places and hours as last time
 		var K: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(kept))
 		for k in K:
-			spots[k] = {"n": int(K[k][0]), "at": Vector3(K[k][1], K[k][2], K[k][3]), "dir": Vector2(K[k][4], K[k][5]), "now": float(K[k][6])}
+			spots[k] = {"n": int(K[k][0]), "at": Vector3(K[k][1], K[k][2], K[k][3]), "dir": Vector2(K[k][4], K[k][5]), "now": float(K[k][6]), "high": float(K[k][7])}
 	else:
 		RenderingServer.render_loop_enabled = false           # (nothing to see yet)
 		var now := 20.0
@@ -38,12 +38,17 @@ func run(m) -> void:
 				Coin.clock = now
 			_find(f, now)
 			now += 3.0
+		for k in spots:
+			for i in 2:
+				Coin.clock = spots[k].now
+				await m.get_tree().process_frame
+			spots[k]["high"] = _open_side(m, f, spots[k].at, -38.0, 150.0)
 		RenderingServer.render_loop_enabled = true
 		if kept != "":
 			var K := {}
 			for k in spots:
 				var q: Dictionary = spots[k]
-				K[k] = [q.n, q.at.x, q.at.y, q.at.z, q.dir.x, q.dir.y, q.now]
+				K[k] = [q.n, q.at.x, q.at.y, q.at.z, q.dir.x, q.dir.y, q.now, q.high]
 			FileAccess.open(kept, FileAccess.WRITE).store_string(JSON.stringify(K))
 	print("QA hands: found ", spots.keys())
 	if QA.has("click"):
@@ -56,8 +61,8 @@ func run(m) -> void:
 		var s: Dictionary = spots[kind]
 		print("QA hands: %s at %.0f s, %d together, at %s" % [kind, s.now, s.n, str((s.at as Vector3).snapped(Vector3.ONE * 0.1))])
 		var yaw := rad_to_deg(atan2(s.dir.x, s.dir.y))
-		for v in [["near", yaw + 32.0, -14.0, 5.2], ["back", yaw + 32.0 + 178.0, -16.0, 5.6], ["mid", yaw + 32.0, -32.0, 20.0], ["high", 40.0, -38.0, 150.0]]:
-			if not v[0] in views:
+		for v in [["near", yaw + 32.0, -14.0, 5.2], ["back", yaw + 32.0 + 178.0, -16.0, 5.6], ["mid", s.high, -34.0, 30.0], ["far", s.high, -38.0, 60.0], ["high", s.high, -38.0, 150.0]]:
+			if not v[0] in views or FileAccess.file_exists("%s/%s-%s.png" % [out, kind, v[0]]):   # (a picture that is there stays: a run that was cut off goes on where it was)
 				continue
 			Coin.clock = s.now
 			QA.look(m, (s.at as Vector3) + Vector3(0, 0.95, 0), _free(f, s.at, v[1], v[3]) if v[0] in ["near", "back"] else v[1], v[2], v[3])
@@ -104,6 +109,28 @@ func _find(f, now: float) -> void:
 		var n := all.filter(func(b): return (b[1] as Vector3).distance_to(a[1]) < 4.0).size()
 		if not spots.has(a[0]) or n > int(spots[a[0]].n):
 			spots[a[0]] = {"n": n, "at": a[1], "dir": a[2], "now": now}
+
+
+## The way to look (every 30 degrees) with the most people near this spot in sight, no house in front of them.
+func _open_side(m, f, at: Vector3, pitch: float, dist: float, near := 40.0) -> float:
+	var folk := []
+	for t in f.movers.trips:
+		if Coin.clock >= float(t.start) and Coin.clock <= float(t.end):
+			var w := Movers.where(t, Coin.clock)
+			folk.append(Vector3(w.at.x, float(w.y) + 0.9, w.at.y))
+	for g in f.movers.guests:
+		folk.append(Vector3(g.w.at.x, float(g.w.y) + 0.9, g.w.at.y))
+	folk = folk.filter(func(p): return (p as Vector3).distance_to(at) < near)
+	folk.sort_custom(func(a, b): return (a as Vector3).distance_to(at) < (b as Vector3).distance_to(at))
+	var best := 40.0
+	var most := -1
+	for y in range(10, 370, 30):
+		QA.look(m, at, y, pitch, dist)
+		var n := folk.slice(0, 14).filter(func(p): return not f.house_between(p)).size()
+		if n > most:
+			most = n
+			best = y
+	return best
 
 
 ## The nearest way to look from which no house stands between.
@@ -156,7 +183,10 @@ func _as_a_player(m, f, out: String) -> void:
 			continue
 		m.get_viewport().disable_3d = true                      # (the wheel and the click do not need the picture, and it takes seconds a frame here)
 		var s: Dictionary = spots[kind]
-		m.cam.set_view({"target": s.at, "yaw": 40.0, "pitch": -38.0, "dist": 150.0, "fov": 45.0})
+		for i in 2:
+			Coin.clock = s.now
+			await m.get_tree().process_frame
+		QA.look(m, s.at, _open_side(m, f, s.at, -38.0, 9.0, 3.0), -38.0, 150.0)   # (a player turns the view until no house is in front)
 		for i in 4:
 			Coin.clock = s.now
 			await m.get_tree().process_frame

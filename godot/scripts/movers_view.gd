@@ -414,7 +414,7 @@ func _process(_delta: float) -> void:
 		if hands != null and t.kind == "people":                 # E2: what it has with it, and its arms round it
 			var has := Movers.carries(t, w, now)
 			if not has.is_empty():
-				look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(has[0]), int(has[1]), far)
+				look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(has[0]), int(has[1]), spot.distance_squared_to(eye) > hands.near_sq)
 		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart" and loads != null and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
@@ -446,7 +446,7 @@ func _process(_delta: float) -> void:
 		var spot := Vector3(at.x, float(w.y) + up, at.y)
 		var far := spot.distance_squared_to(eye) > near_sq
 		if hands != null and str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
-			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), far)
+			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq)
 		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart" and loads != null:
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))

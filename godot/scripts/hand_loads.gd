@@ -2,8 +2,8 @@ class_name HandLoads
 extends CartLoads
 ## E2: what people carry, in both arms, on a shoulder or hanging from a hand: the goods models of the carts and boats, small.
 ## Drawing only: Movers.carries and the live carriers say who has what; numbers in data/hand_loads.json. As with the carts,
-## one MultiMesh for each kind of prop part, made the first time it is wanted; farther off than movers.json near_m one simple
-## shape for all of them. The arms are bent to hold it in shaders/people.gdshader, from kit/people/holds.res
+## one MultiMesh for each kind of prop part, made the first time it is wanted; farther off than near_m one simple shape for all
+## of them. The arms are bent to hold it in shaders/people.gdshader, from kit/people/holds.res
 ## (tools/bake_holds.gd): the chest's movement carries the arms and the load, so the load stays in the hands at every step.
 
 ## The pictures of the pieces that are made in code (the others are PropKit's models).
@@ -18,6 +18,7 @@ static var hand_cfg := {}
 var wait := true                       # false (as the game has it): a load's files are read in the background the first time it is wanted, and the
                                        # hands stay empty for that moment, so that the game does not stop for it. true: read at once (tests, pictures)
 var holds := {}                        # holds.res: "holds" (their order), and for man and woman "chest", "points", "tall", "frames", "far"
+var near_sq := 2025.0                  # hand_loads.json near_m, squared: nearer than this the real pieces are drawn, farther the simple shape
 var _here := {}                        # good -> how many -> {"way", "hold": its number, "parts": [[MultiMesh, Transform3D], ...], "box": Transform3D, "side", "top"}
 var _spots := {}                       # who -> hold -> where a load goes in each moment of the walk, then standing still: [Transform3D x 17]
 var _looks := {}                       # "man 3 far" -> the figure's material in that moment
@@ -36,6 +37,7 @@ static func hands_ready() -> void:
 func _init() -> void:
 	hands_ready()
 	ready_()
+	near_sq = pow(float(hand_cfg.near_m), 2.0)
 	if ResourceLoader.exists("res://kit/people/holds.res"):
 		holds = (load("res://kit/people/holds.res") as Resource).get_meta("holds")
 		_work_out_spots()
@@ -138,11 +140,11 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 	if H.hold == 0:
 		return 0
 	seen[good] = int(seen.get(good, 0)) + 1
-	var at := where * spot(who, f, on_, H.way)
-	if far:
-		_boxes.append(at * (H.box as Transform3D))
+	if far:                                                   # (so far off, its place in this moment of the walk will do)
+		_boxes.append(where * (_spots[who][H.way][f] as Transform3D) * (H.box as Transform3D))
 		_boxes.append(H)
 		return H.hold
+	var at := where * spot(who, f, on_, H.way)
 	for q in H.parts:
 		if not _want.has(q[0]):
 			_want[q[0]] = []
