@@ -202,6 +202,8 @@ class Isle:
         room = B['lip'] + B['lip_by'] * s.rim.query(np.stack([x, y, z], 1), distance_upper_bound=B['most'] / B['lip_by'])[0]
         foot = B['notch'][0] + (B['notch'][1] - B['notch'][0]) * s.wild(s.at(s.S, x, z))
         room = np.minimum(room, foot + (B['most'] - foot) * smoothstep(0.0, B['notch'][2], y))
+        # close under a summit or a brow it stands out less, or the top of a crag would be a mushroom
+        room = np.minimum(room, B['crown'][0] + B['crown'][1] * np.maximum(s.at(s.top, x, z) - y, 0.0))
         return np.minimum(f, base + room), who
 
     def rough(s, who, y, bd):
