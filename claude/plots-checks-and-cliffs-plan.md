@@ -263,7 +263,7 @@ Each on its own. Skip one after two tries.
 Last, because it touches the most. **No other session may be working on the game while this part runs**: check that nobody else has pushed
 to `godot-v1` in the last hour. Adam sees nothing new from it.
 
-- [ ] **F1 · One walking map**
+- [x] v1.353 **F1 · One walking map**
   - At least seven places ask for the walking map, and do not all give it the same facts. The one that decides which town a plot belongs to
     leaves out piazzas and boat ramps. One remembered map is not renewed when a piazza is raised (7 of 80 routes were out of date).
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
@@ -277,7 +277,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
   it back and stop this chunk there. Part done is fine.
 
-- [ ] **F4 · A list of the old switches** (a report; **take nothing out**)
+- [x] (tools only) **F4 · A list of the old switches** (a report; **take nothing out**)
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 

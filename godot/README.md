@@ -1179,6 +1179,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.353 · One walking map
+First step of Part F (F1). Nothing looks different; walks are no longer worked out from old facts.
+
+- **Everything that needs a way on foot now asks one map** (`PlotField.walk_map()`), made from one list of facts (`walk_facts()`: lanes, boat ramps, quays,
+  piazzas and their steps, what stands in the way). Before, at least seven places made their own, and not all from the same facts: the one that decides
+  which town a plot belongs to left out piazzas and boat ramps.
+- **One list says what makes the map out of date** (`_walk_marks()`). In the late save, raising a piazza used to leave 45 of 80 ways out of date; now none of
+  80 is, after each of ten different changes (`tests/qa/one_map.gd`).
+- Houses in the late save that gain or lose water, market or church by it: none of 52 (more than 1 in 50 would have been a fault). No walk moved by more than half a metre.
+- Two Claude's picks: only houses that stand are in a walker's way, not plots that are only suggested; and a walk may cross any town's piazza.
+- A whole-town redraw takes the same time as before (late save, old and new side by side, in the cloud: 707 to 843 ms before, 688 to 948 ms now).
+- No switch: the old way was a fault.
+- **Also mended, found while making the list of old switches (F4):** in a game just started, five buttons in Test tools said "off" while the thing was on
+  (Real carrying, New time, Tiled roofs, Clear sea at Cala, Sea floor at Cala), so the first press switched it off. They now say what is on. The help text of
+  "Live fish" said that off is the game's rule; it is on.
+
 ## v1.352 · Small loops keep their ring of houses
 Fifth step of Part B (B5): Adam's answer 4 of the layout review.
 
