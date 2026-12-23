@@ -313,6 +313,9 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		poly = best
 	if not bars.is_empty() or not round_.is_empty():
 		poly = _slots_filled(poly, pts, deck, W)
+	if not bars.is_empty():
+		poly = _bare_ends_off(R, poly)
+		pts = R.pts
 	poly = tidy(poly, pts, float(cfg.simple))
 	R.poly = Array(poly)
 	R.area = size(poly)
@@ -393,6 +396,32 @@ static func _slots_filled(poly: PackedVector2Array, pts: Array, deck: float, W: 
 		for f in Geometry2D.merge_polygons(poly, Geometry2D.offset_polygon(c, 0.02)[0]):
 			if not Geometry2D.is_polygon_clockwise(f) and size(f) > size(poly):
 				poly = f
+	return poly
+
+
+## D3: where an end of a bent quay's edge has no paving beside it (a house stands close there), that bit of the edge is left off.
+static func _bare_ends_off(R: Dictionary, poly: PackedVector2Array) -> PackedVector2Array:
+	var off := [0.0, 0.0]
+	for e in 2:
+		while off[e] < float(R.len) * 0.4:
+			var at := _on_line(R.pts, off[e] + 0.1 if e == 0 else float(R.len) - off[e] - 0.1)
+			if Geometry2D.is_point_in_polygon((at[0] as Vector2) + (at[1] as Vector2).orthogonal() * float(R.side) * 0.35, poly):
+				break
+			off[e] += 0.2
+	if off[0] + off[1] < 0.3:
+		return poly
+	var cut := _between(R.pts, R.turns, off[0], float(R.len) - off[1])
+	R.pts = cut[0]
+	R.turns = cut[1]
+	R.len = length(R.pts)
+	for by: float in [-0.12, 0.12]:                              # and the sliver of paving along it
+		var best := PackedVector2Array()
+		for c in Geometry2D.offset_polygon(poly, by, Geometry2D.JOIN_MITER):
+			if size(c) > size(best) and not Geometry2D.is_polygon_clockwise(c):
+				best = c
+		if best.is_empty():
+			return poly
+		poly = best
 	return poly
 
 

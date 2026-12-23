@@ -22,6 +22,7 @@ func shore(up: float, stop := Callable()) -> Dictionary:
 func _init() -> void:
 	Quay.ready()
 	var W: Dictionary = Quay.cfg.words
+	ok(PlotField.dock_length() > 5.0, "a pier's length is known before anything is drawn (a save with a pier on a quay asks for it at once)")
 	var flat := Quay.plan([Vector2(0, -2), Vector2(20, -2)], 1.2, shore(0.1))
 	ok(flat.why == "", "a gentle shore takes a quay: " + str(flat.why))
 	ok(absf(float(flat.area) - 20.0 * 12.0) < 6.0, "it goes 12 m back at most (%.0f m2)" % float(flat.area))
@@ -216,6 +217,11 @@ func _out(W: Dictionary) -> void:
 			ok(beyond.is_empty(), "and nothing of it stands outside what was drawn (%s)" % str(beyond))
 			ok((P.pts as Array).all(func(q): return poly.has(q)), "its outline runs along all of the edge, end to end")
 			ok(not Geometry2D.triangulate_polygon(poly).is_empty(), "and it can be paved (%.0f m2)" % float(P.area))
+	# a house stands at one corner of it: the last bit of its side is left off
+	var close := func(p: Vector2) -> String: return "house" if Rect2(14, -3, 3.9, 9).has_point(p) else ""
+	var B := Quay.plan([Vector2(0, 0.4), Vector2(0, -8), Vector2(18, -8), Vector2(18, 0.4)], 1.2, shore(0.05, close))
+	ok(B.why == "" and absf((B.pts[-1] as Vector2).y + 3.0) < 0.5 and B.pts[-1].x == 18.0, "no bare edge beside a house: its side ends there (%s) %s" % [str(B.pts[-1]), str(B.why)])
+	ok(Geometry2D.offset_polygon(PackedVector2Array(B.poly), -0.1).size() == 1 and (B.pts as Array).all(func(q): return B.poly.has(q)), "and no sliver of paving either")
 	# a small horn, and an edge that comes and goes: one whole piece of paving, no slots in it
 	for clicks: Array in [[Vector2(0, 0.2), Vector2(4, -6), Vector2(8, 0.2)], [Vector2(0, -1), Vector2(8, -6), Vector2(16, -2), Vector2(24, -7), Vector2(32, -1)]]:
 		var all := []

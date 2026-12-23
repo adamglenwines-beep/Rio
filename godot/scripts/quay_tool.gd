@@ -370,8 +370,8 @@ func again() -> bool:
 	return true
 
 
-## The quay being drawn: its paving tinted white where it may be built and red where not, its edge as a line (D3: bent as it will be),
-## with a stud at each place clicked.
+## The quay being drawn: its paving tinted white where it may be built and red where not, its edge as a line (D3: bent as it will be,
+## with a dark rim, so that it shows on foam), and a yellow post at each place clicked, from the water up to the paving.
 func preview(mb: MeshBuilder) -> void:
 	var lift := deck() + 0.12
 	var ok := Color(1, 1, 1, 0.9)
@@ -394,19 +394,25 @@ func preview(mb: MeshBuilder) -> void:
 	if not P.is_empty() and not (P.poly as Array).is_empty():
 		var poly := PackedVector2Array(P.poly)
 		var t := Geometry2D.triangulate_polygon(poly)
-		var soft := Color(col.r, col.g, col.b, 0.33)
+		var soft := Color(col.r, col.g, col.b, 0.42)
 		for i in range(0, t.size(), 3):
 			var q := [poly[t[i]], poly[t[i + 1]], poly[t[i + 2]]]
 			if ((q[1] as Vector2) - q[0]).cross((q[2] as Vector2) - q[0]) < 0.0:
 				q.reverse()
 			mb.tri("preview", Vector3(q[0].x, lift, q[0].y), Vector3(q[1].x, lift, q[1].y), Vector3(q[2].x, lift, q[2].y), Vector3.UP, soft)
-	for i in line.size() - 1:
-		var a: Vector2 = line[i]
-		var b: Vector2 = line[i + 1]
-		var n := (b - a).orthogonal().normalized() * 0.16
-		mb.quad("preview", Vector3(a.x - n.x, lift + 0.05, a.y - n.y), Vector3(a.x + n.x, lift + 0.05, a.y + n.y), Vector3(b.x + n.x, lift + 0.05, b.y + n.y), Vector3(b.x - n.x, lift + 0.05, b.y - n.y), Vector3.UP, col)
+	var rim := Color(0.03, 0.09, 0.16, 0.6)
+	for e in [[0.32, 0.04, rim], [0.17, 0.06, col]]:
+		for i in line.size() - 1:
+			var a: Vector2 = line[i]
+			var b: Vector2 = line[i + 1]
+			var n := (b - a).orthogonal().normalized() * float(e[0])
+			var y := lift + float(e[1])
+			mb.quad("preview", Vector3(a.x - n.x, y, a.y - n.y), Vector3(a.x + n.x, y, a.y + n.y), Vector3(b.x + n.x, y, b.y + n.y), Vector3(b.x - n.x, y, b.y - n.y), Vector3.UP, e[2])
 	for q: Vector2 in pts:
-		mb.box("preview", Vector3(q.x, lift + 0.08, q.y), Vector3(0.45, 0.06, 0.45), Basis(Vector3.UP, PI / 4), col)
+		var foot := maxf(0.0, PlotField.height(q.x, q.y))
+		mb.box("preview", Vector3(q.x, (foot + lift) * 0.5, q.y), Vector3(0.16, lift - foot, 0.16), Basis(Vector3.UP, PI / 4), rim)
+		mb.box("preview", Vector3(q.x, lift + 0.09, q.y), Vector3(0.72, 0.05, 0.72), Basis(Vector3.UP, PI / 4), rim)
+		mb.box("preview", Vector3(q.x, lift + 0.14, q.y), Vector3(0.5, 0.06, 0.5), Basis(Vector3.UP, PI / 4), Color(1.0, 0.85, 0.2, 0.98))
 	if not P.is_empty():
 		f.note = words(P)
 	if f.game_ui and f.game_ui.strip_hint:

@@ -2889,6 +2889,7 @@ func shore_snap(at: Vector2) -> Dictionary:
 
 ## How long a dock is, shore to the end of its head (B1).
 static func dock_length() -> float:
+	PropKit.ready()                                           # D3: a loaded save with a pier on a quay asks before anything is drawn
 	var D: Dictionary = harbour_cfg().dock
 	var z := 0.0
 	for c in D.chain:
