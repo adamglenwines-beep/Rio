@@ -603,6 +603,8 @@ what is seen and what is counted are the same thing. Off = v1.297.
   gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
   live, add it to `live_foods`.
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
+  What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
+  hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)

@@ -15,6 +15,7 @@ var _looks := {}                       # "man 3 far" -> the figure's material in
 var _boxes: Array = []                 # the simple shapes this frame: Transform3D, its load (of _here), Transform3D, ...
 var _shades: Array = []                # near ones: only their shadow
 var _simple: Array = []                # [MultiMeshInstance3D seen, MultiMeshInstance3D shadow only]
+var _room := 0                         # how much one person could carry when _here was worked out (Real carrying changes it)
 
 
 static func hands_ready() -> void:
@@ -104,6 +105,9 @@ func clear() -> void:
 	super.clear()
 	_boxes = []
 	_shades = []
+	if _room != int(Movers.cfg.per_trip.people):
+		_room = int(Movers.cfg.per_trip.people)
+		_here.clear()
 
 
 ## The figure standing at `where` ("man" or "woman", in moment `f` of the walk and `on_` of the way to the next) has `n` of a
