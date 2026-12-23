@@ -35,8 +35,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10, 11: _story_11}
-	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages", 11: "points, buttons and pieces in the Plots tool"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10, 11: _story_11, 12: _story_12}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages", 11: "points, buttons and pieces in the Plots tool", 12: "a pause before the next family"}
 	var want := QA.arg("stories")
 	after = loading                                            # a story loaded a game, and this script was started again: on from there
 	loading = {}
@@ -738,3 +738,27 @@ func _story_11() -> void:
 		if say:
 			print("  %d added pieces, %d after plus, %d after minus" % [was, got[0], got[1]])
 	check(tried > 0, "no part of the shape has an added piece and room for a house more")
+
+
+## C1 (v1.347): he pauses, to look round or to draw, and goes on: the wait for the next family goes on from where it was. (It began again from
+## nothing at every pause, and the next family can take minutes: who paused often got none.)
+func _story_12() -> void:
+	place = Vector2(82, -50)
+	await _town([SHORE])
+	await _draw(_along(0, 4, 24, -1.0))
+	await _round("Zone_hammer_all")
+	var b: Dictionary = Towns.book(0)
+	check(int(Play.room_by.get(0, 0)) > 0, "no free place for a family")
+	b.grow_t = 0.0
+	f._play_tick(10.0)
+	var was := float(b.grow_t)
+	Growth.speed = "paused"                                     # (Menu: Families arrive)
+	f._play_tick(10.0)
+	await _frames(3)
+	var then := float(b.grow_t)
+	Growth.speed = "slow"
+	f._play_tick(5.0)
+	check(was >= 9.9 and absf(then - was) < 0.1, "%.0f s of the wait for the next family had gone by before a pause, %.0f s after it" % [was, then])
+	check(float(b.grow_t) >= was + 4.9, "after the pause the wait does not go on (%.0f s)" % float(b.grow_t))
+	if say:
+		print("  waited %.1f s, after a pause %.1f s, 5 s later %.1f s" % [was, then, float(b.grow_t)])
