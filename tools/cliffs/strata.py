@@ -34,6 +34,7 @@ class Tile:
         sh = (s.nt, s.nu)
         tt, uu = np.meshgrid((np.arange(s.nt) + 0.5) * s.T / s.nt, (np.arange(s.nu) + 0.5) * s.px, indexing='ij')
         s.uu, s.tt = uu.ravel(), tt.ravel()
+        s.tu = s.tt.copy()                                          # t counted on past the tile's end, so that a long piece is one piece
         p = s.px
         r = s.rng
         W = float(B['wander'])
@@ -48,9 +49,7 @@ class Tile:
         s.rough = np.zeros(s.nu * s.nt)
 
     def local(s, idx, c):
-        du = np.mod(s.uu[idx] - c[0] + s.U * 0.5, s.U) - s.U * 0.5
-        dt = np.mod(s.tt[idx] - c[1] + s.T * 0.5, s.T) - s.T * 0.5
-        return du, dt
+        return s.uu[idx] - c[0], s.tu[idx] - c[1]
 
     def centre(s, idx, c):
         du, dt = s.local(idx, c)
@@ -94,8 +93,8 @@ class Tile:
             if wt > 1.6 * wu and wu > 1.0 and r.random() < B['slate']:
                 s.foliate(idx, c, wu)
             return
-        along = wt > wu * r.uniform(*B['slim'])                    # only a long thin piece breaks across, all others along the beds
-        if along:
+        across = wt > wu * r.uniform(*B['slim']) and wu < B['broad']   # only a long thin piece breaks across, all others along the beds
+        if across:
             phi = np.pi / 2 - B['cross'] * r.uniform(0.3, 1.6) * (1 if r.random() < 0.75 else -1)
             at = r.uniform(-0.32, 0.32) * wt
             gape = r.uniform(-0.25, 0.25)
@@ -106,7 +105,7 @@ class Tile:
             gape = r.uniform(0.0, 0.75) * (1.0 if area > 60 else 0.6)
             wide = B['gap']
         a, b, _ = s.cut(idx, c, phi, at, gape, wide, float(np.clip(np.sqrt(area / B['great']), 0.12, 1.0)))
-        k = B['across'] if along else 1.0
+        k = B['across'] if across else 1.0
         s.split(a, c, level + 1, k)
         s.split(b, c, level + 1, k)
 
@@ -174,21 +173,27 @@ class Tile:
         pieces = []
         for i in range(n):
             idx = np.nonzero(lab == i)[0]
-            m = r.integers(2, 4)
+            m = int(B['breaks'][2])
             cuts = np.sort((np.arange(m) + r.uniform(-0.25, 0.25, m)) * s.T / m)
-            sl = -B['cross'] * r.uniform(0.5, 1.7)
-            q = np.mod(s.tt[idx] + sl * (s.uu[idx] - at[i]) + s.steps[idx] * 1.6 - cuts[0], s.T)
+            sl = -B['cross'] * r.uniform(0.3, 1.2)
+            line = cuts[0] - sl * (s.uu[idx] - at[i]) - s.steps[idx] * 0.9
+            q = np.mod(s.tt[idx] - line, s.T)
+            s.tu[idx] = q + line
             e = np.append(cuts - cuts[0], s.T)
             k = np.searchsorted(e, q, side='right') - 1
             near = np.minimum(q - e[k], e[k + 1] - q)
             o = np.clip(0.2 + 0.4 * s.op[idx], 0, 1)
-            s.crack[idx] = np.maximum(s.crack[idx], np.exp(-(near / (B['joint'][0] + (B['joint'][1] - B['joint'][0]) * o)) ** 2) * (0.2 + 0.8 * o))
+            s.crack[idx] = np.maximum(s.crack[idx], np.exp(-(near / (B['joint'][0] + (B['joint'][1] - B['joint'][0]) * o)) ** 2) * (0.2 + 0.8 * o) * B['breaks'][0])
+            # the whole long piece gets its face first, then its parts, which differ less
+            du = s.uu[idx] - 0.5 * (at[i] + at[i + 1])
+            s.H[idx] += 0.9 * np.tanh((r.normal(0, B['out']) + r.normal(0, B['lean'][0]) * du) / 0.9)
+            s.tone[idx] += r.normal(0, 0.7)
             for j in range(m):
                 sub = idx[k == j]
                 if len(sub):
                     pieces.append((sub, (0.5 * (at[i] + at[i + 1]), cuts[0] + 0.5 * (e[j] + e[j + 1]))))
         for sub, c in pieces:
-            s.split(sub, c, 1)
+            s.split(sub, c, 1, B['breaks'][1])
         s.crack = np.maximum(s.crack, s.hairs() * 0.55)
         # the faces are not planed: slow swells, and a grain that runs with the beds
         H = s.H.reshape(sh)
@@ -199,7 +204,8 @@ class Tile:
         H += gr * B['grain'] * (0.4 + 1.6 * ro)
         cr = s.crack.reshape(sh)
         # at the seam between two repeats (a crack) both sides stand level, because the next repeat is moved along
-        H *= np.clip(np.minimum(s.uu, s.U - s.uu) / 0.7, 0, 1).reshape(sh) ** 0.7
+        k = np.clip(np.minimum(s.uu, s.U - s.uu) / 1.2, 0, 1).reshape(sh)
+        H -= gaussian_filter(H, (1.0 / px, 0.5 / px), mode='nearest') * (1.0 - k * k * (3 - 2 * k))
         H = gaussian_filter(H, B['worn'] / px, mode='wrap') - cr * B['deep']
         return {'H': H, 'crack': cr, 'tone': s.tone.reshape(sh), 'rough': ro, 'px': px}
 
@@ -217,7 +223,7 @@ def maps(P, B):
     du = (np.roll(hi, -1, 1) - np.roll(hi, 1, 1)) / (2 * px)
     dt = (np.roll(hi, -1, 0) - np.roll(hi, 1, 0)) / (2 * px)
     ao = np.ones_like(H)
-    for s, k in ((0.12, 0.8), (0.4, 0.75), (1.1, 0.45)):
+    for s, k in ((0.12, 0.8), (0.4, 0.75), (1.1, 0.22)):
         d = gaussian_filter(H, s / px, mode='wrap') - H
         ao *= 1.0 - np.clip(d / s * k * 1.2, 0, 0.75)
     ao *= 1.0 - 0.5 * np.clip(P['crack'], 0, 1)

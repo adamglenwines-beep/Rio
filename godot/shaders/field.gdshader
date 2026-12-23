@@ -230,7 +230,7 @@ void fragment() {
 			bare *= smoothstep(0.34, 0.60, n2 * 0.55 + n3 * 0.35 + bare * 0.2);
 			if (bare > 0.0) {
 				vec3 grit = texture(dry_tex, uv_n * 1.3 + vec2(0.17, 0.43)).rgb / dry_mean;
-				c = mix(c, mix(bare_earth, cliff_pale, smoothstep(0.5, 0.75, nh_dry.b + (n3 - 0.5) * 0.3)) * grit * (0.8 + 0.4 * n3), bare * 0.85);
+				c = mix(c, mix(bare_earth, cliff_pale, smoothstep(0.5, 0.75, nh_dry.b + (n3 - 0.5) * 0.3) * (1.0 - smoothstep(0.2, 0.42, steep))) * grit * (0.8 + 0.4 * n3), bare * 0.85);
 			}
 		}
 		c = mix(c, packed, worn * 0.92);

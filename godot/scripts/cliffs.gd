@@ -72,8 +72,15 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 			mi.lod_bias = float(S().far_copies)
 		_in.add_child(mi)
 	if solid():
-		for what in ["brow", "ledge", "stone", "shore"]:
-			_grow(skin[what], what)
+		var bushes := {}
+		var stones := {}
+		for what in ["brow", "ledge"]:
+			_grow(skin[what], what, bushes)
+		for what in ["stone", "shore"]:
+			_grow(skin[what], what, stones)
+		if cover != null:
+			_draw_many(bushes, cover._meshes["bush_new"], S().bushes, cover._mat)
+			_draw_many(stones, cover._meshes["stone"], S().stones, _stone())
 	else:
 		_scatter(skin.ledge, "shrub")
 		_scatter(skin.foot, "stone")
@@ -81,14 +88,11 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 
 
 ## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; stones where it ends in
-## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on.
-func _grow(at: PackedVector3Array, what: String) -> void:
-	if at.is_empty() or cover == null:
-		return
+## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on. Added to lists: by square of
+## 64 m and by which of the models it is, so that each square costs one drawing order.
+func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 	var C: Dictionary = S()[what]
 	var bush := what == "brow" or what == "ledge"
-	var meshes: Array = cover._meshes["bush_new" if bush else "stone"]
-	var lists := {}
 	for i in at.size() / 2:
 		var p := at[i * 2]
 		var n := at[i * 2 + 1]
@@ -108,7 +112,6 @@ func _grow(at: PackedVector3Array, what: String) -> void:
 			if not lists.has(cell):
 				lists[cell] = []
 			lists[cell].append(Transform3D(turn.scaled(Vector3.ONE * s), q - up * s * float(C.sink)))
-	_draw_many(lists, meshes, C, cover._mat if bush else _stone())
 
 
 func _scatter(at: PackedVector3Array, what: String) -> void:
@@ -143,6 +146,8 @@ func _draw_many(lists: Dictionary, meshes: Array, C: Dictionary, m: Material) ->
 		mi.multimesh = mm
 		mi.material_override = m
 		mi.visibility_range_end = float(C.range_m)
+		if solid():
+			mi.lod_bias = float(S().far_copies)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(C.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_in.add_child(mi)
 		_many.append([mm, lists[cell]])
@@ -152,7 +157,7 @@ static var _smat: ShaderMaterial
 func _stone() -> ShaderMaterial:
 	if _smat == null:
 		_smat = cover._stone_mat.duplicate()
-		var c: Array = S().stone.colour if solid() else R().stone.colour
+		var c: Array = S().stones.colour if solid() else R().stone.colour
 		_smat.set_shader_parameter("colour", Color(c[0], c[1], c[2]))
 	return _smat
 
@@ -180,12 +185,26 @@ static func look_solid(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("slab_size", Vector2(C.slabs.size[0], C.slabs.size[1]))
 	m.set_shader_parameter("slab_lean", Vector2(sin(a), cos(a)))
 	m.set_shader_parameter("slab_slope", float(C.slabs.slope_max))
+	m.set_shader_parameter("slab_out", Vector2(C.shape.slabs[0], C.shape.slabs[1]))
 	for k in C.look:
 		var v = C.look[k]
 		if v is Array:
 			m.set_shader_parameter(k, Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3]))
 		elif not v is String:
 			m.set_shader_parameter(k, float(v))
+	var o: Array = C.look.own_light
+	m.set_shader_parameter("own_light", Vector3(o[0], o[1], o[2]) * _day)
+
+
+## D1: the rock's own light in shade follows the day (day: 0 at night, 1 in full daylight).
+static var _day := 1.0
+static func daylight(day: float) -> void:
+	if absf(day - _day) < 0.001:
+		return
+	_day = day
+	if mat != null and solid():
+		var o: Array = S().look.own_light
+		mat.set_shader_parameter("own_light", Vector3(o[0], o[1], o[2]) * day)
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.

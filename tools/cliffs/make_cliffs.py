@@ -15,7 +15,7 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_opening, label, map_coordinates, maximum_filter, spline_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_opening, label, map_coordinates, maximum_filter, spline_filter
 from scipy.interpolate import LinearNDInterpolator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -93,7 +93,7 @@ class Isle:
         s.S, s.Q, s.V = along.solve(s.h)
         s.V = s.V + np.minimum(s.sd - 0.6, 0.0)                     # out over the low rock at the water the pattern goes on, a metre for a metre
         s.S = s.S * float(C['way'].get(s.name, 1.0))
-        s.low, s.px = tile
+        s.low, s.px, s.split = tile
         hs = gaussian_filter(s.h, C['ease'])
         s.hs = spline_filter(hs, order=3)
         gz, gx = np.gradient(gaussian_filter(s.h, max(C['ease'], 1.4)))
@@ -147,8 +147,8 @@ class Isle:
     def drift(s, x, y, z):
         B = s.C['shape']
         a, L = B['drift']
-        b, M = B['wave']
-        return a * s.n1(x / L, y / L, z / L) + b * s.n1(x / M + 7.3, y / (2.2 * M) + 3.1, z / M + 1.7)
+        b, M, c, N = B['wave']
+        return a * s.n1(x / L, y / L, z / L) + b * s.n1(x / M + 7.3, y / (2.2 * M) + 3.1, z / M + 1.7) + c * s.n1(x / N, y / N + 5.0, z / N)
 
     def cover(s):
         """How much of a place is rock, seen from above: 0 none, 1 all."""
@@ -161,8 +161,8 @@ class Isle:
         w = smoothstep(K['steep'][0], K['steep'][1], s.steep + ragged)
         w[s.h < C['deepest'] - 1.0] = 0.0
         d = distance_transform_edt(s.tw <= 0.02) * s.cell
-        w *= smoothstep(K['terrace_clear'], K['terrace_clear'] + 1.5, d)
-        s.inland = gaussian_filter(np.minimum(distance_transform_edt(w > 0.5) * s.cell, 12.0), 0.8)   # metres in from the rock's edge
+        free = smoothstep(K['terrace_clear'], K['terrace_clear'] + 1.5, d)
+        w = np.maximum(w, grey_closing(w, footprint=disc(K['least'][2]))) * free     # no windows of grass in the middle of a face
         # no crumbs and no thin rings: only rock at least a few metres across
         k = grey_opening(w, footprint=disc(K['least'][0]))
         lab, many = label(k > 0.4)
@@ -171,6 +171,7 @@ class Isle:
             size[0] = 0
             k[(size[lab] < K['least'][1]) & (lab > 0)] = 0.0
         w = np.minimum(w, k)
+        s.inland = gaussian_filter(np.minimum(distance_transform_edt(w > 0.5) * s.cell, 12.0), 0.8)   # metres in from the rock's edge
         w = gaussian_filter(w, 1.1)                                  # it fades over a few metres, so that its edge can go under the grass
         w[s.tw > 0.02] = 0.0
         # and the low rock in front of the cliffs' feet
@@ -186,10 +187,11 @@ class Isle:
         h00, h10, h01, h11 = s.h[j, i], s.h[j, i + 1], s.h[j + 1, i], s.h[j + 1, i + 1]
         return h00 + np.where(a >= b, a * (h10 - h00) + b * (h11 - h10), b * (h01 - h00) + a * (h11 - h01))
 
-    def rough(s, u, t, q, steep):
-        """Where the face is broken (1) and where it is smooth (0): a slow change along it. Rock on a gentle slope is mostly broken."""
+    def rough(s, u, t, q, steep, y):
+        """Where the face is broken (1) and where it is smooth (0): a slow change along it. Rock on a gentle slope is mostly broken, and
+        so is the foot, where the sea works on it."""
         Z = s.C['shape']['zones']
-        return np.maximum(smoothstep(Z[2], Z[3], s.n4(u / Z[0], t / Z[1], q / 60.0)), 0.85 * (1.0 - smoothstep(0.32, 0.55, steep)))
+        return np.maximum(np.maximum(smoothstep(Z[2], Z[3], s.n4(u / Z[0], t / Z[1], q / 60.0)), 0.85 * (1.0 - smoothstep(0.32, 0.55, steep))), smoothstep(4.0, 1.0, y))
 
     # ---- the solid
     def rock(s, x, y, z, slabs=True):
@@ -215,8 +217,8 @@ class Isle:
             cleft = np.exp(-(c / B['clefts'][2]) ** 2) * B['clefts'][3] * smoothstep(-0.4, 0.7, s.n3(u / 30.0 + 5.0, t / 45.0, q / 60.0))
             sl = 0.0
             if slabs:
-                ro = s.rough(u, t, q, steep)
-                sl = s.slabs(u, t) * (B['slabs'][0] + (B['slabs'][1] - B['slabs'][0]) * ro) + s.bits(u, t) * B['bits'][2] * ro
+                ro = s.rough(u, t, q, steep, y)
+                sl = s.slabs(u, t) * (B['slabs'][0] + (B['slabs'][1] - B['slabs'][0]) * ro) + s.bits(u, t) * B['bits'][2] * ro * (1.0 + 1.2 * smoothstep(4.0, 1.0, y))
             out = out + w * (ribs + faces - cleft + sl)
         k = B['gentle'] + (1.0 - B['gentle']) * much
         k = k * (B['lip'] + (1.0 - B['lip']) * smoothstep(0.0, 4.0, s.at(s.inland, x, z)))       # it comes thin out of the grass
@@ -224,11 +226,11 @@ class Isle:
         d = soft_floor(d, 0.16, 0.22)
         return d
 
-    def slabs(s, u, t):
+    def slabs(s, u, t, of=None):
         """The slab tile: every repeat is moved along its beds, so that no two stand alike side by side."""
         U, T = s.low.shape[1] * s.px, s.low.shape[0] * s.px
         t = t + np.mod(np.floor(u / U) * 0.6180339887, 1.0) * T
-        return map_coordinates(s.low, [np.mod(t, T) / s.px - 0.5, np.mod(u, U) / s.px - 0.5], order=1, mode='grid-wrap')
+        return map_coordinates(s.low if of is None else of, [np.mod(t, T) / s.px - 0.5, np.mod(u, U) / s.px - 0.5], order=1, mode='grid-wrap')
 
     def solid(s, x, y, z):
         """More than 0 inside the rock."""
@@ -266,14 +268,14 @@ class Isle:
         """The low broken rock at the foot of a cliff: slanting slabs that slope down into the water, here further out, there hardly."""
         F = s.C['foot']
         S, Q = s.at(s.S, x, z), s.at(s.Q, x, z)
-        out = F['out'][0] + (F['out'][1] - F['out'][0]) * smoothstep(-1.0, 1.2, s.n2(S / F['bays'], 2.0, 0.0))
+        out = F['out'][0] + (F['out'][1] - F['out'][0]) * smoothstep(-1.2, 0.5, s.n2(S / F['bays'], 2.0, 0.0))
         u, t = s.ut(S, s.at(s.V, x, z) * 0.5 + 0.7 * s.at(s.sd, x, z))
         lumps = s.bits(u * 1.2, t * 1.7 + 40.0) * F['rough'] + 0.15 * F['rough'] * s.n3(x / 1.5, y / 3.0, z / 1.5)
         # each slab leans: its upper side stands a little out of the next one
         k = S / F['wide'] + 0.6 * s.n3(x / 7.0, 0.0, z / 7.0)
         lumps = lumps + F['rough'] * 1.2 * (np.mod(k, 1.0) - 0.5) * np.minimum(1.0, 5.0 * (1.0 - np.mod(k, 1.0)))
-        sd = s.at(s.sd, x, z)
-        top = F['high'] - (F['high'] + 0.4) * np.maximum(0.6 - sd, 0.0) / out + lumps
+        q = np.maximum(0.6 - s.at(s.sd, x, z), 0.0) / (out + 0.6)
+        top = F['high'] - (F['high'] + 0.7) * smoothstep(0.6, 1.0, q) - 0.6 * np.maximum(q - 1.0, 0.0) * out + lumps
         m = F['high'] + 0.5                                         # and none stands high: they level off
         top = np.where(top > m - 0.4, m - 0.4 * np.exp(-np.maximum(top - m + 0.4, 0.0) / 0.4), top)
         return (top - y) * 0.8 - 3.0 * (1.0 - s.at(s.tall, x, z))
@@ -418,7 +420,7 @@ def bake(I, box=None):
     C = I.C
     out = []
     size = float(C['tile'])
-    step = size / round(size / float(C['step']))                     # a whole number of steps to a piece, so that neighbours meet
+    step = size / round(size / float(C['step_isle'].get(I.name, C['step'])))                     # a whole number of steps to a piece, so that neighbours meet
     tiles = []
     x = -I.half
     while x < I.half:
@@ -460,7 +462,7 @@ def finish(I, pos, nrm, tri):
     op = openness(I, pos, nrm, C)
     v = y + I.at(I.V, x, z)
     u, t = I.ut(np.where(side < 0.5, S, Q), v)
-    col = np.stack([op, I.rough(u, t, np.where(side < 0.5, Q, S), I.at(I.steep, x, z)), want, side], 1)
+    col = np.stack([op, I.rough(u, t, np.where(side < 0.5, Q, S), I.at(I.steep, x, z), y), want, side], 1)
     uv = np.stack([S, Q], 1)
     uv2 = np.stack([v, v * 0.0], 1)
     p = pos + np.array([I.ax, 0, I.az])
@@ -520,17 +522,21 @@ def spots(I, tiles):
     m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (r.random(len(x)) < P['shore_stones'])
     if m.any():
         y, n = surface(I, x[m], z[m])
-        ok = (y > -0.7) & (y < 2.0)
+        ok = (y > -0.6) & (y < 1.1) & (n[:, 1] > 0.45)              # none clings to the face
         out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
     # ledges and cracks: from the skin's own points
     for p, n, c, uv, uv2, t in tiles:
         a, b, e = p[:, 0] - I.ax, p[:, 1], p[:, 2] - I.az
         inner = (I.at(I.inland, a, e) > 1.5) & (b > 5.0)
         ledge = inner & (n[:, 1] > 0.78) & (c[:, 0] > 0.45) & (r.random(len(p)) < P['ledge'])
-        crack = inner & (c[:, 0] < P['dark']) & (n[:, 1] > -0.1) & (r.random(len(p)) < P['crack'])
+        u, q = I.ut(np.where(c[:, 3] < 0.5, uv[:, 0], uv[:, 1]), uv2[:, 0])
+        deep = I.slabs(u, q, I.split) + 0.8 * np.clip(0.75 - c[:, 0], 0, 1)       # in the slabs' own wide cracks and in clefts
+        some = np.clip(0.35 + 0.9 * I.n4(a / 9.0, b / 9.0, e / 9.0), 0, 1.6)      # here a few together, there none
+        crack = inner & (deep > P['deep']) & (n[:, 1] > -0.1) & (r.random(len(p)) < P['crack'] * some)
         m = ledge | crack
         if m.any():
-            out.append(np.c_[p[m], n[m], np.full(m.sum(), 1)])
+            # half in the rock, so that they grow out of it
+            out.append(np.c_[p[m] - n[m] * 0.12, n[m], np.full(m.sum(), 1)])
     return np.concatenate(out) if out else np.zeros((0, 7))
 
 
@@ -580,7 +586,8 @@ def main():
     box = [float(v) for v in opt['box'].split(',')] if 'box' in opt else None
     for name in args[1:] or ['capraia', 'gorgona', 'palmaria', 'giannutri']:
         t0 = time.time()
-        I = Isle(os.path.join(folder, name + '.ground'), C, (maps[0], P['px']))
+        split = maximum_filter(gaussian_filter(np.clip(P['crack'], 0, 1), 0.08 / P['px'], mode='wrap'), int(0.7 / P['px']), mode='wrap')
+        I = Isle(os.path.join(folder, name + '.ground'), C, (maps[0], P['px'], split))
         I.quick = field_cache(I)
         tiles, tris = bake(I, box)
         write_clf(os.path.join(folder, name + '.clf'), tiles)

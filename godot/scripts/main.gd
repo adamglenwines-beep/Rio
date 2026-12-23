@@ -5033,7 +5033,7 @@ func _sea_rock_mat() -> StandardMaterial3D:
 	if _srm == null:
 		_srm = StandardMaterial3D.new()
 		_srm.vertex_color_use_as_albedo = true
-		var c: Array = SeaRocks.cfg.get("colour", [0.58, 0.53, 0.47])
+		var c: Array = Cliffs.S().stones.sea if Cliffs.solid() and TerraceLook.on() else SeaRocks.cfg.get("colour", [0.58, 0.53, 0.47])   # D1: of the cliffs' stone
 		_srm.albedo_color = Color(c[0], c[1], c[2])
 		_srm.roughness = 0.92
 		if boulder_mat and boulder_mat.albedo_texture:          # the boulders' own rock picture, if they have one
@@ -5822,6 +5822,9 @@ func _rock_look() -> void:
 		boulder_mat.uv1_world_triplanar = rock_on
 		boulder_mat.uv1_scale = Vector3.ONE * float(b.scale)
 		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
+		if Cliffs.solid() and TerraceLook.on() and rock_on:           # D1: the fallen rocks are of the cliffs' stone
+			var fc: Array = Cliffs.S().stones.fallen
+			boulder_mat.albedo_color = Color(fc[0], fc[1], fc[2])
 
 
 ## Crags set into the cliffs (v1.50): rock pieces from tools/kit/rocks.py, scattered where the
@@ -6733,6 +6736,7 @@ func _apply_time() -> void:
 		amb_day = Color(sc[0], sc[1], sc[2])
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	Cliffs.daylight(day)                                 # D1
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
