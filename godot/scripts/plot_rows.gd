@@ -175,6 +175,26 @@ static func plainer(poly: Array, keep: Array, most: int, wall: float, slack := 0
 	return []
 
 
+static func shortest(poly: Array) -> float:
+	var out := 1e9
+	for i in poly.size():
+		out = minf(out, (poly[i] as Vector2).distance_to(poly[(i + 1) % poly.size()]))
+	return out
+
+
+## The outline of a leftover that becomes a house of its own (its front first), without walls too short to build or to change by hand: the
+## corners that matter least go, as long as `least` square metres stay.
+static func built_well(P: Plots, poly: Array, least: float) -> Array:
+	var most := int(P.cfg.rows.loops.corners)
+	for part in [1.0, 0.6, 0.3]:
+		if poly.size() <= most and shortest(poly) >= num(P, "wall_min") * part:
+			break
+		var p := plainer(poly, [], most, num(P, "wall_min") * part)
+		if p.size() >= 4 and Plots._area(p) >= least and Plots._min_corner(p) >= num(P, "corner_min"):
+			return p
+	return poly
+
+
 ## An outline without its parts thinner than twice `by`.
 static func no_spikes(poly: Array, by: float) -> Array:
 	var best := []
@@ -790,6 +810,8 @@ static func grow_corners(P: Plots) -> void:
 			if area > num(P, "corner_max") or area < Plots._area(K) or not got.is_empty() and area < Plots._area(got) + 0.5:
 				continue
 			if hull(poly).size() != 5 or Plots._min_corner(poly) < num(P, "corner_min") or P.zone_only and not P.in_zones(poly):
+				continue
+			if shortest(poly) < minf(num(P, "wall_min"), shortest(K)):
 				continue
 			var free := carve(P, poly, K, {j: true})
 			if free.size() < 4 or Plots._area(free) < area - 0.6:

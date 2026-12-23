@@ -147,14 +147,14 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
     ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
 
-- [ ] **B2 · Corner houses** (layout answer 1)
+- [x] v1.349 **B2 · Corner houses** (layout answer 1)
   - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
     most. Adam left the 56 m² corner house in his picture as it was.
 
-- [ ] **B3 · Lanes that converge** (layout answer 5)
+- [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
-- [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
+- [x] v1.351 **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
   - Look at his picture closely, then at `docs/progress/layout-review/1b-crossing.jpg`, which is the same ground.
   - **What his lines say:**
     1. Along a straight stretch of lane, the backs of the houses stand on **one straight line**. Today each stops at its own depth, which
@@ -171,14 +171,14 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* the ground of his picture, laid out by the game, stands beside his picture, and there are six more places on Capraia, on
     flat, sloping and bent lanes, before and after, planned and built.
 
-- [ ] **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
+- [x] v1.352 **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
   - Keep today's ring, following the road, with as many houses as now. Join each scrap in the middle to the house that can best take it
     in. That also makes the houses less alike, which he asked for.
   - Close the thin gaps where that is easy. What is left in the middle stays open ground or paving.
   - Use the loops in `docs/progress/layout-review/4b-loop-sizes.jpg` (12, 14, 15 and 18 m across) and `4-small-loop.jpg`.
   - *Done when* no size has fewer homes than now, and pictures show all five, before and after.
 
-- [ ] **B6 · Check the whole of Part B** (tools only)
+- [x] (tools only) **B6 · Check the whole of Part B** (tools only)
   - The layout review's 280 random layouts, off and on: houses, scraps, small plots, overlaps. The review's numbers are the ones to beat.
   - Approved and built houses never move: the review's test again. All ten stories. The full rule tests. A late save in real frames.
 
@@ -263,7 +263,7 @@ Each on its own. Skip one after two tries.
 Last, because it touches the most. **No other session may be working on the game while this part runs**: check that nobody else has pushed
 to `godot-v1` in the last hour. Adam sees nothing new from it.
 
-- [ ] **F1 · One walking map**
+- [x] v1.353 **F1 · One walking map**
   - At least seven places ask for the walking map, and do not all give it the same facts. The one that decides which town a plot belongs to
     leaves out piazzas and boat ramps. One remembered map is not renewed when a piazza is raised (7 of 80 routes were out of date).
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
@@ -277,7 +277,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
   it back and stop this chunk there. Part done is fine.
 
-- [ ] **F4 · A list of the old switches** (a report; **take nothing out**)
+- [x] (tools only) **F4 · A list of the old switches** (a report; **take nothing out**)
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 

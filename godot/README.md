@@ -1179,6 +1179,75 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.353 · One walking map
+First step of Part F (F1). Nothing looks different; walks are no longer worked out from old facts.
+
+- **Everything that needs a way on foot now asks one map** (`PlotField.walk_map()`), made from one list of facts (`walk_facts()`: lanes, boat ramps, quays,
+  piazzas and their steps, what stands in the way). Before, at least seven places made their own, and not all from the same facts: the one that decides
+  which town a plot belongs to left out piazzas and boat ramps.
+- **One list says what makes the map out of date** (`_walk_marks()`). In the late save, raising a piazza used to leave 45 of 80 ways out of date; now none of
+  80 is, after each of ten different changes (`tests/qa/one_map.gd`).
+- Houses in the late save that gain or lose water, market or church by it: none of 52 (more than 1 in 50 would have been a fault). No walk moved by more than half a metre.
+- Two Claude's picks: only houses that stand are in a walker's way, not plots that are only suggested; and a walk may cross any town's piazza.
+- A whole-town redraw takes the same time as before (late save, old and new side by side, in the cloud: 707 to 843 ms before, 688 to 948 ms now).
+- No switch: the old way was a fault.
+- **Also mended, found while making the list of old switches (F4):** in a game just started, five buttons in Test tools said "off" while the thing was on
+  (Real carrying, New time, Tiled roofs, Clear sea at Cala, Sea floor at Cala), so the first press switched it off. They now say what is on. The help text of
+  "Live fish" said that off is the game's rule; it is on.
+
+## v1.352 · Small loops keep their ring of houses
+Fifth step of Part B (B5): Adam's answer 4 of the layout review.
+
+- **Small loops keep their ring of houses along the road, with as many homes as before.** Each scrap in the middle goes to the house that can best
+  take it in, so the houses are less alike.
+- Thin gaps between them close where that is easy. What is left in the middle stays open ground or paving.
+- Homes inside the loop, before -> now: small loop on the shore road 7 -> 7, 12 m across 2 -> 2, 14 m 4 -> 5, 15 m 5 -> 6, 18 m 8 -> 8, 24 m 14 -> 14. Scraps in all six: 8 -> 0.
+- This step alone: `data/plots.json` -> `rows.loops.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b5-small-loops.jpg`.
+
+## v1.351 · Rows share one straight back
+Fourth step of Part B (B4): Adam's purple lines (`docs/mockups/plots/1-crossing-adam-purple-lines-MAIN.jpg`).
+
+- **Along a straight stretch of lane the backs of the houses stand on one straight line.** Three to six houses share a line; where the ground or
+  the lane changes, a new line begins. Widths stay different.
+- **Where the rows of two lanes come near each other, they run back until their back lines meet**, and share walls there.
+- **What is left in the middle goes to the house that can reach it.** What touches no lane and no house can take in stays open ground.
+- On a bend the back line bends with the lane. Inside bends, large loops and houses round a piazza stay as they were.
+- Every rule on size, depth and slope still holds, so on steep ground some steps stay.
+- Over 96 made-up layouts, drawn both ways: 1,544 houses (1,539 with the rows of v1.346), 44 scraps of ground added to a house (107), 253 plots under 24 m² (267),
+  no overlaps (6). With v1.350: 1,542 houses, 69 scraps.
+- Mended on the way: paving that lies round the dead end of a lane went away when the houses beside it were approved (it counted as lying on the lane).
+- Checked: the plot tests, all eleven stories, 312 approved houses of which none moved or changed. The test for stored paving uses a sharper junction now
+  (14 degrees), because at its old one (27 degrees) the two rows meet and nothing is left to pave.
+- Falls short: Capraia has hardly any flat ground, so "flat" in the pictures is its gentlest (about 1 in 4). Where the ground is steep some backs still step.
+- This step alone: `data/plots.json` -> `rows.backs.on`.
+- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game), `b4-six-places-1.jpg` and `-2.jpg` (six more places, planned and built, before and now).
+
+## v1.350 · Lanes that come together end in paving
+Third step of Part B (B3): Adam's answer 5 of the layout review.
+
+- **Where two lanes come together slowly, the row ends with one last house about as wide as its neighbours. From there to the point it is paving.**
+  Before, the houses got thinner and thinner, or one very long thin one filled the point.
+- The last house ends where the ground between the lanes is still 3.7 m deep (Claude's pick).
+- It costs a home only on a strip as narrow as the one in the picture: four thin houses are three now.
+- Over 96 made-up layouts, both ways of drawing: 1,542 houses (1,543 in v1.349, 1,539 with the old rows), 69 scraps, no two houses that overlap.
+- Checked: the 8 plot tests, all 11 stories, and 310 approved houses with new shapes drawn round them: none moved.
+- This step alone: `data/plots.json` -> `rows.converge.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b3-lanes-that-converge.jpg`.
+
+## v1.349 · Corner houses that fill the point
+Second step of Part B (B2): Adam's answer 1 of the layout review.
+
+- **At a sharp junction the corner house grows until it meets the rows on both sides**, with walls square to both lanes. 60 m² at most.
+- **Where two lanes cross, both sharp corners get one now.** Before, only a lane that ended at another had a corner house.
+- The tip of the junction in front of it is paved, as before. Right-angled corners stay as they were.
+- **No changed house gets a wall shorter than 2.4 m**, the least that "Change plots" can still take hold of. This also holds for the houses of v1.347 now.
+- A leftover piece that becomes a house of its own keeps six corners at most (one of 1,500 had nine).
+- Over 96 made-up layouts, both ways of drawing: 1,543 houses (1,539 with the old rows, 1,542 in v1.347), 69 scraps (107, 76) and no two houses that overlap (6 places before).
+- Checked: the 8 plot tests, all 11 stories, and 310 approved houses with new shapes drawn round them: none moved.
+- Switch: "Tidier rows" as in v1.347; this step alone: `data/plots.json` -> `rows.corners.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b2-corner-houses.jpg`.
+
 ## v1.348 · Half-drawn things go away
 - **A half-drawn breakwall goes away when another tool is picked** (E1), or a card of the Build menu, the same card again too. Before, it was back
   on the water when the breakwall was picked again, and the next click added a corner to it.

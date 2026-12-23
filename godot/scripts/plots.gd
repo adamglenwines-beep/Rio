@@ -567,6 +567,10 @@ func put_strips(list: Array) -> void:
 		_strips_seen[key] = true
 		var c: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
 		var free := lane_dist(c) >= half_w - 0.1
+		if not free:                                              # B4 (v1.351): near the middle line, but past the flat end of a lane: no lane lies there
+			free = true
+			for q in _lane_polys:
+				free = free and not ((q[0] as Rect2).has_point(c) and _inside(q[1], c))
 		for ko in keep_out:
 			free = free and not _inside(ko, c)
 		if free:
@@ -2429,6 +2433,8 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var ordered := []
 	for i in m2:
 		ordered.append(shape[(fi + i) % m2])
+	if kind == "infill" and PlotRows.fills(self):
+		ordered = PlotRows.built_well(self, ordered, least)
 	var a: Vector2 = ordered[0]
 	var b: Vector2 = ordered[1]
 	var dir := (b - a).normalized()

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.348 · Half-drawn things go away"
+const VERSION := "v1.353 · One walking map"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -307,6 +307,7 @@ var shore_rect_now := Vector4.ZERO           # the island's shore map's place, f
 var sea_rocks_btn: Button
 var sea2_btn: Button
 var newtime_btn: Button
+var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -538,6 +539,7 @@ func _ready() -> void:
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
+	_say_switches()
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
 	Kit.ready()
@@ -7013,6 +7015,14 @@ func _props(wall_shader: Shader) -> void:
 	add_child(mi)
 
 
+## Five buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
+func _say_switches() -> void:
+	for b in [[tiled_roofs_btn, "Tiled roofs", RoofTiles.on], [rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
+			[sea1_btn, "Clear sea at Cala", sea1_look], [sea2_btn, "Sea floor at Cala", sea2_floor]]:
+		if b[0] != null:
+			(b[0] as Button).text = " %s: %s " % [b[1], "on" if b[2] else "off"]
+
+
 func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -7208,6 +7218,7 @@ func _ui() -> void:
 			field.services_changed())
 	row.add_child(rcb)
 	var rcarry := Button.new()                                # Real carrying run
+	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 	rcarry.name = "RealCarrySwitch"
 	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
@@ -19098,7 +19109,8 @@ func _play_times() -> void:
 			field.finish_path()
 			field.set_tool("select")
 			await _ft_watch("finishing a road %d" % done, 4.0)
-	get_viewport().get_texture().get_image().save_png("user://playtimes.png")
+	if DisplayServer.get_name() != "headless":              # B6: without a window there is no picture; the rest of the check works all the same
+		get_viewport().get_texture().get_image().save_png("user://playtimes.png")
 	get_tree().quit()
 
 

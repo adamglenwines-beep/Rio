@@ -116,11 +116,13 @@ var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "
 static var graph_keep := true          # F3: off = the graph is built again every time, as before
 
 
-func set_lanes(lanes: Array, piazzas := []) -> void:
+## F1: `key` = the number of the game's one walking map (plot_field.gd, walk_facts), known already; 0 = work it out from the lanes and piazzas.
+func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 	ready()
-	var gkey := 0
+	var gkey := key
 	if graph_keep:
-		gkey = hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
+		if gkey == 0:
+			gkey = map_key(lanes, piazzas)
 		if _graphs.has(gkey):                                 # F3: the same lanes and piazzas as a graph built lately: use it again
 			var g: Array = _graphs[gkey]
 			_p = g[0]
@@ -147,6 +149,12 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 		_graph_order.append(gkey)
 		while _graph_order.size() > 8:
 			_graphs.erase(_graph_order.pop_front())
+
+
+## What a walking map is known by: all it is made from.
+static func map_key(lanes: Array, piazzas: Array) -> int:
+	ready()
+	return hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
@@ -478,6 +486,12 @@ static func piazzas_of(services: Array) -> Array:
 		if s.has("ground") and StoneRun.on("walk"):             # W2, Q2: other paved ground (a ramp's landing, a quay)
 			out.append(s.ground)
 	return out
+
+
+## F1: the piazzas a town's walks may cross: every one on the map when the game gives them ("piazzas", see plot_field.gd, walk_facts), else
+## those among the services given.
+static func piazzas_in(town: Dictionary) -> Array:
+	return town.piazzas if town.has("piazzas") else piazzas_of(town.get("services", []))
 
 
 ## How far a piazza's edge is from its middle in a direction.
@@ -965,7 +979,7 @@ static func _pop(h: Array) -> Array:
 ## Effort from each house's door to the nearest service for each need: {need: {house id: effort}}.
 func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 	ready()
-	set_lanes(town.get("lanes", []), piazzas_of(town.get("services", [])))
+	set_lanes(town.get("lanes", []), piazzas_in(town), int(town.get("walk_key", 0)))
 	var at := {}
 	for h in town.get("houses", []):
 		at[h.id] = hooks(h.at, float(h.get("y", 0.0)))
