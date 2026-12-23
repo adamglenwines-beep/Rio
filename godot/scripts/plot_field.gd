@@ -15643,7 +15643,7 @@ func _ui() -> void:
 		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
 		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")
 		refresh())
-	live_btn = _button(more_box, " Live fish: %s " % ("on" if LiveFish.on() else "off"), "L2 (v1.223): with this on, fish is live: boats land it, people, mules and carts carry it in real loads, families walk it home to a small larder and eat from it; it spoils by the end of the day after it is landed. Off (the game's rule for now): fish is counted in one daily sum, as before.", func():
+	live_btn = _button(more_box, " Live fish: %s " % ("on" if LiveFish.on() else "off"), "L2 (v1.223): with this on, fish is live: boats land it, people, mules and carts carry it in real loads, families walk it home to a small larder and eat from it; it spoils by the end of the day after it is landed. On is the game's rule. Off: fish is counted in one daily sum, as before.", func():
 		LiveFish.cfg.on = not bool(LiveFish.cfg.on)
 		live_btn.text = " Live fish: %s " % ("on" if LiveFish.on() else "off")
 		refresh(false))
