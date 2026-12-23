@@ -191,6 +191,8 @@ func _draw_out() -> void:
 	var Q = f.quays()
 	await _look(Vector2(105, -30))
 	await _build("quay")
+	await _click(Vector2(119, -36))
+	check(Q.pts.is_empty(), "a quay cannot begin far out at sea")
 	await _click(OUT[0])
 	if Q.curved:
 		await m._in_press("Quay_straight")

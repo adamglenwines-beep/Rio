@@ -224,13 +224,9 @@ func click() -> void:
 	if not Quay.on():
 		f.note = str(Quay.cfg.words.off)
 	elif pts.is_empty():
-		var h := PlotField.height(f._hover.x, f._hover.y)
-		if h > float(Quay.cfg.edge_land):
-			_say(str(Quay.cfg.words.inland))
-		elif h < -float(Quay.cfg.max_depth):
-			_say(str(Quay.cfg.words.deep) % int(Quay.cfg.max_depth))
-		elif h < 0.0 and is_inf(Quay._to_land(f._hover, func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y)).x):
-			_say(str(Quay.cfg.words.out) % int(Quay.cfg.out_most))
+		var why := not_here(f._hover)
+		if why != "":
+			_say(why)
 		else:
 			drop()
 			pts = [f._hover]
@@ -244,6 +240,19 @@ func click() -> void:
 		f.note = words(plan)
 	f._draw_preview()
 	f._status()
+
+
+## D3: why a quay may not begin at a spot ("" = it may).
+func not_here(p: Vector2) -> String:
+	var T: Dictionary = Quay.cfg.words
+	var h := PlotField.height(p.x, p.y)
+	if h > float(Quay.cfg.edge_land):
+		return str(T.inland)
+	if h < -float(Quay.cfg.max_depth):
+		return str(T.deep) % int(Quay.cfg.max_depth)
+	if h < 0.0 and is_inf(Quay._to_land(p, func(q: Vector2) -> float: return PlotField.height_raw(q.x, q.y)).x):
+		return str(T.out) % int(Quay.cfg.out_most)
+	return ""
 
 
 func words(P: Dictionary) -> String:
@@ -384,7 +393,7 @@ func preview(mb: MeshBuilder) -> void:
 	if pts.is_empty():
 		if f._hover_ok:
 			var h := PlotField.height(f._hover.x, f._hover.y)
-			mb.box("preview", Vector3(f._hover.x, maxf(h, 0.0) + 0.14, f._hover.y), Vector3(0.9, 0.06, 0.9), Basis(Vector3.UP, PI / 4), ok if h <= float(Quay.cfg.edge_land) and h >= -float(Quay.cfg.max_depth) else bad)
+			mb.box("preview", Vector3(f._hover.x, maxf(h, 0.0) + 0.14, f._hover.y), Vector3(0.9, 0.06, 0.9), Basis(Vector3.UP, PI / 4), ok if not_here(f._hover) == "" else bad)
 		return
 	var P := plan
 	var on := f._hover_ok and (pts[-1] as Vector2).distance_to(f._hover) > float(Quay.cfg.least_run)
