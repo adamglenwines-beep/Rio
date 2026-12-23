@@ -29,6 +29,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **B3, v1.350:** Where two lanes come together slowly, the row ends in one last house about as wide as the others, and the ground from there to the point is paved. 1,542 houses in 96 layouts (1,539 with the old rows), 69 scraps, no overlaps.
 - **B4, v1.351:** the backs of a row stand on one straight line and the rows of two lanes run back until they meet (Adam's purple lines). 1,544 houses over 96 made-up layouts (1,539 before), 44 scraps (107), no overlaps. Mended on the way: paving round a lane's dead end was lost when its houses were approved.
 - **B5, v1.352:** each scrap in the middle of a small loop goes to the house that can best take it in; as many homes as before or more (14 m across: 5, was 4; 15 m: 6, was 5), scraps 8 -> 0. All of Part B is on now.
+- **F4, no version (tools only):** `docs/reports/old-switches.md` lists the 224 switches that bring an old way back: 127 can go (in groups A to K, for Adam to say yes to a group at a time), 56 are in doubt, 41 should stay. Nothing was taken out. The switches this run adds go on the list at the end of the run.
 - Where it is: B6 (check of the whole of Part B), then F1 (one walking map); helpers on C1 with E2 and E3, D1, D3 with Part G. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
