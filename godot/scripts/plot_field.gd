@@ -578,6 +578,8 @@ static func ramp_joins_on() -> bool:
 ## a piazza, lane, house or building changes.
 var _joins := {}
 var _joins_for := 0
+var _joins_quick := 0                       # D3: the same in short, looked at first
+var _joins_kept := {}                       # ... and the last few answers: key -> [joins, runs]
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
 var _lanes_joins := 0                       # W2: the joins the lanes were last drawn with
 func ramp_joins() -> Dictionary:
@@ -591,13 +593,29 @@ func ramp_joins() -> Dictionary:
 	if not any:
 		_joins = {}
 		_joins_for = 0
+		_joins_quick = 0
+		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), plots.houses.size(), hash(lane_ys)])
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys)])
+	var quick := hash([sig, plots.houses.size()])
+	if quick == _joins_quick:
+		return _joins
+	_joins_quick = quick
+	for s in services:
+		if str(s.kind) in ["slipway", "quay"]:
+			sig.append(houses_near(s.at, float(s.get("far", 0.0)) + float(RampJoin.cfg().within) + 30.0))
 	var key := hash(sig)
-	if key != _joins_for:
+	if _joins_kept.has(key):                                  # D3: every look at the plan puts plots nobody asked for beside the houses and takes them away again: both answers are kept
+		_joins_for = key
+		_joins = _joins_kept[key][0]
+		_runs = _joins_kept[key][1]
+	elif key != _joins_for:
 		_joins_for = key
 		_joins = {}
 		_runs = {}
+		if _joins_kept.size() > 3:
+			_joins_kept = {}
+		_joins_kept[key] = [_joins, _runs]
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
 				_joins[s.at] = ramp_join_at(s.at, s.dir)
@@ -606,6 +624,15 @@ func ramp_joins() -> Dictionary:
 				if not qw.is_empty():
 					_joins[qw.at] = qw.r
 	return _joins
+
+
+## D3: a number that stands for the houses within `far` metres of a spot, whatever their order.
+func houses_near(at: Vector2, far: float) -> int:
+	var n := 0
+	for h in plots.houses:
+		if (h.poly[0] as Vector2).distance_squared_to(at) < far * far:
+			n = n ^ hash(h.poly)
+	return n
 
 
 ## W2: what a ramp at this spot would join (Q2: `lanes_only` and `half` for a quay's way to a lane).
@@ -8135,9 +8162,10 @@ func sea_shut_by(shapes: Array) -> bool:
 			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
-	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
-	_pier_sig = "-"
 	_sync_pier_blocks()
+	var before := SeaLanes.kept()                                # D3: put back below; finding every course again took half a second
+	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
+	SeaLanes.set_blocks(_pier_block_polys())
 	var open := []
 	for w in ways:
 		open.append(SeaLanes.reaches(w[0], w[1]))
@@ -8149,8 +8177,7 @@ func sea_shut_by(shapes: Array) -> bool:
 		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 			shut = true
 	SeaRocks.ignore = false
-	_pier_sig = "-"
-	_sync_pier_blocks()
+	SeaLanes.put_back(before)
 	return shut
 
 

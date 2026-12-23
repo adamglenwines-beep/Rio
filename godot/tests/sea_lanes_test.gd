@@ -42,6 +42,29 @@ func _init() -> void:
 	ok(L.path(a, b) == p, "the same course is given again (kept, not worked out twice)")
 	var inland := L.path(Vector2(0, 0), b)                    # a start on the land itself: from the nearest water
 	ok(inland.size() >= 2 and inland[-1] == b, "a start on land still gets a course, from the nearest water")
+	# D3: whether there is a way at all is asked of a map of the waters, not of a course: the same answer, much sooner
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var differ := 0
+	var shut := 0
+	for round_ in 12:
+		var walls := []
+		for w in 6 + round_ * 5:                                  # walls and squares strewn about, some of them meeting
+			var c := Vector2(rng.randf_range(-130, 130), rng.randf_range(-130, 130))
+			var u := Vector2.from_angle(rng.randf() * PI) * rng.randf_range(8, 90)
+			var v := u.orthogonal().normalized() * rng.randf_range(3, 9)
+			walls.append([c - u - v, c + u - v, c + u + v, c - u + v])
+		L.set_blocks(walls)
+		for n in 25:
+			var q := Vector2(rng.randf_range(-190, 190), rng.randf_range(-190, 190))
+			var r := Vector2(rng.randf_range(-190, 190), rng.randf_range(-190, 190))
+			var sq := L._snap(q)
+			var sr := L._snap(r)
+			var by_course: bool = sq.x >= 0 and sr.x >= 0 and not L._astar(sq, sr).is_empty()
+			shut += 0 if by_course else 1
+			differ += 0 if L.reaches(q, r) == by_course else 1
+	ok(differ == 0 and shut > 20, "reaches() says what looking for a course would say (300 pairs, %d of them shut off, %d different)" % [shut, differ])
+	L.set_blocks([])
 	L.cfg.on = false
 	ok(L.path(a, b).size() == 2, "on=false: straight lines, as before")
 	L.cfg.on = true

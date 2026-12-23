@@ -491,7 +491,7 @@ func bollard_near(p: Vector2, far: float) -> Vector2:
 
 ## ---- Q2: walking on it
 
-var _ways := {}                             # quay's spot -> [what it was worked out for, its ways]
+var _ways := {}                             # quay's spot -> [what it was worked out for, its ways, the same in short (looked at first), {the last few answers}]
 
 ## The height the ground is stood on at a spot: a quay's deck on it or within a step of its edge, else the land's own.
 func land_y(p: Vector2) -> float:
@@ -502,15 +502,24 @@ func land_y(p: Vector2) -> float:
 ## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp", "pts", "ys" (a short lane to walk),
 ## and for steps "top", "in" (the way down), "y", "low", "n" (steps), "long"}]
 func ways(s: Dictionary) -> Array:
-	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), f.plots.houses.size(), StoneRun.on("walk"), StoneRun.on("stone")]
+	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone")]
 	for o in f.services:
 		if o != s and (o.at as Vector2).distance_to(s.at) < 90.0:
 			sig.append([o.at, o.kind, o.has("site"), o.get("pad_y", 0.0), o.get("dir", 0), o.get("n", 0), o.get("lane_entries", [])])
+	var quick := hash([sig, f.plots.houses.size()])
+	if _ways.has(s.at) and int(_ways[s.at][2]) == quick:
+		return _ways[s.at][1]
+	sig.append(f.houses_near(s.at, float(s.far) + 30.0))
 	var key := hash(sig)
-	if not _ways.has(s.at) or int(_ways[s.at][0]) != key:
-		_ways[s.at] = [key, []]                                  # (what follows may ask for the piazza's stairs, and they for this)
-		_ways[s.at][1] = _find_ways(s)
-	return _ways[s.at][1]
+	var kept: Dictionary = _ways[s.at][3] if _ways.has(s.at) else {}   # D3: the last few answers (as PlotField.ramp_joins)
+	if not kept.has(key):
+		if kept.size() > 3:
+			kept.clear()
+		kept[key] = []
+		_ways[s.at] = [key, kept[key], quick, kept]              # (what follows may ask for the piazza's stairs, and they for this)
+		kept[key] = _find_ways(s)
+	_ways[s.at] = [key, kept[key], quick, kept]
+	return kept[key]
 
 
 ## A lane that runs close by but does not touch it: the short stone way there, as a boat ramp has one (RampJoin):
@@ -735,12 +744,15 @@ func ground(s: Dictionary) -> Dictionary:
 
 ## Bollards along the water and heaps of gear along the back: [{"props": [[id, version, spot, turn, height], ...], "at", "poly"}].
 ## Always the same for the same quay, and never where they would shut a way in.
-var _things := {}
+var _things := {}                           # quay's spot -> {what it was worked out for (as in _ways): what stands on it}
 func things(s: Dictionary) -> Array:
 	var ws := ways(s)
-	var key := hash([_ways[s.at][0]])
-	if _things.has(s.at) and int(_things[s.at][0]) == key:
-		return _things[s.at][1]
+	var key := int(_ways[s.at][0])
+	var kept: Dictionary = _things.get_or_add(s.at, {})
+	if kept.has(key):
+		return kept[key]
+	if kept.size() > 3:
+		kept.clear()
 	var C: Dictionary = Quay.cfg.things
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "things"])
@@ -818,5 +830,5 @@ func things(s: Dictionary) -> Array:
 		out.append({"at": p, "poly": box, "props": props})
 		base.append(box)
 		made += 1
-	_things[s.at] = [key, out]
+	kept[key] = out
 	return out
