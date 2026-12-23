@@ -3,6 +3,7 @@ import pickle,numpy as np;from gar import *
 D0=pickle.load(open('cart_low.pkl','rb'));L0=D0['L'];AX=1.85;RW=.5825;OUT=[]
 def turn(a): c,s=np.cos(a),np.sin(a);return np.array([[1,0,0],[0,c,-s],[0,s,c]])
 for g in L0:
+    if g['name'] in ('barrel','basket','crate','open','sack'): continue   # v1.339: the loads are props of their own now (scripts/cart_loads.gd)
     if g.get('wheel'):
         c=np.array([0,AX,RW])
         for side in(1,-1):
@@ -46,5 +47,5 @@ def fardeci(n):
     vp[T.ravel()]=np.repeat(TP,3)
     for q in np.unique(mi): s=np.where(vp==q)[0];k_=mi==q;idx[k_]=s[cKDTree(V[s]).query(v[f[k_]])[1]]
     k=[len(set(q))==3 for q in idx];return idx[k],uv.reshape(-1,3,2)[k],mi[k]
-FF,FU,FP=fardeci(3200);print('near',len(T),'far',len(FF),{int(q):int((TP==q).sum()) for q in np.unique(TP)},{int(q):int((FP==q).sum()) for q in np.unique(FP)})
+FF,FU,FP=fardeci(2400);print('near',len(T),'far',len(FF),{int(q):int((TP==q).sum()) for q in np.unique(TP)},{int(q):int((FP==q).sum()) for q in np.unique(FP)})
 np.savez('cart_frames.npz',X=np.array(X),N=np.array(Ns),T=T,TU=TU,TP=TP,FT=FF,FU=FU,FP=FP,FN=np.array([anorm(x,FF) for x in X]),stride=STRIDE,closed=1,shift=.9)

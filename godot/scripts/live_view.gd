@@ -195,6 +195,10 @@ func _process(_delta: float) -> void:
 			if w.has("w"):
 				itm["w"] = w.w
 				carriers.append({"tid": tid, "carrier": str(itm.carrier), "ld": ld, "back": false, "at": Vector3(w.at.x, float(w.w.y), w.at.y)})
+			if str(ld.who) == "cart":                          # v1.339: all it carries, whatever the map shows: seen in the cart
+				for b in ld.get("items", []):
+					itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
+					itm["load"] = LiveFish.food_of(b)
 			items.append(itm)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
 		for tid in LiveFish.towns:
@@ -399,7 +403,8 @@ func _guests(items: Array) -> Array:
 		var rf := absf(float(hash(fam) % 1000)) / 1000.0         # the family: which side of the lane
 		var rc := absf(float(hash(str(it.get("carrier", it.id))) % 1000)) / 1000.0
 		out.append({"kind": kind, "w": it.w, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
-			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc})
+			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
+			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
 	return out
 
 

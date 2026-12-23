@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
-// The mule and cart (tools/bake_people.gd -- cart). As mule.gdshader, and: UV2.x is the part, plus 10, 20 or 30 for what is only on
-// some carts: 10 sacks and lemons, 20 barrels and crates, 30 the canvas cover. INSTANCE_CUSTOM.b says which this cart has, r
-// the mule's coat, g the canvas and the wood.
+// The mule and cart (tools/bake_people.gd -- cart). As mule.gdshader, and: UV2.x is the part, plus 30 for the canvas
+// cover, which is on one cart in three (INSTANCE_CUSTOM.b over 0.667). INSTANCE_CUSTOM.r picks the mule's coat, g the canvas and the
+// wood. The load is drawn by scripts/cart_loads.gd.
 
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
@@ -18,7 +18,7 @@ void vertex() {
 	pick = INSTANCE_CUSTOM.rgb;
 	int load_ = int(UV2.x + 0.5) / 10;
 	VERTEX += CUSTOM0.xyz * INSTANCE_CUSTOM.a;
-	if (load_ > 0 && load_ != 1 + int(pick.b * 2.99)) {
+	if (load_ == 3 && pick.b < 0.667) {
 		VERTEX = vec3(0.0, 0.8, -0.9);                          // not on this cart: folded away to nothing
 	}
 	NORMAL = normalize(mix(NORMAL, CUSTOM1.xyz, INSTANCE_CUSTOM.a));

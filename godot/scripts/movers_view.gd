@@ -11,6 +11,7 @@ var dirty := true
 var trips: Array = []
 var _mm := {}                          # kind -> MultiMeshInstance3D
 var build_ms := 0
+var loads: CartLoads = null            # v1.339: what the carts carry, seen in them
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
 
@@ -51,6 +52,9 @@ func _ready() -> void:
 		if oldmule == false and ResourceLoader.exists("res://kit/people/mule.res"):
 			people = people.merged((load("res://kit/people/mule.res") as Resource).get_meta("people"))
 			people = people.merged((load("res://kit/people/cart.res") as Resource).get_meta("people"))
+			loads = CartLoads.new()
+			loads.name = "CartLoads"
+			add_child(loads)
 		for kind in people:                                  # "man", "woman", "mule" and "cart": in full, and "_far" with few triangles
 			var m := ShaderMaterial.new()
 			m.shader = load({"mule": "res://shaders/mule.gdshader", "cart": "res://shaders/cart.gdshader"}.get(kind, "res://shaders/people.gdshader"))
@@ -86,6 +90,17 @@ func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color
 			put[key] = []
 		put[key].append(where)
 		put[key].append(look)
+
+
+## The cart's box dips and rolls a little as the mule walks (as tools/kit/people/new/cart_frames.py has it); its load goes with it.
+func sway(at: Transform3D, f: int, on_: float) -> Transform3D:
+	var n: int = walkers["cart"].frames.size() - 1
+	if f >= n:
+		return at
+	var w := TAU * (f + on_) / n
+	var axle := Vector3(0, 0.5825, -0.95)
+	var b := Basis(Vector3.RIGHT, (-0.012 + 0.007 * cos(2.0 * w + 0.6)) / -1.85) * Basis(Vector3.BACK, -deg_to_rad(0.45) * sin(w - 0.3))
+	return at * Transform3D(b, axle - b * axle)
 
 
 ## Which moment of the walk: [the mesh, how far on towards the next one (0 to 1)].
@@ -295,7 +310,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				continue
 			for h in field.plots.houses:
 				if field.house_id(h) == str(st.id):
-					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site"})
+					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site", "looks": "stone" if hash(str(st.id)) % 2 == 0 else "wood"})   # (looks: the rules do not say what it is, so no number is shown on the map)
 					break
 	if bool(H.get("boats", true)) and (dock != null or post != null):
 		var landed := {"dock": 0, "post": 0}
@@ -331,7 +346,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 	if bool(H.get("founding", true)):
 		for sv in field.services:
 			if sv.has("site") and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
-				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding"})
+				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
 	return out
 
 
@@ -353,6 +368,9 @@ func _process(_delta: float) -> void:
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
 	_out = {"people": 0, "mule": 0, "cart": 0}
+	if loads != null:
+		loads.clear()
+	var room_c := int(Movers.cfg.per_trip.cart)
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3.ZERO
 	var near_sq := pow(float(Movers.cfg.get("near_m", 30.0)), 2.0)   # farther than this a person is drawn with few triangles
@@ -385,6 +403,8 @@ func _process(_delta: float) -> void:
 			look = Color(t.look, mo[1])
 		var spot := Vector3(at.x, float(w.y) + up, at.y)
 		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		if kind == "cart" and loads != null and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
+			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
 	for g in guests:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
@@ -412,6 +432,10 @@ func _process(_delta: float) -> void:
 			look = Color(g.look, mo[1])
 		var spot := Vector3(at.x, float(w.y) + up, at.y)
 		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		if kind == "cart" and loads != null:
+			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
+	if loads != null:
+		loads.done()
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]

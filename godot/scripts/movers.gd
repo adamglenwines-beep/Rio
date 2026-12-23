@@ -197,6 +197,9 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			if dv.has("good"):                                    # RC5: what it carries on the way out, so the map can show the number
 				tr["good"] = str(dv.good)
 				tr["n"] = int(dv.units) / trips + (1 if k < int(dv.units) % trips else 0)
+			elif dv.has("looks"):                                # v1.339: only for the load seen in the cart
+				tr["looks"] = str(dv.looks)
+				tr["n"] = int(dv.units)
 			tr["why"] = str(dv.get("why", "store"))             # v1.165: what the trip is for (store, site, boat, founding)
 			out.append(tr)
 		if out.size() > int(cfg.most_movers):

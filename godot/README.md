@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.339 · Carts show their load
+- **What a cart carries is seen in it**, and roughly how much: empty, small (up to a third of a full cart), medium (up to two thirds) or full. 23 goods, each
+  with a look of its own: barrels for wine, jars for oil, tubs for salt, open sacks of grain, and so on. It goes out loaded, is emptied half way through its stop
+  and comes home empty. One cart in three still has its cover; the load is seen at the ends (Adam's pick). Mules are left as they were (his pick).
+- Drawing only: `scripts/cart_loads.gd`, numbers in `data/cart_loads.json`. The pieces are the kit's own props, one MultiMesh for each kind, made when first wanted.
+  The two loads painted into `cart.res` are gone (8,807 triangles near, from 13,266).
+- Carts to a house going up, or to a new town's site, are told only "materials" by the rules: they show stone or wood (always the same one for one house).
+- **Checked:** `tests/cart_loads_test.gd`; in the game with carts put on the lanes by hand (the test town has none of its own), with the simpler renderer. **Not** checked
+  on a late save. Picture: `docs/progress/people/v1339-cart-loads.jpg`.
+
 ## v1.338 · The new carts
 - **New mule carts**, in place of the angular ones, at the same size: grey weathered planks with curved sides, spoked wheels with iron tyres, tool box and
   chain, and the new mule in a collar and harness. The wheels turn with the ground (a third of a turn a stride).
