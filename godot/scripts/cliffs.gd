@@ -6,6 +6,7 @@ extends Node3D
 ## --blockcliffs (kit/cliffs/<island>_blocks.res, tools/bake_cliffs.gd, cliff_look.json rock).
 
 const CliffBush := preload("res://scripts/cliff_bush.gd")
+const CliffStone := preload("res://scripts/cliff_stone.gd")
 
 static var mat: ShaderMaterial
 var cover: GroundCover
@@ -81,15 +82,14 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 		for what in ["stone", "shore"]:
 			_grow(skin[what], what, stones)
 		_draw_many(bushes, _bushes(), S().bushes, _bmat)
-		if cover != null:
-			_draw_many(stones, cover._meshes["stone"], S().stones, _stone())
+		_draw_many(stones, _blocks(), S().stones, _kmat)
 	else:
 		_scatter(skin.ledge, "shrub")
 		_scatter(skin.foot, "stone")
 	follow(ground)
 
 
-## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; stones where it ends in
+## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; broken blocks where it ends in
 ## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on. Added to lists: by which of the
 ## models it is and by square of 64 m. The bushes of one square share a model, and so do its stones: each square costs one drawing order.
 func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
@@ -97,7 +97,8 @@ func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 	var bush := what == "brow" or what == "ledge"
 	for i in at.size() / 2:
 		var p := at[i * 2]
-		var n := at[i * 2 + 1]
+		var n := at[i * 2 + 1].normalized()
+		var room := at[i * 2 + 1].length() if what == "shore" else 99.0       # the longest block that keeps clear of a passing hull
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([int(roundf(p.x * 10.0)), int(roundf(p.z * 10.0)), what])
 		var up := Vector3.UP.lerp(n, float(C.lean)).normalized()
@@ -107,17 +108,17 @@ func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 			if k > 0:                                         # its neighbours keep to the face
 				var o := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.6), rng.randf_range(-1.0, 1.0)) * float(C.spread)
 				q += o - n * o.dot(n)
+			s = minf(s, maxf(room - 2.0 * p.distance_to(q), 0.4))
 			var cell := Vector3i(0, floori(q.x / 64.0), floori(q.z / 64.0))
-			cell.x = posmod(cell.y * 3 + cell.z * 5, _bushes().size())
+			cell.x = posmod(cell.y * 3 + cell.z * 5, _bushes().size() if bush else _blocks().size())
 			var t: Transform3D
 			if bush:                                          # its hanging side out of the face, turned a little this way or that
 				var out := (Vector3(n.x, 0.0, n.z) + Vector3(0.001, 0.0, 0.0)).normalized().rotated(Vector3.UP, rng.randf_range(-0.7, 0.7))
 				var side := up.cross(out).normalized()
 				var big := Vector3(rng.randf_range(0.85, 1.25), rng.randf_range(0.8, 1.2), 1.0) * s
 				t = Transform3D(Basis(side * big.x, up * big.y, side.cross(up) * big.z), q - n * s * float(C.sink))
-			else:
-				var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
-				turn = turn * Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)))
+			else:                                             # a block may lie on any of its sides
+				var turn := Basis.from_euler(Vector3(rng.randf_range(-PI, PI), rng.randf_range(-PI, PI), rng.randf_range(-PI, PI)))
 				t = Transform3D(turn.scaled(Vector3.ONE * s), q - up * s * float(C.sink))
 			if not lists.has(cell):
 				lists[cell] = []
@@ -175,11 +176,34 @@ static func _bushes() -> Array:
 	return _bush
 
 
+## D1: broken blocks of the same rock (scripts/cliff_stone.gd), in its colours and its light.
+static var _kmat: ShaderMaterial
+static var _block := []
+static func _blocks() -> Array:
+	if _block.is_empty():
+		_block = CliffStone.shapes(S().block)
+		_kmat = ShaderMaterial.new()
+		_kmat.shader = load("res://shaders/cliff_stone.gdshader")
+		_kmat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		_kmat.set_shader_parameter("rock_tex", load("res://textures/rock_face_03_c.jpg"))
+		_kmat.set_shader_parameter("rock_nrm", load("res://textures/rock_face_03_n.jpg"))
+		_kmat.set_shader_parameter("greys", Vector2(S().block.greys[0], S().block.greys[1]))
+		_kmat.set_shader_parameter("faces", float(S().block.faces))
+		_kmat.set_shader_parameter("picture_m", float(S().block.picture))
+		var L: Dictionary = S().look
+		for k in ["pale", "dark", "band", "band_at"]:
+			_kmat.set_shader_parameter(k, Vector3(L[k][0], L[k][1], L[k][2]))
+		for k in ["grain", "grain_bump", "soft", "sky_less"]:
+			_kmat.set_shader_parameter(k, float(L[k]))
+		_light(_kmat)
+	return _block
+
+
 static var _smat: ShaderMaterial
 func _stone() -> ShaderMaterial:
 	if _smat == null:
 		_smat = cover._stone_mat.duplicate()
-		var c: Array = S().stones.colour if solid() else R().stone.colour
+		var c: Array = R().stone.colour
 		_smat.set_shader_parameter("colour", Color(c[0], c[1], c[2]))
 	return _smat
 
@@ -230,9 +254,9 @@ static func daylight(day: float) -> void:
 		return
 	_day = day
 	if mat != null and solid():
-		_light(mat)
-		if _bmat != null:
-			_light(_bmat)
+		for m in [mat, _bmat, _kmat]:
+			if m != null:
+				_light(m)
 
 
 static func _light(m: ShaderMaterial) -> void:
@@ -280,12 +304,16 @@ static func keep_clear(services: Array) -> void:
 	mat.set_shader_parameter("works_tex", ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works)))
 
 
-static func _in_works(p: Vector2) -> bool:
+## Is something built in the sea there, or within `far` metres?
+static func _in_works(p: Vector2, far: float) -> bool:
 	if _works.is_empty():
 		return false
 	var r := PlotField.maps_rect()
-	var q := PlotField.map_spot(p) - r.position
-	return q.x >= 0.0 and q.y >= 0.0 and q.x < r.size.x and q.y < r.size.y and _works[int(q.y) * int(r.size.x) + int(q.x)] > 0
+	for o: Vector2 in [Vector2.ZERO, Vector2(far, 0), Vector2(-far, 0), Vector2(0, far), Vector2(0, -far)]:
+		var q := PlotField.map_spot(p + o) - r.position
+		if q.x >= 0.0 and q.y >= 0.0 and q.x < r.size.x and q.y < r.size.y and _works[int(q.y) * int(r.size.x) + int(q.x)] > 0:
+			return true
+	return false
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
@@ -297,9 +325,11 @@ func follow(ground: ShaderMaterial) -> void:
 		var v = ground.get_shader_parameter(k)
 		if v != null:
 			mat.set_shader_parameter(k, v)
+			if k.begins_with("wet_") and _kmat != null:
+				_kmat.set_shader_parameter(k, v)
 	for b in _many:
 		for i in b[1].size():
 			var t: Transform3D = b[1][i]
 			var at := Vector2(t.origin.x, t.origin.z)
-			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 3.0 and _in_works(at))
+			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 3.0 and _in_works(at, t.basis.x.length() * 0.5))
 			(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else t)

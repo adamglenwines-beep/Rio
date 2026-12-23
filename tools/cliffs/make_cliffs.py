@@ -302,8 +302,8 @@ class Isle:
             d[i] = k[i] * P['most'] * np.tanh((s.flat(x[i], y[i], z[i]) - base[i]) / P['most'])
         return d
 
-    def solid(s, x, y, z):
-        """More than 0 inside the rock."""
+    def solid(s, x, y, z, low=True):
+        """More than 0 inside the rock (low = with the broken rock at its foot)."""
         hs = s.at(s.hs, x, z, 3)
         c = np.maximum(s.at(s.cos, x, z), 0.1)
         w = s.edge(x, y, z)
@@ -320,7 +320,12 @@ class Isle:
         f = np.maximum(f, g)
         foot = near & (np.abs(y) < 4.0)
         if foot.any():
-            f[foot] = np.maximum(f[foot], s.shelf(x[foot], y[foot], z[foot]))
+            a, b, e = x[foot], y[foot], z[foot]
+            k = f[foot]
+            if low:
+                k = np.maximum(k, s.shelf(a, b, e))
+            # no rock where a hull may come: only what the ground itself does there
+            f[foot] = np.minimum(k, np.maximum(g[foot], s.at(s.boats, a, e) - s.C['foot']['hull'] + 4.0 * smoothstep(2.5, 4.0, b)))
         return f
 
     def edge(s, x, y, z):
@@ -566,7 +571,12 @@ def finish(I, pos, nrm, tri):
     u, t = I.ut(np.where(side < 0.5, S, Q), v)
     col = np.stack([op, I.rough(u, t, np.where(side < 0.5, Q, S), I.at(I.steep, x, z), y), want, side], 1)
     uv = np.stack([S, Q], 1)
-    uv2 = np.stack([v, v * 0.0], 1)
+    # the broken rock at the foot, where it stands clear of the wall behind
+    low = np.zeros(len(x))
+    k = np.abs(y) < 4.0
+    if k.any():
+        low[k] = smoothstep(0.05, 0.3, I.shelf(x[k], y[k], z[k]) - I.solid(x[k], y[k], z[k], False))
+    uv2 = np.stack([v, low], 1)
     p = pos + np.array([I.ax, 0, I.az])
     return p, nrm, col, uv, uv2, tri
 
@@ -620,11 +630,16 @@ def spots(I, tiles):
         if m.any():
             y, n = surface(I, x[m], z[m])
             out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), kind)])
-    # stones on the low rock at the water
+    # stones on the low rock at the water, closer together
+    k = np.arange(-I.half + 1.0, I.half - 1.0, P['shore_every'])
+    z, x = [a.ravel() for a in np.meshgrid(k, k, indexing='ij')]
+    x = x + r.uniform(-0.45, 0.45, x.shape) * P['shore_every']
+    z = z + r.uniform(-0.45, 0.45, z.shape) * P['shore_every']
     m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (I.at(I.boats, x, z) > C['foot']['boats']) & (r.random(len(x)) < P['shore_stones'])
     if m.any():
         y, n = surface(I, x[m], z[m])
-        ok = (y > -0.6) & (y < 2.2) & (n[:, 1] > 0.45)              # none clings to the face
+        ok = (y > -0.6) & (y < 2.6) & (n[:, 1] > 0.4)               # none clings to the face
+        n *= np.clip(2.0 * (I.at(I.boats, x[m], z[m]) - C['foot']['hull']), 0.4, 9.0)[:, None]       # as long as the longest block that keeps clear of a hull
         out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
     # ledges and cracks: from the skin's own points
     for p, n, c, uv, uv2, t in tiles:
