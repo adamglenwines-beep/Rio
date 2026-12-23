@@ -9,6 +9,7 @@ render_mode blend_mul, unshaded, cull_disabled, depth_draw_never, shadows_disabl
 // front rises (or falls) a metre at the left and the right end, a = as in terrace_wall.gdshaderinc.
 uniform vec3 colour = vec3(0.3, 0.26, 0.25);   // what is left of the light where the shade is deepest
 uniform float dark = 0.9;
+uniform float start = 0.18;        // metres out from the wall's foot where the fading begins: the big stones stand on the ground before it
 uniform float far_wide = 1.9;
 uniform float far_m = 180.0;
 varying float v_fade;
@@ -19,6 +20,7 @@ void vertex() {
 	vec3 foot = w.top + vec3(0.0, -w.high, 0.0) + w.out_dir * (w.high * w.lean);
 	float d = length((VIEW_MATRIX * vec4(foot, 1.0)).xyz);
 	float z = VERTEX.z * mix(1.0, far_wide, clamp(d / far_m, 0.0, 1.0));
+	z += VERTEX.z > 0.01 ? start * w.thick : 0.0;
 	float rise = mix(COLOR.r, COLOR.g, u * 0.5 + 0.5) - 0.5;
 	vec3 p = foot + w.out_dir * z + vec3(0.0, 0.03 + rise * max(z, 0.0), 0.0);
 	p = mix(vec3(0.0, -60.0, 0.0), p, w.drawn);
@@ -33,5 +35,5 @@ void vertex() {
 
 void fragment() {
 	float a = 1.0 - clamp(UV.y, 0.0, 1.0);
-	ALBEDO = mix(vec3(1.0), colour, dark * a * mix(a, 1.0, 0.35) * v_fade);
+	ALBEDO = mix(vec3(1.0), colour, dark * a * mix(a, 1.0, 0.5) * v_fade);
 }

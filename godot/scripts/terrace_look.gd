@@ -261,9 +261,10 @@ static func wall_material() -> ShaderMaterial:
 		_wall_mat.set_shader_parameter("col_tex", load("res://textures/wall_stone_c.jpg"))
 		_wall_mat.set_shader_parameter("nrm_tex", load("res://textures/rock_face_03_n.jpg"))
 		_wall_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		for k in ["upright", "stand_out", "detail", "bump", "stone_vary", "warm_vary", "odd_share", "odd_dark", "foot_dark", "foot_up", "bounce", "dusk", "calm_from", "calm_to", "far_joint", "joint_dark", "shift", "patch_vary", "patch_m"]:
+		for k in ["upright", "stand_out", "detail", "bump", "stone_vary", "warm_vary", "odd_share", "odd_dark", "foot_dark", "foot_up", "bounce", "calm_from", "calm_to", "far_joint", "far_foot_up", "joint_dark", "shift", "patch_vary", "patch_m"]:
 			_wall_mat.set_shader_parameter(k, float(W[k]))
 		_wall_mat.set_shader_parameter("top_light", float(T.light))
+		_wall_mat.set_shader_parameter("dusk", Vector3(W.dusk[0], W.dusk[1], W.dusk[2]))
 		_wall_mat.set_shader_parameter("far_top", float(T.far_light))
 	return _wall_mat
 
@@ -308,7 +309,7 @@ static func shade_material() -> ShaderMaterial:
 		_shade_mat.shader = load("res://shaders/foot_shade.gdshader")
 		var S: Dictionary = cfg.shade
 		_shade_mat.set_shader_parameter("colour", Vector3(S.colour[0], S.colour[1], S.colour[2]))
-		for k in ["dark", "far_wide", "far_m"]:
+		for k in ["dark", "start", "far_wide", "far_m"]:
 			_shade_mat.set_shader_parameter(k, float(S[k]))
 		for k in ["upright", "stand_out"]:
 			_shade_mat.set_shader_parameter(k, float(cfg.wall[k]))

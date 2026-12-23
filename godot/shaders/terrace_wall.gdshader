@@ -22,17 +22,19 @@ uniform float top_light = 1.3;       // the top row against the face
 uniform float foot_dark = 0.5;       // brightness of the face at the foot
 uniform float foot_up = 0.8;         // up to this height
 uniform float shift = 0.26;          // every other row starts this much further along (the top row half as much again, the foot half)
-uniform float dusk = 0.12;           // light from all round while the sun stands low, as a share of the sun's: a wall in evening shade stays warm and paler than the soil
+uniform vec3 dusk = vec3(0.07, 0.065, 0.055);           // light from all round while the sun stands low, as a share of the sun's: a wall in evening shade stays warm and paler than the soil
 uniform float calm_from = 45.0;      // from this many metres off the joints, the stones' own tones and their tilt fade ...
 uniform float calm_to = 130.0;       // ... until here, so that a far wall is a calm pale line over a darker one, not a row of crumbs
 uniform float far_joint = 0.7;       // brightness of the joints there
 uniform float joint_dark = 0.3;      // brightness of the joints near by, as the pieces were made with
 uniform float far_top = 1.15;        // the top row there, against near by
+uniform float far_foot_up = 1.3;     // the shade at the foot goes up to here there
 uniform float bounce = 0.3;          // light the sunny ground throws back on to the face, as a share of what the ground gets
 
 varying flat vec3 tone;
 varying vec3 v_along;
 varying vec3 v_up;
+varying float v_foot;                // how far up the shade at the foot goes
 varying float v_high;                // metres above the foot
 varying float v_side;                // 1 where a face stands upright, 0 where it lies flat
 varying vec2 v_uv;
@@ -85,6 +87,7 @@ void vertex() {
 	vec3 n = normalize(w.along * nl.x + vec3(0.0, nl.y, 0.0) + face * nl.z);
 	v_side = 1.0 - abs(n.y);
 	v_high = y + w.high;
+	v_foot = min(mix(foot_up, far_foot_up, calm), w.high * 0.85);
 	v_uv = UV + vec2(r1, r3) * 7.0;
 	v_place = vec2(p.x + p.z, p.x - p.z) * 0.7 + vec2(p.y * 1.7, -p.y * 0.6);
 	v_along = (VIEW_MATRIX * vec4(w.along, 0.0)).xyz;
@@ -98,7 +101,7 @@ void fragment() {
 	vec3 c = COLOR.rgb * tone * mix(1.0, l, detail);
 	float old = smoothstep(0.35, 0.68, texture(noise_tex, v_place / (patch_m * 4.0)).r);
 	c *= mix(vec3(1.0), vec3(1.0 - patch_vary) * vec3(0.97, 1.0, 1.02), old);
-	c *= mix(foot_dark, 1.0, smoothstep(0.0, foot_up, v_high));
+	c *= mix(foot_dark, 1.0, smoothstep(0.0, v_foot, v_high));
 	ALBEDO = c;
 	vec3 nm = texture(nrm_tex, v_uv).xyz * 2.0 - 1.0;
 	vec3 n = normalize(NORMAL);
@@ -110,10 +113,11 @@ void fragment() {
 
 void light() {
 	float straight = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
-	float back = 0.0;
+	vec3 back = vec3(0.0);
 	if (LIGHT_IS_DIRECTIONAL) {
 		float up = max(0.0, dot(normalize(v_up), LIGHT));
-		back = bounce * up * v_side * mix(0.3, 1.0, ATTENUATION) + dusk * (1.0 - smoothstep(0.1, 0.6, up));
+		back = bounce * up * v_side * mix(0.3, 1.0, ATTENUATION) * LIGHT_COLOR;
+		back += dusk * (1.0 - smoothstep(0.1, 0.6, up)) * dot(LIGHT_COLOR, vec3(0.2126, 0.7152, 0.0722));
 	}
-	DIFFUSE_LIGHT += (straight + back) * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (straight * LIGHT_COLOR + back) / PI;
 }
