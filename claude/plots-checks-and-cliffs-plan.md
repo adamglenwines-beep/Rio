@@ -7,6 +7,9 @@ Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed 
 
 **Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
 
+**Time limit (Adam, 24 Dec, 10:47 am): this run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).**
+See "The order, and what to do if time runs out".
+
 **PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
 
 ## Read first
@@ -340,6 +343,9 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
 A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. The rest stand alone: **if one is stuck, go on.**
+- **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
+  `TZ=Australia/Sydney date` before each new chunk. Claude's picks for the end of it: start no chunk that cannot be finished and checked in
+  time, leave enough time for Z1 so that the handoff is written by 5 pm, and if every box is ticked or marked sooner, stop then.
 - If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.
 - Do not start F3 unless there is time to finish at least one piece and its checks.
 
