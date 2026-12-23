@@ -721,7 +721,8 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 
 ## D2 (plot drawing): does this outline lie inside one of the zones being planned? Its corners and the
 ## middles of its sides, each pulled zone_slack metres in towards its middle, must be inside the zone's
-## ground and out of the things standing in it.
+## ground, and the outline through them must be clear of the things standing in it (A6, v1.343: before, the whole
+## outline had to be, so a house at the rim of a hole had less room than one at the zone's edge).
 func in_zones(poly: Array) -> bool:
 	var c := Vector2.ZERO
 	for q in poly:
@@ -735,6 +736,7 @@ func in_zones(poly: Array) -> bool:
 		tests.append(a + (c - a).normalized() * minf(zone_slack, a.distance_to(c) * 0.5))
 		var m := (a + b) * 0.5
 		tests.append(m + (c - m).normalized() * minf(zone_slack, m.distance_to(c) * 0.5))
+	var pulled_in := PackedVector2Array(tests)
 	for z in zones:
 		var zp: PackedVector2Array = z.poly
 		var ok := true
@@ -744,7 +746,7 @@ func in_zones(poly: Array) -> bool:
 				break
 		if ok:
 			for hole in z.get("holes", []):
-				if not Geometry2D.intersect_polygons(PackedVector2Array(poly), hole).is_empty():
+				if not Geometry2D.intersect_polygons(pulled_in, hole).is_empty():
 					ok = false
 					break
 		if ok:

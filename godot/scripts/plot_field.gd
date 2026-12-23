@@ -233,6 +233,7 @@ var _hover_ok := false
 func _ready() -> void:
 	name = "Field"
 	NewGame.remember(self)                                    # A3: what a new game puts back
+	PlotDraw.stands = zd_stands
 	forget_heights()
 	_point_uses_here()
 	if Coin.cfg.is_empty():
@@ -16365,7 +16366,9 @@ func _zd_after_undo() -> void:
 
 ## A1 (v1.340): is the ground of a house (a piece, a strip of paving) that undo or redo would bring back still free: no lane, piazza, building
 ## or other house on it? A building still going up counts, and houses keep the same distance from it as when they are planned (_keep_clear).
-## `knew`: ids of the houses that stood or were planned when that step was made. They shared walls with it then, so they may now.
+## `knew`: what there was when that step was made: ids of the houses that stood or were planned, and the lanes and buildings as zd_stands gives
+## them. The house was planned beside those, so it may stand there now. (v1.343: lanes and buildings too. The planner lets a house reach a
+## hand's breadth over the edge of a lane, on a bend a little more; asked again afterwards, those houses did not come back.)
 func zd_ground_free(h: Dictionary, knew: Dictionary) -> bool:
 	var others := []
 	for store in [Play.fixed, PlotEdit.hand]:
@@ -16381,7 +16384,35 @@ func zd_ground_free(h: Dictionary, knew: Dictionary) -> bool:
 	for s in services:
 		if (s.at as Vector2).distance_to(h.c) < 80.0:            # (the largest building's half and more; a quay's outline is long)
 			taken.append_array(service_shapes(s, float(Households.cfg.services.clear)))
-	return PlotEdit.clash_why(h.poly, plots.lane_dist, plots.half_w, taken, others, true) == ""
+	taken = taken.filter(func(q): return not knew.has(hash(q)))
+	var news := []                                            # the lanes that have come since
+	for i in mini(plots.paths.size(), plots.lines.size()):
+		if not knew.has(_lane_number(i)):
+			news.append(plots.lines[i].pts)
+	var to_new := func(p: Vector2) -> float:
+		var d := INF
+		for pts: PackedVector2Array in news:
+			for k in range(1, pts.size()):
+				d = minf(d, Geometry2D.get_closest_point_to_segment(p, pts[k - 1], pts[k]).distance_to(p))
+		return d
+	return PlotEdit.clash_why(h.poly, to_new, plots.half_w, taken, others, true) == ""
+
+
+## v1.343: every lane, building and piazza there is, each by a number that stays the same for as long as it lies as it does now.
+func zd_stands() -> Dictionary:
+	var out := {}
+	for i in plots.paths.size():
+		out[_lane_number(i)] = true
+	for q in plots.keep_out:
+		out[hash(q)] = true
+	for s in services:
+		for q in service_shapes(s, float(Households.cfg.services.clear)):
+			out[hash(q)] = true
+	return out
+
+
+func _lane_number(i: int) -> int:
+	return hash([plots.paths[i].id, plots.paths[i].pts])
 
 
 func _zd_say(t: String) -> void:

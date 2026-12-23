@@ -32,8 +32,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {3: _story_3, 4: _story_4, 5: _story_5, 10: _story_10}
-	var names := {3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 10: "Ctrl+Z after a cistern has brought cottages"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 10: _story_10}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 10: "Ctrl+Z after a cistern has brought cottages"}
 	var want := QA.arg("stories")
 	var good := 0
 	var n := 0
@@ -229,15 +229,46 @@ func _shot(tag: String) -> void:
 	var said := str(f.note)
 	if shot_days > 0:
 		await _days(shot_days)
-	QA.prep(m, 11.0)
 	PlotDraw.picked = -1
 	f.set_tool("select")
+	var screen := _screen()
+	QA.prep(m, 11.0)
 	QA.look(m, Vector3(place.x, maxf(f.height(place.x, place.y), 0.0), place.y), place_yaw, -48.0, place_dist, 50.0)
+	await _snap(tag, screen)
+	if say:
+		print("  picture %s.jpg (the game last said '%s')" % [tag, said])
+
+
+## A picture of the plan as it is now, straight down over `place`; then the screen is put back as it was.
+func _plan_shot(tag: String) -> void:
+	var screen := _screen()
+	QA.prep(m, 11.0)
+	f.empty_mi.visible = true
+	QA.look(m, Vector3(place.x, maxf(f.height(place.x, place.y), 0.0), place.y), 0.0, -89.0, place_dist, 45.0)
+	await _snap(tag, screen)
+
+
+## What QA.prep hides for a picture, as it is now: [[node, seen or not], ...], and whether the sun goes round.
+func _screen() -> Array:
+	var seen := [m.sun_follows]
+	for n in [m.get_node_or_null("UI"), m.sea_map, f.get_node_or_null("PlotUI"), f.empty_mi, f.preview_mi] + (f.game_ui.get_children() if f.game_ui else []):
+		if n is CanvasItem or n is CanvasLayer or n is Node3D:
+			seen.append([n, n.visible])
+	return seen
+
+
+func _snap(tag: String, screen: Array) -> void:
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, "%s/%s.jpg" % [shots, tag], 12)
 	m.get_viewport().disable_3d = true
-	if say:
-		print("  picture %s.jpg (the game last said '%s')" % [tag, said])
+	if f.game_ui:
+		f.game_ui.hidden = false
+	for x in screen.slice(1):
+		x[0].visible = x[1]
+	m.sun_follows = screen[0]
+	if f.game_ui:
+		f.game_ui.update()
+	await _frames(2)
 
 
 # ---------------------------------------------------------------- what is on the map
@@ -298,6 +329,78 @@ func _shared(p, q) -> float:
 
 
 # ---------------------------------------------------------------- the stories
+
+## The same bent lane drawn from the main road inwards, then from its far end outwards, each with the same shape over it: about as many
+## houses both ways (a row is laid out from the start of its lane, so one or two may differ).
+func _story_1() -> void:
+	place = Vector2(72, -21)
+	place_dist = 70.0
+	var side := [Vector2(95, -28), Vector2(84, -30), Vector2(74, -27), Vector2(67, -19), Vector2(66, -8)]
+	var shape := [Vector2(88, -43), Vector2(70, -43), Vector2(54, -29), Vector2(52, -8), Vector2(62, 2), Vector2(78, -2), Vector2(88, -14)]
+	var got := []
+	for way in 2:
+		await _town([SHORE])
+		await _road(side if way == 0 else _turned(side), Vector2(80, -20), 80.0)
+		await _draw(shape, 80.0)
+		got.append(_planned().size())
+		_all_clear(_planned(), "drawn %s: " % ["inwards", "outwards"][way])
+		if shots != "":
+			await _plan_shot("story-1-%s" % ["inwards", "outwards"][way])
+		await _there_and_back("drawn %s: " % ["inwards", "outwards"][way])
+	check(got.min() >= 8, "only %d houses" % got.min())
+	check(got.max() - got.min() <= 2, "%d houses when the lane is drawn inwards, %d outwards" % got)
+	if say:
+		print("  %d houses with the lane drawn inwards, %d outwards" % got)
+
+
+## A loop and its road, in either order, each with the same shape over them: about as many houses both ways.
+func _story_2() -> void:
+	place = Vector2(73, -37)
+	place_dist = 70.0
+	var loop := []                                              # (near the well: the houses furthest round must be able to fetch water)
+	for k in 11:
+		loop.append(Vector2(74, -38) + Vector2.from_angle(deg_to_rad(-25.0 + 29.0 * k)) * 11.0)
+	var road := [Vector2(84, -58), Vector2(82, -53), Vector2(80.7, -49.7), Vector2(73, -49)]
+	var shape := [Vector2(89, -46), Vector2(88, -31), Vector2(80, -17), Vector2(62, -18), Vector2(51, -34), Vector2(56, -50), Vector2(70, -55), Vector2(86, -55)]
+	var got := []
+	for way in 2:
+		await _town([SHORE])
+		for l in ([loop, road] if way == 0 else [road, loop]):
+			await _road(l, Vector2(77, -38), 80.0)
+		await _draw(shape, 85.0)
+		got.append(_planned().size())
+		_all_clear(_planned(), "drawn %s: " % ["loop first", "road first"][way])
+		if shots != "":
+			await _plan_shot("story-2-%s" % ["loop-first", "road-first"][way])
+		await _there_and_back("drawn %s: " % ["loop first", "road first"][way])
+	check(got.min() >= 12, "only %d houses" % got.min())
+	check(got.max() - got.min() <= 3, "%d houses with the loop drawn first, %d with its road first" % got)
+	if say:
+		print("  %d houses with the loop drawn first, %d with its road first" % got)
+
+
+## The whole plan approved, Ctrl+Z, Ctrl+Y, Ctrl+Z, with nothing changed in between: every house is there each time, just as it was planned.
+func _there_and_back(what: String) -> void:
+	var was := {}
+	for h in _planned():
+		was[str(h.pid)] = str(h.poly)
+	await _round("Zone_hammer_all")
+	for step in [["approved", 0], ["Ctrl+Z", KEY_Z], ["Ctrl+Y", KEY_Y], ["Ctrl+Z again", KEY_Z]]:
+		if int(step[1]) != 0:
+			await _ctrl(step[1])
+		var now := {}
+		for h in (_planned() if str(step[0]).begins_with("Ctrl+Z") else Play.fixed.values()):
+			now[str(h.pid)] = str(h.poly)
+		var gone := was.keys().filter(func(id): return now.get(id, "") != was[id]).size()
+		if gone > 0 or now.size() != was.size():
+			fails.append("%s%s: %d of %d houses are not as they were" % [what, step[0], maxi(gone, absi(now.size() - was.size())), was.size()])
+
+
+func _turned(list: Array) -> Array:
+	var out := list.duplicate()
+	out.reverse()
+	return out
+
 
 ## Two shapes approved, families move in, two days later Ctrl+Z twice: the homes with families are all still there the next day.
 func _story_3() -> void:
