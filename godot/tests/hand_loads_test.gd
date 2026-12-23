@@ -24,6 +24,7 @@ func _go() -> void:
 	_goods()
 	_held()
 	_drawn()
+	_seen_in_the_game()
 	print("Hand load tests: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
 
@@ -169,3 +170,38 @@ func _drawn() -> void:
 	check(H.carry(here, "man", 3, 0.4, "fish", 2, false) == 0 and H.seen.is_empty(), "switched off in hand_loads.json: empty hands")
 	HandLoads.hand_cfg.on = true
 	H.free()
+
+
+## The game's own view of the people: a fisher with two crates is drawn with them, and when nobody is left (a new game) nobody stays
+## standing about, with or without a load (they did until v1.339).
+func _seen_in_the_game() -> void:
+	var was := [Play.on, MoversView.on]
+	Play.on = true
+	MoversView.on = false                                     # (the live carriers are drawn whether or not the others are)
+	var V := MoversView.new()
+	V.field = PlotField.new()
+	root.add_child(V)
+	var there := func() -> Array:
+		var n_ := [0, 0]
+		for kind in ["man", "man_far"]:
+			for mi in V._mm[kind]:
+				n_[0] += mi.multimesh.visible_instance_count if mi.visible else 0
+		for c in V.hands.get_children():
+			n_[1] += c.multimesh.visible_instance_count if c is MultiMeshInstance3D and c.visible else 0
+		return n_ if V.visible else [0, 0]
+	V.hands.wait = true
+	V.guests = [{"kind": "people", "who": "man", "tall": 1.0, "aside": 0.0, "step": 0.0, "look": Color(0.1, 0.2, 0.3, 0.0), "good": "fish", "n": 2, "w": Movers.where(_trip({}), 105.0)}]
+	V._process(0.0)
+	var one: Array = there.call()
+	check(one[0] == 1 and one[1] > 0 and V.hands.seen == {"fish": 1}, "in the game: one fisher, with his fish (%s)" % str(one))
+	V.guests = []
+	V._process(0.0)
+	check(there.call() == [0, 0], "and when nobody is left, nobody stays standing and no load hangs in the air (%s)" % str(there.call()))
+	for p in V.field.get_property_list():                     # (what a field makes for itself and only hangs up in a real game)
+		var x = V.field.get(p.name) if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE else null
+		if x is Node and (x as Node).get_parent() == null:
+			(x as Node).free()
+	V.field.free()
+	V.free()
+	Play.on = was[0]
+	MoversView.on = was[1]

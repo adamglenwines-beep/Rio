@@ -360,6 +360,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 ## or not the other people are switched on. [{"kind": people / child / mule / cart, "w": as Movers.where gives, "aside",
 ## "look", "tall", "who", "step"}]
 var guests: Array = []
+var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
@@ -368,7 +369,7 @@ func _process(_delta: float) -> void:
 		return
 	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
 		_build()
-	if trips.is_empty() and guests.is_empty():
+	if trips.is_empty() and guests.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
@@ -454,6 +455,7 @@ func _process(_delta: float) -> void:
 		loads.done()
 	if hands != null:
 		hands.done()
+	_some = not put.is_empty()
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]
