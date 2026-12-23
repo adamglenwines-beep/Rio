@@ -39,7 +39,7 @@
   "straight": "Straight: the edge runs straight from click to click.",
   "curved_button": "Curved", "straight_button": "Straight", "swap": "Straight or curved",
   "inland": "A quay's edge runs along the water: that is too far inland.",
-  "taken": "A quay stands there already. Begin beside it or in front of it; or take it away and draw it anew.",
+  "taken": "A quay stands there already. Begin at one of its ends to go on from it; or take it away and draw it anew.",
   "deep": "The water is too deep there for a quay: %d m at most.",
   "out": "That is too far out: a quay's edge may stand %d m from the land at most.",
   "loops": "The edge runs across itself there.",
