@@ -9,7 +9,7 @@ When something in the game changed, the old way often stayed behind a switch, so
 
 | | Switches | Lines of code that would go |
 |---|---|---|
-| **Can go**: groups A to J | 108 | about 2,600 |
+| **Can go**: groups A to J | 108 | about 2,500 |
 | **Do nothing any more**: group K | 19 | about 40 |
 | **In doubt**: groups L to Q, one question for each group | 56 | about 3,400 if all of them go |
 | **Should stay** | 41 | none |
@@ -24,7 +24,7 @@ When something in the game changed, the old way often stayed behind a switch, so
 | **A** | People, poorest houses and mooring: decided on 23 December | 7 | about 420 | The town's people, mules and carts, its poorest houses and its moored boats as they were before the last run. |
 | **B** | Paving and stalls | 7 | about 380 | Paving and stalls as they were between v1.88 and v1.188. |
 | **C** | Lanes, piazzas and where houses go | 18 | about 80 | Where the planner puts plots and lanes now with where it put them before. The rules themselves stay as they are. |
-| **D** | Boats and harbour | 10 | about 190 | The harbour as it was before v1.181, and the second ship at its first size. |
+| **D** | Boats and harbour | 10 | about 130 | The harbour as it was before v1.181, and the second ship at its first size. |
 | **E** | Cards, top bar and panels | 4 | about 720 | The old house card, the old top bar and the build bar with words. Nothing in the town changes. |
 | **F** | Houses, yards, roofs and piazza stone | 19 | about 330 | Houses, yards, roofs and piazza walls as they were before each change. |
 | **G** | The sea's first looks | 9 | about 220 | The sea of v1.38 to v1.135. |
@@ -107,7 +107,7 @@ You could no longer compare: where the planner puts plots and lanes now with whe
 
 ### D · Boats and harbour
 
-**Remove. 10 switches, about 190 lines (130 of them are checks that only test the old way or compare with it).** Old boat ramps, the old boatyard, boats that sail over land. One of these switches does nothing at all, and one matters only for saves from before v1.199.
+**Remove. 10 switches, about 130 lines (70 of them are checks that only test the old way or compare with it).** Old boat ramps, the old boatyard, boats that sail over land. One of these switches does nothing at all, and one matters only for saves from before v1.199.
 
 You could no longer compare: the harbour as it was before v1.181, and the second ship at its first size.
 
@@ -449,8 +449,9 @@ These change how the work is done, not what you see.
 ## How this list was made
 
 - A script searched the game's code for every start flag, the data files for every on/off line, and the Test tools panel for every button. I then read what each of them does.
-- The search found **490 start flags, 443 on/off lines and 171 buttons**. Of these, 178 flags, 176 lines and 124 buttons belong to the 224 switches above. The other 312 flags, 267 lines and 47 buttons are left out as "not old switches": tests, pictures, views, tools, amounts, and lines that state a fact (such as "this workshop needs a spring").
-- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch was missing.
+- The search found **490 start flags, 443 on/off lines and 171 buttons**. Of these, 180 flags, 176 lines and 124 buttons belong to the 224 switches above. The other 310 flags, 267 lines and 47 buttons are left out as "not old switches": tests, pictures, views, tools, amounts, and lines that state a fact (such as "this workshop needs a spring").
+- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it goes with "Lighting: new" in group L).
+- A second session then searched again by itself and held this page against that. It looked at every place where the game, its scripts and its tests use a switch from groups A to K. It tried several old ways in the game. It also took four switches out of a copy: three rule tests then failed, and this page now names them (`town_bar_test`, `households_test`, `sea_sets_test`).
 
 **Where I am not sure**
 
@@ -498,10 +499,12 @@ Groups A, B and F take away most of the work for nothing.
 |---|---|
 | A | `kit/people/walkers.res` and `godot/tools/bake_walkers.gd` go. One test picture in `main.gd` loads the old figures: give it the new ones. The valley test ground still uses the old mooring's drawing. |
 | B | Checks `--aprontest`, `--backlanetest` and `--blocktest`: keep the half that tests the new way. |
-| C | `fixed_plots_test`, `piazza_open_test`, `reach_test`, `levelling_test`; checks `--pavingtest`, `--facetest`, `--ghosttest`, `--slopetest`; the test picture `--piazzaflat`. |
-| D | `ramp_test`, `dockhouse_test`, `sea_lanes_test`, `cargo_test`, `berths_test`. The checks `--dockhouserules` and `--oldroutetest` go. |
-| E | Check `--housecard`: the half about the old card goes. |
-| F | `origins_test`, check `--piazzatime`, picture check `house_colours.gd`. |
+| C | `fixed_plots_test`, `piazza_open_test`, `reach_test`, `levelling_test`, `households_test`; checks `--pavingtest`, `--facetest`, `--ghosttest`, `--slopetest`; the test picture `--piazzaflat`. |
+| D | `ramp_test`, `dockhouse_test`, `sea_lanes_test`, `cargo_test`, `berths_test`. The check `--oldroutetest` goes. In `--dockhouserules` only the part about a dockhouse from an old save goes. Keep the rest, which tests today's rules: no dockhouse on the shore, boats use the dock's end when there is no dockhouse, raising one, taking one away, and carriers go to the pier it stands on. No rule test covers that last one. |
+| E | `town_bar_test`. Check `--housecard`: the half about the old card goes. |
+| F | `origins_test`, `households_test`, check `--piazzatime`, picture check `house_colours.gd`, and the name `trades soft_on` in the list of `tests/qa/new_game.gd`. |
+| G | `sea_sets_test`: two of its four checks compare with the old sea. The name `Sea: _n_polish` in the list of `tests/qa/new_game.gd`. |
 | H | `dressing_test`. |
 | J | `keeping_test`, `households_test`. |
-| G, I, K | None. |
+| K | The message of the check `--k1test`, and the "about" texts that name the flags. |
+| I | None. |
