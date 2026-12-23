@@ -342,7 +342,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_owed = _owed or _replanned
 	_replanned = _owed
 	if Play.on:
-		Play.fix_plots(_planned, plots.strips)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
+		Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
@@ -12177,7 +12177,7 @@ func _paint(shift: bool) -> void:
 	var n := Play.brush(_usable, _hover, float(Play.cfg.approve.radius), add, func(h: Dictionary) -> int: return owner_town(h.m, true))
 	if n == 0:
 		return
-	Play.fix_plots(_planned, plots.strips)                                  # R1: an approved plot is stored at once
+	Play.fix_plots(_planned, plots.strips)                    # R1: an approved plot is stored at once
 	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
 	if add and Play.waiting > 0 and not _paint_dragging:
@@ -16677,6 +16677,7 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 			continue
 		map[i] = fresh.size()
 		fresh.append(h.duplicate(true))
+		fresh[-1]["was_at"] = i
 	for i in plots.houses.size():
 		var h: Dictionary = plots.houses[i]
 		if str(h.get("kind", "")) == "annex" and map.has(int(h.get("owner", -1))):
@@ -16688,11 +16689,14 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	zd_ms["t_water"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
 	var dry := fresh.filter(func(h): return str(h.get("kind", "")) != "annex").size() - watered.filter(func(h): return str(h.get("kind", "")) != "annex").size()
 	var pid_of := {}
+	var stay := {}                                             # places in the plan of the houses that are left
 	var n := 0
 	for i in watered.size():
 		var h: Dictionary = watered[i]
 		if str(h.get("kind", "")) == "annex":
 			continue
+		stay[int(h.was_at)] = true
+		h.erase("was_at")
 		var pid := PlotDraw.new_pid(zid)
 		h["pid"] = pid
 		h["zone"] = zid
@@ -16713,8 +16717,12 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	for w in plots.strips:                                    # the paving between two of its houses
 		var q: Array = w
 		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
-		if Geometry2D.is_point_in_polygon(c, z.poly) and not (z.wedges as Array).has(q) and not plots._strips_put.has(q):   # (A7: not the ones that belong to a stored plot)
-			z.wedges.append(q)
+		if not Geometry2D.is_point_in_polygon(c, z.poly) or (z.wedges as Array).has(q) or plots._strips_put.has(q):   # (A7: not the ones that belong to a stored plot)
+			continue
+		if stay.size() < map.size() or n == 0:                     # A8 (v1.345): no paving beside a house that did not stay (too far from water)
+			if not Plots.strip_by(q, plots.houses).any(func(k): return stay.has(k) or z.houses.has(str(plots.houses[k].get("pid", "")))):
+				continue
+		z.wedges.append(q)
 	plots.houses = town_houses
 	plots.yard_rows = town_rows
 	z.erase("planning")
@@ -17175,15 +17183,23 @@ func zd_approve_one(pid: String) -> String:
 
 
 ## D3: take planned houses away (the bin). The ground is free again, as if no plot had been there.
-func zd_bin(pids: Array) -> void:
-	if pids.is_empty():
+## `empty_too`: shapes in which no house fits go as well (A8, v1.345; before, only Ctrl+Z took one away).
+func zd_bin(pids: Array, empty_too := false) -> void:
+	var gone := {}                                             # the shapes that go when no house is left in them
+	if empty_too:
+		for zid in PlotDraw.zones:
+			if (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+				gone[int(zid)] = true
+	if pids.is_empty() and gone.is_empty():
 		return
+	var shapes := gone.size()
 	PlotDraw.snapshot()
 	var all_n := _zd_list(-1).size()
 	for pid in pids:
 		var zid := PlotDraw.zone_of(str(pid))
 		if not PlotDraw.zones.has(zid):
 			continue
+		gone[zid] = true
 		var z: Dictionary = PlotDraw.zones[zid]
 		if z.houses.has(str(pid)):
 			Play.unpave(z.houses[str(pid)])                       # A7: also the paving that an approved neighbour keeps
@@ -17191,47 +17207,37 @@ func zd_bin(pids: Array) -> void:
 		if pids.size() < all_n:
 			z.locked = true                                       # one taken away on its own: the rest of its zone is fixed as it stands
 	for zid in PlotDraw.zones.keys():
-		if (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+		if gone.has(int(zid)) and (PlotDraw.zones[zid].houses as Dictionary).is_empty():
 			PlotDraw.zones.erase(zid)
 			if PlotDraw.picked == int(zid):
 				PlotDraw.picked = -1
 	_route_obs = null
 	replan_plots()
-	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()))
+	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()) if not pids.is_empty() else PlotDraw.say("deleted_shape" if shapes == 1 else "deleted_shapes"))
 	_zd_changed()
 
 
 func zd_bin_all() -> void:
-	zd_bin(_zd_list(-1).map(func(h): return str(h.pid)))
+	zd_bin(_zd_list(-1).map(func(h): return str(h.pid)), true)
 
 
 func zd_bin_one(pid: String) -> void:
 	zd_bin([pid])
 
 
-## D3: the zone's houses in runs along their fronts (a run: houses sharing walls, in order). Longest first.
+## D3: the zone's houses in runs along their fronts (a run: houses of one lane or piazza that share walls, in order). Longest first.
 func _zd_runs(zid: int) -> Array:
-	var hs := _zd_list(zid)
-	hs.sort_custom(func(a, b):
-		var ka := "%d|%.0f" % [int(a.get("path", -1)), float(a.get("side", 0.0))]
-		var kb := "%d|%.0f" % [int(b.get("path", -1)), float(b.get("side", 0.0))]
-		if ka != kb:
-			return ka < kb
-		return float(a.get("s0", 0.0)) < float(b.get("s0", 0.0)))
+	var by := {}                                               # lane (-1 = none) -> its houses
+	for h in _zd_list(zid):
+		if str(h.get("kind", "")) != "wedge" and (h.poly as Array).size() == 4:
+			var p := int(h.get("path", -1))
+			if not by.has(p):
+				by[p] = []
+			by[p].append(h)
 	var runs := []
-	var run := []
-	for h in hs:
-		if str(h.get("kind", "")) == "wedge":
-			continue
-		if not run.is_empty() and PlotEdit.side_by_side(run[-1].poly, h.poly) and int(run[-1].get("path", -1)) == int(h.get("path", -1)):
-			run.append(h)
-		else:
-			if not run.is_empty():
-				runs.append(run)
-			run = [h]
-	if not run.is_empty():
-		runs.append(run)
-	runs.sort_custom(func(a, b): return a.size() > b.size())
+	for p in by:
+		runs.append_array(PlotEdit.rows(by[p]))                   # (A8: from wall to wall)
+	runs.sort_custom(func(a, b): return a.size() > b.size() or (a.size() == b.size() and str(a[0].pid) < str(b[0].pid)))
 	return runs
 
 

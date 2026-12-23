@@ -35,8 +35,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 9: _story_9, 10: _story_10}
-	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages"}
 	var want := QA.arg("stories")
 	after = loading                                            # a story loaded a game, and this script was started again: on from there
 	loading = {}
@@ -497,6 +497,89 @@ func _story_5() -> void:
 	_all_clear(f.plots.houses.filter(func(h): return h.kind != "annex"), "built: ")
 	if say:
 		print("  %d approved, %d after Ctrl+Y, %d built" % [n, again, f.plots.houses.filter(func(h): return h.kind != "annex").size()])
+
+
+## Three lanes that cross on open ground, and a shape over them: no two houses, and no house and added piece, on one spot. (Found among 1,500
+## made-up layouts: a leftover of 113 m2 in which two houses stood already became a house as well.)
+func _story_6() -> void:
+	place = Vector2(23, -120)
+	place_dist = 85.0
+	shot_days = 0
+	await _town([[Vector2(-13.6, -129.4), Vector2(58.4, -130.6)], [Vector2(-13.3, -109.5), Vector2(58.7, -112.4)], [Vector2(19.8, -156), Vector2(21, -84)]], false)
+	await _draw([Vector2(47.2, -125.5), Vector2(36.8, -103.3), Vector2(7.6, -100.6), Vector2(-2.4, -118.6), Vector2(13.6, -144), Vector2(32.7, -143.7)], 85.0)
+	var all := []
+	for h in _planned():
+		all.append(h)
+		all.append_array(h.annexes)
+	check(_planned().size() >= 8, "only %d houses" % _planned().size())
+	_all_clear(all, "")
+	if shots != "":
+		await _plan_shot("story-6-plan")
+	if say:
+		print("  %d houses and %d added pieces" % [_planned().size(), all.size() - _planned().size()])
+
+
+## A shape on ground too far from water: no house fits. It stays, so that it can be pulled to better ground; it lays no paving; the bin takes it
+## away, also after a save and a load; and then the ground is free to draw on again.
+func _story_7() -> void:
+	place = Vector2(76, 28)
+	shot_days = 0
+	var shape := [Vector2(90, 23), Vector2(76, 20), Vector2(62, 18), Vector2(56, 30), Vector2(64, 42), Vector2(80, 46), Vector2(89, 43)]
+	if after.is_empty():
+		await _town([SHORE, [Vector2(92, 12), Vector2(92, 30), Vector2(90, 46), Vector2(80, 58)], [Vector2(92, 28), Vector2(80, 26), Vector2(68, 24), Vector2(59, 22)]])
+		await _draw(shape, 80.0)
+		var n: int = PlotDraw.zones.size()
+		check(n > 0 and _planned().is_empty() and "No houses fit here" in str(f.note), "%d shapes, %d houses, and the game says '%s'" % [n, _planned().size(), f.note])
+		check(_strips().is_empty(), "%d strips of paving, and no house" % _strips().size())
+		if shots != "":
+			await _plan_shot("story-7-plan")
+		await _round("Zone_bin_all")
+		check(PlotDraw.zones.is_empty(), "the bin left the shape")
+		if PlotDraw.zones.is_empty():
+			await _ctrl(KEY_Z)
+			check(PlotDraw.zones.size() == n and _strips().is_empty(), "Ctrl+Z gives %d shapes and %d strips of paving" % [PlotDraw.zones.size(), _strips().size()])
+		f.save_game("story-7")
+		loading = {"slot": "story-7"}
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path("story-7")))
+	await _tool("zone")
+	await m._in_look(place, 80.0)
+	await m._in_click(m._in_at(Vector2(72, 33)))
+	check(PlotDraw.picked >= 0, "a click does not pick the shape after a load")
+	await _round("Zone_bin_all")
+	check(PlotDraw.zones.is_empty(), "the bin left the shape after a load")
+	check(not (await _draw(shape, 80.0)).is_empty(), "its ground cannot be drawn on again (%s)" % f.note)
+
+
+## A row round the outside of a strong bend: plus gives one house more, minus one fewer, as often as they are pressed, and nothing overlaps.
+func _story_8() -> void:
+	place = Vector2(72, -36)
+	place_dist = 70.0
+	var c := Vector2(80, -34)                                   # the middle of the bend; the row stands on the far side of the lane
+	await _town([SHORE, [Vector2(94, -44), Vector2(80, -44), Vector2(75, -43), Vector2(71, -39), Vector2(70, -34), Vector2(71, -29), Vector2(75, -25), Vector2(80, -24)]])
+	var side := 1.0 if _beside(1, 30, 1.0, 5.0).distance_to(c) > _beside(1, 30, -1.0, 5.0).distance_to(c) else -1.0
+	var shape := []
+	for a in [12, 20, 28, 37, 45]:                              # (points along the lane, so that the shape follows its bend)
+		shape.append(_beside(1, a, side, 0.1))
+	for a in [45, 40, 34, 28, 23, 18, 12]:
+		shape.append(_beside(1, a, side, 11.0))
+	await _draw(shape, 95.0)
+	var n := _planned().size()
+	var turned := 0.0
+	for g in _planned():
+		for h in _planned():
+			turned = maxf(turned, absf(angle_difference(g.back.angle(), h.back.angle())))
+	check(n >= 5 and turned > deg_to_rad(95.0), "%d houses, turned %d degrees: not the bend this is about" % [n, rad_to_deg(turned)])
+	for step in [["Zone_plus", 1], ["Zone_minus", 0], ["Zone_minus", -1], ["Zone_plus", 0], ["Zone_plus", 1]]:
+		await _round(step[0])
+		if _planned().size() != n + int(step[1]):
+			fails.append("%s: %d houses, not %d (%s)" % [step[0], _planned().size(), n + int(step[1]), f.zd_more_why(1 if step[0] == "Zone_plus" else -1)])
+			break
+		_all_clear(_planned(), "%s, %d houses: " % [step[0], _planned().size()])
+	if shots != "":
+		await _plan_shot("story-8-plan")
+	if say:
+		print("  %d houses, turned %d degrees" % [n, rad_to_deg(turned)])
 
 
 ## Houses with added pieces and paving are approved; a lane is drawn elsewhere, days go by, the town is saved and loaded: every piece and every

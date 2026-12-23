@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.345 · Three plot faults mended
+**Three faults mended (A8).**
+
+- **Two houses on one spot.** Where a house stood free in the middle of a block, the planner forgot it was there when it filled the ground
+  round it, and planned a second house on top of the first. In the test shape two pairs of houses shared 28 and 25 m² of ground. Now none do.
+- **Plus and minus on a row that turns a corner.** The game put the houses of a row in order along the front of the first one. Once a row had
+  turned a quarter circle that order was wrong, and plus did nothing or left houses out. Now a row is followed from wall to wall.
+- **The bin on a shape with no houses.** A shape on ground where no house can stand could not be binned. The big bin now takes such shapes
+  too, and a small bin takes its own shape when its last house goes.
+
+**Tests:** stories 6, 7 and 8 (real clicks). All three fail on v1.339 and pass now. The 216 made-up layouts give the same number of houses as
+v1.343 (3,450), so nothing else changed. Picture: `docs/progress/plots-checks-cliffs/a8-three-faults.jpg`.
+
 ## v1.344 · Added pieces and paving stay
 **What was wrong (A7).** The planner closes odd corners in two ways: a small piece added to a house, and a strip of paving between two houses.
 Both were in the plan you approved and gone at the next redraw, because approving a drawn shape stored only the houses. In the test town all

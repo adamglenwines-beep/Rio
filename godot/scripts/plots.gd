@@ -2063,9 +2063,7 @@ func _pocket_pieces(outline: PackedVector2Array, first_new: int) -> void:
 	for cut in cutters:
 		var next := []
 		for p in pieces:
-			for r in Geometry2D.clip_polygons(p, cut):
-				if not Geometry2D.is_polygon_clockwise(r):
-					next.append(r)
+			next.append_array(_without(p, cut))
 		pieces = next
 		if pieces.is_empty():
 			return
@@ -2083,6 +2081,39 @@ func _pocket_pieces(outline: PackedVector2Array, first_new: int) -> void:
 				parts.append(Array(part))
 		for part in parts:
 			_pocket_part(_simplify(part, 0.2, 5, 1.2), first_new)
+
+
+## A piece of ground with an outline taken out of it: the pieces left. A8 (v1.345): what stands free in the middle would leave a hole, and an
+## outline cannot have one, so the ground is cut in two through it first. (Before, the hole was forgotten: a second house was planned on top of
+## the one standing there.)
+static func _without(ground: PackedVector2Array, cut: PackedVector2Array) -> Array:
+	var out := []
+	var hole := false
+	for r in Geometry2D.clip_polygons(ground, cut):
+		if Geometry2D.is_polygon_clockwise(r):
+			hole = true
+		else:
+			out.append(r)
+	if not hole:
+		return out
+	var c := Vector2.ZERO
+	var along := Vector2.ZERO                                  # its longest side
+	for i in cut.size():
+		c += cut[i] / float(cut.size())
+		var e := cut[(i + 1) % cut.size()] - cut[i]
+		if e.length() > along.length():
+			along = e
+	var far := 0.0
+	for q in ground:
+		far = maxf(far, c.distance_to(q) + 1.0)
+	along = along.normalized() * far
+	out = []
+	for side in [Vector2(-along.y, along.x), Vector2(along.y, -along.x)]:
+		for half in Geometry2D.intersect_polygons(ground, PackedVector2Array([c - along, c + along, c + along + side, c - along + side])):
+			for r in Geometry2D.clip_polygons(half, cut):
+				if not Geometry2D.is_polygon_clockwise(r):
+					out.append(r)
+	return out
 
 
 func _pocket_part(poly: Array, first_new: int) -> void:

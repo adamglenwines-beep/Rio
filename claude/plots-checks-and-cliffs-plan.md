@@ -126,7 +126,7 @@ words in chunk D1.
     shape takes its paving with it.
   - *Done when* story 9 passes, before and after a save and a load.
 
-- [ ] **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
+- [x] v1.345 **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
   - Two houses on one spot. A shape where no house fits cannot be binned, and leaves paving behind. Plus and minus stop working on a
     strong bend.
   - Work out what plus and minus would do only when he points at them, so that a loop costs nothing at the tick.

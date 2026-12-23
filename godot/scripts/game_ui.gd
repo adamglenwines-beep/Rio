@@ -1880,11 +1880,14 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 	_zone_group["Zone_hammer_all"] = [ham, Vector2(-30, 0)]
 	for g in [["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
 		var step := int(g[2])
-		var why: String = field.zd_more_why(step)
-		var b := _round(str(g[0]), str(g[1]), 44, dark, PlotDraw.say(str(g[4])) + ("" if why == "" else " (" + why + ")"), func():
+		var tip := PlotDraw.say(str(g[4]))
+		var b := _round(str(g[0]), str(g[1]), 44, dark, tip, func():
 			field.zd_more(step)
 			update())
-		b.disabled = why != ""
+		b.mouse_entered.connect(func():                            # A8 (v1.345): whether it can be done is worked out when pointed at, not at every tick
+			var why: String = field.zd_more_why(step)
+			b.disabled = why != ""
+			b.tooltip_text = tip + ("" if why == "" else " (" + why + ")"), CONNECT_ONE_SHOT)
 		_zone_group[str(g[0])] = [b, g[3]]
 	for h in field._zd_list(-1):
 		var pid := str(h.pid)
