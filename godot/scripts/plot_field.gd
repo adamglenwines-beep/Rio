@@ -793,12 +793,18 @@ func pad_stairs(s: Dictionary) -> Array:
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
+	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var q := ep + eo * (margin + 1.0)
 		if Levelling.wants_steps(y - quays().land_y(q)):
-			tops.append([ep + eo * margin, eo])
+			var top := ep + eo * margin
+			for i in edge.size():                                  # G1: right at the paving's edge: the first step stood up to a metre out from it, with a gap to drop into
+				var x = Geometry2D.segment_intersects_segment(ep - eo * 1.5, top + eo * 0.5, edge[i], edge[(i + 1) % edge.size()])
+				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
+					top = x
+			tops.append([top, eo])
 	if tops.is_empty():
 		var worst := -1
 		var least := 0.0
