@@ -11,7 +11,9 @@ started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 on
 Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; details per version in `godot/README.md`.
 - **Rollback point: `4469e29`** on `godot-v1` (the plan itself). The last game code before the run is `10d8d9c`, v1.339, which is also
   where `main` stood. To go back to the game as it was: put the files of `10d8d9c` back as a new version.
-- Where it is: starting A1. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- 23 Dec, during the run: Adam added six points on v1.339 ("add to end of run"). They are Part G of the plan.
+- **A1, v1.340:** Ctrl+Z keeps homes with families. Stories 3, 4, 5 and 10 now play in the game (`tools/run/stories.sh`) and pass.
+- Where it is: A2 next. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

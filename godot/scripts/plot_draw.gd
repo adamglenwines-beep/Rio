@@ -367,51 +367,175 @@ static func zone_at(q: Vector2) -> int:
 
 
 ## ---- changes (each keeps an undo step first)
+##
+## A1 (v1.340): a step keeps the zones as they were, and for an approval the ids of the houses it approved. It used to keep the
+## game's whole list of approved houses and put that back, so Ctrl+Z took away every home that had come since, families and all, and
+## cottages nobody had drawn. Now:
+##  - undo takes back only the step's own houses, and only those nobody lives in: they are planned again;
+##  - a house comes back, by undo or by redo, only where its ground is still free.
 
-static func _state(with_play: bool) -> Dictionary:
-	var s := {"zones": zones.duplicate(true), "next": next, "drawing": drawing.duplicate(true), "picked": picked}
-	if with_play:
-		s["play"] = {"approved": Play.approved.duplicate(), "approved_town": Play.approved_town.duplicate(), "fixed": Play.fixed.duplicate(true)}
-	return s
+static var last := {"took": 0, "stay": 0, "gone": 0}   # what the last undo or redo did: houses taken back or approved again, homes that stayed because a family lives there, houses whose ground is taken now
 
 
-static func _put(s: Dictionary) -> void:
+static func _state() -> Dictionary:
+	return {"zones": zones.duplicate(true), "next": next, "drawing": drawing.duplicate(true), "picked": picked, "stored": Play.fixed.keys()}
+
+
+## Put a step's zones back. `free` (plot, known ids -> bool): is this house's ground still free? A house planned now as well was never away.
+static func _put(s: Dictionary, free: Callable) -> void:
+	var here := {}
+	for h in all_houses():
+		here[str(h.pid)] = h.poly
 	zones = s.zones
-	next = int(s.next)
+	next = maxi(next, int(s.next))                            # a number once given is never given again: a home that stayed may carry it
 	drawing = s.drawing
 	picked = int(s.picked)
-	if s.has("play"):
-		Play.approved = s.play.approved
-		Play.approved_town = s.play.approved_town
-		Play.fixed = s.play.fixed
+	var knew := _known(s)
+	for zid in zones:
+		if not free.is_valid():
+			break
+		var z: Dictionary = zones[zid]
+		for pid in (z.houses as Dictionary).keys():
+			var h: Dictionary = z.houses[pid]
+			if Play.fixed.has(pid) or (here.has(pid) and here[pid] == h.poly):
+				continue
+			if bool(free.call(h, knew)):
+				_drop_pieces(h, free, knew)
+			else:
+				drop_house(z, str(pid))
+				last.gone += 1
+		z.wedges = (z.wedges as Array).filter(func(w): return bool(free.call(strip(w), knew)))
+	if picked >= 0 and not zones.has(picked):
+		picked = -1
 	version += 1
 
 
-## Keep an undo step (with_play: the step approves houses, so the approvals are kept too).
-static func snapshot(with_play := false) -> void:
+## The houses that stood or were planned when a step was kept: a house planned beside them then may stand beside them now.
+static func _known(s: Dictionary) -> Dictionary:
+	var out := {}
+	for pid in s.get("stored", []):
+		out[str(pid)] = true
+	for zid in s.zones:
+		for pid in s.zones[zid].houses:
+			out[str(pid)] = true
+	return out
+
+
+## The pieces added to a house go one by one, where something else has their ground now.
+static func _drop_pieces(h: Dictionary, free: Callable, knew: Dictionary) -> void:
+	if h.has("annexes"):
+		h.annexes = (h.annexes as Array).filter(func(x): return bool(free.call(x, knew)))
+
+
+## A strip of paving as a shape to ask about: its outline, middle and reach.
+static func strip(w: Array) -> Dictionary:
+	var c := Vector2.ZERO
+	for q in w:
+		c += q
+	c /= float(maxi(1, w.size()))
+	var r := 0.0
+	for q in w:
+		r = maxf(r, c.distance_to(q))
+	return {"poly": w, "c": c, "r": r}
+
+
+## Take one planned house out of its zone, with the paving that lies against it.
+static func drop_house(z: Dictionary, pid: String) -> void:
+	var h: Dictionary = z.houses.get(pid, {})
+	z.houses.erase(pid)
+	z["had"] = true
+	if not h.is_empty():
+		z.wedges = (z.wedges as Array).filter(func(w): return not wedge_by(w, h))
+
+
+## Does a strip of paving lie against this house?
+static func wedge_by(w: Array, h: Dictionary) -> bool:
+	for q in w:
+		for c in h.poly:
+			if (q as Vector2).distance_to(c) < 0.05:
+				return true
+	return false
+
+
+## Keep an undo step. `approves`: the ids of the houses this step approves.
+static func snapshot(approves := []) -> void:
 	ready()
-	undo.append(_state(with_play))
+	var s := _state()
+	if not approves.is_empty():
+		s["approves"] = approves.duplicate()
+	undo.append(s)
 	redo = []
 	while undo.size() > int(cfg.undo_max):
 		undo.pop_front()
 
 
-static func undo_step() -> bool:
+static func undo_step(free := Callable()) -> bool:
 	if undo.is_empty():
 		return false
+	last = {"took": 0, "stay": 0, "gone": 0}
 	var s: Dictionary = undo.pop_back()
-	redo.append(_state(s.has("play")))
-	_put(s)
+	var now := _state()
+	if s.has("approves"):
+		now["approves"] = s.approves
+		now["again"] = _take_back(s.approves)
+	redo.append(now)
+	_put(s, free)
 	return true
 
 
-static func redo_step() -> bool:
+static func redo_step(free := Callable()) -> bool:
 	if redo.is_empty():
 		return false
+	last = {"took": 0, "stay": 0, "gone": 0}
 	var s: Dictionary = redo.pop_back()
-	undo.append(_state(s.has("play")))
-	_put(s)
+	var now := _state()
+	if s.has("approves"):
+		now["approves"] = s.approves
+	undo.append(now)
+	_put(s, free)
+	var knew := _known(s)
+	for pid in s.get("again", {}):                            # an approval done again: the houses undo took back, where nothing stands now
+		if Play.fixed.has(pid):
+			continue
+		var a: Dictionary = s.again[pid]
+		if free.is_valid() and not bool(free.call(a.plot, knew)):
+			last.gone += 1
+			continue
+		if free.is_valid():
+			_drop_pieces(a.plot, free, knew)
+		Play.fixed[pid] = (a.plot as Dictionary).duplicate(true)
+		Play.approved.append(a.plot.c)
+		Play.approved_town.append(int(a.town))
+		last.took += 1
 	return true
+
+
+## Undo of an approval: its houses with no family in them are planned again. Returns {id: {"plot", "town"}} for redo.
+static func _take_back(pids: Array) -> Dictionary:
+	var out := {}
+	for pid in pids:
+		if not Play.fixed.has(pid):
+			continue                                              # gone some other way since (something was built on it)
+		if int(Play.homes.get(pid, 0)) > 0:
+			last.stay += 1
+			continue
+		var h: Dictionary = (Play.fixed[pid] as Dictionary).duplicate(true)
+		out[pid] = {"plot": h.duplicate(true), "town": Play.plot_town(h)}
+		Play.unapprove(h)
+		last.took += 1
+	return out
+
+
+## What to say after an undo (or a redo): what was done, which homes stayed and why, and which houses could not come back.
+static func told(redone := false) -> String:
+	var t := say("redone" if redone else "undone")
+	if not redone and int(last.stay) > 0 and int(last.took) == 0:
+		t = say("undone_none")
+	if int(last.stay) > 0:
+		t += " " + (say("stay_one") if int(last.stay) == 1 else say("stay_many") % int(last.stay))
+	if int(last.gone) > 0:
+		t += " " + (say("gone_one") if int(last.gone) == 1 else say("gone_many") % int(last.gone))
+	return t
 
 
 ## A new zone from a piece of a cut shape. Returns its id.
@@ -428,6 +552,8 @@ static func add_zone(pts: Array, piece: Dictionary, town: int) -> int:
 static func new_pid(zid: int) -> String:
 	var z: Dictionary = zones[zid]
 	z.n = int(z.get("n", 0)) + 1
+	while Play.fixed.has("zone:%d:%d" % [zid, int(z.n)]):     # A1: undo put an older count back, and a home that stayed has this number
+		z.n = int(z.n) + 1
 	return "zone:%d:%d" % [zid, int(z.n)]
 
 

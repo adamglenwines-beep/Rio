@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.340 · Ctrl+Z keeps homes with families
+Plots, checks and cliffs run, A1. In the Plots tool:
+- **Ctrl+Z never takes a home with a family in it**, and never a cottage that came up by a cistern. It takes back only the houses that very step approved, and
+  only the empty ones: they are planned again. It used to put the whole list of approved houses back as it was, so everything that came since went.
+- **A house comes back, with Ctrl+Z or Ctrl+Y, only where its ground is still free:** no lane, piazza, building (one still going up counts) or other house
+  on it. An added piece or a strip of paving whose ground is taken goes on its own; the house stays.
+- The game says what happened: "Undone. 2 homes have families, so they stay.", "1 house does not come back: something else has its ground now."
+- A new shape never gets the number of an old one whose homes stayed.
+- `plot_draw.gd` (`undo_step`, `redo_step`, `told`), `plot_field.gd` (`zd_ground_free`), words in `data/plot_draw.json`.
+- **Checked:** new rule test `tests/plot_draw_test.gd` (32 checks), and stories 3, 4, 5 and 10 of the drawn plots review played in the game with real clicks
+  (`bash tools/run/stories.sh 3,4,5,10`): all four fail on v1.339 and pass now. Picture: `docs/progress/plots-checks-cliffs/a1-undo-keeps-homes.jpg`.
+
 ## v1.339 · Carts show their load
 - **What a cart carries is seen in it**, and roughly how much: empty, small (up to a third of a full cart), medium (up to two thirds) or full. 23 goods, each
   with a look of its own: barrels for wine, jars for oil, tubs for salt, open sacks of grain, and so on. It goes out loaded, is emptied half way through its stop

@@ -16314,20 +16314,22 @@ func zd_snap_toggle() -> void:
 
 
 func zd_undo() -> bool:
-	if not PlotDraw.undo_step():
+	if not PlotDraw.undo_step(zd_ground_free):
 		_zd_say(PlotDraw.say("nothing_undo"))
 		return false
 	_zd_after_undo()
-	_zd_say(PlotDraw.say("undone"))
+	_zd_say(PlotDraw.told())
 	return true
 
 
 func zd_redo() -> bool:
-	if not PlotDraw.redo_step():
+	if not PlotDraw.redo_step(zd_ground_free):
 		_zd_say(PlotDraw.say("nothing_redo"))
 		return false
 	_zd_after_undo()
-	_zd_say(PlotDraw.say("redone"))
+	if int(PlotDraw.last.took) > 0 and Play.waiting > 0:      # houses approved again while families wait: they may move in, as after the hammer
+		refresh(false)
+	_zd_say(PlotDraw.told(true))
 	return true
 
 
@@ -16335,6 +16337,27 @@ func _zd_after_undo() -> void:
 	_route_obs = null
 	replan_plots()
 	_zd_changed()
+
+
+## A1 (v1.340): is the ground of a house (a piece, a strip of paving) that undo or redo would bring back still free: no lane, piazza, building
+## or other house on it? A building still going up counts, and houses keep the same distance from it as when they are planned (_keep_clear).
+## `knew`: ids of the houses that stood or were planned when that step was made. They shared walls with it then, so they may now.
+func zd_ground_free(h: Dictionary, knew: Dictionary) -> bool:
+	var others := []
+	for store in [Play.fixed, PlotEdit.hand]:
+		for id in store:
+			if knew.has(str(id)) or str(id) == str(h.get("pid", "")):
+				continue
+			var o: Dictionary = store[id]
+			if (o.c as Vector2).distance_to(h.c) < float(o.r) + float(h.r) + 12.0:
+				others.append(o.poly)
+				for x in o.get("annexes", []):
+					others.append(x.poly)
+	var taken := plots.keep_out.duplicate()
+	for s in services:
+		if (s.at as Vector2).distance_to(h.c) < 80.0:            # (the largest building's half and more; a quay's outline is long)
+			taken.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	return PlotEdit.clash_why(h.poly, plots.lane_dist, plots.half_w, taken, others, true) == ""
 
 
 func _zd_say(t: String) -> void:
@@ -17055,7 +17078,7 @@ func zd_approve(list: Array) -> String:
 		else:
 			skipped += 1
 	if not todo.is_empty():
-		PlotDraw.snapshot(true)
+		PlotDraw.snapshot(todo.map(func(h): return str(h.pid)))
 		for h in todo:
 			Play.approved.append(h.c)
 			Play.approved_town.append(owner_town(h.m, true))
@@ -17106,11 +17129,7 @@ func zd_bin(pids: Array) -> void:
 		if not PlotDraw.zones.has(zid):
 			continue
 		var z: Dictionary = PlotDraw.zones[zid]
-		var h: Dictionary = z.houses.get(pid, {})
-		z.houses.erase(pid)
-		if not h.is_empty():
-			z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
-		z["had"] = true
+		PlotDraw.drop_house(z, str(pid))
 		if pids.size() < all_n:
 			z.locked = true                                       # one taken away on its own: the rest of its zone is fixed as it stands
 	for zid in PlotDraw.zones.keys():
@@ -17122,15 +17141,6 @@ func zd_bin(pids: Array) -> void:
 	replan_plots()
 	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()))
 	_zd_changed()
-
-
-## Does a strip of paving lie against this house?
-func _zd_wedge_by(w: Array, h: Dictionary) -> bool:
-	for q in w:
-		for c in h.poly:
-			if (q as Vector2).distance_to(c) < 0.05:
-				return true
-	return false
 
 
 func zd_bin_all() -> void:
@@ -17205,7 +17215,7 @@ func zd_more(step: int) -> String:
 	var order: Array = r.order
 	for h in order:
 		z.houses.erase(str(h.pid))
-		z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
+		z.wedges = (z.wedges as Array).filter(func(w): return not PlotDraw.wedge_by(w, h))
 	var polys: Array = r.polys
 	for k in polys.size():
 		var from := clampi(int(floor((float(k) + 0.5) * float(order.size()) / float(polys.size()))), 0, order.size() - 1)

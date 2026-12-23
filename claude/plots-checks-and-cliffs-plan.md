@@ -81,7 +81,7 @@ words in chunk D1.
 
 ## Part A: faults
 
-- [ ] **A1 · Ctrl+Z keeps homes with families in them** (drawn plots fault 1; the worst fault found)
+- [x] v1.340 **A1 · Ctrl+Z keeps homes with families in them** (drawn plots fault 1; the worst fault found)
   - Ctrl+Z and the Undo button in the Plots tool put back the whole list of approved houses as it was, whatever has happened since. In
     tests that took away 6 homes with their families, and 5 cottages round a cistern that he never drew.
   - A home with a family always stays, cottages included. Houses nobody lives in go back to planned, as now.
