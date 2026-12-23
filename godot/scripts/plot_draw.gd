@@ -192,21 +192,55 @@ static func _at_s(pts: PackedVector2Array, s: float) -> Vector2:
 	return pts[i].lerp(pts[(i + 1) % n], s - floor(s))
 
 
-## The way from point a to point b: along the edge when both are snapped to the same one (and that way is not
+## v1.347 (C1): where on an edge a point lies (its place along it, as snap gives it), or -1 when it does not lie on it. The front corner of
+## a house lies on the edge of its lane; a point beside it is caught by the house, not by the lane. So a shape that carried on a row from its last house
+## went straight to the next point on the lane, and where the lane bent away from that line no house could reach it: "No houses fit here".
+static func _s_on(g: Dictionary, p: Vector2) -> float:
+	var near := float(cfg.same_edge_m)
+	var bb: Rect2 = g.get("bb", Rect2())
+	if bb.size != Vector2.ZERO and not bb.grow(near).has_point(p):
+		return -1.0
+	var pts: PackedVector2Array = g.r
+	var n := pts.size()
+	var best := -1.0
+	for i in (n if bool(g.closed) else n - 1):
+		var a := pts[i]
+		var b := pts[(i + 1) % n]
+		var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+		if q.distance_to(p) < near:
+			near = q.distance_to(p)
+			best = float(i) + a.distance_to(q) / maxf(a.distance_to(b), 1e-6)
+	return best
+
+
+## The way from point a to point b: along the edge when both lie on the same one (and that way is not
 ## much longer than the straight line), else straight.
 static func link(a: Dictionary, b: Dictionary, rings: Array) -> PackedVector2Array:
 	ready()
 	var straight := PackedVector2Array([a.p, b.p])
-	if str(a.ring) == "" or str(a.ring) != str(b.ring):
+	if str(a.ring) == "" or str(b.ring) == "":
 		return straight
-	var g := _ring(rings, str(a.ring))
+	var g := {}
+	var sa := float(a.s)
+	var sb := float(b.s)
+	if str(a.ring) == str(b.ring):
+		g = _ring(rings, str(a.ring))
+	else:                                                     # v1.347 (C1): caught by two different things, or by two houses: is there one edge they both lie on?
+		for r in rings:
+			if str(r.kind) == "house":
+				continue
+			var on_a := _s_on(r, a.p)
+			var on_b := _s_on(r, b.p) if on_a >= 0.0 else -1.0
+			if on_b >= 0.0:
+				g = r
+				sa = on_a
+				sb = on_b
+				break
 	if g.is_empty():
 		return straight
 	var pts: PackedVector2Array = g.r
 	var n := pts.size()
 	var ways := []
-	var sa := float(a.s)
-	var sb := float(b.s)
 	var closed: bool = g.closed
 	if closed or sb >= sa:
 		ways.append(_walk(pts, sa, sb, closed, a.p, b.p))

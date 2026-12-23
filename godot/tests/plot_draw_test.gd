@@ -161,6 +161,27 @@ func _init() -> void:
 		return true)
 	ok(D.zones.is_empty() or seen.has(ids[0]), "the houses that stood then are known")
 
+	# v1.347 (C1): a shape that carries on a row from the front corner of its last house follows the lane round the bend, as one drawn from the lane does
+	var bend := PackedVector2Array()                          # the edge of a lane round a quarter of a circle, 20 m from its middle
+	for k in 19:
+		bend.append(Vector2.from_angle(deg_to_rad(5.0 * k)) * 20.0)
+	var first := PackedVector2Array([bend[2], bend[0], Vector2(28, 0), bend[2] * 1.4])   # a house at each end of it, with its front on that edge
+	var last := PackedVector2Array([bend[16], bend[18], Vector2(0, 28), bend[16] * 1.4])
+	var edges := [{"r": first, "closed": true, "id": "h0", "kind": "house", "bb": D._bb(first)}, {"r": last, "closed": true, "id": "h1", "kind": "house", "bb": D._bb(last)},
+		{"r": bend, "closed": false, "id": "l0+", "kind": "lane", "bb": D._bb(bend)}]
+	var from_house := {"p": first[0], "ring": "h0", "s": 0.0}
+	var from_lane := {"p": bend[2], "ring": "l0+", "s": 2.0}
+	var to_lane := {"p": bend[10], "ring": "l0+", "s": 10.0}
+	var to_house := {"p": last[0], "ring": "h1", "s": 0.0}
+	ok(D.link(from_lane, to_lane, edges).size() == 9, "from the lane to the lane: along its edge")
+	ok(D.link(from_house, to_lane, edges) == D.link(from_lane, to_lane, edges), "from a house's front corner to the lane: the same way (%d points)" % D.link(from_house, to_lane, edges).size())
+	var home := D.link(to_lane, from_house, edges)
+	home.reverse()
+	ok(home == D.link(from_lane, to_lane, edges), "and the other way round")
+	ok(D.link(from_house, to_house, edges).size() == 15, "from one house's front corner to another's: along the edge between them (%d points)" % D.link(from_house, to_house, edges).size())
+	ok(D.link({"p": first[3], "ring": "h0", "s": 3.0}, to_lane, edges).size() == 2, "from its back corner: straight")
+	ok(D.link({"p": first[0], "ring": "", "s": 0.0}, to_lane, edges).size() == 2, "a point with catching off (X): straight")
+
 	P.reset()
 	D.reset()
 	print("Plot drawing tests: %d checks, %d failed" % [checks, fails])
