@@ -249,12 +249,14 @@ func _fewer(pts: Array, off: float) -> Array:
 
 # ---------------------------------------------------------------- at the end of the game
 
-## Does every house he approved stand where it was planned, and on ground of its own? "" or what is wrong.
+## Does every house he approved stand where it was planned, and on ground of its own, and are there no others? "" or what is wrong.
 func stand() -> String:
 	var now := {}
 	for h in f.plots.houses:
 		if h.kind != "annex":
 			now[f.house_id(h)] = h.poly
+			if not approved.has(f.house_id(h)):
+				return "the house at %s was never drawn" % _near(h.poly)
 	var ids: Array = approved.keys()
 	for i in ids.size():
 		var p: Array = approved[ids[i]]
@@ -354,13 +356,14 @@ func _shape(tid: int, part: Dictionary) -> void:
 		await _press("Zone_bin_all")
 
 
-## A shape in which no house fits: the bin takes it away, and he does not draw there again. That the ground is too steep or too far from
-## water is an honest answer; "no room", time after time, on free ground beside a lane is not, and nor is any answer before the first house.
+## A shape in which no house fits: the bin takes it away, and he does not draw there again. That the ground is too far from water is an honest
+## answer. "No room" or "too steep", time after time, on free ground beside a lane that is not steep, is not; nor is any answer before the
+## first house.
 func _nothing(spots: Array, words: String) -> void:
 	empty += 1
 	said = words
 	_tried.append(PackedVector2Array(spots))
-	if homes == 0 or not ["no_water", "too_steep"].any(func(w): return words.contains(PlotDraw.say(w))):
+	if homes == 0 or not words.contains(PlotDraw.say("no_water")):
 		_empty_run += 1
 	if _empty_run >= int(cfg.empty_most):
 		broke = "%d shapes one after another on free ground beside a lane, the last at %s, and no house in any of them; the game says '%s'" % [_empty_run, _near(spots), words]

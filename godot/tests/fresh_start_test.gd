@@ -28,7 +28,7 @@ func _init() -> void:
 	ok(not F.his_way(["--freshstart", "--piazzaall=/tmp/x"]), "also when its flag has something after it")
 	ok(not F.his_way(["--plotdraw", "--askplots"]), "no scripted game: nothing to play")
 	ok(not F.goes_on(["--freshstart", "--freshquiet", "--freshdays=9"]), "the game closes when it is over")
-	ok(F.goes_on(["--freshstart", "--shots=/tmp/x"]) and F.goes_on(["--freshstart", "--switchtest"]), "and stays open for what comes after it")
+	ok(F.goes_on(["--freshstart", "--shots=/tmp/x"]) and F.goes_on(["--freshstart", "--switchtest"]) and F.goes_on(["--freshstart", "x--shots"]), "and stays open for what comes after it")
 
 	# the numbers and the plan
 	var D: Dictionary = F.cfg.drawn

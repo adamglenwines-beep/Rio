@@ -101,9 +101,9 @@ static func his_way(args: Array) -> bool:
 	return args.has("--freshstart") and old_why(args) == ""
 
 
-## Does a flag of this run have more to do when the scripted game is over? (else the game quits)
+## Does a flag of this run have more to do when the scripted game is over? (else the game quits; "x--shots" only keeps it open)
 static func goes_on(args: Array) -> bool:
-	return _one_of(GOES_ON, args) != ""
+	return _one_of(GOES_ON, args) != "" or args.any(func(a): return str(a).contains("--shots"))
 
 
 ## C1: what the Plots tool did not do, at which step of the plan ("" = nothing is broken).
@@ -749,6 +749,9 @@ func run(f: PlotField, days_most := -1) -> bool:
 	print("Fresh start: a new game on %s. Purse %d, nothing else. The script never adds coin, stone, wood or families." % [PlotField.land, Coin.purse])
 	if drawn:
 		print("Fresh start: played the way Adam does: every plot is drawn with the Plots tool, ticked, and approved with the hammer, with real clicks. Draw plots is %s, suggested plots: %s" % ["on" if PlotDraw.on() else "OFF", "only when asked for" if Suggest.asked() else "ALONG EVERY ROAD"])
+		if not PlotDraw.on() or not Suggest.asked():
+			hand.broke = "a new game does not open the way he plays: Draw plots on, and plots suggested only when asked for"
+			return _broke()
 	elif OS.get_cmdline_user_args().has("--freshstart") and not OS.get_cmdline_user_args().has("--freshold"):   # (--freshold prints just what it always did)
 		print("Fresh start: played the old way (plots suggested along every road, approved with the brush): %s" % old_why(OS.get_cmdline_user_args()))
 	var after := 0
@@ -844,7 +847,7 @@ func _broke() -> bool:
 
 
 func _drawn_words() -> void:
-	print("Fresh start: plots drawn: %d shapes with %d clicks on the ground (%.0f s); %d houses approved with the hammer; %d shapes got no house%s" % [hand.shapes, hand.clicks, hand.ms / 1000.0, hand.homes, hand.empty, "" if str(hand.said) == "" else " (the last: %s)" % str(hand.said)])
+	print("Fresh start: plots drawn: %d shape%s with %d clicks on the ground (%.0f s); %d houses approved with the hammer; %d shape%s got no house%s" % [hand.shapes, "" if hand.shapes == 1 else "s", hand.clicks, hand.ms / 1000.0, hand.homes, hand.empty, "" if hand.empty == 1 else "s", "" if str(hand.said) == "" else " (the last: %s)" % str(hand.said)])
 
 
 func _report(ms: int, plan_done: bool) -> bool:
@@ -1079,7 +1082,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 	if drawn:                                                 # C1
 		_drawn_words()
 		wrong = hand.stand()
-		print("Fresh start: the %d houses approved stand where they were planned, each on ground of its own: %s" % [hand.approved.size(), "yes" if wrong == "" else "NO, " + wrong])
+		print("Fresh start: the %d houses approved stand where they were planned, each on ground of its own, and there are no others: %s" % [hand.approved.size(), "yes" if wrong == "" else "NO, " + wrong])
 		print("Fresh start: to compare two runs: every day's coin, goods, families and levels, in one word: %s; where the houses stand: %s" % [all.md5_text(), hand.places()])
 	print("Fresh start: %s" % ("PASS" if ok and coin_ok and wrong == "" else "FAIL (%s)" % (wrong if wrong != "" else "coin piles up" if ok else "not everything was reached, or the records do not add up")))
 	var out := FileAccess.open("user://fresh_start_curve.json", FileAccess.WRITE)
