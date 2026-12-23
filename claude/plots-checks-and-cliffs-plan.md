@@ -96,43 +96,43 @@ words in chunk D1.
   - Look at the other cut-short parts of that label too (`wealth`, `look_stone`, `house_roof`). Mend any where two values share letters.
   - *Done when* a test changes houses between every pair of trades that share a first letter, and all of them change colour.
 
-- [ ] **A3 · New game starts clean**
+- [x] v1.342 **A3 · New game starts clean**
   - Two known leftovers: ground cleared with the older Change plots tool still refuses plots (`PlotEdit.reset()` is only called by a
     test), and the old town's garden walls stay on the empty ground (`_draw_backyards` stops early when there are no yards).
   - Make **one list** of everything New game must clear, used by `new_game()`, so that a new feature has one place to add itself.
   - *Done when* a test plays a town that uses every tool, starts a new game, and finds it the same as a first new game.
 
-- [ ] **A4 · The test runner notices crashes** (tools only)
+- [x] (tools only) **A4 · The test runner notices crashes** (tools only)
   - `tools/run/tests.sh` looks for the word "failed". A test that crashes, prints nothing or runs out of time counts as fine. Make each
     of those a fail, and print which it was.
   - Then mend the three known ones if it is simple: `piers_test` and `sea_lanes_test` pass and then crash while closing; `sea_sets_test`
     fails 2 of 4. If one is not simple, list it by name as known, so that the runner still shows it and still fails on any new one.
 
-- [ ] **A5 · The picture check looks at houses** (tools only)
+- [x] (tools only) **A5 · The picture check looks at houses** (tools only)
   - `--redrawcheck` compares lanes, yards, buildings, plants and ground, but not the houses. Add them: outline, height, trade colour,
     wealth, stone, roof and pieces.
   - It is very slow on a whole game. Make it quick enough to run on a late save before each release, or check a fair sample and say so.
   - *Done when* it finds the A2 fault with A2 taken out, and passes with it in. Add "run it on a late save before each release" to
     `CLAUDE.md`, in one line.
 
-- [ ] **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
+- [x] v1.343 **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
   - The same lane gave 11 houses drawn one way and 5 the other. The report has the cause and the trial that worked: give the shape's edge
     and a hole's rim the same slack, and cut first the lane pieces that are joined to the edge.
   - *Done when* stories 1 and 2 pass and the 216-layout test gives numbers close to the report's.
 
-- [ ] **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
+- [x] v1.344 **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
   - `play.gd` (about line 171) empties `annexes` when a plot is approved, and `plot_draw.gd` (about line 85) drops the shape and its
     paving. They vanish at the next redraw. Keep both, save both with the town, and include the paving in the undo step. Binning a
     shape takes its paving with it.
   - *Done when* story 9 passes, before and after a save and a load.
 
-- [ ] **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
+- [x] v1.345 **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
   - Two houses on one spot. A shape where no house fits cannot be binned, and leaves paving behind. Plus and minus stop working on a
     strong bend.
   - Work out what plus and minus would do only when he points at them, so that a loop costs nothing at the tick.
   - *Done when* stories 6, 7 and 8 pass.
 
-- [ ] **A9 · Small things in the Plots tool** (one version)
+- [x] v1.346 **A9 · Small things in the Plots tool** (one version)
   - Points catch a lane from 2.5 m at any zoom (`plot_draw.json` `snap_min_m`). X still turns catching off.
   - A round button must never take a click meant for the next point: while a shape is being drawn, keep the buttons clear of the pointer
     and of the shape, or let a click there fall through to the ground.
@@ -143,18 +143,18 @@ words in chunk D1.
 One switch for the whole part, on by default: Test tools "Tidier rows", `--oldrows`. In the data, one on/off line for each chunk, so that
 one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
-- [ ] **B1 · Row ends** (layout answers 2, 3 and 6)
+- [x] v1.347 **B1 · Row ends** (layout answers 2, 3 and 6)
   - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
     ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
 
-- [ ] **B2 · Corner houses** (layout answer 1)
+- [x] v1.349 **B2 · Corner houses** (layout answer 1)
   - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
     most. Adam left the 56 m² corner house in his picture as it was.
 
-- [ ] **B3 · Lanes that converge** (layout answer 5)
+- [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
-- [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
+- [x] v1.351 **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
   - Look at his picture closely, then at `docs/progress/layout-review/1b-crossing.jpg`, which is the same ground.
   - **What his lines say:**
     1. Along a straight stretch of lane, the backs of the houses stand on **one straight line**. Today each stops at its own depth, which
@@ -171,14 +171,14 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* the ground of his picture, laid out by the game, stands beside his picture, and there are six more places on Capraia, on
     flat, sloping and bent lanes, before and after, planned and built.
 
-- [ ] **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
+- [x] v1.352 **B5 · Small loops keep their ring of houses** (layout answer 4, changed by Adam)
   - Keep today's ring, following the road, with as many houses as now. Join each scrap in the middle to the house that can best take it
     in. That also makes the houses less alike, which he asked for.
   - Close the thin gaps where that is easy. What is left in the middle stays open ground or paving.
   - Use the loops in `docs/progress/layout-review/4b-loop-sizes.jpg` (12, 14, 15 and 18 m across) and `4-small-loop.jpg`.
   - *Done when* no size has fewer homes than now, and pictures show all five, before and after.
 
-- [ ] **B6 · Check the whole of Part B** (tools only)
+- [x] (tools only) **B6 · Check the whole of Part B** (tools only)
   - The layout review's 280 random layouts, off and on: houses, scraps, small plots, overlaps. The review's numbers are the ones to beat.
   - Approved and built houses never move: the review's test again. All ten stories. The full rule tests. A late save in real frames.
 
@@ -192,7 +192,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Make his way the **default**. Keep the old way behind a flag, and run it now and then.
   - Replace the broken `--drawtest` with the ten stories. Keep them in `godot/tests/qa/`, with one command that runs them all.
 
-- [ ] **C2 · The tests run by themselves at every push** (tools only)
+- [x] (tools only) **C2 · The tests run by themselves at every push** (tools only)
   - A GitHub workflow that runs the rule tests (about 3.5 minutes) at every push to `godot-v1`, and the ten stories if they run there. A
     push that changes only `.md` files or pictures runs nothing. No game build, nothing published.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
@@ -250,20 +250,20 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
-- [ ] **E1 · A half-drawn breakwall goes away** when he picks another tool.
+- [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
 - [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.
 - [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
-- [ ] **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
+- [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
 
 ## Part F: the inside of the code
 Last, because it touches the most. **No other session may be working on the game while this part runs**: check that nobody else has pushed
 to `godot-v1` in the last hour. Adam sees nothing new from it.
 
-- [ ] **F1 · One walking map**
+- [x] v1.353 **F1 · One walking map**
   - At least seven places ask for the walking map, and do not all give it the same facts. The one that decides which town a plot belongs to
     leaves out piazzas and boat ramps. One remembered map is not renewed when a piazza is raised (7 of 80 routes were out of date).
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
@@ -277,7 +277,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
   it back and stop this chunk there. Part done is fine.
 
-- [ ] **F4 · A list of the old switches** (a report; **take nothing out**)
+- [x] (tools only) **F4 · A list of the old switches** (a report; **take nothing out**)
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 

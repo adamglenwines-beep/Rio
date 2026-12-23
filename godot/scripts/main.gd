@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.341 · A house always takes its new trade colour"
+const VERSION := "v1.353 · One walking map"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -307,6 +307,7 @@ var shore_rect_now := Vector4.ZERO           # the island's shore map's place, f
 var sea_rocks_btn: Button
 var sea2_btn: Button
 var newtime_btn: Button
+var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -538,6 +539,7 @@ func _ready() -> void:
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
+	_say_switches()
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
 	Kit.ready()
@@ -1992,6 +1994,8 @@ func _ready() -> void:
 			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			_backlane_test(arg == "--backlaneonly")
+		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
+			PlotRows.off = true
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
@@ -4394,6 +4398,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		trees.name = "IslandTrees"
 		trees.cover = cover
 		trees.field = field
+		field.trees = trees
 		add_child(trees)
 		trees.build()
 		for tn in trees.holders:
@@ -4411,7 +4416,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -4969,6 +4974,7 @@ var sea_rocks_node: Node3D = null
 func _sea_rocks_draw() -> void:
 	SeaRocks.ready()
 	if sea_rocks_node != null:
+		remove_child(sea_rocks_node)                           # (out at once, so the new one gets its name)
 		sea_rocks_node.queue_free()
 		sea_rocks_node = null
 	SeaRocks.redraw_due = false
@@ -7018,6 +7024,14 @@ func _props(wall_shader: Shader) -> void:
 	add_child(mi)
 
 
+## Five buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
+func _say_switches() -> void:
+	for b in [[tiled_roofs_btn, "Tiled roofs", RoofTiles.on], [rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
+			[sea1_btn, "Clear sea at Cala", sea1_look], [sea2_btn, "Sea floor at Cala", sea2_floor]]:
+		if b[0] != null:
+			(b[0] as Button).text = " %s: %s " % [b[1], "on" if b[2] else "off"]
+
+
 func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -7213,6 +7227,7 @@ func _ui() -> void:
 			field.services_changed())
 	row.add_child(rcb)
 	var rcarry := Button.new()                                # Real carrying run
+	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 	rcarry.name = "RealCarrySwitch"
 	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
@@ -19103,7 +19118,8 @@ func _play_times() -> void:
 			field.finish_path()
 			field.set_tool("select")
 			await _ft_watch("finishing a road %d" % done, 4.0)
-	get_viewport().get_texture().get_image().save_png("user://playtimes.png")
+	if DisplayServer.get_name() != "headless":              # B6: without a window there is no picture; the rest of the check works all the same
+		get_viewport().get_texture().get_image().save_png("user://playtimes.png")
 	get_tree().quit()
 
 

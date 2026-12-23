@@ -167,6 +167,12 @@ static func place() -> void:
 				id += 1
 
 
+## A3 (v1.342): a new game: every rock is back.
+static func reset() -> void:
+	redraw_due = redraw_due or not cleared.is_empty()
+	cleared = {}
+
+
 ## The rocks that stand now: all of them less those cleared for something built.
 static func standing() -> Array:
 	return all.filter(func(r): return not cleared.has(int(r.id)))

@@ -425,7 +425,7 @@ func land_y(p: Vector2) -> float:
 ## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp", "pts", "ys" (a short lane to walk),
 ## and for steps "top", "in" (the way down), "y", "low", "n" (steps), "long"}]
 func ways(s: Dictionary) -> Array:
-	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), f.plots.houses.size(), StoneRun.on("walk"), StoneRun.on("stone")]
+	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), f._standing_no, StoneRun.on("walk"), StoneRun.on("stone")]
 	for o in f.services:
 		if o != s and (o.at as Vector2).distance_to(s.at) < 90.0:
 			sig.append([o.at, o.kind, o.has("site"), o.get("pad_y", 0.0), o.get("dir", 0), o.get("n", 0), o.get("lane_entries", [])])

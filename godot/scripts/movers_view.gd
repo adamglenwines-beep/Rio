@@ -152,7 +152,7 @@ func _build() -> void:
 			await get_tree().process_frame
 			t0 = Time.get_ticks_usec()
 			town = field.households_town()
-		hh.set_lanes(town.lanes, Households.piazzas_of(town.services))   # R3: movers cross the paving too
+		field.walk_map(hh)                                    # R3: movers cross the paving too (F1: the one walking map)
 		var b := Towns.book(tid)
 		var work: Dictionary = field.trade_by.get(tid, {})
 		var idx := []                                         # the town's own list of placed things -> field.services

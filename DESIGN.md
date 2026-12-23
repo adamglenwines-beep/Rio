@@ -763,3 +763,14 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
+- **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
+  "A little less chaotic", not a grid: widths stay different.
+  - The last house of a row takes in the scrap beside it, and small gaps in a row close.
+  - At a sharp junction the corner house grows until it meets the rows on both sides, with walls square to both lanes. The tip in front of it is paved.
+  - Where two lanes come together slowly, the row ends in one house about as wide as the others, and the rest is paving.
+  - **Along a straight stretch of lane the backs stand on one straight line. The rows of two lanes run back until they meet, and share walls there.** What lies
+    between goes to the house that can reach it; what no house can take stays open ground. On a bend the line bends with the lane. Inside bends, large loops
+    and houses round a piazza stay as they were, and on steep ground some steps stay.
+  - Small loops keep their ring of houses along the road; the scraps in the middle go to the houses round them.
+  - Only planned houses change. **An approved or built house never moves, turns or changes shape.**
+  - Rules `godot/scripts/plot_rows.gd`, numbers `godot/data/plots.json` -> `rows`. The review with its pictures: `docs/progress/layout-review/`.

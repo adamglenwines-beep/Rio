@@ -110,17 +110,20 @@ static func zone_of(pid: String) -> int:
 
 ## ---- snapping (Adam: the mockup's snapping feels good; its distances are in screen points as well as metres)
 
-## How near the pointer must be, in metres, when one metre is `px_per_m` screen points here.
-static func reach(px_per_m: float) -> float:
+## How near the pointer must be, in metres, when one metre is `px_per_m` screen points here. A lane or a piazza catches a point from at least
+## snap_min_m however far you zoom in (A9, v1.346: a shape that stops just short of its lane got houses that turn away from it); a house's
+## walls and corners from snap_min_house_m, so that you can still draw close beside one.
+static func reach(px_per_m: float, house := false) -> float:
 	ready()
-	return clampf(float(cfg.snap_px) / maxf(px_per_m, 0.001), float(cfg.snap_min_m), float(cfg.snap_max_m))
+	return clampf(float(cfg.snap_px) / maxf(px_per_m, 0.001), float(cfg.snap_min_house_m if house else cfg.snap_min_m), float(cfg.snap_max_m))
 
 
 ## A snapped point: corners first, then the nearest edge. `rings`: [{"r": PackedVector2Array, "closed": bool,
 ## "id": String, "kind": "lane" / "piazza" / "house"}]. `in_lane` (Vector2 -> the nearest lane edge point, or
 ## null when the spot is not on a lane): inside a lane the nearer edge is taken however far it is.
+## `r_house`: the reach of houses (-1 = the same as r).
 ## Returns {"p", "ring" ("" = free), "s" (place along the ring: segment + share), "corner", "kind"}.
-static func snap(p: Vector2, rings: Array, r: float, in_lane := Callable()) -> Dictionary:
+static func snap(p: Vector2, rings: Array, r_lane: float, in_lane := Callable(), r_house := -1.0) -> Dictionary:
 	ready()
 	var free := {"p": p, "ring": "", "s": 0.0, "corner": false, "kind": ""}
 	if not snap_on:
@@ -135,6 +138,7 @@ static func snap(p: Vector2, rings: Array, r: float, in_lane := Callable()) -> D
 		if n < 2:
 			continue
 		var closed: bool = g.closed
+		var r := r_house if r_house >= 0.0 and str(g.kind) == "house" else r_lane
 		var bb: Rect2 = g.get("bb", Rect2())
 		if bb.size != Vector2.ZERO and not bb.grow(r).has_point(p):
 			continue
@@ -272,33 +276,31 @@ static func _bb(poly: PackedVector2Array) -> Rect2:
 
 ## The free ground of an outline: everything in `obstacles` (outlines) taken out. Returns its pieces, biggest
 ## first, each {"poly", "holes", "at" (a spot well inside it), "area"}; pieces under min_area_m2 are dropped.
+## A6 (v1.343): first goes what opens the shape at its edge, then what is joined to that, and so on inwards; only what stands free in the
+## middle is left as a hole. So the same lanes cut the same ground, whichever was drawn first and from whichever end. (Before, a lane drawn
+## from the middle outwards, or a loop drawn before its road, was a row of holes, and the houses along it had less room than at an edge.)
 static func cut(shape: PackedVector2Array, obstacles: Array) -> Array:
 	ready()
 	if shape.size() < 3:
 		return []
 	var pieces := [{"poly": shape, "holes": []}]
 	var bb := _bb(shape)
-	for ob in obstacles:
-		var o: PackedVector2Array = ob
-		if o.size() < 3 or not _bb(o).intersects(bb):
-			continue
-		var out := []
-		for pc in pieces:
-			var res := Geometry2D.clip_polygons(pc.poly, o)
-			var outer := []
-			var holes: Array = (pc.holes as Array).duplicate()
-			for r in res:
-				if Geometry2D.is_polygon_clockwise(r):
-					holes.append(r)
-				else:
-					outer.append(r)
-			for r in outer:
-				var hs := []
-				for h in holes:
-					if Geometry2D.is_point_in_polygon((h as PackedVector2Array)[0], r):
-						hs.append(h)
-				out.append({"poly": r, "holes": hs})
-		pieces = out
+	var todo := obstacles.filter(func(o): return (o as PackedVector2Array).size() >= 3 and _bb(o).intersects(bb))
+	var opened := true
+	while opened and not todo.is_empty():
+		opened = false
+		var inside_it := []
+		for o in todo:
+			var res := _take_out(pieces, o, false)
+			if res.is_empty() and not pieces.is_empty():
+				inside_it.append(o)                              # it would only make a hole: later, when what lies between it and the edge is out
+			else:
+				pieces = res
+				opened = true
+		inside_it.reverse()                                     # (a lane drawn outwards comes in from its far end on the next round)
+		todo = inside_it
+	for o in todo:
+		pieces = _take_out(pieces, o, true)
 	var keep := []
 	for pc in pieces:
 		var a := absf(_area(pc.poly))
@@ -311,6 +313,29 @@ static func cut(shape: PackedVector2Array, obstacles: Array) -> Array:
 		keep.append(pc)
 	keep.sort_custom(func(x, y): return float(x.area) > float(y.area))
 	return keep
+
+
+## These pieces with one outline taken out of them. Without `holes_too`: nothing at all when it lies free in the middle of a piece (it would
+## make a hole there).
+static func _take_out(pieces: Array, o: PackedVector2Array, holes_too: bool) -> Array:
+	var out := []
+	for pc in pieces:
+		var outer := []
+		var holes: Array = (pc.holes as Array).duplicate()
+		for r in Geometry2D.clip_polygons(pc.poly, o):
+			if Geometry2D.is_polygon_clockwise(r):
+				if not holes_too:
+					return []
+				holes.append(r)
+			else:
+				outer.append(r)
+		for r in outer:
+			var hs := []
+			for h in holes:
+				if Geometry2D.is_point_in_polygon((h as PackedVector2Array)[0], r):
+					hs.append(h)
+			out.append({"poly": r, "holes": hs})
+	return out
 
 
 static func _area(poly: PackedVector2Array) -> float:
@@ -377,8 +402,12 @@ static func zone_at(q: Vector2) -> int:
 static var last := {"took": 0, "stay": 0, "gone": 0}   # what the last undo or redo did: houses taken back or approved again, homes that stayed because a family lives there, houses whose ground is taken now
 
 
+static var stands := Callable()        # v1.343, set by plot_field.gd: the lanes, buildings and piazzas there are now ({number: true}, a number for each as it lies)
+
+
 static func _state() -> Dictionary:
-	return {"zones": zones.duplicate(true), "next": next, "drawing": drawing.duplicate(true), "picked": picked, "stored": Play.fixed.keys()}
+	return {"zones": zones.duplicate(true), "next": next, "drawing": drawing.duplicate(true), "picked": picked, "stored": Play.fixed.keys(),
+		"stands": stands.call() if stands.is_valid() else {}}
 
 
 ## Put a step's zones back. `free` (plot, known ids -> bool): is this house's ground still free? A house planned now as well was never away.
@@ -410,9 +439,11 @@ static func _put(s: Dictionary, free: Callable) -> void:
 	version += 1
 
 
-## The houses that stood or were planned when a step was kept: a house planned beside them then may stand beside them now.
+## What there was when a step was kept: the houses that stood or were planned, the lanes and the buildings. A house planned beside them then
+## may stand beside them now.
 static func _known(s: Dictionary) -> Dictionary:
 	var out := {}
+	out.merge(s.get("stands", {}))
 	for pid in s.get("stored", []):
 		out[str(pid)] = true
 	for zid in s.zones:
@@ -425,6 +456,8 @@ static func _known(s: Dictionary) -> Dictionary:
 static func _drop_pieces(h: Dictionary, free: Callable, knew: Dictionary) -> void:
 	if h.has("annexes"):
 		h.annexes = (h.annexes as Array).filter(func(x): return bool(free.call(x, knew)))
+	if h.has("paving"):                                       # (A7)
+		h.paving = (h.paving as Array).filter(func(w): return bool(free.call(strip(w), knew)))
 
 
 ## A strip of paving as a shape to ask about: its outline, middle and reach.
