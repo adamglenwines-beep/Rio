@@ -1179,6 +1179,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.351 · Rows share one straight back
+Fourth step of Part B (B4): Adam's purple lines (`docs/mockups/plots/1-crossing-adam-purple-lines-MAIN.jpg`).
+
+- **Along a straight stretch of lane the backs of the houses stand on one straight line.** Three to six houses share a line; where the ground or
+  the lane changes, a new line begins. Widths stay different.
+- **Where the rows of two lanes come near each other, they run back until their back lines meet**, and share walls there.
+- **What is left in the middle goes to the house that can reach it.** What touches no lane and no house can take in stays open ground.
+- On a bend the back line bends with the lane. Inside bends, large loops and houses round a piazza stay as they were.
+- Every rule on size, depth and slope still holds, so on steep ground some steps stay.
+- Over 96 made-up layouts, drawn both ways: 1,544 houses (1,539 with the rows of v1.346), 44 scraps of ground added to a house (107), 253 plots under 24 m² (267),
+  no overlaps (6). With v1.350: 1,542 houses, 69 scraps.
+- Mended on the way: paving that lies round the dead end of a lane went away when the houses beside it were approved (it counted as lying on the lane).
+- Checked: the plot tests, all eleven stories, 312 approved houses of which none moved or changed. The test for stored paving uses a sharper junction now
+  (14 degrees), because at its old one (27 degrees) the two rows meet and nothing is left to pave.
+- Falls short: Capraia has hardly any flat ground, so "flat" in the pictures is its gentlest (about 1 in 4). Where the ground is steep some backs still step.
+- This step alone: `data/plots.json` -> `rows.backs.on`.
+- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game). Six more places follow.
+
 ## v1.350 · Lanes that come together end in paving
 Third step of Part B (B3): Adam's answer 5 of the layout review.
 
