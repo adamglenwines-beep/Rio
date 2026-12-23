@@ -12931,15 +12931,16 @@ func repaint() -> void:
 	for key in house_nodes.keys():
 		house_nodes[key].queue_free()
 	house_nodes.clear()
+	house_drawn.clear()
 	_sync_houses()
 	if palette_changed.is_valid():
 		palette_changed.call()
 
 
+var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
+
+
 func _sync_houses() -> void:
-	var P: Dictionary = plots.cfg.palette
-	var col := func(c: Array) -> Color:
-		return Color(c[0], c[1], c[2])
 	var want := {}
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
@@ -12948,9 +12949,9 @@ func _sync_houses() -> void:
 			continue
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
-			h.key += h.use.left(1)
-		if Households.on:
-			h.key += "w" + (h.wealth as String).left(1)
+			h.key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
+		if Households.on:                                      # winemaker looked like no change, and the house kept its old colour
+			h.key += " w:%s" % str(h.wealth)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
 		if RoofTiles.on:                                         # R1: drawn again when the tiled roofs are switched
 			h.key += "R"
@@ -12959,9 +12960,9 @@ func _sync_houses() -> void:
 		if StoneRun.on("level1") and house_bare(h):              # H1
 			h.key += "L"
 		if Play.on:
-			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
+			h.key += " t:%s%s" % [str(h.use), " c" if Play.colours else ""]
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
-				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1) + ("b" if house_bare(h) else "")
+				h.key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
 			var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
 			if not ps.is_empty():
 				h.key += "p" + (ps.Terracotta as Color).to_html(false)
@@ -12970,6 +12971,7 @@ func _sync_houses() -> void:
 		if not want.has(key) or not show_houses:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
+			house_drawn.erase(key)
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
 	if not show_houses:
@@ -12982,75 +12984,93 @@ func _sync_houses() -> void:
 			house_nodes[key] = _cottage_node(h)
 			_house_stage(h, key)
 			continue
-		var spec := {
-			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
-			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
-			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
-			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop", "pot_slots": pot_slots(h.m),
-		}
-		var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
-		for k in look:
-			spec[k] = look[k]
-		if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
-			var avoid := -1                                     # V1: not the shade of the nearest neighbour of the same function
-			var near_d := float(Trades.cfg.colours.neighbour_m)
-			for ok2 in want:
-				var o2: Dictionary = want[ok2]
-				if ok2 != key and o2.get("use", "") == h.use and o2.has("shade") and (o2.m as Vector2).distance_to(h.m) < near_d:
-					near_d = (o2.m as Vector2).distance_to(h.m)
-					avoid = int(o2.shade)
-			var tc := Trades.colour(h.use, int(h.seed), avoid)
-			h["shade"] = int(tc.get("shade", -1))
-			if tc.has("tint"):
-				spec["tint"] = tc.tint
-				if house_bare(h) and bool(Trades.cfg.colours.get("bare_shutters", false)) and str(h.use) != "home":
-					spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
-		var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
-		if ls != "":
-			spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
-			var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
-			spec["tint"] = (spec.tint as Color) * wt
-			if spec.has("ground_tint"):
-				spec["ground_tint"] = (spec.ground_tint as Color) * wt
-			if house_roof(h) == "slate" and mats.has("roof_slate"):
-				spec["mat_roof"] = "roof_slate"
-			if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
-				spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
-				if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
-					spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
-					Look.level1_spec(spec, _base_most(h) if hill else 0.0)
-		if Uses.cfg.uses[h.use].ground == "workshop":
-			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
-			var w0: Dictionary = ww.get(0, {})
-			w0["workshop"] = true
-			ww[0] = w0
-			spec.walls = ww
-		if hill:
-			spec.pos = _v3(h.m, h.floor_y)
-			spec["base_y"] = h.floor_y
-			var walls: Dictionary = (spec.walls as Dictionary).duplicate(true)
-			for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
-				var wd: Dictionary = walls.get(wi, {})
-				wd["ground_pots"] = false
-				walls[wi] = wd
-			if h.door_at != "":
-				walls[0]["door_at"] = h.door_at
-			for wi in h.buried:
-				walls[wi]["bury"] = h.buried[wi]
-			for wi in h.doors:
-				if h.doors[wi] == "none":
-					walls[wi]["door"] = false
-				elif "@" in (h.doors[wi] as String):            # "u<metres along>@<floor>": a door on an upper floor (v1.43)
-					var dv: String = h.doors[wi]
-					walls[wi]["door_u"] = float(dv.get_slice("@", 0).substr(1))
-					walls[wi]["door_floor"] = int(dv.get_slice("@", 1))
-					walls[wi]["door"] = true
-				elif not (walls[wi].has("door") and walls[wi].door == false):
-					walls[wi]["door_at"] = h.doors[wi]
-			spec.walls = walls
+		var avoid := _neighbour_shade(h, key, want)
+		var spec := house_spec(h, key, avoid)
+		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
 		house_nodes[key] = build_house.call(spec)
 		_house_stage(h, key)
 	_stage_new = false
+
+
+## V1: the shade the nearest neighbour of the same trade shows, for this house not to take as well (-1 = there is none).
+func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int:
+	var avoid := -1
+	if Play.on and Play.colours:
+		var near_d := float(Trades.cfg.colours.neighbour_m)
+		for k in want:
+			var o: Dictionary = want[k]
+			if k != key and o.get("use", "") == h.use and o.has("shade") and (o.m as Vector2).distance_to(h.m) < near_d:
+				near_d = (o.m as Vector2).distance_to(h.m)
+				avoid = int(o.shade)
+	return avoid
+
+
+## What a house is built from: its shape, height, walls, doors and colours as they should be now (the spec for facade.gd). `avoid`: the shade
+## its neighbour of the same trade has. In one place, so that the picture check (--redrawcheck) can compare it with how the house was drawn.
+func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
+	var P: Dictionary = plots.cfg.palette
+	var col := func(c: Array) -> Color:
+		return Color(c[0], c[1], c[2])
+	var spec := {
+		"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
+		"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
+		"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
+		"faces": h.faces, "walls": h.walls, "shop": h.use == "shop", "pot_slots": pot_slots(h.m),
+	}
+	var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
+	for k in look:
+		spec[k] = look[k]
+	if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
+		var tc := Trades.colour(h.use, int(h.seed), avoid)
+		h["shade"] = int(tc.get("shade", -1))
+		if tc.has("tint"):
+			spec["tint"] = tc.tint
+			if house_bare(h) and bool(Trades.cfg.colours.get("bare_shutters", false)) and str(h.use) != "home":
+				spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
+	var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
+	if ls != "":
+		spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
+		var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
+		spec["tint"] = (spec.tint as Color) * wt
+		if spec.has("ground_tint"):
+			spec["ground_tint"] = (spec.ground_tint as Color) * wt
+		if house_roof(h) == "slate" and mats.has("roof_slate"):
+			spec["mat_roof"] = "roof_slate"
+		if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
+			spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
+			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
+				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
+				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
+	if Uses.cfg.uses[h.use].ground == "workshop":
+		var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
+		var w0: Dictionary = ww.get(0, {})
+		w0["workshop"] = true
+		ww[0] = w0
+		spec.walls = ww
+	if hill:
+		spec.pos = _v3(h.m, h.floor_y)
+		spec["base_y"] = h.floor_y
+		var walls: Dictionary = (spec.walls as Dictionary).duplicate(true)
+		for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
+			var wd: Dictionary = walls.get(wi, {})
+			wd["ground_pots"] = false
+			walls[wi] = wd
+		if h.door_at != "":
+			walls[0]["door_at"] = h.door_at
+		for wi in h.buried:
+			walls[wi]["bury"] = h.buried[wi]
+		for wi in h.doors:
+			if h.doors[wi] == "none":
+				walls[wi]["door"] = false
+			elif "@" in (h.doors[wi] as String):            # "u<metres along>@<floor>": a door on an upper floor (v1.43)
+				var dv: String = h.doors[wi]
+				walls[wi]["door_u"] = float(dv.get_slice("@", 0).substr(1))
+				walls[wi]["door_floor"] = int(dv.get_slice("@", 1))
+				walls[wi]["door"] = true
+			elif not (walls[wi].has("door") and walls[wi].door == false):
+				walls[wi]["door_at"] = h.doors[wi]
+		spec.walls = walls
+	return spec
 
 
 ## A new family's house goes up in stages (C1): the finished one is hidden until then.

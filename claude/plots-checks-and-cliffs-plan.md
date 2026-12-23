@@ -90,7 +90,7 @@ words in chunk D1.
   - `plot_draw.gd` `_put`, `plot_field.gd` `_zd_after_undo`.
   - *Done when* stories 3, 4, 5 and 10 of the report are in the game and pass.
 
-- [ ] **A2 · A house always takes its new trade colour**
+- [x] v1.341 **A2 · A house always takes its new trade colour**
   - The label that decides whether a house is drawn again uses only the **first letter** of its trade, so woodcutter to winemaker looks
     like no change. `plot_field.gd`, the two places with `use.left(1)` (about lines 12951 and 12962). Use the whole trade name.
   - Look at the other cut-short parts of that label too (`wealth`, `look_stone`, `house_roof`). Mend any where two values share letters.

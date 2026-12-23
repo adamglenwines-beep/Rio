@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.341 · A house always takes its new trade colour
+Plots, checks and cliffs run, A2.
+- **A house that changes its trade always changes its colour.** The label that decides whether a house is drawn again held only the first letter of the trade,
+  so woodcutter to winemaker, fishing to fibre gatherer, clay digger to cloth worker and shop to shellfish looked like no change. It holds the whole word now.
+- The other cut-short parts of that label (wealth, stone, roof) never shared letters. They are whole words now too, so that a new one cannot.
+- What a house is built from is worked out in one place, `house_spec` in `plot_field.gd`, and kept beside it (`house_drawn`), for the picture check of A5.
+- **Checked:** `tests/qa/house_colours.gd` changes six houses between every pair of trades with the same first letter, and between poor, middle and rich: all are
+  drawn anew in the right colour. With the old label 48 of them are not. Picture: `docs/progress/plots-checks-cliffs/a2-trade-colour.jpg`.
+
 ## v1.340 · Ctrl+Z keeps homes with families
 Plots, checks and cliffs run, A1. In the Plots tool:
 - **Ctrl+Z never takes a home with a family in it**, and never a cottage that came up by a cistern. It takes back only the houses that very step approved, and

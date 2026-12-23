@@ -13,7 +13,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
   where `main` stood. To go back to the game as it was: put the files of `10d8d9c` back as a new version.
 - 23 Dec, during the run: Adam added six points on v1.339 ("add to end of run"). They are Part G of the plan.
 - **A1, v1.340:** Ctrl+Z keeps homes with families. Stories 3, 4, 5 and 10 now play in the game (`tools/run/stories.sh`) and pass.
-- Where it is: A2 next. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **A2, v1.341:** a house always takes its new trade colour (the redraw label uses whole words).
+- Where it is: A3 next. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
