@@ -158,7 +158,7 @@ func _draw_many(lists: Dictionary, meshes: Array, C: Dictionary, m: Material) ->
 		mi.material_override = m
 		mi.visibility_range_end = float(C.range_m)
 		if solid():
-			mi.lod_bias = float(S().far_copies)
+			mi.lod_bias = float(C.far_copies)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(C.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_in.add_child(mi)
 		_many.append([mm, lists[cell]])
@@ -235,7 +235,7 @@ static func look_solid(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("slab_out", Vector2(C.shape.slabs[0], C.shape.slabs[1]))
 	for k in C.look:
 		var v = C.look[k]
-		if k in ["sky_share", "own_light", "evening"]:
+		if k in ["sky_share", "own_light", "evening", "low_less"]:
 			continue
 		if v is Array:
 			match v.size():
@@ -265,8 +265,8 @@ static func daylight(day: float, low: float) -> void:
 
 static func _light(m: ShaderMaterial) -> void:
 	var L: Dictionary = S().look
-	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day)
-	m.set_shader_parameter("sky_share", lerpf(L.sky_share[0], L.sky_share[1], _day))
+	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day * (1.0 - float(L.low_less) * _low))
+	m.set_shader_parameter("sky_share", lerpf(L.sky_share[0], L.sky_share[1], _day) * (1.0 - float(L.low_less) * _low))
 	m.set_shader_parameter("evening", Vector3.ONE.lerp(Vector3(L.evening[0], L.evening[1], L.evening[2]), _low))
 
 

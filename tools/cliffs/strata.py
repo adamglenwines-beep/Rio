@@ -278,4 +278,4 @@ def maps(P, B):
     # where one repeat ends and the next, moved along, begins, a graphics card mixes the two: the last few points are the same all the way
     e = (np.arange(H.shape[1]) + 0.5) * px
     k = np.clip(1.6 - np.minimum(e, e[-1] + 0.5 * px - e) / 0.12, 0, 1)[None, :]
-    return low, du * (1 - k), dt * (1 - k), np.clip(ao, 0, 1) * (1 - k) + 0.42 * k, tone * (1 - k) + 0.42 * k
+    return low, du * (1 - k), dt * (1 - k), np.clip(ao, 0, 1) * (1 - k) + 0.8 * k, tone * (1 - k) + 0.46 * k

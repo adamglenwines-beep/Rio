@@ -393,7 +393,7 @@ def nets(I, x0, z0, size, step):
     for q in range(3):
         for w1 in range(3):
             A[:, q, w1] = np.bincount(k, nr[:, q] * nr[:, w1], many)
-        A[:, q, q] += 0.05 * cnt
+        A[:, q, q] += 0.12 * cnt
     pos = mid + np.linalg.solve(A, b[:, :, None])[:, :, 0]
     base = G + np.stack(np.nonzero(has), 1) * step
     pos = np.clip(pos, base - 0.05 * step, base + 1.05 * step)

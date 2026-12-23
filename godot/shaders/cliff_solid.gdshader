@@ -50,6 +50,7 @@ uniform float grain = 0.75;
 uniform float grain_bump = 0.6;
 uniform vec2 grain_m = vec2(6.5, 2.4);                 // its size along the beds and across them
 uniform vec3 own_light = vec3(0.0);
+uniform float form = 0.6;                              // how much of it comes from one side (0: from everywhere alike)
 uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low
 uniform vec3 crack = vec3(0.16, 0.12, 0.085);
 uniform float wet_height = 0.0;
@@ -91,7 +92,7 @@ void slab_look(float a, float v, vec3 n, inout vec3 tilt, inout float open, inou
 	vec4 t = textureGrad(slab_tex, vec2(uv.x, uv.y + fract(floor(uv.x) * 0.6180339887)), dFdx(uv), dFdy(uv));
 	// right on the crack between two repeats a card may read the wrong size of the picture: there the crack's own colour stands
 	float f = fract(uv.x);
-	t = mix(vec4(0.5, 0.5, 0.42, 0.42), t, smoothstep(0.7, 1.5, min(f, 1.0 - f) / max(length(vec2(dFdx(uv.x), dFdy(uv.x))), 1e-7)));
+	t = mix(vec4(0.5, 0.5, 0.8, 0.46), t, smoothstep(0.7, 1.5, min(f, 1.0 - f) / max(length(vec2(dFdx(uv.x), dFdy(uv.x))), 1e-7)));
 	vec2 g = (t.rg * 2.0 - 1.0) * slab_slope;
 	// which way a grows: along the level line of the face, one way or the other
 	vec3 lv = normalize(vec3(-n.z, 0.0, n.x) + vec3(1e-5, 0.0, 0.0));
@@ -181,7 +182,7 @@ void fragment() {
 		vec2 k = vec2(0.09, 0.06);
 		float gn = textureGrad(noise_tex, vec2(a, v) * k + vec2(0.2, 0.0), dx * k, dy * k).r;
 		float tuft = textureGrad(noise_tex, vec2(a, v) * 1.7, dx * 1.7, dy * 1.7).r;
-		float gp = smoothstep(0.74, 0.44, gap + (tuft - 0.5) * 0.7) * smoothstep(0.45, 0.58, gn) * smoothstep(3.0, 9.0, wp.y) * green_by;
+		float gp = smoothstep(0.74, 0.44, gap + (tuft - 0.5) * 0.7) * smoothstep(0.52, 0.64, gn) * smoothstep(3.0, 9.0, wp.y) * green_by;
 		c = mix(c, green * (0.35 + 1.5 * tuft), gp);
 	}
 	// earth on level ledges and at the edge, the same and in the same light as on the ground beside it
@@ -221,7 +222,9 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft * (1.0 - gr);
 	SPECULAR = 0.0;                                      // without this the sky is mirrored in it (ROUGHNESS is low, for another reason): blue, and like satin
-	EMISSION = c * own_light * (1.0 - gr);
+	// its own light by day comes mostly from the open side, so that a face in shade still has a light and a dark side, and clefts are deep
+	float side = smoothstep(-0.75, 0.85, dot(nn, vec3(-0.30, 0.55, 0.78)));
+	EMISSION = c * own_light * mix(1.0 - form, 1.0 + form, side) * mix(1.0 - form, 1.0, air) * (1.0 - gr);
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;
 	}
