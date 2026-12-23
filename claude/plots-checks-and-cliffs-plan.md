@@ -115,7 +115,7 @@ words in chunk D1.
   - *Done when* it finds the A2 fault with A2 taken out, and passes with it in. Add "run it on a late save before each release" to
     `CLAUDE.md`, in one line.
 
-- [ ] **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
+- [x] v1.343 **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
   - The same lane gave 11 houses drawn one way and 5 the other. The report has the cause and the trial that worked: give the shape's edge
     and a hole's rim the same slack, and cut first the lane pieces that are joined to the edge.
   - *Done when* stories 1 and 2 pass and the 216-layout test gives numbers close to the report's.

@@ -64,12 +64,13 @@ func _frames(n: int) -> void:
 
 
 ## A new game with a well and these lanes, and coin enough. The clock stands still but for _days.
-func _town(lanes: Array) -> void:
+func _town(lanes: Array, well := true) -> void:
 	f.set_tool("select")
 	f.new_game()
 	f._cot_sig = {}
 	PlotDraw.reset()
-	f.place_service("fountain", WELL)
+	if well:
+		f.place_service("fountain", WELL)
 	Towns.book(0).purse = 5000
 	for k in ["stone", "wood", "lime"]:
 		Towns.book(0).stock[k] = 500
@@ -296,6 +297,21 @@ func _homes() -> Dictionary:
 	return out
 
 
+## Whether a spot is on a lane. A lane ends flat: just behind its end is free ground.
+func _on_lane(q: Vector2) -> bool:
+	for l in f.plots.lines:
+		var pts: Array = l.pts
+		for i in range(1, pts.size()):
+			var a: Vector2 = pts[i - 1]
+			var b: Vector2 = pts[i]
+			var u := (q - a).dot(b - a) / maxf((b - a).length_squared(), 0.0001)
+			if (u < 0.0 and i == 1 and not l.closed) or (u > 1.0 and i == pts.size() - 1 and not l.closed):
+				continue
+			if a.lerp(b, clampf(u, 0.0, 1.0)).distance_to(q) < f.plots.half_w - 0.1:
+				return true
+	return false
+
+
 ## How many of these plots stand on a lane, on a building, on a piazza or on another plot (more than `most` m2 of them).
 func _in_the_way(list: Array, most := 0.5) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -306,7 +322,7 @@ func _in_the_way(list: Array, most := 0.5) -> PackedStringArray:
 			var b: Vector2 = (h.poly[(e + 1) % h.poly.size()] as Vector2).move_toward(c, 0.4)
 			var on := false
 			for k in 9:
-				on = on or f.plots.lane_dist(a.lerp(b, k / 8.0)) < f.plots.half_w - 0.1
+				on = on or _on_lane(a.lerp(b, k / 8.0))
 			if on:
 				out.append("%s stands on a lane" % str(h.get("pid", h.c)))
 				break
@@ -357,14 +373,14 @@ func _story_1() -> void:
 func _story_2() -> void:
 	place = Vector2(73, -37)
 	place_dist = 70.0
-	var loop := []                                              # (near the well: the houses furthest round must be able to fetch water)
+	var loop := []                                              # (no well in this town: with one, its reach ends half way round the loop)
 	for k in 11:
 		loop.append(Vector2(74, -38) + Vector2.from_angle(deg_to_rad(-25.0 + 29.0 * k)) * 11.0)
 	var road := [Vector2(84, -58), Vector2(82, -53), Vector2(80.7, -49.7), Vector2(73, -49)]
 	var shape := [Vector2(89, -46), Vector2(88, -31), Vector2(80, -17), Vector2(62, -18), Vector2(51, -34), Vector2(56, -50), Vector2(70, -55), Vector2(86, -55)]
 	var got := []
 	for way in 2:
-		await _town([SHORE])
+		await _town([SHORE], false)
 		for l in ([loop, road] if way == 0 else [road, loop]):
 			await _road(l, Vector2(77, -38), 80.0)
 		await _draw(shape, 85.0)
@@ -373,7 +389,7 @@ func _story_2() -> void:
 		if shots != "":
 			await _plan_shot("story-2-%s" % ["loop-first", "road-first"][way])
 		await _there_and_back("drawn %s: " % ["loop first", "road first"][way])
-	check(got.min() >= 12, "only %d houses" % got.min())
+	check(got.min() >= 18, "only %d houses" % got.min())
 	check(got.max() - got.min() <= 3, "%d houses with the loop drawn first, %d with its road first" % got)
 	if say:
 		print("  %d houses with the loop drawn first, %d with its road first" % got)

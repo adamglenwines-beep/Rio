@@ -1179,6 +1179,26 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.343 · The same houses, whichever way a lane is drawn
+**What was wrong (A6).** The same lane gave a different number of houses depending on which end it was drawn from, and a loop drawn before
+its road gave far fewer than one drawn after it. A shape on both sides of a side lane: 10 houses with the lane drawn inwards from the main
+road, 4 with it drawn outwards. Two reasons: the lanes were cut out of the shape in the order they were drawn, so a lane that did not yet
+touch the edge left a row of holes; and a house at the rim of a hole had 0.3 m less room than one at the edge.
+
+**Now** the ground is cut from the edge inwards, whatever was drawn first, and a hole's rim gives the same room as an edge. That lane gives
+10 and 9, and a loop 21 and 23 (before 11 and 13). In 216 made-up layouts, each drawn three ways, the count differed by five or more in
+31 of them; now in 1 (a grid of lanes, 22 against 27). There are also more houses: 3,450 where there were 3,159, most of them round loops
+(11 a loop before, 22 now) and along lanes that touch nothing (4 before, 9 now). A tick of a shape takes about 4% longer, for 9% more houses.
+
+**Ctrl+Z on a bend.** While testing this I found that approving a plan and taking it back lost a house or two where the row lies on a bend: "something
+else has its ground now", though nothing had changed. Undo and Redo now only ask about what came since that step.
+
+**The game no longer crashes as it closes.** Every version since v1.216 stopped with an error after the window had gone (you would not have
+seen it, unless Windows wrote a crash report). Found by the new test runner (A4).
+
+**Tests:** stories 1 and 2 of the drawn plots review are in the game (`tools/run/stories.sh`), and `godot/tests/qa/layouts.gd` measures any
+number of made-up layouts. Pictures: `docs/progress/plots-checks-cliffs/a6-lane-direction.jpg`.
+
 ## v1.342 · New game starts clean
 **Menu, New game now gives a clean island.** (Plots, checks and cliffs plan, A3.)
 
