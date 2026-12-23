@@ -24,7 +24,10 @@ uniform vec3 pale = vec3(0.47, 0.445, 0.40);
 uniform vec3 dark = vec3(0.24, 0.232, 0.22);
 uniform vec3 cream = vec3(0.62, 0.555, 0.44);
 uniform vec3 rust = vec3(0.42, 0.27, 0.15);
-uniform vec3 grass = vec3(0.17, 0.17, 0.06);
+uniform vec3 earth = vec3(0.29, 0.215, 0.135);         // what lies on level ledges and over the rock's rim: the bare earth of the ground beside it
+uniform float rim_by = 0.6;                            // how far in it lies
+uniform sampler2D dry_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;      // the ground's own picture of it, and its size in metres
+uniform float tile_near = 4.0;
 uniform vec4 tones = vec4(0.9, 0.8, 0.8, 0.4);        // light and dark: by the slab, by the stretch of cliff, by streaks down the face, by the stone
 uniform vec3 green = vec3(0.12, 0.125, 0.05);
 uniform float green_by = 0.75;
@@ -55,9 +58,11 @@ uniform float rock_fill_other = 0.0;
 varying vec3 wp;
 varying vec3 wn;
 varying flat float mean;                               // how light the stone picture is as a whole
+varying flat vec3 dry_mean;                            // and the picture of the earth
 
 void vertex() {
 	mean = dot(textureLod(rock_tex, vec2(0.5), 20.0).rgb, vec3(0.3, 0.55, 0.15));
+	dry_mean = textureLod(dry_tex, vec2(0.5), 20.0).rgb;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// where people have trodden or built, the rock sinks out of the way
@@ -180,14 +185,21 @@ void fragment() {
 		float gp = smoothstep(0.74, 0.44, gap + (tuft - 0.5) * 0.7) * smoothstep(0.45, 0.58, gn) * smoothstep(3.0, 9.0, wp.y) * green_by;
 		c = mix(c, green * (0.35 + 1.5 * tuft), gp);
 	}
-	// grass and earth on level ledges and at the edge
+	// earth on level ledges and at the edge, the same and in the same light as on the ground beside it
 	float gr = 0.0;
-	if (n.y > 0.56 && COLOR.b < 0.9 && wp.y > 1.5) {     // only where the rock ends, not in the middle of a face
+	if (n.y > 0.35 && COLOR.b < 0.98 && wp.y > 1.5) {    // only where the rock ends, not in the middle of a face
 		float n3 = textureGrad(noise_tex, wp.xz * 0.8, wx * 0.8, wy * 0.8).r;
 		float n2 = textureGrad(noise_tex, wp.xz * 0.12, wx * 0.12, wy * 0.12).r;
 		gr = smoothstep(0.84, 0.94, n.y + (n2 - 0.5) * 0.25 + (n3 - 0.5) * 0.3) * smoothstep(1.5, 4.0, wp.y);
 		gr *= 1.0 - smoothstep(0.55, 0.9, COLOR.b);
-		c = mix(c, grass * (0.5 + 0.6 * n3 + 0.6 * n2), gr * 0.85);
+		// earth washed over its rim in patches, so that it does not end like something cut out
+		float rim = smoothstep(0.0, 0.14, rim_by - COLOR.b + (n3 - 0.5) * 0.35 + (n2 - 0.5) * 0.5) * smoothstep(0.35, 0.65, n.y) * smoothstep(1.5, 3.0, wp.y);
+		gr = 0.9 * max(gr, rim);
+		if (gr > 0.0) {
+			float e = 1.3 / tile_near;
+			vec3 grit = textureGrad(dry_tex, wp.xz * e + vec2(0.17, 0.43), wx * e, wy * e).rgb / dry_mean;
+			c = mix(c, earth * grit * (0.8 + 0.4 * n3), gr);
+		}
 	}
 	if (wp.y < band_at.y + 0.6) {                        // the foot, stained and wet
 		c = mix(c, c * 0.55, smoothstep(0.25, -0.3, wp.y));
@@ -202,14 +214,15 @@ void fragment() {
 		c = vec3(0.4) * mix(1.0, air, shade);
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	}
-	c *= evening;
+	c *= mix(evening, vec3(1.0), gr);
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
 	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);
-	AO = sky_share * mix(0.35, 1.0, air) * mix(0.5, 1.0, open) * mix(sky * (1.0 - 0.75 * smoothstep(0.2, 0.8, edge)), 1.0, gr);
+	AO = mix(sky_share * mix(0.35, 1.0, air) * mix(0.5, 1.0, open) * sky * (1.0 - 0.75 * smoothstep(0.2, 0.8, edge)), 1.0, gr);
 	AO_LIGHT_AFFECT = 0.25;
-	ROUGHNESS = soft;
-	EMISSION = c * own_light;
+	ROUGHNESS = soft * (1.0 - gr);
+	SPECULAR = 0.0;                                      // without this the sky is mirrored in it (ROUGHNESS is low, for another reason): blue, and like satin
+	EMISSION = c * own_light * (1.0 - gr);
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;
 	}

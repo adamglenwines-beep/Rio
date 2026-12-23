@@ -326,7 +326,7 @@ func follow(ground: ShaderMaterial) -> void:
 	_in.visible = on()
 	if mat == null or ground == null:
 		return
-	for k in ["wear_tex", "wear_rect", "cut_tex", "cut_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "wet_height", "wet_dark", "far_from", "far_to", "rock_fill_other"]:
+	for k in ["wear_tex", "wear_rect", "cut_tex", "cut_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "wet_height", "wet_dark", "far_from", "far_to", "rock_fill_other", "dry_tex", "tile_near"]:
 		var v = ground.get_shader_parameter(k)
 		if v != null:
 			mat.set_shader_parameter(k, v)

@@ -61,5 +61,6 @@ void fragment() {
 	AO = sky_share * (1.0 - sky_less * smoothstep(-0.15, 0.6, up.y)) * mix(0.45, 1.1, to_sky);
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft;
+	SPECULAR = 0.0;
 	EMISSION = c * own_light * mix(0.5, 1.3, to_sky);
 }
