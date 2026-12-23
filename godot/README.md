@@ -1221,7 +1221,7 @@ Fourth step of Part B (B4): Adam's purple lines (`docs/mockups/plots/1-crossing-
   (14 degrees), because at its old one (27 degrees) the two rows meet and nothing is left to pave.
 - Falls short: Capraia has hardly any flat ground, so "flat" in the pictures is its gentlest (about 1 in 4). Where the ground is steep some backs still step.
 - This step alone: `data/plots.json` -> `rows.backs.on`.
-- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game). Six more places follow.
+- Pictures: `docs/progress/plots-checks-cliffs/b4-adams-ground.jpg` (his picture beside the game), `b4-six-places-1.jpg` and `-2.jpg` (six more places, planned and built, before and now).
 
 ## v1.350 · Lanes that come together end in paving
 Third step of Part B (B3): Adam's answer 5 of the layout review.

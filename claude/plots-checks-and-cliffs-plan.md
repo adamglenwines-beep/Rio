@@ -154,7 +154,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 - [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
-- [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
+- [x] v1.351 **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
   - Look at his picture closely, then at `docs/progress/layout-review/1b-crossing.jpg`, which is the same ground.
   - **What his lines say:**
     1. Along a straight stretch of lane, the backs of the houses stand on **one straight line**. Today each stops at its own depth, which
