@@ -9,6 +9,9 @@ func ok(c: bool, what: String) -> void:
 		bad += 1
 		print("FAIL: ", what)
 
+func _five_deep(_x: float, _z: float) -> float:
+	return -5.0
+
 func _init() -> void:
 	Piers.ready()
 	# length snaps to whole pieces
@@ -60,7 +63,7 @@ func _init() -> void:
 	ok(g[0] == g[1] and g[1] == g[2] and g[3] != g[0], "a dock, a branch and a branch of the branch are one harbour; a far pier is another (got %s)" % str(g))
 	# boats steer round a pier
 	SeaLanes.ready()
-	SeaLanes.setup(func(_x: float, _z: float) -> float: return -5.0, Rect2(-100, -100, 200, 200))
+	SeaLanes.setup(_five_deep, Rect2(-100, -100, 200, 200))     # (a named function: SeaLanes keeps it to the end, and a nameless one crashes Godot as it closes; A4)
 	var straight := SeaLanes.length(SeaLanes.path(Vector2(-50, 0), Vector2(50, 0)))
 	SeaLanes.set_blocks(Piers.shapes({"at": Vector2(0, -40), "dir": Vector2(0, 1), "walk": 72.0, "len": 76.8}, float(Piers.cfg.course_keep)))
 	var round := SeaLanes.path(Vector2(-50, 0), Vector2(50, 0))
@@ -81,4 +84,4 @@ func _init() -> void:
 	SeaLanes.set_blocks([])
 	ok(is_equal_approx(SeaLanes.length(SeaLanes.path(Vector2(-50, 0), Vector2(50, 0))), straight), "with the piers gone the straight course is back")
 	print("%d checks, %d failed" % [n, bad])
-	quit()
+	quit(1 if bad > 0 else 0)

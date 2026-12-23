@@ -12,4 +12,5 @@ timeout ${T:-900} xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot $R -
 rc=$?
 grep -aE "^Story |^Stories: |^  [a-z0-9]|SCRIPT ERROR|Parse Error" "$LOG"
 if ! grep -aq "^Stories: " "$LOG"; then echo "Stories: the game stopped before the end (exit $rc), see $LOG"; exit 1; fi
+if [ $rc -gt 128 ]; then echo "Stories: the game crashed while closing (exit $rc), see $LOG"; exit 1; fi      # A4: a clean game ends with 0 or 1
 grep -aq "^Stories: \([0-9]*\) of \1 passed" "$LOG"

@@ -689,7 +689,7 @@ func _ready() -> void:
 						field.load_game(a2.trim_prefix("--qasave="))
 						return
 			var qa = load(arg.trim_prefix("--qa=")).new()
-			Engine.set_meta("qa_now", qa)                         # (kept while it waits for frames)
+			_qa_now = qa                                          # (kept while it waits for frames)
 			qa.run(self)
 		if arg == "--hidesea":                             # issue 1, for pictures: every mesh drawn with the water shader hidden
 			var todo: Array = [get_tree().root]
@@ -15494,8 +15494,11 @@ func _freeze_counts() -> Dictionary:
 		"memory MB": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), "movers": "on" if field.movers != null and field.movers.visible else "off"}
 
 
+static var _qa_now = null              # A4: the running check script (--qa). Not kept on Engine, which goes after the scripts: the game then crashed while it closed
+
 func _exit_tree() -> void:
 	FreezeLog.flush()
+	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
 
 
 ## Plan O1 (v1.215): osteria houses. --o1shots=<prefix>.
