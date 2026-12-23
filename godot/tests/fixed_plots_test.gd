@@ -89,6 +89,55 @@ func _init() -> void:
 	var empty: Dictionary = pl.houses.filter(func(h): return h.has("pid") and str(h.pid) != id1)[0]
 	P.unapprove(empty)
 	ok(P.fixed.size() == 3 and not empty.has("pid") and not P.is_approved(empty), "an empty plot taken back is no longer stored")
+	# A7 (v1.344): the paving between plots at a sharp junction is stored with each plot it lies against, comes back once, and goes when one of them goes
+	P.reset()
+	pl.paths.clear()
+	pl.fixed = []
+	pl.add_path([Vector2(0, 0), Vector2(70, 0)], false)
+	pl.add_path([Vector2(35, 0), Vector2(35, 0) + Vector2.from_angle(deg_to_rad(27)) * 34.0], false)
+	pl.generate()
+	ok(pl.strips.size() >= 3, "a sharp junction has paving between its plots (%d strips)" % pl.strips.size())
+	var by := {}                                               # strip -> the plots it lies against
+	for w in pl.strips:
+		by[str(w)] = Pl.strip_by(w, pl.houses).map(func(i): return pl.houses[i])
+	ok(by.values().all(func(l): return not l.is_empty()), "every strip belongs to a plot")
+	for h in pl.houses:
+		if h.kind != "annex" and not P.is_approved(h):
+			P.approved.append(h.c)
+			P.approved_town.append(0)
+	var laid: Array = pl.strips.map(func(w): return str(w))
+	P.fix_plots(pl.houses, pl.strips)
+	var kept := {}
+	for id in P.fixed:
+		for w in P.fixed[id].paving:
+			kept[str(w)] = true
+	ok(laid.all(func(k): return kept.has(k)), "with all plots approved every strip is stored (%d of %d)" % [kept.size(), laid.size()])
+	for round in 2:
+		pl.fixed = P.fixed_list()
+		pl.generate()
+		var again: Array = pl.wedges.map(func(w): return str(w))
+		ok(laid.all(func(k): return again.count(k) == 1), "planned again, each strip is there once (%s)" % ["first time", "second time"][round])
+	var pair := {}
+	for k in by:
+		if by[k].size() >= 2:
+			pair = {"key": k, "gone": by[k][0], "stays": by[k][1]}
+			break
+	ok(not pair.is_empty(), "a strip lies between two plots")
+	if not pair.is_empty():
+		var at: Vector2 = pair.gone.c
+		var gone: Dictionary = pl.houses.filter(func(h): return h.has("pid") and (h.c as Vector2).distance_to(at) < 0.1)[0]
+		P.unapprove(gone)
+		var left := 0
+		for id in P.fixed:
+			for w in P.fixed[id].paving:
+				left += int(str(w) == pair.key)
+		ok(left == 0, "one of the two taken back: the paving between them is gone")
+	var over: Array = pl.wedges[0]
+	var spot: Vector2 = ((over[0] as Vector2) + over[1] + over[2] + over[3]) * 0.25
+	pl.add_path([spot + Vector2(-9, -9), spot + Vector2(9, 9)], false)
+	pl.fixed = P.fixed_list()
+	pl.generate()
+	ok(pl.wedges.all(func(w): return str(w) != str(over)), "stored paving that a new lane covers is not laid")
 	# off: as before v1.173
 	P.reset()
 	P.fix_on = false

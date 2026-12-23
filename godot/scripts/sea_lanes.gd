@@ -34,6 +34,17 @@ static func setup(height: Callable, rect: Rect2) -> void:
 	_rows = PackedInt32Array()
 
 
+## A3 (v1.342): a new game: the water is looked at again when the first boat asks (a quay of the old town counted as land).
+static func reset() -> void:
+	_h = Callable()
+	_rect = Rect2()
+	_nx = 0
+	_nz = 0
+	_ok = PackedByteArray()
+	_paths = {}
+	_blocked = {}
+
+
 ## Plan H1: the outlines boats may not cross (piers, each grown by how far a boat keeps off). Every
 ## remembered course is forgotten, so the next one asked for steers round them.
 static func set_blocks(polys: Array) -> void:

@@ -723,6 +723,18 @@ func toast(text: String) -> void:
 	_toast_t = float(cfg.toast_seconds)
 
 
+## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
+func new_town() -> void:
+	production.visible = false
+	chain.visible = false
+	build_group = ""
+	cards_open = false
+	toast_panel.visible = false
+	_toast_t = 0.0
+	_bar_cycle = {}
+	bar_facts = {}
+
+
 ## Show or hide the test switches: the old right-hand panel and main.gd's rows of buttons.
 func set_test(on: bool) -> void:
 	test_open = on
@@ -1824,8 +1836,10 @@ func zone_buttons_place() -> void:
 		_zone_build(str(spot.get("what", "")))
 	var clay := Color(0.72, 0.27, 0.16)
 	if spot.has("at"):
+		var takes: bool = str(spot.what) != "draw" or field.zd_spot_settled()   # A9: a click just after they moved is meant for the ground
 		for nm in _zone_group:
 			var b: Button = _zone_group[nm][0]
+			b.mouse_filter = Control.MOUSE_FILTER_STOP if takes else Control.MOUSE_FILTER_IGNORE
 			b.position = (spot.at as Vector2) + (_zone_group[nm][1] as Vector2) - b.size * 0.5
 			b.visible = true
 	else:
@@ -1883,11 +1897,14 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 	_zone_group["Zone_hammer_all"] = [ham, Vector2(-30, 0)]
 	for g in [["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
 		var step := int(g[2])
-		var why: String = field.zd_more_why(step)
-		var b := _round(str(g[0]), str(g[1]), 44, dark, PlotDraw.say(str(g[4])) + ("" if why == "" else " (" + why + ")"), func():
+		var tip := PlotDraw.say(str(g[4]))
+		var b := _round(str(g[0]), str(g[1]), 44, dark, tip, func():
 			field.zd_more(step)
 			update())
-		b.disabled = why != ""
+		b.mouse_entered.connect(func():                            # A8 (v1.345): whether it can be done is worked out when pointed at, not at every tick
+			var why: String = field.zd_more_why(step)
+			b.disabled = why != ""
+			b.tooltip_text = tip + ("" if why == "" else " (" + why + ")"), CONNECT_ONE_SHOT)
 		_zone_group[str(g[0])] = [b, g[3]]
 	for h in field._zd_list(-1):
 		var pid := str(h.pid)

@@ -81,7 +81,7 @@ words in chunk D1.
 
 ## Part A: faults
 
-- [ ] **A1 · Ctrl+Z keeps homes with families in them** (drawn plots fault 1; the worst fault found)
+- [x] v1.340 **A1 · Ctrl+Z keeps homes with families in them** (drawn plots fault 1; the worst fault found)
   - Ctrl+Z and the Undo button in the Plots tool put back the whole list of approved houses as it was, whatever has happened since. In
     tests that took away 6 homes with their families, and 5 cottages round a cistern that he never drew.
   - A home with a family always stays, cottages included. Houses nobody lives in go back to planned, as now.
@@ -90,49 +90,49 @@ words in chunk D1.
   - `plot_draw.gd` `_put`, `plot_field.gd` `_zd_after_undo`.
   - *Done when* stories 3, 4, 5 and 10 of the report are in the game and pass.
 
-- [ ] **A2 · A house always takes its new trade colour**
+- [x] v1.341 **A2 · A house always takes its new trade colour**
   - The label that decides whether a house is drawn again uses only the **first letter** of its trade, so woodcutter to winemaker looks
     like no change. `plot_field.gd`, the two places with `use.left(1)` (about lines 12951 and 12962). Use the whole trade name.
   - Look at the other cut-short parts of that label too (`wealth`, `look_stone`, `house_roof`). Mend any where two values share letters.
   - *Done when* a test changes houses between every pair of trades that share a first letter, and all of them change colour.
 
-- [ ] **A3 · New game starts clean**
+- [x] v1.342 **A3 · New game starts clean**
   - Two known leftovers: ground cleared with the older Change plots tool still refuses plots (`PlotEdit.reset()` is only called by a
     test), and the old town's garden walls stay on the empty ground (`_draw_backyards` stops early when there are no yards).
   - Make **one list** of everything New game must clear, used by `new_game()`, so that a new feature has one place to add itself.
   - *Done when* a test plays a town that uses every tool, starts a new game, and finds it the same as a first new game.
 
-- [ ] **A4 · The test runner notices crashes** (tools only)
+- [x] (tools only) **A4 · The test runner notices crashes** (tools only)
   - `tools/run/tests.sh` looks for the word "failed". A test that crashes, prints nothing or runs out of time counts as fine. Make each
     of those a fail, and print which it was.
   - Then mend the three known ones if it is simple: `piers_test` and `sea_lanes_test` pass and then crash while closing; `sea_sets_test`
     fails 2 of 4. If one is not simple, list it by name as known, so that the runner still shows it and still fails on any new one.
 
-- [ ] **A5 · The picture check looks at houses** (tools only)
+- [x] (tools only) **A5 · The picture check looks at houses** (tools only)
   - `--redrawcheck` compares lanes, yards, buildings, plants and ground, but not the houses. Add them: outline, height, trade colour,
     wealth, stone, roof and pieces.
   - It is very slow on a whole game. Make it quick enough to run on a late save before each release, or check a fair sample and say so.
   - *Done when* it finds the A2 fault with A2 taken out, and passes with it in. Add "run it on a late save before each release" to
     `CLAUDE.md`, in one line.
 
-- [ ] **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
+- [x] v1.343 **A6 · The way a lane is drawn no longer changes how many houses fit** (drawn plots fault 2)
   - The same lane gave 11 houses drawn one way and 5 the other. The report has the cause and the trial that worked: give the shape's edge
     and a hole's rim the same slack, and cut first the lane pieces that are joined to the edge.
   - *Done when* stories 1 and 2 pass and the 216-layout test gives numbers close to the report's.
 
-- [ ] **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
+- [x] v1.344 **A7 · Added pieces and paving stay** (drawn plots fault 3, and "fix this first" in the layout review)
   - `play.gd` (about line 171) empties `annexes` when a plot is approved, and `plot_draw.gd` (about line 85) drops the shape and its
     paving. They vanish at the next redraw. Keep both, save both with the town, and include the paving in the undo step. Binning a
     shape takes its paving with it.
   - *Done when* story 9 passes, before and after a save and a load.
 
-- [ ] **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
+- [x] v1.345 **A8 · Three smaller plot faults** (drawn plots faults 4, 5 and 6; one version)
   - Two houses on one spot. A shape where no house fits cannot be binned, and leaves paving behind. Plus and minus stop working on a
     strong bend.
   - Work out what plus and minus would do only when he points at them, so that a loop costs nothing at the tick.
   - *Done when* stories 6, 7 and 8 pass.
 
-- [ ] **A9 · Small things in the Plots tool** (one version)
+- [x] v1.346 **A9 · Small things in the Plots tool** (one version)
   - Points catch a lane from 2.5 m at any zoom (`plot_draw.json` `snap_min_m`). X still turns catching off.
   - A round button must never take a click meant for the next point: while a shape is being drawn, keep the buttons clear of the pointer
     and of the shape, or let a click there fall through to the ground.
@@ -143,15 +143,15 @@ words in chunk D1.
 One switch for the whole part, on by default: Test tools "Tidier rows", `--oldrows`. In the data, one on/off line for each chunk, so that
 one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
-- [ ] **B1 · Row ends** (layout answers 2, 3 and 6)
+- [x] v1.347 **B1 · Row ends** (layout answers 2, 3 and 6)
   - The last house of a row takes in the triangle or scrap beside it. Where that would make it too wide, the last two houses share the
     ground, and both have four sides. Pictures 2, 3 and 6 of the layout review. Small gaps in the middle of a straight row close too.
 
-- [ ] **B2 · Corner houses** (layout answer 1)
+- [x] v1.349 **B2 · Corner houses** (layout answer 1)
   - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
     most. Adam left the 56 m² corner house in his picture as it was.
 
-- [ ] **B3 · Lanes that converge** (layout answer 5)
+- [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
 - [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)
@@ -192,7 +192,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Make his way the **default**. Keep the old way behind a flag, and run it now and then.
   - Replace the broken `--drawtest` with the ten stories. Keep them in `godot/tests/qa/`, with one command that runs them all.
 
-- [ ] **C2 · The tests run by themselves at every push** (tools only)
+- [x] (tools only) **C2 · The tests run by themselves at every push** (tools only)
   - A GitHub workflow that runs the rule tests (about 3.5 minutes) at every push to `godot-v1`, and the ten stories if they run there. A
     push that changes only `.md` files or pictures runs nothing. No game build, nothing published.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
@@ -237,6 +237,8 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
 
 - [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+  - **Added 23 Dec: Adam wants to choose straight or curved while he draws, and to draw a little out into the water (G6).** Build D3 with those
+    controls from the start, so that the quay is not made twice. G6 is then a check of what is left.
   - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
   - The face, cap stones, wet band, foam, paving, bollards and low wall behind all follow the curve, with no gaps or steps.
   - The rules follow the same line as the picture: size and price, where people walk, and where piers, ramps and boats join.
@@ -248,13 +250,13 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
-- [ ] **E1 · A half-drawn breakwall goes away** when he picks another tool.
+- [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
 - [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.
 - [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
-- [ ] **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
+- [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
 
 ## Part F: the inside of the code
@@ -279,6 +281,45 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - `docs/reports/old-switches.md`: each "old" and "no" switch, what it brings back, whether anything still uses it, and keep or remove as a
     suggestion. Put the clear removals first and grouped, so that Adam can say yes to a group at a time.
 
+## Part G: Adam's feedback on v1.339 (added 23 Dec, during the run)
+Adam, 23 Dec: "add to end of run". Porto Vecchio, as he played it. In this order, each its own version, **with a picture of each before and
+after**. If time runs short, these come before F3 (Claude's pick): they are things he sees.
+
+- [ ] **G1 · People walk down a piazza's steps.** They drop instead.
+  - Seen on the flight from the levelled piazza down to the shore by the slipway: one stride past the top they are at ground level and walk
+    through the stairs.
+  - Likely cause, from reading the code, not tested: `Movers._fine` (`movers.gd`) puts a point every 0.6 m along each way, and
+    `movers_view.gd` takes each point's height from `PlotField.walk_y`. `walk_y` knows lanes, quay steps (`quays().steps_y`), the slipway and
+    levelled courts, but not the flights that `pad_stairs(s)` returns (`[foot, foot height, top]`). So every point between top and foot gets
+    the ground under the stairs.
+  - Wanted: `walk_y` gives the stair's own height along each piazza flight, from `pad_y` at the top to the foot's height at the foot, within
+    the flight's width, so that people and the follow camera go tread by tread, up and down. Check the piazza-to-quay flights too (kind
+    "stairs" in the ways of `quay_tool.gd`), which may have the same gap.
+
+- [ ] **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
+  pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
+  (`facade.gd`) alone.**
+
+- [ ] **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+  piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
+  place walkable. Report what was found either way.
+
+- [ ] **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
+  and the water show through. The rocks should wrap the whole head without a break.
+
+- [ ] **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
+  nothing can get on to it. It should come down gradually to ground level, or to the quay's level where it joins a quay, so that people,
+  mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
+  and carts need a gentle enough grade.
+
+- [ ] **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
+  - Today a quay is drawn in straight runs. Adam wants the choice of straight or curved **while drawing**, the way road drawing works in city
+    builders such as Manor Lords: look at how such games let the player bend a road while placing it, pick the controls that fit this game
+    best, and build it. No need to ask first.
+  - The curved quay needs its stone, edge blocks, steps, bollards and walking surface to follow the curve.
+  - His last line: "add in ability to draw them out into water a little".
+  - **Tell Adam how to draw a curve when the version is reported.**
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -296,7 +337,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. The rest stand alone: **if one is stuck, go on.**
 - If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.

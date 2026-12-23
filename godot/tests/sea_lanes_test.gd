@@ -17,11 +17,20 @@ func ok(cond: bool, what: String) -> void:
 		print("FAIL: ", what)
 
 
+## The two seas, as named functions: SeaLanes keeps the one it is given to the end, and a nameless one (func(...): ...) then
+## crashes Godot as it closes (A4; claude/engine-facts.md).
+func _wall_sea(x: float, z: float) -> float:
+	return 6.0 if absf(x) < 8.0 and z > -60.0 and z < 40.0 else -5.0
+
+
+func _real_sea(x: float, z: float) -> float:
+	return I.parts(x, z).x
+
+
 func _init() -> void:
 	L.ready()
 	# (a) a made-up sea: 5 m deep everywhere, with a wall of land from z = -60 to z = 40 at x = 0
-	var wall := func(x: float, z: float) -> float: return 6.0 if absf(x) < 8.0 and z > -60.0 and z < 40.0 else -5.0
-	L.setup(wall, Rect2(-100, -100, 200, 200))
+	L.setup(_wall_sea, Rect2(-100, -100, 200, 200))
 	var a := Vector2(-60, 0)
 	var b := Vector2(60, 0)
 	var p := L.path(a, b)
@@ -73,20 +82,19 @@ func _init() -> void:
 	I.reset()
 	I.only_home = false
 	ok(I.ready() and I.isles.size() >= 3, "the sea with its islands is read")
-	var sea_h := func(x: float, z: float) -> float: return I.parts(x, z).x
 	var r := Rect2()
 	for i in I.isles.size():
 		var s: Dictionary = I.isles[i]
 		var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
 		r = sq if i == 0 else r.merge(sq)
-	L.setup(sea_h, r)
+	L.setup(_real_sea, r)
 	var docks := []                                          # a dock's end off the coast, every 30 degrees round each island
 	for i in I.isles.size():
 		var s: Dictionary = I.isles[i]
 		for k in 12:
 			var dir := Vector2.from_angle(TAU * k / 12.0)
 			var d := float(s.half) * 1.4
-			while d > 0.0 and sea_h.call(s.at.x + dir.x * d, s.at.y + dir.y * d) < 0.0:
+			while d > 0.0 and _real_sea(s.at.x + dir.x * d, s.at.y + dir.y * d) < 0.0:
 				d -= 1.0                                         # in from the open sea to the first land
 			if d > 0.0:
 				docks.append([(s.at as Vector2) + dir * (d + 14.0), i])   # a dock reaches about 14 m out
@@ -100,11 +108,9 @@ func _init() -> void:
 	var pairs := 0
 	var first_bad := ""
 	for i in docks.size():
-		for j in docks.size():
-			if i == j:
-				continue
-			var da: Vector2 = docks[i][0]
-			var db: Vector2 = docks[j][0]
+		for j in i:                                           # every two docks once, taking turns which end the boat starts from (A4: both ways took 158 s, nearly half of all the tests' time)
+			var da: Vector2 = docks[i if (i + j) % 2 == 0 else j][0]
+			var db: Vector2 = docks[j if (i + j) % 2 == 0 else i][0]
 			var c := L.path(da, db)
 			pairs += 1
 			var hit = L.crosses_land(c)
@@ -118,8 +124,8 @@ func _init() -> void:
 	ok(crossed == 0, "no course between any two docks crosses land (%d did; %s)" % [crossed, first_bad])
 	var straight := 0
 	for i in docks.size():
-		for j in docks.size():
-			if i != j and L.crosses_land(PackedVector2Array([docks[i][0], docks[j][0]])) != null:
+		for j in i:
+			if L.crosses_land(PackedVector2Array([docks[i][0], docks[j][0]])) != null:
 				straight += 1
 	ok(straight > 0, "straight lines would cross land on %d of those courses (so the test means something)" % straight)
 	print("Sea lanes: straight lines would have crossed land on %d of %d courses" % [straight, pairs])

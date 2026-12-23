@@ -1179,6 +1179,164 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.350 · Lanes that come together end in paving
+Third step of Part B (B3): Adam's answer 5 of the layout review.
+
+- **Where two lanes come together slowly, the row ends with one last house about as wide as its neighbours. From there to the point it is paving.**
+  Before, the houses got thinner and thinner, or one very long thin one filled the point.
+- The last house ends where the ground between the lanes is still 3.7 m deep (Claude's pick).
+- It costs a home only on a strip as narrow as the one in the picture: four thin houses are three now.
+- Over 96 made-up layouts, both ways of drawing: 1,542 houses (1,543 in v1.349, 1,539 with the old rows), 69 scraps, no two houses that overlap.
+- Checked: the 8 plot tests, all 11 stories, and 310 approved houses with new shapes drawn round them: none moved.
+- This step alone: `data/plots.json` -> `rows.converge.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b3-lanes-that-converge.jpg`.
+
+## v1.349 · Corner houses that fill the point
+Second step of Part B (B2): Adam's answer 1 of the layout review.
+
+- **At a sharp junction the corner house grows until it meets the rows on both sides**, with walls square to both lanes. 60 m² at most.
+- **Where two lanes cross, both sharp corners get one now.** Before, only a lane that ended at another had a corner house.
+- The tip of the junction in front of it is paved, as before. Right-angled corners stay as they were.
+- **No changed house gets a wall shorter than 2.4 m**, the least that "Change plots" can still take hold of. This also holds for the houses of v1.347 now.
+- A leftover piece that becomes a house of its own keeps six corners at most (one of 1,500 had nine).
+- Over 96 made-up layouts, both ways of drawing: 1,543 houses (1,539 with the old rows, 1,542 in v1.347), 69 scraps (107, 76) and no two houses that overlap (6 places before).
+- Checked: the 8 plot tests, all 11 stories, and 310 approved houses with new shapes drawn round them: none moved.
+- Switch: "Tidier rows" as in v1.347; this step alone: `data/plots.json` -> `rows.corners.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b2-corner-houses.jpg`.
+
+## v1.348 · Half-drawn things go away
+- **A half-drawn breakwall goes away when another tool is picked** (E1), or a card of the Build menu, the same card again too. Before, it was back
+  on the water when the breakwall was picked again, and the next click added a corner to it.
+- **The same for everything else that is drawn or placed in steps.** A pier begun and left was built, and paid for, by the first click on coming
+  back; a piazzetta too. The question "a new town or a second well?" stayed on the screen. The outline of the last building stayed at its old spot
+  when another building's card was picked. And one click could give approved plots up, because the warning from before the other tool still counted.
+- **Backspace on a breakwall** now also takes away the pale mark of calmer water that belonged to the stretch taken back.
+- One list: `drop_half_done()` in `scripts/plot_field.gd`, called by `set_tool()`. A new tool that is drawn in steps adds its points there. A lane,
+  a quay and a drawn plot shape were dropped before too, and still are (Undo brings the plot shape back). How a building is turned (R, T) is kept.
+- Checked: `tests/qa/half_drawn.gd` does it all with the real mouse and keys: 32 of 32 right, 11 of 31 on v1.339. A breakwall, a pier and a
+  piazzetta drawn to the end are still built. New rule test `tests/half_drawn_test.gd`.
+- Picture: `docs/progress/plots-checks-cliffs/e1-half-drawn-breakwall.jpg`.
+
+## v1.347 · Row ends take in the scraps
+Part B of the plots, checks and cliffs run: how houses fit together. This is its first step (B1): Adam's answers 2, 3 and 6 of the layout review.
+
+- **The last house of a row takes in the triangle or scrap beside it.** It gets four plain walls, or five where four would leave much ground out.
+- **Where that would make it too wide, or much larger than the house beside it, the last two share the ground**, cut square to the lane.
+- **Small gaps in the middle of a straight row close.**
+- It works in drawn shapes and in Suggest plots.
+- **Only planned houses change. Approved and built ones never do.** A test approves every second house of a shape, draws the ground round them
+  again and lays a lane beside them: none of 310 moved (`tests/qa/keeps.gd`).
+- No two planned houses overlap any more: an added piece or a house on a leftover is now cut back to its neighbours' walls.
+- Where the lane is steep, a longer front would climb more than the 1.30 m a front may. There the scrap stays, as before.
+- Over 96 made-up layouts on Capraia: added scraps 107 -> 76, houses 1,539 -> 1,542, plots under 24 m² 267 -> 254, overlaps 6 -> 0. Ticking a
+  shape takes as long as before.
+- **Switch:** Test tools "Tidier rows", or the start flag `--oldrows`. It holds for the whole of Part B. Shapes not approved yet are planned
+  again at once. Each step also has its own on/off line in `data/plots.json` -> `rows`.
+- Code: `scripts/plot_rows.gd` (new), called by `Plots.generate()`. Numbers: `data/plots.json` -> `rows`.
+- For whoever works on it: `tests/qa/rows.gd` plans the review's places by name with the old and the new rows, `tests/qa/layouts.gd --both` does
+  that for made-up ones, `tools/run/draw_plans.py` draws the plans, `tests/qa/rows_shot.gd` takes the pictures in the game.
+- Picture: `docs/progress/plots-checks-cliffs/b1-row-ends.jpg`.
+
+## v1.346 · Small things in the Plots tool
+**Small things in the Plots tool (A9).**
+
+- **Points catch a lane from 2.5 m, at any zoom.** Before, zoomed in close, you had to be within a few centimetres. House walls and corners
+  catch from 1.1 m, so a point can still go close beside a house. X turns catching off, as before.
+- **The round buttons keep out of the way.** They come with the third point, not with the first, and stand on the side you have already drawn,
+  clear of your lines and of the pointer. They no longer move about. For a third of a second after they appear a click goes to the ground,
+  not to them. Before the third point: right-click takes a point back, Esc drops the shape.
+- **Minus brings added pieces back.** Plus used to take the small added pieces away for good. Now the leftover ground is worked out afresh after
+  every plus and minus.
+- **The message after plus counts both:** "11 houses planned in this part of the shape, 14 in the whole shape."
+
+**Tests:** story 11 (real clicks) fails on v1.339 and passes now, and so do the ten stories before it. Picture (four points clicked at the
+same four spots; on v1.339 the third click landed on a button): `docs/progress/plots-checks-cliffs/a9-plots-tool.jpg`.
+
+## v1.345 · Three plot faults mended
+**Three faults mended (A8).**
+
+- **Two houses on one spot.** Where a house stood free in the middle of a block, the planner forgot it was there when it filled the ground
+  round it, and planned a second house on top of the first. In the test shape two pairs of houses shared 28 and 25 m² of ground. Now none do.
+- **Plus and minus on a row that turns a corner.** The game put the houses of a row in order along the front of the first one. Once a row had
+  turned a quarter circle that order was wrong, and plus did nothing or left houses out. Now a row is followed from wall to wall.
+- **The bin on a shape with no houses.** A shape on ground where no house can stand could not be binned. The big bin now takes such shapes
+  too, and a small bin takes its own shape when its last house goes.
+
+**Tests:** stories 6, 7 and 8 (real clicks). All three fail on v1.339 and pass now. The 216 made-up layouts give the same number of houses as
+v1.343 (3,450), so nothing else changed. Picture: `docs/progress/plots-checks-cliffs/a8-three-faults.jpg`.
+
+## v1.344 · Added pieces and paving stay
+**What was wrong (A7).** The planner closes odd corners in two ways: a small piece added to a house, and a strip of paving between two houses.
+Both were in the plan you approved and gone at the next redraw, because approving a drawn shape stored only the houses. In the test town all
+3 added pieces were lost, and 44 strips of the 394 that lay in the plans.
+
+**Now both stay.** An approved house is stored with its added pieces and with the paving that lies against it, so they are there after a new
+lane, a new day, a save and a load. Ctrl+Z and Ctrl+Y bring back the same pieces and the same paving. Binning a shape takes its paving with it,
+and taking one house back takes the paving between it and its neighbour. If a new lane makes a house turn round, a piece that would stand in
+front of its new door goes. The step an undo keeps costs half a thousandth of a second more on a late town.
+
+**Tests:** story 9 (real clicks: approve, undo, redo, a new lane, bin another shape, four days, save and load, another lane), 8 new rule checks
+in `fixed_plots_test.gd`, and the picture check on a late save (25 changes, 3,217 houses looked at, none wrong). Picture:
+`docs/progress/plots-checks-cliffs/a7-added-pieces.jpg`.
+
+## v1.343 · The same houses, whichever way a lane is drawn
+**What was wrong (A6).** The same lane gave a different number of houses depending on which end it was drawn from, and a loop drawn before
+its road gave far fewer than one drawn after it. A shape on both sides of a side lane: 10 houses with the lane drawn inwards from the main
+road, 4 with it drawn outwards. Two reasons: the lanes were cut out of the shape in the order they were drawn, so a lane that did not yet
+touch the edge left a row of holes; and a house at the rim of a hole had 0.3 m less room than one at the edge.
+
+**Now** the ground is cut from the edge inwards, whatever was drawn first, and a hole's rim gives the same room as an edge. That lane gives
+10 and 9, and a loop 21 and 23 (before 11 and 13). In 216 made-up layouts, each drawn three ways, the count differed by five or more in
+31 of them; now in 1 (a grid of lanes, 22 against 27). There are also more houses: 3,450 where there were 3,159, most of them round loops
+(11 a loop before, 22 now) and along lanes that touch nothing (4 before, 9 now). A tick of a shape takes about 4% longer, for 9% more houses.
+
+**Ctrl+Z on a bend.** While testing this I found that approving a plan and taking it back lost a house or two where the row lies on a bend: "something
+else has its ground now", though nothing had changed. Undo and Redo now only ask about what came since that step.
+
+**The game no longer crashes as it closes.** Every version since v1.216 stopped with an error after the window had gone (you would not have
+seen it, unless Windows wrote a crash report). Found by the new test runner (A4).
+
+**Tests:** stories 1 and 2 of the drawn plots review are in the game (`tools/run/stories.sh`), and `godot/tests/qa/layouts.gd` measures any
+number of made-up layouts. Pictures: `docs/progress/plots-checks-cliffs/a6-lane-direction.jpg`.
+
+## v1.342 · New game starts clean
+**Menu, New game now gives a clean island.** (Plots, checks and cliffs plan, A3.)
+
+![A late town, then New game before and now](../docs/progress/plots-checks-cliffs/a3-new-game.jpg)
+
+- **What used to stay from the old town:** the garden walls, the date palms, the scaffold of houses being built, ground cleared with
+  Change plots, a half-drawn breakwall or lane, the levels of a raised piazza, sea rocks taken away for a quay, and the boats' map
+  with the old piers in it.
+- **One list.** What a new game puts back stands in one file, `scripts/new_game.gd`. Loading a saved game uses the same list first.
+  Whoever adds something the game remembers adds it there: to `forget()` for the rules, to `FIELD` for the town, to `strip()` for
+  things that stand on the map.
+- **Also in ordinary play:** when a house goes while it is still being built, its scaffold now goes with it. Before, it stood there
+  by itself until its time was up.
+- **The test:** `tests/qa/new_game.gd` plays a town for 106 days, uses every other building tool on it, starts a new game and compares
+  1,357 things with a first new game: every remembered value, every drawn thing. Before the change about 20 real things were left
+  over. Now none.
+
+## v1.341 · A house always takes its new trade colour
+Plots, checks and cliffs run, A2.
+- **A house that changes its trade always changes its colour.** The label that decides whether a house is drawn again held only the first letter of the trade,
+  so woodcutter to winemaker, fishing to fibre gatherer, clay digger to cloth worker and shop to shellfish looked like no change. It holds the whole word now.
+- The other cut-short parts of that label (wealth, stone, roof) never shared letters. They are whole words now too, so that a new one cannot.
+- What a house is built from is worked out in one place, `house_spec` in `plot_field.gd`, and kept beside it (`house_drawn`), for the picture check of A5.
+- **Checked:** `tests/qa/house_colours.gd` changes six houses between every pair of trades with the same first letter, and between poor, middle and rich: all are
+  drawn anew in the right colour. With the old label 48 of them are not. Picture: `docs/progress/plots-checks-cliffs/a2-trade-colour.jpg`.
+
+## v1.340 · Ctrl+Z keeps homes with families
+Plots, checks and cliffs run, A1. In the Plots tool:
+- **Ctrl+Z never takes a home with a family in it**, and never a cottage that came up by a cistern. It takes back only the houses that very step approved, and
+  only the empty ones: they are planned again. It used to put the whole list of approved houses back as it was, so everything that came since went.
+- **A house comes back, with Ctrl+Z or Ctrl+Y, only where its ground is still free:** no lane, piazza, building (one still going up counts) or other house
+  on it. An added piece or a strip of paving whose ground is taken goes on its own; the house stays.
+- The game says what happened: "Undone. 2 homes have families, so they stay.", "1 house does not come back: something else has its ground now."
+- A new shape never gets the number of an old one whose homes stayed.
+- `plot_draw.gd` (`undo_step`, `redo_step`, `told`), `plot_field.gd` (`zd_ground_free`), words in `data/plot_draw.json`.
+- **Checked:** new rule test `tests/plot_draw_test.gd` (32 checks), and stories 3, 4, 5 and 10 of the drawn plots review played in the game with real clicks
+  (`bash tools/run/stories.sh 3,4,5,10`): all four fail on v1.339 and pass now. Picture: `docs/progress/plots-checks-cliffs/a1-undo-keeps-homes.jpg`.
+
 ## v1.339 · Carts show their load
 - **What a cart carries is seen in it**, and roughly how much: empty, small (up to a third of a full cart), medium (up to two thirds) or full. 23 goods, each
   with a look of its own: barrels for wine, jars for oil, tubs for salt, open sacks of grain, and so on. It goes out loaded, is emptied half way through its stop

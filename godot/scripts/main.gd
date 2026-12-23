@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.339 · Carts show their load"
+const VERSION := "v1.350 · Lanes that come together end in paving"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -689,7 +689,7 @@ func _ready() -> void:
 						field.load_game(a2.trim_prefix("--qasave="))
 						return
 			var qa = load(arg.trim_prefix("--qa=")).new()
-			Engine.set_meta("qa_now", qa)                         # (kept while it waits for frames)
+			_qa_now = qa                                          # (kept while it waits for frames)
 			qa.run(self)
 		if arg == "--hidesea":                             # issue 1, for pictures: every mesh drawn with the water shader hidden
 			var todo: Array = [get_tree().root]
@@ -1992,6 +1992,8 @@ func _ready() -> void:
 			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			_backlane_test(arg == "--backlaneonly")
+		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
+			PlotRows.off = true
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
@@ -4394,6 +4396,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		trees.name = "IslandTrees"
 		trees.cover = cover
 		trees.field = field
+		field.trees = trees
 		add_child(trees)
 		trees.build()
 		for tn in trees.holders:
@@ -4411,7 +4414,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -4969,6 +4972,7 @@ var sea_rocks_node: Node3D = null
 func _sea_rocks_draw() -> void:
 	SeaRocks.ready()
 	if sea_rocks_node != null:
+		remove_child(sea_rocks_node)                           # (out at once, so the new one gets its name)
 		sea_rocks_node.queue_free()
 		sea_rocks_node = null
 	SeaRocks.redraw_due = false
@@ -15494,8 +15498,11 @@ func _freeze_counts() -> Dictionary:
 		"memory MB": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), "movers": "on" if field.movers != null and field.movers.visible else "off"}
 
 
+static var _qa_now = null              # A4: the running check script (--qa). Not kept on Engine, which goes after the scripts: the game then crashed while it closed
+
 func _exit_tree() -> void:
 	FreezeLog.flush()
+	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
 
 
 ## Plan O1 (v1.215): osteria houses. --o1shots=<prefix>.
