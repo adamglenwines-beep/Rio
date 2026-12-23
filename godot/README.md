@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.348 · Half-drawn things go away
+- **A half-drawn breakwall goes away when another tool is picked** (E1), or a card of the Build menu, the same card again too. Before, it was back
+  on the water when the breakwall was picked again, and the next click added a corner to it.
+- **The same for everything else that is drawn or placed in steps.** A pier begun and left was built, and paid for, by the first click on coming
+  back; a piazzetta too. The question "a new town or a second well?" stayed on the screen. The outline of the last building stayed at its old spot
+  when another building's card was picked. And one click could give approved plots up, because the warning from before the other tool still counted.
+- **Backspace on a breakwall** now also takes away the pale mark of calmer water that belonged to the stretch taken back.
+- One list: `drop_half_done()` in `scripts/plot_field.gd`, called by `set_tool()`. A new tool that is drawn in steps adds its points there. A lane,
+  a quay and a drawn plot shape were dropped before too, and still are (Undo brings the plot shape back). How a building is turned (R, T) is kept.
+- Checked: `tests/qa/half_drawn.gd` does it all with the real mouse and keys: 32 of 32 right, 11 of 31 on v1.339. A breakwall, a pier and a
+  piazzetta drawn to the end are still built. New rule test `tests/half_drawn_test.gd`.
+- Picture: `docs/progress/plots-checks-cliffs/e1-half-drawn-breakwall.jpg`.
+
 ## v1.347 · Row ends take in the scraps
 Part B of the plots, checks and cliffs run: how houses fit together. This is its first step (B1): Adam's answers 2, 3 and 6 of the layout review.
 

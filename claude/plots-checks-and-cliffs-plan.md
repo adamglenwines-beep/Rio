@@ -192,7 +192,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Make his way the **default**. Keep the old way behind a flag, and run it now and then.
   - Replace the broken `--drawtest` with the ten stories. Keep them in `godot/tests/qa/`, with one command that runs them all.
 
-- [ ] **C2 · The tests run by themselves at every push** (tools only)
+- [x] (tools only) **C2 · The tests run by themselves at every push** (tools only)
   - A GitHub workflow that runs the rule tests (about 3.5 minutes) at every push to `godot-v1`, and the ten stories if they run there. A
     push that changes only `.md` files or pictures runs nothing. No game build, nothing published.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
@@ -250,7 +250,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
-- [ ] **E1 · A half-drawn breakwall goes away** when he picks another tool.
+- [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
 - [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.

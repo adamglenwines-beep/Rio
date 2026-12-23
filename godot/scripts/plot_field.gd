@@ -8276,6 +8276,7 @@ func wall_undo() -> bool:
 		return false
 	wall_pts.pop_back()
 	wall_why = wall_check(wall_pts) if wall_pts.size() >= 2 else ""
+	_wall_tint_make()                                         # E1: the calmer water is that of the wall as it is now
 	_draw_preview()
 	_status()
 	return true
@@ -15367,12 +15368,35 @@ func cancel_path() -> void:
 	_status()
 
 
+## E1: whatever is half drawn or half placed goes when a tool or a card of the Build menu is picked, the same one again too: a lane, a
+## quay, a breakwall, a pier, a piazzetta, the question about a second well, the outline of the building to be placed, the stretch asked
+## for with Suggest plots, the corner being pulled with Change plots, and the leave a first click asked to build on approved plots.
+## A new tool that is drawn in steps adds itself here.
+func drop_half_done() -> void:
+	drawing = []
+	quays().drop()                                            # Q1
+	wall_pts = []
+	wall_tint = []
+	wall_why = ""
+	pier_pts = []
+	pier_keep = false
+	pz_pts = []
+	pz_keep = false
+	ask_from = null
+	ask_preview = {}
+	edit_drag = -1
+	edit_ghost = []
+	edit_last_ok = []
+	edit_ghost_why = ""
+	_ghost = {}
+	_take_warn = {}
+	_close_second()                                           # B4
+
+
 func set_tool(t: String) -> void:
 	if tool == "edit" and t != "edit":                        # plan G1: the pick and the undo steps last while the tool is open
 		PlotEdit.clear_pick()
 		PlotEdit.undo = []
-		edit_drag = -1
-		edit_ghost = []
 	if _paint_dragging or _paint_pending:                     # F1: the tool changed in the middle of an approve drag
 		paint_flush()
 	if tool == "zone" and t != "zone":                        # plot drawing: a shape half drawn is dropped (Undo brings it back)
@@ -15382,13 +15406,12 @@ func set_tool(t: String) -> void:
 		zd_drag = -1
 		zd_hover = {}
 		_zd_cursor(false)
+	drop_half_done()                                          # E1
 	tool = t
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	drawing = []
-	quays().drop()                                            # Q1: a quay half drawn is not kept for later
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
