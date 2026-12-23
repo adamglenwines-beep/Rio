@@ -14,7 +14,9 @@ uniform float faces = 0.35;                    // how much one side of a block d
 uniform float grain = 0.7;
 uniform float grain_bump = 0.9;
 uniform float picture_m = 2.6;                 // metres the stone picture covers
+uniform float foot_dark = 0.5;                 // how dark a block is low down, where it meets the ground
 uniform vec3 own_light = vec3(0.0);
+uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low
 uniform float sky_share = 0.32;
 uniform float sky_less = 0.65;
 uniform float soft = 0.16;
@@ -22,12 +24,15 @@ uniform float wet_height = 0.0;
 uniform float wet_dark = 0.66;
 varying vec3 wp;
 varying float lot;
+varying float rise;                            // how far above its middle (in its lengths)
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
-	UV *= length(MODEL_MATRIX[0].xyz);                     // in metres, however big the block is
+	float size = length(MODEL_MATRIX[0].xyz);
+	UV *= size;                                            // in metres, however big the block is
 	lot = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rise = (wp.y - o.y) / size;
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-4, 0.0, 0.0));
 	TANGENT = t;
@@ -41,6 +46,7 @@ void fragment() {
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 c = mix(dark, pale, clamp(mix(greys.x, greys.y, lot) + (COLOR.r - 0.5) * faces, 0.0, 1.0));
 	c *= mix(1.0, clamp(g, 0.3, 1.7), grain);
+	c *= 1.0 - foot_dark * smoothstep(0.3, -0.25, rise);
 	c = mix(c, c * 0.55, smoothstep(0.25, -0.3, wp.y));
 	float swash = wp.y + (texture(noise_tex, wp.xz * 0.13).r - 0.5) * 1.2;
 	c = mix(c, c * band, band_at.z * smoothstep(band_at.y, mix(band_at.x, band_at.y, 0.4), swash));
@@ -49,9 +55,11 @@ void fragment() {
 	}
 	NORMAL_MAP = vec3(texture(rock_nrm, uv).rg, 1.0);
 	NORMAL_MAP_DEPTH = grain_bump;
+	c *= evening;
 	ALBEDO = c;
-	AO = sky_share * (1.0 - sky_less * smoothstep(-0.15, 0.6, up.y));
+	float to_sky = smoothstep(-0.6, 0.9, up.y);            // in shade too its sides are not all alike
+	AO = sky_share * (1.0 - sky_less * smoothstep(-0.15, 0.6, up.y)) * mix(0.45, 1.1, to_sky);
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft;
-	EMISSION = c * own_light;
+	EMISSION = c * own_light * mix(0.5, 1.3, to_sky);
 }

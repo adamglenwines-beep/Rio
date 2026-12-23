@@ -271,7 +271,14 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   than 5 cm took away six triangles out of ten with no change to be seen from 16 m.
 - Such copies go into `ArrayMesh.add_surface_from_arrays(..., lods)` as {error in metres: triangles}. Godot takes a copy when its error is
   smaller than a dot of the screen divided by `lod_bias`. See `tools/pack_cliffs.gd`.
+- A copy is only a list of triangles over the mesh's points, so it may use quite other points than the first one: a bush can be hundreds
+  of small leaves close by, fewer and bigger ones further off, and a few plain lumps far away, all in one mesh with one drawing order
+  (`scripts/cliff_bush.gd`).
 - A static var that holds a function (`SeaLanes._h`) makes a headless run end with an error (134) on closing. Empty it before `quit()`.
+
+## Pictures in the cloud: a display can go on holding a lock (found 23 Dec 2026)
+- `xvfb-run` can leave its Xvfb running when the game ends with an error on closing. Started as `flock <file> xvfb-run ...`, that Xvfb goes on
+  holding the lock (once for 14 minutes). Start it as `flock -o <file> ...`: then only flock itself holds it.
 
 ## A picture that is moved along at every repeat shows a dotted line there (found 23 Dec 2026)
 - Where a shader shifts each repeat of a tile (`uv.y + fract(floor(uv.x) * 0.618)`), a card works out the wrong size of the picture right on

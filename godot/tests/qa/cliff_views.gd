@@ -4,7 +4,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## v1.339. Eight pictures (two cliffs, from 150 m and 40 m, at midday and in the evening), one from 20 m, and one where the rock meets
 ## the terraces. Each prints its triangles and drawing calls.
 ## --only=a,b  --out=<dir>  --frames=N  --view=name,x,y,z,yaw,pitch,dist,hour (one more)  --no-fixed: only those  --time=N: the middle
-## frame of N in each view instead of a picture  --look=own_light:0.2:0.15:0.1,grain:0.5 (may be given again and again: every view is
+## frame of N in each view instead of a picture, and the work of the processor for one (on Linux; it counts only this game, so other
+## programs disturb it less)  --look=own_light:0.2:0.15:0.1,grain:0.5 (may be given again and again: every view is
 ## also taken with these numbers in place of those in data/cliff_look.json solid.look; the pictures end in _1, _2 ...).
 
 const VIEWS := {                                              # x, y, z looked at; yaw, pitch, metres off; hour
@@ -45,13 +46,14 @@ func run(m) -> void:
 			for i in 8:
 				await m.get_tree().process_frame
 			var fr := []
+			var work := _work()
 			for i in int(QA.arg("time")):
 				var t1 := Time.get_ticks_usec()
 				await RenderingServer.frame_post_draw
 				await m.get_tree().process_frame
 				fr.append((Time.get_ticks_usec() - t1) / 1000.0)
 			fr.sort()
-			said = "middle frame %.0f ms (%.0f to %.0f)" % [fr[fr.size() / 2], fr[0], fr[-1]]
+			said = "middle frame %.0f ms (%.0f to %.0f), work %.2f s for a frame" % [fr[fr.size() / 2], fr[0], fr[-1], (_work() - work) / fr.size()]
 		else:
 			await QA.snap(m, "%s/%s.jpg" % [out, v[0]], int(QA.arg("frames", "8")))
 			said = "%d ms" % (Time.get_ticks_msec() - t0)
@@ -71,3 +73,12 @@ func run(m) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
 	print("QA cliffs: done")
 	m.get_tree().quit()
+
+
+## How many seconds of the processor this game has used so far, all its threads together (0 where the system does not say).
+func _work() -> float:
+	var f := FileAccess.open("/proc/self/stat", FileAccess.READ)
+	if f == null:
+		return 0.0
+	var b := f.get_line().get_slice(") ", 1).split(" ")
+	return (float(b[11]) + float(b[12])) / 100.0

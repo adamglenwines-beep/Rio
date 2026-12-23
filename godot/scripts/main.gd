@@ -6738,7 +6738,7 @@ func _apply_time() -> void:
 		amb_day = Color(sc[0], sc[1], sc[2])
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
-	Cliffs.daylight(day)                                 # D1
+	Cliffs.daylight(day, low)                            # D1
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground

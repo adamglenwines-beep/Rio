@@ -190,6 +190,7 @@ static func _blocks() -> Array:
 		_kmat.set_shader_parameter("greys", Vector2(S().block.greys[0], S().block.greys[1]))
 		_kmat.set_shader_parameter("faces", float(S().block.faces))
 		_kmat.set_shader_parameter("picture_m", float(S().block.picture))
+		_kmat.set_shader_parameter("foot_dark", float(S().block.foot_dark))
 		var L: Dictionary = S().look
 		for k in ["pale", "dark", "band", "band_at"]:
 			_kmat.set_shader_parameter(k, Vector3(L[k][0], L[k][1], L[k][2]))
@@ -234,7 +235,7 @@ static func look_solid(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("slab_out", Vector2(C.shape.slabs[0], C.shape.slabs[1]))
 	for k in C.look:
 		var v = C.look[k]
-		if k == "sky_share" or k == "own_light":
+		if k in ["sky_share", "own_light", "evening"]:
 			continue
 		if v is Array:
 			match v.size():
@@ -243,16 +244,19 @@ static func look_solid(m: ShaderMaterial) -> void:
 				4: m.set_shader_parameter(k, Vector4(v[0], v[1], v[2], v[3]))
 		elif not v is String:
 			m.set_shader_parameter(k, float(v))
-	_light(m)                                              # sky_share and own_light, by the hour
+	_light(m)                                              # those three, by the hour
 
 
 ## D1: by day the sky's light is blue, so the rock takes only a share of it and has a little warm light of its own instead; at night
-## it is lit as everything else is (day: 0 at night, 1 in full daylight).
+## it is lit as everything else is (day: 0 at night, 1 in full daylight). Under a low sun (low: up to 1) it is a little cooler by itself, or
+## grey stone would look like brick.
 static var _day := 1.0
-static func daylight(day: float) -> void:
-	if absf(day - _day) < 0.001:
+static var _low := 0.0
+static func daylight(day: float, low: float) -> void:
+	if absf(day - _day) + absf(low - _low) < 0.001:
 		return
 	_day = day
+	_low = low
 	if mat != null and solid():
 		for m in [mat, _bmat, _kmat]:
 			if m != null:
@@ -263,6 +267,7 @@ static func _light(m: ShaderMaterial) -> void:
 	var L: Dictionary = S().look
 	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day)
 	m.set_shader_parameter("sky_share", lerpf(L.sky_share[0], L.sky_share[1], _day))
+	m.set_shader_parameter("evening", Vector3.ONE.lerp(Vector3(L.evening[0], L.evening[1], L.evening[2]), _low))
 
 
 ## D1: the low rock at the water makes room for what stands in the sea or beside it: piers and docks, breakwalls, quays, boat ramps and the
