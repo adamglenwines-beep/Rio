@@ -68,7 +68,6 @@ func boats() -> Array:
 	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
-	var ramps := PlotField.ramps_on and bool(PlotField.harbour_cfg().slipway.get("ramp_boats", true))
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
 		if h.kind == "annex" or not bs.has(hid):
@@ -77,7 +76,7 @@ func boats() -> Array:
 		var drop := _drop(hid, h)
 		for k in int(bs[hid]):
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
-			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and ramps and not f.night_house(h)))
+			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
 		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
