@@ -1,7 +1,7 @@
 # The crew of the tartana and the leudo (T1, 24 Dec 2026; for T2 and T3)
 
 In the game's folder `godot/kit/props/bigboats/`:
-- `crew.res`: one man (the villager of the streets, @TRI@ triangles, with lighter versions for far off by Godot) and the place of every point of him at @MOM@ moments, in two textures. @MB@ MB.
+- `crew.res`: one man (the villager of the streets, 7,799 triangles, with lighter versions for far off by Godot) and the place of every point of him at 270 moments, in two textures. 9.9 MB.
 - `crew_man.gdshader`: draws him. His shape is a blend of four moments; clothes, cap and skin are picked as in `shaders/crew.gdshader` (`pick`; pictures `kit/people/man_*.webp`).
 - `crew_play.gd`: plays him. **Nothing else is needed to use him.** One mesh, one material, one draw a man; the processor works out eight numbers a man a frame.
 - `crew_test.gd`: shows every movement without the game (its first lines say how).
@@ -33,14 +33,14 @@ hand.hands()                                               # [left, right], the 
 | clip | seconds | moments | what |
 |---|---|---|---|
 | rest | 6.0, goes round | 8 | stands, right hand on the rope, breathes, looks at the sea and up at the sail |
-| to_haul, from_haul | 1.25 | 9 | |
+| to_haul, from_haul | 1.25 | 9, 11 | |
 | haul | 2.0, goes round | 16 | hand over hand, two pulls, 1.20 m of rope |
 | lower | 2.0 | | haul backwards: pays out hand under hand, eyes on the load (T3) |
-| to_gather, from_gather | 1.25 | 9 | |
-| gather | 2.67, goes round | 16 | both hands together, long and low with the back, 0.62 m (leudo 0.52); then up again one after the other. He pulls on the same line: a brail rope, or the bunched sail hanging there |
-| sit_down (stand_up backwards) | 2.5 | 13 | tartana: two steps back from the rope to the front edge of the hatch |
+| to_gather, from_gather | 1.25 | 9, 10 | |
+| gather | 2.67, goes round | 19 (leudo 18) | both hands together, long and low with the back, 0.62 m (leudo 0.52); then up again one after the other. He pulls on the same line: a brail rope, or the bunched sail hanging there |
+| sit_down (stand_up backwards) | 2.5 | 15 | tartana: two steps back from the rope to the front edge of the hatch |
 | sit | 6.0, goes round | 8 | hands on his thighs, looks about |
-| net_rest, to_net, net, from_net | 5.0, 1.5, 2.25, 1.5 | @NETM@ | tartana, T3: hauls a gathered net in over the port rail, hand over hand, 0.72 m a round |
+| net_rest, to_net, net, from_net | 5.0, 1.5, 2.25, 1.5 | 8, 10, 17, 11 | tartana, T3: hauls a gathered net in over the port rail, hand over hand, 0.72 m a round |
 
 - **A man who only sits (leudo):** its hatch is in front of the mast, out of the rope man's way back, so he has the goal "sit" only on the tartana (on the leudo it is left alone).
   `CrewPlay.new("leudo", clock, "hatch")` with `man.transform = CrewPlay.station("leudo", "hatch")` sits on the hatch's after edge, facing aft.
@@ -66,4 +66,12 @@ Workshop: `BIGCREW` = a folder with `w/` (tools/kit/people/new with gozzo_new/pe
 If the rig block's `rope_man`, `tiller`, `helmsman` or `hatch` changes: run 2 and 3 again. If only the station moves (same heights over the deck, same lean), 3 is enough.
 
 ## Checked (check.py, 30 looks a second, as the game plays it)
-@CHECK@
+Worst of all movements and both boats:
+- a closed hand is 0.84 cm from where it should be (leudo, gathering); the hand on the tiller 0.14 cm at any angle;
+- a standing foot slides 0.55 cm (stepping back to the hatch), else 0.02; nothing goes into the deck; elbows and knees all bend the right way;
+- from one movement to the next no jump at all (`crew_test.gd -- --check`: ten minutes of sudden changes of mind, no point moves more than 4.4 cm in a 60th of a second, and that is a hand swinging up);
+- rope and tiller do not go through him; against the real hulls no part of him is inside post, mast, hatch, bench or deck (only the tiller in his fist);
+- what is left: the loose shirt lies over his forearms where he bends (the check counts a few points, 3 to 5 cm; at the net up to 20 of 4,439), fingertips up to 2 cm in the trousers as he sits down.
+- `check.py` takes some minutes a boat. Run `crew_test.gd -- --check` again when a hull changes.
+
+The villagers' picture `kit/people/man_c.webp` has a curled scrap of the shirt's dark band under each arm, seen when an arm goes up; moments.py lets those 101 triangles read clean cloth, for this man only.
