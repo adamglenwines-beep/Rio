@@ -23,6 +23,9 @@ static func ready() -> void:
 static func reset() -> void:
 	list = []
 	_next = 1
+	took = {}
+	berths = {}
+	berths_taken = {}
 
 
 static func stored(good: String) -> bool:

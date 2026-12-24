@@ -167,6 +167,12 @@ static func place() -> void:
 				id += 1
 
 
+## A3 (v1.342): a new game: every rock is back.
+static func reset() -> void:
+	redraw_due = redraw_due or not cleared.is_empty()
+	cleared = {}
+
+
 ## The rocks that stand now: all of them less those cleared for something built.
 static func standing() -> Array:
 	return all.filter(func(r): return not cleared.has(int(r.id)))
@@ -183,7 +189,10 @@ static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
 			return [Piers.shapes(L, 0.5), Piers.shapes(L, float(Piers.cfg.course_keep))]
 		"breakwall":
 			if s.has("pts"):
-				return [Breakwall.shapes(s.pts, 0.5), []]
+				var out := Breakwall.shapes(s.pts, 0.5)
+				if not (s.get("land", []) as Array).is_empty():    # G5: and its slope to the land
+					out.append(PackedVector2Array(s.land))
+				return [out, []]
 		"quay":
 			if s.has("poly"):                                  # Q1: none under it, none where boats lie along it
 				return [Quay.parts(s.poly, 0.4), Quay.parts(s.poly, float(Piers.cfg.course_keep))]

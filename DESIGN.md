@@ -227,6 +227,9 @@ A **Manor Lords-style hybrid**:
   stone way. Bollards and heaps of gear stand on it and are walked round.
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
+  (v1.357) Each stretch of the edge is drawn straight or curved, by two buttons or the key V. A curve runs smoothly through the clicks; a bend of 60°
+  or more stays a corner. The edge may stand up to 10 m out from the land, in water up to 6 m deep: what lies between is filled with stone and paved. Boats, piers, ramps, dockhouses,
+  foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
@@ -361,6 +364,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
   entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
   the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
+- **What stands on a piazza goes up and down with it (v1.356).** The well, the market stalls and a shrine on it stand on the piazza's level, whatever it is raised or
+  lowered to, and stay reachable (`data/levelling.json` `stands_within`).
+- **People walk on the steps that are drawn (v1.358).** `PlotField.walk_y` gives the height to stand at for every kind of ground: paving, a piazza's flights, a lane's treads,
+  a quay and its steps, a boat ramp. The flights' shape comes from one list (`pad_stairs`) that both the drawing and the walking read.
+- **No pot plants on a piazza (v1.355, Adam: clutter).** None on its paving, its steps or round its well. Pots stand at house
+  walls, on sills and balconies, and at shop fronts.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
@@ -514,6 +523,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
+  2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
+  quay, a breakwall) goes away when another tool is picked.
+- **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
+  quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
+- **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The
@@ -603,6 +618,8 @@ what is seen and what is counted are the same thing. Off = v1.297.
   gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
   live, add it to `live_foods`.
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
+  What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
+  hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
@@ -761,3 +778,14 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
+- **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
+  "A little less chaotic", not a grid: widths stay different.
+  - The last house of a row takes in the scrap beside it, and small gaps in a row close.
+  - At a sharp junction the corner house grows until it meets the rows on both sides, with walls square to both lanes. The tip in front of it is paved.
+  - Where two lanes come together slowly, the row ends in one house about as wide as the others, and the rest is paving.
+  - **Along a straight stretch of lane the backs stand on one straight line. The rows of two lanes run back until they meet, and share walls there.** What lies
+    between goes to the house that can reach it; what no house can take stays open ground. On a bend the line bends with the lane. Inside bends, large loops
+    and houses round a piazza stay as they were, and on steep ground some steps stay.
+  - Small loops keep their ring of houses along the road; the scraps in the middle go to the houses round them.
+  - Only planned houses change. **An approved or built house never moves, turns or changes shape.**
+  - Rules `godot/scripts/plot_rows.gd`, numbers `godot/data/plots.json` -> `rows`. The review with its pictures: `docs/progress/layout-review/`.

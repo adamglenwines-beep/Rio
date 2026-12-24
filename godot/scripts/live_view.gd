@@ -195,10 +195,9 @@ func _process(_delta: float) -> void:
 			if w.has("w"):
 				itm["w"] = w.w
 				carriers.append({"tid": tid, "carrier": str(itm.carrier), "ld": ld, "back": false, "at": Vector3(w.at.x, float(w.w.y), w.at.y)})
-			if str(ld.who) == "cart":                          # v1.339: all it carries, whatever the map shows: seen in the cart
-				for b in ld.get("items", []):
-					itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
-					itm["load"] = LiveFish.food_of(b)
+			for b in ld.get("items", []):                       # v1.339: all it carries, whatever the map shows: seen in the cart (E2: or in its hands)
+				itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
+				itm["load"] = LiveFish.food_of(b)
 			items.append(itm)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
 		for tid in LiveFish.towns:
@@ -377,14 +376,9 @@ func _way(key: String, p: PackedVector2Array) -> Dictionary:
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
 			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
-		var ys := PackedFloat32Array()
-		for q in f:
-			ys.append(field.walk_y(q))
-		var even := ys.duplicate()
-		for i in range(1, ys.size() - 1):
-			even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
 		var ln := maxf(0.5, cum[cum.size() - 1])
-		_ways[key] = {"path": f, "cum": cum, "ys": even, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)
 		if StoneRun.on("walk") and field.movers != null and not field.movers.walls_now.is_empty():
 			_ways[key]["room"] = field.movers._room(f, 0.32, field.movers.walls_now)
 	return _ways[key]

@@ -159,7 +159,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 
 ## Sending mouse and key events from a test (measured 14 Dec 2026, v1.192)
 - **A test can play the game by input events only**, in a real window (`xvfb-run`, not `--headless`). The
-  pattern is `main.gd` `_in_move`, `_in_click`, `_in_key`: a pointer move must go in through
+  pattern is `tests/play/play_test.gd` `_in_move`, `_in_click`, `_in_key` (in `main.gd` until v1.358; from a script in
+  `tests/qa/` ask for them with `m.play("play_test")._in_click(at)`): a pointer move must go in through
   `get_viewport().push_input(event, true)`; button presses and keys through `Input.parse_input_event`. Wait two
   frames after each. This reaches panel buttons and the ground alike.
 - **The Build button is a toggle**: a second click on it puts the tool away. A test must not click it when the
@@ -208,7 +209,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **Picture runs of the scripted game need `--play`** (16 Dec 2026). Without it the run never reaches its pictures.
   This works in a cloud session in about 6 minutes (Godot 4.7.2); keep the slash at the end of the folder:
   `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
-  The run ends with exit code 134 at quit; that is harmless.
+  (It ended with exit code 134 at quit until v1.341. That was a real crash, mended 23 Dec 2026: last section of this file.)
 
 ## Trees with leaf cards (measured 16 Dec 2026, v1.230)
 - **Godot's automatic reduced versions delete leaf cards whole.** At game distance all five trees were bare branches. So
@@ -262,6 +263,38 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - Colours given to copies of a mesh (MultiMesh instance colours) are not converted either: use `srgb_to_linear()`.
 - When building the browser version from a script, never cut its output short (`| head`): the export stops half way
   and leaves the old `index.pck` in place with no error.
+
+## A nameless function kept to the end crashes Godot as it closes (found 23 Dec 2026, A4)
+- **Every game since v1.216 crashed after its last frame**: exit code 134, "Aborted", sometimes "corrupted size vs. prev_size in fastbins".
+  In the cloud with and without a window, in both renderers; by the same code most likely on Adam's PC too (not tried there), after the
+  window has gone. Everything was saved and written by then, so nothing was lost, but a real crash looked the same.
+- The cause: a nameless function (`func(...): ...`) that is still held when the scripts are taken down. Tried in Godot 4.7.2 with
+  scripts of five lines, three runs each:
+  - kept in a **static variable of another script** than the one it is written in, straight, in a list, or handed to a function that keeps
+    it (`SeaLanes.setup(func(x, z): ...)`): crashes every time;
+  - connected to a signal of **RenderingServer** (`frame_post_draw.connect(func(): ...)`, as freeze_log.gd did): crashes every time, as
+    that part of the engine goes after the scripts. So does a script's object kept with `Engine.set_meta(...)`;
+  - safe: a **named** function in all those places (`SeaLanes.setup(PlotField.height, r)`), an object in a static variable, a nameless
+    function kept by the script it is written in, and those on the signals of buttons and other nodes, which go first.
+- In the whole game a kept one does not always show (the order in which the scripts go decides). So the rule: **what a static variable or
+  the drawing engine keeps gets a name.** `tests/closing_test.gd` opens the whole game with a small town, names what is still kept, and
+  looks at the exit code.
+- **Every run now ends with 0.** 134 (stopped itself) or 139 (memory that was gone) is a fault again.
+- How it was found, for the next one: `gdb -batch -ex run -ex bt --args <the Godot file> --headless --path godot --quit-after 30 -- --play`.
+  Godot's own functions have no names there, but the memory near the pointers held the script's path and the signal's name in plain letters.
+  `valgrind` works too: half a minute for a tiny project.
+
+## Extra numbers for each corner of a model, without changing the model (found 23 Dec 2026, E2)
+- `VERTEX_ID` with `texelFetch(picture, ivec2(VERTEX_ID % wide, VERTEX_ID / wide), 0)` works in the vertex part of a shader on a MultiMesh, in both
+  renderers. So a small picture (`FORMAT_RGBAH`, one dot for each corner) can hand every corner a second place, and one number of the
+  instance says when it counts. That is how a figure's arms go round a load while the figure itself stays as it was (`shaders/people.gdshader`,
+  `kit/people/holds.res`). The picture belongs to one mesh: import or bake the mesh again and its corners may be numbered differently.
+- A MultiMesh keeps an instance's four custom numbers as half floats: a whole number and a fraction can share one (2 x which hold + how far
+  between two moments of the walk), as long as the whole numbers stay small (steps of 1/256 up to 8).
+- `Color.to_html()` cuts everything above 1.0. Two tints brighter than white get the same text, so it is no key for a store of materials:
+  a pale flour sack was given the plain sack's cloth (`PropKit._mat`).
+- Setting one instance's place, colour and custom numbers takes about 0.6 microseconds here; working out where somebody on a lane is
+  (`Movers.where`) 5, and placing his load 4. So the number of people counts, not the number of numbers handed over.
 
 ## Reduced copies of a mesh made by hand (found 23 Dec 2026, the solid cliffs)
 - `ImporterMesh.generate_lods()` measures how the faces are lit as well as their shape. Rock made of flat slabs with sharp edges

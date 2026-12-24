@@ -2,6 +2,7 @@ extends SceneTree
 ## Q2 (stone and quay run): W1's test on a quay: a paved quay with a bend, bollards and heaps of gear on it, a lane at its height, a
 ## flight of steps from a higher lane, a piazza beside it reached by its stairs, a pier and a boat ramp. 200 walks between them:
 ## every one is found, none goes through anything or off the paving, and none is more than 10% longer than the shortest clear way.
+## D3: the same on a quay whose edge is a curve, out round a point and in again.
 ##   godot --headless --path . -s tests/quay_walk_test.gd
 
 const H := preload("res://scripts/households.gd")
@@ -112,6 +113,21 @@ func _init() -> void:
 	hh.set_lanes(lanes, H.piazzas_of([well, {"kind": "quay", "at": Vector2(16, 5), "ground": quay_ground}]))
 	ok(hh._grounds.size() == 2, "the quay is open ground beside the piazza")
 	var on := {"lane": Vector2(-0.3, 6), "steps": Vector2(30.6, -0.3), "stairs": Vector2(10, 11.4), "pier": Vector2(8, 0.9), "ramp": Vector2(28.5, -7.1), "west": Vector2(1, 11), "corner": Vector2(35, -2), "middle": Vector2(17, 6), "back": Vector2(19, 11), "edge": Vector2(13, 0.5)}
+	var worst := _walks(hh, on, blocks, 200, "")
+	# all the way: the end of the pier to the well, over the quay and up the stairs; and to the higher lane by the steps
+	var up := M.route(hh, Vector2(8, -13), Vector2(10, 23.5))
+	ok(up.size() > 2 and Array(up).any(func(q): return q.distance_to(Vector2(10, 12.6)) < 1.0), "from the pier's end to the well by the stairs")
+	ok(M.route(hh, Vector2(8, -13), Vector2(55, 3)).size() > 2, "and to the higher lane by the steps")
+	ok(M.route(hh, Vector2(-25, 6), Vector2(28.5, -7.1), 0.2).size() > 2, "a cart comes by the level lane to the ramp")
+	ok(M.route(hh, Vector2(-25, 6), Vector2(55, 3), 0.2).is_empty(), "but not up the steps")
+	worst = maxf(worst, _curved())
+	print("Quay walk tests: %d checks, %d failed (the worst walk %.1f%% longer than the shortest)" % [checks, fails, worst * 100.0 - 100.0])
+	H.level_at = Callable()
+	quit(1 if fails > 0 else 0)
+
+
+## So many walks between the places in `on`; how much longer than the shortest clear way the worst of them was.
+func _walks(hh, on: Dictionary, blocks: Array, many: int, what: String) -> float:
 	var names := on.keys()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -120,7 +136,7 @@ func _init() -> void:
 	var off := 0
 	var longer := 0
 	var worst := 0.0
-	for n in 200:
+	for n in many:
 		var a: String = names[rng.randi() % names.size()]
 		var b: String = names[rng.randi() % names.size()]
 		while b == a:
@@ -150,16 +166,30 @@ func _init() -> void:
 		if mine > best * 1.1 + 0.05:
 			longer += 1
 			print("  longer: %s to %s %.1f m, shortest %.1f" % [a, b, mine, best])
-	ok(none == 0, "every walk is found (%d are not)" % none)
-	ok(into == 0, "nobody walks into anything (%d do)" % into)
-	ok(off == 0, "nobody leaves the paving (%d do)" % off)
-	ok(longer == 0, "none is more than 10%% longer than the shortest clear way (%d are; the worst %.0f%%)" % [longer, worst * 100.0 - 100.0])
-	# all the way: the end of the pier to the well, over the quay and up the stairs; and to the higher lane by the steps
-	var up := M.route(hh, Vector2(8, -13), Vector2(10, 23.5))
-	ok(up.size() > 2 and Array(up).any(func(q): return q.distance_to(Vector2(10, 12.6)) < 1.0), "from the pier's end to the well by the stairs")
-	ok(M.route(hh, Vector2(8, -13), Vector2(55, 3)).size() > 2, "and to the higher lane by the steps")
-	ok(M.route(hh, Vector2(-25, 6), Vector2(28.5, -7.1), 0.2).size() > 2, "a cart comes by the level lane to the ramp")
-	ok(M.route(hh, Vector2(-25, 6), Vector2(55, 3), 0.2).is_empty(), "but not up the steps")
-	print("Quay walk tests: %d checks, %d failed (the worst walk %.1f%% longer than the shortest)" % [checks, fails, worst * 100.0 - 100.0])
-	H.level_at = Callable()
-	quit(1 if fails > 0 else 0)
+	ok(none == 0, what + "every walk is found (%d are not)" % none)
+	ok(into == 0, what + "nobody walks into anything (%d do)" % into)
+	ok(off == 0, what + "nobody leaves the paving (%d do)" % off)
+	ok(longer == 0, what + "none is more than 10%% longer than the shortest clear way (%d are; the worst %.0f%%)" % [longer, worst * 100.0 - 100.0])
+	return worst
+
+
+## D3: a curved quay: 34 m of edge out round a point and in again, bollards along it, gear behind, and a level lane at its back.
+func _curved() -> float:
+	var E := Quay.line([Vector2(0, 0), Vector2(10, -6), Vector2(20, -5), Vector2(29, 1)], [true, true, true])
+	quay = PackedVector2Array(E.pts + [Vector2(29, 11), Vector2(0, 11)])
+	var ring := Quay.outline(Array(quay))
+	var L: Dictionary = Quay.runs(Array(quay), E.pts, 3.0, E.turns)[0]
+	var blocks := []
+	for k in 5:
+		var e := Quay.spot(L, 3.0 + 6.0 * k)
+		blocks.append(box((e[0] as Vector2) - (e[2] as Vector2) * 0.95, 0.3, 0.3))
+	blocks.append_array([box(Vector2(7, 9.8), 1.0, 0.6), box(Vector2(22, 9.6), 0.95, 0.5), box(Vector2(13, 3), 1.8, 0.9, 0.5), box(Vector2(23, 3), 1.2, 0.8, -0.6)])
+	var hh = H.new()
+	var ground := {"at": Vector2(15, 3), "y": DECK, "outline": ring, "blocks": blocks, "spots": PackedVector2Array(), "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
+	hh.set_lanes([lane([Vector2(-20, 7), Vector2(-0.4, 7)], [DECK, DECK])], H.piazzas_of([{"kind": "quay", "at": Vector2(15, 3), "ground": ground}]))
+	ok(hh._grounds.size() == 1, "a curved quay is open ground")
+	var on := {"lane": Vector2(-0.3, 7), "back": Vector2(15, 10), "corner": Vector2(28.2, 10.2), "end": Vector2(28.0, 1.6)}
+	for k in 4:                                                # along the water, between the bollards
+		var e := Quay.spot(L, 6.0 + 6.0 * k)
+		on["edge%d" % k] = (e[0] as Vector2) - (e[2] as Vector2) * 0.8
+	return _walks(hh, on, blocks, 120, "on a curved quay ")

@@ -112,9 +112,26 @@ func _late_palms() -> void:
 	_palms(list, rng)
 	if list.is_empty():
 		return
+	_palms_from = _batches.size()
 	_add(list)
 	count += list.size()
 	print("Trees: %d date palms by the piazzas and docks" % list.size())
+
+
+var _palms_from := -1                  # the palms are the batches from here on (-1: none yet)
+
+## A3 (v1.342): a new game: the palms by the old town's piazzas and docks go; the new town gets its own.
+func new_town() -> void:
+	_palms_done = false
+	if _palms_from < 0:
+		return
+	for b in _batches.slice(_palms_from):
+		count -= b.at.size()
+		for n in b.nodes:
+			(n as Node).queue_free()
+	_batches.resize(_palms_from)
+	_palms_from = -1
+	by_kind.erase("palm")
 
 
 ## Group trees into batches and make their MultiMeshes.
@@ -137,7 +154,7 @@ func _add(list: Array) -> void:
 			holders[nm].name = "Trees_" + nm
 			add_child(holders[nm])
 		var mid := Vector3((key[2] + 0.5) * g, 0, (key[3] + 0.5) * g)
-		var b := {"mms": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": []}
+		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": []}
 		for t in groups[key]:
 			b.at.append(t[1])
 			b.size.append(t[2])
@@ -178,6 +195,7 @@ func _add(list: Array) -> void:
 				mi.visibility_range_end = float(C.range)
 			(holders[nm] as Node3D).add_child(mi)
 			b.mms.append(mm)
+			b.nodes.append(mi)
 		_batches.append(b)
 
 

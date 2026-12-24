@@ -26,6 +26,8 @@ const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by th
 const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
 
 var plots := Plots.new()
+var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
+var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var palette_changed := Callable()           # supplied by main.gd: the palette was switched (roofs, paving, sea, sky)
@@ -113,6 +115,7 @@ var _click_pos := Vector2.ZERO
 var view_btn: Button
 var fill_btn: Button
 var slope_btn: Button
+var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var uses_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
@@ -145,9 +148,7 @@ var _brush_skip := {}
 var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
 var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
-var pots_node := Node3D.new()                # V2: pots by rule on the piazzas (Dressing)
-var _pots_key := 0
-var pad_flights := {}                        # V2: well index -> the flight of steps its levelled piazza has {out, count, y}
+var pad_flights := {}                        # V2: well index -> the first flight of steps its levelled piazza has {out, count, y, r, top}
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
@@ -176,7 +177,6 @@ var trade_by := {}                           # F1: town id -> that town's own da
 var fams_by := {}                            # F1: town id -> its families, as the household rules last saw them
 var town_sum := {}                           # F1: town id -> that town in a few numbers (Households.summary)
 var house_town := {}                         # F1: house id -> the town it belongs to
-var _own_sig := ""                           # F1: what the walking distances from each well were worked out for
 var _own_maps := {}                          # F1: town id -> walking effort from its well to every lane point
 var _cam_t := 0.0
 var _cam_town := -1                          # F1: the town last found under the camera
@@ -230,10 +230,12 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
+	NewGame.remember(self)                                    # A3: what a new game puts back
+	PlotDraw.stands = zd_stands
 	forget_heights()
 	_point_uses_here()
 	if Coin.cfg.is_empty():
-		Coin.reset()                                           # the first game of this run starts with the purse (v1.60)
+		NewGame.forget()                                       # the first game of this run starts with the purse (v1.60)
 	base_kit.name = "BaseKit"
 	add_child(base_kit)
 	step_kit.name = "StepKit"
@@ -292,6 +294,7 @@ func _ready() -> void:
 ## picture of their own, so the game never stands still for all of them together. The town stays as it was until then.
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
+	_f2_no += 1
 	by_parts = by_parts and spread and _frames_up > 5
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
@@ -337,7 +340,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_owed = _owed or _replanned
 	_replanned = _owed
 	if Play.on:
-		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
+		Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
@@ -350,7 +353,6 @@ func refresh(replan := true, by_parts := false) -> void:
 			if tid != 0 and bool(Towns.book(tid).placed):
 				Play.origins[tid] = Towns.book(tid).at
 		Play.blocked = _by_site
-		_own_sig = ""
 		var was_arrive := _arrive_refresh
 		_move_settlers(usable)
 		T4["settlers"] = Time.get_ticks_usec() - _t4
@@ -360,6 +362,7 @@ func refresh(replan := true, by_parts := false) -> void:
 		if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
 			_settler_stage = true
 		plots.houses = settled.houses
+		_stand(plots.houses)
 		_empty = settled.empty
 		_level_floors()
 	elif Growth.on:
@@ -368,9 +371,11 @@ func refresh(replan := true, by_parts := false) -> void:
 			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
 		var grown := Growth.apply(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
 		plots.houses = grown.houses
+		_stand(plots.houses)
 		_empty = grown.empty
 	else:
 		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
+		_stand(plots.houses)
 	var t1 := Time.get_ticks_msec()
 	T4["houses copied"] = Time.get_ticks_usec() - _t4
 	if OS.get_cmdline_user_args().has("--f3time"):
@@ -389,20 +394,11 @@ func refresh(replan := true, by_parts := false) -> void:
 	_refresh_rest(t0, t1)
 
 
-## v1.278: the walking distances of the new lanes, for every town, before the families' day asks for them: one town at
-## a time, then all of them together.
+## v1.278: the walking distances of the new lanes, before the families' day asks for them (F1: one map, the same for every town).
 func _walks_ahead() -> void:
 	if not Households.on or households == null:
 		return
-	_lane_heights()
-	var lanes := _hh_lanes()
-	var svs := _hh_services()
-	var todo := []
-	for tid in Towns.ids():
-		todo.append(svs.filter(func(s): return int(s.get("town", 0)) == tid))
-	todo.append(svs)
-	for i in range(todo.size() - 1, -1, -1):
-		_steps.push_front([func(): households.set_lanes(lanes, Households.piazzas_of(todo[i])), "the families' day"])
+	walk_map()
 
 
 ## The rest of refresh(): what follows from the plan.
@@ -468,7 +464,6 @@ func _refresh_rest(t0: int, t1: int) -> void:
 				services_changed()
 			else:                                                 # F2: what services_changed also does each time, which follows the day
 				kiln_smoke_update()
-				draw_pots()
 				_draw_reach()
 				_status(), "buildings"],
 		[_ground_steps, "town life"],
@@ -543,6 +538,52 @@ func _ground_steps() -> void:
 var after_parts: Array = []               # after_refresh in pieces, set by main.gd
 
 
+# ---------------------------------------------------------------- F1: one walking map
+
+## The walking map: every lane with its heights, the ways of ramps and quays, every piazza and quay as open ground round what stands on it, and
+## their flights of steps. Whoever asks how far something is on foot, what is in reach, which way a load goes or which town a spot belongs to
+## asks this one map: walk_facts() is what it is made of, walk_map() the map itself (on `households`, or on an object of the asker's own).
+## _walk_marks() is the one list of what makes it out of date. It is looked at before every answer, so nobody has to say that something changed.
+var _walk := {}                             # {"lanes", "piazzas", "services" (as _hh_services gives them), "walk_key"}
+var _walk_seen := 0                         # _walk_marks() when it was made
+var _standing := []                         # the houses that stand (plots nobody has built on yet are in nobody's way)
+var _standing_no := 0                       # goes up whenever they are not the same ones
+
+func _walk_marks() -> int:
+	return hash([plots.lines, plots.paths, plots.half_w, services, Levelling.pads, Levelling.on, hill, well_looks, _standing_no, Towns.natural(), Play.on,
+		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.open_piazzas, Households.many_hooks, Households.cfg.get("effort", {})])
+
+
+func _stand(list: Array) -> void:
+	_standing = list
+	_standing_no += 1
+
+
+func walk_facts() -> Dictionary:
+	var marks := _walk_marks()
+	if marks != _walk_seen or _walk.is_empty():
+		_walk_seen = marks
+		_lane_heights()
+		var lanes := _hh_lanes()
+		var svs := _hh_services()
+		var pz := Households.piazzas_of(svs)
+		var key := Households.map_key(lanes, pz)
+		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
+			_own_maps = {}
+			_land_ways = {}
+			_cart_ways = {}
+			_way_cache = {}
+		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
+	return _walk
+
+
+func walk_map(on: Households = null) -> Households:
+	var W := walk_facts()
+	var hh_: Households = on if on != null else households
+	hh_.set_lanes(W.lanes, W.piazzas, int(W.walk_key))
+	return hh_
+
+
 ## The lanes with their heights, as the household rules want them.
 func _hh_lanes() -> Array:
 	var lanes := []
@@ -566,7 +607,13 @@ func _hh_lanes() -> Array:
 			for q in quays().standing():
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
+		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 	return lanes
+
+
+## What opens a lane's edge: the stone ways of ramps and quays, and (G5) the slopes of breakwalls.
+func _lanes_open() -> int:
+	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", []))])
 
 
 ## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
@@ -578,6 +625,8 @@ static func ramp_joins_on() -> bool:
 ## a piazza, lane, house or building changes.
 var _joins := {}
 var _joins_for := 0
+var _joins_quick := 0                       # D3: the same in short, looked at first
+var _joins_kept := {}                       # ... and the last few answers: key -> [joins, runs]
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
 var _lanes_joins := 0                       # W2: the joins the lanes were last drawn with
 func ramp_joins() -> Dictionary:
@@ -591,13 +640,29 @@ func ramp_joins() -> Dictionary:
 	if not any:
 		_joins = {}
 		_joins_for = 0
+		_joins_quick = 0
+		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), plots.houses.size(), hash(lane_ys)])
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys)])
+	var quick := hash([sig, _standing_no])
+	if quick == _joins_quick:
+		return _joins
+	_joins_quick = quick
+	for s in services:
+		if str(s.kind) in ["slipway", "quay"]:
+			sig.append(houses_near(s.at, float(s.get("far", 0.0)) + float(RampJoin.cfg().within) + 30.0))
 	var key := hash(sig)
-	if key != _joins_for:
+	if _joins_kept.has(key):                                  # D3: every look at the plan puts plots nobody asked for beside the houses and takes them away again: both answers are kept
+		_joins_for = key
+		_joins = _joins_kept[key][0]
+		_runs = _joins_kept[key][1]
+	elif key != _joins_for:
 		_joins_for = key
 		_joins = {}
 		_runs = {}
+		if _joins_kept.size() > 3:
+			_joins_kept = {}
+		_joins_kept[key] = [_joins, _runs]
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
 				_joins[s.at] = ramp_join_at(s.at, s.dir)
@@ -608,15 +673,24 @@ func ramp_joins() -> Dictionary:
 	return _joins
 
 
-## W2: what a ramp at this spot would join (Q2: `lanes_only` and `half` for a quay's way to a lane).
-func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) -> Dictionary:
-	if not lanes_only and not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
+## D3: a number that stands for the houses that stand (F1) within `far` metres of a spot, whatever their order.
+func houses_near(at: Vector2, far: float) -> int:
+	var n := 0
+	for h in _standing:
+		if (h.poly[0] as Vector2).distance_squared_to(at) < far * far:
+			n = n ^ hash(h.poly)
+	return n
+
+
+## W2: what a ramp at this spot would join (a quay's own way to a lane: QuayTool.lane_way).
+func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
+	if not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
 		return {}
 	var C := RampJoin.cfg()
 	var within := float(C.within)
 	var targets := []
 	for s in services:
-		if lanes_only or not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
+		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
 			continue
 		var m := float(Levelling.cfg.margin)
 		for k in 48:
@@ -642,16 +716,31 @@ func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) 
 			var stepped := i > 0 and absf(lane_ys[li][i] - lane_ys[li][i - 1]) > 0.12
 			if not stepped:
 				targets.append({"kind": "lane", "at": pts[i] + n * plots.half_w, "in": -n, "y": float(lane_ys[li][i]), "of": pts[i]})
-	var stand := []
-	for h in plots.houses:
-		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
-			stand.append(PackedVector2Array(h.poly))
-	for s in services:
-		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
-			stand.append(PackedVector2Array(service_shape(s)))
+	var stand := ramp_stand(at, within)
 	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
 		func(p: Vector2) -> float: return height_raw(p.x, p.y),
-		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)), half)
+		func(p: Vector2) -> bool: return stand.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(p, b[2])))
+
+
+## The houses and buildings a stone way within so many metres of a spot has to keep clear of: [[middle, half its size, outline], ...]
+func ramp_stand(at: Vector2, within: float) -> Array:
+	var shapes := []
+	for h in _standing:
+		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
+			shapes.append(PackedVector2Array(h.poly))
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
+			shapes.append(PackedVector2Array(service_shape(s)))
+	var out := []
+	for w: PackedVector2Array in shapes:
+		var mid := Vector2.ZERO
+		for q in w:
+			mid += q / w.size()
+		var far := 0.0
+		for q in w:
+			far = maxf(far, q.distance_to(mid))
+		out.append([mid, far, w])
+	return out
 
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
@@ -693,7 +782,8 @@ func stand_y(p: Vector2) -> float:
 	return maxf(height(p.x, p.y), float(q.y_deck) if not q.is_empty() else -INF)
 
 
-## W1: the flights of steps a levelled piazza has (as _draw_pad builds them): [[the foot, its height, the top], ...].
+## W1: the flights of steps a levelled piazza has (_draw_pad draws them, walk_y walks on them): [[the foot, its height, the top, the way
+## down, how many steps], ...].
 var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and Levelling.on and hill):
@@ -706,12 +796,18 @@ func pad_stairs(s: Dictionary) -> Array:
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
+	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var q := ep + eo * (margin + 1.0)
 		if Levelling.wants_steps(y - quays().land_y(q)):
-			tops.append([ep + eo * margin, eo])
+			var top := ep + eo * margin
+			for i in edge.size():                                  # G1: right at the paving's edge: the first step stood up to a metre out from it, with a gap to drop into
+				var x = Geometry2D.segment_intersects_segment(ep - eo * 1.5, top + eo * 0.5, edge[i], edge[(i + 1) % edge.size()])
+				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
+					top = x
+			tops.append([top, eo])
 	if tops.is_empty():
 		var worst := -1
 		var least := 0.0
@@ -732,12 +828,14 @@ func pad_stairs(s: Dictionary) -> Array:
 	var out := []
 	for t in tops:
 		var q: Vector2 = t[0]
+		var n := 0
 		for i in range(1, 80):
+			n = i
 			q = (t[0] as Vector2) + (t[1] as Vector2) * (i * float(C.step_tread))
 			if y + 0.05 - i * float(C.step_rise) <= quays().land_y(q) + 0.02:
 				break
 		q += (t[1] as Vector2) * 0.4
-		out.append([q, quays().land_y(q), t[0]])
+		out.append([q, quays().land_y(q), t[0], t[1], n])
 	if _stairs_kept.size() > 60:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
@@ -837,7 +935,7 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 			var off := Vector2(float(p.at[0]), float(p.at[2]))
 			if absf(off.x) > float(hf[0]) or absf(off.y) > float(hf[1]):
 				out.append(turned_rect((s.at as Vector2) + Vector2(cos(yaw), -sin(yaw)) * off.x + Vector2(sin(yaw), cos(yaw)) * off.y, float(O.prop), float(O.prop), yaw))
-	for h in plots.houses:
+	for h in _standing:
 		for v in h.poly:
 			if (v as Vector2).distance_to(at) < far:
 				var thin := Geometry2D.offset_polygon(PackedVector2Array(h.poly), -0.15)   # (a door stands just outside its wall)
@@ -875,7 +973,7 @@ func water_efforts(spots: Array, held: Array = [], free := false) -> Array:
 		houses.append({"id": "h%d" % i, "at": held[i].at, "y": float(held[i].get("y", 0.0)), "town": int(held[i].get("town", 0))})
 	for i in spots.size():
 		houses.append({"id": str(i), "at": spots[i].at, "y": float(spots[i].get("y", 0.0)), "town": int(spots[i].get("town", 0)), "spot": true, "free": free})
-	var eff: Dictionary = water_hh.house_efforts({"lanes": _hh_lanes(), "houses": houses, "services": _hh_services()}, ["water"])
+	var eff: Dictionary = water_hh.house_efforts(walk_facts().merged({"houses": houses}), ["water"])
 	var out := []
 	water_by = []
 	for i in spots.size():
@@ -889,9 +987,10 @@ func _water_held(list: Array) -> Array:
 	var held := []
 	if not Cisterns.on() or not services.any(func(s): return str(s.kind) == Cisterns.KIND and not s.has("site")):
 		return held
+	walk_map()
 	for h in list:
 		if str(h.kind) != "annex" and not bool(h.get("bare", false)) and (Play.is_approved(h) or int(Play.homes.get(house_id(h), 0)) > 0):
-			held.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": int(h.get("town", owner_town(h.m, true)))})
+			held.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": int(h.town) if h.has("town") else town_on_map(h.m, true)})
 	return held
 
 
@@ -917,18 +1016,19 @@ func _keep_watered(list: Array) -> Array:
 		cand.append(i)
 	if cand.is_empty():
 		return list
-	_lane_heights()
 	var spots := []
+	walk_map()
 	for i in cand:
 		var h: Dictionary = list[i]
-		spots.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": owner_town(h.m, true)})
+		spots.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": town_on_map(h.m, true)})
 	# v1.273: the walk to water is only worked out again when a lane, a house, a plot or a water place is not as it was
 	var held := _water_held(list)
 	var svk := []
-	for s in _hh_services():
-		svk.append([str(s.kind), s.at, s.get("y", 0.0), s.get("town", 0), s.get("edge_r", 0.0), s.get("rim", null)])
-	var wkey := hash([spots, held, _hh_lanes(), svk, Cisterns.cfg, WaterLine.cfg])
-	if wkey != _watered_key or _watered_eff.size() != spots.size() or OS.get_cmdline_user_args().has("--redrawcheck"):
+	var W := walk_facts()
+	for s in W.services:
+		svk.append([str(s.kind), s.at, s.get("y", 0.0), s.get("town", 0)])
+	var wkey := hash([spots, held, W.walk_key, svk, Cisterns.cfg, WaterLine.cfg])
+	if wkey != _watered_key or _watered_eff.size() != spots.size() or _f2_whole():
 		var fresh := water_efforts(spots, held)
 		if wkey == _watered_key and str(fresh) + str(water_by) != str(_watered_eff) + str(_watered_by):
 			f2_faults.append("water line differs")
@@ -977,6 +1077,7 @@ func water_marks_now() -> Array:
 	var step := float(WaterLine.cfg.step)
 	var spots := []
 	var segs := []
+	walk_map()
 	for li in plots.lines.size():
 		var pts: PackedVector2Array = plots.lines[li].pts
 		var nrm: PackedVector2Array = plots.lines[li].nrm
@@ -990,7 +1091,7 @@ func water_marks_now() -> Array:
 			run = 0.0
 			for side in [-1.0, 1.0]:
 				var at: Vector2 = pts[i] + nrm[i] * side * plots.half_w
-				spots.append({"at": at, "y": float(lane_ys[li][i]) if hill and li < lane_ys.size() and i < lane_ys[li].size() else 0.0, "town": owner_town(at, true), "out": nrm[i] * side})
+				spots.append({"at": at, "y": float(lane_ys[li][i]) if hill and li < lane_ys.size() and i < lane_ys[li].size() else 0.0, "town": town_on_map(at, true), "out": nrm[i] * side})
 			if last >= 0:
 				segs.append([spots.size() - 4, spots.size() - 2])
 				segs.append([spots.size() - 3, spots.size() - 1])
@@ -1121,8 +1222,12 @@ static var _pointed := 0
 func _point_uses_here() -> void:
 	if _pointed != get_instance_id() or Households.level_at.is_null():   # after a load the old field is gone: point at this one (v1.330: known by its number, as asking a rule whose field is gone is an error itself)
 		_pointed = get_instance_id()
-		Uses.piazza_touch = func(hh: Dictionary) -> bool: return not osteria_front(hh).is_empty()
-		Households.level_at = func(p: Vector2) -> float: return stand_y(p)   # W1: the height somebody at a spot stands at
+		Uses.piazza_touch = _touches_piazza                    # A4: named functions, never "func(...): ..." here: a nameless one that another script keeps can crash the game as it closes (claude/engine-facts.md)
+		Households.level_at = stand_y                          # W1: the height somebody at a spot stands at
+
+
+func _touches_piazza(h: Dictionary) -> bool:
+	return not osteria_front(h).is_empty()
 
 
 ## O1: keep one osteria record at the piazza's edge for each osteria house, and none for any other house.
@@ -1349,15 +1454,11 @@ func _carry_place(key: String, _tid: int) -> String:
 
 ## RC4: can a cart go from a to b: a lane all the way with no steps on it?
 var _cart_ways := {}
-var _cart_ways_sig := ""
 func _cart_way(a: Vector2, b: Vector2) -> bool:
-	if _cart_ways_sig != _way_sig + _own_sig:
-		_cart_ways_sig = _way_sig + _own_sig
-		_cart_ways = {}
+	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var k := "%s>%s" % [a.snapped(Vector2.ONE), b.snapped(Vector2.ONE)]
 	if not _cart_ways.has(k):
-		_land_lanes()
-		_cart_ways[k] = Movers.route(_land_hh, a, b, float(Carrying.cfg.get("cart_grade", 0.2))).size() >= 2
+		_cart_ways[k] = Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2))).size() >= 2
 	return _cart_ways[k]
 
 
@@ -1567,7 +1668,7 @@ func _draw_osteria_front(root: Node3D, s: Dictionary) -> void:
 ## houses that stand now with how many floors hold families, and the services.
 func households_town() -> Dictionary:
 	_sync_osteria_houses()
-	var lanes := _hh_lanes()
+	var W := walk_facts()
 	var houses := []
 	var _real := []
 	for hi in plots.houses.size():
@@ -1584,14 +1685,19 @@ func households_town() -> Dictionary:
 		for k in houses.size():
 			houses[k]["town"] = int(plots.houses[_real[k]].get("town", 0))
 			house_town[houses[k].id] = int(houses[k].town)
-	var svs := _hh_services()
-	return {"lanes": lanes, "houses": houses, "services": svs}
+	return {"lanes": W.lanes, "piazzas": W.piazzas, "walk_key": W.walk_key, "houses": houses, "services": (W.services as Array).duplicate()}
 
 
 ## Which town a spot belongs to (F1): the town whose well is the least walking effort away
 ## along the lanes; if no lane joins the spot to any well, the nearest well in a straight line.
 ## `with_sites` counts towns still being founded (their plots wait for the founding).
 func owner_town(at: Vector2, with_sites := false) -> int:
+	walk_map()
+	return town_on_map(at, with_sites)
+
+
+## The same for a loop over many spots: call walk_map() once before it.
+func town_on_map(at: Vector2, with_sites := false) -> int:
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -1600,17 +1706,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 		return 0
 	if cands.size() == 1:
 		return int(cands[0].get("town", 0))
-	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.lane_length())]
-	if sig != _own_sig:                                       # worked out once per change of lanes or buildings
-		_own_sig = sig
-		_own_maps = {}
-		var lanes := []
-		for li in plots.lines.size():
-			var ys := []
-			if hill and li < lane_ys.size():
-				ys = Array(lane_ys[li])
-			lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
-		households.set_lanes(lanes)
+	if _own_maps.is_empty():                                  # worked out once for each map
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
@@ -1697,9 +1793,7 @@ func site_connected(s: Dictionary) -> bool:
 	var w := Towns.well_of(int(s.site.get("from", 0)), services)
 	if w < 0:
 		return false
-	var town := households_town()
-	households.set_lanes(town.lanes, Households.piazzas_of(town.services))
-	_own_sig = ""
+	walk_map()
 	var dist := households.effort_map([str(services[w].kind)], [services[w]])
 	return Households.over(dist, households.hooks(s.at, float(s.get("y", 0.0)))) < INF
 
@@ -2119,6 +2213,7 @@ func _sail_outposts() -> void:
 		var key := str(s.at)
 		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
+		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var w := Outposts.at(course[0], ab[1], phase, course)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
@@ -2167,7 +2262,7 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 			var s: Dictionary = Island.isles[i]
 			var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
 			r = sq if i == 0 else r.merge(sq)
-		SeaLanes.setup(func(x: float, z: float) -> float: return PlotField.height(x, z), r)
+		SeaLanes.setup(PlotField.height, r)                    # (A4: kept until the game closes, so by its name)
 	_sync_pier_blocks()
 	return SeaLanes.path(a, b)
 
@@ -2448,7 +2543,7 @@ func _sail_voyages() -> void:
 	var live := {}
 	for v in Voyages.list:
 		var id := int(v.id)
-		var w := Voyages.at(v, phase)
+		var w := Voyages.at(v, phase, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array())   # E3
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		live[id] = true
@@ -2729,6 +2824,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
+		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
 
 
@@ -2889,6 +2986,7 @@ func shore_snap(at: Vector2) -> Dictionary:
 
 ## How long a dock is, shore to the end of its head (B1).
 static func dock_length() -> float:
+	PropKit.ready()                                           # D3: a loaded save with a pier on a quay asks before anything is drawn
 	var D: Dictionary = harbour_cfg().dock
 	var z := 0.0
 	for c in D.chain:
@@ -2971,7 +3069,11 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
 						joined[e] = true
 		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
-		var key := hash([line, joined, others, StoneWall.style])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var way := {}                                             # G5: its slope down to the land
+		for e in breakwalls().all():
+			if e[0] == s:
+				way = e[1]
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -2980,11 +3082,10 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 			var laid := Node3D.new()
 			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
-			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
-				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+			var side := float(way.side) if not way.is_empty() else wall_side(line)
 			BreakwallStone.ready()
 			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
-				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}))
+				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}), way, func(p: Vector2) -> bool: return not quays().at(p, 0.5).is_empty() or plots.lane_at(p) != 0)
 		root.add_child((walls_laid[key][0] as Node3D).duplicate())
 		return
 	var mat := StandardMaterial3D.new()
@@ -3179,7 +3280,8 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var met := false
 	var on_quay := quays().at((s.at as Vector2) - d * 0.9, 0.3)
 	if not on_quay.is_empty():                                # Q1: the quay is its landing: just up to the paving
-		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2)
+		var run := quays().run_at(s.at)                          # (D3: where the edge bulges, as far in as its sides need)
+		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2) + (float(Quay.beside(run[0], run[1], float(C.half) * 2.0)[3]) if not run.is_empty() else 0.0)
 		met = true
 	while not met and back < float(SL.landing_max):
 		var low := INF
@@ -3242,6 +3344,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var isle := isle_name(s.at)
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle)))
 	var ground := func(p: Vector2) -> float: return height_raw(p.x, p.y)
+	var poly: PackedVector2Array = s.get("poly", PackedVector2Array())   # D3: a quay's way: steps may stand on its paving, and what lies level on that is not laid again
+	var paved := func(p: Vector2) -> bool: return not poly.is_empty() and Geometry2D.is_point_in_polygon(p, poly)
 	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "ramp"]))
 	sw.datum = _rows_from(s.at)
 	sw.few = int(LaneStone.cfg.few)
@@ -3283,6 +3387,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			a = e[0]
 			na = e[1] * hw
 			ya = y2
+		if maxf(ya, yb) < deck + 0.012 and paved.call(a - na) and paved.call(a + na) and paved.call(b - nb) and paved.call(b + nb):
+			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
@@ -3299,9 +3405,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
+		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
 		for i in n:
 			var p := line[i] + nrm[i] * hw * sd
+			on.append(1 if paved.call(p) else 0)
 			var g := minf(height_raw(p.x, p.y), minf(height_raw(p.x + nrm[i].x * sd * 0.4, p.y + nrm[i].y * sd * 0.4), ys[i]))
+			if on[i] == 1:
+				g = deck
 			E.pts.append(p)
 			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
@@ -3311,11 +3421,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
+		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+			i += 1
 		while i < n - 1:
 			var j := i
-			while j < n - 1 and E.kind[j] == E.kind[i]:
+			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
-			lane_stone._run(sw, foot, E, i, j, E.kind[i], tint)
+			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
 	# the ramp's own body: upright stone sides and foot under the slab, a plain sheet below the stones
 	var d: Vector2 = s.dir
@@ -3615,6 +3727,20 @@ func quays() -> QuayTool:
 	return _quays
 
 
+## G5: the ways on to the breakwalls that stand (scripts/breakwall_way.gd).
+var _breakwalls: BreakwallWay = null
+func breakwalls() -> BreakwallWay:
+	if _breakwalls == null:
+		_breakwalls = BreakwallWay.new(self)
+	return _breakwalls
+
+
+## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
+func wall_side(pts: PackedVector2Array) -> float:
+	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+
+
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
 func quays_changed() -> void:
 	sync_pads()
@@ -3626,6 +3752,14 @@ func moorings() -> Mooring:
 	if _moorings == null:
 		_moorings = Mooring.new(self)
 	return _moorings
+
+
+## E3: how the boats keep out of each other's way (scripts/boat_ways.gd).
+var _ways: BoatWays
+func boat_ways() -> BoatWays:
+	if _ways == null:
+		_ways = BoatWays.new(self)
+	return _ways
 
 
 ## F4: does this house fish by night, with a lampara?
@@ -4030,7 +4164,7 @@ func in_sea_block(p: Vector2) -> bool:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s%s;" % [str(s.at), str(s.get("pts", "")), str(s.get("n", ""))]
+			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
 		_blocks = _pier_block_polys()
@@ -4152,11 +4286,11 @@ func dockhouse_spot(click: Vector2) -> Dictionary:
 		if not StoneRun.on("quay") or Quay.away(s.poly, click) > float(Z.snap) + 4.0 or bd < 4.0:
 			continue
 		var tries := []
-		for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-			var n := maxi(1, int(float(L.len) / float(Quay.cfg.berths.house_every)))
+		for h in quays().hosts(s):
+			var n := maxi(1, int(float(h.line.len) / float(Quay.cfg.berths.house_every)))
 			for k in n:
-				var at: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * (k + 0.5) / n
-				tries.append([at.distance_to(click), at, L.out])
+				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(1)[0]))   # (D3: along a curve, where its front touches)
+				tries.append([(by[0] as Vector2).distance_to(click), by[0], by[2]])
 		tries.sort_custom(func(a, b): return a[0] < b[0])
 		for k in mini(3, tries.size()):                        # the nearest place, or the next if there is no room
 			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": 1})
@@ -4209,9 +4343,10 @@ func berth_depths(tid: int) -> Array:
 	var more := []                                            # Q3: along a quay's edge
 	for s in quays().standing():
 		if int(s.get("town", 0)) == tid and StoneRun.on("quay"):
-			for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-				for k in int(floor(float(L.len) / float(B.every) + 0.001)):
-					more.append((L.at as Vector2) + (L.dir as Vector2) * (k + 0.5) * float(B.every) + (L.out as Vector2) * float(B.off))
+			for h in quays().hosts(s):
+				for k in int(floor(float(h.line.len) / float(B.every) + 0.001)):
+					var by := Quay.spot(h.line, (k + 0.5) * float(B.every))
+					more.append((by[0] as Vector2) + (by[2] as Vector2) * float(B.off))
 	for s in services:                                        # H3: a dockhouse takes the berths under it
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			var sz := dockhouse_size(int(s.get("level", 1)))
@@ -4393,9 +4528,9 @@ func _sail_route_boats() -> void:
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
+		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
 		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			phase = maxf(0.0, day_phase() - float(L.late) * (nth % int(L.late_boats)))
+			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
@@ -4412,6 +4547,7 @@ func _sail_route_boats() -> void:
 			b = course[course.size() - 1]
 		else:
 			course = sea_path(a, b)                                 # K2: the boat's course round the land
+		course = boat_ways().way("route:%d" % int(r.id), leg, course)   # E3: to the right of its middle
 		var steered := course.size() > 2 or SeaLanes.is_set()
 		if steered:
 			off = 1.0
@@ -4479,6 +4615,32 @@ func _sail_route_boats() -> void:
 			if is_instance_valid(_route_boats[id]):
 				_route_boats[id].queue_free()
 			_route_boats.erase(id)
+
+
+## M1: how much later than the first the nth route boat of the day sails, as a part of the day.
+static func _route_late(nth: int) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.late) * (nth % int(L.late_boats))
+
+
+## E3: every route boat with its course and its berths, for boat_ways.gd: {"r", "course", "a", "b": its berths (or {}), "late"}.
+func route_ends() -> Array:
+	Routes.ready()
+	var out := []
+	var nth := 0
+	for r in Routes.list:
+		var da = _dock_of(int(r.from))
+		var db = _dock_of(int(r.to))
+		if da == null or db == null or Routes.is_land(r):
+			continue
+		var pa := moorings().spot("route:%d" % int(r.id))
+		var pb := moorings().spot("visit:%d" % int(r.id))
+		var both := not pa.is_empty() and not pb.is_empty()
+		var off := 5.0 + 3.0 * (int(r.id) % 3)
+		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else sea_path(sea_end_of(da, off), sea_end_of(db, off)),
+			"a": pa if both else {}, "b": pb if both else {}, "late": _route_late(nth)})
+		nth += 1
+	return out
 
 
 ## The dock of a town (its first), or null.
@@ -4702,7 +4864,11 @@ func sync_pads() -> void:
 	Towns.set_radii(services)                                # L2: each well's piazza size
 	_shape_piazzas()
 	Levelling.ready()
+	_walk_frame = -1
 	Levelling.pads = []
+	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
+		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
+			s["y"] = float(s.pad_y) if Levelling.on else height_raw(s.at.x, s.at.y)
 	if not Levelling.on or not hill:
 		return
 	for s in services:
@@ -4710,7 +4876,7 @@ func sync_pads() -> void:
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
 		if str(s.kind) == "quay" and s.has("poly"):
-			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12})
+			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
 	Levelling.pads_new()
 
 
@@ -4974,6 +5140,8 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	var hs := level_heights(s.at)
 	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 	if is_equal_approx(y, float(s.pad_y)):
+		if not up and y > float(Levelling.spread(hs).lo) + 0.01:
+			return "The piazza is already as low as it goes: lower, and the waves would wash over it."   # G3
 		return "The piazza is already at the %s ground under it." % ("highest" if up else "lowest")
 	var more := maxi(0, Levelling.cost(hs, y) - Levelling.cost(hs, float(s.pad_y)))
 	var b := Towns.book(int(s.get("town", 0)))
@@ -4983,6 +5151,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		Origins.spend(b, more)
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
+	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	s["pad_y"] = y
 	_save_services()
 	refresh(true)
@@ -5104,18 +5273,19 @@ func _after_plan() -> void:
 	if zd_on() and _zd_roads_arrive():                        # plot drawing D4: a road reached planned houses: plan round them as they are now
 		plots.fixed = _plan_fixed()
 		plots.generate()
+	if Play.on and PlotEdit.on() and not PlotEdit.hand.is_empty():
+		var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
+		if n > 0:
+			plots.fixed = _plan_fixed()
+			plots.generate()
+			note = PlotEdit.say("cut", PlotEdit.plots_n(n) + " you had changed")
+			if game_ui:
+				game_ui.toast(note)
 	if zd_on():                                               # plot drawing D2: the paving between a zone's planned houses
 		for zid in PlotDraw.zones:
-			plots.wedges.append_array(PlotDraw.zones[zid].get("wedges", []))
-	if not Play.on or not PlotEdit.on() or PlotEdit.hand.is_empty():
-		return
-	var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
-	if n > 0:
-		plots.fixed = _plan_fixed()
-		plots.generate()
-		note = PlotEdit.say("cut", PlotEdit.plots_n(n) + " you had changed")
-		if game_ui:
-			game_ui.toast(note)
+			var n0 := plots.wedges.size()
+			plots.put_strips(PlotDraw.zones[zid].get("wedges", []))
+			plots.strips.append_array(plots.wedges.slice(n0))      # A7: they are stored with the houses once those are approved
 
 
 ## P1: the lane or piazza edge nearest a spot, as {"pts", "i" (its place in plots.lines, -1 for a piazza edge)},
@@ -5293,7 +5463,7 @@ func replan_plots() -> void:
 	_after_plan()
 	_planned = asked_only(plots.houses)
 	_plan_key_was = _plan_key()
-	Play.fix_plots(_planned)
+	Play.fix_plots(_planned, plots.strips)
 	_usable = _keep_watered(_keep_clear(_planned))
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
 	_empty = st.empty
@@ -5554,7 +5724,7 @@ func edit_approve() -> int:
 			n += 1
 	if n == 0:
 		return 0
-	Play.fix_plots(_planned)
+	Play.fix_plots(_planned, plots.strips)
 	PlotEdit.fixed_extra(Play.fixed)                          # the approved hand-made plots are the game's stored plots now
 	PlotEdit.undo = []
 	PlotEdit.clear_pick()
@@ -5682,10 +5852,10 @@ func promised_places(tid: int) -> Array:
 ## Plan T3: the way a load goes between two spots, along the lanes and paving where they join them, else
 ## straight. Uses the lanes land routes already keep (land_way_at); looked up once a pair of ends.
 func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
-	_land_lanes()                                             # makes sure the lanes are read (v1.274: without working out the whole overland way)
+	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
-		var w := Movers.route(_land_hh, a, b)
+		var w := Movers.route(walk_map(), a, b)
 		_land_ways[key] = w if w.size() >= 2 else PackedVector2Array([a, b])
 	return _land_ways[key]
 
@@ -6012,9 +6182,7 @@ func no_land_way(a: Vector2, b: Vector2) -> bool:
 
 
 var _land_effort := {}
-var _land_hh: Households                    # carts plan D3: every lane of the island, for the land routes' ways
-var _land_sig := ""
-var _land_ways := {}
+var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
 
 
 ## Carts plan D3: where a land route starts or ends in a town: the named store house, else as haul_spot.
@@ -6029,23 +6197,11 @@ func route_end(tid: int, store_key := "") -> Vector2:
 ## Carts plan D3: the way by land between two spots along the drawn lanes and cart roads, over open ground
 ## where there is none (Haul.land_way). Worked out once, and again when a lane or a building changes.
 func land_way_at(a: Vector2, b: Vector2) -> Dictionary:
-	_land_lanes()
+	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
-		_land_ways[key] = Haul.land_way(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z), _land_hh)
+		_land_ways[key] = Haul.land_way(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z), walk_map())
 	return _land_ways[key]
-
-
-func _land_lanes() -> void:
-	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.lane_length())]
-	if StoneRun.on("walk"):                                   # W1: a stall moved or swapped changes the ways too
-		sig += "|%d|%d" % [plots.houses.size(), hash(services.map(func(s): return [s.at, s.kind, s.get("turn", 0), s.has("site")]))]
-	if sig != _land_sig or _land_hh == null:
-		_land_sig = sig
-		_land_ways = {}
-		_land_hh = Households.new()
-		var town := households_town()
-		_land_hh.set_lanes(town.lanes, Households.piazzas_of(town.services))
 
 
 ## Carts plan D3: the way a land route between two towns takes today: straight, or with a changeover at a
@@ -6223,30 +6379,21 @@ func _sail_trade_ships() -> void:
 		var w := TradePost.ship_at(phase)
 		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
 			continue
-		var dock = null
-		for o in services:
-			if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(s.at) < (dock.at as Vector2).distance_to(s.at)):
-				dock = o
-		if dock == null:
-			dock = _dock_of(tid)                                    # H2: a town with only a pier
-		if dock == null:
+		var W := trade_ship_way(tid)
+		if W.is_empty():
 			continue
-		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
-		if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
-			out = (_dockhouse_of(tid).dir as Vector2).normalized()
-		var far: Vector2 = berth + out * float(S.from_distance)
-		var at := berth
+		var out: Vector2 = W.out
+		var way: PackedVector2Array = W.way                      # K2: in and out round the land; E3: each on its own side
+		var at := way[way.size() - 1]
 		var head := -out
-		var ship_course := sea_path(berth, far)                    # K2: in and out round the land
 		if str(w.state) == "in":
-			var ci := SeaLanes.along(ship_course, 1.0 - smoothstep(0.0, 1.0, float(w.t)))
+			var ci := SeaLanes.along(boat_ways().way("ship:%d" % tid, "out", way), smoothstep(0.0, 1.0, float(w.t)))
 			at = ci.at
-			head = -(ci.heading as Vector2)
+			head = ci.heading
 		elif str(w.state) == "out":
-			var co := SeaLanes.along(ship_course, smoothstep(0.0, 1.0, float(w.t)))
+			var co := SeaLanes.along(boat_ways().way("ship:%d" % tid, "back", way), 1.0 - smoothstep(0.0, 1.0, float(w.t)))
 			at = co.at
-			head = co.heading
+			head = -(co.heading as Vector2)
 		elif str(w.state) == "docked":
 			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
 		live[tid] = true
@@ -6275,6 +6422,32 @@ func _sail_trade_ships() -> void:
 			_trade_ships.erase(tid)
 
 
+## The trading ship's way in to a town, from out at sea to where it lies: {"way", "out": the way out to sea from there}, or {}.
+func trade_ship_way(tid: int) -> Dictionary:
+	var S: Dictionary = TradePost.cfg.ship.sail
+	var post = null
+	for s in services:
+		if str(s.kind) == "trade_post" and not s.has("site") and int(s.get("town", 0)) == tid:
+			post = s
+	if post == null:
+		return {}
+	var dock = null
+	for o in services:
+		if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(post.at) < (dock.at as Vector2).distance_to(post.at)):
+			dock = o
+	if dock == null:
+		dock = _dock_of(tid)                                    # H2: a town with only a pier
+	if dock == null:
+		return {}
+	var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
+	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+		out = (_dockhouse_of(tid).dir as Vector2).normalized()
+	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
+	way.reverse()
+	return {"way": way, "out": out}
+
+
 ## How far through the day it is, 0 (dawn) to 1 (dusk): the day is one rent day (C1).
 func day_phase() -> float:
 	Coin.ready()
@@ -6286,8 +6459,8 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
-## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
-func _sail_boats() -> void:
+## The hours of a fishing boat's day (trades.json boats.sail, moved to the hours the catch aboard is counted by).
+func fish_hours() -> Dictionary:
 	var S: Dictionary = Trades.cfg.boats.sail
 	if Play.on and LiveFish.on():                             # L2: out at dawn, home between noon and half past two
 		S = S.duplicate()
@@ -6299,6 +6472,28 @@ func _sail_boats() -> void:
 		S.out_to = ph.call(float(FH.from))
 		S.back_from = ph.call(float(FH.to))
 		S.back_to = ph.call(float(FH.home))
+	return S
+
+
+## M1: the same for one boat: neighbours do not leave or come home in the same minute.
+## `ways` = false: before boat_ways.gd has had its say.
+func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
+	var e := boat_turn(boat)
+	var key := BoatWays.key_of(boat)
+	var S := S0.duplicate()
+	S.out_from = minf(float(S0.out_from) + (boat_ways().late(key, "out", e) if ways else e), lerpf(float(S0.out_from), float(S0.out_to), 0.5))   # E3: or it waits until the way is clear
+	S.back_to = maxf(float(S0.back_to) - (boat_ways().late(key, "back", e) if ways else e), lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+	return S
+
+
+func boat_turn(boat: Node3D) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.gozzo_late) * (int(boat.get_meta("turn", 0)) % int(L.gozzo_turns))
+
+
+## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
+func _sail_boats() -> void:
+	var S := fish_hours()
 	if not bool(S.on) or flag("--nosail"):
 		return
 	var phase := day_phase()
@@ -6307,13 +6502,7 @@ func _sail_boats() -> void:
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
-		S = S0
-		if boat.has_meta("turn"):                               # M1: neighbours do not leave or come home in the same minute
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
-			S = S0.duplicate()
-			S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
-			S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+		S = boat_hours(boat, S0)
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
@@ -6334,7 +6523,11 @@ func _sail_boats() -> void:
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()), float(boat.get_meta("first", 0.0)))
+		var course: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+		if course.size() < 2:
+			course = PackedVector2Array([boat.get_meta("home"), boat.get_meta("spot")])
+		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, course, float(boat.get_meta("first", 0.0)))
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
@@ -6652,8 +6845,16 @@ func sells_direct(tid: int) -> bool:
 ## The input of a town's day of trades (Trades.work), built in one place so the night's work (T8) and the day's
 ## own are made from exactly the same thing.
 func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
-	return {"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
+	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if Play.on and LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {})
+
+
+## All that a town's trades are worked out from, as one number (the walking map by the number it is known by).
+func _trade_sig(w_in: Dictionary) -> int:
+	var c := w_in.duplicate()
+	c.erase("lanes")
+	c.erase("piazzas")
+	return var_to_str(c).hash()
 
 
 var _night_trade := {}                       # T8: town id -> {"sig", "w"}: its trades worked out during the night
@@ -6685,7 +6886,7 @@ func night_pump() -> void:
 		if OS.get_cmdline_user_args().has("--spreadwhy"):
 			for k in w_in:
 				parts[k] = var_to_str(w_in[k]).hash()
-		_night_trade[tid] = {"sig": var_to_str(w_in).hash(), "w": Trades.work(w_in, households), "parts": parts}
+		_night_trade[tid] = {"sig": _trade_sig(w_in), "w": Trades.work(w_in, households), "parts": parts}
 		night_runs += 1
 		return                                               # one town a frame
 
@@ -6716,7 +6917,7 @@ func _households_turn() -> void:
 			var w_in := _trade_input(tid, town, svs)
 			var w: Dictionary = {}
 			var pre: Dictionary = _night_trade.get(tid, {})
-			if not pre.is_empty() and int(pre.sig) == var_to_str(w_in).hash():   # T8: worked out during the night, and nothing it reads has changed
+			if not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
 				w = (pre.w as Dictionary).duplicate(true)
 				night_hits += 1
 			else:
@@ -7467,11 +7668,16 @@ func _service_km() -> Dictionary:
 	return {"Stone": mats["service_stone"]}
 
 
-## Take away the service nearest a spot, if one is within reach of the click. True if one went.
-func remove_service(at: Vector2) -> bool:
+## Take away the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one
+## (D3: a quay's panel took away the pier that starts from it, if that began near its middle).
+func remove_service(at: Vector2, that := {}) -> bool:
 	var best := -1
 	var bd := 3.0
 	for i in services.size():
+		if not that.is_empty():
+			if is_same(services[i], that):
+				best = i
+			continue
 		var d: float = (services[i].at as Vector2).distance_to(at)
 		if str(services[i].kind) == "dockhouse" and services[i].has("dir") and Plots._inside(dockhouse_rect(services[i]), at):   # H3: anywhere on it
 			d = 0.0
@@ -7576,7 +7782,6 @@ func remove_service(at: Vector2) -> bool:
 	if Play.on and Towns.is_well(str(gone.kind)):
 		Towns.close_book(gt)
 		Records.drop(gt)
-		_own_sig = ""
 		for i in Play.approved.size():                          # plots approved for it go to whichever town is nearest now
 			if i < Play.approved_town.size() and int(Play.approved_town[i]) == gt:
 				Play.approved_town[i] = owner_town(Play.approved[i], true)
@@ -8069,6 +8274,18 @@ func wall_start(at: Vector2):
 			for e in [s.pts[0], s.pts[-1]]:
 				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
 					return e
+	for q in quays().standing():                              # G5: on the edge of a quay, towards the water
+		if (q.at as Vector2).distance_to(at) > float(q.far) + 4.0:
+			continue
+		var from := float(Breakwall.cfg.join_m) if Quay.away(q.poly, at) > 0.0 else INF   # (a click anywhere on its paving means the edge in front)
+		var spot = null
+		for L in Quay.runs(q.poly, q.pts, 0.0, q.get("turns")):
+			var e := Quay.nearest(L, at)
+			if e[0] <= from:
+				from = e[0]
+				spot = Quay.spot(L, e[1])[0]
+		if spot != null:
+			return spot
 	var shore := height(at.x, at.y) > -0.6
 	for k in 8:
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
@@ -8087,6 +8304,15 @@ func wall_check(pts: Array) -> String:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
 		else:
 			others.append(service_shape(o, 0.5))
+	var gone := 0.0
+	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
+		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var m := 0.0
+		while m < far:
+			if gone + m > 1.2 and not quays().at((pts[i] as Vector2).move_toward(pts[i + 1], m)).is_empty():
+				return str(Breakwall.cfg.words.crosses)
+			m += 0.5
+		gone += far
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
@@ -8132,9 +8358,10 @@ func sea_shut_by(shapes: Array) -> bool:
 			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
-	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
-	_pier_sig = "-"
 	_sync_pier_blocks()
+	var before := SeaLanes.kept()                                # D3: put back below; finding every course again took half a second
+	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
+	SeaLanes.set_blocks(_pier_block_polys())
 	var open := []
 	for w in ways:
 		open.append(SeaLanes.reaches(w[0], w[1]))
@@ -8146,8 +8373,7 @@ func sea_shut_by(shapes: Array) -> bool:
 		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 			shut = true
 	SeaRocks.ignore = false
-	_pier_sig = "-"
-	_sync_pier_blocks()
+	SeaLanes.put_back(before)
 	return shut
 
 
@@ -8218,6 +8444,9 @@ func wall_finish() -> bool:
 	wall_pts = []
 	wall_tint = []
 	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
+	for e in breakwalls().all():                              # G5: who can get on to it
+		if e[0] == placed:
+			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
 	if Households.on:
@@ -8265,6 +8494,7 @@ func wall_undo() -> bool:
 		return false
 	wall_pts.pop_back()
 	wall_why = wall_check(wall_pts) if wall_pts.size() >= 2 else ""
+	_wall_tint_make()                                         # E1: the calmer water is that of the wall as it is now
 	_draw_preview()
 	_status()
 	return true
@@ -8302,6 +8532,20 @@ func _wall_preview(mb: MeshBuilder) -> void:
 				var b: Vector2 = sh[(e + 1) % 4]
 				var nn := (b - a).orthogonal().normalized() * 0.15
 				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if pts.size() > 1:                                        # G5: the slope to its land end, or why there is none
+		var way := breakwalls().look(PackedVector2Array(pts))
+		var line: PackedVector2Array = way.get("line", PackedVector2Array())
+		if not line.is_empty() and float(way.from) > 0.3:
+			for sh in Breakwall.shapes([line[0], line[1]], -0.6):
+				for e in [0, 2, 3]:
+					var a: Vector2 = sh[e]
+					var b: Vector2 = sh[(e + 1) % 4]
+					var nn := (b - a).orthogonal().normalized() * 0.12
+					var ya := BreakwallWay.height_at(way, BreakwallWay.along(line, a)[0]) + 0.15
+					var yb := BreakwallWay.height_at(way, BreakwallWay.along(line, b)[0]) + 0.15
+					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
+		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
+			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
 	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
@@ -8603,8 +8847,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 	var rim_pt := PackedVector2Array()                         # PL1: the rim's corners, the ground outside each, and what stands on each stretch
 	var rim_g := PackedFloat32Array()
 	var rim_kind := PackedInt32Array()                         # 0 = apron, 1 = a wall down to the land, 2 = a wall up to the cut hill
-	var worst := -1
-	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
 	var rise_walls := {}                                       # issue 1: the segments with a wall up to the cut hill (for --cutcheck)
 	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls, "at": at}
@@ -8637,9 +8879,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			rim_kind.append(1)
 			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), back)
-			if drop > worst_drop:
-				worst_drop = drop
-				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
 			rim_kind.append(2)
 			rise_walls[k] = true
@@ -8654,23 +8893,14 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
 			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
-	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps
-	for e in s.get("lane_entries", []):
-		var ep := Vector2(float(e[0]), float(e[1]))
-		var eo := Vector2(float(e[2]), float(e[3]))
-		var foot := ep + eo * (margin + 1.0)
-		if Levelling.wants_steps(y - quays().land_y(foot)):
-			flights.append([ep + eo * margin, eo])
-	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
-		var am := TAU * (worst + 0.5) / segs
-		flights.append([at + Vector2(cos(am), sin(am)) * (Towns.rim(at, am) + margin), Vector2(cos(am), sin(am))])   # follow-on B
-	flights = flights.filter(func(f): return not _ramp_takes(at, f[0], f[1]))   # W2: a ramp's way stands there instead
+	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps; else down the steepest side
+	for st in pad_stairs(s):                                   # (G1: one list of them, so that people walk on what is drawn)
+		flights.append([st[2], st[3], st[4]])                    # [the top, the way down, how many steps (PL2)]
 	for fl in flights:
 		var top: Vector2 = fl[0]
 		var out: Vector2 = fl[1]
 		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
-		var i := 1
-		while i < 80:
+		for i in range(1, int(fl[2]) + 1):
 			var ty := y + 0.05 - i * float(C.step_rise)
 			var f0 := top + out * ((i - 1) * float(C.step_tread))
 			var f1 := top + out * (i * float(C.step_tread))
@@ -8683,12 +8913,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var gy := quays().land_y(f1)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
-			if ty <= gy + 0.02:
-				break
-			i += 1
-		fl.append(i)                                             # PL2: how many steps this flight has
 		if not pad_flights.has(services.find(s)):
-			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
+			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	if new_look:
 		_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
 
@@ -8854,7 +9080,6 @@ var press_btn: Button
 var boats_btn: Button
 var isl_btn: Button
 var nat_btn: Button
-var pot_btn: Button
 var psz_btn: Button
 var pad_btn: Button
 var top_btn: Button
@@ -8958,13 +9183,23 @@ func _cut_pads() -> void:
 			continue
 		var cells := PackedInt32Array()
 		var sh: Vector2 = m0 - at
-		var r := float(p.r) - 0.05
-		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
-			for ix in range(maxi(0, int((m0.x - r - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + r - mr.position.x) / CUT_CELL) + 1)):
+		var back := float(p.get("back", -0.05))                    # D3: behind a quay's back wall a little beyond its edge, else the ground hangs over the stones here and there
+		var r := float(p.r) + back if p.has("back") else float(p.r) - 0.05
+		var box := Rect2(m0 - Vector2(r, r), Vector2(r, r) * 2.0)
+		if p.has("poly"):                                          # (D3: no need to look further than its outline)
+			var own := Rect2(p.poly[0], Vector2.ZERO)
+			for q in p.poly:
+				own = own.expand(q)
+			own = own.grow(maxf(back, 0.0) + CUT_CELL)
+			own.position += sh
+			box = box.intersection(own)
+		for iz in range(maxi(0, int((box.position.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((box.end.y - mr.position.y) / CUT_CELL) + 1)):
+			for ix in range(maxi(0, int((box.position.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((box.end.x - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
 				var inside := w.distance_to(at) <= r
 				if inside and p.has("poly"):                        # follow-on B: its own outline
-					inside = PiazzaShape.edge_dist(p.poly, w) <= -0.05
+					var off := PiazzaShape.edge_dist(p.poly, w)
+					inside = off <= -0.05 or (off <= back and height_raw(w.x, w.y) > float(p.y) + 0.2)
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
 					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
@@ -9095,84 +9330,10 @@ func pot_slots(at: Vector2) -> Dictionary:
 	return Dressing.clay_slots(clay_colour(owner_town(at)))
 
 
-## V2: pots by rule on every piazza: round the rim (clear of lanes, house fronts and stalls),
-## on the steps of a levelled piazza and round the well's foot. Rules: Dressing. Drawn again
-## only when something they depend on has changed.
-func draw_pots() -> void:
-	Dressing.ready()
-	HousePlants.ready()
-	if pots_node.get_parent() == null:
-		pots_node.name = "PiazzaPots"
-		add_child(pots_node)
-	well_looks = _well_looks() if well_looks.is_empty() else well_looks
-	var jobs := []
-	var key := [Dressing.on, Play.on, Levelling.on, plots.houses.size(), plots.lines.size(), services.size()]
-	if Play.on and Dressing.on:
-		for i in Towns.wells(services):
-			var s: Dictionary = services[i]
-			if s.has("site") or not piazza_model(s).is_empty():   # P1: no pots on the model (they floated)
-				continue
-			var job := {"i": i, "s": s, "r": Towns.radius_at(s.at), "level": int(well_looks.get(i, 1)), "flight": pad_flights.get(i, {})}
-			jobs.append(job)
-			key.append([s.at, job.r, job.level, s.get("pad_y", 0.0), job.flight.get("count", 0)])
-	var k := hash(key)
-	if k == _pots_key:
-		return
-	_pots_key = k
-	for c in pots_node.get_children():
-		c.queue_free()
-	for job in jobs:
-		var s: Dictionary = job.s
-		var at: Vector2 = s.at
-		var reach := float(job.r) + 8.0
-		var lanes := []
-		for ln in plots.lines:
-			var pts := []
-			var near := false
-			for q in ln.pts:
-				var w := plots.ws(q)
-				pts.append(w)
-				near = near or w.distance_to(at) < reach
-			if near:
-				lanes.append(pts)
-		var walls := []
-		for h in plots.houses:
-			if (h.poly[0] as Vector2).distance_to(at) < reach + 12.0:
-				walls.append(h.poly)
-		var things := []
-		for o in services:
-			if o != s and (o.at as Vector2).distance_to(at) < reach:
-				things.append(o.at)
-		var padded: bool = s.has("pad_y") and Levelling.on and hill
-		var y0 := float(s.pad_y) + 0.07 if padded else (height(at.x, at.y) if hill else 0.0) + 0.065
-		var y_of := func(p: Vector2) -> float:
-			return y0 if padded or not hill else height(p.x, p.y) + 0.065
-		var rise := func(p: Vector2) -> float:
-			return y_of.call(p) - y0
-		var slots := pot_slots(at)
-		var seed := int(at.x * 31.0 + at.y * 17.0)
-		var cols := HousePlants.colours(seed)
-		cols.merge(slots, true)
-		for q in Dressing.piazza(at, float(job.r), int(job.level), seed, lanes, walls, things, rise, (func(a): return Towns.rim(at, a)) if not Towns.shape_of(at).is_empty() else Callable()):
-			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
-		for q in Dressing.well(at, int(job.level), seed, lanes):
-			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
-		var F: Dictionary = job.flight
-		if padded and not F.is_empty():
-			var LC: Dictionary = Levelling.cfg
-			var PS: Dictionary = StoneWall.cfg.get("steps", {}) if StoneWall.on else {}
-			for q in Dressing.flight(F.get("top", at + (F.out as Vector2) * float(F.r)), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed, float(PS.get("pot_inset", -1.0))):
-				var fit := 1.0                                      # PL2: a pot stands wholly on its own tread (it was wider than the tread, and the step above cut through it)
-				if not PS.is_empty():
-					var psz := PropKit.size(q.prop, q.variant)
-					fit = minf(1.0, (float(LC.step_tread) - float(PS.pot_fit)) / maxf(0.05, maxf(psz.x, psz.z)))
-				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop) + (float(PS.get("block_lift", 0.0)) if fit < 1.0 else 0.0)), cols, 0.0, fit)
-
-
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	if StoneRun.on("stone") and StoneWall.on and hill and hash(ramp_joins()) != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+	if StoneRun.on("stone") and StoneWall.on and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
 		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
@@ -9237,7 +9398,6 @@ func services_changed() -> void:
 		mats["hut_roof"] = hr
 	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	draw_pots()
 	_draw_reach()
 	_status()
 
@@ -9649,17 +9809,38 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 
 
 ## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
-## pier, else the ground.
+## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## G5: and a breakwall, with its slope down to the land.
+## `walk_steps` then says whether the spot last asked about is on steps.
+var walk_steps := false
 func walk_y(p: Vector2) -> float:
+	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
+	walk_steps = false
 	if not hill:
 		return 0.0
 	var y := _ground_y(p)
+	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
+		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
+			y += 0.05
+			break
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
-		y = maxf(y, lane_ys[ns[0]][ns[1]])
-	y = maxf(y, quays().steps_y(p))
-	for s in services:
-		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
+		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
+	y = quays().steps_y(p, y)
+	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
+		_walk_look()
+	for F in _walk_flights:
+		var on := p - (F[0] as Vector2)
+		var d := on.dot(F[1])
+		if d > -0.1 and d < float(F[2]) and absf(on.dot((F[1] as Vector2).orthogonal())) < float(F[3]):
+			walk_steps = true
+			y = maxf(y, float(F[4]) - (floorf(maxf(0.0, d) / float(F[5])) + 1.0) * float(F[6]))
+	for s in _walk_docks:
+		if (s.at as Vector2).distance_squared_to(p) > 1600.0:
 			continue
 		var d: Vector2 = s.get("dir", Vector2(1, 0))
 		var out := (p - (s.at as Vector2)).dot(d)
@@ -9679,13 +9860,88 @@ func walk_y(p: Vector2) -> float:
 	return y
 
 
+## G1: the height of a lane's paving at a spot beside its point i, as _draw_lanes lays it: sloping, or in level treads where it is steps.
+func _on_lane_y(li: int, i: int, p: Vector2) -> float:
+	var L: Dictionary = plots.lines[li]
+	var ys: PackedFloat32Array = lane_ys[li]
+	var pts: PackedVector2Array = L.pts
+	if i > 0 and (i + 1 >= pts.size() or (p - pts[i]).dot(pts[i + 1] - pts[i]) < 0.0):
+		i -= 1
+	if i + 1 >= pts.size():
+		return ys[i] + 0.05
+	var way := pts[i + 1] - pts[i]
+	var long := maxf(way.length(), 0.01)
+	var t := clampf((p - pts[i]).dot(way) / (long * long), 0.0, 1.0)
+	var up := ys[i + 1] - ys[i]
+	if absf(up) / long > STEP_GRADE and not bool(L.get("cart", false)):
+		walk_steps = true
+		var n := maxi(1, ceili(absf(up) / float(LaneStone.cfg.stairs.rise))) if StoneRun.on("stone") and StoneWall.on else 1
+		t = (minf(floorf(t * n), n - 1) + 0.5) / n
+	return ys[i] + up * t + 0.05
+
+
+## G1: what walk_y looks through, gathered once a frame (it is asked for thousands of spots at a time): the piazzas' flights of steps
+## [[the top, the way down, how long, half its width, the paving's height, a tread, a rise], ...], and the docks, piers and boat ramps.
+var _walk_flights := []
+var _walk_docks := []
+var _walk_frame := -1                       # the frame they were gathered in, and how many things stood then
+var _walk_n := -1
+func _walk_look() -> void:
+	_walk_frame = Engine.get_process_frames()
+	_walk_n = services.size()
+	_walk_flights = []
+	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"])
+	var C: Dictionary = Levelling.cfg
+	for s in services:
+		if s.has("pad_y"):
+			for st in pad_stairs(s):
+				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+
+
+## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
+## [how far along, height], with more points where there are steps, or []}. A curb is taken over a stride, not in a jump.
+func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictionary:
+	Movers.ready()
+	var every := float(Movers.cfg.tread_every)               # on steps: about half a tread
+	var ys := PackedFloat32Array()
+	var on := PackedByteArray()
+	var any := false
+	for q in path:
+		ys.append(walk_y(q))
+		on.append(1 if walk_steps else 0)
+		any = any or walk_steps
+	var out := {"ys": _strides(ys), "treads": []}
+	if not any:
+		return out
+	var at := PackedFloat32Array()
+	var hs := PackedFloat32Array()
+	for i in path.size():
+		at.append(cum[i])
+		hs.append(ys[i])
+		if i + 1 < path.size() and (on[i] == 1 or on[i + 1] == 1):
+			var n := ceili((cum[i + 1] - cum[i]) / every)
+			for k in range(1, n):
+				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
+				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
+	out.treads = [at, _strides(hs)]
+	return out
+
+
+static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
+	var even := ys.duplicate()
+	for i in range(1, ys.size() - 1):
+		even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
+	return even
+
+
 ## W2: the height of a ramp's landing and way at a spot, or -INF beside it.
 func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
 	var r := _ramp_run(s)
 	var b := RampJoin.beside(r, p)
 	if b[1] > float(RampJoin.cfg().half) + 0.05:
 		return -INF
-	return float(b[2]) + 0.05
+	walk_steps = walk_steps or int(r.get("steps", 0)) > 0
+	return RampJoin.tread_y(r, b) + 0.05
 
 
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.
@@ -10219,6 +10475,7 @@ func _stone_yards(H: Dictionary) -> void:
 
 func _draw_backyards(mb: MeshBuilder) -> void:
 	if not hill or yards.is_empty():
+		lane_stone.only_yards({})                              # A3 (v1.342): the last yard is gone, so its garden walls go too
 		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
@@ -10853,6 +11110,7 @@ func _process(delta: float) -> void:
 		paint_flush()                                         # F1: let go outside the window
 	if Play.on:
 		_play_tick(delta)
+		boat_ways().look()                                     # E3
 		_sail_boats()
 		_sail_trade_ships()
 		_sail_route_boats()
@@ -10963,6 +11221,8 @@ func _play_tick(delta: float) -> void:
 	var coming := {}                                          # each town has its own arrival clock (F1)
 	var second := false
 	for tid in Towns.ids():
+		if speed <= 0.0:                                         # C1 (v1.354): paused: the wait for the next family stands still. (It began again: who paused every few minutes, to draw plots, got no families at all.)
+			break
 		var b := Towns.book(tid)
 		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
@@ -11460,16 +11720,12 @@ func live_plan(tid: int) -> Dictionary:
 
 
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
-var _way_sig := ""
 
 ## T5: the foods other than fish join the live plan: where each is made (its maker's house) and the hour it is ready,
 ## its stalls and the store houses that send to them; and each family's choices: the nearest stall of every food in
 ## reach. The way between two spots is worked out once per town and kept while the lanes stay the same.
 func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary, at_of: Dictionary, eff: Callable) -> void:
-	var sig := "%d/%s" % [plots.paths.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
-	if sig != _way_sig:
-		_way_sig = sig
-		_way_cache = {}
+	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var way := func(a: Vector2, b: Vector2) -> float:
 		var k := "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
 		if not _way_cache.has(k):
@@ -11595,7 +11851,7 @@ func calm_at(q: Vector2) -> String:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "dock", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s;" % [str(s.at), str(s.get("pts", s.get("n", "")))]
+			sig += "%s%d;" % [str(s.at), hash(s.get("pts", s.get("n", 0)))]
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
@@ -11924,9 +12180,7 @@ func works_spot(tid: int) -> Vector2:
 
 ## U2: does a lane join these two spots (the carriers keep to the lanes)?
 func lane_reaches(a: Vector2, b: Vector2) -> bool:
-	_land_lanes()
-	var w := Movers.route(_land_hh, a, b)
-	return w.size() >= 2
+	return Movers.route(walk_map(), a, b).size() >= 2
 
 
 ## U2: the upgrade is called off (the card's button, or the house is gone): the goods set aside and the coin go back.
@@ -12166,7 +12420,7 @@ func _paint(shift: bool) -> void:
 	var n := Play.brush(_usable, _hover, float(Play.cfg.approve.radius), add, func(h: Dictionary) -> int: return owner_town(h.m, true))
 	if n == 0:
 		return
-	Play.fix_plots(_planned)                                  # R1: an approved plot is stored at once
+	Play.fix_plots(_planned, plots.strips)                    # R1: an approved plot is stored at once
 	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
 	if add and Play.waiting > 0 and not _paint_dragging:
@@ -12276,28 +12530,9 @@ func load_game(slot: String) -> void:
 
 
 ## A new game: no lanes, nothing placed, nobody living anywhere.
+## Menu, New game: everything the old town left goes. What that is stands in one list: scripts/new_game.gd (A3).
 func new_game() -> void:
-	drawing = []
-	plots.clear()
-	services = []
-	saved_services = []
-	Uses.choices = []
-	Play.reset()
-	Coin.reset()
-	Trades.reset()
-	Voyages.reset()
-	Chart.reset(str(Island.sea.get("home", "")) if land == "island" else "")   # X3: only the home island is charted
-	boat_load = {}
-	last_fams = []
-	fams_by = {}
-	town_sum = {}
-	trade_by = {}
-	_cam_town = -1
-	_own_sig = ""
-	households = Households.new()
-	hh = {}
-	close_picker()
-	refresh()
+	NewGame.start(self)
 
 
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
@@ -12497,7 +12732,10 @@ func _draw_lanes() -> void:
 	var beside := _beside_lanes() if stone else {}
 	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
 		var J := ramp_joins()
-		_lanes_joins = hash(J)
+		_lanes_joins = _lanes_open()
+		for sv in services:                                     # G5: nor where the slope of a breakwall does
+			if not (sv.get("land", []) as Array).is_empty():
+				_note_beside(beside, PackedVector2Array(sv.land))
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
@@ -12931,15 +13169,16 @@ func repaint() -> void:
 	for key in house_nodes.keys():
 		house_nodes[key].queue_free()
 	house_nodes.clear()
+	house_drawn.clear()
 	_sync_houses()
 	if palette_changed.is_valid():
 		palette_changed.call()
 
 
+var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
+
+
 func _sync_houses() -> void:
-	var P: Dictionary = plots.cfg.palette
-	var col := func(c: Array) -> Color:
-		return Color(c[0], c[1], c[2])
 	var want := {}
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
@@ -12948,9 +13187,9 @@ func _sync_houses() -> void:
 			continue
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
-			h.key += h.use.left(1)
-		if Households.on:
-			h.key += "w" + (h.wealth as String).left(1)
+			h.key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
+		if Households.on:                                      # winemaker looked like no change, and the house kept its old colour
+			h.key += " w:%s" % str(h.wealth)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
 		if RoofTiles.on:                                         # R1: drawn again when the tiled roofs are switched
 			h.key += "R"
@@ -12959,9 +13198,9 @@ func _sync_houses() -> void:
 		if StoneRun.on("level1") and house_bare(h):              # H1
 			h.key += "L"
 		if Play.on:
-			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
+			h.key += " t:%s%s" % [str(h.use), " c" if Play.colours else ""]
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
-				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1) + ("b" if house_bare(h) else "")
+				h.key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
 			var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
 			if not ps.is_empty():
 				h.key += "p" + (ps.Terracotta as Color).to_html(false)
@@ -12970,6 +13209,8 @@ func _sync_houses() -> void:
 		if not want.has(key) or not show_houses:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
+			house_drawn.erase(key)
+	_drop_sites()
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
 	if not show_houses:
@@ -12982,75 +13223,106 @@ func _sync_houses() -> void:
 			house_nodes[key] = _cottage_node(h)
 			_house_stage(h, key)
 			continue
-		var spec := {
-			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
-			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
-			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
-			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop", "pot_slots": pot_slots(h.m),
-		}
-		var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
-		for k in look:
-			spec[k] = look[k]
-		if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
-			var avoid := -1                                     # V1: not the shade of the nearest neighbour of the same function
-			var near_d := float(Trades.cfg.colours.neighbour_m)
-			for ok2 in want:
-				var o2: Dictionary = want[ok2]
-				if ok2 != key and o2.get("use", "") == h.use and o2.has("shade") and (o2.m as Vector2).distance_to(h.m) < near_d:
-					near_d = (o2.m as Vector2).distance_to(h.m)
-					avoid = int(o2.shade)
-			var tc := Trades.colour(h.use, int(h.seed), avoid)
-			h["shade"] = int(tc.get("shade", -1))
-			if tc.has("tint"):
-				spec["tint"] = tc.tint
-				if house_bare(h) and bool(Trades.cfg.colours.get("bare_shutters", false)) and str(h.use) != "home":
-					spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
-		var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
-		if ls != "":
-			spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
-			var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
-			spec["tint"] = (spec.tint as Color) * wt
-			if spec.has("ground_tint"):
-				spec["ground_tint"] = (spec.ground_tint as Color) * wt
-			if house_roof(h) == "slate" and mats.has("roof_slate"):
-				spec["mat_roof"] = "roof_slate"
-			if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
-				spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
-				if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
-					spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
-					Look.level1_spec(spec, _base_most(h) if hill else 0.0)
-		if Uses.cfg.uses[h.use].ground == "workshop":
-			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
-			var w0: Dictionary = ww.get(0, {})
-			w0["workshop"] = true
-			ww[0] = w0
-			spec.walls = ww
-		if hill:
-			spec.pos = _v3(h.m, h.floor_y)
-			spec["base_y"] = h.floor_y
-			var walls: Dictionary = (spec.walls as Dictionary).duplicate(true)
-			for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
-				var wd: Dictionary = walls.get(wi, {})
-				wd["ground_pots"] = false
-				walls[wi] = wd
-			if h.door_at != "":
-				walls[0]["door_at"] = h.door_at
-			for wi in h.buried:
-				walls[wi]["bury"] = h.buried[wi]
-			for wi in h.doors:
-				if h.doors[wi] == "none":
-					walls[wi]["door"] = false
-				elif "@" in (h.doors[wi] as String):            # "u<metres along>@<floor>": a door on an upper floor (v1.43)
-					var dv: String = h.doors[wi]
-					walls[wi]["door_u"] = float(dv.get_slice("@", 0).substr(1))
-					walls[wi]["door_floor"] = int(dv.get_slice("@", 1))
-					walls[wi]["door"] = true
-				elif not (walls[wi].has("door") and walls[wi].door == false):
-					walls[wi]["door_at"] = h.doors[wi]
-			spec.walls = walls
+		var avoid := _neighbour_shade(h, key, want)
+		var spec := house_spec(h, key, avoid)
+		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
 		house_nodes[key] = build_house.call(spec)
 		_house_stage(h, key)
 	_stage_new = false
+
+
+## A3 (v1.342): the scaffold of a house that is gone goes with it (before, it stood on by itself until its time was up).
+func _drop_sites() -> void:
+	if sites.is_empty():
+		return
+	var ids := {}
+	for h in plots.houses:
+		ids[house_id(h)] = true
+	for i in range(sites.size() - 1, -1, -1):
+		if not ids.has(sites[i].id):
+			(sites[i].root as Node).queue_free()
+			sites.remove_at(i)
+
+
+## V1: the shade the nearest neighbour of the same trade shows, for this house not to take as well (-1 = there is none).
+func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int:
+	var avoid := -1
+	if Play.on and Play.colours:
+		var near_d := float(Trades.cfg.colours.neighbour_m)
+		for k in want:
+			var o: Dictionary = want[k]
+			if k != key and o.get("use", "") == h.use and o.has("shade") and (o.m as Vector2).distance_to(h.m) < near_d:
+				near_d = (o.m as Vector2).distance_to(h.m)
+				avoid = int(o.shade)
+	return avoid
+
+
+## What a house is built from: its shape, height, walls, doors and colours as they should be now (the spec for facade.gd). `avoid`: the shade
+## its neighbour of the same trade has. In one place, so that the picture check (--redrawcheck) can compare it with how the house was drawn.
+func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
+	var P: Dictionary = plots.cfg.palette
+	var col := func(c: Array) -> Color:
+		return Color(c[0], c[1], c[2])
+	var spec := {
+		"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
+		"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
+		"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
+		"faces": h.faces, "walls": h.walls, "shop": h.use == "shop", "pot_slots": pot_slots(h.m),
+	}
+	var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
+	for k in look:
+		spec[k] = look[k]
+	if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
+		var tc := Trades.colour(h.use, int(h.seed), avoid)
+		h["shade"] = int(tc.get("shade", -1))
+		if tc.has("tint"):
+			spec["tint"] = tc.tint
+			if house_bare(h) and bool(Trades.cfg.colours.get("bare_shutters", false)) and str(h.use) != "home":
+				spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
+	var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
+	if ls != "":
+		spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
+		var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
+		spec["tint"] = (spec.tint as Color) * wt
+		if spec.has("ground_tint"):
+			spec["ground_tint"] = (spec.ground_tint as Color) * wt
+		if house_roof(h) == "slate" and mats.has("roof_slate"):
+			spec["mat_roof"] = "roof_slate"
+		if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
+			spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
+			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
+				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
+				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
+	if Uses.cfg.uses[h.use].ground == "workshop":
+		var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
+		var w0: Dictionary = ww.get(0, {})
+		w0["workshop"] = true
+		ww[0] = w0
+		spec.walls = ww
+	if hill:
+		spec.pos = _v3(h.m, h.floor_y)
+		spec["base_y"] = h.floor_y
+		var walls: Dictionary = (spec.walls as Dictionary).duplicate(true)
+		for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
+			var wd: Dictionary = walls.get(wi, {})
+			wd["ground_pots"] = false
+			walls[wi] = wd
+		if h.door_at != "":
+			walls[0]["door_at"] = h.door_at
+		for wi in h.buried:
+			walls[wi]["bury"] = h.buried[wi]
+		for wi in h.doors:
+			if h.doors[wi] == "none":
+				walls[wi]["door"] = false
+			elif "@" in (h.doors[wi] as String):            # "u<metres along>@<floor>": a door on an upper floor (v1.43)
+				var dv: String = h.doors[wi]
+				walls[wi]["door_u"] = float(dv.get_slice("@", 0).substr(1))
+				walls[wi]["door_floor"] = int(dv.get_slice("@", 1))
+				walls[wi]["door"] = true
+			elif not (walls[wi].has("door") and walls[wi].door == false):
+				walls[wi]["door_at"] = h.doors[wi]
+		spec.walls = walls
+	return spec
 
 
 ## A new family's house goes up in stages (C1): the finished one is hidden until then.
@@ -13515,6 +13787,9 @@ func _unhandled_input(e: InputEvent) -> void:
 					if _hover_ok:
 						_update_ghost()
 					_draw_preview()
+			KEY_V:
+				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
+					quays().bend(not quays().curved)
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
@@ -13800,6 +14075,19 @@ func _fill_picker() -> void:
 	picker.visible = true
 
 
+## What comes back when a thing is taken away. D3: a quay, pier or breakwall gives back part of what was paid for it (its button said
+## "0 coin back").
+func _back_words(s: Dictionary) -> String:
+	var share := float(Coin.cfg.refund_share)
+	var back := {"coin": int(floor(Coin.cost(s.kind) * share))}
+	match str(s.kind):
+		"quay": back = Quay.back(s.get("paid", {}), share)
+		"pier": back = Piers.back(s.get("paid", {}), share)
+		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	var words := Piers.price(back)
+	return words if words != "free" else "0 coin"
+
+
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
@@ -13885,6 +14173,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if berths_on and land == "island":                       # H2
 			docks_by_town()
 			body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if str(s.kind) == "breakwall" and s.has("pts"):            # G5
+		for e in breakwalls().all():
+			if e[0] == s:
+				body.text += "\n" + breakwalls().words(e[1])
+	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
+		body.text += "\n" + str(Quay.cfg.words.no_way)
 	if s.has("outpost") and Play.on:                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
@@ -14255,8 +14549,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	if Play.on:
-		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
-			remove_service(s.at)
+		GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
+			remove_service(s.at, s)
 			close_picker()))
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
@@ -15340,12 +15634,35 @@ func cancel_path() -> void:
 	_status()
 
 
+## E1: whatever is half drawn or half placed goes when a tool or a card of the Build menu is picked, the same one again too: a lane, a
+## quay, a breakwall, a pier, a piazzetta, the question about a second well, the outline of the building to be placed, the stretch asked
+## for with Suggest plots, the corner being pulled with Change plots, and the leave a first click asked to build on approved plots.
+## A new tool that is drawn in steps adds itself here.
+func drop_half_done() -> void:
+	drawing = []
+	quays().drop()                                            # Q1
+	wall_pts = []
+	wall_tint = []
+	wall_why = ""
+	pier_pts = []
+	pier_keep = false
+	pz_pts = []
+	pz_keep = false
+	ask_from = null
+	ask_preview = {}
+	edit_drag = -1
+	edit_ghost = []
+	edit_last_ok = []
+	edit_ghost_why = ""
+	_ghost = {}
+	_take_warn = {}
+	_close_second()                                           # B4
+
+
 func set_tool(t: String) -> void:
 	if tool == "edit" and t != "edit":                        # plan G1: the pick and the undo steps last while the tool is open
 		PlotEdit.clear_pick()
 		PlotEdit.undo = []
-		edit_drag = -1
-		edit_ghost = []
 	if _paint_dragging or _paint_pending:                     # F1: the tool changed in the middle of an approve drag
 		paint_flush()
 	if tool == "zone" and t != "zone":                        # plot drawing: a shape half drawn is dropped (Undo brings it back)
@@ -15355,13 +15672,12 @@ func set_tool(t: String) -> void:
 		zd_drag = -1
 		zd_hover = {}
 		_zd_cursor(false)
+	drop_half_done()                                          # E1
 	tool = t
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	drawing = []
-	quays().drop()                                            # Q1: a quay half drawn is not kept for later
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
@@ -15473,8 +15789,8 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
-	var fz_btn: Button
-	fz_btn = _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func():
+	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
+	fz_btn.pressed.connect(func():                            # (connected here: a nameless function keeps the button as it was when the function was made)
 		FreezeLog.on = not FreezeLog.on
 		if FreezeLog.on:
 			FreezeLog.start(main_version)
@@ -15488,7 +15804,7 @@ func _ui() -> void:
 		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
 		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")
 		refresh())
-	live_btn = _button(more_box, " Live fish: %s " % ("on" if LiveFish.on() else "off"), "L2 (v1.223): with this on, fish is live: boats land it, people, mules and carts carry it in real loads, families walk it home to a small larder and eat from it; it spoils by the end of the day after it is landed. Off (the game's rule for now): fish is counted in one daily sum, as before.", func():
+	live_btn = _button(more_box, " Live fish: %s " % ("on" if LiveFish.on() else "off"), "L2 (v1.223): with this on, fish is live: boats land it, people, mules and carts carry it in real loads, families walk it home to a small larder and eat from it; it spoils by the end of the day after it is landed. On is the game's rule. Off: fish is counted in one daily sum, as before.", func():
 		LiveFish.cfg.on = not bool(LiveFish.cfg.on)
 		live_btn.text = " Live fish: %s " % ("on" if LiveFish.on() else "off")
 		refresh(false))
@@ -15603,7 +15919,7 @@ func _ui() -> void:
 	lr_btn = _button(more_box, " Land routes use roads and carts: %s " % ("on" if Haul.roads_on else "off"), "Carts plan D3: a route by land follows the drawn lanes and cart roads, and goes by cart where a way with no steps joins the two ends. Off = as before v1.196: open ground only, mules and porters only.", func():
 		Haul.roads_on = not Haul.roads_on
 		lr_btn.text = " Land routes use roads and carts: %s " % ("on" if Haul.roads_on else "off")
-		_land_sig = "")
+		_land_ways = {})
 	ch_btn = _button(more_box, " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off"), "Carts plan D2: a cart takes a building site's materials on from a store house, so it counts for a site only where a way with no steps joins the two. Off = as before v1.195: the carts' spare work counts for every site, steps or not", func():
 		Carrying.cfg.changeover.on = not bool(Carrying.cfg.changeover.on)
 		ch_btn.text = " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off")
@@ -15742,12 +16058,6 @@ func _ui() -> void:
 		Island.reset()
 		if rebuild_hook.is_valid():
 			rebuild_hook.call())
-	Dressing.ready()
-	pot_btn = _button(more_box, " Pots by rule: %s " % ("on" if Dressing.on else "off"), "V2: pots stand round each piazza's rim (more as the town rises a level, clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well; every pot in a town is the colour of its clay. Off = no pots on the piazza and plain terracotta, as before v1.124", func():
-		Dressing.on = not Dressing.on
-		pot_btn.text = " Pots by rule: %s " % ("on" if Dressing.on else "off")
-		refresh(false)
-		services_changed())
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
@@ -15815,6 +16125,11 @@ func _ui() -> void:
 	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
 		Plots.fill_on = not Plots.fill_on
 		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
+		refresh())
+	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close. v1.349: at a sharp junction the corner house grows until it meets the rows on both sides. v1.350: where two lanes come together slowly the row ends in one house as wide as the others, then paving. v1.351: the backs of a row stand on one straight line, and the rows of two lanes run back until they meet. v1.352: a small loop of lane keeps its ring of houses, and they take in the scraps in the middle. (data/plots.json -> rows, with one on/off line for each part.) Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
+		PlotRows.off = not PlotRows.off
+		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
+		zd_plan_again()
 		refresh())
 	if hill:
 		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
@@ -15917,7 +16232,7 @@ func tool_hint() -> String:
 			if Piers.on and berths_on and land == "island":       # H2
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
-			t = str(Quay.cfg.words.off) if not Quay.on() else str(Quay.cfg.words.first if quays().pts.is_empty() else Quay.cfg.words.next)
+			t = quays().hint()
 		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
@@ -16112,7 +16427,8 @@ func _zd_in_lane(p: Vector2):
 
 
 func _zd_snapped() -> Dictionary:
-	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(_zd_ppm(_hover)), Callable(self, "_zd_in_lane"))
+	var ppm := _zd_ppm(_hover)
+	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(ppm), Callable(self, "_zd_in_lane"), PlotDraw.reach(ppm, true))
 
 
 ## The dots that can be pulled now: the shape being drawn, else the picked zone's.
@@ -16314,20 +16630,22 @@ func zd_snap_toggle() -> void:
 
 
 func zd_undo() -> bool:
-	if not PlotDraw.undo_step():
+	if not PlotDraw.undo_step(zd_ground_free):
 		_zd_say(PlotDraw.say("nothing_undo"))
 		return false
 	_zd_after_undo()
-	_zd_say(PlotDraw.say("undone"))
+	_zd_say(PlotDraw.told())
 	return true
 
 
 func zd_redo() -> bool:
-	if not PlotDraw.redo_step():
+	if not PlotDraw.redo_step(zd_ground_free):
 		_zd_say(PlotDraw.say("nothing_redo"))
 		return false
 	_zd_after_undo()
-	_zd_say(PlotDraw.say("redone"))
+	if int(PlotDraw.last.took) > 0 and Play.waiting > 0:      # houses approved again while families wait: they may move in, as after the hammer
+		refresh(false)
+	_zd_say(PlotDraw.told(true))
 	return true
 
 
@@ -16335,6 +16653,57 @@ func _zd_after_undo() -> void:
 	_route_obs = null
 	replan_plots()
 	_zd_changed()
+
+
+## A1 (v1.340): is the ground of a house (a piece, a strip of paving) that undo or redo would bring back still free: no lane, piazza, building
+## or other house on it? A building still going up counts, and houses keep the same distance from it as when they are planned (_keep_clear).
+## `knew`: what there was when that step was made: ids of the houses that stood or were planned, and the lanes and buildings as zd_stands gives
+## them. The house was planned beside those, so it may stand there now. (v1.343: lanes and buildings too. The planner lets a house reach a
+## hand's breadth over the edge of a lane, on a bend a little more; asked again afterwards, those houses did not come back.)
+func zd_ground_free(h: Dictionary, knew: Dictionary) -> bool:
+	var others := []
+	for store in [Play.fixed, PlotEdit.hand]:
+		for id in store:
+			if knew.has(str(id)) or str(id) == str(h.get("pid", "")):
+				continue
+			var o: Dictionary = store[id]
+			if (o.c as Vector2).distance_to(h.c) < float(o.r) + float(h.r) + 12.0:
+				others.append(o.poly)
+				for x in o.get("annexes", []):
+					others.append(x.poly)
+	var taken := plots.keep_out.duplicate()
+	for s in services:
+		if (s.at as Vector2).distance_to(h.c) < 80.0:            # (the largest building's half and more; a quay's outline is long)
+			taken.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	taken = taken.filter(func(q): return not knew.has(hash(q)))
+	var news := []                                            # the lanes that have come since
+	for i in mini(plots.paths.size(), plots.lines.size()):
+		if not knew.has(_lane_number(i)):
+			news.append(plots.lines[i].pts)
+	var to_new := func(p: Vector2) -> float:
+		var d := INF
+		for pts: PackedVector2Array in news:
+			for k in range(1, pts.size()):
+				d = minf(d, Geometry2D.get_closest_point_to_segment(p, pts[k - 1], pts[k]).distance_to(p))
+		return d
+	return PlotEdit.clash_why(h.poly, to_new, plots.half_w, taken, others, true) == ""
+
+
+## v1.343: every lane, building and piazza there is, each by a number that stays the same for as long as it lies as it does now.
+func zd_stands() -> Dictionary:
+	var out := {}
+	for i in plots.paths.size():
+		out[_lane_number(i)] = true
+	for q in plots.keep_out:
+		out[hash(q)] = true
+	for s in services:
+		for q in service_shapes(s, float(Households.cfg.services.clear)):
+			out[hash(q)] = true
+	return out
+
+
+func _lane_number(i: int) -> int:
+	return hash([plots.paths[i].id, plots.paths[i].pts])
 
 
 func _zd_say(t: String) -> void:
@@ -16474,6 +16843,7 @@ func zd_finish() -> void:
 	var ids := []
 	for pc in pieces:
 		ids.append(PlotDraw.add_zone(pts, pc, owner_town(pc.at, true)))
+		PlotDraw.zones[ids[-1]]["shape"] = ids[0]                  # A9: which parts were one shape
 	PlotDraw.picked = int(ids[0])
 	zd_ms["t0"] = Time.get_ticks_msec()
 	var said := zd_plan(ids)
@@ -16500,6 +16870,16 @@ func zd_plan(ids: Array) -> String:
 	if n > 0:
 		return PlotDraw.say("planned") % PlotDraw.houses_n(n)
 	return PlotDraw.say("none") % (str(whys[0]) if not whys.is_empty() else PlotDraw.say("no_room"))
+
+
+## v1.347: Test tools "Tidier rows" was switched: the shapes that are ticked but not approved get their houses afresh.
+func zd_plan_again() -> void:
+	var open := PlotDraw.zones.keys().filter(func(zid): return not bool(PlotDraw.zones[zid].get("locked", false)))
+	for zid in open:
+		PlotDraw.zones[zid].wedges = []
+	if not open.is_empty():
+		zd_plan(open)
+		_zd_changed()
 
 
 ## The sides a zone's houses can face: first every road it touches (houses at a corner face both), then each
@@ -16598,6 +16978,7 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 			continue
 		map[i] = fresh.size()
 		fresh.append(h.duplicate(true))
+		fresh[-1]["was_at"] = i
 	for i in plots.houses.size():
 		var h: Dictionary = plots.houses[i]
 		if str(h.get("kind", "")) == "annex" and map.has(int(h.get("owner", -1))):
@@ -16609,11 +16990,14 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	zd_ms["t_water"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
 	var dry := fresh.filter(func(h): return str(h.get("kind", "")) != "annex").size() - watered.filter(func(h): return str(h.get("kind", "")) != "annex").size()
 	var pid_of := {}
+	var stay := {}                                             # places in the plan of the houses that are left
 	var n := 0
 	for i in watered.size():
 		var h: Dictionary = watered[i]
 		if str(h.get("kind", "")) == "annex":
 			continue
+		stay[int(h.was_at)] = true
+		h.erase("was_at")
 		var pid := PlotDraw.new_pid(zid)
 		h["pid"] = pid
 		h["zone"] = zid
@@ -16631,11 +17015,15 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 			c.erase("owner")
 			c["of_pid"] = pid
 			z.houses[pid].annexes.append(c)
-	for w in plots.wedges:                                    # the paving between two of its houses
+	for w in plots.strips:                                    # the paving between two of its houses
 		var q: Array = w
 		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
-		if Geometry2D.is_point_in_polygon(c, z.poly):
-			z.wedges.append(q)
+		if not Geometry2D.is_point_in_polygon(c, z.poly) or (z.wedges as Array).has(q) or plots._strips_put.has(q):   # (A7: not the ones that belong to a stored plot)
+			continue
+		if stay.size() < map.size() or n == 0:                     # A8 (v1.345): no paving beside a house that did not stay (too far from water)
+			if not Plots.strip_by(q, plots.houses).any(func(k): return stay.has(k) or z.houses.has(str(plots.houses[k].get("pid", "")))):
+				continue
+		z.wedges.append(q)
 	plots.houses = town_houses
 	plots.yard_rows = town_rows
 	z.erase("planning")
@@ -16891,6 +17279,9 @@ func zd_button_spot() -> Dictionary:
 	var pts := PackedVector2Array()
 	var what := ""
 	if not PlotDraw.drawing.is_empty():
+		if PlotDraw.drawing.size() < int(PlotDraw.cfg.min_points):   # A9: nothing to tick yet (a right-click takes a point back, Esc drops the shape)
+			_zd_spot_shown = Vector2(-1e5, -1e5)
+			return {}
 		for q in PlotDraw.drawing:
 			pts.append(q.p)
 		what = "draw"
@@ -16911,33 +17302,57 @@ func zd_button_spot() -> Dictionary:
 		bb = bb.expand(s)
 	var pick := _zd_spot_by(bb)
 	if what == "draw":
-		# while drawing: round the shape, the spot furthest from its lines and from the pointer; still once the pointer comes near
-		var mouse := get_viewport().get_mouse_position()
-		if _zd_spot_shown.x > -1e4 and mouse.distance_to(_zd_spot_shown) < 120.0:
-			pick = _zd_spot_shown
-		else:
-			pick = _zd_spot_clear(sc, bb, mouse)
+		pick = _zd_spot_draw(sc, bb, get_viewport().get_mouse_position())
+		if pick.distance_to(_zd_spot_shown) > 2.0:
+			_zd_spot_ms = Time.get_ticks_msec()
 	_zd_spot_shown = pick if what == "draw" else Vector2(-1e5, -1e5)
 	return {"at": pick, "what": what}
 
 
+## A9 (v1.346): the round buttons beside a shape being drawn never take a click that was meant for the next point. They come with the third
+## point, stand on the side where the shape is already drawn (the next point goes beyond the line from the last point to the first), clear of
+## its lines and never put under the pointer, and stay there; and for a moment after they come or move, a click there is a click on the ground.
 var _zd_spot_shown := Vector2(-1e5, -1e5)
-func _zd_spot_clear(sc: PackedVector2Array, bb: Rect2, mouse: Vector2) -> Vector2:
+var _zd_spot_ms := 0                                           # when they came there
+var _zd_spot_at := -1                                          # which of the eight places round the shape
+func _zd_spot_draw(sc: PackedVector2Array, bb: Rect2, mouse: Vector2) -> Vector2:
 	var vs := get_viewport().get_visible_rect().size
 	var g := bb.grow(75.0)
 	var cands := [g.position, Vector2(g.get_center().x, g.position.y), Vector2(g.end.x, g.position.y), Vector2(g.end.x, g.get_center().y),
 		g.end, Vector2(g.get_center().x, g.end.y), Vector2(g.position.x, g.end.y), Vector2(g.position.x, g.get_center().y)]
-	var best: Vector2 = cands[5]
+	var n := sc.size()
+	var mid := (sc[0] + sc[n - 1]) * 0.5
+	var c := Vector2.ZERO
+	for q in sc:
+		c += q / float(n)
+	var drawn := (sc[0] - sc[n - 1]).orthogonal().normalized()   # from the open side to the drawn side
+	if drawn.dot(c - mid) < 0.0:
+		drawn = -drawn
+	var from := float(PlotDraw.cfg.buttons_from_px)
+	var best := -1
 	var bs := -INF
-	for c in cands:
-		var cc := Vector2(clampf(c.x, 100.0, vs.x - 100.0), clampf(c.y, 70.0, vs.y - 190.0))
-		var d := cc.distance_to(mouse)
-		for i in sc.size():
-			d = minf(d, Geometry2D.get_closest_point_to_segment(cc, sc[i], sc[(i + 1) % sc.size()]).distance_to(cc))
-		if d > bs:
-			bs = d
-			best = cc
-	return best
+	for i in cands.size():
+		var cc := Vector2(clampf(cands[i].x, 100.0, vs.x - 100.0), clampf(cands[i].y, 70.0, vs.y - 190.0))
+		cands[i] = cc
+		var d := INF
+		for k in n:
+			d = minf(d, Geometry2D.get_closest_point_to_segment(cc, sc[k], sc[(k + 1) % n]).distance_to(cc))
+		if Geometry2D.is_point_in_polygon(cc, sc):
+			d = 0.0
+		var dm := cc.distance_to(mouse)
+		var behind := drawn.dot(cc - mid)
+		if i == _zd_spot_at and _zd_spot_shown.x > -1e4 and d >= from and behind > 0.0:
+			return cc                                                # it stands well where it is
+		var score := behind if d >= from and dm >= float(PlotDraw.cfg.buttons_mouse_px) else minf(d, dm) - 1e5
+		if score > bs:
+			bs = score
+			best = i
+	_zd_spot_at = best
+	return cands[best]
+
+
+func zd_spot_settled() -> bool:
+	return Time.get_ticks_msec() - _zd_spot_ms >= int(PlotDraw.cfg.buttons_wait_ms)
 func _zd_spot_by(bb: Rect2, away := Vector2(-1e5, -1e5)) -> Vector2:
 	var vs := get_viewport().get_visible_rect().size
 	var mx := clampf(bb.get_center().x, 110.0, vs.x - 110.0)
@@ -17055,7 +17470,7 @@ func zd_approve(list: Array) -> String:
 		else:
 			skipped += 1
 	if not todo.is_empty():
-		PlotDraw.snapshot(true)
+		PlotDraw.snapshot(todo.map(func(h): return str(h.pid)))
 		for h in todo:
 			Play.approved.append(h.c)
 			Play.approved_town.append(owner_town(h.m, true))
@@ -17065,7 +17480,7 @@ func zd_approve(list: Array) -> String:
 			for h in todo:                                         # one approved on its own: the rest of its zone is fixed as it stands
 				if PlotDraw.zones.has(int(h.zone)) and todo.size() < (PlotDraw.zones[int(h.zone)].houses as Dictionary).size():
 					PlotDraw.zones[int(h.zone)].locked = true
-		Play.fix_plots(_planned)
+		Play.fix_plots(_planned, plots.strips)
 		PlotDraw.fixed_extra(Play.fixed)                      # the approved ones are the game's stored plots now
 		_route_obs = null
 		if Play.waiting > 0:
@@ -17096,74 +17511,61 @@ func zd_approve_one(pid: String) -> String:
 
 
 ## D3: take planned houses away (the bin). The ground is free again, as if no plot had been there.
-func zd_bin(pids: Array) -> void:
-	if pids.is_empty():
+## `empty_too`: shapes in which no house fits go as well (A8, v1.345; before, only Ctrl+Z took one away).
+func zd_bin(pids: Array, empty_too := false) -> void:
+	var gone := {}                                             # the shapes that go when no house is left in them
+	if empty_too:
+		for zid in PlotDraw.zones:
+			if (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+				gone[int(zid)] = true
+	if pids.is_empty() and gone.is_empty():
 		return
+	var shapes := gone.size()
 	PlotDraw.snapshot()
 	var all_n := _zd_list(-1).size()
 	for pid in pids:
 		var zid := PlotDraw.zone_of(str(pid))
 		if not PlotDraw.zones.has(zid):
 			continue
+		gone[zid] = true
 		var z: Dictionary = PlotDraw.zones[zid]
-		var h: Dictionary = z.houses.get(pid, {})
-		z.houses.erase(pid)
-		if not h.is_empty():
-			z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
-		z["had"] = true
+		if z.houses.has(str(pid)):
+			Play.unpave(z.houses[str(pid)])                       # A7: also the paving that an approved neighbour keeps
+		PlotDraw.drop_house(z, str(pid))
 		if pids.size() < all_n:
 			z.locked = true                                       # one taken away on its own: the rest of its zone is fixed as it stands
 	for zid in PlotDraw.zones.keys():
-		if (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+		if gone.has(int(zid)) and (PlotDraw.zones[zid].houses as Dictionary).is_empty():
 			PlotDraw.zones.erase(zid)
 			if PlotDraw.picked == int(zid):
 				PlotDraw.picked = -1
 	_route_obs = null
 	replan_plots()
-	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()))
+	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()) if not pids.is_empty() else PlotDraw.say("deleted_shape" if shapes == 1 else "deleted_shapes"))
 	_zd_changed()
 
 
-## Does a strip of paving lie against this house?
-func _zd_wedge_by(w: Array, h: Dictionary) -> bool:
-	for q in w:
-		for c in h.poly:
-			if (q as Vector2).distance_to(c) < 0.05:
-				return true
-	return false
-
-
 func zd_bin_all() -> void:
-	zd_bin(_zd_list(-1).map(func(h): return str(h.pid)))
+	zd_bin(_zd_list(-1).map(func(h): return str(h.pid)), true)
 
 
 func zd_bin_one(pid: String) -> void:
 	zd_bin([pid])
 
 
-## D3: the zone's houses in runs along their fronts (a run: houses sharing walls, in order). Longest first.
+## D3: the zone's houses in runs along their fronts (a run: houses of one lane or piazza that share walls, in order). Longest first.
 func _zd_runs(zid: int) -> Array:
-	var hs := _zd_list(zid)
-	hs.sort_custom(func(a, b):
-		var ka := "%d|%.0f" % [int(a.get("path", -1)), float(a.get("side", 0.0))]
-		var kb := "%d|%.0f" % [int(b.get("path", -1)), float(b.get("side", 0.0))]
-		if ka != kb:
-			return ka < kb
-		return float(a.get("s0", 0.0)) < float(b.get("s0", 0.0)))
+	var by := {}                                               # lane (-1 = none) -> its houses
+	for h in _zd_list(zid):
+		if str(h.get("kind", "")) != "wedge" and (h.poly as Array).size() == 4:
+			var p := int(h.get("path", -1))
+			if not by.has(p):
+				by[p] = []
+			by[p].append(h)
 	var runs := []
-	var run := []
-	for h in hs:
-		if str(h.get("kind", "")) == "wedge":
-			continue
-		if not run.is_empty() and PlotEdit.side_by_side(run[-1].poly, h.poly) and int(run[-1].get("path", -1)) == int(h.get("path", -1)):
-			run.append(h)
-		else:
-			if not run.is_empty():
-				runs.append(run)
-			run = [h]
-	if not run.is_empty():
-		runs.append(run)
-	runs.sort_custom(func(a, b): return a.size() > b.size())
+	for p in by:
+		runs.append_array(PlotEdit.rows(by[p]))                   # (A8: from wall to wall)
+	runs.sort_custom(func(a, b): return a.size() > b.size() or (a.size() == b.size() and str(a[0].pid) < str(b[0].pid)))
 	return runs
 
 
@@ -17205,7 +17607,7 @@ func zd_more(step: int) -> String:
 	var order: Array = r.order
 	for h in order:
 		z.houses.erase(str(h.pid))
-		z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
+		z.wedges = (z.wedges as Array).filter(func(w): return not PlotDraw.wedge_by(w, h))
 	var polys: Array = r.polys
 	for k in polys.size():
 		var from := clampi(int(floor((float(k) + 0.5) * float(order.size()) / float(polys.size()))), 0, order.size() - 1)
@@ -17222,12 +17624,56 @@ func zd_more(step: int) -> String:
 		p["zone"] = zid
 		p["hand"] = true
 		z.houses[pid] = p
+	_zd_pieces(zid)
 	_route_obs = null
 	replan_plots()
 	zd_ms["plus" if step > 0 else "minus"] = Time.get_ticks_msec() - t0
-	_zd_say(PlotDraw.say("planned") % PlotDraw.houses_n((z.houses as Dictionary).size()))
+	var here := PlotDraw.houses_n((z.houses as Dictionary).size())
+	var whole := 0                                             # A9 (v1.346): a shape cut in parts by a lane: say both numbers
+	var parts := 0
+	for o in PlotDraw.zones:
+		if int(PlotDraw.zones[o].get("shape", o)) == int(z.get("shape", zid)):
+			parts += 1
+			whole += (PlotDraw.zones[o].houses as Dictionary).size()
+	_zd_say(PlotDraw.say("planned") % here if parts < 2 else PlotDraw.say("planned_part") % [here, whole])
 	_zd_changed()
 	return ""
+
+
+## A9 (v1.346): the pieces added to a zone's houses, and the paving between them, worked out afresh for the houses it has now (plus and minus:
+## before, plus took them away and minus did not bring them back). Its houses stay as they are.
+func _zd_pieces(zid: int) -> void:
+	var z: Dictionary = PlotDraw.zones[zid]
+	var town_houses: Array = plots.houses
+	var town_rows: Array = plots.yard_rows
+	z["planning"] = true
+	z.wedges = []
+	for pid in z.houses:
+		z.houses[pid].annexes = []
+		plots.fill_for[str(pid)] = true
+	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": {}}]
+	_set_piazza_fronts()
+	plots.fixed = _plan_fixed()
+	_ask_lines()
+	plots.yards_on = false
+	plots.generate()
+	plots.yards_on = true
+	plots.fill_for = {}
+	_zd_planning = []
+	for h in plots.houses:
+		if str(h.get("kind", "")) == "annex" and not h.has("of_pid"):
+			var pid := str(plots.houses[int(h.owner)].get("pid", ""))
+			if z.houses.has(pid):
+				var c: Dictionary = h.duplicate(true)
+				c.erase("owner")
+				c["of_pid"] = pid
+				z.houses[pid].annexes.append(c)
+	for w in plots.strips:
+		if not plots._strips_put.has(w) and Geometry2D.is_point_in_polygon(PlotDraw.strip(w).c, z.poly):
+			z.wedges.append(w)
+	plots.houses = town_houses
+	plots.yard_rows = town_rows
+	z.erase("planning")
 
 
 ## D3: the picked zone's houses face the next side (every road, then each lane side or piazza edge in turn).
@@ -17266,7 +17712,7 @@ func _zd_roads_arrive() -> bool:
 				var turned := PlotEdit.shape(h, [q[2], q[3], q[0], q[1]])
 				turned["road"] = true
 				turned["turned"] = true
-				turned["annexes"] = []
+				turned["annexes"] = (h.get("annexes", []) as Array).filter(func(x): return ((x.c as Vector2) - ((turned.a as Vector2) + turned.b) * 0.5).dot(turned.back) > 0.3)   # A7: a piece now in front of its door goes, the others stay
 				z.houses[pid] = turned
 				changed = true
 	if changed:
@@ -17286,7 +17732,9 @@ func zd_can_rotate() -> bool:
 ## Each drawing step keeps a short record (a key) of everything it was last drawn from, and skips itself when that is
 ## the same. No single "did anything change?" test. The families' day and settling always run. Switch: Test tools,
 ## "Draw only what changed" (data/play.json f2_on; --noredrawskip). --redrawcheck: after each rebuild every step is
-## drawn again with nothing skipped and the results compared.
+## drawn again with nothing skipped and the results compared, and every house is held against what it should be now (houses_stale).
+## Drawing it all twice is slow, so --redrawcheck=20 does that at one rebuild in twenty; the houses are looked at every time.
+## Before a release: tools/run/redraw_check.sh, on a late save.
 static var f2_on := true
 static var _f2_read := false
 var _f2_keys := {}
@@ -17332,7 +17780,8 @@ func _f2_begin() -> void:
 		set_meta("f2_svc", svs)
 	var places := []                                          # where each placed thing stands and how big (not its day's state)
 	for sv in services:
-		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null)])
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
+			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
@@ -17425,15 +17874,10 @@ func _f2_digest(n: Node) -> String:
 	var walk := func(self_fn: Callable, x: Node) -> void:
 		if x is MeshInstance3D and (x as MeshInstance3D).mesh != null:
 			var m: Mesh = (x as MeshInstance3D).mesh
-			for i in m.get_surface_count():
-				var a: Array = m.surface_get_arrays(i)
-				parts.append(var_to_bytes(a[Mesh.ARRAY_VERTEX]).hex_encode().md5_text() + str((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+			parts.append(m.resource_path if m.resource_path != "" else _f2_mesh(m))   # (a model from a file never changes)
 		if x is MultiMeshInstance3D and (x as MultiMeshInstance3D).multimesh != null:
 			var mm: MultiMesh = (x as MultiMeshInstance3D).multimesh
-			var t := PackedStringArray()
-			for i in mm.instance_count:
-				t.append(str(mm.get_instance_transform(i)))
-			parts.append("\n".join(t).md5_text())
+			parts.append("%d/%d/%d" % [mm.instance_count, mm.visible_instance_count, hash(mm.buffer)])   # (without a window Godot keeps no places: 0 here)
 		if x is Node3D and x != n:                             # (not its name: Godot renames a new node while the old one is still going)
 			parts.append(x.get_class() + str((x as Node3D).transform) + str((x as Node3D).visible) + x.scene_file_path)
 		for c in x.get_children():
@@ -17444,10 +17888,18 @@ func _f2_digest(n: Node) -> String:
 	return "\n".join(parts).md5_text()
 
 
+## A mesh made in code: its points, colours and picture places, as one number for each surface.
+func _f2_mesh(m: Mesh) -> String:
+	var out := ""
+	for i in m.get_surface_count():
+		var d := RenderingServer.mesh_get_surface(m.get_rid(), i)
+		out += "%d/%d/%d " % [int(d.get("vertex_count", 0)), hash(d.get("vertex_data", 0)), hash(d.get("attribute_data", 0))]
+	return out
+
+
 func _f2_outputs() -> Dictionary:
 	var gc := get_parent().get_node_or_null("GroundCover") if get_parent() else null
 	var out := {
-		"uphill": (str(yards) + str(cut) + str(dug) + str(plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {})]))).md5_text(),
 		"lanes": _f2_digest(lanes_mi),
 		"yards": _f2_digest(yards_mi) + _f2_digest(rows_mi) + _f2_digest(bases_mi),
 		"life": _f2_digest(life_mi) + _f2_digest(life_props),
@@ -17465,9 +17917,73 @@ func _f2_outputs() -> Dictionary:
 	return out
 
 
-## --redrawcheck: after a rebuild, draw every step again with nothing skipped and compare.
+static var _f2_every := -1               # --redrawcheck: how many rebuilds to one that is drawn again as a whole (0 = no check)
+var _f2_no := 0                          # rebuilds so far
+var f2_houses := 0                       # houses looked at by the check so far
+
+static func f2_every() -> int:
+	if _f2_every < 0:
+		_f2_every = 0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--redrawcheck"):
+				_f2_every = maxi(1, int(a.trim_prefix("--redrawcheck").trim_prefix("=")))
+	return _f2_every
+
+
+## Is this rebuild one that is drawn again as a whole?
+func _f2_whole() -> bool:
+	return f2_every() > 0 and _f2_no % f2_every() == 0
+
+
+## A5: every house, held against what it should be now. What a house is built from (house_spec) holds all of it that shows: outline, height,
+## wall colour, wealth, stone, roof, doors and other pieces. It was kept when the house was drawn (house_drawn), so nothing has to be built to
+## compare. Returns the faults in words.
+const SPEC_WORDS := {"footprint": "outline", "pos": "place", "rot": "place", "base_y": "place", "floors": "height", "eaves": "height", "wealth": "wealth",
+	"tint": "wall colour", "ground_tint": "wall colour", "trim": "trim", "shutter": "shutters", "stone_tint": "stone", "bare_tint": "stone", "mat_roof": "roof"}
+
+func houses_stale() -> Array:
+	var out := []
+	if not show_houses:
+		return out
+	var want := {}
+	for h in plots.houses:
+		want[h.key] = h
+	for key in house_nodes:
+		if not want.has(key):
+			out.append("a house that is gone still stands (%s)" % str(key).left(60))
+	for key in want:
+		var h: Dictionary = want[key]
+		f2_houses += 1
+		var at := "%d, %d" % [roundi(h.m.x), roundi(h.m.y)]
+		if not house_nodes.has(key):
+			out.append("the house at %s is not drawn" % at)
+			continue
+		if not (house_nodes[key] as Node3D).visible and _site_for(house_id(h)) == null:
+			out.append("the house at %s is hidden, with no building site" % at)
+		if h.has("cottage"):                                    # (a ready-made model: its label holds all that it is made of)
+			continue
+		var was: Dictionary = house_drawn[key].spec
+		var now := house_spec(h.duplicate(), key, int(house_drawn[key].avoid))
+		if str(was) != str(now):
+			var what := {}
+			for k in now:
+				if str(was.get(k)) != str(now[k]):
+					what[SPEC_WORDS.get(k, "pieces")] = true
+			for k in was:
+				if not now.has(k):
+					what[SPEC_WORDS.get(k, "pieces")] = true
+			out.append("the house at %s (%s) shows an old %s" % [at, str(h.use), ", ".join(what.keys())])
+	return out
+
+
+## --redrawcheck: after a rebuild, look at the houses, then draw every step again with nothing skipped and compare.
 func _f2_check() -> void:
-	if _f2_checking or not OS.get_cmdline_user_args().has("--redrawcheck"):
+	if _f2_checking or f2_every() == 0:
+		return
+	for t in houses_stale():
+		f2_faults.append(t)
+		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
+	if not _f2_whole():
 		return
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	_f2_checking = true
@@ -17529,6 +18045,7 @@ func _generate_near() -> void:
 		for w in PlotDraw.zones[zid].get("wedges", []):
 			zone_w[str(w)] = true
 	var old_wedges := (plots.wedges as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
+	var old_strips := (plots.strips as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
 	var old_rows := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) != isle)
 	plots.fixed = plots.fixed + keep
 	var want_was := plots.want_line
@@ -17542,6 +18059,7 @@ func _generate_near() -> void:
 	var mine_w := (plots.wedges as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle)
 	var mine_r := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) == isle)
 	plots.wedges = mine_w + old_wedges                        # paving and yards elsewhere: exactly as the last plan left them
+	plots.strips = (plots.strips as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle) + old_strips
 	plots.yard_rows = mine_r + old_rows
 	for h in plots.houses:                                    # the kept ones are not stored plots: as they were
 		if bool(h.get("near_keep", false)):

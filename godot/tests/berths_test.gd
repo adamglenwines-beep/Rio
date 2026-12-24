@@ -87,4 +87,4 @@ func _init() -> void:
 	R.berths = {}
 	R.reset()
 	print("%d checks, %d failed" % [n, bad])
-	quit()
+	quit(1 if bad > 0 else 0)
