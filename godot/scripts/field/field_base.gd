@@ -1,20 +1,35 @@
 @abstract
 extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
-## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, field_daily, then plot_field.gd.
+## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, field_daily, field_drawing, then plot_field.gd.
 ## So any of them may call any other as before, and from outside there is only PlotField.
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
 static var land := "flat"                  # flat / hill (the test hillside, v1.22) / valley (the fixed valley, v1.30)
+const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
 var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
+var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
+var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
+var bases_mi := MeshInstance3D.new()
+var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var _kit_copies := {}
+var step_kit := Node3D.new()                # false = the stone drawn in code (v1.24)
+var _dbg := []                              # where cellar doors and steps went (printed with --timing)
+var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
+static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
 var mats := {}
 var cam: Camera3D
 var tool := "draw"                          # draw / delete
 var drawing := []                           # the points clicked so far (Vector2)
 var show_houses := true
+var lanes_mi := MeshInstance3D.new()
+var yards_mi := MeshInstance3D.new()
+var plots_mi := MeshInstance3D.new()
+var preview_mi := MeshInstance3D.new()
 var preview_mat := StandardMaterial3D.new()
+var ghost_mat: StandardMaterial3D                  # issue 14: the Build tool's ghost, seen through houses and roofs
+var flat_mat := StandardMaterial3D.new()
 var draw_btn: Button
 var delete_btn: Button
 var use_btn: Button
@@ -22,13 +37,21 @@ var note := ""                               # what the last click with the use 
 var view_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
+var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
+var life_mi := MeshInstance3D.new()           # things in the yards built in code: pots, jars, washing (v1.32)
+var life_props := Node3D.new()                # and the ones from the prop kit
+var _planned := []                           # every plot of the plan, untouched (v1.34)
+var _empty := []                             # the planned plots not built yet, while the town grows
+var empty_mi := MeshInstance3D.new()          # their outlines on the ground
 var _replanned := true                       # did the last refresh work the plan out afresh?
+var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
 var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var brush_use := "fishing"                   # what the function brush gives (A4)
 var _brush_set := 0                          # houses changed and skipped by the stroke under way
@@ -54,7 +77,10 @@ var _cam_town := -1                          # F1: the town last found under the
 var fam_by_house := {}                       # house id -> its families, as the household rules last saw them
 var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
 var boats_node := Node3D.new()               # the fishing families' boats
+var sites_node := Node3D.new()               # building sites: new houses going up in stages (C1)
 var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
+var _built := {}                             # house ids that have been drawn once (they do not go up in stages again)
+var _stage_new := false                      # v1.275: houses drawn for the first time now go up in stages
 var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
 var _arrivals := {}                          # the game (v1.58): families due to arrive at the next refresh, {town id: families}
@@ -95,11 +121,16 @@ var dock_tab := "routes"                                     # K3: which page of
 ## P1: the piazza model for this well, or {} (data/piazza_models.json; off unless switched on).
 static var piazza_models := {}
 var edit_drag := -1                      # the corner being dragged (-1 = none)
+var edit_ghost := []                     # the outline under the mouse while dragging
 var edit_ghost_why := ""                 # why it may not be so ("" = it may)
+var edit_last_ok := []                   # the last outline of this drag that may be kept
 var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
+var pz_keep := false                           # B5: the note holds the last answer until the next click
+var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
+static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
@@ -127,9 +158,21 @@ var wall_pts := []                          # L4: the corners of the breakwall b
 var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
+var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
 static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
 ## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
 var cart_mode := false
+# ---------------------------------------------------------------- plot drawing (D1 to D5, 16 Dec 2026)
+## The tool "zone" (the plot button with the switch "Draw plots" on): points clicked round a piece of ground,
+## snapped to lane edges, piazza edges and house corners; the tick cuts the shape to the free ground and the
+## game's planner fills it. Rules and state in plot_draw.gd (class PlotDraw); the buttons are game_ui.gd's.
+var zd_fill_mi: MeshInstance3D
+var zd_hover := {}                       # the snapped point under the mouse ({} = none)
+var zd_drag := -1                        # the dot being pulled (-1 = none)
+## A9 (v1.346): the round buttons beside a shape being drawn never take a click that was meant for the next point. They come with the third
+## point, stand on the side where the shape is already drawn (the next point goes beyond the line from the last point to the first), clear of
+## its lines and never put under the pointer, and stay there; and for a moment after they come or move, a click there is a click on the ground.
+var _zd_spot_shown := Vector2(-1e5, -1e5)
 # ---------------------------------------------------------------- speed plan F2: draw only what changed
 ## Each drawing step keeps a short record (a key) of everything it was last drawn from, and skips itself when that is
 ## the same. No single "did anything change?" test. The families' day and settling always run. Switch: Test tools,
@@ -140,6 +183,9 @@ var cart_mode := false
 static var f2_on := true
 static var _f2_read := false
 var _f2_keys := {}
+var _f2_checking := false
+var f2_faults := []                      # the redraw check's differences
+var _f2_no := 0                          # rebuilds so far
 
 
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
@@ -147,8 +193,10 @@ var _f2_keys := {}
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func walk_facts() -> Dictionary
 @abstract func walk_map(on: Households = null) -> Households
+@abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
 @abstract func stand_y(p: Vector2) -> float
+@abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
 @abstract func house_capped(id: String, level: int) -> bool
@@ -178,6 +226,8 @@ var _f2_keys := {}
 @abstract func level_heights(at: Vector2) -> Array
 @abstract func level_cost(at: Vector2, y := NAN) -> int
 @abstract func sync_pads() -> void
+@abstract func piazza_entrances(s: Dictionary) -> Array
+@abstract func entrance_lead(p: Vector2, cart: bool) -> Dictionary
 @abstract func enlarge_piazza(s: Dictionary) -> String
 @abstract func nudge_piazza(s: Dictionary, up: bool) -> String
 @abstract func upgrade_cost_in(tid: int, level: int) -> Dictionary
@@ -195,6 +245,7 @@ var _f2_keys := {}
 @abstract func day_phase() -> float
 @abstract func fish_hours() -> Dictionary
 @abstract func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary
+@abstract func _site_for(id: String)
 @abstract func town_counts(tid: int) -> Dictionary
 @abstract func take_perk(tid: int, id: String) -> String
 @abstract func town_kinds(tid: int) -> Dictionary
@@ -202,13 +253,17 @@ var _f2_keys := {}
 @abstract func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String
 @abstract func second_town(at: Vector2) -> Dictionary
 @abstract func _save_services() -> void
+@abstract func _service_km() -> Dictionary
 @abstract func remove_service(at: Vector2, that := {}) -> bool
+@abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
 @abstract func services_changed() -> void
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
 @abstract func lane_y_at(p: Vector2) -> float
+@abstract func _pave_y(p: Vector2) -> float
+@abstract func _ground_y(p: Vector2) -> float
 @abstract func _draw_trade_props() -> void
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
@@ -222,6 +277,8 @@ var _f2_keys := {}
 @abstract func new_game() -> void
 @abstract func _draw_lanes() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
+@abstract func _on_pad(p: Vector2) -> bool
+@abstract func _pad_at(p: Vector2) -> float
 @abstract func _rows_from(p: Vector2) -> float
 @abstract func set_view(v: String) -> void
 @abstract func _view_labels() -> void
@@ -231,14 +288,41 @@ var _f2_keys := {}
 @abstract func _draw_preview() -> void
 @abstract func _back_words(s: Dictionary) -> String
 @abstract func finish_path() -> void
+@abstract func route_round(pts: Array, closed := false) -> Dictionary
+@abstract func _path_len(pts: Array) -> float
+@abstract func cart_refusal(so_far: Array, to: Vector2) -> String
 @abstract func set_cart_mode(v: bool) -> void
+@abstract func _route_why(r: Dictionary) -> String
 @abstract func undo_point() -> void
 @abstract func set_tool(t: String) -> void
 @abstract func load_example(name: String) -> void
 @abstract func tool_hint() -> String
 @abstract func _status() -> void
+@abstract func zd_on() -> bool
+@abstract func _zd_ppm(at: Vector2) -> float
+@abstract func _zd_key() -> String
+@abstract func zd_rings() -> Array
+@abstract func zd_obstacles() -> Array
+@abstract func _zd_dots() -> Array
 @abstract func zd_plan_again() -> void
 @abstract func zd_switch(want_on: bool) -> void
+
+
+## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
+## the sea (J1) their squares are packed side by side in one map (Island.pack).
+static func maps_rect() -> Rect2:
+	if land == "island" and Island.isles.size() > 1:
+		var pk := Island.pack(0)
+		return Rect2(pk.lo, pk.size)
+	return Rect2(-CUT_HALF, -CUT_HALF, 2.0 * CUT_HALF, 2.0 * CUT_HALF)
+
+
+## A spot on the ground -> the same spot in those maps (itself with one island; INF, INF in
+## the open sea between islands).
+static func map_spot(p: Vector2) -> Vector2:
+	if land == "island" and Island.isles.size() > 1:
+		return Island.to_map(p, 0)
+	return p
 
 
 ## Which island of the sea a spot is on (0 with one island, on the test grounds and at sea).
@@ -246,6 +330,18 @@ static func isle_at(p: Vector2) -> int:
 	if land == "island" and Island.isles.size() > 1:
 		return maxi(Island.which(p.x, p.y), 0)
 	return 0
+
+
+## What the ground shader needs to find its way in the maps (shaders/isles.gdshaderinc).
+static func maps_to_shader(m: ShaderMaterial, which_map := 0) -> void:
+	if land == "island" and Island.isles.size() > 1:
+		var d := Island.shader_isles(which_map)
+		m.set_shader_parameter("isle_n", d.n)
+		m.set_shader_parameter("isle_home", d.home)
+		m.set_shader_parameter("isle_box", d.box)
+		m.set_shader_parameter("isle_shift", d.shift)
+	else:
+		m.set_shader_parameter("isle_n", 0)
 
 
 ## The square a placed service stands on, `extra` metres larger all round, as four corners.
@@ -265,6 +361,14 @@ static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> 
 		var hz := float(S.half[(turn + 1) % 2]) + extra
 		return [at + Vector2(-hx, -hz), at + Vector2(hx, -hz), at + Vector2(hx, hz), at + Vector2(-hx, hz)]
 	return service_square(at, extra)
+
+
+## R8 (v1.180): does this kind turn itself to face a lane when placed beside one? Every placed building whose
+## door side is given in data (services.<kind>.door), but not one that faces something else by rule.
+static func faces_lane(kind: String) -> bool:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return face_on and S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
+		and not Towns.is_well(kind) and not Towns.is_stall(kind) and not Towns.fronts(kind)
 
 
 ## Half its width and half its depth (a small thing on a pad: the pad).
@@ -390,6 +494,38 @@ static func house_id(h: Dictionary) -> String:
 	if h.has("pid"):                                           # R1: a stored plot's own id
 		return str(h.pid)
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
+
+
+## Issue 14: can this kind be turned with R / T? Whole buildings that do not face something by rule.
+static func can_turn(kind: String) -> bool:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	if faces_lane(kind):                                       # R8: every building that faces a lane can be turned by hand too
+		return true
+	return S.has("half") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") and not Towns.is_well(kind) and not bool(S.get("own_base", false))
+
+
+## R8: the way a building's door looks on the map when it is turned `yaw` about the upright.
+static func door_dir(kind: String, yaw: float) -> Vector2:
+	var d: Array = Households.cfg.services.get(kind, {}).get("door", [0, 1])
+	return Vector2(cos(yaw), -sin(yaw)) * float(d[0]) + Vector2(sin(yaw), cos(yaw)) * float(d[1])
+
+
+## The square three points make: `a` to `b` is one side, `c` says how deep and on which side. Sides are
+## held between the shortest and longest a piazzetta may have (towns.json piazzetta). Counter-clockwise.
+static func piazzetta_rect(a: Vector2, b: Vector2, c: Vector2) -> PackedVector2Array:
+	var Z: Dictionary = Towns.cfg.piazzetta
+	var side := b - a
+	if side.length() < 0.05:
+		return PackedVector2Array()
+	var u := side.normalized()
+	var w := clampf(side.length(), float(Z.side_min), float(Z.side_max))
+	var n := Vector2(-u.y, u.x)
+	var d := (c - a).dot(n)
+	var deep := clampf(absf(d), float(Z.side_min), float(Z.side_max))
+	deep = clampf(deep, w / float(Z.aspect_max), w * float(Z.aspect_max))
+	deep = minf(deep, float(Z.area_max) / w)
+	var nn := n * (deep if d >= 0.0 else -deep)
+	return PiazzaShape._ccw(PackedVector2Array([a, a + u * w, a + u * w + nn, a + nn]))
 
 
 ## Is a wall's start there on the shore? ground(x, z) = the land as it is, or (height_raw) as it would be with nothing built on it.
