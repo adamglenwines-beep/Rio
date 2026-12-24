@@ -607,7 +607,13 @@ func _hh_lanes() -> Array:
 			for q in quays().standing():
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
+		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 	return lanes
+
+
+## What opens a lane's edge: the stone ways of ramps and quays, and (G5) the slopes of breakwalls.
+func _lanes_open() -> int:
+	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", []))])
 
 
 ## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
@@ -2817,6 +2823,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
+		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
 
 
@@ -3060,7 +3068,11 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
 						joined[e] = true
 		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
-		var key := hash([line, joined, others, StoneWall.style])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var way := {}                                             # G5: its slope down to the land
+		for e in breakwalls().all():
+			if e[0] == s:
+				way = e[1]
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -3069,11 +3081,10 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 			var laid := Node3D.new()
 			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
-			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
-				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+			var side := float(way.side) if not way.is_empty() else wall_side(line)
 			BreakwallStone.ready()
 			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
-				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}))
+				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}), way, func(p: Vector2) -> bool: return not quays().at(p, 0.5).is_empty() or plots.lane_at(p) != 0)
 		root.add_child((walls_laid[key][0] as Node3D).duplicate())
 		return
 	var mat := StandardMaterial3D.new()
@@ -3713,6 +3724,20 @@ func quays() -> QuayTool:
 	if _quays == null:
 		_quays = QuayTool.new(self)
 	return _quays
+
+
+## G5: the ways on to the breakwalls that stand (scripts/breakwall_way.gd).
+var _breakwalls: BreakwallWay = null
+func breakwalls() -> BreakwallWay:
+	if _breakwalls == null:
+		_breakwalls = BreakwallWay.new(self)
+	return _breakwalls
+
+
+## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
+func wall_side(pts: PackedVector2Array) -> float:
+	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
 
 
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
@@ -8176,6 +8201,13 @@ func wall_start(at: Vector2):
 			for e in [s.pts[0], s.pts[-1]]:
 				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
 					return e
+	for q in quays().standing():                              # G5: on the edge of a quay, towards the water
+		if (q.at as Vector2).distance_to(at) > float(q.far) + 4.0:
+			continue
+		for L in Quay.runs(q.poly, q.pts, 0.0, q.get("turns")):
+			var e := Quay.nearest(L, at)
+			if e[0] <= float(Breakwall.cfg.join_m):
+				return Quay.spot(L, e[1])[0]
 	var shore := height(at.x, at.y) > -0.6
 	for k in 8:
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
@@ -8194,6 +8226,15 @@ func wall_check(pts: Array) -> String:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
 		else:
 			others.append(service_shape(o, 0.5))
+	var gone := 0.0
+	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
+		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var m := 0.0
+		while m < far:
+			if gone + m > 1.2 and not quays().at((pts[i] as Vector2).move_toward(pts[i + 1], m)).is_empty():
+				return str(Breakwall.cfg.words.crosses)
+			m += 0.5
+		gone += far
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
@@ -8325,6 +8366,9 @@ func wall_finish() -> bool:
 	wall_pts = []
 	wall_tint = []
 	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
+	for e in breakwalls().all():                              # G5: who can get on to it
+		if e[0] == placed:
+			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
 	if Households.on:
@@ -8410,6 +8454,20 @@ func _wall_preview(mb: MeshBuilder) -> void:
 				var b: Vector2 = sh[(e + 1) % 4]
 				var nn := (b - a).orthogonal().normalized() * 0.15
 				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if pts.size() > 1:                                        # G5: the slope to its land end, or why there is none
+		var way := breakwalls().look(PackedVector2Array(pts))
+		var line: PackedVector2Array = way.get("line", PackedVector2Array())
+		if not line.is_empty() and float(way.from) > 0.3:
+			for sh in Breakwall.shapes([line[0], line[1]], -0.6):
+				for e in [0, 2, 3]:
+					var a: Vector2 = sh[e]
+					var b: Vector2 = sh[(e + 1) % 4]
+					var nn := (b - a).orthogonal().normalized() * 0.12
+					var ya := BreakwallWay.height_at(way, BreakwallWay.along(line, a)[0]) + 0.15
+					var yb := BreakwallWay.height_at(way, BreakwallWay.along(line, b)[0]) + 0.15
+					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
+		if way.is_empty() and good:
+			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
 	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
@@ -9197,7 +9255,7 @@ func pot_slots(at: Vector2) -> Dictionary:
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	if StoneRun.on("stone") and StoneWall.on and hill and hash(ramp_joins()) != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+	if StoneRun.on("stone") and StoneWall.on and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
 		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
@@ -9674,9 +9732,15 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 
 ## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
 ## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
 func walk_y(p: Vector2) -> float:
+	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
 	walk_steps = false
 	if not hill:
 		return 0.0
@@ -12589,7 +12653,10 @@ func _draw_lanes() -> void:
 	var beside := _beside_lanes() if stone else {}
 	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
 		var J := ramp_joins()
-		_lanes_joins = hash(J)
+		_lanes_joins = _lanes_open()
+		for sv in services:                                     # G5: nor where the slope of a breakwall does
+			if not (sv.get("land", []) as Array).is_empty():
+				_note_beside(beside, PackedVector2Array(sv.land))
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
@@ -14027,6 +14094,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if berths_on and land == "island":                       # H2
 			docks_by_town()
 			body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if str(s.kind) == "breakwall" and s.has("pts"):            # G5
+		for e in breakwalls().all():
+			if e[0] == s:
+				body.text += "\n" + breakwalls().words(e[1])
 	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
 		body.text += "\n" + str(Quay.cfg.words.no_way)
 	if s.has("outpost") and Play.on:                           # J5

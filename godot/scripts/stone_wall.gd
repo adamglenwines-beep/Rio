@@ -617,16 +617,16 @@ func _bed_wall(F: Dictionary, acc: PackedFloat32Array, top_max: float, under: fl
 		var d := pd + bt * maxf(0.0, F.top[i] - y)
 		var p: Vector2 = fl[i] + (out_at.call(i) as Vector2) * d
 		if i == 0 and float(F.turn0) * face > 0.0:               # at an outside corner the two sheets meet
-			p -= (fl[1] - fl[0]).normalized() * d * tan(deg_to_rad(absf(F.turn0)) * 0.5)
+			p -= (fl[1] - fl[0]).normalized() * d * minf(2.0, tan(deg_to_rad(absf(F.turn0)) * 0.5))
 		if i == fl.size() - 1 and float(F.turn1) * face > 0.0:
-			p += (fl[i] - fl[i - 1]).normalized() * d * tan(deg_to_rad(absf(F.turn1)) * 0.5)
+			p += (fl[i] - fl[i - 1]).normalized() * d * minf(2.0, tan(deg_to_rad(absf(F.turn1)) * 0.5))
 		return Vector3(p.x, y, p.y)
 	for i in fl.size() - 1:
 		var t := (fl[i + 1] - fl[i]).normalized()
 		var n := Vector3(t.y * face, bt, -t.x * face).normalized()
 		var y0: float = F.top[i] - under * 0.5
 		var y1: float = F.top[i + 1] - under * 0.5
-		if y0 - F.bot[i] < 0.03 and y1 - F.bot[i + 1] < 0.03:
+		if (y0 - F.bot[i] < 0.03 and y1 - F.bot[i + 1] < 0.03) or not is_finite(F.bot[i]) or not is_finite(F.bot[i + 1]):
 			continue
 		var from := top_max if is_nan(datum) else datum
 		_bed.quad("bed", spot.call(i, F.bot[i]), spot.call(i + 1, F.bot[i + 1]), spot.call(i + 1, y1), spot.call(i, y0), n, tint_,

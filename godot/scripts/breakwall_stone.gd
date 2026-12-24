@@ -56,6 +56,25 @@ static func beside(pts: PackedVector2Array, d: float) -> PackedVector2Array:
 	return out
 
 
+## The same line without the loops it makes on the inner side of a bend, where its points run past the corner and back (`mid` = the line it lies
+## beside). G4: the sheet behind the stones took such a loop for a corner of 180 degrees and shot out over the sea like a beam.
+static func unfold(q: PackedVector2Array, mid: PackedVector2Array) -> PackedVector2Array:
+	for c in range(1, mid.size() - 1):
+		var a := (mid[c] - mid[c - 1]).normalized()
+		var b := (mid[c + 1] - mid[c]).normalized()
+		if a.dot(b) > 0.9999:
+			continue
+		var j := c - 1
+		while j > 0 and (q[j] - q[c]).dot(a) > 0.0 and (mid[j] - mid[j - 1]).normalized().dot(a) > 0.999:
+			q[j] = q[c]
+			j -= 1
+		j = c + 1
+		while j < mid.size() - 1 and (q[j] - q[c]).dot(b) < 0.0 and (mid[j + 1] - mid[j]).normalized().dot(b) > 0.999:
+			q[j] = q[c]
+			j += 1
+	return q
+
+
 ## Which side the harbour is on: 1 = right of the wall's direction, -1 = left. share(Vector2) -> how open that water is, 0 to 1.
 static func harbour_side(pts: PackedVector2Array, share: Callable) -> float:
 	var r := 0.0
@@ -72,7 +91,9 @@ static func harbour_side(pts: PackedVector2Array, share: Callable) -> float:
 
 ## Draw it under `root` (which stands at the origin). pts = its corners from the shore out; half = half its width; top = its
 ## height over the sea; height = the ground; side = harbour_side; joined = its start or end meets another wall: [bool, bool].
-static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material) -> void:
+## G5: way = its slope down to the land (BreakwallWay.find; {} = none): the stones, caps, paving and boulders follow it; bare(Vector2) -> true
+## where no boulder may lie (on a quay, a lane).
+static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material, way := {}, bare := Callable()) -> void:
 	ready()
 	StoneWall.ready()
 	var n := pts.size()
@@ -82,13 +103,30 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	var d1 := (pts[n - 1] - pts[n - 2]).normalized()
 	line[0] = pts[0] - d0 * (half if joined[0] else 0.6)
 	line[n - 1] = pts[n - 1] + d1 * (half if joined[1] else ends)
+	var under_m := 0.0                                           # G5: metres of it that run on under the ground, lane or quay it comes from
+	if not way.is_empty():
+		line = (way.line as PackedVector2Array).duplicate()
+		n = line.size()
+		under_m = float(cfg.under)
+		d0 = (line[1] - line[0]).normalized()
+		line[0] -= d0 * under_m
+		line[n - 1] += d1 * (half if joined[1] else ends)
+	var top_at := func(s: float) -> float:
+		if way.is_empty():
+			return top
+		return BreakwallWay.height_at(way, s - under_m) - (0.12 * smoothstep(under_m, 0.0, s) if s < under_m else 0.0)
 	var fine := PackedVector2Array([line[0]])                    # a point every metre or so, so foot and rows follow the sea bed
 	for i in range(1, n):
 		var cuts := maxi(1, roundi(line[i - 1].distance_to(line[i]) / 1.2))
 		for c in range(1, cuts + 1):
 			fine.append(line[i - 1].lerp(line[i], float(c) / cuts))
-	var hb := beside(fine, half * side)
-	var sb := beside(fine, -float(cfg.top_out) * side)
+	var high := PackedFloat32Array()                             # the top's height at each of them
+	var s_ := 0.0
+	for i in fine.size():
+		s_ += fine[i].distance_to(fine[i - 1]) if i > 0 else 0.0
+		high.append(top_at.call(s_))
+	var hb := unfold(beside(fine, half * side), fine)
+	var sb := unfold(beside(fine, -float(cfg.top_out) * side), fine)
 	var sw := StoneWall.new(hash([pts[0].snapped(Vector2(0.01, 0.01)), "breakwall"]))
 	sw.datum = top
 	sw.few = 5
@@ -98,29 +136,40 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	var under := -float(cfg.stone_down)
 	# the harbour face, its caps, and both ends of the paved top
 	var face := PackedVector2Array()
-	if not joined[0]:
+	var tops := PackedFloat32Array()
+	if not joined[0] and way.is_empty():
 		face.append(sb[0])
+		tops.append(high[0])
 	face.append_array(hb)
+	tops.append_array(high)
 	if not joined[1]:
 		face.append(sb[sb.size() - 1])
+		tops.append(high[high.size() - 1])
 	var bots := PackedFloat32Array()
-	var tops := PackedFloat32Array()
-	for p in face:
-		bots.append(maxf(float(height.call(p)) - 0.35, under))
-		tops.append(top)
+	for i in range(face.size() - 1, 0, -1):                       # (no two points on one spot: a wall's stones need a way to go)
+		if face[i].distance_to(face[i - 1]) < 0.02:
+			face.remove_at(i)
+			tops.remove_at(i)
+	for i in face.size():
+		bots.append(minf(tops[i] - 0.2, maxf(float(height.call(face[i])) - 0.35, under)))
 	sw.wall(face, bots, tops, side, tint, true, float(cfg.cap_depth), Callable(), 0.5)
 	var sbot := PackedFloat32Array()                             # stones on the sea side too, seen between the boulders
 	var stop := PackedFloat32Array()
-	for p in sb:
-		sbot.append(maxf(float(height.call(p)) - 0.35, -0.3))
-		stop.append(top)
-	sw.wall(sb, sbot, stop, -side, tint, true, float(cfg.cap_depth) * 0.8, Callable(), 0.2)
+	var sea := PackedVector2Array()
+	for i in sb.size():
+		if i > 0 and sb[i].distance_to(sb[i - 1]) < 0.02:
+			continue
+		sea.append(sb[i])
+		sbot.append(minf(high[i] - 0.2, maxf(float(height.call(sb[i])) - 0.35, -0.3)))
+		stop.append(high[i])
+	sw.wall(sea, sbot, stop, -side, tint, true, float(cfg.cap_depth) * 0.8, Callable(), 0.2)
 	for i in fine.size() - 1:
-		var a := Vector3(hb[i].x, top - 0.03, hb[i].y)
-		var b := Vector3(hb[i + 1].x, top - 0.03, hb[i + 1].y)
-		var c := Vector3(sb[i + 1].x, top - 0.03, sb[i + 1].y)
-		var d := Vector3(sb[i].x, top - 0.03, sb[i].y)
-		mb.quad("floor", a, b, c, d, Vector3.UP, Color.WHITE)
+		var a := Vector3(hb[i].x, high[i] - 0.03, hb[i].y)
+		var b := Vector3(hb[i + 1].x, high[i + 1] - 0.03, hb[i + 1].y)
+		var c := Vector3(sb[i + 1].x, high[i + 1] - 0.03, sb[i + 1].y)
+		var d := Vector3(sb[i].x, high[i] - 0.03, sb[i].y)
+		var up := (b - a).cross(d - a).normalized()
+		mb.quad("floor", a, b, c, d, up if up.y > 0.0 else -up, Color.WHITE)
 	# the core: a plain sheet behind the boulders, and under the stones down to the sea bed
 	var t2 := tint * 0.7
 	t2.a = 1.0
@@ -132,13 +181,14 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 			var o: Vector2 = nn * float(L[2])
 			var g0 := float(height.call(q[i])) - 0.6
 			var g1 := float(height.call(q[i + 1])) - 0.6
-			mb.quad("core", Vector3(q[i].x + o.x, minf(g0, top - 0.2), q[i].y + o.y), Vector3(q[i + 1].x + o.x, minf(g1, top - 0.2), q[i + 1].y + o.y), Vector3(q[i + 1].x + o.x, top - 0.06, q[i + 1].y + o.y), Vector3(q[i].x + o.x, top - 0.06, q[i].y + o.y), Vector3(nn.x, 0, nn.y), t2)
+			mb.quad("core", Vector3(q[i].x + o.x, minf(g0, high[i] - 0.2), q[i].y + o.y), Vector3(q[i + 1].x + o.x, minf(g1, high[i + 1] - 0.2), q[i + 1].y + o.y), Vector3(q[i + 1].x + o.x, high[i + 1] - 0.06, q[i + 1].y + o.y), Vector3(q[i].x + o.x, high[i] - 0.06, q[i].y + o.y), Vector3(nn.x, 0, nn.y), t2)
 	for e in [[0, -d0], [hb.size() - 1, d1]]:
 		var p0 := hb[e[0]]
 		var p1 := sb[e[0]]
-		var g := minf(float(height.call(p0)), float(height.call(p1))) - 0.6
+		var topy := high[e[0]]
+		var g := minf(minf(float(height.call(p0)), float(height.call(p1))) - 0.6, topy - 0.2)
 		var nn: Vector2 = e[1]
-		mb.quad("core", Vector3(p0.x, g, p0.y), Vector3(p1.x, g, p1.y), Vector3(p1.x, top - 0.06, p1.y), Vector3(p0.x, top - 0.06, p0.y), Vector3(nn.x, 0, nn.y), t2)
+		mb.quad("core", Vector3(p0.x, g, p0.y), Vector3(p1.x, g, p1.y), Vector3(p1.x, topy - 0.06, p1.y), Vector3(p0.x, topy - 0.06, p0.y), Vector3(nn.x, 0, nn.y), t2)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
 	core.vertex_color_is_srgb = true
@@ -149,7 +199,28 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
 	root.add_child(mi)
 	sw.commit(root, Vector3.ZERO, 32.0)
-	_boulders(root, line, half, height, side, joined, tint)
+	var all := boulders(line, half, height, side, joined, rock_meshes().size())
+	if not way.is_empty():
+		all = all.filter(func(B): return _low_enough(B, line, top_at, height, top) and not (bare.is_valid() and [B.p, B.p + sideways(line, side) * B.size * 0.5].any(func(q): return bare.call(q))))
+	_boulders(root, all, tint)
+
+
+## G5: beside the slope down to the land no boulder stands above the paving: it lies lower, or is left out where the ground is too high for that.
+static func _low_enough(B: Dictionary, line: PackedVector2Array, top_at: Callable, height: Callable, top: float) -> bool:
+	var a := BreakwallWay.along(line, B.p)
+	var y: float = top_at.call(a[0])
+	if B.head or y > top - 0.02:
+		return float(height.call(B.p)) < float(cfg.dry_most)
+	var most := y - 0.1 - float(B.tall) * 0.5
+	if B.y > most:
+		B.y = most
+	return a[0] > float(cfg.under) + 0.5 and float(B.y) + float(B.tall) * 0.5 > float(height.call(B.p)) + 0.15 and float(height.call(B.p)) < float(cfg.dry_most)
+
+
+## Square to a wall's first run, towards the harbour.
+static func sideways(line: PackedVector2Array, side: float) -> Vector2:
+	var d := (line[1] - line[0]).normalized()
+	return Vector2(d.y, -d.x) * side
 
 
 ## Where each boulder lies: rows along the sea side and round the outer end, the biggest lowest, down to the sea bed. line = the middle
@@ -242,11 +313,11 @@ static func _keep(B: Dictionary, line: PackedVector2Array, half: float, height: 
 	return true
 
 
-static func _boulders(root: Node3D, line: PackedVector2Array, half: float, height: Callable, side: float, joined: Array, tint: Color) -> void:
+static func _boulders(root: Node3D, all: Array, tint: Color) -> void:
 	var R: Dictionary = cfg.rock
 	var ms := rock_meshes()
 	var by := {}
-	for B in boulders(line, half, height, side, joined, ms.size()):
+	for B in all:
 		var mesh: Mesh = ms[B.kind]
 		var bb := mesh.get_aabb()
 		var wide := maxf(bb.size.x, bb.size.z)
