@@ -1179,6 +1179,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.358 · People walk on a piazza's steps, up and down (G1)
+Part G, step 1 (G1), your note on v1.339: people drop at a piazza's steps and walk through the stairs.
+
+- **The cause was what you suspected:** the height people walk at knew lanes, quays, ramps and piazzas, but not the flights of steps between them. So everybody on a flight stood on the
+  ground under it.
+- **Now** people go down and up tread by tread: from a raised piazza to the shore, from a piazza on to a quay, on a quay's own steps, and where a lane is steps. The camera that follows
+  somebody goes with them. Mules and carts use the same heights.
+- **The first step** of a flight now starts right at the paving's edge. It stood up to a metre out from it, with a gap in between.
+- **Measured in your late save:** 13 ways go over the flight by the slipway. The height people walk at and the step that is drawn differ by 0.00 m; before, people were up to 1.0 m
+  under the steps.
+- **Quicker, not slower:** working out the height of one spot takes about half the time it did.
+- **Feet stand on the paving.** They were 5 cm sunk into lanes and piazzas.
+- **To tune it:** `tread_every` in `data/movers.json`: more makes the steps feel more like a ramp.
+- **Falls short:** walkers use their usual walk on steps, so a foot can hover or sink a few centimetres at the edge of a step; a mule tilts as one stiff piece.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g1-piazza-steps.jpg`. New checks: `tests/steps_test.gd` and `tests/qa/steps.gd`.
+
 ## v1.357 · Quays straight or curved, and a little out over the water
 Part D step 3 and Part G step 6 (D3, G6): your request to draw quays straight or curved, and a little out into the water.
 

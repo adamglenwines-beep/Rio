@@ -947,13 +947,16 @@ func steps_y(p: Vector2, y := -INF) -> float:
 				for e in doors(s):
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
-						return maxf(y, float(b[2]) + 0.05)
+						f.walk_steps = true
+						return maxf(y, RampJoin.tread_y(e[2], b) + 0.05)
 			if str(w.kind) != "steps":
 				continue
 			var d := (p - (w.top as Vector2)).dot(w["in"])
 			if d > -0.4 and d < float(w.long) + 0.05 and absf((p - (w.top as Vector2)).dot((w["in"] as Vector2).orthogonal())) < float(w.half):
-				var on := lerpf(float(w.y), float(w.low), clampf(d / float(w.long), 0.0, 1.0))
-				return on if d > 0.0 else maxf(y, on)
+				if d <= 0.0:
+					return maxf(y, float(w.y))
+				f.walk_steps = true                                # G1: tread by tread, as QuayStone._steps draws them
+				return lerpf(float(w.y), float(w.low), (minf(floorf(d / float(w.long) * int(w.n)), int(w.n) - 1) + 0.5) / int(w.n))
 	return y
 
 
