@@ -4740,6 +4740,9 @@ func sync_pads() -> void:
 	_shape_piazzas()
 	Levelling.ready()
 	Levelling.pads = []
+	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
+		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
+			s["y"] = float(s.pad_y) if Levelling.on else height_raw(s.at.x, s.at.y)
 	if not Levelling.on or not hill:
 		return
 	for s in services:
@@ -5020,6 +5023,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		Origins.spend(b, more)
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
+	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	s["pad_y"] = y
 	_save_services()
 	refresh(true)

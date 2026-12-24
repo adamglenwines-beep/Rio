@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.356 · The well goes up and down with its piazza
+Part G, step 3 (G3). You thought the well gets buried when a piazza is raised. **You were right.**
+
+- **What was wrong:** a well kept the height it was placed at. One press of "Raise the piazza" put it 0.5 m down in the paving, three presses 1.5 m, and you could
+  no longer see it. Lowering left it in the air. A shrine on the piazza did the same. Stalls were right.
+- **Also wrong:** a new well on a slope stood off its own paving from the start, by 0.7 to 1.4 m in three spots I tried.
+- Only the look was wrong. The walk to water was right at every level.
+- **Now** the well always stands on its piazza, and whatever stands on the paving goes up and down with it.
+- **Checked** in your late save: every level from the lowest to the highest in both towns, a save and a load, and three new wells on slopes. Before, 26 of 135 looks were
+  wrong; now none. The check is `tests/qa/piazza_level.gd`; the rule has its own lines in `tests/levelling_test.gd`.
+- Picture, before and after three presses: `docs/progress/plots-checks-cliffs/g3-well-on-raised-piazza.jpg`. Number: `data/levelling.json` `stands_within`.
+
 ## v1.355 · No pot plants on piazzas
 Part G, step 2 (G2), your note on v1.339: pot plants on the piazza are clutter.
 
