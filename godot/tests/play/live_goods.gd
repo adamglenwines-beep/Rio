@@ -1065,8 +1065,10 @@ func _l3_test() -> void:
 			for row in game.field.card_tabs(h)["function"]:
 				if str(row.label) == str(GameUI.cfg.house_card.new.words.function_tab.workplace):
 					card = str(row.words)
-	_l3_log("where its card says it works: '%s'" % card)
-	ok = ok and card != ""
+	var k0 := str((game.field.live_parking.get(hid0, {}) as Dictionary).get("kind", ""))
+	var want := HouseFacts.cap(str(GameUI.cfg.house_card.new.work_names["shore" if k0 in ["anchor", "buoy"] else k0]))
+	_l3_log("where its card says it works: '%s' (its boat's place: %s)" % [card, k0])
+	ok = ok and card == want
 	for tid2 in Towns.ids():
 		var L2 := _l2_town_line(int(tid2))
 		_l3_log(str(L2.line))
