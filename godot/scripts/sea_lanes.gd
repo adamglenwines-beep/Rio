@@ -146,7 +146,7 @@ static func _first(same: PackedInt32Array, i: int) -> int:
 
 static func is_set() -> bool:
 	ready()
-	return _h.is_valid() and bool(cfg.on)
+	return _h.is_valid()
 
 
 static func _build() -> void:

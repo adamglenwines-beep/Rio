@@ -155,7 +155,7 @@ func _boats() -> Array:
 		elif c.has_meta("ramp"):
 			var R: Dictionary = c.get_meta("ramp")
 			b["rest"] = (R.at as Vector2) + (R.dir as Vector2) * float(R.rest)
-		var S := f.boat_hours(c, S0, false) if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail") else {}
+		var S := f.boat_hours(c, S0, false) if bool(c.get_meta("sails", false)) else {}
 		if not S.is_empty():
 			var w: PackedVector2Array = S.get("way", c.get_meta("way", PackedVector2Array()))
 			var spot: Vector2 = S.get("spot", c.get_meta("spot"))

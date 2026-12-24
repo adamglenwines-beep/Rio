@@ -539,7 +539,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
-	var dh = _dockhouse_of(tid) if dockhouse_fixed() else null
+	var dh = _dockhouse_of(tid)
 	if dh != null and str(dh.get("on", "")) == "quay":         # Q3: on its quay, behind it
 		var qy := quays().at(dh.at, 0.6)
 		return (qy.at as Vector2) if not qy.is_empty() else (dh.at as Vector2)
