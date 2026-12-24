@@ -4,7 +4,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## Films, in a small new town with a dock: each boat leaves its berth, turns through the wind on open water and comes home, moved as the game
 ## moves its boats; one picture a frame, so --fixed-fps says how many a second:
 ##   pl.sh ... godot --path godot --rendering-method forward_plus ... --fixed-fps 12 -- --play --nomovers --qa=res://tests/qa/sailing.gd --out=/tmp/x
-##   [--kinds=tartana,leudo] [--parts=leave,turn,arrive] [--views=deck,close,150m] [--secs=6] (only the first so many seconds of each) [--hour=13]
+##   [--plan=tartana:leave:close:1,leudo:turn:150m:4] what to film: boat, part (leave, turn, arrive), view (close, deck, rope, 150m), a picture every
+##   so many frames; also as plan.txt in the folder of the pictures. [--hour=13]
 ##   Pictures: <kind>-<part>-<view>-<number>.jpg
 ## --list: a whole day of a late save, no pictures: every tartana and leudo at every moment, and what is wrong; what it costs:
 ##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/sailing.gd --list [--qaspeed=fast]
@@ -13,6 +14,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   then the same with --qasave=sailmid --at: the numbers after loading
 ##   [--every=5] (a line for each boat every so many seconds of the day)
 
+const PLAN := "tartana:leave:close:1,tartana:turn:close:1,tartana:arrive:close:1,leudo:leave:close:2,leudo:turn:close:2,leudo:arrive:close:2,tartana:leave:150m:4,tartana:turn:150m:4,leudo:turn:150m:4,leudo:arrive:150m:4,tartana:turn:deck:4,leudo:turn:deck:4"
 const PACE := 3.2                       # metres a second on the film's course
 var m
 var f
@@ -47,7 +49,15 @@ func _films(out: String) -> void:
 		await m.get_tree().process_frame
 	Growth.speed = "slow"
 	DirAccess.make_dir_recursive_absolute(out)
-	for kind in QA.arg("kinds", "tartana,leudo").split(","):
+	var plan: String = QA.arg("plan")
+	if plan == "" and FileAccess.file_exists(out + "/plan.txt"):
+		plan = FileAccess.get_file_as_string(out + "/plan.txt").strip_edges()
+	var nodes := {}
+	for e in (plan if plan != "" else PLAN).split(","):
+		var kind := e.get_slice(":", 0)
+		var part := e.get_slice(":", 1)
+		var v := e.get_slice(":", 2)
+		var each := maxi(1, int(e.get_slice(":", 3)))
 		var sp: Dictionary = B._spots.get("qa:" + kind, {})
 		if sp.is_empty():
 			print("QA sailing: no berth for the ", kind)
@@ -66,65 +76,66 @@ func _films(out: String) -> void:
 		var lane: float = f._lane(c)
 		var marks := Sailing.leg(0.0, whole, metres, 0.12, lane, lane)
 		var corner := _when(c, _round()[1], metres, whole)
-		print("QA sailing: %s, berth %s, way %.0f m in %.0f s; off its berth at %.1f s, in the wind at %.1f s, its sail in by %.1f s" % [kind, sp.how, metres, whole, -marks.x, corner, marks.y])
-		var node := PropKit.add(f, kind, Vector3(sp.at.x, 0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat")
-		hm.tie(node, sp)
-		f.float_boat.call(node)
-		var parts := {"leave": [-1.0, -marks.x + 13.0], "turn": [corner - 5.0, corner + 8.0], "arrive": [marks.y - 13.0, whole + 1.5]}
-		for part in QA.arg("parts", "leave,turn,arrive").split(","):
-			for v in QA.arg("views", "deck,close,150m").split(","):
-				var t: float = parts[part][0]
-				var end: float = parts[part][1]
-				if QA.arg("from") != "":
-					t = float(QA.arg("from"))
-				if QA.arg("secs") != "":
-					end = t + float(QA.arg("secs"))
-				var n := 0
-				if node.has_meta("sailing"):
-					(node.get_meta("sailing") as SailingBoat).rule.away()
-				var fixed := INF
-				var t0 := Time.get_ticks_msec()
-				var lead := 4.0                                     # (seconds without pictures, so that what goes on from frame to frame is under way)
-				t -= lead
-				m.get_viewport().disable_3d = true
-				while t < end:
-					var dt: float = m.get_process_delta_time()
-					t += dt
-					lead -= dt
-					var u := clampf(t / whole, 0.0, 1.0)
-					var doing := "out" if t > 0.0 and t < whole else ""
-					var w := SeaLanes.along(c, FishTrips.gone(u, 0.12))
-					var head: Vector2 = hm.heading(c, w.at, w.heading, "out" if doing != "" else "moored", sp, sp)
-					var at: Vector2 = w.at if doing != "" else sp.at
-					node.get_node("MooringLine").visible = doing == ""
-					var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0, at.y))
-					f.move_boat.call(node, tf)
-					var day := float(Coin.cfg.rent.every_seconds)
-					f._sea_clock(dt)
-					f._sea_real = dt
-					f._sea_game = dt
-					var all := SailingBoat.all
-					SailingBoat.all = true
-					f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane, lane)
-					SailingBoat.all = all
-					if is_inf(fixed):
-						fixed = rad_to_deg(tf.basis.get_euler().y)
-					_look(v, kind, part, tf, fixed)
-					if lead <= 0.0:
-						if m.get_viewport().disable_3d:
-							m.get_viewport().disable_3d = false
-						await RenderingServer.frame_post_draw
-						m.get_viewport().get_texture().get_image().save_jpg("%s/%s-%s-%s-%03d.jpg" % [out, kind, part, v, n], 0.9)
-						n += 1
-					await m.get_tree().process_frame
-				print("QA sailing: %s %s %s: %d pictures, %.1f s each; %s" % [kind, part, v, n, (Time.get_ticks_msec() - t0) / 1000.0 / maxi(1, n), str(node.get_meta("sailing").rule.says())])
-		node.queue_free()
+		var day := float(Coin.cfg.rent.every_seconds)
+		if not nodes.has(kind):
+			print("QA sailing: %s, berth %s, way %.0f m in %.0f s; the yard may go up at %.1f s, in the wind at %.1f s, its sail in by %.1f s" % [kind, sp.how, metres, whole, -marks.x, corner, marks.y])
+			nodes[kind] = PropKit.add(f, kind, Vector3(sp.at.x, 0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat")
+			hm.tie(nodes[kind], sp)
+			f.float_boat.call(nodes[kind])
+		for k in nodes:
+			nodes[k].visible = k == kind
+		var node: Node3D = nodes[kind]
+		var span: Array = {"leave": [-marks.x - 1.0, -marks.x + 12.0], "turn": [corner - 3.0, corner + 6.0], "arrive": [marks.y - 11.0, marks.y + 1.0]}[part]
+		var lead := 4.0                                         # (seconds without pictures, so that what goes on from frame to frame is under way)
+		var t: float = span[0] - lead
+		var n := 0
+		var frame := 0
+		var fixed := INF
+		var t0 := Time.get_ticks_msec()
+		if node.has_meta("sailing"):
+			(node.get_meta("sailing") as SailingBoat).rule.away()
+		m.get_viewport().disable_3d = true
+		while t < float(span[1]):
+			var dt: float = m.get_process_delta_time()
+			t += dt
+			var u := clampf(t / whole, 0.0, 1.0)
+			var doing := "out" if t > 0.0 and t < whole else ""
+			var w := SeaLanes.along(c, FishTrips.gone(u, 0.12))
+			var head: Vector2 = hm.heading(c, w.at, w.heading, "out" if doing != "" else "moored", sp, sp)
+			var at: Vector2 = w.at if doing != "" else sp.at
+			node.get_node("MooringLine").visible = doing == ""
+			var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0, at.y))
+			f.move_boat.call(node, tf)
+			f._sea_clock(dt)
+			f._sea_real = dt
+			f._sea_game = dt
+			SailingBoat.all = true
+			f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane, lane)
+			SailingBoat.all = false
+			if is_inf(fixed):
+				fixed = rad_to_deg(tf.basis.get_euler().y)
+			_look(v, kind, part, tf, fixed)
+			var shoot := t >= float(span[0]) and frame % each == 0
+			if shoot and DisplayServer.get_name() == "headless":       # (without a window: only the numbers, to see beforehand that it goes well)
+				if frame % 10 == 0:
+					print("QA sailing: %s %s %.1f s at (%.0f, %.0f): %s" % [kind, part, t, at.x, at.y, str(node.get_meta("sailing").rule.says())])
+				shoot = false
+			if t >= float(span[0]):
+				frame += 1
+			m.get_viewport().disable_3d = not shoot
+			if shoot:
+				await RenderingServer.frame_post_draw
+				m.get_viewport().get_texture().get_image().save_jpg("%s/%s-%s-%s-%03d.jpg" % [out, kind, part, v, n], 0.9)
+				n += 1
+			await m.get_tree().process_frame
+		print("QA sailing: %s %s %s: %d pictures, %.1f s each; %s" % [kind, part, v, n, (Time.get_ticks_msec() - t0) / 1000.0 / maxi(1, n), str(node.get_meta("sailing").rule.says())])
 
 
-## Two sides of a triangle on open water with the corner in the wind's eye: it comes up near the wind on the one side and goes away on the other.
+## A zigzag against the wind on open water: it sails close to the wind on the one side, turns through it at the second point and goes on with the
+## wind on the other side.
 func _round() -> Array:
 	var w := Wind.way()
-	return [sea + w.rotated(deg_to_rad(-50.0)) * 52.0, sea - w * 14.0, sea + w.rotated(deg_to_rad(50.0)) * 52.0]
+	return [sea + w * 32.0, sea + w.orthogonal() * 36.0, sea - w * 32.0]
 
 
 func _when(c: PackedVector2Array, p: Vector2, metres: float, whole: float) -> float:
