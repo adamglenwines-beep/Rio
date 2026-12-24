@@ -9,6 +9,7 @@ var version := 0                       # goes up when any boat's hours change (B
 var _lands := {}                       # house -> the second of the day its fish comes ashore
 var _lands_for := -1
 var _looked := []
+var _waiting := false                  # a boat at sea keeps its old hours until it is home
 var _crews := {}                       # house -> {"man", "child": their clothes, "leave", "home"}: its first boat with a crew
 
 
@@ -25,10 +26,12 @@ func look() -> void:
 	if not on():
 		_crews = {}
 		return
-	var when := [Engine.get_process_frames(), Coin.clock, LiveFish.plans, f._boats_sig]
-	if when == _looked:
+	var n := f.boats_node.get_child_count()                      # only when the boats were drawn again, the day has a new plan, or a boat at sea waits for its new hours
+	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
+	if when == _looked and not _waiting:
 		return
 	_looked = when
+	_waiting = false
 	var today := hash([LiveFish.plans, LiveFish.on(), day_s()])
 	if _lands_for != today:
 		_lands_for = today
@@ -86,12 +89,14 @@ func _of(b: Node3D) -> Dictionary:
 	if not old.is_empty() and old.way[0] == way[0]:             # out at sea now: only what is still to come may change
 		var t := _now(old)
 		if t > float(old.leave) and t < float(old.home) and (D.is_empty() or t > float(old.start) or t > float(D.start)):
+			_waiting = true
 			return old                                            # (looked at again next frame, until it is home)
 		if t > float(old.leave) and t < float(old.home):
 			for k in ["leave", "there", "way", "spot", "share", "slide", "gather", "pace"]:
 				D[k] = old[k]
 			D.start = float(D.home) - (float(old.home) - float(old.start))
 			if float(D.start) < maxf(t, float(D.there)):
+				_waiting = true
 				return old
 	b.set_meta("trip", D)
 	b.set_meta("trip_for", sig)
