@@ -417,7 +417,7 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
-  - **When:** the last job before Z1. Not while F3 is moving code: the two touch the same files. If F3 stops part done, S1 goes on with the
+  - **When:** after H2 and before Part T. Not while F3 is moving code: the two touch the same files. If F3 stops part done, S1 goes on with the
     code as it then is. Group H only after D2.
   - **How:** follow "For the session that takes them out" at the end of the report: where to look, and what to change with each group. The new
     way stays exactly as it is now. Only the switch, the old way behind it, its button, start flag, data line and help text go.
@@ -436,6 +436,82 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
   - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
 
+## Part T: the tartana and the leudo (added 24 Dec, during the run)
+Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
+run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
+Read this file again before each T chunk in case he has.
+
+**What is there now** (read at v1.369):
+- Tartana 31,108 triangles at rest and 33,634 under sail, in 13 parts. Leudo 31,220 and 33,650, in 11 parts. Flat colours, no pictures. They were
+  made on 11 Dec by `tools/kit/props/boats_sail.py`; notes in `tools/kit/props/BOATS.md`.
+- The deck has fixed goods painted into the model: barrels and sacks on the leudo, crates of fish on the tartana. They are there even when the boat
+  is empty, beside the real load that `_show_cargo` draws.
+- A **fishing tartana** goes out and home with its sail rolled up, and nobody aboard.
+- A **route boat** has its sail up at sea and rolled up at a berth, but it changes in one jump. **Outpost boats and the trading ship keep
+  their sail up even when they are tied up.** Sails, tiller and rudder never move.
+- The ropes are 1 to 2 cm thick, so they shimmer or vanish from the height Adam plays at.
+
+- [ ] **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
+  - Do for them what H1 did for the gozzo. Start from `tools/kit/props/gozzo_new/` (shape, wood and paint, one baked sheet) and draw them as
+    `gozzo_new.gd` does: painted planks with worn paint, wood grain, a stained waterline, real rope and iron, and canvas with seams, patches and a
+    little weather. They must look like the same family of boats as the approved gozzo.
+  - **Same size as they are drawn now.** Leudo as its model (19.2 m over all). Tartana **13.1 m over all**, Adam's own choice of 20 Dec. Build it at that
+    true size, so that `boat_sizes.gd` works out a scale of 1, and so that people, rail, hatch, windlass and tiller are the right size for each other.
+    Today the whole model is shrunk to 0.72, deck gear and all. Berths, buoys, depth and room stay as they are.
+  - **They must be told apart at a glance from his usual height**, his complaint of 20 Dec. Tartana: a slim fishing boat, upright mast, nets and
+    crates. Leudo: broad, a strongly rounded deck, the mast leaning forward, a big hatch and cargo. Two different sail colours are allowed
+    (Claude's pick: pale canvas on the leudo, tan on the tartana).
+  - **Only the real load on deck.** Take the painted-in barrels, sacks and fish away. The load comes from `_show_cargo` and the live catch: empty when
+    empty. Measure the places in `cargo.json` again on the new decks.
+  - **Lighter:** aim for under 10,000 triangles each with the rigging and sail, and no more than three parts drawn (boat, sail, people), with lighter
+    versions for far off. Ropes: never thinner on screen than about one dot, and faded out with distance, so that they do not shimmer.
+  - Mind the things that go by the model: material names for the hole in the sea (`sea.gd hull_shape`), `_hull_half` (not the yard, sail or
+    bowsprit), the half-built tartana at the boatyard, the beached and moored versions, and the little pictures in `icons.json`.
+  - One switch, on by default: Test tools "New big boats", `--oldbigboats`.
+  - *Done when* there are pictures before and after of each, under sail and at a berth, close, from 40 m and from his usual height; one picture with
+    gozzo, tartana and leudo side by side; and the numbers of triangles and parts, old and new.
+
+- [ ] **T2 · They sail** (needs T1)
+  - **The sail goes up and comes down.** Leaving: rolled up while it backs off its berth, then the long yard is hoisted and the sail opens. Arriving: it is
+    gathered in before the berth. About 10 seconds each at normal speed. Never in one jump. **Tied up means rolled up**, for outpost boats and the
+    trading ship too.
+  - **The sail holds wind.** It fills, breathes slowly and flutters along its free edge. One wind for the whole game, in data, blowing the way the big
+    waves run, so that sea and sails agree. The sail lies on the side away from the wind. When a turn takes the boat through the wind, it goes slack, flaps
+    and fills on the other side in about 4 seconds. Heading close to the wind it is pulled in tight and flutters. It never fills backwards.
+  - **The boat answers.** It leans a few degrees away from the wind, more when the sail is full, on top of riding the waves. It never leans at a berth.
+  - **Somebody steers.** A man sits at the tiller, and man, tiller and rudder turn together with the boat's own turns. A second man handles the ropes: he
+    hauls while the yard goes up and gathers the sail as it comes down. His hands really hold the rope, as the rower's hold the oars.
+  - **A wake:** one flat strip of foam behind a moving tartana or leudo, short and soft, riding the waves and fading as it slows. Do it last, with its own
+    switch. If it does not look right in two tries, leave it off. The larger sea work is not decided yet and may replace it.
+  - **Drawing only.** No course, speed, hour, load or price changes.
+  - **How** (a suggestion): sail, flutter and ropes bent on the graphics card, not the processor, as Adam's processor is old. The people as the walkers
+    are drawn, few moments and blended. At faster game speeds nothing moves faster than looks natural: shorten it. On pause everything stops.
+    Write it so that the sailing gozzo can use the same sail later, but **leave the sailing gozzo as it is**.
+  - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
+    its sail set; and a check shows that sails, leaning and people change nothing in the rules.
+
+- [ ] **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
+  - **The tartana fishes under sail.** In this way of fishing, called "a tartana" after the boat, one boat lay side-on to the wind with a large net stretched
+    from two poles, one at the bow and one at the stern, and the wind on the sail pulled boat and net along (https://cris.unibo.it/handle/11585/153616).
+    So: the poles go out, the net goes over the side, and the boat drifts slowly sideways, a few metres in all, with the net's lines tight. Then two men haul it
+    in over the rail, hand over hand, the fish and tuna spill on the deck, and the crates fill as the catch number does. How the net was hauled is not in
+    that source; two men by hand is Claude's pick. About 60 seconds for all of it. The drift must keep clear of other boats, piers and the shore.
+  - **Who is aboard the fishing tartana** (Claude's pick, from Adam's rule for the gozzo): it is crewed by two families, so two men and two children, and
+    the ones who carry its catch ashore are the ones who were aboard. The children do not fish. Nobody is in two places, as H1 checks.
+  - **The leudo loads and unloads with its own mast.** The mast's lean was also used for loading and unloading, and wine went as barrels below deck and
+    small barrels on it (https://sites.google.com/view/amicidelleudo/the-nuovo-aiuto-di-dio/the-leudi). At a berth: a rope from the mast lifts a barrel, or a
+    sling of sacks, stone or timber, out of the hatch, swings it over the pier or quay, and sets it down. One man at the rope, one guiding the load. Loading is
+    the same the other way round. The load on deck goes down or up as it does. A few lifts are enough, then they rest.
+  - **On routes, founding trips and outposts:** two men on a tartana, three on a leudo and on the trading ship. They are only drawn, belong to no family
+    and take no work from the town.
+  - **Drawing only.** The catch, the hours, the loads and the coin stay as they are.
+  - Up to **four** tries. If the net or the hoist is still not good, leave it off, keep T1 and T2, and give Adam the clip to judge.
+  - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
+    the same fish) pass with tartane in the town.
+
+**For all three:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
+within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -453,9 +529,9 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, T1, T2, T3, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes last before Z1, and never while F3 is moving code. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -470,9 +546,11 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1
 - B4 is new. It will probably need a second round after Adam has seen it.
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
+- T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
+  and another round after Adam has watched it. All three may not fit before the time limit; finishing T1 alone is a good result.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
 
 ## Not in this run
-Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crew in H1 and H2 is the exception), boat sizes, the parked
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2 and Part T are the exception), boat sizes, the parked
 review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
