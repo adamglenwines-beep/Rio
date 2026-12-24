@@ -218,6 +218,11 @@ func _build() -> void:
 						walls[c] = []
 					walls[c].append(poly)
 	walls_now = walls
+	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
+	if FishingDay.on() and bool(FishTrips.cfg().others):
+		for h in field.plots.houses:
+			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
+				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
 	for t in fresh:
 		var key: int = hash(t.path)
@@ -235,6 +240,8 @@ func _build() -> void:
 		rng.seed = hash([t.path[0], snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
+		if fishers.has(t.path[0]):                                # H1: from a fishing house: the man may be at sea in its boat
+			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
 		t["step"] = rng.randf()
