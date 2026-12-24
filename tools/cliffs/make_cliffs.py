@@ -204,7 +204,31 @@ class Isle:
         far = F['out'][1] + 2.0
         return np.maximum(w, smoothstep(-far - 1.0, -far, s.sd) * smoothstep(3.0, 1.5, s.sd) * smoothstep(0.02, 0.3, s.tall))
 
-def nets(I, x0, z0, size, step):
+def loose(F, gx, gy, gz, h, step, out=None):
+    """Rock that hangs on the wall by no more than a thread (as a slab does where the ground is a needle). What lies more than 0.45 m inside the
+    rock is taken for itself; pieces of it that never reach the ground's own inside come off. Without out: the places of those pieces. With
+    out (the places found in all squares): they are taken out of the numbers."""
+    if out is None:
+        core = F > 0.45
+        part, many = label(core)
+        holds = np.zeros(many + 1, bool)
+        holds[np.unique(part[gy[None, :, None] < h[:, None, :] - 3.0])] = True
+        for q in (part[0], part[-1], part[:, :, 0], part[:, :, -1]):   # it goes on outside: another square knows better
+            holds[np.unique(q)] = True
+        holds[0] = True
+        i, j, k = np.nonzero(~holds[part])
+        return np.c_[gx[i], gy[j], gz[k]]
+    ii = np.round((out - np.array([gx[0], gy[0], gz[0]])) / step).astype(int)
+    ii = ii[((ii >= 0) & (ii < np.array(F.shape))).all(1)]
+    if len(ii):
+        m = np.ones(F.shape, bool)
+        m[tuple(ii.T)] = False
+        d = distance_transform_edt(m) * step
+        F = np.where((d < 1.0) & (F > 0.0), -0.3, F).astype(np.float32)
+    return F
+
+
+def nets(I, x0, z0, size, step, off=None):
     """The skin of the solid in one square: points, triangles, and the lattice of numbers it was laid by. The squares share their edges to
     the last digit."""
     C = I.C
@@ -224,6 +248,9 @@ def nets(I, x0, z0, size, step):
     gy = lo + np.arange(int(np.ceil((hi - lo) / step)) + 2) * step
     F = solid.lattice(I.G, I.M, I.P, gx, gy, gz, use, 2.0)
     F = gaussian_filter(F, C['worn'] / step, mode='nearest', truncate=3.5)
+    if off is None:
+        return loose(F, gx, gy, gz, h, step)
+    F = loose(F, gx, gy, gz, h, step, off)
     G0 = np.array([gx[0], gy[0], gz[0]])
     big = F
     F, use = F[mid][:, :, mid], use[mid, mid]
@@ -319,14 +346,34 @@ def no_crumbs(q, pos, box, step, least):
 def bake(I, box=None):
     size = float(I.C['tile'])
     step = size / round(size / float(I.C['step_isle'].get(I.name, I.C['step'])))                     # a whole number of steps to a piece, so that neighbours meet
+    at = [(x, z) for x in np.arange(-I.half, I.half, size) for z in np.arange(-I.half, I.half, size)
+          if box is None or any(x + size > b[0] and x < b[2] and z + size > b[1] and z < b[3] for b in box)]
+    off = [r for r in (nets(I, x, z, size, step) for x, z in at) if r is not None and len(r)]
+    off = I.off = np.unique(np.concatenate(off).round(3), axis=0) if off else np.zeros((0, 3))
+    print('   %.0f m3 of rock that hung by a thread taken off' % (len(off) * step ** 3))
+    return no_islets(I, [r for r in (nets(I, x, z, size, step, off) for x, z in at) if r is not None])
+
+
+def no_islets(I, tiles):
+    """Leave out pieces of the finished skin that touch neither the rest nor the ground."""
+    if not tiles:
+        return tiles
+    first = np.cumsum([0] + [len(t[0]) for t in tiles])
+    p = np.concatenate([t[0] for t in tiles])
+    t = np.concatenate([a[1] + k for a, k in zip(tiles, first)])
+    key = np.unique(np.round(p / 0.02).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
+    q = key[t]
+    many, part = connected_components(coo_matrix((np.ones(2 * len(q)), (np.r_[q[:, 0], q[:, 1]], np.r_[q[:, 1], q[:, 2]])), shape=(key.max() + 1,) * 2), False)
+    over = np.full(many, 1e9)
+    np.minimum.at(over, part[key], p[:, 1] - I.at(I.h, p[:, 0], p[:, 2]))
+    big = np.bincount(part[q[:, 0]], minlength=many)
+    bad = (over > 0.3) & (big < big.max())
     out = []
-    for x in np.arange(-I.half, I.half, size):
-        for z in np.arange(-I.half, I.half, size):
-            if box is None or any(x + size > b[0] and x < b[2] and z + size > b[1] and z < b[3] for b in box):
-                r = nets(I, x, z, size, step)
-                if r is not None:
-                    out.append(r)
-    return out
+    for a in tiles:
+        k = part[key[first[len(out)]:first[len(out)] + len(a[0])]]
+        out.append((a[0], a[1][~bad[k[a[1][:, 0]]]]) + tuple(a[2:]))
+    print('   %d loose pieces of skin left out' % bad[np.unique(part[q[:, 0]])].sum())
+    return [a for a in out if len(a[1])]
 
 
 def thin(tiles, folder, by):
@@ -499,7 +546,10 @@ def spots(I, tiles):
         if m.any():
             # half in the rock, so that they grow out of it
             out.append(np.c_[p[m] - n[m] * 0.25, n[m], np.full(m.sum(), 1)])
-    return np.concatenate(out) if out else np.zeros((0, 7))
+    out = np.concatenate(out) if out else np.zeros((0, 7))
+    if len(I.off) and len(out):                                      # nothing grows on rock that was taken off
+        out = out[cKDTree(I.off).query(out[:, :3] - np.array([I.ax, 0, I.az]))[0] > 1.3]
+    return out
 
 
 def write_clf(path, tiles):
