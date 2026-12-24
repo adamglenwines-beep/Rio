@@ -37,6 +37,7 @@
    "walk": "People, mules and carts can go out on it.",
    "no_cart": "People and mules can go out on it. The land behind it is too steep for a cart: draw a cart road to its land end.",
    "quay_steps": "People and mules can go out on it. A cart cannot: only steps lead to the quay.",
+   "quay_alone": "Nobody goes out on it yet: no lane or piazza touches the quay it starts from. Draw a lane to the quay.",
    "no_lane": "Nobody goes out on it yet: no lane comes near its land end. Draw one to it.",
    "no_slope": "Nobody can go out on it: the land where it starts is too high or too steep, or the wall is too short for a slope."
   }

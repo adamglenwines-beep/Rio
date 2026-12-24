@@ -320,7 +320,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
 - [x] v1.363 **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
   and the water show through. The rocks should wrap the whole head without a break.
 
-- [x] v1.364 **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
+- [x] v1.364, v1.365 **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
   nothing can get on to it. It should come down gradually to ground level, or to the quay's level where it joins a quay, so that people,
   mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
   and carts need a gentle enough grade.
