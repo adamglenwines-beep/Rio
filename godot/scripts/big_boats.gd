@@ -42,12 +42,7 @@ static func ready(id: String) -> void:
 	_rig[id] = {"mesh": m, "mat": mat}
 	var made: Resource = load("res://kit/props/bigboats/%s.res" % id)
 	_hull[id] = {"hull": made.get_meta("hull"), "skin": made.get_meta("skin")}
-	var p := ShaderMaterial.new()
-	p.shader = load("res://shaders/big_hull.gdshader")
-	for e in [["colour", "c"], ["bumps", "n"], ["paint_map", "m"]]:
-		p.set_shader_parameter(e[0], load("res://kit/props/bigboats/%s_%s.webp" % [id, e[1]]))
-	p.set_shader_parameter("wood", float(L.wood))
-	p.set_shader_parameter("paint", float(L.paint))
+	var p := _skin(id)
 	p.set_shader_parameter("axis_foot", BigRig.v3(cfg[id].rig.rudder_axis[0]))
 	p.set_shader_parameter("axis_head", BigRig.v3(cfg[id].rig.rudder_axis[1]))
 	_paint[id] = p
@@ -59,6 +54,36 @@ static func ready(id: String) -> void:
 	for q: Vector3 in _hull[id].skin:
 		far = far.max(Vector2(absf(q.z), absf(q.x)))
 	_hull[id]["half"] = Vector2(clampf(far.x * 0.8, 1.5, 14.0), clampf(far.y * 0.9, 0.6, 5.0))
+
+
+static func _skin(id: String) -> ShaderMaterial:
+	var p := ShaderMaterial.new()
+	p.shader = load("res://shaders/big_hull.gdshader")
+	for e in [["colour", "c"], ["bumps", "n"], ["paint_map", "m"]]:
+		p.set_shader_parameter(e[0], load("res://kit/props/bigboats/%s_%s.webp" % [id, e[1]]))
+	p.set_shader_parameter("wood", float(cfg.look.wood))
+	p.set_shader_parameter("paint", float(cfg.look.paint))
+	return p
+
+
+## The half-built tartana on its stocks, at a boatyard that builds them (PropKit "boat_frame", Tartana).
+static func half_ready() -> bool:
+	return on() and ResourceLoader.exists("res://kit/props/bigboats/tartana_half.res")
+
+
+static func make_half() -> Node3D:
+	numbers()
+	if not _hull.has("tartana_half"):
+		var m: ArrayMesh = (load("res://kit/props/bigboats/tartana_half.res") as Resource).get_meta("hull")
+		var p := _skin("tartana_half")
+		for i in m.get_surface_count():
+			m.surface_set_material(i, p)
+		_hull["tartana_half"] = {"hull": m}
+	var root := Node3D.new()
+	var mi := _part(root, "Half", _hull["tartana_half"].hull, float(cfg.look.lighter.hull))
+	mi.rotation.y = PI / 2                                    # the old frame lay along x
+	mi.scale = Vector3.ONE * float(cfg.tartana.get("half_size", 1.0))
+	return root
 
 
 ## Four round logs across the keel, one mesh.

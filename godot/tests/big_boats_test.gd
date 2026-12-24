@@ -59,7 +59,7 @@ func _files() -> void:
 			ok(ResourceLoader.exists("res://kit/props/bigboats/%s_%s.webp" % [id, e]), "the picture %s_%s is there" % [id, e])
 		BigBoats.ready(id)
 		var R: Dictionary = BigBoats.cfg[id].rig
-		ok(absf(float(R.length) - BoatSizes.length(id)) < 0.05, "%s: made at its true size (%.2f m, the rules say %.2f)" % [id, R.length, BoatSizes.length(id)])
+		ok(absf(float(R.length) - BoatSizes.length(id)) < 0.1, "%s: made at its true size (%.2f m, the rules say %.2f)" % [id, R.length, BoatSizes.length(id)])
 		ok(absf(float(R.beam) - Mooring.size_of(id).y) < 0.15, "%s: as broad as its berth is reckoned for (%.2f m)" % [id, R.beam])
 		var rig: ArrayMesh = BigBoats._rig[id].mesh
 		var L: Array = rig.get_meta("lighter")

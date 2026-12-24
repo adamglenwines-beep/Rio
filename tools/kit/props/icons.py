@@ -384,14 +384,21 @@ def b_stuck():
     IM.warning_sign()
 
 
+def big_boat(name, state, beached=False, az=70, el=16):
+    """T1: the new tartana or leudo, hull and rig as the game draws them (big_boats/rig/icon_boat.py says what to run first)."""
+    sys.path.insert(0, os.path.join(HERE, "big_boats", "rig"))
+    import icon_boat
+    icon_boat.build(name, state, beached, az, el)
+
+
 def b_tartana():
-    imp("props/boats/tartana.glb", keep="Sailing")
-    cut_below(-0.6)
-    water_tile(-5.5, 5.5, -12.5, 9.0, 0.0, 0.5)
+    big_boat("tartana", "sea", az=70, el=16)
+    cut_below(-0.42)
+    water_tile(-4.0, 4.0, -9.0, 6.5, 0.0, 0.36)
 
 
 def b_leudo():
-    imp("props/boats/leudo.glb", keep="Beached")   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
+    big_boat("leudo", "berth", beached=True, az=62, el=12)   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
     cut_above(8.2)                                  # the top of the mast is cut off so the hull is big enough to read at bar size
 
 
@@ -573,9 +580,9 @@ ICONS = {
     "stuck": ("A", b_stuck, 0, 8, "An orange three-cornered warning sign with a black mark",
               "new model: icon_models.warning_sign()", {}),
     "tartana": ("A", b_tartana, 70, 16, "A tartana under sail, seen from the side: one mast",
-                "godot/kit/props/boats/tartana.glb (Sailing)", {}),
+                "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set", {}),
     "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
-              "godot/kit/props/boats/leudo.glb (Beached)", {"flip": True}),
+              "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out", {"flip": True}),
     "lime": ("A", b_lime, 38, 20, "A wooden bin heaped with white lime",
              "godot/kit/props/goods/lime_bin.glb (Fill2)", {}),
     "tiles": ("A", b_tiles, 40, 26, "A stack of curved clay roof tiles",

@@ -3012,6 +3012,7 @@ func _process(delta: float) -> void:
 		_play_tick(delta)
 		boat_ways().look()                                     # E3
 		_sail_boats()
+		_show_catch(delta)
 		_sail_trade_ships()
 		_sail_route_boats()
 		_sail_voyages()

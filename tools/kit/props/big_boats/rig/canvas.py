@@ -46,7 +46,7 @@ wav = soft((H, N), 60, 160) * 1.6 * K
 cu = (u + wav / N) * CLOTHS; k = np.clip(np.floor(cu), 0, CLOTHS - 1).astype(int); f = (cu - k)
 tone = R.normal(0, .034, (2, CLOTHS)); fade = R.normal(0, .09, (2, CLOTHS)); m = main.astype(int)
 c += tone[m, k]; p += fade[m, k]
-c += soft((H, N), 1.3, 1.3) * .035 + soft((H, N), 30, 70) * .030 + soft((H, N), 1.2, 22) * .018 + soft((H, N), 22, 1.2) * .018
+c += soft((H, N), 1.3, 1.3) * .035 + soft((H, N), 30, 70) * .030 + soft((H, N), 1.2, 9) * .014 + soft((H, N), 22, 1.2) * .018
 p += soft((H, N), 90, 160) * .20 + soft((H, N), 16, 34) * .07
 d = np.minimum(f, 1 - f) * N / CLOTHS                            # dots to the nearest seam
 c -= line(d, 2.2) * .16; c += line(d - 7 * K, 3.) * .035; h += (1 - np.clip(d / (8 * K), 0, 1)) * .9
@@ -56,8 +56,8 @@ h += soft((H, N), 34, 120) * 3.2 + soft((H, N), 120, 22) * 1.8 + soft((H, N), 5,
 # weather: rain runs down from the yard, damp and dirt gather at the foot, sun bleaches the middle and the peak
 foot = np.where(main, u - v, 1.) * N                             # dots up from the big sail's foot (along the cloth)
 jl = np.where(main, 1., v - u) * N                               # dots in from the jib's luff
-streak = np.clip(soft((H, N), 3.2, 190) + .1, 0, 1) * np.clip(soft((H, N), 90, 90) + .55, 0, 1)
-c -= streak * .13; p -= streak * .22
+streak = np.clip(soft((H, N), 9, 210) + .1, 0, 1) * np.clip(soft((H, N), 90, 90) + .55, 0, 1)
+c -= streak * .06; p -= streak * .10
 damp = np.clip(1 - np.abs(foot) / (170 * K), 0, 1) ** 1.4 * np.clip(.62 + soft((H, N), 46, 60) * .7, 0, 1) * main
 c -= damp * .20; p -= damp * .34
 damp2 = np.clip((v - .90) / .1, 0, 1) * ~main * np.clip(.6 + soft((H, N), 46, 60) * .7, 0, 1); c -= damp2 * .16; p -= damp2 * .25

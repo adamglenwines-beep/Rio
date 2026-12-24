@@ -56,6 +56,8 @@ int main(int c, char **a) {
 	f.read((char *)vv.data(), n * 12); f.read((char *)nn.data(), n * 12); f.read((char *)u.data(), n * 8); f.read((char *)u2.data(), n * 8); f.read((char *)c0.data(), n * 16); f.read((char *)c1.data(), n * 16); f.read((char *)c2.data(), n * 16);
 	vector<int> ix; for (int k = 0; k <= int(q[12]); k++) { int m; f.read((char *)&m, 4); ix.resize(m); f.read((char *)ix.data(), m * 4); }
 	vector<V> o(n); vector<int> wh(n); for (int i = 0; i < n; i++) { VERTEX = vv[i]; NORMAL = nn[i]; UV = u[i]; UV2 = u2[i]; CUSTOM0 = c0[i]; CUSTOM1 = c1[i]; CUSTOM2 = c2[i]; vertex(); o[i] = {VP * vec4(VERTEX, 1), VERTEX, NORMAL, TANGENT, BINORMAL, UV, UV2, v_data, v_dim}; wh[i] = what; }
+	if (const char *e = getenv("EXPORT")) {                          // the rig as it stands, for Blender (icon_boat.py): each corner's place, u, v, what, trim, sail data, how strong
+		FILE *g = fopen(e, "wb"); for (int i : ix) { float r[12] = {o[i].w.x, o[i].w.y, o[i].w.z, o[i].uv.x, o[i].uv.y, float(wh[i]), o[i].uv2.x, o[i].data.x, o[i].data.y, o[i].data.z, o[i].data.w, o[i].dim}; fwrite(r, 4, 12, g); } fclose(g); }
 	int back = 0, front = 0;
 	for (int pass = 0; pass < 2; pass++) for (size_t i = 0; i < ix.size(); i += 3) { if ((wh[ix[i]] == 1) != (pass == 1)) continue; V v[3] = {o[ix[i]], o[ix[i + 1]], o[ix[i + 2]]}; int kind = wh[ix[i]];
 		tri(v, [&](const V *v, vec3 b, bool cw) { auto L = [&](auto m) { return v[0].*m * b.x + v[1].*m * b.y + v[2].*m * b.z; }; what = kind; UV = L(&V::uv); UV2 = L(&V::uv2); v_data = L(&V::data); v_dim = L(&V::dim); vec3 n = normalize(L(&V::n)), t = normalize(L(&V::t)), bi = normalize(L(&V::b)), w = L(&V::w);

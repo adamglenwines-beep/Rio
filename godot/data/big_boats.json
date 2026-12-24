@@ -286,14 +286,14 @@
 		},
 		"sail": {
 			"dye": [
-				0.52,
-				0.28,
-				0.175
+				0.48,
+				0.245,
+				0.16
 			],
 			"faded": [
-				0.74,
-				0.53,
-				0.385
+				0.66,
+				0.43,
+				0.3
 			],
 			"drop": 1.5,
 			"bend": 0.32,
@@ -774,16 +774,16 @@
 			260,
 			420
 		],
-		"through": 0.35,
+		"through": 0.42,
 		"rope": [
 			0.6,
 			0.52,
 			0.38
 		],
 		"yard": [
-			0.62,
-			0.47,
-			0.32
+			0.6,
+			0.51,
+			0.4
 		]
 	},
 	"about_states": "T1: how the sail stands, as the numbers of shaders/big_rig.gdshader (all 0 to 1 unless said): open = how far it is set (0 rolled up along the yard); side = which side it lies on (1 port, -1 starboard); full = how full of wind; flutter = how much its free edge shakes; yard = how high the yard hangs (0 = let down by `drop`); sheet = how far the sheet is let out; jib = how far the jib is set. T1 knows two states, berth and sea. T2 goes from one to the other.",

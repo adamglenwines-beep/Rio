@@ -257,7 +257,7 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	var f4 := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {FAR[0]: idx[1], FAR[1]: idx[2]},
 		(f4 << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (f4 << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (f4 << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT))
-	m.custom_aabb = AABB(Vector3(-long * 0.42, 0.0, peak.z - long * 0.22), Vector3(long * 0.84, peak.y + long * 0.05, tack.z - peak.z + long * 0.25))
+	m.custom_aabb = AABB(Vector3(-long * 0.42, -0.5, peak.z - long * 0.22), Vector3(long * 0.84, peak.y + long * 0.05 + 0.5, tack.z - peak.z + long * 0.25))
 	m.set_meta("count", count)
 	m.set_meta("lighter", [idx[0].size() / 3, idx[1].size() / 3, idx[2].size() / 3])
 	return m
