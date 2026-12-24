@@ -177,13 +177,13 @@ static func stand(boat: Node3D, state: String) -> void:
 	set_sail(boat, numbers().states[state])
 
 
-## The sail's numbers, as in big_boats.json `states`: open, side, full, flutter, yard, sheet, jib.
+## The sail's numbers, as in big_boats.json `states`: open, side, full, flutter, yard, sheet, jib (and `own`, 0 to 1: its own beat).
 static func set_sail(boat: Node3D, w: Dictionary) -> void:
 	var rig := rig_of(boat)
 	if rig == null:
 		return
 	rig.set_instance_shader_parameter("sail", Vector4(w.open, w.side, w.full, w.flutter))
-	rig.set_instance_shader_parameter("trim", Vector4(w.yard, w.sheet, w.jib, float(w.get("own", 0.0))))
+	rig.set_instance_shader_parameter("trim", Vector4(w.yard, w.sheet, w.jib, float(w.get("own", (boat.get_instance_id() >> 3) % 97 / 97.0))))   # the last: so that no two sails shake together
 
 
 ## T2: the seconds the sails flutter by; stands still while the game is paused.

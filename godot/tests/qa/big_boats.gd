@@ -146,8 +146,9 @@ func _pictures(out: String) -> void:
 					continue
 				var at := Vector3(b.position.x, long * float(v[4]), b.position.z) + (Vector3(-5, 0, -9) if name == "family" else Vector3.ZERO)
 				QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]), 45.0)
-				await QA.snap(m, "%s/%s%s.png" % [out, n, "" if new else "-old"], 6)
-				print("QA view %s %s: %s" % [n, "new" if new else "old", _count()])
+				var t0 := Time.get_ticks_msec()
+				await QA.snap(m, "%s/%s%s.png" % [out, n, "" if new else "-old"], 4)
+				print("QA view %s %s: %s (%.0f s)" % [n, "new" if new else "old", _count(), (Time.get_ticks_msec() - t0) / 1000.0])
 	_clear()
 
 

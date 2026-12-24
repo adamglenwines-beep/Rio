@@ -2779,6 +2779,8 @@ func _stone_switched(what: String) -> void:
 		field.refresh()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
+		field.services_changed()                               # and the one on the stocks at the boatyard
+		field.refresh()
 	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0

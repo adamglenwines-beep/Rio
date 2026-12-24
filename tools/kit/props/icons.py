@@ -394,7 +394,7 @@ def big_boat(name, state, beached=False, az=70, el=16):
 def b_tartana():
     big_boat("tartana", "sea", az=70, el=16)
     cut_below(-0.42)
-    water_tile(-4.0, 4.0, -9.0, 6.5, 0.0, 0.36)
+    water_tile(-3.0, 3.0, -8.4, 5.8, 0.0, 0.36)
 
 
 def b_leudo():
