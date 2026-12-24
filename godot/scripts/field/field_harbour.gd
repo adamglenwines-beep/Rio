@@ -1593,6 +1593,8 @@ func _draw_moored(delta: float) -> void:
 		if moorings().refresh():
 			_draw_boats()
 			_moored_sig = str(list) + str(docks) + str(boat_load.get("cargo", {})) + str(Routes.list.size()) + str(moorings().version)
+		if trees != null:                                          # U2: no tree grows where a boat is drawn up
+			trees.boats_moved()
 	if moored_node == null:
 		moored_node = Node3D.new()
 		moored_node.name = "MooredBoats"
