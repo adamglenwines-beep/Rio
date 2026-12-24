@@ -24,7 +24,7 @@ static vec3 ALBEDO, BACKLIGHT, NORMAL_MAP; static float ALPHA, ROUGHNESS, SPECUL
 static void put(string n, const float *v) {
 //SETS
 }
-struct V { vec4 p; vec3 w, n, t, b; vec2 uv, uv2; vec4 data; float dim; };
+struct V { vec4 p; vec3 w, n, t, b; vec2 uv, uv2; vec4 data; float dim; vec2 rope; };
 int main(int c, char **a) {
 	string dir = a[1], id = a[2]; int W = atoi(a[3]) * 2, H = atoi(a[4]) * 2; vector<float> q; for (int i = 6; i < c; i++) q.push_back(atof(a[i]));
 	while (q.size() < 11) q.push_back(0); if (q.size() < 12) q.push_back(5.f); if (q.size() < 13) q.push_back(0);
@@ -55,12 +55,12 @@ int main(int c, char **a) {
 	std::ifstream f(dir + "/" + id + ".rig", std::ios::binary); int n; f.read((char *)&n, 4); vector<vec3> vv(n), nn(n); vector<vec2> u(n), u2(n); vector<vec4> c0(n), c1(n), c2(n);
 	f.read((char *)vv.data(), n * 12); f.read((char *)nn.data(), n * 12); f.read((char *)u.data(), n * 8); f.read((char *)u2.data(), n * 8); f.read((char *)c0.data(), n * 16); f.read((char *)c1.data(), n * 16); f.read((char *)c2.data(), n * 16);
 	vector<int> ix; for (int k = 0; k <= int(q[12]); k++) { int m; f.read((char *)&m, 4); ix.resize(m); f.read((char *)ix.data(), m * 4); }
-	vector<V> o(n); vector<int> wh(n); for (int i = 0; i < n; i++) { VERTEX = vv[i]; NORMAL = nn[i]; UV = u[i]; UV2 = u2[i]; CUSTOM0 = c0[i]; CUSTOM1 = c1[i]; CUSTOM2 = c2[i]; vertex(); o[i] = {VP * vec4(VERTEX, 1), VERTEX, NORMAL, TANGENT, BINORMAL, UV, UV2, v_data, v_dim}; wh[i] = what; }
+	vector<V> o(n); vector<int> wh(n); for (int i = 0; i < n; i++) { VERTEX = vv[i]; NORMAL = nn[i]; UV = u[i]; UV2 = u2[i]; CUSTOM0 = c0[i]; CUSTOM1 = c1[i]; CUSTOM2 = c2[i]; vertex(); o[i] = {VP * vec4(VERTEX, 1), VERTEX, NORMAL, TANGENT, BINORMAL, UV, UV2, v_data, v_dim, v_rope}; wh[i] = what; }
 	if (const char *e = getenv("EXPORT")) {                          // the rig as it stands, for Blender (icon_boat.py): each corner's place, u, v, what, trim, sail data, how strong
 		FILE *g = fopen(e, "wb"); for (int i : ix) { float r[12] = {o[i].w.x, o[i].w.y, o[i].w.z, o[i].uv.x, o[i].uv.y, float(wh[i]), o[i].uv2.x, o[i].data.x, o[i].data.y, o[i].data.z, o[i].data.w, o[i].dim}; fwrite(r, 4, 12, g); } fclose(g); }
 	int back = 0, front = 0;
 	for (int pass = 0; pass < 2; pass++) for (size_t i = 0; i < ix.size(); i += 3) { if ((wh[ix[i]] == 1) != (pass == 1)) continue; V v[3] = {o[ix[i]], o[ix[i + 1]], o[ix[i + 2]]}; int kind = wh[ix[i]];
-		tri(v, [&](const V *v, vec3 b, bool cw) { auto L = [&](auto m) { return v[0].*m * b.x + v[1].*m * b.y + v[2].*m * b.z; }; what = kind; UV = L(&V::uv); UV2 = L(&V::uv2); v_data = L(&V::data); v_dim = L(&V::dim); vec3 n = normalize(L(&V::n)), t = normalize(L(&V::t)), bi = normalize(L(&V::b)), w = L(&V::w);
+		tri(v, [&](const V *v, vec3 b, bool cw) { auto L = [&](auto m) { return v[0].*m * b.x + v[1].*m * b.y + v[2].*m * b.z; }; what = kind; UV = L(&V::uv); UV2 = L(&V::uv2); v_data = L(&V::data); v_dim = L(&V::dim); v_rope = L(&V::rope); vec3 n = normalize(L(&V::n)), t = normalize(L(&V::t)), bi = normalize(L(&V::b)), w = L(&V::w);
 			ALPHA = 1; BACKLIGHT = vec3(0); fragment(); vec3 m = NORMAL_MAP * 2.f - 1.f; float s = cw ? 1.f : -1.f; if (dot(n * s, eye - w) < -.35f * length(eye - w)) back++; else front++;
 			vec3 N = normalize(t * m.x + bi * m.y * 1.f + n * max(m.z, .1f)) * s; return vec4(lit(N, ALBEDO, BACKLIGHT), ALPHA); }, pass == 1); }
 	if (back > front / 8) fprintf(stderr, "%s: %d dots of %d show the wrong side: triangles wound the wrong way\n", id.c_str(), back, back + front);

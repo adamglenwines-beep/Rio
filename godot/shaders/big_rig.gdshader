@@ -55,9 +55,10 @@ uniform float jib_belly;
 uniform float shade_off = 0.3;                              // metres
 
 varying flat int what;
-varying vec4 v_data;                                        // rope: (which edge, length so far, how thick, how plain); sail: (s, t, how far set, ties)
+varying vec4 v_data;                                        // rope: (-, length so far, how thick, how plain); sail: (s, t, how far set, ties)
 varying vec3 v_uv2;
 varying float v_dim;
+varying vec2 v_rope;                                        // a rope's half width, and how far off its middle this is, in dots of the screen
 
 float ease(float x) { return x * x * (3.0 - 2.0 * x); }
 
@@ -172,6 +173,7 @@ vec3 place(vec4 p, vec3 h, vec3 along, vec3 down, vec3 side) {
 void vertex() {
 	what = int(UV2.y + 0.5);
 	v_dim = 1.0;
+	v_rope = vec2(0.0);
 	vec3 h, along, down, side;
 	yard_frame(h, along, down, side);
 	vec3 eye = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
@@ -210,6 +212,9 @@ void vertex() {
 		float far = flat_eye ? 0.0 : distance(eye, mid) * dot_ * 0.6;   // a thin end is no thinner than a dot either
 		vec2 way = NORMAL.yz;
 		VERTEX = mid + down * off.x + side * off.y + (down * way.x + side * way.y) * max(0.0, far - CUSTOM0.w);
+		if (flat_eye && UV2.x > 0.5) {                           // the lashings round the two spars throw no shadow: in grazing light it stood on the canvas as a row of teeth
+			VERTEX = mid;
+		}
 		TANGENT = abs(NORMAL.x) > 0.5 ? down : along;            // (its two sawn ends look along it)
 		NORMAL = normalize(along * NORMAL.x + down * NORMAL.y + side * NORMAL.z);
 		BINORMAL = cross(NORMAL, TANGENT);
@@ -234,11 +239,14 @@ void vertex() {
 		if (v_dim < 0.01) {
 			wide = 0.0;
 		}
-		VERTEX = mid + across * wide * 0.5 * UV.x;
+		float dots = wide / max(far * dot_, 0.00001);           // the strip is a dot wider on both sides than the rope: its edge fades out there (fragment), so that
+		float soft = flat_eye || wide == 0.0 ? 0.0 : 2.0;        // a rope a dot wide does not break up into beads at every step of a slanting line, which the sharpened picture (FSR) made plain
+		VERTEX = mid + across * wide * 0.5 * (1.0 + soft / max(dots, 0.00001)) * UV.x;
 		NORMAL = normalize(cross(across, way) + across * UV.x * 0.8);
 		TANGENT = way;
 		BINORMAL = across;
-		v_data = vec4(UV.x, u * len, thick, 1.0 - smoothstep(rope_plain.x, rope_plain.y, thick / max(least_, 0.00001) * least));
+		v_rope = vec2(dots * 0.5, UV.x * (dots + soft) * 0.5) * (flat_eye ? 1000.0 : 1.0);
+		v_data = vec4(0.0, u * len, thick, 1.0 - smoothstep(rope_plain.x, rope_plain.y, thick / max(least_, 0.00001) * least));
 	} else {
 		TANGENT = normalize(cross(NORMAL, vec3(0.3, 0.9, 0.2)));
 		BINORMAL = cross(NORMAL, TANGENT);
@@ -268,9 +276,9 @@ void fragment() {
 		ALBEDO = set;
 		BACKLIGHT = set * through * v_data.z;
 	} else if (what == 1) {
-		vec2 q = vec2(v_data.y * 0.5, mix(bands.z + 0.004, 0.996, v_data.x * 0.5 + 0.5));
+		vec2 q = vec2(v_data.y * 0.5, mix(bands.z + 0.004, 0.996, clamp(v_rope.y / max(v_rope.x, 0.001), -1.0, 1.0) * 0.5 + 0.5));
 		ALBEDO = rope_colour * mix(texture(colour, q).rgb, ROPE_MEAN, v_data.w) * 1.6;   // a rope a dot or two wide has one plain colour: its twist would make a dotted line of it
-		ALPHA = clamp(v_dim, 0.0, 1.0);
+		ALPHA = clamp(v_dim, 0.0, 1.0) * clamp(min(v_rope.x + 0.5 - abs(v_rope.y), v_rope.x * 2.0), 0.0, 1.0);
 	} else {
 		vec4 c = texture(colour, UV);
 		n = texture(bumps, UV).rgb;
