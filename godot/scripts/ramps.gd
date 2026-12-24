@@ -91,10 +91,14 @@ static func find(tops: Array, low: float, W: Dictionary) -> Dictionary:
 				return two[1]
 			if not two.is_empty():
 				return two[0]
+	for T in tops:                                              # and straight out where only one side of it has room to walk by
+		var r := _fit(T, 2, float(wides[-1]), (float(T[2]) - low) / float(cfg.easy), low, W)
+		if r.has("o"):
+			return r
 	var best := {}                                             # else as long as fits, whichever way is the gentlest
 	for T in tops:
 		var rise := float(T[2]) - low
-		for turn: int in [0, 1, -1]:
+		for turn: int in [0, 1, -1, 2]:
 			for c: float in wides:
 				var long := rise / float(cfg.easy) - float(cfg.shorter)
 				while long > rise / float(cfg.steep) - 0.001:
@@ -125,7 +129,7 @@ static func _why(tops: Array, low: float, W: Dictionary) -> String:
 	for T in tops:
 		var long := (float(T[2]) - low) / float(cfg.steep)
 		need = minf(need, long)
-		for turn: int in [0, 1, -1]:
+		for turn: int in [0, 1, -1, 2]:
 			var r := _fit(T, turn, c, long, low, W)
 			if str(r.get("bad", "")) != "room" and thing == "":
 				thing = str(w.no_shut) % str(r.shuts) if r.has("shuts") else str(w.no_thing) % str(w.get(str(r.bad), w.building))
@@ -137,18 +141,18 @@ static func _why(tops: Array, low: float, W: Dictionary) -> String:
 			long -= 0.5
 			if str(_fit(tops[0], turn, c, long, low, W).get("bad", "")) != "room":
 				fits = maxf(fits, long)
-	return str(w.no_long) % [need, maxf(0.0, fits)]
+	return str(w.no_long) % [need, fits] if fits > 1.0 else str(w.no)
 
 
-## One try: the head at T, straight out (turn 0) or to one side (1, -1), so wide between its kerbs, so long: the ramp, or {"bad": why not}.
+## One try: the head at T, straight out (turn 0; 2 = with room to walk by on one side of it only) or to one side (1, -1), so wide between its kerbs, so long: the ramp, or {"bad": why not}.
 static func _fit(T: Array, turn: int, clear: float, long: float, low: float, W: Dictionary) -> Dictionary:
 	var top: Vector2 = T[0]
 	var into: Vector2 = T[1]
 	var poly: PackedVector2Array = W.poly
 	var kerb := float(cfg.kerb)
 	var step := 0.5
-	var r := {"turn": turn, "top": top, "in": into, "y": float(T[2]), "low": low, "clear": clear, "long": long, "grade": (float(T[2]) - low) / long, "step": step, "head": T[3] if T.size() > 3 else []}
-	if turn == 0:
+	var r := {"turn": 0 if turn == 2 else turn, "top": top, "in": into, "y": float(T[2]), "low": low, "clear": clear, "long": long, "grade": (float(T[2]) - low) / long, "step": step, "head": T[3] if T.size() > 3 else []}
+	if turn == 0 or turn == 2:
 		var w := clear + 2.0 * kerb
 		r.merge({"wide": w, "e": into, "f": into.orthogonal(), "o": top + into.orthogonal() * w * 0.5, "s0": 0.0, "s1": 0.0, "s2": long, "both": true})
 		var back := PackedFloat32Array()
@@ -170,8 +174,8 @@ static func _fit(T: Array, turn: int, clear: float, long: float, low: float, W: 
 			for q: Vector2 in B:
 				c = maxf(c, q.y - t * q.x)
 			var gap := 0.0
-			for q: Vector2 in B:
-				gap = maxf(gap, c + t * q.x - q.y)
+			for q: Vector2 in B:                                      # (the landing may be deeper than the ramp is wide)
+				gap = maxf(gap, c + t * q.x - q.y - (float(cfg.fill_head) if q.x < w * 0.5 + 0.1 else 0.0))
 			if gap + absf(t) * 0.3 < least:
 				least = gap + absf(t) * 0.3
 				at_t = t
@@ -184,12 +188,16 @@ static func _fit(T: Array, turn: int, clear: float, long: float, low: float, W: 
 		var back := PackedFloat32Array()
 		for i in ceili((w + long) / step) + 1:
 			var a := _line(r, minf(r.s0 + i * step, r.s2)) - f * (w - 0.05)
-			var d := _hit(a, -f, float(cfg.fill) + 1.0, poly)
+			var d := _hit(a, -f, float(cfg.fill) + float(cfg.fill_head) + 1.0, poly)
 			if d == INF:
 				return {"bad": "room"}
 			back.append(w - 0.05 + d)
 		r["back"] = back
-	var bad := _shut_out(r, W)
+	var bad := {}
+	for one: float in ([0.0] if turn != 2 else [1.0, -1.0]):
+		bad = _shut_out(r, W, one)
+		if bad.is_empty():
+			break
 	if not bad.is_empty():
 		return bad
 	var a := 0.0
@@ -209,7 +217,7 @@ static func _back(top: Vector2, into: Vector2, run: Vector2, long: float, before
 		var p := top + run * u + into * 1.0
 		if not Geometry2D.is_point_in_polygon(p, poly):
 			return PackedVector2Array()
-		var d := _hit(p, -into, 1.0 + float(cfg.fill) + 1.0, poly)
+		var d := _hit(p, -into, 1.0 + float(cfg.fill) + float(cfg.fill_head) + 1.0, poly)
 		if d == INF:
 			return PackedVector2Array()
 		out.append(Vector2(u, 1.0 - d))
@@ -226,10 +234,12 @@ static func _hit(p: Vector2, way: Vector2, far: float, poly: PackedVector2Array)
 	return best
 
 
-## Does it stay on the paving, clear of everything that stands there? {} = it does.
-static func _shut_out(r: Dictionary, W: Dictionary) -> Dictionary:
+## Does it stay on the paving, clear of everything that stands there? {} = it does. one = with both sides open: 1 or -1 = there is room to
+## walk by on that side only, and the other keeps off whatever ends the paving by a hand's breadth.
+static func _shut_out(r: Dictionary, W: Dictionary, one := 0.0) -> Dictionary:
 	var poly: PackedVector2Array = W.poly
-	var beside := float(cfg.beside)
+	var beside := float(cfg.beside) if one >= 0.0 else 0.1
+	var behind := float(cfg.beside) if one <= 0.0 else 0.1
 	var end := float(r.s2) + float(cfg.foot)
 	var f: Vector2 = r.f
 	var ends := []                                              # the places that must be paving: all along its open side, and before its foot
@@ -238,7 +248,7 @@ static func _shut_out(r: Dictionary, W: Dictionary) -> Dictionary:
 		var p := _line(r, minf(s, end))
 		ends.append(p + f * beside)
 		if r.both:
-			ends.append(p - f * (float(r.wide) + beside))
+			ends.append(p - f * (float(r.wide) + behind))
 		s += 0.5
 	for d: float in [0.0, 0.5, 1.0]:
 		ends.append(_line(r, end) - f * d * (float(r.wide) - 0.15))
@@ -253,7 +263,7 @@ static func _shut_out(r: Dictionary, W: Dictionary) -> Dictionary:
 	var far := (float(r.s2) - float(r.s0)) * 0.5 + 6.0
 	var free := body
 	if not (W.get("walls", []) as Array).is_empty():           # houses and buildings leave the way beside it free too
-		free = shape(r, 0.3, 0.0, beside)
+		free = shape(r, 0.3, 0.0, beside) if one == 0.0 else shape(r, 0.0, 0.0, 0.1)
 	for k in ["solid", "walls"]:
 		for b: Array in W.get(k, []):
 			var q: PackedVector2Array = b[0]
@@ -317,7 +327,7 @@ static func y_at(r: Dictionary, p: Vector2, more := 0.0) -> float:
 	var d := p - (r.o as Vector2)
 	var s := d.dot(r.e)
 	var b := -d.dot(r.f)
-	if s < float(r.s0) - more or s > float(r.s2) or b < -more or b > back_at(r, s) + (float(cfg.look.lap) if s < float(r.s1) else 0.0) + more:
+	if s < float(r.s0) - more or s > float(r.s2) + 0.01 or b < -more or b > back_at(r, s) + (float(cfg.look.lap) if s < float(r.s1) else 0.0) + more:
 		return -INF
 	return height(r, s)
 

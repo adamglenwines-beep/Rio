@@ -48,30 +48,30 @@ func of_quay(s: Dictionary, w: Dictionary, out: Array, touch: Dictionary, solid:
 		var top: Vector2 = w.head
 		tops.append([top, w["in"], float(w.head_y) + 0.05])
 		from[top] = [top - (w["in"] as Vector2) * 1.2, float(w.head_y)]
-	else:
-		for k in touch:
-			var at_: Array = touch[k].at
-			if not at_.any(func(c): return (c[0] as Vector2).is_equal_approx(w.top)):
+	var head: Vector2 = w.get("head", w.top)
+	for k in touch:
+		var at_: Array = touch[k].at
+		if not at_.any(func(c): return (c[0] as Vector2).distance_to(head) < (0.01 if str(w.kind) == "steps" else 1.0) and str(k)[0] == ("p" if str(w.kind) == "stairs" else str(k)[0])):
+			continue
+		var near := at_.filter(func(c): return (c[0] as Vector2).distance_to(head) <= float(Ramps.cfg.slide))
+		near.sort_custom(func(a, b): return (a[0] as Vector2).distance_squared_to(head) < (b[0] as Vector2).distance_squared_to(head))
+		var half := (float(Ramps.cfg.clear[-1]) + float(Ramps.cfg.kerb)) * 0.5
+		for c in near:
+			if tops.any(func(t): return (t[0] as Vector2).distance_to(c[0]) < float(Ramps.cfg.slide_step) * 0.95):
 				continue
-			var near := at_.filter(func(c): return (c[0] as Vector2).distance_to(w.top) <= float(Ramps.cfg.slide))
-			near.sort_custom(func(a, b): return (a[0] as Vector2).distance_squared_to(w.top) < (b[0] as Vector2).distance_squared_to(w.top))
-			var half := (float(Ramps.cfg.clear[-1]) + float(Ramps.cfg.kerb)) * 0.5
-			for c in near:
-				if tops.any(func(t): return (t[0] as Vector2).distance_to(c[0]) < float(Ramps.cfg.slide_step) * 0.95):
-					continue
-				var way := Vector2.ZERO                                # square to the edge as it runs there, its raggedness left out
-				for o in at_:
-					if (o[0] as Vector2).distance_to(c[0]) < half + 0.6:
-						way += o[1]
-				if way.length() < 0.1:
-					continue
-				way = -way.normalized()
-				var side := way.orthogonal() * half
-				if not [side, -side].all(func(e): return at_.any(func(o): return (o[0] as Vector2).distance_to((c[0] as Vector2) + e) < 0.6 + float(Quay.cfg.walk.ragged))):
-					continue                                               # (all of its head against the lane or piazza it comes from)
-				tops.append([c[0], way, float(c[2]) + 0.05])
-				from[c[0]] = [c[3], float(c[2])]
-			break
+			var way := Vector2.ZERO                                # square to the edge as it runs there, its raggedness left out
+			for o in at_:
+				if (o[0] as Vector2).distance_to(c[0]) < half + 0.6:
+					way += o[1]
+			if way.length() < 0.1:
+				continue
+			way = -way.normalized()
+			var side := way.orthogonal() * half
+			if not [side, -side].all(func(e): return at_.any(func(o): return (o[0] as Vector2).distance_to((c[0] as Vector2) + e) < 0.6 + float(Quay.cfg.walk.ragged))):
+				continue                                               # (all of its head against the lane or piazza it comes from)
+			tops.append([c[0], way, float(c[2]) + 0.05])
+			from[c[0]] = [c[3], float(c[2])]
+		break
 	var r := Ramps.find(tops, float(s.y_deck) - 0.03, world(s, w, out, solid))
 	if not r.has("o"):
 		return r
@@ -536,9 +536,9 @@ func click() -> void:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
 		f.refresh(false)
-	f.note = t
 	if f.game_ui:
 		f.game_ui.toast(t)
+	_shown = "?"                                               # (the strip goes on saying what is under the pointer)
 	f._draw_preview()
 	f._status()
 

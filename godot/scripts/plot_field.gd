@@ -410,6 +410,8 @@ func _hh_lanes() -> Array:
 			lanes.append({"pts": pts, "ys": ys, "closed": false, "cart": false})
 			if J[at].has("was"):                                    # R1
 				lanes[-1]["ramp"] = _all_ramp(pts.size())
+			elif int(J[at].steps) > 0:
+				lanes[-1]["steps"] = true
 		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
 			for q in quays().standing():
 				for w in quays().ways(q):
@@ -417,6 +419,8 @@ func _hh_lanes() -> Array:
 					if str(w.kind) == "slope":                         # R1: ... and it is entered at its head or its foot only
 						lanes[-1]["ramp"] = _all_ramp((w.pts as Array).size())
 						lanes[-1]["only_ends"] = true
+					elif str(w.kind) in ["steps", "stairs"]:
+						lanes[-1]["steps"] = true
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 	return lanes
 

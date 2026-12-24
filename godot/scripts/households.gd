@@ -420,8 +420,11 @@ static func _copied(nb: Array) -> Array:
 func _join_lanes(lanes: Array) -> void:
 	var lane_of := PackedInt32Array()
 	var ends := {}                                             # R1: the head and the foot of each ramp the player made
+	var steps := {}                                            # R1: the lanes that are a flight of steps
 	_inner = PackedInt32Array()
 	for li in lanes.size():
+		if lanes[li].has("steps"):
+			steps[li] = true
 		var L: Dictionary = lanes[li]
 		var pts: Array = Array(L.pts)
 		var ys: Array = Array(L.get("ys", []))
@@ -468,7 +471,10 @@ func _join_lanes(lanes: Array) -> void:
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
 						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > 0.35):
 							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
-						_link(i, j, -1.0)
+						var g := -1.0
+						if not steps.is_empty() and (steps.has(lane_of[i]) or steps.has(lane_of[j])) and absf(_y[i] - _y[j]) > 0.3:
+							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))   # R1: beside a flight of steps down to a quay: carts went from the lane at its head to its foot
+						_link(i, j, g)
 
 
 static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
