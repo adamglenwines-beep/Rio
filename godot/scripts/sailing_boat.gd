@@ -22,6 +22,7 @@ var play: RefCounted                   # what he is doing (CrewPlay)
 var leg := []                          # the leg it is on, and when on it the sail may go up and must be in (plot_field keeps them here)
 var marks := Vector2.ZERO
 var leaned := 0.0
+var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
 var _who := 0
 var _run := 0.0                        # metres of rope that have gone through his hands
@@ -64,7 +65,7 @@ func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, ey
 			rule.away()
 		return deg_to_rad(-rule.lean)
 	var first := not rule.seen
-	W["sits"] = CrewPlay.can_sit(rule.kind) if CrewPlay.data.size() > 0 else rule.kind == "tartana"
+	W["sits"] = crewed and CrewPlay.data.size() > 0 and CrewPlay.can_sit(rule.kind)
 	rule.go(Vector2(t.origin.x, t.origin.z), t.basis.get_euler().y, W, game, real, fast, clock)
 	_crew(real, first, t.origin.distance_to(eye))
 	_show(t.origin.distance_to(eye))
@@ -81,7 +82,12 @@ func _crew(real: float, first: bool, far: float) -> void:
 	var seen := float(Sailing.cfg().crew.seen)
 	if far > seen + 20.0 and not all:
 		return                                                  # (not drawn from so far: Godot leaves them out)
+	if not crewed:
+		return
 	if helmsman == null:
+		crewed = CrewPlay.crew().boats.has(rule.kind)
+		if not crewed:
+			return
 		_board(seen)
 	if not helmsman.visible:
 		helmsman.visible = true

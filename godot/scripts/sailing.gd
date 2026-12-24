@@ -97,13 +97,13 @@ static func stand(W: Dictionary, fast := 1.0) -> Dictionary:
 			out.task = "haul"
 		elif until < long + begin and until > long * float(C.down.open[0]) + begin * 0.5:
 			out.task = "gather"
-		elif kind_sits(W) and since > long + float(C.crew.sit_after) * fast and until > long + 5.0 * fast:
+		elif may_sit(W) and since > long + float(C.crew.sit_after) * fast and until > long + 5.0 * fast:
 			out.task = "sit"
 	return out
 
 
 ## May the second man sit down when he has nothing to do? (Not at the fishing ground: T3 has work for him there.)
-static func kind_sits(W: Dictionary) -> bool:
+static func may_sit(W: Dictionary) -> bool:
 	return bool(W.get("sits", false)) and not bool(W.get("lying", false))
 
 
@@ -179,7 +179,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	want = maxf(want, 0.45 * (1.0 - smoothstep(0.7, 1.0, open))) * smoothstep(0.02, 0.3, open)
 	flutter = want if at_once else move_toward(flutter, want, real / 0.8)
 	# the boat answers
-	want = 0.0 if tied else float(C.lean[kind]) * full * side * pow(absf(across), 0.7) * gust * smoothstep(0.3, 1.0, open)
+	want = 0.0 if tied else float(C.lean.get(kind, C.lean.tartana)) * full * side * pow(absf(across), 0.7) * gust * smoothstep(0.3, 1.0, open)
 	if at_once:
 		lean = want
 	else:

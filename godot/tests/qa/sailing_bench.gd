@@ -2,7 +2,7 @@ extends SceneTree
 ## T2: a tartana or leudo sails a short trip on a plain sea, without the game (seconds instead of minutes): off a berth astern, the sail goes up,
 ## a turn through the wind, a turn before the wind, and in to a berth again. The same scripts/sailing.gd and sailing_boat.gd as in the game.
 ##   godot --path godot --rendering-method forward_plus ... --resolution 480x300 -s res://tests/qa/sailing_bench.gd -- --out=DIR --boat=leudo
-##       [--fps=4] [--from=0] [--to=80] [--view=close|quarter|deck|above|150m[,more]] [--fast=4] [--say]
+##       [--fps=4] [--from=0] [--to=80] [--view=close|lee|quarter|stern|deck|deck2|hands|helm|above|150m[,more]] [--fast=4] [--say]
 ## Every picture is DIR/<boat>-<view>-<number>.jpg; --say prints the numbers as well. Without a window (--headless) only --say.
 
 const V := 3.2                          # metres a second
@@ -121,6 +121,12 @@ func _go() -> void:
 						"lee": yaw = -62.0
 						"deck": yaw = 140.0; pitch = -24.0; dist = 9.5; at.y = 1.6
 						"deck2": yaw = -140.0; pitch = -20.0; dist = 9.5; at.y = 1.6
+						"hands", "helm":                              # close to the one man or the other
+							var p2: Vector3 = tf * ((s.hand if v == "hands" else s.helmsman).position + Vector3(0, 1.1, 0)) if s.hand != null else at
+							at = p2
+							yaw = 120.0 if v == "hands" else 60.0
+							pitch = -16.0
+							dist = 4.2
 						"stern": yaw = 180.0; pitch = -10.0; dist = long * 1.4
 						"above": yaw = 120.0; pitch = -45.0; dist = 45.0
 						"150m": yaw = 120.0; pitch = -40.0; dist = 150.0
