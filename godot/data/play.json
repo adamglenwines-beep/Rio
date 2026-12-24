@@ -667,28 +667,12 @@
   }
  },
  "building": {
-  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: kit=true draws the site with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props); false gives the plain boxes back.",
+  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: the site is drawn with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props).",
   "on": true,
   "seconds": 40.0,
   "footing": 0.2,
   "walls": 0.78,
-  "floor_height": 3.0,
-  "wall": [
-   0.7,
-   0.64,
-   0.56
-  ],
-  "footing_colour": [
-   0.58,
-   0.56,
-   0.52
-  ],
-  "pole": [
-   0.52,
-   0.38,
-   0.24
-  ],
-  "kit": true
+  "floor_height": 3.0
  },
  "home_cost": {
   "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed. on=false: homes cost nothing.",

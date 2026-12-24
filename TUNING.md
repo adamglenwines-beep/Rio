@@ -82,9 +82,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Piazza size counts | piazza size in town levels | v1.121 |
 | Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
 | Production records | the records behind the Production screen | v1.101 |
-| Trade colours | house colours by trade | v1.123 |
-| Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
-| Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Cargo on deck | goods drawn on boats | v1.98 |
@@ -171,7 +168,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | Each trade's shades | `trades.json` | `colours.<trade>.shades` | 5 each |
 | How much each house is nudged from its shade | `trades.json` | `colours.vary` | hue 0.012; strength 0.85 to 1.08; brightness 0.9 to 1.04 |
 | Distance within which neighbours of a trade must differ | `trades.json` | `colours.neighbour_m` | 14 m |
-| Bare stone houses show the trade on their shutters | `trades.json` | `colours.bare_shutters` | true |
 | Share of plain homes in a soft colour | `trades.json` | `colours.home.soft_share` | 0.15 |
 
 ## L3 · Natural terraces (v1.122)
@@ -294,7 +290,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| The look on at start | `households.json` | `shows.wealth_on` | true |
 | Where each band starts (share of needs met) | `households.json` | `bands` | poor 0, getting by 0.3, prosperous 0.8 |
 | Which kit look each band gets | `households.json` | `shows.look` | poor, middle, rich |
 | Plaster wear by look (lowest, highest) | `kit.json` | `rules.house.wear` | poor 0.6–0.9, middle 0.25–0.5, rich 0.08–0.22 |
@@ -334,7 +329,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Looks on at start | `stone.json` | `looks.on` | true |
 | How fully a house's dressed stone takes the stone's colour | `stone.json` | `looks.trim_mix` | 0.85 |
 | The same for the rubble base under a house | `stone.json` | `looks.base_mix` | 0.75 |
 | The same for placed buildings' stone parts | `stone.json` | `looks.building_mix` | 0.7 |

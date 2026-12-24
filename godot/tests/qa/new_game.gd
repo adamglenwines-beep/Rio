@@ -21,7 +21,7 @@ const KEPT := {
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
-	"what the command line says": ["plot_field _flags", "trades soft_on"],
+	"what the command line says": ["plot_field _flags"],
 }
 
 var src := {}

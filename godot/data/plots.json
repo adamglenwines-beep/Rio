@@ -164,16 +164,12 @@
   "wall_min": 0.9,
   "wall_thick": 0.36,
   "base": {
-   "about": "The stone base under a house on a slope (v1.24). batter: how far the foot leans out per metre of height (batter_lane on a wall facing a lane, so the lane stays clear), up to batter_max. A stone band band_h high, standing band_out proud, runs along the top wherever more than band_from of base shows. On a lane: a cellar door door_w by door_h where at least door_from of base shows; where between vent_from and door_from shows, a barred vent every few metres with chance vent_chance. v1.168: a base facing away from every lane (the valley side of a house on a steep hillside) gets a small barred vent every back_vent_every metres, back_vent_below under the floor line, where more than back_vent_from of it shows, so a tall blank wall reads as a store below the house.",
+   "about": "The stone base under a house on a slope (v1.24). batter: how far the foot leans out per metre of height (batter_lane on a wall facing a lane, so the lane stays clear), up to batter_max. A stone band runs along the top wherever more than band_from of base shows. On a lane: a cellar door where at least door_from of base shows; where between vent_from and door_from shows, a barred vent every few metres with chance vent_chance. v1.168: a base facing away from every lane (the valley side of a house on a steep hillside) gets a small barred vent every back_vent_every metres, back_vent_below under the floor line, where more than back_vent_from of it shows, so a tall blank wall reads as a store below the house.",
    "batter": 0.09,
    "batter_lane": 0.04,
    "batter_max": 0.32,
    "band_from": 0.25,
-   "band_h": 0.16,
-   "band_out": 0.09,
    "door_from": 1.75,
-   "door_w": 1.0,
-   "door_h": 1.7,
    "vent_from": 0.95,
    "vent_chance": 0.5,
    "back_vent_from": 2.2,
@@ -194,8 +190,7 @@
    "landing": 3
   },
   "upper_door": {
-   "about": "A door on an upper floor (v1.43). A wall on a second lane with no door at floor level gets a door on an upper floor where the lane is no more than `above` over that floor or `below` under it (doorsteps then climb to it). Off with the Hillside stone switch.",
-   "on": true,
+   "about": "A door on an upper floor (v1.43). A wall on a second lane with no door at floor level gets a door on an upper floor where the lane is no more than `above` over that floor or `below` under it (doorsteps then climb to it).",
    "above": 0.45,
    "below": 1.3
   },

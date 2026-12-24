@@ -661,7 +661,7 @@ func run() -> void:
 						game.field.add_child(pmi)
 				for fr in 30:
 					await game.get_tree().process_frame
-				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); stonework %s, wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, "new" if StoneWall.on else "old", StoneWall.style_name(), StoneWall.last_count])
+				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, StoneWall.style_name(), StoneWall.last_count])
 				for v in pviews:
 					game.cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
 					for fr in 14:
@@ -689,21 +689,6 @@ func run() -> void:
 						await game.get_tree().process_frame
 					if pdir != "":
 						game.get_viewport().get_texture().get_image().save_png(pdir + "/%s5-enlarged.png" % ptag)
-				if OS.get_cmdline_user_args().has("--piazzatime"):       # frame time with the stonework old and new, taking turns, in the 30 m and the 170 m view
-					for v in [pviews[1], pviews[3]]:
-						game.cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
-						var sums := {false: [], true: []}
-						for rep in 3:
-							for mode in [false, true]:
-								StoneWall.on = mode
-								game.field.services_changed()
-								for fr in 12:
-									await game.get_tree().process_frame
-								var t0 := Time.get_ticks_usec()
-								for fr in 30:
-									await game.get_tree().process_frame
-								(sums[mode] as Array).append((Time.get_ticks_usec() - t0) / 30000.0)
-						print("Piazza time: view %s: old %s ms a frame, new %s ms a frame (three turns each)" % [str(v[0]), str((sums[false] as Array).map(func(x): return snappedf(x, 0.1))), str((sums[true] as Array).map(func(x): return snappedf(x, 0.1)))])
 			game.get_tree().quit()
 		if arg.begins_with("--tartanashow") and game.field:       # B1 (piazza look plan): with --freshstart --freshdays=N: a gozzo, a tartana and a leudo side by side at the first dock, a tartana beached, and the boatyard; pictures to --tartanashow=<dir>
 			var tdir := arg.trim_prefix("--tartanashow").trim_prefix("=")

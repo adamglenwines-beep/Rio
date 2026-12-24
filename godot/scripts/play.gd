@@ -35,7 +35,6 @@ static var room: int:
 		return n
 	set(v): room_by = {0: v}
 static var blocked := Callable()     # T2: (plot) -> true if nobody may settle there yet (it lies by a town still being founded)
-static var colours := true           # trade colours (v1.59): the function sets the wall colour
 
 
 static func ready() -> void:
