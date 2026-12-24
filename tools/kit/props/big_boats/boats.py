@@ -194,7 +194,8 @@ def gear(name, h, lay, R, at, q, iron, big):
         for y in (-.36, .36): tube(ro_ := Pt('coverrope%d' % (y > 0), 'rope', .6, 0, 2), [c+[x, y*2*l*.72, tp+z] for x, z in ((-w-.05, -.16), (-w-.03, .01), (-w*.5, .040), (0, .062), (w*.5, .040), (w+.03, .01), (w+.05, -.16))], .016, 111, 4, Y, (0, 0))
     else:
         n = 4; bw = (2*w-.02)/n
-        for i in range(n): cv.box(c+[-w+.01+bw*(i+.5), 0, tp+.012], (Y, -X, Z), (l+.015, bw/2-.006, .018), 106+i*1.3, .985, ('d',))
+        # (board against board: through a slit of a centimetre the black hold showed as rows of dots from 30 m on)
+        for i in range(n): cv.box(c+[-w+.01+bw*(i+.5), 0, tp+.012], (Y, -X, Z), (l+.015, bw/2, .018), 106+i*1.3, .985, ('d',))
         for y in (-.62, .62): cv.box(c+[0, y*l, tp+.045], (X, Y, Z), (w-.02, .045, .016), 112+y, .97, ('d',))
     # ---- windlass between two cheeks, with some turns of the anchor's rope
     W = lay['windlass']; wz = W['z']; ww = W['w']/2; rw = .125 if big else .085; hz = .46 if big else .36; m = at(0, wz); wl = Pt('windlass', 'spar', .85)
@@ -273,10 +274,13 @@ def gear(name, h, lay, R, at, q, iron, big):
         F = lay['fore_hatch']; c = at(0, F['z']); k = Pt('scuttle', 'spar', .8, 1); k.box(c+[0, 0, F['high']/2-.02], (Y, -X, Z), (F['l']/2, F['w']/2, F['high']/2), 172, .98, ('d', 'u')); k = Pt('scuttlelid', 'lid', .9, 1); k.box(c+[0, 0, F['high']-.005], (Y, -X, Z), (F['l']/2+.025, F['w']/2+.025, .020), 173, .97, ('d',))
         # the two long poles for the net, lashed along the port rail
         pf, pa = (np.array([p[0], -p[2], p[1]]) for p in (R['poles']['fore'], R['poles']['aft'])); po = Pt('poles', 'spar', .6, 0, 4); r = R['poles']['thick']
-        for i, off in enumerate((0., -.105)):
-            m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+[off, -.06-.1*i, r], (pf*3+pa)/4*.5+(pf+m)/4+[off, 0, r], m+[off, 0, r], (pf+pa*3)/4*.5+(pa+m)/4+[off, 0, r], pa+[off, .06-.12*i, r]], [r, r*.95, r*.85, r*.72, r*.55][::1 if i == 0 else -1], 180+i, 6, Z, (1, 1))
+        # thick end against thin end and touching all along: a sliver of dark between them became a row of dashes from far off
+        rr = r*np.array([1., .95, .85, .72, .55]); gap = (rr+rr[::-1])*.95
+        for i in range(2):
+            o = [np.array([-i*g, 0, r]) for g in gap]
+            m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+o[0]+[0, -.06-.1*i, 0], (pf*3+pa)/4*.5+(pf+m)/4+o[1], m+o[2], (pf+pa*3)/4*.5+(pa+m)/4+o[3], pa+o[4]+[0, .06-.12*i, 0]], list(rr[::1 if i == 0 else -1]), 180+i, 6, Z, (1, 1))
         la = Pt('lashings', 'rope', .7, 0, 4)
-        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[-.052+math.cos(a)*(.115), 0, r+math.sin(a)*.058] for a in np.arange(7)/7*2*np.pi], .013, 183, 3, Y, closed=True)
+        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[(-.028 if t < .5 else -.042)+math.cos(a)*.088, 0, r+math.sin(a)*.058] for a in np.arange(7)/7*2*np.pi], .013, 183, 3, Y, closed=True)
         nets(h, R)
     # sweeps, buckets and the like are left out: the deck must stay clear for the load
 
