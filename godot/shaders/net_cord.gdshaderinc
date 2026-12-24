@@ -1,0 +1,88 @@
+// H2: the round net, its leads, its line and the fish in it: one mesh. UV2.x is the point's number; COLOR.r (times 4) says what a corner is:
+// 0 a knot of the net (UV: how far round 0 to 1, and which row from the horn), 1 the lead line round its edge and 2 the hand line (ribbons turned to the
+// eye; UV: side -1 or 1, and metres along; UV2.y the next point), 3 a fish (VERTEX is its own shape, UV2.y its number).
+#include "res://shaders/moments.gdshaderinc"
+instance uniform vec3 water : instance_index(2) = vec3(0.0);     // how the sea lies beside the boat, in the boat's frame: height, and how it slants to +x and +z
+instance uniform vec2 wet : instance_index(3) = vec2(0.0);       // x: how far the net follows that water (0 in his hands, 1 when it lands); y: how wet it is
+uniform float net_rows = 28.0;
+uniform float net_round = 80.0;
+uniform float reach = 2.5;             // metres from the horn to the leads
+uniform float cell = 0.05;             // metres from cord to cord where the net is pulled open
+uniform float cord = 0.0042;           // half as thick as a cord is drawn
+uniform float far_cover = 0.5;         // how much of the light the open net stops when its cords are too fine to see
+uniform float line_half = 0.0065;
+uniform float lead_half = 0.013;
+uniform float least_px = 0.75;         // half as many dots wide a line is drawn at least
+varying float kind;
+varying float open_;
+varying float depth_;
+varying vec3 at_;
+
+float sea_at(vec3 p) {
+	return (water.x + water.y * p.x + water.z * p.z);
+}
+
+vec3 lifted(vec3 p) {                  // out over the water, the net goes by the water that is there
+	p.y += sea_at(p) * wet.x * smoothstep(1.3, 2.6, p.x);
+	return p;
+}
+
+void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen, out vec3 pos, out vec3 nor) {
+	int p = int(uv2.x + 0.5);
+	kind = floor(k * 4.0 + 0.5);
+	vec4 here = place(p);
+	open_ = here.a;
+	vec3 c = lifted(here.xyz);
+	if (kind < 0.5) {
+		int ns = int(net_round);
+		int row = p / ns;
+		int j = p % ns;
+		vec3 up_ = place(max(row - 1, 0) * ns + j).xyz;
+		vec3 dn = place(min(row + 1, int(net_rows) - 1) * ns + j).xyz;
+		vec3 a = place(row * ns + (j + 1) % ns).xyz;
+		vec3 b = place(row * ns + (j + ns - 1) % ns).xyz;
+		vec3 n = cross(dn - up_, a - b);
+		nor = length(n) > 1e-9 ? normalize(n) : vec3(0.0, 1.0, 0.0);
+		pos = (mv * vec4(c, 1.0)).xyz;
+		nor = normalize(mat3(mv) * nor);
+	} else if (kind < 2.5) {
+		vec3 q = lifted(place(int(uv2.y + 0.5)).xyz);
+		vec3 a = (mv * vec4(c, 1.0)).xyz;
+		vec3 b = (mv * vec4(q, 1.0)).xyz;
+		vec3 along = b - a;
+		vec3 eye = normalize(a);
+		vec3 side = cross(along, eye);
+		side = length(side) > 1e-7 ? normalize(side) : vec3(1.0, 0.0, 0.0);
+		float px = -a.z / (proj[1][1] * screen.y * 0.5);
+		float half_ = max(kind < 1.5 ? lead_half : line_half, px * least_px);
+		pos = a + side * uv.x * half_ - eye * half_;
+		nor = normalize(-eye + side * uv.x * 0.8);
+	} else {
+		vec3 d = normalize(place(p + 1).xyz);
+		vec3 u = abs(d.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+		vec3 s = normalize(cross(u, d));
+		u = cross(d, s);
+		mat3 m = mat3(s, u, d);
+		c += m * own;
+		pos = (mv * vec4(c, 1.0)).xyz;
+		nor = normalize(mat3(mv) * (m * normalize(own * vec3(1.0, 0.5, 0.1) + vec3(0.0, 0.0001, 0.0))));
+	}
+	at_ = c;
+	depth_ = c.x > 1.12 || c.y < -0.4 ? sea_at(c) - c.y : -1.0;
+}
+
+// how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn
+float cords(vec2 uv, float open_here, float gain) {
+	float r = uv.y / (net_rows - 1.0) * reach;
+	float band = clamp(floor(log2(max(r, 0.02) / reach) + 1.0), -4.0, 0.0);
+	float n = 320.0 * exp2(band);
+	vec2 s = vec2(uv.x * n + r / (cell * 1.25), uv.x * n - r / (cell * 1.25));
+	vec2 f = fwidth(s);
+	f = min(f, vec2(4.0));
+	float half_ = cord / cell / clamp(open_here, 0.12, 1.0) * 1.25;
+	vec2 d = min(fract(s), 1.0 - fract(s));
+	vec2 near = clamp((half_ - d) / max(f, vec2(0.001)) + 0.5, 0.0, 1.0);
+	vec2 flat_ = vec2(clamp(half_ * 2.0 * gain, 0.0, 1.0));
+	vec2 c = mix(near, flat_, smoothstep(0.35, 0.9, f));
+	return 1.0 - (1.0 - c.x) * (1.0 - c.y);
+}

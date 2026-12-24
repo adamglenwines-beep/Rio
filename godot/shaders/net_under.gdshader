@@ -1,0 +1,40 @@
+shader_type spatial;
+render_mode blend_mix, cull_disabled, skip_vertex_transform, depth_draw_never, shadows_disabled, specular_disabled;
+// H2: the net seen through the water: the sea is drawn solid, so the part under it is drawn once more over it, bluer and fainter the more water lies
+// over it (as oar_under.gdshader does for a blade).
+#include "res://shaders/net_cord.gdshaderinc"
+uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
+uniform float through = 0.85;
+uniform float murk = 1.25;                    // how fast it fades with the metres of water over it
+uniform float seen = 260.0;
+
+void vertex() {
+	vec3 pos;
+	vec3 nor;
+	shape(VERTEX, UV, UV2, COLOR.r, MODELVIEW_MATRIX, PROJECTION_MATRIX, VIEWPORT_SIZE, pos, nor);
+	VERTEX = pos;
+	NORMAL = nor;
+	vec4 v = PROJECTION_MATRIX * vec4(pos, 1.0);
+	float far = length(pos);
+	vec3 up = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	float slant = max(dot(-pos / far, up), 0.22);
+	float forward = max(depth_, 0.0) / slant + 0.35;                 // as if it lay just on the water
+	vec4 near = PROJECTION_MATRIX * vec4(pos * (1.0 - min(forward / far, 0.6)), 1.0);
+	POSITION = v;
+	POSITION.z = near.z / near.w * v.w;
+	if (far > seen) {
+		POSITION = vec4(0.0, 0.0, 0.0, 1.0);
+	}
+}
+
+void fragment() {
+	if (depth_ < 0.0 || kind > 2.5) {
+		discard;
+	}
+	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	float water_ = depth_ / max(dot(VIEW, up), 0.25);
+	float c = kind < 0.5 ? max(cords(UV, open_, 1.7), smoothstep(0.42, 0.16, open_)) : 1.0;
+	ALBEDO = tan_ * mix(vec3(0.8, 0.95, 0.95), vec3(0.10, 0.42, 0.55), clamp(water_ * 1.2, 0.0, 1.0));
+	ROUGHNESS = 1.0;
+	ALPHA = c * through * exp(-water_ * murk) * smoothstep(0.0, 0.04, depth_);
+}

@@ -1,0 +1,138 @@
+"""The game's files of the movement: dressed.npz, net.npz, poses.pkl -> net.bin (then godot/tools/bake_net.gd)
+Which moments are kept (more of them where things go fast), the places of every point at each of them, and what is worked out once:
+how the boat rocks, where the child looks, the fish, the drops and the splashes. Prints how far the played movement is from the full one."""
+import shop,sys,json,pickle,numpy as np
+from cast import *
+S=shop.S;G=np.array([[1,0,0],[0,0,1],[0,-1,0.]]);unit1=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
+P=pickle.load(open(S+'poses.pkl','rb'));Z=np.load(S+'net.npz');D=np.load(S+'dressed.npz');NX=Z['X'].astype(float);NR,NS,NL=int(Z['NR']),int(Z['NS']),int(Z['NL']);N=NR*NS;rr=Z['rr'];X=D['X'].astype(float);T=D['T'];U=D['U'].astype(float)
+nf=len(NX);F0,F1=int(round(B0*FPS)),int(round(C0*FPS));HH=P['H']
+sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1))
+# ---- joins: into the sitting man of the rowing file, and round from the end of a throw to the beginning of the next
+sit=np.load(S+'sit.npy').astype(float)
+def join(A,at,goal,n,back):
+    d=goal-A[at].copy()
+    for k in range(n):
+        f=at-k if back else at+k
+        if 0<=f<len(A): A[f]+=d*sm(1-k/n)
+    return float(np.linalg.norm(d,axis=1).max())
+stand=X[F0].copy();e=X[F1].copy();after=X[F1:F1+16].copy()
+print('joins of the man: end of a throw to its beginning %.3f m,'%join(X,F1,stand,18,True),end=' ')
+d=stand-e
+for k in range(1,16): X[F1+k]=after[k]+d*sm(1-k/16)
+print('sitting down %.3f m, standing up %.3f m'%(join(X,nf-1,sit,16,True),join(X,0,sit,16,False)))
+# ---- which moments
+def hermite(t,k):
+    """how much each of the four moments round t counts; k: their times"""
+    a,b,c,d=k;h=c-b;u=(t-b)/h;h0=b-a;h2=d-c;h00=2*u**3-3*u*u+1;h10=u**3-2*u*u+u;h01=1-h00;h11=u**3-u*u;w=np.zeros(4);w[1]+=h00;w[2]+=h01
+    def slope(s,i,ha,hb):                      # at moment i, from its two neighbours
+        if ha<=1e-6: w[i+1]+=s/hb;w[i]-=s/hb;return
+        if hb<=1e-6: w[i]+=s/ha;w[i-1]-=s/ha;return
+        q=hb/ha;w[i+1]+=s*(1/hb)*ha/(ha+hb);w[i]-=s*(1/hb)*ha/(ha+hb);w[i]+=s*(1/ha)*hb/(ha+hb);w[i-1]-=s*(1/ha)*hb/(ha+hb)
+    slope(h10*h,1,h0,h);slope(h11*h,2,h,h2);return w
+hand=D['hand'] if 'hand' in D else None
+names=pickle.load(open(S+'w/man_low.pkl','rb'));order=sorted(names['L'],key=lambda g:g['name'] in('shirt','neck'));NM=np.concatenate([np.full(len(g['V']),g['name']) for g in order]);TAG=np.concatenate([np.full(len(g['V']),g['part']) for g in order]);assert len(NM)==X.shape[1]
+hv=np.where(NM=='hands')[0][::2];bv=np.arange(0,X.shape[1],9);vis=np.where(NX[:,:,2]>-1.0,1,0)
+key=np.concatenate([X[:,hv],X[:,bv]],1);nk=NX[:,::5];nv=(nk[:,:,2]>-.8)
+SEG=[(0,F0),(F0,F1),(F1,nf-1)]
+LIM=(.007,.025)                                                    # metres: how far he, and the net, may be from the full movement
+def err(f,ks):
+    w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max();b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f];fast=1+2.5*(REL-.1<f/FPS<LAND+1.5);return max(a/LIM[0],b.max()/LIM[1]/fast)
+keep=[]
+for a,b in SEG:
+    ks=sorted(set(list(range(a,b,6))+[b]))
+    while True:
+        bad=[]
+        for i in range(len(ks)-1):
+            q=[ks[max(0,i-1)],ks[i],ks[i+1],ks[min(len(ks)-1,i+2)]]
+            es=[(err(f,q),f) for f in range(ks[i]+1,ks[i+1])]
+            if es and max(es)[0]>1: bad.append((ks[i]+ks[i+1])//2)
+        if not bad: break
+        ks=sorted(set(ks+bad))
+    keep.append(ks);print('  part %d: %d moments of %d'%(len(keep),len(ks),b-a+1),flush=True)
+KS=keep[0][:-1]+keep[1]+keep[2]                                     # the end of a throw and the beginning of the next stand for the same pose, both are kept
+kt=np.array(KS)/FPS;parts=[0,len(keep[0])-1,len(keep[0])-1+len(keep[1]),len(KS)]
+print('moments',len(KS))
+# ---- the boat rocks: his weight to one side, and the push of the throw
+hip=np.array([ (P['O'][f]+0) for f in range(nf)]);C=np.array([X[f].mean(0) for f in range(nf)]);x=C[:,0]-C[0,0];y=C[:,1]-C[0,1];ax=np.gradient(np.gradient(x))*FPS*FPS
+load=np.interp(np.arange(nf)/FPS,[0,HAUL0,HAUL0+.4,LIFT,LIFT+2.6,LIFT+3.4,END],[0,0,.35,.6,1.,0,0])
+def swing(force,w0=2*np.pi/2.3,z=.16,g=1.):
+    o=np.zeros(nf);a=v=0.
+    for rnd in range(2):
+        for f in range(nf):
+            for _ in range(8): v+=(w0*w0*(force[f]*g-a)-2*z*w0*v)/FPS/8;a+=v/FPS/8
+            o[f]=a
+    return o
+roll=swing(np.clip(x*7.5-ax*.12,-4,4)+load*1.3);pitch=swing(y*1.4,2*np.pi/1.9,.2)          # degrees; + = the +x side goes down
+for A in(roll,pitch): A-=A[0]
+def ring(A):
+    A[:14]*=sm(np.arange(14)/13);A[-20:]*=sm(np.arange(19,-1,-1)/19);j=A[F0]-A[F1]
+    for k in range(20): A[F1-k]+=j*sm(1-k/20);
+    for k in range(1,20): A[F1+k]+=j*sm(1-k/20)
+ring(roll);ring(pitch);print('the boat rocks up to %.1f degrees sideways, %.1f lengthways'%(np.abs(roll).max(),np.abs(pitch).max()))
+# ---- where the child looks: from his own head (kit: he sits turned to the bow)
+hd=np.array([-.17,1.50,.86]);mid=NX[:,:N].mean(1);lk=[]
+for f in range(nf):
+    t=f/FPS;hs=(HH[f]['l'][0]+HH[f]['r'][0])/2;q=hs if t<REL else mid[f]*[1,1,0]+[0,0,max(0,mid[f][2])] if t<LAND+1.5 else np.array([2.2,.6,0.]) if t<LIFT-1.5 else mid[f];
+    if t>C0: q=hs
+    if t<1.2 or t>END-.8: q=np.array([0,.3,.9])
+    d=q-hd;lk.append([np.clip(np.degrees(np.arctan2(d[0],-d[1])),-20,78),np.clip(np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1]))),-30,30)])
+lk=np.array(lk);from scipy.ndimage import gaussian_filter1d as g1;lk=g1(lk,3.5,axis=0,mode='nearest')
+# ---- fish: in the bottom of the bag while he hauls, then into the crate
+rg=np.random.default_rng(5);NFISH=14;fish=np.zeros((nf,NFISH*2,3));SHK=LIFT+4.25
+for k in range(NFISH):
+    a=rg.uniform(0,2*np.pi);row=rg.integers(NR-7,NR-3);off=np.array([np.cos(a),np.sin(a),0])*rg.uniform(.0,.055);t0=SHK+.05+rg.uniform(0,.85);f0=int(t0*FPS);dq=unit1(np.array([rg.normal(),rg.normal(),rg.normal()*.6]));drop=None;to=np.array([rg.uniform(.13,.42),rg.uniform(1.03,1.47),-.115+.02*rg.random()]);turn=unit1(np.array([rg.normal(),rg.normal(),0.]))
+    for f in range(nf):
+        c=NX[f][row*NS:(row+1)*NS].mean(0)
+        if f<=f0: p=c+off+.012*np.sin(f*2.1+k*2)*dq;d=unit1(dq+.35*np.sin(f*1.7+k)*np.array([dq[1],-dq[0],.3]));drop=(p,d) if f==f0 else None
+        else:
+            s=(f-f0)/FPS;p0,d0=drop if drop else (p,d);drop=(p0,d0);T_=np.sqrt(2*max(.05,p0[2]-to[2])/9.8);u=min(1,s/T_);p=p0+(to-p0)*np.array([u,u,u*u]);d=unit1(d0*(1-u)+turn*u)
+        if f/FPS<HAUL0 or f/FPS>SHK+1.5: p=np.array([.27,1.25,-5.])
+        fish[f,2*k]=p;fish[f,2*k+1]=d
+# ---- how open the net is at each knot (1 = pulled out flat, 0 = folded together): the cords stand closer
+Q=NX[:,:N].reshape(nf,NR,NS,3);rad=np.linalg.norm(np.diff(Q,axis=1,append=Q[:,-1:]*2-Q[:,-2:-1]),axis=3)/(rr[1]-rr[0]);ch=np.linalg.norm(np.roll(Q,-1,2)-Q,axis=3)/(2*np.pi*rr[None,:,None]/NS);op=np.clip(np.sqrt(np.clip(rad,0,1.1)*np.clip(ch,0,1.1)),.02,1.1);op=g1(op,1.0,axis=2,mode='wrap')
+low=Q.reshape(nf,NR,NS,3)
+# ---- splashes where the leads come down, drops from the net as it comes up
+spl=[]
+for j in range(NS):
+    for f in range(int(REL*FPS),int((LAND+.6)*FPS)):
+        a,b=Q[f,-1,j,2],Q[f+1,-1,j,2]
+        if a>0>=b: u=a/(a-b);p=Q[f,-1,j]*(1-u)+Q[f+1,-1,j]*u;spl.append([p[0],p[1],(f+u)/FPS]);break
+spl=np.array(spl);print('leads meet the water between %.2f and %.2f s (%d of %d)'%(spl[:,2].min(),spl[:,2].max(),len(spl),NS));cen=spl[:,:2].mean(0);rad_=np.linalg.norm(spl[:,:2]-cen,axis=1);print('ring: middle',cen.round(2),'radius %.2f to %.2f'%(rad_.min(),rad_.max()))
+drops=[];rate=np.interp(np.arange(nf)/FPS,[0,LIFT-1.2,LIFT-.6,LIFT+3.2,LIFT+5.5,LIFT+6.3,END],[0,0,26,26,9,0,0])/FPS;acc=0.
+for f in range(nf-1):
+    acc+=rate[f]
+    while acc>1:
+        acc-=1;i=rg.integers(NR*2//5,NR);j=rg.integers(NS);p=Q[f,i,j]
+        if p[2]<.10: continue
+        v=(Q[f+1,i,j]-p)*FPS*.4;out=p[0]>1.1;z1=0. if out else (-.16 if p[1]>.2 and abs(p[0])<.5 else .42 if p[1]<.2 else -.05);
+        if p[2]-z1<.08: continue
+        T_=(v[2]+np.sqrt(max(0,v[2]**2+19.6*(p[2]-z1))))/9.8;drops.append([*p,*v,f/FPS,T_,1. if out else 0.])
+drops=np.array(drops);print('drops',len(drops))
+# ---- how good is it: numbers over the whole movement
+def played(A,f):
+    for a,b in((0,parts[1]),(parts[1],parts[2]-1),(parts[2],parts[3]-1)):
+        if KS[a]<=f<=KS[b]:
+            i=max(a,int(np.searchsorted(KS[a:b+1],f,side='right'))-1+a);i=min(i,b-1);q=[KS[max(a,i-1)],KS[i],KS[i+1],KS[min(b,i+2)]];return np.tensordot(hermite(f,q),A[q],1)
+rep={}
+mh=[];mn=[]
+for f in range(0,nf):
+    a=played(X,f);mh.append(np.linalg.norm(a-X[f],axis=1).max());b=np.linalg.norm(played(NX,f)-NX[f],axis=1);mn.append((b*(NX[f][:,2]>-.5)).max())
+rep['played_man_cm']=round(max(mh)*100,2);rep['played_net_cm']=round(max(mn)*100,2);print('played against the full movement: he %.1f cm (at %.2f s), the net %.1f cm (at %.2f s) at most'%(max(mh)*100,np.argmax(mh)/FPS,max(mn)*100,np.argmax(mn)/FPS))
+# ---- write
+blob=[];head={};size=0
+def add(a,t):
+    global size
+    b=np.ascontiguousarray(a,t).tobytes();blob.append(b);size+=len(b);return [size-len(b),len(b)]
+def snorm(V):
+    n=np.zeros_like(V);a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]];q=np.cross(b-a,c-a)
+    for i in range(3): np.add.at(n,T[:,i],q)
+    return unit1(n)
+def tex(A,fill=0.):                                                 # rows of points, one block a moment, four half floats
+    W=2048;m,n,c=A.shape;B=np.full((m,n,4),fill,np.float32);B[:,:,:c]=A;B=B.reshape(-1,4);h=-(-len(B)//W);O=np.zeros((h*W,4),np.float32);O[:len(B)]=B;return dict(w=W,h=h,n=n,data=add(O.astype(np.float16),'<f2'))
+MX=X[KS]@G.T;head['man']=tex(MX);nn=np.array([snorm(X[f]) for f in KS])@G.T;W=2048;B=np.zeros((-(-nn.shape[0]*nn.shape[1]//W)*W,4),np.uint8);B[:nn.shape[0]*nn.shape[1],:3]=np.round(nn.reshape(-1,3)*127+128).clip(0,255);head['man_n']=dict(w=W,h=len(B)//W,n=nn.shape[1],data=add(B,'u1'))
+A=np.concatenate([np.concatenate([Q[KS].reshape(len(KS),N,3)@G.T,op[KS].reshape(len(KS),N,1)],2),np.concatenate([NX[KS][:,N:]@G.T,np.ones((len(KS),NL,1))],2),np.concatenate([fish[KS]@G.T,np.ones((len(KS),NFISH*2,1))],2)],1);head['net']=tex(A)
+key_=np.c_[T.reshape(-1),np.round(U.reshape(-1,2)*16384)].astype(np.int64);_,first,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[first];uv=U.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1]
+ref=int(round((B0+.1)*FPS));head['man_mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],c],'<f4'),v=add((X[ref]@G.T)[c],'<f4'),n=add((snorm(X[ref])@G.T)[c],'<f4'))
+head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,times3=dict(UP=UP,CAST=CAST,DOWN=DOWN,release=REL-B0,land=LAND-B0,haul=HAUL0-B0,lift=LIFT-B0,shake=SHK-B0),roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
+  splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
+h=json.dumps(head).encode();open(S+'net.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('net.bin %.1f MB: him %.1f, his normals %.1f, the net %.1f'%(size/1e6,head['man']['data'][1]/1e6,head['man_n']['data'][1]/1e6,head['net']['data'][1]/1e6))

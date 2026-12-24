@@ -6,6 +6,13 @@
 static inline unsigned hs(int x,int y,int z){return ((unsigned)(x*73856093)^(unsigned)(y*19349663)^(unsigned)(z*83492791))&(HS-1);}
 typedef struct{int*head,*next;float cell;}Grid;
 static void gb(Grid*g,const float*P,int n,float c){g->cell=c;memset(g->head,-1,HS*4);for(int i=0;i<n;i++){unsigned h=hs((int)floorf(P[3*i]/c),(int)floorf(P[3*i+1]/c),(int)floorf(P[3*i+2]/c));g->next[i]=g->head[h];g->head[h]=i;}}
+// the side of the boat he works over (+x): what is outside comes in over the rail only, and the other way round. out: 1 = that knot is outside
+static float hx(float z){static const float Z[]={-.55f,-.45f,-.35f,-.2f,-.1f,0,.2f,.4f,.53f},H[]={0,.28f,.52f,.73f,.86f,.95f,1.04f,1.09f,1.105f};if(z<=Z[0])return -9;for(int i=1;i<9;i++)if(z<Z[i]){float u=(z-Z[i-1])/(Z[i]-Z[i-1]);return H[i-1]+u*(H[i]-H[i-1]);}return H[8];}
+#define RAIL .535f
+static void side(float*x,int*out){if(fabsf(x[1])>2.f)return;float h=hx(x[2]);
+ if(x[2]>RAIL-.03f){if(x[0]>1.10f)*out=1;else if(x[0]<1.02f)*out=0;}
+ if(*out){float a=h+.012f-x[0],b=RAIL+.012f-x[2];if(a>0&&b>0){if(b<a)x[2]+=b;else x[0]+=a;}}
+ else{float a=x[0]-(h-.075f),b=RAIL+.012f-x[2];if(a>0&&b>0&&x[2]>-.3f){if(b<a)x[2]+=b;else x[0]-=a;}}}
 static const float*SD;static int sx,sy,sz;static float ox,oy,oz,sc;
 static float sdf(const float*p,float*g){float x=(p[0]-ox)/sc,y=(p[1]-oy)/sc,z=(p[2]-oz)/sc;int i=floorf(x),j=floorf(y),k=floorf(z);if(i<0||j<0||k<0||i>=sx-1||j>=sy-1||k>=sz-1)return 9;x-=i;y-=j;z-=k;
 #define A(a,b,c) SD[((i+a)*sy+(j+b))*sz+(k+c)]
@@ -18,7 +25,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
  int nb,const float*B0,const float*B1,const float*BN,float bthick,
  const float*sd,const int*dim,const float*org,float cell,float sthick,
  int nr,int ns,const float*cap,                                        // rows of the net: how far from the row's middle a knot may be
- int sub,float dt,const float*air,float selfd,const int*tag,float fric,const float*sinkv,float waterdrag){
+ int sub,float dt,const float*air,float selfd,const int*tag,float fric,const float*sinkv,float waterdrag,int*out){
  Grid g,s;g.head=malloc(HS*4);g.next=malloc((nb+1)*4);s.head=malloc(HS*4);s.next=malloc(n*4);SD=sd;sx=dim[0];sy=dim[1];sz=dim[2];ox=org[0];oy=org[1];oz=org[2];sc=cell;
  float*B=malloc(nb*12+12),*P=malloc(n*12);int*near_=malloc(n*4);float h=dt/sub;
  for(int i=0;i<n;i++)near_[i]=-1;
@@ -47,7 +54,8 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
     for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++)for(int j=g.head[hs(cx+x,cy+y,cz+z)];j>=0;j=g.next[j]){float a=X[3*i]-B[3*j],b=X[3*i+1]-B[3*j+1],c=X[3*i+2]-B[3*j+2],r=a*a+b*b+c*c;if(r<bd){bd=r;bi=j;}}near_[i]=bi;}
    int j=near_[i];if(nb&&j>=0){const float*N=BN+3*j;float dd=(X[3*i]-B[3*j])*N[0]+(X[3*i+1]-B[3*j+1])*N[1]+(X[3*i+2]-B[3*j+2])*N[2];
     if(dd<bthick&&dd>-.07f){float pu=bthick-dd;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k]-(B1[3*j+k]-B0[3*j+k])/sub;md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}}
-   float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}}
+   float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}
+   if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.3f;(void)x0;}else if(X[3*i]>=1.4f)out[i]=1;}
   for(int i=0;i<3*n;i++)Vel[i]=(X[i]-P[i])/h;
  }
  free(g.head);free(g.next);free(s.head);free(s.next);free(B);free(P);free(near_);
