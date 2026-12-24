@@ -413,7 +413,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
 
-- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+- [x] v1.379 **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
   quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
   is done.
   - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
