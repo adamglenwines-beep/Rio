@@ -127,7 +127,6 @@ var pz_pts: Array = []                       # the corners clicked so far: none,
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
-static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
@@ -155,7 +154,6 @@ var wall_why := ""                          # L4: why the wall as drawn may not 
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
 var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
-static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
 ## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
 var cart_mode := false
 # ---------------------------------------------------------------- plot drawing (D1 to D5, 16 Dec 2026)
@@ -362,7 +360,7 @@ static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> 
 ## door side is given in data (services.<kind>.door), but not one that faces something else by rule.
 static func faces_lane(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
-	return face_on and S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
+	return S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
 		and not Towns.is_well(kind) and not Towns.is_stall(kind) and not Towns.fronts(kind)
 
 
@@ -373,7 +371,7 @@ static func svc_half(kind: String) -> Array:
 
 
 ## R8: how far a placed thing is turned about the upright (radians), or NAN when it stands square to the map
-## as before v1.180. `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
+## (no lane beside it). `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
 static func svc_yaw(s: Dictionary) -> float:
 	return float(s.face) + int(s.get("turn", 0)) * PI * 0.5 if s.has("face") else NAN
 

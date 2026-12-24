@@ -19,7 +19,6 @@ func plane(at: Vector2, slope: float) -> Array:
 
 func _init() -> void:
 	L.ready()
-	L.on = true
 	var at := Vector2(50, 20)
 	ok(L.spots(at).size() > 20 and L.radius() > float(Towns.cfg.piazza_radius), "the ground under a piazza is read at many spots, out to a little past its rim")
 	var flat := plane(at, 0.0)
@@ -46,9 +45,6 @@ func _init() -> void:
 	ok(L.apply(at.x, at.y, 11.0) == 11.0, "no platform, no change")
 	ok(not L.wants_wall(0.1) and L.wants_wall(0.6) and L.wants_wall(-0.6), "a small difference gets no wall; half a metre up or down does")
 	ok(not L.wants_steps(0.6) and L.wants_steps(1.5), "steps go down where the drop is steep")
-	L.on = false
-	ok(L.cost(steep, 10.0) == 0, "switched off, levelling costs nothing")
-	L.on = true
 	# a founding site wants the levelling stone on top
 	var site := Founding.new_site()
 	var plain := int(Founding.wants(site).stone)

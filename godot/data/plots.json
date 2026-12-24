@@ -3,14 +3,12 @@
  "lane": {
   "paving": {
    "about": "R4 (v1.176): a lane being drawn may not cross a piazza's paving (the piazza is open ground since v1.175). edge: a path may come this many metres in from the piazza's edge (so it can start or end at the edge). least: a stretch over the paving shorter than this is let be.",
-   "on": true,
    "edge": 1.0,
    "least": 1.0
   },
-  "cliff": {"about": "N2 (v1.210): a lane cannot be drawn over a cliff. Where the ground under the path is steeper than round.max_grade (rise over run, the slope of the ground itself) for `least` metres or more, that stretch shows red and the path is not kept. on: false, or the flag --nocliffrule, = lanes may run anywhere, as before v1.210. spring_words: what a well on a spring of the same island says when no way by land reaches it from the founding town (it is then founded by boat, like a town across the sea).", "on": true, "least": 4.0, "spring_words": "That spring is beyond the mountains: no lane can reach it. Load a boat first: click one of the town's docks and choose what it carries.", "words": "A lane cannot climb a cliff (the red stretch): the ground there is too steep to build a way on. Go round it, or reach the far side by boat."},
+  "cliff": {"about": "N2 (v1.210): a lane cannot be drawn over a cliff. Where the ground under the path is steeper than round.max_grade (rise over run, the slope of the ground itself) for `least` metres or more, that stretch shows red and the path is not kept. spring_words: what a well on a spring of the same island says when no way by land reaches it from the founding town (it is then founded by boat, like a town across the sea).", "least": 4.0, "spring_words": "That spring is beyond the mountains: no lane can reach it. Load a boat first: click one of the town's docks and choose what it carries.", "words": "A lane cannot climb a cliff (the red stretch): the ground there is too steep to build a way on. Go round it, or reach the far side by boat."},
    "round": {
    "about": "R2 (v1.174): a lane being drawn goes round approved or built plots and placed buildings. gap: metres kept between the lane's edge and a wall (on a corner the rounding of the lane uses most of it up). min_height: ground lower than this above the sea is no way round. max_grade: ground steeper than this (rise over run) is a cliff, no way round.",
-   "on": true,
    "gap": 0.6,
    "min_height": 0.0,
    "max_grade": 1.2
@@ -1061,13 +1059,11 @@
   }
  ],
  "piazza_front": {
-  "about": "v1.169 (Adam, issue 5): plots show round each well's piazza as they do along a lane. Every edge of the piazza (its natural outline, or a round one cut into round_sides straight edges) is a frontage: plots face onto it, their fronts gap metres out from the edge (at least households.json services.clear + 0.15, the line every house is held back to), laid by the same rules as along one side of a lane (widths, depths, shared walls, slopes). Left without plots: an edge that opens to the sea or falls away, i.e. where, open_reach metres out, the ground is below sea_below (the sea) or more than open_drop metres below the piazza; and wherever a lane enters (no plot ever stands on a lane). No plot may cover the piazza (grown by households.json services.clear). on: false (or flag --nopiazzaplots) = plots only along lanes, as before. fit_round_buildings: the planner keeps every plot clear of placed buildings (stalls, shrines, stores) and fits a narrower one beside them, rather than laying a plot and then setting it aside because a building touches it (which left a gap).",
-  "on": true,
+  "about": "v1.169 (Adam, issue 5): plots show round each well's piazza as they do along a lane. Every edge of the piazza (its natural outline, or a round one cut into round_sides straight edges) is a frontage: plots face onto it, their fronts gap metres out from the edge (at least households.json services.clear + 0.15, the line every house is held back to), laid by the same rules as along one side of a lane (widths, depths, shared walls, slopes). Left without plots: an edge that opens to the sea or falls away, i.e. where, open_reach metres out, the ground is below sea_below (the sea) or more than open_drop metres below the piazza; and wherever a lane enters (no plot ever stands on a lane). No plot may cover the piazza (grown by households.json services.clear). The planner keeps every plot clear of placed buildings (stalls, shrines, stores) and fits a narrower one beside them, rather than laying a plot and then setting it aside because a building touches it (which left a gap).",
   "gap": 0.75,
   "open_reach": 6.0,
   "open_drop": 1.2,
   "sea_below": 0.3,
-  "round_sides": 16,
-  "fit_round_buildings": true
+  "round_sides": 16
  }
 }

@@ -78,7 +78,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Olive press needed | the press for olive growers | v1.115 |
 | Stone origins | stone remembering its quarry (and the looks and Portoro that follow from it) | v1.108 |
 | Portoro for the fountain and church | the Borgo's and the grand church's Portoro | v1.127 |
-| Piazza levelling | flat, levelled piazzas and their stone | v1.120 |
 | Piazza size counts | piazza size in town levels | v1.121 |
 | Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
 | Production records | the records behind the Production screen | v1.101 |

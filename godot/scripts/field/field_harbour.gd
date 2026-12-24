@@ -633,7 +633,7 @@ func shore_dist(h: Dictionary) -> float:
 		return _shore[id]
 	var d := INF
 	if land == "valley" or land == "island":
-		var pk := hash([Levelling.pads, Levelling.on, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
+		var pk := hash([Levelling.pads, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
 		if pk != _shore_pads:
 			_shore_pads = pk
 			_shore_at = {}

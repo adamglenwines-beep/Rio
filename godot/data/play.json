@@ -16,12 +16,10 @@
   "kerb_from": 3
  },
  "place": {
-  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). snap = a whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
-  "snap": true,
+  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). A whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
   "snap_m": 6.0,
   "snap_gap": 0.6,
-  "face": true,
-  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns. false or flag --noface = square to the map, as before.",
+  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns.",
   "ghost_step": 0.4,
   "ok_colour": [
    0.4,
