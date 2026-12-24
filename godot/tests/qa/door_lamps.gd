@@ -48,7 +48,15 @@ func run(m) -> void:
 	var out_of: Vector3 = spots[best][2]
 	var yaw := rad_to_deg(atan2(out_of.x, out_of.z))
 	print("DOORLAMPS most together: %d within 22 m of (%.1f, %.1f)" % [most, at.x, at.z])
+	var near := _open(f, spots, [12.0, 9.0], [-20.0, -28.0], 14.0)      # (a lane with a clear view of its lamps, not one seen through a wall)
+	var mid := _open(f, spots, [40.0], [-34.0, -42.0], 30.0)
 	var views := [["close", at - Vector3(0, 1.4, 0), yaw + 28.0, -14.0, 9.0], ["40m", at, yaw + 20.0, -34.0, 40.0], ["130m", at, yaw + 10.0, -42.0, 130.0]]
+	if not near.is_empty():
+		views[0] = ["close"] + near
+	if not mid.is_empty():
+		views[1] = ["40m"] + mid
+	for v in views:
+		print("DOORLAMPS view ", v)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):                            # name,x,z,yaw,pitch,dist
 			var p: PackedStringArray = a.trim_prefix("--view=").split(",")
@@ -62,6 +70,14 @@ func run(m) -> void:
 				DoorLamps.light(m.get_tree(), DoorLamps.lit, true)
 				await QA.snap(m, "%s/%s-%s-%s.jpg" % [QA.arg("out", "user://"), v[0], h.replace(".", ""), "new" if with else "old"], 6)
 				print("DOORLAMPS picture ", v[0], " ", h, " ", with)
+			for t in QA.arg("tries").split(",", false):             # --tries=0.6/5.5/1.3,...: other numbers side by side (energy/range/attenuation)
+				var n: PackedStringArray = t.split("/")
+				DoorLamps.cfg.energy = float(n[0])
+				for l in m.get_tree().get_nodes_in_group(DoorLamps.GROUP):
+					l.omni_range = float(n[1])
+					l.omni_attenuation = float(n[2])
+				DoorLamps.light(m.get_tree(), DoorLamps.lit, true)
+				await QA.snap(m, "%s/%s-%s-try-%s.jpg" % [QA.arg("out", "user://"), v[0], h.replace(".", ""), t.replace("/", "_")], 6)
 	var rounds := int(QA.arg("time", "0"))
 	RenderingServer.viewport_set_measure_render_time(m.get_viewport().get_viewport_rid(), true)
 	for v in views if rounds > 0 else []:
@@ -79,3 +95,36 @@ func run(m) -> void:
 				sum[with] += (Time.get_ticks_usec() - t) / 3000.0
 		print("DOORLAMPS time ", v[0], ": without %.0f ms a frame, with %.0f ms (in the cloud, no graphics card)" % [sum[false] / rounds, sum[true] / rounds])
 	m.get_tree().quit()
+
+
+## A place to look from: the lamp with the most others round it that can be seen past every house. [at, yaw, pitch, distance], or nothing.
+func _open(f, spots: Array, dists: Array, pitches: Array, round: float) -> Array:
+	var boxes := []
+	for key in f.house_nodes:
+		var b := AABB()
+		for g in (f.house_nodes[key] as Node3D).find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = (g as MeshInstance3D).global_transform * (g as MeshInstance3D).get_aabb()
+			b = a if b.size == Vector3.ZERO else b.merge(a)
+		boxes.append(b.grow(-0.7))
+	var best := []
+	var most := 0
+	for s in spots:
+		for d in dists:
+			for pitch in pitches:
+				for turn in [-35.0, -15.0, 15.0, 35.0]:
+					var yaw := rad_to_deg(atan2(s[2].x, s[2].z)) + float(turn)
+					var at: Vector3 = s[0] - Vector3(0, 1.0, 0)
+					var eye := at + Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0)) * Vector3(0, 0, d)
+					var seen := 0
+					for o in spots:
+						if (o[0] as Vector3).distance_to(s[0]) > round:
+							continue
+						var to: Vector3 = o[0] + (o[2] as Vector3) * 0.8      # a step out from its wall
+						if (o[2] as Vector3).dot(eye - to) > 0.0 and not boxes.any(func(b): return b.intersects_segment(eye, to) != null):
+							seen += 1
+						elif o == s:
+							seen = -99
+					if seen > most:
+						most = seen
+						best = [at, yaw, pitch, d]
+	return best
