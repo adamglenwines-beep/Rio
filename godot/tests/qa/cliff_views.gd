@@ -6,7 +6,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## --only=a,b  --out=<dir>  --frames=N  --view=name,x,y,z,yaw,pitch,dist,hour (one more)  --no-fixed: only those  --time=N: the middle
 ## frame of N in each view instead of a picture, and the work of the processor for one (on Linux; it counts only this game, so other
 ## programs disturb it less)  --look=own_light:0.2:0.15:0.1,grain:0.5 (may be given again and again: every view is
-## also taken with these numbers in place of those in data/cliff_look.json solid.look; the pictures end in _1, _2 ...).
+## also taken with these numbers in place of those in data/cliff_look.json solid.look; the pictures end in _1, _2 ...)
+## --start: first the view the game opens with (the town, as Adam sees it), called "start".
 
 const VIEWS := {                                              # x, y, z looked at; yaw, pitch, metres off; hour
 	"west-150-noon": [-66, 20, -60, -70, -14, 150, 11.5],
@@ -28,6 +29,8 @@ func run(m) -> void:
 	for i in 6:
 		await m.get_tree().process_frame
 	var views := []
+	if QA.has("start"):
+		views.append(["start", 0, 0, 0, 0, 0, 0, 11.5])
 	if not QA.has("no-fixed"):
 		for k in VIEWS:
 			views.append([k] + VIEWS[k])
@@ -36,10 +39,11 @@ func run(m) -> void:
 			var b: PackedStringArray = a.trim_prefix("--view=").split(",")
 			views.append([b[0], float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), float(b[6]), float(b[7]) if b.size() > 7 else 11.5])
 	for v in views:
-		if QA.arg("only") != "" and not v[0] in QA.arg("only").split(","):
+		if QA.arg("only") != "" and v[0] != "start" and not v[0] in QA.arg("only").split(","):
 			continue
 		m._set_time(float(v[7]))
-		QA.look(m, Vector3(v[1], v[2], v[3]), v[4], v[5], v[6])
+		if v[0] != "start":
+			QA.look(m, Vector3(v[1], v[2], v[3]), v[4], v[5], v[6])
 		var t0 := Time.get_ticks_msec()
 		var said := ""
 		if QA.arg("time") != "":
@@ -60,15 +64,18 @@ func run(m) -> void:
 			var n := 0
 			var rock: Variant = load("res://scripts/cliffs.gd")          # not by its name, so that this file also runs on v1.339
 			for a in OS.get_cmdline_user_args():
-				if a.begins_with("--look=") and rock.mat != null:
+				if a.begins_with("--look=") and not rock.mats.is_empty():
 					n += 1
-					rock.look_solid(rock.mat)
+					for isle in rock.mats:
+						rock.look_solid(rock.mats[isle], isle)
 					for one in a.trim_prefix("--look=").split(","):
 						var b: PackedStringArray = one.split(":")
-						rock.mat.set_shader_parameter(b[0], float(b[1]) if b.size() == 2 else Vector3(float(b[1]), float(b[2]), float(b[3])))
+						for mat in rock.mats.values():
+							mat.set_shader_parameter(b[0], float(b[1]) if b.size() == 2 else Vector3(float(b[1]), float(b[2]), float(b[3])))
 					await QA.snap(m, "%s/%s_%d.jpg" % [out, v[0], n], int(QA.arg("frames", "8")))
 			if n > 0:
-				rock.look_solid(rock.mat)
+				for isle in rock.mats:
+					rock.look_solid(rock.mats[isle], isle)
 		print("QA view %s: %s; %d draw calls, %.3f million triangles, %d objects" % [v[0], said, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
 	print("QA cliffs: done")

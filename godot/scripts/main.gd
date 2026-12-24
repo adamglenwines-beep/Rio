@@ -7545,7 +7545,7 @@ func _ui() -> void:
 		cgb.focus_mode = Control.FOCUS_NONE
 		cgb.pressed.connect(func():
 			crags_on = not crags_on
-			crag_holder.visible = crags_on
+			crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())      # D1: never on top of the new rock
 			cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off ")
 		row.add_child(cgb)
 	if terrace_walls != null and bool(terrace_walls.vcfg.on):
