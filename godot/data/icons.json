@@ -69,6 +69,16 @@
       "shows": "One large fish, head to the left (fish only)",
       "from": "new model: icon_models.fish()"
     },
+    "salted_fish": {
+      "file": "res://ui/icons/salted_fish.png",
+      "master": "godot/ui/icons/master/salted_fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A small keg heaped with salt, two fish lying across it",
+      "from": "new model: icon_models.salted_fish()"
+    },
     "tuna": {
       "file": "res://ui/icons/tuna.png",
       "master": "godot/ui/icons/master/tuna.png",
@@ -88,16 +98,6 @@
       ],
       "shows": "A round loaf with three cuts, and a small roll",
       "from": "new model: icon_models.bread()"
-    },
-    "salted_fish": {
-      "file": "res://ui/icons/salted_fish.png",
-      "master": "godot/ui/icons/master/salted_fish.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A small keg heaped with salt, two fish lying across it",
-      "from": "new model: icon_models.salted_fish()"
     },
     "fuel": {
       "file": "res://ui/icons/fuel.png",
@@ -187,7 +187,7 @@
         96
       ],
       "shows": "A tartana under sail, seen from the side: one mast",
-      "from": "godot/kit/props/boats/tartana.glb (Sailing)"
+      "from": "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set"
     },
     "leudo": {
       "file": "res://ui/icons/leudo.png",
@@ -197,7 +197,7 @@
         96
       ],
       "shows": "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
-      "from": "godot/kit/props/boats/leudo.glb (Beached)"
+      "from": "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out"
     },
     "lime": {
       "file": "res://ui/icons/lime.png",
@@ -500,46 +500,6 @@
       ],
       "shows": "Three stacks of rolled bolts of cloth: white, indigo blue and madder red",
       "from": "godot/kit/props/goods/linen_bolts.glb (Fill2, Fill1, Fill0; two dyed for the picture)"
-    },
-    "pier": {
-      "file": "res://ui/icons/pier.png",
-      "master": "godot/ui/icons/master/pier.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "PLACEHOLDER: the dock picture, mirrored",
-      "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
-    },
-    "breakwall": {
-      "file": "res://ui/icons/breakwall.png",
-      "master": "godot/ui/icons/master/breakwall.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "PLACEHOLDER: the dock picture with a grey stone L drawn over its water",
-      "from": "PLACEHOLDER: drawn over the dock icon (live goods L4)"
-    },
-    "quay": {
-      "file": "res://ui/icons/quay.png",
-      "master": "godot/ui/icons/master/quay.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "A paved stone quay with one bend and two gozzi, bow in",
-      "from": "drawn by tools/icons/make_quay_icon.py (not rendered from a model: a quay is laid by code)"
-    },
-    "piazzetta": {
-      "file": "res://ui/icons/piazzetta.png",
-      "master": "godot/ui/icons/master/piazzetta.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "A small paved square with two market stalls",
-      "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
     }
   }
 }

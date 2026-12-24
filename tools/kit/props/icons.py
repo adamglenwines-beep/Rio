@@ -105,10 +105,10 @@ def bake_foreign():
             bpy.data.objects.remove(o, do_unlink=True)
 
 
-def cut_below(z):
+def cut_below(z, own=False):
     """Slice every imported mesh off below height z (hides piles and quay walls under the water)."""
     for o in bpy.data.objects:
-        if o.type != "MESH" or o.get("icon_own"):
+        if o.type != "MESH" or (o.get("icon_own") and not own):
             continue
         bm = bmesh.new()
         bm.from_mesh(o.data)
@@ -393,13 +393,12 @@ def big_boat(name, state, beached=False, az=70, el=16):
 
 def b_tartana():
     big_boat("tartana", "sea", az=70, el=16)
-    cut_below(-0.42)
+    cut_below(-0.3, own=True)
     water_tile(-3.0, 3.0, -8.4, 5.8, 0.0, 0.36)
 
 
 def b_leudo():
     big_boat("leudo", "berth", beached=True, az=62, el=12)   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
-    cut_above(8.2)                                  # the top of the mast is cut off so the hull is big enough to read at bar size
 
 
 def b_lime():
