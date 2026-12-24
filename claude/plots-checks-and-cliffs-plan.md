@@ -773,7 +773,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
   with Real carrying on). So this is mostly clear buttons for it in place of that misleading label, with 5x in place of 4x.
   **It should manage 10x** (Adam, 24 Dec, 11:10 pm): time it on a late save, and if it falls short, mend what holds it back, not only
   report it.
-- [ ] **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
+- [x] v1.382 **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
   outside the piazzas and by docks (`_palms` in `scripts/island_trees.gd`) and boats' places on the beach are chosen in `beach` in
   `scripts/mooring.gd`. Neither looks out for the other. Keep trees and boats' places clear of each other, for any tree.
 - [ ] **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the

@@ -10,7 +10,6 @@ extends "res://scripts/field/field_drawing.gd"
 
 
 var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
-var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 
 
 ## Is a spot on ground the maps cover?

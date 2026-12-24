@@ -268,11 +268,65 @@ func _wild(list: Array, rng: RandomNumberGenerator) -> void:
 				want -= 1
 
 
+## U2 (25 Dec 2026): the ground a boat drawn up on the beach needs: where she lies, and her way down to the water. Adam saw a palm growing up
+## through one. No tree stands there, whatever its kind, and no palm is planted where a boat could be given a place.
+static func boat_ground(at: Vector2, dir: Vector2, launch: float, ln: float, bm: float) -> PackedVector2Array:
+	return PackedVector2Array(HarbourMaster.strip(at - dir * ln * 0.5, at + dir * maxf(launch, ln * 0.5), bm, 0.0))
+
+
+## How far from a trunk to such a piece of ground (0: it stands on it).
+static func off_ground(p: Vector2, poly: PackedVector2Array) -> float:
+	if Geometry2D.is_point_in_polygon(p, poly):
+		return 0.0
+	var d := INF
+	for i in poly.size():
+		d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])))
+	return d
+
+
+var _boats: Array[PackedVector2Array] = []
+var _boats_v := -1                     # the harbour master's version these were read at
+
+func _read_boats() -> void:
+	_boats = []
+	if field == null or not HarbourMaster.on() or PlotField.land != "island":
+		return
+	_boats_v = field.moorings().version
+	for sp in field.moorings().spots.values():
+		if str(sp.how) == "beach":
+			_boats.append(boat_ground(sp.at, sp.beach.dir, float(sp.beach.launch), Mooring.size_of(str(sp.kind)).x, float(sp.bm)))
+
+
+## The boats have other places now: do other trees have to give way (or come back)?
+func boats_moved() -> void:
+	if field == null or _boats_v == field.moorings().version:
+		return
+	var was := str(_boats)
+	_read_boats()
+	if str(_boats) != was:
+		rehide()
+
+
+## Every place on the beaches where a boat could be drawn up: palms are not planted there.
+func _boat_places() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if field == null or not HarbourMaster.on() or PlotField.land != "island":
+		return out
+	var z := Mooring.size_of("gozzo")
+	for tid in Towns.ids():
+		for s in field.moorings().beach(tid):
+			out.append(boat_ground(s.at, s.dir, float(s.launch), z.x, z.y))
+	return out
+
+
 ## Is the ground round this trunk taken by the town?
 func taken(p: Vector2) -> bool:
 	var C := cfg()
 	var lim := float(C.hide_wear)
 	var r := float(C.clear)
+	for b in _boats:
+		if off_ground(p, b) < r:
+			return true
 	if field != null:
 		for s in field.services:
 			var h: Array = PlotField.svc_half(str(s.kind))
@@ -298,6 +352,7 @@ func _hangs(p: Vector2, here: Vector4) -> bool:
 func rehide() -> void:
 	_late_palms()
 	var t0 := Time.get_ticks_msec()
+	_read_boats()
 	shown = 0
 	for b in _batches:
 		for i in b.at.size():
@@ -335,9 +390,18 @@ func _palms(list: Array, rng: RandomNumberGenerator) -> void:
 	if P.is_empty() or field == null:
 		return
 	var hw: float = field.plots.half_w
+	var boats := []                                            # U2: worked out when the first low spot comes up
+	HarbourMaster.ready()
+	var low := float(HarbourMaster.cfg.beach.height) + 1.5
 	var ok_at := func(p: Vector2, done: Array) -> bool:
 		if PlotField.height_raw(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
 			return false
+		if PlotField.height_raw(p.x, p.y) < low:
+			if boats.is_empty():
+				boats.append(_boat_places())
+			for b: PackedVector2Array in boats[0]:
+				if off_ground(p, b) < float(cfg().clear):
+					return false
 		for q in done:
 			if (q as Vector2).distance_to(p) < 8.0:
 				return false
