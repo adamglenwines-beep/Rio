@@ -1,16 +1,13 @@
 class_name Look
 extends RefCounted
 ## The rest of the Cala look in the real game (roofs and shadows run, 17 Dec 2026): A1 haze, G1 ground, B1 bushes,
-## S1 shade. Numbers in data/look.json; each part has its own switch.
+## S1 shade. Numbers in data/look.json; the ground, the bushes and the stone walls each have their own switch.
 
 static var cfg := {}
-static var a1_on := false
 static var g1_on := false
 static var b1_on := false
-static var shade := 0
 static var w1_on := false
 static var w2_on := false
-static var edges_on := false
 
 
 static func ready() -> void:
@@ -22,22 +19,12 @@ static func ready() -> void:
 	if cfg == null:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
-	a1_on = bool(cfg.get("a1", {}).get("on", false))
-	if "--haze" in ua:
-		a1_on = false
 	g1_on = bool(cfg.get("g1", {}).get("on", false))
 	if "--oldground" in ua:
 		g1_on = false
 	b1_on = bool(cfg.get("b1", {}).get("on", false))
 	if "--nobushes" in ua:
 		b1_on = false
-	shade = int(cfg.get("s1", {}).get("step", 0))
-	edges_on = bool(cfg.get("s1", {}).get("edges", {}).get("on", false))
-	for a in ua:
-		if a.begins_with("--shade="):
-			shade = int(a.trim_prefix("--shade="))
-	if "--noedges" in ua:
-		edges_on = false
 	w1_on = bool(cfg.get("w1", {}).get("on", false))
 	w2_on = bool(cfg.get("w2", {}).get("on", false))
 	if "--nostonebumps" in ua:
@@ -59,14 +46,6 @@ static func ground(m: ShaderMaterial, day := 1.0) -> void:
 		var c0: Array = o[k]
 		m.set_shader_parameter("g_" + k, Vector3(lerpf(c0[0], c[0], t), lerpf(c0[1], c[1], t), lerpf(c0[2], c[2], t)))
 	m.set_shader_parameter("g_patch", lerpf(float(o.patch), float(g.patch), t))
-
-
-## S1: the shade step in use (a dictionary of multipliers).
-static func shade_step() -> Dictionary:
-	var st: Array = cfg.get("s1", {}).get("steps", [])
-	if st.is_empty():
-		return {"name": "as now", "ambient": 1.0, "fill": 1.0, "sun": 1.0, "blur": 1.4}
-	return st[clampi(shade, 0, st.size() - 1)]
 
 
 ## H1 (stone and quay run): the bare stone walls of Level 1 houses. Numbers in data/level1_look.json.
