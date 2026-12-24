@@ -204,6 +204,11 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 ## Part D: the look
 
 - [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+  - **APPROVED by Adam, 24 Dec, 6:26 pm: "Cliffs approved, great work", put them in the game.** He saw try 4 in
+    `cliffs-try4-before-after.jpg` (commit `112b860`). No more tries at the look: keep it as it is in that picture, and mend only plain faults.
+    Finish the checks and **publish it next**, as a version of its own, on by default, on all four islands.
+  - The speed rule below still holds as the aim. Win time back only where it cannot be seen. If it is still slower than v1.339 after that,
+    publish it all the same and give the numbers in the handoff (Claude's pick).
   - **What is wrong.** Adam: real cliffs "look less like clumps of boulders". That is what the code draws. `godot/tools/bake_cliffs.gd`
     `_rock` pushes the rock out in two sizes of block from a cell pattern (`cliff_look.json` `rock.shape`: 4.6 m and 1.9 m across), each
     with a dark gap round it and sharp faces (`facet` 0.85).
@@ -234,6 +239,11 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     "pile of boulders".
 
 - [ ] **D2 · Bolder terrace walls, same ground**
+  - **Not approved yet. Adam, 24 Dec, 6:26 pm: he needs to play it himself to judge it.** He saw try 3 in `d2-terrace-walls.jpg` (commit
+    `8bd93d0`). Finish the checks and publish it as a version of its own, **not together with the cliffs**, so that either can be rolled back
+    alone. No more tries at the look before he has played it.
+  - In the handoff, make it one of the first things to look at: where to stand, close and from 150 m, at midday and in the evening, and a
+    tick-box question on whether the walls stay.
   - The target is `docs/mockups/stone-and-quay/18-cliffs-terraces-target-MAIN.jpg`: paler, thicker walls that you notice before the
     vines. `cliff_look.json` `wall`, `top`, `shade`; `scripts/terrace_walls.gd`.
   - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
