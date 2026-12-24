@@ -110,7 +110,7 @@ void fragment() {
 	vec3 c = COLOR.rgb * tone * mix(1.0, l, detail);
 	c *= mix(vec3(1.0), (1.0 - patch_vary) * patch_hue, v_old);
 	c = mix(c, growth * mix(0.7, 1.3, l * 0.5), v_moss);
-	c *= mix(foot_dark * foot_hue, vec3(1.0), smoothstep(0.0, v_foot, v_high));
+	c *= mix(foot_dark * foot_hue, vec3(1.0), smoothstep(0.0, max(v_foot, 0.01), v_high));
 	ALBEDO = c;
 	vec3 n = normalize(NORMAL);
 	if (v_near > 0.02) {

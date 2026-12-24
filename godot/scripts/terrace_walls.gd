@@ -23,6 +23,10 @@ var _args := []
 var _flights := []                    # C1: [foot, its height, how high, out from the wall, along it, a number of its own]
 var _stair_nodes := []
 var _cols := {}                       # C1: the colour of each piece, beside its transform in `many`
+static var _lines_kept := {}           # D2: see _lines_of
+static var _walled := {}               # D2: see walled
+var _plan = null                       # D2: a dictionary while only the walled squares are wanted, nothing is drawn then
+var _grid := []
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
 
@@ -50,70 +54,13 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	var cell := float(cfg.chunk_m)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4848
-	# ---- 1. the terrace lines: where the smooth height crosses a whole number of steps
-	# next[level][edge] = the edge the line leaves this square by; pt[level][edge] = where
-	var nxt := {}
-	var pts := {}
-	var is_to := {}
-	for iz in n - 1:
-		for ix in n - 1:
-			var k := iz * n + ix
-			var c := [parts[k], parts[k + 1], parts[k + n + 1], parts[k + n]]
-			if maxf(maxf(c[0].y, c[1].y), maxf(c[2].y, c[3].y)) < float(cfg.min_tw):
-				continue
-			var lo: float = min(c[0].x, c[1].x, c[2].x, c[3].x) / tst
-			var hi: float = max(c[0].x, c[1].x, c[2].x, c[3].x) / tst
-			for level in range(int(ceil(lo)), int(floor(hi)) + 1):
-				var lv := float(level) * tst
-				# the four sides of the square: [corner a, corner b, edge id]
-				var sides := [[0, 1, k * 2], [1, 2, (k + 1) * 2 + 1], [3, 2, (k + n) * 2], [0, 3, k * 2 + 1]]
-				var cross := []
-				for s in sides:
-					var a: float = c[s[0]].x - lv
-					var b: float = c[s[1]].x - lv
-					if (a < 0.0) != (b < 0.0):
-						var f := a / (a - b)
-						var pa := _corner(ix, iz, s[0], half)
-						var pb := _corner(ix, iz, s[1], half)
-						cross.append([s[2], pa.lerp(pb, f)])
-				if cross.size() != 2:
-					continue
-				if not nxt.has(level):
-					nxt[level] = {}
-					pts[level] = {}
-					is_to[level] = {}
-				# walk with the hill on the left
-				var d: Vector2 = cross[1][1] - cross[0][1]
-				var mid: Vector2 = (cross[0][1] + cross[1][1]) * 0.5
-				var up := _uphill(mid)
-				var from := 0 if d.x * up.y - d.y * up.x < 0.0 else 1
-				var e0: int = cross[from][0]
-				var e1: int = cross[1 - from][0]
-				nxt[level][e0] = e1
-				pts[level][e0] = cross[from][1]
-				pts[level][e1] = cross[1 - from][1]
-				is_to[level][e1] = true
-	# ---- 2. chain them into lines and lay pieces along each
+	# ---- 1. the terrace lines; 2. pieces along each
 	var many := {}                                     # "Node/cx,cz" -> {xf, at}
 	var runs: Array = Kit.pieces["twall_2000"].get("runs", ["RunA"])
 	var caps: Array = Kit.pieces["twall_2000"].get("caps", ["CapA"])
 	var step_len := float(Kit.pieces["twall_steps"].get("length", 3.3)) if Kit.has("twall_steps") else 0.0
-	for level in nxt:
-		var done := {}
-		for start in nxt[level]:
-			if is_to[level].has(start) or done.has(start):
-				continue
-			var line := PackedVector2Array()
-			var e: int = start
-			while true:
-				done[e] = true
-				line.append(pts[level][e])
-				if not nxt[level].has(e):
-					break
-				e = nxt[level][e]
-				if done.has(e):
-					break
-			_lay(line, plen, tst, wf, cell, rng, many, runs, caps, step_len)
+	for line in _lines_of(parts, n, half):
+		_lay(line, plen, tst, wf, cell, rng, many, runs, caps, step_len)
 	# ---- the vine rows: their own batches, material and distance
 	add_child(_vine_holder)
 	_vine_holder.name = "Vines"
@@ -156,8 +103,8 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 		var mesh: Mesh = null
 		if node.begins_with("Wall"):                       # D2
 			mesh = TerraceLook.walls()[int(node.trim_prefix("Wall"))]
-		elif node.begins_with("Loose"):
-			mesh = StoneWall.meshes()[int(node.trim_prefix("Loose"))]
+		elif node.begins_with("Rock"):
+			mesh = BreakwallStone.rock_meshes()[int(node.trim_prefix("Rock"))]
 		elif node == "Shade":
 			mesh = TerraceLook.shade()
 		else:
@@ -167,7 +114,7 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = _new
-		mm.use_custom_data = _new and not node.begins_with("Loose")
+		mm.use_custom_data = _new and not node.begins_with("Rock")
 		mm.mesh = mesh
 		mm.instance_count = many[key].xf.size()
 		for i in (mm.instance_count if _new else 0):
@@ -183,8 +130,11 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 		if node.begins_with("Wall"):
 			mmi.material_override = TerraceLook.wall_material()
 			mmi.lod_bias = 1.0
-		elif node.begins_with("Loose"):
-			mmi.material_override = null                      # (the blocks bring their own)
+		elif node.begins_with("Rock"):
+			mmi.material_override = BreakwallStone.rock_material()
+			mmi.visibility_range_end = float(TerraceLook.cfg.wall.end.rocks.range_m)
+			mmi.lod_bias = 1.0
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		elif node == "Shade":
 			mmi.material_override = TerraceLook.shade_material()
 			mmi.visibility_range_end = float(TerraceLook.cfg.shade.range_m)
@@ -197,6 +147,101 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	rehide()
 	ms = Time.get_ticks_msec() - t0
 	print("Terrace walls: %d runs, %d caps, %d flights of steps, %d stretches of vine row in %d batches, %d ms" % [count.runs, count.caps, count.steps, count.vines, _batches.size(), ms])
+
+
+## The terrace lines of this island. D2: asked for twice, by the ground's tiles (walled, below) and by the walls, and worked out once.
+func _lines_of(parts: PackedVector3Array, n: int, half: float) -> Array:
+	var key := "%s %d" % [origin, n]
+	if _lines_kept.has(key):
+		var kept: Array = _lines_kept[key]
+		_lines_kept.erase(key)
+		return kept
+	var tst: float = PlotField.V.terrace_step
+	var lines := []
+	# where the smooth height crosses a whole number of steps
+	# next[level][edge] = the edge the line leaves this square by; pt[level][edge] = where
+	var nxt := {}
+	var pts := {}
+	var is_to := {}
+	for iz in n - 1:
+		for ix in n - 1:
+			var k := iz * n + ix
+			var c := [parts[k], parts[k + 1], parts[k + n + 1], parts[k + n]]
+			if maxf(maxf(c[0].y, c[1].y), maxf(c[2].y, c[3].y)) < float(cfg.min_tw):
+				continue
+			var lo: float = min(c[0].x, c[1].x, c[2].x, c[3].x) / tst
+			var hi: float = max(c[0].x, c[1].x, c[2].x, c[3].x) / tst
+			for level in range(int(ceil(lo)), int(floor(hi)) + 1):
+				var lv := float(level) * tst
+				# the four sides of the square: [corner a, corner b, edge id]
+				var sides := [[0, 1, k * 2], [1, 2, (k + 1) * 2 + 1], [3, 2, (k + n) * 2], [0, 3, k * 2 + 1]]
+				var cross := []
+				for s in sides:
+					var a: float = c[s[0]].x - lv
+					var b: float = c[s[1]].x - lv
+					if (a < 0.0) != (b < 0.0):
+						var f := a / (a - b)
+						var pa := _corner(ix, iz, s[0], half)
+						var pb := _corner(ix, iz, s[1], half)
+						cross.append([s[2], pa.lerp(pb, f)])
+				if cross.size() != 2:
+					continue
+				if not nxt.has(level):
+					nxt[level] = {}
+					pts[level] = {}
+					is_to[level] = {}
+				# walk with the hill on the left
+				var d: Vector2 = cross[1][1] - cross[0][1]
+				var mid: Vector2 = (cross[0][1] + cross[1][1]) * 0.5
+				var up := _uphill(mid)
+				var from := 0 if d.x * up.y - d.y * up.x < 0.0 else 1
+				var e0: int = cross[from][0]
+				var e1: int = cross[1 - from][0]
+				nxt[level][e0] = e1
+				pts[level][e0] = cross[from][1]
+				pts[level][e1] = cross[1 - from][1]
+				is_to[level][e1] = true
+	# ---- chain them into lines
+	for level in nxt:
+		var done := {}
+		for start in nxt[level]:
+			if is_to[level].has(start) or done.has(start):
+				continue
+			var line := PackedVector2Array()
+			var e: int = start
+			while true:
+				done[e] = true
+				line.append(pts[level][e])
+				if not nxt[level].has(e):
+					break
+				e = nxt[level][e]
+				if done.has(e):
+					break
+			lines.append(line)
+	return lines
+
+
+## D2, third try: the squares of ground (number in the 1 m grid) where a wall will really be drawn. Only there the ground's own steep faces
+## look like masonry; elsewhere, where a step is too short or too low for a wall, they are hill. (A patch of painted wall lay there.)
+static func walled(parts: PackedVector3Array, n: int, half: float, at: Vector2) -> Dictionary:
+	var key := "%s %d" % [at, n]
+	if not _walled.has(key):
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
+		var t := TerraceWalls.new()
+		t.cfg = g.terrace_walls
+		t.origin = at
+		t._new = true
+		t._plan = {}
+		t._grid = [n, half]
+		var lines := t._lines_of(parts, n, half)
+		var rng := RandomNumberGenerator.new()
+		for line in lines:
+			t._lay(line, float(t.cfg.piece_len), PlotField.V.terrace_step, PlotField.V.wall_from, float(t.cfg.chunk_m), rng, {}, [], [], 0.0)
+		_lines_kept[key] = lines
+		_walled[key] = t._plan
+		t._vine_holder.free()
+		t.free()
+	return _walled[key]
 
 
 func _corner(ix: int, iz: int, which: int, half: float) -> Vector2:
@@ -274,7 +319,7 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		var parts := PlotField.valley_parts(tm.x, tm.y)
 		if parts.y < float(cfg.min_tw) or parts.z < 0.999:
 			continue
-		if not vcfg.is_empty() and bool(vcfg.on) and Kit.has("vine_row"):
+		if _plan == null and not vcfg.is_empty() and bool(vcfg.on) and Kit.has("vine_row"):
 			if _new:
 				_plants(a, b, tm, dn, slope, tst, wf, cell)
 			else:
@@ -298,9 +343,10 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 				h -= 1
 			laid[i] = {"at": tm, "a": a, "b": b, "way": dn, "mid": line[h].lerp(line[h + 1], clampf((half - acc[h]) / maxf(acc[h + 1] - acc[h], 1e-6), 0.0, 1.0))}
 			next_steps -= seg
-			if next_steps <= 0.0 and i > 1 and i < np - 2 and parts.y > float(Island.NT.steps_tw) and w < 1.6 and hgt > 0.9:
+			if next_steps <= 0.0 and i > 1 and i < np - 2 and parts.y > float(Island.NT.steps_tw) and w < 1.6 and hgt > 0.9 \
+					and not laid[i - 2].is_empty() and absf(dn.angle_to(laid[i - 2].way)) < 0.16:      # (D2: only where the wall runs straight)
 				next_steps = _steps_every() * rng.randf_range(0.7, 1.3)
-				laid[i]["flight"] = [bm, y_foot, hgt, out, bx, int(roundf(bm.x * 10.0)) * 7919 + int(roundf(bm.y * 10.0))]
+				laid[i]["flight"] = [bm, y_foot, hgt, out, bx, w, int(roundf(bm.x * 10.0)) * 7919 + int(roundf(bm.y * 10.0))]
 			continue
 		_add(many, runs[rng.randi() % runs.size()], cell, tm, Transform3D(Basis(bx * sx, lean, out), Vector3(bm.x, y_foot - float(cfg.sink), bm.y) + out * float(cfg.stand_out)))
 		count.runs += 1
@@ -336,11 +382,11 @@ func _joint(p: Vector2, way: Vector2, tst: float, wf: float) -> Array:
 
 
 ## D2: one line's wall: stretches of single stones that share their joints, so that the wall and its top row run on without a step or a
-## kink; the shade at its foot; and a squared end of big stones where it stops. What a stretch carries: shaders/terrace_wall.gdshaderinc.
+## kink; the shade at its foot; and where it stops, a curved bit that runs into the hill. What a stretch carries: shaders/terrace_wall.gdshaderinc.
 func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary) -> void:
-	var L := TerraceLook.cfg
+	var W: Dictionary = TerraceLook.cfg.wall
 	var base := TerraceLook.wall_stone(isle)
-	var upright := float(L.wall.upright)
+	var upright := float(W.upright)
 	var ends := []                                             # the joint at the start of each piece and, one on, at its end
 	for i in laid.size() + 1:
 		var l: Dictionary = laid[i - 1] if i > 0 else {}
@@ -354,6 +400,23 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 			way = -way
 		ends.append(_joint(r.a if not r.is_empty() else l.b, way, tst, wf))
 	_trim(laid, ends)
+	if _plan != null:
+		for i in laid.size():
+			if not laid[i].is_empty():
+				_mark(ends[i], ends[i + 1], i == 0 or laid[i - 1].is_empty(), i == laid.size() - 1 or laid[i + 1].is_empty())
+		return
+	var js := []                                               # the joints as drawn
+	for jt in ends:
+		if jt.size() < 5:
+			js.append({})
+			continue
+		var top: Vector3 = jt[0]
+		var foot: Vector3 = jt[1]
+		var run := Vector2(top.x - foot.x, top.z - foot.z).length()
+		top.y += float(jt[4])                                  # (_trim: a little over the soil towards its ends, and never quite level)
+		var high := maxf(top.y - foot.y, 0.05)
+		js.append({"top": top + Vector3(jt[2].x, 0.0, jt[2].y) * run * upright, "way": jt[2], "high": high, "lean": run * (1.0 - upright) / high, "rise": float(jt[3])})
+	var own := Color.WHITE                                     # each wall a tone of its own
 	for i in laid.size():
 		if laid[i].is_empty():
 			continue
@@ -363,54 +426,121 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 		var tm: Vector2 = laid[i].at
 		var rng := RandomNumberGenerator.new()                # from the place, so a wall is the same after a redraw
 		rng.seed = hash([int(roundf(tm.x * 10.0)), int(roundf(tm.y * 10.0))])
-		var left: bool = i == 0 or laid[i - 1].is_empty()
-		var right: bool = i == laid.size() - 1 or laid[i + 1].is_empty()
-		var tops := []
-		var highs := []
-		var leans := []
-		for e in 2:                                            # the stretch's two ends: the top edge as drawn, how high, how far it leans
-			var jt: Array = ends[i + e]
-			var top: Vector3 = jt[0]
-			var foot: Vector3 = jt[1]
-			var run := Vector2(top.x - foot.x, top.z - foot.z).length()
-			top.y += float(jt[4]) if jt.size() > 4 else 0.0     # (_trim: a little over the soil towards its ends, and never quite level)
-			var high := maxf(top.y - foot.y, 0.05)
-			tops.append(top + Vector3(jt[2].x, 0.0, jt[2].y) * run * upright)
-			highs.append(high)
-			leans.append(run * (1.0 - upright) / high)
-		var o0: Vector2 = ends[i][2]
-		var o1: Vector2 = ends[i + 1][2]
-		var o := (o0 + o1).normalized()
-		var turn := o.angle_to(o1)                             # (x and z of the ground: the other way round than about the upright axis)
-		var out := Vector3(o.x, 0.0, o.y)
-		var mid: Vector3 = (tops[0] + tops[1]) * 0.5
-		var lean: float = (leans[0] + leans[1]) * 0.5
-		var high: float = (highs[0] + highs[1]) * 0.5
-		var flat := Vector2(mid.x, mid.z)
+		if i == 0 or laid[i - 1].is_empty():
+			var t := 1.0 + rng.randf_range(-1.0, 1.0) * float(W.wall_vary)
+			var warm := rng.randf_range(-1.0, 1.0) * float(W.wall_warm)
+			own = Color(base.r * t * (1.0 + warm), base.g * t, base.b * t * (1.0 - warm))
+			_curl(js[i], -1, own, cell, many, tm)
+		var o: Vector2 = (js[i].way + js[i + 1].way).normalized()
 		var bow := clampf(((laid[i].mid as Vector2) - (laid[i].a + laid[i].b) * 0.5).dot(o), -0.4, 0.4)
-		var xf := Transform3D(Basis((tops[1] - tops[0]) * 0.5, Vector3(-o.x * lean, 1.0, -o.y * lean), out), mid)
-		var cus := Color((leans[1] - leans[0]) * 0.5, (highs[1] - highs[0]) * 0.5, -turn, bow)
-		var g := 1.0 + rng.randf_range(-1.0, 1.0) * float(L.wall.vary)
-		var reach := float(L.wall.stand_out) + float(L.wall.foot.proud[1]) + 0.05      # how far the stones at the foot come out
-		var feet := []
-		for e in 3:
-			feet.append(flat + o * (high * lean + reach) if e == 2 else Vector2(tops[e].x, tops[e].z) + ends[i + e][2] * (highs[e] * leans[e] + reach))
-		var tall := clampf(high / 4.0, 0.01, 0.99) + (1.0 if left else 0.0) + (2.0 if right else 0.0)
-		_add(many, "Wall%d" % (rng.randi() % TerraceLook.SHAPES), cell, tm, xf, Color(base.r * g, base.g * g, base.b * g, tall), cus, feet)
+		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES), js[i], js[i + 1], bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
 		count.runs += 1
 		count.caps += 1
-		_add(many, "Shade", cell, tm, xf, Color(0.5 + float(ends[i][3]), 0.5 + float(ends[i + 1][3]), 0.0, tall), cus)
-		for e in 2:                                            # where the wall stops: a squared end of big stones, as high as the wall
-			if not (left if e == 0 else right):
-				continue
-			var way: Vector3 = (tops[1] - tops[0]).normalized() * (1.0 if e == 0 else -1.0)      # from the end into the wall
-			var half := float(L.wall.end.length) * 0.5
-			var oe: Vector2 = ends[i + e][2]
-			var side := Vector3(oe.y, 0.0, -oe.x)                 # the same way round as the stretch
-			if side.dot(tops[1] - tops[0]) < 0.0:
-				side = -side
-			var ex := Transform3D(Basis(side * half, Vector3(-oe.x * leans[e], 1.0, -oe.y * leans[e]), Vector3(oe.x, 0.0, oe.y)), (tops[e] as Vector3) + way * half * 0.8)
-			_add(many, "Wall%d" % TerraceLook.SHAPES, cell, tm, ex, Color(base.r * g, base.g * g, base.b * g, clampf(highs[e] / 4.0, 0.01, 0.99)), Color(0, 0, 0, 0), feet.duplicate())
+		if i == laid.size() - 1 or laid[i + 1].is_empty():
+			_curl(js[i + 1], 1, own, cell, many, tm)
+
+
+## D2: one stretch of wall between two joints, with the shade at its foot. `free`: 1 = it stops at its left end, 2 = at its right end.
+func _stretch(node: String, j0: Dictionary, j1: Dictionary, bow: float, col: Color, at: Vector2, free: float, cell: float, many: Dictionary) -> void:
+	var W: Dictionary = TerraceLook.cfg.wall
+	var o: Vector2 = (j0.way + j1.way).normalized()
+	var turn := o.angle_to(j1.way)                             # (x and z of the ground: the other way round than about the upright axis)
+	var mid: Vector3 = (j0.top + j1.top) * 0.5
+	var lean: float = (j0.lean + j1.lean) * 0.5
+	var high: float = (j0.high + j1.high) * 0.5
+	var flat := Vector2(mid.x, mid.z)
+	var xf := Transform3D(Basis((j1.top - j0.top) * 0.5, Vector3(-o.x * lean, 1.0, -o.y * lean), Vector3(o.x, 0.0, o.y)), mid)
+	var cus := Color((j1.lean - j0.lean) * 0.5, (j1.high - j0.high) * 0.5, -turn, bow)
+	var reach := float(W.stand_out) + float(W.foot.proud[1]) + 0.05      # how far the stones at the foot come out
+	var feet := []
+	for j in [j0, j1]:
+		feet.append(Vector2(j.top.x, j.top.z) + j.way * (j.high * j.lean + reach))
+	feet.append(flat + o * (high * lean + reach))
+	var tall := clampf(high / 4.0, 0.01, 0.99) + free
+	_add(many, node, cell, at, xf, Color(col.r, col.g, col.b, tall), cus, feet)
+	_add(many, "Shade", cell, at, xf, Color(0.5 + float(j0.rise), 0.5 + float(j1.rise), 0.0, tall), cus)
+
+
+## D2, third try: where a wall stops it turns up the slope in a bend and runs into the rising ground, its top coming down until the hill
+## covers it (before, it ended in the open in a squared stack). `side`: -1 = the wall's left end, 1 = its right end.
+func _curl(j: Dictionary, side: int, col: Color, cell: float, many: Dictionary, at: Vector2) -> void:
+	var E: Dictionary = TerraceLook.cfg.wall.end
+	var way: Vector2 = j.way
+	var on := Vector2(-way.y, way.x)                           # on along the wall, away from it
+	if on.dot(at - Vector2(j.top.x, j.top.z)) > 0.0:
+		on = -on
+	var n := int(E.pieces)
+	var all := deg_to_rad(float(E.turn_deg))
+	var r := float(E.radius)
+	var from := Vector2(j.top.x, j.top.z)
+	var js := [j]
+	var last := 0.0
+	for k in range(n, 0, -1):                                  # the last one first: it has to be under the ground
+		var t := all * k / n
+		var p := from + on * r * sin(t) - way * r * (1.0 - cos(t))
+		var w := way * cos(t) + on * sin(t)
+		var out := INF                                         # the ground outside it, and behind it
+		for d in [0.1, 0.3, 0.6]:
+			out = minf(out, PlotField.height(p.x + w.x * d, p.y + w.y * d))
+		var back := PlotField.height(p.x - w.x * 0.25, p.y - w.y * 0.25)
+		var y: float
+		if k == n:
+			y = minf(j.top.y + 0.35, minf(out, back) - float(E.under))
+			last = y
+		else:
+			y = minf(j.top.y - 0.02 * k, maxf(lerpf(j.top.y, minf(last, j.top.y), pow(float(k) / n, 1.5)), out + float(E.over)))
+		js.insert(1, {"top": Vector3(p.x, y, p.y), "way": w, "high": clampf(y - out + 0.1, 0.05, 3.5), "lean": j.lean * (1.0 - float(k) / n) + 0.04, "rise": 0.0})
+	var bow := r * (1.0 - cos(all / n * 0.5))
+	for k in n:
+		var free := 0.0 if k < n - 1 else (1.0 if side < 0 else 2.0)
+		var a: Dictionary = js[k] if side > 0 else js[k + 1]
+		var b: Dictionary = js[k + 1] if side > 0 else js[k]
+		_stretch("Wall%d" % TerraceLook.SHAPES, a, b, bow, col, Vector2(a.top.x + b.top.x, a.top.z + b.top.z) * 0.5, free, cell, many)
+	_rocks(js[n - 1], js[n], cell, many)
+
+
+## D2, third try: the rocks a wall runs up against where it stops (its last bit goes from `i` to `j`), half in the ground: a big one where
+## the top row dives into the ground and one or two smaller ones beside it (the weathered boulders of the breakwalls).
+func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void:
+	var R: Dictionary = TerraceLook.cfg.wall.end.rocks
+	var end := Vector2(i.top.x, i.top.z).lerp(Vector2(j.top.x, j.top.z), float(R.at)) + (j.way as Vector2) * float(R.out)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(roundf(end.x * 10.0)), int(roundf(end.y * 10.0)), "rocks"])
+	var own := Origins.tint(Origins.of_island(isle), 1.0) if isle != "" else Color.WHITE
+	own = Color.WHITE.lerp(own / maxf(0.05, own.get_luminance()), float(R.own_stone))
+	var on := Vector2(-j.way.y, j.way.x)
+	for k in rng.randi_range(int(R.number[0]), int(R.number[1])):
+		var size := rng.randf_range(R.size[0], R.size[1]) * (1.0 if k == 0 else rng.randf_range(0.35, 0.6))
+		var at: Vector2 = end if k == 0 else end + (j.way * rng.randf_range(-0.2, 1.0) + on * (1.0 if k == 1 else -1.0) * rng.randf_range(0.2, 0.7)).normalized() * float(R.size[1]) * rng.randf_range(0.5, 0.8)
+		var kind := int(R.kinds[rng.randi() % R.kinds.size()])
+		var bb: AABB = (BreakwallStone.rock_meshes()[kind] as Mesh).get_aabb()
+		var big := size / maxf(bb.size.x, bb.size.z)
+		var tall := size * rng.randf_range(R.tall[0], R.tall[1])
+		var low := INF                                         # it rests on the lowest ground under it
+		for q in 6:
+			var c: Vector2 = at + Vector2.from_angle(q * TAU / 6.0) * size * 0.35
+			low = minf(low, PlotField.height(c.x, c.y))
+		var y := maxf(low + tall * 0.2, PlotField.height(at.x, at.y) + tall * 0.05)
+		if k == 0:                                             # the big one stands a little over the top row
+			y = clampf(lerpf(i.top.y, j.top.y, float(R.at)) + float(R.over) - tall * 0.5, y, y + tall * 0.25)
+		var b := (Basis(Vector3(1, 0, 0), rng.randf_range(-0.25, 0.25)) * Basis(Vector3.UP, rng.randf() * TAU)).scaled_local(Vector3(big, tall / maxf(bb.size.y, 0.01), big))
+		var v := rng.randf_range(R.light[0], R.light[1])
+		_add(many, "Rock%d" % kind, cell, at, Transform3D(b, Vector3(at.x, y, at.y) - b * bb.get_center()), Color(own.r * v, own.g * v, own.b * v), Color(0, 0, 0, 0),
+			[at + Vector2(size * 0.5, 0), at - Vector2(size * 0.5, 0), at + j.way * size * 0.5])
+
+
+## D2: the squares of the ground's grid under one stretch, and one square round them.
+func _mark(e0: Array, e1: Array, stops0: bool, stops1: bool) -> void:
+	var n: int = _grid[0]
+	for k in 9:
+		var t := lerpf(0.6 if stops0 else 0.0, 0.4 if stops1 else 1.0, (k % 3) * 0.5)      # (not beyond a wall's end)
+		var a: Vector3 = (e0[0] as Vector3).lerp(e1[0], t)
+		var p := a.lerp((e0[1] as Vector3).lerp(e1[1], t), (k / 3) * 0.5)
+		var ix := int(floor(p.x - origin.x + float(_grid[1])))
+		var iz := int(floor(p.z - origin.y + float(_grid[1])))
+		for dz in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				_plan[(iz + dz) * n + ix + dx] = true
 
 
 ## D2, second try: a wall no longer runs out into a point. From each end the stretches are left out where the step in the ground is too
@@ -445,7 +575,12 @@ func _trim(laid: Array, ends: Array) -> void:
 		for j in range(a, b + 1):
 			var p: Vector3 = ends[j][0]
 			var up := clampf(full * float(E.keep) - float(real.call(j)), 0.0, float(E.lift))
-			ends[j].append(up + sag * 0.5 * (sin(p.x * 0.55 + p.z * 0.31) + sin(p.x * 0.23 - p.z * 0.71 + 1.7)))
+			var dip := 0.0                                      # a place where it has slumped, over three joints
+			for q in range(maxi(j - 1, a + 2), mini(j + 1, b - 2) + 1):
+				var c: Vector3 = ends[q][0]
+				if posmod(hash([int(roundf(c.x * 10.0)), int(roundf(c.z * 10.0)), "dip"]), 1000) < 1000.0 * float(TerraceLook.cfg.wall.slump_share):
+					dip = maxf(dip, float(TerraceLook.cfg.wall.slump) * (1.0 if q == j else 0.45))
+			ends[j].append(up - dip + sag * 0.5 * (sin(p.x * 0.55 + p.z * 0.31) + sin(p.x * 0.23 - p.z * 0.71 + 1.7)))
 		for j in range(a, b):
 			if laid[j].has("flight") and (j - a < int(E.no_steps) or b - 1 - j < int(E.no_steps)):
 				laid[j].erase("flight")
@@ -540,33 +675,42 @@ func rehide() -> void:
 			if not built and cover != null and not feet.is_empty():
 				for k in 3:                                     # D2: a lane, a yard or a house right at its foot: the stones keep back
 					if cover.wear_at(feet[i * 3 + k]) > limit:
-						xf.basis.z *= float(TerraceLook.cfg.wall.beside)
+						if mm.use_custom_data:
+							xf.basis.z *= float(TerraceLook.cfg.wall.beside)
+						else:                                       # (a rock is left out)
+							xf = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
 						break
 			mm.set_instance_transform(i, xf)
 
 
-## C1: the flights of steps up the terrace walls, laid of worn blocks like the stairs in the lanes (S3).
+## C1: the flights of steps up the terrace walls. D2, third try: as such walls have them: single long flat stones, one above the other
+## along the wall, held by it and standing out from its face. (The blocks reached down to the ground before and looked like broken wall.)
 func _stairs() -> void:
-	LaneStone.ready()
-	var S: Dictionary = LaneStone.cfg.stairs
-	var P: Dictionary = TerraceLook.cfg.steps
-	var tread := float(P.tread)
+	var P: Dictionary = TerraceLook.cfg.wall.stairs
 	var K: Array = TerraceLook.cfg.wall.steps_tint
-	var col := (TerraceLook.wall_stone(isle) * Color(K[0], K[1], K[2])).linear_to_srgb()      # D2: the wall's own stone (it was a paler grey, blue in the shade)
+	var col := (TerraceLook.wall_stone(isle) * Color(K[0], K[1], K[2])).linear_to_srgb()
+	var upright := float(TerraceLook.cfg.wall.upright)
 	_stair_nodes = []
 	for f in _flights:
 		var holder := Node3D.new()
 		holder.name = "TerraceSteps"
 		add_child(holder)
-		var sw := StoneWall.new(int(f[5]))
-		var n := maxi(2, int(roundf(float(f[2]) / float(S.rise))))
-		var rise := float(f[2]) / n
-		var bx := Vector2((f[4] as Vector3).x, (f[4] as Vector3).z)
-		var out := Vector2((f[3] as Vector3).x, (f[3] as Vector3).z)
-		var c: Vector2 = f[0] + out * float(P.out)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(f[6])
+		var sw := StoneWall.new(int(f[6]))
+		var high := float(f[2])
+		var n := maxi(3, int(roundf(high / float(P.rise))))
+		var out: Vector3 = f[3]
+		var bx: Vector3 = f[4]
+		var foot := Vector3((f[0] as Vector2).x, float(f[1]), (f[0] as Vector2).y)
 		for i in n:
-			var a: Vector2 = c + bx * (i - n * 0.5) * tread
-			sw.step(a, out, a + bx * tread, out, float(P.half), float(f[1]) + rise * (i + 1), rise * (i + 1), col, S, i)
+			var y := high * (i + 1.0) / n - 0.03
+			var thick := rng.randf_range(P.thick[0], P.thick[1])
+			var deep := float(P.out) + float(P.within)
+			var face := float(TerraceLook.cfg.wall.stand_out) - float(f[5]) * (1.0 - upright) * y / high      # where the wall's face is at this height
+			var at := foot + bx * (i - (n - 1) * 0.5) * float(P.tread) + out * (face + deep * 0.5 - float(P.within) + rng.randf_range(-0.04, 0.04)) + Vector3(0, y - thick * 0.5, 0)
+			var yaw := rng.randf_range(-0.05, 0.05)
+			sw._put(rng, at, bx.rotated(Vector3.UP, yaw), Vector3.UP, out.rotated(Vector3.UP, yaw), Vector3(float(P.tread) * rng.randf_range(0.95, 1.12), thick, deep), sw._colour(rng, col), 0.25)
 		sw.commit(holder)
 		for part in holder.find_children("*", "GeometryInstance3D", true, false):
 			(part as GeometryInstance3D).material_override = TerraceLook.steps_material()

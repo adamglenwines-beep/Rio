@@ -4695,6 +4695,8 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 				land = true
 	if not land:
 		return null
+	if TerraceLook.on():
+		out["walled"] = TerraceWalls.walled(parts, n, half, at)  # D2: where a wall will stand
 	out["hill"] = [parts, n, half, at]                       # D2: for the look of the ground where the terraces fade out
 	for iz in range(tz, z1):
 		for ix in range(tx, x1):
@@ -4705,6 +4707,7 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 				var c := []
 				for kk in [k, k + 1, k + n + 1, k + n]:
 					c.append(Vector4(-half + (kk % n) + at.x, -half + (kk / n) + at.y, parts[kk].x / tst, parts[kk].y))
+				out["cell"] = k
 				_terrace_tri([c[0], c[1], c[2]], tst, out)
 				_terrace_tri([c[0], c[2], c[3]], tst, out)
 				continue
@@ -5723,7 +5726,7 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 			if nrm.length() < 1e-7:
 				continue
 			nrm = nrm.normalized()
-			var wall: bool = band[2] and tw > (0.75 if out.has("hill") and TerraceLook.on() else 0.5)      # (D2: a low bank beyond a wall's end is hill, not masonry)
+			var wall: bool = band[2] and (tw > 0.5 if not out.has("walled") else tw > 0.3 and out.walled.has(out.cell))      # (D2: a bank without a wall is hill, not masonry)
 			for i in range(1, pts.size() - 1):
 				for t in [0, i, i + 1]:
 					if wall:
