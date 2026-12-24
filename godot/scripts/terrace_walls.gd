@@ -465,7 +465,7 @@ func _stretch(node: String, j0: Dictionary, j1: Dictionary, bow: float, col: Col
 	feet.append(flat + o * (high * lean + reach))
 	var tall := clampf(high / 4.0, 0.01, 0.99) + free
 	_add(many, node, cell, at, xf, Color(col.r, col.g, col.b, tall), cus, feet)
-	_add(many, "Shade", cell, at, xf, Color(0.5 + float(j0.rise), 0.5 + float(j1.rise), 0.0, tall), cus)
+	_add(many, "Shade", cell, at, xf, Color(0.5 + float(j0.rise), 0.5 + float(j1.rise), 0.0, tall), cus, feet)
 
 
 ## D2, third try: where a wall stops it turns up the slope in a bend and runs into the rising ground, its top coming down until the hill
