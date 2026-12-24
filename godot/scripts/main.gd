@@ -1719,6 +1719,7 @@ func _island_ground(mat: Material) -> void:
 		parts[k] = p
 		hf[k] = PlotField.terraced(p.x, p.y)
 	terrace_grid = [parts, n, half]
+	var rock := Cliffs.rock_map(str(Island.isles[0].name), n)    # D1
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
 	terrace_mat = wall_mat
 	_rock_look()
@@ -1741,7 +1742,7 @@ func _island_ground(mat: Material) -> void:
 		while tx < n - 1:
 			var x1 := mini(tx + tile, n - 1)
 			var z1 := mini(tz + tile, n - 1)
-			var am := _island_tile(hf, parts, n, half, Vector2.ZERO, tx, tz, x1, z1, depth, mat, wall_mat)
+			var am := _island_tile(hf, parts, n, half, Vector2.ZERO, tx, tz, x1, z1, depth, mat, wall_mat, rock)
 			if am == null:                                   # open sea: the one big sea bed below covers it
 				tx += tile
 				continue
@@ -1754,7 +1755,7 @@ func _island_ground(mat: Material) -> void:
 				near.add_child(g)
 				# the far copy: big squares, set a little lower so no gap shows beside a near tile
 				var f := MeshInstance3D.new()
-				f.mesh = _island_coarse(hf, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat)
+				f.mesh = _island_coarse(hf, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat, rock)
 				f.visibility_range_begin = beyond
 				far.add_child(f)
 			tx += tile
@@ -1795,11 +1796,12 @@ func _island_ground(mat: Material) -> void:
 ## One square tile of an island's ground in full detail: the open ground as a grid, and the
 ## terraced ground cut into level strips and walls. `at` is the island's middle in the sea.
 ## Returns null where the whole tile is open sea.
-func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material) -> ArrayMesh:
+func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material, rock := PackedByteArray()) -> ArrayMesh:
 	var tst: float = PlotField.V.terrace_step
 	var w := x1 - tx + 1
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
+	var cols := PackedColorArray()                          # D1: 1 less blue = how much of this spot is under the cliffs' rock, 1 less alpha = how far the ground gives way to it (Cliffs.rock_map)
 	var idx := PackedInt32Array()
 	var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
 	var land := false
@@ -1812,6 +1814,8 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 			var zu := hf[k - n] if iz > 0 else hf[k]
 			var zd := hf[k + n] if iz < n - 1 else hf[k]
 			norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
+			if not rock.is_empty():
+				cols.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0, 1.0 - rock[n * n + k] / 255.0))
 			if hf[k] > -depth + 0.02:
 				land = true
 	if not land:
@@ -1836,6 +1840,8 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = verts
 		arr[Mesh.ARRAY_NORMAL] = norms
+		if not cols.is_empty():
+			arr[Mesh.ARRAY_COLOR] = cols
 		arr[Mesh.ARRAY_INDEX] = idx
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
@@ -1854,9 +1860,10 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 
 
 ## The same stretch of ground from far off: a point every `cc` grid squares, set `drop` lower.
-func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, cc: int, drop: float, mat: Material) -> ArrayMesh:
+func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, cc: int, drop: float, mat: Material, rock := PackedByteArray()) -> ArrayMesh:
 	var cv := PackedVector3Array()
 	var cn := PackedVector3Array()
+	var cl := PackedColorArray()                              # D1: as in _island_tile
 	var ci := PackedInt32Array()
 	var cw := (x1 - tx) / cc + 1
 	var ch := (z1 - tz) / cc + 1
@@ -1864,6 +1871,8 @@ func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx
 		for jx in cw:
 			var k := mini(tz + jz * cc, n - 1) * n + mini(tx + jx * cc, n - 1)
 			cv.append(Vector3(-half + (k % n) + at.x, hf[k] - drop, -half + (k / n) + at.y))
+			if not rock.is_empty():
+				cl.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0, 1.0 - rock[n * n + k] / 255.0))
 			var a := hf[maxi(k - cc, 0)]
 			var b := hf[mini(k + cc, n * n - 1)]
 			var u := hf[maxi(k - cc * n, 0)]
@@ -1877,6 +1886,8 @@ func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx
 	arr2.resize(Mesh.ARRAY_MAX)
 	arr2[Mesh.ARRAY_VERTEX] = cv
 	arr2[Mesh.ARRAY_NORMAL] = cn
+	if not cl.is_empty():
+		arr2[Mesh.ARRAY_COLOR] = cl
 	arr2[Mesh.ARRAY_INDEX] = ci
 	var cm := ArrayMesh.new()
 	cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
@@ -1905,12 +1916,13 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	var near := Node3D.new()
 	near.name = "IslandGround_" + str(s.name)
 	add_child(near)
+	var rock := Cliffs.rock_map(str(s.name), n)                  # D1
 	var tile := int(Island.cfg.ground.tile)
 	var tz := 0
 	while tz < n - 1:
 		var tx := 0
 		while tx < n - 1:
-			var am := _island_tile(hf, parts, n, half, s.at, tx, tz, mini(tx + tile, n - 1), mini(tz + tile, n - 1), depth, mat, wall_mat)
+			var am := _island_tile(hf, parts, n, half, s.at, tx, tz, mini(tx + tile, n - 1), mini(tz + tile, n - 1), depth, mat, wall_mat, rock)
 			if am != null and am.get_surface_count() > 0:
 				var g := MeshInstance3D.new()
 				g.mesh = am
@@ -1920,7 +1932,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 			tx += tile
 		tz += tile
 	var f := MeshInstance3D.new()
-	f.mesh = _island_coarse(hf, n, half, s.at, 0, 0, n - 1, n - 1, int(F.cell), float(F.drop), mat)
+	f.mesh = _island_coarse(hf, n, half, s.at, 0, 0, n - 1, n - 1, int(F.cell), float(F.drop), mat, rock)
 	f.name = "IslandFar_" + str(s.name)
 	f.visible = false
 	add_child(f)
@@ -2148,7 +2160,7 @@ func _sea_rock_mat() -> StandardMaterial3D:
 	if _srm == null:
 		_srm = StandardMaterial3D.new()
 		_srm.vertex_color_use_as_albedo = true
-		var c: Array = SeaRocks.cfg.get("colour", [0.58, 0.53, 0.47])
+		var c: Array = Cliffs.S().stones.sea if Cliffs.solid() and TerraceLook.on() else SeaRocks.cfg.get("colour", [0.58, 0.53, 0.47])   # D1: of the cliffs' stone
 		_srm.albedo_color = Color(c[0], c[1], c[2])
 		_srm.roughness = 0.92
 		if boulder_mat and boulder_mat.albedo_texture:          # the boulders' own rock picture, if they have one
@@ -2164,6 +2176,7 @@ func _island_boulders() -> void:
 	rng.seed = 3131
 	SeaWash.boulders.clear()
 	var mbs := {}                                            # X3: one mesh per island, so an uncharted one can hide its rocks
+	var aside := MeshBuilder.new()                           # D1: never shown (the other rocks stay as they were)
 	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
 		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
 			continue
@@ -2185,7 +2198,8 @@ func _island_boulders() -> void:
 			var g := rng.randf_range(0.30, 0.46)
 			if y < 0.1:
 				SeaWash.boulders.append([p, r])
-			mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
+			var hangs := Cliffs.solid() and y > 2.0          # D1: it would stick to a sheer wall of rock
+			(aside if hangs else mb).rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
 				Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
 	var bm := StandardMaterial3D.new()
 	bm.vertex_color_use_as_albedo = true
@@ -2937,6 +2951,9 @@ func _rock_look() -> void:
 		boulder_mat.uv1_world_triplanar = rock_on
 		boulder_mat.uv1_scale = Vector3.ONE * float(b.scale)
 		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
+		if Cliffs.solid() and TerraceLook.on() and rock_on:           # D1: the fallen rocks are of the cliffs' stone
+			var fc: Array = Cliffs.S().stones.fallen
+			boulder_mat.albedo_color = Color(fc[0], fc[1], fc[2])
 
 
 ## Crags set into the cliffs (v1.50): rock pieces from tools/kit/rocks.py, scattered where the
@@ -3072,6 +3089,8 @@ func _crag_slope(p: Vector2) -> Vector3:
 ## Hide crags that stand where the town is built (after every re-plan).
 func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
+	if field != null and not cliffs.is_empty():                # D1
+		Cliffs.keep_clear(field.services)
 	for cl in cliffs:                                          # C2
 		cl.follow(field_mat)
 	if crag_holder != null:
@@ -3843,6 +3862,7 @@ func _apply_time() -> void:
 		amb_day = Color(sc[0], sc[1], sc[2])
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	Cliffs.daylight(day, low)                            # D1
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
@@ -4656,7 +4676,7 @@ func _ui() -> void:
 		cgb.focus_mode = Control.FOCUS_NONE
 		cgb.pressed.connect(func():
 			crags_on = not crags_on
-			crag_holder.visible = crags_on
+			crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())      # D1: never on top of the new rock
 			cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off ")
 		row.add_child(cgb)
 	if terrace_walls != null and bool(terrace_walls.vcfg.on):
