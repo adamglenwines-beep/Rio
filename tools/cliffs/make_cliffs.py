@@ -6,7 +6,7 @@ Needs numpy, scipy, Pillow and numba (pip install numba). The ground is taken as
 slabs along the beds, ledges, gullies (masses.py), cracks and broken edges (solid.py). The skin is laid over a slightly worn down copy of
 that rock, evenly over the face itself, so that no piece of it is thinner than its points can carry, and godot/tools/thin_cliffs.gd takes out the
 points it can spare. What the points cannot carry goes into two pictures for each island (atlas.py), a dot every 10 cm or so: which way the true
-rock looks there, how much open air it sees, and the streaks. Written: <island>.clf, .spots, .cover and _n.png, _m.png.
+rock looks there, how much open air it sees, and the streaks. Written: <island>.clf, .spots, .cover and <island>_n.webp, _m.webp.
 Numbers: godot/data/cliff_look.json solid.
 """
 import json
@@ -356,7 +356,10 @@ def finish(I, raw, folder):
         q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-9
         r = solid.look(I.G, I.M, I.P, L[0], L[1], L[2], p, q, float(A['reach']), D, np.array(C['shade']['steps'], float))
         # the great pieces differ a little in grey
-        tone = float(A['pieces']) * I.M.p[np.maximum(solid.many(I.G, I.M, I.P, p - q * 0.2, False)[1], 0), 9]
+        _, who, _, bd = solid.many(I.G, I.M, I.P, p - q * 0.2, False)
+        tone = float(A['pieces']) * I.M.p[np.maximum(who, 0), 9]
+        # and between two buttresses, where water runs down and plants hold, it is darker
+        tone -= A['gully'][0] * smoothstep(A['gully'][1], 0.0, np.abs(bd)) * smoothstep(0.75, 0.35, r[:, 4])
         st = solid.stains(I.G, I.M, p, ir[:, :, 0].ravel()[k].astype(np.int64))
         nn = r[:, :3] / (np.linalg.norm(r[:, :3], axis=1, keepdims=True) + 1e-9)
         imn.reshape(-1, 3)[k] = nn
@@ -453,6 +456,9 @@ def spots(I, tiles):
         some = np.clip(0.35 + 0.9 * I.n4(a / 9.0, b / 9.0, e / 9.0), 0, 1.6)      # here a few together, there none
         ledge = inner & (n[:, 1] > 0.72) & (r.random(len(p)) < P['ledge'] * (0.5 + some))
         crack = inner & (hollow > P['deep']) & (n[:, 1] > -0.1) & (r.random(len(p)) < P['crack'] * some)
+        # and thicker in the gullies between two buttresses
+        between = np.abs(solid.many(I.G, I.M, I.P, q - n * 0.2, False)[3])
+        crack |= inner & (between < P['gully'][1]) & (hollow > P['gully'][2]) & (n[:, 1] > 0.0) & (r.random(len(p)) < P['gully'][0] * (0.4 + some))
         m = ledge | crack
         if m.any():
             # half in the rock, so that they grow out of it

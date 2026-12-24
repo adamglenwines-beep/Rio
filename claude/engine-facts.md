@@ -283,4 +283,12 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 ## A picture that is moved along at every repeat shows a dotted line there (found 23 Dec 2026)
 - Where a shader shifts each repeat of a tile (`uv.y + fract(floor(uv.x) * 0.618)`), a card works out the wrong size of the picture right on
   the seam, also with `textureGrad`. Cure: let the tile be one flat colour in its last few columns, and let the shader put that colour there
-  itself within a dot and a half of the seam (`shaders/cliff_solid.gdshader`).
+  itself within a dot and a half of the seam (the cliffs' shader did so until 24 Dec 2026).
+
+## A rock's own fine shape in a picture instead of in triangles (found 24 Dec 2026, the solid cliffs)
+- One picture that says which way the fine rock looks, straight in the world's own directions (not in the skin's, "object space"), needs no
+  tangents and hides the triangles: in the shader `NORMAL = (VIEW_MATRIX * vec4(picture * 2 - 1, 0)).xyz`. The skin is cut into charts laid side by
+  side on one picture of 3072 dots, about 9 cm a dot for 44,000 m2 of rock. It works only for things that never turn or get stretched.
+- Import settings that suit it: `compress/mode=2`, `high_quality=true` (BPTC) for pictures of directions; `high_quality=false` for colours (four times
+  quicker to import, half the video memory); `mipmaps/generate=true`; `detect_3d/compress_to=0`, or the editor changes the settings again by itself.
+- `render_mode specular_disabled` does not stop the sky being mirrored: with a low `ROUGHNESS` it also needs `SPECULAR = 0.0`.

@@ -212,7 +212,7 @@ void fragment() {
 	SPECULAR = 0.0;                                      // without this the sky is mirrored in it (ROUGHNESS is low, for another reason): blue, and like satin
 	// its own light by day comes mostly from the open side, so that a face in shade still has a light and a dark side, and clefts are deep
 	float side = smoothstep(-0.55, 0.95, dot(nn, vec3(-0.30, 0.55, 0.78)));
-	EMISSION = c * own_light * mix(1.0 - form, 1.0 + form, side) * mix(1.0 - form, 1.0, air) * (1.0 - gr);
+	EMISSION = c * own_light * mix(1.0 - form, 1.0 + form, side) * mix(0.6, 1.0, air) * (1.0 - gr);
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;
 	}

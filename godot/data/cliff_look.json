@@ -60,17 +60,17 @@
   },
   "masses": {
    "about": "The great shapes: a cliff is divided into buttresses, each of them along its beds into slabs, and each slab now and then across; every piece is a flat face laid against the ground. (Metres and degrees.) wide = distance between the middles of buttresses (least, most). lean = how steeply the beds stand (90 = upright) and how much that differs from place to place. broad, narrow = width of the slabs (from, to); many = how often one broad slab follows another (0 to 1), or else one or two narrow ones come between. smooth = the ground's slope is taken over this many metres. turned = how much a whole buttress is turned to one side; saw = how much each of its slabs is turned the same way (from, to). aslant = how far the breaks across a slab lean. out = how far the rock stands out of the ground; off = how much that differs by the buttress and by the slab; back = each part of a slab lies this much further back than the one below it; least = never less than this; gentle, sheer = on slopes gentler than the first number of sheer (steepness, 0 to 1) all of this counts only the share gentle, on steeper ones than the second all of it. short, long = parts of a slab are at least about so long, and pieces longer than long are nearly always cut; bent = a slab is also cut where the ground bends by more than this. step = two slabs side by side stand at least this far out of line. gully = between two buttresses: how often there is one (0 to 1), how open its open side is (from, to: larger = narrower), how far its floor stands out of the ground, how many times steeper its other side is.",
-   "wide": [22, 52], "lean": [66, 6], "broad": [7, 24], "narrow": [1.8, 3.6], "smooth": 2.5, "turned": 7, "saw": [2, 9], "aslant": 0.35, "off": [2.7, 1.5], "out": 4.0,
-   "gentle": 0.25, "sheer": [0.15, 0.42], "back": 0.9, "least": 0.35, "short": 6.0, "long": 32, "bent": 2.2, "step": 0.9, "gully": [0.8, 0.5, 1.0, -0.3, 3.0], "many": 0.5
+   "wide": [22, 52], "lean": [66, 6], "broad": [7, 24], "narrow": [1.8, 3.6], "smooth": 2.5, "turned": 7, "saw": [3, 12], "aslant": 0.35, "off": [3.0, 1.7], "out": 4.4,
+   "gentle": 0.25, "sheer": [0.15, 0.42], "back": 0.9, "least": 0.35, "short": 6.0, "long": 32, "bent": 2.2, "step": 0.9, "gully": [0.92, 0.4, 0.9, -0.3, 3.0], "many": 0.5
   },
   "shape": {
    "about": "Everything between the great shapes and the stone's own pictures. (Metres.) lip = how thick the rock is at its very edge, lip_by = how much more for each metre away from the edge, most = never thicker. notch = the sea has eaten into the foot: thickness at the water where the wall drops straight in, and where broken rock lies in front of it, and the height where it is whole again. crown = under a summit or a brow it stands out no more than this, and how much more for each metre lower down. brow = how far the rock may stand over the highest ground near it. turn = how slowly the beds may turn with the coast. scan = the slow bumps of a real cliff face (tools/cliffs/scan_slow.png): metres it covers and metres from its lowest to its highest place; by_scan = how many times as strong they go into the shape. worn = how far the edges of slabs wander in long bits, in short ones and in crumbs. chip = how much is broken off an edge. round = how round the corners are. crack = the cracks along the beds: metres between them, how much they wander in long and in short bits, how soon one opens and closes again along its length, how many there are (larger = more), how many more where the rock is broken, how far one lip stands out, half their width, how deep; then the great clefts: which share of the cracks they are, half their width, how deep, how far one lip stands out. joint = short breaks across, between two cracks: metres between them, how often there is one, half their width, how deep, how much lower the rock lies beside them.",
-   "lip": 0.45, "lip_by": 0.5, "most": 8.8, "notch": [1.8, 0.5, 8.0], "brow": 0.5, "turn": 40.0, "crown": [0.7, 0.7], "scan": [20.0, 0.4], "by_scan": 2.0,
-   "worn": [0.35, 0.16, 0.05], "chip": 0.5, "round": 0.2, "crack": [3.6, 0.14, 0.05, 14.0, 0.1, 1.4, 0.3, 0.13, 1.2, 0.22, 0.45, 2.8, 1.0], "joint": [4.5, 0.3, 0.05, 0.5, 0.12]
+   "lip": 0.45, "lip_by": 0.5, "most": 8.8, "notch": [2.2, 1.0, 24.0], "brow": 0.5, "turn": 40.0, "crown": [0.7, 0.7], "scan": [20.0, 0.4], "by_scan": 2.0,
+   "worn": [0.35, 0.16, 0.05], "chip": 0.5, "round": 0.2, "crack": [3.6, 0.14, 0.05, 14.0, 0.1, 1.4, 0.3, 0.13, 1.2, 0.28, 0.45, 2.8, 1.0], "joint": [4.5, 0.3, 0.05, 0.5, 0.12]
   },
   "atlas": {
-   "about": "The two pictures of an island's own rock. size = dots each way, for each island; finest = never less than this many metres to a dot. least = charts smaller than this many square metres join their neighbour. gap = empty dots round a chart. reach = how far in front of the skin or behind it the true rock is looked for (metres). blur = takes the steps off thin cracks (dots). pieces = how much the great pieces of rock differ in grey.",
-   "size": {"other": 2048, "capraia": 3072}, "least": 2.0, "gap": 5, "reach": 1.3, "finest": 0.09, "blur": 0.7, "pieces": 0.07
+   "about": "The two pictures of an island's own rock. size = dots each way, for each island; finest = never less than this many metres to a dot. least = charts smaller than this many square metres join their neighbour. gap = empty dots round a chart. reach = how far in front of the skin or behind it the true rock is looked for (metres). blur = takes the steps off thin cracks (dots). pieces = how much the great pieces of rock differ in grey. gully = how much darker it is between two buttresses (0 to 1), and up to how many metres from the middle.",
+   "size": {"other": 2048, "capraia": 3072}, "least": 2.0, "gap": 5, "reach": 1.3, "finest": 0.09, "blur": 0.7, "pieces": 0.07, "gully": [0.22, 5.0]
   },
   "shade": {
    "about": "How much open air each point sees: what makes clefts dark. rays = how many directions are tried, steps = how far along each (metres).",
@@ -82,15 +82,15 @@
    "holes": 0.25, "boats": 1.9, "hull": 1.6, "bare": [-1.7, 0.0], "mast": 0.3
   },
   "plants": {
-   "about": "Where bushes and stones go. Shares of the places tried, one every 1.2 m: brow = along the top edge, only where the ground falls brow_drop metres within 4; stones = at the rock's edge on land; shore_stones = on the low rock at the water, where the places are shore_every metres apart. Shares of the skin's own points: ledge = on level ledges, crack = where the rock is hollow at least this much (deep, 0 to 1).",
-   "brow": 1.0, "brow_drop": 2.5, "ledge": 0.12, "crack": 0.6, "stones": 0.26, "shore_stones": 0.9, "deep": 0.45, "shore_every": 0.8
+   "about": "Where bushes and stones go. Shares of the places tried, one every 1.2 m: brow = along the top edge, only where the ground falls brow_drop metres within 4; stones = at the rock's edge on land; shore_stones = on the low rock at the water, where the places are shore_every metres apart. Shares of the skin's own points: ledge = on level ledges, crack = where the rock is hollow at least this much (deep, 0 to 1); gully = between two buttresses, how many, up to how many metres from the middle, and where it is hollow at least this much.",
+   "brow": 1.5, "brow_drop": 2.5, "ledge": 0.12, "crack": 0.8, "stones": 0.26, "shore_stones": 0.9, "deep": 0.45, "shore_every": 0.8, "gully": [0.5, 2.5, 0.3]
   },
   "look": {
    "about": "Colours and light. pale, dark = the two greys of the rock; streaks = how strongly it changes between them down the face; stone, stone_far = how much of light and dark comes from the stone's own picture close by and far off, hue = how much of that picture's own colour stays, bump = how rough it makes the stone; scan_m = metres that the pictures of smooth, bedded and broken rock cover; beds_from = where the rock is this broken (from, whole; 0 to 1) the bedded picture takes over from the smooth one. cream, rust = the coloured streaks down the face, cream_by, rust_by = how strong. band = the stained rock just over the water (times the rock's colour), band_at = from, to (metres over the sea) and how strong. earth = colour of the earth on level ledges, over the rock's rim and on the bare ground beside it, rim_by = how far in from the edge it lies; green = plants in the cracks, green_by = how much of them. crack = colour in the cracks (times the rock's), shade = how dark cracks and clefts are (0 to 1). soft = how far light reaches round a corner. own_light = a little warm light of its own by day (red, green, blue), form = how much of that comes from one side, so that a face in shade still has a light and a dark side; sky_share = the share of the sky's blue light it takes at night and by day, sky_less = how much less where it looks up; low_less = how much less of both under a low sun, evening = times its colour then, or grey stone would look like brick. clear = how much more room it makes than what is built takes (metres).",
-   "own_light": [0.2, 0.183, 0.155], "shade": 0.9, "cream": [0.47, 0.445, 0.39], "rust": [0.36, 0.265, 0.185], "rust_by": 0.42, "cream_by": 0.65, "crack": [0.12, 0.11, 0.1],
-   "pale": [0.4, 0.392, 0.37], "dark": [0.12, 0.118, 0.112], "green": [0.12, 0.125, 0.05], "green_by": 0.6, "earth": [0.29, 0.215, 0.135], "band": [1.25, 0.98, 0.68],
-   "band_at": [0.25, 1.3, 0.8], "soft": 0.16, "sky_less": 0.65, "sky_share": [0.7, 0.32], "evening": [0.78, 0.97, 1.19], "clear": 0.7, "rim_by": 0.4, "form": 0.85,
-   "low_less": 0.35, "streaks": 1.7, "stone": 0.85, "hue": 0.28, "bump": 1.0, "beds_from": [0.45, 0.75], "stone_far": 0.4
+   "own_light": [0.2, 0.183, 0.155], "shade": 0.9, "cream": [0.47, 0.445, 0.39], "rust": [0.36, 0.265, 0.185], "rust_by": 0.42, "cream_by": 0.55, "crack": [0.34, 0.27, 0.19],
+   "pale": [0.37, 0.366, 0.352], "dark": [0.12, 0.118, 0.112], "green": [0.12, 0.125, 0.05], "green_by": 0.6, "earth": [0.29, 0.215, 0.135], "band": [1.2, 0.97, 0.7],
+   "band_at": [0.2, 1.5, 0.7], "soft": 0.16, "sky_less": 0.65, "sky_share": [0.7, 0.32], "evening": [0.75, 0.98, 1.23], "clear": 0.7, "rim_by": 0.4, "form": 0.85,
+   "low_less": 0.35, "streaks": 1.4, "stone": 0.85, "hue": 0.28, "bump": 1.15, "beds_from": [0.45, 0.75], "stone_far": 0.4
   },
   "bushes": {
    "about": "range_m = the bushes are drawn up to here; shadow = they cast shadows; far_copies = how soon their simpler copies take over (1 = usual, larger = later).",
@@ -103,15 +103,15 @@
   },
   "brow": {
    "about": "Bushes along the top edge, hanging over it. each = how many at a spot (fewest, most); size = across (metres); spread = metres between them; sink = share of the size that is in the ground; lean = how much they lean out the way the face looks (0 upright, 1 square to the face).",
-   "each": [1, 2], "size": [1.6, 3.8], "spread": 1.1, "sink": 0.08, "lean": 0.15
+   "each": [1, 2], "size": [1.8, 4.6], "spread": 1.1, "sink": 0.08, "lean": 0.15
   },
   "ledge": {
    "about": "Bushes on ledges and in clefts: the same.",
-   "each": [1, 1], "size": [1.0, 3.0], "spread": 0.7, "sink": 0.05, "lean": 0.15
+   "each": [1, 1], "size": [1.2, 3.8], "spread": 0.7, "sink": 0.05, "lean": 0.15
   },
   "stones": {
    "about": "All broken blocks: range_m = drawn up to here; shadow = they cast shadows; far_copies = as for the bushes. fallen, sea = colour of the other rocks of the island, the big fallen ones at the water's edge and those in the sea (times their picture: red, green, blue): they would be brown by themselves.",
-   "range_m": 300, "shadow": true, "fallen": [1.25, 1.375, 1.565], "sea": [0.55, 0.594, 0.635], "far_copies": 0.5
+   "range_m": 300, "shadow": true, "fallen": [1.25, 1.375, 1.565], "sea": [0.78, 0.79, 0.77], "far_copies": 0.5
   },
   "block": {
    "about": "The broken blocks themselves (scripts/cliff_stone.gd), a metre long. shapes = how many different ones there are. deep, thin = their other two measures (share of the length; least, most). slant = how far the sides are from square. struck = how many corners are struck off (fewest, most), keep = how much is left of them (least, most; 1 = the whole corner). round = how much the light rounds the sides (0 = quite flat). greys = the blocks lie between these two shares of dark and pale in look (0 to 1); faces = how much one side differs from the next. picture = the stone picture covers this many metres. foot_dark = how dark a block is low down, where it meets the ground (0 to 1).",
