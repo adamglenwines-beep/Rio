@@ -830,19 +830,88 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
   1. The cream flecks go: `sea3.sparkle` makes them, they are added to EMISSION, and they shine even in shade. In their place small round glints, only where the sun falls.
   2. Darker sand under the shallows: they look yellow at Cala and milky at Porto Vecchio. Target: `docs/reference/cala-sea-target.jpg`.
+     Here only the shared sand and Porto Vecchio; Cala's sand gets its final colour in V12b, together with the stones and the net.
   3. The dark blobs on Giannutri and Palmaria go (`rock_relief`, `rock_steep`).
   4. More mirror: `gloss` 0.15, towards 0.35. Soften the mirrored clouds in the same change, or grey smears appear.
   5. Keep: Cala's run from sand to turquoise to blue, the small ripples of v1.314, and how boats and piers sit in the water. Do not make the water clearer with real-life
      numbers: in a test Cala went emerald green. No single flat colour for the far floor: it wipes out the boulders.
+- [ ] **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **four** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
+  - **His words, on his target picture:** "I like the under water stones and their darker colour, and I've added Red to show the water effects." Then: "It also somehow
+    looks more 3 dimensional."
+  - **Look at these first, at full size:** `docs/reference/cala-sea-target.jpg` (the target, clean), `docs/reference/cala-sea-floor-key.jpg` (the target enlarged, with the
+    letters used below, beside the game), `docs/reference/cala-sea-marked-2026-12-25.jpg` (his marks: the red is the net of sunlight on the bottom; and the game from 66, 100 and 150 m).
+  - **The goal in one sentence.** Clear water over a floor that has a shape: big dark beds of stone, a winding lane of pale sand between them, sunlight moving over the sand in a
+    net, and the surface plainly floating above it all.
+  - **What must be seen, the most important first**
+    1. **A, dark beds.** Boulders and weed gathered in large, joined-up dark shapes, 5 to 15 m across, with soft uneven edges. Not single stones spread evenly. Deep blue-green, nearly
+       black in the gaps, and only the tops catch some yellow-green light. About 40% of the target's shallows is dark floor.
+    2. **B, the sand lane.** Pale, calm, turquoise, with hardly a stone in it. The dark beds only read because this is plain. It is also the way in for the gozzi.
+    3. **C, the net.** Rounded cells with soft, fairly wide lines, brightest where the lines meet, and darker round middles. A gozzo is six or seven cells long. Strong on sand in
+       1 to 3 m of water, wider and fainter with depth, only a hint of it over dark stone, gone in the deep. It drifts and changes shape slowly. It never slides along as one sheet.
+    4. **D, stones with a body.** Mixed sizes: many of 0.5 to 2 m, and a few single ones of 4 to 6 m. Each has a sunlit side, a dark side and a shadow on the floor beside it.
+    5. **E, depth.** The same stones get bluer, dimmer and softer the deeper they lie, until the blue takes them. That shows the bottom sloping away.
+    6. **F and G, two layers.** The boat's shadow lies on the floor, away from the hull. Ripples and glints lie on the surface. The two must never look like one picture.
+  - **Measured on the pictures** (brightness 0 to 255 = 0.21 red + 0.72 green + 0.07 blue, middle value of each patch; the game at 66 m, v1.346, midday). The target was made by an
+    image generator, so aim for the relations between the numbers and not for each number:
+
+    | | target | game |
+    |---|---|---|
+    | sand lane | 118 to 121, colour (36 to 53, 141, 135) | 159 to 167, colour (127 to 162, 173, 122) |
+    | stone beds, against the sand | 0.55 to 0.8 of it | about 0.85 of it |
+    | the darkest gaps between stones | 0.4 to 0.5 of the sand | only one thin dark line along an edge of a stone |
+    | one big boulder | lit top about 2.4 times its dark side | the top is as bright as the sand, so it hardly stands out |
+    | bright lines of the net (95th percentile), against the sand | about 1.35 times | about 1.2 times |
+  - **Why ours falls short** (read at v1.374; look again, the places may have moved)
+    1. **Too few stones where he looks.** On 22 Dec he said Cala had too many rocks and that it looked as if no gozzo could land. `tools/sea/cala_floor.py` then thinned the boulders everywhere
+       (`crowd * 0.7`) and cleared the floor in front of the beach (`clear` in `data/sea_rocks.json`: 34 m round (80, 62)). Inside that circle about 4% of the floor between 0.5 and
+       6 m deep has stone on it.
+    2. **The stones are hardly darker than the sand.** In `cala_floor_c.png` they are only about 24% darker (95 against 126). At 3 m about half of that is lost again in the water
+       (`sea1.absorb`, green 0.16). So choose the stone colour by what reaches the screen, not by how the picture looks. The soft dark at their feet (`ao`) stops at 0.7 of full
+       light, and is weaker still round K1's rocks.
+    3. **The sand is too bright and too yellow** (`sea2.bright` 1.2, the `pale` and `base` colours in the script). That leaves the net no room to be brighter.
+    4. **The net is drawn with the foam picture** (`foam_lace.png`), so its cells have straight sides and thin lines. And from his height the true-size net is not there at all:
+       `caustic_fade` ends it where the camera is about 80 m off (worked out for a screen 1080 dots high), and one 3.5 times larger takes over.
+    5. **No stone throws a shadow.** The shader lights their slopes, but only boats cast a shadow on the floor.
+  - **How** (Claude's suggestions; anything that looks better and costs no more is welcome)
+    1. **The floor picture first.** Give the script its own places for the beds and the lane. One bed on each side of the way in: for example round
+       (104, 50), in 2 to 6 m of water, and round (62, 97), in 2.5 to 7 m, where the stones already there can be gathered and darkened. Then a deeper, looser row further out. Grow each bed as one shape with ragged edges, then fill it: big stones first, small ones between and at the edges, weed in the gaps.
+    2. **A real net.** A small script (`tools/sea/caustics.py`) that sends parallel sunlight through a rippled surface on to a flat floor and collects where it lands, made to repeat without a
+       seam. Two copies moving different ways, taking the darker of the two at each dot, make it change shape. Give it mipmaps, and let the true size stay for as long as a cell
+       covers about 5 dots of the screen.
+    3. **Shade, in this order.** First the painted kind: the gaps and the feet of the stones go down to about 0.35. Then shadows that follow the sun: the script works out from the height
+       picture how high the stones stand in 8 directions round each dot, and the shader compares that with the height of the sun, in one or two lookups. Not a march towards the sun for every
+       dot. If the moving shadows are not right in two tries, keep the painted shade.
+    4. **Colours last**, on screen, in the water, after D8 and V12.
+  - **Traps**
+    - Do **not** change `clear` or `open` in `data/sea_rocks.json`. The rocks that stick out of the water use them too, and he does not want those back. This job is only about stones under the water.
+    - **It must still look as if a gozzo can land.** Sand all the way from the landing beach (about (80, 62)) out to the open sea, at least 12 m wide, and K1's open way (30°, 12 m to each side) left
+      clear. Every new stone's top is at least 1.2 m under the surface, and looks it: blue-green, no foam, no wet ring.
+    - Looks only. Depths, berths, boat ways and where things can be built stay exactly as they are. Stones cleared for a pier or a quay (`sea2_cut`) still go.
+    - Do not make the water clearer to show the stones: with real-life numbers Cala went emerald green. Keep the run from sand to turquoise to blue.
+    - The sand picture repeats every 4 m and shows as a weave, and he has complained of cross-hatching. Break it up.
+    - By the pier the pale water ends in one smooth curve (upper left of the game's half of the key picture). Find out why, and end it raggedly.
+    - The dark ring round the rocks that stand out of the water was taken away on purpose on 22 Dec. Leave it away: the dark belongs between the stones of a bed.
+    - Twinkling dots when the camera moves. Check a slow flight from 40 to 150 m.
+  - **Speed.** No more picture lookups in the sea than before this job, counted in the cloud. There is one saving to pay with: the two larger nets are looked up (four lookups) even where their
+    share is nothing.
+  - **Check it like this.** Cala at midday from (76, 0, 72) yaw 112 pitch -52 at 66 m, and from (78, 0, 78) yaw 100 pitch -48 at 100 and 150 m, as in his picture; one lower view like the
+    target's; and 8 am and 5 pm at 66 m. Put the target and the new picture side by side at the same boat length. Then let a fresh helper, who has not seen the work, answer from the pictures alone:
+    Can you point to the dark beds and the lane between them? Where would a gozzo land? Which stone is deepest? Where is the sun? Is the net on the bottom or on the surface? If one answer
+    is wrong or unsure, that is what the next try is about.
+  - *Done when* the helper answers all five rightly at 66 and 100 m; the beds are 0.55 to 0.8 of the sand's brightness, and the gaps about half; the net can be seen moving in a clip of 10 seconds from 100 m
+    (`docs/progress/`); a pier built over a bed leaves no stone through its deck; and there are pictures old, new and target in one row. One switch in Test tools, "Sea floor at Cala: dark
+    beds", with v1.374's floor behind it.
+  - **Honest limit:** about three quarters of the target from his usual height. The rest is painted light that a moving picture will not match. The net and the shadows are the likeliest to need the extra tries.
+    The movement has to be judged by Adam on his PC.
 - [ ] **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
-  his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed. **Calmer open sea** (Claude's pick; Adam left it to
+  his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
 - [ ] **V14 · Sea, third part: a living shore.** Up to **five** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14, the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14 (V12b straight after V12), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
