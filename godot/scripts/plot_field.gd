@@ -6413,6 +6413,10 @@ func _sail_boats() -> void:
 	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
 	_sailed_at = secs
 	var S0 := S
+	if not NetShow.open.is_valid():                           # H2: where a round net can be thrown
+		NetThrow.ready()
+		var deep := -float(NetThrow.cfg.boat.deep)
+		NetShow.open = func(p: Vector2) -> bool: return PlotField.height(p.x, p.y) < deep and not SeaRocks.covers(p, 0.4)
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue

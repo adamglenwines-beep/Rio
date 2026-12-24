@@ -22,7 +22,7 @@ void vertex() {
 		vec3 v = (MODELVIEW_MATRIX * vec4(p, 1.0)).xyz;
 		vec3 way = mat3(MODELVIEW_MATRIX) * (CUSTOM1.xyz - vec3(0.0, 9.8 * s, 0.0));
 		vec2 along = length(way.xy) > 0.001 ? normalize(way.xy) : vec2(0.0, 1.0);
-		float px = -v.z / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y * 0.5);
+		float px = -v.z / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5);
 		float size = max(UV2.x, px * least_px);
 		float long_ = size * (1.0 + min(length(way.xy) * 0.35, 1.6));
 		v.xy += along * UV.y * long_ + vec2(-along.y, along.x) * UV.x * size;
@@ -35,11 +35,10 @@ void vertex() {
 
 void fragment() {
 	float r = length(UV);
-	if (r > 1.0 || fade <= 0.0) {
+	if (r > 1.0 || fade * smoothstep(1.0, 0.6, r) + 0.15 < fract(52.98 * fract(dot(FRAGCOORD.xy, vec2(0.0671, 0.00584))))) {
 		discard;
 	}
 	ALBEDO = tint;
 	ROUGHNESS = 0.2;
 	SPECULAR = 0.6;
-	ALPHA = (1.0 - r * r) * fade * 0.9;
 }

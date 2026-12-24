@@ -4,7 +4,7 @@ extends "res://tests/qa/gozzo.gd"
 ## --view: close and side (from two sides), 40m, 150m, child; or --cam=yaw,pitch,metres. --from, --to: seconds of the movement (scripts/net_throw.gd);
 ## before 0 he lays in his oars. --time: what it costs, on and off in turn. --count: triangles and draw calls. --all: every boat throws (for --time).
 
-const VIEWS := {"close": [62.0, -20.0, 10.5, 2.0], "side": [-58.0, -24.0, 9.0, 1.2], "bow": [18.0, -16.0, 8.5, 1.2], "man": [70.0, -14.0, 5.2, 0.3], "man2": [-40.0, -16.0, 5.2, 0.3], "crate": [110.0, -42.0, 4.0, 0.4],
+const VIEWS := {"close": [62.0, -24.0, 7.6, 2.4], "side": [-52.0, -26.0, 6.4, 1.4], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
 	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "150m": [120.0, -40.0, 150.0, 2.0]}
 
 
@@ -30,7 +30,22 @@ func run(main) -> void:
 func _boat_for() -> Node3D:
 	if QA.arg("boat") != "":
 		return _boats()[int(QA.arg("boat"))]
-	return _choose("row", func(b): return not b.has_meta("night") and bool(b.get_meta("sails")))
+	var best: Node3D = null                                   # the one with the most open water round it
+	var most := -INF
+	for b: Node3D in _boats():
+		if b.has_meta("night") or not bool(b.get_meta("sails")):
+			continue
+		var d := 40.0
+		for o: Node3D in _boats():
+			if o != b:
+				d = minf(d, o.position.distance_to(b.position))
+		for k in 48:
+			var q := Vector2(b.position.x, b.position.z) + Vector2.from_angle(TAU * k / 16.0) * (6.0 + 8.0 * (k / 16))
+			d -= 3.0 if PlotField.height(q.x, q.y) > -1.5 or SeaRocks.covers(q, 0.5) else 0.0
+		if d > most:
+			most = d
+			best = b
+	return best
 
 
 func _film(out: String) -> void:
@@ -54,11 +69,24 @@ func _film(out: String) -> void:
 	var t := from
 	var every := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = _phase(float(F.from) + 0.02) * every
-	var v: Array = VIEWS[QA.arg("view", "close")]
+	var views := {}                                           # several at once: each moment is drawn once for each (--fixed-fps that many times --fps)
+	for name in QA.arg("view", "close").split(","):
+		views[name] = VIEWS.get(name)
 	if QA.arg("cam") != "":
 		var c := QA.arg("cam").split(",")
-		v = [float(c[0]), float(c[1]), float(c[2]), float(c[3]) if c.size() > 3 else 1.0]
+		views = {"cam": [float(c[0]), float(c[1]), float(c[2]), float(c[3]) if c.size() > 3 else 1.0]}
+	for name in views:
+		DirAccess.make_dir_recursive_absolute(out + "/" + name)
 	var n := 0
+	var began := Time.get_ticks_msec()
+	# a run that was stopped goes on where it was: what is there already is played through without being drawn
+	var skip := maxi(DirAccess.get_files_at(out + "/" + str(views.keys()[-1])).size() - 1, 0)
+	var step := 1.0 / fps / views.size()
+	Sea._clock = 200.0
+	var drawn := Engine.get_frames_drawn()
+	RenderingServer.render_loop_enabled = skip == 0
+	if skip == 0:
+		RenderingServer.force_draw(false, 200.0 - drawn * step)     # the water's small waves, at the same moment every time
 	g.rowing.out = 1.0 if lead > 0.0 else 0.0
 	var again := false
 	while t < to:
@@ -78,19 +106,32 @@ func _film(out: String) -> void:
 			g.rowing.go("fishing", 0.0, 50.0, 1.0 / fps)
 			g._show()
 		var yaw := rad_to_deg(b.transform.basis.get_euler().y)
-		var p := b.transform * Vector3(float(v[3]), 0.7, 0.2)
-		QA.look(m, Vector3(p.x, 0.7, p.z), yaw + float(v[0]), float(v[1]), float(v[2]), 45.0)
-		await RenderingServer.frame_post_draw
-		if n == 0:                                            # the first pictures are for the shaders to be made ready
-			for k in 6:
-				await RenderingServer.frame_post_draw
-		if QA.has("count"):
-			print("QA net at %.2f: %s" % [t, _count()])
-		var img: Image = m.get_viewport().get_texture().get_image()
-		img.save_jpg("%s/%05d.jpg" % [out, n], 0.93)
+		if n < skip:
+			for name in views:
+				await m.get_tree().process_frame
+			n += 1
+			t += 1.0 / fps
+			if n == skip:
+				RenderingServer.render_loop_enabled = true
+				RenderingServer.force_draw(false, 200.0 + n / fps + 6.0 * step - drawn * step)
+				print("QA net: goes on at picture %d, after %.0f s" % [n, (Time.get_ticks_msec() - began) / 1000.0])
+			continue
+		for name in views:
+			var v: Array = views[name]
+			var p := b.transform * Vector3(float(v[3]), 0.7, 0.2)
+			QA.look(m, Vector3(p.x, 0.7 + b.position.y, p.z), yaw + float(v[0]), float(v[1]), float(v[2]), 45.0)
+			await RenderingServer.frame_post_draw
+			if n == skip and name == views.keys()[0]:          # the first pictures are for the shaders to be made ready
+				for k in 6 if n == 0 else 1:
+					await RenderingServer.frame_post_draw
+			if QA.has("count"):
+				print("QA net %s at %.2f: %s" % [name, t, _count()])
+			m.get_viewport().get_texture().get_image().save_jpg("%s/%s/%05d.jpg" % [out, name, n], 0.93)
+			await m.get_tree().process_frame
+		if n % 24 == 0:
+			print("QA net: %.2f s of it after %.0f s" % [t, (Time.get_ticks_msec() - began) / 1000.0])
 		n += 1
 		t += 1.0 / fps
-		await m.get_tree().process_frame
 
 
 ## On and off in turn: the whole frame, and the script's own part of it, all day boats at their fishing places and (with --all) all of them throwing.

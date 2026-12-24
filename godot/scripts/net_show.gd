@@ -16,6 +16,7 @@ static var _rings: Array = []          # [where in the world, when, metres wide,
 static var _clock := 0.0               # real seconds, standing still while the game is paused
 static var _ticked := -1
 static var _fed := -1
+static var open := Callable()          # is there open, deep water at this place (Vector2 -> bool); PlotField says
 
 var throw: NetThrow
 var man: MeshInstance3D
@@ -31,6 +32,9 @@ var _off := Vector2.ZERO               # how far it is drawn from where the day'
 var _turn := 0.0
 var _drawn := Vector3.INF              # where it was drawn last (x, z, yaw)
 var _fishing := false
+var may := true                        # there is room for his net at one side of the boat or another
+var _aim := 0.0                        # how far the boat turns so that he throws over open water, and how far it has
+var _aimed := 0.0
 var _held := false                     # it waited for the net and is behind its course
 var _since := 0.0
 var _water := Vector3.ZERO
@@ -80,6 +84,7 @@ static func ready() -> void:
 	_child_look.set_shader_parameter("bumps", load("res://kit/props/gozzo/child_n.webp"))
 	_child_look.set_shader_parameter("neck", parts.neck)
 	(parts.boat as ArrayMesh).surface_set_material(0, GozzoNew.paint())
+	(parts.boat as ArrayMesh).set_meta("hull_skin", GozzoNew.parts.skin)   # the sea is kept out of it as out of the other
 	(parts.man as ArrayMesh).surface_set_material(0, _man_look)
 	(parts.net as ArrayMesh).surface_set_material(0, _net_look)
 	(parts.drops as ArrayMesh).surface_set_material(0, _drop_look)
@@ -138,7 +143,7 @@ func go(state: String, left: float, settled: bool, seconds: float) -> bool:
 		_clock += seconds
 	throw.at = Vector2(_boat.position.x, _boat.position.z)
 	var was := throw.t
-	throw.go(state == "fishing", left, settled, seconds)
+	throw.go(state == "fishing" and may, left, settled and absf(_aim - _aimed) < 0.02, seconds)
 	if throw.t != was:
 		if throw.t > was and was >= 0.0:
 			_splash(was, throw.t)
@@ -282,6 +287,32 @@ func behind() -> bool:
 	return _held or throw.wet()
 
 
+## He looks where there is room for his net: the water beside the boat open and deep, no other boat in it. The boat turns that way, as little as it can.
+func _look_round() -> void:
+	var wide := float(parts.wide) + 0.6
+	var near := []
+	for w in NetThrow.all:
+		var o: NetThrow = w.get_ref()
+		if o != null and o != throw and o.at.distance_to(throw.at) < 20.0:
+			near.append(o.at)
+	may = false
+	for k in 16:
+		var turn := deg_to_rad(22.5) * ((k + 1) / 2) * (1 if k % 2 == 1 else -1)
+		var t := Transform3D(Basis(Vector3.UP, turn) * _rest.basis, _rest.origin)
+		var c := t * Vector3(parts.middle.x, 0.0, parts.middle.y)
+		var mid := Vector2(c.x, c.z)
+		if near.any(func(q): return mid.distance_to(q) < wide + 3.6):
+			continue
+		var free := true
+		if open.is_valid():
+			for i in 9:
+				free = free and bool(open.call(mid + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)))
+		if free:
+			may = true
+			_aim = turn
+			return
+
+
 ## Where the boat is drawn. t: where the day's clock has it. While it fishes it lies nearly still, so that the net stays where it fell; it does not
 ## leave before the net is in; then it comes round to its course by degrees.
 func place(t: Transform3D, state: String, seconds: float) -> Transform3D:
@@ -296,14 +327,17 @@ func place(t: Transform3D, state: String, seconds: float) -> Transform3D:
 		if not _fishing:
 			_fishing = true
 			_since = 0.0
+			_aimed = 0.0
 			_rest = t if fresh else Transform3D(Basis(Vector3.UP, wrapf(_drawn.z - yaw, -PI, PI)) * t.basis, Vector3(_drawn.x, t.origin.y, _drawn.y))
+			_look_round()
 		if state == "fishing":
 			_since += seconds
+			_aimed = move_toward(_aimed, _aim, deg_to_rad(float(B.aim)) * seconds)
 		_held = state != "fishing"
 		var a := TAU * _since / float(B.sway_seconds)
 		var out := _rest
 		out.origin += _rest.basis.z * float(B.sway) * sin(a)
-		out.basis = Basis(Vector3.UP, deg_to_rad(float(B.sway_turn)) * sin(a * 0.7)) * _rest.basis
+		out.basis = Basis(Vector3.UP, _aimed + deg_to_rad(float(B.sway_turn)) * sin(a * 0.7)) * _rest.basis
 		var oy := atan2(out.basis.z.x, out.basis.z.z)
 		_off = Vector2(out.origin.x, out.origin.z) - at
 		_turn = wrapf(oy - yaw, -PI, PI)

@@ -71,10 +71,16 @@ vec3 net_rings(vec2 p, float rough_) {
 		if (r0 > 1.0) {
 			float b = l - r0 + ring_speed * age;
 			s += 0.7 * sin(b * TAU / ring_wave) * exp(-b * b / (wide * wide));
-			float edge = l - r0 - 0.10 * age;
-			float w = 0.17 + 0.05 * age;
-			float white = exp(-edge * edge / (w * w)) * exp(-age * 0.75) * 1.5;
-			sum.z = max(sum.z, rings[i].w * smoothstep(0.30, 0.75, white * (0.45 + rough_)) * smoothstep(0.0, 0.08, age));
+			// the leads go in one by one: broken white all round for a second, then a pale trace of bubbles that thins out
+			vec2 n2 = texture(noise_tex, p * 1.9 + rings[i].xy).rg;
+			vec2 n3 = texture(noise_tex, p * 0.71 + rings[i].yx).gb;
+			float lumps = clamp(n2.x * 0.75 + n3.x * 0.6 - 0.15, 0.0, 1.0);
+			float edge = l - r0 - 0.07 * age + (n3.y - 0.5) * 0.30 + (n2.y - 0.5) * 0.14;
+			float w = 0.10 + 0.13 * age;
+			float band = exp(-edge * edge / (w * w)) * smoothstep(0.0, 0.06, age);
+			float white = smoothstep(0.34, 0.80, band * (0.1 + lumps * 1.5) * exp(-age * 1.25) * 1.25);
+			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * 0.42 * exp(-age * 0.55);
+			sum.z = max(sum.z, rings[i].w * max(white * 0.92, trace));
 		}
 		sum.xy += dir * s * dies * 0.55;
 	}

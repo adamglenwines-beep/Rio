@@ -30,7 +30,7 @@ void vertex() {
 	float far = length(pos);
 	vec3 up = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float slant = max(dot(-pos / far, up), 0.22);
-	float forward = max(depth_, 0.0) / slant + 0.35;                 // as if it lay just on the water
+	float forward = max(depth_, 0.0) / slant + 0.35 + 0.2 * smoothstep(1.6, 2.6, at_.x);                 // as if it lay just on the water
 	vec4 near = PROJECTION_MATRIX * vec4(pos * (1.0 - min(forward / far, 0.6)), 1.0);
 	POSITION = v;
 	POSITION.z = near.z / near.w * v.w;
@@ -45,8 +45,8 @@ void fragment() {
 	}
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	float water_ = depth_ / max(dot(VIEW, up), 0.25);
-	float c = kind < 0.5 ? max(cords(UV, open_, 1.7), smoothstep(0.42, 0.16, open_)) : 1.0;
-	ALBEDO = tan_ * mix(vec3(0.8, 0.95, 0.95), vec3(0.10, 0.42, 0.55), clamp(water_ * 1.2, 0.0, 1.0));
+	float c = kind < 0.5 ? max(cords(UV, open_, 2.6), smoothstep(0.42, 0.16, open_)) : 1.0;
+	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.42, 0.85, 1.25), clamp(water_ * 0.9, 0.0, 1.0));
 	ROUGHNESS = 1.0;
 	ALPHA = c * through * exp(-water_ * murk) * smoothstep(0.0, 0.04, depth_);
 }

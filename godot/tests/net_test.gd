@@ -238,6 +238,17 @@ func _boat() -> void:
 	ok(hidden == 0, "there is always one of him, and the oars are in the boat while he throws (%d frames wrong)" % hidden)
 	ok(wet_moves < 0.2, "the boat lies still with the net in the water (%.2f m/s)" % wet_moves)
 	ok(turn < 60.0, "it never swings round (%.0f degrees a second)" % turn)
+	# a rock where the net would fall: the boat turns; rocks all round: he does not throw
+	var here := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
+	for all_round in [false, true]:
+		NetShow.open = func(p: Vector2) -> bool: return not all_round and p.x < 6.0
+		g.net.throw.t = -1.0
+		g.net._fishing = false
+		g.net._drawn = Vector3.INF
+		g.net.throw.at = Vector2(5, 5)
+		g.net.place(here, "fishing", 0.1)
+		ok(g.net.may != all_round and (all_round or absf(g.net._aim) > 0.5), "he looks for room for his net (%s)" % str(all_round))
+	NetShow.open = Callable()
 	boat.free()
 	StoneRun.set_on("net", false)
 	var old := GozzoNew.make("Afloat", {})
