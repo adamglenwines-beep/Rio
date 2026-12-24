@@ -94,6 +94,8 @@ static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: D
 		var yaw := float(p.yaw) + (PI if st == "back" else 0.0)
 		if first > 0.0:                                          # M1: it backs off its berth (or is warped out sideways) and only then turns
 			yaw = lerp_angle(home_yaw, yaw, smoothstep(first, first + 9.0, smoothstep(0.0, 1.0, t0) * length(way)))
+		else:                                                     # E3: off a beach or a ramp it turns as it goes, too
+			yaw = lerp_angle(home_yaw, yaw, smoothstep(0.0, 9.0, smoothstep(0.0, 1.0, t0) * length(way)))
 		return {"at": p.at, "yaw": yaw, "state": st}
 	match st:
 		"out":

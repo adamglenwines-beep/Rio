@@ -1,0 +1,356 @@
+class_name SeaTraffic
+extends RefCounted
+## E3: boats that keep out of each other's way. Rules only: nothing here draws, and nothing here changes what a boat carries, catches or
+## when its goods count. It is given every boat's day as plain facts and lays out, before they sail, which side of its course each boat
+## keeps to and when a route boat casts off. The same boats and the same courses always give the same answer: nothing is left to chance.
+##
+## A boat (a Dictionary):
+##   key, ln, bm      its name, length and beam
+##   home, home_yaw   where it lies at the start of the day, and how; far, far_yaw: the same at the other end
+##   way              its course from home to far; lead, lead_far: the first and last metres of it are left as they are (it backs off its berth)
+##   out, back        the parts of the day it sails, [from, to]; past 1 it goes on into the morning; back may be empty
+##   span             [0, 1], or the part of the way it does today (a founding trip takes days, at an even pace: `even`)
+##   lie_yaw          how it lies at the other end, if that is not the way it comes in (the trading ship)
+##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
+## A boat that never moves has no way.
+
+static var cfg := {}
+
+var boats: Array = []
+var free := Callable()                 # (Vector2) -> may a boat be here?
+var chosen := {}                       # key -> {"out": [side, late], "back": [side, late]}
+var ways := {}                         # "key|side" -> the course that far to the right of its middle
+var met := {}                          # whom the way last tried meets, and for how many looks
+var looks := 0                         # how many ways were tried (for the test)
+var _tracks: Array = []
+var _n := 0
+var _jobs: Array = []                  # [boat's number, leg], in order
+var _job := 0
+var _try := -1
+var _best := []
+var _rounds := 0
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/sea_traffic.json"))
+
+
+static func on() -> bool:
+	ready()
+	return bool(cfg.on)
+
+
+func _init(list: Array, may := Callable(), day_seconds := 210.0) -> void:
+	ready()
+	boats = list
+	free = may
+	_n = int(ceil(day_seconds / float(cfg.look)))
+	for i in boats.size():
+		_tracks.append(null)
+		if (boats[i].get("way", PackedVector2Array()) as PackedVector2Array).size() >= 2:
+			for leg in ["out", "back"]:
+				if (boats[i].get(leg, []) as Array).size() == 2:
+					_jobs.append([i, leg])
+		else:
+			_tracks[i] = _track(boats[i], {})
+
+
+## Work for so many milliseconds. True when every boat has its ways.
+func work(ms: float) -> bool:
+	var t0 := Time.get_ticks_usec()
+	while true:
+		if _job >= _jobs.size():
+			if not _next_round():
+				return true
+		_one()
+		if Time.get_ticks_usec() - t0 > ms * 1000.0:
+			return _job >= _jobs.size() and not _next_round()
+	return true
+
+
+## Another look for the boats that still meet somebody, now that all of them have a way.
+func _next_round() -> bool:
+	if _rounds >= int(cfg.again) or _jobs.is_empty():
+		return false
+	_rounds += 1
+	var left := []
+	for i in boats.size():
+		for leg in ["out", "back"]:
+			if chosen.has(boats[i].key) and chosen[boats[i].key].has(leg) and float(chosen[boats[i].key][leg][2]) > 0.2:
+				left.append([i, leg])
+	_jobs = left
+	_job = 0
+	_try = -1
+	return not left.is_empty()
+
+
+## Try one way of one boat's leg.
+func _one() -> void:
+	var i: int = _jobs[_job][0]
+	var leg: String = _jobs[_job][1]
+	var b: Dictionary = boats[i]
+	var ss: Array = b.get("sides", [0.0])
+	var ls: Array = b.get("lates", [0.0])
+	if _try < 0:
+		_best = []
+		_try = 0
+	var side := float(ss[_try % ss.size()])
+	var late := float(ls[_try / ss.size()])
+	_try += 1
+	looks += 1
+	var c := 0.0
+	var way := way_of(b, side)
+	if side == 0.0 or way != (b.way as PackedVector2Array):     # (no water to that side: the same as the middle)
+		c = _meets(i, leg, way, side, late)
+		if _best.is_empty() or c < float(_best[2]) - 0.01:
+			_best = [side, late, c, met]
+	if c > 0.2 and _try < ss.size() * ls.size():
+		return
+	if not chosen.has(b.key):
+		chosen[b.key] = {}
+	chosen[b.key][leg] = _best
+	_tracks[i] = _track(b, chosen[b.key])
+	_job += 1
+	_try = -1
+
+
+## The course `side` metres to the right of a boat's own, as it goes out (coming home its right is the other side: ask with a minus).
+func way_of(b: Dictionary, side: float) -> PackedVector2Array:
+	if absf(side) < 0.1:
+		return b.way
+	var k := "%s|%.1f" % [b.key, side]
+	if not ways.has(k):
+		ways[k] = beside(b.way, side, float(b.get("lead", 0.0)), float(b.get("lead_far", 0.0)), free)
+	return ways[k]
+
+
+## A course `side` metres to the right of this one. It leaves the middle and comes back to it gently, keeps to the middle for its
+## first `lead` and last `lead_far` metres, and wherever there is no water for a boat to the side. No way to the side: the same course.
+static func beside(way: PackedVector2Array, side: float, lead := 0.0, lead_far := 0.0, may := Callable()) -> PackedVector2Array:
+	ready()
+	var cum := lengths(way)
+	var total: float = cum[cum.size() - 1]
+	var a := lead
+	var z := total - lead_far
+	if z - a < 20.0:
+		return way
+	var n := maxi(4, int(ceil((z - a) / float(cfg.step))))
+	var gap := (z - a) / n
+	var mid := PackedVector2Array()
+	var nor := PackedVector2Array()
+	var w := PackedFloat32Array()
+	var sg := signf(side)
+	for i in n + 1:
+		var s := a + gap * i
+		mid.append(spot(way, cum, s))
+		var d := spot(way, cum, minf(s + absf(side), z)) - spot(way, cum, maxf(s - absf(side), a))
+		nor.append(Vector2(-d.y, d.x).normalized() * sg)       # to the right of the way it goes (z grows towards the viewer)
+		var x := absf(side)
+		while x > 0.9 and may.is_valid() and not bool(may.call(mid[i] + nor[i] * x)):
+			x *= 0.6
+		w.append(x if x > 0.9 else 0.0)
+	var most := 0.0
+	for turn in 3:
+		w[0] = 0.0
+		w[n] = 0.0
+		for i in range(1, n + 1):
+			w[i] = minf(w[i], w[i - 1] + gap * float(cfg.slope))
+		for i in range(n - 1, -1, -1):
+			w[i] = minf(w[i], w[i + 1] + gap * float(cfg.slope))
+		var bad := false
+		most = 0.0
+		for i in range(1, n):
+			if w[i] > 0.0 and may.is_valid() and not bool(may.call(mid[i] + nor[i] * w[i])):
+				w[i] = 0.0
+				bad = true
+			most = maxf(most, w[i])
+		if not bad:
+			break
+	if most < 1.0:
+		return way
+	var out := PackedVector2Array()
+	for i in way.size():
+		if cum[i] < a - 0.01:
+			out.append(way[i])
+	var line := PackedVector2Array()
+	for i in n + 1:
+		line.append(mid[i] + nor[i] * w[i])
+	# where it keeps to the middle the course's own corners are kept, so it cuts none of them
+	var full := PackedVector2Array()
+	var next := 0
+	for i in n + 1:
+		while next < way.size() and cum[next] < a + gap * i - 0.01:
+			if cum[next] > a + 0.01 and i > 0 and w[i] < 0.01 and w[i - 1] < 0.01:
+				full.append(way[next])
+			next += 1
+		full.append(line[i])
+	out.append_array(_plain(full, 0.35))
+	for i in way.size():
+		if cum[i] > z + 0.01:
+			out.append(way[i])
+	return out
+
+
+## Drop the points that lie on the line between their neighbours (within `off` metres).
+static func _plain(p: PackedVector2Array, off: float) -> PackedVector2Array:
+	if p.size() < 3:
+		return p
+	var keep := PackedByteArray()
+	keep.resize(p.size())
+	keep[0] = 1
+	keep[p.size() - 1] = 1
+	var todo := [[0, p.size() - 1]]
+	while not todo.is_empty():
+		var e: Array = todo.pop_back()
+		var far := off
+		var at := -1
+		for i in range(e[0] + 1, e[1]):
+			var d := Geometry2D.get_closest_point_to_segment(p[i], p[e[0]], p[e[1]]).distance_to(p[i])
+			if d > far:
+				far = d
+				at = i
+		if at > 0:
+			keep[at] = 1
+			todo.append([e[0], at])
+			todo.append([at, e[1]])
+	var out := PackedVector2Array()
+	for i in p.size():
+		if keep[i] == 1:
+			out.append(p[i])
+	return out
+
+
+static func lengths(way: PackedVector2Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array([0.0])
+	for i in way.size() - 1:
+		out.append(out[i] + way[i].distance_to(way[i + 1]))
+	return out
+
+
+static func spot(way: PackedVector2Array, cum: PackedFloat32Array, s: float) -> Vector2:
+	var i := clampi(cum.bsearch(s) - 1, 0, way.size() - 2)
+	var seg := cum[i + 1] - cum[i]
+	return way[i].lerp(way[i + 1], clampf((s - cum[i]) / maxf(0.001, seg), 0.0, 1.0))
+
+
+## A boat's leg, look by look: [the number of its first look, where it is, half its length as a line along its hull].
+func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> Array:
+	var from := float(b[leg][0]) + late
+	var to := float(b[leg][1]) + late
+	var i0 := int(ceil(from * _n))
+	var i1 := int(floor(to * _n))
+	var cum := lengths(way)
+	var total: float = cum[cum.size() - 1]
+	var span: Array = b.get("span", [0.0, 1.0])
+	var ats := PackedVector2Array()
+	var dirs := PackedVector2Array()
+	var half := maxf(0.5, (float(b.ln) - float(b.bm)) * 0.5)
+	var lead := float(b.get("lead", 0.0))
+	var lead_far := float(b.get("lead_far", 0.0))
+	for i in range(i0, i1 + 1):
+		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
+		var u := t if bool(b.get("even", false)) else smoothstep(0.0, 1.0, t)
+		if leg == "back":
+			u = 1.0 - u
+		var s := lerpf(float(span[0]), float(span[1]), u) * total
+		var at := spot(way, cum, s)
+		var d := spot(way, cum, minf(s + 1.0, total)) - spot(way, cum, maxf(s - 1.0, 0.0))
+		var yaw := atan2(d.x, d.y) + (PI if leg == "back" else 0.0)
+		if b.has("home_yaw") and s < lead + 9.0:                 # as it lies until it is clear of its berth, then it turns
+			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s))
+		if b.has("far_yaw") and total - s < lead_far + 9.0:
+			yaw = lerp_angle(float(b.far_yaw), yaw, smoothstep(lead_far, lead_far + 9.0, total - s))
+		ats.append(at)
+		dirs.append(Vector2(sin(yaw), cos(yaw)) * half)
+	return [i0, ats, dirs]
+
+
+## Where a boat is through the whole day, with the ways chosen for it so far.
+func _track(b: Dictionary, c: Dictionary) -> Dictionary:
+	var ats := PackedVector2Array()
+	var dirs := PackedVector2Array()
+	var there := PackedByteArray()
+	ats.resize(_n)
+	dirs.resize(_n)
+	there.resize(_n)
+	var half := maxf(0.5, (float(b.ln) - float(b.bm)) * 0.5)
+	var hy := float(b.get("home_yaw", 0.0))
+	var home := Vector2(sin(hy), cos(hy)) * half
+	ats.fill(b.home)
+	dirs.fill(home)
+	there.fill(1 if bool(b.get("seen", true)) else 0)
+	var way: PackedVector2Array = b.get("way", PackedVector2Array())
+	if way.size() >= 2:
+		var o: Array = c.get("out", [0.0, 0.0])
+		var k: Array = c.get("back", [0.0, 0.0])
+		var legs := [_leg(b, "out", way_of(b, float(o[0])), float(o[1]))]
+		if (b.get("back", []) as Array).size() == 2:
+			legs.append(_leg(b, "back", way_of(b, -float(k[0])), float(k[1])))
+			var fy := float(b.get("lie_yaw", b.get("far_yaw", atan2((way[-1] - way[-2]).x, (way[-1] - way[-2]).y))))
+			var far := Vector2(sin(fy), cos(fy)) * half
+			for i in range(int(legs[0][0]) + (legs[0][1] as PackedVector2Array).size(), int(legs[1][0])):   # it lies at the other end
+				ats[i % _n] = way[-1]
+				dirs[i % _n] = far
+				there[i % _n] = 1
+		for l in legs:
+			for i in (l[1] as PackedVector2Array).size():
+				var j := (int(l[0]) + i) % _n
+				ats[j] = l[1][i]
+				dirs[j] = l[2][i]
+				there[j] = 1
+	var box := Rect2(ats[0], Vector2.ZERO)
+	for i in _n:
+		if there[i] == 1:
+			box = box.expand(ats[i]) if box.size != Vector2.ZERO or ats[0] == ats[i] or there[0] == 1 else Rect2(ats[i], Vector2.ZERO)
+	return {"at": ats, "dir": dirs, "there": there, "box": box}
+
+
+## For how many looks this way would meet the boats already placed (0 = it meets nobody).
+func _meets(me: int, leg: String, way: PackedVector2Array, _side: float, late: float) -> float:
+	var b: Dictionary = boats[me]
+	var l := _leg(b, leg, way, late)
+	var ats: PackedVector2Array = l[1]
+	var dirs: PackedVector2Array = l[2]
+	if ats.size() < 2:
+		return 0.0
+	var box := Rect2(ats[0], Vector2.ZERO)
+	for p in ats:
+		box = box.expand(p)
+	var i0: int = l[0]
+	var sum := 0.0
+	met = {}
+	for o in boats.size():
+		if o == me or _tracks[o] == null:
+			continue
+		var T: Dictionary = _tracks[o]
+		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + float(cfg.room)
+		if not box.grow(far).intersects(T.box, true):
+			continue
+		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + float(cfg.room)
+		var oa: PackedVector2Array = T.at
+		var od: PackedVector2Array = T.dir
+		var th: PackedByteArray = T.there
+		for i in ats.size() - 1:
+			var j := (i0 + i) % _n
+			var j2 := (j + 1) % _n
+			if th[j] == 0 or th[j2] == 0:
+				continue
+			var p0 := ats[i] - oa[j]
+			var p1 := ats[i + 1] - oa[j2]
+			if Geometry2D.get_closest_point_to_segment(Vector2.ZERO, p0, p1).length_squared() > far * far:
+				continue
+			for q in 4:                                          # between two looks both sail straight on
+				var t := (q + 0.5) * 0.25
+				var pp := p0.lerp(p1, t)
+				if pp.length_squared() > far * far:
+					continue
+				var da := dirs[i].lerp(dirs[i + 1], t)
+				var db := od[j].lerp(od[j2], t)
+				var e := Geometry2D.get_closest_points_between_segments(pp - da, pp + da, -db, db)
+				var gap := e[0].distance_to(e[1])
+				if gap < near:
+					var x := 0.25 * (1.0 if gap < near - float(cfg.room) else 0.05)
+					sum += x
+					met[boats[o].key] = float(met.get(boats[o].key, 0.0)) + x
+	return sum

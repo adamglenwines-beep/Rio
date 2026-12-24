@@ -2207,6 +2207,7 @@ func _sail_outposts() -> void:
 		var key := str(s.at)
 		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
+		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var w := Outposts.at(course[0], ab[1], phase, course)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
@@ -2536,7 +2537,7 @@ func _sail_voyages() -> void:
 	var live := {}
 	for v in Voyages.list:
 		var id := int(v.id)
-		var w := Voyages.at(v, phase)
+		var w := Voyages.at(v, phase, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array())   # E3
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		live[id] = true
@@ -3728,6 +3729,14 @@ func moorings() -> Mooring:
 	return _moorings
 
 
+## E3: how the boats keep out of each other's way (scripts/boat_ways.gd).
+var _ways: BoatWays
+func boat_ways() -> BoatWays:
+	if _ways == null:
+		_ways = BoatWays.new(self)
+	return _ways
+
+
 ## F4: does this house fish by night, with a lampara?
 func night_house(h: Dictionary) -> bool:
 	return bool((Trades.cfg.trades.get(str(h.get("use", "home")), {}) as Dictionary).get("night", false)) and night_boats_on
@@ -4494,9 +4503,9 @@ func _sail_route_boats() -> void:
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
+		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
 		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			phase = maxf(0.0, day_phase() - float(L.late) * (nth % int(L.late_boats)))
+			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
@@ -4513,6 +4522,7 @@ func _sail_route_boats() -> void:
 			b = course[course.size() - 1]
 		else:
 			course = sea_path(a, b)                                 # K2: the boat's course round the land
+		course = boat_ways().way("route:%d" % int(r.id), leg, course)   # E3: to the right of its middle
 		var steered := course.size() > 2 or SeaLanes.is_set()
 		if steered:
 			off = 1.0
@@ -4580,6 +4590,32 @@ func _sail_route_boats() -> void:
 			if is_instance_valid(_route_boats[id]):
 				_route_boats[id].queue_free()
 			_route_boats.erase(id)
+
+
+## M1: how much later than the first the nth route boat of the day sails, as a part of the day.
+static func _route_late(nth: int) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.late) * (nth % int(L.late_boats))
+
+
+## E3: every route boat with its course and its berths, for boat_ways.gd: {"r", "course", "a", "b": its berths (or {}), "late"}.
+func route_ends() -> Array:
+	Routes.ready()
+	var out := []
+	var nth := 0
+	for r in Routes.list:
+		var da = _dock_of(int(r.from))
+		var db = _dock_of(int(r.to))
+		if da == null or db == null or Routes.is_land(r):
+			continue
+		var pa := moorings().spot("route:%d" % int(r.id))
+		var pb := moorings().spot("visit:%d" % int(r.id))
+		var both := not pa.is_empty() and not pb.is_empty()
+		var off := 5.0 + 3.0 * (int(r.id) % 3)
+		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else sea_path(sea_end_of(da, off), sea_end_of(db, off)),
+			"a": pa if both else {}, "b": pb if both else {}, "late": _route_late(nth)})
+		nth += 1
+	return out
 
 
 ## The dock of a town (its first), or null.
@@ -6316,30 +6352,21 @@ func _sail_trade_ships() -> void:
 		var w := TradePost.ship_at(phase)
 		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
 			continue
-		var dock = null
-		for o in services:
-			if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(s.at) < (dock.at as Vector2).distance_to(s.at)):
-				dock = o
-		if dock == null:
-			dock = _dock_of(tid)                                    # H2: a town with only a pier
-		if dock == null:
+		var W := trade_ship_way(tid)
+		if W.is_empty():
 			continue
-		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
-		if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
-			out = (_dockhouse_of(tid).dir as Vector2).normalized()
-		var far: Vector2 = berth + out * float(S.from_distance)
-		var at := berth
+		var out: Vector2 = W.out
+		var way: PackedVector2Array = W.way                      # K2: in and out round the land; E3: each on its own side
+		var at := way[way.size() - 1]
 		var head := -out
-		var ship_course := sea_path(berth, far)                    # K2: in and out round the land
 		if str(w.state) == "in":
-			var ci := SeaLanes.along(ship_course, 1.0 - smoothstep(0.0, 1.0, float(w.t)))
+			var ci := SeaLanes.along(boat_ways().way("ship:%d" % tid, "out", way), smoothstep(0.0, 1.0, float(w.t)))
 			at = ci.at
-			head = -(ci.heading as Vector2)
+			head = ci.heading
 		elif str(w.state) == "out":
-			var co := SeaLanes.along(ship_course, smoothstep(0.0, 1.0, float(w.t)))
+			var co := SeaLanes.along(boat_ways().way("ship:%d" % tid, "back", way), 1.0 - smoothstep(0.0, 1.0, float(w.t)))
 			at = co.at
-			head = co.heading
+			head = -(co.heading as Vector2)
 		elif str(w.state) == "docked":
 			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
 		live[tid] = true
@@ -6368,6 +6395,32 @@ func _sail_trade_ships() -> void:
 			_trade_ships.erase(tid)
 
 
+## The trading ship's way in to a town, from out at sea to where it lies: {"way", "out": the way out to sea from there}, or {}.
+func trade_ship_way(tid: int) -> Dictionary:
+	var S: Dictionary = TradePost.cfg.ship.sail
+	var post = null
+	for s in services:
+		if str(s.kind) == "trade_post" and not s.has("site") and int(s.get("town", 0)) == tid:
+			post = s
+	if post == null:
+		return {}
+	var dock = null
+	for o in services:
+		if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(post.at) < (dock.at as Vector2).distance_to(post.at)):
+			dock = o
+	if dock == null:
+		dock = _dock_of(tid)                                    # H2: a town with only a pier
+	if dock == null:
+		return {}
+	var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
+	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+		out = (_dockhouse_of(tid).dir as Vector2).normalized()
+	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
+	way.reverse()
+	return {"way": way, "out": out}
+
+
 ## How far through the day it is, 0 (dawn) to 1 (dusk): the day is one rent day (C1).
 func day_phase() -> float:
 	Coin.ready()
@@ -6379,8 +6432,8 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
-## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
-func _sail_boats() -> void:
+## The hours of a fishing boat's day (trades.json boats.sail, moved to the hours the catch aboard is counted by).
+func fish_hours() -> Dictionary:
 	var S: Dictionary = Trades.cfg.boats.sail
 	if Play.on and LiveFish.on():                             # L2: out at dawn, home between noon and half past two
 		S = S.duplicate()
@@ -6392,6 +6445,24 @@ func _sail_boats() -> void:
 		S.out_to = ph.call(float(FH.from))
 		S.back_from = ph.call(float(FH.to))
 		S.back_to = ph.call(float(FH.home))
+	return S
+
+
+## M1: the same for one boat: neighbours do not leave or come home in the same minute.
+func boat_hours(boat: Node3D, S0: Dictionary) -> Dictionary:
+	if not boat.has_meta("turn"):
+		return S0
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
+	var S := S0.duplicate()
+	S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
+	S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+	return S
+
+
+## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
+func _sail_boats() -> void:
+	var S := fish_hours()
 	if not bool(S.on) or flag("--nosail"):
 		return
 	var phase := day_phase()
@@ -6400,13 +6471,7 @@ func _sail_boats() -> void:
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
-		S = S0
-		if boat.has_meta("turn"):                               # M1: neighbours do not leave or come home in the same minute
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
-			S = S0.duplicate()
-			S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
-			S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+		S = boat_hours(boat, S0)
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
@@ -6427,7 +6492,11 @@ func _sail_boats() -> void:
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()), float(boat.get_meta("first", 0.0)))
+		var course: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+		if course.size() < 2:
+			course = PackedVector2Array([boat.get_meta("home"), boat.get_meta("spot")])
+		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, course, float(boat.get_meta("first", 0.0)))
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
@@ -10966,6 +11035,7 @@ func _process(delta: float) -> void:
 		paint_flush()                                         # F1: let go outside the window
 	if Play.on:
 		_play_tick(delta)
+		boat_ways().look()                                     # E3
 		_sail_boats()
 		_sail_trade_ships()
 		_sail_route_boats()
