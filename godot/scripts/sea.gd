@@ -34,6 +34,7 @@ var calm_from := 2.0
 var calm_to := 34.0
 var shore_img: Image                 # the shore map, kept for height_at
 var shore_rect := Vector4(0, 0, 1, 1)
+var after := Callable()               # H1: called each frame once every boat lies on the water: what hangs between boat and water (Mooring.ride)
 var map_spot := Callable()           # optional: (Vector2) -> the spot's place in the shore map, or (INF, INF)
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
@@ -508,6 +509,8 @@ func _process(_delta: float) -> void:
 		f.roll = roll
 		f.pitch = pitch
 	_feed_hulls()
+	if after.is_valid():
+		after.call()
 
 
 ## Keep the fine middle of the grid under what the camera is looking at.
