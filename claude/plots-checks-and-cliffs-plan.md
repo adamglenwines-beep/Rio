@@ -628,6 +628,19 @@ Read this file again before each T chunk in case he has.
 **For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
 
+## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
+- [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
+  11:16 pm). His words: "if dont have enough materials to build big harbour items, eg quay/pier, can commit and have materials
+  delivered as available (just like manor lords does castles, but in this case teh quay)".
+  - Today all three take the whole price at once and refuse when short (`check` in `scripts/quay_tool.gd`; the pier and breakwater
+    tests in `scripts/field/field_harbour.gd`). `deliver` in `scripts/founding.gd` already takes stone to a site a little each day.
+  - When he commits one that is short, it stays as a marked-out site. Materials are carried to it as the town gets them, the way
+    other goods are carried. It goes up bit by bit as they arrive, clicking it says what it still wants, and it works once complete.
+  - Claude's picks, each easy to change: with enough in store it builds at once, as now. Only materials (stone, wood) can be short;
+    coin is paid on committing, as now. Houses and upgrades get stone first, and the site takes what is left. Taking an unfinished
+    one away gives back the usual share of what was actually put in.
+  - Check: start each of the three with too little, and see it fill up over the days and then work.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -655,7 +668,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   report it.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, T1, T2, T3, T4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
