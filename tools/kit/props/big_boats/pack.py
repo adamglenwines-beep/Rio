@@ -5,6 +5,7 @@ import json
 import os
 import pickle
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))+'/'; OUT = HERE+'../../../../godot/kit/props/bigboats/'; WORK = os.environ.get('BB_WORK', '/tmp/claude-0/s/327723596098/scratchpad/boats/ship/')
 G = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0.]]); unit = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-12)
@@ -40,12 +41,15 @@ def weld(V, T): u, inv = np.unique(np.round(V*1e5).astype(np.int64), axis=0, ret
 def mesh(name):
     f = HERE+'data/'+name+'.npz'; low = WORK+name+'_low.pkl'
     if os.path.exists(low):
-        D = pickle.load(open(low, 'rb')); os.makedirs(HERE+'data', exist_ok=True); groups = [['hull', 'strake']]+[[k] for k in D if k not in ('hull', 'strake')]; P, N, U, F = [], [], [], []
+        D = pickle.load(open(low, 'rb')); import boats
+        for q in boats.build(name):                          # a corner moved a little since the sheet was painted: the same picture still fits
+            if q.name in D and D[q.name]['V'].shape == (len(q.V), 3): D[q.name]['V'] = np.asarray(q.V, np.float32)
+         os.makedirs(HERE+'data', exist_ok=True); skins = ['hull', 'strake'] if 'hull' in D else ['planks']; groups = [skins]+[[k] for k in D if k not in skins]; P, N, U, F = [], [], [], []
         for g in groups:
             o = 0; Vs, Ts = [], []
             for k in g: Vs.append(D[k]['V'].astype(float)); Ts.append(D[k]['T']+o); o += len(D[k]['V'])
-            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, 1.0 if g[0] in ('nets', 'corks') else .75)); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move']], (len(D[k]['T'])*3, 1)) for k in g]
-        nskin = sum(len(D[k]['T'])*3 for k in ('hull', 'strake')); P, N, U, F = map(np.concatenate, (P, N, U, F))
+            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move']], (len(D[k]['T'])*3, 1)) for k in g]
+        nskin = sum(len(D[k]['T'])*3 for k in skins); P, N, U, F = map(np.concatenate, (P, N, U, F))
         np.savez_compressed(f, P=P.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), F=F.astype(np.uint8), skin=nskin)
     d = np.load(f); P, N, U, F = (d[k].astype(float) for k in 'PNUF'); sk = int(d['skin'])
     u, first, inv = np.unique(np.c_[np.round(P*1e5), np.round(N*200), np.round(U*16384), F].astype(np.int64), axis=0, return_index=True, return_inverse=True)

@@ -20,7 +20,34 @@ def stations(n, a, b, k=.55):
     t = np.linspace(-1, 1, n+1); t = (1-k)*t+k*np.sin(t*np.pi/2); return [a+(v+1)/2*(b-a) for v in t]
 
 
+HALF_UP = .40                                                # the half-built boat's keel over the ground, on its blocks
+
+
+def build_half():
+    """a tartana on the stocks, half built: keel, posts, bare ribs, the lowest planks and one ribband; z = 0 is the GROUND under it"""
+    parts.clear(); h = HULLS['tartana']; L2 = h.L/2; up = Z*(h.DR+.11+HALF_UP); fresh = 'fresh'; out = lambda p: np.array([p[0], 0, 0])*3+h.N(np.clip(p[1]/L2, -.998, .998), .5)*.4
+    ks = bends(h, 26, -.9998, .9998, 1.1); path = np.array([[0, -L2-.03, h.sheer(-1.)+.40]]+[[0, s*L2, h.keel_z(s)] for s in ks]+[[0, L2+.02, h.sheer(1.)+.12]]); T = np.gradient(path, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); O = np.stack([0*T[:, 0], T[:, 2], -T[:, 1]], 1)
+    q = Pt('keel', fresh, .9); a, d = .055, .110; G = [[p-o*.03-X*a+up, p+o*d-X*a+up, p+o*d+X*a+up, p-o*.03+X*a+up] for p, o in zip(path, O)]; l = arc(path)
+    for j, dr in ((0, -X), (1, None), (2, X), (3, None)):
+        for i in range(len(G)-1): q.grid([[G[i][j], G[i][(j+1) % 4]], [G[i+1][j], G[i+1][(j+1) % 4]]], l[i:i+2], [j*.15, j*.15+.13], 80, lambda p, dr=dr, o=O[i]+O[i+1], j=j: dr if dr is not None else (o if j == 1 else -o))
+    for i, s_ in ((0, -1), (-1, 1)): q.poly(G[i], [(c[0]+i*.3, c[1]) for c in np.array(G[i])], 81, T[i]*s_)
+    ss = stations(20, -.985, .985); us = [0, .14, .28, .42]; ln = arc([h.P(s, .5) for s in ss]); g0 = arc([h.P(0, u) for u in us]); q = Pt('planks', 'freshplank', .9); q.grid([[h.P(s, u)+up for u in us] for s in ss], ln, g0, 0, out); q.grid([[h.P(s, u)-h.N(s, u)*.030+up for u in us] for s in ss], ln, g0+2., 1, lambda p: -np.asarray(out(p-up))); q.grid([[h.P(s, us[-1])+up, h.P(s, us[-1])-h.N(s, us[-1])*.030+up] for s in ss], ln, [4., 4.03], 2, lambda p: Z); mirror(q)
+    q = Pt('ribs', fresh, .8)
+    for i, s in enumerate(np.linspace(-.84, .84, 15)):
+        pts = [h.P(s, u)-h.N(s, u)*.062+up for u in (.05, .3, .5, .68, .84, 1.)]; pts[-1] = pts[-1]+Z*(.04+.07*((i*7) % 5)/4); tube(q, pts, .042, 10+i, 4, (.0, 1, .001), (0, 1))
+    mirror(q); q = Pt('ribband', fresh, .8); s5 = stations(16, -.985, .985)
+    q.grid([[h.P(s, u)+h.N(s, u)*.004+up, h.P(s, u)+h.N(s, u)*.034+up, h.P(s, u+.05)+h.N(s, u+.05)*.034+up, h.P(s, u+.05)+h.N(s, u+.05)*.004+up] for s in s5 for u in (.86,)], arc([h.P(s, .86) for s in s5]), [0, .03, .12, .15], 30, out); mirror(q)
+    q = Pt('beams', fresh, .8)
+    for i, s in enumerate((-.62, -.2, .2, .58)): x = h.half_beam(s)-.09; q.box(np.array([0, s*L2, h.edge_z(s)+.02])+up, (X, Y, Z), (x, .045, .05), 31+i, 1.)
+    q = Pt('stocks', 'spar', .7)
+    for i, y in enumerate(np.linspace(-2.9, 4.2, 5)): q.box([0, y, HALF_UP/4], (X, Y, Z), (.42, .11, HALF_UP/4), 40+i, .97, ('d',)); q.box([0, y, HALF_UP*.75], (X, Y, Z), (.24, .095, HALF_UP/4), 41+i, .97, ('d',))
+    o = Pt('shores', 'spar', .7)
+    for i, s in enumerate((-.55, .0, .55)): p = h.P(s, .60)+up; tube(o, [[p[0]+.95, p[1]+.06, .0], p+[.03, 0, -.02]], [.055, .045], 50+i, 6, Y, (0, 1)); o.box([p[0]+.95, p[1]+.06, .03], AX, (.20, .10, .03), 52+i, 1., ('d',))
+    mirror(o); return parts
+
+
 def build(name):
+    if name == 'tartana_half': return build_half()
     parts.clear(); h, lay, R = HULLS[name], LAY[name], rig(name); big = name == 'leudo'; L2 = h.L/2; T = h.TH
     at = lambda x, zz, up=0.: np.array([x, -zz, h.deck(x, -zz)+up])
     # ---- outside planking, one side, the other mirrored on to the same paint
@@ -36,7 +63,7 @@ def build(name):
         q = Pt('wale%d' % i, 'strake', .9, 1); q.grid([[h.P(s, u)+h.N(s, u)*a+[0, 0, b] for a, b in pf] for s in ss], mid, np.array(af)*w, 3+i*4, out); mirror(q)
     # ---- inside of the bulwark, its stanchions, the waterway along the deck's edge
     se = .965; si = stations(24, -se, se); inn = lambda p: np.array([-p[0], 0, .25]); li = arc([h.Pin(s, .95) for s in si])
-    q = Pt('bulwark', 'bulwark', .8, 1); q.grid([[h.Pin(s, h.u_at(s, h.edge_z(s)-.02)), h.Pin(s, .5+.5*h.u_at(s, h.edge_z(s)-.02)), h.Pin(s, 1.)] for s in si], li, [0, h.BW*.5, h.BW+.02], 0, inn); mirror(q)
+    q = Pt('bulwark', 'bulwark', .8, 1); q.grid([[h.Pin(s, h.u_at(s, h.edge_z(s)-.02)), h.Pin(s, 1.)] for s in si], li, [0, h.BW+.02], 0, inn); mirror(q)
     q = Pt('stanchions', 'post', .7, 1); wd, dp = (.050, .055) if big else (.034, .040)
     n = 15 if big else 12
     for i, s in enumerate(np.linspace(-.90, .90, n)):
@@ -44,8 +71,8 @@ def build(name):
         for j, d in enumerate((t, nn, -t)): q.grid([[g[j], g[j+1]] for g in G], l, [j*.12, j*.12+(.06 if j != 1 else .1)], 7+i, lambda p, d=d: d)
     mirror(q)
     sd = stations(24, -.972, .972); xe = [h.x_at(s, h.edge_z(s)) for s in sd]; ww = .17 if big else .11
-    q = Pt('waterway', 'waterway', .8, 1); G = [[np.array([max(0., x-ww), s*L2, h.deck_z(s, max(0., x-ww))+.030]), np.array([x+.01, s*L2, h.deck_z(s, x)+.036])] for s, x in zip(sd, xe)]
-    q.grid(G, arc([g[1] for g in G]), [0, ww], 5, lambda p: Z); q.grid([[g[0]-[0, 0, .034], g[0]] for g in G], arc([g[1] for g in G]), [ww+.01, ww+.045], 5, lambda p: -X); mirror(q)
+    q = Pt('waterway', 'waterway', .8, 1); G = [[np.array([max(0., x-ww), s*L2, h.deck_z(s, max(0., x-ww))+.004]), np.array([x+.01, s*L2, h.deck_z(s, x)+.036])] for s, x in zip(sd, xe)]
+    q.grid(G, arc([g[1] for g in G]), [0, ww], 5, lambda p: Z); mirror(q)
     # ---- the deck, arched; planks run fore and aft; one half's paint serves both
     q = Pt('deck', 'deck', 1.); fr = [0, .25, .5, .75, 1.] if big else [0, .34, .67, 1.]
     q.grid([[(max(0., x-ww*.9)*f, s*L2, h.deck_z(s, max(0., x-ww*.9)*f)) for f in fr] for s, x in zip(sd, xe)], np.array(sd)*L2, [[max(0., x-ww*.9)*f for f in fr] for x in xe], 60, lambda p: Z); mirror(q)
@@ -91,26 +118,32 @@ def build(name):
     q.box(pv+aft*ch*.10-[0, 0, .055], (aft, X, ad), (ch*.27, tk+.007, .018), 88.3, 1., ('u', 'd'))
     # ---- mast, fixed to the hull; the yard, the sails and every rope are the rigger's
     mf = np.array([0, -lay['mast']['z'], R['mast_foot'][1]]); mh = np.array([0, -R['mast_head'][2], R['mast_head'][1]]); md = mh-mf; ml = np.linalg.norm(md); md /= ml; ra, rb = lay['mast']['r']; fw = np.cross(md, X); fw = fw if fw[1] < 0 else -fw; q = Pt('mast', 'mast', .75)
-    tube(q, [mf+md*ml*t for t in (-.02, .2, .45, .7, .90, .985)], [ra, ra*.99, ra*.93, ra*.80, rb*1.05, rb*.9], 90, 9 if big else 8, fw, (0, 1))
-    q = Pt('calcet', 'spar', .8); c = mh-md*lay['hang']; q.box(c+fw*rb*.35, (md, X, fw), (.30 if big else .22, rb*1.25, rb*1.5), 91, .93); tube(q, [mh-md*.03, mh+md*.05], [rb*1.25, rb*.8], 92, 7, fw, (1, 1))
+    tube(q, [mf+md*ml*t for t in (-.02, .2, .45, .7, .90, 1.)], [ra, ra*.99, ra*.93, ra*.80, rb*1.05, rb*.9], 90, 9 if big else 8, fw, (0, 1))
+    q = Pt('calcet', 'spar', .8); c = mh-md*lay['hang']; q.box(c+fw*rb*.35, (md, X, fw), (.27 if big else .19, rb*1.12, rb*1.35), 91, .93); tube(q, [mh-md*.03, mh+md*.05], [rb*1.25, rb*.8], 92, 7, fw, (1, 1))
     q = Pt('partner', 'coat', .8); tube(q, [mf-md*.03+[0, 0, 0], mf+md*.05, mf+md*.17, mf+md*.24], [ra*2.0, ra*1.85, ra*1.22, ra*1.05], 93, 9, fw, (0, 0))
     # belaying post where the rope man stands, the pump on the other side
     rt = R['rope_man']['rope_to']; pb = np.array([rt[0], -rt[2]+.075, h.deck(rt[0], -rt[2]+.075)]); pw = .062 if big else .050
-    q = Pt('posts', 'spar', .8); q.box(pb+[0, 0, .47], AX, (pw, pw, .50), 94, .86, ('d',)); q.box(pb+[0, -.02, .84], AX, (.19, .020, .020), 95, .9)
+    q = Pt('posts', 'spar', .8); post(q, pb-[0, 0, .03], .97, pw, 94); q.box(pb+[0, -.02, .84], AX, (.19, .020, .020), 95, .9)
     pp = at(-.50 if big else -.42, lay['mast']['z']-.42); pr = .075 if big else .058
     tube(q, [pp-[0, 0, .02], pp+[0, 0, .60], pp+[0, 0, .66]], [pr, pr, pr*1.18], 96, 7, Y, (0, 1)); q2.box(pp+[0, .02, .80], AX, (.012, .012, .17), 97.1, 1.); q2.box(pp+[0, .20, .93], ((0, 1, -.35), X, (0, .35, 1)), (.30, .012, .014), 97.4, 1.); q2.box(pp+[0, .075, .64], AX, (.016, .05, .10), 97.8, 1.)
     # ---- bowsprit on its heel post, held to the stem by an iron band
     b0, b1 = (np.array([p[0], -p[2], p[1]]) for p in R['bowsprit']); bd = (b1-b0)/np.linalg.norm(b1-b0); br = lay['bowsprit']['r']; q3 = Pt('bowsprit', 'spar', .75); tube(q3, [b0-bd*.12, b0+(b1-b0)*.30, b0+(b1-b0)*.7, b1], [br[0]*.9, br[0], br[0]*.80, br[1]], 98, 7, Z, (1, 1))
     k = (b0[1]+L2+.03)/-bd[1]*-1; bg = b0+bd*abs((-L2-.03-b0[1])/bd[1]); q2.box(bg+[abs(bg[0])/2, 0, 0], AX, (abs(bg[0])/2+br[0]*1.15, .030, br[0]*1.12), 98.5, 1.); q2.box(b1-bd*.10, (bd, X, np.cross(bd, X)), (.03, br[1]*1.15, br[1]*1.15), 98.9, 1.)
-    hp = np.array([b0[0], b0[1], h.deck(b0[0], b0[1])]); hh = b0[2]-hp[2]; q.box(hp+[br[0]+.055, 0, hh*.62], AX, (.055, .075, hh*.64), 99, .9, ('d',)); q.box(hp+[-br[0]-.055, 0, hh*.62], AX, (.055, .075, hh*.64), 99.3, .9, ('d',)); q.box(hp+[0, 0, hh-br[0]-.035], AX, (br[0]+.02, .05, .04), 99.6, 1.)
+    hp = np.array([b0[0], b0[1], h.deck(b0[0], b0[1])]); hh = b0[2]-hp[2]; [post(q, hp+[v*(br[0]+.058), 0, -.03], hh*1.18, .058, 99+v) for v in (1, -1)]; q.box(hp+[0, 0, hh-br[0]-.035], AX, (br[0]+.02, .05, .04), 99.6, 1.)
     gear(name, h, lay, R, at, q, q2, big)
     return parts
 
 
 def coil(ro, c, r, turns, th, key, n=9, squash=1., tail=None):
-    pts = [c+np.array([math.cos(t)*rr*1.1, math.sin(t)*rr*squash, th+1.55*th*(i/n)*(0. if i < n else .9)+.004*math.sin(i*2.3)]) for i in range(turns*n+1) for t in [i/n*2*np.pi] for rr in [r*(1+.05*math.sin(i*1.7)-.12*(i//n))]]
+    pts = []                                              # laid flat, each turn inside the last one, the upper turns a little askew
+    for i in range(turns*n+1): t = i/n*2*np.pi; rr = r*(1+.04*math.sin(i*1.7))-i/n*2.05*th; pts.append(c+np.array([math.cos(t)*rr*1.12, math.sin(t)*rr*squash, th*(.95+.5*(i/n > 1)*(1 if i % 5 else 1.5))]))
     if tail is not None: pts += tail
     tube(ro, pts, th, key, 4, (0, .05, 1.))
+
+
+def post(q, foot, up, half, key, lean=None):
+    """a square post, its head cut to a low pyramid; the grain runs up it"""
+    d = Z if lean is None else lean; r = half*2**.5; tube(q, [foot, foot+d*(up-half*.7), foot+d*up], [r, r, r*.62], key, 4, (1, 1, 0), (0, 1))
 
 
 def cask(q, iron, c, hgt, rb, key, lie=None):
@@ -124,11 +157,11 @@ def cask(q, iron, c, hgt, rb, key, lie=None):
 def nets(h, R):
     """the nets, heaped aft from rail to rail: one thick folded heap, its float line with corks laid over it in loops"""
     from scipy.ndimage import gaussian_filter
-    rng = np.random.default_rng(5); c = R['nets']['centre']; a, b = R['nets']['half']; ny, nx = 13, 21; f = gaussian_filter(rng.normal(size=(ny, nx)), 1.15); f /= np.abs(f).max(); top = np.zeros((ny, nx)); G = []; q = Pt('nets', 'net', .9, 0, 3)
+    rng = np.random.default_rng(5); c = R['nets']['centre']; a, b = R['nets']['half']; ny, nx = 14, 23; f = gaussian_filter(rng.normal(size=(ny, nx)), 1.0); f /= np.abs(f).max(); top = np.zeros((ny, nx)); G = []; q = Pt('nets', 'net', .9, 0, 3)
     for i, v in enumerate(np.linspace(-1, 1, ny)):
         r = []
         for j, u in enumerate(np.linspace(-1, 1, nx)):
-            e = max(0., 1-abs(u)**3.2)**.5*max(0., 1-abs(v)**2.6)**.5; x = a*u*(.80+.20*(1-v*v)**.5)*(1+.03*f[i, j]); y = -c[2]+b*v*(1-.10*u*u)*(1+.10*f[i, (j+7) % nx]); hump = .30+.13*math.sin(u*4.2+.6)*math.cos(v*1.5)+.13*f[i, j]; top[i, j] = e*hump; r.append([x, y, h.deck(min(abs(x), 1.2), y)-.01+top[i, j]])
+            e = max(0., 1-abs(u)**3.2)**.5*max(0., 1-abs(v)**2.6)**.5; x = a*u*(.80+.20*(1-v*v)**.5)*(1+.03*f[i, j]); y = -c[2]+b*v*(1-.10*u*u)*(1+.10*f[i, (j+7) % nx]); hump = .29+.12*math.sin(u*4.2+.6)*math.cos(v*1.5)+.17*f[i, j]; top[i, j] = e*hump; r.append([x, y, h.deck(min(abs(x), 1.2), y)-.01+top[i, j]])
         G.append(r)
     P = np.array(G); q.grid(P, np.linspace(-b, b, ny)*1.15, np.linspace(-a, a, nx)*1.1, 185, lambda p: Z)
     from scipy.interpolate import RectBivariateSpline as S
@@ -165,14 +198,14 @@ def gear(name, h, lay, R, at, q, iron, big):
         for y in (-.62, .62): cv.box(c+[0, y*l, tp+.045], (X, Y, Z), (w-.02, .045, .016), 112+y, .97, ('d',))
     # ---- windlass between two cheeks, with some turns of the anchor's rope
     W = lay['windlass']; wz = W['z']; ww = W['w']/2; rw = .125 if big else .085; hz = .46 if big else .36; m = at(0, wz); wl = Pt('windlass', 'spar', .85)
-    for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], AX, (.055 if big else .04, .13 if big else .10, hz*.66), 120+sg, .88, ('d',))
+    for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], (Z, Y, X), (hz*.68, .13 if big else .10, .055 if big else .04), 120+sg, .97, ('b',))
     tube(wl, [m+[x, 0, hz] for x in (-ww, -ww*.35, ww*.35, ww)], [rw, rw*1.12, rw*1.12, rw], 122, 8, Z, (0, 0))
     for sg in (1, -1):
-        tube(iron, [m+[sg*ww*.52, 0, hz], m+[sg*ww*.60, 0, hz]], [rw*1.3, rw*1.3], 123, 8, Z, (1, 1)); wl.box(m+[sg*ww*.76, -.02, hz+rw+.20], AX, (.022, .022, .26), 124+sg, .85, ('d',))
+        tube(iron, [m+[sg*ww*.52, 0, hz], m+[sg*ww*.60, 0, hz]], [rw*1.3, rw*1.3], 123, 8, Z, (1, 1)); tube(wl, [m+[sg*ww*.76, -.02, hz], m+[sg*ww*.76, -.05, hz+rw+.46]], [.026, .018], 124+sg, 4, (1, 1, 0), (0, 1))
     n = 7; tr = 3; tube(ro, [m+[-.14+.050*i/n*1.0, math.cos(-i/n*2*np.pi)*(rw*1.12+.02), hz+math.sin(-i/n*2*np.pi)*(rw*1.12+.02)] for i in range(n*tr+1)]+[m+[.06, -.35, hz-.05], at(.10, wz+.75, .06), at(.05, wz+1.05, .03)], .022 if big else .016, 125, 4, X, (0, 0))
     # ---- bitts forward for mooring, cleats aft
     bz = lay['bitts'][0]; bx = .24 if big else .17; hb = .52 if big else .40; sx = .26 if big else .10
-    for x in (-bx+sx, bx+sx): q.box(at(x, bz)+[0, 0, hb*.45], AX, (.060 if big else .045,)*2+(hb*.55,), 130+x, .88, ('d',))
+    for x in (-bx+sx, bx+sx): post(q, at(x, bz)-[0, 0, .03], hb+.03, .060 if big else .045, 130+x)
     q.box(at(sx, bz)+[0, -.0, hb*.62], (X, Y, Z), (bx+.14, .035, .035), 132, .92)
     n = 6; tube(ro, [at(sx+bx, bz)+[math.cos(i/n*2*np.pi)*.085*(1.2 if big else .95), math.sin(i/n*2*np.pi)*.085*(1.2 if big else .95), hb*.24+.030*i/n] for i in range(n*2+1)], .018 if big else .014, 133, 4, Z, (1, 1))
     for z in lay['quarter']:
@@ -235,11 +268,11 @@ def gear(name, h, lay, R, at, q, iron, big):
         for i, off in enumerate((0., -.105)):
             m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+[off, -.06-.1*i, r], (pf*3+pa)/4*.5+(pf+m)/4+[off, 0, r], m+[off, 0, r], (pf+pa*3)/4*.5+(pa+m)/4+[off, 0, r], pa+[off, .06-.12*i, r]], [r, r*.95, r*.85, r*.72, r*.55][::1 if i == 0 else -1], 180+i, 6, Z, (1, 1))
         la = Pt('lashings', 'rope', .7, 0, 4)
-        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[-.052+math.cos(a)*(.115), 0, r+math.sin(a)*.056] for a in np.arange(8)/8*2*np.pi], .012, 183, 4, Y, closed=True)
+        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[-.052+math.cos(a)*(.115), 0, r+math.sin(a)*.058] for a in np.arange(7)/7*2*np.pi], .013, 183, 3, Y, closed=True)
         nets(h, R)
     # sweeps, buckets and the like are left out: the deck must stay clear for the load
 
 
 if __name__ == '__main__':
-    for n in HULLS:
+    for n in list(HULLS)+['tartana_half']:
         P = build(n); T = {p.name: sum(len(f)-2 for f in p.F) for p in P}; print(n, sum(T.values()), T)

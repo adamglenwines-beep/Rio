@@ -1,0 +1,35 @@
+# The new tartana and the new leudo: the hulls (T1, 24 Dec 2026)
+
+Two light boats of the same family as the approved gozzo (`../gozzo_new/`): painted planks with worn paint, wood grain, a stained waterline, rope and iron,
+all from one painted sheet for each boat. The hull with everything that is fixed to it is here; yard, sails and ropes are in `rig/`, the people in `crew/`.
+
+| | length over all | hull | beam | draught | triangles | sheet |
+|---|---|---|---|---|---|---|
+| tartana | 13.1 m | 9.72 m | 3.10 m | 1.05 m | 6,476 (was 31,108 with its rig) | 2048 |
+| leudo | 19.2 m | 15.1 m | 5.30 m | 1.60 m | 6,457 (was 31,220 with its rig) | 2048 |
+| tartana, half built | 9.8 m | | | | about 2,500 | 1024 |
+
+## Told apart from above
+- **Tartana:** slim, a pointed bow, a low flat deck of grey old wood, bare wooden rail, white (trim colour) hatch lids, a heap of tanned nets with corks aft, two long poles along the port rail, an upright mast.
+- **Leudo:** broad and full at both ends, a strongly arched deck (0.73 m on the boat of 1924) of pale scrubbed pine, painted rail, red inside, a big hatch under dark tarred canvas, a tall stem that bends forward, a mast that leans 13 degrees forward.
+- **The big hatch is in front of the mast**, right under the masthead: that is what the lean was for, and a rope from the mast goes straight down into the hold (T3).
+
+## Files
+- `hull.py`: every number (hull lines, where each thing stands). Run it with the path of `godot/data/big_boats.json` and it writes the block `rig` of each boat, nothing else.
+- `timber.py`: grids, boxes and tubes, from the gozzo's own script. `boats.py`: the shapes. `bmats.py`: wood, paint, canvas, nets. `python3 boats.py` counts the triangles.
+- `bake.py`: the painted sheet (Blender as a Python module, about 15 minutes a boat at 2048). `pack.py`: the pictures and the mesh for the game. `data/*.npz`: the finished meshes with their places on the sheet.
+- `view.py`, `group.py`: pictures for judging.
+
+## Making the game's files again
+    python bake.py tartana 2048          # and leudo; tartana_half 1024.  Needs bpy and OpenCV; BB_WORK = a folder for the big pictures
+    python pack.py tartana leudo         # pictures into godot/kit/props/bigboats, the mesh into data/ and <BB_WORK>/<boat>.bin   (--mesh: leaves the pictures)
+    godot --headless --path godot -s res://tools/bake_big_boats.gd -- --from=<BB_WORK>
+    godot --headless --path godot --import
+A small move of a shape needs no new sheet: `pack.py --mesh` takes the new corners and keeps their places on the picture, as long as nothing is added or taken away.
+
+## What the mesh says to the game
+- `res.get_meta("hull")` one mesh, one surface; `res.get_meta("skin")` the planking, for the hole in the sea (also the mesh's meta `hull_skin`).
+- `UV2.x`: 0 = the hull's colour, 1 = the trim's. `UV2.y`: 0 fixed, 1 turns with the rudder about `rudder_axis`, 2 the hatch's cover (hide it: there is a dark hold under it), 3 the nets, 4 the two poles.
+- `<boat>_c.webp` colour, its alpha the roughness; `_n` bumps; `_m` red = how much paint, green = how much light gets there.
+- **On the beach:** the same mesh, lifted 1.21 m (tartana) or 1.82 m (leudo) over the ground and tipped 3.5 degrees, on rollers of 0.16 and 0.22 m, as the old ones lay.
+- The half-built tartana stands with y = 0 on the ground, bow at +Z.
