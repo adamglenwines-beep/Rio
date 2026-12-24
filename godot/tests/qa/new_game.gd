@@ -12,7 +12,8 @@ const KEPT := {
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "kiln_smoke _mat", "kiln_smoke _ember_mat",
 		"prop_kit lamp_glow", "game: mats", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
-		"GameUI: _zone_icons", "GameUI: _zone_for"],
+		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
+		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for"],
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
 	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
@@ -166,7 +167,7 @@ func _text(v, deep: int) -> String:
 ## Every drawn thing, added up by where it hangs: how many meshes, points, copies, and how many are shown.
 func _drawn(n: Node, at: String, out: Dictionary) -> void:
 	for c in n.get_children():
-		if c.is_queued_for_deletion():
+		if c.is_queued_for_deletion() or n is CartLoads and not (c as Node3D).visible:   # (loads are made when first wanted, and kept)
 			continue
 		var name := str(c.name)
 		var p := at
