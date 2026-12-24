@@ -1,0 +1,176 @@
+class_name SailingBoat
+extends RefCounted
+## T2: draws a tartana or leudo under sail: hands the numbers of scripts/sailing.gd (the rules) to the graphics card (big_rig.gdshader the sail
+## and ropes, big_hull.gdshader the rudder and tiller) and puts the two men aboard (kit/props/bigboats/crew_play.gd). One for each boat, kept
+## on it as the meta "sailing"; plot_field calls go() each frame, after it has moved the boat. Only a few numbers a boat and frame; a boat out
+## of the picture costs a look at where it is, and is as it must be when it comes back. Nobody is aboard a boat that lies tied up.
+## The men are the same two for every boat for now; T3 says who they are.
+
+const CrewPlay := preload("res://kit/props/bigboats/crew_play.gd")
+const MARGIN := 34.0                   # metres outside the picture a boat may be and still be worked on: its sail and its shadow reach in
+
+static var all := false                # work on every boat, seen or not (tests/qa/sailing.gd --list)
+static var clock := 0.0                # real seconds, standing still while the game is paused
+
+var boat: Node3D
+var rule: Sailing
+var hull: MeshInstance3D
+var rig: MeshInstance3D
+var helmsman: MeshInstance3D
+var hand: MeshInstance3D               # the man at the ropes
+var play: RefCounted                   # what he is doing (CrewPlay)
+var _own := 0.0
+var _who := 0
+var _run := 0.0                        # metres of rope that have gone through his hands
+var _pulled := 0.0
+var _doing := ""
+var _sail := Vector4(-9, 0, 0, 0)      # what the graphics card has now
+var _trim := Vector4(-9, 0, 0, 0)
+var _tiller := 99.0
+var _rope := -9.0
+
+
+## The sailing of this boat; null for one that is not a new tartana or leudo. key: whose boat it is (it picks the men's clothes).
+static func of(node: Node3D, key: String) -> SailingBoat:
+	if not node.has_meta("big_boat"):
+		return null
+	if node.has_meta("sailing"):
+		return node.get_meta("sailing")
+	var b := SailingBoat.new()
+	b.boat = node
+	b._who = hash(key)
+	b._own = float(posmod(b._who, 997)) / 997.0
+	b.rule = Sailing.new(str(node.get_meta("big_boat")), b._own)
+	b.hull = node.get_node("Boat/Hull")
+	b.rig = node.get_node("Boat/Rig")
+	node.set_meta("sailing", b)
+	return b
+
+
+## One frame. t: where the boat is, as moved, before the sea lifts it. W: Sailing.stand(). game, real, fast: Sailing.go(). eye, planes: the
+## camera's place and the sides of its picture. Gives back how far the boat leans, in radians for the sea (Sea.set_float_lean).
+func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, eye: Vector3, planes: Array) -> float:
+	var out := false
+	if not all:
+		for p: Plane in planes:
+			if p.distance_to(t.origin) > MARGIN:
+				out = true
+				break
+	if out:
+		if rule.seen:
+			rule.away()
+		return deg_to_rad(-rule.lean)
+	var first := not rule.seen
+	W["sits"] = CrewPlay.can_sit(rule.kind) if CrewPlay.data.size() > 0 else rule.kind == "tartana"
+	rule.go(Vector2(t.origin.x, t.origin.z), t.basis.get_euler().y, W, game, real, fast, clock)
+	_crew(real, first, t.origin.distance_to(eye))
+	_show(t.origin.distance_to(eye))
+	return deg_to_rad(-rule.lean)                             # (a boat's z axis turned to the left lifts its port side)
+
+
+## The men: aboard while the boat is not tied up, each at his work. A faster game does not make them faster.
+func _crew(real: float, first: bool, far: float) -> void:
+	if not rule.aboard:
+		if helmsman != null and helmsman.visible:
+			helmsman.visible = false
+			hand.visible = false
+		return
+	var seen := float(Sailing.cfg().crew.seen)
+	if far > seen + 20.0 and not all:
+		return                                                  # (not drawn from so far: Godot leaves them out)
+	if helmsman == null:
+		_board(seen)
+	if not helmsman.visible:
+		helmsman.visible = true
+		hand.visible = true
+	if first:                                                 # as he would be by now
+		play = CrewPlay.new(rule.kind, _own * 6.0)
+		if rule.task in ["haul", "gather", "sit"]:
+			play.doing = rule.task
+			play.t = 0.0
+		_doing = play.doing
+		_pulled = play.pulled()
+	play.goal = rule.task
+	if real > 0.0:
+		play.go(minf(real, 0.5))
+	var p: float = play.pulled()
+	if play.doing == _doing and p >= _pulled:
+		_run += p - _pulled
+	elif play.doing in ["to_haul", "haul", "from_haul", "to_gather", "gather", "from_gather"]:
+		_run += maxf(p, 0.0)
+	_doing = play.doing
+	_pulled = p
+	if real > 0.0 or first:
+		play.show(hand)
+		CrewPlay.steer(helmsman, rule.tiller, clock + _own * 19.0)
+
+
+func _board(seen: float) -> void:
+	var L := float(Sailing.cfg().crew.lighter)
+	helmsman = CrewPlay.man(_clothes(_who))
+	hand = CrewPlay.man(_clothes(_who + 1))
+	helmsman.name = "Helmsman"
+	hand.name = "RopeMan"
+	for e in [[helmsman, "tiller"], [hand, "rope"]]:
+		var m: MeshInstance3D = e[0]
+		m.set_meta("not_hull", true)
+		m.lod_bias = L
+		m.visibility_range_end = seen
+		m.transform = CrewPlay.station(rule.kind, e[1])
+		boat.add_child(m)
+	play = CrewPlay.new(rule.kind, _own * 6.0)
+
+
+static func _clothes(who: int) -> Vector3:
+	Rowing.ready()
+	return GozzoNew.clothes(who)
+
+
+## What changed goes to the graphics card.
+func _show(far: float) -> void:
+	var r := rule
+	var still := far > float(Sailing.cfg().crew.far)          # from so far nobody sees a sail breathe
+	var a := Vector4(r.open, r.side, r.full, 0.0 if still else r.flutter)
+	var b := Vector4(r.yard, r.sheet, r.jib, _own)
+	var least := 0.02 if still else 0.0004
+	if absf(a.x - _sail.x) + absf(a.y - _sail.y) + absf(a.z - _sail.z) + absf(a.w - _sail.w) > least:
+		_sail = a
+		rig.set_instance_shader_parameter("sail", a)
+	if absf(b.x - _trim.x) + absf(b.y - _trim.y) + absf(b.z - _trim.z) > least:
+		_trim = b
+		rig.set_instance_shader_parameter("trim", b)
+	if absf(_run - _rope) > 0.002:
+		_rope = _run
+		rig.set_instance_shader_parameter("run", fposmod(_run, 2.0))
+	if absf(r.tiller - _tiller) > 0.05 or (r.tiller == 0.0 and _tiller != 0.0):
+		_tiller = r.tiller
+		var m = hull.get_instance_shader_parameter("moves")
+		var v: Vector4 = m if m is Vector4 else Vector4.ZERO     # (T3's own numbers for hatch, nets and poles stay)
+		v.x = deg_to_rad(_tiller)
+		hull.set_instance_shader_parameter("moves", v)
+	var state := "berth" if r.open <= 0.0 and r.yard <= 0.0 else "sea"
+	if str(boat.get_meta("sail_state", "")) != state:
+		boat.set_meta("sail_state", state)
+
+
+## The same sail and the same men in a boat that was drawn again while it was out.
+func take_over(was: SailingBoat) -> void:
+	rule.take_over(was.rule)
+	_own = was._own
+	_who = was._who
+	_run = was._run
+	if was.play != null:
+		if helmsman == null:
+			_board(float(Sailing.cfg().crew.seen))
+		for k in ["goal", "doing", "t", "_from", "_from_part", "_fade"]:
+			play.set(k, was.play.get(k))
+		_doing = was._doing
+		_pulled = was._pulled
+		play.show(hand)
+		CrewPlay.steer(helmsman, rule.tiller, clock + _own * 19.0)
+	_show(0.0)
+
+
+## Somebody aboard? For the checks.
+func men() -> int:
+	return int(helmsman != null and helmsman.visible) + int(hand != null and hand.visible)
