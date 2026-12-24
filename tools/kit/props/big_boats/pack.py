@@ -65,12 +65,23 @@ def mesh(name):
     j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, len(P)//3, len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
 
 
+def filled(a, ok):
+    """the empty ground takes the colours round about: smaller and smaller copies of the picture must not mix strange ones into the edges"""
+    a = a.astype(np.float32).reshape(*a.shape[:2], -1); S = [(a*ok[..., None], ok.astype(np.float32))]
+    while S[-1][1].shape[0] > 1: c, w = S[-1]; q = lambda v: v[::2, ::2]+v[1::2, ::2]+v[::2, 1::2]+v[1::2, 1::2]; c, w = q(c), q(w); k = np.maximum(w, 1); S.append((c/k[..., None], np.minimum(w, 1)))
+    o = S[-1][0]
+    for c, w in S[-2::-1]: o = np.where(w[..., None] > 0, c, o.repeat(2, 0).repeat(2, 1))
+    return o
+
+
 def pictures(name):
-    from PIL import Image
+    from PIL import Image, ImageFilter
     im = lambda c, n=None: (lambda i: i if n is None else i.resize((n, n), Image.LANCZOS))(Image.open(WORK+name+'_'+c+'.png')); os.makedirs(OUT, exist_ok=True); g = lambda c, n=None: np.asarray(im(c, n).convert('L')); tot = 0
-    R = im('albedo').size[0]
+    R = im('albedo').size[0]; ok = np.asarray(im('cover').convert('L').point(lambda v: 255*(v > 200)).filter(ImageFilter.MaxFilter(21))) > 0; F = lambda x: filled(x, ok).clip(0, 255).round().astype(np.uint8)      # (bake.py has spread the edges 10 points)
+    # where there is paint is kept as sharp as the colours and without loss: at half the size a pale ring stood round every bare spot. The shade is soft anyway: few steps
+    m = F(np.dstack([g('mask'), np.asarray(im('ao').convert('L').resize((R//2, R//2), Image.LANCZOS).resize((R, R), Image.BILINEAR))])).astype(int); m = np.dstack([m[..., 0]//32*255//7, (m[..., 1]+4)//8*8, m[..., 0]*0]).clip(0, 255).astype(np.uint8)
     # written beside it and swapped in: an import under way must never read half a picture
-    for f, a, q in (('_c', np.dstack([np.asarray(im('albedo').convert('RGB')), g('rough')]), 88), ('_n', np.asarray(im('normal').convert('RGB')), 86), ('_m', np.dstack([g('mask', R//2), g('ao', R//2), np.zeros((R//2, R//2), np.uint8)]), 84)): p = OUT+name+f+'.webp'; Image.fromarray(a).save(p+'~', 'WEBP', quality=q, method=6, exact=True); os.replace(p+'~', p); tot += os.path.getsize(p)
+    for f, a, q in (('_c', F(np.dstack([np.asarray(im('albedo').convert('RGB')), g('rough')])), dict(quality=88)), ('_n', F(np.asarray(im('normal').convert('RGB'))), dict(quality=86)), ('_m', m, dict(lossless=True, quality=80))): p = OUT+name+f+'.webp'; Image.fromarray(a).save(p+'~', 'WEBP', method=6, exact=True, **q); os.replace(p+'~', p); tot += os.path.getsize(p)
     print(name, 'pictures %.2f MB' % (tot/1e6))
 
 

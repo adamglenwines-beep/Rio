@@ -33,13 +33,22 @@ def planking(pw, butt, worn=0.):
     c, m = below(g, c, m, rp, z, mid, fine); return finish(g, c, g.ss(fine, .3, .7, .50, .74), h, .0024, m, .35)
 
 
-def painted(name, colour=None, seams=0., wear=.0, z_water=False, across=False, stain=.45, scale=1.):
-    """painted timber. colour None: white, the game gives it the boat's own; else a colour that stays. seams: boards this wide"""
+def rubbed(g, rp, y, gr, tiny, knocks):
+    """bare spots where a boat gets them: small ones along the edges, long flakes where something rubs, big ones in a few poor stretches, none between"""
+    al = g.scale(rp, (1., .42, 1.)); a = g.noise(al, 16., 5, .7, .3); b = g.noise(al, 5.5, 7, .74, .4); poor = g.ss(g.noise(rp, .85, 3, .55), .54, .68); some = g.ss(g.noise(rp, 2.3, 4, .6), .42, .60); n = g.n('ShaderNodeBevel', samples=8); n.inputs['Radius'].default_value = .030
+    geo = g.n('ShaderNodeNewGeometry'); dot = g.n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); g.link(n.outputs[0], dot.inputs[0]); g.link(geo.outputs['Normal'], dot.inputs[1]); edge = g.mul(g.ss(dot.outputs['Value'], .995, .80), some); rub = 0.
+    for at, w in knocks: rub = g.mx(rub, g.ss(g.abs(g.sub(y, at)), w, w*.25))
+    rag = g.add(g.mul(g.sub(gr, .5), .45), g.mul(g.sub(tiny, .5), .25)); long_ = g.ss(g.add(b, rag, g.mul(rub, .115), g.mul(poor, .085)), .680, .705); small = g.ss(g.add(a, rag, g.mul(edge, .190), g.mul(rub, .060), g.mul(poor, .035)), .700, .730); return g.mx(long_, small)
+
+
+def painted(name, colour=None, seams=0., wear=.0, z_water=False, across=False, stain=.45, scale=1., knocks=None):
+    """painted timber. colour None: white, the game gives it the boat's own; else a colour that stays. seams: boards this wide.
+    knocks: a list of (y, half width) where ropes, fenders and hands rub: the paint goes there, at the edges and in a few poor stretches, and stays whole elsewhere"""
     g, rp, l, ac, k, x, y, z = base(name)
     if seams: pl = g.mul(l if across else ac, 1/seams); n = g.math('FLOOR', g.add(pl, .001)); edge = g.abs(g.sub(fr(g, pl), .5)); kk = g.add(k, g.mul(n, 3.)); sm = g.ss(edge, .470, .492)
     else: kk = k; sm = 0.
     c, h, gr, fi, big = timber(g, rp, ac if across else l, l if across else ac, kk, OAK, OAKD, OAKL); mid = g.noise(rp, 10*scale, 6, .7, .3); fine = g.noise(rp, 55, 4, .65); tiny = g.noise(rp, 170, 3, .6)
-    dmg = g.add(mid, g.mul(g.sub(gr, .5), .55), g.mul(g.sub(tiny, .5), .3)); chip = g.ss(dmg, .635-wear, .67-wear); c0, h, m = paint(g, c, h, rp, chip, g.ss(g.noise(rp, 6, 5, .65), .5, .75), fine, big)
+    c = c if knocks is None else g.mix(.6, c, (.40, .30, .20)); dmg = g.add(mid, g.mul(g.sub(gr, .5), .55), g.mul(g.sub(tiny, .5), .3)); chip = g.ss(dmg, .635-wear, .67-wear) if knocks is None else rubbed(g, rp, y, gr, tiny, knocks); c0, h, m = paint(g, c, h, rp, chip, g.ss(g.noise(rp, 6, 5, .65), .5, .75), fine, big)
     if colour is not None: pc = g.mix(1., c0, tuple(v/.80 for v in colour), 'MULTIPLY'); c = g.mix(m, c, pc); m = 0.
     else: c = c0
     if seams: c = g.mix(g.mul(sm, .7), c, (.03, .022, .016)); h = g.sub(h, g.mul(sm, 2.6)); m = m if colour is not None else g.mul(m, g.sub(1., g.mul(sm, .7)))
@@ -47,13 +56,14 @@ def painted(name, colour=None, seams=0., wear=.0, z_water=False, across=False, s
     c = g.mix(g.mul(g.ss(dirt(g, rp, 3.), .50, .75), stain), c, g.mix(.7, c, (.07, .052, .036))); return finish(g, c, g.ss(fine, .3, .7, .50, .74), h, .0018, m, .33)
 
 
-def deck(pw, butt, a, b, c2, pale, path, dark=(.075, .055, .038), bleach=.5):
+def deck(pw, butt, a, b, c2, pale, path, dark=(.075, .055, .038), bleach=.5, king=False):
     """planks fore and aft with tarred seams, trodden pale where the men walk, dark round the wet places"""
     g, rp, l, ac, k, x, y, z = base('deck'); pl = g.mul(ac, 1/pw); n = g.math('FLOOR', pl); edge = g.abs(g.sub(fr(g, pl), .5)); b_ = g.add(g.mul(l, 1/butt), g.mul(n, .41)); kk = g.add(n, g.mul(g.math('FLOOR', b_), 5.))
     c, h, gr, fi, big = timber(g, rp, l, ac, kk, a, b, c2, .45); tone = fr(g, g.mul(kk, .7548)); c = g.mix(g.ss(tone, .55, 1.), c, g.mix(.42, c, pale)); c = g.mix(g.ss(tone, .40, .0), c, g.mix(.34, c, b))
     w = g.noise(g.scale(rp, (2.4, .55, 1.)), 1.6, 5, .65, .4); foot = g.mul(g.ss(g.abs(g.sub(g.abs(x), path[0])), path[1], path[1]*.25), g.ss(w, .30, .60)); c = g.mix(g.mul(g.mx(foot, g.mul(g.ss(g.noise(rp, 1.7, 5, .7), .45, .70), .6)), bleach), c, pale)
     bl = g.mul(g.ss(g.noise(rp, 2.6, 6, .72, .3), .54, .72), .62); c = g.mix(bl, c, dark); rust = g.mul(g.ss(g.noise(rp, 5.5, 5, .7), .62, .72), .4); c = g.mix(rust, c, (.17, .075, .035))
-    s = g.mx(g.ss(edge, .460, .482), g.ss(g.abs(g.sub(fr(g, b_), .5)), .4975, .4990)); c = g.mix(g.mul(s, .88), c, (.016, .012, .009)); h = g.sub(h, g.mul(s, 2.6))
+    sm = g.ss(edge, .460, .482); sm = g.mul(sm, g.ss(ac, pw*.2, pw*.4)) if king else sm             # one broad plank down the middle: a seam there lies on the edge of the sheet and would dot from far off
+    s = g.mx(sm, g.ss(g.abs(g.sub(fr(g, b_), .5)), .4975, .4990)); c = g.mix(g.mul(s, .88), c, (.016, .012, .009)); h = g.sub(h, g.mul(s, 2.6))
     f = fr(g, g.mul(l, 1/.62)); nl = g.mul(g.ss(g.abs(g.sub(f, .5)), .016, .008), g.ss(g.abs(g.sub(edge, .27)), .07, .04)); c = g.mix(g.mul(nl, .8), c, (.050, .028, .018)); return finish(g, c, g.ss(gr, .3, .7, .60, .84), h, .0020)
 
 
@@ -97,9 +107,10 @@ def all(name):
         new = ((.52, .350, .185), (.36, .225, .110), (.60, .43, .25)); f = wood('fresh', *new, (.55, .78), None, dirt=.18); g, rp, l, ac, k, x, y, z = base('freshplank'); n = g.math('FLOOR', g.mul(ac, 1/.135)); e = g.abs(g.sub(fr(g, g.mul(ac, 1/.135)), .5)); kk = g.add(n, g.mul(g.math('FLOOR', g.add(g.mul(l, 1/2.6), g.mul(n, .37))), 7.))
         c, h, gr, fi, big = timber(g, rp, l, ac, kk, *new, .2); s = g.ss(e, .478, .494); s = g.mx(s, g.ss(g.abs(g.sub(fr(g, g.add(g.mul(l, 1/2.6), g.mul(n, .37))), .5)), .4980, .4992)); return dict(fresh=f, freshplank=finish(g, g.mix(g.mul(s, .85), c, (.03, .02, .012)), g.ss(gr, .3, .7, .55, .78), g.sub(h, g.mul(s, 3.)), .002), spar=wood('spar', (.31, .200, .112), (.170, .102, .055), (.37, .26, .16), (.5, .74)))
     big = name == 'leudo'; red = (.33, .070, .040)
-    return dict(hull=planking(.165 if big else .135, 3.4 if big else 2.6), strake=painted('strake', stain=.25, wear=.01), stem=painted('stem', z_water=True), rudder=painted('rudder', z_water=True, seams=.30 if big else .22),
+    rb = [(-z, w) for z, w in ((2.6, .30), (-2.7, .30), (.15, .16), (-.55, .16), (-1.25, .16), (-5.2, .26), (-5.75, .30))] if big else None          # fenders, shrouds, sheet and the aft cleat (hull.py)
+    return dict(hull=planking(.165 if big else .135, 3.4 if big else 2.6), strake=painted('strake', stain=.25, wear=.01, knocks=rb), stem=painted('stem', z_water=True), rudder=painted('rudder', z_water=True, seams=.30 if big else .22),
         bulwark=painted('bulwark', red if big else None, seams=.24 if big else .21, wear=.03), post=painted('post', red if big else None, wear=.05), waterway=painted('waterway', wear=.07),
-        rail=painted('rail', wear=.015) if big else wood('rail', (.34, .215, .120), (.185, .112, .060), (.38, .27, .17), (.45, .68), 'rail', (.50, .38, .25)),
-        deck=deck(.150, 4.2, (.40, .275, .155), (.250, .160, .085), (.47, .345, .205), (.62, .49, .325), (1.25, .60), bleach=.62) if big else deck(.115, 3.0, (.235, .185, .135), (.140, .105, .073), (.30, .25, .19), (.40, .355, .285), (.98, .42)),
-        coaming=painted('coaming', red if big else None, wear=.03), lid=painted('lid', wear=.02), tarp=tarp(), hold=flat('hold', (.012, .009, .007), .95), hole=flat('hole', (.016, .012, .010), .9), coat=coat(), mast=mast(),
+        rail=painted('rail', knocks=rb) if big else wood('rail', (.34, .215, .120), (.185, .112, .060), (.38, .27, .17), (.45, .68), 'rail', (.50, .38, .25)),
+        deck=deck(.150, 4.2, (.40, .275, .155), (.250, .160, .085), (.47, .345, .205), (.62, .49, .325), (1.25, .60), bleach=.62, king=True) if big else deck(.115, 3.0, (.235, .185, .135), (.140, .105, .073), (.30, .25, .19), (.40, .355, .285), (.98, .42)),
+        coaming=painted('coaming', red if big else None, wear=.03), lid=painted('lid', wear=.02, knocks=[] if big else None), tarp=tarp(), hold=flat('hold', (.012, .009, .007), .95), hole=flat('hole', (.016, .012, .010), .9), coat=coat(), mast=mast(),
         spar=wood('spar', (.31, .200, .112), (.170, .102, .055), (.37, .26, .16), (.5, .74), 'rail', (.47, .355, .23)), cask=cask(), net=net(), cork=cork(), rope=rope(), iron=iron())
