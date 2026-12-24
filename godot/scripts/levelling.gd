@@ -70,6 +70,15 @@ static func cost(heights: Array, y: float) -> int:
 	return mini(int(cfg.stone_most), maxi(1, int(round(work * float(cfg.stone_per_metre)))))
 
 
+## G3 (v1.356): a platform that stood at `was` now stands at `now`: what stands on it goes up or down with it. `on_it`(thing) -> is it on that platform?
+## What stands higher or lower than the platform did (a building on a stone base, partly on the slope beside it) stays where it is.
+static func carry(things: Array, was: float, now: float, on_it: Callable) -> void:
+	ready()
+	for o in things:
+		if o.has("y") and absf(float(o.y) - was) <= float(cfg.stands_within) and on_it.call(o):
+			o["y"] = float(o.y) + now - was
+
+
 ## The ground height at a spot once the platforms are in: `ground` unless a platform is there.
 static var _near := {}                  # v1.274: the 32 m squares a platform reaches into (most ground has none near)
 static var _near_for := 0
