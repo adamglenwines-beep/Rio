@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btpdn1umii07h"
-path="res://.godot/imported/oleander_leaf.png-a0b17ddc11da8d9697d0c8e1d33b8d72.ctex"
+path.s3tc="res://.godot/imported/oleander_leaf.png-a0b17ddc11da8d9697d0c8e1d33b8d72.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees_new/oleander_leaf.png"
-dest_files=["res://.godot/imported/oleander_leaf.png-a0b17ddc11da8d9697d0c8e1d33b8d72.ctex"]
+dest_files=["res://.godot/imported/oleander_leaf.png-a0b17ddc11da8d9697d0c8e1d33b8d72.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

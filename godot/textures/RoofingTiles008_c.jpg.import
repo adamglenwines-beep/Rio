@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vmyipdhl74a8"
-path="res://.godot/imported/RoofingTiles008_c.jpg-d648082d0198324013c3b7fe32ae8128.ctex"
+path.s3tc="res://.godot/imported/RoofingTiles008_c.jpg-d648082d0198324013c3b7fe32ae8128.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/RoofingTiles008_c.jpg"
-dest_files=["res://.godot/imported/RoofingTiles008_c.jpg-d648082d0198324013c3b7fe32ae8128.ctex"]
+dest_files=["res://.godot/imported/RoofingTiles008_c.jpg-d648082d0198324013c3b7fe32ae8128.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

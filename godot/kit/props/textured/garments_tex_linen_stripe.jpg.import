@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwuup6wmf4swg"
-path="res://.godot/imported/garments_tex_linen_stripe.jpg-18e46050d4d78f414642e13d2da4c905.ctex"
+path.s3tc="res://.godot/imported/garments_tex_linen_stripe.jpg-18e46050d4d78f414642e13d2da4c905.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1bf4f7ba95e149a2e77eb88a91962c2c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/textured/garments_tex_linen_stripe.jpg"
-dest_files=["res://.godot/imported/garments_tex_linen_stripe.jpg-18e46050d4d78f414642e13d2da4c905.ctex"]
+dest_files=["res://.godot/imported/garments_tex_linen_stripe.jpg-18e46050d4d78f414642e13d2da4c905.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

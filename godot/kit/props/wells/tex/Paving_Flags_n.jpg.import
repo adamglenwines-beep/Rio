@@ -3,25 +3,26 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://u6p38iv7m34r"
-path="res://.godot/imported/Paving_Flags_n.jpg-bc7a7623ba360eed713bec21087c4e20.ctex"
+path.s3tc="res://.godot/imported/Paving_Flags_n.jpg-bc7a7623ba360eed713bec21087c4e20.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/wells/tex/Paving_Flags_n.jpg"
-dest_files=["res://.godot/imported/Paving_Flags_n.jpg-bc7a7623ba360eed713bec21087c4e20.ctex"]
+dest_files=["res://.godot/imported/Paving_Flags_n.jpg-bc7a7623ba360eed713bec21087c4e20.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

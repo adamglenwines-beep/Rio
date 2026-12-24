@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coug5y83wa4gb"
-path="res://.godot/imported/QuayStone_color.jpg-d8a3dc8f67ff5275240d69841369c166.ctex"
+path.s3tc="res://.godot/imported/QuayStone_color.jpg-d8a3dc8f67ff5275240d69841369c166.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/harbour_tex/QuayStone_color.jpg"
-dest_files=["res://.godot/imported/QuayStone_color.jpg-d8a3dc8f67ff5275240d69841369c166.ctex"]
+dest_files=["res://.godot/imported/QuayStone_color.jpg-d8a3dc8f67ff5275240d69841369c166.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

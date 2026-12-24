@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0d3tqee4ptu7"
-path="res://.godot/imported/amphora_Amphora_c.jpg-d3496119d7d655ffbbfb7807966384b4.ctex"
+path.s3tc="res://.godot/imported/amphora_Amphora_c.jpg-d3496119d7d655ffbbfb7807966384b4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ec13e20d38ef88e58928049821ffdbb5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/goods/amphora_Amphora_c.jpg"
-dest_files=["res://.godot/imported/amphora_Amphora_c.jpg-d3496119d7d655ffbbfb7807966384b4.ctex"]
+dest_files=["res://.godot/imported/amphora_Amphora_c.jpg-d3496119d7d655ffbbfb7807966384b4.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

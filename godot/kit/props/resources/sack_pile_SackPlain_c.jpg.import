@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://54w0y4tp8bof"
-path="res://.godot/imported/sack_pile_SackPlain_c.jpg-568a68aa90043dd62110e6d435c7376e.ctex"
+path.s3tc="res://.godot/imported/sack_pile_SackPlain_c.jpg-568a68aa90043dd62110e6d435c7376e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d113dc5bbab2d6b85377bf5a4fab82e7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/resources/sack_pile_SackPlain_c.jpg"
-dest_files=["res://.godot/imported/sack_pile_SackPlain_c.jpg-568a68aa90043dd62110e6d435c7376e.ctex"]
+dest_files=["res://.godot/imported/sack_pile_SackPlain_c.jpg-568a68aa90043dd62110e6d435c7376e.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

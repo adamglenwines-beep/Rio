@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cap2wy5lfyr17"
-path="res://.godot/imported/stone_pine_bark.jpg-4a55abb7b1fe29c564b11419be7fe231.ctex"
+path.s3tc="res://.godot/imported/stone_pine_bark.jpg-4a55abb7b1fe29c564b11419be7fe231.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees/stone_pine_bark.jpg"
-dest_files=["res://.godot/imported/stone_pine_bark.jpg-4a55abb7b1fe29c564b11419be7fe231.ctex"]
+dest_files=["res://.godot/imported/stone_pine_bark.jpg-4a55abb7b1fe29c564b11419be7fe231.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

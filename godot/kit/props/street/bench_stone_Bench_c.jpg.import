@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5ut886mkwvhn"
-path="res://.godot/imported/bench_stone_Bench_c.jpg-c0cdfc1e2c8149758789a5dcb55729ea.ctex"
+path.s3tc="res://.godot/imported/bench_stone_Bench_c.jpg-c0cdfc1e2c8149758789a5dcb55729ea.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "02253bcf712017a5e9976e2d823ea247"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/street/bench_stone_Bench_c.jpg"
-dest_files=["res://.godot/imported/bench_stone_Bench_c.jpg-c0cdfc1e2c8149758789a5dcb55729ea.ctex"]
+dest_files=["res://.godot/imported/bench_stone_Bench_c.jpg-c0cdfc1e2c8149758789a5dcb55729ea.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

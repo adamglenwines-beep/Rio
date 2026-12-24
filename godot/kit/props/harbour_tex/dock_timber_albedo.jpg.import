@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crtp6ou28l8t2"
-path="res://.godot/imported/dock_timber_albedo.jpg-fd33c6334e69f58e48eb649d1f32556f.ctex"
+path.s3tc="res://.godot/imported/dock_timber_albedo.jpg-fd33c6334e69f58e48eb649d1f32556f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/harbour_tex/dock_timber_albedo.jpg"
-dest_files=["res://.godot/imported/dock_timber_albedo.jpg-fd33c6334e69f58e48eb649d1f32556f.ctex"]
+dest_files=["res://.godot/imported/dock_timber_albedo.jpg-fd33c6334e69f58e48eb649d1f32556f.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

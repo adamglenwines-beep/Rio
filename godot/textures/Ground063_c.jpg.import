@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bajkkqmoe32kl"
-path="res://.godot/imported/Ground063_c.jpg-d6de7b50c5776505727a90849391936b.ctex"
+path.s3tc="res://.godot/imported/Ground063_c.jpg-d6de7b50c5776505727a90849391936b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/Ground063_c.jpg"
-dest_files=["res://.godot/imported/Ground063_c.jpg-d6de7b50c5776505727a90849391936b.ctex"]
+dest_files=["res://.godot/imported/Ground063_c.jpg-d6de7b50c5776505727a90849391936b.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

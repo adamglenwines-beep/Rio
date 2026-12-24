@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fmpuwepwrndm"
-path="res://.godot/imported/garments_tex_far_linen_weave.jpg-0ca4e70f10d3684a4d541a5b980faf08.ctex"
+path.s3tc="res://.godot/imported/garments_tex_far_linen_weave.jpg-0ca4e70f10d3684a4d541a5b980faf08.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7829512f6d498043b884b840627f6cc8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/textured/garments_tex_far_linen_weave.jpg"
-dest_files=["res://.godot/imported/garments_tex_far_linen_weave.jpg-0ca4e70f10d3684a4d541a5b980faf08.ctex"]
+dest_files=["res://.godot/imported/garments_tex_far_linen_weave.jpg-0ca4e70f10d3684a4d541a5b980faf08.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

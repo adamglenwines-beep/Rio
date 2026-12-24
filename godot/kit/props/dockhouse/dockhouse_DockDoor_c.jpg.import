@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7x58hym7byqk"
-path="res://.godot/imported/dockhouse_DockDoor_c.jpg-f310c46d2b372ad2cb254963bd9f3325.ctex"
+path.s3tc="res://.godot/imported/dockhouse_DockDoor_c.jpg-f310c46d2b372ad2cb254963bd9f3325.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9ab436c5de7847ad48653a81da2847cd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/dockhouse/dockhouse_DockDoor_c.jpg"
-dest_files=["res://.godot/imported/dockhouse_DockDoor_c.jpg-f310c46d2b372ad2cb254963bd9f3325.ctex"]
+dest_files=["res://.godot/imported/dockhouse_DockDoor_c.jpg-f310c46d2b372ad2cb254963bd9f3325.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

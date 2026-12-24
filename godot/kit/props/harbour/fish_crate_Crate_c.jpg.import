@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chl7utmjcedxd"
-path="res://.godot/imported/fish_crate_Crate_c.jpg-848def903fc697693fd0dbf8b32bd782.ctex"
+path.s3tc="res://.godot/imported/fish_crate_Crate_c.jpg-848def903fc697693fd0dbf8b32bd782.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e986c5f8a0ce584eb2da4e47a1a95062"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/harbour/fish_crate_Crate_c.jpg"
-dest_files=["res://.godot/imported/fish_crate_Crate_c.jpg-848def903fc697693fd0dbf8b32bd782.ctex"]
+dest_files=["res://.godot/imported/fish_crate_Crate_c.jpg-848def903fc697693fd0dbf8b32bd782.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

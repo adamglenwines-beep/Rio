@@ -67,7 +67,41 @@ func _bumps(cfg: Dictionary) -> void:
 		ok(a.size() == 3 and a.min() > 0.0 and a.max() < 1.0, "roofs.json clay %s is a colour" % f)
 	var water: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 	ok((water.floor.bed_mean as Array).size() == 3, "water.json has the pebbles' light")
+	_means()
 	ok("bed_mean" in FileAccess.get_file_as_string("res://shaders/water.gdshader") and not "textureLod(bed_tex" in FileAccess.get_file_as_string("res://shaders/water.gdshader"), "the sea uses that number")
+
+
+## The averages written down in picture_means.gdshaderinc: each names its picture, and lies close to that picture's own average (which must be the one
+## the ground's and the walls' data name).
+func _means() -> void:
+	var ground: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
+	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))
+	var water: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
+	var named := {"MEAN_SCRUB": str(ground.scrub) + "_c.jpg", "MEAN_DRY": str(ground.dry) + "_c.jpg", "MEAN_SOIL": str(ground.soil) + "_c.jpg",
+		"MEAN_STONE_A": str(look.w2.stones[0]), "MEAN_STONE_B": str(look.w2.stones[1]), "MEAN_STONE_C": str(look.w2.stones[2])}
+	ok(str(water.floor.floor_sand_tex) == named.MEAN_DRY, "the sea's sand is the dry ground's picture, whose average its shader takes")
+	var n := 0
+	for l in FileAccess.get_file_as_string("res://shaders/picture_means.gdshaderinc").split("\n"):
+		if not l.begins_with("const vec"):
+			continue
+		n += 1
+		var who := l.get_slice(" ", 2)
+		var pic := l.get_slice("textures/", 1).get_slice(" ", 0).strip_edges()
+		if named.has(who):
+			ok(named[who] == pic, "%s is for %s, and the data name %s" % [who, pic, named[who]])
+		var nums := l.get_slice("(", 1).get_slice(")", 0).split_floats(",")
+		var img := (load("res://textures/" + pic) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var sum := [0.0, 0.0, 0.0]
+		for i in 64:
+			for j in 64:
+				var c := img.get_pixel(i * img.get_width() / 64 + 5, j * img.get_height() / 64 + 5).srgb_to_linear()
+				sum = [sum[0] + c.r, sum[1] + c.g, sum[2] + c.b]
+		for k in 3:
+			var is_now: float = sum[k] / 4096.0
+			ok(absf(is_now - nums[k]) < 0.12 * is_now + 0.004, "%s number %d: %.4f, the picture's %.4f" % [who, k, nums[k], is_now])
+	ok(n == 8, "eight averages (%d)" % n)
 
 
 func _same(a, b) -> bool:
