@@ -3792,6 +3792,7 @@ func _draw_boats_moored() -> void:
 						break
 				continue
 			_fishing_boat(key, sp, hid, big, night, hull, pick)
+	fishing_day().carry_on()                                   # H1: those at sea stay where they are
 
 
 ## One fishing boat at the place the harbour master gave it. hid: whose it is; big: a tartana; night: it fishes by lamplight; hull: its

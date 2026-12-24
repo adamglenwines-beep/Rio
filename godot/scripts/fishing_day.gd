@@ -50,7 +50,7 @@ func look() -> void:
 		var hid := str(b.get_meta("house", ""))
 		if b.has_meta("crew") and not _crews.has(hid) and not D.is_empty():
 			var place := int(b.get_meta("crew").place)
-			_crews[hid] = {"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home)}
+			_crews[hid] = {"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)}
 
 
 ## The second of the day at an hour of the island's clock.
@@ -98,10 +98,40 @@ func _of(b: Node3D) -> Dictionary:
 			if float(D.start) < maxf(t, float(D.there)):
 				_waiting = true
 				return old
+			if old.way != way and float(D.share) >= 1.0:              # (drawn again in the middle of its trip, with another way: that one once it is home)
+				_waiting = true
+				if D == old:
+					return old
+				b.set_meta("trip", D)
+				version += 1
+				return D
+		elif t >= float(old.home) and not D.is_empty() and t < float(D.home):   # home already: not out again before tomorrow
+			_waiting = true
+			return old
 	b.set_meta("trip", D)
 	b.set_meta("trip_for", sig)
 	version += 1
 	return D
+
+
+## The boats were drawn again (a house got a boat, lost one, was taken away): one that is out goes on from where it is, on the way it had, with
+## the same man at the same moment of his stroke. Called before those drawn before are gone.
+func carry_on() -> void:
+	if not on():
+		return
+	var out := {}
+	for b in f.boats_node.get_children():
+		var D: Dictionary = b.get_meta("trip", {})
+		if b.is_queued_for_deletion() and not D.is_empty() and _now(D) > float(D.leave) - 40.0 and _now(D) < float(D.home):
+			out[BoatWays.key_of(b)] = b
+	for b in f.boats_node.get_children():
+		var o: Node3D = out.get(BoatWays.key_of(b))
+		if b.is_queued_for_deletion() or o == null or (b.get_meta("home") as Vector2).distance_to(o.get_meta("home")) > 0.01:
+			continue
+		b.set_meta("trip", o.get_meta("trip"))
+		b.set_meta("sails", true)
+		if b.has_meta("crew") and o.has_meta("crew"):
+			(b.get_meta("crew") as GozzoNew).take_over(o.get_meta("crew"))
 
 
 ## The clock in this trip's own seconds: a trip that began last evening goes on past the end of the day.
@@ -219,4 +249,5 @@ func who_walks(hid: String, a: float, b: float) -> String:
 	var c := crew(hid)
 	if c.is_empty():
 		return ""
-	return "others" if FishTrips.out_then(float(c.leave), float(c.home), a, b, day_s()) else "crew"
+	var leave := float(c.leave) + minf(0.0, f.boat_ways().late(str(c.key), "out", 0.0)) * day_s()   # (it may leave sooner, out of another's way)
+	return "others" if FishTrips.out_then(leave, float(c.home), a, b, day_s()) else "crew"

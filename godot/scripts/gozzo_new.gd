@@ -165,6 +165,14 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float)
 	return rowing.surge()
 
 
+## The same crew in a boat that was drawn again while it was out.
+func take_over(was: GozzoNew) -> void:
+	rowing = was.rowing
+	_last = was._last
+	_yaw = was._yaw
+	_show()
+
+
 ## The man's mesh for the moment he is in, and how far on he is to the next.
 func _show() -> void:
 	if man.visible != rowing.aboard:
