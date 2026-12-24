@@ -3714,31 +3714,40 @@ func _draw_boats_moored() -> void:
 						_ramp_boat(h, s, B, HS)
 						break
 				continue
-			var model := str(B.get("tartana", {}).get("model", "tartana")) if big else "gozzo"
-			var boat := PropKit.add(boats_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat",
-				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
-			if boat == null:
-				continue
-			var plan := hm.day_of(key, pick)
-			boat.position = Vector3(plan.home.x, 0.0, plan.home.y)
-			boat.set_meta("t0", boat.transform)
-			boat.set_meta("house", hid)
-			boat.set_meta("home", plan.home)
-			boat.set_meta("spot", plan.spot)
-			boat.set_meta("way", plan.way)
-			boat.set_meta("first", plan.first)
-			boat.set_meta("sails", plan.ok)
-			boat.set_meta("place", key)
-			boat.set_meta("turn", pick)
-			GozzoNew.board(boat, hash(key))                      # H1: who sails in it
-			if night:
-				_rig_lampara(boat)
-			if float_boat.is_valid():
-				float_boat.call(boat)
-			if sp.how == "beach":
-				_beach_boat(boat, sp)
-			else:
-				hm.tie(boat, sp)
+			_fishing_boat(key, sp, hid, big, night, hull, pick)
+
+
+## One fishing boat at the place the harbour master gave it. hid: whose it is; big: a tartana; night: it fishes by lamplight; hull: its
+## paint; pick: its number, for the way it goes out.
+func _fishing_boat(key: String, sp: Dictionary, hid: String, big: bool, night: bool, hull: Array, pick: int) -> Node3D:
+	var B: Dictionary = Trades.cfg.boats
+	var hm := moorings()
+	var model := str(B.get("tartana", {}).get("model", "tartana")) if big else "gozzo"
+	var boat := PropKit.add(boats_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat",
+		{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+	if boat == null:
+		return null
+	var plan := hm.day_of(key, pick)
+	boat.position = Vector3(plan.home.x, 0.0, plan.home.y)
+	boat.set_meta("t0", boat.transform)
+	boat.set_meta("house", hid)
+	boat.set_meta("home", plan.home)
+	boat.set_meta("spot", plan.spot)
+	boat.set_meta("way", plan.way)
+	boat.set_meta("first", plan.first)
+	boat.set_meta("sails", plan.ok)
+	boat.set_meta("place", key)
+	boat.set_meta("turn", pick)
+	GozzoNew.board(boat, hash(key))                            # H1: who sails in it
+	if night:
+		_rig_lampara(boat)
+	if float_boat.is_valid():
+		float_boat.call(boat)
+	if sp.how == "beach":
+		_beach_boat(boat, sp)
+	else:
+		hm.tie(boat, sp)
+	return boat
 
 
 ## M1: a gozzo drawn up on the beach lies and slides as one on a boat ramp does, on the beach's own slope.
