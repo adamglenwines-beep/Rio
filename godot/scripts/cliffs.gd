@@ -133,6 +133,7 @@ static func _rock(isle: String) -> ShaderMaterial:
 func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 	var C: Dictionary = S()[what]
 	var bush := what == "brow" or what == "ledge"
+	var square := float((S().bushes if bush else S().stones).square)
 	for i in at.size() / 2:
 		var p := at[i * 2]
 		var n := at[i * 2 + 1].normalized()
@@ -146,8 +147,11 @@ func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 			if k > 0:                                         # its neighbours keep to the face
 				var o := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.6), rng.randf_range(-1.0, 1.0)) * float(C.spread)
 				q += o - n * o.dot(n)
-			s = minf(s, maxf(room - 2.0 * p.distance_to(q), 0.4))
-			var cell := Vector3i(0, floori(q.x / 64.0), floori(q.z / 64.0))
+			var left := room - 2.0 * p.distance_to(q)
+			if left < 0.4:                                    # no room for one here: it would lie in a boat's way
+				continue
+			s = minf(s, left)
+			var cell := Vector3i(0, floori(q.x / square), floori(q.z / square))
 			cell.x = posmod(cell.y * 3 + cell.z * 5, _bushes().size() if bush else _blocks().size())
 			var t: Transform3D
 			if bush:                                          # its hanging side out of the face, turned a little this way or that
@@ -275,7 +279,7 @@ static func look_solid(m: ShaderMaterial, isle: String) -> void:
 	m.set_shader_parameter("at", at)
 	for k in C.look:
 		var v = C.look[k]
-		if k in ["sky_share", "own_light", "evening", "sunny", "low_less"]:
+		if k in ["sky_share", "own_light", "evening", "sunny", "low_less", "building_clear"]:
 			continue
 		if v is Array:
 			match v.size():
@@ -312,8 +316,9 @@ static func _light(m: ShaderMaterial) -> void:
 
 
 ## D1: the low rock at the water makes room for what stands in the sea or beside it: piers and docks, breakwalls, quays, boat ramps and the
-## water where boats lie (SeaRocks.in_the_way). One small map for all islands, a metre to a square, painted again only when one of them changes.
-static var _works := PackedByteArray()
+## water where boats lie (SeaRocks.in_the_way); and all rock makes room for the buildings he placed (mill, kiln, store house): only houses, lanes
+## and piazzas are in the map of trodden ground. One small map for all islands, a metre to a square, painted again only when one of them changes.
+static var _works := PackedByteArray()                # two numbers to a square: something in or beside the sea, a building on land
 static var _grounds: Array = []                       # the ground's materials: under the rock it gives way, and has to know the same
 static var _works_map: ImageTexture
 static var _works_key := 0
@@ -323,11 +328,13 @@ static func keep_clear(services: Array) -> void:
 	SeaRocks.ready()
 	PropKit.ready()
 	var dock_walk := PlotField.dock_length() - Piers.head()
-	var shapes := []
+	var shapes := []                                          # [outline, 0 in the sea or 1 on land]
 	for s in services:
 		var w := SeaRocks.in_the_way(s, dock_walk)
-		shapes.append_array(w[0])
-		shapes.append_array(w[1])
+		for q in w[0] + w[1]:
+			shapes.append([q, 0])
+		if not str(s.kind) in ["dock", "pier", "quay", "breakwall", "slipway", "dockhouse"] and not Towns.has_piazza(str(s.kind)):
+			shapes.append([PlotField.service_shape(s, float(S().look.building_clear)), 1])
 	var r := PlotField.maps_rect()
 	var key := hash([shapes, r])
 	if key == _works_key:
@@ -336,9 +343,9 @@ static func keep_clear(services: Array) -> void:
 	var wide := int(r.size.x)
 	var high := int(r.size.y)
 	_works = PackedByteArray()
-	_works.resize(wide * high)
+	_works.resize(wide * high * 2)
 	for shape in shapes:
-		var poly := PackedVector2Array(shape)
+		var poly := PackedVector2Array(shape[0])
 		var lo := poly[0]
 		var hi := poly[0]
 		for q in poly:
@@ -348,21 +355,23 @@ static func keep_clear(services: Array) -> void:
 			for x in range(floori(lo.x), ceili(hi.x) + 1):
 				var q := PlotField.map_spot(Vector2(x, z)) - r.position
 				if q.x >= 0.0 and q.y >= 0.0 and q.x < wide and q.y < high and Geometry2D.is_point_in_polygon(Vector2(x, z), poly):
-					_works[int(q.y) * wide + int(q.x)] = 255
-	_works_map = ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works))
+					_works[(int(q.y) * wide + int(q.x)) * 2 + int(shape[1])] = 255
+	_works_map = ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_RG8, _works))
 	for m in mats.values() + _grounds:
 		m.set_shader_parameter("works_tex", _works_map)
 
 
-## Is something built in the sea there, or within `far` metres?
-static func _in_works(p: Vector2, far: float) -> bool:
+## Is something built there, or within `far` metres? `low`: also what stands in or beside the sea, which only the low rock makes room for.
+static func _in_works(p: Vector2, far: float, low: bool) -> bool:
 	if _works.is_empty():
 		return false
 	var r := PlotField.maps_rect()
 	for o: Vector2 in [Vector2.ZERO, Vector2(far, 0), Vector2(-far, 0), Vector2(0, far), Vector2(0, -far)]:
 		var q := PlotField.map_spot(p + o) - r.position
-		if q.x >= 0.0 and q.y >= 0.0 and q.x < r.size.x and q.y < r.size.y and _works[int(q.y) * int(r.size.x) + int(q.x)] > 0:
-			return true
+		if q.x >= 0.0 and q.y >= 0.0 and q.x < r.size.x and q.y < r.size.y:
+			var k := (int(q.y) * int(r.size.x) + int(q.x)) * 2
+			if _works[k + 1] > 0 or (low and _works[k] > 0):
+				return true
 	return false
 
 
@@ -387,9 +396,74 @@ func follow(ground: ShaderMaterial) -> void:
 				m.set_shader_parameter(k, v)
 			if k.begins_with("wet_") and _kmat != null:
 				_kmat.set_shader_parameter(k, v)
+	var works := _works_key if solid() else 0
+	var trodden := 0 if cover == null else hash([cover._lo, cover._cells, cover._wear])
+	if works == _seen[0] and trodden == _seen[1]:            # nothing was built or trodden since: most calls end here
+		return
+	var lie := 0 if cover == null else hash([cover._lo, cover._cells, cover._cells_z, cover._cell])
 	for b in _many:
-		for i in b[1].size():
-			var t: Transform3D = b[1][i]
-			var at := Vector2(t.origin.x, t.origin.z)
-			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 4.5 and _in_works(at, t.basis.x.length() * 0.5))
-			(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else t)
+		if b.size() == 2 or lie != _seen[2]:
+			b.resize(5)
+			b[2] = _squares(b[1], b[0].mesh)
+			b[3] = PackedByteArray()                             # what stands in the way in the sea
+			if b[4] == null:
+				b[4] = PackedByteArray()                         # which are hidden now
+				b[4].resize(b[1].size())
+				b[4].fill(2)
+		var at: PackedInt32Array = b[2]
+		var hidden: PackedByteArray = b[4]
+		if b[3].size() != b[1].size() or works != _seen[0]:
+			b[3] = _wet(b[1])
+		var wet: PackedByteArray = b[3]
+		for i in hidden.size():
+			var built := wet[i]
+			for k in range(i * 5, i * 5 + 5):
+				if at[k] >= 0 and cover._wear[at[k]] > 30:           # more than 0.12 trodden
+					built = 1
+					break
+			if built != hidden[i]:
+				hidden[i] = built
+				(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
+		b[4] = hidden
+	_seen = [works, trodden, lie]
+
+
+var _seen := [-1, -1, -1]                 # what stood in the sea, what was trodden and how that map lay when follow() last looked
+
+
+## The five squares of the trodden ground's map that each of these lies on (-1: none): its middle and, so that no bush reaches out over a lane or
+## a wall, four spots near its edge. The old blocks ask at the middle only, as they did.
+func _squares(all: Array, mesh: Mesh) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(all.size() * 5)
+	out.fill(-1)
+	if cover == null:
+		return out
+	var box := mesh.get_aabb()
+	var across := maxf(maxf(-box.position.x, box.end.x), maxf(-box.position.z, box.end.z)) * 0.9
+	for i in all.size():
+		var t: Transform3D = all[i]
+		var far := across * t.basis.x.length()
+		for k in 5 if solid() else 1:
+			var m := PlotField.map_spot(Vector2(t.origin.x, t.origin.z) + _ROUND[k] * far)
+			if not is_inf(m.x) and m.x >= cover._lo.x and m.y >= cover._lo.y:
+				var ix := int((m.x - cover._lo.x) / cover._cell)
+				var iz := int((m.y - cover._lo.y) / cover._cell)
+				if ix < cover._cells and iz < cover._cells_z:
+					out[i * 5 + k] = iz * cover._cells + ix
+	return out
+
+
+const _ROUND := [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
+
+
+## Which of these stand where a building is, or low down where something is built in the sea (1), and which do not (0).
+func _wet(all: Array) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(all.size())
+	if solid() and not _works.is_empty():
+		for i in all.size():
+			var t: Transform3D = all[i]
+			if _in_works(Vector2(t.origin.x, t.origin.z), t.basis.x.length() * 0.5 + 0.4, t.origin.y < 8.0):
+				out[i] = 1
+	return out

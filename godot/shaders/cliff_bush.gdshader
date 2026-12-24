@@ -27,7 +27,7 @@ float sprig(vec2 p) {
 		float long = 1.12 - 0.45 * max(y0, 0.0);
 		float a = (d.x * 0.80 + d.y * 0.60) / long;
 		float b = abs(d.y * 0.80 - d.x * 0.60);
-		if (a > 0.0 && a < 1.0 && y0 > -0.12 && b < 0.21 * sin(PI * pow(a, 0.75))) {
+		if (a > 0.0 && a < 1.0 && y0 > -0.12 && b < 1.42 * a * (1.0 - a) * (1.0 - a)) {
 			best = max(best, 0.75 + 0.35 * a + 0.3 * (fract((r - k) * 0.618 + s * 0.27) - 0.5) - (b < 0.02 ? 0.2 : 0.0));
 		}
 	}

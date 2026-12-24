@@ -25,6 +25,7 @@ const VIEWS := {                                              # x, y, z looked a
 
 func run(m) -> void:
 	var out := QA.arg("out", "/tmp/cliffs")
+	print("QA view opened: the game stood after %.1f s, %.1f s of the processor" % [Time.get_ticks_msec() / 1000.0, _work()])
 	QA.prep(m, 11.5)
 	for i in 6:
 		await m.get_tree().process_frame
@@ -78,6 +79,8 @@ func run(m) -> void:
 					rock.look_solid(rock.mats[isle], isle)
 		print("QA view %s: %s; %d draw calls, %.3f million triangles, %d objects" % [v[0], said, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+	print("QA view memory: %d MB of the program's own, on the card %d MB of pictures and %d MB of shapes" % [OS.get_static_memory_usage() / 1048576,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576])
 	print("QA cliffs: done")
 	m.get_tree().quit()
 
