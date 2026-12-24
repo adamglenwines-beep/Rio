@@ -62,7 +62,7 @@ def build(name):
         pf, af = (prof, [0, .04, .098, .14]) if i == 0 else ([(0., -.075), (.052, .0), (.004, .055)], [0, .06, .12])
         q = Pt('wale%d' % i, 'strake', .9, 1); q.grid([[h.P(s, u)+h.N(s, u)*a+[0, 0, b] for a, b in pf] for s in ss], mid, np.array(af)*w, 3+i*4, out); mirror(q)
     # ---- inside of the bulwark, its stanchions, the waterway along the deck's edge
-    se = .965; si = stations(24, -se, se); inn = lambda p: np.array([-p[0], 0, .25]); li = arc([h.Pin(s, .95) for s in si])
+    se = .985; si = stations(24, -se, se); inn = lambda p: np.array([-p[0], 0, .25]); li = arc([h.Pin(s, .95) for s in si])
     q = Pt('bulwark', 'bulwark', .8, 1); q.grid([[h.Pin(s, h.u_at(s, h.edge_z(s)-.02)), h.Pin(s, 1.)] for s in si], li, [0, h.BW+.02], 0, inn); mirror(q)
     q = Pt('stanchions', 'post', .7, 1); wd, dp = (.050, .055) if big else (.034, .040)
     n = 15 if big else 12
@@ -70,7 +70,7 @@ def build(name):
         u0 = h.u_at(s, h.edge_z(s)-.01); a, b = h.Pin(s, u0), h.Pin(s, 1.); nn = -h.N(s, .95)*[1, 1, 0]; nn /= np.linalg.norm(nn); t = np.cross(Z, nn); G = [[p+t*wd, p+nn*dp+t*wd*.8, p+nn*dp-t*wd*.8, p-t*wd] for p in (a, b)]; l = [0, float(np.linalg.norm(b-a))]
         for j, d in enumerate((t, nn, -t)): q.grid([[g[j], g[j+1]] for g in G], l, [j*.12, j*.12+(.06 if j != 1 else .1)], 7+i, lambda p, d=d: d)
     mirror(q)
-    sd = stations(24, -.972, .972); xe = [h.x_at(s, h.edge_z(s)) for s in sd]; ww = .17 if big else .11
+    sd = stations(24, -.986, .986); xe = [h.x_at(s, h.edge_z(s)) for s in sd]; ww = .17 if big else .11
     q = Pt('waterway', 'waterway', .8, 1); G = [[np.array([max(0., x-ww), s*L2, h.deck_z(s, max(0., x-ww))+.004]), np.array([x+.01, s*L2, h.deck_z(s, x)+.036])] for s, x in zip(sd, xe)]
     q.grid(G, arc([g[1] for g in G]), [0, ww], 5, lambda p: Z); mirror(q)
     # ---- the deck, arched; planks run fore and aft; one half's paint serves both
@@ -239,14 +239,22 @@ def gear(name, h, lay, R, at, q, iron, big):
         iron.box(c+[wd-.012, 0, -.13], AX, (.012, .05, .035), 152, 1.)
     else:
         be.box(c+[0, 0, -.018], (Y, -X, Z), (.375, wd, .020), 150, .985, ('d',))
-        for y in (-.26, .26): be.box([c[0]+.12, c[1]+y, (c[2]-.036+dk)/2], AX, (.022, .035, (c[2]-.036-dk)/2+.02), 151+y, 1., ('d', 'u'))
+        for y in (-.27, .02): be.box([c[0]+.175, c[1]+y, (c[2]-.036+dk)/2], AX, (.022, .035, (c[2]-.036-dk)/2+.02), 151+y, 1., ('d', 'u'))
+    # its outer edge follows the planking, its after end stops where that comes too near
+    yb = c[1]+(.31 if big else .23)
+    for p_ in [be]+([lk] if big else []):
+        for v in p_.V:
+            leg = not big and v[2] < c[2]-.05
+            if v[1] > yb and not leg: v[1] = yb-(.03 if p_ is not be else 0.)
+            if big and v[0] < c[0]-.05: v[0] = -min(-v[0], h.x_at(h.s(v[1]), dk+.05)-(.0 if p_ is be else .02))
+            if not big and v[0] < c[0]-.05 and not leg: v[0] = -min(-v[0], h.half_beam(h.s(v[1]))-.085)
     # ---- anchor on the foredeck
     if big:
         a0 = at(-.78, 6.55, .05); a1 = at(-1.05, 5.15, .05); d = (a1-a0)/np.linalg.norm(a1-a0); sd = np.cross(Z, d); an = Pt('anchor', 'iron', .8); tube(an, [a0, a1], [.040, .032], 160, 6, Z, (1, 1)); arm = [a0+sd*x-d*y for x, y in ((-.46, -.34), (-.26, -.08), (0, .02), (.26, -.08), (.46, -.34))]; tube(an, arm, [.022, .038, .046, .038, .022], 161, 6, Z, (1, 1))
         for sg in (1, -1): f = a0+sd*sg*.40+d*.25; an.poly([f+sd*sg*.02+d*.16+[0, 0, .04], f+sd*sg*-.12+d*.02+[0, 0, .05], f+sd*sg*.02-d*.10+[0, 0, .05], f+sd*sg*.12+d*.02+[0, 0, .05]], [(0, 0), (.1, 0), (.1, .1), (0, .1)], 162, Z)
         tube(an, [a1-d*.14+[0, 0, -.02], a1-d*.14+[0, 0, .85]], [.022, .022], 163, 5, X, (1, 1)) if False else tube(q, [a1-d*.12-sd*.55+[0, 0, .04], a1-d*.12+[0, 0, .04], a1-d*.12+sd*.55+[0, 0, .05]], [.030, .055, .030], 163, 6, Z, (1, 1))
         tube(an, [a1+d*.06+d*math.cos(t)*.065+sd*math.sin(t)*.065 for t in np.arange(7)/7*2*np.pi], .012, 164, 4, Z, closed=True)
-        coil(ro, at(.72, 6.05), .27, 3, .024, 165); coil(ro, at(-1.15, -4.55), .23, 3, .020, 166, 9, .85); coil(ro, at(1.45, -6.0), .20, 3, .018, 167, 9)
+        coil(ro, at(.72, 6.05), .27, 3, .024, 165); coil(ro, at(-1.15, -4.55), .23, 3, .020, 166, 9, .85); coil(ro, at(1.18, -5.75), .20, 3, .018, 167, 9)
     else:                                                     # a four-armed grapnel, as fishermen used
         a0 = at(-.36, 3.72, .10); a1 = at(-.62, 2.72, .05); d = (a1-a0)/np.linalg.norm(a1-a0); sd = np.cross(Z, d); an = Pt('anchor', 'iron', .8); tube(an, [a0, a1], [.026, .020], 160, 5, Z, (1, 1))
         for v in (sd, -sd, Z): tube(an, [a0, a0+v*.12-d*.03, a0+v*.22+d*.10], [.020, .020, .008], 161, 4, d, (0, 1))

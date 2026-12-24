@@ -65,7 +65,7 @@ for ch in chans:
     if ch == 'ao': cl = cv2.resize(cv2.imread(F+'cover.png', 0), (rs, rs), interpolation=cv2.INTER_AREA) > 250; cv2.imwrite(F+'ao.png', cv2.resize(spread(cv2.imread(F+'ao.png').astype(np.float32), cl, 6)[0], (RES, RES), interpolation=cv2.INTER_LINEAR).clip(0, 255).astype(np.uint8))
     print(ch, '%.0fs' % (time.time()-t), flush=True)
 if 'mask' in chans:                                       # a point that is half paint, half bare wood must come out right for a dark colour too: paint's share of the LIGHT, not of the ground
-    a = (cv2.imread(F+'albedo.png').astype(np.float32)/255)**2.2; m = cv2.imread(F+'mask.png').astype(np.float32)/255; cv2.imwrite(F+'mask.png', (255*np.clip(m*.60/(a.max(2, keepdims=True)+1e-3), 0, 1)*np.clip(m*4, 0, 1)).astype(np.uint8))
+    a = (cv2.imread(F+'albedo.png').astype(np.float32)/255)**2.2; m = cv2.imread(F+'mask.png').astype(np.float32)/255; cv2.imwrite(F+'mask.png', (255*np.clip(m*np.maximum(1., .80/(a.max(2, keepdims=True)+1e-3)), 0, 1)).astype(np.uint8))
 cov = cv2.imread(F+'cover.png', 0) > 200; print('sheet used %.2f' % cov.mean())                 # spread the edge colours into the empty ground of the sheet
 for c in [c for c in chans if c != 'cover']:
     a, m = spread(cv2.imread(F+c+'.png')[:, :, :3].astype(np.float32), cov.copy(), 10)

@@ -6,6 +6,8 @@ extends SceneTree
 ## 2 the hatch's cover, 3 the nets, 4 the two poles); meta "skin": the planking, that keeps the sea out (Sea.hull_shape).
 ## The mesh carries lighter versions of itself for far off, made by Godot's own reduction. The mast, the posts and the rail stay in them (checked).
 
+const SMALL_GONE := 0.07              # how big a dot on the screen is, in metres at the boat, when the small things go
+
 
 func _initialize() -> void:
 	var from := "/tmp/big_boats"
@@ -39,14 +41,20 @@ func _make(boat: String, path: String) -> void:
 	st.create_from_arrays(A)
 	st.generate_tangents()
 	A = st.commit_to_arrays()
+	# lighter versions: first the ropes, rings and other small things go, then Godot reduces what is left (with them in, it would hold on
+	# to a full boat for the sake of a coil of rope)
 	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, A)
+	var B := A.duplicate()
+	var big: PackedInt32Array = bytes.call(head.big).to_int32_array()
+	B[Mesh.ARRAY_INDEX] = big
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, B)
 	im.generate_lods(25.0, 60.0, [])
-	var lods := {}
-	var says := []
+	var lods := {SMALL_GONE: big}
+	var says := ["%d from %.3f" % [big.size() / 3, SMALL_GONE]]
 	for l in im.get_surface_lod_count(0):
-		lods[im.get_surface_lod_size(0, l)] = im.get_surface_lod_indices(0, l)
-		says.append("%d from %.3f" % [im.get_surface_lod_indices(0, l).size() / 3, im.get_surface_lod_size(0, l)])
+		var from := maxf(im.get_surface_lod_size(0, l), SMALL_GONE * 1.4)
+		lods[from] = im.get_surface_lod_indices(0, l)
+		says.append("%d from %.3f" % [im.get_surface_lod_indices(0, l).size() / 3, from])
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], lods)
 	mesh.resource_name = boat

@@ -38,6 +38,9 @@ def corner_normals(V, T, sharp):
 def weld(V, T): u, inv = np.unique(np.round(V*1e5).astype(np.int64), axis=0, return_inverse=True); return u/1e5, inv.reshape(-1)[T]
 
 
+SMALL = ('ropes', 'corks', 'floatline', 'sheet', 'scuppers', 'gudgeons', 'straps', 'lashings', 'coverrope0', 'coverrope1', 'fenders', 'cleats', 'plates', 'deadeyes', 'anchor', 'battens')       # left out of the versions for far off
+
+
 def mesh(name):
     f = HERE+'data/'+name+'.npz'; low = WORK+name+'_low.pkl'
     if os.path.exists(low):
@@ -48,7 +51,7 @@ def mesh(name):
         for g in groups:
             o = 0; Vs, Ts = [], []
             for k in g: Vs.append(D[k]['V'].astype(float)); Ts.append(D[k]['T']+o); o += len(D[k]['V'])
-            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move']], (len(D[k]['T'])*3, 1)) for k in g]
+            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move'], int(k in SMALL)], (len(D[k]['T'])*3, 1)) for k in g]
         nskin = sum(len(D[k]['T'])*3 for k in skins); P, N, U, F = map(np.concatenate, (P, N, U, F))
         np.savez_compressed(f, P=P.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), F=F.astype(np.uint8), skin=nskin)
     d = np.load(f); P, N, U, F = (d[k].astype(float) for k in 'PNUF'); sk = int(d['skin'])
@@ -58,7 +61,7 @@ def mesh(name):
         nonlocal size
         b = np.ascontiguousarray(a, t).tobytes(); blob.append(b); size += len(b); return [size-len(b), len(b)]
     uv = U[first].copy(); uv[:, 1] = 1-uv[:, 1]
-    head = dict(index=add(inv.reshape(-1, 3)[:, ::-1].ravel(), '<i4'), uv=add(uv, '<f4'), tag=add(F[first], '<f4'), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
+    head = dict(index=add(inv.reshape(-1, 3)[:, ::-1].ravel(), '<i4'), uv=add(uv, '<f4'), tag=add(F[first][:, :2], '<f4'), big=add(inv.reshape(-1, 3)[F[::3, 2] == 0][:, ::-1].ravel(), '<i4'), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
     j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, len(P)//3, len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
 
 
