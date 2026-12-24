@@ -331,3 +331,16 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
   (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
 - So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.
+
+## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
+- **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
+  field set the sailing boats down again, flat at sea level, later in the same frame, so a swell ran over every boat under way. Boats at rest
+  never showed it. Mended with `process_priority = 1` on the sea.
+- **A figure can be blended between ready-made poses with no skeleton:** one mesh a pose, the way to the next pose in CUSTOM0 (and its normal
+  in CUSTOM1), and one instance uniform for how far on it is. Every boat shares the same meshes and materials; nothing is made in play.
+- **Godot's own reduced versions work for such a set:** made once with `ImporterMesh.generate_lods` for one pose, the same index lists fit all
+  the poses, as they share their points. Swapping the mesh then never changes which triangles are drawn.
+- **The sea is drawn solid**, so whatever dips into it is cut off at the surface. To show a thin thing under water, draw it a second time as a
+  see-through pass and set its depth a little nearer to the eye (`POSITION.z` in vertex(), shaders/oar_under.gdshader). It costs no copy of the depth picture.
+- **A rope between something that moves and something that stands still** needs no work each frame: put the fixed end's place in the world in
+  CUSTOM1 and let the vertex shader pull each corner towards it by its share of the length (shaders/rope.gdshader).

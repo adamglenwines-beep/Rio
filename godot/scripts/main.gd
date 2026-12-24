@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.367 · Terrace walls you notice"
+const VERSION := "v1.369 · The field in pieces: boats and harbour"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1693,6 +1693,7 @@ func _valley_ground(mat: Material) -> void:
 	sea.name = "Sea"
 	sea.setup(water, 0.0)
 	valley_sea = sea
+	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 
 
@@ -1786,6 +1787,8 @@ func _island_ground(mat: Material) -> void:
 	sea.name = "Sea"
 	sea.setup(water, 0.0)
 	valley_sea = sea
+	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
+	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
@@ -2774,6 +2777,11 @@ func _stone_switched(what: String) -> void:
 		field._moored_sig = ""
 		field.services_changed()
 		field.refresh()
+	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
+		if valley_sea:
+			valley_sea.process_priority = 1 if GozzoNew.on() else 0
+		field._boats_sig = ""
+		field._draw_boats()
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
@@ -4746,6 +4754,8 @@ func _hull_half(boat: Node3D) -> Vector2:
 	var inv := boat.global_transform.affine_inverse() if boat.is_inside_tree() else Transform3D.IDENTITY
 	while not todo.is_empty():
 		var nd: Node = todo.pop_back()
+		if nd.has_meta("not_hull"):                            # H1: oars and crew
+			continue
 		todo.append_array(nd.get_children())
 		if nd is MeshInstance3D and (nd as MeshInstance3D).mesh and (nd as MeshInstance3D).visible:
 			var mi := nd as MeshInstance3D

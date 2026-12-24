@@ -42,6 +42,11 @@ func kept() -> PackedStringArray:
 	var scripts := {"main.gd": "res://scripts/main.gd"}
 	for c in ProjectSettings.get_global_class_list():
 		scripts[str(c["class"])] = str(c.path)
+	for name in scripts.keys():                                   # F3: a script may be built on others (scripts/field/): those too
+		var on: Script = (load(scripts[name]) as Script).get_base_script()
+		while on != null:
+			scripts[on.resource_path.get_file()] = on.resource_path
+			on = on.get_base_script()
 	for name in scripts:
 		var s: Script = load(scripts[name])
 		for p in s.get_property_list():

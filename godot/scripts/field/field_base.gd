@@ -1,0 +1,323 @@
+@abstract
+extends Node3D
+## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
+## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, then plot_field.gd.
+## So any of them may call any other as before, and from outside there is only PlotField.
+
+static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
+static var land := "flat"                  # flat / hill (the test hillside, v1.22) / valley (the fixed valley, v1.30)
+var plots := Plots.new()
+var mats := {}
+var cam: Camera3D
+var tool := "draw"                          # draw / delete
+var show_houses := true
+var preview_mat := StandardMaterial3D.new()
+var note := ""                               # what the last click with the use tool did
+var view := "houses"                        # houses / plots / uses
+var _replanned := true                       # did the last refresh work the plan out afresh?
+var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
+var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var place_kind := "fountain"                 # what the place tool puts down
+var reach_view := "off"                      # off / all / one need
+var reach_btn: Button
+var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls); F1: every town's day put together
+var trade_by := {}                           # F1: town id -> that town's own day (Trades.work is run town by town)
+var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
+var boats_node := Node3D.new()               # the fishing families' boats
+var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
+var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
+var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
+var _hover := Vector2.ZERO
+var _hover_ok := false
+var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
+var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
+var show_courses := false
+var _courses_sig := ""
+var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
+static var harbour := {}                     # data/harbour.json (B1)
+var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
+var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
+static var _flags := {}
+var berths_on := true                          # H2: Test tools / --noberths
+var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
+var pier_keep := false                        # the note holds the last answer until the next click
+var _pier_sig := "-"                          # which piers the sea lanes were last told about
+var courses_btn: Button
+static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
+static var _heights := {}
+## The fixed valley (v1.30): a stream valley running down to the sea (the sea is to the south,
+## at height 0). A winding valley floor that climbs inland, sides that steepen into ridges,
+## farm terraces cut into the upper slopes, and cliffs where the ridges meet the sea; the
+## valley mouth runs down to a small beach. Every number is in plots.json -> valley.
+static var V := {}
+## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
+## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## G5: and a breakwall, with its slope down to the land.
+## `walk_steps` then says whether the spot last asked about is on steps.
+var walk_steps := false
+var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
+var lane_stone := LaneStone.new()            # S2
+var wall_pts := []                          # L4: the corners of the breakwall being drawn
+var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
+var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
+
+
+# ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
+
+@abstract func refresh(replan := true, by_parts := false) -> void
+@abstract func ramp_joins() -> Dictionary
+@abstract func town_cobble(s: Dictionary) -> Material
+@abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
+@abstract func owner_town(at: Vector2, with_sites := false) -> int
+@abstract func carry_tally(tid: int) -> Dictionary
+@abstract func jobless_homes(tid: int) -> Array
+@abstract func breakwalls() -> BreakwallWay
+@abstract func wall_side(pts: PackedVector2Array) -> float
+@abstract func fishing_day() -> FishingDay
+@abstract func boat_ways() -> BoatWays
+@abstract func _fishing_boat(key: String, sp: Dictionary, hid: String, big: bool, night: bool, hull: Array, pick: int) -> Node3D
+@abstract func town_names() -> Dictionary
+@abstract func sync_pads() -> void
+@abstract func land_way_between(from_t: int, to_t: int, from_store := "", to_store := "") -> Dictionary
+@abstract func trade_ship_way(tid: int) -> Dictionary
+@abstract func day_phase() -> float
+@abstract func fish_hours() -> Dictionary
+@abstract func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary
+@abstract func springs() -> Array
+@abstract func _save_services() -> void
+@abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
+@abstract func services_changed() -> void
+@abstract func _draw_reach() -> void
+@abstract func _v3(p: Vector2, y := 0.0) -> Vector3
+@abstract func _draw_trade_props() -> void
+@abstract func calm_blocked(q: Vector2, extra := []) -> bool
+@abstract func calm_at(q: Vector2) -> String
+@abstract func town_calm(tid: int) -> String
+@abstract func live_hour() -> float
+@abstract func _lane_runs(E: Dictionary, _others: int) -> void
+@abstract func _rows_from(p: Vector2) -> float
+@abstract func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void
+@abstract func _draw_preview() -> void
+@abstract func tool_hint() -> String
+@abstract func _status() -> void
+
+
+## Which island of the sea a spot is on (0 with one island, on the test grounds and at sea).
+static func isle_at(p: Vector2) -> int:
+	if land == "island" and Island.isles.size() > 1:
+		return maxi(Island.which(p.x, p.y), 0)
+	return 0
+
+
+## The square a placed service stands on, `extra` metres larger all round, as four corners.
+static func service_square(at: Vector2, extra := 0.0) -> Array:
+	Households.ready()
+	var r := float(Households.cfg.services.pad) + extra
+	return [at + Vector2(-r, -r), at + Vector2(r, -r), at + Vector2(r, r), at + Vector2(-r, r)]
+
+
+## The ground a placed thing keeps free of houses: its square, or for a town's well the whole piazza (W1).
+static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> Array:
+	if Towns.has_piazza(kind):
+		return Towns.piazza(at, extra)
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	if S is Dictionary and S.has("half"):                       # a whole building (B1): its own footprint, [half wide, half deep]
+		var hx := float(S.half[turn % 2]) + extra               # issue 14: a quarter turn swaps width and depth
+		var hz := float(S.half[(turn + 1) % 2]) + extra
+		return [at + Vector2(-hx, -hz), at + Vector2(hx, -hz), at + Vector2(hx, hz), at + Vector2(-hx, hz)]
+	return service_square(at, extra)
+
+
+## Half its width and half its depth (a small thing on a pad: the pad).
+static func svc_half(kind: String) -> Array:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return S.half if S.has("half") else [float(Households.cfg.services.pad), float(Households.cfg.services.pad)]
+
+
+## R8: how far a placed thing is turned about the upright (radians), or NAN when it stands square to the map
+## as before v1.180. `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
+static func svc_yaw(s: Dictionary) -> float:
+	return float(s.face) + int(s.get("turn", 0)) * PI * 0.5 if s.has("face") else NAN
+
+
+## A footprint turned to any angle: the corner (lx, lz) of the model goes to lx * (cos, -sin) + lz * (sin, cos).
+static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
+	var ux := Vector2(cos(yaw), -sin(yaw))
+	var uz := Vector2(sin(yaw), cos(yaw))
+	return [at - ux * hx - uz * hz, at + ux * hx - uz * hz, at + ux * hx + uz * hz, at - ux * hx + uz * hz]
+
+
+## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
+static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if str(s.kind) == "dockhouse" and s.has("dir"):           # H3: its own footprint, out from where it joins
+		return dockhouse_rect(s, extra)
+	if str(s.kind) == "quay":                                 # Q1: (its whole outline: service_shapes)
+		return service_square(s.pts[0], extra)
+	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
+		return service_square(s.at, extra)
+	if s.has("face"):
+		var hf := svc_half(str(s.kind))
+		return turned_rect(s.at, float(hf[0]) + extra, float(hf[1]) + extra, svc_yaw(s))
+	return service_keep(str(s.kind), s.at, extra, int(s.get("turn", 0)))
+
+
+## Q1: the same as one or more shapes: a quay's outline has bays in it, so it comes in pieces.
+static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
+	if str(s.kind) == "quay" and s.has("poly"):
+		return Quay.parts(s.poly, extra)
+	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
+		return [service_shape(s, extra), s.land]
+	return [service_shape(s, extra)]
+
+
+static func harbour_cfg() -> Dictionary:
+	if harbour.is_empty():
+		harbour = JSON.parse_string(FileAccess.get_file_as_string("res://data/harbour.json"))
+	return harbour
+
+
+## True if the game was started with this flag (after "--").
+static func flag(name: String) -> bool:
+	if not _flags.has(name):
+		_flags[name] = OS.get_cmdline_user_args().has(name)
+	return _flags[name]
+
+
+## H3: a dockhouse's [width, depth] in metres at a level (from the kit).
+static func dockhouse_size(level: int) -> Array:
+	var S: Array = harbour_cfg().dockhouse.size
+	return S[clampi(level, 1, S.size()) - 1]
+
+
+## H3: a dockhouse's footprint: it runs out `depth` from where it joins (its `at`), along its `dir`.
+## The first `trim` metres are left off, so it does not count as touching the deck it stands against.
+static func dockhouse_rect(s: Dictionary, extra := 0.0, trim := 0.0) -> Array:
+	var sz := dockhouse_size(int(s.get("level", 1)))
+	var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var p := Vector2(-d.y, d.x)
+	var hw := float(sz[0]) * 0.5 + extra
+	var a: Vector2 = (s.at as Vector2) + d * (trim - (extra if trim <= 0.0 else 0.0))
+	var b: Vector2 = (s.at as Vector2) + d * (float(sz[1]) + extra)
+	return [a - p * hw, a + p * hw, b + p * hw, b - p * hw]
+
+
+## M1: how much later than the first the nth route boat of the day sails, as a part of the day.
+static func _route_late(nth: int) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.late) * (nth % int(L.late_boats))
+
+
+## K3: one route in two short lines for the dock's panel.
+## M1: the name of the island a spot is on ("capraia"), or "" off the islands.
+static func isle_name(at: Vector2) -> String:
+	if land != "island" or Island.isles.is_empty():
+		return ""
+	return str(Island.isles[isle_at(at)].name)
+
+
+## M1: the origin of the stone spot a place is by ("portoro", "slate"), or "" for ordinary rock.
+static func stone_spot_origin(at: Vector2) -> String:
+	if land != "island":
+		return ""
+	var best := ""
+	var bd := float(Origins.cfg.origin_reach) if not Origins.cfg.is_empty() else 30.0
+	for r in Island.resources("stone"):
+		if r.has("origin"):
+			var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
+			if d <= bd:
+				bd = d
+				best = str(r.origin)
+	return best
+
+
+## A name for a house that stays the same while the town grows: where it stands.
+static func house_id(h: Dictionary) -> String:
+	if h.has("pid"):                                           # R1: a stored plot's own id
+		return str(h.pid)
+	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
+
+
+## Is a wall's start there on the shore? ground(x, z) = the land as it is, or (height_raw) as it would be with nothing built on it.
+static func wall_ashore(at: Vector2, ground: Callable) -> bool:
+	return float(ground.call(at.x, at.y)) > -0.6 or range(8).any(func(k):
+		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
+		return float(ground.call(q.x, q.y)) > 0.0)
+
+
+## Height of the ground at a spot. Flat ground is 0 everywhere.
+static func height(x: float, z: float) -> float:
+	var g := height_raw(x, z)
+	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)   # L1: a levelled piazza is flat
+
+
+## The ground as the land made it, before any levelling (L1).
+static func height_raw(x: float, z: float) -> float:
+	if not hill:
+		return 0.0
+	if land == "valley" or land == "island":
+		if not keep_heights:
+			return valley_height(x, z)
+		var at := Vector2(x, z)                              # v1.274: the land never moves: a spot asked before is remembered
+		if at.x != x or at.y != z:                           # (a number finer than the list can hold: worked out as it is)
+			return valley_height(x, z)
+		var was = _heights.get(at)
+		if was != null:
+			return was
+		if _heights.size() > 300000:
+			_heights.clear()
+		var y := valley_height(x, z)
+		_heights[at] = y
+		return y
+	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
+	var rise := 0.0022 * t * t if t < 90.0 else 0.0022 * 8100.0 + 0.396 * (t - 90.0)
+	var ax := absf(x)                            # and to both sides, so the middle is a shallow valley
+	var side := 0.0020 * ax * ax if ax < 80.0 else 0.0020 * 6400.0 + 0.32 * (ax - 80.0)
+	return rise + side
+
+
+static func valley_height(x: float, z: float) -> float:
+	var p := valley_parts(x, z)
+	return terraced(p.x, p.y) * p.z - (1.0 - p.z) * float(V.sea_depth)
+
+
+## The valley in its parts: x = the smooth height before terraces, y = how much the ground is
+## terraced here (0 to 1), z = the coast (1 on land, falling to 0 out to sea, in ledges where
+## the land is high). main.gd builds the ground from these so terrace walls come out crisp.
+static func valley_parts(x: float, z: float) -> Vector3:
+	if V.is_empty():
+		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	if land == "island":                           # the pre-made island: read from its file (scripts/island.gd)
+		return Island.parts(x, z)
+	var axis: float = float(V.wind) * sin(z / float(V.wind_length))
+	var d := absf(x - axis)
+	var inland: float = float(V.shore_z) - z
+	var h: float = float(V.floor_at_shore) + float(V.floor_grade) * maxf(inland, 0.0) + float(V.floor_steepens) * pow(maxf(inland - 60.0, 0.0), 2.0)
+	var s := maxf(d - float(V.floor_half_width), 0.0)
+	var side: float = float(V.side_grade) * s + float(V.side_steepens) * s * s
+	side = float(V.ridge) * (1.0 - exp(-side / float(V.ridge)))
+	# the ridges stand higher where they reach the sea (headlands), which makes the cliffs
+	side *= 1.0 + float(V.headland) * smoothstep(float(V.shore_z) - 45.0, float(V.shore_z), z) * smoothstep(20.0, 48.0, d)
+	h += side
+	# farm terraces on the upper slopes
+	var tw := smoothstep(float(V.terraces_from), float(V.terraces_from) + 8.0, d) * smoothstep(float(V.shore_z) - 10.0, float(V.shore_z) - 22.0, z)
+	tw *= 1.0 - smoothstep(112.0, 134.0, maxf(absf(x), absf(z)))     # none far away, where the ground is drawn coarsely
+	# the coast: the land falls to the sea; where it is high it falls in rock ledges (a cliff)
+	var zz := z + 6.0 * sin(x / 23.0) + float(V.coast_wiggle) * (sin(x / 7.3 + 1.0) + 0.5 * sin(x / 3.1 + 2.0))
+	var c := clampf((float(V.shore_z) + 2.0 + float(V.cliff_width) - zz) / float(V.cliff_width), 0.0, 1.0)
+	var n: float = V.cliff_ledges
+	var q := c * n
+	var ledged := (floorf(q) + smoothstep(0.0, float(V.ledge_riser), q - floorf(q))) / n
+	c = lerpf(smoothstep(0.0, 1.0, c), ledged, smoothstep(3.0, 10.0, h))
+	return Vector3(h, tw, c)
+
+
+## A smooth height made into terraces: level strips terrace_step apart, each held by a wall
+## that takes up the last (1 - wall_from) of the step. `tw` is how fully (0 to 1).
+static func terraced(h0: float, tw: float) -> float:
+	if tw <= 0.0:
+		return h0
+	var st: float = V.terrace_step
+	var k := h0 / st
+	var wf: float = V.wall_from
+	return lerpf(h0, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, tw)

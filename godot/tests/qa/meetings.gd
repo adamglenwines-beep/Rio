@@ -97,6 +97,13 @@ func run(m_) -> void:
 					if not open.has(k):
 						open[k] = {"day": day, "a": p.key, "b": q.key, "what": _pair(p.what, q.what), "kinds": _pair(p.kind, q.kind), "from": i * step, "to": i * step, "deep": d, "at": (p.at + q.at) * 0.5, "states": "%s, %s" % [p.state, q.state]}
 						all.append(open[k])
+						if "--meetwhy" in OS.get_cmdline_user_args() and f.boat_ways().plan != null:   # where the two were laid out to be, beside where they are
+							for r in [p, q]:
+								for j in f.boat_ways().plan.boats.size():
+									if f.boat_ways().plan.boats[j].key == r.key:
+										var T2: Dictionary = f.boat_ways().plan._tracks[j]
+										var jj := int(i * step / length * f.boat_ways().plan._n) % f.boat_ways().plan._n
+										print("Meetings why: %s is at %s heading %s, laid out at %s heading %s" % [r.key, r.at, (r.poly[0] + r.poly[11]) * 0.5 - r.at, T2.at[jj], T2.dir[jj]])
 					open[k].to = i * step
 					if d > open[k].deep:
 						open[k].deep = d
