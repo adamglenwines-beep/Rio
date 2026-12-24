@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i5luqvr0v2rf"
-path="res://.godot/imported/cliff_slabs.webp-5e24aaf940a86f58dc43cd7da38a20c6.ctex"
+uid="uid://mjtnle50cgm2"
+path="res://.godot/imported/capraia_n.webp-e9949510873e6c8bea4245b4e15dcb85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/cliff_slabs.webp"
-dest_files=["res://.godot/imported/cliff_slabs.webp-5e24aaf940a86f58dc43cd7da38a20c6.ctex"]
+source_file="res://kit/cliffs/capraia_n.webp"
+dest_files=["res://.godot/imported/capraia_n.webp-e9949510873e6c8bea4245b4e15dcb85.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -31,7 +31,7 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=false
+process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

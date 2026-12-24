@@ -5,12 +5,13 @@ runs straight, whether the ground is steep or gentle. A buttress is divided alon
 now and then across them. Every piece is a flat face laid against the ground there, standing out or back by up to a few metres and turned
 a little, so that one edge of it catches the light and the other throws a shadow. Between some buttresses a gully goes in to the ground.
 
-field(x, y, z) says how far inside this rock a place is (metres, less than 0 outside) and which piece it belongs to.
-Numbers: data/cliff_look.json solid.masses
+solid.py says how far inside this rock a place is. Numbers: data/cliff_look.json solid.masses
 """
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
+
+import solid
 
 BIG = 4000.0
 
@@ -61,7 +62,7 @@ class Masses:
         R = len(s.mid)
         _, own = s.tree.query(q)
         s.e, s.o, s.at0 = np.zeros((R, 2)), np.zeros((R, 2)), np.zeros((R, 3))
-        s.sb, s.cb = np.zeros(R), np.zeros(R)
+        s.sb, s.cb, s.out = np.zeros(R), np.zeros(R), np.zeros((R, 3))
         pieces, strips, s.first = [], [], []
         order = np.argsort(own, kind='stable')
         cuts = np.searchsorted(own[order], np.arange(R + 1))
@@ -74,15 +75,16 @@ class Masses:
         s.s_k = np.array([v[1] for v in strips])
         s.s_p = np.array([v[2] for v in strips])                     # its first piece
         s.s_r = np.array([v[3] for v in strips])
-        s.p_t = np.array([p[-1] for p in pieces])                    # key of a piece: strip * BIG + t from
+        s.p_t = np.array([p[11] for p in pieces])                    # key of a piece: strip * BIG + t from; and last the buttress
         s.pair = r.random((64, 64, 3))
+        s.frames(R, r)
         print('   buttresses %d, slabs %d, flat faces %d' % (R, len(strips), len(pieces)))
 
     def plan(s, x, y, z):
         """A place moved down along the beds to the level of the sea, so that the seams between buttresses lean as the beds do."""
         I = s.I
         k = s.cot * y
-        w = 0.7 * I.k1(x / 11.0, y / 11.0 + 3.0, z / 11.0) + 1.5 * I.n3(x / 37.0 + 9.0, y / 37.0, z / 37.0)
+        w = 0.7 * I.noise(0, x / 11.0, y / 11.0 + 3.0, z / 11.0, False) + 1.5 * I.noise(1, x / 37.0 + 9.0, y / 37.0, z / 37.0, True)
         return np.stack([x - I.at(s.ex, x, z) * k + w, z - I.at(s.ez, x, z) * k - w], 1)
 
     def one(s, a, P, n, steep, pieces, strips, r):
@@ -127,6 +129,7 @@ class Masses:
         off = r.normal(0, M['off'][0])
         up = 1.0 if r.random() < 0.5 else -1.0
         mean = n.mean(0)
+        s.out[a] = mean / np.linalg.norm(mean)
         for k in range(len(e) - 1):
             m = np.nonzero((u >= e[k]) & (u < e[k + 1]))[0]
             wide = e[k + 1] - e[k]
@@ -176,7 +179,7 @@ class Masses:
                 below = (nn, at)
                 here.append((t0, t1, nn, at))
                 rough = float(np.clip(r.random() ** 2.2 + 0.6 * (wide < 3.0) * r.random() + 0.35 * (1.0 - kk), 0, 1))
-                pieces.append((nn[0], nn[1], nn[2], at, e[k], e[k + 1], t0, t1, kap, float(np.clip(r.normal(0, 1), -2, 2)), rough, sid * BIG + t0 + 0.5 * BIG))
+                pieces.append((nn[0], nn[1], nn[2], at, e[k], e[k + 1], t0, t1, kap, float(np.clip(r.normal(0, 1), -2, 2)), rough, sid * BIG + t0 + 0.5 * BIG, a))
             beside = here
 
     def ends(s, P, n, t, m, r):
@@ -217,112 +220,41 @@ class Masses:
         done.sort(key=lambda v: v[0])
         return [(a, b, m[q]) for a, b, q in done]
 
-    # ---- asking
-    def frame(s, a, x, y, z):
-        d0, d1, d2 = x - s.at0[a, 0], y - s.at0[a, 1], z - s.at0[a, 2]
-        al = d0 * s.e[a, 0] + d2 * s.e[a, 1]
-        return al * s.sb[a] - d1 * s.cb[a], al * s.cb[a] + d1 * s.sb[a]
+    def frames(s, R, r):
+        """The measures of each buttress for its pictures: U along it, V up its face, W out of it, and how the beds run on the face. They are
+        rounded as the skin's points carry them (make_cliffs.py finish), so that the game's shader works with the very same numbers."""
+        s.fr = np.zeros((R, 13))
+        s.know = np.zeros((R, 4))                                    # what the points carry: way round, tilt, bed, chance
+        for a in range(R):
+            U = np.array([s.e[a, 0], 0.0, s.e[a, 1]])
+            W = s.out[a] - U * (s.out[a] @ U)
+            W /= np.linalg.norm(W)
+            th = np.arctan2(U[2], U[0])
+            level = np.array([-U[2], 0.0, U[0]])
+            ph = np.arctan2(W[1], W @ level)                         # how far the face looks up, seen from the level line's one side
+            th, ph = np.round(th, 4), np.round(ph, 4)
+            U = np.array([np.cos(th), 0.0, np.sin(th)])
+            W = np.array([-np.sin(th) * np.cos(ph), np.sin(ph), np.cos(th) * np.cos(ph)])
+            V = np.array([np.sin(th) * np.sin(ph), np.cos(ph), -np.cos(th) * np.sin(ph)])
+            if V[1] < 0:
+                V = -V
+            bed = np.arctan2(s.sb[a], s.cb[a] * V[1])
+            bed = np.round(bed / np.pi * 255.0) / 255.0
+            ch = np.round(r.random() * 255.0) / 255.0
+            s.know[a] = th, ph, bed, ch
+            s.fr[a] = [*U, *V, *W, np.cos(bed * np.pi), np.sin(bed * np.pi), 40.0 * ch, 40.0 * ((ch * 7.31) % 1.0)]
 
-    def region(s, who):
-        """The buttress of a piece."""
-        return s.s_r[(s.p_t[who] // BIG).astype(int)]
-
-    def pattern(s, who, x, y, z):
-        """Where a place lies in the pattern of fine slabs and cracks: across the beds, and along them measured on the piece's own face, so
-        that nothing is stretched on a slope. Every piece has its own part of the pattern."""
-        a = s.region(who)
-        p = s.p[who]
-        d0, d1, d2 = x - s.at0[a, 0], y - s.at0[a, 1], z - s.at0[a, 2]
-        al = d0 * s.e[a, 0] + d2 * s.e[a, 1]
-        w = d0 * s.o[a, 0] + d2 * s.o[a, 1]
-        u = al * s.sb[a] - d1 * s.cb[a]
-        up = d1 * np.hypot(p[:, 0], p[:, 2]) - w * p[:, 1]
-        return u + 23.0 * p[:, 9], al * s.cb[a] + up * s.sb[a] + 50.0 * p[:, 9]
-
-    def lay(s, who, way, x, y, z):
-        """The same as metres along the level line and up the face, which is what the shader wants (its beds all lean alike). way: 0 on the
-        piece's own face, 1 on the side of a step, 2 on a ledge, 3 where it looks straight out all the same."""
-        u, t = s.pattern(who, x, y, z)
-        b = np.radians(s.M['lean'][0])
-        a = s.region(who)
-        d0, d2 = x - s.at0[a, 0], z - s.at0[a, 2]
-        al, w = d0 * s.e[a, 0] + d2 * s.e[a, 1], d0 * s.o[a, 0] + d2 * s.o[a, 1]
-        o = 31.0 * s.p[who, 9]
-        k, v = u * np.sin(b) + t * np.cos(b), t * np.sin(b) - u * np.cos(b)
-        return np.choose(way, [k, w + o, al + o, al + o]), np.choose(way, [v, y, -w, y])
-
-    def seam(s, x, y, z):
-        """Metres to the next buttress."""
-        q = s.plan(x, y, z)
-        _, i = s.tree.query(q, k=2)
-        pa, pb = s.mid[i[:, 0]], s.mid[i[:, 1]]
-        return (((q - pb) ** 2).sum(1) - ((q - pa) ** 2).sum(1)) / (2.0 * np.hypot(*(pa - pb).T) + 1e-6) * s.sb[i[:, 0]]
-
-    def inside(s, a, x, y, z, fine):
-        """How far inside the pieces of buttress a, and in which piece."""
-        I, M = s.I, s.M
-        u, t = s.frame(a, x, y, z)
-        if fine:
-            k1, k2 = I.k1(x / 5.0, y / 5.0, z / 5.0), I.k2(x / 5.0, y / 5.0, z / 5.0)
-            u = u + M['worn'][0] * k1 + M['worn'][1] * I.k2(x / 1.7, y / 1.7, z / 1.7)
-            t = t + M['worn'][0] * 1.6 * k2 + M['worn'][1] * 1.6 * I.k1(x / 1.7, y / 1.7, z / 1.7)
-            chip = M['chip'] * np.clip(I.k2(x / 2.6 + 0.3, y / 2.6, z / 2.6 + 0.7) - 0.4, 0.0, 1.3)
-        else:
-            chip = 0.0
-        key = a * BIG + 0.5 * BIG
-        first = np.searchsorted(s.s_u, a * BIG + 1.0)                # the buttress's first and last strip
-        last = np.searchsorted(s.s_u, (a + 1) * BIG - 1.0) - 1
-        k0 = np.clip(np.searchsorted(s.s_u, key + u, side='right') - 1, first, last)
-        best = np.full(len(x), -1e9)
-        who = np.zeros(len(x), int)
-        np_ = len(s.p)
-        for dk in (0, -1, 1):
-            k = np.clip(k0 + dk, first, last)
-            p0 = s.p[s.s_p[k]]
-            tt = t + p0[:, 8] * (u - 0.5 * (p0[:, 4] + p0[:, 5]))
-            j0 = np.clip(np.searchsorted(s.p_t, k * BIG + 0.5 * BIG + tt, side='right') - 1, 0, np_ - 1)
-            for dj in ((0, -1, 1) if dk == 0 else (0,)):
-                j = np.clip(j0 + dj, 0, np_ - 1)
-                if dj:
-                    same = (np.floor(s.p_t[j] / BIG) == k)
-                    j = np.where(same, j, j0)
-                p = s.p[j]
-                face = p[:, 3] - (p[:, 0] * x + p[:, 1] * y + p[:, 2] * z)
-                lo = np.where(k == first, 1e3, u - p[:, 4])
-                hi = np.where(k == last, 1e3, p[:, 5] - u)
-                side = np.minimum(lo, hi)
-                end = np.minimum(tt - p[:, 6], p[:, 7] - tt)
-                side = np.minimum(side, end)
-                f = np.minimum(face, side)
-                if fine:
-                    f = np.minimum(f, (face + side) * 0.7071 - chip)
-                m = f > best
-                best = np.where(m, f, best)
-                who = np.where(m, j, who)
-        return best, who
-
-    def field(s, x, y, z, base, fine=True):
-        """base: how far inside the smooth ground the place is. Returns how far inside the rock, the piece, metres to the next buttress."""
-        M = s.M
-        q = s.plan(x, y, z)
-        _, i = s.tree.query(q, k=2)
-        a, b = i[:, 0], i[:, 1]
-        pa, pb = s.mid[a], s.mid[b]
-        gap = np.hypot(*(pa - pb).T) + 1e-6
-        bd = (((q - pb) ** 2).sum(1) - ((q - pa) ** 2).sum(1)) / (2.0 * gap) * s.sb[a]
-        f, who = s.inside(a, x, y, z, fine)
-        f = np.minimum(f, bd)
-        m = bd < 6.0
-        if m.any():
-            g, w2 = s.inside(b[m], x[m], y[m], z[m], fine)
-            g = np.minimum(g, -bd[m])
-            o = g > f[m]
-            f[m] = np.where(o, g, f[m])
-            who[m] = np.where(o, w2, who[m])
-            # a gully between some of them, open like a V
-            lo, hi = np.minimum(a, b)[m] % 64, np.maximum(a, b)[m] % 64
-            r = s.pair[lo, hi]
-            deep = np.where(r[:, 0] < M['gullies'], 0.0, 9.0)
-            k = M['open'][0] + (M['open'][1] - M['open'][0]) * r[:, 1]
-            f[m] = np.minimum(f[m], (M['floor'] + deep + bd[m] * k + base[m]) / np.sqrt(1.0 + k * k))
-        return f, who, bd
+    def pack(s):
+        """All of it for solid.py."""
+        size = 8.0
+        lo = s.mid.min(0) - 60.0
+        n = np.ceil((s.mid.max(0) + 60.0 - lo) / size).astype(int)
+        at, many, of = np.zeros(n, int), np.zeros(n, int), []
+        for i in range(n[0]):
+            for j in range(n[1]):
+                c = lo + (np.array([i, j]) + 0.5) * size
+                d, _ = s.tree.query(c, k=2)
+                q = s.tree.query_ball_point(c, d[1] + 1.5 * size)
+                at[i, j], many[i, j] = len(of), len(q)
+                of += q
+        return solid.Mass(s.mid, at, many, np.array(of), lo, size, s.e, s.o, s.at0, s.sb, s.cb, s.fr, s.p, s.s_u, s.s_k, s.s_p, s.p_t, s.pair, s.cot)

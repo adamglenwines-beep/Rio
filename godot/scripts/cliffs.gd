@@ -8,7 +8,8 @@ extends Node3D
 const CliffBush := preload("res://scripts/cliff_bush.gd")
 const CliffStone := preload("res://scripts/cliff_stone.gd")
 
-static var mat: ShaderMaterial
+static var mat: ShaderMaterial          # of the blocks; of the solid rock each island has its own, for its own pictures: mats
+static var mats := {}
 var cover: GroundCover
 var _in := Node3D.new()                # everything drawn: shown or not by the switch (the node itself is hidden while an island is uncharted)
 var _many := []                        # [MultiMesh, its transforms, their places]
@@ -58,18 +59,11 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 	if not ResourceLoader.exists(file):
 		return
 	var skin: Dictionary = (load(file) as Resource).get_meta("skin")
-	if mat == null:
-		mat = ShaderMaterial.new()
-		mat.shader = load("res://shaders/cliff_solid.gdshader" if solid() else "res://shaders/cliff_skin.gdshader")
-		mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		if solid():
-			look_solid(mat)
-		else:
-			look(mat)
+	var rock := _rock(isle)
 	for m in skin.tiles:
 		var mi := MeshInstance3D.new()
 		mi.mesh = m
-		mi.material_override = mat
+		mi.material_override = rock
 		mi.visibility_range_end = float(S().range_m if solid() else R().range_m)
 		if solid():
 			mi.lod_bias = float(S().far_copies)
@@ -87,6 +81,23 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 		_scatter(skin.ledge, "shrub")
 		_scatter(skin.foot, "stone")
 	follow(ground)
+
+
+static func _rock(isle: String) -> ShaderMaterial:
+	var m: ShaderMaterial = mats.get(isle) if solid() else mat
+	if m == null:
+		m = ShaderMaterial.new()
+		m.shader = load("res://shaders/cliff_solid.gdshader" if solid() else "res://shaders/cliff_skin.gdshader")
+		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		if solid():
+			mats[isle] = m
+			look_solid(m, isle)
+			if _works_map != null:
+				m.set_shader_parameter("works_tex", _works_map)
+		else:
+			mat = m
+			look(m)
+	return m
 
 
 ## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; broken blocks where it ends in
@@ -222,17 +233,18 @@ static func look(m: ShaderMaterial) -> void:
 		m.set_shader_parameter(k, float(L[k]))
 
 
-## D1: the solid rock's colours and its slabs (shaders/cliff_solid.gdshader).
-static func look_solid(m: ShaderMaterial) -> void:
+## D1: the solid rock's pictures and colours (shaders/cliff_solid.gdshader).
+static func look_solid(m: ShaderMaterial, isle: String) -> void:
 	var C := S()
-	var a := deg_to_rad(float(C.masses.lean[0]))
-	m.set_shader_parameter("slab_tex", load("res://textures/cliff_slabs.webp"))
-	m.set_shader_parameter("rock_tex", load("res://textures/rock_face_03_c.jpg"))
-	m.set_shader_parameter("rock_nrm", load("res://textures/rock_face_03_n.jpg"))
-	m.set_shader_parameter("slab_size", Vector2(C.slabs.size[0], C.slabs.size[1]))
-	m.set_shader_parameter("slab_lean", Vector2(sin(a), cos(a)))
-	m.set_shader_parameter("slab_slope", float(C.slabs.slope_max))
-	m.set_shader_parameter("slab_out", Vector2(C.shape.slabs[0], C.shape.slabs[1]))
+	for k in ["n", "m"]:
+		var file := "res://kit/cliffs/%s_%s.webp" % [isle, k]
+		if ResourceLoader.exists(file):
+			m.set_shader_parameter("face_" + k, load(file))
+	for what in ["smooth", "beds", "broken"]:
+		for k in ["c", "n"]:
+			m.set_shader_parameter("%s_%s" % [what, k], load("res://textures/cliff_%s_%s.webp" % [what, k]))
+	var at: Vector2 = Island.isles[Island.index_of(isle)].at
+	m.set_shader_parameter("at", at)
 	for k in C.look:
 		var v = C.look[k]
 		if k in ["sky_share", "own_light", "evening", "low_less"]:
@@ -257,8 +269,8 @@ static func daylight(day: float, low: float) -> void:
 		return
 	_day = day
 	_low = low
-	if mat != null and solid():
-		for m in [mat, _bmat, _kmat]:
+	if solid():
+		for m in mats.values() + [_bmat, _kmat]:
 			if m != null:
 				_light(m)
 
@@ -273,9 +285,10 @@ static func _light(m: ShaderMaterial) -> void:
 ## D1: the low rock at the water makes room for what stands in the sea or beside it: piers and docks, breakwalls, quays, boat ramps and the
 ## water where boats lie (SeaRocks.in_the_way). One small map for all islands, a metre to a square, painted again only when one of them changes.
 static var _works := PackedByteArray()
+static var _works_map: ImageTexture
 static var _works_key := 0
 static func keep_clear(services: Array) -> void:
-	if mat == null or not solid():
+	if mats.is_empty() or not solid():
 		return
 	SeaRocks.ready()
 	PropKit.ready()
@@ -306,7 +319,9 @@ static func keep_clear(services: Array) -> void:
 				var q := PlotField.map_spot(Vector2(x, z)) - r.position
 				if q.x >= 0.0 and q.y >= 0.0 and q.x < wide and q.y < high and Geometry2D.is_point_in_polygon(Vector2(x, z), poly):
 					_works[int(q.y) * wide + int(q.x)] = 255
-	mat.set_shader_parameter("works_tex", ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works)))
+	_works_map = ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works))
+	for m in mats.values():
+		m.set_shader_parameter("works_tex", _works_map)
 
 
 ## Is something built in the sea there, or within `far` metres?
@@ -324,12 +339,14 @@ static func _in_works(p: Vector2, far: float) -> bool:
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
 func follow(ground: ShaderMaterial) -> void:
 	_in.visible = on()
-	if mat == null or ground == null:
+	var rocks: Array = mats.values() if solid() else [mat]
+	if rocks.is_empty() or rocks[0] == null or ground == null:
 		return
 	for k in ["wear_tex", "wear_rect", "cut_tex", "cut_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "wet_height", "wet_dark", "far_from", "far_to", "rock_fill_other", "dry_tex", "tile_near"]:
 		var v = ground.get_shader_parameter(k)
 		if v != null:
-			mat.set_shader_parameter(k, v)
+			for m in rocks:
+				m.set_shader_parameter(k, v)
 			if k.begins_with("wet_") and _kmat != null:
 				_kmat.set_shader_parameter(k, v)
 	for b in _many:
