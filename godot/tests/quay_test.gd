@@ -326,7 +326,7 @@ func _fewer_limits(W: Dictionary) -> void:
 		ok(Geometry2D.is_point_in_polygon(Vector2(10, -5), PackedVector2Array(P.poly)) and Geometry2D.is_point_in_polygon(Vector2(10, 2), PackedVector2Array(P.poly)), "and it is paved between them")
 	# a click that will not do is taken as the nearest place that will
 	var g: Callable = shore(0.1).ground
-	for e in [[Vector2(10, 5), Vector2(10, 5), "a place that will do stays"], [Vector2(10, -15), Vector2(10, -15), "out over the water too"], [Vector2(10, 40), Vector2(10, 16.3), "from too far up the land down to the shore"],
+	for e in [[Vector2(10, 5), Vector2(10, 5), "a place that will do stays"], [Vector2(10, -15), Vector2(10, -15), "out over the water too"], [Vector2(10, 30), Vector2(10, 10), "from too far up the land down to the shore"],
 			[Vector2(10, -30), Vector2(10, -15.5), "from too far out in towards the land"], [Vector2(10, 90), Vector2(10, 90), "none within reach: as clicked"]]:
 		var q := Quay.to_shore(e[0], g)
 		ok(q.distance_to(e[1]) < 0.6, "%s: %s" % [e[2], str(q)])

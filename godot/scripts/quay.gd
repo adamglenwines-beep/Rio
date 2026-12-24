@@ -517,11 +517,12 @@ static func _bare_ends_off(R: Dictionary, poly: PackedVector2Array) -> PackedVec
 
 ## G7: the nearest place to a spot where a quay's edge may stand: the spot itself where it may; from too far up the land down to the shore, and
 ## from too far out, or over water that is too deep, in towards the land. The spot itself too when the shore is more than reach_in metres away.
+## (Down to ground of slide_to metres over the water, lower than the edge may stand: so there is room for a rise between two such clicks.)
 static func to_shore(p: Vector2, ground: Callable) -> Vector2:
 	ready()
 	var h := float(ground.call(p))
 	if h > float(cfg.edge_land):
-		var top := float(cfg.edge_land) - 0.02
+		var top := float(cfg.slide_to)
 		for r in range(1, int(cfg.reach_in) + 1):
 			var low := INF
 			var d := Vector2.ZERO                                    # (the way to the lowest of the first ring that comes down to it)
