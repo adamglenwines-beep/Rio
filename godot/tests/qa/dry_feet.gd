@@ -52,6 +52,9 @@ func run(m_) -> void:
 	for isle in by:
 		var b: Dictionary = by[isle]
 		print("Dry feet: %-10s %4d walkers seen; %d of them in water deeper than %.1f m (deepest %.2f m, %d looks of %d); %d through a rail; %d through a dockhouse" % [isle, b.who.size(), b.wet.size(), limit, b.deep, b.wet_looks, b.looks, b.rail.size(), b.house.size()])
+	for I in Island.isles:
+		if not by.has(str(I.name)):
+			print("Dry feet: %-10s    0 walkers seen (nobody lives there)" % str(I.name))
 	var list := spots.values()
 	list.sort_custom(func(x, y): return x[0] > y[0])
 	for e in list.slice(0, int(QA.arg("worst", "24"))):

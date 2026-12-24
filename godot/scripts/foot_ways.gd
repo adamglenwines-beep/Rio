@@ -11,6 +11,8 @@ var no_way := {}                            # "from>to" -> words: trips with no 
 var _decks := []                            # dry places over the water: [[a box round it, its outline], ...]
 var _sides := []                            # what nobody steps over: [[a box round it, [[a, b], ...], its line or {}], ...]: decks' sides, dockhouses
 var _lines := []                            # every dock and pier as a line (Piers.line_of)
+var _rounds := {}                           # ways round found already (round), for what stands now; many threads write here, hence the lock
+var _lock := Mutex.new()
 var _joints := PackedVector2Array()         # where dockhouses stand against a deck
 var _seen := 0                              # what those were gathered for
 var _boxes := []                            # those lines, and ramps, for narrow(), and what they were made for
@@ -56,6 +58,7 @@ func look() -> void:
 		return
 	_seen = key
 	_shore = {}
+	_rounds = {}
 	_decks = []
 	_sides = []
 	_lines = []
@@ -119,9 +122,10 @@ func dry(a: Vector2, b: Vector2) -> bool:
 	var half := a.distance_to(b) * 0.5
 	if Island.coast(mid.x, mid.y) > half + 6.0:                # (the islands' own map of how far the coast is: nothing of this can be near)
 		return true
-	var side := a.direction_to(b).orthogonal() * float(cfg.beside)
-	if _over_side(a, b) or _over_side(a + side, b + side) or _over_side(a - side, b - side):
-		return false
+	if _near_side(Rect2(a, Vector2.ZERO).expand(b).grow(float(cfg.beside) + 0.05)):
+		var side := a.direction_to(b).orthogonal() * float(cfg.beside)
+		if _over_side(a, b) or _over_side(a + side, b + side) or _over_side(a - side, b - side):
+			return false
 	var n := maxi(1, ceili(half * 2.0 / 0.8))
 	var deepest := float(cfg.deepest)
 	for k in n + 1:
@@ -129,6 +133,20 @@ func dry(a: Vector2, b: Vector2) -> bool:
 		if PlotField.valley_height(p.x, p.y) < -deepest and not _on_deck(p):
 			return false
 	return true
+
+
+## The same for two squares side by side, told quickly where both lie on land.
+func _next_dry(a: Vector2, ya: float, b: Vector2, yb: float) -> bool:
+	if ya > 0.0 and yb > 0.0 and not _near_side(Rect2(a, Vector2.ZERO).expand(b).grow(float(cfg.beside) + 0.05)):
+		return true
+	return dry(a, b)
+
+
+func _near_side(box: Rect2) -> bool:
+	for S in _sides:
+		if (S[0] as Rect2).intersects(box):
+			return true
+	return false
 
 
 func _over_side(a: Vector2, b: Vector2) -> bool:
@@ -192,6 +210,8 @@ static func _ground(p: Vector2) -> float:
 ## `blocked` (Vector2 -> bool) and off what is too steep: {"goal": which, "pts": from a to that goal, "effort"}, or {}.
 func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), most := -1, step_up := -1.0) -> Dictionary:
 	var R: Dictionary = cfg.round
+	if depth(a) > float(cfg.deepest):                            # (it stands in the water itself)
+		return {}
 	var cell := float(R.cell)
 	var metre := float(R.metre)
 	var climb := float(Households.cfg.effort.climb)
@@ -200,11 +220,22 @@ func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), mo
 	var by_cell := {}
 	var box := Rect2(a, Vector2.ZERO)
 	for g in goals.size():
+		if depth(goals[g][0]) > float(cfg.deepest):
+			continue
 		var c := Vector2i((((goals[g][0] as Vector2) - a) / cell).round())
 		(by_cell.get_or_add(c, []) as Array).append(g)
 		box = box.expand(goals[g][0])
+	if by_cell.is_empty():
+		return {}
+	var to := box                                                # what is left to walk is at least as far as the box round the goals (looking that way first)
+	var first := true
+	for c in by_cell:
+		for g in by_cell[c]:
+			to = Rect2(goals[g][0], Vector2.ZERO) if first else to.expand(goals[g][0])
+			first = false
 	box = box.grow(float(R.beyond))
 	var ys := {Vector2i.ZERO: _ground(a)}
+	var done := {}
 	var dist := {Vector2i.ZERO: 0.0}
 	var from := {}
 	var heap := [[0.0, 0, Vector2i.ZERO]]                       # [effort, 0 = a square or 1 = a goal, which]
@@ -223,9 +254,10 @@ func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), mo
 			back.reverse()
 			return {"goal": g, "pts": _pulled(PackedVector2Array(back), blocked), "effort": float(top[0])}
 		var c: Vector2i = top[2]
-		var d := float(top[0])
-		if d > float(dist[c]):
+		if done.has(c):
 			continue
+		done[c] = true
+		var d := float(dist[c])
 		looked += 1
 		var p := a + Vector2(c) * cell
 		for dx in [-1, 0, 1]:
@@ -249,10 +281,10 @@ func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), mo
 				if _steep(ys[c], ys[n], step):
 					continue
 				var e := d + step * metre + absf(float(ys[n]) - float(ys[c])) * climb
-				if e < float(dist.get(n, INF)) and not (blocked.is_valid() and blocked.call(q)) and dry(p, q):
+				if e < float(dist.get(n, INF)) and not (blocked.is_valid() and blocked.call(q)) and _next_dry(p, float(ys[c]), q, float(ys[n])):
 					dist[n] = e
 					from[n] = c
-					Households._push(heap, [e, 0, n])
+					Households._push(heap, [e + q.distance_to(q.clamp(to.position, to.end)) * metre, 0, n])
 	return {}
 
 
@@ -288,7 +320,21 @@ func _straight(a: Vector2, b: Vector2, blocked: Callable) -> bool:
 ## For Households: the way from a door to a place on a lane that cannot be walked straight: the spots between them, and what it costs beside the
 ## straight one: [PackedVector2Array, effort], or [] where there is no dry way.
 func round(a: Vector2, ya: float, b: Vector2, yb: float) -> Array:
-	var r := over_ground(a, [[b, yb, 0.0]], a.distance_to(b) + float(cfg.round.beyond))
+	var key := [a, b, yb]
+	_lock.lock()
+	var known: Array = _rounds.get(key, [null])
+	_lock.unlock()
+	if known[0] == null:                                        # (nobody climbs straight up on to a pier's landing: its way is joined further back)
+		var by := _ground(b)
+		for k in 8:
+			by = maxf(by, _ground(b + Vector2.from_angle(TAU * k / 8.0) * float(cfg.round.cell)))
+		if yb - by > float(cfg.round.step):
+			return []
+	var r: Dictionary = known[0] if known[0] != null else over_ground(a, [[b, yb, 0.0]], a.distance_to(b) + float(cfg.round.beyond))
+	if known[0] == null:
+		_lock.lock()
+		_rounds[key] = [r]
+		_lock.unlock()
 	if r.is_empty():
 		return []
 	return [(r.pts as PackedVector2Array), float(r.effort) + absf(ya - _ground(a)) * float(Households.cfg.effort.climb)]
@@ -501,6 +547,20 @@ static func deck_y(L: Dictionary, p: Vector2) -> float:
 	if out < 0.0:
 		on = out > -1.5 and side < 1.7
 	return float(PlotField.harbour_cfg().deck_above_water) + 0.05 if on and out <= float(L.len) + 0.1 else -INF
+
+
+## The height somebody stands at, on a deck too.
+func stand(p: Vector2) -> float:
+	return maxf(f.stand_y(p), deck_at(p))
+
+
+## The height of the planks somebody stands on, or -INF.
+func deck_at(p: Vector2) -> float:
+	var y := -INF
+	for L in _lines:
+		if (L.at as Vector2).distance_squared_to(p) < pow(float(L.len) + 4.0, 2.0):
+			y = maxf(y, deck_y(L, p))
+	return y
 
 
 ## The heights a way goes at for what a load costs: over a deck its planks, elsewhere the ground (the sea counts as 0, as before).

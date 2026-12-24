@@ -67,6 +67,7 @@ var _piazzas := []                    # R3: the piazzas taken in with the lanes:
 static var level_at := Callable()     # W1: (Vector2) -> the height somebody there stands at; set by the game, unset in tests (0)
 # P1: nobody wades through deep water, over the side of a deck or through a dockhouse (scripts/foot_ways.gd). Set by the game, unset in most tests.
 static var dry := Callable()          # (Vector2, Vector2) -> can one go straight from here to there?
+static var deck_at := Callable()      # (Vector2) -> the height of the planks under it, -INF where there are none
 static var round_it := Callable()     # (spot, its height, spot, its height) -> [the way round: PackedVector2Array, its effort] or []
 static var no_way := Callable()       # (Vector2, Vector2): told where there is no dry way, and people go straight as before
 
@@ -111,7 +112,7 @@ static var _graphs := {}              # F3 (speed plan): the lane graphs built l
 static var _graph_order := []
 # v1.274: the answers already worked out on this graph, kept with it. Lanes change seldom; the same doors and shops
 # ask the same questions at every redraw. Nobody may write into what these hand out.
-var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0]}
+var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
 static var graph_keep := true          # F3: off = the graph is built again every time, as before
 
 
@@ -157,12 +158,14 @@ static func map_key(lanes: Array, piazzas: Array) -> int:
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
-	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0]}
-	_kept["pier"] = [0, 0]                                      # P1: which points are a pier's (they come last among the lanes)
+	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
+	_kept["pier"] = [0, 0, 0]                                   # P1: which points are a pier's (they come last among the lanes), and from which on they are its deck
 	var n_all := 0
 	for L in lanes:
 		if not L.get("pier", false):
 			_kept.pier[0] = n_all + (L.pts as Array).size()
+		if not L.get("apart", false):
+			_kept.pier[2] = n_all + (L.pts as Array).size()
 		n_all += (L.pts as Array).size()
 	_kept.pier[1] = n_all
 	_p = PackedVector2Array()
@@ -619,6 +622,10 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				_open_hooks(at, y, k, open, off)
 	if dry.is_valid():                                         # P1: not through the sea: the next best place of that network, or the way round
 		open = _dry_open(at, y, open)
+		var deck: int = _kept.pier[2]
+		for net in best.keys():                                  # (somebody who stands on a deck goes along it)
+			if net < 0 and int(best[net][0]) >= deck and at.distance_to(_p[best[net][0]]) < 3.0 and dry.call(at, _p[best[net][0]]) and absf(float(deck_at.call(at)) - _y[best[net][0]]) < 0.1:
+				return [best[net]]
 		for net in best.keys():
 			if not dry.call(at, _p[best[net][0]]):
 				best[net] = _dry_hook(at, y, best[net], net, most, off, mine)
@@ -648,7 +655,9 @@ func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: fl
 			best = [e[1], e[0]]
 			break
 	var tries := 0
-	for e in list:                                             # a shorter way round, or the only one
+	for e in list:                                             # a shorter way round, or the only one (on to a deck there is none but over its foot)
+		if e[1] >= int(_kept.pier[2]) and e[1] < int(_kept.pier[1]):
+			continue
 		if tries >= 3 or (not best.is_empty() and float(e[0]) >= float(best[1])):
 			break
 		tries += 1
