@@ -192,7 +192,7 @@ func _film() -> void:
 
 
 static func _work() -> float:                                    # seconds of processor this game has used so far, all its threads
-	var s := FileAccess.get_file_as_string("/proc/self/stat").get_slice(") ", 1).split(" ")
+	var s := FileAccess.open("/proc/self/stat", FileAccess.READ).get_line().get_slice(") ", 1).split(" ")
 	return (float(s[11]) + float(s[12])) / 100.0
 
 
