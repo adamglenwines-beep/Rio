@@ -8,7 +8,7 @@ render_mode cull_disabled, depth_prepass_alpha;
 // UV2.y what it is: 0 a fixed block, 1 a rope, 2 the big sail, 3 the jib, 4 the yard.
 // sail: CUSTOM0.xy = (s, t): s along the yard (0 the fore end, 1 the peak), t down along the cloth to the free edge below (0 the yard).
 // yard: CUSTOM0.xyz = how far along the yard (0 to 1), and off its middle downwards and to port; NORMAL in those three directions too.
-// rope: CUSTOM0 and CUSTOM1 its two ends (see `place`), CUSTOM2 = (how thick, how far it hangs through, when it is seen, -), UV2.x = how
+// rope: CUSTOM0 and CUSTOM1 its two ends (see `place`), CUSTOM2 = (how thick, how far it hangs through, when it is seen, 1 = it runs), UV2.x = how
 // far along it is (0 to 1), UV.x = which edge (-1 or 1).
 
 // for each boat, all of them 0 to 1 unless said otherwise. T2 feeds them.
@@ -16,6 +16,8 @@ instance uniform vec4 sail = vec4(0.0, 1.0, 0.0, 0.0);      // x: how far it is 
                                                             // (1 = port, -1 = starboard, 0 = on its way over); z: how full; w: how much it flutters
 instance uniform vec4 trim = vec4(1.0, 0.4, 0.0, 0.0);      // x: how high the yard hangs (1 = up); y: how far the sheet is let out;
                                                             // z: how far the jib is set; w: this boat's own share of a wave, so that no two flutter alike
+
+instance uniform float pulled = 0.0;                        // T2: metres of the halyard's fall that have run down through the hands of the man at the ropes
 
 uniform float clock = 0.0;                                  // seconds; stands still while the game is paused (BigBoats.tick)
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic, repeat_enable;   // alpha: how bleached the canvas is
@@ -232,7 +234,7 @@ void vertex() {
 		NORMAL = normalize(cross(across, way) + across * UV.x * 0.8);
 		TANGENT = way;
 		BINORMAL = across;
-		v_data = vec4(UV.x, u * len, thick, 0.0);
+		v_data = vec4(UV.x, u * len - CUSTOM2.w * pulled, thick, 0.0);
 	} else {
 		TANGENT = normalize(cross(NORMAL, vec3(0.3, 0.9, 0.2)));
 		BINORMAL = cross(NORMAL, TANGENT);
