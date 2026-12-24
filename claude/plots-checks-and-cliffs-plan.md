@@ -337,7 +337,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
 Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". Then, 10:55 am: "please add in
 throwing the net, polished version". If time runs short, H1 and H2 come before F3 (Claude's pick): they are things he sees.
 
-- [ ] **H1 · The new gozzo, with a man and a child aboard, rowing**
+- [x] v1.368 **H1 · The new gozzo, with a man and a child aboard, rowing**
   - **Where it is:** branch `gozzo-new` (`b00ddc4`), folder `tools/kit/props/gozzo_new/`. It adds only that folder. **Read its `README.md`
     first.** Look at `pictures/`: the boat before and after, the crew, the grip, and `gozzo-rowing-clip.mp4`, the stroke he asked to have
     built in. `new_gozzo.gd.txt` and `game_test.patch` are mock-up code that reads files from a cloud folder. Use them to see how the parts

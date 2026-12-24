@@ -3711,6 +3711,7 @@ func _draw_boats() -> void:
 				boat.set_meta("spot", plan.spot)
 				boat.set_meta("way", plan.get("way", PackedVector2Array()))   # L4: round a breakwall or pier
 				boat.set_meta("sails", plan.ok)
+				GozzoNew.board(boat, hash("fish:%s:%d" % [house_id(h), k]))   # H1: who sails in it
 				if night:
 					_rig_lampara(boat)
 			if boat and float_boat.is_valid():
@@ -3754,6 +3755,14 @@ func moorings() -> Mooring:
 	if _moorings == null:
 		_moorings = Mooring.new(self)
 	return _moorings
+
+
+## H1: when each fishing boat is out, and who is in it (scripts/fishing_day.gd).
+var _fishing: FishingDay
+func fishing_day() -> FishingDay:
+	if _fishing == null:
+		_fishing = FishingDay.new(self)
+	return _fishing
 
 
 ## E3: how the boats keep out of each other's way (scripts/boat_ways.gd).
@@ -3809,30 +3818,41 @@ func _draw_boats_moored() -> void:
 						_ramp_boat(h, s, B, HS)
 						break
 				continue
-			var model := str(B.get("tartana", {}).get("model", "tartana")) if big else "gozzo"
-			var boat := PropKit.add(boats_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat",
-				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
-			if boat == null:
-				continue
-			var plan := hm.day_of(key, pick)
-			boat.position = Vector3(plan.home.x, 0.0, plan.home.y)
-			boat.set_meta("t0", boat.transform)
-			boat.set_meta("house", hid)
-			boat.set_meta("home", plan.home)
-			boat.set_meta("spot", plan.spot)
-			boat.set_meta("way", plan.way)
-			boat.set_meta("first", plan.first)
-			boat.set_meta("sails", plan.ok)
-			boat.set_meta("place", key)
-			boat.set_meta("turn", pick)
-			if night:
-				_rig_lampara(boat)
-			if float_boat.is_valid():
-				float_boat.call(boat)
-			if sp.how == "beach":
-				_beach_boat(boat, sp)
-			else:
-				hm.tie(boat, sp)
+			_fishing_boat(key, sp, hid, big, night, hull, pick)
+	fishing_day().carry_on()                                   # H1: those at sea stay where they are
+
+
+## One fishing boat at the place the harbour master gave it. hid: whose it is; big: a tartana; night: it fishes by lamplight; hull: its
+## paint; pick: its number, for the way it goes out.
+func _fishing_boat(key: String, sp: Dictionary, hid: String, big: bool, night: bool, hull: Array, pick: int) -> Node3D:
+	var B: Dictionary = Trades.cfg.boats
+	var hm := moorings()
+	var model := str(B.get("tartana", {}).get("model", "tartana")) if big else "gozzo"
+	var boat := PropKit.add(boats_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat",
+		{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+	if boat == null:
+		return null
+	var plan := hm.day_of(key, pick)
+	boat.position = Vector3(plan.home.x, 0.0, plan.home.y)
+	boat.set_meta("t0", boat.transform)
+	boat.set_meta("house", hid)
+	boat.set_meta("home", plan.home)
+	boat.set_meta("spot", plan.spot)
+	boat.set_meta("way", plan.way)
+	boat.set_meta("first", plan.first)
+	boat.set_meta("sails", plan.ok)
+	boat.set_meta("place", key)
+	boat.set_meta("turn", pick)
+	GozzoNew.board(boat, hash(key))                            # H1: who sails in it
+	if night:
+		_rig_lampara(boat)
+	if float_boat.is_valid():
+		float_boat.call(boat)
+	if sp.how == "beach":
+		_beach_boat(boat, sp)
+	else:
+		hm.tie(boat, sp)
+	return boat
 
 
 ## M1: a gozzo drawn up on the beach lies and slides as one on a boat ramp does, on the beach's own slope.
@@ -3853,7 +3873,8 @@ var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy b
 func _rig_lampara(boat: Node3D) -> void:
 	var N: Dictionary = Trades.cfg.night_boats
 	boat.set_meta("night", true)
-	var at := Vector3(N.lamp_at[0], N.lamp_at[1], N.lamp_at[2])
+	var foot: Array = Rowing.cfg.look.lamp_at if boat.has_meta("gozzo_new") else N.lamp_at   # H1: on the new boat it stands on the foredeck
+	var at := Vector3(foot[0], foot[1], foot[2])
 	PropKit.add(boat, "lampara", at, float(N.lamp_yaw))
 	var glass := at + Vector3(N.glass_at[0], N.glass_at[1], N.glass_at[2])
 	var glow := MeshInstance3D.new()
@@ -3942,6 +3963,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	boat.set_meta("spot", plan.spot)
 	boat.set_meta("way", plan.get("way", PackedVector2Array()))
 	boat.set_meta("sails", plan.ok)
+	GozzoNew.board(boat, hash("fish:%s:0" % house_id(h)))      # H1: who sails in it
 	boat.set_meta("ramp", {"at": s.at, "dir": dir, "yaw": yaw, "rest": float(HS.rest), "launch": launch, "deck": float(harbour_cfg().deck_above_water),
 		"slope_deg": float(PropKit.pieces.get("slipway", {}).get("slope_deg", 16.7)), "keel": float(HS.keel), "level_over": float(HS.get("level_over", 1.0))})
 	if float_boat.is_valid():
@@ -6479,7 +6501,10 @@ func fish_hours() -> Dictionary:
 
 ## M1: the same for one boat: neighbours do not leave or come home in the same minute.
 ## `ways` = false: before boat_ways.gd has had its say.
+## H1: with the new gozzo each boat has hours of its own (fishing_day.gd), with "way" and "spot" beside them; {} = it does not sail today.
 func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
+	if FishingDay.on():
+		return fishing_day().hours(boat, S0, boat_ways().late(BoatWays.key_of(boat), "out", 0.0) if ways else 0.0, boat_ways().late(BoatWays.key_of(boat), "back", 0.0) if ways else 0.0)
 	var e := boat_turn(boat)
 	var key := BoatWays.key_of(boat)
 	var S := S0.duplicate()
@@ -6493,6 +6518,7 @@ func boat_turn(boat: Node3D) -> float:
 	return float(L.gozzo_late) * (int(boat.get_meta("turn", 0)) % int(L.gozzo_turns))
 
 
+var _sailed_at := -1.0                      # H1: the game's clock when the boats last moved
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
 func _sail_boats() -> void:
 	var S := fish_hours()
@@ -6500,40 +6526,54 @@ func _sail_boats() -> void:
 		return
 	var phase := day_phase()
 	var secs := Coin.clock
+	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
+	_sailed_at = secs
 	var S0 := S
+	var own := FishingDay.on()                                 # H1: each boat its own hours, home when its fish lands
+	fishing_day().look()
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
 		S = boat_hours(boat, S0)
+		if S.is_empty():                                        # (no time for a trip today)
+			S = S0.duplicate()
+			S.merge({"out_from": 2.0, "out_to": 2.0, "back_from": 2.0, "back_to": 2.0}, true)
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
 		if boat.has_meta("night"):                              # F4: out from dusk to dawn, the lamp lit
-			ph = Trades.night_phase(phase, S)
+			ph = Trades.night_phase(phase, S) if not own else phase
 			var lit := Trades.lampara_lit(phase)
 			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
 				var n := boat.get_node_or_null(nm)
 				if n != null:
 					n.visible = lit
+		if own and phase + 1.0 < float(S.back_to) + 0.01:       # H1: a trip that began last evening
+			ph = phase + 1.0
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
-			var rp := BoatRoutes.ramp(phase, S)
+			var rp := BoatRoutes.ramp(ph if own else phase, S)
 			if float(rp.u) < 1.0:
 				_pose_ramp_boat(boat, float(rp.u))
+				if boat.has_meta("crew"):
+					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 or own else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
 				continue
 			if float(boat.get_meta("ramp_u", 0.0)) < 1.0:
 				boat.set_meta("ramp_u", 1.0)
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var course: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+		var spot: Vector2 = S.get("spot", boat.get_meta("spot"))
+		var course: PackedVector2Array = S.get("way", boat.get_meta("way", PackedVector2Array()))
 		if course.size() < 2:
-			course = PackedVector2Array([boat.get_meta("home"), boat.get_meta("spot")])
+			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, course, float(boat.get_meta("first", 0.0)))
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
+		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
+			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail("turn" if bool(w.get("turning", false)) else str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
@@ -11661,11 +11701,8 @@ func live_plan(tid: int) -> Dictionary:
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
 				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
-		var h_from := float(NewTime.cfg.landing.from) if NewTime.on else float(LiveFish.cfg.home_from)   # T2: boats land 9:00 to 10:30
-		var h_to := float(NewTime.cfg.landing.to) if NewTime.on else float(LiveFish.cfg.home_to)
-		var span := h_to - h_from
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
-			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": h_from + span * float(abs(hash(hid)) % 101) / 100.0})
+			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		first = false
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
@@ -11739,7 +11776,6 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			_way_cache[k] = eff.call(a, b)
 		return float(_way_cache[k])
 	var foods: Array = NewTime.foods()
-	var hours: Dictionary = NewTime.cfg.get("ready_at", {})
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
 	for st in stalls:
@@ -11785,9 +11821,8 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		if not at_key.has(to):
 			continue
 		var hid := str(tr.id)
-		var h0 := float(hours.get(g, 9.0))
 		plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": [], "salted": 0, "to": to, "good": g,
-			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": h0 + 0.5 * float(abs(hash(hid)) % 101) / 100.0})
+			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": LiveFish.ready_hour(hid, g)})
 	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
 	var reach := float(Households.cfg.needs.food.reach)
 	var by_fam := {}
@@ -12045,18 +12080,26 @@ func boats_catch(good: String) -> Array:
 		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
 			if str(L.get("good", "fish")) != good:
 				continue
-			var n := LiveFish.aboard(L, hour)
-			if n <= 0:
-				continue
 			var bs: Array = by.get(str(L.house), [])
-			if bs.is_empty():                                   # no boat drawn: the number stands where it will land
-				out.append({"id": "boat:%s" % str(L.house), "at": L.at, "n": n})
+			if bs.is_empty() or not FishingDay.on():
+				var n := LiveFish.aboard(L, hour)
+				if n <= 0:
+					continue
+				if bs.is_empty():                                # no boat drawn: the number stands where it will land
+					out.append({"id": "boat:%s" % str(L.house), "at": L.at, "n": n})
+					continue
+				for i in bs.size():
+					var share := n / bs.size() + (1 if i < n % bs.size() else 0)
+					var gp: Vector3 = (bs[i] as Node3D).global_position
+					if share > 0:
+						out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
 				continue
-			for i in bs.size():
-				var share := n / bs.size() + (1 if i < n % bs.size() else 0)
-				var gp: Vector3 = (bs[i] as Node3D).global_position
-				if share > 0:
-					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
+			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
+				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
+				if n > 0:
+					var gp: Vector3 = (bs[i] as Node3D).global_position
+					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": n})
 	return out
 
 

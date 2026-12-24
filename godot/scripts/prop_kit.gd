@@ -80,9 +80,10 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 		return null
 	if not _scenes.has(id):
 		_scenes[id] = load("res://" + pieces[id].file)
-	var inst: Node3D = _scenes[id].instantiate()
+	var newer := id == "gozzo" and GozzoNew.on()             # H1: the new gozzo in place of the old model
+	var inst: Node3D = GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate()
 	var vs := variants(id)
-	if vs.size() > 0:
+	if vs.size() > 0 and not newer:
 		if variant == "" or not (variant in vs):
 			variant = vs[0]
 		for c in inst.get_children():
