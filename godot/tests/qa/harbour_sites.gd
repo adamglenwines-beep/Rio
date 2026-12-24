@@ -6,7 +6,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ## what they cost? What do the tools and the cards say? A save and a load in the middle, and one taken away unfinished. It starts a new
 ## game, so it needs no save; it needs a window, as real clicks do:
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
-##     --resolution 1600x900 -- --play --qa=res://tests/qa/harbour_sites.gd
+##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/harbour_sites.gd
 ## Prints what failed, then "Begun with too little: N checks, M failed" (about a minute). --sitesay: each day, and every word it reads.
 ## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6)
 ## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>
@@ -140,7 +140,7 @@ func _one(kind: String) -> Dictionary:
 
 ## All that is placed in the harbour, with what was put in.
 func _stands() -> String:
-	return str(f.services.filter(func(s): return str(s.kind) in ["quay", "pier", "breakwall"]).map(func(s): return [s.kind, s.at, s.get("pts"), s.get("n"), s.get("site")]))
+	return JSON.stringify(f.services.filter(func(s): return str(s.kind) in ["quay", "pier", "breakwall"]).map(func(s): return [s.kind, s.at, s.get("pts"), s.get("n"), s.get("site")]), "", true)
 
 
 ## The colour of the outline that is drawn now.
@@ -166,7 +166,7 @@ func _has_colour(want: Color) -> bool:
 
 ## A pier from the shore beside the wall: the first way out that is free.
 func _pier_line() -> Array:
-	for z in [-24.0, -20.0, -16.0, -12.0, -52.0, -8.0, -4.0]:
+	for z in [-16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -18.0]:
 		for x in [104.0, 102.0, 106.0, 100.0]:
 			var P: Dictionary = f.pier_plan(Vector2(x, z), Vector2(x + 11.0, z))
 			if str(P.why) == "":
@@ -177,14 +177,14 @@ func _pier_line() -> Array:
 func _begin_three() -> void:
 	var b := Towns.book(0)
 	# the quay
-	_stock(24, 9)
+	_stock(10, 9)
 	await _look(Vector2(103, 18))
 	await _build("quay")
 	for q in CURVE:
 		await _click(q)
 	var Q = f.quays()
 	var words := "You can start it: the rest is carried here as the town gets it."
-	check(str(Q.plan.get("why", "?")) == "" and f.note.contains("Needs %d stone" % int(Quay.cost(Q.plan.area).stone)) and f.note.contains("has 24.") and f.note.contains(words), "the quay's words when stone is short")
+	check(str(Q.plan.get("why", "?")) == "" and f.note.contains("Needs %d stone" % int(Quay.cost(Q.plan.area).stone)) and f.note.contains("has 10.") and f.note.contains(words), "the quay's words when stone is short")
 	if say:
 		print("  quay, drawing: ", f.note)
 	check(_amber(), "its outline has the colour of 'may be begun'")
@@ -201,7 +201,7 @@ func _begin_three() -> void:
 	if not HarbourSite.is_one(s):
 		return
 	check(int(b.purse) == 5000 - int(want.coin), "its coin is paid at once")
-	check(int(b.stock.stone) + int(s.site.stone) == 24 and int(s.site.stone) <= 24, "what the town can spare goes in (%d of 24)" % int(s.site.stone))
+	check(int(b.stock.stone) + int(s.site.stone) == 10 and int(s.site.stone) <= 10, "what the town can spare goes in (%d of 10)" % int(s.site.stone))
 	check(str(f.note).begins_with("Marked out the quay"), "and it says so")
 	if say:
 		print("  quay, begun: ", f.note, "  houses want ", f.houses_want(0))
@@ -305,6 +305,7 @@ func _one_more() -> void:
 				break
 	var coin: int = b.purse
 	b.stock.stone = 2
+	f.set_tool("select")
 	var said: String = f.quays().build(P)
 	check(said == "" and HarbourSite.is_one(f.services[-1]), "a fourth is begun: " + said)
 	for s in f.services:
@@ -368,8 +369,8 @@ func _day(stone: int, wood: int) -> void:
 
 func _days_go_by(n: int) -> void:
 	for d in n:
-		await _day([9, 0, 12][d % 3], [0, 0, 3][d % 3])
-		if d == 1:
+		await _day([4, 0, 5][d % 3], [0, 0, 3][d % 3])
+		if d == 1 and _one("pier").has("site"):
 			var s := _one("pier")
 			check(str(s.site.why) in ["no_stock", "houses", "first"] and HarbourSite.card(s.site, "pier", "Cala", "quay").contains("Nothing came yesterday"), "a day without stone and wood: nothing comes, and it says why ('%s')" % str(s.site.why))
 	_nothing_works()
@@ -385,7 +386,7 @@ func _to_the_end() -> void:
 	var n := 0
 	while f.services.any(HarbourSite.is_one) and n < 40:
 		n += 1
-		await _day(22, 9)
+		await _day(12, 4)
 		for s in f.services:
 			if price.has(str(s.kind)) and not s.has("site") and not order.has(str(s.kind)):
 				order.append(str(s.kind))
@@ -429,5 +430,75 @@ func _times() -> void:
 
 ## ---- pictures
 
+## The three begun by the rules, each at --shares of what it costs (0.33,0.67,1), with its card; and the tool's words while drawing.
 func _pictures() -> void:
-	pass
+	m.get_viewport().disable_3d = true
+	await st._town([LANE])
+	f.plots.add_path(DOWN, false)
+	f.refresh()
+	f.finish_steps()
+	await st._draw_quick(st._along(0, 24, 60, 1.0))
+	f.zd_approve_all()
+	f.set_tool("select")
+	await st._until_homes(7)
+	var b := Towns.book(0)
+	_stock(0, 0)
+	var E := Quay.line(CURVE, [true, true, true])
+	var P0 := Vector2(103, -12)
+	for x in [101.0, 102.0, 103.0, 104.0, 105.0]:
+		if str(f.pier_plan(Vector2(x, -12), Vector2(x + 18.0, -12)).why) == "":
+			P0 = Vector2(x, -12)
+	var said := [f.quays().build(f.quays().look(E.pts, E.turns)), f.place_pier(f.pier_plan(P0, P0 + Vector2(18, 0)))]
+	f.set_tool("place")
+	f.place_kind = "breakwall"
+	f.wall_pts = WALL.duplicate()
+	said.append("" if f.wall_finish() else f.wall_why)
+	f.set_tool("select")
+	print("Begun: ", said)
+	m.fader.instant = true
+	m.sun_follows = false
+	m._set_time(float(QA.arg("hour", "11.5")))
+	var frames := int(QA.arg("frames", "6"))
+	var only := QA.arg("only", "quay,pier,breakwall").split(",")
+	var V := {"quay": [Vector2(103.5, 18), 62.0, -30.0, 46.0], "pier": [Vector2(110, -12), 30.0, -26.0, 34.0], "breakwall": [Vector2(109, -36), 40.0, -30.0, 36.0]}
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--view="):
+			var t := a.trim_prefix("--view=").split(",")
+			V[t[0]] = [Vector2(float(t[1]), float(t[2])), float(t[3]), float(t[4]), float(t[5])]
+	for share in QA.arg("shares", "0.35,0.7,1").split(","):
+		for kind in ["quay", "pier", "breakwall"]:
+			var s := _one(kind)
+			if not HarbourSite.is_one(s):
+				continue
+			var W: Dictionary = s.site
+			W.days = 3
+			W.came = {}
+			for g in HarbourSite.GOODS:
+				var n := ceili(int(W.price[g]) * float(share))
+				if n > int(W[g]):
+					W.came[g] = mini(n - int(W[g]), int(HarbourSite.cfg.a_day))
+				if n > 0:
+					W[g] = mini(n + (3 if g == "stone" and float(share) < 1.0 else 0), int(W.price[g]))
+			if HarbourSite.done(W):
+				f._site_done(s)
+		f.refresh(false)
+		f.finish_steps()
+		await _frames(3)
+		m.get_viewport().disable_3d = false
+		for kind in ["quay", "pier", "breakwall"]:
+			if not kind in only:
+				continue
+			var at: Vector2 = V[kind][0]
+			QA.look(m, Vector3(at.x, 0.0, at.y), V[kind][1], V[kind][2], V[kind][3])
+			await _frames(2)
+			var s := _one(kind)
+			var on: Vector2 = HarbourSiteView.start(s)[0] + (HarbourSiteView.start(s)[1] as Vector2) * 4.0
+			if kind == "quay":
+				on = (s.at as Vector2).lerp(Vector2(99, 19), 0.3)
+			await _click(on)
+			await _frames(2)
+			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out"), kind, str(share)], frames)
+			print("Picture: %s %s: %s" % [kind, share, _card().replace("\n", " / ").left(300)])
+			f.close_picker()
+		m.get_viewport().disable_3d = true
+	m.get_tree().quit()

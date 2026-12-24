@@ -1261,7 +1261,7 @@ func services_changed() -> void:
 	var stocks := {}
 	for st in trade.get("stalls", []):
 		stocks[int(st.service)] = int(st.stock)
-	var all := str(hash([Levelling.pads, hill, Palette.idx, str(mats.get("service_stone", ""))]))
+	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", ""))]))
 	var was := _svc_kept
 	_svc_kept = {}
 	var keep := {}
@@ -3777,7 +3777,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
 
 
 func _f2_key_yards() -> String:

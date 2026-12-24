@@ -3,6 +3,8 @@
  "on": true,
  "a_day_about": "a_day = the most of each material a town's carriers take to its harbour sites in one day, all its sites together, the first begun first (Claude's pick: a quay of 100 stone takes five days at the least). They carry only with what the day's carrying left over, once the houses going up have theirs.",
  "a_day": 20,
+ "near_about": "near = a pier, quay or breakwater begun within so many metres of one still being built would start from it, which it cannot yet.",
+ "near": 3.0,
  "steps_about": "steps = it goes up in so many steps; between two of them only its heap changes.",
  "steps": 10,
  "colour_about": "colour = the outline while drawing when it may be begun but not finished at once (white = it is built at once, red = it may not be built).",

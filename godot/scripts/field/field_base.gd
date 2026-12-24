@@ -268,6 +268,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func begin_site(placed: Dictionary) -> String
 @abstract func harbour_sites() -> HarbourSiteView
 @abstract func services_still() -> Array
+@abstract func pads_still() -> Array
 @abstract func site_foot(s: Dictionary) -> Vector2
 @abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool

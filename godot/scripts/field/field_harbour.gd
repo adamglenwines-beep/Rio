@@ -2361,7 +2361,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		out["how"] = str(j.how)
 		out.town = int(parent.get("town", 0))
 	else:
-		var busy := site_busy(first, 0.6)                         # W1
+		var busy := site_busy(first)                         # W1
 		if busy != "":
 			out.why = busy
 			return out
@@ -2655,9 +2655,10 @@ func _depth_shade_show() -> void:
 
 
 ## Give up the first click and start the pier again. False when none was begun.
-## W1: what is still being built within `near` metres of a spot, in words ("" = nothing): nothing can start from it yet.
-func site_busy(p: Vector2, near := 0.0) -> String:
-	var s := harbour_site_at(p, near)
+## W1: what is still being built at a spot, in words ("" = nothing): nothing can start from it yet.
+func site_busy(p: Vector2) -> String:
+	HarbourSite.ready()
+	var s := harbour_site_at(p, float(HarbourSite.cfg.near))
 	return "" if s.is_empty() else str(HarbourSite.cfg.words.busy) % str(Households.cfg.services[s.kind].name)
 
 
@@ -2683,7 +2684,7 @@ func harbour_site_at(p: Vector2, near := 0.0) -> Dictionary:
 ## spot it starts at (snapped to the wall's end), or null.
 func wall_start(at: Vector2):
 	Breakwall.ready()
-	if site_busy(at, 0.6) != "":                              # W1: nothing starts from what is still being built
+	if site_busy(at) != "":                              # W1: nothing starts from what is still being built
 		return null
 	for s in services:
 		if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):
@@ -2812,7 +2813,7 @@ func _wall_click() -> void:
 	if wall_pts.is_empty():
 		var st = wall_start(_hover)
 		if st == null:
-			note = site_busy(_hover, 0.6) if site_busy(_hover, 0.6) != "" else str(Breakwall.cfg.words.start)
+			note = site_busy(_hover) if site_busy(_hover) != "" else str(Breakwall.cfg.words.start)
 			if game_ui:
 				game_ui.toast(note)
 		else:

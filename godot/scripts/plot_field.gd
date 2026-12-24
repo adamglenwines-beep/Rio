@@ -354,7 +354,7 @@ var _standing := []                         # the houses that stand (plots nobod
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
 func _walk_marks() -> int:
-	return hash([plots.lines, plots.paths, plots.half_w, services_still(), Levelling.pads, hill, well_looks, _standing_no, Play.on,
+	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no, Play.on,
 		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.cfg.get("effort", {})])
 
 
@@ -364,6 +364,11 @@ func services_still() -> Array:
 	if not services.any(HarbourSite.is_one):
 		return services
 	return services.map(func(s): return s if not HarbourSite.is_one(s) else [s.kind, s.at, s.get("land")])
+
+
+## The levelled ground without what is laid of a quay still being built (W1), which changes with every step of it.
+func pads_still() -> Array:
+	return Levelling.pads if not services.any(HarbourSite.is_one) else Levelling.pads.filter(func(P): return not P.has("begun"))
 
 
 var _harbour_sites: HarbourSiteView
@@ -1182,7 +1187,7 @@ func sync_pads() -> void:
 		if str(s.kind) == "quay" and s.has("poly") and HarbourSite.is_one(s):   # W1: only where its paving is laid
 			var laid := HarbourSiteView.part(s)
 			if not laid.is_empty():
-				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
+				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back), "begun": true})
 		elif str(s.kind) == "quay" and s.has("poly"):
 			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
 	Levelling.pads_new()

@@ -273,7 +273,7 @@ func not_here(p: Vector2) -> String:
 		return ""
 	if not at(p).is_empty():
 		return str(T.taken)
-	var busy := f.site_busy(p, float(Quay.cfg.snap))           # W1
+	var busy := f.site_busy(p)           # W1
 	if busy != "":
 		return busy
 	var h := PlotField.height(p.x, p.y)
