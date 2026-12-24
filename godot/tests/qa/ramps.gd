@@ -219,6 +219,43 @@ func _lost() -> void:
 	f._standing_no += 1
 	if Ramps.made.size() == 2:
 		check(str(_way("slope").pts) == str(r.pts), "and where it was, when that is gone")
+	# the piazza raised and lowered: the ramp is worked out again
+	var piazza: Dictionary = f.services[0]
+	var said: String = f.nudge_piazza(piazza, true)
+	await _frames(4)
+	var up := _way("slope")
+	check(said == "" and not up.is_empty() and float(up.y) > float(r.y) + 0.05 and float(up.grade) <= 0.2501, "the piazza raised: a ramp from its new height (%s)" % said)
+	f.nudge_piazza(piazza, false)
+	await _frames(4)
+	check(str(_way("slope").get("pts")) == str(r.pts), "lowered again: the ramp as it was")
+	# a quay built beside it
+	var why: String = f.quays().build(f.quays().look([Vector2(78, -80), Vector2(88, -74)]))
+	f.refresh(false)
+	await _frames(4)
+	check(why == "" and f.quays().standing().size() == 2, "a quay beside it: %s" % why)
+	check(Ramps.made.size() == 2 and not _way("slope").is_empty(), "a quay built beside it: the ramp stays")
+	# all of the paving taken: the steps come back, and the game says so
+	var was: Dictionary = r.was
+	var in_: Vector2 = was["in"]
+	var c: Vector2 = (was.get("head", was.top) as Vector2) + in_ * 2.9
+	var side := in_.orthogonal() * 20.0
+	var poly := []
+	for k in 21:
+		poly.append(c + side * (k - 10) * 0.1)
+	f._standing.append({"poly": poly + [c + side + in_ * 12.0, c - side + in_ * 12.0], "m": c})
+	f._standing_no += 1
+	f.quays().forget()
+	f.ramps().tidy()
+	var t := str(f.game_ui.toast_label.text)
+	check(Ramps.made.size() == 1 and _way("slope").is_empty() and t.begins_with("A ramp no longer fits where it was, so its steps are back."), "no room any more: %s" % t)
+	check(not _way("stairs").is_empty(), "the steps are back")
+	f._standing.pop_back()
+	f._standing_no += 1
+	f.quays().forget()
+	var st := _way("stairs")
+	Ramps.add({"of": "quay", "at": st.get("head", st.top)})
+	f.refresh(false)
+	check(Ramps.made.size() == 2 and not _way("slope").is_empty(), "a ramp once more")
 	f.remove_service(s.at, s)
 	await _frames(4)
 	f.refresh(false)

@@ -6,7 +6,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## Each view is taken as "<name>-before.png" and "<name>-after.png".
 const VIEWS := {                          # name: [x, z, up, yaw, pitch, dist, field of view]
 	"above": [63, -80, 1.0, 180, 52, 34, 45], "water": [62, -82, 1.5, 172, 13, 30, 45], "side": [66, -80, 1.0, 235, 14, 15, 45],
-	"lane": [76, -58.5, 2.6, 200, 28, 16, 45], "lane_side": [76, -58, 2.6, 150, 12, 9, 45], "quay2": [55, -83, 1.0, 130, 22, 13, 45], "steps": [75, -48, 5.0, 180, 30, 22, 45], "steps_side": [75, -48, 5.0, 210, 12, 14, 45]}
+	"lane": [76, -58.5, 2.6, 200, 28, 16, 45], "lane_side": [76, -58, 2.6, 150, 12, 9, 45], "quay2": [55, -83, 1.0, 130, 22, 13, 45], "steps": [75, -48, 5.0, 180, 30, 22, 45], "steps_side": [75, -48, 5.0, 210, 12, 14, 45],
+	"landing": [67, -78, 2.2, 215, 28, 6, 45], "foot": [61.5, -77.3, 1.2, 225, 24, 5, 45], "head2": [53.8, -80.2, 1.8, 150, 26, 6, 45]}
 var m
 var f
 
@@ -33,6 +34,9 @@ func run(main) -> void:
 	f.finish_steps()
 	for i in 10:
 		await m.get_tree().process_frame
+	if QA.has("tool"):
+		await _tool()
+		return
 	QA.prep(m, float(QA.arg("hour", "11.5")))
 	m.get_viewport().disable_3d = false
 	await _all("before")
@@ -55,8 +59,29 @@ func run(main) -> void:
 			i += 1
 	f.refresh(false)
 	f.finish_steps()
+	QA.prep(m, float(QA.arg("hour", "11.5")))                    # (plots drawn anew show their outlines again)
 	print("Ramps that stand: %d (%s)" % [Ramps.made.size(), str(f.note)])
 	await _all("after")
+	m.get_tree().quit()
+
+
+## --tool: what the player sees with the tool in hand: steps that can become a ramp, and steps that cannot.
+func _tool() -> void:
+	m.get_viewport().disable_3d = false
+	m.sun_follows = false
+	m._set_time(float(QA.arg("hour", "11.5")))
+	var P = m.play("play_test")
+	QA.look(m, Vector3(63, 1, -80), 195, -42, 24)
+	await QA.snap(m, "", 6)
+	await P._in_press("Tool_logistics")
+	for v in [["tool_yes", Vector2(68.03, -76.8), 1.7], ["tool_yes2", Vector2(54.0, -80.2), 1.6], ["tool_no", Vector2(69.6, -60.6), -1.0]]:
+		if v[0] == "tool_no":
+			QA.look(m, Vector3(69, 3, -62), 195, -42, 20)
+			await QA.snap(m, "", 4)
+		var q: Vector2 = v[1]
+		await P._in_move(m.get_viewport().get_camera_3d().unproject_position(Vector3(q.x, float(v[2]) if float(v[2]) > 0.0 else f.walk_y(q), q.y)))
+		await QA.snap(m, "%s/%s.png" % [QA.arg("out", "/tmp/ramps"), v[0]], 6)
+		print("Picture: %s: %s" % [v[0], str(f.note)])
 	m.get_tree().quit()
 
 

@@ -244,17 +244,6 @@ func _slope_from(head: Vector2) -> Dictionary:
 	return {}
 
 
-## Where ramps leave a piazza or a lane: [[place, half its width, the way down], ...]: no kerb stones across them.
-func mouths() -> Array:
-	var out := []
-	if not Ramps.made.is_empty():
-		for q in f.quays().standing():
-			for w in f.quays().ways(q):
-				if str(w.kind) == "slope" and (w.head as Array).is_empty():
-					out.append([w.top, float(w.wide) * 0.5, w["in"]])
-	return out
-
-
 ## ---- in a lane
 
 ## Which pieces of a lane are a ramp: one byte for each, or an empty list.
@@ -333,16 +322,16 @@ func tidy() -> void:
 		Ramps.drop(m)
 		some = true
 		if why != "gone":
-			lost = why
+			lost = str(words().lost_way) if why == "no way" else (str(words().lost) % why).strip_edges()
 	if some:
 		_offers = {}
 	if lost != "":
-		f.note = (str(words().lost) % lost).strip_edges()
+		f.note = lost
 		if f.game_ui:
 			f.game_ui.toast(f.note)
 
 
-## Is a mark still a ramp? "ok", "gone" (its steps are no more), or why it does not fit.
+## Is a mark still a ramp? "ok", "gone" (its quay or lane is no more), "no way" (its quay stands, but no steps lead down there), or why it does not fit.
 func _state(m: Dictionary) -> String:
 	match str(m.of):
 		"lane":
@@ -359,6 +348,7 @@ func _state(m: Dictionary) -> String:
 					now = J[at]
 			return "gone" if now.is_empty() else str(words().no)
 		_:
+			_follow(m)
 			for q in f.quays().standing():
 				if (q.at as Vector2).distance_to(m.at) > float(q.far) + 3.0:
 					continue
@@ -368,7 +358,29 @@ func _state(m: Dictionary) -> String:
 						if str(w.kind) == "slope":
 							return "ok"
 						return str(_offer_quay(q, w).get("why", words().no))
-			return "gone"
+			return "gone" if f.quays().at(m.at, 1.5).is_empty() else "no way"
+
+
+## A quay's steps may be laid a little further along when its piazza is raised or a quay is built beside it: the ramp goes with them.
+func _follow(m: Dictionary) -> void:
+	var far := float(Ramps.cfg.follow)
+	var to := Vector2.INF
+	for q in f.quays().standing():
+		if (q.at as Vector2).distance_to(m.at) > float(q.far) + 3.0 + far:
+			continue
+		for w in f.quays().ways(q):
+			var was: Dictionary = w.get("was", w)
+			if not str(was.kind) in ["steps", "stairs"]:
+				continue
+			var at: Vector2 = was.get("head", was.top)
+			if at.distance_to(m.at) < 1.0:
+				return
+			if str(w.kind) != "slope" and at.distance_to(m.at) < far:
+				far = at.distance_to(m.at)
+				to = at
+	if to != Vector2.INF:
+		m.at = to
+		Ramps.version += 1
 
 
 func _offer_quay(q: Dictionary, w: Dictionary) -> Dictionary:
