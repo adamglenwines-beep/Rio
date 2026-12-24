@@ -4,7 +4,7 @@ extends "res://tests/qa/gozzo.gd"
 ## --view: close and side (from two sides), 40m, 150m, child; or --cam=yaw,pitch,metres. --from, --to: seconds of the movement (scripts/net_throw.gd);
 ## before 0 he lays in his oars. --time: what it costs, on and off in turn. --count: triangles and draw calls. --all: every boat throws (for --time).
 
-const VIEWS := {"close": [62.0, -24.0, 7.6, 2.4], "side": [-52.0, -26.0, 6.4, 1.4], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
+const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.0, 5.4, 0.6, 7.0, 1.9], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
 	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "150m": [120.0, -40.0, 150.0, 2.0]}
 
 
@@ -119,8 +119,9 @@ func _film(out: String) -> void:
 			continue
 		for name in views:
 			var v: Array = views[name]
-			var p := b.transform * Vector3(float(v[3]), 0.7, 0.2)
-			QA.look(m, Vector3(p.x, 0.7 + b.position.y, p.z), yaw + float(v[0]), float(v[1]), float(v[2]), 45.0)
+			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if v.size() > 4 else 0.0   # it draws back while the net flies
+			var p := b.transform * Vector3(lerpf(float(v[3]), float(v[5]), far) if v.size() > 4 else float(v[3]), 0.7, 0.2)
+			QA.look(m, Vector3(p.x, 0.7 + b.position.y, p.z), yaw + float(v[0]), float(v[1]), lerpf(float(v[2]), float(v[4]), far) if v.size() > 4 else float(v[2]), 45.0)
 			await RenderingServer.frame_post_draw
 			if n == skip and name == views.keys()[0]:          # the first pictures are for the shaders to be made ready
 				for k in 6 if n == 0 else 1:

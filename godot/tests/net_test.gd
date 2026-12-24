@@ -219,8 +219,6 @@ func _boat() -> void:
 		boat.transform = t
 		if secs > dt * 3.0 and w.state != "moored":
 			var d := Vector2(t.origin.x - was.origin.x, t.origin.z - was.origin.z).length()
-			if d / dt > 20.0:
-				print("step %.2f at %.2f %s t %.2f" % [d, secs, w.state, g.net.throw.t])
 			step = maxf(step, d / dt)
 			turn = maxf(turn, rad_to_deg(absf(wrapf(atan2(t.basis.z.x, t.basis.z.z) - atan2(was.basis.z.x, was.basis.z.z), -PI, PI))) / dt)
 			if g.net.throw.wet():
