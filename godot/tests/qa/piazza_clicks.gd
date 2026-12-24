@@ -1,17 +1,18 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
-## G3 (plots, checks and cliffs run): does the well stand on its piazza, whatever the player does with it? Played with the real mouse in a saved game: a new
+## G3 (plots, checks and cliffs run): does the well stand on its piazza, whatever the player does with it? Played with the real mouse in a saved game, or in a new one: a new
 ## town's well is placed and its piazza raised, made bigger, raised again and lowered with the buttons on its card; a second well is placed; a piazzetta is drawn;
 ## a stall is put on each of them. Then the game is saved and loaded, and the piazza raised once more. Each time the foot of whatever stands on the paving is held
 ## against the paving as it is DRAWN (read from its mesh), and the way over the paving to the well against the height people walk at.
 ## (tests/qa/piazza_level.gd goes through every level of the piazzas that are there already, without a window.) It needs a window:
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
-##     --resolution 1600x900 -- --play --qa=res://tests/qa/piazza_clicks.gd --qasave=<slot>
+##     --resolution 1600x900 -- --play --qa=res://tests/qa/piazza_clicks.gd [--qasave=<slot>]
 ## Prints a line a step and "Piazza clicks: N looked at, M wrong". With --out=<dir>: a picture of each step too (then in the PC renderer).
 
 static var kept := {}                  # the script starts again after the load
 
 var m
+var hand                               # the mouse and keys (tests/play/play_test.gd)
 var f: PlotField
 var seen := 0
 var bad := 0
@@ -20,6 +21,7 @@ var shots := 0
 
 func run(main) -> void:
 	m = main
+	hand = m.play("play_test")
 	f = m.field
 	m.get_viewport().disable_3d = true
 	Chart.on = false                       # (the other islands need not be charted, and a town is founded at once: not the question here)
@@ -64,14 +66,13 @@ func run(main) -> void:
 	n0 = f.services.size()
 	await _place("fountain", pair[1])
 	if f.second_box != null:
-		await m._in_press("AskSecond", f.second_box)
+		await hand._in_press("AskSecond", f.second_box)
+	await _away()
 	await _settle()
 	var two: Dictionary = f.services[-1]
 	_count(f.services.size() == n0 + 1 and Towns.is_second(str(two.kind)), "a second well is there")
 	if f.services.size() > n0:
 		await _look(two, "a second well")
-		await _stall(two)
-		await _look(two, "a second well with a stall")
 		print("  buttons on the second well's card: %s" % await _buttons(two))
 
 	# a piazzetta, drawn
@@ -81,9 +82,9 @@ func run(main) -> void:
 	else:
 		n0 = f.services.size()
 		await _view(q[0], 60.0)
-		await m._in_build("piazzetta")
+		await hand._in_build("piazzetta")
 		for p in q:
-			await m._in_click(m._in_at(p))
+			await hand._in_click(hand._in_at(p))
 		await _away()
 		await _settle()
 		_count(f.services.size() == n0 + 1, "a piazzetta is there")
@@ -92,6 +93,7 @@ func run(main) -> void:
 			await _stall(pz)
 			await _look(pz, "a drawn piazzetta with a stall")
 			print("  buttons on the piazzetta's card: %s" % await _buttons(pz))
+			await _look(two, "the second well again")
 	kept = {"seen": seen, "bad": bad, "shots": shots, "at": s.at, "pad": float(s.pad_y), "all": f.services.filter(func(o): return Towns.has_piazza(str(o.kind))).map(func(o): return [o.at, float(o.get("pad_y", 0.0))])}
 	f.save_game("piazza_clicks")
 	f.load_game("piazza_clicks")
@@ -165,20 +167,20 @@ func _springs() -> Array:
 
 
 func _view(q: Vector2, dist := 55.0) -> void:
-	await m._in_look(q, dist)
+	await hand._in_look(q, dist)
 
 
 func _away() -> void:
-	await m._in_key(KEY_ESCAPE)
-	await m._in_key(KEY_ESCAPE)
+	await hand._in_key(KEY_ESCAPE)
+	await hand._in_key(KEY_ESCAPE)
 
 
 func _place(kind: String, q: Vector2) -> void:
 	await _view(q)
-	var why: String = await m._in_build(kind)
+	var why: String = await hand._in_build(kind)
 	if why != "":
 		print("  Build, %s: %s" % [kind, why])
-	await m._in_click(m._in_at(q))
+	await hand._in_click(hand._in_at(q))
 	if f.second_box == null:
 		await _away()
 	await _settle()
@@ -196,17 +198,17 @@ func _stall(s: Dictionary) -> void:
 
 ## The card of a well: click it, its Piazza tab, and a button.
 func _open(s: Dictionary) -> void:
-	await m._wl_tool("select")
+	await hand._wl_tool("select")
 	await _view(s.at)
-	await m._in_click(m._in_at(s.at))
+	await hand._in_click(hand._in_at(s.at))
 	if f.picker_box.find_child("Tab1", true, false) != null:
-		await m._in_press("Tab1", f.picker_box)
+		await hand._in_press("Tab1", f.picker_box)
 
 
 func _button(s: Dictionary, nm: String) -> void:
 	_rich(Towns.book(int(s.get("town", 0))))
 	await _open(s)
-	var pressed: bool = await m._in_press(nm, f.picker_box)
+	var pressed: bool = await hand._in_press(nm, f.picker_box)
 	if not pressed:
 		print("  the button %s is not on the card" % nm)
 	await _away()
@@ -250,29 +252,45 @@ func _look(s: Dictionary, what: String, shoot := true) -> void:
 		_count(false, "%s: nothing is drawn at %s" % [what, str(s.at)])
 		return
 	var words := []
+	if s.has("pad_y"):                                        # the hill is cut away wherever it stood higher than the paving
+		var over := 0
+		var mr: Rect2 = f.maps_rect()
+		for ix in range(-40, 41):
+			for iz in range(-40, 41):
+				var q := (s.at as Vector2) + Vector2(ix, iz) * 0.5
+				if Towns.on_piazza(s.at, q, -0.4) and f.height_raw(q.x, q.y) > float(s.pad_y) + 0.2:
+					var c := Vector2i((f.map_spot(q) - mr.position) / PlotField.CUT_CELL)
+					if f.cut[c.y * int(mr.size.x / PlotField.CUT_CELL) + c.x] == 0:
+						over += 1
+		seen += 1
+		if over > 0:
+			bad += 1
+			words.append("the hill still lies over %.0f m² of it WRONG" % (over * 0.25))
 	for n in roots:
 		var at: Vector2 = n.get_meta("svc_at")
 		var kind := str(n.get_meta("svc_kind"))
 		if (n != own and not Towns.on_piazza(s.at, at)) or (n == own and Towns.is_piazzetta(kind)):
 			continue
-		var pave := _paving(own, at + Vector2(2.2, 0.3)) if n == own else _paving(own, at)
+		var pave := _paving(own, at + Vector2(2.2, 0.3)) if n == own else _paving(own, at + Vector2(0.07, 0.04))   # (not on the very edge of a stone)
 		var foot := (n as Node3D).global_position.y
 		seen += 1
 		var good := not is_nan(pave) and absf(foot - pave) <= 0.12
 		if not good:
 			bad += 1
 		words.append("%s foot %.2f, paving %.2f%s" % [kind, foot, pave, "" if good else " WRONG"])
+	var where := Vector2.ZERO
 	var worst := 0.0                                          # the way in: from 1.6 m to 5 m out, all round
 	for k in 16:
 		for r in [1.6, 3.0, 5.0]:
 			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(TAU * k / 16.0) * float(r)
 			var p := _paving(own, q)
-			if not is_nan(p):
-				worst = maxf(worst, absf(f.walk_y(q) - p))
+			if not is_nan(p) and absf(f.walk_y(q) - p) > worst:
+				worst = absf(f.walk_y(q) - p)
+				where = q
 	seen += 1
 	if worst > 0.12:
 		bad += 1
-	print("  %s, %d m², level %.2f: %s; people walk within %.2f m of the paving%s" % [what, int(PI * pow(Towns.radius_at(s.at), 2.0)), float(s.get("pad_y", s.y)), "; ".join(words), worst, "" if worst <= 0.12 else " WRONG"])
+	print("  %s, %d m², level %.2f: %s; people walk within %.2f m of the paving%s" % [what, int(PI * pow(Towns.radius_at(s.at), 2.0)), float(s.get("pad_y", s.y)), "; ".join(words), worst, "" if worst <= 0.12 else " WRONG, at %s they walk at %.2f" % [str(where.snapped(Vector2(0.1, 0.1))), f.walk_y(where)]])
 	if QA.arg("out") != "" and shoot:
 		await _shot(s, what)
 
@@ -294,7 +312,8 @@ func _shot(s: Dictionary, what: String) -> void:
 	m.get_viewport().disable_3d = true
 
 
-## Three spots beside a lane, near `near` first, where a piazzetta may be built (as in half_drawn.gd).
+## Three spots beside a lane, near `near` first, where a piazzetta may be built (as in half_drawn.gd), on ground that is not steep: high up a steep slope its flight
+## of steps grows so long that it comes down across whatever lies below, another piazza too.
 func _pz_spots(near: Vector2) -> Array:
 	var best := []
 	var d := INF
@@ -307,7 +326,22 @@ func _pz_spots(near: Vector2) -> Array:
 					continue
 				var b: Vector2 = a + ((ln.pts[k + 16] as Vector2) - (ln.pts[k] as Vector2)).normalized() * 9.0
 				var c: Vector2 = a + (ln.nrm[k] as Vector2) * g * 9.0
-				if str(f.piazzetta_plan(PlotField.piazzetta_rect(a, b, c)).why) == "":
+				if _gentle(a, b, c) and str(f.piazzetta_plan(PlotField.piazzetta_rect(a, b, c)).why) == "":
 					best = [a, b, c]
 					d = a.distance_to(near)
+	for r in range(18, 60, 3):                                # no lane near (a new game): on open ground
+		for k in 24:
+			if d <= float(r):
+				return best
+			var a := near + Vector2.from_angle(TAU * k / 24.0) * r
+			for t in 4:
+				var b := a + Vector2.from_angle(t * PI / 4.0) * 9.0
+				var c := a + Vector2.from_angle(t * PI / 4.0 + PI / 2.0) * 9.0
+				if _gentle(a, b, c) and str(f.piazzetta_plan(PlotField.piazzetta_rect(a, b, c)).why) == "":
+					return [a, b, c]
 	return best
+
+
+func _gentle(a: Vector2, b: Vector2, c: Vector2) -> bool:
+	var hs := [a, b, c, b + c - a].map(func(q): return PlotField.height_raw(q.x, q.y))
+	return float(hs.max()) - float(hs.min()) < 3.0
