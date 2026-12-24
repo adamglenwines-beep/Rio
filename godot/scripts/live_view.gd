@@ -376,14 +376,9 @@ func _way(key: String, p: PackedVector2Array) -> Dictionary:
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
 			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
-		var ys := PackedFloat32Array()
-		for q in f:
-			ys.append(field.walk_y(q))
-		var even := ys.duplicate()
-		for i in range(1, ys.size() - 1):
-			even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
 		var ln := maxf(0.5, cum[cum.size() - 1])
-		_ways[key] = {"path": f, "cum": cum, "ys": even, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)
 		if StoneRun.on("walk") and field.movers != null and not field.movers.walls_now.is_empty():
 			_ways[key]["room"] = field.movers._room(f, 0.32, field.movers.walls_now)
 	return _ways[key]

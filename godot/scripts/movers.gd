@@ -251,6 +251,11 @@ static func where(t: Dictionary, now: float) -> Dictionary:
 		var i0 := maxi(0, i - 3)                               # the slope over a few metres, so nothing jerks at each step
 		var i1 := mini(ys.size() - 1, i + 2)
 		slope = (ys[i1] - ys[i0]) / maxf(0.5, cum[i1] - cum[i0])
+		if not (t.get("treads", []) as Array).is_empty():        # G1: a way with steps in it: up and down tread by tread
+			var far: PackedFloat32Array = t.treads[0]
+			var hs: PackedFloat32Array = t.treads[1]
+			var k := clampi(far.bsearch(s), 1, far.size() - 1)
+			y = lerpf(hs[k - 1], hs[k], clampf((s - far[k - 1]) / maxf(0.0001, far[k] - far[k - 1]), 0.0, 1.0))
 	return {"seen": true, "at": path[i - 1].lerp(path[i], u), "dir": -dir if back else dir, "y": y,
 		"walked": s if not back else 2.0 * float(t.len) - s, "i": i, "u": u, "back": back, "still": not back and s >= float(t.len), "slope": -slope if back else slope}
 

@@ -222,14 +222,8 @@ func _build() -> void:
 	for t in fresh:
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
-			var ys := PackedFloat32Array()
-			for q in (t.path as PackedVector2Array):
-				ys.append(field.walk_y(q))
-			var even := ys.duplicate()                           # a curb or a step is taken over a stride, not in a jump
-			for i in range(1, ys.size() - 1):
-				even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
-			ys_of[key] = even
-		t["ys"] = ys_of[key]
+			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
+		t.merge(ys_of[key])                                       # "ys" and "treads" (G1)
 		var rkey := "%d %s" % [key, t.kind]
 		if not walkers.is_empty() and not room_of.has(rkey):
 			room_of[rkey] = _room(t.path, {"people": 0.32, "mule": 0.55, "cart": 0.8}[t.kind], walls)

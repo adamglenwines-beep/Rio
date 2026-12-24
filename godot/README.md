@@ -1179,6 +1179,94 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.359 · The tests moved out of the game's biggest file (F2)
+Part F, step 2 (F2). **You see nothing new.** This only makes the code easier and safer to work on.
+
+- **The biggest file of the game was half tests.** `scripts/main.gd` had 18,380 lines; the tests and picture-taking in it are now in 14 files of their own in `tests/play/`, by subject. What is
+  left in `main.gd` is 4,830 lines, all of it the game.
+- **Moving only.** A script did the move and a second one compared: all 457 pieces, and the 2,000 lines that read the start flags, are the same word for word.
+- **Every start flag stays as it was.** They are loaded only when the game is started with a flag, so a normal game does not even read them.
+- Where to find and add tests: `tests/README.md`.
+- **Checked:** 92 of 92 rule tests; 12 of 12 stories of the Plots tool; the scripted game, your way and the old way, ends with the same coin, goods, families, levels and houses as before, to
+  the last number; the scripts that click quays and half-drawn things pass. All 198 start flags are being run in the old and the new version side by side in the background; the handoff says
+  how that ended.
+- **Also in here, left over from the steps (G1):** the number behind the treads is in data now (`tread_every` in `data/movers.json`).
+
+## v1.358 · People walk on a piazza's steps, up and down (G1)
+Part G, step 1 (G1), your note on v1.339: people drop at a piazza's steps and walk through the stairs.
+
+- **The cause was what you suspected:** the height people walk at knew lanes, quays, ramps and piazzas, but not the flights of steps between them. So everybody on a flight stood on the
+  ground under it.
+- **Now** people go down and up tread by tread: from a raised piazza to the shore, from a piazza on to a quay, on a quay's own steps, and where a lane is steps. The camera that follows
+  somebody goes with them. Mules and carts use the same heights.
+- **The first step** of a flight now starts right at the paving's edge. It stood up to a metre out from it, with a gap in between.
+- **Measured in your late save:** 13 ways go over the flight by the slipway. The height people walk at and the step that is drawn differ by 0.00 m; before, people were up to 1.0 m
+  under the steps.
+- **Quicker, not slower:** working out the height of one spot takes about half the time it did.
+- **Feet stand on the paving.** They were 5 cm sunk into lanes and piazzas.
+- **To tune it:** `tread_every` in `data/movers.json`: more makes the steps feel more like a ramp.
+- **Falls short:** walkers use their usual walk on steps, so a foot can hover or sink a few centimetres at the edge of a step; a mule tilts as one stiff piece.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g1-piazza-steps.jpg`. New checks: `tests/steps_test.gd` and `tests/qa/steps.gd`.
+
+## v1.357 · Quays straight or curved, and a little out over the water
+Part D step 3 and Part G step 6 (D3, G6): your request to draw quays straight or curved, and a little out into the water.
+
+**How to draw a curved quay**
+1. Build menu, Harbour, Quay.
+2. Click along the water's edge. The line bends smoothly through your clicks. **Enter** or a **right-click** builds it.
+3. The buttons **Curved** and **Straight** above the tool bar, or the key **V**, choose how the next stretch runs. You can mix both in one quay.
+4. For a sharp corner in a curve, just turn sharply: a bend of about 60° or more stays a corner.
+5. **Out over the water:** click at the shore, then out on the water (up to 10 m from the land), along, and back to the shore. The game fills it with stone.
+6. If the game says no lane or piazza touches it yet, draw a lane to its edge. Steps appear if they are needed.
+
+**What follows the curve:** stone, edge blocks, bollards, paving, steps and foam. Small boats nose in all along it. A big boat needs a stretch that is nearly straight. Piers,
+ramps and dockhouses can stand on a curve too. The price per metre has not changed.
+
+- **Also mended:** the panel's button said "0 coin back" where part of the price comes back, and a quay's panel could take away a pier that starts from it.
+- **Quicker:** building a quay in your late save took 7.5 s of work here, now 2 to 3 s. (Times from the cloud, not your PC.)
+- **What still falls short:** steps from a lane that meets the quay at a slant fan out unevenly. The wide ramp and the lane curving round the houses in the target picture are not part of
+  this.
+- **Checked** with real clicks on your late save at Porto Vecchio: a curved quay with boats, a pier and a dockhouse, saved and loaded.
+- Pictures: `docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg` and `d3-quay-beside-target.jpg`. Numbers: `data/quay.json`, blocks `curve` and `out_about`.
+
+## v1.356 · The well goes up and down with its piazza
+Part G, step 3 (G3). You thought the well gets buried when a piazza is raised. **You were right.**
+
+- **What was wrong:** a well kept the height it was placed at. One press of "Raise the piazza" put it 0.5 m down in the paving, three presses 1.5 m, and you could
+  no longer see it. Lowering left it in the air. A shrine on the piazza did the same. Stalls were right.
+- **Also wrong:** a new well on a slope stood off its own paving from the start, by 0.7 to 1.4 m in three spots I tried.
+- Only the look was wrong. The walk to water was right at every level.
+- **Now** the well always stands on its piazza, and whatever stands on the paving goes up and down with it.
+- **Checked** in your late save: every level from the lowest to the highest in both towns, a save and a load, and three new wells on slopes. Before, 26 of 135 looks were
+  wrong; now none. The check is `tests/qa/piazza_level.gd`; the rule has its own lines in `tests/levelling_test.gd`.
+- Picture, before and after three presses: `docs/progress/plots-checks-cliffs/g3-well-on-raised-piazza.jpg`. Number: `data/levelling.json` `stands_within`.
+
+## v1.355 · No pot plants on piazzas
+Part G, step 2 (G2), your note on v1.339: pot plants on the piazza are clutter.
+
+- **Gone:** the pots round the piazza's edge, on its steps and round its well. In your late save that is 25 pots.
+- **Left alone:** pots against house walls, on sills and balconies, and at shop fronts. They still take the colour of the town's clay.
+- The three rules are out of `scripts/dressing.gd` and `data/dressing.json`, not switched off. Only the clay colour is left there.
+- **The button "Pots by rule" is gone from Test tools**, as it had nothing left to do.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g2-no-pots.jpg`.
+
+## v1.354 · The scripted game plays your way
+Part C, step 1 (C1). The scripted game now plays the way you play, and it found two faults, both mended.
+
+- **Mended: pausing no longer starts the wait for the next family again.** Every pause set it back to nothing. Whoever paused every few minutes, to draw plots,
+  got hardly any families.
+- **Mended: a shape that carries on a row from its last house follows the lane round a bend.** Before, its edge went straight across, and where the lane bent away
+  the game said "No houses fit here".
+- **Mended: the "Freeze log" button in Test tools shows on or off again.** It did switch, but its words never changed.
+- **`tools/run/fresh_start.sh` plays a whole game of about 100 days your way**: every plot is drawn with the Plots tool, ticked, and approved with the hammer,
+  with real clicks and keys. Two runs give the same coin, goods, families and levels to the last number. It takes 4 to 7 minutes.
+- **It fails when your way is broken.** Tried on purpose: a hammer, a tick, a button, a click or a planner that does nothing, and an approved house that moves. Each
+  time it stops and says at which step and why.
+- In that game: 14 shapes with 63 clicks, 59 houses, and every goal of the plan reached in 104 days.
+- The old way is kept for now and then: `tools/run/fresh_start.sh --old`. From v1.351 it no longer sold salted fish to the trading ship in time, because stone and
+  tiles filled the ship. The script now stops selling those two at the end of the game.
+- `--drawtest` starts the stories (now 12). The old draw test, about 1,100 lines, is gone from `main.gd`.
+
 ## v1.353 · One walking map
 First step of Part F (F1). Nothing looks different; walks are no longer worked out from old facts.
 
