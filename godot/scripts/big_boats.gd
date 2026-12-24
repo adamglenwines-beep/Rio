@@ -1,0 +1,173 @@
+class_name BigBoats
+extends RefCounted
+## T1: draws the new tartana and leudo. make() gives the boat for PropKit.add, in place of kit/props/boats/tartana.glb and leudo.glb: two parts,
+## the hull with everything that stands on it (kit/props/bigboats/<boat>.res, made by tools/bake_big_boats.gd) and the rig (scripts/big_rig.gd:
+## yard, sails and ropes in one mesh that the graphics card moves). Numbers: data/big_boats.json. Drawing only: berths, room, depth, hours and
+## prices still read the old models' sizes (kit_boats.json, BoatSizes, boatyard.json), so nothing in the rules changes by a digit.
+## Off (Test tools "New big boats", --oldbigboats): the boats of v1.372.
+
+const KINDS := ["tartana", "leudo"]
+
+static var cfg := {}
+static var _paint := {}                # boat -> the hull's material, shared by all boats of the kind (their colours are instance uniforms)
+static var _rig := {}                  # boat -> {"mesh", "mat"}
+static var _hull := {}                 # boat -> what its .res holds: "hull" (the mesh), "skin" (the planking that keeps the sea out)
+static var _logs := {}                 # boat -> the rollers it lies on when hauled out
+static var _clock := 0.0
+
+
+static func on() -> bool:
+	return StoneRun.on("big_boats")
+
+
+## Is this the model of a boat that has a new one, and is the switch on?
+static func has(id: String) -> bool:
+	return id in KINDS and on() and ResourceLoader.exists("res://kit/props/bigboats/%s.res" % id)
+
+
+static func numbers() -> Dictionary:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/big_boats.json"))
+	return cfg
+
+
+static func ready(id: String) -> void:
+	if _rig.has(id):
+		return
+	numbers()
+	var L: Dictionary = cfg.look
+	var m := BigRig.make(cfg[id])
+	var mat := BigRig.paint(cfg[id], L)
+	m.surface_set_material(0, mat)
+	_rig[id] = {"mesh": m, "mat": mat}
+	var made: Resource = load("res://kit/props/bigboats/%s.res" % id)
+	_hull[id] = {"hull": made.get_meta("hull"), "skin": made.get_meta("skin")}
+	var p := ShaderMaterial.new()
+	p.shader = load("res://shaders/big_hull.gdshader")
+	for e in [["colour", "c"], ["bumps", "n"], ["paint_map", "m"]]:
+		p.set_shader_parameter(e[0], load("res://kit/props/bigboats/%s_%s.webp" % [id, e[1]]))
+	p.set_shader_parameter("wood", float(L.wood))
+	p.set_shader_parameter("paint", float(L.paint))
+	p.set_shader_parameter("axis_foot", BigRig.v3(cfg[id].rig.rudder_axis[0]))
+	p.set_shader_parameter("axis_head", BigRig.v3(cfg[id].rig.rudder_axis[1]))
+	_paint[id] = p
+	var hull: ArrayMesh = _hull[id].hull
+	for i in hull.get_surface_count():
+		hull.surface_set_material(i, p)
+	hull.set_meta("hull_skin", _hull[id].skin)                # what keeps the sea out (Sea.hull_shape)
+	var far := Vector2.ZERO                                    # half the length and half the beam it rides the waves by, as main.gd _hull_half has them: the planking, not mast, yard or bowsprit
+	for q: Vector3 in _hull[id].skin:
+		far = far.max(Vector2(absf(q.z), absf(q.x)))
+	_hull[id]["half"] = Vector2(clampf(far.x * 0.8, 1.5, 14.0), clampf(far.y * 0.9, 0.6, 5.0))
+
+
+## Four round logs across the keel, one mesh.
+static func _rollers(id: String) -> ArrayMesh:
+	if not _logs.has(id):
+		var B: Dictionary = cfg[id].beached
+		var long := float(cfg[id].rig.hull_length)
+		var st := SurfaceTool.new()
+		var log := CylinderMesh.new()
+		log.top_radius = float(B.roller)
+		log.bottom_radius = float(B.roller) * 0.94
+		log.height = float(cfg[id].rig.beam) * 0.95
+		log.radial_segments = 9
+		log.rings = 0
+		for k in 4:
+			st.append_from(log, 0, Transform3D(Basis(Vector3.UP, [0.05, -0.04, 0.02, -0.06][k]) * Basis(Vector3.BACK, PI / 2), Vector3([0.1, -0.15, 0.05, 0.12][k], float(B.roller) - 0.02, long * (-0.29 + 0.195 * k))))
+		var m := st.commit()
+		var wood := StandardMaterial3D.new()
+		wood.albedo_color = Color(cfg.look.yard[0], cfg.look.yard[1], cfg.look.yard[2]).darkened(0.25)
+		wood.roughness = 0.95
+		m.surface_set_material(0, wood)
+		_logs[id] = m
+	return _logs[id]
+
+
+static func _part(to: Node, name: String, mesh: Mesh, sooner: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = mesh
+	mi.lod_bias = sooner
+	to.add_child(mi)
+	return mi
+
+
+## The boat, for PropKit.add. variant: "Afloat" = the sail rolled up, "Sailing" = set and full, "Beached" = rolled up, heeled over on rollers.
+static func make(id: String, variant: String, colours: Dictionary) -> Node3D:
+	ready(id)
+	var L: Dictionary = cfg.look
+	var root := Node3D.new()
+	root.set_meta("hull_key", "big_" + id)
+	root.set_meta("big_boat", id)
+	root.set_meta("hull_half", _hull[id].half)
+	var body := Node3D.new()
+	body.name = "Boat"
+	root.add_child(body)
+	var hull := _part(body, "Hull", _hull[id].hull, float(L.lighter.hull))
+	var own: Dictionary = cfg[id].colours
+	for e in [["hull", "HullPaint"], ["trim", "HullTrim"]]:
+		var c: Color = colours.get(e[1], Color(own[e[0]][0], own[e[0]][1], own[e[0]][2]))
+		var lin := c.srgb_to_linear()
+		hull.set_instance_shader_parameter(e[0], Vector3(lin.r, lin.g, lin.b))
+	var rig := _part(body, "Rig", _rig[id].mesh, float(L.lighter.rig))
+	rig.set_meta("not_hull", true)
+	stand(root, "sea" if variant == "Sailing" else "berth")
+	if variant == "Beached":                                 # hauled out: heeled a little, on rollers
+		var B: Dictionary = cfg[id].beached
+		body.transform = Transform3D(Basis(Vector3.BACK, deg_to_rad(float(B.tip))), Vector3(0, float(B.lift), 0))
+		var rollers := _part(root, "Rollers", _rollers(id), 1.0)
+		rollers.set_meta("not_hull", true)
+	return root
+
+
+## Which model a boat drawn by PropKit.add is ("tartana", "leudo", "gozzo"), old or new.
+static func kind_of(boat: Node3D) -> String:
+	if boat.has_meta("big_boat"):
+		return str(boat.get_meta("big_boat"))
+	return boat.scene_file_path.get_file().get_basename() if boat.scene_file_path != "" else "gozzo"
+
+
+static func is_new(boat: Node3D) -> bool:
+	return boat.has_meta("big_boat")
+
+
+## Where a mooring rope is made fast on this boat (its own frame): the bitt at the bow or the stern, on the side (x) it leads to.
+static func bitt(boat: Node3D, bow: bool, x: float) -> Vector3:
+	var b: Dictionary = numbers()[boat.get_meta("big_boat")].rig.bitts
+	var p := BigRig.v3(b.bow if bow else b.stern)
+	return Vector3(-absf(p.x) if x < 0.0 else absf(p.x), p.y, p.z)
+
+
+## The rig of a boat made here, or null (an old one).
+static func rig_of(boat: Node3D) -> MeshInstance3D:
+	return boat.get_node_or_null("Boat/Rig") if boat.has_meta("big_boat") else null
+
+
+## Put a boat's sail as one of the states in big_boats.json ("berth" or "sea"), at once. T2 goes from one to the other in its own time.
+static func stand(boat: Node3D, state: String) -> void:
+	if not boat.has_meta("big_boat") or str(boat.get_meta("sail_state", "")) == state:
+		return
+	boat.set_meta("sail_state", state)
+	set_sail(boat, numbers().states[state])
+
+
+## The sail's numbers, as in big_boats.json `states`: open, side, full, flutter, yard, sheet, jib.
+static func set_sail(boat: Node3D, w: Dictionary) -> void:
+	var rig := rig_of(boat)
+	if rig == null:
+		return
+	rig.set_instance_shader_parameter("sail", Vector4(w.open, w.side, w.full, w.flutter))
+	rig.set_instance_shader_parameter("trim", Vector4(w.yard, w.sheet, w.jib, float(w.get("own", 0.0))))
+
+
+## T2: the seconds the sails flutter by; stands still while the game is paused.
+static func tick(seconds: float) -> void:
+	_clock += seconds
+	for id in _rig:
+		(_rig[id].mat as ShaderMaterial).set_shader_parameter("clock", _clock)
+
+
+## Which way the wind blows, as a direction on the ground (x, z): the way the biggest wave runs (data/water.json, rolling, the preset in use).
+static func wind(sea: Sea) -> Vector2:
+	return sea.waves[0][0] if sea != null and not sea.waves.is_empty() else Vector2(0, -1)

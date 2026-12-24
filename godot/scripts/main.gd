@@ -2777,6 +2777,8 @@ func _stone_switched(what: String) -> void:
 		field._moored_sig = ""
 		field.services_changed()
 		field.refresh()
+	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
+		field.redraw_big_boats()
 	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
@@ -4748,6 +4750,8 @@ var _pal_n := 0
 ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
 ## a gozzo's 2.6 x 0.9 m.
 func _hull_half(boat: Node3D) -> Vector2:
+	if boat.has_meta("hull_half"):                             # T1: measured on the planking alone (big_boats.gd)
+		return boat.get_meta("hull_half")
 	var box := AABB()
 	var any := false
 	var todo: Array = [boat]

@@ -673,9 +673,13 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 					up = float(Quay.cfg.berths.rope_up)
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
+			if BigBoats.is_new(boat):                              # T1: from one of its own bitts, on the side it is tied to
+				a = BigBoats.bitt(boat, a.z > 0.0, (inv * Vector3(q.x, 0.0, q.y)).x)
 			_rope(st, a * k, inv, Vector3(q.x, y + up, q.y), k)
 	else:
 		var a := Vector3(0, 0.9 if sp.kind == "gozzo" else 1.6, size_of(sp.kind).x * 0.46)
+		if BigBoats.is_new(boat):
+			a = BigBoats.bitt(boat, true, 0.0)
 		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"

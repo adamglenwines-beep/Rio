@@ -80,8 +80,9 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 		return null
 	if not _scenes.has(id):
 		_scenes[id] = load("res://" + pieces[id].file)
-	var newer := id == "gozzo" and GozzoNew.on()             # H1: the new gozzo in place of the old model
-	var inst: Node3D = GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate()
+	var big := BigBoats.has(id)                               # T1: the new tartana or leudo in place of the old model
+	var newer := big or (id == "gozzo" and GozzoNew.on())    # H1: the new gozzo
+	var inst: Node3D = BigBoats.make(id, variant, colours) if big else (GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate())
 	var vs := variants(id)
 	if vs.size() > 0 and not newer:
 		if variant == "" or not (variant in vs):
@@ -94,7 +95,7 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	_paint(inst, colours)
 	inst.position = at
 	inst.rotation_degrees.y = yaw_deg
-	inst.scale = Vector3.ONE * scale * BoatSizes.scale(id)   # B1: a shrunk boat model (boats.json sizes) is shrunk wherever it is drawn
+	inst.scale = Vector3.ONE * scale * (1.0 if big else BoatSizes.scale(id))   # (the new ones are made at their true size) B1: a shrunk boat model (boats.json sizes) is shrunk wherever it is drawn
 	inst.name = id
 	parent.add_child(inst, true)
 	return inst

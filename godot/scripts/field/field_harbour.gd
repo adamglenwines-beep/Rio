@@ -282,6 +282,7 @@ func _sail_outposts() -> void:
 		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		_show_cargo(node, model, oload)
+		BigBoats.stand(node, "berth" if str(w.state) in ["home", "camp"] else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2287,6 +2288,7 @@ func _sail_trade_ships() -> void:
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
 			sload[g] = 10
 		_show_cargo(node, "leudo", sload)
+		BigBoats.stand(node, "berth" if str(w.state) == "docked" else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2297,6 +2299,18 @@ func _sail_trade_ships() -> void:
 			if is_instance_valid(_trade_ships[tid]):
 				_trade_ships[tid].queue_free()
 			_trade_ships.erase(tid)
+
+
+## T1 (Test tools "New big boats"): every tartana and leudo is drawn again, wherever it is.
+func redraw_big_boats() -> void:
+	for d: Dictionary in [_route_boats, _outpost_boats, _voyage_boats, _trade_ships]:
+		for k in d.keys():
+			if is_instance_valid(d[k]):
+				(d[k] as Node).queue_free()
+		d.clear()
+	_moored_sig = ""
+	_boats_sig = ""
+	_draw_boats()
 
 
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
