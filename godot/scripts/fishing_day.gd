@@ -76,7 +76,8 @@ func _of(b: Node3D) -> Dictionary:
 	var D := {}
 	if b.has_meta("night"):
 		var N := _night(b)
-		D = FishTrips.night(N.x, minf(N.y, day_s() + float(_lands.get(hid, INF))), metres, slides)
+		var lands := float(_lands.get(hid, INF))
+		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides)   # home when its fish lands, a little after dawn
 	else:
 		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides)
 	if not D.is_empty():
@@ -104,7 +105,7 @@ func _now(D: Dictionary) -> float:
 	return t + day_s() if t + day_s() <= float(D.home) + 1.0 else t
 
 
-## When an anchovy boat leaves and is home, in seconds: the hours of trades.json night_boats as before H1 (Trades.night_phase), each a
+## When an anchovy boat leaves and (if its fish has no landing) is home, in seconds: the hours of trades.json night_boats as before H1 (Trades.night_phase), each a
 ## little after the one before it.
 func _night(b: Node3D) -> Vector2:
 	var N: Dictionary = Trades.cfg.night_boats

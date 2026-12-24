@@ -65,7 +65,7 @@ static func day(lands: float, metres: float, who: int, nth := 0, slides := false
 		"gather": float(T.gather) / row}
 
 
-## A boat with hours of its own (the anchovy boats): out at `leave`, home at `home`, the way at the same pace; it fishes for what is left.
+## A boat that leaves at an hour of its own (the anchovy boats): out at `leave`, home at `home`, the way at the same pace; it fishes for what is left.
 static func night(leave: float, home: float, metres: float, slides := false) -> Dictionary:
 	var T := cfg()
 	var slide := float(T.slide) if slides else 0.0
@@ -113,6 +113,6 @@ static func cut(way: PackedVector2Array, share: float) -> PackedVector2Array:
 ## Is somebody who walks from `a` to `b` ashore while the boat is out? Hours past midnight and yesterday's count too.
 static func out_then(leave: float, home: float, a: float, b: float, day_s: float) -> bool:
 	for k in [-1.0, 0.0, 1.0]:
-		if a < home + k * day_s - 0.01 and b > leave + k * day_s + 0.01:
+		if a < home + k * day_s - 0.01 and b > leave + k * day_s - 2.0:   # (two seconds to climb in)
 			return true
 	return false

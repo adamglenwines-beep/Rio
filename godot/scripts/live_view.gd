@@ -205,7 +205,7 @@ func _process(_delta: float) -> void:
 			var TR: Dictionary = LiveFish.towns[tid]
 			for r in TR.get("returns", []):
 				var wr := where_load(r, TR, hour)
-				if not wr.is_empty() and float(r.left) <= hour:
+				if not wr.is_empty() and float(r.left) <= hour and float(r.arrive) > hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
 					items.append({"trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
