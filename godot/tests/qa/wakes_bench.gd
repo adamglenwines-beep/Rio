@@ -78,7 +78,7 @@ func _go() -> void:
 	var rect := Vector4(-256, -400, 1.0 / n, 1.0 / n)
 	mat.set_shader_parameter("shore_tex", ImageTexture.create_from_image(shore))
 	mat.set_shader_parameter("depth_tex", ImageTexture.create_from_image(deep))
-	mat.set_shader_parameter("soft_depth_tex", ImageTexture.create_from_image(deep))
+	mat.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(deep, float(mm.wcfg.get("sea3", {}).get("_spread", 14.0))))
 	mat.set_shader_parameter("shore_rect", rect)
 	mat.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 	mat.set_shader_parameter("sea3_sun", Vector3(0.4, 0.38, 0.34) if light == "noon" else (Vector3(0.8, 0.4, 0.2) if light == "dusk" else Vector3.ZERO))
