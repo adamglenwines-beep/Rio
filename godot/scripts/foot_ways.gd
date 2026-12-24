@@ -443,6 +443,7 @@ func lanes(others: Array) -> Array:
 			ys.push_front(deck)
 		decks.append({"pts": pts, "ys": ys, "closed": false, "cart": true, "apart": true, "pier": true})
 	var known := {}
+	var steps := f.walk_steps                                   # (stand_height says there whether the last spot it was asked about is on steps)
 	for i in _lines.size():
 		if ends[i].is_empty() and not _from_quay(_lines[i]):       # (a pier from a quay: the quay's own way there, QuayTool)
 			var w := _foot(_lines[i], others, deck)
@@ -452,6 +453,7 @@ func lanes(others: Array) -> Array:
 				_gaps.append(PackedVector2Array(w.pts))
 		elif ends[i].is_empty():
 			_lanes.append({"pts": [_lines[i].at, (_lines[i].at as Vector2) - (_lines[i].dir as Vector2) * 1.0], "ys": [deck, deck], "closed": false, "cart": true, "pier": true})
+	f.walk_steps = steps
 	_kept = known
 	_lanes.append_array(decks)
 	return _lanes
@@ -673,7 +675,7 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 	return sp.land
 
 
-## The place on the beach for a boat at `at`: nearest to the boat and to where they go; `home` if there is no such place near.
+## The place on the beach for a boat at `at`: near where they go, and not too far to row; `home` if there is no such place near.
 func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
 	var A: Dictionary = cfg.ashore
 	var step := float(A.every)
@@ -689,7 +691,7 @@ func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
 				continue
 			var g := Vector2(PlotField.valley_height(p.x + 2.0, p.y) - PlotField.valley_height(p.x - 2.0, p.y), PlotField.valley_height(p.x, p.y + 2.0) - PlotField.valley_height(p.x, p.y - 2.0)) / 4.0
 			if g.length() <= float(A.steep):
-				found.append([p.distance_to(at) + p.distance_to(drop), p])
+				found.append([p.distance_to(at) * float(A.row) + p.distance_to(drop), p])
 	found.sort_custom(func(x, y): return x[0] < y[0])
 	var tried := 0
 	for e in found:
