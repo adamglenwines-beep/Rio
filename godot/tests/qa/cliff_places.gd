@@ -160,6 +160,12 @@ func _build(m) -> void:
 		if not on.is_empty():
 			lane.append(on[0])
 		done["lane"] = [near.call(brow, lane[1], 5.0), lane[1], lane]
+	for a in OS.get_cmdline_user_args():                      # --view=name,x,y,z,yaw,pitch,dist : a place in the town as it is, first
+		if a.begins_with("--view=") and QA.arg("out") != "":
+			var b: PackedStringArray = a.trim_prefix("--view=").split(",")
+			QA.prep(m, 11.5)
+			QA.look(m, Vector3(float(b[1]), float(b[2]), float(b[3])), float(b[4]), float(b[5]), float(b[6]))
+			await QA.snap(m, "%s/%s.jpg" % [QA.arg("out"), b[0]], 6)
 	for w in 2:
 		if QA.arg("out") != "":
 			for k in done:

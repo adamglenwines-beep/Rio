@@ -106,7 +106,7 @@
   },
   "brow": {
    "about": "Bushes along the top edge, hanging over it. each = how many at a spot (fewest, most); size = across (metres); spread = metres between them; sink = share of the size that is in the ground; lean = how much they lean out the way the face looks (0 upright, 1 square to the face).",
-   "each": [1, 2], "size": [1.8, 4.6], "spread": 1.1, "sink": 0.08, "lean": 0.15
+   "each": [1, 1], "size": [1.8, 4.6], "spread": 1.1, "sink": 0.08, "lean": 0.15
   },
   "ledge": {
    "about": "Bushes on ledges and in clefts: the same.",

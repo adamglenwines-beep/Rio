@@ -10,8 +10,8 @@ float cliff_gone(vec3 p) {
 	vec3 spot = isle_spot(p.xz);
 	float worn = 0.0;
 	float cut = 0.0;
-	for (int i = 0; i < 5; i++) {
-		vec2 q = spot.xy + (i == 0 ? vec2(0.0) : vec2(i < 3 ? clear : -clear, (i & 1) == 0 ? clear : -clear));
+	for (int i = 0; i < 4; i++) {
+		vec2 q = spot.xy + vec2(i < 2 ? clear : -clear, (i & 1) == 0 ? clear : -clear);
 		worn = max(worn, textureLod(wear_tex, (q - wear_rect.xy) * wear_rect.zw, 0.0).r);
 		cut = max(cut, textureLod(cut_tex, (q - cut_rect.xy) * cut_rect.zw, 0.0).r);
 	}

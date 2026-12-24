@@ -13,11 +13,11 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D face_n : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D face_m : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D smooth_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;       // alpha: its thin dark cracks by themselves
-uniform sampler2D smooth_n : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D smooth_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D beds_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D beds_n : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D beds_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D broken_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D broken_n : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D broken_n : repeat_enable, filter_linear_mipmap;
 uniform vec3 scan_m = vec3(20.0, 12.7, 8.1);   // metres each of the three covers
 uniform vec2 at = vec2(0.0);                   // where the island lies
 uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
