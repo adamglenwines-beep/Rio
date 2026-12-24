@@ -20,6 +20,7 @@ func run(m_) -> void:
 	f = m.field
 	for i in 10:
 		await m.get_tree().process_frame
+	m.get_viewport().disable_3d = true                          # (in a window: what the graphics card is given is read back, the picture itself is not needed)
 	Growth.speed = QA.arg("qaspeed", "slow")
 	if QA.has("qamid"):                                         # a save made at so many seconds after dawn by --qasaveat, loaded: where the boats are now
 		_where("after loading")
