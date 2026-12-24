@@ -18,7 +18,7 @@ const KEPT := {
 		"households _asked", "plots _smoothed", "plot_field _heights"],
 	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
-		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_roll", "Sea: _n_polish",
+		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags", "trades soft_on"],

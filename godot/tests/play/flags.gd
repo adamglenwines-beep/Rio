@@ -761,7 +761,7 @@ func run() -> void:
 					DirAccess.make_dir_recursive_absolute(tdir)
 					game.get_viewport().get_texture().get_image().save_png(tdir + "/%s.png" % str(v[0]))
 			game.get_tree().quit()
-		if arg.begins_with("--hullshow") and game.field and game.valley_sea:   # v1.167: one of each boat on the water, close up (before/after: --nohulls)
+		if arg.begins_with("--hullshow") and game.field and game.valley_sea:   # v1.167: one of each boat on the water, close up
 			var out_dir := arg.trim_prefix("--hullshow").trim_prefix("=")
 			var w0: Vector2 = Towns.book(0).at
 			var spots := []                                    # water a few metres deep near the town, then open water further out
