@@ -1466,7 +1466,7 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 ## from what the day's sum made (Gather has the rules).
 func gatherers(tid: int) -> Array:
 	var out := []
-	if not Gather.on() or land != "island":
+	if land != "island":
 		return out
 	var work: Dictionary = trade_by.get(tid, {})
 	var res := Island.resources()

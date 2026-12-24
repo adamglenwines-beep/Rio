@@ -928,17 +928,6 @@
   "need": "clothing"
  },
  "press_on": true,
- "olive_trees": {
-  "about": "S2: PLACEHOLDER olive trees on the olive terraces: the lemon trees' sticks and blobs (islands/*.json placeholder_lemon_trees) with these changes.",
-  "blob_colour": [
-   0.5,
-   0.56,
-   0.46
-  ],
-  "blob_scale": 1.5,
-  "trunk_scale": 1.2,
-  "spacing_scale": 1.35
- },
  "keeping": {
   "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
   "most_units": 200
