@@ -607,7 +607,13 @@ func _hh_lanes() -> Array:
 			for q in quays().standing():
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
+		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 	return lanes
+
+
+## What opens a lane's edge: the stone ways of ramps and quays, and (G5) the slopes of breakwalls.
+func _lanes_open() -> int:
+	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", []))])
 
 
 ## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
@@ -2818,6 +2824,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
+		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
 
 
@@ -3061,7 +3069,11 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
 						joined[e] = true
 		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
-		var key := hash([line, joined, others, StoneWall.style])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var way := {}                                             # G5: its slope down to the land
+		for e in breakwalls().all():
+			if e[0] == s:
+				way = e[1]
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -3070,11 +3082,10 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 			var laid := Node3D.new()
 			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
-			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
-				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+			var side := float(way.side) if not way.is_empty() else wall_side(line)
 			BreakwallStone.ready()
 			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
-				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}))
+				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}), way, func(p: Vector2) -> bool: return not quays().at(p, 0.5).is_empty() or plots.lane_at(p) != 0)
 		root.add_child((walls_laid[key][0] as Node3D).duplicate())
 		return
 	var mat := StandardMaterial3D.new()
@@ -3717,6 +3728,20 @@ func quays() -> QuayTool:
 	return _quays
 
 
+## G5: the ways on to the breakwalls that stand (scripts/breakwall_way.gd).
+var _breakwalls: BreakwallWay = null
+func breakwalls() -> BreakwallWay:
+	if _breakwalls == null:
+		_breakwalls = BreakwallWay.new(self)
+	return _breakwalls
+
+
+## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
+func wall_side(pts: PackedVector2Array) -> float:
+	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+
+
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
 func quays_changed() -> void:
 	sync_pads()
@@ -3728,6 +3753,14 @@ func moorings() -> Mooring:
 	if _moorings == null:
 		_moorings = Mooring.new(self)
 	return _moorings
+
+
+## H1: when each fishing boat is out, and who is in it (scripts/fishing_day.gd).
+var _fishing: FishingDay
+func fishing_day() -> FishingDay:
+	if _fishing == null:
+		_fishing = FishingDay.new(self)
+	return _fishing
 
 
 ## E3: how the boats keep out of each other's way (scripts/boat_ways.gd).
@@ -3784,6 +3817,7 @@ func _draw_boats_moored() -> void:
 						break
 				continue
 			_fishing_boat(key, sp, hid, big, night, hull, pick)
+	fishing_day().carry_on()                                   # H1: those at sea stay where they are
 
 
 ## One fishing boat at the place the harbour master gave it. hid: whose it is; big: a tartana; night: it fishes by lamplight; hull: its
@@ -6447,9 +6481,6 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
-var _sailed_at := -1.0                      # H1: the game's clock when the boats last moved
-
-
 ## H2: is there open, deep water here for a round net?
 static func net_room(p: Vector2) -> bool:
 	return height(p.x, p.y) < -float(NetThrow.cfg.boat.deep) and not SeaRocks.covers(p, 0.4)
@@ -6473,7 +6504,10 @@ func fish_hours() -> Dictionary:
 
 ## M1: the same for one boat: neighbours do not leave or come home in the same minute.
 ## `ways` = false: before boat_ways.gd has had its say.
+## H1: with the new gozzo each boat has hours of its own (fishing_day.gd), with "way" and "spot" beside them; {} = it does not sail today.
 func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
+	if FishingDay.on():
+		return fishing_day().hours(boat, S0, boat_ways().late(BoatWays.key_of(boat), "out", 0.0) if ways else 0.0, boat_ways().late(BoatWays.key_of(boat), "back", 0.0) if ways else 0.0)
 	var e := boat_turn(boat)
 	var key := BoatWays.key_of(boat)
 	var S := S0.duplicate()
@@ -6485,6 +6519,9 @@ func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
 func boat_turn(boat: Node3D) -> float:
 	var L: Dictionary = HarbourMaster.cfg.sailing
 	return float(L.gozzo_late) * (int(boat.get_meta("turn", 0)) % int(L.gozzo_turns))
+
+
+var _sailed_at := -1.0                      # H1: the game's clock when the boats last moved
 
 
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
@@ -6500,37 +6537,45 @@ func _sail_boats() -> void:
 	if not NetShow.open.is_valid():                           # H2: where a round net can be thrown
 		NetThrow.ready()
 		NetShow.open = PlotField.net_room
+	var own := FishingDay.on()                                 # H1: each boat its own hours, home when its fish lands
+	fishing_day().look()
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
 		S = boat_hours(boat, S0)
+		if S.is_empty():                                        # (no time for a trip today)
+			S = S0.duplicate()
+			S.merge({"out_from": 2.0, "out_to": 2.0, "back_from": 2.0, "back_to": 2.0}, true)
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
 		if boat.has_meta("night"):                              # F4: out from dusk to dawn, the lamp lit
-			ph = Trades.night_phase(phase, S)
+			ph = Trades.night_phase(phase, S) if not own else phase
 			var lit := Trades.lampara_lit(phase)
 			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
 				var n := boat.get_node_or_null(nm)
 				if n != null:
 					n.visible = lit
+		if own and phase + 1.0 < float(S.back_to) + 0.01:       # H1: a trip that began last evening
+			ph = phase + 1.0
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
-			var rp := BoatRoutes.ramp(phase, S)
+			var rp := BoatRoutes.ramp(ph if own else phase, S)
 			if float(rp.u) < 1.0 and not (boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()):
 				_pose_ramp_boat(boat, float(rp.u))
 				if boat.has_meta("crew"):
-					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
+					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 or own else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
 				continue
 			if float(boat.get_meta("ramp_u", 0.0)) < 1.0:
 				boat.set_meta("ramp_u", 1.0)
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var course: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+		var spot: Vector2 = S.get("spot", boat.get_meta("spot"))
+		var course: PackedVector2Array = S.get("way", boat.get_meta("way", PackedVector2Array()))
 		if course.size() < 2:
-			course = PackedVector2Array([boat.get_meta("home"), boat.get_meta("spot")])
+			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, course, float(boat.get_meta("first", 0.0)))
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
@@ -6539,9 +6584,11 @@ func _sail_boats() -> void:
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
-			t.origin += t.basis.z * crew.sail(str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.back_from), real))
+			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
+			var leaves := float(S.back_from) - (float(S.turn) if S.has("gather") else 0.0)
+			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, leaves, real))
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
-				t = crew.net.place(t, str(w.state), real)
+				t = crew.net.place(t, st, real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
@@ -8284,6 +8331,18 @@ func wall_start(at: Vector2):
 			for e in [s.pts[0], s.pts[-1]]:
 				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
 					return e
+	for q in quays().standing():                              # G5: on the edge of a quay, towards the water
+		if (q.at as Vector2).distance_to(at) > float(q.far) + 4.0:
+			continue
+		var from := float(Breakwall.cfg.join_m) if Quay.away(q.poly, at) > 0.0 else INF   # (a click anywhere on its paving means the edge in front)
+		var spot = null
+		for L in Quay.runs(q.poly, q.pts, 0.0, q.get("turns")):
+			var e := Quay.nearest(L, at)
+			if e[0] <= from:
+				from = e[0]
+				spot = Quay.spot(L, e[1])[0]
+		if spot != null:
+			return spot
 	var shore := height(at.x, at.y) > -0.6
 	for k in 8:
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
@@ -8302,6 +8361,15 @@ func wall_check(pts: Array) -> String:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
 		else:
 			others.append(service_shape(o, 0.5))
+	var gone := 0.0
+	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
+		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var m := 0.0
+		while m < far:
+			if gone + m > 1.2 and not quays().at((pts[i] as Vector2).move_toward(pts[i + 1], m)).is_empty():
+				return str(Breakwall.cfg.words.crosses)
+			m += 0.5
+		gone += far
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
@@ -8433,6 +8501,9 @@ func wall_finish() -> bool:
 	wall_pts = []
 	wall_tint = []
 	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
+	for e in breakwalls().all():                              # G5: who can get on to it
+		if e[0] == placed:
+			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
 	if Households.on:
@@ -8518,6 +8589,20 @@ func _wall_preview(mb: MeshBuilder) -> void:
 				var b: Vector2 = sh[(e + 1) % 4]
 				var nn := (b - a).orthogonal().normalized() * 0.15
 				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if pts.size() > 1:                                        # G5: the slope to its land end, or why there is none
+		var way := breakwalls().look(PackedVector2Array(pts))
+		var line: PackedVector2Array = way.get("line", PackedVector2Array())
+		if not line.is_empty() and float(way.from) > 0.3:
+			for sh in Breakwall.shapes([line[0], line[1]], -0.6):
+				for e in [0, 2, 3]:
+					var a: Vector2 = sh[e]
+					var b: Vector2 = sh[(e + 1) % 4]
+					var nn := (b - a).orthogonal().normalized() * 0.12
+					var ya := BreakwallWay.height_at(way, BreakwallWay.along(line, a)[0]) + 0.15
+					var yb := BreakwallWay.height_at(way, BreakwallWay.along(line, b)[0]) + 0.15
+					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
+		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
+			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
 	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
@@ -9305,7 +9390,7 @@ func pot_slots(at: Vector2) -> Dictionary:
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	if StoneRun.on("stone") and StoneWall.on and hill and hash(ramp_joins()) != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+	if StoneRun.on("stone") and StoneWall.on and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
 		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
@@ -9782,9 +9867,15 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 
 ## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
 ## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
 func walk_y(p: Vector2) -> float:
+	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
 	walk_steps = false
 	if not hill:
 		return 0.0
@@ -11620,11 +11711,8 @@ func live_plan(tid: int) -> Dictionary:
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
 				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
-		var h_from := float(NewTime.cfg.landing.from) if NewTime.on else float(LiveFish.cfg.home_from)   # T2: boats land 9:00 to 10:30
-		var h_to := float(NewTime.cfg.landing.to) if NewTime.on else float(LiveFish.cfg.home_to)
-		var span := h_to - h_from
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
-			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": h_from + span * float(abs(hash(hid)) % 101) / 100.0})
+			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		first = false
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
@@ -11698,7 +11786,6 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			_way_cache[k] = eff.call(a, b)
 		return float(_way_cache[k])
 	var foods: Array = NewTime.foods()
-	var hours: Dictionary = NewTime.cfg.get("ready_at", {})
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
 	for st in stalls:
@@ -11744,9 +11831,8 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		if not at_key.has(to):
 			continue
 		var hid := str(tr.id)
-		var h0 := float(hours.get(g, 9.0))
 		plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": [], "salted": 0, "to": to, "good": g,
-			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": h0 + 0.5 * float(abs(hash(hid)) % 101) / 100.0})
+			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": LiveFish.ready_hour(hid, g)})
 	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
 	var reach := float(Households.cfg.needs.food.reach)
 	var by_fam := {}
@@ -12004,18 +12090,26 @@ func boats_catch(good: String) -> Array:
 		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
 			if str(L.get("good", "fish")) != good:
 				continue
-			var n := LiveFish.aboard(L, hour)
-			if n <= 0:
-				continue
 			var bs: Array = by.get(str(L.house), [])
-			if bs.is_empty():                                   # no boat drawn: the number stands where it will land
-				out.append({"id": "boat:%s" % str(L.house), "at": L.at, "n": n})
+			if bs.is_empty() or not FishingDay.on():
+				var n := LiveFish.aboard(L, hour)
+				if n <= 0:
+					continue
+				if bs.is_empty():                                # no boat drawn: the number stands where it will land
+					out.append({"id": "boat:%s" % str(L.house), "at": L.at, "n": n})
+					continue
+				for i in bs.size():
+					var share := n / bs.size() + (1 if i < n % bs.size() else 0)
+					var gp: Vector3 = (bs[i] as Node3D).global_position
+					if share > 0:
+						out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
 				continue
-			for i in bs.size():
-				var share := n / bs.size() + (1 if i < n % bs.size() else 0)
-				var gp: Vector3 = (bs[i] as Node3D).global_position
-				if share > 0:
-					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
+			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
+				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
+				if n > 0:
+					var gp: Vector3 = (bs[i] as Node3D).global_position
+					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": n})
 	return out
 
 
@@ -12698,7 +12792,10 @@ func _draw_lanes() -> void:
 	var beside := _beside_lanes() if stone else {}
 	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
 		var J := ramp_joins()
-		_lanes_joins = hash(J)
+		_lanes_joins = _lanes_open()
+		for sv in services:                                     # G5: nor where the slope of a breakwall does
+			if not (sv.get("land", []) as Array).is_empty():
+				_note_beside(beside, PackedVector2Array(sv.land))
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
@@ -14136,6 +14233,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if berths_on and land == "island":                       # H2
 			docks_by_town()
 			body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if str(s.kind) == "breakwall" and s.has("pts"):            # G5
+		for e in breakwalls().all():
+			if e[0] == s:
+				body.text += "\n" + breakwalls().words(e[1])
 	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
 		body.text += "\n" + str(Quay.cfg.words.no_way)
 	if s.has("outpost") and Play.on:                           # J5

@@ -115,6 +115,23 @@ func _phase(hour: float) -> float:
 
 ## The part of the day in which the boats are on their way out ("row") or lie fishing ("fish").
 func _when(what: String) -> float:
+	if FishingDay.on():                                        # each boat has hours of its own: the minute at which most of them do it
+		var best := 0.0
+		var most := -1
+		f.fishing_day().look()
+		for k in 200:
+			var p := k / 200.0
+			var n := 0
+			for b in _boats():
+				var S: Dictionary = f.boat_hours(b, f.fish_hours())
+				if not S.is_empty() and not b.has_meta("night"):
+					var from: float = lerpf(S.out_from, S.out_to, 0.2) if what == "row" else float(S.out_to)
+					var to: float = lerpf(S.out_from, S.out_to, 0.8) if what == "row" else float(S.back_from)
+					n += 1 if p >= from and p <= to else 0
+			if n > most:
+				most = n
+				best = p
+		return best
 	var F := LiveFish.fishing_hours()
 	var dawn := float(Coin.cfg.day.dawn_hour)
 	return _phase(lerpf(dawn, float(F.from), 0.65) if what == "row" else (float(F.from) + float(F.to)) * 0.5)
@@ -135,7 +152,7 @@ func _list() -> void:
 		for b: Node3D in bs:
 			var g: GozzoNew = b.get_meta("crew")
 			var home: Vector2 = b.get_meta("home")
-			var away: bool = Vector2(b.position.x, b.position.z).distance_to(home) > 0.3 if not b.has_meta("ramp") else float(b.get_meta("ramp_u", 0.0)) > 0.0
+			var away: bool = Vector2(b.position.x, b.position.z).distance_to(home) > 0.3 if not b.has_meta("ramp") else float(b.get_meta("ramp_u", 0.0)) >= 1.0 and Vector2(b.position.x, b.position.z).distance_to(home) > 0.3   # (nobody is seen while it slides on the land)
 			out += 1 if g.man.visible else 0
 			if away and not g.man.visible or g.man.visible != g.child.visible or g.man.visible == g.laid.visible:
 				bad += 1

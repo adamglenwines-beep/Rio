@@ -424,10 +424,12 @@ func day_of(key: String, pick: int) -> Dictionary:
 	for go in [[true, 0.0], [true, 0.4], [true, -0.4], [true, 0.8], [true, -0.8], [true, 1.2], [true, -1.2], [true, 1.6], [true, -1.6], [false, 0.0]]:   # a way that also keeps off the others' places, if there is one
 		var dp := func(p: Vector2) -> bool: return p.distance_to(from) < 3.0 or deep.call(p, go[0])
 		plan = BoatRoutes.plan(from, out.rotated(go[1]), dp, S, pick, f.sea_route)
-		if plan.ok and not _fished(key, from, plan):
+		if plan.ok and not _fished(key, from, plan) and not (FishingDay.on() and _in_way(key, from, plan)):
 			break
-		if plan.ok and first_ok.is_empty():
-			first_ok = plan
+		if plan.ok and (first_ok.is_empty() or (FishingDay.on() and not first_ok.has("clear") and not _in_way(key, from, plan))):
+			first_ok = plan                                          # H1: none is free of all: one that only crosses another's way, rather than one that lies in it
+			if FishingDay.on() and not _in_way(key, from, plan):
+				first_ok["clear"] = true
 		plan = {"ok": false}
 	if not plan.ok:
 		plan = first_ok if not first_ok.is_empty() else {"ok": false, "spot": at}
@@ -457,6 +459,27 @@ func _fished(key: String, from: Vector2, plan: Dictionary) -> bool:
 			for j in o.size() - 1:
 				if Geometry2D.segment_intersects_segment(w[i], w[i + 1], o[j], o[j + 1]) != null:
 					return true
+	return false
+
+
+## H1: each boat has hours of its own, so none may lie fishing in another's way: does this ground, or would this way pass by another's?
+func _in_way(key: String, from: Vector2, plan: Dictionary) -> bool:
+	var w: PackedVector2Array = plan.get("way", PackedVector2Array([from, plan.spot]))
+	for k in _grounds:
+		if k != key and (_beside(_grounds[k], plan.spot) or _beside(w, _grounds[k][-1])):
+			return true
+	for r in Routes.list:                                      # nor in that of a boat that carries goods
+		var pa := spot("route:%d" % int(r.id))
+		var pb := spot("visit:%d" % int(r.id))
+		if not pa.is_empty() and not pb.is_empty() and _beside(course(int(r.id), pa, pb), plan.spot):
+			return true
+	return false
+
+
+static func _beside(way: PackedVector2Array, p: Vector2) -> bool:
+	for i in way.size() - 1:
+		if Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1]).distance_to(p) < float(FishTrips.cfg().ground_clear):
+			return true
 	return false
 
 

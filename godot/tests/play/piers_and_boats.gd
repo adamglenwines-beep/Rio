@@ -1126,7 +1126,7 @@ func _ramp_test() -> void:
 	for b in game.field.boats_node.get_children():
 		if b.is_queued_for_deletion():
 			continue
-		if b.has_meta("ramp"):
+		if b.has_meta("ramp") and (b.get_meta("ramp").at as Vector2).distance_to(near_ramp.get("at", Vector2.INF)) < 0.01:   # (boats drawn up on a beach slide the same way)
 			on_ramp.append(b)
 		else:
 			afloat += 1
@@ -1147,7 +1147,8 @@ func _ramp_test() -> void:
 		print("Ramp test: its ramp is the one by the fishing house: %s; it floats free %.0f m out; it %s" % [str((R.at as Vector2).distance_to(near_ramp.at) < 0.01), float(R.launch),
 			"sails to fish" if bool(boat.get_meta("sails")) else "CANNOT sail from here (no deep course)"])
 		ok = ok and bool(boat.get_meta("sails"))
-		var S: Dictionary = Trades.cfg.boats.sail
+		game.field.fishing_day().look()
+		var S: Dictionary = game.field.boat_hours(boat, game.field.fish_hours())   # (H1: its own hours)
 		var o0 := float(S.out_from)
 		var o1 := float(S.out_to)
 		var b0 := float(S.back_from)
@@ -1156,7 +1157,7 @@ func _ramp_test() -> void:
 		var day := float(Coin.cfg.rent.every_seconds)
 		var was := Coin.clock
 		var seen := []
-		for st in [["before dawn", 0.03], ["sliding down", o0 + sh * (o1 - o0) * 0.5], ["sailing out", (o0 + o1) * 0.5 + 0.03], ["fishing", (o1 + b0) * 0.5], ["hauled up", b1 - sh * (b1 - b0) * 0.5], ["evening", b1 + 0.05]]:
+		for st in [["before it leaves", o0 * 0.5], ["sliding down", o0 + sh * (o1 - o0) * 0.5], ["sailing out", (o0 + o1) * 0.5 + 0.1 * (o1 - o0)], ["fishing", (o1 + b0) * 0.5], ["hauled up", b1 - sh * (b1 - b0) * 0.5], ["evening", b1 + 0.05]]:
 			Coin.clock = float(st[1]) * day
 			game.field._sail_boats()
 			var base: Transform3D = boat.transform

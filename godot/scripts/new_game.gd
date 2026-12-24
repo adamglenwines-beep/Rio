@@ -89,8 +89,10 @@ static func strip(f: PlotField) -> void:
 		f._moorings.buoy_node.queue_free()
 	f._moorings = null
 	f._ways = null                                              # E3: the ways its boats kept to
+	f._fishing = null                                           # H1: their hours at sea
 	f.quays().drop()
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
+	f._breakwalls = null
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level

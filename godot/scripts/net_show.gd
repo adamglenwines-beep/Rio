@@ -136,6 +136,14 @@ func ashore() -> void:
 	_draw()
 
 
+## The boat was drawn again while it was out: he goes on where he was in his throw.
+func take_over(was: NetShow) -> void:
+	throw = was.throw
+	for k in ["_rest", "_off", "_turn", "_drawn", "_fishing", "may", "_aim", "_aimed", "_held", "_since"]:
+		set(k, was.get(k))
+	_draw()
+
+
 ## Every frame the boat is out. left: real seconds until it has to leave its fishing place. True while he is on his feet with the net (or getting up).
 func go(state: String, left: float, settled: bool, seconds: float) -> bool:
 	if _ticked != Engine.get_process_frames():
