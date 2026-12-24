@@ -324,7 +324,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
     and there are before and after pictures of one.
 
-- [ ] **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
+- [x] v1.377 **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
   both angles, but dial back just a fraction of the shadow darkening, around 10–15% toward the "gentler" pass, without bringing back the
   blue tint.'). Small, and already written and tried: do it between any two chunks.
   - Pictures: `docs/mockups/light-pass/`, seafront and piazza, `-before` and `-after`, at 10:30 am, taken from v1.374 with the change in.

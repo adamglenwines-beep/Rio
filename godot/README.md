@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.377 · Deeper, less blue shade by day
+**Deeper, less blue shade by day.** (Chunk D8 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: the "shot 6, darker and less blue shade" light, dialled back 10 to 15 %
+towards the gentler one.)
+
+- The shade is darker and warmer by day, and the dark in corners and under eaves is stronger. It is full from about 9 am to 3 pm, and eases back to the light of before
+  by about 4:40 pm (mornings the same way round). Evenings, nights and lamps are exactly as they were.
+- **The way back:** Test tools, button "Shade": "deeper, less blue" is the one in use, "softer (v1.282)" is the one before it.
+- It is the fifth step of `s1` in `godot/data/look.json`. New: `Look.shade_at()` in `scripts/look.gd`, which works out the shade for the height of the sun.
+- New rule test `tests/shade_test.gd`: all of it at noon, on its way back at 4 pm, nothing of it in the evening and at night, no jump in between, no bluer than before.
+
 ## v1.376 · Roofs stay by their houses
 - **The long strip of roof tiles across the town is gone** (chunk D6, Adam at Porto Vecchio on v1.372: "see this weird line of tiles?"). The cause was as Claude had read it: where a house has two walls almost in one line, one with an overhanging roof edge and one that touches a neighbour, the two roof edges only meet far away. Bent by a quarter of a degree they met 56 m past the house; by a hundredth of a degree, over a kilometre.
 - Now the roof's edge steps back at the corner of the house itself. No corner of a roof may lie more than 1.2 m from its house (`corner_reach` in `data/roofs.json`). Every other roof is drawn exactly as before.
