@@ -1235,6 +1235,7 @@ func live_plan(tid: int) -> Dictionary:
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
 				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
+		print("LAND ", Records.today, " ", hid, " ", park.get("kind"), " ", land, " n ", tr.n, " to ", to, " ", at_key.get(to), " eff ", park.get("eff"), " row ", park.get("row"), " way ", track_way(land, at_key[to]) if at_key.has(to) else "")
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		first = false
