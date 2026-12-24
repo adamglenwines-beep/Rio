@@ -811,5 +811,127 @@
 	"about_sail": "T1: the sail and ropes on the places of `rig`. Metres, degrees, or shares of a length. drop = how far the yard is let down at a berth; bend = how far its ends bend down; laced = the part of the yard the canvas is laced to; clew = where the sail's free corner is with the sheet hauled in, [y, z]; swing = degrees the yard turns out with the sheet in and out, then the canvas below it; belly = how deep the sail fills in the middle, along its foot, along its aft edge, and how far the foot is cut; roll = the rolled-up sail: radius, how much the ties pull it in, how far it hangs between them; ties = how many; rows = how many rows of cloth; shake = how far the edge flutters, waves to the metre; jib: head = share of the way up from the bowsprit's end to the masthead, clew = its free corner on the port side; ropes = thickness of shrouds, running ropes, thin lines; reefs = where the rows of reef points are (share of the way down), how many points, how long.",
 	"about_rig": "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw].",
 	"about_load_size": "T1: how big the goods of data/cargo.json are drawn on this deck (1 = as that file says).",
-	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres)."
+	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres).",
+	"about_wake": "T2: the strip of foam behind a moving tartana or leudo (scripts/wakes.gd, shaders/wake.gdshader; Test tools 'Wakes', --nowakes). kinds: which boats have one; long = metres behind the stern until it is gone, wide = half its width in metres at the stern and at its end, beam = half the hull's width at the water. speed: metres a second at which it begins and at which it is full; rise: under 1 = slow boats show more of it. settle: seconds it takes to follow a change of speed; life: seconds until foam is worn away, however slow the boat. jump: a boat that moves further than this in one picture was set down there and leaves nothing. bow, sides = white at the stem and along the planks; middle = the churned water behind the rudder; arms = the two lines going apart; lace = thin foam between them; bubbles = pale water under it; most = the most of the water foam may cover (all 0 to 1). tile: metres one copy of the sea's foam picture covers. gone: metres from the eye at which it starts to fade and is not drawn any more. nearer: metres it is drawn nearer the eye, so that the water does not cut through it.",
+	"wake": {
+		"kinds": {
+			"tartana": {
+				"long": 16.0,
+				"wide": [
+					2.1,
+					3.2
+				],
+				"beam": 1.4
+			},
+			"leudo": {
+				"long": 24.0,
+				"wide": [
+					3.4,
+					5.2
+				],
+				"beam": 2.4
+			}
+		},
+		"speed": [
+			0.4,
+			6.0
+		],
+		"rise": 0.55,
+		"settle": 0.8,
+		"life": 8.0,
+		"jump": 20.0,
+		"bow": 0.85,
+		"sides": 0.6,
+		"middle": 0.85,
+		"arms": 0.62,
+		"lace": 0.22,
+		"bubbles": 0.35,
+		"most": 0.9,
+		"tile": 5.0,
+		"gone": [
+			230.0,
+			330.0
+		],
+		"nearer": 0.05
+	},
+	"about_sailing": "T2: how a tartana or leudo sails (rules: scripts/sailing.gd, drawn by scripts/sailing_boat.gd; nothing in the game's rules asks these). Seconds are real ones, degrees unless said otherwise. hoist = seconds in which the yard goes up and the sail opens after leaving, and in which it is gathered in before the berth; at the faster game speeds that is shortened, never under hoist_least; share = the most of its time under way it may take for each of the two (if that is less than hoist_least, the sail opens only part of the way). clear = metres a boat is past the lane out of its berth before the yard goes up, and before its berth when the sail is in. up = which part of the hoist (0 to 1) the yard, the big sail and the jib take; down = the same counted back from the moment all is in (1 = it begins, 0 = done). luff = degrees off the wind's eye: under the first the sail hangs slack, over the second it is full; shake = under the first it shakes as hard as it can, over the second only its edge moves, by `edge`; slack = how hard it shakes when it hangs slack. sheet = degrees off the wind at which the sheet is hauled right in, and let right out. over = seconds the sail takes from one side to the other; dead = it goes over only when the wind is so much on the other side (0 to 1), so that it does not go to and fro; fill, spill = seconds in which it fills and empties. breath = how much of its fullness comes and goes with the gusts of wind.json. lean = how far the boat leans away from the wind with a full sail, in degrees; lean_s = how slowly it answers (seconds), lean_rate = the most in a second. tiller: for_turn = degrees of tiller for a turn of one degree in a second; most = hard over; rate = the most in a second (faster looks jerked); steady = the little he steers all the time, and every how many seconds. lying = a fishing tartana at its fishing ground (until T3): the sail stays up with the sheet let go: sheet, full. crew: seen = metres from the eye beyond which the men are not drawn; sit_after = seconds with nothing to do after which the second man of a tartana sits down on the hatch; begin = seconds he needs to take hold before the yard moves; far = metres from the eye beyond which a sail no longer flutters or breathes; lighter = how soon the men's lighter versions come.",
+	"sailing": {
+		"hoist": 10.0,
+		"hoist_least": 2.0,
+		"share": 0.42,
+		"clear": 9.0,
+		"up": {
+			"yard": [
+				0.0,
+				0.75
+			],
+			"open": [
+				0.38,
+				1.0
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"down": {
+			"yard": [
+				0.0,
+				0.72
+			],
+			"open": [
+				0.2,
+				0.9
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"luff": [
+			18.0,
+			48.0
+		],
+		"shake": [
+			24.0,
+			56.0
+		],
+		"edge": 0.12,
+		"slack": 0.85,
+		"sheet": [
+			45.0,
+			160.0
+		],
+		"over": 2.4,
+		"dead": 0.1,
+		"fill": 1.5,
+		"spill": 0.8,
+		"breath": 0.8,
+		"lean": {
+			"tartana": 6.0,
+			"leudo": 4.5
+		},
+		"lean_s": 1.5,
+		"lean_rate": 4.0,
+		"tiller": {
+			"for_turn": 1.4,
+			"most": 25.0,
+			"rate": 24.0,
+			"steady": [
+				1.6,
+				7.0
+			]
+		},
+		"lying": {
+			"sheet": 0.85,
+			"full": 0.4
+		},
+		"crew": {
+			"seen": 300.0,
+			"sit_after": 12.0,
+			"begin": 1.25,
+			"far": 900.0,
+			"lighter": 0.6
+		}
+	}
 }
