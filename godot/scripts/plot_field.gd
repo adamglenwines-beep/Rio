@@ -15290,10 +15290,27 @@ func service_under(pos: Vector2):
 			var at: Vector2 = root.get_meta("svc_at")
 			for sv in services:
 				if (sv.at as Vector2).is_equal_approx(at):
-					best = sv
-					bd = d
+					if _click_on_it(sv, from, dir):
+						best = sv
+						bd = d
 					break
 	return best
+
+
+## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
+## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
+func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
+	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
+		return true
+	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
+		var hit := from + dir * ((from.y - y) / -dir.y)
+		var p := Vector2(hit.x, hit.z)
+		if s.has("poly"):
+			if Quay.away(s.poly, p) < 0.4:
+				return true
+		elif Breakwall.dist(s.pts, p) < float(Breakwall.cfg.width) * 0.5 + 1.0 or not (s.get("land", []) as Array).is_empty() and Geometry2D.is_point_in_polygon(p, PackedVector2Array(s.land)):
+			return true
+	return false
 
 
 ## The world box round everything drawn under a node (empty when nothing is).

@@ -150,11 +150,21 @@ func _draw() -> void:
 	check(PlotField.wall_ashore(near, PlotField.height_raw) and f.quays().holds(q) == "", "it may go when that wall would begin on the shore")
 	out.at = was
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+	check(str(_under(Vector2(104, 12)).get("kind")) == "quay" and str(_under(Vector2(105.8, 28)).get("kind")) == "quay", "a click on the quay's paving is on the quay, though the breakwater's box reaches over it")
+	check(str(_under(Vector2(113, 33)).get("kind")) == "breakwall", "and one on the breakwater on that")
+	check(_under(Vector2(108.8, 33)).is_empty(), "one on the water between them on neither")
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## Is that on the screen, in the message that comes up or in a card?
 func _says(t: String) -> bool:
 	return m.get_tree().root.find_children("*", "Label", true, false).any(func(l): return l.is_visible_in_tree() and str(l.text).contains(t))
+
+
+## The building or harbour thing a click there would open, or {}.
+func _under(q: Vector2) -> Dictionary:
+	var r = f.service_under(_at(q))
+	return {} if r == null else r
 
 
 func _build_again() -> void:
