@@ -88,6 +88,7 @@ static func strip(f: PlotField) -> void:
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
 		f._moorings.buoy_node.queue_free()
 	f._moorings = null
+	f._ways = null                                              # E3: the ways its boats kept to
 	f.quays().drop()
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)

@@ -40,7 +40,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **F2, v1.359:** the tests and picture-taking that were half of main.gd are in 14 files of their own in tests/play/; moving only, compared word for word; nothing new to see. The number behind the treads (G1) is in data
 - **E2, v1.360:** people on foot now have what they carry in their hands: buckets, crates of fish, sacks, wood on the shoulder, baskets of what they have picked. The people themselves are not touched: with empty hands they are drawn exactly as before.
 - **G3, v1.361:** two more faults of raised and lowered piazzas, found with real clicks: "Enlarge the piazza" left the hill's grass over the new paving until the level changed, and a piazza by the shore could be lowered until the sea came up through it. A new check looks at a piazza from its first well to saved and loaded: 63 looks, 0 wrong.
-- Where it is: Part E: E3 (boats keep out of each other's way) comes next; D1, D2, G4, G5, H1 and H2 are being worked on. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **E3, v1.362:** before they sail, the boats' ways for the day are laid out so that they keep clear of each other: in the late save two hulls overlapped 20 times a day, now 4 times, for at most 2 seconds. No catch, load, price or trip changes. A new game also starts clean of what people last carried.
+- Where it is: D1 (cliffs), D2 (terrace walls), G4 and G5 (breakwater), H1 (the new gozzo) and H2 (his net) are being worked on; then F3 and the last checks. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
