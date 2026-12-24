@@ -31,7 +31,7 @@ def joints(q,off,f):
 top=lambda V:'%.2f cm (at %.2f s)'%(max(V)[0]*100,max(V)[1]) if V else '-'
 worst=dict(hold=0,foot=0,deck=0,jump=0,bent=0)
 def report(name,m,c,takeframes,Z,closed,line):
-    at=c['at'];hold={q:[] for q in 'lr'};slip=[];deck=[];thr=[];selfin=[];prev=None;step=[];f=m.f;bad=[];last=[None,None];up=[]
+    at=c['at'];hold={q:[] for q in 'lr'};slip=[];deck=[];thr=[];selfin=[];prev=None;step=[];f=m.f;bad=[];last=[None,None];legin=[];up=[]
     pts=line
     for t in np.arange(0,c['length']+1e-6,1/30):
         t=min(t,c['length']);X=played(A,c,t);tt=takeframes[0]/FPS+t
@@ -43,7 +43,7 @@ def report(name,m,c,takeframes,Z,closed,line):
                 hold[q].append((np.linalg.norm(c_-F)+miss,t))
         fs=[X[sole[q]] for q in 'lr'];deck.append((max(0.,-min(s[:,2].min() for s in fs)),t))
         n_,d_=inside(X,pts,torso|legs);thr.append((n_,round(d_*100,1),t))
-        s_=[inside(X,X[arm[q]],torso,.012) for q in 'lr'];selfin.append((max(s_)[0],round(max(s_)[1]*100,1),round(t,2)))
+        s_=[inside(X,X[arm[q]],torso,.012) for q in 'lr'];selfin.append((max(s_)[0],round(max(s_)[1]*100,1),round(t,2)));l_=[inside(X,X[hand[q]],legs,.012) for q in 'lr'];legin.append((max(l_)[0],round(max(l_)[1]*100,1),round(t,2)))
         fr=int(round(tt*FPS));fr=min(fr,len(Z['Q'])-1);J_=joints({b:Z['Q'][fr][i] for i,b in enumerate(BN)},Z['O'][fr],f);bad+=[(k,round(v[0]),round(t,2)) for k,v in J_.items() if not v[1] or v[0]>150]
         ft=np.array([m.feet(q)(tt)[0].tolist()+[m.feet(q)(tt)[2],m.feet(q)(tt)[3]] for q in 'lr']);
         for i,q in enumerate('lr'): up.append((q,t,X[sole[q]].mean(0),ft[i]))
@@ -55,7 +55,7 @@ def report(name,m,c,takeframes,Z,closed,line):
             g=[(t,p) for t,p,w in r if tuple(np.round(w[:2],3))==key]
             if len(g)>6: o=np.median([p for _,p in g],0);slip+=[(np.linalg.norm((p-o)[:2]),t) for t,p in g]
     hm=max([x[0] for q in 'lr' for x in hold[q]]+[0]);worst['hold']=max(worst['hold'],hm);worst['foot']=max(worst['foot'],max(slip+[(0,0)])[0]);worst['deck']=max(worst['deck'],max(deck)[0]);worst['bent']+=len(bad)
-    print('%-22s hold: left %s, right %s | foot slides %s | into the deck %s | rope in him: %s points, deepest %s cm at %.2f | arm in body: %s points, %s cm at %s | %s'%(name,top(hold['l']),top(hold['r']),top(slip),top(deck),*max(thr),*max(selfin),('BENT WRONG '+str(bad[:4])) if bad else 'joints fine'),flush=True)
+    print('%-22s hold: left %s, right %s | foot slides %s | into the deck %s | rope in him: %s points, deepest %s cm at %.2f | arm in body: %s points, %s cm at %s | hand in leg: %s, %s cm at %s | %s'%(name,top(hold['l']),top(hold['r']),top(slip),top(deck),*max(thr),*max(selfin),*max(legin),('BENT WRONG '+str(bad[:4])) if bad else 'joints fine'),flush=True)
 VV=np.concatenate([g['V'] for g in L])[used]
 def joins(name,clips,J):
     o=[]
