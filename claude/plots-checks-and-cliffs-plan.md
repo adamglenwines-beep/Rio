@@ -7,8 +7,8 @@ Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed 
 
 **Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
 
-**Time limit (Adam, 24 Dec, 10:47 am): this run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).**
-See "The order, and what to do if time runs out".
+**There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
+Go straight on from one chunk to the next, through Part V, until every box in this file is ticked or marked.
 
 **PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
 
@@ -141,6 +141,15 @@ words in chunk D1.
     and of the shape, or let a click there fall through to the ground.
   - Plus takes an added piece away for good. Minus should bring it back.
   - The message after plus counts only the part of the shape he picked. Say which part, or count the whole shape.
+- [ ] v1.375 so far **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
+  debugger; he approved the fix 25 Dec, 12:05 am). Small: do it at once, at the next commit of whatever is in hand.
+  - What he saw: "Out of bounds get index '0' (on base: 'Array')" at `var foot: Vector2 = pts[0]`, `_walked` in
+    `scripts/breakwall_way.gd`, with `long` = 0.0 and `pts` empty.
+  - Cause (Claude, read in the code): while the wall is no longer than `land.stop` (1.2 m), as right after the first click, too few
+    walking points are made (none, or one at just 1.2 m); `pts[0]`, or `pts[1]` just below, then fails. Came in with G5.
+  - *Done when* starting a breakwall and holding the mouse still shows no error, wherever it starts; a rule test lays the preview
+    at no length, 1.2 m and 1.3 m; and a late save in real frames prints no errors from the harbour code. His debugger also said
+    Errors (329): put any errors a late save prints in the handoff.
 
 ## Part B: how houses fit together
 One switch for the whole part, on by default: Test tools "Tidier rows", `--oldrows`. In the data, one on/off line for each chunk, so that
@@ -308,8 +317,28 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Claude's reading of his words: the base takes the Level 1 stone at every level (everything that is part of the base: corner
     stones, vents, any door in it), so moving up a level does not change it. Painted walls stay painted. Door and window surrounds
     stay as they are. Each island keeps its own Level 1 colour (honey on Capraia).
+  - **The outside stairs up to a door take it too** (Adam, 25 Dec, 12:19 am: "the stairs should be honey stone"; he had marked them "Terrible" on
+    v1.368). `_draw_steps` in the same file still draws them with the grey pieces of v1.24 (`kit/steps.glb`, `_kit_km`): the landing and every step,
+    their sides in the island's Level 1 wall stone (`Look.level1_base`), their tops in its worked stone. **Stone only: leave their shape.** A better shape
+    for them and for the low step at the door is being mocked up with Adam in chat, and comes here as its own chunk if he says yes.
   - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
     and there are before and after pictures of one.
+
+- [ ] **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
+  both angles, but dial back just a fraction of the shadow darkening, around 10–15% toward the "gentler" pass, without bringing back the
+  blue tint.'). Small, and already written and tried: do it between any two chunks.
+  - Pictures: `docs/mockups/light-pass/`, seafront and piazza, `-before` and `-after`, at 10:30 am, taken from v1.374 with the change in.
+  - The change is `docs/mockups/light-pass/shade.patch` (made on v1.374: `git apply --3way`). It adds a fifth shade step, "deeper, less blue", to `s1` in
+    `data/look.json` and makes it the one in use; `Look.shade_at()` in `scripts/look.gd`; `_apply_time` in `scripts/main.gd` uses it; and
+    `tests/qa/light_shots.gd` takes the pictures. If S1 or another chunk has moved that code, do the same by hand from the numbers in the patch.
+  - Measured on the shaded piazza: the shade is lighter than shot 6 by 11 to 15% of the way to the gentler version, and no bluer than shot 6.
+    Keep both when touching it.
+  - Shade only by day. It is full from about 9 am to 3 pm, then eases back to today's light by about 4:40 pm (mornings the same way round),
+    because the town went too dark in the evening. *(Claude's pick; Adam was told.)* Evening and night stay as they are.
+  - The Test tools button "Shade" already steps through all of them, so "softer (v1.282)" is the way back. Bring its hint up to date.
+  - **V2 and V6 build on this.** V2: fade the corner shade from the strength this step sets, not from the old 2.2. V6: see the line there.
+  - *Done when* the game opens with the new shade; the numbers at 5:18 pm and at night are the same as before; a rule test covers
+    `Look.shade_at` at noon, 4 pm and night; and there are before and after pictures from both angles.
 
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
@@ -499,7 +528,7 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   - Time a whole-town redraw and a frame before the first group and after the last, old and new taking turns. The report expects no difference
     he would notice.
   - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
-  - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
+  - *Done when* every group is out or put back with a reason. If one is left over, come back to it at the end of the run.
 
 ## Part P: on foot from the boat (added 24 Dec, during the run)
 Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you think of this path? and the behaviour". Claude's answer was that the
@@ -562,8 +591,9 @@ quay or anything else in the game in this sort of category that i missed", then 
 
 ## Part T: the tartana, the leudo and the sailing gozzo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
-run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
-Read this file again before each T chunk in case he has.
+run". On the two boats, 10:47 pm: "these aren't up to the same quality as the gozzo". So **the approved gozzo is the standard.**
+He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat on 24 Dec. He has asked for no
+change to them, so go ahead with them. Read this file again before each T chunk in case he has.
 
 **What is there now** (read at v1.369):
 - Tartana 31,108 triangles at rest and 33,634 under sail, in 13 parts. Leudo 31,220 and 33,650, in 11 parts. Flat colours, no pictures. They were
@@ -576,6 +606,17 @@ Read this file again before each T chunk in case he has.
 - The ropes are 1 to 2 cm thick, so they shimmer or vanish from the height Adam plays at.
 
 - [ ] **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
+  - **THE HULLS ARE APPROVED by Adam, 25 Dec, 12:06 am: "approved, and agree. Pop them in to the repo build list".** He judged them from
+    `docs/mockups/big-boats/1-old-left-approved-new-right-MAIN.jpg`: left the boats in the game now, right the new hulls as they stood on the side branch at
+    10:38 pm (`651d47d`), with the gozzo beside them. Drawn in Blender, not in the game. The hulls and painted sheets of `f570a9a` still match it.
+    **Keep the shapes, the wood and worn paint, the deck gear and the colours of that picture.** No new design of the hulls: finish, check, publish.
+  - **The colours are part of what he approved, and `big_boats.json` has others.** There the leudo gets a nearly black hull with a cream rail, and the tartana
+    a white hull with bright blue trim. Every leudo would wear that, and every tartana that does not fish, because those boats are given no colours of their own.
+    Change `colours` to the ones in the picture (`COL` in `tools/kit/props/big_boats/view.py`): tartana hull [0.20, 0.42, 0.52], trim [0.92, 0.88, 0.78]; leudo
+    hull [0.86, 0.84, 0.78], trim [0.16, 0.36, 0.30], red inside as painted. Then make their little pictures in `icons.json` again. Fishing tartane go on
+    taking their hull colour from the fishing boats' list (`hulls`, `trades.json`), as now.
+  - **He agreed to this too:** the leudo's deck is bare unless it carries real cargo. The sails and ropes were not in the picture, so they are **not approved
+    yet**. They must come up to the same standard, close up as well as from his usual height.
   - Do for them what H1 did for the gozzo. Start from `tools/kit/props/gozzo_new/` (shape, wood and paint, one baked sheet) and draw them as
     `gozzo_new.gd` does: painted planks with worn paint, wood grain, a stained waterline, real rope and iron, and canvas with seams, patches and a
     little weather. They must look like the same family of boats as the approved gozzo.
@@ -592,8 +633,9 @@ Read this file again before each T chunk in case he has.
   - Mind the things that go by the model: material names for the hole in the sea (`sea.gd hull_shape`), `_hull_half` (not the yard, sail or
     bowsprit), the half-built tartana at the boatyard, the beached and moored versions, and the little pictures in `icons.json`.
   - One switch, on by default: Test tools "New big boats", `--oldbigboats`.
-  - *Done when* there are pictures before and after of each, under sail and at a berth, close, from 40 m and from his usual height; one picture with
-    gozzo, tartana and leudo side by side; and the numbers of triangles and parts, old and new.
+  - *Done when* there are pictures before and after of each, under sail and at a berth, close, from 40 m and from his usual height; one picture from the
+    game with gozzo, tartana and leudo side by side, close, in which neither big boat looks poorer than the gozzo; and the numbers of triangles and parts,
+    old and new.
 
 - [ ] **T2 · They sail** (needs T1)
   - **The sail goes up and comes down.** Leaving: rolled up while it backs off its berth, then the long yard is hoisted and the sail opens. Arriving: it is
@@ -663,6 +705,7 @@ Read this file again before each T chunk in case he has.
 
 **For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
+For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
 
 ## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
 - [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
@@ -685,12 +728,25 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
   - A new **Logistics** button in the bottom tool bar. Inside it, one button for now: steps to ramp. Pick it, click a flight of
     public steps (quay steps, a stepped lane), and that flight becomes a ramp. Not a house's doorstep or the stair to its own door.
-  - Carts must really go up it: routes, carrying and the cart messages treat the ramp as open to carts, although it is far steeper
-    than `cart_grade` 0.2 (quay steps rise 0.19 m in 0.34 m, about 1 m in 2 m). That is what he is asking for.
-  - Claude's picks, for him to change: the ramp takes the same space as the steps; clicking a ramp with the tool turns it back into
-    steps; no cost for now; it is kept in the saved game.
-  - *Done when* the flights in his picture can be turned into ramps and back, a cart takes such a ramp where the steps stopped it,
-    a rule test shows that, and there are before and after pictures by day.
+  - **How steep** (Adam, 25 Dec: make it longer so it "isn't excessively steep", if that does nothing "stupid with the graphics or
+    the functionality"; he left the call to Claude). Today quay steps rise 0.19 m in 0.34 m (about 1 in 1.8, narrow ones 1 in
+    1.3) and carts stop above `cart_grade` 0.2 (1 in 5). Claude's call, both limits in data:
+    - Where there is room, the ramp is made longer than the steps and climbs 1 in 5. Carts then need no special rule.
+    - Where there is less room, as long as fits but never steeper than 1 in 4. Carts may use these ramps too (an exception to
+      `cart_grade` for ramps made with this tool only).
+    - Where even 1 in 4 does not fit, the tool says why ("No room for a ramp here") and the steps stay.
+    - On a quay the flight runs straight out from the land (`_flight_at`, `scripts/quay_tool.gd`), and 5 m straight out will not fit
+      many quays. So turn it: a small level landing at the top, then down along the back wall, whichever way has room.
+    - On a stepped lane the ramp keeps the lane's line and slope (longer would mean moving the lane and its houses: no). The
+      same 1 in 4 limit.
+  - Nothing daft (his condition): the ramp stays on the paving; covers no mooring, berth, bollard, door, other steps, lane or
+    building; leaves at least 1.2 m of paving beside it (a narrower ramp if need be, still wide enough for a cart); has a wall
+    under its open side, with no flicker against the paving; nobody walks through its side or off it; doors on a ramped lane
+    still meet the ground; turning it back gives the same steps.
+  - Claude's picks, for him to change: clicking a ramp with the tool turns it back into steps; no cost for now; kept in the save.
+  - *Done when* the flights in his picture become ramps and go back (or the refusal says why); a cart takes such a ramp where the
+    steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
+    from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
 ## Part Z: finish
 
@@ -708,7 +764,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
     7. Questions as tick boxes, with a picture beside each. He answers them in chat, so number them and keep them short.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
-## For the next run, not this one (do not start it now; it is not in the order below)
+## Part U: added late on 24 Dec (part of this run since 25 Dec, after Z1)
 - [ ] **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
   Pause stops time; 1x is today's normal speed; 5x and 10x run the whole game that much faster, with people, boats, carts and the rules
   keeping step (the same town after the same number of days at any speed).
@@ -726,18 +782,75 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   need theirs when they are built. Real lights cost speed: time old against new as the run rules say (cloud times are not his),
   and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
-## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1.
+## Part V: looks, sea and speed (added 25 Dec, after Z1)
+Adam, 25 Dec, 12:19 to 12:25 am, on the open questions put to him in chat: windows at night: "rooms inside"; the sea: "go with your choices please"; the
+looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The reports are not in the repo, so what matters is written here.
+
+**For all of Part V**
+- **His PC will not be on reliably for some days. Never wait for it, and never ask for a timing in the middle.** Build everything in the cloud. Time old and new
+  taking turns there, only to see whether a new version does more work; never report those times as his. Write **one** speed check for him in the handoff, a few steps,
+  with one line for each switch below, so that a single visit settles which looks stay on.
+- V1 to V3 come first: they win back time that the looks then spend.
+- Each look has one switch in Test tools, on by default, and pictures old beside new: his usual height (100 to 150 m), 40 m, and **a low view along the
+  waterfront**, morning, midday, evening and night where it matters. Up to three tries each, unless it says otherwise. One version each.
+- Drawing only. No rule, price, load or hour changes.
+
+- [ ] **V1 · Mipmaps, and pictures packed for the graphics card.** 69 pictures used in 3D still have `mipmaps/generate=false` (35 in `textures/`, 34 in `kit/props`,
+  counted at v1.374; the 21 in `ui/` stay as they are): cobbles, brick, plaster, painted wood, quay stone, shingle, setts, well paving. Switch them on. `noise.png` is
+  shared by land, stone, sky, cliffs and sea, and averages worked out from it may shift: look before and after. Then pack what is only seen in 3D for the card
+  (`compress/mode=2`; normal maps as normal maps): 53 of 350 are now. Compare smooth plaster close up, and leave out what gets worse. The rule in
+  `claude/engine-facts.md` against packing was for the browser download, which is gone: change it.
+- [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
+  first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
+  sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
+- [ ] **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
+  pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
+- [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
+  comes in; close shadows stay as sharp as now. No visible jump.
+- [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind, the same patch across all of them. Gentle; none at night.
+- [ ] **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep
+  it slight. Put two strengths side by side in the handoff; the weaker one is on.
+  **On 25 Dec he asked for shade "without bringing back the blue tint" (D8).** So start from D8 and measure the shaded walls of the piazza: if even the weaker strength
+  makes them bluer than D8 does, leave V6 off and show both in the handoff for him to choose.
+- [ ] **V7 · One wind.** Washing, awnings, trees and vines move gently, bent on the graphics card (his processor is old), all by one wind in data, the one T2's sails use.
+  Trunks, pegs and stems stay put, and nothing sways in step.
+- [ ] **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
+- [ ] **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
+  prosperous painted houses, never on bare stone, with calm wall left between. The wall already knows where its windows are (the fitted stains use it).
+- [ ] **V10 · Plastered houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
+  see-through to the card.
+- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it).
+  1. First, windows light and go dark at their own times: some never lit, families to bed at different hours, a few warm shades. Seeded from the house.
+  2. Then a room behind the glass of lit windows and shop fronts ("interior mapping"): walls, floor, ceiling and one flat layer of furniture that shift as he moves. The six rooms are
+     there as pictures with their places in `atlas.json`; `mockup-town.js.txt` has the shader. Kitchen, bedroom and parlour for homes, by wealth; fisher's room for fishing houses;
+     osteria for the osteria; dining room for prosperous homes. Black gaps in the pictures (under the bed, a corner of the osteria) need filling in. A gramophone,
+     armchairs and hanging electric lamps may be too modern for the game's time: replace them if so.
+  3. By day the glass stays dark, with only a hint of the room close up. Nothing drawn beyond the distance where it can be seen.
+  4. The soft glow the mock-up has on sills and paving is part of what he liked. It goes with U3's lamps: do not light the same ground twice.
+- [ ] **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
+  1. The cream flecks go: `sea3.sparkle` makes them, they are added to EMISSION, and they shine even in shade. In their place small round glints, only where the sun falls.
+  2. Darker sand under the shallows: they look yellow at Cala and milky at Porto Vecchio. Target: `docs/reference/cala-sea-target.jpg`.
+  3. The dark blobs on Giannutri and Palmaria go (`rock_relief`, `rock_steep`).
+  4. More mirror: `gloss` 0.15, towards 0.35. Soften the mirrored clouds in the same change, or grey smears appear.
+  5. Keep: Cala's run from sand to turquoise to blue, the small ripples of v1.314, and how boats and piers sit in the water. Do not make the water clearer with real-life
+     numbers: in a test Cala went emerald green. No single flat colour for the far floor: it wipes out the boulders.
+- [ ] **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
+  his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed. **Calmer open sea** (Claude's pick; Adam left it to
+  Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
+- [ ] **V14 · Sea, third part: a living shore.** Up to **five** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
+  them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
+  once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
+
+## The order
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14, the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
-- **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
-  `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
-  corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
-  chunk `[paused: where it is, branch]` here, so that the next session can carry on from it.
-- Claude's picks for the end: leave enough time for Z1 so that the handoff is written by 5 pm, and if every box is ticked or marked sooner,
-  stop then.
-- If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.
-- F3 may be started late too, by the same rule: on its own branch, and only pieces that are finished and checked go to `godot-v1`.
+- **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
+  `godot-v1` or `main`, so that a cut-off at any moment loses nothing.
+- **Z1 is not the end.** It comes after T4 as a handoff on what is done so far. Then go straight on with U1 to U3 and Part V. Bring the handoff up
+  to date after each third of Part V and at the very end.
+- When every box is ticked or marked, fetch this file once more. If Adam has added something, go on with that.
+- If usage runs out, everything pushed is safe. When it is back, read this file again and go on from the first unticked box, without asking.
 
 ## Honest limits (Claude, 23 Dec)
 - Parts A to C are well understood. Most of their fixes were already tried once in a copy.
@@ -745,7 +858,7 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
-  and another round after Adam has watched it. All of them may not fit before the time limit; finishing T1 alone is a good result.
+  and another round after Adam has watched it. 
 - T4: expect 85 to 90% in one or two tries. Where the mast meets the seat and how the rudder hangs on the stern are the likeliest snags.
 - P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
@@ -754,4 +867,4 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
-review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
+review of how houses are varied (roofs, windows, floor heights), spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
