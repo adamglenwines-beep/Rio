@@ -52,9 +52,11 @@ for ch in chans:
         M.ti.image = im; M.t.nodes.active = M.ti
         if ch in ('normal', 'ao'): M.t.links.new(M.bs.outputs[0], M.out.inputs[0])
         else: [M.t.links.remove(k) for k in list(M.em.inputs[0].links)]; v = {'albedo': M.col, 'rough': M.rough, 'mask': M.mask, 'cover': 1.}[ch]; M.link(v if not isinstance(v, (int, float)) else (v,)*3, M.em.inputs[0]); M.t.links.new(M.em.outputs[0], M.out.inputs[0])
-    S.cycles.samples = {'ao': 24, 'albedo': 5}.get(ch, 2); t = time.time()
+    S.cycles.samples = {'ao': 24, 'albedo': 6, 'mask': 6}.get(ch, 2); t = time.time()
     for o in grp: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type={'normal': 'NORMAL', 'ao': 'AO'}.get(ch, 'EMIT'))
     im.filepath_raw = F+ch+'.png'; im.file_format = 'PNG'; im.save(); print(ch, '%.0fs' % (time.time()-t), flush=True)
+if 'mask' in chans:                                       # a point that is half paint, half bare wood must come out right for a dark colour too: paint's share of the LIGHT, not of the ground
+    a = (cv2.imread(F+'albedo.png').astype(np.float32)/255)**2.2; m = cv2.imread(F+'mask.png').astype(np.float32)/255; cv2.imwrite(F+'mask.png', (255*np.clip(m*.60/(a.max(2, keepdims=True)+1e-3), 0, 1)*np.clip(m*4, 0, 1)).astype(np.uint8))
 cov = cv2.imread(F+'cover.png', 0) > 200; print('sheet used %.2f' % cov.mean())                 # spread the edge colours into the empty ground of the sheet
 for c in [c for c in chans if c != 'cover']:
     a = cv2.imread(F+c+'.png')[:, :, :3].astype(np.float32); m = cov.copy(); k = np.ones((3, 3), np.float32)

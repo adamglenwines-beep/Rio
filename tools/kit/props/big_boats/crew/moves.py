@@ -7,7 +7,7 @@
 Numbers that belong to a boat come in as a dictionary (boats.py reads them from godot/data/big_boats.json)."""
 from fig import *
 FPS=24
-HAUL=2.0;GATHER=2.7;WAY=1.25;REST=6.0;DOWN=2.5;SIT=6.0                                  # seconds: a round of hauling (two pulls), a round of gathering, from rest to work or back
+HAUL=2.0;GATHER=8/3;WAY=1.25;REST=6.0;DOWN=2.5;SIT=6.0                                  # seconds: a round of hauling (two pulls), a round of gathering, from rest to work or back
 sm=lambda x,a=0.,b=1.: (lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
 class Line:
     """the rope: a point on it at the height h above the deck, and which way is up along it"""
@@ -97,7 +97,7 @@ class Rope:
                 if last is None or r<rounds-1:
                     off(q,e+.10,h(e)-.02,.055,.045);off(q,b+1.5*P,(h(e)+TOP)/2+.03,.085,.085);off(q,b+1.86*P,TOP-.02,.035,.03,.6)
         on('r',0,s.H0+.10*P,r0);e=s.H0+.10*P;off('r',e+.10,r0(e)-.02,.055,.045);off('r',s.H0+.5*P,(r0(e)+TOP)/2+.03,.085,.085);off('r',s.H0+.86*P,TOP-.02,.035,.03,.6)
-        K['l']+=[(0.,)+side(0),(REST,)+side(0),(REST+.2,)+side(0),(s.H0-.70,'c',(.17,-.30,-.30),(-.3,-.9,.5),.7)];off('l',s.H0-.16,TOP-.02,.05,.045,.6)
+        K['l']+=[(0.,)+side(0),(REST,)+side(0),(REST+.2,)+side(0),(s.H0-.83,'c',(.255,-.19,-.46),(-.2,-1,.3),.65),(s.H0-.62,'c',(.22,-.32,-.28),(-.3,-.9,.5),.7)];off('l',s.H0-.16,TOP-.02,.05,.045,.6)
         # hauling: the last pull of each hand runs out and stands still
         for q,fi in(('l',0.),('r',P)):
             for r in range(3):
@@ -106,12 +106,12 @@ class Rope:
                 on(q,b-.035,e,h);off(q,e+.10,h(e)-.02,.055,.045);off(q,b+1.5*P,(h(e)+TOP)/2+.03,.085,.085);off(q,b+1.86*P,TOP-.02,.035,.03,.6)
         b=s.H0+2*HAUL+P;ease=lambda t:run(min(t,s.H1)-s.H0)+max(0.,t-s.H1)*0                      # the rope stops as the round ends
         stop=lambda t:(run(t-s.H0) if t<s.H1 else run(s.H1-s.H0)+.04*(1-np.exp(-(t-s.H1)*PULL*.38/.5/.04)))
-        s.stop=stop;hr=lambda t:TOP-(stop(t)-run(b-s.H0));e=s.G0+1.20
+        s.stop=stop;hr=(lambda b_:lambda t:TOP-(stop(t)-run(b_-s.H0)))(b);e=s.G0+1.20
         s.hend=hr(s.R1);corr=lambda t:hr(t)+(s.low-s.hend)*sm(t,s.H1,s.R1)                         # and he lets it settle to where he holds it at rest
         # the left takes hold once more (the beginning of a round that is not hauled), then lets go and comes down to his side
         hl=lambda t:TOP-(stop(t)-run(s.H1-s.H0));on('l',s.H1-.035,s.H1+.30,hl);off('l',s.H1+.48,TOP-.12,.08,.07);K['l']+=[(s.R1-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R1,)+side(0),(s.R1+.45,)+side(0)]
         # gathering: the left above, the right a span below
-        gt=s.G0;K['l']+=[(s.R1+.85,'c',(.17,-.30,-.30),(-.3,-.9,.5),.7)];off('l',gt-.25,GTOP-.03,.05,.045,.6)
+        gt=s.G0;K['l']+=[(s.R1+.80,'c',(.255,-.19,-.46),(-.2,-1,.3),.65),(s.R1+1.0,'c',(.22,-.32,-.28),(-.3,-.9,.5),.7)];off('l',gt-.25,GTOP-.03,.05,.045,.6)
         on('r',b-.035,s.R1+.70,corr);h0=corr(s.R1+.70);on('r',s.R1+.72,gt,lambda t:h0+(GTOP-GAP-h0)*sm(t,s.R1+.72,gt-.02))   # his hold slides up the rope
         for r in range(3):
             b=gt+r*GATHER
@@ -120,7 +120,7 @@ class Rope:
             on('r',b+.001,b+2.02,(lambda b_:lambda t:GTOP-GAP-grun(t-b_))(b));off('r',b+2.15,GTOP-GAP-GPULL+.06,.055,.045);off('r',b+2.36,GTOP-GAP-.18,.085,.07);off('r',b+2.55,GTOP-GAP-.01,.035,.03,.6)
             on('r',b+2.63,b+GATHER,lambda t:GTOP-GAP)
         b=s.G1;on('l',b+.01,b+.22,lambda t:GTOP);off('l',b+.40,GTOP-.10,.08,.07);K['l']+=[(s.R2-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R2,)+side(0),(s.S0+.6,)+side(0)]
-        on('r',b+.01,s.S0+.10,lambda t:GTOP-GAP+(s.low-GTOP+GAP)*sm(t,b+.1,s.R2))
+        on('r',b+.01,s.S0+.10,(lambda b_:lambda t:GTOP-GAP+(s.low-GTOP+GAP)*sm(t,b_+.1,s.R2))(b))
         off('r',s.S0+.25,s.low-.03,.06,.06);K['r']+=[(s.S0+.75,'c',(-.21,-.16,-.42),(.1,-1,.1),.6)]
         s.torso(s.S1);f=s.f;[f.foot(q,s.feet(q)(s.S1),0.) for q in 'lr'];P=f.pos()
         for q,sg in(('l',1),('r',-1)):
@@ -133,7 +133,9 @@ class Rope:
                 if x[0]-o[-1][0]>.004: o.append(x)
             K[q]=o
         return dict(l=Hand(K['l']),r=Hand(K['r']))
-    def closed(s,q,t): return next((h(t) for a,b,h in s.on[q] if a<=t<=b),None)
+    def closed(s,q,t):
+        """how high on the rope (or how far along the net) his closed hand is, None while it is open"""
+        return next((h(t) for a,b,h in s.on[q] if a<=t<=b),None)
     def torso(s,t):
         K=s.K;br=np.sin(2*np.pi*t/4.2)*.0;s.f.body(K['hip'](t),float(K['yaw'](t)),float(K['lean'](t)),float(K['side'](t)),float(K['tilt'](t))+br,float(K['sside'](t)),float(K['tw'](t)),K['look'](t))
     def chest(s,t): s.torso(t);return s.f.C.copy(),s.f.O.copy()
@@ -163,3 +165,61 @@ class Steer:
         # the right hand lies on his thigh
         P=f.pos();k=.60;t=P['thigh_r']*(1-k)+P['calf_r']*k;d=unit(P['calf_r']-P['thigh_r']);side=np.cross(d,[0,0,1.]);f.hand('r',t+np.array([0,0,.105])+side*-.01,unit(side*-1),.45,r=.03,pole=(-.6,.3,-.7));o['r']=(f.held.copy(),f.axis.copy(),1.)
         o['miss'].update({k:v for k,v in f.miss.items()});o['bend']=f.bend;return f.snap(),o
+# ================================================================ a net over the rail (T3)
+NROUND,NPULL=2.4,.42                                          # seconds a round (two pulls), metres a pull
+def nrun(t):
+    p=t/(NROUND/2);n=np.floor(p);u=p-n;return NPULL*(n+u-.55*np.sin(2*np.pi*u)/(2*np.pi))
+class Net(Rope):
+    """he hauls a net in over the rail, hand over hand: origin on the deck straight below the inner edge of the rail, -y = outboard. The gathered net runs as one
+    straight line from the rail (0, 0, rail + 5 cm) up to his belly; two men stand beside each other, half a round apart. A take: stands and looks at the
+    water, bends to it, three rounds, stands up again."""
+    def __init__(s,g):
+        s.g=g;s.f=Fig();s.d=unit(np.array([0,.66,.50]));s.p0=np.array([0,0,g['rail']+.05]);W=1.5;s.T0=5.;s.H0=s.T0+.25+W;s.H1=s.H0+3*NROUND;s.R1=s.H1+W;s.END=s.R1+.3;s.NF=int(round(s.END*FPS))+1
+        s.K={k:curve(v) for k,v in s.body().items()};s.h=s.hands()
+        for q in 'lr': s.h[q].solve(s.chest)
+    def at(s,l): return s.p0+s.d*l
+    def body(s):
+        K={k:[] for k in('hip','yaw','lean','side','tilt','sside','tw','look')}
+        def put(t,**kw):
+            for k,v in kw.items(): K[k].append((t,v))
+        rest=dict(hip=(.02,.60,.895),yaw=-4,lean=3,side=-2,tilt=8,sside=3,tw=-6,look=(.4,-3.2,.2))
+        for t,kw in((0,{}),(1.2,dict(tilt=5.5)),(2.5,dict(tilt=8.5,look=(1.4,-3.0,.5))),(3.8,dict(tilt=6,look=(-.6,-2.4,-.2))),(s.T0,{}),(s.T0+.2,{})): put(t,**{**rest,**kw})
+        P=NROUND/2
+        def reach(b,sg): put(b+.02*P,hip=(sg*.02,.59,.800),lean=33,tilt=26,side=0,sside=-sg*4,tw=-17*sg,yaw=-4*sg,look=(sg*.05,-.7,-.2))
+        def heave(b,sg): put(b+.70*P,hip=(-sg*.02,.715,.765),lean=11,tilt=16,side=0,sside=sg*2,tw=12*sg,yaw=3*sg,look=(sg*.05,-1.1,-.1))
+        put(s.H0-.65,hip=(.0,.62,.86),lean=19,tilt=17,tw=0,yaw=0,side=0,sside=0,look=(0,-1.0,-.1))
+        for r in range(3):
+            for k,sg in((0,1),(1,-1)): b=s.H0+r*NROUND+k*P;reach(b,sg);heave(b,sg)
+        reach(s.H1,1);put(s.H1+.7,hip=(0,.62,.845),lean=20,tilt=17,tw=0,yaw=0,side=0,sside=0,look=(.1,-1.2,0));put(s.R1,**rest);put(s.END,**rest);return K
+    def feet(s,q):
+        sg=1 if q=='l' else -1;o=[(0,0)]
+        for r in range(3):
+            for k in(0,1):
+                b=s.H0+r*NROUND+k*NROUND/2;o+=[(b-.30,0),(b+.02,16 if q=='r' else 0),(b+.36,0)]
+        o+=[(s.H1-.3,0),(s.H1+.02,16 if q=='r' else 0),(s.H1+.5,0)]
+        return Foot(0.,(sg*.155,.30 if q=='l' else .62),sg*12,[],curve(sorted(o)),lambda t:0.)
+    def hands(s):
+        P=NROUND/2;K=dict(l=[],r=[]);s.on=dict(l=[],r=[]);ax=-s.d;LO,HI=.18,.18+NPULL;nrm=unit(np.cross(s.d,[1,0,0]));nrm=nrm*np.sign(nrm[2])
+        def on(q,t0,t1,h):
+            s.on[q].append((t0,t1,h));n=max(2,int(round((t1-t0)*FPS/1.5)))
+            for t in np.linspace(t0,t1,n+1): K[q].append((float(t),'w',s.at(h(t)),ax,0.))
+        def off(q,t,l,up,out,o=.75): sg=1 if q=='l' else -1;K[q].append((t,'w',s.at(l)+nrm*up+np.array([sg*out,0,0]),unit(ax+np.array([-sg*.15,0,0])),o))
+        side=lambda q:('c',((.205 if q=='l' else -.205),-.055,-.555),((-.1 if q=='l' else .1),-1,.1),.55)
+        for q,fi in(('l',0.),('r',P)):
+            K[q]+=[(0.,)+side(q),(s.T0+.2,)+side(q)]
+            for r in range(4 if q=='l' else 3):
+                b=s.H0+r*NROUND+fi;h=(lambda b_:lambda t:LO+(nrun(min(t,s.H1)-s.H0)-nrun(min(b_,s.H1)-s.H0)))(b)
+                if r==0 and q=='r':                            # holds what the left has just let go of
+                    e=s.H0+.10*P;h0=lambda t:HI+nrun(max(0,t-s.H0));on('r',s.H0-.40,e,h0);off('r',e+.12,h0(e)-.02,.06,.05);off('r',s.H0+.5*P,.35,.10,.09);off('r',s.H0+.84*P,LO+.03,.045,.035,.6)
+                if r==0 and q=='l': off('l',s.H0-.30,LO+.06,.07,.05,.7)
+                if r==3: on('l',b-.035,b+.20,h);off('l',b+.40,LO+.10,.08,.06);break
+                last=q=='r' and r==2;e=s.H1+.26 if last else b+1.10*P;on(q,b-.035,e,h)
+                if last: off(q,e+.18,h(e)-.02,.07,.07);break
+                off(q,e+.12,h(e)-.02,.06,.05);off(q,b+1.5*P,(h(e)+LO)/2,.10,.09);off(q,b+1.84*P,LO+.03,.045,.035,.6)
+            K[q]+=[(s.R1-.35,'c',((.20 if q=='l' else -.20),-.25,-.40),(-.2 if q=='l' else .2,-1,.3),.65),(s.R1,)+side(q),(s.END,)+side(q)]
+        for q in 'lr':
+            k=sorted(K[q],key=lambda k:k[0]);o=[k[0]]
+            for x in k[1:]:
+                if x[0]-o[-1][0]>.004: o.append(x)
+            K[q]=o
+        return dict(l=Hand(K['l']),r=Hand(K['r']))

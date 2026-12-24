@@ -70,8 +70,8 @@ def coat():
 
 def mast():
     """a pine pole, oiled, worn pale where the yard's hoop runs, iron bands, tar at the head"""
-    g, rp, l, ac, k, x, y, z = base('mast'); c, h, gr, fi, big = timber(g, rp, l, ac, k, (.42, .275, .140), (.255, .155, .075), (.47, .33, .19), .35, .9); w = g.noise(g.scale(rp, (6., 6., .7)), 1., 5, .65); c = g.mix(g.mul(g.ss(w, .45, .7), .55), c, (.55, .43, .29))
-    b = g.ss(g.abs(g.sub(fr(g, g.mul(l, 1/2.15)), .5)), .0165, .0145); c = g.mix(b, c, (.060, .048, .040)); h = g.add(h, g.mul(b, 2.)); return finish(g, c, g.ss(gr, .3, .7, .48, .70), h, .0018)
+    g, rp, l, ac, k, x, y, z = base('mast'); c, h, gr, fi, big = timber(g, rp, l, ac, k, (.36, .235, .128), (.215, .134, .070), (.41, .29, .175), .4, .9); w = g.noise(g.scale(rp, (6., 6., .7)), 1., 5, .65); c = g.mix(g.mul(g.ss(w, .45, .7), .55), c, (.55, .43, .29))
+    b = g.ss(g.abs(g.sub(l, 1.55)), .040, .036); c = g.mix(b, c, (.060, .048, .040)); h = g.add(h, g.mul(b, 2.)); return finish(g, c, g.ss(gr, .3, .7, .48, .70), h, .0018)
 
 
 def cask():
@@ -79,10 +79,11 @@ def cask():
 
 
 def net():
-    """tanned net in folds: brown-red cords, dark between them"""
-    g, rp, l, ac, k, x, y, z = base('net'); big = g.noise(rp, 2.2, 5, .65, .6); w = g.noise(rp, 5., 4, .6); fold = g.sin(g.add(g.mul(ac, 38.), g.mul(l, 11.), g.mul(w, 26.))); u = g.add(g.mul(l, 1.), g.mul(w, .10)); v = g.add(ac, g.mul(big, .12)); f = 200.
-    a = g.abs(g.sin(g.mul(g.add(u, v), f))); b = g.abs(g.sin(g.mul(g.sub(u, v), f))); mesh = g.ss(g.mn(a, b), .42, .12); c = g.mix(g.ss(big, .35, .66), (.255, .105, .052), (.155, .068, .040)); c = g.mix(g.mul(g.ss(w, .50, .70), .5), c, (.32, .175, .095)); c = g.mix(g.mul(g.ss(fold, -.1, -.95), .78), c, (.030, .016, .011)); c = g.mix(g.mul(g.sub(1., mesh), .50), c, (.040, .020, .013))
-    return finish(g, c, .92, g.add(g.mul(fold, 4.), g.mul(mesh, 1.2)), .0050, 0., .12)
+    """tanned net gathered in long folds: cords of the mesh light on the folds' backs, dark between them"""
+    g, rp, l, ac, k, x, y, z = base('net'); big = g.noise(rp, 1.5, 4, .6, .5); w = g.noise(rp, 4., 4, .6); w2 = g.noise(rp, 26., 4, .65); ph = g.add(g.mul(ac, 21.), g.mul(l, 17.), g.mul(big, 34.), g.mul(w, 5.)); s = g.abs(g.sin(ph)); s2 = g.abs(g.sin(g.add(g.mul(ph, 2.7), g.mul(w, 9.)))); fold = g.add(g.mul(s, .72), g.mul(s2, .28))
+    f = 74.; u = g.add(l, g.mul(w, .13)); v = g.add(ac, g.mul(big, .13)); a = g.abs(g.sin(g.mul(g.add(u, v), f))); b = g.abs(g.sin(g.mul(g.sub(u, v), f))); cord = g.ss(g.mn(a, b), .34, .10)
+    c = g.mix(g.ss(big, .35, .66), (.215, .105, .058), (.150, .078, .048)); c = g.mix(g.mul(g.ss(w, .52, .70), .5), c, (.27, .170, .100)); c = g.mix(g.mul(cord, .55), c, (.42, .265, .165)); c = g.mix(g.mul(g.sub(1., cord), g.ss(w2, .35, .65), .55), c, (.055, .028, .018)); c = g.mix(g.mul(g.ss(fold, .46, .10), .90), c, (.022, .013, .010))
+    return finish(g, c, .93, g.add(g.mul(fold, 9.), g.mul(cord, 1.0), g.mul(w2, .5)), .0065, 0., .12)
 
 
 def cork(): g, rp, l, ac, k, x, y, z = base('cork'); n = g.noise(rp, 30, 5, .7); return finish(g, g.mix(g.ss(n, .35, .65), (.60, .42, .24), (.36, .22, .11)), .85, n, .002)
@@ -95,7 +96,7 @@ def all(name):
     big = name == 'leudo'; red = (.33, .070, .040)
     return dict(hull=planking(.165 if big else .135, 3.4 if big else 2.6), strake=painted('strake', stain=.25, wear=.01), stem=painted('stem', z_water=True), rudder=painted('rudder', z_water=True, seams=.30 if big else .22),
         bulwark=painted('bulwark', red if big else None, seams=.24 if big else .21, wear=.03), post=painted('post', red if big else None, wear=.05), waterway=painted('waterway', wear=.07),
-        rail=painted('rail', wear=.045) if big else wood('rail', (.34, .215, .120), (.185, .112, .060), (.38, .27, .17), (.45, .68), 'rail', (.50, .38, .25)),
+        rail=painted('rail', wear=.015) if big else wood('rail', (.34, .215, .120), (.185, .112, .060), (.38, .27, .17), (.45, .68), 'rail', (.50, .38, .25)),
         deck=deck(.150, 4.2, (.40, .275, .155), (.250, .160, .085), (.47, .345, .205), (.62, .49, .325), (1.25, .60), bleach=.62) if big else deck(.115, 3.0, (.235, .185, .135), (.140, .105, .073), (.30, .25, .19), (.40, .355, .285), (.98, .42)),
         coaming=painted('coaming', red if big else None, wear=.03), lid=painted('lid', wear=.02), tarp=tarp(), hold=flat('hold', (.012, .009, .007), .95), hole=flat('hole', (.016, .012, .010), .9), coat=coat(), mast=mast(),
         spar=wood('spar', (.31, .200, .112), (.170, .102, .055), (.37, .26, .16), (.5, .74), 'rail', (.47, .355, .23)), cask=cask(), net=net(), cork=cork(), rope=rope(), iron=iron())

@@ -1,0 +1,78 @@
+"""The game's file: the dressed takes (dress.py) -> out/crew.bin, then godot -s res://tools/bake_big_crew.gd -- --from=<that file>.
+Closes the loops, joins the ways to them, keeps the moments that clips.py names, and packs the place of every point at every moment (half floats) with the
+way it faces (two bytes). Everything in Godot's axes (y up), each movement in its own station (moves.py)."""
+import sys,json,pickle
+from clips import *
+import boats
+from scipy.ndimage import gaussian_filter1d as g1
+G=np.array([[1,0,0],[0,0,1],[0,-1,0.]]);BOATS=('tartana','leudo');u1=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
+L=sorted(pickle.load(open(shop.S+'w/man_low.pkl','rb'))['L'],key=lambda g:g['name'] in('shirt','neck'));NM=np.concatenate([np.full(len(g['V']),g['name']) for g in L]);TAG=np.concatenate([np.full(len(g['V']),g['part']) for g in L])
+cloth=np.isin(NM,['shirt','trousers','neck','waist'])|np.char.find(NM.astype(str),'cuff')>=0
+P=[];rows=0;head=dict(boats={},clips={},moments=0);T=U=None
+def load(what,boat):
+    global T,U
+    d=np.load(shop.O+f'{what}_{boat}.npz');X=d['X'].astype(float);X[:,cloth]=g1(X[:,cloth],.8,axis=0,mode='nearest')
+    if T is None: T=d['T'];U=d['U'].reshape(-1,2).astype(float)
+    assert (T==d['T']).all() and len(NM)==X.shape[1];return X,np.load(shop.O+f'{what}_{boat}_poses.npz')
+def put(X):
+    global rows
+    P.append(X.astype(np.float32));rows+=1;return rows-1
+gd=lambda v:[round(float(x),4) for x in np.asarray(v,float)@G.T]
+def take(what,boat):
+    m=boats.mover(what,boat);X,Z=load(what,boat);C=(net_clips if what=='net' else rope_clips)(m);fr=lambda t:int(round(t*FPS));key={k:X[fr(C[k][0])].copy() for k in C if JOIN[k]==(k,k)};out={}
+    for nm,(a,b,n,lp) in C.items():
+        fa,fb=fr(a),fr(b);Y=X[fa:fb+1].copy();N=min(14,(fb-fa)//2);da=key[JOIN[nm][0]]-Y[0];db=key[JOIN[nm][1]]-Y[-1]
+        for k in range(N): Y[k]+=da*sm(1-k/N);Y[-1-k]+=db*sm(1-k/N)
+        print('%-8s %-12s closes by %.1f and %.1f cm (clothes), hands %.2f and %.2f'%((boat,nm)+tuple(100*np.linalg.norm(d,axis=1).max() for d in(da,db))+tuple(100*np.linalg.norm(d[NM=='hands'],axis=1).max() for d in(da,db))))
+        C[nm]=(Y,fa,fb,n,lp)
+    first={}
+    for nm in C:                                               # the meeting points are kept once
+        Y,fa,fb,n,lp=C[nm]
+        for k,q in((0,0),(1,-1)):
+            j=JOIN[nm][k]
+            if j not in first: first[j]=put(Y[q])
+    for nm,(Y,fa,fb,n,lp) in C.items():
+        f=np.unique(np.round(np.linspace(0,fb-fa,n+1)).astype(int));r=[first[JOIN[nm][0]]]+[put(Y[i]) for i in f[1:-1]]+[first[JOIN[nm][1]]]
+        out[nm]=dict(rows=r,at=(f/FPS).tolist(),length=(fb-fa)/FPS,loop=lp,frames=[fa,fb])
+    for nm,c in out.items():                                   # one more at either end: from the loop it comes out of or goes into
+        p,q=out[JOIN[nm][0]],out[JOIN[nm][1]];c['_']=([p['rows'][-2]],[-(p['length']-p['at'][-2])],[q['rows'][1]],[c['length']+q['at'][1]])
+    for c in out.values(): a,ta,b,tb=c.pop('_');c['rows']=a+c['rows']+b;c['at']=[round(x,5) for x in ta+c['at']+tb]
+    for nm,c in out.items():                                   # where his hands are at each moment, which are closed, and how far the rope has run
+        h=[];cl=[];rn=[];fa,fb=c.pop('frames')
+        for t in c['at'][1:-1]:
+            f=min(fa+int(round(t*FPS)),len(Z['H'])-1);tt=f/FPS;h.append([gd(Z['H'][f][0]),gd(Z['H'][f][1])]);cl.append([int(m.closed(q,tt) is not None) for q in 'lr'])
+            rn.append(round(float(run(tt-m.H0-HAUL)) if nm=='haul' else float(grun(t)) if nm=='gather' else float(m.stop(m.H1+t)-m.stop(m.H1)) if nm=='from_haul' else float(nrun(tt-m.H0-NROUND)) if nm=='net' else 0.,4))
+        c.update(hands=h,closed=cl,run=rn)
+    return m,out
+for boat in BOATS:
+    m,out=take('rope',boat)
+    r=boats.rig(boat);o=m.g['origin'];ex,ey,ez=m.g['hatch'];H=r['hatch']
+    sit=[H['centre'][0]+(.26 if boat=='tartana' else -.5),H['deck'],H['centre'][2]+(H['length']/2 if boat=='tartana' else -H['length']/2)]
+    head['boats'][boat]=dict(clips=out,rope=dict(at=list(o),yaw=0.),hatch_edge=gd((ex,ey,0)),hatch=dict(at=sit,yaw=0. if boat=='tartana' else 180.),rope_line=[gd(m.L.at(.9)),gd(m.L.at(2.))])
+    if boat=='tartana':                                       # T3: the net over the rail
+        m,n_=take('net',boat);out.update(n_);o=m.g['origin'];head['boats'][boat]['net']=dict(at=list(o),yaw=90.,line=[gd(m.at(0)),gd(m.at(.62))])
+# ---- the helmsman: 9 angles x 3 looks, the mean of going up and coming down
+import dress
+X,Z=load('tiller','tartana');tk=dress.tiller_take();A=np.linspace(-25,25,9);first=rows;hh=[]
+for k in(0,1,2):
+    for a in A: f=[i for i,(x,y) in enumerate(tk) if y==k and abs(x-a)<1e-6];put(X[f].mean(0));hh.append([gd(Z['H'][f[0]][0]),gd(Z['H'][f[0]][1])])
+head['steer']=dict(first=first,angles=A.tolist(),looks=3,hands=hh)
+for boat in BOATS: g=boats.tiller(boat);head['boats'][boat]['tiller']=dict(at=list(g['origin']),yaw=0.,hand_out=g['out'],high=g['tiller'],seat=[g['seat_x'],g['seat'],g['out']-.02],axis=gd(u1(np.array(g['axis']))))
+P=np.array(P);np.savez(shop.O+'kept.npz',P=P,T=T);head['moments']=len(P)
+# ---- write
+blob=[];size=0
+def add(a,t):
+    global size
+    b=np.ascontiguousarray(a,t).tobytes();blob.append(b);size+=len(b);return [size-len(b),len(b)]
+def snorm(V):
+    n=np.zeros_like(V);a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]];q=np.cross(b-a,c-a)
+    for i in range(3): np.add.at(n,T[:,i],q)
+    return u1(n)
+used=np.unique(T);new=np.full(P.shape[1],-1);new[used]=np.arange(len(used))
+def tex(A,t,n):                                                 # rows of points, one block a moment, 2048 wide
+    A=A.reshape(-1,A.shape[-1]);h=-(-len(A)//2048);O=np.zeros((h*2048,n),A.dtype);O[:len(A),:A.shape[1]]=A;return dict(w=2048,h=h,data=add(O,t))
+Q=P[:,used].astype(float)@G.T;head['points']=len(used);head['places']=tex(Q.astype(np.float16),'<f2',4)
+N=np.array([snorm(p.astype(float))[used] for p in P])@G.T;o=N/np.abs(N).sum(2,keepdims=True);xy=o[...,[0,2]].copy();lw=o[...,1]<0;s=np.where(xy>=0,1.,-1.);xy[lw]=((1-np.abs(xy[:,:,::-1]))*s)[lw];head['turns']=tex(np.round(xy*127.5+127.5).clip(0,255).astype(np.uint8),'u1',2)
+k=np.c_[T.reshape(-1),np.round(U*16384)].astype(np.int64);_,ff,inv=np.unique(k,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[ff];uv=U[ff].copy();uv[:,1]=1-uv[:,1];ref=0
+head['mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],new[c]],'<f4'),v=add((P[ref].astype(float)@G.T)[c],'<f4'),n=add((snorm(P[ref].astype(float))@G.T)[c],'<f4'))
+h=json.dumps(head).encode();open(shop.O[:-1]+'.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('%d moments, %d points, %d triangles, crew.bin %.1f MB'%(len(P),len(used),len(T),size/1e6))

@@ -87,7 +87,7 @@ def shot(path, loc, tgt, lens):
 
 
 # view: (from, at, lens) as parts of the boat's length
-VIEWS = {'side': ((1.30, -.45, .36), (0, -.09, .07), 40), 'above': ((.0, -.08, 1.9), (0, -.08, 0), 45), 'aloft': ((.9, -.9, 1.2), (0, -.08, .12), 40), 'bow': ((.55, -.95, .36), (0, -.25, .07), 40), 'aft': ((-.38, .74, .34), (0, .12, .06), 40), 'deck': ((.30, .42, .42), (0, -.05, .05), 35), 'foredeck': ((.20, -.52, .28), (0, -.27, .06), 40), 'aftdeck': ((.22, .52, .28), (0, .26, .06), 40), 'under': ((.8, .75, -.10), (0, 0, 0), 40)}
+VIEWS = {'nets': ((.02, .52, .22), (0, .28, .05), 45), 'side': ((1.30, -.45, .36), (0, -.09, .07), 40), 'above': ((.0, -.08, 1.9), (0, -.08, 0), 45), 'aloft': ((.9, -.9, 1.2), (0, -.08, .12), 40), 'bow': ((.55, -.95, .36), (0, -.25, .07), 40), 'aft': ((-.38, .74, .34), (0, .12, .06), 40), 'deck': ((.30, .42, .42), (0, -.05, .05), 35), 'foredeck': ((.20, -.52, .28), (0, -.27, .06), 40), 'aftdeck': ((.22, .52, .28), (0, .26, .06), 40), 'under': ((.8, .75, -.10), (0, 0, 0), 40)}
 if __name__ == '__main__':
     how, names, views = sys.argv[1], sys.argv[2].split(','), sys.argv[3].split(','); sm = int(sys.argv[4]) if len(sys.argv) > 4 else 16; w, h = (int(v) for v in (sys.argv[5] if len(sys.argv) > 5 else '900x600').split('x')); os.makedirs(WORK+'v', exist_ok=True)
     import cv2
@@ -95,6 +95,6 @@ if __name__ == '__main__':
     for n in names:
         start(w, h, sm); L = HULLS[n].L; (raw if how == 'raw' else baked)(n, 0)
         if 'under' not in views: sea([0])
-        if len(sys.argv) > 6: man(.8 if n == 'tartana' else 1.5, -.9*(1 if n == 'tartana' else -1), HULLS[n].deck(.8, 0))
+        if len(sys.argv) > 6: gozzo(HULLS[n].B/2+3.2) if sys.argv[6] == 'gozzo' else man(.8 if n == 'tartana' else 1.5, -.9*(1 if n == 'tartana' else -1), HULLS[n].deck(.8, 0))
         for v in views: a, b, l = VIEWS[v]; p = WORK+'v/%s_%s_%s.png' % (how, n, v); shot(p, [x*L for x in a], [x*L for x in b], l); out.append(p)
     a = [cv2.imread(p) for p in out]; c = 2 if len(a) > 1 else 1; a += [a[-1]*0]*(-len(a) % c); cv2.imwrite(WORK+'sheet.jpg', np.vstack([np.hstack(a[i:i+c]) for i in range(0, len(a), c)]), [1, 88])

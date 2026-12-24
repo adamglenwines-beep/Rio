@@ -1,4 +1,4 @@
-"""dress.py rope tartana | rope leudo | tiller tartana : the clothes of the man through a whole take, worked out with the cloth solver of the villagers
+"""dress.py rope tartana | rope leudo | net tartana | tiller tartana [bare]: the clothes of the man through a whole take, worked out with the cloth solver of the villagers
 (tools/kit/people/new) -> out/crew_<what>_<boat>.npz: X the places of every point of the light model at every 24th of a second, T, U, and the poses.
 The tiller's take: the nine angles, up and down again, for each of the three things he looks at (tiller_steps)."""
 import sys;arg=sys.argv[1:];sys.argv=['x']
@@ -83,7 +83,6 @@ def dress_seq(ps,poses,NF,extra=30,pre=44,once=True):
             out.append(X)
         XX.append(np.concatenate(out))
     return np.array(XX),np.concatenate(TT),np.array(UU)
-STEP=8                                                        # frames from one angle of the tiller to the next
 def tiller_take():
     """[(angle, look)] for every frame: it stands 3 frames at each angle"""
     o=[]
@@ -95,9 +94,15 @@ def tiller_take():
                 if i<8: o+=[(A[i]+(A[i+1]-A[i])*(j+1)/5,k) for j in range(4)]
     return o
 if __name__=='__main__':
-    what,boat=arg[:2];m=boats.mover(what,boat);poses=[];H=[];t0=time.time()
-    for x in ([i/FPS for i in range(m.NF)] if what=='rope' else tiller_take()):
-        q,o=m.pose(x) if what=='rope' else m.pose(*x);poses.append(q);P=m.f.pos();H.append([o[h][0] for h in 'lr']+[o['foot_'+h] for h in 'lr'])
+    what,boat=arg[:2];bare='bare' in arg;m=boats.mover(what,boat);poses=[];H=[];t0=time.time()
+    for x in ([i/FPS for i in range(m.NF)] if what!='tiller' else tiller_take()):
+        q,o=m.pose(x) if what!='tiller' else m.pose(*x);poses.append(q);P=m.f.pos();H.append([o[h][0] for h in 'lr']+[o['foot_'+h] for h in 'lr'])
     np.savez(shop.O+f'{what}_{boat}_poses.npz',Q=np.array([[q[b] for b in BN] for q,_ in poses]),O=np.array([o for _,o in poses]),H=np.array(H))
-    reset();Y=m.f.B.V*0;yaw=m.f.Q['pelvis']                       # the clothes are put on facing his own front
+    if bare:                                                  # without the cloth solver, to try out what comes after it
+        b=Bare(m.f.B);L=sorted(pickle.load(open(shop.S+'w/man_low.pkl','rb'))['L'],key=lambda g:g['name'] in('shirt','neck'));U=[]
+        for g in L:
+            k=0
+            for f in g['F']: U+=[[g['uv'][k+i] for i in(0,j,j+1)] for j in range(1,len(f)-1)];k+=len(f)
+        np.savez(shop.O+f'{what}_{boat}.npz',X=np.array([b(q,o) for q,o in poses],np.float32),T=b.T,U=np.array(U));print('bare',len(poses));sys.exit()
+    reset()
     X,T,U=dress_seq(m.f,poses,len(poses));np.savez(shop.O+f'{what}_{boat}.npz',X=X.astype(np.float32),T=T,U=U);print(what,boat,X.shape,len(T),'%.0f s'%(time.time()-t0))

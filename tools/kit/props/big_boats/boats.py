@@ -96,21 +96,27 @@ def build(name):
     q = Pt('partner', 'coat', .8); tube(q, [mf-md*.03+[0, 0, 0], mf+md*.05, mf+md*.17, mf+md*.24], [ra*2.0, ra*1.85, ra*1.22, ra*1.05], 93, 9, fw, (0, 0))
     # belaying post where the rope man stands, the pump on the other side
     rt = R['rope_man']['rope_to']; pb = np.array([rt[0], -rt[2]+.075, h.deck(rt[0], -rt[2]+.075)]); pw = .062 if big else .050
-    q = Pt('posts', 'spar', .8); q.box(pb+[0, 0, .47], AX, (pw, pw, .50), 94, .86, ('d',)); q.box(pb+[0, -.02, .84], AX, (.19, .020, .020), 95, .9)
+    q = Pt('posts', 'spar', .8); post(q, pb-[0, 0, .03], .97, pw, 94); q.box(pb+[0, -.02, .84], AX, (.19, .020, .020), 95, .9)
     pp = at(-.50 if big else -.42, lay['mast']['z']-.42); pr = .075 if big else .058
     tube(q, [pp-[0, 0, .02], pp+[0, 0, .60], pp+[0, 0, .66]], [pr, pr, pr*1.18], 96, 7, Y, (0, 1)); q2.box(pp+[0, .02, .80], AX, (.012, .012, .17), 97.1, 1.); q2.box(pp+[0, .20, .93], ((0, 1, -.35), X, (0, .35, 1)), (.30, .012, .014), 97.4, 1.); q2.box(pp+[0, .075, .64], AX, (.016, .05, .10), 97.8, 1.)
     # ---- bowsprit on its heel post, held to the stem by an iron band
     b0, b1 = (np.array([p[0], -p[2], p[1]]) for p in R['bowsprit']); bd = (b1-b0)/np.linalg.norm(b1-b0); br = lay['bowsprit']['r']; q3 = Pt('bowsprit', 'spar', .75); tube(q3, [b0-bd*.12, b0+(b1-b0)*.30, b0+(b1-b0)*.7, b1], [br[0]*.9, br[0], br[0]*.80, br[1]], 98, 7, Z, (1, 1))
     k = (b0[1]+L2+.03)/-bd[1]*-1; bg = b0+bd*abs((-L2-.03-b0[1])/bd[1]); q2.box(bg+[abs(bg[0])/2, 0, 0], AX, (abs(bg[0])/2+br[0]*1.15, .030, br[0]*1.12), 98.5, 1.); q2.box(b1-bd*.10, (bd, X, np.cross(bd, X)), (.03, br[1]*1.15, br[1]*1.15), 98.9, 1.)
-    hp = np.array([b0[0], b0[1], h.deck(b0[0], b0[1])]); hh = b0[2]-hp[2]; q.box(hp+[br[0]+.055, 0, hh*.62], AX, (.055, .075, hh*.64), 99, .9, ('d',)); q.box(hp+[-br[0]-.055, 0, hh*.62], AX, (.055, .075, hh*.64), 99.3, .9, ('d',)); q.box(hp+[0, 0, hh-br[0]-.035], AX, (br[0]+.02, .05, .04), 99.6, 1.)
+    hp = np.array([b0[0], b0[1], h.deck(b0[0], b0[1])]); hh = b0[2]-hp[2]; [post(q, hp+[v*(br[0]+.058), 0, -.03], hh*1.18, .058, 99+v) for v in (1, -1)]; q.box(hp+[0, 0, hh-br[0]-.035], AX, (br[0]+.02, .05, .04), 99.6, 1.)
     gear(name, h, lay, R, at, q, q2, big)
     return parts
 
 
 def coil(ro, c, r, turns, th, key, n=9, squash=1., tail=None):
-    pts = [c+np.array([math.cos(t)*rr*1.1, math.sin(t)*rr*squash, th+1.55*th*(i/n)*(0. if i < n else .9)+.004*math.sin(i*2.3)]) for i in range(turns*n+1) for t in [i/n*2*np.pi] for rr in [r*(1+.05*math.sin(i*1.7)-.12*(i//n))]]
+    pts = []                                              # laid flat, each turn inside the last one, the upper turns a little askew
+    for i in range(turns*n+1): t = i/n*2*np.pi; rr = r*(1+.04*math.sin(i*1.7))-i/n*2.05*th; pts.append(c+np.array([math.cos(t)*rr*1.12, math.sin(t)*rr*squash, th*(.95+.5*(i/n > 1)*(1 if i % 5 else 1.5))]))
     if tail is not None: pts += tail
     tube(ro, pts, th, key, 4, (0, .05, 1.))
+
+
+def post(q, foot, up, half, key, lean=None):
+    """a square post, its head cut to a low pyramid; the grain runs up it"""
+    d = Z if lean is None else lean; r = half*2**.5; tube(q, [foot, foot+d*(up-half*.7), foot+d*up], [r, r, r*.62], key, 4, (1, 1, 0), (0, 1))
 
 
 def cask(q, iron, c, hgt, rb, key, lie=None):
@@ -124,11 +130,11 @@ def cask(q, iron, c, hgt, rb, key, lie=None):
 def nets(h, R):
     """the nets, heaped aft from rail to rail: one thick folded heap, its float line with corks laid over it in loops"""
     from scipy.ndimage import gaussian_filter
-    rng = np.random.default_rng(5); c = R['nets']['centre']; a, b = R['nets']['half']; ny, nx = 13, 21; f = gaussian_filter(rng.normal(size=(ny, nx)), 1.15); f /= np.abs(f).max(); top = np.zeros((ny, nx)); G = []; q = Pt('nets', 'net', .9, 0, 3)
+    rng = np.random.default_rng(5); c = R['nets']['centre']; a, b = R['nets']['half']; ny, nx = 14, 23; f = gaussian_filter(rng.normal(size=(ny, nx)), 1.0); f /= np.abs(f).max(); top = np.zeros((ny, nx)); G = []; q = Pt('nets', 'net', .9, 0, 3)
     for i, v in enumerate(np.linspace(-1, 1, ny)):
         r = []
         for j, u in enumerate(np.linspace(-1, 1, nx)):
-            e = max(0., 1-abs(u)**3.2)**.5*max(0., 1-abs(v)**2.6)**.5; x = a*u*(.80+.20*(1-v*v)**.5)*(1+.03*f[i, j]); y = -c[2]+b*v*(1-.10*u*u)*(1+.10*f[i, (j+7) % nx]); hump = .30+.13*math.sin(u*4.2+.6)*math.cos(v*1.5)+.13*f[i, j]; top[i, j] = e*hump; r.append([x, y, h.deck(min(abs(x), 1.2), y)-.01+top[i, j]])
+            e = max(0., 1-abs(u)**3.2)**.5*max(0., 1-abs(v)**2.6)**.5; x = a*u*(.80+.20*(1-v*v)**.5)*(1+.03*f[i, j]); y = -c[2]+b*v*(1-.10*u*u)*(1+.10*f[i, (j+7) % nx]); hump = .29+.12*math.sin(u*4.2+.6)*math.cos(v*1.5)+.17*f[i, j]; top[i, j] = e*hump; r.append([x, y, h.deck(min(abs(x), 1.2), y)-.01+top[i, j]])
         G.append(r)
     P = np.array(G); q.grid(P, np.linspace(-b, b, ny)*1.15, np.linspace(-a, a, nx)*1.1, 185, lambda p: Z)
     from scipy.interpolate import RectBivariateSpline as S
@@ -165,14 +171,14 @@ def gear(name, h, lay, R, at, q, iron, big):
         for y in (-.62, .62): cv.box(c+[0, y*l, tp+.045], (X, Y, Z), (w-.02, .045, .016), 112+y, .97, ('d',))
     # ---- windlass between two cheeks, with some turns of the anchor's rope
     W = lay['windlass']; wz = W['z']; ww = W['w']/2; rw = .125 if big else .085; hz = .46 if big else .36; m = at(0, wz); wl = Pt('windlass', 'spar', .85)
-    for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], AX, (.055 if big else .04, .13 if big else .10, hz*.66), 120+sg, .88, ('d',))
+    for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], (Z, Y, X), (hz*.68, .13 if big else .10, .055 if big else .04), 120+sg, .97, ('b',))
     tube(wl, [m+[x, 0, hz] for x in (-ww, -ww*.35, ww*.35, ww)], [rw, rw*1.12, rw*1.12, rw], 122, 8, Z, (0, 0))
     for sg in (1, -1):
-        tube(iron, [m+[sg*ww*.52, 0, hz], m+[sg*ww*.60, 0, hz]], [rw*1.3, rw*1.3], 123, 8, Z, (1, 1)); wl.box(m+[sg*ww*.76, -.02, hz+rw+.20], AX, (.022, .022, .26), 124+sg, .85, ('d',))
+        tube(iron, [m+[sg*ww*.52, 0, hz], m+[sg*ww*.60, 0, hz]], [rw*1.3, rw*1.3], 123, 8, Z, (1, 1)); tube(wl, [m+[sg*ww*.76, -.02, hz], m+[sg*ww*.76, -.05, hz+rw+.46]], [.026, .018], 124+sg, 4, (1, 1, 0), (0, 1))
     n = 7; tr = 3; tube(ro, [m+[-.14+.050*i/n*1.0, math.cos(-i/n*2*np.pi)*(rw*1.12+.02), hz+math.sin(-i/n*2*np.pi)*(rw*1.12+.02)] for i in range(n*tr+1)]+[m+[.06, -.35, hz-.05], at(.10, wz+.75, .06), at(.05, wz+1.05, .03)], .022 if big else .016, 125, 4, X, (0, 0))
     # ---- bitts forward for mooring, cleats aft
     bz = lay['bitts'][0]; bx = .24 if big else .17; hb = .52 if big else .40; sx = .26 if big else .10
-    for x in (-bx+sx, bx+sx): q.box(at(x, bz)+[0, 0, hb*.45], AX, (.060 if big else .045,)*2+(hb*.55,), 130+x, .88, ('d',))
+    for x in (-bx+sx, bx+sx): post(q, at(x, bz)-[0, 0, .03], hb+.03, .060 if big else .045, 130+x)
     q.box(at(sx, bz)+[0, -.0, hb*.62], (X, Y, Z), (bx+.14, .035, .035), 132, .92)
     n = 6; tube(ro, [at(sx+bx, bz)+[math.cos(i/n*2*np.pi)*.085*(1.2 if big else .95), math.sin(i/n*2*np.pi)*.085*(1.2 if big else .95), hb*.24+.030*i/n] for i in range(n*2+1)], .018 if big else .014, 133, 4, Z, (1, 1))
     for z in lay['quarter']:
@@ -235,7 +241,7 @@ def gear(name, h, lay, R, at, q, iron, big):
         for i, off in enumerate((0., -.105)):
             m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+[off, -.06-.1*i, r], (pf*3+pa)/4*.5+(pf+m)/4+[off, 0, r], m+[off, 0, r], (pf+pa*3)/4*.5+(pa+m)/4+[off, 0, r], pa+[off, .06-.12*i, r]], [r, r*.95, r*.85, r*.72, r*.55][::1 if i == 0 else -1], 180+i, 6, Z, (1, 1))
         la = Pt('lashings', 'rope', .7, 0, 4)
-        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[-.052+math.cos(a)*(.115), 0, r+math.sin(a)*.056] for a in np.arange(8)/8*2*np.pi], .012, 183, 4, Y, closed=True)
+        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[-.052+math.cos(a)*(.115), 0, r+math.sin(a)*.058] for a in np.arange(7)/7*2*np.pi], .013, 183, 3, Y, closed=True)
         nets(h, R)
     # sweeps, buckets and the like are left out: the deck must stay clear for the load
 
