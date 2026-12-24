@@ -197,6 +197,8 @@ static func update(services: Array, dock_walk: float) -> bool:
 			near = Piers.shapes(L, float(Piers.cfg.course_keep))
 		elif kind == "breakwall" and s.has("pts"):
 			under = Breakwall.shapes(s.pts, 0.5)
+			if not (s.get("land", []) as Array).is_empty():       # G5: and its slope to the land
+				under.append(PackedVector2Array(s.land))
 		elif kind == "quay" and s.has("poly"):                  # Q1: none under it, none where boats lie along it
 			under = Quay.parts(s.poly, 0.4)
 			near = Quay.parts(s.poly, float(Piers.cfg.course_keep))
