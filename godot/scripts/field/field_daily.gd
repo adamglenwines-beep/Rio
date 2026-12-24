@@ -488,9 +488,7 @@ func _site_done(s: Dictionary) -> void:
 	s.erase("site")
 	if str(s.kind) == "quay":
 		quays().forget()
-	sync_pads()
-	_pier_sig = "-"
-	_sync_pier_blocks()
+	sync_pads()                                               # (boats kept off it already)
 	var b := Towns.book(int(s.get("town", 0)))
 	var said := str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
 	if str(s.kind) == "quay" and not quays().joined(s):
