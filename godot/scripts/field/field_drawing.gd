@@ -1276,7 +1276,7 @@ func services_changed() -> void:
 		var begun := HarbourSite.is_one(s)                      # W1: one still being built is drawn again only when more of it stands
 		if begun:
 			key = "begun|%s|%d|%s" % [all, si, harbour_sites().key(s)]
-			if was.has(key) and is_instance_valid(was[key][0]):
+			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
 				_svc_kept[key] = was[key]
 				keep[was[key][0]] = true
 				continue
