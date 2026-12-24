@@ -571,8 +571,9 @@ quay or anything else in the game in this sort of category that i missed", then 
 
 ## Part T: the tartana, the leudo and the sailing gozzo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
-run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
-Read this file again before each T chunk in case he has.
+run". On the two boats, 10:47 pm: "these aren't up to the same quality as the gozzo". So **the approved gozzo is the standard.**
+He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat on 24 Dec. He has asked for no
+change to them, so go ahead with them. Read this file again before each T chunk in case he has.
 
 **What is there now** (read at v1.369):
 - Tartana 31,108 triangles at rest and 33,634 under sail, in 13 parts. Leudo 31,220 and 33,650, in 11 parts. Flat colours, no pictures. They were
@@ -585,6 +586,17 @@ Read this file again before each T chunk in case he has.
 - The ropes are 1 to 2 cm thick, so they shimmer or vanish from the height Adam plays at.
 
 - [ ] **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
+  - **THE HULLS ARE APPROVED by Adam, 25 Dec, 12:06 am: "approved, and agree. Pop them in to the repo build list".** He judged them from
+    `docs/mockups/big-boats/1-old-left-approved-new-right-MAIN.jpg`: left the boats in the game now, right the new hulls as they stood on the side branch at
+    10:38 pm (`651d47d`), with the gozzo beside them. Drawn in Blender, not in the game. The hulls and painted sheets of `f570a9a` still match it.
+    **Keep the shapes, the wood and worn paint, the deck gear and the colours of that picture.** No new design of the hulls: finish, check, publish.
+  - **The colours are part of what he approved, and `big_boats.json` has others.** There the leudo gets a nearly black hull with a cream rail, and the tartana
+    a white hull with bright blue trim. Every leudo would wear that, and every tartana that does not fish, because those boats are given no colours of their own.
+    Change `colours` to the ones in the picture (`COL` in `tools/kit/props/big_boats/view.py`): tartana hull [0.20, 0.42, 0.52], trim [0.92, 0.88, 0.78]; leudo
+    hull [0.86, 0.84, 0.78], trim [0.16, 0.36, 0.30], red inside as painted. Then make their little pictures in `icons.json` again. Fishing tartane go on
+    taking their hull colour from the fishing boats' list (`hulls`, `trades.json`), as now.
+  - **He agreed to this too:** the leudo's deck is bare unless it carries real cargo. The sails and ropes were not in the picture, so they are **not approved
+    yet**. They must come up to the same standard, close up as well as from his usual height.
   - Do for them what H1 did for the gozzo. Start from `tools/kit/props/gozzo_new/` (shape, wood and paint, one baked sheet) and draw them as
     `gozzo_new.gd` does: painted planks with worn paint, wood grain, a stained waterline, real rope and iron, and canvas with seams, patches and a
     little weather. They must look like the same family of boats as the approved gozzo.
@@ -601,8 +613,9 @@ Read this file again before each T chunk in case he has.
   - Mind the things that go by the model: material names for the hole in the sea (`sea.gd hull_shape`), `_hull_half` (not the yard, sail or
     bowsprit), the half-built tartana at the boatyard, the beached and moored versions, and the little pictures in `icons.json`.
   - One switch, on by default: Test tools "New big boats", `--oldbigboats`.
-  - *Done when* there are pictures before and after of each, under sail and at a berth, close, from 40 m and from his usual height; one picture with
-    gozzo, tartana and leudo side by side; and the numbers of triangles and parts, old and new.
+  - *Done when* there are pictures before and after of each, under sail and at a berth, close, from 40 m and from his usual height; one picture from the
+    game with gozzo, tartana and leudo side by side, close, in which neither big boat looks poorer than the gozzo; and the numbers of triangles and parts,
+    old and new.
 
 - [ ] **T2 · They sail** (needs T1)
   - **The sail goes up and comes down.** Leaving: rolled up while it backs off its berth, then the long yard is hoisted and the sail opens. Arriving: it is
@@ -672,6 +685,7 @@ Read this file again before each T chunk in case he has.
 
 **For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
+For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
 
 ## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
 - [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
