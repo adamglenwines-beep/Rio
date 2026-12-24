@@ -684,7 +684,7 @@ func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
 	for iz in range(-n, n + 1):
 		for ix in range(-n, n + 1):
 			var p := (at / step).round() * step + Vector2(ix, iz) * step
-			if p.distance_to(at) > float(A.buoy) or absf(Island.coast(p.x, p.y) - 4.0) > 7.0:
+			if p.distance_to(at) > float(A.buoy) or Island.coast(p.x, p.y) < -1.0 or Island.coast(p.x, p.y) > float(A.shore):
 				continue
 			var y := PlotField.valley_height(p.x, p.y)
 			if y < float(A.low) or y > float(A.high):

@@ -44,8 +44,10 @@
   "row_about": "from a buoy they row to the beach: a metre of rowing counts as this much of a metre of carrying when they choose where",
   "row": 0.35,
   "low": 0.1,
-  "high": 1.1,
+  "high": 0.8,
+  "shore_about": "and no further from the water than this",
+  "shore": 5.0,
   "steep": 0.45,
-  "every": 3.0
+  "every": 2.0
  }
 }
