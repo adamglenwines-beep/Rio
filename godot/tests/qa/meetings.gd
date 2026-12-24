@@ -5,6 +5,7 @@ extends RefCounted
 ## --meetlist: one line for each moment. --meetdump=<file>: every way and every moment as JSON (tools/run/meetings_map.py draws a map of them).
 ## --more: with three more route boats of other kinds, the other way round. --oldways: as before E3.
 ## It also says how often a boat's middle was over land, a pier, a quay or a breakwall (it never should be, off a beach or a ramp).
+## --change: the same, but they set out in the middle of the day, so that all ways are laid out anew while boats are at sea (none may jump).
 ## --found: with a boat under way to found a town, from every town to the farthest other harbour. --meetstep=0.1: seconds from look to look.
 ## A moment = two boats overlap without a break by more than --meetdeep=0.05 metres. Boats that lie at their places all the time are not counted with each other.
 const QA := preload("res://tests/qa/qa.gd")
@@ -57,12 +58,20 @@ func run(m_) -> void:
 			f._sail_outposts()
 			f._sail_voyages()
 			f._sail_trade_ships()
+			if "--change" in OS.get_cmdline_user_args() and i in [int(n * 0.2), int(n * 0.7)]:   # in the middle of the day two founding boats set out; later they are there
+				if i < n / 2:
+					_found()
+				else:
+					Voyages.list.clear()
 			_spent += Time.get_ticks_usec() - t1
 			_frames += 1
 			var bs := boats()
 			if f.has_method("boat_ways") and f.boat_ways().plan != null:
 				_same(bs, i * step / length)
 			for b in bs:
+				if i > 0 and _was.has(b.key) and (_was[b.key] as Vector2).distance_to(b.at) > 50.0 * step:
+					print("Meetings: %s jumps %.1f m at %.3f of the day" % [b.key, (_was[b.key] as Vector2).distance_to(b.at), i * step / length])
+				_was[b.key] = b.at
 				var k: String = "%s day %d" % [b.key, day]
 				if not tracks.has(k):
 					tracks[k] = {"kind": b.kind, "what": b.what, "at": []}
@@ -111,7 +120,19 @@ func run(m_) -> void:
 			var c: Dictionary = e.duplicate()
 			c.at = [e.at.x, e.at.y]
 			out.append(c)
-		fa.store_string(JSON.stringify({"moments": out, "tracks": tracks}))
+		var land := []                                           # where there is land, for the map: rows of squares of 3 metres
+		var box := Rect2(tracks.values()[0].at[0][1], tracks.values()[0].at[0][2], 0, 0)
+		for k in tracks:
+			for q in tracks[k].at:
+				box = box.expand(Vector2(q[1], q[2]))
+		box = box.grow(60.0)
+		for z in int(box.size.y / 3.0):
+			var row := ""
+			for x in int(box.size.x / 3.0):
+				var q := box.position + Vector2(x + 0.5, z + 0.5) * 3.0
+				row += "1" if PlotField.height(q.x, q.y) > 0.0 else "0"
+			land.append(row)
+		fa.store_string(JSON.stringify({"moments": out, "tracks": tracks, "land": land, "land_at": [box.position.x, box.position.y]}))
 		fa.close()
 	m.get_tree().quit()
 
@@ -248,6 +269,7 @@ func _left() -> Array:
 
 ## Does every boat sail as it was laid out? The farthest each is from it, if more than 2 m or 25 degrees.
 var _off := {}
+var _was := {}
 var _spent := 0
 var _frames := 0
 func _same(bs: Array, phase: float) -> void:

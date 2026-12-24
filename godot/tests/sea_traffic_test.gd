@@ -83,5 +83,5 @@ func _init() -> void:
 	# 7. the numbers
 	for l in (SeaTraffic.cfg.late as Array) + (SeaTraffic.cfg.wait as Array):
 		ok(float(l) >= 0.0 and float(l) <= 0.1, "nobody waits longer than a tenth of a day")
-	print("Sea traffic test: %d checks, %s" % [n, "PASS" if bad == 0 else "FAIL, %d wrong" % bad])
+	print("Sea traffic tests: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
