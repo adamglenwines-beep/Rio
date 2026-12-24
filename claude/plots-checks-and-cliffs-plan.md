@@ -254,10 +254,10 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 Each on its own. Skip one after two tries.
 
 - [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
-- [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
+- [x] v1.360 **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.
-- [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
+- [x] v1.362 **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
 - [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
@@ -303,7 +303,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
   (`facade.gd`) alone.**
 
-- [x] v1.356 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+- [x] v1.356, v1.361 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
   piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
   place walkable. Report what was found either way.
 

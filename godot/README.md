@@ -1179,6 +1179,65 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.362 · Boats keep out of each other's way
+- **Boats pass through each other much less (E3).** In the late save (three towns, 10 fishing boats, 4 route boats, an outpost boat, a trading
+  ship) two hulls overlapped 20 times a day; now 4 times. The longest lasted 11 seconds and now 1.9; the deepest was 4.4 m and now 1.3 m.
+- **How:** before they sail, the boats' ways for the day are laid out one after the other. Each boat tries keeping 4 m, 8 m or more to the
+  right of its course (or a little to the left), and leaving a little later or being home a little sooner. It takes the first way that meets
+  nobody. Boats that still meet somebody look again, up to four rounds. Lying at a berth counts too.
+- **Not changed:** the catch, loads, prices and trips. A fishing boat may wait before it leaves and be home sooner, but the hours it fishes, by
+  which the catch is counted, are as they were. The same town always gets the same ways. If a berth or a route changes during the day, a boat
+  takes its new way only when it is not at sea on the old one.
+- **Files:** `scripts/sea_traffic.gd` (the rules), `scripts/boat_ways.gd` (the town's boats), `data/sea_traffic.json` (all numbers;
+  `"on": false` switches it off). The start flag `--oldways` starts the game as before, for comparing; there is no button.
+- **Checked:** all rule tests, `tests/sea_traffic_test.gd` (new) among them; the scripted game, the same to the last number; the picture check
+  on the late save. `tests/qa/meetings.gd` (new) sails whole days without pictures and counts every overlap. With two founding boats as well:
+  29 a day before, 3 after.
+- **Speed:** a whole-town redraw is the same (508 against 510 ms, old and new taking turns). Moving all boats takes about 0.1 ms more a frame.
+  Laying out the ways takes about half a second to a second in the cloud, once after a load; later changes are spread over many frames.
+- **Falls short:** the 4 that are left are all at Porto Vecchio's crowded berths, where a boat backs out close past another. Boats rounding the
+  headland at Cala weave a little near the shore. Counted by the numbers and looked at in pictures, not watched as a film.
+- **Also mended:** after "New game" the last loads people had carried (v1.360) stayed in the game's memory, unseen. `tests/qa/new_game.gd` found
+  it: 0 things left over now.
+- Pictures: `docs/progress/plots-checks-cliffs/E3-boats-in-the-harbour.jpg` (the same moments before and now), and as a map
+  `E3-boats-meeting-before-after.jpg`.
+
+## v1.361 · The piazza's grass and its lowest level
+Two more faults of raised and lowered piazzas, found while the well was looked at again with a real mouse (chunk G3).
+
+- **"Enlarge the piazza" left the hill lying over the new paving.** Up to 16 m² of grass, with a gap at the wall, until you next changed the
+  level. Now the hill is cut away at once.
+- **The sea came up through a piazza lowered by the shore.** Wave crests there reach 1.0 to 1.3 m, and a piazza could go down to 0.26 m. The
+  Lower button now stops at 1.3 m over the sea and says why. A piazza whose ground is lower than that on average may still go down to that
+  average. Number: `above_sea` in `data/levelling.json` (0 = as before).
+- **The well again:** a new town's first well, a second well, a drawn piazzetta, a stall, a piazza made bigger twice (283, 415, 572 m²),
+  raised, lowered, saved and loaded, all with real clicks. The well's foot is always 2 cm under the top of the paving, and people walk within
+  3 cm of it. (In v1.339 it was 1.5 m down in the paving after three presses of Raise, and 3.5 m up in the air at the lowest level.)
+- **Checked:** `tests/qa/piazza_clicks.gd` (new, real mouse): 63 looks, 0 wrong; the same check in v1.339 finds 14 wrong.
+  `tests/qa/piazza_level.gd` on the late save: 126 looks, 0 wrong. All rule tests, the scripted game and the picture check on the late save.
+- **Falls short:** a very long flight of steps, from a piazzetta high on a steep slope, can come down across another piazza below it. In a few
+  spots wave crests reach 1.5 m, so a rare splash is still possible.
+- Picture: `docs/progress/plots-checks-cliffs/g3-piazza-bigger-and-lowest.jpg`.
+
+## v1.360 · People carry what they carry, in their hands
+- **People on foot now show what they carry (E2)**: a bucket for water (empty on the way to the well, full on the way home), one to three
+  crates of fish, sacks and poles on the shoulder, baskets of what has been picked so far. Twenty-five loads in all, small versions of the
+  models the carts and boats use. Empty hands mean that the rules give that person nothing to carry.
+- **The people themselves are the same.** Only the arms bend round a load. 60 people with empty hands, near and far, gave the same picture to
+  the last dot with and without this change.
+- Who carries what is a rule (`Movers.carries` in `movers.gd`, and the live fish carriers). The drawing is `scripts/hand_loads.gd`, with the
+  arms in `kit/people/holds.res` and `shaders/people.gdshader`.
+- **To tune or switch off:** `data/hand_loads.json`. `"on": false` gives empty hands again; `near_m` (45) is how far off the real models are
+  drawn, beyond it one simple shape; each good has its place, size and number of pieces.
+- Mended beside it: after a new game the last people out no longer stay standing about.
+- **Checked:** a whole day of the late save, saved and loaded in the middle: in 8,331 looks the hands never differed from the rules. The cards
+  of 3,441 live carriers said the same as their hands. 93 rule tests, `tests/hand_loads_test.gd` among them (67 checks).
+- **Speed:** at the well at its busiest about 10 more draw calls in 4,500, and no difference in frame time beyond the noise (cloud machine,
+  not Adam's PC). The people's own share of the work grew by about 0.2 to 0.35 thousandths of a second a frame.
+- **Falls short:** from the usual height (150 m) the loads can hardly be seen; from 60 m they are small darkish shapes. Three crates of fish
+  hide much of the woman who carries them.
+- Pictures: `docs/progress/plots-checks-cliffs/e2-before-after.jpg`, `e2-two-sides.jpg`, `e2-walk.jpg`.
+
 ## v1.359 · The tests moved out of the game's biggest file (F2)
 Part F, step 2 (F2). **You see nothing new.** This only makes the code easier and safer to work on.
 

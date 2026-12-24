@@ -307,3 +307,15 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
   `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
 - **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
+
+## Extra numbers for each corner of a model, without changing the model (found 23 Dec 2026, E2)
+- `VERTEX_ID` with `texelFetch(picture, ivec2(VERTEX_ID % wide, VERTEX_ID / wide), 0)` works in the vertex part of a shader on a MultiMesh, in both
+  renderers. So a small picture (`FORMAT_RGBAH`, one dot for each corner) can hand every corner a second place, and one number of the
+  instance says when it counts. That is how a figure's arms go round a load while the figure itself stays as it was (`shaders/people.gdshader`,
+  `kit/people/holds.res`). The picture belongs to one mesh: import or bake the mesh again and its corners may be numbered differently.
+- A MultiMesh keeps an instance's four custom numbers as half floats: a whole number and a fraction can share one (2 x which hold + how far
+  between two moments of the walk), as long as the whole numbers stay small (steps of 1/256 up to 8).
+- `Color.to_html()` cuts everything above 1.0. Two tints brighter than white get the same text, so it is no key for a store of materials:
+  a pale flour sack was given the plain sack's cloth (`PropKit._mat`).
+- Setting one instance's place, colour and custom numbers takes about 0.6 microseconds here; working out where somebody on a lane is
+  (`Movers.where`) 5, and placing his load 4. So the number of people counts, not the number of numbers handed over.
