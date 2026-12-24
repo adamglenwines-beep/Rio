@@ -444,6 +444,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Anchovies and night fishing (v1.214).** Anchovy grounds lie off the coves; an anchovy family on a
   shore plot near one fishes at night from a gozzo with a lampara and brings its catch, a food of its
   own, to the anchovy stall at dawn.
+- **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
+  fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
   gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
