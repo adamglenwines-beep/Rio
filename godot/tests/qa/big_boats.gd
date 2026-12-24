@@ -4,6 +4,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## leudo side by side; each close, from 40 m and from Adam's usual height (150 m), and from the same place with the old boats (--oldbigboats).
 ##   godot --path godot ... -- --play --qa=res://tests/qa/big_boats.gd --out=/tmp/x [--only=tartana-sea,family-40m] [--ways=new|old|both] [--hour=13]
 ## --list: triangles, parts and materials of each boat, old and new (no window needed); --time: what a small fleet costs, old and new in turn.
+## --day: the big boats of a late save through one day, every change written down: sail, load, fast or loose (no window needed):
+##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/big_boats.gd --day
 ## --state=open,side,full,flutter,yard,sheet,jib : any other stand of the sails under way (for T2)
 
 var f
@@ -23,6 +25,8 @@ func run(main) -> void:
 	QA.prep(m, float(QA.arg("hour", "13")))
 	if QA.has("list"):
 		_list()
+	elif QA.has("day"):
+		await _day()
 	else:
 		_harbour()
 		for i in 8:
@@ -235,3 +239,26 @@ func _time() -> void:
 		var a: Array = t[k]
 		print("QA time %s: %s; mean %.1f ms" % [k, str(a.map(func(x): return snappedf(x, 0.1))), a.reduce(func(x, y): return x + y) / a.size()])
 	_clear()
+
+
+func _day() -> void:
+	Growth.speed = "fast"
+	var was := {}
+	var seen := {}
+	var from: int = Records.today
+	var frames := 0
+	while Records.today < from + 2 and frames < 6000:
+		await m.get_tree().process_frame
+		frames += 1
+		for b: Node3D in m.get_tree().root.find_children("*", "Node3D", true, false) if frames % 5 == 1 else []:
+			if not b.has_meta("big_boat"):
+				continue
+			var line := b.get_node_or_null("MooringLine")
+			var hold := b.get_node_or_null("Cargo")
+			var who := str(b.get_meta("place", b.get_meta("route", b.name)))
+			var now := "%s, sail %s, %d things on deck%s" % [b.get_meta("big_boat"), b.get_meta("sail_state"), hold.get_child_count() if hold else 0, ", made fast" if line != null and line.visible else ""]
+			seen[who] = true
+			if str(was.get(b, "")) != now and b.is_visible_in_tree():
+				was[b] = now
+				print("QA day %.2f h, %s: %s" % [f.live_hour(), who, now])
+	print("QA day: %d big boats seen in %d frames" % [seen.size(), frames])
