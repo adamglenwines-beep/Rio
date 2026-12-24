@@ -40,3 +40,9 @@ The helper that mended the first judge's faults (second try) was cut off by a us
 - net.so must be built with ./cc.sh (n/ is a symlink: `cc -o ../net.so` lands in the repo). New check: ./run.sh ../n/cross.py (threads through the seat, his legs in it).
 - Seat: threads now collide too (net.c), 0 threads clean through (before 407 and 126). His port leg never was in the seat (nearest point is behind its edge, y > .20): only the view made it look so.
 - Haul: HEAVY sink, more air drag on a wet net, third lift slower. Order: poses.py -> netsim.py -> cross.py -> dress.py (10 min) -> moments.py -> check.py -> bake (godot/tools/bake_net.gd) -> shoot.sh.
+- Quick look without the queue: ./stage.sh name --view=close,side,man,man2,crate --from= --to= --step= (OpenGL, tests/qa/net_stage.gd; no swell, no rings).
+- ./run.sh ../n/full.py: hands and net on the full movement (all frames); check.py = as the game plays it. The net now collides with his CLOTHES (dressed.npz) and bare forearms, so dress.py before netsim.py if the poses change.
+- The ring on the water was gone in one bake: `first` in moments.py had been overwritten. Now `touched`. If the ring is missing, print parts.first (must be about 0..6.28, 0).
+- moments.py LIM: net .085 and line .14: net.bin 35.5 MB (was 44.7), the hands' numbers unchanged.
+- Several films in one PC run: put lines of arguments in f/<name>.list, e.g. `--name=pair --rate=24 --fps=12 --real --view=pair,pair_near --from=-4 --draw=16 --to=40`; --rate = the --fixed-fps of the run (fps*views given to shoot.sh).
+- net_throw.gd: `early` (gets up 6 s before his last chance), gathers a little faster too, `least` 1.2 s between neighbours' throws or no throw. All seven boats in the bay of the new town now throw (before: one or two sat idle).

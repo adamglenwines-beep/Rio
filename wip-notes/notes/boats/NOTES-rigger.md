@@ -13,3 +13,11 @@ Every rope ends on something: `sail.fast` in big_boats.json (stem turns, the jib
 Ashore: `BigBoats.lie(boat, ground)` leans it with the slope, six wooden props and rollers with grain (`_rollers`). Sail's shadow on itself: `shade_off` in the shader (the sun sees the canvas 30 cm further off).
 addjson.py is OLD now: do not run it, it would write the sail block without `fast` and `rope_plain`.
 Pictures: w/sc.sh NAME --shot=name,x,y,z,yaw,pitch,dist[@shade_off] (small scene w/scene.gd, PC renderer, NEED=1800); look2/run.sh a ... = the judge's views again.
+## The second mender (24 Dec, 23:20): looked again at what the first did, in the small scene (w/sc.sh: 1.5 GB, 4 minutes for 13 views, out/s2) and the rig preview
+All five faults were mended already; three more of the same kind found and mended (e79e3067, 033feb0f, and the test after it):
+the rope from the yard to the bowsprit ended on top of the rolled-up jib (berth), now on the spar's flank at its own turn, under a tie of the jib; the yard's two sawn ends were black in the rig preview (tangent along the normal);
+the props and rollers of a hauled-out boat were inside out (black strips). Rule test 111 ok. Judge's views in the whole game: look2/run.sh a (waits for 8.9 GB; it may have run by now: look2/a).
+Judge's views in the whole game seen (look2/a, look2/pc, before the last commit): rope ends, beach and props good; two things were still left and are mended in 4e24c75d:
+- ropes a dot wide broke up into beads at every step of a slanting line (the game's 0.77 picture is sharpened, FSR): the strip is now 2 dots wider than the rope and fades out by itself (`v_rope` in big_rig.gdshader, half width and place in dots);
+- a row of teeth in the shadow on the canvas = the yard's rope lashings: they throw no shadow now. One step stays: there the second spar begins.
+Both seen in the small scene with the game's sun, 0.77 FSR and 2 samples (out/s3; w/scene.gd has these settings now, more views from w/more.txt); NOT yet in the whole game: `look2/run.sh b --ways=new --only=family-40m,leudo-berth-40m,leudo-sea-cloth`.

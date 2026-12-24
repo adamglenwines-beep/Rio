@@ -6,3 +6,6 @@ Next: bake.py (sheet) -> pack.py -> godot/tools/bake_big_boats.gd -> godot/kit/p
 Next: look at it in Godot (ship/mini.gd through pl.sh; log ship/mini.log), far versions' silhouette, pictures, README.
 14:08 handed in: colours = approved picture (4825a80f), leudo_c import mended (b51d04f7), far versions looked at in Godot (ship/g.jpg, ship/g3.jpg).
 18:05 mended after the first judge: sheets packed with smaller copies (.import as the gozzo's), empty ground filled, _m full size and lossless, leudo's green paint worn at its own places, broad middle plank. ship/mini2.sh NAME = both hulls at 9 to 150 m in OpenGL (1 minute); ship/fix.sh NAME --only=... = the judge's views in the PC renderer (long queue).
+
+23:55 (second mender) all of it looked at in the PC renderer: look2/pc = the judge's views after the mend, look2/p1..p5.jpg = before (left) and after (right). Dots gone but for the tartana's big hatch and the two poles:
+those were slits in the shape; closed in boats.py (corners only, same sheet: pack.py tartana --mesh, bake_big_boats.gd --boat=tartana), commit 2dfa265f. Last look: look2/run.sh pc2 --ways=new --only=... (views of the tartana).
