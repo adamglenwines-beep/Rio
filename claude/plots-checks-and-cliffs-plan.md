@@ -260,6 +260,27 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a curved quay at Porto Vecchio stands with boats, a pier and a dockhouse on it, survives a save and a load, and is pictured
     beside `docs/mockups/stone-and-quay/6-wide-target-quay-ramp-MAIN.jpg`.
 
+- [ ] **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
+  in hand is done, as a version of its own.
+  - Adam: "Cliffs look great! Stone is incredible". **Leave the cliffs' shape, stone and colours as they are. Leave the dark grey slabs too
+    (the broken blocks, `cliffs.gd _grow`): he likes them and wants nothing changed with them.**
+  - His pictures: `docs/mockups/cliff-faults/`. All are at Porto Vecchio, in and above the gap between the lane and the cliff behind the houses.
+  - **1. Plants and small stones hang in the air** (`floating-1` to `-5`: agaves, grass, a bush, small pale stones). "Worst part is some
+    vegetation floating in midair."
+    - Cause (read in the code): the ground gives way under the rock in `field.gdshader` (`COLOR.a`, `SINK`), but `ground_cover.gd` and
+      `hill_grass.gd` still set things down at `PlotField.height`. Only the trees ask `Cliffs.hangs` (`island_trees.gd`).
+    - Everything these two scripts lay out (weeds, tufts, agaves, bushes, half-buried stones, path stones, grass blades) must stand on the
+      ground **as it is drawn**, or not be there. The trees' limit of 2.5 m is far too loose for small things: a few centimetres already show.
+    - Where the town makes the ground stand again (`cliff_gone`), plants may stand again. All four islands.
+  - **2. A fine cross-hatch on the steep bank** between the lane and the cliff (`hatch-1`, `hatch-2`), in patches the shape of the ground's
+    triangles. It shows when the sun falls on the bank and is gone when the bank is in shade.
+    - Most likely cause, not tested: the ground shadows itself. The bank's points are lowered but its `NORMAL` is still that of the old
+      ground, so the shadow offset pushes the wrong way. Prove it first (sun's shadow off: does it go?), then try giving the lowered ground
+      its true slope. That may also mend the stretched rock picture there. Do not simply raise the shadow bias for the whole game: shadows
+      would come loose from the feet of houses.
+  - *Done when* a count over the late save on all four islands finds nothing more than 5 cm off the drawn ground, and pictures from his places,
+    in the morning, at midday, in the evening and by moonlight, show no floating things and no hatch. Speed as before.
+
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
@@ -529,7 +550,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, T1, T2, T3, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, T1, T2, T3, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
