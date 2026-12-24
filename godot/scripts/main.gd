@@ -1786,6 +1786,7 @@ func _island_ground(mat: Material) -> void:
 	sea.name = "Sea"
 	sea.setup(water, 0.0)
 	valley_sea = sea
+	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 	if OS.get_cmdline_user_args().has("--timing"):

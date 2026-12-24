@@ -614,7 +614,8 @@ func _seaward(p: Vector2) -> Vector2:
 
 # ------------------------------------------------------------------ drawing: ropes and buoys
 
-var _rope_mat: StandardMaterial3D
+var _rope_mat: ShaderMaterial
+var _buoy_ropes := {}                  # a buoy's place -> the rope that is tied to it
 var _float_mat: StandardMaterial3D
 var buoy_node: Node3D
 
@@ -625,9 +626,9 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		return
 	var LC: Dictionary = HarbourMaster.cfg.line
 	if _rope_mat == null:
-		_rope_mat = StandardMaterial3D.new()
-		_rope_mat.albedo_color = Color(LC.colour[0], LC.colour[1], LC.colour[2])
-		_rope_mat.roughness = 1.0
+		_rope_mat = ShaderMaterial.new()
+		_rope_mat.shader = load("res://shaders/rope.gdshader")
+		_rope_mat.set_shader_parameter("colour", Color(LC.colour[0], LC.colour[1], LC.colour[2]))
 		_float_mat = StandardMaterial3D.new()
 		_float_mat.albedo_color = Color(LC.float_colour[0], LC.float_colour[1], LC.float_colour[2])
 		_float_mat.roughness = 0.7
@@ -635,6 +636,8 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 	var inv := Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)).affine_inverse()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	st.set_custom_format(1, SurfaceTool.CUSTOM_RGB_FLOAT)
 	if sp.how == "deck":
 		var y := float(PlotField.harbour_cfg().deck_above_water)
 		for e in sp.tie:
@@ -647,20 +650,26 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 					up = float(Quay.cfg.berths.rope_up)
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
-			_rope(st, a * k, (inv * Vector3(q.x, y + up, q.y)) * k, k)
+			_rope(st, a * k, inv, Vector3(q.x, y + up, q.y), k)
 	else:
 		var a := Vector3(0, 0.9 if sp.kind == "gozzo" else 1.6, size_of(sp.kind).x * 0.46)
-		_rope(st, a * k, (inv * Vector3(sp.float.x, 0.1, sp.float.y)) * k, k)
+		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
 	mi.mesh = st.commit()
 	mi.material_override = _rope_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 140.0
+	mi.extra_cull_margin = 1.0
 	boat.add_child(mi)
+	if sp.how == "buoy":
+		_buoy_ropes[sp.float] = mi
 
 
-func _rope(st: SurfaceTool, a: Vector3, b: Vector3, k: float) -> void:
+## One rope from a on the boat to `tied` in the world. It hangs on the boat, but its far end stays where it is tied while the boat rides
+## the swell (H1): each corner knows how far along the rope it is, and shaders/rope.gdshader does the rest.
+func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float) -> void:
+	var b := (inv * tied) * k
 	var LC: Dictionary = HarbourMaster.cfg.line
 	var r := float(LC.thick) * 0.5 * k
 	var d := (b - a).normalized()
@@ -673,6 +682,8 @@ func _rope(st: SurfaceTool, a: Vector3, b: Vector3, k: float) -> void:
 		for e in [[s, u], [u, -s], [-s, -u], [-u, s]]:
 			for v in [p + e[0], q + e[0], q + e[1], p + e[0], q + e[1], p + e[1]]:
 				st.set_normal(((e[0] + e[1]) as Vector3).normalized())
+				st.set_custom(0, Color(b.x, b.y, b.z, float(i if v.distance_squared_to(p) < v.distance_squared_to(q) else i + 1) / n))
+				st.set_custom(1, Color(tied.x, tied.y, tied.z))
 				st.add_vertex(v)
 
 
@@ -681,6 +692,9 @@ func draw_buoys(parent: Node3D) -> void:
 	if buoy_node != null and is_instance_valid(buoy_node):
 		buoy_node.queue_free()
 	buoy_node = null
+	for p in _buoy_ropes.keys():
+		if not is_instance_valid(_buoy_ropes[p]) or (_buoy_ropes[p] as Node).is_queued_for_deletion():
+			_buoy_ropes.erase(p)
 	var at := []
 	for k in spots:
 		if spots[k].how == "buoy":
@@ -706,6 +720,33 @@ func draw_buoys(parent: Node3D) -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "MooringBuoys"
 	mi.multimesh = mm
+	mi.extra_cull_margin = 1.0
+	mi.set_meta("at", at)
 	mi.material_override = _float_mat
 	parent.add_child(mi)
 	buoy_node = mi
+
+
+## H1: what lies between a boat and the water, each frame after the sea has lifted the boats: every buoy near the eye rides the swell, with
+## the end of its rope, and the blades of the men rowing meet the water that is there. With the old gozzo all of it stays as it was.
+func ride(sea: Sea) -> void:
+	var eye := f.get_viewport().get_camera_3d()
+	if eye == null or not GozzoNew.on():
+		return
+	var at3 := eye.global_position
+	if buoy_node != null and is_instance_valid(buoy_node):
+		var seen := float(HarbourMaster.cfg.buoy.rides)
+		var mm := (buoy_node as MultiMeshInstance3D).multimesh
+		var at: Array = buoy_node.get_meta("at")
+		for i in at.size():
+			var p: Vector2 = at[i]
+			if at3.distance_to(Vector3(p.x, 0.0, p.y)) > seen:
+				continue
+			var y := sea.height_at(p) - sea.rest_y
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(p.x, y + float(HarbourMaster.cfg.line.float_size) * 0.12, p.y)))
+			var rope = _buoy_ropes.get(p)
+			if rope != null and is_instance_valid(rope):
+				(rope as MeshInstance3D).set_instance_shader_parameter("lift", y)
+	for boat in f.boats_node.get_children():
+		if boat.has_meta("crew"):
+			(boat.get_meta("crew") as GozzoNew).dip(sea, at3)

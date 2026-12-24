@@ -5,6 +5,7 @@ extends RefCounted
 ## rowing are in scripts/rowing.gd, the numbers in data/gozzo.json. Off (--oldgozzo): the boat of v1.354, with nobody in it.
 
 static var parts := {}                 # gozzo.res: "boat", "oars_in", "child", "rower" (a mesh for each moment), "sit", "at", "rest", "skin"
+static var _tips := PackedVector3Array()   # where the tip of the blade on his left is at each moment of the stroke, in the boat
 static var _paint: ShaderMaterial      # one material for every boat and oar; the hull's colours are each boat's own (instance uniforms)
 
 var rowing: Rowing
@@ -15,6 +16,7 @@ var laid: MeshInstance3D               # the oars in the boat, while nobody is a
 var _shown := -2                       # the moment drawn (-1 = sitting)
 var _on := -1.0
 var _last := Vector2.INF
+var _dip := Vector2.ZERO
 
 
 static func on() -> bool:
@@ -37,9 +39,29 @@ static func ready() -> void:
 	(parts.child as ArrayMesh).surface_set_material(0, _figure("res://kit/props/gozzo/child"))
 	for m: ArrayMesh in [parts.boat, parts.oars_in]:
 		m.surface_set_material(0, _paint)
+	var oars: ShaderMaterial = _paint.duplicate()           # in his hands: the same paint, and the blade seen through the water
+	var under := ShaderMaterial.new()
+	under.shader = load("res://shaders/oar_under.gdshader")
+	under.set_shader_parameter("colour", load("res://kit/props/gozzo/gozzo_c.webp"))
+	under.set_shader_parameter("through", float(Rowing.cfg.oars.through))
+	under.set_shader_parameter("seen", float(Rowing.cfg.oars.through_seen))
+	oars.next_pass = under
 	for m: ArrayMesh in (parts.rower as Array) + [parts.sit]:
 		m.surface_set_material(0, him)
-		m.surface_set_material(1, _paint)
+		m.surface_set_material(1, oars)
+	_tips.clear()
+	for m: ArrayMesh in parts.rower:
+		var v: PackedVector3Array = m.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+		var far := 0.0
+		for q in v:
+			far = maxf(far, q.x)
+		var mid := Vector3.ZERO
+		var n := 0
+		for q in v:
+			if q.x > far - 0.35:
+				mid += q
+				n += 1
+		_tips.append(mid / n)
 	(parts.boat as ArrayMesh).set_meta("hull_skin", parts.skin)   # what keeps the sea out (Sea.hull_shape)
 
 
@@ -157,3 +179,26 @@ func _show() -> void:
 	if part != _on:
 		_on = part
 		man.set_instance_shader_parameter("onward", part)
+
+
+## The blades follow the water: the boat rides the middle of the swell under its hull, so 3.7 m out the water is higher or lower than that.
+## The oar outside the rail goes up or down by the difference (shaders/oar.gdshaderinc); his hands and the oar in the boat stay as they are.
+## sea: after it has lifted the boats. eye: where the camera is.
+func dip(sea: Sea, eye: Vector3) -> void:
+	var O: Dictionary = Rowing.cfg.oars
+	var d := Vector2.ZERO
+	if man.visible and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):
+		var tip := _tips[0]
+		if _shown >= 0:
+			tip = _tips[_shown].lerp(_tips[(_shown + 1) % _tips.size()], _on)
+		else:                                                 # on their way out or in: towards the moment he rests at
+			var m := Rowing.moment(parts.at, rowing.rest)
+			tip = _tips[int(m.x)].lerp(_tips[(int(m.x) + 1) % _tips.size()], m.y)
+		var t := boat.global_transform
+		var most := float(O.dip)
+		for side in 2:
+			var p := t * Vector3(tip.x if side == 0 else -tip.x, tip.y, tip.z)
+			d[side] = clampf(sea.height_at(Vector2(p.x, p.z)) + tip.y - p.y, -most, most) * (1.0 if _shown >= 0 else _on)
+	if d != _dip:
+		_dip = d
+		man.set_instance_shader_parameter("dip", d)

@@ -18,6 +18,7 @@ func _init() -> void:
 	_stroke()
 	_trip()
 	_boat()
+	_swell()
 	print("Gozzo tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -183,3 +184,58 @@ func _boat() -> void:
 			worst = maxf(worst, absf(new_hull.half[i] - old_hull.half[i]))
 	ok(absf(float(new_hull.reach) - float(old_hull.reach)) < 0.05 and worst < 0.06, "the sea is kept out of the same shape as before (%.1f cm at most between them)" % (worst * 100.0))
 	holder.free()
+
+
+class Slope extends Sea:                   # a sea that rises 10 cm a metre towards +x and goes nowhere
+	func height_at(p: Vector2, _t := -1.0, _drawn := true) -> float:
+		return p.x * 0.1
+
+
+## In a swell the blades meet the water that is there, and a rope's far end stays where it is tied.
+func _swell() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var b := PropKit.add(holder, "gozzo", Vector3.ZERO, 0.0, "Afloat")
+	var g := GozzoNew.board(b, 42)
+	var sea := Slope.new()
+	g.dip(sea, Vector3(0, 5, 5))
+	ok(g._dip == Vector2.ZERO, "nobody aboard: nothing to dip")
+	g.rowing.aboard = true
+	g.rowing.out = 1.0
+	for k in 20:
+		g.rowing.phase = k / 20.0
+		g._show()
+		g.dip(sea, Vector3(0, 5, 5))
+		ok(absf(g._dip.x - 0.37) < 0.02 and absf(g._dip.y + 0.37) < 0.02, "the blade on the high side is lifted, the other let down (%s at %.2f)" % [str(g._dip), k / 20.0])
+	b.position.y = 5.0
+	g.dip(sea, Vector3(0, 5, 5))
+	ok(absf(g._dip.x) <= float(Rowing.cfg.oars.dip) and absf(g._dip.y) <= float(Rowing.cfg.oars.dip), "never further than an oar may turn")
+	b.position.y = 0.0
+	g.dip(sea, Vector3(0, 500, 0))
+	ok(g._dip == Vector2.ZERO, "far from the eye it is left alone")
+	holder.free()
+	sea.free()
+	var hm := Mooring.new(null)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	st.set_custom_format(1, SurfaceTool.CUSTOM_RGB_FLOAT)
+	HarbourMaster.ready()
+	var inv := Transform3D(Basis(Vector3.UP, 0.7), Vector3(10, 0, 20)).affine_inverse()
+	var tied := Vector3(14, 1.3, 23)
+	var a := Vector3(0, 0.95, 3.3)
+	hm._rope(st, a, inv, tied, 1.0)
+	var arr := st.commit_to_arrays()
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var c0: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
+	var c1: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM1]
+	var far := inv * tied
+	var good := v.size() > 0
+	for i in v.size():
+		var w := c0[i * 4 + 3]
+		good = good and Vector3(c0[i * 4], c0[i * 4 + 1], c0[i * 4 + 2]).distance_to(far) < 0.001 and Vector3(c1[i * 3], c1[i * 3 + 1], c1[i * 3 + 2]).distance_to(tied) < 0.001
+		if w <= 0.0:
+			good = good and v[i].distance_to(a) < 0.03
+		if w >= 1.0:
+			good = good and v[i].distance_to(far) < 0.03
+	ok(good, "the rope's near end hangs on the boat, its far end where it is tied")

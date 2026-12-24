@@ -4,7 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## the lamp, each from the same place with the new boat and the old (--oldgozzo). Without a save: a new town with a dock and --fleet=18 boats.
 ##   godot --path godot ... -- --play --qa=res://tests/qa/gozzo.gd --qasave=late --out=/tmp/x [--only=row-side,fish] [--oldgozzo]
 ## --list: only what boats there are, and a whole day of theirs looked through (no window needed); --time: what they cost, old and new in turn;
-## --both: every picture with the new boat and then the old one, in one run. --boats=row:3,fish:7 : take those boats, by number.
+## --water: the boats, ropes and blades in the swell, in numbers (no window); --both: every picture with the new boat and then the old one, in one run. --boats=row:3,fish:7 : take those boats, by number.
 
 var f
 var m
@@ -26,6 +26,8 @@ func run(main) -> void:
 		await m.get_tree().process_frame
 	if QA.has("list"):
 		await _list()
+	elif QA.has("water"):
+		await _water()
 	elif QA.has("time"):
 		await _time()
 	else:
@@ -65,9 +67,12 @@ func _draw_fleet() -> void:
 	var list := []
 	for i in _fleet:
 		list.append(Mooring._boat("fish:qa%d:0" % i, "gozzo", 0, Vector2(66, -66), Vector2(66, -66), 160.0))
-		list[-1]["i"] = i
-	if _spots.is_empty():
+	if _spots.is_empty():                                    # the town's own boats choose first, as in the game: else two lie in one place
+		list = hm.boats() + list
+		for i in list.size():
+			list[i]["i"] = i
 		_spots = HarbourMaster.allot(list, hm.world(), {})
+		hm.version += 1
 	hm.spots.merge(_spots, true)
 	for c in f.boats_node.get_children():
 		f.boats_node.remove_child(c)
@@ -139,6 +144,77 @@ func _list() -> void:
 	print("QA gozzo: %d boats, at most %d crews out at once; %d faults in a day" % [bs.size(), most, bad])
 
 
+## --water: a minute and a half of swell at the harbour, looked through (no window needed): no two boats in one place, how near a bow comes to
+## its deck, whether each rope still ends where it is tied, and how far a blade lies from the depth it is meant to have.
+func _water() -> void:
+	var sea: Sea = m.valley_sea
+	f._moored_t = 1.0
+	f._draw_moored(0.0)
+	await m.get_tree().process_frame
+	_clock(_phase(12.5))
+	var all := []
+	for n in [f.boats_node, f.moored_node]:
+		for b in (n.get_children() if n != null else []):
+			if not b.is_queued_for_deletion() and b.has_meta("place"):
+				all.append(b)
+	var bad := 0
+	for i in all.size():
+		for j in i:
+			var pi: Dictionary = f.moorings().spot(str(all[i].get_meta("place")))
+			var pj: Dictionary = f.moorings().spot(str(all[j].get_meta("place")))
+			if not (pi.get("poly", []) as Array).is_empty() and not (pj.get("poly", []) as Array).is_empty() and not Geometry2D.intersect_polygons(PackedVector2Array(pi.poly), PackedVector2Array(pj.poly)).is_empty():
+				bad += 1
+				print("QA FAIL: %s lies in %s" % [all[i].get_meta("place"), all[j].get_meta("place")])
+	print("QA water: %d boats at rest, %d of them inside another" % [all.size(), bad])
+	var eye: Camera3D = m.get_viewport().get_camera_3d()
+	var decks := all.filter(func(b): return _how(b) == "deck" and b.has_meta("gozzo_new"))
+	var gap := INF
+	var high := 0.0
+	var tip := 0.0
+	for k in 180:
+		Sea._clock += 0.5
+		for b: Node3D in decks:
+			if k % 20 == 0:
+				eye.global_position = b.position + Vector3(0, 60, 30)
+				eye.look_at(b.position)
+			var e: Dictionary = sea.floats.filter(func(q): return q.node == b)[0]
+			sea._process(0.0)
+			var bow := b.global_transform * Vector3(0, 1.3, 3.41)
+			var sp: Dictionary = f.moorings().spot(str(b.get_meta("place")))
+			var L := Vector2(sp.foot.x, sp.foot.y) + (sp.tie[0][1] as Vector2) * 1.0
+			var d: Vector2 = (sp.tie[0][1] as Vector2).normalized()
+			gap = minf(gap, (Vector2(bow.x, bow.z) - L).dot(d) - 0.1)
+			high = maxf(high, absf(b.position.y))
+			tip = maxf(tip, absf(rad_to_deg(float(e.pitch))))
+			if k % 45 == 0 and b == decks[0]:
+				print("QA water: at %d s %s lies %.2f m up, bow %.2f m over still water" % [k / 2, b.name, b.position.y, bow.y])
+	print("QA water: %d gozzi at a deck over 90 s: a bow comes no nearer than %.2f m to its deck; the boats go up or down by at most %.2f m and tip %.1f degrees" % [decks.size(), gap, high, tip])
+	# the men rowing: how high the water is at each blade against the boat's own waterline, over a minute
+	_clock(_when("row"))
+	var was := 0.0
+	var now := 0.0
+	var n := 0
+	for b: Node3D in _boats():
+		var g: GozzoNew = b.get_meta("crew")
+		if not g.man.visible or g.rowing.out < 1.0:
+			continue
+		eye.global_position = b.position + Vector3(0, 60, 30)
+		eye.look_at(b.position)
+		for k in 60:
+			Sea._clock += 1.0
+			g.rowing.phase = fposmod(k * 0.13, 1.0)
+			g._show()
+			sea._process(0.0)
+			for side in 2:
+				var t: Vector3 = GozzoNew._tips[g._shown].lerp(GozzoNew._tips[(g._shown + 1) % GozzoNew._tips.size()], g._on)
+				var p := b.global_transform * Vector3(t.x if side == 0 else -t.x, t.y, t.z)
+				var off := sea.height_at(Vector2(p.x, p.z)) + t.y - p.y
+				was = maxf(was, absf(off))
+				now = maxf(now, absf(off - g._dip[side]))
+				n += 1
+	print("QA water: %d looks at a blade: without the dip it would lie up to %.2f m from where the stroke wants it, with it %.2f m" % [n, was, now])
+
+
 ## The boat of this kind with the most open water round it now.
 func _choose(what: String, fits: Callable) -> Node3D:
 	var bs := _boats()
@@ -168,7 +244,7 @@ func _pictures(out: String) -> void:
 	var sets := [
 		["row", _when("row"), 13.0, day, [["side", 80.0, -20.0, 9.5], ["stern", 158.0, -30.0, 6.5], ["above", 90.0, -72.0, 10.0], ["40m", 120.0, -35.0, 40.0], ["140m", 120.0, -40.0, 140.0]]],
 		["fish", _when("fish"), 13.0, day, [["side", 110.0, -24.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
-		["moored", _phase(12.5), 13.0, func(b): return _how(b) == "deck", [["pier", 150.0, -34.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
+		["moored", _phase(12.5), 13.0, func(b): return _how(b) == "deck", [["pier", 150.0, -34.0, 9.0], ["above", 90.0, -80.0, 12.0], ["40m", 120.0, -35.0, 40.0]]],
 		["buoy", _phase(12.5), 13.0, func(b): return _how(b) == "buoy", [["side", 60.0, -30.0, 9.0]]],
 		["beach", _phase(12.5), 13.0, func(b): return _how(b) in ["beach", "ramp"], [["side", 60.0, -30.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
 		["night", 0.945, 21.5, func(b): return b.has_meta("night") and bool(b.get_meta("sails")), [["side", 60.0, -24.0, 8.0], ["40m", 120.0, -35.0, 40.0]]]]
@@ -194,7 +270,7 @@ func _pictures(out: String) -> void:
 				continue
 			var yaw := rad_to_deg(b.transform.basis.get_euler().y)
 			for v in s[4]:
-				for ph in ([0.02, 0.30, 0.62] if s[0] == "row" and v[0] in ["side", "stern"] and new else [0.30]):
+				for ph in ([0.02, 0.15, 0.30, 0.62] if s[0] == "row" and v[0] in ["side", "stern"] and new else [0.30]):
 					var name := "%s-%s" % [s[0], v[0]] + ("-%02d" % roundi(ph * 100) if ph != 0.30 else "")
 					if QA.arg("only") != "" and not name in QA.arg("only").split(",") and not s[0] in QA.arg("only").split(","):
 						continue

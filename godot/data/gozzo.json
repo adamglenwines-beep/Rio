@@ -5,8 +5,9 @@
   "metres": 3.3, "fastest": 1.7, "slowest": 3.4, "differ": 0.08, "wait": 0.8, "still": 0.2, "settle": 2.6, "astern": 0.3
  },
  "oars": {
-  "about": "The oars lie in the boat at its mooring and while it leaves or comes in between its neighbours. out_from = metres from its place before he puts them out; in_from = metres from its place, coming home, where he finishes his stroke and lays them in; seconds = how long putting them out or laying them in takes, but never longer than the boat needs for `within` metres (at the faster game speeds).",
-  "out_from": 4.5, "in_from": 8.5, "seconds": 1.6, "within": 4.0
+  "about": "The oars lie in the boat at its mooring and while it leaves or comes in between its neighbours. out_from = metres from its place before he puts them out; in_from = metres from its place, coming home, where he finishes his stroke and lays them in; seconds = how long putting them out or laying them in takes, but never longer than the boat needs for `within` metres (at the faster game speeds). dip = in a swell the oar outside the rail is lifted or lowered so that the blade meets the water that is really there: at most this many metres at its tip; dip_seen = metres from the eye within which that is done. through = how much of a blade under water can be seen (0 = nothing), through_seen = metres from the eye within which it can.",
+  "out_from": 4.5, "in_from": 8.5, "seconds": 1.6, "within": 4.0,
+  "dip": 0.65, "dip_seen": 120.0, "through": 0.8, "through_seen": 70.0
  },
  "surge": {
   "about": "A hint of the stroke in the boat's way over the water: it runs this many metres ahead of its place after each pull and drops back as much before the next. Always along its own length, so it never leaves its course. 0 = none.",
