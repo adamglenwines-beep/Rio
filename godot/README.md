@@ -1179,6 +1179,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.370 · The field in pieces: the screens
+- **Nothing new to see: the inside of the code** (chunk F3, second of four pieces). The screens (panels, cards, buttons, hints and words) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_screens.gd` (3,113 lines). Moved, not rewritten: all 1,103 pieces of the
+  old file are word for word in the new ones.
+- **Checked:** 96 of 96 rule tests, the scripted game with the same coin, goods, families and levels as before to the last number, and the picture check on the late save (25 changes, 3,217 houses, no fault).
+
 ## v1.369 · The field in pieces: boats and harbour
 - **Nothing new to see: the inside of the code** (chunk F3, first of four pieces). `godot/scripts/plot_field.gd`, the game's biggest file by now with 18,134 lines, is being split up. Boats and harbour (piers, dockhouses, boat ramps, breakwaters, quays, where boats lie, sail
   and land, voyages and outposts) now stand in a file of their own, `godot/scripts/field/field_harbour.gd` (3,202 lines); what more than one of the files uses stands in `field/field_base.gd`.

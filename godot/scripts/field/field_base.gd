@@ -1,36 +1,74 @@
 @abstract
 extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
-## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, then plot_field.gd.
+## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, then plot_field.gd.
 ## So any of them may call any other as before, and from outside there is only PlotField.
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
 static var land := "flat"                  # flat / hill (the test hillside, v1.22) / valley (the fixed valley, v1.30)
 var plots := Plots.new()
+var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
+var _kit_copies := {}
 var mats := {}
 var cam: Camera3D
 var tool := "draw"                          # draw / delete
+var drawing := []                           # the points clicked so far (Vector2)
 var show_houses := true
 var preview_mat := StandardMaterial3D.new()
+var draw_btn: Button
+var delete_btn: Button
+var use_btn: Button
 var note := ""                               # what the last click with the use tool did
+var view_btn: Button
+var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
 var _replanned := true                       # did the last refresh work the plan out afresh?
+var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var hh_btn: Button
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
+var brush_use := "fishing"                   # what the function brush gives (A4)
+var _brush_set := 0                          # houses changed and skipped by the stroke under way
+var _brush_skip := {}
+var _brush_why := ""
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
+var reach_note := ""                         # how many families have each need in reach
+var place_btn: Button
 var reach_btn: Button
+static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
+var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
+var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
+var approval_by := {}                        # G6: town id -> Approval.score() result
+var _usable := []                            # the plan without the plots a service stands on
 var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls); F1: every town's day put together
 var trade_by := {}                           # F1: town id -> that town's own day (Trades.work is run town by town)
+var fams_by := {}                            # F1: town id -> its families, as the household rules last saw them
+var town_sum := {}                           # F1: town id -> that town in a few numbers (Households.summary)
+var house_town := {}                         # F1: house id -> the town it belongs to
+var _cam_town := -1                          # F1: the town last found under the camera
+var fam_by_house := {}                       # house id -> its families, as the household rules last saw them
 var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
 var boats_node := Node3D.new()               # the fishing families' boats
 var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
+var brush_add := true                        # the approve brush: approve, or take back
+var approve_btn: Button
+var brush_btn: Button
+var play_btn: Button
+var more_btn: Button
+var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
+var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
+var boxes_btn: Button
 var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
 var _hover := Vector2.ZERO
 var _hover_ok := false
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
+## RC5: the card of a carrier: who it is, "carrying 1 of 1", from where and to where. It stays beside the carrier as it
+## walks, changes when it turns for home, and closes when it is back.
+var carrier_open := {}                       # {"tid", "carrier"} while such a card is open
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
 var _courses_sig := ""
@@ -40,10 +78,22 @@ var walls_laid := {}                        # S4: a breakwall in stone -> [its p
 var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
 static var _flags := {}
 var berths_on := true                          # H2: Test tools / --noberths
+var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
+## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
+## saved); worked out again when its size changes. Ground before levelling (height_raw).
+## P1: the piazza model for this well, or {} (data/piazza_models.json; off unless switched on).
+static var piazza_models := {}
+var edit_drag := -1                      # the corner being dragged (-1 = none)
+var edit_ghost_why := ""                 # why it may not be so ("" = it may)
+var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
+var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
+var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
+var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var live_view: LiveView                     # L5
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}
 ## The fixed valley (v1.30): a stream valley running down to the sea (the sea is to the south,
@@ -57,19 +107,40 @@ static var V := {}
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
+var _live_sig := ""
 var lane_stone := LaneStone.new()            # S2
+var _cot_sig := {}                       # cistern -> what the last look for spots round it was worked out for
 var wall_pts := []                          # L4: the corners of the breakwall being drawn
 var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
+var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
+## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
+var cart_mode := false
+# ---------------------------------------------------------------- speed plan F2: draw only what changed
+## Each drawing step keeps a short record (a key) of everything it was last drawn from, and skips itself when that is
+## the same. No single "did anything change?" test. The families' day and settling always run. Switch: Test tools,
+## "Draw only what changed" (data/play.json f2_on; --noredrawskip). --redrawcheck: after each rebuild every step is
+## drawn again with nothing skipped and the results compared, and every house is held against what it should be now (houses_stale).
+## Drawing it all twice is slow, so --redrawcheck=20 does that at one rebuild in twenty; the houses are looked at every time.
+## Before a release: tools/run/redraw_check.sh, on a late save.
+static var f2_on := true
+static var _f2_read := false
+var _f2_keys := {}
 
 
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
 
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func ramp_joins() -> Dictionary
+@abstract func water_marks_now() -> Array
+@abstract func cistern_houses(s: Dictionary) -> Array
+@abstract func house_capped(id: String, level: int) -> bool
 @abstract func town_cobble(s: Dictionary) -> Material
 @abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
+@abstract func _carry_place(key: String, _tid: int) -> String
 @abstract func owner_town(at: Vector2, with_sites := false) -> int
+@abstract func site_connected(s: Dictionary) -> bool
+@abstract func town_mules(tid: int) -> int
 @abstract func carry_tally(tid: int) -> Dictionary
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay
@@ -78,29 +149,76 @@ var wall_tint := []                         # W1: squares of water the wall bein
 @abstract func boat_ways() -> BoatWays
 @abstract func _fishing_boat(key: String, sp: Dictionary, hid: String, big: bool, night: bool, hull: Array, pick: int) -> Node3D
 @abstract func town_names() -> Dictionary
+@abstract func town_stores(tid: int) -> Array
+@abstract func store_name(tid: int, key: String, none: String) -> String
+@abstract func house_stone(h: Dictionary) -> String
+@abstract func approve_upgrade(id: String) -> String
+@abstract func approve_all_upgrades(tid: int) -> int
+@abstract func ready_houses(tid: int) -> Array
+@abstract func level_heights(at: Vector2) -> Array
+@abstract func level_cost(at: Vector2, y := NAN) -> int
 @abstract func sync_pads() -> void
+@abstract func enlarge_piazza(s: Dictionary) -> String
+@abstract func nudge_piazza(s: Dictionary, up: bool) -> String
+@abstract func upgrade_cost_in(tid: int, level: int) -> Dictionary
+@abstract func town_clay(tid: int) -> Dictionary
+@abstract func edit_picked() -> Array
+@abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
+@abstract func haul_spot(tid: int) -> Vector2
+@abstract func land_effort_between(a: int, b: int) -> float
+@abstract func route_end(tid: int, store_key := "") -> Vector2
 @abstract func land_way_between(from_t: int, to_t: int, from_store := "", to_store := "") -> Dictionary
+@abstract func town_has_carts(tid: int) -> bool
+@abstract func land_who(from_t: int, to_t: int, good: String, from_store := "", to_store := "") -> String
+@abstract func town_has_mules(tid: int) -> bool
 @abstract func trade_ship_way(tid: int) -> Dictionary
 @abstract func day_phase() -> float
 @abstract func fish_hours() -> Dictionary
 @abstract func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary
+@abstract func town_counts(tid: int) -> Dictionary
+@abstract func take_perk(tid: int, id: String) -> String
+@abstract func town_kinds(tid: int) -> Dictionary
 @abstract func springs() -> Array
+@abstract func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String
+@abstract func second_town(at: Vector2) -> Dictionary
 @abstract func _save_services() -> void
+@abstract func remove_service(at: Vector2, that := {}) -> bool
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
 @abstract func services_changed() -> void
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
+@abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
+@abstract func lane_y_at(p: Vector2) -> float
 @abstract func _draw_trade_props() -> void
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
+@abstract func _live_marks(F: Dictionary, tid: int) -> void
+@abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
+@abstract func works_spot(tid: int) -> Vector2
+@abstract func plan_stale() -> bool
+@abstract func set_play(on: bool) -> void
+@abstract func new_game() -> void
+@abstract func _draw_lanes() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _rows_from(p: Vector2) -> float
+@abstract func set_view(v: String) -> void
+@abstract func _view_labels() -> void
+@abstract func repaint() -> void
+@abstract func cottages_of(s: Dictionary) -> Array
 @abstract func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void
 @abstract func _draw_preview() -> void
+@abstract func _back_words(s: Dictionary) -> String
+@abstract func finish_path() -> void
+@abstract func set_cart_mode(v: bool) -> void
+@abstract func undo_point() -> void
+@abstract func set_tool(t: String) -> void
+@abstract func load_example(name: String) -> void
 @abstract func tool_hint() -> String
 @abstract func _status() -> void
+@abstract func zd_plan_again() -> void
+@abstract func zd_switch(want_on: bool) -> void
 
 
 ## Which island of the sea a spot is on (0 with one island, on the test grounds and at sea).
@@ -229,6 +347,22 @@ static func stone_spot_origin(at: Vector2) -> String:
 				bd = d
 				best = str(r.origin)
 	return best
+
+
+static func piazza_model(s: Dictionary) -> Dictionary:
+	if piazza_models.is_empty():
+		piazza_models = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_models.json"))
+		var a := OS.get_cmdline_user_args()
+		if a.has("--piazzamodel"):
+			piazza_models.on = true
+		if a.has("--nopiazzamodel"):
+			piazza_models.on = false
+	if not bool(piazza_models.on) or not Towns.is_well(str(s.get("kind", ""))) or s.has("site"):
+		return {}
+	for M in piazza_models.models:
+		if (s.at as Vector2).distance_to(Vector2(float(M.at[0]), float(M.at[1]))) < float(M.near):
+			return M
+	return {}
 
 
 ## A name for a house that stays the same while the town grows: where it stands.
