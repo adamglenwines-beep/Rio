@@ -57,7 +57,7 @@ def holds(part):
             Hold(b+1.62,b+2.18,'r',None,near=(23,25)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
             Hold(b+2.74,b+3.22,'r',None,near=(13,16)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.77,REL+.03,'r',NR-2,near=None),
-            Hold(H+.42,99,'l',0),Hold(H+1.36,H+1.95,'r',None,near=(4,R1)),Hold(H+1.92,99,'l',None,.010,near='prev'),Hold(H+2.48,99,'r',None,near=(11,R2))]
+            Hold(H+.42,99,'l',0),Hold(H+1.36,H+1.95,'r',None,near=(3,R1)),Hold(H+1.92,99,'l',None,.010,near='prev'),Hold(H+2.48,99,'r',None,near=(9,R2))]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([-.36,-.40]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[-.60,-.62,-.02]
@@ -140,25 +140,27 @@ def line(part,g,X,st,f0):
         for i,(tp,h) in enumerate(pulls()):
             nxt=pulls()[i+1][0] if i+1<NP else H+.42
             if tp-.14<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.02+max(0,t-tp+.14)**2/.0256));far=max(far,MP[i])
-        if t<pulls()[0][0]+.1: T1,ps=ropepin(T1,ps,MR,R);far=MR
+        if t<pulls()[0][0]+.1 or t<pulls()[0][0]+.4 and HH[g]['r'][2]<.05: T1,ps=ropepin(T1,ps,MR,R);far=MR
         if t>H+1.95: T1,ps=ropepin(T1,ps,M0,R if t>H+2.6 else Lh+np.array([0,0,-.05]),min(.9,.05+(t-H-1.95)*.5)) if t>H+2.6 else (T1,ps);far=1.2
         return heappins(T1,ps,max(far,.4)+1.3,.02+.05*smooth01((t-H-1)/4))
     return go
 AIMZ=0.;Hsunk=None
+GF=7.0                                              # an open net falls slower than a stone
 def disc(t):
     """the open net in the air: a target for every knot"""
-    T=LAND-REL;u=(t-REL)/T;h0=(HH[FR(REL)]['l'][0]+HH[FR(REL)]['r'][0])/2;v=np.array([(AIM[0]-h0[0])/T,(AIM[1]-h0[1])/T,(AIMZ+.0-h0[2]+4.9*T*T)/T]);tt=t-REL
-    c=h0+v*tt-np.array([0,0,4.9*tt*tt]);turn=np.radians(120*(1-np.exp(-2.2*tt)));sg=np.radians(37*(1-smooth01(u))-3)
+    T=LAND-REL;u=(t-REL)/T;h0=(HH[FR(REL)]['l'][0]+HH[FR(REL)]['r'][0])/2;v=np.array([(AIM[0]-h0[0])/T,(AIM[1]-h0[1])/T,(AIMZ+.0-h0[2]+GF/2*T*T)/T]);tt=t-REL
+    c=h0+v*tt-np.array([0,0,GF/2*tt*tt]);turn=np.radians(120*(1-np.exp(-2.2*tt)));sg=np.radians(37*(1-smooth01(u))-3)
     n=np.array([-np.sin(sg),0,np.cos(sg)]);n=np.array([-np.sin(sg)*.9,0.,np.cos(sg)]);n=unit(n);e2=np.array([0,1.,0]);e1=np.cross(e2,n);X=np.zeros((NR,NS,3))
     for j in range(NS):
         a=phi[j]+turn;lead=.5-.5*np.cos(a+.6);o=.06+.94*smooth01((tt-.13*lead)/.72)**.9;d=np.cos(a)*e1+np.sin(a)*e2
         rho=rr*o*.985;hgt=np.sqrt(np.maximum(0,rr**2-rho**2))*.0+(.22+.7*np.exp(-3.*tt))*(1-(rr/RAD)**2)+.05*np.sin(a*5+tt*3+rr*1.5)*(rr/RAD)*(1-.6*u)
         X[:,j]=c+rho[:,None]*d+hgt[:,None]*n
-    return X.reshape(-1,3),c
+    return X.reshape(-1,3),c,c-h0
 def flight(g,X,V,T1,ps,cap,st):
     global S;t=g/FPS
-    if t>REL+.05 and t<=LAND+.10:
-        D,c=disc(t);k=np.arange(N);s=np.repeat(np.linspace(.16,.55,NR),NS)*smooth01((t-REL)/.22);s=s*(1-smooth01((t-LAND+.10)/.18));m=ps[:N]<=0;T1[:N][m]=D[m];ps[:N][m]=s[m]*(X[:N][m][:,2]>.0);cap=np.full(NR,9.)
+    if g==FR(REL): st['bundle']=X[:N].copy()          # it leaves his hands as it lies in them, flies on whole, and opens on its way
+    if t>REL+.02 and t<=LAND+.10:
+        D,c,way=disc(t);u=np.repeat(smooth01((t-REL-np.linspace(.10,.0,NR))/.40),NS)[:,None];D=(st['bundle']+way)*(1-u)+D*u;k=np.arange(N);s=np.repeat(np.linspace(.30,.55,NR),NS)*smooth01((t-REL)/.10);s=s*(1-smooth01((t-LAND+.10)/.18));m=ps[:N]<=0;T1[:N][m]=D[m];ps[:N][m]=s[m]*(X[:N][m][:,2]>.0);cap=np.full(NR,9.)
     elif t>LAND+.10 and t<HAUL0-.9: cap=np.full(NR,9.)
     if g==FR(HAUL0-.8):                              # out of sight, deep down: the line has closed it into a bag
         R=HH[FR(HAUL0)]['r'][0];dr_=unit(np.array([3.4,.25,-1.6])-R);hn=R+dr_*(MR*.985);q=X[:N].reshape(NR,NS,3).copy();s=spin*1.0;ra=np.array([1.11,R[1]+.02,.56]);la=np.linalg.norm(ra-R);dr_=unit(np.array([3.3,.25,-1.9])-ra);hn=ra+dr_*(MR*.99-la);S.out[:N]=1

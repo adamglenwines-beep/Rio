@@ -124,7 +124,7 @@ func _film(out: String) -> void:
 			var v: Array = views[name]
 			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if v.size() > 4 else 0.0   # it draws back while the net flies
 			var p := b.transform * Vector3(lerpf(float(v[3]), float(v[5]), far) if v.size() > 4 else float(v[3]), 0.7, 0.2)
-			QA.look(m, Vector3(p.x, 0.7 + b.position.y, p.z), yaw + float(v[0]), float(v[1]), lerpf(float(v[2]), float(v[4]), far) if v.size() > 4 else float(v[2]), 45.0)
+			QA.look(m, Vector3(p.x, 0.8, p.z), yaw + float(v[0]), float(v[1]), lerpf(float(v[2]), float(v[4]), far) if v.size() > 4 else float(v[2]), 45.0)
 			await RenderingServer.frame_post_draw
 			if n == skip and name == views.keys()[0]:          # the first pictures are for the shaders to be made ready
 				for k in 6 if n == 0 else 1:
