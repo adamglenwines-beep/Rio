@@ -288,6 +288,28 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     Take the `woodcutter` entry out of `props`, and nothing else: a trade without an entry gets nothing.
   - **Only that pile.** The logs at the wood store, at the woodcutters' camp, on carts and in yards behind houses stay. So do the things in front of other trades' houses.
   - *Done when* a woodcutter's house, old save and new, has no logs at its front, and the wood store still has its own.
+- [ ] **D6 · A long strip of roof tiles sticks out from a house and runs across the town** (Adam, 24 Dec, 11:31 pm: "see this weird
+  line of tiles?"). Small: do it as soon as the chunk in hand is done. Porto Vecchio, v1.372: by day it starts at a roof right of the
+  lime kiln; at night it is a thin black line in the air with a broken line under it on the grass.
+  - Pictures: `docs/mockups/roof-strip/1-line-and-shadow-at-night.png`, `2-from-another-side.png`, `3-the-roof-it-comes-from-by-day.jpg`.
+  - Likely cause (Claude, read in the code): `roof_polygon` in `scripts/kit_house.gd` finds each corner of the roof's outer edge with
+    `_line_cross`. On a terrace one side is an eave (pushed out by the overhang) and the next may not be (0.02 or 0.14 m). When those
+    two walls are nearly in line the crossing lands far off (bent 0.25 degrees, 0.55 against 0.02 m: about 120 m), and the slope and
+    its tiles are laid out to it. `_line_cross` only guards walls that are exactly parallel. Make the fault happen first, then mend it.
+  - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
+    with an eave and one without, passes; and there are pictures of his house before and after.
+
+- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+  houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
+  - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
+    Level 1 house in the stone he likes).
+  - Read in the code (Claude): `_kit_bases` in `scripts/field/field_drawing.gd` uses the Level 1 stone (`Look.level1_base`, no band)
+    only when `house_bare(h)`, which is Level 1. Higher levels get the old rubble, tinted a little, and the band.
+  - Claude's reading of his words: the base takes the Level 1 stone at every level (everything that is part of the base: corner
+    stones, vents, any door in it), so moving up a level does not change it. Painted walls stay painted. Door and window surrounds
+    stay as they are. Each island keeps its own Level 1 colour (honey on Capraia).
+  - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
+    and there are before and after pictures of one.
 
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
@@ -361,6 +383,20 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - The curved quay needs its stone, edge blocks, steps, bollards and walking surface to follow the curve.
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
+
+- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+  quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
+  is done.
+  - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
+    over shallow water than the 10 m of v1.357; and the other refusals only stay where a quay really cannot stand.
+  - The limits today (`data/quay.json`): the edge on ground at most 0.7 m above the water (two to five metres from it); at most 10 m out, in
+    water up to 6 m deep; refused where more than 30% of it has a steep bank or a cliff behind, or more than 25% only water; corners up to
+    120 degrees; 6 to 90 m long.
+  - What stays: never over a house, an approved plot, a lane, a piazza or another building; never shutting a harbour in; never across itself.
+  - A quay set back from the water must look right too: a low wall down to the ground in front, no gaps, no boats tied up on dry land,
+    people and carts still get on to it.
+  - *Done when* a count along the whole shore of the islands says on how much more of it a quay can be drawn (old numbers against new), a
+    rule test holds the new limits, and there are before and after pictures: one set back from the water, one further out.
 
 ## Part H: the new gozzo (added 24 Dec, during the run)
 Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". Then, 10:55 am: "please add in
@@ -442,7 +478,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
 ## Part S: the old switches go (added 24 Dec, during the run)
 Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
 
-- [ ] v1.373 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+- [ ] v1.373, v1.374 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
@@ -641,6 +677,21 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
     one away gives back the usual share of what was actually put in.
   - Check: start each of the three with too little, and see it fill up over the days and then work.
 
+## Part R: the Logistics button (added 24 Dec, during the run)
+
+- [ ] **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
+  bottom, logistics ... just 1 button for now, click on this button then steps and can change those stairs to a ramp", "so cart
+  can go up it").
+  - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
+  - A new **Logistics** button in the bottom tool bar. Inside it, one button for now: steps to ramp. Pick it, click a flight of
+    public steps (quay steps, a stepped lane), and that flight becomes a ramp. Not a house's doorstep or the stair to its own door.
+  - Carts must really go up it: routes, carrying and the cart messages treat the ramp as open to carts, although it is far steeper
+    than `cart_grade` 0.2 (quay steps rise 0.19 m in 0.34 m, about 1 m in 2 m). That is what he is asking for.
+  - Claude's picks, for him to change: the ramp takes the same space as the steps; clicking a ramp with the tool turns it back into
+    steps; no cost for now; it is kept in the saved game.
+  - *Done when* the flights in his picture can be turned into ramps and back, a cart takes such a ramp where the steps stopped it,
+    a rule test shows that, and there are before and after pictures by day.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -676,7 +727,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with

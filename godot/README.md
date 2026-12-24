@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.374 · Old switches out: rules only a data file could switch off
+- **Nothing new to see: old switches out, group J, rules only a data file could switch off** (chunk S1 of the plan, 2 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fourteen rules of the game could be switched off, but only by editing a data file. Those fourteen lines are gone; the rules stay exactly as they are.
+- They are: food keeps for days, families come once a sunrise's worth, calm water behind breakwalls, work camps on other islands, the trade post, materials carried to a house first, families leave an unhappy town, a new town's well is free, a home costs stone and wood, the town is counted every day, a house has one storey more than its level, one level for the whole house, town levels, and town levels that count houses.
+- 212 lines went, 111 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- Two rule tests changed: one check of the old way went from the test for keeping food, and the test for families now counts a small town by today's rule.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.373 · Old switches out: start words that did nothing
 - **Nothing new to see: old switches out, group K, start words that did nothing any more** (chunk S1 of the plan, first of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - Nineteen words a script could add when starting the game are gone. Each asked for something that has long been on by itself, so nothing changes.
