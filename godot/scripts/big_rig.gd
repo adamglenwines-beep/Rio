@@ -249,9 +249,10 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	var spar := (v3(R.bowsprit[0]) - tack).normalized()
 	var spar_up := spar.cross(Vector3.RIGHT).normalized()
 	spar_up *= signf(spar_up.y)
-	var spar_r := lerpf(R.bowsprit_thick[1], R.bowsprit_thick[0], 0.25)
-	var on_spar := tack.lerp(v3(R.bowsprit[0]), 0.25)
-	_rope(at(Vector3(0.012, 0, 0), 1), at(on_spar + spar_up * (spar_r + T[1] * 0.4)), T[1], 0.05, 2)
+	var on := 0.62 * 2.0 / float(S.jib.ties)                  # under a tie of the rolled-up jib (jib_down in `paint`), on the spar's flank: on top the rope would end in the canvas
+	var spar_r := lerpf(R.bowsprit_thick[1], R.bowsprit_thick[0], on)
+	var on_spar := tack.lerp(v3(R.bowsprit[0]), on)
+	_rope(at(Vector3(0.012, 0, 0), 1), at(on_spar + Vector3(spar_r + T[1] * 0.4, 0, 0)), T[1], 0.05, 2)
 	_turns(on_spar, Vector3(spar_r, 0, 0), spar_up * spar_r, T[1])
 	# the ropes that hold the yard back from the stern (the lee one is in the way of a set sail: only when it is rolled up)
 	var quarter := v3(R.bitts.stern)                          # the hull's own cleat on the quarter, with a turn round its foot
