@@ -226,7 +226,6 @@ var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
 var grade_tex: GradientTexture1D
-var grade_on := true
 var tone_idx := 2                 # v1.55: Filmic is the default (Adam, 10 Dec); --tone=0 is ACES
 const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
 const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
@@ -294,11 +293,9 @@ const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the defaul
 var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var tiled_roofs_btn: Button
-var haze_btn: Button
 var ground_btn: Button
 var bushes_btn: Button
 var shade_btn: Button
-var edges_btn: Button
 var sea1_btn: Button
 var sea3_btn: Button
 var sea3_look := true                        # sea round one (22 Dec 2026): new foam and open sea; flag --nosea3
@@ -501,9 +498,6 @@ func _ready() -> void:
 			shot_views = arg.trim_prefix("--views=").split(",")
 		if arg.begins_with("--tone="):
 			tone_idx = int(arg.trim_prefix("--tone="))
-			_apply_lighting(lighting_full)
-		if arg == "--nograde":
-			grade_on = false
 			_apply_lighting(lighting_full)
 		if arg.begins_with("--time="):
 			_set_time(float(arg.trim_prefix("--time=")))
@@ -3828,6 +3822,7 @@ func _environment() -> void:
 	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
+	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
@@ -3865,7 +3860,7 @@ func _apply_time() -> void:
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
 		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
-	env.ssao_light_affect = (float(sh.in_sun) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
+	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
@@ -3881,12 +3876,9 @@ func _apply_time() -> void:
 	sky_mat.set_shader_parameter("cloud_offset", Vector2(time_h * 0.012, time_h * 0.004))
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
-	if Look.a1_on:                                       # A1: no haze by day, a trace kept far off
-		env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)
-		if lighting_full:
-			env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
-	elif lighting_full:
-		env.volumetric_fog_density = 0.004
+	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
+	if lighting_full:
+		env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
 	var amb_day := Color(0.66, 0.64, 0.80)
 	if not lighting_full:                                # v1.282: the colour of shade by day (less violet)
 		amb_day = sh.shade_colour
@@ -3999,7 +3991,7 @@ func _apply_lighting(full: bool) -> void:
 			env.tonemap_exposure = 1.1
 			if "tonemap_agx_contrast" in env:
 				env.set("tonemap_agx_contrast", 1.3)
-	env.adjustment_color_correction = grade_tex if grade_on else null
+	env.adjustment_color_correction = grade_tex
 	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
 		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
 	if plot_mode:
@@ -4331,15 +4323,6 @@ func _ui() -> void:
 		House.wonk = WONK_LEVELS[(wi + 1) % WONK_LEVELS.size()][1]
 		_rebuild())
 	row.add_child(wb)
-	var gb := Button.new()
-	gb.text = " Grade: on " if grade_on else " Grade: off "
-	gb.tooltip_text = "Colour grade: slightly cooler shadows, slightly warmer highlights"
-	gb.focus_mode = Control.FOCUS_NONE
-	gb.pressed.connect(func():
-		grade_on = not grade_on
-		_apply_lighting(lighting_full)
-		gb.text = " Grade: on " if grade_on else " Grade: off ")
-	row.add_child(gb)
 	var pb := Button.new()
 	pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode]
 	pb.tooltip_text = "Depth trick on paving and rubble stone: off, simple (offset limiting) or deep (occlusion)"
@@ -4459,15 +4442,6 @@ func _ui() -> void:
 		if field.game_ui:
 			field.game_ui.toast("Click an osteria house first."))
 	row.add_child(otb)
-	haze_btn = Button.new()                                   # A1
-	haze_btn.text = " Haze: thin by day " if Look.a1_on else " Haze: as before "
-	haze_btn.tooltip_text = "A1: no haze by day, a trace far off so the horizon stays far. As before = the old haze all day"
-	haze_btn.focus_mode = Control.FOCUS_NONE
-	haze_btn.pressed.connect(func():
-		Look.a1_on = not Look.a1_on
-		haze_btn.text = " Haze: thin by day " if Look.a1_on else " Haze: as before "
-		_apply_time())
-	row.add_child(haze_btn)
 	ground_btn = Button.new()                                 # G1
 	ground_btn.text = " Ground: darker " if Look.g1_on else " Ground: as before "
 	ground_btn.tooltip_text = "G1: darker, grassier ground everywhere (the Cala test's colours). As before = the old paler ground"
@@ -4500,15 +4474,6 @@ func _ui() -> void:
 		shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
 		_apply_time())
 	row.add_child(shade_btn)
-	edges_btn = Button.new()                                  # S1
-	edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
-	edges_btn.tooltip_text = "S1: soft dark edges in corners and under eaves, also in sunlight (PC renderer). May slow the graphics card"
-	edges_btn.focus_mode = Control.FOCUS_NONE
-	edges_btn.pressed.connect(func():
-		Look.edges_on = not Look.edges_on
-		edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
-		_apply_time())
-	row.add_child(edges_btn)
 	sea3_btn = Button.new()                                   # sea round one
 	sea3_btn.text = " Sea: new foam and open sea: on " if sea3_look else " Sea: new foam and open sea: off "
 	sea3_btn.tooltip_text = "22 Dec: foam round rocks, pier legs and walls, foam that wears away with age, bending waves, a softer blue. Off = the sea of v1.306"
