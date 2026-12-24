@@ -207,6 +207,30 @@ static func level1_trims(km: Dictionary, spec: Dictionary, wall: ShaderMaterial)
 		km["Stone@Plinth"] = foot
 
 
+## D7: the low foot round a painted house's walls, in the stone its base is of (it was a grey band).
+static func level1_foot(origin: String, seed: int, base_y: float) -> ShaderMaterial:
+	var m := level1_bare(origin, seed)
+	var F: Dictionary = level1.painted_foot
+	m.set_shader_parameter("base_y", base_y)
+	m.set_shader_parameter("top_y", base_y + 50.0)
+	m.set_shader_parameter("built_b", Vector4(50.0, float(F.scale), float(level1.damp), 0.0))
+	m.set_shader_parameter("built_grey", float(F.grey))
+	m.set_shader_parameter("built_moss", float(F.moss))
+	return m
+
+
+## The bare stone wall of a house with this seed, on an island of this stone, by itself.
+static func level1_bare(origin: String, seed: int) -> ShaderMaterial:
+	level1_ready()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/plaster.gdshader")
+	m.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+	m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	m.set_shader_parameter("bare", 1.0)
+	level1_wall(m, {"seed": seed, "bare_tint": level1_tint(origin, Origins.tint(origin, 1.0) * float(Lime.cfg.bare_shade))})
+	return m
+
+
 ## H2: what is built of a house by its wealth, handed to the kit as if chosen by hand.
 static func level1_spec(spec: Dictionary, base_shows := 0.0) -> void:
 	level1_ready()
@@ -219,8 +243,9 @@ static func level1_spec(spec: Dictionary, base_shows := 0.0) -> void:
 		spec["string_course"] = false
 
 
-## H2: the materials of the base under Level 1 houses of one island's stone and one of the walls: the wall's own stone.
-static func level1_base(km: Dictionary, origin: String, which: int) -> Dictionary:
+## H2: the materials of the base under houses of one island's stone and one of the walls: the bare walls' own stone (D7: at every level).
+## stairs (D7): the same for the outside stairs up to a door: their sides are the wall's stone, their tops the worked stone of its trims.
+static func level1_base(km: Dictionary, origin: String, which: int, stairs := false) -> Dictionary:
 	level1_ready()
 	var L := level1
 	var t := level1_tint(origin, Origins.tint(origin, 1.0) * float(Lime.cfg.bare_shade))
@@ -240,4 +265,10 @@ static func level1_base(km: Dictionary, origin: String, which: int) -> Dictionar
 	out["Rubble"] = wm
 	out["Stone"] = level1_dressed(t, float(L.trims.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
 	out["Rubble@Quoin"] = level1_dressed(t, float(L.corners.pale.middle), float(L.corners.vary), float(L.corners.warm), float(L.trims.grime.middle), 0.34)
+	if stairs:                                                    # (the pieces carry the grey of v1.24 in their corners' own colours: made up for here)
+		var top: ShaderMaterial = out["Stone"]
+		var c: Color = top.get_shader_parameter("col")
+		var was: Array = L.stairs.was
+		top.set_shader_parameter("col", Color(c.r / float(was[0]), c.g / float(was[1]), c.b / float(was[2])))
+		wm.set_shader_parameter("built_moss", float(L.stairs.moss))
 	return out
