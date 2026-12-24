@@ -226,7 +226,7 @@ func _lay(e: Array) -> void:
 				var wear := cover.wear_at(p)
 				if wear > float(G.worn) * luck or field.plots.lane_at(p) != 0:
 					continue
-			if field.cut_at(p) or not is_nan(field.court_at(p)) or PlotField.valley_parts(p.x, p.y).y > 0.5:
+			if field.cut_at(p) or PlotField.valley_parts(p.x, p.y).y > 0.5:
 				continue
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
@@ -274,7 +274,7 @@ func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out
 		var wear := cover.wear_at(p)
 		if wear < float(S.path_from) or wear > float(S.path_to) or luck > 1.0 - absf(wear - 0.45) * 1.4:
 			continue
-		if cover.field.plots.lane_at(p) != 0 or cover.field.cut_at(p) or not is_nan(cover.field.court_at(p)):
+		if cover.field.plots.lane_at(p) != 0 or cover.field.cut_at(p):
 			continue
 		var ix := mini(int(fx), m - 2)
 		var iz := mini(int(fz), m - 2)

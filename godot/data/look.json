@@ -1,14 +1,12 @@
 {
- "about": "The rest of the Cala look, in the real game (roofs and shadows run, 17 Dec 2026). Each part has its own switch in Test tools and a flag.",
+ "about": "The rest of the Cala look, in the real game (roofs and shadows run, 17 Dec 2026). Most parts have their own switch in Test tools and a flag.",
  "a1": {
-  "about": "A1: no haze by day, so colours are stronger. day_keep: how much of the haze is left in full daylight (0 = none, 1 = as before); it comes back at dusk and night as before. vol_keep: the same for the PC renderer's volumetric fog. A trace is kept so far islands and the sea's edge still look far away. Switch: Test tools 'Haze'; flag --haze (as before).",
-  "on": true,
+  "about": "A1: no haze by day, so colours are stronger. day_keep: how much of the haze is left in full daylight (0 = none, 1 = as before); it comes back at dusk and night as before. vol_keep: the same for the PC renderer's volumetric fog. A trace is kept so far islands and the sea's edge still look far away.",
   "day_keep": 0.12,
   "vol_keep": 0.0
  },
  "g1": {
-  "about": "G1: darker, grassier ground (the Cala test's ground, test/cala-look). Colours of the painted ground in shaders/field.gdshader: grass, dry grass, earth, scrub on slopes, terrace soil and its green, cliff rock (light and dark beds), sand; packed: a tint on trodden ground; patch: slow light and dark patches (0 = none). Not the piazza floor. off = the colours as before. Switch: Test tools 'Ground'; flag --oldground. The Cala test's colours were raised by (1.3, 1.2, 0.9) on grass, dry grass, earth, scrub and terraces, grass and scrub a little greener (rock 1.15, sand paler): the game's shade light is violet and the test's was grey, so the same numbers came out darker and bluer on screen (measured: test hillside (118, 111, 68); the test's numbers in the game (93, 101, 83)). dusk_keep: at dusk and night the ground goes this share of the way back to the old colours, so it never goes black.",
-  "on": true,
+  "about": "G1: darker, grassier ground (the Cala test's ground, test/cala-look). Colours of the painted ground in shaders/field.gdshader: grass, dry grass, earth, scrub on slopes, terrace soil and its green, cliff rock (light and dark beds), sand; packed: a tint on trodden ground; patch: slow light and dark patches (0 = none). Not the piazza floor. The Cala test's colours were raised by (1.3, 1.2, 0.9) on grass, dry grass, earth, scrub and terraces, grass and scrub a little greener (rock 1.15, sand paler): the game's shade light is violet and the test's was grey, so the same numbers came out darker and bluer on screen (measured: test hillside (118, 111, 68); the test's numbers in the game (93, 101, 83)). dusk_keep: at dusk and night the ground goes this share of the way back to the old colours, so it never goes black.",
   "grass": [
    0.176,
    0.207,
@@ -137,61 +135,14 @@
   "patch_edge": 0.06
  },
  "s1": {
-  "about": "S1: darker shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). Shade steps: 0 as now, 1 darker, 2 darkest; each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun, and sets the shadow blur. Night and lamps are not touched. edges: 'soft dark edges in corners' (SSAO's light_affect, PC renderer only), its own switch as it may slow his card. Switch: Test tools 'Shade' (three steps) and 'Soft dark edges'; flags --shade=0/1/2, --noedges.",
-  "step": 3,
-  "steps": [
-   {
-    "name": "as now",
-    "ambient": 1.0,
-    "fill": 1.0,
-    "sun": 1.0,
-    "blur": 1.4
-   },
-   {
-    "name": "darker",
-    "ambient": 0.74,
-    "fill": 0.55,
-    "sun": 1.04,
-    "blur": 1.0
-   },
-   {
-    "name": "darkest",
-    "ambient": 0.62,
-    "fill": 0.45,
-    "sun": 1.06,
-    "blur": 0.9
-   },
-   {
-    "name": "softer (v1.282)",
-    "about": "v1.282 (Adam, 20 Dec: the midday shadows were very dark and purple): between 'as now' and 'darker', and shade_colour = the colour of the flat light by day, a neutral blue-grey instead of violet (0.66, 0.64, 0.80).",
-    "ambient": 0.92,
-    "fill": 0.85,
-    "sun": 1.02,
-    "blur": 1.2,
-    "shade_colour": [0.70, 0.72, 0.78]
-   }
-  ],
+  "about": "S1: the shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). ambient, fill, sun: by day the flat light (ambient), the two fill lights and the sun are multiplied by this (1 = as at night and before S1); blur: how soft a shadow's edge is by day; shade_colour: the colour of the flat light by day, a neutral blue-grey (v1.282; Adam, 20 Dec: the midday shadows were very dark and purple). Night and lamps are not touched. edges: soft dark edges in corners and under eaves in the sun (light_affect; PC renderer only).",
+  "ambient": 0.92,
+  "fill": 0.85,
+  "sun": 1.02,
+  "blur": 1.2,
+  "shade_colour": [0.70, 0.72, 0.78],
   "edges": {
-   "on": true,
    "light_affect": 0.25
   }
- },
- "w1": {
-  "about": "W1: bumps and damp on bare stone houses (level 1): the bump picture stone_wall_n.jpg, roughness that varies, a damp darker foot, faint streaks under the sills, and a slightly different stone size and colour from house to house. House walls only. Switch: Test tools 'Stone walls: bumps'; flag --nostonebumps.",
-  "on": true
- },
- "w2": {
-  "about": "W2: a mix of wall stones: each bare stone house takes one of three stones, always in its own island's colour, and keeps it. stones: the three pictures (the present one, also the cottages' wall stone, used most); share: how often each is taken. Switch: Test tools 'Stone walls: mix'; flag --nostonemix. The third stone is stone_wall_04 from Poly Haven (CC0, assets/textures/stone_wall_04), calmer than rock_face_03 which the report found too rough.",
-  "on": true,
-  "stones": [
-   "stone_wall_c.jpg",
-   "wall_stone_c.jpg",
-   "stone_wall_04_c.jpg"
-  ],
-  "share": [
-   0.5,
-   0.3,
-   0.2
-  ]
  }
 }
