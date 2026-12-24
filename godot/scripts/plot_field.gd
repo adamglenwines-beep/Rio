@@ -9756,8 +9756,9 @@ func _walk_look() -> void:
 
 ## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
 ## [how far along, height], with more points where there are steps, or []}. A curb is taken over a stride, not in a jump.
-const TREAD_EVERY := 0.16                    # metres between the heights on steps: half a tread
 func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictionary:
+	Movers.ready()
+	var every := float(Movers.cfg.tread_every)               # on steps: about half a tread
 	var ys := PackedFloat32Array()
 	var on := PackedByteArray()
 	var any := false
@@ -9774,7 +9775,7 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 		at.append(cum[i])
 		hs.append(ys[i])
 		if i + 1 < path.size() and (on[i] == 1 or on[i + 1] == 1):
-			var n := ceili((cum[i + 1] - cum[i]) / TREAD_EVERY)
+			var n := ceili((cum[i + 1] - cum[i]) / every)
 			for k in range(1, n):
 				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
 				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))

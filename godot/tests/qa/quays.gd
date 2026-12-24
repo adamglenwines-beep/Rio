@@ -235,7 +235,7 @@ func _on_foot(from: Vector2, to: Vector2) -> void:
 			was = y
 		far += p[i].distance_to(p[i + 1])
 	check(p.size() > 1 and far < from.distance_to(to) * 1.5, "a short way on foot (%.1f m for %.1f)" % [far, from.distance_to(to)])
-	check(p.size() > 1 and jump < 0.16, "step by step, with no drop (%.2f m at most)" % jump)
+	check(p.size() > 1 and jump < 0.22, "one step at a time (G1: people stand on the treads, up to 21 cm each), with no drop (%.2f m at most)" % jump)
 
 
 ## Every button on the screen whose words begin so.
