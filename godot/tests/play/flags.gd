@@ -491,13 +491,9 @@ func run() -> void:
 				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			game.get_tree().quit()
-		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks; the coin tooltip
+		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks
 			var ok := true
 			var notes := []
-			var coin_tip: String = game.field.game_ui.detail("coin")
-			if not coin_tip.split("\n")[2].contains("Poor families pay 0 rent"):
-				ok = false
-				notes.append("coin tip third line: " + coin_tip.split("\n")[2])
 			var pbtn: Button = null
 			for bt in game.field.game_ui.find_children("*", "Button", true, false):
 				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():

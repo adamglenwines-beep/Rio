@@ -13996,8 +13996,8 @@ func _fill_picker() -> void:
 		if cid != _card_for:
 			card_tab = 0
 			_card_for = cid
-		picker.add_theme_stylebox_override("panel", HouseCard.frame_style(true))
-		HouseCard.fill(self, h, picker_box, card_tab)
+		picker.add_theme_stylebox_override("panel", HouseCardNew.frame_style())
+		HouseCardNew.fill(self, h, picker_box, card_tab)
 		if RealCarry.on and str(h.get("use", "home")) == "fishing" and h.has("pid"):   # RC4: where the catch goes
 			deliver_row(picker_box, h)
 		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
@@ -14005,8 +14005,7 @@ func _fill_picker() -> void:
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 		picker.visible = true
 		picker.reset_size()
-		if HouseCard.is_new():                                  # v1.286: once the wrapped lines know their width, fit the height again
-			_refit_card.call_deferred()
+		_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
 		return
 	var title := GameUI.style_label(Label.new(), "heading")
 	title.text = (Uses.cfg.uses[h.use].now as String).capitalize()
@@ -15126,26 +15125,6 @@ func house_lines(h: Dictionary) -> String:
 	return t
 
 
-## G7: the Wood hover panel.
-func wood_stock_lines() -> String:
-	var tid := Towns.active
-	var hc := Play.home_cost(Play.families(tid))
-	var t := "Wood%s\nIn stock: %d\nWoodcutter families bring it from the woods." % [(" of " + str(Towns.book().name)) if Towns.books.size() > 1 else "", int(Towns.book().stock.get("wood", 0))]
-	if hc.is_empty():
-		t += "\nThe first %d families bring their own stone and wood. After that every new home takes %s from the stock." % [int(Play.cfg.home_cost.free_families), _goods_words(Play.cfg.home_cost.goods)]
-	else:
-		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
-	for l in range(2, Households.top_level() + 1):
-		if true:
-			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(upgrade_cost_in(tid, l))]
-	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
-	if wood_lines() != "":
-		t += "\n\n" + wood_lines()
-	if upgrade_short.has(tid):
-		t += "\n" + str(upgrade_short[tid])
-	return t
-
-
 func _goods_words(goods: Dictionary) -> String:
 	var p := PackedStringArray()
 	for g in goods:
@@ -15718,12 +15697,6 @@ func _ui() -> void:
 		Play.colours = not Play.colours
 		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
 		refresh(false))
-	var card_btn: Array = [null]                              # house card run: the new house card, or the card as v1.282
-	card_btn[0] = _button(more_box, " New house card: %s " % ("on" if HouseCard.is_new() else "off"), "House card run (v1.285): the new, wider house card with the needs table. Off = the card exactly as v1.282. Flag --oldhousecard.", func():
-		HouseCard.new_on = 0 if HouseCard.is_new() else 1
-		(card_btn[0] as Button).text = " New house card: %s " % ("on" if HouseCard.is_new() else "off")
-		_fill_picker())
-	(card_btn[0] as Button).name = "NewCardSwitch"
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
 	Routes.ready()
 	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():

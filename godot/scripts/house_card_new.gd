@@ -2,7 +2,7 @@ class_name HouseCardNew
 extends RefCounted
 ## House card run HC2 (v1.285): the new house card, after the mockup Adam approved (docs/mockups/house-card/needs-tab.png).
 ## Drawing only: every fact, mark and word comes from HouseFacts (through field.card_facts); every colour and size is
-## in data/ui.json house_card.new. Light panels, dark text. Switch: HouseCard.is_new().
+## in data/ui.json house_card.new. Light panels, dark text.
 
 static func N() -> Dictionary:
 	GameUI.ready()
