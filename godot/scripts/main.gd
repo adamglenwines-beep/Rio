@@ -257,7 +257,7 @@ var afloat_boats: Array = []             # kit boats on the water, handed to the
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
-var terrace_walls_more := []             # V3: the same for each other island that is dressed
+var terrace_walls_more := []             # V3: the same for each other island
 var chart_hide := {}                     # X3: island name -> [nodes hidden while it is uncharted]
 var chart_mat: ShaderMaterial = null
 var chart_labels := {}                   # X3: island name -> its "not yet charted" sign
@@ -266,16 +266,13 @@ var sea_map_panel: Panel = null           # X5: moved left of the Test tools pan
 var sea_map_shift := 0.0                    # X3: island name -> its button on the small map
 var _chart_v := -1
 var _crag_args := []
-var other_grids := []                    # V3: [parts, n, half, at, near node] of each other island that is dressed
+var other_grids := []                    # V3: [parts, n, half, at, near node] of each other island
 var terrace_piece_mat: ShaderMaterial    # the material of the wall pieces
 var crag_mat: ShaderMaterial             # cliff rock pieces (v1.50)
-var far_cfg := {}                        # data/ground.json -> far_ridges (v1.50)
-var far_ridges_on := true
 var crag_holder: Node3D
 var cliffs: Array[Cliffs] = []           # C2: the skin of broken rock, one for each island
 static var crags_on := true
 var crag_xf := []                        # [MultiMesh, transforms, places] per shape, for hiding built-on ones
-var rock_on := true
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
@@ -283,7 +280,6 @@ var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
-var ground_btn: Button
 var bushes_btn: Button
 var sea1_btn: Button
 var sea3_btn: Button
@@ -337,10 +333,6 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
-	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
-		Island.natural = false
-	if OS.get_cmdline_user_args().has("--bareislands"):     # V3: the other islands bare, as before v1.125
-		Island.dress_others = false
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
@@ -1265,34 +1257,30 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	fm.shader = load("res://shaders/field.gdshader")
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
-	# ground textures (data/ground.json); --plainground gives the old painted ground for comparison
+	# ground textures (data/ground.json)
 	var gcfg: Dictionary = JSON.parse_string(FileAccess.open("res://data/ground.json", FileAccess.READ).get_as_text())
-	var plain_ground := OS.get_cmdline_user_args().has("--plainground")
 	for key in ["scrub", "dry", "soil"]:
 		var set_name: String = gcfg[key]
 		fm.set_shader_parameter(key + "_tex", _tex(set_name + "_c"))
 		fm.set_shader_parameter(key + "_nh", _tex(set_name + "_nh"))
 	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump", "blend_height", "blend_depth"]:
 		fm.set_shader_parameter(key, float(gcfg[key]))
-	fm.set_shader_parameter("tex_amount", 0.0 if plain_ground else float(gcfg.amount))
-	# rock, pebbles and dry-stone walls (v1.47); --paintedrock gives the painted rock back
+	fm.set_shader_parameter("tex_amount", float(gcfg.amount))
+	# rock, pebbles and dry-stone walls (v1.47)
 	rock_cfg = gcfg.rock
-	far_cfg = gcfg.far_ridges
-	far_ridges_on = bool(far_cfg.on) and not OS.get_cmdline_user_args().has("--noridges")
-	rock_on = bool(rock_cfg.on) and not OS.get_cmdline_user_args().has("--paintedrock")
 	fm.set_shader_parameter("rock_tex", load("res://textures/rock_pebble.png"))
 	for key in ["rock_tile", "rock_tile_far", "rock_hue", "rock_contrast", "pebble_amount", "pebble_contrast", "pebble_tile", "pebble_tile_far"]:
 		fm.set_shader_parameter(key, float(rock_cfg[key]))
-	fm.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+	fm.set_shader_parameter("rock_amount", float(rock_cfg.amount))
 	var BP: Dictionary = rock_cfg.get("beach", {})                # v1.282: the sea bed's pebbles on the dry beach
-	if bool(BP.get("on", false)) and not OS.get_cmdline_user_args().has("--nobeachpebbles"):
+	if not BP.is_empty():
 		fm.set_shader_parameter("beach_tex", load("res://textures/pebbles_c.jpg"))
 		fm.set_shader_parameter("beach_amount", float(BP.amount))
 		fm.set_shader_parameter("beach_tile", float(BP.tile))
 		fm.set_shader_parameter("beach_tint", Vector3(BP.tint[0], BP.tint[1], BP.tint[2]))
 	field_mat = fm
 	Look.ground(fm)                                      # G1
-	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
+	fm.set_shader_parameter("wear_amount", float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
@@ -1375,13 +1363,13 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.paving_hook = func(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("parallax_mode", parallax_mode)
 		parallax_mats.append(m)
-	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants, --nowear, --plainground
+	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants
 	var cover := GroundCover.new()
 	cover.name = "GroundCover"                                # (F2: the redraw check finds it by name)
 	cover.field = field
 	cover.ground_mat = fm
 	cover.cfg = gcfg
-	if not bool(gcfg.plants.on) or plain_ground or OS.get_cmdline_user_args().has("--noplants"):
+	if not bool(gcfg.plants.on) or OS.get_cmdline_user_args().has("--noplants"):
 		GroundCover.on = false
 	add_child(cover)
 	hill_grass = HillGrass.new()                               # L1: dry grass near the camera
@@ -1399,8 +1387,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		field.after_refresh = func():
 			cover.rebuild()
 			_crags_rehide(gcfg.crags, cover)
-	# terrace walls as pieces (v1.48, scripts/terrace_walls.gd); --flatterraces leaves the flat faces
-	if terrace_grid.size() == 3 and bool(gcfg.terrace_walls.on):
+	# terrace walls as pieces (v1.48, scripts/terrace_walls.gd)
+	if terrace_grid.size() == 3:
 		terrace_walls = TerraceWalls.new()
 		terrace_walls.cfg = gcfg.terrace_walls
 		terrace_walls.vcfg = gcfg.vines
@@ -1408,8 +1396,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			TerraceWalls.vines_on = false
 		terrace_walls.mat = terrace_piece_mat
 		terrace_walls.cover = cover
-		if OS.get_cmdline_user_args().has("--flatterraces"):
-			TerraceWalls.on = false
 		add_child(terrace_walls)
 		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
 		terrace_walls_more = []
@@ -1426,7 +1412,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			tw2.mat = terrace_piece_mat
 			tw2.cover = cover
 			tw2.origin = og[3]
-			tw2.visible = TerraceWalls.on
 			(og[4] as Node3D).add_child(tw2)                      # with the island's near ground: gone when it is far off
 			tw2.build(og[0], og[1], og[2])
 			terrace_walls_more.append(tw2)
@@ -1452,7 +1437,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			for part in field.after_parts:
 				(part as Callable).call()
 	field.panel_extra = cover.add_button
-	if on_island and IslandTrees.used():                      # the trees (v1.230); --notrees
+	if on_island:                                             # the trees (v1.230)
 		var trees := IslandTrees.new()
 		trees.name = "IslandTrees"
 		trees.cover = cover
@@ -1562,12 +1547,9 @@ func _valley_ground(mat: Material) -> void:
 				var z := -half + iz * st
 				var p := PlotField.valley_parts(x, z)
 				parts[iz * n + ix] = p
-				verts[iz * n + ix] = Vector3(x, PlotField.terraced(p.x, p.y) * p.z - (1.0 - p.z) * sea_depth + float(grid[2]) + (_far_rise(x, z) if st > 1.0 else 0.0), z)
+				verts[iz * n + ix] = Vector3(x, PlotField.terraced(p.x, p.y) * p.z - (1.0 - p.z) * sea_depth + float(grid[2]), z)
 				var e := 0.5
 				norms[iz * n + ix] = Vector3(PlotField.height(x - e, z) - PlotField.height(x + e, z), 2.0 * e, PlotField.height(x, z - e) - PlotField.height(x, z + e)).normalized()
-				if st > 1.0 and far_ridges_on:
-					var e2 := 4.0
-					norms[iz * n + ix] = Vector3(PlotField.height(x - e2, z) + _far_rise(x - e2, z) - PlotField.height(x + e2, z) - _far_rise(x + e2, z), 2.0 * e2, PlotField.height(x, z - e2) + _far_rise(x, z - e2) - PlotField.height(x, z + e2) - _far_rise(x, z + e2)).normalized()
 		for iz in n - 1:
 			for ix in n - 1:
 				if st > 1.0 and absf(-half + (ix + 0.5) * st) < 136.0 and absf(-half + (iz + 0.5) * st) < 136.0:
@@ -1699,8 +1681,6 @@ func _island_ground(mat: Material) -> void:
 	_island_boulders()
 	_sea_rocks_draw()                                     # K1
 	_island_marks()
-	_placeholder_lemon_trees()
-	_placeholder_lemon_trees("olives")
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
@@ -1868,7 +1848,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	add_child(f)
 	other_far_tris += f.mesh.surface_get_array_index_len(0) / 3
 	other_islands.append({"near": near, "far": f, "at": s.at, "half": half, "is_near": true, "name": str(s.name)})
-	if bool(s.get("decoration", false)) and not bool(s.get("stand_in", false)):
+	if not bool(s.get("stand_in", false)):
 		other_grids.append([parts, n, half, s.at, near])
 
 
@@ -1947,25 +1927,18 @@ func _island_views() -> void:
 	sea_map = layer
 
 
-## X3: draw every uncharted island as an old chart (its ground in the chart shader; its rocks,
+## X3: draw every uncharted island as plain far-off land (its ground in the chart shader; its rocks,
 ## wall stones, vines and marks hidden; a sign over it; "?" on the small map), the rest as usual.
 func _chart_look() -> void:
 	if chart_mat == null:
 		Chart.ready()
-		var L: Dictionary = Chart.cfg.look
 		chart_mat = ShaderMaterial.new()
 		chart_mat.shader = load("res://shaders/chart.gdshader")
 		chart_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		for key in ["paper", "paper_dark", "ink", "contour"]:
-			chart_mat.set_shader_parameter(key, Vector3(L[key][0], L[key][1], L[key][2]))
-		for key in ["contour_m", "coast_m", "hatch"]:
-			chart_mat.set_shader_parameter(key, float(L[key]))
-		var FL: Dictionary = L.get("far_land", {})                # v1.282: plain far-off land instead of the chart drawing
-		if bool(FL.get("on", false)) and not OS.get_cmdline_user_args().has("--oldchart"):
-			chart_mat.set_shader_parameter("land", 1.0)
-			chart_mat.set_shader_parameter("haze", float(FL.haze))
-			for key in ["land_grass", "land_dry", "land_rock", "land_sand", "haze_col"]:
-				chart_mat.set_shader_parameter(key, Vector3(FL[key][0], FL[key][1], FL[key][2]))
+		var FL: Dictionary = Chart.cfg.look.far_land               # v1.282: plain far-off land
+		chart_mat.set_shader_parameter("haze", float(FL.haze))
+		for key in ["land_grass", "land_dry", "land_rock", "land_sand", "haze_col"]:
+			chart_mat.set_shader_parameter(key, Vector3(FL[key][0], FL[key][1], FL[key][2]))
 	for o in other_islands:
 		var nm := str(o.get("name", ""))
 		var known := Chart.known(nm)
@@ -1976,7 +1949,7 @@ func _chart_look() -> void:
 		(o.far as MeshInstance3D).material_override = ov
 		for n in chart_hide.get(nm, []):
 			if is_instance_valid(n):
-				(n as Node3D).visible = known and (not (n is TerraceWalls) or TerraceWalls.on)
+				(n as Node3D).visible = known
 		if not known and not chart_labels.has(nm):
 			var S: Dictionary = Island.isles[Island.index_of(nm)]
 			var lb := Label3D.new()
@@ -2107,8 +2080,8 @@ func _island_boulders() -> void:
 	SeaWash.boulders.clear()
 	var mbs := {}                                            # X3: one mesh per island, so an uncharted one can hide its rocks
 	var aside := MeshBuilder.new()                           # D1: never shown (the other rocks stay as they were)
-	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
-		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
+	for S in Island.isles:                                   # V3: every island, the home island first (its rocks are unchanged)
+		if not (S.cfg as Dictionary).has("boulders"):
 			continue
 		var I: Dictionary = S.cfg.boulders
 		var mb := MeshBuilder.new()
@@ -2145,82 +2118,10 @@ func _island_boulders() -> void:
 		_chart_v = -1
 
 
-## PLACEHOLDER lemon trees (G2): a brown stick and a small green blob on each lemon terrace.
-## Named as placeholders in the scene tree and in data (islands/*.json placeholder_lemon_trees).
-func _placeholder_lemon_trees(kind := "lemons") -> void:
-	var L: Dictionary = Island.cfg.get("placeholder_lemon_trees", {})
-	if L.is_empty() or not bool(L.on) or OS.get_cmdline_user_args().has("--nolemontrees"):
-		return
-	var tag := "Lemon"
-	if kind == "olives" and IslandTrees.used():              # v1.230: real olive trees (scripts/island_trees.gd)
-		return
-	if kind == "lemons" and IslandTrees.used() and IslandTrees.new_used():   # T2: real lemon trees in place of the sticks and blobs
-		return
-	if kind == "olives":                                     # S2: PLACEHOLDER olive trees: the same sticks and blobs, bigger and grey-green (trades.json olive_trees)
-		Trades.ready()
-		var O: Dictionary = Trades.cfg.get("olive_trees", {})
-		if O.is_empty():
-			return
-		L = L.duplicate(true)
-		L.blob = float(L.blob) * float(O.blob_scale)
-		L.trunk = [float(L.trunk[0]) * float(O.trunk_scale), float(L.trunk[1]) * float(O.trunk_scale)]
-		L.spacing = float(L.spacing) * float(O.spacing_scale)
-		L.blob_colour = O.blob_colour
-		tag = "Olive"
-	var spots := []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4711
-	var sp := float(L.spacing)
-	for r in Island.resources(kind):
-		var c: Vector2 = r.at
-		var rad := float(r.radius)
-		var x := -rad
-		while x <= rad:
-			var z := -rad
-			while z <= rad:
-				var p := c + Vector2(x + rng.randf_range(-1.0, 1.0) * float(L.jitter), z + rng.randf_range(-1.0, 1.0) * float(L.jitter))
-				if p.distance_to(c) <= rad and PlotField.height(p.x, p.y) >= float(L.min_height):
-					spots.append(Vector3(p.x, PlotField.height(p.x, p.y), p.y))
-				z += sp
-			x += sp
-	if spots.is_empty():
-		return
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = float(L.trunk[1]) * 0.7
-	trunk.bottom_radius = float(L.trunk[1])
-	trunk.height = float(L.trunk[0])
-	trunk.radial_segments = 5
-	trunk.rings = 1
-	var blob := SphereMesh.new()
-	blob.radius = float(L.blob) * 0.5
-	blob.height = float(L.blob) * 0.85
-	blob.radial_segments = 8
-	blob.rings = 4
-	var parts := [["PLACEHOLDER_%sTreeSticks" % tag, trunk, L.trunk_colour, float(L.trunk[0]) * 0.5], ["PLACEHOLDER_%sTreeBlobs" % tag, blob, L.blob_colour, float(L.trunk[0]) + float(L.blob) * 0.2]]
-	for part in parts:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(part[2][0], part[2][1], part[2][2])
-		mat.roughness = 1.0
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = part[1]
-		mm.instance_count = spots.size()
-		for i in spots.size():
-			mm.set_instance_transform(i, Transform3D(Basis(), (spots[i] as Vector3) + Vector3(0, float(part[3]), 0)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = mat
-		mmi.name = str(part[0])
-		add_child(mmi)
-	print("PLACEHOLDER %s trees: %d sticks with blobs on %d %s terraces" % [tag.to_lower(), spots.size(), Island.resources(kind).size(), tag.to_lower()])
-
-
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always
-## faces the camera, and a tint on the ground for woods (trees are parked). --nomarks hides them.
+## faces the camera, and a tint on the ground for woods (trees are parked).
 func _island_marks() -> void:
 	var M: Dictionary = Island.cfg.marks
-	if not bool(M.on) or OS.get_cmdline_user_args().has("--nomarks"):
-		return
 	var root := Node3D.new()
 	root.name = "IslandMarks"
 	add_child(root)
@@ -2816,38 +2717,37 @@ func _vine_look() -> void:
 		field_mat.set_shader_parameter("painted_rows", float(terrace_walls.vcfg.paint) if vines else 1.0)
 
 
-## Rock look on or off (v1.47): the ground shader's rock and pebbles, the terrace walls'
+## The rock look (v1.47): the ground shader's rock and pebbles, the terrace walls'
 ## dry-stone texture and fill light, and the boulders' texture. Numbers: data/ground.json -> rock.
 func _rock_look() -> void:
 	if field_mat != null:
-		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount))
 		TerraceLook.ground_look(field_mat)
-		field_mat.set_shader_parameter("rock_fill_other", float(rock_cfg.get("fill_other_islands", 0.0)) if Island.dress_others else 0.0)   # V3
+		field_mat.set_shader_parameter("rock_fill_other", float(rock_cfg.get("fill_other_islands", 0.0)))   # V3
 	if crag_mat != null:
-		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount))
 	if terrace_mat != null:
 		var w: Dictionary = rock_cfg.wall
-		var old: ShaderMaterial = mats["rubble"]
-		terrace_mat.set_shader_parameter("col_tex", _tex("stone_wall_c") if rock_on else old.get_shader_parameter("col_tex"))
-		terrace_mat.set_shader_parameter("nrm_tex", _tex("stone_wall_n") if rock_on else old.get_shader_parameter("nrm_tex"))
-		terrace_mat.set_shader_parameter("rgh_tex", null if rock_on else old.get_shader_parameter("rgh_tex"))
-		terrace_mat.set_shader_parameter("has_hgt", false if rock_on else old.get_shader_parameter("has_hgt"))
-		terrace_mat.set_shader_parameter("tex_scale", float(w.scale) if rock_on else old.get_shader_parameter("tex_scale"))
+		terrace_mat.set_shader_parameter("col_tex", _tex("stone_wall_c"))
+		terrace_mat.set_shader_parameter("nrm_tex", _tex("stone_wall_n"))
+		terrace_mat.set_shader_parameter("rgh_tex", null)
+		terrace_mat.set_shader_parameter("has_hgt", false)
+		terrace_mat.set_shader_parameter("tex_scale", float(w.scale))
 		var t: Array = w.tint
-		terrace_mat.set_shader_parameter("tint", Vector3(t[0], t[1], t[2]) if rock_on else Vector3(0.96, 0.90, 0.78))
-		var pieces_on := terrace_walls != null and TerraceWalls.on
-		terrace_mat.set_shader_parameter("gain", (float(w.gain) if rock_on else 0.9) * (float(terrace_walls.cfg.flat_gain) if pieces_on else 1.0))
-		terrace_mat.set_shader_parameter("fill", float(w.fill) if rock_on else 0.0)
+		terrace_mat.set_shader_parameter("tint", Vector3(t[0], t[1], t[2]))
+		var pieces_on := terrace_walls != null
+		terrace_mat.set_shader_parameter("gain", float(w.gain) * (float(terrace_walls.cfg.flat_gain) if pieces_on else 1.0))
+		terrace_mat.set_shader_parameter("fill", float(w.fill))
 		# the wall pieces (v1.48) are separate stones, so they take a plain rock surface, not a
 		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
 		if terrace_piece_mat == null:
 			terrace_piece_mat = terrace_mat.duplicate()
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
-		terrace_piece_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
-		if TerraceLook.on() and rock_on:                       # C1, D2: the walls of single stones have their own material; the flat face, seen beside houses and far off, matches it
+		terrace_piece_mat.set_shader_parameter("gain", float(w.gain))
+		if TerraceLook.on():                       # C1, D2: the walls of single stones have their own material; the flat face, seen beside houses and far off, matches it
 			TerraceLook.flat_face(terrace_mat)
-		elif rock_on:
+		else:
 			var pm: Array = w.piece_tint
 			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
 			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
@@ -2855,12 +2755,12 @@ func _rock_look() -> void:
 			terrace_piece_mat.set_shader_parameter("tint", Vector3(t[0] * pm[0], t[1] * pm[1], t[2] * pm[2]))
 	if boulder_mat != null:
 		var b: Dictionary = rock_cfg.boulder
-		boulder_mat.albedo_texture = _tex("boulder_c") if rock_on else null
-		boulder_mat.uv1_triplanar = rock_on
-		boulder_mat.uv1_world_triplanar = rock_on
+		boulder_mat.albedo_texture = _tex("boulder_c")
+		boulder_mat.uv1_triplanar = true
+		boulder_mat.uv1_world_triplanar = true
 		boulder_mat.uv1_scale = Vector3.ONE * float(b.scale)
-		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
-		if Cliffs.solid() and TerraceLook.on() and rock_on:           # D1: the fallen rocks are of the cliffs' stone
+		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain)
+		if Cliffs.solid() and TerraceLook.on():           # D1: the fallen rocks are of the cliffs' stone
 			var fc: Array = Cliffs.S().stones.fallen
 			boulder_mat.albedo_color = Color(fc[0], fc[1], fc[2])
 
@@ -2883,11 +2783,11 @@ func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
 	var runs := 0
 	var isle := PlotField.land == "island"                 # the island: cliffs anywhere on it, not along one shore line
 	var home_tries := int(Island.cfg.crags.tries) if isle else int(cfg.tries)
-	var more := PackedInt32Array()                         # V3: one entry per try on another island that is dressed
+	var more := PackedInt32Array()                         # V3: one entry per try on another island
 	if isle:
 		for oi in range(1, Island.isles.size()):
 			var os: Dictionary = Island.isles[oi]
-			if bool(os.get("decoration", false)) and os.cfg.has("crags"):
+			if os.cfg.has("crags"):
 				for t in int(os.cfg.crags.tries):
 					more.append(oi)
 	for i in home_tries + more.size():
@@ -2967,21 +2867,6 @@ func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
 	_crags_rehide(cfg, cover)
 	_rock_look()
 	print("Cliff rocks: %d ledges in %d beds, %d ms" % [count, runs, Time.get_ticks_msec() - t0])
-
-
-## Higher ridges behind the valley (v1.50): extra height on the far ground only (beyond the
-## part the town can use), so the rules see the same land. Numbers: data/ground.json -> far_ridges.
-func _far_rise(x: float, z: float) -> float:
-	if not far_ridges_on or far_cfg.is_empty() or PlotField.land == "island":
-		return 0.0
-	var r := maxf(absf(x), absf(z))
-	var a := smoothstep(float(far_cfg.from), float(far_cfg.to), r)
-	if a <= 0.0:
-		return 0.0
-	var shore: float = PlotField.V.shore_z
-	var inland := smoothstep(shore - float(far_cfg.coast_clear), shore - float(far_cfg.coast_clear) - 80.0, z)
-	var shape := 0.62 + 0.3 * sin(x * 0.021 + 1.3) * cos(z * 0.017 + 0.4) + 0.18 * sin(x * 0.05 + z * 0.043)
-	return float(far_cfg.height) * a * inland * shape
 
 
 ## The ground's outward direction on plan (x, z) and its steepness (y: 0 flat, 1 a wall).
@@ -3763,7 +3648,7 @@ func _apply_time() -> void:
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
-	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
+	if field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
@@ -4261,17 +4146,6 @@ func _ui() -> void:
 		if field.game_ui:
 			field.game_ui.toast("Click an osteria house first."))
 	row.add_child(otb)
-	ground_btn = Button.new()                                 # G1
-	ground_btn.text = " Ground: darker " if Look.g1_on else " Ground: as before "
-	ground_btn.tooltip_text = "G1: darker, grassier ground everywhere (the Cala test's colours). As before = the old paler ground"
-	ground_btn.focus_mode = Control.FOCUS_NONE
-	ground_btn.pressed.connect(func():
-		Look.g1_on = not Look.g1_on
-		ground_btn.text = " Ground: darker " if Look.g1_on else " Ground: as before "
-		Look.ground(field_mat)
-		if crag_mat:
-			Look.ground(crag_mat))
-	row.add_child(ground_btn)
 	bushes_btn = Button.new()                                 # B1
 	bushes_btn.text = " Hill bushes: on " if Look.b1_on else " Hill bushes: off "
 	bushes_btn.tooltip_text = "B1: low Mediterranean bushes in loose patches on the hillsides (no more trees). Turn off if the game runs slowly"
@@ -4362,20 +4236,6 @@ func _ui() -> void:
 			Palette.next()
 			_rebuild())
 		row.add_child(cb)
-	if terrace_walls != null:
-		var twb := Button.new()
-		twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat "
-		twb.tooltip_text = "Dry-stone terrace walls built of separate stones, with capping stones and steps (v1.48). Flat = the plain wall faces as before."
-		twb.focus_mode = Control.FOCUS_NONE
-		twb.pressed.connect(func():
-			TerraceWalls.on = not TerraceWalls.on
-			terrace_walls.visible = TerraceWalls.on
-			for tw3 in terrace_walls_more:
-				tw3.visible = TerraceWalls.on
-			Chart.version += 1                                    # X3: an uncharted island keeps its walls hidden
-			_rock_look()
-			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
-		row.add_child(twb)
 	if crag_holder != null:
 		var cgb := Button.new()
 		cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off "
@@ -4396,16 +4256,6 @@ func _ui() -> void:
 			_vine_look()
 			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
 		row.add_child(vnb)
-	if PlotField.hill and (PlotField.land == "valley" or PlotField.land == "island"):
-		var rkb := Button.new()
-		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
-		rkb.tooltip_text = "Rock, beach pebbles, boulders and dry-stone terrace walls (v1.47). Textured = real stone textures; painted = as before."
-		rkb.focus_mode = Control.FOCUS_NONE
-		rkb.pressed.connect(func():
-			rock_on = not rock_on
-			_rock_look()
-			rkb.text = " Rock: textured " if rock_on else " Rock: painted ")
-		row.add_child(rkb)
 	if full_renderer:
 		var pcb := Button.new()
 		pcb.text = " PC water: new " if pc_water else " PC water: old "

@@ -4,7 +4,6 @@ extends RefCounted
 ## S1 shade. Numbers in data/look.json; the ground, the bushes and the stone walls each have their own switch.
 
 static var cfg := {}
-static var g1_on := false
 static var b1_on := false
 
 
@@ -17,9 +16,6 @@ static func ready() -> void:
 	if cfg == null:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
-	g1_on = bool(cfg.get("g1", {}).get("on", false))
-	if "--oldground" in ua:
-		g1_on = false
 	b1_on = bool(cfg.get("b1", {}).get("on", false))
 	if "--nobushes" in ua:
 		b1_on = false
@@ -32,7 +28,7 @@ static func ground(m: ShaderMaterial, day := 1.0) -> void:
 		return
 	var g: Dictionary = cfg.g1
 	var o: Dictionary = cfg.g1.old
-	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day) if g1_on else 0.0
+	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day)
 	for k in ["grass", "dry", "earth", "scrub", "soil", "green", "rock_a", "rock_b", "sand", "packed"]:
 		var c: Array = g[k]
 		var c0: Array = o[k]
