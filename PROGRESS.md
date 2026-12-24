@@ -54,7 +54,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **S1, v1.373:** group K of the old switches is out: 19 start words that asked for what is long on by itself. Same game, same pictures (first of eleven groups).
 - **S1, v1.374:** group J of the old switches is out: fourteen rules that could be switched off only in a data file. Same game, same pictures (second of eleven groups).
 - **A10, v1.375:** starting to draw a breakwall no longer stops the game with an error (the wall has no length yet right after the first click); rule test and real clicks with the mouse held still
-- Where it is: D6 (the strip of roof tiles) and D7 (honey stone under every house and its outside stairs) are being checked, G7 (looser quay limits) is built; S1's groups, H2, D4, T1, P1 and W1 go on on side branches. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **D6+A10, v1.376:** the long strip of roof tiles across the town is gone: no corner of a roof may lie further than 1.2 m from its house (counted on two towns and 230 made-up streets: 37 m before, 0.73 m now). And a late town played for five days with the debugger on prints no errors; Godot's 391 pieces of advice about style no longer fill its list.
+- Where it is: D7 (honey stone under every house), D8 (shade by day) and G7 (quays in more places) are built and in their last checks; H2, T1, D4, P1, W1, R1 and the rest of S1 are under way beside them. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

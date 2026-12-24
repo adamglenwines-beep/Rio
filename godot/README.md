@@ -1179,6 +1179,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.376 · Roofs stay by their houses
+- **The long strip of roof tiles across the town is gone** (chunk D6, Adam at Porto Vecchio on v1.372: "see this weird line of tiles?"). The cause was as Claude had read it: where a house has two walls almost in one line, one with an overhanging roof edge and one that touches a neighbour, the two roof edges only meet far away. Bent by a quarter of a degree they met 56 m past the house; by a hundredth of a degree, over a kilometre.
+- Now the roof's edge steps back at the corner of the house itself. No corner of a roof may lie more than 1.2 m from its house (`corner_reach` in `data/roofs.json`). Every other roof is drawn exactly as before.
+- Found beside it and mended: two walls in exactly one line, both with an overhang, had the same slope drawn twice, one in the other.
+- New test: `tests/roof_corners_test.gd` (houses with a wall bent by 0 to 12 degrees, every mix of open and touching walls: the roof stays by the house, and its slopes cover it exactly once). New count: `tests/qa/roofs.gd` (every roof of a save, on every island).
+- **The debugger's long list ("Errors (329)") is empty now** (the last point of A10). A late town was played for five days with the debugger on: no errors at all, only 391 pieces of Godot's advice about coding style, which it puts in the same list. They are switched off in `godot/project.godot` (`[debug]`), so from now on anything in that list is a real fault.
+
 ## v1.375 · Starting a breakwall no longer stops the game
 **Starting to draw a breakwall no longer stops the game with an error.** (Chunk A10 of `claude/plots-checks-and-cliffs-plan.md`.)
 

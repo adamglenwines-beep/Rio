@@ -215,12 +215,15 @@ static func takes(rmat: String) -> bool:
 
 
 ## One slope. `uv` is its outline in metres (u along the eave, v up the slope), `v3` the same corners in 3D.
-## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal.
-static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float) -> void:
+## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal. `thirds`: its triangles, corners by number (none given: a fan).
+static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float, thirds := []) -> void:
 	var col := Color(seed_c, 0.0, 0.0, 1.0)
 	if far != null:
-		for k in range(1, v3.size() - 1):
-			far.t(v3[0], v3[k], v3[k + 1], fn, fn, fn, uv[0], uv[k], uv[k + 1], col, fn)
+		if thirds.is_empty():
+			for k in range(1, v3.size() - 1):
+				thirds.append([0, k, k + 1])
+		for t: Array in thirds:
+			far.t(v3[t[0]], v3[t[1]], v3[t[2]], fn, fn, fn, uv[t[0]], uv[t[1]], uv[t[2]], col, fn)
 	if near == null:
 		return
 	var s := near
