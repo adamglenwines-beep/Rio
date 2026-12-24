@@ -51,6 +51,32 @@ static func rock_map(isle: String, n: int) -> PackedByteArray:
 	return skin.cover if int(skin.n) == n and (skin.cover as PackedByteArray).size() == 2 * n * n else PackedByteArray()
 
 
+static var _hangs := {}                                     # island -> [half its width in metres, points to a side, rock_map]
+
+
+## Does the drawn ground give way so far here that a tree at the ground's true height would hang in the air? (Drawing only.)
+static func hangs(p: Vector2) -> bool:
+	if not solid() or PlotField.land != "island":
+		return false
+	var k := Island.which_at(p)
+	if k < 0:
+		return false
+	var s: Dictionary = Island.isles[k]
+	var nm := str(s.name)
+	if not _hangs.has(nm):
+		var n := 0
+		if ResourceLoader.exists(_file(nm)):
+			n = int(((load(_file(nm)) as Resource).get_meta("skin") as Dictionary).n)
+		_hangs[nm] = [Island.half if k == 0 else float(s.half), n, rock_map(nm, n)]
+	var m: PackedByteArray = _hangs[nm][2]
+	if m.is_empty():
+		return false
+	var n1: int = _hangs[nm][1]
+	var q := ((p - (s.at as Vector2)) / float(_hangs[nm][0]) * 0.5 + Vector2(0.5, 0.5)) * float(n1 - 1)
+	var i := clampi(roundi(q.x), 0, n1 - 1) + clampi(roundi(q.y), 0, n1 - 1) * n1
+	return m[i + n1 * n1] / 255.0 * 24.0 > float(S().plants.tree_sink)
+
+
 ## Load the skin of an island (nothing if there is none for it).
 func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 	cover = cover_

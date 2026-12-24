@@ -258,6 +258,8 @@ func taken(p: Vector2) -> bool:
 			var h: Array = PlotField.svc_half(str(s.kind))
 			if p.distance_to(s.at) < Vector2(float(h[0]), float(h[1])).length() + r:
 				return true
+	if Cliffs.hangs(p):                                         # D1: solid rock takes the place of a needle of ground
+		return true
 	if cover == null:
 		return false
 	if cover.wear_at(p) > lim or (field != null and field.cut_at(p)):
