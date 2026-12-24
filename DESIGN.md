@@ -523,6 +523,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
+  2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
+  quay, a breakwall) goes away when another tool is picked.
+- **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
+  quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
+- **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The

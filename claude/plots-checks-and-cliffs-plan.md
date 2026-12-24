@@ -272,7 +272,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
   - Walks may shift a little. Count how many houses gain or lose water, market or church in the late save. More than 1 in 50 is a fault.
 
-- [ ] **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
+- [x] v1.359 **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
   no change in what anything does.** Every flag still works.
 
 - [ ] **F3 · Split `plot_field.gd`** (17,549 lines), one piece at a time: boats and harbour first, then screens, then the daily rules, then
