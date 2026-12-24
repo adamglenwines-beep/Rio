@@ -171,8 +171,15 @@ func room_words(hs) -> String:                                # one line, or eac
 			var r := HarbourMaster.room(h, W, _boat("g", "gozzo", 0, h.line.at, h.line.at), _boat("t", "tartana", 0, h.line.at, h.line.at))
 			n = [n[0] + r[0], n[1] + r[1]]
 		var w: Dictionary = HarbourMaster.cfg.words
-		_room = [key, str(w.room_none) if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
+		var none := str(w.room_dry if not all.is_empty() and all.all(_on_land) else w.room_none)
+		_room = [key, none if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
 	return _room[1]
+
+
+## G7: is the middle of this edge on the land?
+static func _on_land(h: Dictionary) -> bool:
+	var q: Vector2 = (h.line.at as Vector2) + (h.line.dir as Vector2) * float(h.line.len) * 0.5
+	return PlotField.height(q.x, q.y) >= 0.0
 
 
 ## Everything boats may tie up to.

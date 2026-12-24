@@ -1,0 +1,15 @@
+{
+ "id": "V13",
+ "title": "Sea, second part: waves and foam",
+ "wt": "/home/user/wt/sea",
+ "branch": "wt-sea",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-sea",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v13",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- The sea: godot/shaders/water.gdshader (one large shader, about 290 lines of numbers), data/water.json (blocks with about lines), scripts/sea.gd (waves), main.gd (search water_mat), scripts/shore_map.gd (distance, depth maps), tools/sea/*.py and tools/island/sea_floor.py (the pictures). S1 has just taken out the old switches of the sea: today's look is the only one. Looks only: depths, berths, boat ways and where things can be built stay exactly as they are.\n- Places: Cala del Ceppo round (76, 0, 72); Porto Vecchio (the first town; tests/qa scripts have its views); Giannutri, Palmaria and Gorgona have their own places (data/sea.json \"at\"). Adam's views: Cala at midday from (76, 0, 72) yaw 112 pitch -52 at 66 m, and from (78, 0, 78) yaw 100 pitch -48 at 100 and 150 m.\n- Calmer open sea: about 1.2 m from dip to crest on an ordinary day instead of about 2 m (data/water.json rolling, the preset in use); the old height one number away; boats must still bob (scripts/sea.gd gives them the same waves). The one wind and the sails (T2) take their direction from the biggest wave: keep its direction.\n- Swell that reads from 100 m: roll_shade, crest and dip colours. Foam as broken lace in patches of 1 to 5 m, about 14 percent solid as in the target, up to 39 percent now: count it the same way before and after (share of dots in the foam band that are nearly white). Foam round rocks arrives with a wave instead of switching on.\n- Every island gets a floor picture with boulders and weed made V12b's way (dark beds with lanes of sand, sand in front of every landing beach): the generator of V12b run for Capraia's other shores, Giannutri, Palmaria and Gorgona. Mind the size: 153.6 m at 7.5 cm is 2048 dots; whole islands need coarser pictures (0.3 to 0.5 m a dot) with the detail pictures on top, or tiles; count memory on his 4 GB card (packed). No more picture lookups in the sea than before.",
+ "build": "   Three commits: waves; foam; floors of the islands. Each with its own pictures.\n   One switch in Test tools for V13 (\"Sea: calmer waves, lace foam, floors of all islands\") or three if that is clearer; start word for the old.",
+ "judge": "   Measure the wave height yourself (sample scripts/sea.gd over an hour of the sea's clock), the share of solid foam, and look at every landing beach on every island: sand in front of it? Boats still bob? Any repeat to be seen from 250 m?",
+ "sheet": "v13-waves-foam.jpg (old beside new, 40, 100, 150 m, low), v13-islands.jpg, clip V13-sea.mp4 (under 8 MB)"
+}

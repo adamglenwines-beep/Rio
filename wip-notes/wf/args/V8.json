@@ -1,0 +1,15 @@
+{
+ "id": "V8",
+ "title": "Chimney smoke and gulls",
+ "wt": "/home/user/wt/wind",
+ "branch": "wt-wind",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-wind",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v8",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- Smoke exists for the kilns: scripts/kiln_smoke.gd and data/smoke.json (toon-style puffs, CPUParticles3D, a shader of its own, a wind vector of its own: let it use the one wind, data/wind.json, too). Chimneys: which houses have one? (scripts/kit_house.gd, facade/roof pieces, data/kit.json: search chimney.) Thin smoke from SOME chimneys at mealtimes (morning, noon, evening; the hours of data/households.json / time.json if they are given there), leaning with the wind, a wisp and not a factory.\n- His processor is old: not one particle system for each house. Better: one MultiMesh of soft cards for all chimneys near the camera (say the 24 nearest), moved in the vertex shader by the clock and a seed from the house, or a few long ribbon cards with a scrolling picture; nothing drawn beyond the distance where it can be seen; nothing at night but a few late ones.\n- Which houses smoke is seeded from the house and the day, so that not all do and not always the same; only lived-in houses. No rule reads it.\n- Gulls: a few (5 to 9) over a harbour by day, gliding circles of different size and height, now and then a few wing beats, one or two sitting on a pier post, roof ridge or breakwall now and then if that can be done well; no flock that repeats, not at night. A small mesh (body and two wings, 60 to 150 triangles) with wings that bend in the vertex shader; one MultiMesh; paths worked out from the clock in the shader or by a few sums for each bird a frame. They must not fly through houses, masts or cliffs. White with grey wings and dark tips (the yellow-legged gull of this coast). From his height a gull is a few dots: it must read as a white bird, not as noise.\n- Sound is not asked for.",
+ "build": "   Two commits: smoke, then gulls. Each its own line in Test tools (\"Chimney smoke\", \"Gulls\") or one switch with both; start words for without.",
+ "judge": "   Look at 7:30, 12:30, 19:30 and 23:00. Is it homely or does it look like a fire? Does smoke lean the way the sails and washing do? Do the gulls repeat, jump, fly backwards, tilt the wrong way in a turn, or pass through things? Follow one for a minute.",
+ "sheet": "v8-smoke-and-gulls.jpg, clip V8-gulls.mp4 (under 6 MB)"
+}

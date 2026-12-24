@@ -1,0 +1,15 @@
+{
+ "id": "V7",
+ "title": "One wind",
+ "wt": "/home/user/wt/wind",
+ "branch": "wt-wind",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-wind",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v7",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- The wind: data/wind.json and scripts/wind.gd (class Wind: way() = direction on the ground, gust(at, clock) = 1 with small breaths), made with T2 (the sails); use it, do not make another. Shaders need it as global shader parameters (RenderingServer.global_shader_parameter_*, project.godot [shader_globals]): direction, strength, clock.\n- What moves: washing (Props.washing_line in yards: scripts/yard_life.gd, field_drawing.gd ~2867, built into one mesh life_mi), shop awnings (scripts/shop_fronts.gd, dress_mi, props), trees (scripts/island_trees.gd: MultiMesh batches of kit props, data/trees.json, materials from the models), vines (shaders/vine_leaves.gdshader), grass and small plants (shaders/hill_grass.gdshader, ground_plant.gdshader: tufts already carry their height in UV.y \"for the wind\"), cliff bushes, climbers and pot plants on walls (kit pieces), flags and nets if there are any.\n- Bent on the graphics card in the vertex shader, never by moving nodes. What stays put: trunks, poles, pegs, rope ends, the top edge of washing, an awning's frame, stems at the ground. Each thing gets its own moment from its place in the world (MODEL_MATRIX or INSTANCE_CUSTOM), so that nothing sways in step; gusts pass over the land as a slow wave.\n- Traps: things merged into one mesh (life_mi, dress_mi) need to know which vertices hang free: vertex colour alpha, UV2 or a custom channel, set where the mesh is made; StandardMaterial3D cannot sway: replace the leaf materials by a small shader that looks the same (compare old and new with the wind at nought: same picture). The shadow pass runs the vertex shader too: shadows sway along (good), but check that the cost is small. Vertex-heavy trees: do the sum per vertex cheaply, fade it out beyond the distance where it can be seen. visibility ranges, LOD meshes and MultiMesh bounding boxes: a swaying crown must not be cut off (custom_aabb or extra_cull_margin). Motion vectors/TAA: is TAA on? then ghosting must be looked at.\n- Drawing only; the same wind strength as the sails feel. At 5x and 10x game speed the wind keeps its real-time pace (it uses the real clock like the sea).",
+ "build": "   Do the plants first, then washing and awnings. Film 6 seconds of each from close by (6 to 15 m) and from 40 m.\n   A picture word: with the wind at nought the town must look exactly as before.\n   Switch in Test tools (\"Wind in trees, washing and awnings\"), start word for without.",
+ "judge": "   Watch the clips frame by frame: does anything sway in step, slide off its line, tear from its pole, dip into a wall or into the ground, or wobble like jelly? Is it a light breeze on a summer day (that is what is wanted), not a storm?\n   Time a frame from 40 m and from 150 m, old and new taking turns.",
+ "sheet": "v7-wind.jpg (rows of moments), clips V7-trees.mp4 and V7-washing.mp4 (under 6 MB each)"
+}

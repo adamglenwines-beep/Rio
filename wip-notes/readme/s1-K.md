@@ -1,0 +1,6 @@
+- **Nothing new to see: old switches out, group K, start words that did nothing any more** (chunk S1 of the plan, first of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nineteen words a script could add when starting the game are gone. Each asked for something that has long been on by itself, so nothing changes.
+- The words that switch those things **off** still work where they belong to a group that stays.
+- 67 lines went, 27 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- One more leftover inside the walking rules went as well (nothing could set it). Its sister stayed: a check compares the kept walking map with a fresh one through it.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.

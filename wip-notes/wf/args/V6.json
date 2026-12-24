@@ -1,0 +1,15 @@
+{
+ "id": "V6",
+ "title": "Shade that takes some colour from the sky",
+ "wt": "/home/user/wt/light",
+ "branch": "wt-light",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-light",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v6",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- The light is set by the hour in godot/scripts/main.gd: _apply_time() (sun, moon, fill, bounce, sky, shade, lamps), _lighting_base(), quality.gd (Menu, Picture) and data/look.json. The game Adam plays runs on the PC renderer (Forward+) with \"Lighting: basic\" (lighting_full = false: no SDFGI, SSIL, SSR). The deeper, less blue shade of D8 (v1.377, data/look.json s1) was asked for by Adam and is approved: by day the shade at his usual height must not become lighter or bluer than now.\n- Adam found the midday shade too purple on 20 Dec; on 25 Dec he asked for shade \"without bringing back the blue tint\" (D8). So: start from D8 and measure the shaded walls of the piazza (tests/qa/light_shots.gd has D8's places; docs/progress/plots-checks-cliffs/ has D8's sheet and D8's README section says how it was measured). If even the weaker of two strengths makes them bluer than D8 does, V6 stays off by default and both are shown for Adam to choose.\n- Today the ambient light is one flat colour (Environment.AMBIENT_SOURCE_COLOR, sky contribution 0.25) with the fill light (cool, from the far side) and the bounce light (warm, from below), both without shadows. \"Shade facing the sky a little cooler, undersides a little warmer\" can be done with the ambient sky contribution and a sky picture of its own, with the fill and bounce lights turned to straight down and straight up with small strengths, or in one place as two hemisphere lights (one from above, one from below, no shadow, no specular), which costs next to nothing.\n- Measure in levels of 255: for shaded walls, shaded paving, the undersides of eaves, awnings and arches: brightness and the blue/red ratio, D8 against each strength.",
+ "build": "   Two strengths, the weaker on by default (or none, see above), numbers in data/look.json; one switch in Test tools with three steps (\"Sky colour in the shade: off / weak / stronger\").",
+ "judge": "   Measure yourself on five shaded places of your own choice, at 9:00, 12:00 and 16:30: is any of them bluer than with D8 alone? Does anything look tinted, dirty or glowing? Are the undersides warmer without glowing?",
+ "sheet": "v6-two-strengths.jpg (D8, weak, stronger side by side: the piazza in the shade and a lane, close and from 100 m)"
+}

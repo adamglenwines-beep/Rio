@@ -1,0 +1,15 @@
+{
+ "id": "V9",
+ "title": "Painted decoration",
+ "wt": "/home/user/wt/walls",
+ "branch": "wt-walls",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-walls",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v9",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- The walls: scripts/kit_house.gd builds a house from kit pieces along its walls; scripts/facade.gd chooses the bays (windows, doors, shutters, surrounds, balconies); the paint is shaders/weathered_plaster.gdshader / plaster_tex.gdshader with materials from scripts/main.gd (_house_wall_mat, _kit_mats). The wall already knows where its windows are: the fitted stains use it (data/kit.json rules.stains, main.gd ~979 stain_a/stain_b; search how the window places reach the shader: probably a small data picture or per-instance numbers).\n- Wanted, as on the Ligurian coast (Camogli, Portofino, Genoa: \"facciate dipinte\"): painted window frames (a flat band or a simple architrave with a small shade line), painted corner stones (alternating long and short blocks) and a false window here and there (closed shutters or a dark pane, painted with its own painted shadow), all flat on the plaster. Quiet, a little faded, worn by the same weathering as the plaster under it.\n- Only on SOME prosperous painted houses (Level 3 and up or the prosperous look; seeded from the house: about one in three of those), never on bare stone, never on poor houses; always calm wall left between; a false window only where a real one would be missing in the row (an even rhythm), never over a door, a sign, a stain, a balcony, a drainpipe or an outside stair.\n- Colours belong to the palette of the house (cream or pale grey frames on ochre, pink, red; darker tone on cream) in data.\n- Flat paint can be a decal-like quad 1 cm off the wall in the kit style, vertex-coloured or with one small picture sheet (packed, with mipmaps), or painted in the wall shader from the places it knows. Judge by cost and by how it looks close up: no floating, no flicker (z-fighting) from 150 m.\n- A built house never changes shape; loading a save gives the same paint.",
+ "build": "   Look at the wall and find the cleanest place to do it; draw three frame styles, two corner styles and two false windows at most; put the choice into data/kit.json or a file of its own with about lines.\n   Look at a row of six houses close up (8 m), from 40 m and from 120 m: it should look like a handsome Ligurian town front, not like wallpaper.\n   Switch in Test tools (\"Painted decoration\"), start word for without.",
+ "judge": "   Find a decorated house that looks wrong: paint across a window, a corner stone half cut off, a frame over a drainpipe, a false window in an odd place, paint that ignores the weathering or the shade under the eaves. How many houses of a late save have it? Too many is as wrong as too few.",
+ "sheet": "v9-painted-houses.jpg (without beside with: 8 m, 40 m, the waterfront)"
+}

@@ -1,0 +1,149 @@
+# Handoff: the plots, checks and cliffs run (23 to DATE)
+
+Brief: `claude/plots-checks-and-cliffs-plan.md`. SUMMARY_OF_BOXES
+**On your PC:** pull `godot-v1` in GitHub Desktop, open `godot/project.godot` in Godot, press F5. The label should say
+**LASTVERSION**. The first start is slow, as Godot brings in new models and pictures.
+
+All timings below are from the cloud machine, which has no graphics card. They show old against new, **not** what your PC will do.
+
+## Look at these first
+1. **Your crossing at Porto Vecchio.** Draw the two lanes of your purple-line picture and a plot shape round them, and tick it. The backs of the rows
+   stand on one line and the corner is one house. ([your picture beside the game](../docs/progress/plots-checks-cliffs/b4-adams-ground.jpg))
+2. **Undo in the Plots tool.** Approve a few houses, let families move in, press Ctrl+Z: nobody loses their home. Then raise more, undo, redo.
+3. **A curved quay.** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. The buttons
+   Curved and Straight, or V, choose how the next stretch runs. A sharp turn stays a corner. To go out over the water, click at the shore, out on the
+   water (10 m at most), along, and back to the shore. ([before and after](../docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg))
+1. **The terrace walls (v1.367). You wanted to judge these by playing.** Stand above Cala, where the terraces are: once close by (about 25 m), once from about 150 m, at midday and again in the evening (Test tools has the hour).
+   ([before beside now](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg), [beside the new cliffs](../docs/progress/plots-checks-cliffs/d2-with-the-new-cliffs.jpg)). Question 1 below: do they stay?
+4. **The west cliff** and the coast by Cala, wide and close (v1.366, you approved it from the picture). ([before beside now](../docs/progress/plots-checks-cliffs/cliffs-try4-before-after.jpg))
+5. **The breakwater** at both ends, and people on a piazza's steps. PICS
+6. **The fishing boats** in the morning: GOZZO_AND_NET
+
+## What was done
+| version | chunk | what | switch |
+|---|---|---|---|
+| v1.340 | A1 | Ctrl+Z keeps homes with families in them | none |
+| v1.341 | A2 | a house always takes its new trade colour | none |
+| v1.342 | A3 | New game starts clean | none |
+| tools | A4 | tests that crash, hang or say nothing now count as failed; the game no longer crashes as it closes | none |
+| tools | A5 | the picture check looks at houses too | none |
+| v1.343 | A6 | the same houses whichever way a lane is drawn | none |
+| v1.344 | A7 | added pieces and paving stay after approval | none |
+| v1.345 | A8 | three plot faults | none |
+| v1.346 | A9 | small things in the Plots tool | none |
+| v1.347 | B1 | row ends take in the scraps | Tidier rows; `--oldrows` |
+| v1.348 | E1 | half-drawn things go away with a new tool | none |
+| v1.349 | B2 | corner houses that fill the point | Tidier rows |
+| v1.350 | B3 | lanes that come together end in paving | Tidier rows |
+| v1.351 | B4 | rows share one straight back | Tidier rows |
+| v1.352 | B5 | small loops keep their ring | Tidier rows |
+| report | F4 | [the list of old switches](../docs/reports/old-switches.md): 127 of 224 can go, one group at a time | none |
+| v1.353 | F1 | everything on foot asks one map; five Test tools buttons say what is on | none |
+| v1.354 | C1 | the scripted game plays your way; a pause no longer starts the wait for the next family again | none |
+| v1.355 | G2 | no pot plants on piazzas | none |
+| v1.356 | G3 | the well goes up and down with its piazza: you were right, it was buried | none |
+| v1.357 | D3, G6 | quays straight or curved, and a little out over the water | none |
+| v1.358 | G1 | people, mules and the follow camera go up and down a piazza's steps, tread by tread | none |
+| v1.359 | F2 | the tests moved out of the game's biggest file into 14 files of their own (`godot/tests/play/`); nothing new to see | none |
+| v1.360 | E2 | people on foot carry what they carry: buckets, crates of fish, sacks, wood on the shoulder, baskets | none; `"on": false` in `godot/data/hand_loads.json` |
+| v1.361 | G3 again | "Enlarge the piazza" no longer leaves the hill lying over the paving; a piazza by the shore stops 1.3 m over the sea | none; `above_sea` in `godot/data/levelling.json` |
+| v1.362 | E3 | boats keep out of each other's way: 20 overlaps a day in the late save, now 4 | `--oldways`; `"on": false` in `godot/data/sea_traffic.json` |
+| v1.363 | G4 | the breakwater's rocks close all the way round its outer end; a wall with a corner no longer shoots a brown beam over the sea | none |
+| v1.364 | G5 | the breakwater's land end comes down in a slope to the lane, the ground or the quay; carts can drive on it; it can start from a quay | none |
+| v1.365 | G5 again | a breakwater from a quay has its rocks to the sea, may start anywhere along the quay, and a click opens the thing you clicked on | none |
+| v1.366 | D1 | the sea cliffs are solid rock: leaning slabs, long cracks, bushes at the edge, on all four islands (approved by you, 24 Dec) | `--blockcliffs` (the rock of v1.339) |
+| v1.367 | D2 | terrace walls you notice: paler, thicker, a heavy top row, shade at the foot. **For you to judge** | roll back this version |
+| v1.368 | H1 | the new gozzo, rowed by a man with a child in the stern; each boat has its own hours and is home in the second its fish lands | "New gozzo" in Test tools; `--oldgozzo` |
+| v1.369 to v1.372 | F3 | the game's biggest file is five files now, moved word for word; nothing new to see | none |
+| v1.373 | S1, group K | start words that did nothing are gone | none |
+| v1.374 | S1, group J | fourteen rules that could only be switched off in a data file: the rules stay, the off-switches went | none |
+| v1.375 | A10 | starting a breakwall no longer stops the game with an error | none |
+| v1.376 | D6 | the long strip of roof tiles across the town is gone; no roof reaches further than 1.2 m past its house | none; `corner_reach` in `godot/data/roofs.json` |
+| v1.377 | D7 | honey stone under houses of every level, and on their outside stairs | none |
+| v1.378 | D8 | your deeper, less blue shade by day | Test tools, "Shade": "softer (v1.282)" is the way back |
+| v1.379 | G7 | a quay can be drawn at 215 of 222 places along the shores (it was 124): up on the beach, further out, in deeper water | none; the limits are in `godot/data/quay.json` |
+| tools | B6 | the whole of Part B checked | |
+| tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
+
+## What got worse, or is still open
+- **The trading ship loads in a fixed order**, stone and roof tiles before salted fish. When a town sells a lot of stone, the fish may never leave. That was so before
+  this run; the scripted game's old way showed it. Not changed.
+
+- **Steps from a lane that meets a curved quay at a slant** fan out unevenly and look a bit rough.
+- **Piazza steps:** a foot can hover a few centimetres at a step's edge, a mule tilts as one stiff piece, and a small three-cornered gap shows beside the first step where a flight leaves at an angle.
+- **Goods for a house being made bigger** still have no walking figure (as before).
+- **Boats:** 4 overlaps a day are left in the late save, all where boats back out of Porto Vecchio's crowded berths. After a load the boats' ways are laid out in one go; that took half a second to a second in the cloud.
+- **Nobody walks out on a breakwater by themselves yet.** They can, but nothing calls them there. The people and the cart in the picture were sent by the check.
+- **The cliffs from close by:** the face right at the west cape is one large flat plane; the broken rock at the foot is a busy net of lines; in the evening the west face is a little pink. In the late save a picture of the west coast from
+  150 m took a fifth more work in the cloud than the old rock did (LATESAVE_SPEED); in a small town they are level.
+- **The terrace walls beside your target picture:** the target's walls are browner, and lower beside taller vines. It also has side walls and long stairs that close a block of terraces; the game has none. A piazza laid over terraces
+  still shows the ground's bare steps.
+- **The gozzo:** from 150 m the two aboard are hard to make out, from 40 m they are clear. One gozzo brushes a tartana at its buoy for 3.5 seconds each morning in the late save. Nobody is seen while a boat slides down a beach or is hauled
+  up. The bigger boats (tartane) still sail with nobody aboard. A boat that gets another berth while it is at sea still jumps to its new way.
+- **A very long flight of steps**, from a piazzetta high on a steep slope, can come down across another piazza below it, or end in the water.
+
+- **"Errors (329)" in Godot's debugger** were not errors but Godot's advice about coding style (391 lines for a late save here). They are switched off now, so whatever that list still shows is a real
+  fault: please tell Claude. A late save played for five days in real frames shows none.
+
+## Claude's picks (say if you want any of them different)
+**Two answers you never gave (drawn plots)**
+- Points catch a lane from 2.5 m, house walls and corners from 1.1 m.
+- A shape in which no house fits stays on the ground until you bin it.
+
+**Plots tool**
+- Undo and redo ask only about what came since that step.
+- A strip of paving belongs to every house it lies against, and goes when any of them is binned.
+- A piece that would stand before a turned house's door goes.
+- The big bin also takes empty shapes; a small bin only its own.
+- The round buttons come with the third point, on the side you have drawn, and stay put.
+- Before the third point: right-click takes a point back, Esc drops the shape.
+
+**How houses fit together**
+- Leftovers that touch no lane stay open ground, also after plus and minus.
+- Row houses up to 64 m², corner houses up to 60 m². No changed house gets a wall under 2.4 m.
+- The last house before a point ends where the ground is 3.7 m deep.
+- In small loops a leftover of 14.5 m² or more on the lane becomes a house of its own (elsewhere 16).
+- On a steep lane, a scrap stays where the longer front would climb over 1.30 m.
+- Switching "Tidier rows" plans unapproved shapes again at once.
+
+**Harbour and piazzas**
+- The button "Pots by rule" went with the pots. Pots at houses stay.
+- What stands on a piazza (a shrine, stalls) goes up and down with it, not only the well.
+- A quay starts curved; V or the buttons change it. A bend of 60° or more stays a corner.
+- **Your message about the quay limits (v1.379):** its edge may stand up to 16 m out (it was 10), in water up to 8 m deep (6), and on ground up to 1.65 m over the sea (0.7). A click further up or further out counts as the
+  nearest place that will do. Where it stands on dry land it gets a low wall and no boats tie up there; the game says so while you draw.
+- A big boat lies at a curved quay only where the edge strays less than 0.9 m from straight over the boat's length.
+
+- The first step of a piazza's flight starts right at the paving's edge (there was a gap of up to a metre).
+
+- A piazza can be lowered to 1.3 m over the sea, no further. One whose ground is lower than that on average may still go down to that average.
+
+- A breakwater's slope is as gentle as fits, 0.13 to 0.185 (a cart takes 0.2). It goes to a lane, piazza or quay within 12 m, else to the open ground. It stays level in a bend.
+- Where no slope fits (below a cliff, a very short wall) you may still build it; the words beside the mouse say that nobody can go out on it.
+- A breakwater may start from a quay, but not run on over one. The word in the game stays "breakwall".
+
+**Cliffs and terraces**
+- Where the rock had cut away the ground under a tree, the tree is not drawn. Rock, bushes and stones now keep out of placed buildings too (a mill, a lime kiln).
+- Terrace walls shorter than a few metres are left out (the bank there is plain hill); a wall ends at a boulder or two; a wall stops at a placed building.
+
+**Boats**
+- Boats keep 4 m or more to the right of their course, and may leave a little later or be home a little sooner, if that keeps them clear of another. What they catch and carry is the same.
+- The trading ship's water is kept free every day, also on days it does not call.
+- He rows about 1.4 m a second (walking pace); they fish for about a minute; a family's second boat is home 9 to 24 seconds before the first.
+- While the man and the child are at sea, anybody else who walks for that house is drawn as a woman or another child, so nobody is in two places.
+- A boat on a beach or a ramp slides for 15 seconds with nobody in it. The bigger boats keep the new hours too, but get no crew.
+
+**What people carry**
+- Water: an empty bucket on the way to the well, a full one home. Buckets hang from the right hand, sacks and wood lie on the right shoulder, the rest is held in both arms.
+- A load is put down half way through the stop. Pickers show only what they have picked so far.
+- Up to 45 m from the camera you see the real model, further off one simple shape. From your usual height you can hardly see it.
+
+**Checks**
+- The scripted game draws a shape of 14 to 34 m along the free ground nearest the well, with 6 to 8 free homes in hand. Older checks that were written for the old town still play the old way.
+- GitHub runs the tests when the game, its tools or the tests change, and stops after 40 minutes. It may e-mail you when a push fails them. You need do nothing.
+- Story 2 is measured without a well; stories 9 and 11 use the old rows.
+
+**Other**
+- Picking the same tool again also drops what is half drawn. No message says so.
+- E4: nothing changed. One house walks 140.1 m of 140 to water, round two stalls. You could move a stall, build a cistern, or allow 141 m.
+- Order: your six points on v1.339 (Part G) went out before the inside work of Part F.

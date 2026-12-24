@@ -1,0 +1,7 @@
+# Shipwright notes
+11:18 rig block committed. hull.py (numbers + rig json), timber.py (tools), boats.py (shape), bmats.py (materials), view.py (pictures: `run.sh view.py raw|baked tartana,leudo side,above 8 800x520 [man]` -> ship/sheet.jpg) work.
+Next: bake.py (sheet) -> pack.py -> godot/tools/bake_big_boats.gd -> godot/kit/props/bigboats/{tartana,leudo}.res; then beauty; README; half-built.
+11:45 first tartana in game format committed (1024). 2048 bake of both runs in the background: ship/bake_<boat>.log ("sheet used" = done), then `run.sh pack.py`, then `XDG_DATA_HOME=...xdg-ship godot --headless --path godot -s res://tools/bake_big_boats.gd -- --from=<ship folder>`, import with the lock, commit. Then: check far versions' silhouette, README, half-built tartana. group.py = both + gozzo at 40 and 150 m.
+12:55 both hulls + tartana_half are in the game (res + 2048 sheets) and committed. Running: ship/shade.sh paints the shade (ao) again after the helmsman's bench moved (shade.done = ready), then `ship/game.sh tartana leudo` (pack, bake, import) and `ship/save.sh "message"`. A bake with only some channels keeps the sheet's layout (never mix a new layout with old pictures!).
+Next: look at it in Godot (ship/mini.gd through pl.sh; log ship/mini.log), far versions' silhouette, pictures, README.
+14:08 handed in: colours = approved picture (4825a80f), leudo_c import mended (b51d04f7), far versions looked at in Godot (ship/g.jpg, ship/g3.jpg).

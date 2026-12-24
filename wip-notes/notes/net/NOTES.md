@@ -1,0 +1,30 @@
+# FROM THE LEAD, 24 Dec 05:20 UTC: before you begin a new try (or the last check), merge the finished trips into this branch
+The second half of H1 is done on branch **wt-gozzo2** (commit 047d31ef or later; it holds v1.360 to v1.362 too). `git merge wt-gozzo2` in this checkout, first thing.
+- Clashes: `claude/engine-facts.md` (keep both sides) and `_sail_boats` in `godot/scripts/plot_field.gd` (keep the trips' new lines: `own`, `spot`, `course`, "turning"; put your lines round them).
+- Each boat now has its own hours. `field.fishing_day().fishing(boat)` gives {now, since, until, clock} in seconds of the day ({} = no trip): from when until when it fishes. Use that
+  instead of counting towards `S.back_from`: about 60 s at normal speed (48 to 65 in the late save, sometimes only 20 to 30), swinging round for home in the last 7 s.
+- The boat has to be home at the second its fish lands, so it can **not** wait for the net: begin a throw only when it can be ended before `until` minus those 7 s; in a short time one
+  throw, or none. `behind()` (a boat that waits for its net) should then never be needed at normal speed; keep it only as a last resort at the faster speeds.
+- After the merge: import, `tests.sh net fish_trips gozzo sea_traffic mooring ramp`, and `--qa=res://tests/qa/fishing_day.gd --qasave=late` (headless; how: gozzo2/NOTES.md) must still say 0 faults.
+- Please commit every half hour: a lost machine would lose the rest.
+
+# H2, throwing the net: notes (branch wt-net, checkout /home/user/wt/net)
+
+Workshop: venv/, w/, g/ as the lead made them (24 Dec 01:02); n/ -> tools/kit/props/gozzo_new/net (my scripts). Run: `./run.sh ../n/<script>.py`.
+Steps: solid.py (boat as distances, once) -> poses.py (cast.py = the choreography, fig.py = the figure) 1 min -> netsim.py (net.c -> net.so) 35 s -> dress.py (clothes) ~10 min, in the background
+-> look.py from to cams fps name cols scale (quick film + rows, bare or dressed). rast.so from rast.c.
+Layout chosen: child and crate mirrored (child at -x, crate at +x), net heap on the floor just forward of the middle seat, he throws over +X, line heap at x -.45 y .56.
+Three parts on one clock: UP 0-5, CAST 5-30.4 (loops on itself), DOWN 30.4-35.
+Plan for the game: positions of each moment in textures (VAT), one mesh for him, one for net; clip time from a rules script; splashes/ripples/drips in shaders.
+
+24 Dec, later: the game side is in. moments.py -> net.bin; bake_net.gd -> godot/kit/props/gozzo/net.res; check.py = the numbers (hands, feet, through bodies, joins).
+Rules scripts/net_throw.gd, drawing scripts/net_show.gd, data/net.json, tests/net_test.gd. Films: ./shoot.sh name fps --view=close,man2 --from= --to= (goes on by itself when killed for memory; ON=1 keeps what is there);
+sheet.py dir out.jpg from fps t0 t1 step cols width. Must be named extras.py, never parts.py.
+
+## Last round before handing over (24 Dec, ~11:40)
+- Merged v1.367 and v1.368 (H1 as published: through a made-up commit with wt-gozzo2 as 2nd parent, so nothing was lost). `git diff godot-v1` = H2 only.
+- Found in a film by the game's own clock (`--real --view=trip`): oars laid in, put out, laid in again at arrival, for boats from a ramp
+  (their own day runs faster on the way out). Mended: GozzoNew.time_left takes the plain day too; NetThrow.comes(left, stay) only lays them in if a throw fits.
+  net_day.gd counts "oars laid in for nothing": 0 everywhere (slow, night + ramp, fast).
+- Net clears the night boat's lamp by 2.03 m (net_test). 97 rule tests pass after the merges. Day check: 0 faults, 12 throws, same landed fish.
+- Films in out/: net-close, net-side, net-40m, net-150m (.mp4), rows-*.jpg.

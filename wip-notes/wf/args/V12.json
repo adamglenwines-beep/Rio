@@ -1,0 +1,15 @@
+{
+ "id": "V12",
+ "title": "Sea, first part: repairs",
+ "wt": "/home/user/wt/sea",
+ "branch": "wt-sea",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-sea",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v12",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- The sea: godot/shaders/water.gdshader (one large shader, about 290 lines of numbers), data/water.json (blocks with about lines), scripts/sea.gd (waves), main.gd (search water_mat), scripts/shore_map.gd (distance, depth maps), tools/sea/*.py and tools/island/sea_floor.py (the pictures). S1 has just taken out the old switches of the sea: today's look is the only one. Looks only: depths, berths, boat ways and where things can be built stay exactly as they are.\n- Places: Cala del Ceppo round (76, 0, 72); Porto Vecchio (the first town; tests/qa scripts have its views); Giannutri, Palmaria and Gorgona have their own places (data/sea.json \"at\"). Adam's views: Cala at midday from (76, 0, 72) yaw 112 pitch -52 at 66 m, and from (78, 0, 78) yaw 100 pitch -48 at 100 and 150 m.\n- Read chunk V12 in the plan: five points; all five are wanted. (1) sea3_sparkle adds cream flecks to EMISSION even in shade: gone; instead small round glints only where the sun falls (LIGHT/ATTENUATION in light(), or the sun's direction with the shadow taken into account; the clouds' and houses' shade must kill them). (2) the shared sand (floor_sand_tex, floor_sand, the picture's brightness in the shader) darker and less yellow; Porto Vecchio milky; target docs/reference/cala-sea-target.jpg; Cala's own sand is left for V12b. (3) dark blobs on Giannutri and Palmaria: rock_relief, rock_steep mark smooth lumps of sea floor as rock: find what they are and make them sand or ragged rock. (4) gloss 0.15 towards 0.35 with softer mirrored clouds (sky's clouds blurred in the reflection, sky radiance roughness) in the same change, or grey smears appear. (5) keep Cala's run of colours, the small ripples of v1.314, how boats and piers sit in the water; no clearer water.",
+ "build": "   One commit for each of the five points, pictures after each.\n   One switch in Test tools for the whole of V12 (\"Sea: repairs\") with the old numbers behind it.",
+ "judge": "   Look at Cala, Porto Vecchio, Giannutri and Palmaria at 8:00, 12:00 and 17:00 from 60, 100 and 150 m and low along the waterfront. Are there any cream flecks left in the shade of a cliff or a house? Any grey smears from mirrored clouds? Is any water clearer or greener than before?",
+ "sheet": "v12-repairs.jpg (old beside new: Cala, Porto Vecchio, Giannutri, Palmaria), v12-glints.jpg"
+}

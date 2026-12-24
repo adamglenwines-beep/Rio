@@ -1,0 +1,15 @@
+{
+ "id": "V10",
+ "title": "Plastered houses meet the ground softly",
+ "wt": "/home/user/wt/walls",
+ "branch": "wt-walls",
+ "from": "FROM",
+ "xdg": "/tmp/claude-0/s/327723596098/scratchpad/xdg-walls",
+ "scratch": "/tmp/claude-0/s/327723596098/scratchpad/v10",
+ "kind": "look",
+ "rounds": 3,
+ "known": "- What Level 1 (bare stone) houses have at their foot today: scripts/lane_stone.gd ~146 to 260 (mesh \"WallFoot\" with shaders/wall_foot.gdshader: dirt; \"WallFootPlants\": weeds and tufts), drawn only where houses are bare stone (look for the condition, house_bare), numbers in data/lane_look.json or stone_run.json. Bring the same to plastered houses, tuned for plaster: splash dirt a hand high on the plaster, a soft dark line of soil, small weeds and tufts here and there, less at front doors, shop fronts and on piazzas, more at the back and in yards.\n- Since D7 (v1.378) painted houses stand on a honey-stone base where the ground falls away: the soft foot belongs where that base meets the ground, at the base's stone, with the plaster only where the plaster itself meets the ground.\n- Not Godot's proximity fade: it makes walls see-through to the card.\n- A key decides when the foot is drawn again (see how WallFoot is keyed), so that a house that goes up a level keeps its foot and the redraw does not get dearer: time a whole-town redraw, old and new.\n- Seeded from the place. Never on top of steps, quays, paving joints that are clean on purpose, or in doorways.",
+ "build": "   Pictures of six wall feet from 4 to 8 m, from 40 m and from 100 m, on lanes, piazzas, yards and slopes.\n   Switch in Test tools (\"Soft foot at plastered houses\"), start word for without.",
+ "judge": "   Walk along twenty walls close up: floating tufts, dirt in the air over a slope, plants in doorways or through steps, a visible end of the dirt strip at a corner, a green ring round every house alike.",
+ "sheet": "v10-wall-foot.jpg (without beside with: 5 m, 40 m, 100 m)"
+}
