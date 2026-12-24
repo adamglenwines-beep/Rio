@@ -59,7 +59,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 		var s: Array = sides[name]
 		_side(mb, rng, spec, name, s[0], s[1], s[2], s[3], hgt, shared_vs)
 
-	var tiled: bool = spec.get("mat_roof", "roof") == "roof"   # R3: the tiled roof here too
+	var tiled: bool = not RoofTiles.cfg.is_empty() and spec.get("mat_roof", "roof") == "roof"   # R3: the tiled roof here too (not in the first test town, built before their numbers are read)
 	if tiled:
 		RoofTiles.far = RoofTiles.Sink.new()
 	_roof(mb, spec, w, d, hgt)

@@ -130,7 +130,7 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		col = col * (colours._tint as Color)
 	elif TINT.has(slot):
 		col = TINT[slot]
-	if not slate and not colours.has(slot) and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
+	if not slate and not colours.has(slot) and not RoofTiles.cfg.is_empty() and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
 		col = RoofTiles.model_tint(src, col)
 	var key := "%s|%s%s|%s" % [slot, col.to_html() if maxf(col.r, maxf(col.g, col.b)) <= 1.0 else str(col), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures; E2: a colour brighter than white (flour's sack) is not taken for white
 	if _mats.has(key):
