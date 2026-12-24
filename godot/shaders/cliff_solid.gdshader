@@ -53,9 +53,8 @@ uniform float soft = 0.3;                              // how far light reaches 
 uniform float shade = 0.85;                            // how dark cracks and clefts are
 uniform vec3 own_light = vec3(0.0);
 uniform float form = 0.6;                              // how much of it comes from one side (0: from everywhere alike)
-uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low: where it falls on the rock
-uniform vec3 evening_shade = vec3(1.0);                // and where the rock is turned away from it
-uniform vec3 to_sun = vec3(0.0, 1.0, 0.0);
+uniform vec3 evening = vec3(1.0);                      // times the sun's light that falls on the rock (light(), below)
+varying float bare;                                    // 1 less the earth on it: rock
 uniform vec3 crack = vec3(0.16, 0.12, 0.085);
 uniform float wet_height = 0.0;
 uniform float wet_dark = 0.66;
@@ -200,7 +199,7 @@ void fragment() {
 		nn = n;
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(nn, g, gr), 0.0)).xyz);
-	c *= mix(mix(evening_shade, evening, smoothstep(-0.05, 0.3, dot(nn, to_sun))), vec3(1.0), gr);
+	bare = 1.0 - gr;
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
 	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);
@@ -214,4 +213,11 @@ void fragment() {
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;
 	}
+}
+
+// as Godot's own wrapped light (ROUGHNESS: how far it reaches round a corner), but the sun's light is tinted: by day it is warm and in the
+// evening orange, and grey stone would look like sand or brick. What lies in the shade is not touched by that.
+void light() {
+	float d = max(0.0, (dot(NORMAL, LIGHT) + ROUGHNESS) / ((1.0 + ROUGHNESS) * (1.0 + ROUGHNESS)));
+	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI * mix(vec3(1.0), evening, bare);
 }

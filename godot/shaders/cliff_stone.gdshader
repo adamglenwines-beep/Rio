@@ -16,7 +16,8 @@ uniform float grain_bump = 0.9;
 uniform float picture_m = 2.6;                 // metres the stone picture covers
 uniform float foot_dark = 0.5;                 // how dark a block is low down, where it meets the ground
 uniform vec3 own_light = vec3(0.0);
-uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low
+uniform vec3 evening = vec3(1.0);                      // times the sun's light
+uniform vec3 tint = vec3(1.0);                         // what the rock's own pictures add to its grey
 uniform float sky_share = 0.32;
 uniform float sky_less = 0.65;
 uniform float soft = 0.16;
@@ -55,7 +56,7 @@ void fragment() {
 	}
 	NORMAL_MAP = vec3(texture(rock_nrm, uv).rg, 1.0);
 	NORMAL_MAP_DEPTH = grain_bump;
-	c *= evening;
+	c *= tint;
 	ALBEDO = c;
 	float to_sky = smoothstep(-0.6, 0.9, up.y);            // in shade too its sides are not all alike
 	AO = sky_share * (1.0 - sky_less * smoothstep(-0.15, 0.6, up.y)) * mix(0.45, 1.1, to_sky);
@@ -63,4 +64,11 @@ void fragment() {
 	ROUGHNESS = soft;
 	SPECULAR = 0.0;
 	EMISSION = c * own_light * mix(0.5, 1.3, to_sky);
+}
+
+// as Godot's own wrapped light (ROUGHNESS: how far it reaches round a corner), but the sun's light is tinted: by day it is warm and in the
+// evening orange, and grey stone would look like sand or brick. What lies in the shade is not touched by that.
+void light() {
+	float d = max(0.0, (dot(NORMAL, LIGHT) + ROUGHNESS) / ((1.0 + ROUGHNESS) * (1.0 + ROUGHNESS)));
+	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI * evening;
 }

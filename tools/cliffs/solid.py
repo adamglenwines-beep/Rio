@@ -11,7 +11,7 @@ import numpy as np
 from numba import njit, prange
 
 BIG = 4000.0
-Ground = namedtuple('Ground', 'h hs cos top want boats sd tall gx gz ex ez S half cell n rim rim_at rim_step nk nb')
+Ground = namedtuple('Ground', 'h hs cos top want boats sd tall gx gz ex ez S half cell n rim rim_at rim_step nk nb level')
 Mass = namedtuple('Mass', 'mid cell_at cell_n cell_i cell_lo cell_size e o at0 sb cb fr p s_u s_k s_p p_t pair cot')
 # room: lip, lip_by, most, notch wall, notch apron, notch height, crown, crown_by, brow
 Shape = namedtuple('Shape', 'room warp chip round gully crack joint foot mast low_tile low_px low_size low_by gapes')
@@ -384,6 +384,7 @@ def solid(G, M, P, x, y, z, fine):
         f = smin(f, base + room, P.round[1])
     f = base + (f - base) * w - 0.6 * (1.0 - w)
     f = min(f, (topm + B[8] - y) * 0.9)
+    f = min(f, (bil(G.level, G.half, G.cell, x, z) - y + 0.5 * noise(G.nk, 1, x / 2.5, y / 2.5, z / 2.5, False)) * 0.9)
     g = (ground(G, x, z) - y) * c + 0.2 * w - 0.6 * (1.0 - w)
     f = max(f, g)
     if who >= 0 and -4.0 < y < 16.0:
@@ -559,7 +560,7 @@ def streaks(G, a, u, v, y):
     s4 = noise(G.nk, 2, u * 0.9 + a * 2.1, v * 0.06, 11.5, True)
     dark = max(runs(G, a, u, v, 0.45, 7.0, 0.35, 100), thread * runs(G, a, u, v, 1.9, 15.0, 0.45, 200))
     pale = runs(G, a, u, v, 0.7, 10.0, 0.3, 300)
-    return 0.12 * s3 - 1.1 * dark + 0.7 * pale, s4 * 0.6 + 0.6 * pale, max(runs(G, a, u, v, 0.6, 8.0, 0.16, 400), thread * runs(G, a, u, v, 1.5, 12.0, 0.12, 500))
+    return 0.12 * s3 - 1.1 * dark + 0.45 * pale, s4 * 0.6 + 0.6 * pale, max(runs(G, a, u, v, 0.6, 8.0, 0.16, 400), thread * runs(G, a, u, v, 1.5, 12.0, 0.12, 500))
 
 
 @njit(cache=True, parallel=True)

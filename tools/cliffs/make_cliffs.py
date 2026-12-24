@@ -16,7 +16,7 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_opening, label, map_coordinates, maximum_filter, minimum_filter, spline_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_dilation, grey_opening, label, map_coordinates, maximum_filter, minimum_filter, spline_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
@@ -102,19 +102,29 @@ class Isle:
         m = (int(2 * s.half / k) + 2, int((s.h.max() + 14.0) / k) + 2, int(2 * s.half / k) + 2)
         i = np.stack(np.meshgrid(*[np.arange(q) for q in m], indexing='ij'), -1).reshape(-1, 3)
         rim = t.query(lo + i * k, distance_upper_bound=25.0)[0]
-        rim = np.minimum(rim, 25.0).reshape(m).astype(np.float32)
+        # (evened out: its ragged edge would stand as flutes in the rock above and below it, like a curtain)
+        rim = np.maximum(gaussian_filter(np.minimum(rim, 25.0).reshape(m), 2.0 / k) - 0.7, 0.0).astype(np.float32)
         s.rim_at, s.rim_step, s.rim = lo, k, rim
         # ---- under the rock the ground gives way (the game draws it lower there: "sink"), so that a flat face and a gully may cut into it
         B = C['shape']
         z, x = np.meshgrid(np.arange(n) * s.cell - s.half, np.arange(n) * s.cell - s.half, indexing='ij')
         d = s.beside(np.stack([x.ravel(), s.h.ravel(), z.ravel()], 1)).reshape(n, n)
-        s.into = np.clip((d - B['into'][1]) * B['into'][2], 0.0, B['into'][0]) * smoothstep(0.4, 2.5, s.h) * (minimum_filter(s.want, 3) > 0.9)
-        s.sink = np.clip(np.round(s.into / np.maximum(s.cos, 0.12) / SINK * 255.0), 0, 255)
+        # spikes of the ground, thinner than any rock would stand by itself, are cut off (Gorgona is full of them): no higher than this
+        s.level = gaussian_filter(grey_opening(s.h, footprint=disc(B['spike'][0] / s.cell)), 1.0) + B['spike'][1]
+        s.into = np.clip((d - B['into'][1]) * B['into'][2], 0.0, B['into'][0]) * smoothstep(0.4, 2.5, s.h) * smoothstep(0.62, 0.8, minimum_filter(s.want, 3))
+        s.into = gaussian_filter(s.into, 0.8) * (s.want > 0.55)
+        c = np.maximum(s.cos, 0.12)
+        s.down = np.maximum(s.into / c, np.where(s.into > 0.3, s.h - s.level + 0.8, 0.0))                 # metres straight down
+        # evenly, and from an evened ground: its squares are a metre wide, and where the skin follows them on a steep slope they stand out as flutes
+        s.down = np.clip(s.h - gaussian_filter(s.h, 1.8) + gaussian_filter(s.down, 1.8), -2.0, 20.0) * smoothstep(0.0, 0.3, s.into)
+        # drawn still a little lower than the skin may be cut, or it would come through between two of the skin's points
+        s.sink = np.clip(np.ceil((np.maximum(grey_dilation(s.down, (3, 3)), 0.0) + B['into'][3] / c) * smoothstep(0.0, 0.4, s.into) / SINK * 255.0), 0, 255)
+        s.sink = np.maximum(s.sink, np.ceil(s.down / SINK * 255.0))
         s.masses = masses.Masses(s, C['masses'])
         r = np.random.default_rng(s.seed + 12)
         nb = np.concatenate([0.5 + r.uniform(-0.42, 0.42, (64, 64, 2)), r.uniform(-1, 1, (64, 64, 4))], 2)
-        s.G = solid.Ground(s.h - s.sink * SINK / 255.0, s.hs, s.cos, spline_filter(s.top, order=3), s.want, s.boats, s.sd, s.tall, gx, gz, s.masses.ex, s.masses.ez, s.S,
-                           s.half, s.cell, n, rim, lo, k, s.chance, nb)
+        s.G = solid.Ground(s.h - s.down, s.hs, s.cos, spline_filter(s.top, order=3), s.want, s.boats, s.sd, s.tall, gx, gz, s.masses.ex, s.masses.ez, s.S,
+                           s.half, s.cell, n, rim, lo, k, s.chance, nb, np.where(s.into > 0.3, s.level, 999.0))
         s.M = s.masses.pack()
         low, px = scans.slow(B['scan'])
         s.P = solid.Shape(np.array([B['lip'], B['lip_by'], B['most'], *B['notch'], *B['crown'], B['brow']], float), np.array(B['worn'], float), float(B['chip']),
@@ -468,7 +478,7 @@ def spots(I, tiles):
     m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (I.at(I.boats, x, z) > C['foot']['boats']) & (r.random(len(x)) < P['shore_stones'])
     if m.any():
         y, n = surface(I, x[m], z[m])
-        ok = (y > -0.6) & (y < 2.6) & (n[:, 1] > 0.72)              # none clings to the face
+        ok = (y > -0.6) & (y < 2.6) & (n[:, 1] > 0.75)              # none clings to the face
         n *= np.clip(2.0 * (I.at(I.boats, x[m], z[m]) - C['foot']['hull']), 0.4, 9.0)[:, None]       # as long as the longest block that keeps clear of a hull
         out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
     # ledges and cracks: from the skin's own points, where it is hollow
