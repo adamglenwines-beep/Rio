@@ -50,13 +50,15 @@ uniform float now = 0.0;                                  // seconds; stands sti
 uniform int kind = 0;                                     // its row in hull_tex
 uniform vec4 trail[24];                                   // where the stern was, newest first: x, z, when, how strong
 uniform float spacing = 1.0;                              // metres from one to the next
+uniform float run = 0.0;                                  // metres the stern had gone when it laid the newest one: so the foam's picture stays where it was laid
 
 // the look: data/big_boats.json wake
 uniform float life = 8.0;
 uniform float longest = 18.0;
 uniform vec2 wide = vec2(2.2, 3.6);                       // half its width in metres: at the stern, at its end
 uniform float beam = 1.4;                                 // half the hull's width at the water
-uniform float tile = 5.0;
+uniform vec2 tile = vec2(6.0, 3.0);                       // metres of one copy of the foam picture, along and across: it lies in streaks
+uniform float milk = 0.35;                                // how far the pale water goes from the sea's bubble colour to foam's
 uniform float bow = 0.8;
 uniform float sides = 0.6;
 uniform float middle = 0.8;
@@ -73,6 +75,7 @@ varying float half_w;
 varying float worn;                                       // 0 fresh, 1 gone
 varying float force;
 varying vec2 tilt;
+varying float along;                                      // metres along the course, the same for a spot of water all the time it is seen
 
 vec2 bend(vec2 p) {
 	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
@@ -133,6 +136,7 @@ void vertex() {
 		worn = 0.0;
 		force = strong;
 		half_w = wide.x;
+		along = run + distance(stern, trail[0].xy) + 2.0 * reach * (1.0 - UV.y);
 	} else {
 		float r = UV.y - 1.0;
 		int i = int(floor(r + 0.001));
@@ -151,6 +155,7 @@ void vertex() {
 		dir = length(dir) > 0.01 ? normalize(dir) : h;
 		float first = distance(stern, trail[0].xy);
 		float metres = r <= 1.0 ? r * first : first + (r - 1.0) * spacing;
+		along = r <= 1.0 ? run + (1.0 - r) * first : run - (r - 1.0) * spacing;
 		float age = now - mix(a.z, b.z, part);
 		worn = 1.0 - (1.0 - min(metres / longest, 1.0)) * (1.0 - clamp(age / life, 0.0, 1.0));
 		force = mix(a.w, b.w, part);
@@ -185,20 +190,20 @@ void fragment() {
 		float row = clamp((0.05 - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(k) * 16.0;
 		float skin = textureLod(hull_tex, vec2(((1.0 - 2.0 * UV.y) * 0.5 + 0.5) * 63.0 / 64.0 + 0.5 / 64.0, row / 96.0), 0.0).r;
 		float e = side - skin + ragged * 0.12;
-		float w0 = mix(0.22, 0.75, UV.y);
+		float w0 = mix(0.35, 0.95, UV.y);
 		float stem = smoothstep(0.42, 0.05, UV.y) * force;             // white at the bow only when it goes fast
 		amt = max(sides * (1.0 - smoothstep(0.1, w0, e)) * smoothstep(0.02, 0.2, UV.y), bow * stem * (1.0 - smoothstep(0.1, 0.30 + 0.45 * UV.y * 2.0, e)));
 		soft = 0.7 * (1.0 - smoothstep(0.0, w0 * 1.6, e));
 	}
 	// behind: the churned middle, two arms going apart, and lace between them
-	float run = UV.y < 1.0 ? 0.0 : worn;
-	float left = 1.0 - run;
+	float old = UV.y < 1.0 ? 0.0 : worn;
+	float left = 1.0 - old;
 	float born = smoothstep(0.35, 1.0, UV.y);                          // the arms leave the hull where it is widest
 	float line = mix(beam + 0.25, wide.x * 0.80, born) * (UV.y < 1.0 ? 1.0 : half_w / wide.x);
-	float thick = mix(0.30, 0.62, run);
+	float thick = mix(0.30, 0.62, old);
 	float arm = exp(-pow((side + ragged * 0.35 - line) / thick, 2.0)) * born;
 	float back = smoothstep(0.92, 1.06, UV.y);
-	float band = mix(beam * 0.42, half_w * 0.62, sqrt(run));
+	float band = mix(beam * 0.42, half_w * 0.62, sqrt(old));
 	float mid = exp(-pow((side + ragged * 0.3) / band, 2.0)) * back;
 	float inside = (1.0 - smoothstep(0.7, 1.0, (side + ragged * 0.4) / half_w)) * back;
 	amt = max(amt, max(middle * mid * pow(left, 1.5), arms * arm * pow(left, 1.1)));
@@ -208,7 +213,7 @@ void fragment() {
 	amt = clamp(amt * mix(0.72, 1.2, n1.g) * force * hem * show, 0.0, most);
 	soft *= force * hem * show * mix(0.6, 1.1, n1.b);
 	// foam that wears from thick white through lace to nothing, as all the sea's foam does
-	vec2 f = texture(foam_age_tex, at / tile).rg;
+	vec2 f = texture(foam_age_tex, vec2(along, across) / tile + (n1.gb - 0.5) * 0.12).rg;
 	float farf = smoothstep(0.14, 0.8, px);
 	float edge = 0.09 + 0.12 * (1.0 - amt);
 	float c = smoothstep(1.0 - amt - edge, 1.0 - amt + edge, f.r) * smoothstep(0.0, 0.06, amt);
@@ -217,7 +222,7 @@ void fragment() {
 	float foam = fm.x * mix(0.62, 0.95, fm.y);
 	float air = clamp(soft * bubbles, 0.0, 1.0);
 	float a = 1.0 - (1.0 - air) * (1.0 - foam);
-	ALBEDO = (sea3_air * air * (1.0 - foam) + sea3_foam * mix(0.80, 1.0, fm.y) * foam) / max(a, 0.001);
+	ALBEDO = (mix(sea3_air, sea3_foam, milk) * air * (1.0 - foam) + sea3_foam * mix(0.80, 1.0, fm.y) * foam) / max(a, 0.001);
 	ALPHA = a;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x * roll_bump, 1.0, -tilt.y * roll_bump)), 0.0)).xyz);
 	ROUGHNESS = mix(0.35, 0.7, foam);

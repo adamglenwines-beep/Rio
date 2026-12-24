@@ -30,7 +30,7 @@ func _go() -> void:
 	root.msaa_3d = Viewport.MSAA_4X
 	var light := _arg("light", "noon")
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = {"noon": Vector3(-55, 35, 0), "dusk": Vector3(-7, 75, 0), "night": Vector3(-40, 20, 0)}[light]
+	sun.rotation_degrees = {"noon": Vector3(-55, 215, 0), "dusk": Vector3(-7, 75, 0), "night": Vector3(-40, 20, 0)}[light]
 	sun.light_energy = {"noon": 1.7, "dusk": 0.9, "night": 0.12}[light]
 	sun.light_color = {"noon": Color(1.0, 0.95, 0.86), "dusk": Color(1.0, 0.62, 0.36), "night": Color(0.6, 0.7, 1.0)}[light]
 	sun.shadow_enabled = true
@@ -74,14 +74,17 @@ func _go() -> void:
 			var off := maxf(-p.y + 4.0 * sin(p.x * 0.05), 0.0)
 			var pier := Vector2(maxf(absf(p.x) - 1.5, 0.0), maxf(maxf(-24.0 - p.y, p.y - 10.0), 0.0)).length()
 			shore.set_pixel(x, y, Color(minf(off, pier), 0, 0))
-			deep.set_pixel(x, y, Color(1.0 if off <= 0.0 else -minf(off * 0.16, 16.0), 0, 0))
+			deep.set_pixel(x, y, Color(1.0 if off <= 0.0 else -(minf(off * 0.16, 4.0) + clampf((off - 25.0) * 0.8, 0.0, 26.0)), 0, 0))
 	var rect := Vector4(-256, -400, 1.0 / n, 1.0 / n)
 	mat.set_shader_parameter("shore_tex", ImageTexture.create_from_image(shore))
 	mat.set_shader_parameter("depth_tex", ImageTexture.create_from_image(deep))
 	mat.set_shader_parameter("soft_depth_tex", ImageTexture.create_from_image(deep))
 	mat.set_shader_parameter("shore_rect", rect)
 	mat.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
-	mat.set_shader_parameter("sea3_sun", Vector3(1, 0.95, 0.86) if light == "noon" else (Vector3(0.8, 0.4, 0.2) if light == "dusk" else Vector3.ZERO))
+	mat.set_shader_parameter("sea3_sun", Vector3(0.4, 0.38, 0.34) if light == "noon" else (Vector3(0.8, 0.4, 0.2) if light == "dusk" else Vector3.ZERO))
+	Palette.ready()
+	mat.set_shader_parameter("shallow", Palette.col(Palette.cur().sea[0]))
+	mat.set_shader_parameter("deep", Palette.col(Palette.cur().sea[1]))
 	mm.depth_ready = true
 	mm.lighting_full = true
 	mm._shore_switch()
@@ -120,7 +123,7 @@ func _course(name: String, id: String, t: float) -> Array:
 	var v: float = speeds[id]
 	var d := v * t
 	if name == "shore":
-		return [Vector2(-34.0 + d, -13.0 if id == "tartana" else -30.0 if t < 0.0 else -13.0), Vector2(1, 0)]
+		return [Vector2(4.0 + d, -13.0), Vector2(1, 0)]
 	if name == "stop":
 		var u := clampf((t - 4.0) / 4.0, 0.0, 1.0)
 		return [(START[id] as Vector2) + Vector2(0, -1) * v * (minf(t, 4.0) + 4.0 * (u - u * u * 0.5)), Vector2(0, -1)]

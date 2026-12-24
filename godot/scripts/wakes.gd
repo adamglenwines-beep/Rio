@@ -104,7 +104,7 @@ func _find() -> void:
 		var h := Vector2(base.basis.z.x, base.basis.z.z).normalized()
 		var at := Vector2(base.origin.x, base.origin.z)
 		var reach := float(Sea.hull_reach[int(f.hull)])
-		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0,
+		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0,
 			"trail": bare(at - h * reach), "mi": null, "mat": null}
 
 
@@ -128,6 +128,8 @@ func _follow(w: Dictionary, dt: float) -> void:
 		else:
 			want = strength(step.dot(w.head) / dt, cfg) * (1.0 - float(w.float.get("dry", 0.0)))
 			w.strong = lerpf(want, w.strong, exp(-dt / float(cfg.settle)))
+			var newest := Vector2(w.trail[0].x, w.trail[0].y)
+			w.run = fmod(w.run + _gap(w) * floorf(newest.distance_to(stern) / _gap(w) + 0.0001), 3000.0)
 			w.trail = lay(w.trail, stern, _gap(w), _clock, w.strong)
 	else:
 		w.strong = lerpf(0.0, w.strong, exp(-dt / float(cfg.settle)))
@@ -169,6 +171,7 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 	m.set_shader_parameter("boat", Vector4(w.at.x, w.at.y, w.head.x, w.head.y))
 	m.set_shader_parameter("strong", w.strong)
 	m.set_shader_parameter("now", _clock)
+	m.set_shader_parameter("run", float(w.run))
 	m.set_shader_parameter("trail", w.trail)
 
 
@@ -182,8 +185,9 @@ func _look_numbers(w: Dictionary) -> void:
 	m.set_shader_parameter("longest", float(K.long))
 	m.set_shader_parameter("wide", Vector2(K.wide[0], K.wide[1]))
 	m.set_shader_parameter("beam", float(K.beam))
+	m.set_shader_parameter("tile", Vector2(cfg.tile[0], cfg.tile[1]))
 	m.set_shader_parameter("gone", Vector2(cfg.gone[0], cfg.gone[1]))
-	for k in ["life", "tile", "bow", "sides", "middle", "arms", "lace", "bubbles", "most", "nearer"]:
+	for k in ["life", "milk", "bow", "sides", "middle", "arms", "lace", "bubbles", "most", "nearer"]:
 		m.set_shader_parameter(k, float(cfg[k]))
 
 
