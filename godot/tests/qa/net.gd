@@ -5,7 +5,7 @@ extends "res://tests/qa/gozzo.gd"
 ## before 0 he lays in his oars. --time: what it costs, on and off in turn. --count: triangles and draw calls. --all: every boat throws (for --time).
 
 const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.0, 5.4, 0.6, 7.0, 1.9], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
-	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "150m": [120.0, -40.0, 150.0, 2.0]}
+	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "trip": [62.0, -24.0, 11.0, 1.5], "150m": [120.0, -40.0, 150.0, 2.0]}
 
 
 func run(main) -> void:
@@ -64,7 +64,8 @@ func _film(out: String) -> void:
 	var F := LiveFish.fishing_hours()
 	print("QA net: %s; a boat fishes for %.0f s of real time at the slow speed; the day %s" % [b.name, (_phase(float(F.to)) - _phase(float(F.from))) * float(Coin.cfg.rent.every_seconds), str(F)])
 	# the movement is played as the rules would: he sits, his oars are laid in, then the clock of the throw runs. The day's clock creeps on with it.
-	g.net.throw.first = 0.0
+	var real_ := QA.has("real")                               # --real: nothing is set, the game's own rules play the outing: --from and --to are seconds from when the boat comes to its ground
+	g.net.throw.first = 0.0 if real_ else INF                  # (else he would get up by himself in the seconds before 0)
 	var lead := maxf(0.0, -from)
 	var t := from
 	var every := float(Coin.cfg.rent.every_seconds)
@@ -86,16 +87,25 @@ func _film(out: String) -> void:
 	var skip := maxi(DirAccess.get_files_at(out + "/" + str(views.keys()[-1])).size() - 1, 0)
 	var step := 1.0 / fps / views.size()
 	Sea._clock = 200.0
+	if real_:
+		Coin.clock = float(D.there) + from - 4.0
+		for k in 40:                                            # he is rowing already when the film begins
+			f._sail_boats()
+			await m.get_tree().process_frame
+			Coin.clock += 0.1
+		print("QA net: it fishes from %.1f to %.1f s of the day" % [D.there, D.start])
 	var drawn := Engine.get_frames_drawn()
 	RenderingServer.render_loop_enabled = skip == 0
 	if skip == 0:
 		RenderingServer.force_draw(false, 200.0 - drawn * step)     # the water's small waves, at the same moment every time
 	g.rowing.out = 1.0 if lead > 0.0 else 0.0
-	var again := false
+	var eye_yaw := NAN
 	while t < to:
-		Coin.clock += 0.0001
+		Coin.clock = float(D.there) + t if real_ else Coin.clock + 0.0001
 		f._sail_boats()
-		if t >= 0.0:                                          # this second of it, whatever the day's clock says
+		if real_:
+			pass
+		elif t >= 0.0:                                          # this second of it, whatever the day's clock says
 			var was: float = g.net.throw.t
 			g.net.throw.thrown = int(QA.arg("thrown", "0")) + (1 if t >= float(g.net.throw.times.lay) else 0)
 			g.net.throw.t = minf(t, float(g.net.throw.times.end) - 0.001)
@@ -110,6 +120,9 @@ func _film(out: String) -> void:
 			g.rowing.go("fishing", 0.0, 50.0, 1.0 / fps)
 			g._show()
 		var yaw := rad_to_deg(b.transform.basis.get_euler().y)
+		if real_:                                              # the eye goes round after the boat, slowly
+			eye_yaw = yaw if is_nan(eye_yaw) else rad_to_deg(lerp_angle(deg_to_rad(eye_yaw), deg_to_rad(yaw), 0.4 / fps))
+			yaw = eye_yaw
 		if n < skip:
 			for name in views:
 				await m.get_tree().process_frame
@@ -139,6 +152,7 @@ func _film(out: String) -> void:
 		t += 1.0 / fps
 
 
+## --real --view=trip --from=-6 --to=85: an outing as the game itself plays it: he rows in, throws as often as there is time for, and rows home.
 ## On and off in turn: the whole frame, and the script's own part of it, all day boats at their fishing places and (with --all) all of them throwing.
 func _cost() -> void:
 	var t := {}
