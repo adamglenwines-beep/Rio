@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.377 · Deeper, less blue shade by day"
+const VERSION := "v1.378 · Honey stone under houses of every level, and on their outside stairs"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1056,6 +1056,8 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 	}
 	if spec.has("bare_tint") and StoneRun.on("level1"):       # H2: worked stone in the wall's own colour, not cream paint
 		Look.level1_trims(out, spec, wall)
+	elif spec.has("foot_stone"):                              # D7
+		out["Stone@Plinth"] = Look.level1_foot(str(spec.foot_stone), int(spec.get("seed", 0)), float(spec.get("base_y", 0.0)))
 	return out
 
 

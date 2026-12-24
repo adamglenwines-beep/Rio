@@ -308,7 +308,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
     with an eave and one without, passes; and there are pictures of his house before and after.
 
-- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+- [x] v1.378 **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
   houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
   - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
     Level 1 house in the stone he likes).
