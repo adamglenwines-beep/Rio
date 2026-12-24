@@ -141,7 +141,7 @@ static func _why(tops: Array, low: float, W: Dictionary) -> String:
 			long -= 0.5
 			if str(_fit(tops[0], turn, c, long, low, W).get("bad", "")) != "room":
 				fits = maxf(fits, long)
-	return str(w.no_long) % [need, fits] if fits > 1.0 else str(w.no)
+	return str(w.no_long) % [need, fits] if fits > 1.0 else str(w.no_wide) % need
 
 
 ## One try: the head at T, straight out (turn 0; 2 = with room to walk by on one side of it only) or to one side (1, -1), so wide between its kerbs, so long: the ramp, or {"bad": why not}.

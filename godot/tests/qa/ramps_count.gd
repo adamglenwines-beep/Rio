@@ -41,9 +41,9 @@ func _flights(lanes: bool) -> void:
 				i += 1
 	for F in list:
 		var kind := str({"lane": "stepped lane", "way": "stone way of a quay" if F.has("q") else "stone way of a boat ramp", "quay": "steps on a quay", "pad": "piazza's stairs down to the land"}[F.of])
-		if F.has("w") and str(F.w.kind) == "stairs":
+		if F.of == "quay" and str(F.w.kind) == "stairs":
 			kind = "piazza's stairs on a quay"
-		if F.has("ramp"):
+		if F.has("ramp") or (F.of == "pad" and not lanes):
 			continue
 		var since := Time.get_ticks_usec()
 		var r: Dictionary = f.ramps().offer(F)

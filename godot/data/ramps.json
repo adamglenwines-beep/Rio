@@ -27,6 +27,7 @@
   "no": "No room for a ramp here.",
   "no_thing": "No room for a ramp here: %s in the way.",
   "no_long": "No room for a ramp here: it would have to be %.1f m long, and only %.1f m fits.",
+  "no_wide": "No room for a ramp here: it would have to be %.1f m long, with paving beside it for people to pass.",
   "no_steep": "Too steep for a ramp: this lane climbs 1 in %s at its steepest, and a cart needs 1 in %s.",
   "no_land": "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot.",
   "no_shut": "No room for a ramp here: it would shut in the %s.",
