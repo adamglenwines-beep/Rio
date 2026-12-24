@@ -56,7 +56,7 @@ static var _hangs := {}                                     # island -> [half it
 
 ## Does the drawn ground give way so far here that a tree at the ground's true height would hang in the air? (Drawing only.)
 static func hangs(p: Vector2) -> bool:
-	if not solid() or PlotField.land != "island":
+	if not on() or not solid() or PlotField.land != "island":
 		return false
 	var k := Island.which_at(p)
 	if k < 0:
@@ -369,6 +369,8 @@ static func _in_works(p: Vector2, far: float) -> bool:
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
 func follow(ground: ShaderMaterial) -> void:
 	_in.visible = on()
+	if ground != null:
+		ground.set_shader_parameter("gives", 1.0 if on() else 0.0)      # without the rock (--oldcliffs, or its button) the ground stands where it is
 	var rocks: Array = mats.values() if solid() else [mat]
 	if rocks.is_empty() or rocks[0] == null or ground == null:
 		return

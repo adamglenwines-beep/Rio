@@ -96,6 +96,7 @@ varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
 #include "res://shaders/cliff_gone.gdshaderinc"
+uniform float gives = 1.0;  // D1: 1 the ground gives way under the cliffs' rock, 0 it stands where it is (no rock drawn)
 const float SINK = 24.0;  // metres of the vertex colour's 0 to 1 below (as tools/cliffs/make_cliffs.py SINK)
 varying float rock_here;  // D1: how much of this spot is under the cliffs' rock
 
@@ -106,7 +107,7 @@ void vertex() {
 	rock_here = COLOR.g * (1.0 - COLOR.b);
 	// under the cliffs' rock the ground gives way, so that flat faces and deep clefts may be cut into it; not where something is built
 	if (COLOR.a < 0.998 && COLOR.g > 0.5) {
-		VERTEX.y -= SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
+		VERTEX.y -= gives * SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
 	}
 }
 
