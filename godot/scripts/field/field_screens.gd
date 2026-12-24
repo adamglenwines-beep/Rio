@@ -9,15 +9,12 @@ var palette_btn: Button
 var panel_extra := Callable()               # supplied by main.gd: (box) adds its own buttons to the panel
 var status: Label
 var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
-var uses_btn: Button
 var grow_btn: Button
 var speed_btn: Button
-var life_btn: Button
 var hh_panel: Label
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var anywhere_btn: Button
 var jump_to := Callable()                    # supplied by main.gd: (Vector2) moves the camera there
-var colours_btn: Button
 var forget_btn: Button
 var clear_btn: Button
 var head_lbl: Label
@@ -51,15 +48,12 @@ var carry_btn: Button
 var lux_btn: Button
 var haul_btn: Button
 var stone_btn: Button
-var look_btn: Button
 var wb_btn: Button
 var chart_btn: Button
 var docks_btn: Button
 var rec_btn: Button
 var up_btn: Button
-var wl_btn: Button
 var lime_btn: Button
-var smoke_btn: Button
 var works_btn: Button
 var press_btn: Button
 var boats_btn: Button
@@ -83,7 +77,6 @@ var pier_btn: Button
 var berth_btn: Button
 var door_btn: Button
 var cap_btn: Button
-var pzl_btn: Button                         # piazza look run: stonework new / old
 var pzf_btn: Button                         # piazza look run: the floor, slabs or cobbles
 var pzw_btn: Button                         # piazza look run: the wall's style
 var main_version := ""                  # Q1: the game's version label, for the freeze log (main.gd sets it)
@@ -2504,10 +2497,6 @@ func _ui() -> void:
 	head_lbl = head
 	box.add_child(head)
 	more_box = VBoxContainer.new()                           # test tools: created here, added to the panel lower down
-	colours_btn = _button(more_box, " Trade colours: on " if Play.colours else " Trade colours: off ", "v1.59, with the game rules on: a house's function sets its wall colour (fishing families red, plain homes pale lime or cream, each house its own shade). Off = the town's palette colours.", func():
-		Play.colours = not Play.colours
-		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
-		refresh(false))
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
 	Routes.ready()
 	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():
@@ -2580,12 +2569,6 @@ func _ui() -> void:
 	stone_btn = _button(more_box, " Stone origins: %s " % ("on" if Origins.on else "off"), "M1: stone remembers which quarry it came from (the island's rock, Portoro, slate), through stores, boats and building sites; buildings remember what they are made of. Off = all stone is plain stone and nothing is tracked", func():
 		Origins.on = not Origins.on
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
-		repaint()
-		services_changed())
-	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
-		Origins.looks = not bool(Origins.cfg.looks.on)
-		look_btn.text = " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off")
-		_kit_copies.clear()
 		repaint()
 		services_changed())
 	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
@@ -2740,20 +2723,11 @@ func _ui() -> void:
 		Upgrades.auto = not Upgrades.auto
 		up_btn.text = " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off")
 		refresh(false))
-	wl_btn = _button(more_box, " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.get("wealth_on", true)) else "off"), "M5: a plastered house shows how its families fare: poor (under 30% of needs met) has worn, stained plaster, faded plank shutters and plain openings; middle (30 to 79%) louvred shutters and a plinth; rich (80% and over) fresh paint, pediments, corner stones and flowers. Off = every house is drawn as middle. Looks only", func():
-		Households.cfg.shows["wealth_on"] = not bool(Households.cfg.shows.get("wealth_on", true))
-		wl_btn.text = " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.wealth_on) else "off")
-		refresh(false))
-	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Local materials on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
+	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Stone origins on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
 		Lime.on = not Lime.on
 		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
 		repaint()
 		refresh(false))
-	smoke_btn = _button(more_box, " Kiln smoke: %s " % ("on" if KilnSmoke.on() else "off"), "Smoke from the lime kiln's chimney and a glow in its mouth, only on days the kiln burned lime (data/smoke.json). Off = no smoke or glow. Looks only", func():
-		KilnSmoke.ready()
-		KilnSmoke.cfg["on"] = not bool(KilnSmoke.cfg.get("on", true))
-		smoke_btn.text = " Kiln smoke: %s " % ("on" if KilnSmoke.on() else "off")
-		services_changed())
 	works_btn = _button(more_box, " Mills and works: %s " % ("on" if Works.on else "off"), "S1: a mill grinds imported grain into flour for the bakers each rent day. Off = mills stand idle (bakers then have no flour unless it is bought ready ground)", func():
 		Works.on = not Works.on
 		works_btn.text = " Mills and works: %s " % ("on" if Works.on else "off")
@@ -2781,15 +2755,11 @@ func _ui() -> void:
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
 		refresh(false))
 	StoneWall.ready()
-	pzl_btn = _button(more_box, " Piazza stonework: %s " % ("new" if StoneWall.on else "old"), "Piazza look run: a levelled piazza's walls and kerb are built of separate stones. Old = the flat stone picture and the cream kerb, as before v1.292. Looks only", func():
-		StoneWall.on = not StoneWall.on
-		pzl_btn.text = " Piazza stonework: %s " % ("new" if StoneWall.on else "old")
-		services_changed())
 	pzw_btn = _button(more_box, " Piazza wall: %s " % StoneWall.style_name(), "Piazza look run: how rough the stone walls are laid: in between (rough rows, built by a town) or dry-stone (a farmer's terrace wall). Looks only", func():
 		StoneWall.next_style()
 		pzw_btn.text = " Piazza wall: %s " % StoneWall.style_name()
 		services_changed())
-	pzf_btn = _button(more_box, " Piazza floor: %s " % StoneWall.floor_kind, "Piazza look run: what the piazza is paved with: slabs (large flat stones) or cobbles (small round ones). Step treads are cobbles either way. Needs 'Piazza stonework: new'. Looks only", func():
+	pzf_btn = _button(more_box, " Piazza floor: %s " % StoneWall.floor_kind, "Piazza look run: what the piazza is paved with: slabs (large flat stones) or cobbles (small round ones). Step treads are cobbles either way. Looks only", func():
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
@@ -2828,14 +2798,6 @@ func _ui() -> void:
 		if Growth.on:
 			Growth.families = mini(Growth.families + int(Growth.cfg.step), maxi(Growth.room, Growth.families))
 			refresh(false))
-	life_btn = _button(box, " Yard things: on " if YardLife.on else " Yard things: off ", "v1.32: pots, washing lines, woodpiles, barrels, benches and wells behind the houses, in courtyards and in back yards, chosen by what each house is used for.", func():
-		YardLife.on = not YardLife.on
-		life_btn.text = " Yard things: on " if YardLife.on else " Yard things: off "
-		refresh())
-	uses_btn = _button(box, " Uses: on " if Uses.on else " Uses: off ", "v1.29, first zoning build: each plot is given a use automatically. Shops gather at junctions and on busy lanes, workshops at the edge of the town and by dead ends, the rest are homes. Off = every plot is a home, as before.", func():
-		Uses.on = not Uses.on
-		uses_btn.text = " Uses: on " if Uses.on else " Uses: off "
-		refresh())
 	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close. v1.349: at a sharp junction the corner house grows until it meets the rows on both sides. v1.350: where two lanes come together slowly the row ends in one house as wide as the others, then paving. v1.351: the backs of a row stand on one straight line, and the rows of two lanes run back until they meet. v1.352: a small loop of lane keeps its ring of houses, and they take in the scraps in the middle. (data/plots.json -> rows, with one on/off line for each part.) Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
 		PlotRows.off = not PlotRows.off
 		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
