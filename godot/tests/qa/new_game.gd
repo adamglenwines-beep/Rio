@@ -186,7 +186,8 @@ func _drawn(n: Node, at: String, out: Dictionary) -> void:
 			if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).multimesh != null:
 				var mm := (c as MultiMeshInstance3D).multimesh
 				if (c as GeometryInstance3D).is_visible_in_tree():
-					e[2] += mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+					# (the hill's grass: how many tufts of a square show goes with the camera's distance, and the camera glides: count what is laid)
+					e[2] += mm.instance_count if mm.visible_instance_count < 0 or p.begins_with("/HillGrass") else mm.visible_instance_count
 			out[p] = e
 		elif c is Control and (c as Control).is_visible_in_tree() and (c is PanelContainer or c is Panel or c is Window):
 			out["window " + p + "/" + name] = "open"

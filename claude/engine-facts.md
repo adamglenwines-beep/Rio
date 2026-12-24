@@ -345,6 +345,15 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **A rope between something that moves and something that stands still** needs no work each frame: put the fixed end's place in the world in
   CUSTOM1 and let the vertex shader pull each corner towards it by its share of the length (shaders/rope.gdshader).
 
+## What a picture costs in the cloud, which has no graphics card (measured 24 Dec 2026)
+- **A still picture is finished after one whole frame**: with `Engine.time_scale = 0`, fourteen frames were alike bit for bit. A whole frame of a small town at
+  1600x900 takes 1.5 to 2 seconds there. Only two things need more frames: what is made a few a frame once the camera has moved (near roofs, grass), and the sky's
+  light after a change of hour (about ten frames). `QA.snap()` in `godot/tests/qa/qa.gd` lets the first go by with the 3D view switched off (`disable_3d`), takes
+  the second at a quarter of the size, and then two whole frames: about 5 to 15 seconds a picture instead of 30 or more.
+- So a test that waits for frames before it looks should switch the 3D view off while it waits (`get_viewport().disable_3d = true`).
+- The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
+  the packing; nothing in the repo changes and the picture is the same to the last level.
+
 ## A long movement played by the graphics card (24 Dec 2026, H2)
 - **A person and a cloth can play a movement of half a minute with no skeleton and no work in play:** where every point is at some 500 moments
   goes into one picture of half floats, and the vertex shader reads four moments and runs a smooth curve through them. The script only sends which four

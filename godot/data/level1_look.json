@@ -77,6 +77,22 @@
   "moss": 0.55,
   "up_to": 0.6
  },
+ "painted_foot_about": "D7 (Adam, 24 Dec 2026: 'honey stone for all level of houses'): houses of every level stand on a base of the Level 1 stone, with no grey rubble and no grey band; the painted walls stay painted. painted_foot = the low foot some painted houses have round their walls, in that same stone: scale = how much larger its stones are than the wall's, grey = how much greyer, moss = how much moss. It is left out where foot.up_to or more of the base shows.",
+ "painted_foot": {
+  "scale": 1.55,
+  "grey": 0.1,
+  "moss": 0.2
+ },
+ "stairs_about": "D7 (Adam, 25 Dec 2026: 'the stairs should be honey stone'): the outside stairs up to a door, their landing and the low step at a door on the level: sides in the wall's stone, tops in its worked stone, as the corner stones. pale = how far the tops lean to the pale stone of the trims (0 = the wall's own colour; 0.72, as the door surrounds, looked white in the sun). was = the grey the stair pieces carry in their own corners, taken out again so that it does not darken the stone; moss = how much moss on their sides.",
+ "stairs": {
+  "pale": 0.2,
+  "was": [
+   0.76,
+   0.715,
+   0.665
+  ],
+  "moss": 0.0
+ },
  "base_band": false,
  "grass": {
   "gaps": 0.16,

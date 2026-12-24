@@ -308,7 +308,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
     with an eave and one without, passes; and there are pictures of his house before and after.
 
-- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+- [x] v1.378 **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
   houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
   - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
     Level 1 house in the stone he likes).
@@ -413,7 +413,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
 
-- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+- [x] v1.379 **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
   quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
   is done.
   - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
