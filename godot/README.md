@@ -1179,6 +1179,44 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.383 · The lamps by the doors light the ground at night (U3)
+**The lamps beside house doors light the ground at night.** (Chunk U3 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec.)
+
+- Before, the lamp by a door only glowed: the ground under it stayed as dark as the rest. Now each one throws a warm pool of light on the step, the lane and the
+  wall around it, from dusk to dawn, as the lime kiln's fire does.
+- The light is made together with the house, so a house you build later has its own at once, and it goes when the house goes. A house still being built has none.
+- **Where to look:** any lane with houses, after 7 in the evening, close up and from 40 m. From his usual height the lanes show as a row of small warm spots.
+- Real lights cost the graphics card something, so they throw no shadows of their own, and one that is more than about 190 to 250 m from the camera fades out (the
+  lamp itself goes on glowing).
+- Numbers (colour, strength, reach): `godot/data/door_lamps.json`. To play without: `--nodoorlights`.
+- **Mended with it:** the cliffs of the three other islands glowed a little at night, as if lit from inside (an old fault, since v1.125: an extra light meant for the
+  day stayed on at night). They now go dark with everything else. By day nothing changes.
+- Picture, before and now: `docs/progress/plots-checks-cliffs/u3-door-lamps.jpg`.
+
+## v1.382 · No tree stands where a boat is drawn up on the beach (U2)
+**No tree stands where a boat is drawn up on the beach.** (Chunk U2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: a palm grew up through a beached boat.)
+
+- **Why it happened:** the palms by the piazzas and landing places were planted without asking where boats may lie, and a boat was given its place on the beach without
+  asking where trees stand.
+- **Now:** no palm is planted on ground where a boat could be drawn up, or on a boat's way from there down to the water. When a boat is given a place on the beach, every
+  tree on that ground gives way, whatever its kind, and comes back when the boat has gone.
+- **Counted** in a new town and in a late save: 213 places on beaches where a boat could lie. Before, 4 palms stood on such places; now none, and a boat put in the very
+  place of a palm has it to herself.
+- A rule test (`tests/trees_and_boats_test.gd`) and a count (`tests/qa/trees_and_boats.gd`) hold it there. Drawing only.
+
+## v1.381 · Nothing hangs in the air by the cliffs, no hatching on the cut banks, no logs at a woodcutter's door (D4, D5)
+**No more plants and stones hanging in the air beside the cliffs, no cross-hatch on the steep bank, and no log pile in front of a woodcutter's house.** (Chunks D4 and D5 of
+`claude/plots-checks-and-cliffs-plan.md`; both found by Adam while playing v1.368.)
+
+- **Floating plants and small stones.** Beside a cliff the game lowers the ground so that the solid rock shows. Plants, grass, stones and trees were still set on the old, higher ground. They
+  now stand on the ground as it is drawn, and where it falls away too steeply nothing grows. A count over the late town on all four islands finds none more than 5 cm off the ground.
+- **The cross-hatch on the bank.** The lowered ground still caught the light as if it had not been lowered, and its stone was pulled out into long streaks. It now knows which way it faces, and the
+  stone lies on it without stretching.
+- The cliffs themselves, their stone, their colours and the dark grey broken blocks are as they were.
+- **The woodcutter's house** no longer has a pile of logs at its front. The wood store keeps its own.
+- Pictures, before and now: `docs/progress/plots-checks-cliffs/d4-floating.jpg` and `d4-hatch.jpg` (morning, midday, evening, moonlight).
+- Rule test: `tests/on_the_ground_test.gd`. To count again: `tests/qa/on_the_ground.gd`.
+
 ## v1.380 · Old switches out: light and shade (S1, group I)
 - **Nothing new to see: old switches out, group I, light and shade** (chunk S1 of the plan, 3 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - The day's light can no longer be set back to the old haze, no colour grade, no soft dark edges, or the darker steps of shade that were tried and dropped. Two steps of shade stay under Test tools, "Shade": "deeper, less blue" of v1.377, which is on, and "softer (v1.282)", the way back you asked for. Their numbers are unchanged.

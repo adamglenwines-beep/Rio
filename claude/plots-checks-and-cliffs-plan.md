@@ -269,7 +269,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a curved quay at Porto Vecchio stands with boats, a pier and a dockhouse on it, survives a save and a load, and is pictured
     beside `docs/mockups/stone-and-quay/6-wide-target-quay-ramp-MAIN.jpg`.
 
-- [ ] **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
+- [x] v1.381 **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
   in hand is done, as a version of its own.
   - Adam: "Cliffs look great! Stone is incredible". **Leave the cliffs' shape, stone and colours as they are. Leave the dark grey slabs too
     (the broken blocks, `cliffs.gd _grow`): he likes them and wants nothing changed with them.**
@@ -290,7 +290,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a count over the late save on all four islands finds nothing more than 5 cm off the drawn ground, and pictures from his places,
     in the morning, at midday, in the evening and by moonlight, show no floating things and no hatch. Speed as before.
 
-- [ ] **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
+- [x] v1.381 **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
   - Adam, on a picture of Porto Vecchio in v1.368: "remove pile of logs from out the front of the woodcutters - this visual element not needed at front of
     house". There the pile lies on top of the outside staircase, across the door.
   - Cause, read in the code at v1.372, not tested: `_draw_trade_props` (`field_drawing.gd`) sets down what `props` in `godot/data/trades.json` names for each trade.
@@ -773,10 +773,10 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
   with Real carrying on). So this is mostly clear buttons for it in place of that misleading label, with 5x in place of 4x.
   **It should manage 10x** (Adam, 24 Dec, 11:10 pm): time it on a late save, and if it falls short, mend what holds it back, not only
   report it.
-- [ ] **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
+- [x] v1.382 **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
   outside the piazzas and by docks (`_palms` in `scripts/island_trees.gd`) and boats' places on the beach are chosen in `beach` in
   `scripts/mooring.gd`. Neither looks out for the other. Keep trees and boats' places clear of each other, for any tree.
-- [ ] **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
+- [x] v1.383 **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
   door lamp (`walllamp`, placed by `scripts/facade.gd`) only glows. Lamp lights are made once, at the start (`_lamp_lights` in
   `scripts/main.gd`), and only for lamps recorded with `Props.lamp_at`, which the door lamp is not. Lamps on houses built later
   need theirs when they are built. Real lights cost speed: time old against new as the run rules say (cloud times are not his),
