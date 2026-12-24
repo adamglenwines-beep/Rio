@@ -69,7 +69,8 @@ def pictures(name):
     from PIL import Image
     im = lambda c, n=None: (lambda i: i if n is None else i.resize((n, n), Image.LANCZOS))(Image.open(WORK+name+'_'+c+'.png')); os.makedirs(OUT, exist_ok=True); g = lambda c, n=None: np.asarray(im(c, n).convert('L')); tot = 0
     R = im('albedo').size[0]
-    for f, a, q in (('_c', np.dstack([np.asarray(im('albedo').convert('RGB')), g('rough')]), 88), ('_n', np.asarray(im('normal').convert('RGB')), 86), ('_m', np.dstack([g('mask', R//2), g('ao', R//2), np.zeros((R//2, R//2), np.uint8)]), 84)): p = OUT+name+f+'.webp'; Image.fromarray(a).save(p, quality=q, method=6, exact=True); tot += os.path.getsize(p)
+    # written beside it and swapped in: an import under way must never read half a picture
+    for f, a, q in (('_c', np.dstack([np.asarray(im('albedo').convert('RGB')), g('rough')]), 88), ('_n', np.asarray(im('normal').convert('RGB')), 86), ('_m', np.dstack([g('mask', R//2), g('ao', R//2), np.zeros((R//2, R//2), np.uint8)]), 84)): p = OUT+name+f+'.webp'; Image.fromarray(a).save(p+'~', 'WEBP', quality=q, method=6, exact=True); os.replace(p+'~', p); tot += os.path.getsize(p)
     print(name, 'pictures %.2f MB' % (tot/1e6))
 
 
