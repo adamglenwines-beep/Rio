@@ -10,6 +10,7 @@ var f
 var m
 var _lamp := false
 var _fleet := 0
+var _spots := {}
 
 
 func run(main) -> void:
@@ -65,7 +66,9 @@ func _draw_fleet() -> void:
 	for i in _fleet:
 		list.append(Mooring._boat("fish:qa%d:0" % i, "gozzo", 0, Vector2(66, -66), Vector2(66, -66), 160.0))
 		list[-1]["i"] = i
-	hm.spots.merge(HarbourMaster.allot(list, hm.world(), {}))
+	if _spots.is_empty():
+		_spots = HarbourMaster.allot(list, hm.world(), {})
+	hm.spots.merge(_spots, true)
 	for c in f.boats_node.get_children():
 		f.boats_node.remove_child(c)
 		c.free()
@@ -102,6 +105,13 @@ func _clock(phase: float) -> void:
 func _phase(hour: float) -> float:
 	var D: Dictionary = Coin.cfg.day
 	return (hour - float(D.dawn_hour)) / (float(D.dusk_hour) - float(D.dawn_hour)) * float(D.night_from)
+
+
+## The part of the day in which the boats are on their way out ("row") or lie fishing ("fish").
+func _when(what: String) -> float:
+	var F := LiveFish.fishing_hours()
+	var dawn := float(Coin.cfg.day.dawn_hour)
+	return _phase(lerpf(dawn, float(F.from), 0.65) if what == "row" else (float(F.from) + float(F.to)) * 0.5)
 
 
 func _list() -> void:
@@ -155,8 +165,8 @@ func _choose(what: String, fits: Callable) -> Node3D:
 func _pictures(out: String) -> void:
 	var day := func(b): return not b.has_meta("night") and bool(b.get_meta("sails"))
 	var sets := [
-		["row", _phase(7.9), 13.0, day, [["side", 80.0, -20.0, 8.0], ["stern", 158.0, -30.0, 6.5], ["above", 90.0, -72.0, 10.0], ["40m", 120.0, -35.0, 40.0], ["140m", 120.0, -40.0, 140.0]]],
-		["fish", _phase(8.9), 13.0, day, [["side", 110.0, -24.0, 8.0], ["40m", 120.0, -35.0, 40.0]]],
+		["row", _when("row"), 13.0, day, [["side", 80.0, -20.0, 9.5], ["stern", 158.0, -30.0, 6.5], ["above", 90.0, -72.0, 10.0], ["40m", 120.0, -35.0, 40.0], ["140m", 120.0, -40.0, 140.0]]],
+		["fish", _when("fish"), 13.0, day, [["side", 110.0, -24.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
 		["moored", _phase(12.5), 13.0, func(b): return _how(b) == "deck", [["pier", 150.0, -34.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
 		["buoy", _phase(12.5), 13.0, func(b): return _how(b) == "buoy", [["side", 60.0, -30.0, 9.0]]],
 		["beach", _phase(12.5), 13.0, func(b): return _how(b) in ["beach", "ramp"], [["side", 60.0, -30.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
@@ -207,7 +217,7 @@ func _time() -> void:
 			_switch(new)
 			var bs := _boats()
 			var mid := Vector3.ZERO
-			_clock(_phase(7.9))
+			_clock(_when("row"))
 			for b in bs:
 				mid += b.position / bs.size()
 			for v in [["near", 45.0], ["usual", 140.0]]:

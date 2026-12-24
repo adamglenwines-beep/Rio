@@ -3768,7 +3768,8 @@ var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy b
 func _rig_lampara(boat: Node3D) -> void:
 	var N: Dictionary = Trades.cfg.night_boats
 	boat.set_meta("night", true)
-	var at := Vector3(N.lamp_at[0], N.lamp_at[1], N.lamp_at[2])
+	var foot: Array = Rowing.cfg.look.lamp_at if boat.has_meta("gozzo_new") else N.lamp_at   # H1: on the new boat it stands on the foredeck
+	var at := Vector3(foot[0], foot[1], foot[2])
 	PropKit.add(boat, "lampara", at, float(N.lamp_yaw))
 	var glass := at + Vector3(N.glass_at[0], N.glass_at[1], N.glass_at[2])
 	var glow := MeshInstance3D.new()

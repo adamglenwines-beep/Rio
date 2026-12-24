@@ -13,7 +13,7 @@
   "metres": 0.07, "at": 0.38
  },
  "look": {
-  "about": "Drawing. hull and trim = the paint where a boat has no colours of its own; wood = how light the bare wood is drawn; paint = how light the paint. lighter = how soon Godot's lighter versions come in with distance (1 = its own choice, 0.5 = at half the distance). crew_seen = metres from the eye beyond which the man, the child and the oars are not drawn. clothes = colours of shirt, trousers and cap differ from man to man (0 = all as in the picture).",
-  "hull": [0.86, 0.86, 0.83], "trim": [0.10, 0.33, 0.62], "wood": 0.86, "paint": 1.22, "lighter": {"boat": 0.5, "crew": 0.35}, "crew_seen": 420.0, "clothes": true
+  "about": "Drawing. hull and trim = the paint where a boat has no colours of its own; wood = how light the bare wood is drawn; paint = how light the paint. lighter = how soon Godot's lighter versions come in with distance (1 = its own choice, 0.5 = at half the distance). crew_seen = metres from the eye beyond which the man, the child and the oars are not drawn. clothes = colours of shirt, trousers and cap differ from man to man (false = all as in the picture). lamp_at = where the foot of an anchovy boat's lamp stands, on the foredeck (trades.json night_boats has the rest).",
+  "hull": [0.86, 0.86, 0.83], "trim": [0.10, 0.33, 0.62], "wood": 0.86, "paint": 1.22, "lighter": {"boat": 0.5, "crew": 0.35}, "crew_seen": 420.0, "clothes": true, "lamp_at": [0.0, 0.74, 2.66]
  }
 }
