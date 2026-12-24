@@ -72,7 +72,7 @@ LAY = {
         bowsprit=dict(side=-.17, z0=3.55, over0=.70, end=(-.17, 1.85, 7.88), r=(.075, .045)), stem_head=.42, post_head=.10,
         tiller=(1.20, .80), rudder=dict(chord=.50, gap=.055), seat=(-.62, .43, .85), rope_man=(.46, -.30, .85),
         hatch=dict(z=-1.05, w=1.10, l=1.20, high=.36), fore_hatch=dict(z=2.02, w=.56, l=.56, high=.20), windlass=dict(z=3.12, w=1.10), nets=(-2.55, 1.15),
-        shrouds=(-.45, -1.05), sheet=(-3.10,), bitts=(4.02,), quarter=(-3.35,), crates=[(-.72, 1.35), (.72, 1.35), (-.74, 2.05), (.74, 2.05), (-.98, -.30), (-.98, -.95), (.98, -1.0), (-.98, -1.6), (.98, -1.65), (0., 1.36)]),
+        shrouds=(-.45, -1.05), sheet=(-3.10,), bitts=(4.02,), quarter=(-3.35,), crates=[(-.72, 1.35), (.72, 1.35), (-.74, 2.05), (.74, 2.05), (-.98, -.30), (-.98, -.95), (.86, -1.0), (-.98, -1.6), (.81, -1.66), (0., 1.36)]),
     'leudo': dict(
         mast=dict(z=.70, lean=13.0, high=8.60, r=(.17, .11)), hang=.35, fore_end=(0., 3.35, 7.85), yard=(16.9, .115),
         bowsprit=dict(side=-.22, z0=6.10, over0=.85, end=(-.22, 2.72, 11.16), r=(.105, .06)), stem_head=1.05, post_head=.06,
@@ -121,4 +121,5 @@ if __name__ == '__main__':
         D.setdefault(n, {})['rig'] = rig(n); print(n, json.dumps(D[n]['rig']))
         h = HULLS[n]; print([(s, round(h.half_beam(s), 2), round(h.sheer(s), 2), round(h.deck_z(s), 2)) for s in (-.95, -.8, -.6, -.3, 0, .3, .6, .8, .95)])
     D['about_rig'] = "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw]."
+    if D.get('about') == D['about_rig']: del D['about']
     json.dump(D, open(f, 'w'), indent='\t')

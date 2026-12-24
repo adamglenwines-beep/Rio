@@ -52,14 +52,11 @@ func _make(boat: String, path: String) -> void:
 	var lods := {SMALL_GONE: big}
 	var says := ["%d from %.3f" % [big.size() / 3, SMALL_GONE]]
 	for l in im.get_surface_lod_count(0):
+		if im.get_surface_lod_indices(0, l).size() * 3 < big.size():       # less than a third: the mast and the deck are gone in those
+			continue
 		var from := maxf(im.get_surface_lod_size(0, l), SMALL_GONE * 1.4)
 		lods[from] = im.get_surface_lod_indices(0, l)
 		says.append("%d from %.3f" % [im.get_surface_lod_indices(0, l).size() / 3, from])
-	if OS.get_cmdline_user_args().has("--dump"):              # for tools/kit/props/big_boats/lighter.py, that looks at them
-		var k := 0
-		for from in lods:
-			k += 1
-			FileAccess.open("%s_lighter%d.idx" % [path.trim_suffix(".bin"), k], FileAccess.WRITE).store_buffer((lods[from] as PackedInt32Array).to_byte_array())
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], lods)
 	mesh.resource_name = boat
