@@ -520,7 +520,7 @@ func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void
 		for q in 6:
 			var c: Vector2 = at + Vector2.from_angle(q * TAU / 6.0) * size * 0.35
 			low = minf(low, PlotField.height(c.x, c.y))
-		var y := maxf(low + tall * 0.2, PlotField.height(at.x, at.y) + tall * 0.05)
+		var y := maxf(low + tall * 0.2, PlotField.height(at.x, at.y) - tall * float(R.sunk))
 		if k == 0:                                             # the big one stands a little over the top row
 			y = clampf(lerpf(i.top.y, j.top.y, float(R.at)) + float(R.over) - tall * 0.5, y, y + tall * 0.25)
 		var b := (Basis(Vector3(1, 0, 0), rng.randf_range(-0.25, 0.25)) * Basis(Vector3.UP, rng.randf() * TAU)).scaled_local(Vector3(big, tall / maxf(bb.size.y, 0.01), big))
@@ -568,7 +568,13 @@ func _trim(laid: Array, ends: Array) -> void:
 		while b > a and real.call(b) < full * float(E.cut):
 			b -= 1
 			laid[b] = {}
-		if b - a < int(E.shortest):
+		var few := b - a < int(E.shortest)
+		if not few and b - a < int(E.alone):                   # a short wall needs another one above or below it
+			var m: Array = ends[(a + b) / 2]
+			var c := Vector2((m[0] as Vector3).x, (m[0] as Vector3).z)
+			var next := PlotField.V.terrace_step / maxf(_grad(c).length(), 0.1) as float
+			few = maxf(PlotField.valley_parts(c.x + m[2].x * next, c.y + m[2].y * next).y, PlotField.valley_parts(c.x - m[2].x * next, c.y - m[2].y * next).y) < 0.7
+		if few:
 			for j in range(a, b):
 				laid[j] = {}
 			continue
