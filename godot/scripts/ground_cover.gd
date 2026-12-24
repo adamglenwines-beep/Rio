@@ -86,6 +86,8 @@ func rebuild() -> void:
 ## The second half of rebuild(): the plants, once the trodden ground is known.
 func replant() -> void:
 	var t0 := Time.get_ticks_msec()
+	Cliffs.keep_clear(field.services)                       # D4: what is placed makes the ground stand again: known before anything is planted on it
+	DrawnGround.town(self)
 	if on:
 		_scatter()
 	else:
@@ -331,7 +333,7 @@ func _candidates(mid: Vector2) -> void:
 				col = Color(0.95, 1.0, 0.9).lerp(Color(1.1, 1.0, 0.78), dry * 0.7) * (0.8 + 0.25 * rng.randf())
 			else:
 				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
-			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
+			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()] + _stand(p, y, "plants", 0.6))
 	if Look.b1_on and PlotField.hill:
 		_bushes(mid)
 	if PlotField.hill and PlotField.land != "valley":
@@ -389,9 +391,17 @@ func _bushes(mid: Vector2) -> void:
 			why.kept += 1
 			var size: float = lerpf(B.size[0], B.size[1], rng.randf() * rng.randf())
 			var col := Color(1, 1, 1).lerp(Color(1.1, 1.08, 0.86), rng.randf() * 0.6) * (0.75 + 0.35 * rng.randf())
-			_cand.append([p, y, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()])
+			_cand.append([p, y, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()] + _stand(p, y, "bush", 0.8))
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Hill bushes round ", mid, ": ", why)
+
+
+## D4: what a spot needs to know to stand on the ground as it is drawn (DrawnGround), the last two of a candidate: its height there, and where
+## the ground may give way beside the cliffs, which depends on the town, how steep it may be and over how many metres that was asked (else null).
+func _stand(p: Vector2, y: float, what: String, far: float) -> Array:
+	if DrawnGround.near_cliff(p, far):
+		return [y, [{"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]]]
+	return [DrawnGround.at(p).x, null]
 
 
 ## L1: half-buried pale stones on the open hill, in loose drifts (data/hill_look.json stones). Shown with the new hillside only.
@@ -424,7 +434,7 @@ func _stones(mid: Vector2) -> void:
 			var sl := Vector2(gx, gz).length() / 1.6
 			if 1.0 - 1.0 / sqrt(1.0 + sl * sl) > 0.2:
 				continue
-			_cand.append([p, y, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
+			_cand.append([p, y, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck] + _stand(p, y, "stone", 0.8))
 
 
 func _scatter() -> void:
@@ -455,7 +465,7 @@ func _scatter() -> void:
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
 	_isle_kept = {}
-	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
+	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
 	count = 0
 	for isle in sums:
 		var mine := []
@@ -480,7 +490,7 @@ var _isle_kept := {}             # island -> [what its plants were drawn from, [
 ## The trodden ground an island's plants read, as one number.
 func _wear_round(mid: Vector2) -> int:
 	var P: Dictionary = cfg.plants
-	var far := maxf(float(P.extent) + float(P.fade), float(Look.cfg.b1.extent) + float(Look.cfg.b1.fade)) + 2.0
+	var far := maxf(float(P.extent) + float(P.fade), float(Look.cfg.b1.extent) + float(Look.cfg.b1.fade)) + 4.0          # (D4: and what makes the ground stand again under the outermost)
 	var m := PlotField.map_spot(mid)
 	if is_inf(m.x):
 		return hash(_wear)
@@ -511,6 +521,12 @@ func _plant_isle(isle: int) -> Array:
 				continue
 			if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
 				continue
+			var y: float = cnd[9]
+			if cnd[10] != null:                                   # D4: beside the cliffs: where the ground is drawn now, if it can stand there
+				var here := DrawnGround.at(p)
+				y = here.x
+				if here.z > 0.0 and y < float(cnd[10][2]) or not DrawnGround.holds(p, here, cnd[10][0], cnd[10][1]):
+					continue
 			var size: float = cnd[3] * (1.0 - 0.45 * wear)
 			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
 			var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
@@ -522,7 +538,7 @@ func _plant_isle(isle: int) -> Array:
 				down = (bb.position.y + bb.size.y * float(HillGrass.cfg.stones.sunk)) * size * cnd[6]
 			if not groups.has(key):
 				groups[key] = []
-			groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - down, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
+			groups[key].append(Transform3D(basis, Vector3(p.x, y - down, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
 			groups[key].append(cnd[4])
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
