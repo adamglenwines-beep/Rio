@@ -1373,7 +1373,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		docks_by_town()
 		body.text += "\n" + berth_words(int(s.get("town", 0)))
 	if str(s.kind) == "quay" and s.has("poly"):                # Q3
-		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)) if HarbourMaster.on() else "",
+		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)),
 			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if (s.kind == "dock" or (s.kind in ["pier", "quay"] and _dock_of(int(s.get("town", 0))) == s)) and Play.on and not s.has("site"):   # J4; H2: a town's first pier is its dock
 		Routes.ready()

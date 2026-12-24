@@ -282,7 +282,7 @@ func words(P: Dictionary) -> String:
 	var c := Quay.cost(float(P.area))
 	if float(P.area) <= 0.0:
 		return why
-	if why == "" and HarbourMaster.on():                         # Q3: how many boats would find room
+	if why == "":                         # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
 

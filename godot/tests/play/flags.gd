@@ -635,26 +635,27 @@ func run() -> void:
 					["3-80m", Vector3(pat.x, py, pat.y), pyaw, -34.0, 80.0], ["4-170m", Vector3(pat.x, py, pat.y), pyaw, -40.0, 170.0]]
 				game.sun_follows = false                               # the same late-morning sun in every picture
 				game._set_time(11.5)
-				if pfl.has("count") and ResourceLoader.exists("res://kit/people/walkers.res"):   # a villager standing on the fourth step (PL2: the steps "with a villager on it")
-					var pwk: Dictionary = (load("res://kit/people/walkers.res") as Resource).get_meta("walkers")
-					if pwk.has("man"):
-						var pmm := MultiMesh.new()
-						pmm.transform_format = MultiMesh.TRANSFORM_3D
-						pmm.use_custom_data = true
-						pmm.use_colors = true
-						pmm.mesh = pwk.man.frames[-1]
-						pmm.instance_count = 1
-						var pstep := mini(4, int(pfl.count))
-						var pon: Vector2 = ptop + pout * ((pstep - 0.5) * float(Levelling.cfg.step_tread))
-						pmm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(pout.x, pout.y)), Vector3(pon.x, float(pfl.y) - pstep * float(Levelling.cfg.step_rise), pon.y)))
-						pmm.set_instance_color(0, Color.WHITE)
-						pmm.set_instance_custom_data(0, Color(0.3, 0.5, 0.7, 1.0))
-						var pmi := MultiMeshInstance3D.new()
-						pmi.multimesh = pmm
-						var plook := ShaderMaterial.new()
-						plook.shader = load("res://shaders/walkers.gdshader")
-						pmi.material_override = plook
-						game.field.add_child(pmi)
+				if pfl.has("count"):   # a villager standing on the fourth step (PL2: the steps "with a villager on it")
+					var pwk: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
+					var pmm := MultiMesh.new()
+					pmm.transform_format = MultiMesh.TRANSFORM_3D
+					pmm.use_custom_data = true
+					pmm.use_colors = true
+					pmm.mesh = pwk.man.frames[-1]
+					pmm.instance_count = 1
+					var pstep := mini(4, int(pfl.count))
+					var pon: Vector2 = ptop + pout * ((pstep - 0.5) * float(Levelling.cfg.step_tread))
+					pmm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(pout.x, pout.y)), Vector3(pon.x, float(pfl.y) - pstep * float(Levelling.cfg.step_rise), pon.y)))
+					pmm.set_instance_color(0, Color.WHITE)
+					pmm.set_instance_custom_data(0, Color(0.3, 0.5, 0.7, 0.0))
+					var pmi := MultiMeshInstance3D.new()
+					pmi.multimesh = pmm
+					var plook := ShaderMaterial.new()
+					plook.shader = load("res://shaders/people.gdshader")
+					plook.set_shader_parameter("colour", load("res://kit/people/man_c.webp"))
+					plook.set_shader_parameter("bumps", load("res://kit/people/man_n.webp"))
+					pmi.material_override = plook
+					game.field.add_child(pmi)
 				for fr in 30:
 					await game.get_tree().process_frame
 				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, StoneWall.style_name(), StoneWall.last_count])
