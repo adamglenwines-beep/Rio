@@ -36,6 +36,8 @@ func _init() -> void:
 	var sp := L.spread(steep)
 	ok(L.cost(steep, float(sp.hi)) > cs and L.cost(steep, float(sp.lo)) > cs, "building it at the top or the bottom of the slope takes more stone than in the middle")
 	ok(is_equal_approx(L.clamp_y(steep, 99.0), float(sp.hi)) and is_equal_approx(L.clamp_y(steep, -99.0), float(sp.lo)), "the chosen height stays between the lowest and highest ground under it")
+	ok(is_equal_approx(L.clamp_y([0.2, 3.0, 6.0], 0.3), float(L.cfg.above_sea)), "by the shore a piazza is not lowered into the waves")
+	ok(is_equal_approx(L.clamp_y([0.2, 0.4, 0.6], 0.3), 0.4) and is_equal_approx(L.clamp_y([0.2, 0.4, 0.6], 0.5), 0.5), "on a flat shore it may stay at the ground's own height")
 	# the rules see the flattened ground
 	L.pads = [{"at": at, "r": L.radius(), "y": 10.0}]
 	ok(L.apply(at.x + 5.0, at.y, 11.0) == 10.0 and L.apply(at.x - 5.0, at.y + 3.0, 9.0) == 10.0, "inside the platform the ground is flat at its height")

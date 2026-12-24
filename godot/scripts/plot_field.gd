@@ -5079,6 +5079,8 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	var hs := level_heights(s.at)
 	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 	if is_equal_approx(y, float(s.pad_y)):
+		if not up and y > float(Levelling.spread(hs).lo) + 0.01:
+			return "The piazza is already as low as it goes: lower, and the waves would wash over it."   # G3
 		return "The piazza is already at the %s ground under it." % ("highest" if up else "lowest")
 	var more := maxi(0, Levelling.cost(hs, y) - Levelling.cost(hs, float(s.pad_y)))
 	var b := Towns.book(int(s.get("town", 0)))
@@ -17628,7 +17630,8 @@ func _f2_begin() -> void:
 		set_meta("f2_svc", svs)
 	var places := []                                          # where each placed thing stands and how big (not its day's state)
 	for sv in services:
-		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null)])
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
+			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}

@@ -1179,6 +1179,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.361 · The piazza's grass and its lowest level
+Two more faults of raised and lowered piazzas, found while the well was looked at again with a real mouse (chunk G3).
+
+- **"Enlarge the piazza" left the hill lying over the new paving.** Up to 16 m² of grass, with a gap at the wall, until you next changed the
+  level. Now the hill is cut away at once.
+- **The sea came up through a piazza lowered by the shore.** Wave crests there reach 1.0 to 1.3 m, and a piazza could go down to 0.26 m. The
+  Lower button now stops at 1.3 m over the sea and says why. A piazza whose ground is lower than that on average may still go down to that
+  average. Number: `above_sea` in `data/levelling.json` (0 = as before).
+- **The well again:** a new town's first well, a second well, a drawn piazzetta, a stall, a piazza made bigger twice (283, 415, 572 m²),
+  raised, lowered, saved and loaded, all with real clicks. The well's foot is always 2 cm under the top of the paving, and people walk within
+  3 cm of it. (In v1.339 it was 1.5 m down in the paving after three presses of Raise, and 3.5 m up in the air at the lowest level.)
+- **Checked:** `tests/qa/piazza_clicks.gd` (new, real mouse): 63 looks, 0 wrong; the same check in v1.339 finds 14 wrong.
+  `tests/qa/piazza_level.gd` on the late save: 126 looks, 0 wrong. All rule tests, the scripted game and the picture check on the late save.
+- **Falls short:** a very long flight of steps, from a piazzetta high on a steep slope, can come down across another piazza below it. In a few
+  spots wave crests reach 1.5 m, so a rare splash is still possible.
+- Picture: `docs/progress/plots-checks-cliffs/g3-piazza-bigger-and-lowest.jpg`.
+
 ## v1.360 · People carry what they carry, in their hands
 - **People on foot now show what they carry (E2)**: a bucket for water (empty on the way to the well, full on the way home), one to three
   crates of fish, sacks and poles on the shoulder, baskets of what has been picked so far. Twenty-five loads in all, small versions of the

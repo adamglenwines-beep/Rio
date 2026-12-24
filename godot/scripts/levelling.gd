@@ -50,10 +50,11 @@ static func default_y(heights: Array) -> float:
 	return float(spread(heights).mean)
 
 
-## The player's choice kept inside the ground's own range.
+## The player's choice kept inside the ground's own range, and above the waves by the shore (G3; a piazza whose ground is as low as that on average may stay there).
 static func clamp_y(heights: Array, y: float) -> float:
+	ready()
 	var s := spread(heights)
-	return clampf(y, float(s.lo), float(s.hi))
+	return clampf(y, maxf(float(s.lo), minf(float(cfg.above_sea), float(s.mean))), float(s.hi))
 
 
 ## Stone it takes to level the ground with these heights at height `y`: more on steeper ground.

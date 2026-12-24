@@ -303,7 +303,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
   (`facade.gd`) alone.**
 
-- [x] v1.356 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+- [x] v1.356, v1.361 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
   piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
   place walkable. Report what was found either way.
 
