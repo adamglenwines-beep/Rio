@@ -450,6 +450,10 @@ func words(w: Dictionary) -> String:
 		return str(W.no_slope)
 	if not w.to:
 		return str(W.no_lane)
+	if str(w.kind) == "quay":                                   # (the quay itself says so too: nobody can get on to it)
+		var q := f.quays().at(w.line[0], 1.5)
+		if not q.is_empty() and not f.quays().joined(q):
+			return str(W.quay_alone)
 	if str(w.kind) == "quay" and not _cart_over_quay(w):
 		return str(W.quay_steps)
 	return str(W.walk) if w.cart else str(W.no_cart)

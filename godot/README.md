@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.365 · Breakwaters from a quay: rocks to the sea, and five small mends
+- **Five faults that a second look at v1.364 found, mended** (chunk G5):
+  - On a breakwall that starts from a quay, the boulders could lie on the harbour side and the upright wall towards the open sea. Now the boulders lie to the sea and the upright side to
+    the quay. Picture: `docs/progress/plots-checks-cliffs/g5-breakwater-rocks-side.jpg`.
+  - It could not start within about 5 m of a quay's first point. Now it may start anywhere along the quay's edge, but not run close along it.
+  - The words beside the mouse said that people and carts can go out on it when no lane touches the quay it starts from. Now they say: draw a lane to the quay (`quay_alone` in
+    `godot/data/breakwall.json`).
+  - Whether a quay with a breakwall on it could be taken away was a matter of luck. Now the quay stays if the wall would then begin out in the water, and may go if the wall stands on the shore
+    without it.
+  - **A click on a quay could open the card of a breakwall beside it**, and "Take it away" then took the wrong thing. Now the click counts for what it falls on.
+- A new quay's paving also keeps off the slope of a breakwall.
+- Checked: all rule tests, the 12 stories, the scripted game with the same words, `tests/qa/breakwater.gd` (56 checks) and `tests/qa/quays.gd` (45) with the real mouse, 296 odd quays and 24
+  breakwalls in the late save.
+
 ## v1.364 · The breakwater's land end comes down to the ground
 - **A breakwall no longer ends in a step at the land** (Adam, on v1.339). It meets the lane, the open ground or the quay at that place's own height and slopes gently to its own height, 1.5 m over the sea. People, mules and carts can go out to its end, and their height follows the slope.
 - The slope is 0.13 to 0.185, the gentlest that fits (a cart takes 0.2). It stays level in the bends. If a lane or piazza is close behind the land end, the slope runs on to it (up to 12 m); if not, it ends on the ground, with a way over the grass to a lane up to 16 m off.
