@@ -1025,6 +1025,9 @@ func things(s: Dictionary) -> Array:
 			var turn := rng.randf_range(0.0, 360.0)
 			if not Geometry2D.is_point_in_polygon(p, poly) or not free.call(p, -0.9):
 				continue
+			var before: Vector2 = (by[0] as Vector2) + (by[2] as Vector2) * 1.5
+			if PlotField.height(before.x, before.y) >= 0.0:           # G7: this part of the edge stands on dry land: nothing ties up there
+				continue
 			var ring := []
 			for e in 6:
 				ring.append(p + Vector2.from_angle(TAU * e / 6.0) * float(C.bollard_r))
