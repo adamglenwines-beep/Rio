@@ -498,8 +498,8 @@ void fragment() {
 			vec3 sg = texture(floor_sand_tex, fq / sand_tile, fb).rgb;
 			vec2 pq = fq / bed_tile;
 			float gap = 1.0;
-			vec2 pgx = dFdx(pq) * exp2(fb);
-			vec2 pgy = dFdy(pq) * exp2(fb);
+			vec2 pgx = dFdx(pq);                                        // V1: no more blur with depth here: the pebbles' picture had no smaller copies
+			vec2 pgy = dFdy(pq);                                        // until V1, so they were always seen sharp, and they stay so
 			if (close_on > 0.5) {
 				// parallax under water: step down the bent line of sight through the layer of pebbles until it meets one
 				float pk = 1.0 - smoothstep(peb_fade.x, peb_fade.y, max(length(dFdx(fq)), length(dFdy(fq))));

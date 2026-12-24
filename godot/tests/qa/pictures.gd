@@ -16,6 +16,12 @@ func run(m) -> void:
 	QA.prep(m, float(places[0].hour))
 	for i in 10:
 		await m.get_tree().process_frame
+	for p in places:                                              # one lap first: the grass near the camera and the foam are laid bit by bit, and must be there for
+		_go(m, p)                                                 # the first set as well (without this the first set stood on bare ground, 24 Dec 2026)
+		m.get_viewport().disable_3d = true
+		for i in 60:
+			await m.get_tree().process_frame
+	m.get_viewport().disable_3d = false
 	Engine.time_scale = 0.0
 	var now := ""
 	for s in sets:
@@ -26,7 +32,7 @@ func run(m) -> void:
 			if p.has("only") and not s[0] in p.only:
 				continue
 			_go(m, p)
-			await QA.snap(m, "%s/%s-%s.png" % [out, p.name, s[0]], 5)
+			await QA.snap(m, "%s/%s-%s.png" % [out, p.name, s[0]], 60)
 			if bool(p.get("step", false)):
 				_go(m, p, 0.05)
 				await QA.snap(m, "%s/%s-%s-step.png" % [out, p.name, s[0]], 2)
@@ -66,7 +72,9 @@ func _go(m, p: Dictionary, aside := 0.0) -> void:
 
 
 static func most() -> String:
-	for l in FileAccess.open("/proc/self/status", FileAccess.READ).get_as_text().split("\n") if FileAccess.file_exists("/proc/self/status") else PackedStringArray():
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)      # (Linux only)
+	while f and not f.eof_reached():
+		var l := f.get_line()
 		if l.begins_with("VmHWM"):
 			return l.trim_prefix("VmHWM:").strip_edges()
 	return "?"
