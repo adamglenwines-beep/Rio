@@ -13,7 +13,6 @@ extends RefCounted
 ## the same wall looks the same after a redraw, a save and a load.
 
 static var cfg := {}
-static var on := true
 static var style := ""
 static var _meshes: Array = []
 static var _mat: ShaderMaterial
@@ -34,7 +33,6 @@ var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from t
 var _rows_dn := PackedFloat32Array()
 
 
-static var wear_on := true                       # PL4: edges and wear on the floor (piazza_look.json wear; --nopiazzawear)
 static var floor_kind := "slabs"                 # PL3: the piazza's floor, slabs or cobbles (piazza_look.json floors)
 
 
@@ -79,7 +77,7 @@ static func floor_material(lvl: int, kind := "", tread := false, town_stone := C
 	m.set_shader_parameter("earth_col", Color(F.earth_col[0], F.earth_col[1], F.earth_col[2]))
 	m.set_shader_parameter("vertex_shade", 1.0)
 	var W: Dictionary = cfg.wear
-	m.set_shader_parameter("wear", 1.0 if wear_on and worn and not tread else 0.0)   # only a mesh that says how near its edge each point is (the piazza's own floor) can be worn
+	m.set_shader_parameter("wear", 1.0 if worn and not tread else 0.0)   # only a mesh that says how near its edge each point is (the piazza's own floor) can be worn
 	for k in ["dirt", "edge_earth", "weeds", "track_w", "track_light", "track_smooth", "skirt_gap"]:
 		m.set_shader_parameter(k, float(W[k]))
 	m.set_shader_parameter("weed_col", Color(W.weed_col[0], W.weed_col[1], W.weed_col[2]))
@@ -90,17 +88,11 @@ static func ready() -> void:
 	if not cfg.is_empty():
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_look.json"))
-	on = bool(cfg.get("on", true))
 	style = str(cfg.wall.style)
 	floor_kind = str(cfg.get("floor", "slabs"))
-	wear_on = bool(cfg.wear.on)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--floor=") and cfg.floors.has(a.trim_prefix("--floor=")):
 			floor_kind = a.trim_prefix("--floor=")
-		if a == "--nopiazzawear":
-			wear_on = false
-		if a == "--oldpiazza":
-			on = false
 		if a.begins_with("--wallstyle=") and cfg.wall.styles.has(a.trim_prefix("--wallstyle=")):
 			style = a.trim_prefix("--wallstyle=")
 
