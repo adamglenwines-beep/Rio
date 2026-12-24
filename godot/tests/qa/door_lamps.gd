@@ -29,7 +29,15 @@ func run(m) -> void:
 	var heights: Array = spots.map(func(s): return snappedf(s[1], 0.1))
 	heights.sort()
 	print("DOORLAMPS %d houses, %d lamps by their doors, %d lights in the scene, %d not lit at half past nine, over the ground from %s to %s m" % [f.house_nodes.size(), lamps, lit, bare, str(heights[0]) if not heights.is_empty() else "-", str(heights[-1]) if not heights.is_empty() else "-"])
-	print("DOORLAMPS ", "PASS" if lamps > 0 and lit == lamps and bare == 0 else "FAIL")
+	# the rock of the other islands has a light of its own by day only (main.gd _rock_fill): it glowed at night
+	var at_night := float(m.field_mat.get_shader_parameter("rock_fill_other"))
+	var on_cliffs: Array = Cliffs.mats.values().map(func(c): return float(c.get_shader_parameter("rock_fill_other")) if c.get_shader_parameter("rock_fill_other") != null else 0.0)
+	m._set_time(12.0)
+	var at_noon := float(m.field_mat.get_shader_parameter("rock_fill_other"))
+	m._set_time(21.5)
+	print("DOORLAMPS the other islands' rock: a light of its own of %.2f at noon, %.2f at half past nine at night, on the cliffs %s" % [at_noon, at_night, str(on_cliffs)])
+	var dark := at_noon > 0.1 and at_night < 0.001 and on_cliffs.all(func(v): return v < 0.001)
+	print("DOORLAMPS ", "PASS" if lamps > 0 and lit == lamps and bare == 0 and dark else "FAIL")
 	if DisplayServer.get_name() == "headless" or spots.is_empty():
 		m.get_tree().quit()
 		return
