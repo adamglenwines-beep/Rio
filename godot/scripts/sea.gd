@@ -200,7 +200,7 @@ const HULL_KINDS := 6
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
 static func hull_kind(node: Node3D) -> int:
-	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.name)
+	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.get_meta("hull_key", node.name))
 	if hull_keys.has(key):
 		return int(hull_keys[key])
 	if _hull_img == null:
@@ -244,6 +244,10 @@ static func hull_shape(boat: Node3D) -> Dictionary:
 				shown = shown and (n as Node3D).visible
 			n = n.get_parent()
 		if not shown:
+			continue
+		if mi.mesh.has_meta("hull_skin"):                     # H1: one painted sheet for the whole boat: its planking is told apart in the model
+			for q in (mi.mesh.get_meta("hull_skin") as PackedVector3Array):
+				tris.append(q * s)
 			continue
 		for sidx in mi.mesh.get_surface_count():
 			var mat0: Material = mi.mesh.surface_get_material(sidx)

@@ -48,6 +48,12 @@
    "off": "--oldcliffs",
    "button": "New cliffs and terraces",
    "tip": "C1, C2: grey dry-stone terrace walls with uneven tops, single vines on stakes, dry soil, and cracked grey rock. Off = v1.332"
+  },
+  "gozzo": {
+   "on": true,
+   "off": "--oldgozzo",
+   "button": "New gozzo",
+   "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
   }
  }
 }

@@ -5644,6 +5644,9 @@ func _stone_switched(what: String) -> void:
 		field._moored_sig = ""
 		field.services_changed()
 		field.refresh()
+	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
+		field._boats_sig = ""
+		field._draw_boats()
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
@@ -8298,6 +8301,8 @@ func _hull_half(boat: Node3D) -> Vector2:
 	var inv := boat.global_transform.affine_inverse() if boat.is_inside_tree() else Transform3D.IDENTITY
 	while not todo.is_empty():
 		var nd: Node = todo.pop_back()
+		if nd.has_meta("not_hull"):                            # H1: oars and crew
+			continue
 		todo.append_array(nd.get_children())
 		if nd is MeshInstance3D and (nd as MeshInstance3D).mesh and (nd as MeshInstance3D).visible:
 			var mi := nd as MeshInstance3D

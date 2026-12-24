@@ -3639,6 +3639,7 @@ func _draw_boats() -> void:
 				boat.set_meta("spot", plan.spot)
 				boat.set_meta("way", plan.get("way", PackedVector2Array()))   # L4: round a breakwall or pier
 				boat.set_meta("sails", plan.ok)
+				GozzoNew.board(boat, hash("fish:%s:%d" % [house_id(h), k]))   # H1: who sails in it
 				if night:
 					_rig_lampara(boat)
 			if boat and float_boat.is_valid():
@@ -3729,6 +3730,7 @@ func _draw_boats_moored() -> void:
 			boat.set_meta("sails", plan.ok)
 			boat.set_meta("place", key)
 			boat.set_meta("turn", pick)
+			GozzoNew.board(boat, hash(key))                      # H1: who sails in it
 			if night:
 				_rig_lampara(boat)
 			if float_boat.is_valid():
@@ -3846,6 +3848,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	boat.set_meta("spot", plan.spot)
 	boat.set_meta("way", plan.get("way", PackedVector2Array()))
 	boat.set_meta("sails", plan.ok)
+	GozzoNew.board(boat, hash("fish:%s:0" % house_id(h)))      # H1: who sails in it
 	boat.set_meta("ramp", {"at": s.at, "dir": dir, "yaw": yaw, "rest": float(HS.rest), "launch": launch, "deck": float(harbour_cfg().deck_above_water),
 		"slope_deg": float(PropKit.pieces.get("slipway", {}).get("slope_deg", 16.7)), "keel": float(HS.keel), "level_over": float(HS.get("level_over", 1.0))})
 	if float_boat.is_valid():
@@ -6313,6 +6316,7 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
+var _sailed_at := -1.0                      # H1: the game's clock when the boats last moved
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
 func _sail_boats() -> void:
 	var S: Dictionary = Trades.cfg.boats.sail
@@ -6330,6 +6334,8 @@ func _sail_boats() -> void:
 		return
 	var phase := day_phase()
 	var secs := Coin.clock
+	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
+	_sailed_at = secs
 	var S0 := S
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
@@ -6355,6 +6361,8 @@ func _sail_boats() -> void:
 			var rp := BoatRoutes.ramp(phase, S)
 			if float(rp.u) < 1.0:
 				_pose_ramp_boat(boat, float(rp.u))
+				if boat.has_meta("crew"):
+					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
 				continue
 			if float(boat.get_meta("ramp_u", 0.0)) < 1.0:
 				boat.set_meta("ramp_u", 1.0)
@@ -6366,6 +6374,8 @@ func _sail_boats() -> void:
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
+		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
+			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail(str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:

@@ -1,0 +1,19 @@
+{
+ "about": "H1: the new gozzo of the fishing families, with a man and a child aboard while it is out (rules: scripts/rowing.gd; drawing: scripts/gozzo_new.gd; the model: tools/kit/props/gozzo_new). Switch 'New gozzo' (data/stone_run.json). Metres and seconds.",
+ "stroke": {
+  "about": "How he rows. metres = how far the boat goes in one stroke; the faster it goes, the faster he pulls, but one stroke never takes less than fastest seconds or more than slowest, whatever the game speed. differ = each man's metres a stroke may be this share more or less, seeded from his house, so that no two boats row in step. wait = he may let up to this share of a stroke go by before the first pull (seeded too). still = under this many metres a second he stops. settle = seconds a whole stroke takes while he finishes the one he is in, before he rests. astern = share of the way that must be backwards for him to push the boat astern (the same stroke run backwards).",
+  "metres": 3.3, "fastest": 1.7, "slowest": 3.4, "differ": 0.08, "wait": 0.8, "still": 0.2, "settle": 2.6, "astern": 0.3
+ },
+ "oars": {
+  "about": "The oars lie in the boat at its mooring and while it leaves or comes in between its neighbours. out_from = metres from its place before he puts them out; in_from = metres from its place, coming home, where he finishes his stroke and lays them in; seconds = how long putting them out or laying them in takes.",
+  "out_from": 5.5, "in_from": 9.0, "seconds": 1.6
+ },
+ "surge": {
+  "about": "A hint of the stroke in the boat's way over the water: it runs this many metres ahead of its place after each pull and drops back as much before the next. Always along its own length, so it never leaves its course. 0 = none.",
+  "metres": 0.07, "at": 0.38
+ },
+ "look": {
+  "about": "Drawing. hull and trim = the paint where a boat has no colours of its own; wood = how light the bare wood is drawn; paint = how light the paint. lighter = how soon Godot's lighter versions come in with distance (1 = its own choice, 0.5 = at half the distance). crew_seen = metres from the eye beyond which the man, the child and the oars are not drawn. clothes = colours of shirt, trousers and cap differ from man to man (0 = all as in the picture).",
+  "hull": [0.86, 0.86, 0.83], "trim": [0.10, 0.33, 0.62], "wood": 0.86, "paint": 1.22, "lighter": {"boat": 0.5, "crew": 0.35}, "crew_seen": 420.0, "clothes": true
+ }
+}

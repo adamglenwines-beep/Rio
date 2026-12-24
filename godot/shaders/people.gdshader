@@ -10,11 +10,7 @@ uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
 uniform bool woman = false;
 varying flat vec3 pick;
 
-// a cloth's own colour, dyed: rgb the dye, a how much of it
-const vec4 TOP[6] = { vec4(1.0, 1.0, 1.0, 0.0), vec4(0.80, 0.93, 1.12, 0.85), vec4(1.16, 0.94, 0.68, 0.8), vec4(0.80, 0.80, 0.80, 0.85), vec4(1.12, 0.78, 0.62, 0.75), vec4(1.0, 1.0, 1.0, 0.0) };
-const vec4 MEN[6] = { vec4(1.0, 1.0, 1.0, 0.0), vec4(1.25, 0.96, 0.68, 0.95), vec4(0.95, 0.95, 0.98, 0.95), vec4(1.0, 1.0, 1.0, 0.0), vec4(0.98, 1.02, 0.74, 0.9), vec4(0.70, 0.62, 0.55, 0.95) };
-const vec4 WOMEN[6] = { vec4(1.0, 1.0, 1.0, 0.0), vec4(0.62, 0.95, 1.55, 0.97), vec4(1.20, 1.02, 0.72, 0.95), vec4(0.78, 1.15, 0.80, 0.95), vec4(1.0, 0.96, 0.94, 0.97), vec4(1.0, 1.0, 1.0, 0.0) };
-const vec4 CAP[6] = { vec4(1.0, 1.0, 1.0, 0.0), vec4(0.26, 0.34, 0.55, 0.97), vec4(0.62, 0.15, 0.11, 0.96), vec4(0.40, 0.36, 0.33, 0.95), vec4(0.95, 0.80, 0.60, 0.8), vec4(0.32, 0.41, 0.30, 0.95) };
+#include "res://shaders/clothes.gdshaderinc"
 
 void vertex() {
 	pick = INSTANCE_CUSTOM.rgb;
@@ -22,19 +18,9 @@ void vertex() {
 	NORMAL = normalize(mix(NORMAL, CUSTOM1.xyz, INSTANCE_CUSTOM.a));
 }
 
-vec3 dyed(vec3 c, vec4 d) {
-	return mix(c, vec3(dot(c, vec3(0.30, 0.55, 0.15))) * d.rgb, d.a);
-}
-
 void fragment() {
 	vec4 t = texture(colour, UV);
-	vec3 c = t.rgb;
-	int p = int(UV2.x + 0.5);
-	if (p == 1) { c = dyed(c, TOP[int(pick.r * 5.99)]); }
-	else if (p == 2) { c = dyed(c, woman ? WOMEN[int(pick.g * 5.99)] : MEN[int(pick.g * 5.99)]); }
-	else if (p == 3) { c = dyed(c, CAP[int(pick.b * 5.99)]); }
-	else if (p == 4) { c *= mix(vec3(1.04, 1.02, 1.0), vec3(0.80, 0.74, 0.70), fract(pick.g * 7.3)); }
-	ALBEDO = c;
+	ALBEDO = clothed(t.rgb, int(UV2.x + 0.5), pick, woman);
 	ROUGHNESS = t.a;
 	SPECULAR = 0.25;
 	NORMAL_MAP = texture(bumps, UV).rgb;
