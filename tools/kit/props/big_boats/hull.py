@@ -70,13 +70,13 @@ LAY = {
     'tartana': dict(
         mast=dict(z=.75, lean=1.0, high=7.30, r=(.115, .075)), hang=.32, fore_end=(0., 2.05, 5.35), yard=(12.6, .085),
         bowsprit=dict(side=-.17, z0=3.55, over0=.70, end=(-.17, 1.85, 7.88), r=(.075, .045)), stem_head=.42, post_head=.10,
-        tiller=(1.20, .80), rudder=dict(chord=.55, gap=.055), seat=(-.62, .43, .85), rope_man=(.46, -.30, .85),
+        tiller=(1.20, .80), rudder=dict(chord=.50, gap=.055), seat=(-.62, .43, .85), rope_man=(.46, -.30, .85),
         hatch=dict(z=-1.05, w=1.10, l=1.20, high=.36), fore_hatch=dict(z=2.02, w=.56, l=.56, high=.20), windlass=dict(z=3.12, w=1.10), nets=(-2.55, 1.15),
         shrouds=(-.45, -1.05), sheet=(-3.10,), bitts=(4.02,), quarter=(-3.35,), crates=[(-.72, 1.35), (.72, 1.35), (-.74, 2.05), (.74, 2.05), (-.98, -.30), (-.98, -.95), (.98, -1.0), (-.98, -1.6), (.98, -1.65), (0., 1.36)]),
     'leudo': dict(
         mast=dict(z=.70, lean=13.0, high=8.60, r=(.17, .11)), hang=.35, fore_end=(0., 3.35, 7.85), yard=(16.9, .115),
         bowsprit=dict(side=-.22, z0=6.10, over0=.85, end=(-.22, 2.72, 11.16), r=(.105, .06)), stem_head=1.05, post_head=.06,
-        tiller=(1.25, .80), rudder=dict(chord=.80, gap=.065), seat=(-.62, .43, .85), rope_man=(.52, -.30, .85),
+        tiller=(1.25, .80), rudder=dict(chord=.76, gap=.065), seat=(-.62, .43, .85), rope_man=(.52, -.30, .85),
         hatch=dict(z=2.95, w=2.20, l=2.90, high=.40), cabin=dict(z=-4.35, w=1.05, l=1.15, high=.62), windlass=dict(z=5.45, w=1.55),
         shrouds=(-.55, -1.25, -1.95), sheet=(-5.20,), bitts=(6.35,), quarter=(-5.75,), crates=[(-.80, -1.0), (.80, -1.55), (-.80, -2.05), (.80, -2.60), (-.80, -3.10), (1.62, -.95), (-1.62, -1.55), (1.62, -2.1), (-1.62, -2.65), (1.55, -3.2), (-1.60, 2.2), (1.60, 2.2), (-1.55, 3.4), (1.55, 3.4)]),
 }
@@ -105,6 +105,8 @@ def rig(name):
         hatch=dict(centre=r3((0, hy+ht['high'], ht['z'])), width=ht['w'], length=ht['l'], height=ht['high'], deck=round(hy, 3)),
         load=[at(x, z)+[90. if i % 5 == 4 else 0.] for i, (x, z) in enumerate(L['crates'])],
         rail=dict(over_deck=h.BW+.04, bow=round(h.sheer(-1.)+.04, 3), middle=round(h.sheer(0.)+.04, 3), stern=round(h.sheer(1.)+.04, 3)))
+    big = name == 'leudo'; bz = L['bitts'][0]; bx = .50 if big else .27; qz = L['quarter'][0]; k = 1.35 if big else 1.
+    out['bitts'] = dict(bow=at(bx, bz, .17 if big else .12), stern=r3((h.half_beam(h.s(-qz))-.035, h.sheer(h.s(-qz))+.05+.03*k, qz)), about='bow: one post, on the port side (not mirrored); stern: a cleat on the rail, one on each side')
     if name == 'tartana':
         z, x = L['nets']; out['nets'] = dict(centre=at(0, z), half=[x, .62]); out['poles'] = dict(side='port', length=5.2, thick=.045, fore=rail(1.75, -.06), aft=rail(-3.45, -.06))
     return out

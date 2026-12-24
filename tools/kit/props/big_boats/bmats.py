@@ -3,7 +3,7 @@
 import os
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '../gozzo_new'), os.path.join(HERE, '../../people/new')]
+sys.path += [os.path.join(HERE, '../gozzo_new'), os.path.join(HERE, '../../people/new')]
 import gmats
 from gmats import fr, base, timber, paint, finish, wood, rope, iron
 

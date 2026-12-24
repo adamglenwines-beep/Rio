@@ -19,6 +19,10 @@ P = boats.build(name)
 for p in P:                                                 # planking under the water is seldom seen: it gets a third of the room, by squeezing it across
     o = bpy.data.objects.new(p.name, mesh_of(p, MS)); S.collection.objects.link(o); o['trim'] = p.trim; o['move'] = p.move; obs.append(o); l = o.data.uv_layers['UV']; u = np.empty(len(o.data.loops)*2, np.float32); l.data.foreach_get('uv', u); u = u.reshape(-1, 2)*p.dens
     if p.name == 'hull': g0 = np.interp(0, [H.P(0, v)[2] for v in np.linspace(0, 1, 200)], np.r_[0, np.cumsum([np.linalg.norm(H.P(0, a)-H.P(0, a+1/199.)) for a in np.linspace(0, 1-1/199., 199)])])-.25; u[:, 1] = np.where(u[:, 1] < g0, g0-(g0-u[:, 1])*.38, u[:, 1])
+    ext = np.ptp(u[:, 0]); lim = H.L*.38                    # long strips are cut in two or three lengths, so that they fill the sheet (the wood runs on: it is painted from `at`)
+    if ext > lim*1.4:
+        k = 3 if ext > H.L*.85 and p.name not in ('hull', 'deck') else 2; lo = u[:, 0].min(); st = np.array([q.loop_start for q in o.data.polygons]); ct = np.array([q.loop_total for q in o.data.polygons]); w = np.ptp(u[:, 1])+.5
+        for s_, c_ in zip(st, ct): b_ = min(k-1, int((u[s_:s_+c_, 0].mean()-lo)/ext*k)); u[s_:s_+c_, 1] += b_*w; u[s_:s_+c_, 0] -= b_*ext/k
     u -= u.min(0); u[:, 0] += x0; x0 = u[:, 0].max()+1; l.data.foreach_set('uv', u.astype(np.float32).ravel()); o.data.uv_layers.active = l
 print(name, 'TRIANGLES', sum(len(f)-2 for p in P for f in p.F))
 bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
