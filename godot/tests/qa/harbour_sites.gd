@@ -8,7 +8,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/harbour_sites.gd
 ## Prints what failed, then "Begun with too little: N checks, M failed" (about a minute). --sitesay: each day, and every word it reads.
-## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6)
+## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6; --dry: only to see that it runs)
 ## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>, with and without --sites
 
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
@@ -512,23 +512,36 @@ func _pictures() -> void:
 	f.set_tool("select")
 	await st._until_homes(7)
 	var b := Towns.book(0)
+	_stock(5, 0)
+	m.fader.instant = true
+	m.sun_follows = false
+	m._set_time(float(QA.arg("hour", "11.5")))
+	var frames := int(QA.arg("frames", "6"))
+	await _look(Vector2(103, 18))
+	await _build("quay")
+	for q in CURVE:
+		await _click(q)
+	m.get_viewport().disable_3d = QA.has("dry")
+	await _frames(2)
+	await QA.snap(m, "%s/drawing.jpg" % QA.arg("out"), frames)
+	m.get_viewport().disable_3d = true
+	print("Picture: drawing: ", f.note)
+	await _key(KEY_ENTER)
+	await _key(KEY_ESCAPE)
 	_stock(0, 0)
-	var E := Quay.line(CURVE, [true, true, true])
 	var P0 := Vector2(103, -12)
 	for x in [101.0, 102.0, 103.0, 104.0, 105.0]:
 		if str(f.pier_plan(Vector2(x, -12), Vector2(x + 18.0, -12)).why) == "":
 			P0 = Vector2(x, -12)
-	var said := [f.quays().build(f.quays().look(E.pts, E.turns)), f.place_pier(f.pier_plan(P0, P0 + Vector2(18, 0)))]
+	var said := [f.place_pier(f.pier_plan(P0, P0 + Vector2(18, 0)))]
 	f.set_tool("place")
 	f.place_kind = "breakwall"
 	f.wall_pts = WALL.duplicate()
 	said.append("" if f.wall_finish() else f.wall_why)
 	f.set_tool("select")
 	print("Begun: ", said)
-	m.fader.instant = true
-	m.sun_follows = false
-	m._set_time(float(QA.arg("hour", "11.5")))
-	var frames := int(QA.arg("frames", "6"))
+	f.game_ui.goal_card.modulate.a = 0.0                        # (the goals and the last message would lie over the picture)
+	f.game_ui.toast_panel.modulate.a = 0.0
 	var only := QA.arg("only", "quay,pier,breakwall").split(",")
 	var V := {"quay": [Vector2(103.5, 18), 62.0, -30.0, 46.0], "pier": [Vector2(110, -12), 30.0, -26.0, 34.0], "breakwall": [Vector2(109, -36), 40.0, -30.0, 36.0]}
 	for a in OS.get_cmdline_user_args():
@@ -554,7 +567,7 @@ func _pictures() -> void:
 		f.refresh(false)
 		f.finish_steps()
 		await _frames(3)
-		m.get_viewport().disable_3d = false
+		m.get_viewport().disable_3d = QA.has("dry")
 		for kind in ["quay", "pier", "breakwall"]:
 			if not kind in only:
 				continue
@@ -567,6 +580,8 @@ func _pictures() -> void:
 				on = (s.at as Vector2).lerp(Vector2(99, 19), 0.3)
 			await _click(on)
 			await _frames(2)
+			f.picker.position = Vector2(14, 60)
+			f.picker.size = Vector2.ZERO
 			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out"), kind, str(share)], frames)
 			print("Picture: %s %s: %s" % [kind, share, _card().replace("\n", " / ").left(300)])
 			var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
