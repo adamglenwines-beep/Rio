@@ -15,6 +15,7 @@ var bases_mi := MeshInstance3D.new()
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var _kit_copies := {}
 var step_kit := Node3D.new()                # false = the stone drawn in code (v1.24)
+var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
