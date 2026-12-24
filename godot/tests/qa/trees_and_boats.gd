@@ -36,6 +36,7 @@ func _trees() -> Array:
 func run(main) -> void:
 	m = main
 	f = m.field
+	m.get_viewport().disable_3d = true                             # (nothing is drawn while it counts)
 	for i in 60:
 		await m.get_tree().process_frame
 	f.finish_steps()
@@ -92,15 +93,26 @@ func run(main) -> void:
 				print("Trees and boats: a boat is given the place of a %s at %s: %d trees stand there now" % [trees[k][0], str(trees[k][1]), left])
 				faults += left
 				break
-	if QA.has("putat"):                                            # --putat=x,z --shot=FILE: a gozzo is given the place on the beach nearest to that spot, and a picture
-		await _picture(z)
+	if QA.arg("putat") != "":                                            # --putat=x,z --shot=FILE: a gozzo is given the place on the beach nearest to that spot, and a picture
+		var want := Vector2.INF
+		var near := INF
+		if QA.arg("putat") == "tree":                                     # --putat=tree: the place in whose middle a tree stands (it is written down, so that a second run can go to it by its x,z)
+			for tid in Towns.ids():
+				for s in f.moorings().beach(tid):
+					for t in trees:
+						if want == Vector2.INF or (t[1] as Vector2).distance_to(s.at) < near:
+							near = (t[1] as Vector2).distance_to(s.at)
+							want = s.at
+			print("Trees and boats: PLACE %.3f,%.3f, a tree stands %.2f m from the boat's middle" % [want.x, want.y, near])
+		else:
+			var w := QA.arg("putat").split(",")
+			want = Vector2(float(w[0]), float(w[1]))
+		await _picture(z, want)
 	print("Trees and boats: %s" % ("PASS" if faults == 0 else "FAIL: %d" % faults))
 	m.get_tree().quit()
 
 
-func _picture(z: Vector2) -> void:
-	var w := QA.arg("putat").split(",")
-	var want := Vector2(float(w[0]), float(w[1]))
+func _picture(z: Vector2, want: Vector2) -> void:
 	var best := {}
 	for tid in Towns.ids():
 		for s in f.moorings().beach(tid):
@@ -125,5 +137,6 @@ func _picture(z: Vector2) -> void:
 	QA.prep(m, float(QA.arg("hour", "11")))
 	var dir: Vector2 = best.dir
 	QA.look(m, Vector3((best.at as Vector2).x, float(best.y) + 1.0, (best.at as Vector2).y), rad_to_deg(atan2(dir.x, dir.y)) + float(QA.arg("turn", "50")), -22.0, float(QA.arg("dist", "19")))
+	m.get_viewport().disable_3d = false
 	await QA.snap(m, QA.arg("shot"), 12)
 	print("Trees and boats: a picture of the boat at %s" % str(best.at))
