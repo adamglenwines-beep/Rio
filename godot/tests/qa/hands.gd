@@ -191,7 +191,9 @@ func _as_a_player(m, f, out: String) -> void:
 			Coin.clock = s.now
 			await m.get_tree().process_frame
 		var C := {}
-		for c in f.live_view.carriers:                          # the nearest to that place with something in its hands
+		for c in f.live_view.carriers:                          # the nearest to that place with something in its hands and no house in front (such a one cannot be clicked, by the rules)
+			if f.house_between((c.at as Vector3) + Vector3(0, 0.9, 0)):
+				continue
 			var n := int((c.ld if not c.has("run") else c.run).get("n", 0))
 			var on_foot: bool = c.ld.get("who", "") in ["person", "child", "shopper"] if not c.has("run") else str(c.run.kind) == "people"
 			if n > 0 and on_foot and not bool(c.back) and (C.is_empty() or (c.at as Vector3).distance_to(s.at) < (C.at as Vector3).distance_to(s.at)):
@@ -199,17 +201,6 @@ func _as_a_player(m, f, out: String) -> void:
 		if C.is_empty():
 			print("QA click: nobody with a load near the ", kind)
 			continue
-		var free := 0
-		for y in range(0, 360, 20):                              # (and until none is in front of this one: a carrier behind a house cannot be clicked, by the rules)
-			QA.look(m, C.at, y, -38.0, 9.0)
-			if not f.house_between((C.at as Vector3) + Vector3(0, 0.9, 0)):
-				free = y
-				break
-		QA.look(m, C.at, free, -38.0, 150.0)
-		for i in 4:
-			Coin.clock = s.now
-			await m.get_tree().process_frame
-		C = f.live_view.carrier_named(int(C.tid), str(C.carrier))
 		tried += 1
 		var turns := 0
 		var cam: Camera3D = m.get_viewport().get_camera_3d()
