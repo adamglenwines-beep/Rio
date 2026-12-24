@@ -8,6 +8,7 @@ extends RefCounted
 ##                 him.transform = CrewPlay.station("leudo", "rope")
 ##                 hand.goal = "haul"                      "rest", "haul", "lower", "gather" or "sit"
 ##                 hand.go(delta); hand.show(him)          he gets there by the ways between, without a jump
+## Others:         CrewPlay.new("leudo", clock, "hatch")   only sits on the hatch;  CrewPlay.new("tartana", clock, "net")   goals "rest" and "net" (T3)
 ## Drawing only: nothing here knows the rules of the game.
 
 const FILE := "res://kit/props/bigboats/crew.res"
@@ -17,6 +18,7 @@ static var data: Dictionary
 static var stuff: ShaderMaterial
 
 var boat: String
+var place := "rope"                                  ## his station: "rope", "net" or "hatch"
 var goal := "rest"
 var doing := "rest"                                  ## the clip he is in; "stand_up" is "sit_down" backwards, "lower" is "haul" backwards
 var t := 0.0                                         ## how far into it, seconds
@@ -25,9 +27,12 @@ var _from_part := Vector4.ZERO
 var _fade := 0.0
 
 
-func _init(which := "tartana", clock := 0.0) -> void:
+## clock: seconds, so that two men do not breathe together.
+func _init(which := "tartana", clock := 0.0, where := "rope") -> void:
 	boat = which
-	t = fposmod(clock, float(_clip("rest").length))
+	place = where
+	doing = {"net": "net_rest", "hatch": "sit"}.get(place, "rest")
+	t = fposmod(clock, float(_clip(doing).length))
 
 
 static func crew() -> Dictionary:
@@ -134,7 +139,7 @@ func go(delta: float) -> void:
 	for guard in 8:
 		var long := float(_clip(doing).length)
 		var next := _next()
-		if doing == "rest" and next != "rest":           # rest is left at once: the two poses are nearly the same
+		if doing in ["rest", "net_rest"] and next != doing:           # rest is left at once: the two poses are nearly the same
 			var now := moment(_clip(doing), minf(t, long))
 			_from = now[0]
 			_from_part = now[1]
@@ -149,6 +154,14 @@ func go(delta: float) -> void:
 
 ## What comes after this clip on the way to the goal.
 func _next() -> String:
+	if place == "hatch":
+		return "sit"
+	if place == "net":
+		match doing:
+			"to_net": return "net" if goal == "net" else "from_net"
+			"net": return "net" if goal == "net" else "from_net"
+			"net_rest": return "to_net" if goal == "net" else "net_rest"
+		return "net_rest"
 	var home: String = {"to_haul": "haul", "from_haul": "rest", "to_gather": "gather", "from_gather": "rest", "sit_down": "sit", "stand_up": "rest"}.get(doing, "")
 	if home == "haul" and not goal in ["haul", "lower"]:    # he has thought better of it
 		return "from_haul"
@@ -159,11 +172,16 @@ func _next() -> String:
 	if doing == goal:
 		return doing
 	match doing:
-		"rest": return {"haul": "to_haul", "lower": "to_haul", "gather": "to_gather", "sit": "sit_down"}.get(goal, "rest")
+		"rest": return {"haul": "to_haul", "lower": "to_haul", "gather": "to_gather", "sit": "sit_down" if can_sit(boat) else "rest"}.get(goal, "rest")
 		"haul", "lower": return goal if goal in ["haul", "lower"] else "from_haul"
 		"gather": return "from_gather"
 		"sit": return "stand_up"
 	return "rest"
+
+
+## The tartana's hatch is right behind the man at the rope; the leudo's is on the other side of the mast.
+static func can_sit(which: String) -> bool:
+	return is_zero_approx(float(crew().boats[which].hatch.yaw))
 
 
 ## The moments and their weights now.
