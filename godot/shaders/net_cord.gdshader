@@ -33,7 +33,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (depth_ > 0.02) {
+	if (depth_ > (kind < 1.5 ? dry_to(open_) : 0.02)) {
 		discard;
 	}
 	float w = wet.y;
