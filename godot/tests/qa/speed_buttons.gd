@@ -55,7 +55,9 @@ func run(main) -> void:
 	m = main
 	f = m.field
 	m.cam.set_view({"target": Vector3(60, 5, -20), "yaw": 60.0, "pitch": -42.0, "dist": 130.0, "fov": 45.0})
+	m.get_viewport().disable_3d = true                         # the town is drawn only for a picture: a whole frame of it takes seconds without a graphics card
 	await _frames(30)
+	print("SPEEDBUTTONS begin")
 	var G = f.game_ui
 	var at := func(id: String) -> Vector2: return (G.speed_btns[id] as Control).get_global_rect().get_center()
 	# are they all on the screen, and does nothing lie over them or over each other?
@@ -101,7 +103,9 @@ func run(main) -> void:
 func _picture(name: String) -> void:
 	if QA.arg("out") == "":
 		return
-	await _frames(3)
+	m.get_viewport().disable_3d = false
+	await _frames(2)
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(QA.arg("out"))
 	m.get_viewport().get_texture().get_image().save_png("%s/bar-%d-%s.png" % [QA.arg("out"), int(m.get_viewport().get_visible_rect().size.x), name])
+	m.get_viewport().disable_3d = true
