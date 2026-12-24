@@ -3073,7 +3073,7 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 		for e in breakwalls().all():
 			if e[0] == s:
 				way = e[1]
-		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys"), way.get("side")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -3738,6 +3738,8 @@ func breakwalls() -> BreakwallWay:
 ## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
 func wall_side(pts: PackedVector2Array) -> float:
 	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		if not quays().at(q).is_empty():                         # G5: boats lie at a quay, so that is the harbour (its paving is no shore)
+			return 0.0
 		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
 
 
