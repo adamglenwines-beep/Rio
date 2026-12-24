@@ -36,6 +36,13 @@ D = out.get('deck') or out['planks']; a = D['V'][D['T']]; b = D['uv']; e = lambd
 S.render.engine = 'CYCLES'; S.cycles.use_denoising = False; S.world = bpy.data.worlds.new('w'); S.world.light_settings.distance = .7
 B = S.render.bake; B.use_clear = False; B.margin = 0; B.margin_type = 'EXTEND'; B.normal_space = 'TANGENT'
 for M in MS.values(): M.ti = M.n('ShaderNodeTexImage'); M.em = M.n('ShaderNodeEmission')
+def spread(a, m, n):
+    """the edge colours into the empty ground, n points far"""
+    k = np.ones((3, 3), np.float32); m = m.copy()
+    for _ in range(n): s_ = cv2.filter2D(a*m[..., None], -1, k, borderType=cv2.BORDER_CONSTANT); w = cv2.filter2D(m.astype(np.float32), -1, k, borderType=cv2.BORDER_CONSTANT); q = (w > 0) & ~m; a[q] = s_[q]/w[q][:, None]; m |= q
+    return a, m
+
+
 # all pieces of one material as one object: far fewer bakes
 by = {}
 for o in obs: by.setdefault(o.data.materials[0].name, []).append(o)
@@ -45,7 +52,7 @@ for k, os_ in by.items():
     if len(os_) > 1: bpy.ops.object.join()
     grp.append(os_[0])
 for ch in chans:
-    im = bpy.data.images.new(ch, RES, RES, float_buffer=False)
+    rs = RES//2 if ch == 'ao' else RES; im = bpy.data.images.new(ch, rs, rs, float_buffer=False)        # shade needs only half the size
     if ch != 'albedo': im.colorspace_settings.name = 'Non-Color'
     if ch == 'normal': im.generated_color = (.5, .5, 1, 1)
     for M in MS.values():
@@ -54,11 +61,12 @@ for ch in chans:
         else: [M.t.links.remove(k) for k in list(M.em.inputs[0].links)]; v = {'albedo': M.col, 'rough': M.rough, 'mask': M.mask, 'cover': 1.}[ch]; M.link(v if not isinstance(v, (int, float)) else (v,)*3, M.em.inputs[0]); M.t.links.new(M.em.outputs[0], M.out.inputs[0])
     S.cycles.samples = {'ao': 24, 'albedo': 6, 'mask': 6}.get(ch, 2); t = time.time()
     for o in grp: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type={'normal': 'NORMAL', 'ao': 'AO'}.get(ch, 'EMIT'))
-    im.filepath_raw = F+ch+'.png'; im.file_format = 'PNG'; im.save(); print(ch, '%.0fs' % (time.time()-t), flush=True)
+    im.filepath_raw = F+ch+'.png'; im.file_format = 'PNG'; im.save()
+    if ch == 'ao': cl = cv2.resize(cv2.imread(F+'cover.png', 0), (rs, rs), interpolation=cv2.INTER_AREA) > 250; cv2.imwrite(F+'ao.png', cv2.resize(spread(cv2.imread(F+'ao.png').astype(np.float32), cl, 6)[0], (RES, RES), interpolation=cv2.INTER_LINEAR).clip(0, 255).astype(np.uint8))
+    print(ch, '%.0fs' % (time.time()-t), flush=True)
 if 'mask' in chans:                                       # a point that is half paint, half bare wood must come out right for a dark colour too: paint's share of the LIGHT, not of the ground
     a = (cv2.imread(F+'albedo.png').astype(np.float32)/255)**2.2; m = cv2.imread(F+'mask.png').astype(np.float32)/255; cv2.imwrite(F+'mask.png', (255*np.clip(m*.60/(a.max(2, keepdims=True)+1e-3), 0, 1)*np.clip(m*4, 0, 1)).astype(np.uint8))
 cov = cv2.imread(F+'cover.png', 0) > 200; print('sheet used %.2f' % cov.mean())                 # spread the edge colours into the empty ground of the sheet
 for c in [c for c in chans if c != 'cover']:
-    a = cv2.imread(F+c+'.png')[:, :, :3].astype(np.float32); m = cov.copy(); k = np.ones((3, 3), np.float32)
-    for _ in range(10): s_ = cv2.filter2D(a*m[..., None], -1, k, borderType=cv2.BORDER_CONSTANT); w = cv2.filter2D(m.astype(np.float32), -1, k, borderType=cv2.BORDER_CONSTANT); q = (w > 0) & ~m; a[q] = s_[q]/w[q][:, None]; m |= q
+    a, m = spread(cv2.imread(F+c+'.png')[:, :, :3].astype(np.float32), cov.copy(), 10)
     a[~m] = a[cov].mean(0) if c != 'normal' else (255, 128, 128); cv2.imwrite(F+c+'.png', a.clip(0, 255).astype(np.uint8))
