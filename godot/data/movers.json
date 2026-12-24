@@ -39,6 +39,8 @@
  },
  "speed": {"people": 0.7, "mule": 0.75, "cart": 0.875},
  "near_m": 20.0,
+ "tread_every_about": "G1: on steps (a piazza's, a quay's, a lane's) the height people walk at is worked out every so many metres, about half a tread, so that they go down tread by tread. More = smoother, like a ramp.",
+ "tread_every": 0.16,
  "least_stay": 6.0,
  "stop_short": [1.6, 3.2],
  "paces": [0.7, 1.0, 1.5, 2.0, 3.0, 4.5, 7.0, 11.5],

@@ -67,15 +67,15 @@ func _set_out() -> void:
 
 ## With the real mouse: click the well, its card's Piazza tab, and Raise.
 func _raise(s: Dictionary) -> void:
-	await m._wl_tool("select")
-	await m._in_look(s.at)
-	await m._in_click(m._in_at(s.at))
-	await m._in_press("Tab1", f.picker_box)
+	await m.play("play_test")._wl_tool("select")
+	await m.play("play_test")._in_look(s.at)
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(s.at))
+	await m.play("play_test")._in_press("Tab1", f.picker_box)
 	var was := float(s.pad_y)
-	check(await m._in_press("PiazzaUp", f.picker_box), "no Raise button in the card of the well at %s" % str(s.at))
+	check(await m.play("play_test")._in_press("PiazzaUp", f.picker_box), "no Raise button in the card of the well at %s" % str(s.at))
 	var most := Levelling.clamp_y(f.level_heights(s.at), was + float(Levelling.cfg.nudge))
 	check(is_equal_approx(float(s.pad_y), most), "the piazza is at %.2f m and not at %.2f" % [s.pad_y, most])
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	await _settle()
 
 
