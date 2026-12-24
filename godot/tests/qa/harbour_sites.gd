@@ -9,7 +9,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/harbour_sites.gd
 ## Prints what failed, then "Begun with too little: N checks, M failed" (about a minute). --sitesay: each day, and every word it reads.
 ## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6)
-## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>
+## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>, with and without --sites
 
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
 const DOWN := [Vector2(92, 12), Vector2(94, 23), Vector2(97.6, 32)]                  # a lane down to the quay, without steps
@@ -405,26 +405,57 @@ func _times() -> void:
 	Growth.speed = "slow"
 	var n := int(QA.arg("sitetime"))
 	var tick := float(Coin.cfg.rent.every_seconds) / 60.0
-	if QA.arg("sites") != "":                                    # x,z;x,z;x,z of a quay's edge | ...
-		for one in QA.arg("sites").split("|"):
-			var pts := Array(one.split(";")).map(func(t): return Vector2(float(t.get_slice(",", 0)), float(t.get_slice(",", 1))))
-			var P: Dictionary = f.quays().look(pts)
-			Towns.book(f.owner_town(pts[0], true)).stock["stone"] = 0
-			print("Site: '%s' (%s)" % [f.quays().build(P), str(f.note)])
+	if QA.has("sites"):                                          # a quay and a pier that may stand near the first town's dock, begun with nothing
+		var b := Towns.book(0)
+		var had: int = b.stock.get("stone", 0)
+		b.stock["stone"] = 0
+		var said := ["", ""]
+		for z in range(-120, 121, 6):
+			for x in range(60, 131, 3):
+				var q := Vector2(x, z)
+				if said[0] == "" and f.quays().not_here(q) == "":
+					var P: Dictionary = f.quays().look([q, q + Vector2(0, 9)])
+					if str(P.why) == "" and f.quays().check(P, true) == "" and f.quays().short(P) != "" and f.quays().build(P) == "":
+						said[0] = "quay at %s, %d stone" % [str(q), int(f.services[-1].site.price.stone)]
+				if said[1] == "":
+					var P: Dictionary = f.pier_plan(q, q + Vector2(14, 0))
+					if str(P.why) == "" and str(P.short) != "" and f.place_pier(P) == "":
+						said[1] = "pier at %s" % str(P.at)
+		b.stock["stone"] = had
+		var first := 0 if QA.arg("first", "quay") == "quay" else 1   # (the first in the list is the first served)
+		var two: Array = f.services.filter(func(s): return HarbourSite.is_one(s))
+		if two.size() == 2 and (str(two[0].kind) == "quay") != (first == 0):
+			f.services.erase(two[0])
+			f.services.append(two[0])
+		for s in f.services:                                     # --cost=200: a step of a quay every day; 20000: a load every day and no step
+			if HarbourSite.is_one(s) and QA.arg("cost") != "":
+				s.site.price.stone = int(QA.arg("cost"))
+		print("Sites: ", said)
 	var all := []
+	var parts := {}
 	for d in n:
 		var was: int = Coin.rent_days
 		var t := 0
+		if QA.has("sites"):
+			Towns.book(0).stock["stone"] = maxi(60, int(Towns.book(0).stock.get("stone", 0)))
 		while Coin.rent_days == was:
 			var t0 := Time.get_ticks_usec()
+			FreezeLog._parts = {}
 			f._play_tick(tick)
 			if Coin.rent_days != was:
-				f.finish_steps()
+				for step in f._steps.duplicate():                     # (one by one, to see what each takes)
+					var t1 := Time.get_ticks_usec()
+					step[0].call()
+					parts[str(f._steps.find(step)) + " " + step[1]] = parts.get(str(f._steps.find(step)) + " " + step[1], 0.0) + (Time.get_ticks_usec() - t1) / 1000.0 / n
+				f._steps.clear()
+				for k in FreezeLog._parts:
+					parts[k] = parts.get(k, 0.0) + FreezeLog._parts[k] / 1000.0 / n
 				t = Time.get_ticks_usec() - t0
 		all.append(t / 1000.0)
 	var last := all.slice(1)
 	last.sort()
 	print("Day's end, ms: %s; middle %.0f; sites: %s" % [", ".join(all.map(func(x): return "%.0f" % x)), last[last.size() / 2], str(f.services.filter(func(s): return s.has("site")).map(func(s): return [s.kind, s.site.get("stone"), s.site.get("why")]))])
+	print("Parts: ", ", ".join(parts.keys().filter(func(k): return parts[k] > 3.0).map(func(k): return "%s %.0f" % [k, parts[k]])))
 	m.get_tree().quit()
 
 

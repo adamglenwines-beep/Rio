@@ -1103,14 +1103,18 @@ func cut_check() -> Array:
 
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
+var _cut_still := 0                        # `cut` as it is without what is laid of the quays still being built (W1): the plants and the trodden ground go by that
 func _cut_pads() -> void:
+	_cut_still = 0
 	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
-	for p in Levelling.pads:
+	for p in pads_still() + Levelling.pads.filter(func(q): return q.has("begun")):
+		if p.has("begun") and _cut_still == 0:
+			_cut_still = hash(cut)
 		var at: Vector2 = p.at
 		var m0 := map_spot(at)
 		if is_inf(m0.x):
@@ -3719,7 +3723,7 @@ func _f2_begin() -> void:
 		set_meta("f2_svc", svs)
 	var places := []                                          # where each placed thing stands and how big (not its day's state)
 	for sv in services:
-		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site") if not HarbourSite.is_one(sv) else HarbourSite.step(sv.site) + 2, sv.get("house", null), sv.get("pts", null), sv.get("off", null),
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
@@ -3752,8 +3756,9 @@ func _f2_skip(step: String, key: String) -> bool:
 	return false
 
 
-func _f2_key_uphill() -> String:
-	return "%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look]
+func _f2_key_uphill(all := true) -> String:
+	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -3781,11 +3786,11 @@ func _f2_key_lanes() -> String:
 
 
 func _f2_key_yards() -> String:
-	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
+	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:
@@ -3804,7 +3809,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(yards))]
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards))]
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
