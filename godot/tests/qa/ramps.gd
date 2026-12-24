@@ -27,6 +27,7 @@ func run(main) -> void:
 		await _quay_steps()
 		await _lane_steps()
 		await _refused()
+		await _long_lane()
 		loading = {"checks": checks, "bad": bad, "stands": _stands()}
 		check(Ramps.made.size() == 2, "two ramps to be saved")
 		f.save_game(SLOT)
@@ -70,6 +71,7 @@ func _town() -> void:
 		Towns.book(0).stock[k] = 900
 	f.plots.add_path([Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)], false)
 	f.plots.add_path([Vector2(72, -58), Vector2(46, -86)], false)
+	f.plots.add_path([Vector2(93, -46), Vector2(84, -48), Vector2(64, -48)], false)
 	f.refresh()
 	var why: String = f.quays().build(f.quays().look(QUAY))
 	check(_quay().size() > 0, "a quay by the piazza: %s" % why)
@@ -191,6 +193,28 @@ func _lane_steps() -> void:
 	check(Ramps.made.size() == 1 and f.ramps().lane_ramp(0).is_empty(), "a second click: steps again")
 	await P()._in_click(a)
 	await _frames(4)
+
+
+## A longer flight in a lane, 11 m of it: the steps stop a cart there, the ramp does not.
+func _long_lane() -> void:
+	await P()._in_look(Vector2(76, -50), 45.0)
+	await P()._in_key(KEY_J)
+	var n := Ramps.made.size()
+	check(_lane_cart().is_empty(), "a cart cannot go up a stepped lane")
+	await P()._in_click(_on_lane(Vector2(77.5, -48.1)))
+	await _frames(4)
+	check(Ramps.made.size() == n + 1 and _lane_cart().size() >= 2, "made a ramp, a cart goes up it")
+	await P()._in_click(_on_lane(Vector2(77.5, -48.1)))
+	await _frames(4)
+	check(Ramps.made.size() == n and _lane_cart().is_empty(), "and steps again, it does not")
+	await P()._in_key(KEY_ESCAPE)
+
+
+## A cart's way along that lane, from below its steps to above them, on that lane alone (a detour would hide the steps).
+func _lane_cart() -> PackedVector2Array:
+	var H := Households.new()
+	H.set_lanes([f._hh_lanes()[2]], [])
+	return Movers.route(H, Vector2(85.0, -47.8), Vector2(70.5, -48.2), float(Carrying.cfg.cart_grade))
 
 
 func _on_lane(q: Vector2) -> Vector2:
