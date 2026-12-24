@@ -515,7 +515,7 @@ func promised_places(tid: int) -> Array:
 			out.append({"at": at_of[id], "cost": cost})
 	for sv in services:
 		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
-			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site), "begun": true})
+			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
