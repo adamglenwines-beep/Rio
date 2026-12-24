@@ -151,7 +151,7 @@ func go(state: String, left: float, settled: bool, seconds: float) -> bool:
 		_clock += seconds
 	throw.at = Vector2(_boat.position.x, _boat.position.z)
 	var was := throw.t
-	throw.go(state == "fishing" and may, left, settled and absf(_aim - _aimed) < 0.02, seconds)
+	throw.go(state == "fishing" and may, left, settled and absf(_aim - _aimed) < deg_to_rad(float(NetThrow.cfg.boat.aim)) * 2.0, seconds)   # (the boat may still swing a little while he gets up)
 	if throw.t != was:
 		if throw.t > was and was >= 0.0:
 			_splash(was, throw.t)
@@ -311,11 +311,7 @@ func _look_round() -> void:
 		var mid := Vector2(c.x, c.z)
 		if near.any(func(q): return mid.distance_to(q) < wide + 3.6):
 			continue
-		var free := true
-		if open.is_valid():
-			for i in 9:
-				free = free and bool(open.call(mid + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)))
-		if free:
+		if not open.is_valid() or bool(open.call(mid, wide)):
 			may = true
 			_aim = turn
 			return

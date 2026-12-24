@@ -175,11 +175,11 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	if seconds <= 0.0 and rowing.aboard:
 		return rowing.surge()
 	if net != null:                                           # H2: he throws his net; the oars lie in the boat meanwhile
-		rowing.lay = net.throw.lay
+		rowing.lay = net.throw.lay or state == "out" and net.throw.comes(left)
 		if net.go(state, left, rowing.aboard and rowing.out <= 0.0, seconds):
 			_show()
 			return rowing.surge()
-		rowing.lay = net.throw.lay
+		rowing.lay = net.throw.lay or state == "out" and net.throw.comes(left)
 	rowing.go(state, went, at.distance_to(home), seconds)
 	_show()
 	return rowing.surge()
@@ -223,6 +223,16 @@ func _show() -> void:
 ## H2: did it have to wait for its net, and is not where the day's clock has it?
 func behind() -> bool:
 	return net != null and net.behind()
+
+
+## H2: is a man drawn in the boat, at the oars or on his feet with the net?
+func manned() -> bool:
+	return man.visible or net != null and net.man.visible
+
+
+## H2: is he at his net, or was the boat kept by it?
+func behind_or_busy() -> bool:
+	return net != null and (net.behind() or net.throw.busy())
 
 
 ## H2: real seconds until the boat leaves its fishing place, as fast as the day runs now. day: where it is in its day; leaves: when it leaves.

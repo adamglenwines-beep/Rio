@@ -6481,9 +6481,16 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
-## H2: is there open, deep water here for a round net?
-static func net_room(p: Vector2) -> bool:
-	return height(p.x, p.y) < -float(NetThrow.cfg.boat.deep) and not SeaRocks.covers(p, 0.4)
+## H2: is there open, deep water here for a round net of this radius: no rock, no breakwall or pier? Asked when a boat comes to its place.
+func net_room(p: Vector2, wide: float) -> bool:
+	for r in SeaRocks.all:
+		if absf(float(r.p.x) - p.x) < 9.0 and (r.p as Vector2).distance_to(p) < wide + float(r.s) * 0.6 and not SeaRocks.cleared.has(int(r.id)):
+			return false
+	for i in 9:
+		var q := p + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)
+		if height(q.x, q.y) > -float(NetThrow.cfg.boat.deep) or in_sea_block(q):
+			return false
+	return true
 
 
 ## The hours of a fishing boat's day (trades.json boats.sail, moved to the hours the catch aboard is counted by).
@@ -6536,7 +6543,7 @@ func _sail_boats() -> void:
 	var S0 := S
 	if not NetShow.open.is_valid():                           # H2: where a round net can be thrown
 		NetThrow.ready()
-		NetShow.open = PlotField.net_room
+		NetShow.open = net_room
 	var own := FishingDay.on()                                 # H1: each boat its own hours, home when its fish lands
 	fishing_day().look()
 	for boat in boats_node.get_children():
@@ -6585,8 +6592,12 @@ func _sail_boats() -> void:
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
 			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
-			var leaves := float(S.back_from) - (float(S.turn) if S.has("gather") else 0.0)
-			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, leaves, real))
+			var ends := float(S.out_to) if st == "out" else float(S.back_from)   # H2: how long until it is at its ground, or has to leave it
+			if st in ["fishing", "turn"] and S.has("gather"):
+				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
+				if st == "turn" and ph < ends and crew.behind_or_busy():
+					st = "fishing"                                  # he still lays his net away: the boat comes round a little later
+			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, ends, real))
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
 		if move_boat.is_valid():

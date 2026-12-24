@@ -54,6 +54,11 @@ func ashore() -> void:
 	_back = -1.0
 
 
+## On its way out, this many seconds before it is there: he lays the oars in while it runs on by itself, so as to be ready.
+func comes(left: float) -> bool:
+	return left < float(cfg.throwing.comes)
+
+
 func busy() -> bool:
 	return t >= 0.0
 
@@ -100,14 +105,9 @@ func go(fishing: bool, left: float, settled: bool, seconds: float) -> void:
 			_waited = 0.0
 			return
 		_waited += seconds
-		if not lay:
-			var n := fits(left - _oars())
-			if n == 0 or _waited < first and left - _oars() - need(n, _fastest()) > 0.3:
-				return                                            # (he does not sit so long that it costs him a throw)
-			lay = true
-		if left < need(1, _fastest()):
-			lay = false
-		elif settled:
+		var n := fits(left)
+		lay = n > 0
+		if n > 0 and settled and (_waited >= first or left - need(n, _fastest()) < 0.3):   # (he does not sit so long that it costs him a throw)
 			_start(left)
 		return
 	if not fishing:

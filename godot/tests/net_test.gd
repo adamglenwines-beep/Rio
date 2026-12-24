@@ -239,7 +239,7 @@ func _boat() -> void:
 	# a rock where the net would fall: the boat turns; rocks all round: he does not throw
 	var here := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
 	for all_round in [false, true]:
-		NetShow.open = func(p: Vector2) -> bool: return not all_round and p.x < 6.0
+		NetShow.open = func(p: Vector2, _wide: float) -> bool: return not all_round and p.x + _wide < 6.0
 		g.net.throw.t = -1.0
 		g.net._fishing = false
 		g.net._drawn = Vector3.INF
