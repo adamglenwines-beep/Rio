@@ -3,8 +3,7 @@
  "quick_save_slot": "1",
  "replan_match_m": 3.0,
  "lane_surface": {
-  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before. on: false (Test tools, Lanes: all cobbled; --plainlanes) = every lane cobbled as before.",
-  "on": true,
+  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before.",
   "near": 14.0,
   "bare": 1,
   "looks": {
