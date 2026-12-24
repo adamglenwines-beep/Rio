@@ -6435,7 +6435,7 @@ func _sail_boats() -> void:
 					n.visible = lit
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
 			var rp := BoatRoutes.ramp(phase, S)
-			if float(rp.u) < 1.0:
+			if float(rp.u) < 1.0 and not (boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()):
 				_pose_ramp_boat(boat, float(rp.u))
 				if boat.has_meta("crew"):
 					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
@@ -6446,12 +6446,17 @@ func _sail_boats() -> void:
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
 		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()), float(boat.get_meta("first", 0.0)))
+		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
+			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
-			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail(str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
+			var crew: GozzoNew = boat.get_meta("crew")
+			t.origin += t.basis.z * crew.sail(str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.back_from), real))
+			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
+				t = crew.net.place(t, str(w.state), real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:

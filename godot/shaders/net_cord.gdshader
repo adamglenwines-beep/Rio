@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode cull_disabled, skip_vertex_transform, depth_prepass_alpha, shadows_disabled;
 // H2: the net above the water (net_cord.gdshaderinc).
 #include "res://shaders/net_cord.gdshaderinc"
+varying float kind;
+varying float open_;
+varying float depth_;
+varying vec3 at_;
 uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
 uniform vec3 line_colour : source_color = vec3(0.72, 0.62, 0.45);
 uniform vec3 lead_colour : source_color = vec3(0.16, 0.16, 0.17);
@@ -11,8 +15,16 @@ uniform vec3 fish_side : source_color = vec3(0.72, 0.77, 0.80);
 void vertex() {
 	vec3 pos;
 	vec3 nor;
+	float k;
+	float o;
+	float d;
+	vec3 q;
 	vec3 own = VERTEX;
-	shape(own, UV, UV2, COLOR.r, MODELVIEW_MATRIX, PROJECTION_MATRIX, VIEWPORT_SIZE, pos, nor);
+	shape(own, UV, UV2, COLOR.r, MODELVIEW_MATRIX, PROJECTION_MATRIX, VIEWPORT_SIZE, pos, nor, k, o, d, q);
+	kind = k;
+	open_ = o;
+	depth_ = d;
+	at_ = q;
 	if (kind > 2.5) {
 		COLOR.g = own.y;
 	}

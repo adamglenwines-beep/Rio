@@ -1,6 +1,6 @@
 """Quick check of the movement: which limb cannot reach its place, when and by how much; and the fastest and most sudden things he does"""
 from cast import *
-m=Mover();M={};P=[];H=[]
+m=Mover();print(*m.took,sep="\n");M={};P=[];H=[]
 for i in range(NF):
     t=i/FPS;_,o=m.pose(t);P.append(m.f.pos());H.append([o['l'][0],o['r'][0]])
     for k,v in o['miss'].items(): M.setdefault(k,np.zeros(NF))[i]=v

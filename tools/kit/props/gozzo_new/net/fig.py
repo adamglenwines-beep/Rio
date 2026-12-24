@@ -58,7 +58,7 @@ class Fig(Poser):
             g=np.degrees(np.arccos(np.clip(fo@ax,-1,1)));a2=ax
             if g<mina or g>180-mina:
                 k=unit(np.cross(fo,ax)+1e-6);want=mina if g<90 else 180-mina;a2=axr(k,R(want-g))@ax
-            pl=s.C@np.array([sg*.62,.55,-.75]) if pole is None else s.C@np.asarray(pole,float)
+            dl=s.C.T@unit(c-s.pos()[ua]);up_=np.clip(-(dl@unit(np.array([sg*.62,.55,-.75])))-.35,0,1)/.65;pl=s.C@np.array([sg*(.62+1.8*up_),.55*(1-up_),-.75]) if pole is None else s.C@np.asarray(pole,float)
             s.grip(sd,c,a2,r,pl,roll=roll,it=5);fo=unit(s.Q['lowerarm_'+sd]@(J['hand_'+sd]-J['lowerarm_'+sd]))
         s.axis=a2;s.held=c-s.slip                            # what his hand really gets to
         if open_>0:

@@ -44,6 +44,43 @@ uniform float break_amount = 0.85;    // how white the breaking lines are
 uniform float surf = 1.3;             // how far the foam at the edge surges out (times foam_width)
 uniform float surf_period = 3.4;
 
+// H2: rings on the water from the round nets (scripts/net_show.gd): x, z of the middle, seconds since, and how strong; ring_size: metres from the
+// middle to where it began (the net's edge). Each runs outward, and the net's own also inward, and dies away.
+uniform int ring_count = 0;
+uniform vec4 rings[24];
+uniform float ring_size[24];
+uniform float ring_speed = 0.62;
+uniform float ring_wave = 0.46;
+
+vec3 net_rings(vec2 p, float rough_) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < ring_count; i++) {
+		vec2 d = p - rings[i].xy;
+		float age = rings[i].z;
+		float r0 = ring_size[i];
+		float reach = r0 + ring_speed * age + 1.0 + 0.3 * age;
+		float l = length(d);
+		if (l > reach) {
+			continue;
+		}
+		vec2 dir = d / max(l, 0.001);
+		float wide = 0.24 + 0.13 * age;
+		float dies = rings[i].w * exp(-age * 0.42) * smoothstep(0.0, 0.12, age);
+		float a = l - r0 - ring_speed * age;
+		float s = sin(a * TAU / ring_wave) * exp(-a * a / (wide * wide));
+		if (r0 > 1.0) {
+			float b = l - r0 + ring_speed * age;
+			s += 0.7 * sin(b * TAU / ring_wave) * exp(-b * b / (wide * wide));
+			float edge = l - r0 - 0.10 * age;
+			float w = 0.17 + 0.05 * age;
+			float white = exp(-edge * edge / (w * w)) * exp(-age * 0.75) * 1.5;
+			sum.z = max(sum.z, rings[i].w * smoothstep(0.30, 0.75, white * (0.45 + rough_)) * smoothstep(0.0, 0.08, age));
+		}
+		sum.xy += dir * s * dies * 0.55;
+	}
+	return sum;
+}
+
 // Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw). boat_tilt: kind, roll,
 // pitch (radians), height. v1.313: hull_tex holds each kind's half-width by height over its waterline (hull_low to
 // hull_high, a block of 16 rows a kind) and place along it (hull_reach metres each way), cut from the hull's own skin.
@@ -880,6 +917,13 @@ void fragment() {
 		}
 		}
 
+		if (ring_count > 0) {                           // H2: where a thrown net meets the water, and where he pulls it out
+			vec3 rg = net_rings(uv, texture(noise_tex, uv * 0.83 + vec2(t * 0.02, -t * 0.03)).g);
+			slope += rg.xy;
+			col *= 1.0 + 0.9 * clamp(rg.x + rg.y, -0.45, 0.45);
+			col = mix(col, foam_colour, rg.z);
+			foam = max(foam, rg.z);
+		}
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 		float hz = 0.0;
 		if (polish_on > 0.5) {                          // W3: far off, calmer to the eye and fading to the haze's colour

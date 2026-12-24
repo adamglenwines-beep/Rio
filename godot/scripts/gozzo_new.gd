@@ -17,6 +17,9 @@ var _shown := -2                       # the moment drawn (-1 = sitting)
 var _on := -1.0
 var _last := Vector2.INF
 var _dip := Vector2.ZERO
+var net: NetShow                       # H2: his round net (null: none, --nonet)
+var _day := -1.0                        # H2: where in the day the boat was last, and how fast the day runs (its parts a real second)
+var _runs := 0.0
 
 
 static func on() -> bool:
@@ -123,8 +126,15 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 		mi.visibility_range_end = float(L.crew_seen)
 	g.man.set_instance_shader_parameter("pick", clothes(place))
 	g.child.set_instance_shader_parameter("pick", clothes(place + 1))
+	if NetThrow.on():
+		g.net = NetShow.rig(to, g, place)
 	to.set_meta("crew", g)
 	return g
+
+
+## The boats' paint (NetShow: a fishing boat's hull is a mesh of its own).
+static func paint() -> ShaderMaterial:
+	return _paint
 
 
 ## Whose clothes: red picks the shirt, green the trousers, blue the cap, as people.gdshader and the movers do ("look").
@@ -138,13 +148,17 @@ static func clothes(place: int) -> Vector3:
 
 ## Where the boat is and what it does now (BoatRoutes' state; "slide" on a ramp or beach), every frame it is out. seconds: real ones, 0 while
 ## the game is paused. Gives back how far ahead of its place it is drawn (Rowing.surge).
-func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float) -> float:
+func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float, left := INF) -> float:
 	if state == "moored":
 		if rowing.aboard:
 			rowing.ashore()
 			_last = Vector2.INF
+			if net != null:
+				net.ashore()
 			_show()
 		return 0.0
+	if behind():                          # H2: it is drawn behind its place in the day: he rows from where he is
+		at = Vector2(boat.position.x, boat.position.z)
 	var went := 0.0
 	if _last != Vector2.INF:
 		var d := at - _last
@@ -154,6 +168,12 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float)
 	_last = at
 	if seconds <= 0.0 and rowing.aboard:
 		return rowing.surge()
+	if net != null:                                           # H2: he throws his net; the oars lie in the boat meanwhile
+		rowing.lay = net.throw.lay
+		if net.go(state, left, rowing.aboard and rowing.out <= 0.0, seconds):
+			_show()
+			return rowing.surge()
+		rowing.lay = net.throw.lay
 	rowing.go(state, went, at.distance_to(home), seconds)
 	_show()
 	return rowing.surge()
@@ -161,11 +181,12 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float)
 
 ## The man's mesh for the moment he is in, and how far on he is to the next.
 func _show() -> void:
-	if man.visible != rowing.aboard:
-		man.visible = rowing.aboard
+	var throws := net != null and net.throw.busy()            # H2: then he is drawn by NetShow, and the oars lie in the boat
+	if man.visible != (rowing.aboard and not throws) or child.visible != rowing.aboard:
+		man.visible = rowing.aboard and not throws
 		child.visible = rowing.aboard
-		laid.visible = not rowing.aboard
-	if not rowing.aboard:
+		laid.visible = not man.visible
+	if not man.visible:
 		return
 	var i := -1
 	var part := smoothstep(0.0, 1.0, rowing.out)
@@ -181,10 +202,27 @@ func _show() -> void:
 		man.set_instance_shader_parameter("onward", part)
 
 
+## H2: did it have to wait for its net, and is not where the day's clock has it?
+func behind() -> bool:
+	return net != null and net.behind()
+
+
+## H2: real seconds until the boat leaves its fishing place, as fast as the day runs now. day: where it is in its day; leaves: when it leaves.
+func time_left(day: float, leaves: float, seconds: float) -> float:
+	if seconds > 0.0:
+		if _day >= 0.0 and day > _day:
+			var r := (day - _day) / seconds
+			_runs = r if _runs <= 0.0 or r > _runs * 1.7 or r < _runs * 0.6 else lerpf(_runs, r, 0.1)
+		_day = day
+	return maxf(0.0, leaves - day) / _runs if _runs > 0.0 else INF
+
+
 ## The blades follow the water: the boat rides the middle of the swell under its hull, so 3.7 m out the water is higher or lower than that.
 ## The oar outside the rail goes up or down by the difference (shaders/oar.gdshaderinc); his hands and the oar in the boat stay as they are.
 ## sea: after it has lifted the boats. eye: where the camera is.
 func dip(sea: Sea, eye: Vector3) -> void:
+	if net != null:
+		net.ride(sea)
 	var O: Dictionary = Rowing.cfg.oars
 	var d := Vector2.ZERO
 	if man.visible and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):

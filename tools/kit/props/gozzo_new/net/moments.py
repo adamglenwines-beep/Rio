@@ -7,6 +7,8 @@ S=shop.S;G=np.array([[1,0,0],[0,0,1],[0,-1,0.]]);unit1=lambda v:v/(np.linalg.nor
 P=pickle.load(open(S+'poses.pkl','rb'));Z=np.load(S+'net.npz');D=np.load(S+'dressed.npz');NX=Z['X'].astype(float);NR,NS,NL=int(Z['NR']),int(Z['NS']),int(Z['NL']);N=NR*NS;rr=Z['rr'];X=D['X'].astype(float);T=D['T'];U=D['U'].astype(float)
 nf=len(NX);F0,F1=int(round(B0*FPS)),int(round(C0*FPS));HH=P['H']
 sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1))
+from scipy.ndimage import gaussian_filter1d as g1
+for a,b in((0,F0),(F0,F1),(F1,nf-1)): X[a:b+1]=g1(X[a:b+1],.7,axis=0,mode='nearest')          # the cloth's small shivers
 # ---- joins: into the sitting man of the rowing file, and round from the end of a throw to the beginning of the next
 sit=np.load(S+'sit.npy').astype(float)
 def join(A,at,goal,n,back):
@@ -34,12 +36,15 @@ names=pickle.load(open(S+'w/man_low.pkl','rb'));order=sorted(names['L'],key=lamb
 hv=np.where(NM=='hands')[0][::2];bv=np.arange(0,X.shape[1],9);vis=np.where(NX[:,:,2]>-1.0,1,0)
 key=np.concatenate([X[:,hv],X[:,bv]],1);nk=NX[:,::5];nv=(nk[:,:,2]>-.8)
 SEG=[(0,F0),(F0,F1),(F1,nf-1)]
-LIM=(.007,.025)                                                    # metres: how far he, and the net, may be from the full movement
+LIM=(.018,.034,.065)                                               # metres: how far his hands, the rest of him (but for a fiftieth of it) and the net may be from the full movement
+nh=len(hv);line=NX[:,N:N+75:2];lv=(line[:,:,2]>.1)&(line[:,:,0]<1.3)
 def err(f,ks):
-    w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max();b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f];fast=1+2.5*(REL-.1<f/FPS<LAND+1.5);return max(a/LIM[0],b.max()/LIM[1]/fast)
+    w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max(1);b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f]
+    return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.045)
+quick=lambda f:WOUND-.5<=f/FPS<=LAND+.9                              # the throw itself: every one of the 24 a second
 keep=[]
 for a,b in SEG:
-    ks=sorted(set(list(range(a,b,6))+[b]))
+    ks=sorted(set(list(range(a,b,8))+[b]+[f for f in range(a,b) if quick(f)]))
     while True:
         bad=[]
         for i in range(len(ks)-1):
@@ -76,7 +81,7 @@ for f in range(nf):
     if t>C0: q=hs
     if t<1.2 or t>END-.8: q=np.array([0,.3,.9])
     d=q-hd;lk.append([np.clip(np.degrees(np.arctan2(d[0],-d[1])),-20,78),np.clip(np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1]))),-30,30)])
-lk=np.array(lk);from scipy.ndimage import gaussian_filter1d as g1;lk=g1(lk,3.5,axis=0,mode='nearest')
+lk=np.array(lk);lk=g1(lk,3.5,axis=0,mode='nearest')
 # ---- fish: in the bottom of the bag while he hauls, then into the crate
 rg=np.random.default_rng(5);NFISH=14;fish=np.zeros((nf,NFISH*2,3));SHK=LIFT+4.25
 for k in range(NFISH):
@@ -108,6 +113,13 @@ for f in range(nf-1):
         if p[2]-z1<.08: continue
         T_=(v[2]+np.sqrt(max(0,v[2]**2+19.6*(p[2]-z1))))/9.8;drops.append([*p,*v,f/FPS,T_,1. if out else 0.])
 drops=np.array(drops);print('drops',len(drops))
+# ---- where the line, and then the net, comes out of the water at each pull
+pulls_=[]
+for t,_ in pulls()+[(LIFT+.75,0),(LIFT+1.75,0)]:
+    f=int(round((t+.35)*FPS));l=NX[f][N:N+80];k=next((k for k in range(79) if (l[k,2]<=0)!=(l[k+1,2]<=0) and l[k,0]>1.),None);q=Q[f][(np.abs(Q[f][...,2])<.12)&(Q[f][...,0]>1.)]
+    p=l[k] if k is not None and Q[f][0,:,2].mean()<0 else q.mean(0) if len(q) else None
+    if p is not None: pulls_.append([round(f/FPS,3),round(float(p[0]),3),round(float(-p[1]),3)])
+print('comes out of the water at',pulls_)
 # ---- how good is it: numbers over the whole movement
 def played(A,f):
     for a,b in((0,parts[1]),(parts[1],parts[2]-1),(parts[2],parts[3]-1)):
@@ -133,6 +145,6 @@ MX=X[KS]@G.T;head['man']=tex(MX);nn=np.array([snorm(X[f]) for f in KS])@G.T;W=20
 A=np.concatenate([np.concatenate([Q[KS].reshape(len(KS),N,3)@G.T,op[KS].reshape(len(KS),N,1)],2),np.concatenate([NX[KS][:,N:]@G.T,np.ones((len(KS),NL,1))],2),np.concatenate([fish[KS]@G.T,np.ones((len(KS),NFISH*2,1))],2)],1);head['net']=tex(A)
 key_=np.c_[T.reshape(-1),np.round(U.reshape(-1,2)*16384)].astype(np.int64);_,first,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[first];uv=U.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1]
 ref=int(round((B0+.1)*FPS));head['man_mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],c],'<f4'),v=add((X[ref]@G.T)[c],'<f4'),n=add((snorm(X[ref])@G.T)[c],'<f4'))
-head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,times3=dict(UP=UP,CAST=CAST,DOWN=DOWN,release=REL-B0,land=LAND-B0,haul=HAUL0-B0,lift=LIFT-B0,shake=SHK-B0),roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
-  splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
+head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,when=dict(up=B0,gathered=B0+3.9,release=REL,land=LAND,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END),roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
+  splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],wide=float(rad_.mean()),pulls=pulls_,drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
 h=json.dumps(head).encode();open(S+'net.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('net.bin %.1f MB: him %.1f, his normals %.1f, the net %.1f'%(size/1e6,head['man']['data'][1]/1e6,head['man_n']['data'][1]/1e6,head['net']['data'][1]/1e6))

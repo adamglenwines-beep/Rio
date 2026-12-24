@@ -48,7 +48,7 @@ def waist(anchor,f,row,lay=0.,r=.024,drop=(0,)):
     return np.array(ix),np.array(pt)
 class Hold:
     def __init__(s,t0,t1,anchor,row,lay=0.,near=None,soft=8): s.a=FR(t0);s.b=FR(t1);s.an=anchor;s.row=row;s.lay=lay;s.near=near;s.soft=soft
-REL_=REL;H=LIFT;b=B0;c0=C0;R1=int(round(.92/dr));R2=int(round(1.87/dr))
+REL_=REL;H=LIFT;b=B0;c0=C0;R1=9;R2=18
 HOLDS=[Hold(-9,b+5.4,'l',0,.0),Hold(-9,b+5.4,'l',R1,.012)]
 def holds(part):
     if part=='C': return [Hold(-99,c0+1.05,'l',0),Hold(-99,c0+1.05,'l',R1,.010),Hold(-99,c0+1.10,'r',R2)]
@@ -57,7 +57,7 @@ def holds(part):
             Hold(b+1.62,b+2.18,'r',None,near=(23,25)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
             Hold(b+2.74,b+3.22,'r',None,near=(13,16)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.77,REL+.03,'r',NR-2,near=None),
-            Hold(H+.42,99,'l',0),Hold(H+1.36,H+1.95,'r',R1,near=None),Hold(H+1.92,99,'l',R1,.010),Hold(H+2.48,99,'r',R2)]
+            Hold(H+.42,99,'l',0),Hold(H+1.36,H+1.95,'r',None,near=(4,R1)),Hold(H+1.92,99,'l',None,.010,near='prev'),Hold(H+2.48,99,'r',None,near=(11,R2))]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([-.36,-.40]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[-.60,-.62,-.02]
@@ -134,12 +134,12 @@ def line(part,g,X,st,f0):
             d=np.linalg.norm(X[N]-R);m=max(st['m'],min(d*1.05+.06,MR));
             if t>LAND+1.2: m=max(m,min(MR,st['m']+.05))
             st['m']=m;T1,ps=ropepin(T1,ps,m,R);
-            if t>b+9.0: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh)
+            if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.3)**2)
             return heappins(T1,ps,m+1.6,.03)
         far=0.
         for i,(tp,h) in enumerate(pulls()):
             nxt=pulls()[i+1][0] if i+1<NP else H+.42
-            if tp+.02<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.4+(t-tp)*5));far=max(far,MP[i])
+            if tp-.14<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.02+max(0,t-tp+.14)**2/.0256));far=max(far,MP[i])
         if t<pulls()[0][0]+.1: T1,ps=ropepin(T1,ps,MR,R);far=MR
         if t>H+1.95: T1,ps=ropepin(T1,ps,M0,R if t>H+2.6 else Lh+np.array([0,0,-.05]),min(.9,.05+(t-H-1.95)*.5)) if t>H+2.6 else (T1,ps);far=1.2
         return heappins(T1,ps,max(far,.4)+1.3,.02+.05*smooth01((t-H-1)/4))

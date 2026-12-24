@@ -13,10 +13,7 @@ uniform float far_cover = 0.5;         // how much of the light the open net sto
 uniform float line_half = 0.0065;
 uniform float lead_half = 0.013;
 uniform float least_px = 0.75;         // half as many dots wide a line is drawn at least
-varying float kind;
-varying float open_;
-varying float depth_;
-varying vec3 at_;
+// (the shaders that take this in have: varying float kind, open_, depth_; varying vec3 at_)
 
 float sea_at(vec3 p) {
 	return (water.x + water.y * p.x + water.z * p.z);
@@ -27,13 +24,13 @@ vec3 lifted(vec3 p) {                  // out over the water, the net goes by th
 	return p;
 }
 
-void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen, out vec3 pos, out vec3 nor) {
+void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen, out vec3 pos, out vec3 nor, out float kind_, out float open_here, out float deep, out vec3 at_here) {
 	int p = int(uv2.x + 0.5);
-	kind = floor(k * 4.0 + 0.5);
+	kind_ = floor(k * 4.0 + 0.5);
 	vec4 here = place(p);
-	open_ = here.a;
+	open_here = here.a;
 	vec3 c = lifted(here.xyz);
-	if (kind < 0.5) {
+	if (kind_ < 0.5) {
 		int ns = int(net_round);
 		int row = p / ns;
 		int j = p % ns;
@@ -45,7 +42,7 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		nor = length(n) > 1e-9 ? normalize(n) : vec3(0.0, 1.0, 0.0);
 		pos = (mv * vec4(c, 1.0)).xyz;
 		nor = normalize(mat3(mv) * nor);
-	} else if (kind < 2.5) {
+	} else if (kind_ < 2.5) {
 		vec3 q = lifted(place(int(uv2.y + 0.5)).xyz);
 		vec3 a = (mv * vec4(c, 1.0)).xyz;
 		vec3 b = (mv * vec4(q, 1.0)).xyz;
@@ -54,7 +51,7 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		vec3 side = cross(along, eye);
 		side = length(side) > 1e-7 ? normalize(side) : vec3(1.0, 0.0, 0.0);
 		float px = -a.z / (proj[1][1] * screen.y * 0.5);
-		float half_ = max(kind < 1.5 ? lead_half : line_half, px * least_px);
+		float half_ = max(kind_ < 1.5 ? lead_half : line_half, px * least_px);
 		pos = a + side * uv.x * half_ - eye * half_;
 		nor = normalize(-eye + side * uv.x * 0.8);
 	} else {
@@ -67,8 +64,8 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		pos = (mv * vec4(c, 1.0)).xyz;
 		nor = normalize(mat3(mv) * (m * normalize(own * vec3(1.0, 0.5, 0.1) + vec3(0.0, 0.0001, 0.0))));
 	}
-	at_ = c;
-	depth_ = c.x > 1.12 || c.y < -0.4 ? sea_at(c) - c.y : -1.0;
+	at_here = c;
+	deep = c.x > 1.12 || c.y < -0.4 ? sea_at(c) - c.y : -1.0;
 }
 
 // how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn

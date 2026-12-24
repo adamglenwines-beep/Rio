@@ -55,7 +55,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
    int j=near_[i];if(nb&&j>=0){const float*N=BN+3*j;float dd=(X[3*i]-B[3*j])*N[0]+(X[3*i+1]-B[3*j+1])*N[1]+(X[3*i+2]-B[3*j+2])*N[2];
     if(dd<bthick&&dd>-.07f){float pu=bthick-dd;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k]-(B1[3*j+k]-B0[3*j+k])/sub;md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}}
    float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}
-   if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.3f;(void)x0;}else if(X[3*i]>=1.4f)out[i]=1;}
+   if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.85f;(void)x0;}else if(X[3*i]>=1.4f)out[i]=1;}
   for(int i=0;i<3*n;i++)Vel[i]=(X[i]-P[i])/h;
  }
  free(g.head);free(g.next);free(s.head);free(s.next);free(B);free(P);free(near_);

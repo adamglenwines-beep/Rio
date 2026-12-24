@@ -3,6 +3,10 @@ render_mode blend_mix, cull_disabled, skip_vertex_transform, depth_draw_never, s
 // H2: the net seen through the water: the sea is drawn solid, so the part under it is drawn once more over it, bluer and fainter the more water lies
 // over it (as oar_under.gdshader does for a blade).
 #include "res://shaders/net_cord.gdshaderinc"
+varying float kind;
+varying float open_;
+varying float depth_;
+varying vec3 at_;
 uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
 uniform float through = 0.85;
 uniform float murk = 1.25;                    // how fast it fades with the metres of water over it
@@ -11,7 +15,15 @@ uniform float seen = 260.0;
 void vertex() {
 	vec3 pos;
 	vec3 nor;
-	shape(VERTEX, UV, UV2, COLOR.r, MODELVIEW_MATRIX, PROJECTION_MATRIX, VIEWPORT_SIZE, pos, nor);
+	float k;
+	float o;
+	float d;
+	vec3 q;
+	shape(VERTEX, UV, UV2, COLOR.r, MODELVIEW_MATRIX, PROJECTION_MATRIX, VIEWPORT_SIZE, pos, nor, k, o, d, q);
+	kind = k;
+	open_ = o;
+	depth_ = d;
+	at_ = q;
 	VERTEX = pos;
 	NORMAL = nor;
 	vec4 v = PROJECTION_MATRIX * vec4(pos, 1.0);

@@ -54,6 +54,12 @@
    "off": "--oldgozzo",
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
+  },
+  "net": {
+   "on": true,
+   "off": "--nonet",
+   "button": "Net throwing",
+   "tip": "H2: the man in a fishing gozzo stands up at the fishing place, throws his round net and hauls it in. Off: he sits with his oars laid in"
   }
  }
 }

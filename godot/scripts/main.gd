@@ -2759,7 +2759,7 @@ func _stone_switched(what: String) -> void:
 		field._moored_sig = ""
 		field.services_changed()
 		field.refresh()
-	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
+	if what in ["gozzo", "net"] and field:                     # H1, H2: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		field._boats_sig = ""

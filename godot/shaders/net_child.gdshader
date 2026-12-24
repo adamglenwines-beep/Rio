@@ -15,7 +15,7 @@ mat3 turning(vec2 a) {
 	float s = sin(a.x);
 	float d = cos(a.y);
 	float e = sin(a.y);
-	return mat3(vec3(c, 0.0, -s), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c)) * mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, d, e), vec3(0.0, -e, d));
+	return mat3(vec3(c, 0.0, -s), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c)) * mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, d, -e), vec3(0.0, e, d));
 }
 
 void vertex() {
