@@ -92,7 +92,8 @@ func _boats() -> Array:
 
 func _how(b: Node3D) -> String:
 	if b.has_meta("place"):
-		return str(f.moorings().spot(str(b.get_meta("place"))).get("how", "?"))
+		var key := str(b.get_meta("place"))
+		return str((_spots[key] if _spots.has(key) else f.moorings().spot(key)).get("how", "?"))
 	return "ramp" if b.has_meta("ramp") else "?"
 
 
@@ -171,7 +172,7 @@ func _pictures(out: String) -> void:
 		["buoy", _phase(12.5), 13.0, func(b): return _how(b) == "buoy", [["side", 60.0, -30.0, 9.0]]],
 		["beach", _phase(12.5), 13.0, func(b): return _how(b) in ["beach", "ramp"], [["side", 60.0, -30.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
 		["night", 0.93, 21.5, func(b): return b.has_meta("night") and bool(b.get_meta("sails")), [["side", 60.0, -24.0, 8.0], ["40m", 120.0, -35.0, 40.0]]]]
-	if not _boats().any(func(b): return b.has_meta("night")):   # nobody fishes for anchovies in this save: hand a day boat the lamp
+	if not _boats().any(func(b): return b.has_meta("night") and bool(b.get_meta("sails"))):   # nobody fishes for anchovies in this save: hand a day boat the lamp
 		_lamp = true
 	var ways := [GozzoNew.on()] if not QA.has("both") else [true, false]
 	for s in sets:
@@ -183,11 +184,13 @@ func _pictures(out: String) -> void:
 				var nb := _choose("row", day)
 				nb.set_meta("night", true)
 				f._rig_lampara(nb)
+			if _boats().is_empty():                                  # (the game drew its own again: none here)
+				_draw_fleet()
 			_clock(float(s[1]))
 			m._set_time(float(s[2]))
 			var b := _choose(s[0], s[3])
 			if b == null:
-				print("QA gozzo: no boat for ", s[0])
+				print("QA gozzo: no boat for ", s[0], " among ", _boats().map(func(q): return "%s %s %s" % [_how(q), str(q.has_meta("night")), str(q.get_meta("sails"))]))
 				continue
 			var yaw := rad_to_deg(b.transform.basis.get_euler().y)
 			for v in s[4]:
