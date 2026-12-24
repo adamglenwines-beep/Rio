@@ -672,8 +672,8 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
 - [ ] **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
   door lamp (`walllamp`, placed by `scripts/facade.gd`) only glows. Lamp lights are made once, at the start (`_lamp_lights` in
   `scripts/main.gd`), and only for lamps recorded with `Props.lamp_at`, which the door lamp is not. Lamps on houses built later
-  need theirs when they are built. Real lights cost speed: time it on his PC, and if it costs over about 5% of a frame, make it
-  cheaper (only lamps near the camera, or a painted pool of light).
+  need theirs when they are built. Real lights cost speed: time old against new as the run rules say (cloud times are not his),
+  and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
 ## The order, and what to do if time runs out
 A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
