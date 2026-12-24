@@ -1,0 +1,60 @@
+extends SceneTree
+## Makes kit/props/bigboats/<boat>.res (T1: the new tartana and leudo, hull with all that is fixed to it) from the files
+## tools/kit/props/big_boats/pack.py writes:
+##   godot --headless --path godot -s res://tools/bake_big_boats.gd -- --from=<folder> [--boat=tartana]
+## The resource's meta "hull": the mesh (one surface; UV2.x 0 = the hull's colour, 1 = the trim's; UV2.y 0 fixed, 1 turns with the rudder,
+## 2 the hatch's cover, 3 the nets, 4 the two poles); meta "skin": the planking, that keeps the sea out (Sea.hull_shape).
+## The mesh carries lighter versions of itself for far off, made by Godot's own reduction. The mast, the posts and the rail stay in them (checked).
+
+
+func _initialize() -> void:
+	var from := "/tmp/big_boats"
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--from="):
+			from = a.trim_prefix("--from=")
+		elif a.begins_with("--boat="):
+			only = a.trim_prefix("--boat=")
+	for boat in ["tartana", "leudo", "tartana_half"]:
+		if (only == "" or only == boat) and FileAccess.file_exists("%s/%s.bin" % [from, boat]):
+			_make(boat, "%s/%s.bin" % [from, boat])
+	quit()
+
+
+func _make(boat: String, path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var n := file.get_32()
+	var head: Dictionary = JSON.parse_string(file.get_buffer(n).get_string_from_utf8())
+	var bytes := func(at: Array) -> PackedByteArray:
+		file.seek(4 + n + int(at[0]))
+		return file.get_buffer(int(at[1]))
+	var A := []
+	A.resize(Mesh.ARRAY_MAX)
+	A[Mesh.ARRAY_VERTEX] = bytes.call(head.place).to_vector3_array()
+	A[Mesh.ARRAY_NORMAL] = bytes.call(head.normal).to_vector3_array()
+	A[Mesh.ARRAY_TEX_UV] = bytes.call(head.uv).to_vector2_array()
+	A[Mesh.ARRAY_TEX_UV2] = bytes.call(head.tag).to_vector2_array()
+	A[Mesh.ARRAY_INDEX] = bytes.call(head.index).to_int32_array()
+	var st := SurfaceTool.new()
+	st.create_from_arrays(A)
+	st.generate_tangents()
+	A = st.commit_to_arrays()
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, A)
+	im.generate_lods(25.0, 60.0, [])
+	var lods := {}
+	var says := []
+	for l in im.get_surface_lod_count(0):
+		lods[im.get_surface_lod_size(0, l)] = im.get_surface_lod_indices(0, l)
+		says.append("%d from %.3f" % [im.get_surface_lod_indices(0, l).size() / 3, im.get_surface_lod_size(0, l)])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], lods)
+	mesh.resource_name = boat
+	var skin: PackedVector3Array = bytes.call(head.skin).to_vector3_array()
+	mesh.set_meta("hull_skin", skin)
+	var res := Resource.new()
+	res.set_meta("hull", mesh)
+	res.set_meta("skin", skin)
+	DirAccess.make_dir_recursive_absolute("res://kit/props/bigboats")
+	print("%s: %d triangles, %d corners; lighter: %s; saved %d" % [boat, A[Mesh.ARRAY_INDEX].size() / 3, A[Mesh.ARRAY_VERTEX].size(), ", ".join(says),
+		ResourceSaver.save(res, "res://kit/props/bigboats/%s.res" % boat, ResourceSaver.FLAG_COMPRESS)])
