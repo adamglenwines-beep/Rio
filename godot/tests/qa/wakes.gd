@@ -4,6 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## speeds the game gives them, stop for a while, and go on; the camera goes with them. A picture is kept of every `every`th frame.
 ##   pl.sh ... godot --path godot --rendering-method forward_plus ... --fixed-fps 12 -- --play --qa=res://tests/qa/wakes.gd --out=/tmp/x
 ## --shots=close,behind,150m,shallow,stop  --hour=13 (or 19.6)  --kinds=tartana,leudo  --every=1  --nowakes
+## Speeds the game gives them (late save, 24 Dec): fishing tartana 1.55 m/s, tartana to an outpost up to 3.4, trading leudo up to 2.1. --v= any other.
 ## --speeds: no pictures: how fast the big boats of a late save go in a day (headless, --fixed-fps 10, --qasave=late).
 
 var m
@@ -51,10 +52,12 @@ func _harbour() -> void:
 		s.erase("site")
 	f.refresh()
 	for s in f.services:
-		if s.type == "dock":
+		if str(s.get("id", s.get("kind", ""))) == "dock":
 			land = s.at
 			land_dir = (s.get("dir", Vector2.RIGHT) as Vector2).normalized()
 			print("QA wakes: dock at %s, out to %s, reach %.1f" % [str(land), str(land_dir), f.dock_reach(s)])
+	if land == Vector2.ZERO:
+		print("QA wakes: no dock found; ", f.services[0] if not f.services.is_empty() else {})
 	var best := INF
 	for x in range(-240, 400, 12):
 		for z in range(-420, 200, 12):
@@ -78,8 +81,8 @@ func _course(shot: String, t: float, v: float) -> Array:
 	if shot == "shallow":                                      # along the shore past the dock's end
 		var s := Vector2(-land_dir.y, land_dir.x)
 		return [land + land_dir * float(QA.arg("off", "20")) + s * (d - 30.0), s]
-	var r := 24.0
-	var lead := 40.0
+	var r := 14.0
+	var lead := 14.0 + 4.0 * v
 	if d < lead:
 		return [sea + Vector2(-20, -30 + d), Vector2(0, 1)]
 	var a := minf((d - lead) / r, 2.4)
@@ -90,7 +93,7 @@ func _course(shot: String, t: float, v: float) -> Array:
 
 func _film(kind: String, shot: String) -> void:
 	var out := QA.arg("out", "/tmp/wakes")
-	var v := float(QA.arg("v", "3.5" if kind == "tartana" else "6"))
+	var v := float(QA.arg("v", "1.55" if kind == "tartana" else "2.1"))
 	var c := _course(shot, 0.0, v)
 	var b := PropKit.add(f, kind, Vector3(c[0].x, 0.0, c[0].y), rad_to_deg(atan2(c[1].x, c[1].y)), "Sailing", {})
 	f.float_boat.call(b)
@@ -118,12 +121,15 @@ func _film(kind: String, shot: String) -> void:
 				QA.look(m, at, 100.0, -80.0, long * 2.6)
 			_:
 				QA.look(m, at, 120.0, -40.0, float(shot.trim_suffix("m")))
-		m.get_viewport().disable_3d = i < 4 * fps - 2
+		m.get_viewport().disable_3d = i < 4 * fps or i % every != 0
 		await m.get_tree().process_frame
+		if DisplayServer.get_name() == "headless":            # (a quick try of the script: no pictures)
+			continue
 		if i >= 4 * fps and i % every == 0:
 			await RenderingServer.frame_post_draw
 			(m.get_viewport().get_texture().get_image() as Image).save_jpg("%s/%s-%s-%03d.jpg" % [out, kind, shot, int((i - 4 * fps) / every)], 0.9)
-	print("QA wakes: %s %s, %.1f m/s, %.0f s" % [kind, shot, v, (Time.get_ticks_msec() - t0) / 1000.0])
+	var w: Dictionary = m.get_node("Wakes").wakes.get(b.get_instance_id(), {}) if m.has_node("Wakes") else {}
+	print("QA wakes: %s %s, %.1f m/s, %.0f s; how strong %.2f, drawn %s" % [kind, shot, v, (Time.get_ticks_msec() - t0) / 1000.0, float(w.get("strong", -1)), str(w.get("mi") != null)])
 	m.valley_sea.floats = m.valley_sea.floats.filter(func(x): return x.node != b)
 	b.queue_free()
 	await m.get_tree().process_frame
