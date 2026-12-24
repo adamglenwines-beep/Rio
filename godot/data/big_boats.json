@@ -1,5 +1,4 @@
 {
-	"about": "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw].",
 	"tartana": {
 		"rig": {
 			"length": 13.052,
@@ -214,8 +213,8 @@
 					0.0
 				],
 				[
-					0.98,
-					0.4,
+					0.86,
+					0.412,
 					-1.0,
 					0.0
 				],
@@ -226,9 +225,9 @@
 					0.0
 				],
 				[
-					0.98,
-					0.407,
-					-1.65,
+					0.81,
+					0.425,
+					-1.66,
 					0.0
 				],
 				[
@@ -286,14 +285,14 @@
 		},
 		"sail": {
 			"dye": [
-				0.48,
-				0.245,
-				0.16
+				0.45,
+				0.265,
+				0.185
 			],
 			"faded": [
-				0.66,
-				0.43,
-				0.3
+				0.62,
+				0.44,
+				0.325
 			],
 			"drop": 1.5,
 			"bend": 0.32,
@@ -374,7 +373,9 @@
 			"tip": 3.5,
 			"lift": 1.21,
 			"roller": 0.08
-		}
+		},
+		"about_half_size": "T1: how large the half-built tartana is drawn on the stocks of a boatyard, so that it takes the room of the old frame (9.2 m).",
+		"half_size": 0.92
 	},
 	"leudo": {
 		"rig": {

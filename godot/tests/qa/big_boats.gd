@@ -11,6 +11,7 @@ var m
 var _boats := {}                       # name -> the node
 var _sea := Vector2.ZERO               # open water
 var _spots := {}
+var _land := Vector2.ZERO              # level ground for the boats hauled out and the one on the stocks
 
 
 func run(main) -> void:
@@ -69,6 +70,18 @@ func _harbour() -> void:
 			if ok:
 				best = d
 				_sea = p
+	best = INF                                                 # and the flattest ground near the dock
+	for x in range(-60, 61, 6):
+		for z in range(-60, 61, 6):
+			var p := dock + Vector2(x, z)
+			var hs := []
+			for k in 16:
+				for r: float in [5.0, 11.0, 17.0]:
+					var q := p + Vector2.from_angle(TAU * k / 16.0) * r
+					hs.append(PlotField.height(q.x, q.y))
+			if hs.min() > 0.8 and hs.max() - hs.min() + p.distance_to(dock) * 0.01 < best and p.distance_to(Vector2(66, -66)) > 24.0:
+				best = hs.max() - hs.min() + p.distance_to(dock) * 0.01
+				_land = p
 	var hm = f.moorings()
 	hm.refresh()
 	hm._solids = hm._solid_things()
@@ -110,13 +123,19 @@ func _draw(new: bool) -> void:
 	await m.get_tree().process_frame
 	_put("tartana-sea", "tartana", _sea + Vector2(-26, 0), 40.0, "Sailing")
 	_put("leudo-sea", "leudo", _sea + Vector2(26, 0), 40.0, "Sailing")
-	_put("family-gozzo", "gozzo", _sea + Vector2(-13, 52), 90.0, "Afloat")
-	_put("family-tartana", "tartana", _sea + Vector2(-1.5, 60), 90.0, "Afloat")
+	_put("family-gozzo", "gozzo", _sea + Vector2(-1, 47), 90.0, "Afloat")
+	_put("family-tartana", "tartana", _sea + Vector2(0, 57), 90.0, "Afloat")
 	_put("family", "leudo", _sea + Vector2(0, 70), 90.0, "Afloat")
 	for id in ["tartana", "leudo"]:
 		var sp: Dictionary = _spots.get("qa:" + id, {})
 		if not sp.is_empty():
 			_put(id + "-berth", id, sp.at, rad_to_deg(float(sp.yaw)), "Afloat", {}, sp)
+	for e in [["beach", "leudo", 5.5, "Beached"], ["beach-tartana", "tartana", -3.0, "Beached"], ["beach-stocks", "boat_frame", -11.0, "Tartana"]]:
+		var q := _land + Vector2(e[2], 0)
+		var y := -INF
+		for k in 9:
+			y = maxf(y, PlotField.height(q.x, q.y + k * 1.4 - 5.6))
+		_boats[e[0]] = PropKit.add(f, e[1], Vector3(q.x, y, q.y), 90.0 if e[0] == "beach-stocks" else 0.0, e[3])
 	_put("tartana-load", "tartana", _sea + Vector2(-26, -45), 200.0, "Afloat", {"fish": 20})
 	_put("leudo-load", "leudo", _sea + Vector2(26, -45), 200.0, "Afloat", {"wine": 18, "stone": 12, "grain": 10})
 
@@ -128,7 +147,7 @@ func _pictures(out: String) -> void:
 		for i in 4:
 			await m.get_tree().process_frame
 		for name in _boats:
-			if name.begins_with("family-"):
+			if name.begins_with("family-") or name.begins_with("beach-"):
 				continue
 			var b: Node3D = _boats[name]
 			var long := 13.0 if name.begins_with("tartana") else 19.0
@@ -140,11 +159,13 @@ func _pictures(out: String) -> void:
 				views = [["close", 215.0, -32.0, long * 0.9, 0.08]]
 			if name == "family":
 				views = [["close", 90.0, -26.0, 34.0, 0.12], ["40m", 118.0, -36.0, 44.0, 0.1], ["150m", 120.0, -40.0, 150.0, 0.1]]
+			if name == "beach":
+				views = [["close", 35.0, -24.0, 34.0, 0.14], ["40m", 150.0, -34.0, 44.0, 0.1]]
 			for v in views:
 				var n := "%s-%s" % [name, v[0]]
 				if QA.arg("only") != "" and not n in QA.arg("only").split(",") and not name in QA.arg("only").split(","):
 					continue
-				var at := Vector3(b.position.x, long * float(v[4]), b.position.z) + (Vector3(-5, 0, -9) if name == "family" else Vector3.ZERO)
+				var at := Vector3(b.position.x, b.position.y + long * float(v[4]), b.position.z) + (Vector3(-1, 0, -11) if name == "family" else (Vector3(-8, 0, 0) if name == "beach" else Vector3.ZERO))
 				QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]), 45.0)
 				var t0 := Time.get_ticks_msec()
 				await QA.snap(m, "%s/%s%s.png" % [out, n, "" if new else "-old"], 4)
