@@ -397,6 +397,32 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
   - *Done when* every point above passes, there is a clip `docs/progress/plots-checks-cliffs/H2-net.mp4` with rows of pictures beside it, and
     the late save with its boats out fishing is within the speed rule above, old and new taking turns.
 
+## Part S: the old switches go (added 24 Dec, during the run)
+Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
+
+- [ ] **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+  plan's)
+  - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
+    v1.355, so 126 are left.
+  - **When:** the last job before Z1. Not while F3 is moving code: the two touch the same files. If F3 stops part done, S1 goes on with the
+    code as it then is. Group H only after D2.
+  - **How:** follow "For the session that takes them out" at the end of the report: where to look, and what to change with each group. The new
+    way stays exactly as it is now. Only the switch, the old way behind it, its button, start flag, data line and help text go.
+  - **The report was read at v1.346.** Look at each switch again before it goes. If something added since needs it, leave it in and say why in
+    the handoff.
+  - **One group, one version**, each committed alone, so that each can be rolled back and the job can be paused after any group. Order (Claude's
+    pick, least risk first): K, J, I, E, B, D, G, C, F, A, H.
+  - **After each group:** the full rule tests; the scripted game with the same coin, goods, families and levels as before to the last number;
+    the A5 picture check, with **the same pictures as before the group**; Test tools opens and every button left in it works; and a search finds
+    none of the names that went, except in old notes. Where a test compares old with new, keep the half that tests the new way.
+  - If a group does not give the same game after two tries, put it back and go on to the next one.
+  - Adam's yes to group C also answers three older questions, as the report says: the new shape of the piazza, lanes that meet a piazza at its
+    corners, and no lanes over cliffs all stay for good.
+  - Time a whole-town redraw and a frame before the first group and after the last, old and new taking turns. The report expects no difference
+    he would notice.
+  - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
+  - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -414,9 +440,9 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes last before Z1, and never while F3 is moving code. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -436,4 +462,4 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, Z1
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crew in H1 and H2 is the exception), boat sizes, the parked
-review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches.
+review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
