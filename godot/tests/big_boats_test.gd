@@ -106,6 +106,12 @@ func _boats() -> void:
 		ok(absf(float(hole.reach) * 2.0 - float(R.hull_length)) < 1.2, "%s: the hole is as long as the hull (%.1f m)" % [id, float(hole.reach) * 2.0])
 		var beached := PropKit.add(holder, id, Vector3.ZERO, 0.0, "Beached")
 		ok(beached.get_node_or_null("Rollers") != null and (beached.get_node("Boat") as Node3D).position.y > 0.5, "%s: on the beach it lies on its rollers" % id)
+		var logs: Array = (beached.get_node("Rollers") as MeshInstance3D).mesh.surface_get_arrays(0)
+		var inside := 0                                      # faces that would be seen from within only, black and flat
+		for i in range(0, logs[Mesh.ARRAY_VERTEX].size(), 3):
+			var q: PackedVector3Array = logs[Mesh.ARRAY_VERTEX].slice(i, i + 3)
+			inside += int((q[2] - q[0]).cross(q[1] - q[0]).dot(logs[Mesh.ARRAY_NORMAL][i]) <= 0.0)
+		ok(inside == 0 and logs[Mesh.ARRAY_INDEX] == null, "%s: rollers and props have their outside out (%d faces wrong)" % [id, inside])
 		BigBoats.lie(beached, func(x: float, z: float) -> float: return 5.0 + x * 0.05 + z * 0.12)
 		var fore := beached.transform * Vector3(0, 0, 3)
 		var aft := beached.transform * Vector3(0, 0, -3)
