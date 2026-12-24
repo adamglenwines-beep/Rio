@@ -8,7 +8,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/harbour_sites.gd
 ## Prints what failed, then "Begun with too little: N checks, M failed" (about a minute). --sitesay: each day, and every word it reads.
-## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6; --dry: only to see that it runs)
+## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6; --nocard; --dry: only to see that it runs)
 ## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>, with and without --sites
 
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
@@ -580,8 +580,8 @@ func _pictures() -> void:
 				on = (s.at as Vector2).lerp(Vector2(99, 19), 0.3)
 			await _click(on)
 			await _frames(2)
-			f.picker.position = Vector2(14, 60)
-			f.picker.size = Vector2.ZERO
+			if QA.has("nocard"):
+				f.picker.modulate.a = 0.0
 			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out"), kind, str(share)], frames)
 			print("Picture: %s %s: %s" % [kind, share, _card().replace("\n", " / ").left(300)])
 			var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
