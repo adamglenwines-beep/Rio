@@ -110,7 +110,7 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 
 ## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
 func refresh() -> bool:
-	if not HarbourMaster.on() or PlotField.land != "island":
+	if PlotField.land != "island":
 		return false
 	var list := boats()
 	var g := _ground()

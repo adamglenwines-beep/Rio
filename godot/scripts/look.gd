@@ -8,8 +8,6 @@ static var a1_on := false
 static var g1_on := false
 static var b1_on := false
 static var shade := 0
-static var w1_on := false
-static var w2_on := false
 static var edges_on := false
 
 
@@ -46,16 +44,6 @@ static func ready() -> void:
 		edges_on = true
 	if "--noedges" in ua:
 		edges_on = false
-	w1_on = bool(cfg.get("w1", {}).get("on", false))
-	w2_on = bool(cfg.get("w2", {}).get("on", false))
-	if "--stonebumps" in ua:
-		w1_on = true
-	if "--nostonebumps" in ua:
-		w1_on = false
-	if "--stonemix" in ua:
-		w2_on = true
-	if "--nostonemix" in ua:
-		w2_on = false
 
 
 ## G1: the ground's colours on a field material (and anything copied from it).
@@ -124,7 +112,6 @@ static func level1_site(node: Node, origin: String, seed: int, base_y: float, to
 	wm.set_shader_parameter("top_y", top_y + 50.0)              # no roof over it yet, so no shade under one
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	wm.set_shader_parameter("bare", 1.0)
 	level1_wall(wm, {"seed": seed, "bare_tint": level1_tint(origin, Origins.tint(origin, 1.0) * float(Lime.cfg.bare_shade))})
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
@@ -211,7 +198,6 @@ static func level1_base(km: Dictionary, origin: String, which: int) -> Dictionar
 	wm.shader = load("res://shaders/plaster.gdshader")
 	for k in [["detail_tex", "plaster_detail.jpg"], ["noise_tex", "noise.png"]]:
 		wm.set_shader_parameter(k[0], load("res://textures/" + k[1]))
-	wm.set_shader_parameter("bare", 1.0)
 	level1_wall(wm, {"seed": 0, "bare_tint": t})
 	wm.set_shader_parameter("bare_tint", t)
 	wm.set_shader_parameter("built_inst", 1.0)

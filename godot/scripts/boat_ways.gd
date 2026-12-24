@@ -22,7 +22,7 @@ func _init(field: PlotField) -> void:
 
 
 static func on() -> bool:
-	return SeaTraffic.on() and HarbourMaster.on() and PlotField.land == "island" and not PlotField.flag("--oldways")
+	return SeaTraffic.on() and PlotField.land == "island" and not PlotField.flag("--oldways")
 
 
 ## The course a boat keeps to on this leg, from its home to the other end (the boat comes home along it the other way round).

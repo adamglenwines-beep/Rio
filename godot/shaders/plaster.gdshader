@@ -25,20 +25,14 @@ uniform vec3 ground_tint : source_color = vec3(0.9, 0.86, 0.78);
 uniform float ground_h = 0.0;        // > 0: ground floor uses ground_tint up to this height
 uniform float base_y = 0.0;
 uniform float top_y = 9.0;
-uniform float bare = 0.0;            // M4: 1 = no plaster at all: brick_tex (a stone wall then) covers the wall
 uniform vec3 bare_tint : source_color = vec3(1.0);
 uniform float wear = 0.35;           // 0 fresh .. 1 very worn
 uniform sampler2D detail_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D brick_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
-uniform sampler2D stone_nrm : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;   // W1: bumps for bare stone
-uniform float stone_test = 0.0;      // W1: 1 = bare stone gets bumps, rough spots, a damp foot and streaks, and a size and colour of its own
-uniform sampler2D stone_b : source_color, repeat_enable, filter_linear_mipmap_anisotropic;   // W2: other stones
-uniform sampler2D stone_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform float stone_types = 0.0;     // W2: 1 = each bare stone house takes one of three stones, in its own island's colour
-uniform vec3 stone_share = vec3(0.5, 0.3, 0.2);   // W2: how often each of the three is taken
+uniform sampler2D stone_nrm : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;   // bumps of a bare stone wall
 
-// H1 (stone and quay run): the Level 1 stone house: brick_tex is then a built wall with its joints in the alpha (0 in the
+// H1 (stone and quay run): the Level 1 stone house, no plaster at all. brick_tex is then a built wall with its joints in the alpha (0 in the
 // mortar, else the stone's own number), stone_nrm its own bumps. Numbers in data/level1_look.json.
 uniform float built = 0.0;
 uniform float built_r = 0.5;            // one number per house
@@ -132,25 +126,11 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum, float re
 	return col;
 }
 
-vec3 stone_pick(vec2 suv, float r) {
-	vec3 a = texture(brick_tex, suv).rgb;
-	if (stone_types < 0.5) return a;
-	// keep the island's own stone colour: each picture is brought to the first one's average brightness
-	float ma = dot(textureLod(brick_tex, vec2(0.5), 20.0).rgb, vec3(0.333));
-	if (r < stone_share.x) return a;
-	if (r < stone_share.x + stone_share.y) {
-		vec3 b = texture(stone_b, suv * 0.8).rgb;
-		return b * ma / max(dot(textureLod(stone_b, vec2(0.5), 20.0).rgb, vec3(0.333)), 0.05);
-	}
-	vec3 c = texture(stone_c, suv * 0.6).rgb;
-	return c * ma / max(dot(textureLod(stone_c, vec2(0.5), 20.0).rgb, vec3(0.333)), 0.05);
-}
-
 void fragment() {
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
-	if (built > 0.5 && bare > 0.5) {
+	if (built > 0.5) {
 		h = wpos.y - v_house.y;
 		// along the wall whichever way it faces (the old uv squeezes the stones on slanting walls)
 		vec2 way = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5, 0.0));
@@ -221,9 +201,6 @@ void fragment() {
 	vec3 nz2 = texture(noise_tex, uv * 0.17 + vec2(0.37, 0.11)).rgb;
 	float lum = dot(texture(detail_tex, uv * 0.22).rgb, vec3(0.333));
 
-	// damp and dirt at the foot of the wall, ragged edge
-	float foot = smoothstep(1.5, 0.0, h + (nz2.r - 0.5) * 1.3);
-
 	// plaster fallen away: brick shows, mostly low down and where worn
 	float low_bias = smoothstep(4.5, 0.3, h) * 0.16;
 	float m = nz.g * 0.55 + nz2.b * 0.45 + low_bias + (wear - 0.5) * 0.22;
@@ -243,14 +220,14 @@ void fragment() {
 	m -= st_on * (near_open * stain_b.z + is_blank * (1.0 - stain_b.x) * 0.10);
 	float rect_k = mix(1.0, (1.0 - is_front) * mix(1.0, stain_b.x, is_blank), wall_stains);
 	float rain_k = mix(1.0, mix(1.0, stain_b.x, is_blank), wall_stains);
-	float patch_mask = max(smoothstep(0.685, 0.70, m), bare);
+	float patch_mask = smoothstep(0.685, 0.70, m);
 	float rim = smoothstep(0.655, 0.685, m) * (1.0 - patch_mask);
 	vec4 brk = vec4(0.0);
 	float m_dx = dFdx(m);
 	float m_dy = dFdy(m);
 	vec2 uv_dx = dFdx(uv);
 	vec2 uv_dy = dFdy(uv);
-	if (wall_broken > 0.5 && bare < 0.5 && an.y < 0.5) {      // L2: a broken edge with some depth, paler plaster round it
+	if (wall_broken > 0.5 && an.y < 0.5) {      // L2: a broken edge with some depth, paler plaster round it
 		patch_mask = 0.0;
 		rim = 0.0;
 		if (m > 0.55) {
@@ -259,9 +236,7 @@ void fragment() {
 		}
 	}
 	vec2 buv = vec2(uv.x, uv.y) * 0.55;
-	float house_r = fract(sin(top_y * 12.9898 + base_y * 78.233 + tint.r * 37.7) * 43758.5);   // W1/W2: one number per house
-	buv *= mix(1.0, mix(0.82, 1.22, house_r), bare * stone_test);
-	vec3 brick = mix(texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04, stone_pick(buv * 0.7, house_r) * bare_tint * mix(1.0, mix(0.9, 1.08, house_r), stone_test), bare);
+	vec3 brick = texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04;
 	if (wall_broken > 0.5) {                                  // brick deep in, sandy undercoat still on it round the edge
 		brick = mix(mix(brick, vec3(0.50, 0.40, 0.30), 0.30), vec3(0.62, 0.52, 0.39) * (0.8 + 0.4 * nz2.r), brk.y * 0.85);
 	}
@@ -321,14 +296,6 @@ void fragment() {
 		float flake = smoothstep(th, th + 0.012, fn) * smoothstep(0.08, 0.30, zone * wk);
 		col = mix(col, mix(col, vec3(0.88, 0.84, 0.76), 0.45) * 1.02, flake * stain_a.w * st_on * keep);
 	}
-	if (stone_test > 0.5 && bare > 0.5 && an.y < 0.5) {     // W1: bare stone gets a damp foot, streaks from the sills, bumps
-		col = mix(col, col * vec3(0.66, 0.64, 0.60), foot * (0.45 + wear * 0.35));
-		float sst = texture(noise_tex, vec2(uv.x * 0.55, uv.y * 0.022 + 0.4)).r;
-		float sk = smoothstep(0.45, 0.62, sst) * smoothstep(top_y - base_y, 0.5, h) * 0.25;
-		col = mix(col, col * vec3(0.74, 0.72, 0.68), sk * (0.4 + wear * 0.6));
-		NORMAL_MAP = texture(stone_nrm, buv * 0.7).rgb;
-		NORMAL_MAP_DEPTH = 1.2;
-	}
 	if (an.y < 0.5) {               // E1: last, once, over plaster, brick, stone and stains alike
 		float below = roof_d >= 0.0 ? roof_d : top_y - wpos.y;
 		float ln = 1.0 - smoothstep(roof_shade_k.x * 0.35, roof_shade_k.x, below);
@@ -337,7 +304,7 @@ void fragment() {
 		col = mix(col, col * roof_shade_col, k);
 	}
 	ALBEDO = col * COLOR.rgb;
-	ROUGHNESS = mix(0.95, mix(0.72, 1.0, nz2.g), bare * stone_test);
+	ROUGHNESS = 0.95;
 	SPECULAR = 0.15;
 	}
 }
