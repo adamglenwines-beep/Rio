@@ -80,7 +80,7 @@ func _town() -> void:
 
 ## Straight down on a place, so near that every click below is clear of the panels.
 func _look(q: Vector2, dist := 60.0) -> void:
-	await m._in_look(q, dist, maxf(0.0, -PlotField.height(q.x, q.y)))
+	await m.play("play_test")._in_look(q, dist, maxf(0.0, -PlotField.height(q.x, q.y)))
 
 
 ## Where a spot is on the screen (on the water, not on the ground under it).
@@ -89,7 +89,7 @@ func _at(q: Vector2) -> Vector2:
 
 
 func _click(q: Vector2) -> void:
-	await m._in_click(_at(q))
+	await m.play("play_test")._in_click(_at(q))
 
 
 func _quays() -> Array:
@@ -112,7 +112,7 @@ func _stands() -> String:
 
 
 func _build(kind: String) -> void:
-	var why: String = await m._in_build(kind)
+	var why: String = await m.play("play_test")._in_build(kind)
 	check(why == "", "Build, then the card of a %s: %s" % [kind, why])
 
 
@@ -125,19 +125,19 @@ func _draw_curve() -> void:
 		await _click(q)
 	check(Q.pts.size() == 3 and str(Q.plan.get("why", "?")) == "", "three clicks along the water")
 	check(Q.plan.get("pts", []).size() > 6 and (Q.plan.get("turns", [0]) as Array).is_empty(), "they make one smooth curve")
-	await m._in_key(KEY_V)
+	await m.play("play_test")._in_key(KEY_V)
 	check(Q.curved == false, "the key V makes the next stretch straight")
-	check(await m._in_press("Quay_curved") and Q.curved == true, "the button Curved is on the screen and answers")
-	check(await m._in_press("Quay_straight") and Q.curved == false, "so is the button Straight")
+	check(await m.play("play_test")._in_press("Quay_curved") and Q.curved == true, "the button Curved is on the screen and answers")
+	check(await m.play("play_test")._in_press("Quay_straight") and Q.curved == false, "so is the button Straight")
 	await _click(CURVE[3])
 	check(Q.pts.size() == 4 and Q.bent == [true, true, false], "a straight stretch after two curved ones")
-	await m._in_key(KEY_BACKSPACE)
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	check(Q.pts.size() == 3 and Q.bent == [true, true], "Backspace takes it back")
-	await m._in_key(KEY_V)
+	await m.play("play_test")._in_key(KEY_V)
 	await _click(CURVE[3])
 	var want: Dictionary = Q.plan
 	var coin := int(Towns.book(0).purse)
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(6)
 	check(_quays().size() == 1, "Enter builds it")
 	if _quays().is_empty():
@@ -160,13 +160,13 @@ func _build_on_it() -> void:
 	await _frames(6)
 	var sea: Vector2 = f.quays().seaward(f.services.filter(func(s): return str(s.kind) == "dockhouse")[0].at) if _count("dockhouse") == 1 else Vector2.ZERO
 	check(sea != Vector2.ZERO, "the dockhouse touches the edge")
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## By the panel of each thing, as a player does.
 func _take_away() -> void:
 	await _look(Vector2(103, 18))
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	await _away(Vector2(103.5, 12))
 	check(_quays().size() == 1 and _count("pier") == 1, "a quay with a pier on it stays, and so does the pier")
 	await _away(Vector2(113, 18.7))
@@ -181,9 +181,9 @@ func _away(q: Vector2) -> void:
 	await _click(q)
 	await _frames(4)
 	for b in _buttons("Take it away").slice(0, 1):
-		await m._in_click(b.get_global_rect().get_center())
+		await m.play("play_test")._in_click(b.get_global_rect().get_center())
 	await _frames(6)
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 func _draw_out() -> void:
@@ -194,13 +194,13 @@ func _draw_out() -> void:
 	check(Q.pts.is_empty(), "a quay cannot begin far out at sea")
 	await _click(OUT[0])
 	if Q.curved:
-		await m._in_press("Quay_straight")
+		await m.play("play_test")._in_press("Quay_straight")
 	await _click(Vector2(119, -36))
 	check(str(Q.plan.get("why", "")) != "", "an edge far out over the water is refused")
-	await m._in_key(KEY_BACKSPACE)
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	for q in OUT.slice(1):
 		await _click(q)
-	await m._in_click(_at(OUT[3]), MOUSE_BUTTON_RIGHT)
+	await m.play("play_test")._in_click(_at(OUT[3]), MOUSE_BUTTON_RIGHT)
 	await _frames(6)
 	check(_quays().size() == 1, "a right-click builds a quay out over the water")
 	if _quays().is_empty():
@@ -213,12 +213,12 @@ func _draw_out() -> void:
 	var D: Array = Q.doors(s)
 	check(D.size() == 1 and float(D[0][2].steps_from) < float(D[0][2].on), "by a flight of steps that begins on the paving, for the land behind stands higher")
 	await _on_foot(Vector2(94.9, -36), Vector2(108, -30))
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	await _click(Vector2(107.5, -30))
 	await _frames(4)
 	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
 	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## People walk from a spot on a lane to one on a quay: by a short way, up and down its steps, never dropping or jumping.
@@ -253,7 +253,7 @@ func _no_way_on() -> void:
 	await _build("quay")
 	for q in CURVE:
 		await _click(q)
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(6)
 	var s: Dictionary = _quays()[0]
 	check(not Q.joined(s) and str(f.note).contains(str(Quay.cfg.words.no_way)), "a quay that no lane touches says so")
@@ -270,7 +270,7 @@ func _no_way_on() -> void:
 	for q in [Vector2(102.4, 3.1), Vector2(102, -10)]:             # on along the shore, from close by its end
 		await _click(q)
 	check(Q.pts.size() == 2 and Q.pts[0] == s.pts[0], "a click close by the end of a quay goes on from that very end")
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(6)
 	check(_quays().size() == 2, "a second quay beside the first")
 	if _quays().size() == 2:

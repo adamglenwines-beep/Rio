@@ -121,25 +121,25 @@ func _at(q: Vector2) -> Vector2:
 # ---------------------------------------------------------------- what a player does
 
 func _click(q: Vector2) -> void:
-	await m._in_click(_at(q))
+	await m.play("play_test")._in_click(_at(q))
 
 
 ## The ways of leaving a tool: [words, what is done].
 func _ways(kind: String) -> Array:
 	var other := "pier" if kind != "pier" else "breakwall"
 	return [
-		["another card of the Build menu", func(): await m._in_build(other)],
-		["the same card again", func(): await m._in_build(kind)],
-		["the Roads button", func(): await m._wl_tool("draw")],
-		["the letter H", func(): await m._in_key(KEY_H)],
+		["another card of the Build menu", func(): await m.play("play_test")._in_build(other)],
+		["the same card again", func(): await m.play("play_test")._in_build(kind)],
+		["the Roads button", func(): await m.play("play_test")._wl_tool("draw")],
+		["the letter H", func(): await m.play("play_test")._in_key(KEY_H)],
 		["Esc twice", func(): await _esc_twice()],
-		["the Build button", func(): await m._in_click((f.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())],
+		["the Build button", func(): await m.play("play_test")._in_click((f.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())],
 	]
 
 
 func _esc_twice() -> void:
-	await m._in_key(KEY_ESCAPE)
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## How much of the drawing on the ground (outlines, dots, tints) lies within `r` metres of a spot.
@@ -182,7 +182,7 @@ func _breakwall() -> void:
 	for w in _ways("breakwall"):
 		f.set("wall_pts", [])
 		f.set("wall_tint", [])
-		var why: String = await m._in_build("breakwall")
+		var why: String = await m.play("play_test")._in_build("breakwall")
 		if why != "":
 			ok(false, "Breakwall card: " + why)
 			return
@@ -194,7 +194,7 @@ func _breakwall() -> void:
 		await (w[1] as Callable).call()
 		var left: int = f.wall_pts.size()
 		var tint_left: int = f.wall_tint.size()
-		await m._in_build("breakwall")
+		await m.play("play_test")._in_build("breakwall")
 		var marks := _drawn_near(mid)
 		await _click(s1)
 		var next: int = f.wall_pts.size()
@@ -203,20 +203,20 @@ func _breakwall() -> void:
 	await _esc_twice()
 	f.set("wall_pts", [])
 	f.set("wall_tint", [])
-	await m._in_build("breakwall")
+	await m.play("play_test")._in_build("breakwall")
 	await _click(s0)
 	await _click(c1)
 	var two: int = f.wall_tint.size()
 	await _click(c2)
 	var three: int = f.wall_tint.size()
-	await m._in_key(KEY_BACKSPACE)
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	ok(f.wall_pts.size() == 2 and f.wall_tint.size() == two, "breakwall, Backspace: %d tinted squares with one run, %d with two, %d after the second is taken back" % [two, three, f.wall_tint.size()])
 	await _esc_twice()
 	ok(f.tool == "select" and f.wall_pts.is_empty(), "and Esc twice puts the tool away")
-	await m._in_build("breakwall")
+	await m.play("play_test")._in_build("breakwall")
 	for q in [s0, c1, c2]:
 		await _click(q)
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	_built("breakwall")
 
 
@@ -224,7 +224,7 @@ func _pier() -> void:
 	await _look(s0 + sea * 10.0)
 	for w in _ways("pier"):
 		f.set("pier_pts", [])
-		var why: String = await m._in_build("pier")
+		var why: String = await m.play("play_test")._in_build("pier")
 		if why != "":
 			ok(false, "Pier card: " + why)
 			return
@@ -234,14 +234,14 @@ func _pier() -> void:
 		var left: int = f.pier_pts.size()
 		var n0 := _count("pier")
 		var wood0 := int(Towns.book(0).stock.get("wood", 0))
-		await m._in_build("pier")
+		await m.play("play_test")._in_build("pier")
 		await _click(s0 + sea * 12.0)
 		var built := _count("pier") - n0
 		ok(drawn == 1 and left == 0 and built == 0, "pier, left by %s: %d point drawn, %d after it; back at the tool one click out at sea builds %d pier(s) for %d wood" % [w[0], drawn, left, built, wood0 - int(Towns.book(0).stock.get("wood", 0))])
 		if built > 0:                                            # the same again with a clean shore
 			_clear("pier")
 	await _esc_twice()
-	await m._in_build("pier")
+	await m.play("play_test")._in_build("pier")
 	await _click(s0)
 	await _click(s0 + sea * 12.0)
 	_built("pier")
@@ -252,7 +252,7 @@ func _quay() -> void:
 	var ways := _ways("quay")
 	var next := s0 + sea * 1.0 + side * 12.0
 	for w in [ways[0], ways[2]]:
-		var why: String = await m._in_build("quay")
+		var why: String = await m.play("play_test")._in_build("quay")
 		if why != "":
 			ok(false, "Quay card: " + why)
 			return
@@ -262,7 +262,7 @@ func _quay() -> void:
 		var said: String = f.note
 		await (w[1] as Callable).call()
 		var left: int = f.quays().pts.size()
-		await m._in_build("quay")
+		await m.play("play_test")._in_build("quay")
 		ok(drawn == 2 and left == 0 and f.quays().pts.is_empty(), "quay, left by %s: %d corners drawn, %d after it (%s)" % [w[0], drawn, left, said.left(60)])
 	await _esc_twice()
 
@@ -290,7 +290,7 @@ func _piazzetta() -> void:
 	var ways := _ways("piazzetta")
 	for w in [ways[0], ways[2], ways[3]]:
 		f.set("pz_pts", [])
-		var why: String = await m._in_build("piazzetta")
+		var why: String = await m.play("play_test")._in_build("piazzetta")
 		if why != "":
 			ok(false, "Piazzetta card: " + why)
 			return
@@ -300,14 +300,14 @@ func _piazzetta() -> void:
 		await (w[1] as Callable).call()
 		var left: int = f.pz_pts.size()
 		var n0 := _count("piazzetta")
-		await m._in_build("piazzetta")
+		await m.play("play_test")._in_build("piazzetta")
 		await _click(q[2])
 		var built := _count("piazzetta") - n0
 		ok(drawn == 2 and left == 0 and built == 0 and f.pz_pts.size() == 1, "piazzetta, left by %s: %d corners drawn, %d after it; back at the tool one click builds %d, and %d corner is drawn" % [w[0], drawn, left, built, f.pz_pts.size()])
 		if built > 0:
 			_clear("piazzetta")
 	await _esc_twice()
-	await m._in_build("piazzetta")
+	await m.play("play_test")._in_build("piazzetta")
 	for p in q:
 		await _click(p)
 	_built("piazzetta")
@@ -318,13 +318,13 @@ func _lane() -> void:
 	await _look(a, 80.0)
 	var ways := _ways("draw")
 	for w in [ways[0], ways[3]]:
-		await m._wl_tool("draw")
+		await m.play("play_test")._wl_tool("draw")
 		await _click(a)
 		await _click(a + Vector2(-10, 4))
 		var drawn: int = f.drawing.size()
 		await (w[1] as Callable).call()
 		var left: int = f.drawing.size()
-		await m._wl_tool("draw")
+		await m.play("play_test")._wl_tool("draw")
 		ok(drawn == 2 and left == 0 and f.drawing.is_empty(), "lane, left by %s: %d points drawn, %d after it" % [w[0], drawn, left])
 	await _esc_twice()
 
@@ -338,8 +338,8 @@ func _question() -> void:
 	var keep := float(Towns.cfg.second_well.near)
 	Towns.cfg.second_well.near = 300.0                          # Capraia's two springs are too far apart for the question (80 m)
 	await _look(other, 60.0)
-	for w in [["another card of the Build menu", func(): await m._in_build("cistern")], ["the Roads button", func(): await m._wl_tool("draw")], ["the letter H", func(): await m._in_key(KEY_H)]]:
-		var why: String = await m._in_build("fountain")
+	for w in [["another card of the Build menu", func(): await m.play("play_test")._in_build("cistern")], ["the Roads button", func(): await m.play("play_test")._wl_tool("draw")], ["the letter H", func(): await m.play("play_test")._in_key(KEY_H)]]:
+		var why: String = await m.play("play_test")._in_build("fountain")
 		if why != "":
 			ok(false, "Fountain card: " + why)
 			return
@@ -362,15 +362,15 @@ func _asking() -> bool:
 func _ghost() -> void:
 	var a := WELL + Vector2(-26, 20)
 	await _look(a, 80.0)
-	await m._in_build("wood_store")
-	await m._in_move(_at(a))
+	await m.play("play_test")._in_build("wood_store")
+	await m.play("play_test")._in_move(_at(a))
 	var shown := _drawn_near(a, 9.0)
 	var left := []
 	for k in ["store_house", "shrine"]:
-		await m._in_build(k)
+		await m.play("play_test")._in_build(k)
 		left.append(_drawn_near(a, 9.0))
 	ok(shown > 0 and left == [0, 0], "the outline of the wood store: %d marks under the pointer; after picking the store house's card %d, then the shrine's %d" % [shown, left[0], left[1]])
-	await m._in_move(_at(a))
+	await m.play("play_test")._in_move(_at(a))
 	ok(_drawn_near(a, 9.0) > 0 and str(f._ghost.kind) == "shrine", "and over the ground the new one's shows: %d marks" % _drawn_near(a, 9.0))
 	await _esc_twice()
 
@@ -383,16 +383,16 @@ func _warning() -> void:
 		var k: int = clampi((ln.cum as PackedFloat32Array).bsearch(along), 0, ln.pts.size() - 1)
 		return (ln.pts[k] as Vector2) + (ln.nrm[k] as Vector2) * (f.plots.half_w + out)
 	await _look(at.call(42.0, 6.0), 70.0)
-	await m._wl_tool("zone")
+	await m.play("play_test")._wl_tool("zone")
 	for c in [at.call(24.0, 0.1), at.call(60.0, 0.1), at.call(60.0, 13.0), at.call(24.0, 13.0)]:
 		await _click(c)
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(4)
-	if not await m._in_press("Zone_hammer_all"):
+	if not await m.play("play_test")._in_press("Zone_hammer_all"):
 		ok(false, "the hammer is not on the screen")
 		return
 	await _frames(4)
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	var spot := Vector2.INF
 	for h in Play.fixed.values():
 		if spot == Vector2.INF and str(f.place_service("wood_store", f.place_spot("wood_store", h.c), false, true)).begins_with("That would take"):
@@ -400,13 +400,13 @@ func _warning() -> void:
 	if spot == Vector2.INF:
 		ok(false, "no approved plot for the warning (%d approved; the game says '%s')" % [Play.fixed.size(), str(f.place_service("wood_store", Play.fixed.values()[0].c, false, true)) if not Play.fixed.is_empty() else ""])
 		return
-	await m._in_build("wood_store")
+	await m.play("play_test")._in_build("wood_store")
 	var n0 := _count("wood_store")
 	await _click(spot)
 	var said: String = f.note
 	var warned := not (f._take_warn as Dictionary).is_empty()
-	await m._in_build("shrine")
-	await m._in_build("wood_store")
+	await m.play("play_test")._in_build("shrine")
+	await m.play("play_test")._in_build("wood_store")
 	await _click(spot)
 	ok(warned and _count("wood_store") == n0, "approved plots under a wood store: warned %s ('%s'); after another card and back, one click on the spot builds %d" % ["yes" if warned else "NO", said, _count("wood_store") - n0])
 	if _count("wood_store") == n0:
@@ -434,11 +434,11 @@ func _corner() -> void:
 		ok(false, "no suggested plot for the corner")
 		return
 	await _look(h.c, 50.0)
-	await m._wl_tool("edit")
+	await m.play("play_test")._wl_tool("edit")
 	await _click(h.c)
 	var c: Vector2 = h.poly[2]
 	var to := c.move_toward(h.c, 1.2)
-	await m._in_move(_at(c))
+	await m.play("play_test")._in_move(_at(c))
 	_button(_at(c), true)
 	await _frames(2)
 	for k in 4:
@@ -449,10 +449,10 @@ func _corner() -> void:
 		Input.parse_input_event(mv)
 		await _frames(2)
 	var pulled: bool = f.edit_drag >= 0 and not (f.edit_last_ok as Array).is_empty()
-	await m._in_key(KEY_H)
+	await m.play("play_test")._in_key(KEY_H)
 	_button(_at(to), false)
 	await _frames(3)
-	await m._wl_tool("edit")
+	await m.play("play_test")._wl_tool("edit")
 	ok(pulled and (f.edit_last_ok as Array).is_empty() and f.edit_drag < 0, "a plot's corner being pulled (%s), left by the letter H: back at the tool the white outline of the new shape is %s" % ["yes" if pulled else "NO", "gone" if (f.edit_last_ok as Array).is_empty() else "STILL THERE"])
 	await _esc_twice()
 	f.zd_switch(true)
@@ -477,16 +477,16 @@ func _shots(dir: String, tag: String) -> void:
 	m.sun_follows = false
 	m._set_time(13.0)
 	await _look(s0 + sea * 13.0 + side * 6.0, 75.0)
-	await m._in_build("breakwall")
+	await m.play("play_test")._in_build("breakwall")
 	await _click(s0)
 	await _click(c1)
 	await _click(c2)
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, dir + "/%s-1-half-drawn.png" % tag, 6)
 	m.get_viewport().disable_3d = true
-	await m._wl_tool("draw")
-	await m._in_build("breakwall")
-	await m._in_move(_at(s1))
+	await m.play("play_test")._wl_tool("draw")
+	await m.play("play_test")._in_build("breakwall")
+	await m.play("play_test")._in_move(_at(s1))
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, dir + "/%s-2-back-at-the-tool.png" % tag, 6)
 	m.get_viewport().disable_3d = true

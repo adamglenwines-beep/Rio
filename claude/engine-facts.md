@@ -159,7 +159,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 
 ## Sending mouse and key events from a test (measured 14 Dec 2026, v1.192)
 - **A test can play the game by input events only**, in a real window (`xvfb-run`, not `--headless`). The
-  pattern is `main.gd` `_in_move`, `_in_click`, `_in_key`: a pointer move must go in through
+  pattern is `tests/play/play_test.gd` `_in_move`, `_in_click`, `_in_key` (in `main.gd` until v1.358; from a script in
+  `tests/qa/` ask for them with `m.play("play_test")._in_click(at)`): a pointer move must go in through
   `get_viewport().push_input(event, true)`; button presses and keys through `Input.parse_input_event`. Wait two
   frames after each. This reaches panel buttons and the ground alike.
 - **The Build button is a toggle**: a second click on it puts the tool away. A test must not click it when the
