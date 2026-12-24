@@ -7,7 +7,7 @@
   "courses": false
  },
  "clean": {
-  "about": "v1.282, the clean view: while no building tool is chosen (the tool bar's plain 'look' state) the layers listed here are not drawn, so the town is seen without rings, signs and round icons over it. Choose any tool and they are back. on: false = always drawn, as before. The Map layers menu has a tick for it. Flags --cleanview / --nocleanview.",
+  "about": "v1.282, the clean view: while no building tool is chosen (the tool bar's plain 'look' state) the layers listed here are not drawn, so the town is seen without rings, signs and round icons over it. Choose any tool and they are back. on: false = always drawn, as before. The Map layers menu has a tick for it. Flag --nocleanview.",
   "on": true,
   "layers": ["resources", "springs"],
   "name": "Only while a building tool is chosen"

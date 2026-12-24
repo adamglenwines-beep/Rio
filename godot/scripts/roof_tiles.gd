@@ -3,7 +3,7 @@ extends RefCounted
 ## R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
 ## (branch test/cala-roofs, roof_test.gd mode 2 "ridged"), plus the flat painted roof (mode 1) used far off and
 ## while the near one is still being built. Numbers in data/roofs.json. Switch: Test tools "Tiled roofs",
-## flags --tiledroofs / --notiledroofs. Off = the roof exactly as before.
+## flag --notiledroofs. Off = the roof exactly as before.
 ##
 ## How it is used: a house builder sets `near` and/or `far` to a fresh Sink before drawing its roof; every
 ## clay slope and ridge then goes there instead of into the old roof mesh (see House._roof_face and
@@ -79,7 +79,7 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
-	pale_on = (bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
+	pale_on = bool(cfg.get("pale", {}).get("on", false)) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))
@@ -91,8 +91,6 @@ static func ready() -> void:
 	per_frame_ms = float(cfg.get("per_frame_ms", per_frame_ms))
 	var ua := OS.get_cmdline_user_args()
 	on = bool(cfg.get("on", false))
-	if "--tiledroofs" in ua:
-		on = true
 	if "--notiledroofs" in ua:
 		on = false
 	for a in ua:

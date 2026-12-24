@@ -209,8 +209,6 @@ func shipped_today(tid: int) -> Dictionary:
 
 func outposts_day() -> String:
 	Outposts.ready()
-	if not bool(Outposts.cfg.on):
-		return ""
 	var said := PackedStringArray()
 	var used := {}                                            # home town -> families already out at another camp
 	var camp_boats := {}
@@ -2053,7 +2051,7 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
-		if Calm.on() and tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
+		if tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
 			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
@@ -2226,7 +2224,7 @@ func has_trade_post(tid: int) -> bool:
 ## unsold goods is put by; when the ship is due it buys and sells. Returns the message, or "".
 func trade_post_day(tid: int) -> String:
 	TradePost.ready()
-	if not bool(TradePost.cfg.on) or not has_trade_post(tid):
+	if not has_trade_post(tid):
 		return ""
 	var b := Towns.book(tid)
 	var left := {}
@@ -2885,9 +2883,10 @@ func wall_finish() -> bool:
 ## W1: which squares of water near the wall being drawn would be calmer with it than without.
 func _wall_tint_make() -> void:
 	wall_tint = []
-	if not Calm.on() or wall_pts.size() < 2:
+	if wall_pts.size() < 2:
 		return
 	var t0 := Time.get_ticks_msec()
+	Calm.ready()
 	var C: Dictionary = Calm.cfg
 	var shapes := Breakwall.shapes(wall_pts, 0.5)
 	var lo := Vector2(INF, INF)
@@ -2972,7 +2971,7 @@ func _wall_preview(mb: MeshBuilder) -> void:
 					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
 		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
 			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
-	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
+	if not wall_tint.is_empty():                              # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
 		for c in wall_tint:
@@ -3151,9 +3150,8 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					o.row = float(LiveFish.cfg.parking.row_h)
 				else:
 					o.eff = eff.call(sp.land, drop)
-			if Calm.on():
-				o["calm"] = calm_at(sp.at)
-				o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
+			o["calm"] = calm_at(sp.at)
+			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
 			var one := LiveFish.pick_parking([o])
 			live_parking[hid] = one if not one.is_empty() else o
 			return live_parking[hid]
@@ -3180,11 +3178,10 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					continue
 				var along := maxf(0.0, ((sp as Vector2) - (L.at as Vector2)).dot(L.dir as Vector2))
 				opts.append({"kind": "berth", "at": sp, "eff": along + eff.call(L.at, drop), "row": 0.0, "claim": claim})
-	if Calm.on():                                             # W1: boats unload faster in calm water
-		for o in opts:
-			var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
-			o["calm"] = cb
-			o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
+	for o in opts:                                            # W1: boats unload faster in calm water
+		var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
+		o["calm"] = cb
+		o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
 	var best := LiveFish.pick_parking(opts)
 	if best.has("claim"):
 		taken[str(best.claim)] = true
