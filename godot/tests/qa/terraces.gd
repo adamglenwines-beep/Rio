@@ -4,7 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## cost to draw, and timings. Load a late save first with --qasave=<slot>.
 ## --view=name,x,z,yaw,pitch,dist (as often as wanted; x and z in the sea's metres)  --hours=11.5,17.5  --out=<dir>  --frames=N
 ## --scan=name,x,z,pitch,dist,count : the same spot from `count` sides  --pieces : how many wall pieces and triangles there are
-## --cost : draw calls and triangles of each view with the walls and without them  --turns=N : the middle frame time of each view, N times
+## --cost : draw calls and triangles of each view with the walls and without them  --turns=N : the frame time of each view with the walls and without, N times
 
 func run(m) -> void:
 	var out := QA.arg("out", "/tmp/terraces")
@@ -44,18 +44,37 @@ func run(m) -> void:
 	for turn in int(QA.arg("turns", "0")):
 		for v in views:
 			_look(m, v)
-			for k in 4:
-				await m.get_tree().process_frame
-			var fr := []
-			for k in int(QA.arg("timed", "9")):
-				var t1 := Time.get_ticks_usec()
-				await m.get_tree().process_frame
-				await RenderingServer.frame_post_draw
-				fr.append((Time.get_ticks_usec() - t1) / 1000.0)
-			fr.sort()
-			print("QA time: %s turn %d: middle frame %.0f ms, quickest %.0f" % [v[0], turn, fr[fr.size() / 2], fr[0]])
+			var said := []
+			for on in [true, false]:                                   # with the walls (and vines) and without them
+				for tw in walls:
+					tw.visible = on
+				for k in 3:
+					await m.get_tree().process_frame
+				var fr := []
+				var c0 := _cpu()
+				for k in int(QA.arg("timed", "9")):
+					var t1 := Time.get_ticks_usec()
+					await m.get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					fr.append((Time.get_ticks_usec() - t1) / 1000.0)
+				var cpu := (_cpu() - c0) / float(fr.size())
+				fr.sort()
+				said.append("%s: middle frame %.0f ms, quickest %.0f, processor %.0f ms a frame" % ["walls drawn" if on else "hidden", fr[fr.size() / 2], fr[0], cpu])
+			for tw in walls:
+				tw.visible = true
+			print("QA time: %s turn %d: %s" % [v[0], turn, "; ".join(said)])
 	print("QA terraces: done")
 	m.get_tree().quit()
+
+
+## Milliseconds the processor has spent on this game so far, all threads together. On a busy machine without a graphics card this says
+## more about the cost of a picture than the clock does.
+func _cpu() -> float:
+	var f := FileAccess.open("/proc/self/stat", FileAccess.READ)
+	if f == null:
+		return 0.0
+	var a := f.get_line().get_slice(") ", 1).split(" ")
+	return (float(a[11]) + float(a[12])) * 10.0
 
 
 func _look(m, v: Array) -> void:
