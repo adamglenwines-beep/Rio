@@ -136,7 +136,7 @@ static func _bilge(id: String, y: float, z: float) -> float:
 static func _log(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides: int) -> void:
 	var way := (b - a).normalized()
 	var x := way.cross(Vector3(0.3, 0.2, 0.93)).normalized()
-	var z := x.cross(way)
+	var z := way.cross(x)                                      # this way round the outside faces out
 	var from := a.x * 0.13 + a.z * 0.37                        # no two alike
 	var bands := Vector2(BigRig.BANDS.y + 0.004, BigRig.BANDS.z - 0.004)
 	var put := func(k: int, end: int, normal := Vector3.ZERO) -> void:
