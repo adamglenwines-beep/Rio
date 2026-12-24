@@ -5,6 +5,7 @@ extends RefCounted
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/fishing_day.gd
 ## --qaspeed=fast (or fastest): the same at a faster game speed (then --fixed-fps 60). --faults=40: how many faults are written out.
 ## --oldgozzo: the times and the catch as before H1, to compare the last line ("the day's fish").
+## --qanight: two of the fishing houses fish anchovies by night (their boats have lamps), with a stall for them. --qaramp: a boat ramp for one house.
 ## A fault: a man or child of a boat drawn ashore while they are drawn aboard or their boat is away from its place; a boat away from
 ## its place with nobody in it (but for the ramp and the beach); somebody aboard a boat that lies at its place.
 const QA := preload("res://tests/qa/qa.gd")
@@ -20,6 +21,10 @@ func run(m_) -> void:
 	for i in 10:
 		await m.get_tree().process_frame
 	Growth.speed = QA.arg("qaspeed", "slow")
+	if QA.has("qanight"):
+		await _anchovies()
+	if QA.has("qaramp"):
+		await _ramp()
 	var day := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = day * 0.86                                     # before the anchovy boats leave, so that the day looked at begins with a whole night
 	var last := Coin.clock
@@ -39,6 +44,9 @@ func run(m_) -> void:
 			start = Records.today
 			T0 = _sum()
 			print("Fishing day: day %d begins, %d boats" % [Records.today, _boats().size()])
+			if QA.has("qanight"):
+				for tid in LiveFish.towns:
+					print("Fishing day: plan ", tid, " ", f.trade_by.get(tid, {}).get("goods", {}).get("anchovies"), LiveFish.towns[tid].plan.landings.map(func(L): return [L.house, L.n, L.to, L.hour]), f.trade_by[tid].get("trips", []).filter(func(q): return q.good == "anchovies"))
 			if QA.has("qapause"):
 				pause_at = {"t": 100.0}
 		var now := Coin.clock
@@ -71,6 +79,65 @@ func run(m_) -> void:
 	print("Fishing day: the day's fish: ", ", ".join(bits))
 	print("Fishing day: landed: ", str(_landed.values().map(func(x): return x[1])).hash(), " ", _landed.size(), " houses, ", str(_landed))
 	m.get_tree().quit()
+
+
+func _rich() -> void:
+	for tid in Towns.ids():
+		Towns.book(tid).purse = 99999
+		for g in ["stone", "wood", "lime"]:
+			Towns.book(tid).stock[g] = 999
+
+
+func _fishers() -> Array:
+	return f.plots.houses.filter(func(h): return h.kind != "annex" and f.trade.get("boats", {}).has(f.house_id(h)))
+
+
+func _settle() -> void:
+	f._boats_sig = ""
+	f.refresh(false)
+	for i in 40:
+		await m.get_tree().process_frame
+	LiveFish.towns.clear()                                      # (a new plan at the next look)
+	f._live_sig = ""
+
+
+func _anchovies() -> void:
+	_rich()
+	var A: Dictionary = Trades.cfg.trades.anchovy
+	A.near_within = 9999.0
+	A.shore_within = 9999.0
+	A.carry_reach = 999.0
+	var n := 0
+	for h in _fishers():
+		if n < 2:
+			f.picked = h.m
+			var why: String = f.choose_function("anchovy")
+			print("Fishing day: an anchovy house at %s: %s" % [h.m, "yes" if why == "" else why])
+			if why == "":
+				n += 1
+				for r in range(8, 60, 3):
+					var done := false
+					for k in 24:
+						if f.place_service("anchovy_stall", (Towns.book(int(h.town)).at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * r, true) == "":
+							done = true
+							break
+					if done:
+						print("Fishing day: its stall stands %d m from the well" % r)
+						break
+	f.close_picker()
+	await _settle()
+	print("Fishing day: anchovies %s; %s" % [str(f.trade.get("goods", {}).get("anchovies")), str(f.trade.get("why", []).filter(func(q): return str(q.get("good", "")) == "anchovies").map(func(q): return q.get("words")))])
+
+
+func _ramp() -> void:
+	_rich()
+	for h in _fishers():
+		var sp = f.shore_point(h.m)
+		var why: String = f.place_service("slipway", sp, true) if sp != null else "no shore"
+		print("Fishing day: a ramp for the house at %s: %s" % [h.m, "yes" if why == "" else why])
+		if why == "":
+			break
+	await _settle()
 
 
 var _n_faults := 0

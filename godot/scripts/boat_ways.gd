@@ -188,6 +188,8 @@ func _boats() -> Array:
 			b["out"] = o
 			b["back"] = k
 			b["sides"] = cfg.right.near
+			if FishingDay.on() and float(c.get_meta("trip").pace) * 1.15 > float(FishTrips.cfg().most):   # (a way to the side is longer, and he pulls hard as it is)
+				b["sides"] = [0.0]
 			b["trims"] = not FishingDay.on()
 			b["turns"] = 1.0
 		out.append(b)

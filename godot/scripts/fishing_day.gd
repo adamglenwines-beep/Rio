@@ -76,7 +76,7 @@ func _of(b: Node3D) -> Dictionary:
 	var D := {}
 	if b.has_meta("night"):
 		var N := _night(b)
-		var lands := float(_lands.get(hid, INF))
+		var lands := float(_lands.get(hid, seconds(LiveFish.ready_hour(hid, "anchovies")) if NewTime.on else INF))
 		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides)   # home when its fish lands, a little after dawn
 	else:
 		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides)

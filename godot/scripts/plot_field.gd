@@ -11699,7 +11699,6 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			_way_cache[k] = eff.call(a, b)
 		return float(_way_cache[k])
 	var foods: Array = NewTime.foods()
-	var hours: Dictionary = NewTime.cfg.get("ready_at", {})
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
 	for st in stalls:
@@ -11745,9 +11744,8 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		if not at_key.has(to):
 			continue
 		var hid := str(tr.id)
-		var h0 := float(hours.get(g, 9.0))
 		plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": [], "salted": 0, "to": to, "good": g,
-			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": h0 + 0.5 * float(abs(hash(hid)) % 101) / 100.0})
+			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": LiveFish.ready_hour(hid, g)})
 	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
 	var reach := float(Households.cfg.needs.food.reach)
 	var by_fam := {}

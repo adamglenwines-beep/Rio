@@ -167,6 +167,12 @@ static func landing_hour(hid: String) -> float:
 	return from + (to - from) * own_share(hid)
 
 
+## T5: the same for a food that is not fish (anchovies, landed a little after dawn): ready_at of time.json and up to half an hour more.
+static func ready_hour(hid: String, good: String) -> float:
+	NewTime.ready()
+	return float(NewTime.cfg.get("ready_at", {}).get(good, 9.0)) + 0.5 * own_share(hid)
+
+
 static func own_share(hid: String) -> float:
 	return float(abs(hash(hid)) % 101) / 100.0
 
