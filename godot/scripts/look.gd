@@ -5,7 +5,6 @@ extends RefCounted
 
 static var cfg := {}
 static var a1_on := false
-static var g1_on := false
 static var b1_on := false
 static var shade := 0
 static var edges_on := false
@@ -25,11 +24,6 @@ static func ready() -> void:
 		a1_on = true
 	if "--haze" in ua:
 		a1_on = false
-	g1_on = bool(cfg.get("g1", {}).get("on", false))
-	if "--newground" in ua:
-		g1_on = true
-	if "--oldground" in ua:
-		g1_on = false
 	b1_on = bool(cfg.get("b1", {}).get("on", false))
 	if "--bushes" in ua:
 		b1_on = true
@@ -53,7 +47,7 @@ static func ground(m: ShaderMaterial, day := 1.0) -> void:
 		return
 	var g: Dictionary = cfg.g1
 	var o: Dictionary = cfg.g1.old
-	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day) if g1_on else 0.0
+	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day)
 	for k in ["grass", "dry", "earth", "scrub", "soil", "green", "rock_a", "rock_b", "sand", "packed"]:
 		var c: Array = g[k]
 		var c0: Array = o[k]

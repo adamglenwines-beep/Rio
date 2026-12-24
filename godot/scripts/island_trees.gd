@@ -26,16 +26,6 @@ static func cfg() -> Dictionary:
 	return _cfg
 
 
-## Are real trees in this game at all? (--notrees: the old stand-ins)
-static func used() -> bool:
-	return bool(cfg().on) and not OS.get_cmdline_user_args().has("--notrees")
-
-
-## T2: the three new trees (lemon, date palm, oleander) as well? (trees.json new_on; --nonewtrees: without them)
-static func new_used() -> bool:
-	return bool(cfg().get("new_on", false)) and not OS.get_cmdline_user_args().has("--nonewtrees")
-
-
 static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial:
 	var out := ShaderMaterial.new()
 	out.shader = load("res://kit/props/trees_lemon2/lemon_leaves.gdshader")
@@ -84,12 +74,11 @@ func build() -> void:
 	for r in Island.resources("woods"):
 		_fill(list, rng, r, C.woods, C.woods.mix)
 	_wild(list, rng)
-	if new_used():                                            # T2: lemons, date palms, oleanders
-		var rng2 := RandomNumberGenerator.new()               # their own stream, so the five stand exactly where they did
-		rng2.seed = int(C.seed) + 7
-		for r in Island.resources("lemons"):
-			_fill(list, rng2, r, C.lemons, {"lemon": 1.0})
-		_oleanders(list, rng2)
+	var rng2 := RandomNumberGenerator.new()               # their own stream, so the five stand exactly where they did
+	rng2.seed = int(C.seed) + 7
+	for r in Island.resources("lemons"):
+		_fill(list, rng2, r, C.lemons, {"lemon": 1.0})
+	_oleanders(list, rng2)
 	_add(list)
 	count = list.size()
 	visible = on
@@ -103,7 +92,7 @@ var _palms_done := false
 ## T2: the palms go by piazzas and docks, which are only there once the town is: added the first time the trees are
 ## checked against a town that has them.
 func _late_palms() -> void:
-	if _palms_done or not new_used() or field == null or field.services.is_empty() or field.plots.fronts.is_empty():
+	if _palms_done or field == null or field.services.is_empty() or field.plots.fronts.is_empty():
 		return
 	_palms_done = true
 	var rng := RandomNumberGenerator.new()
