@@ -776,7 +776,8 @@ func stand_y(p: Vector2) -> float:
 	return maxf(height(p.x, p.y), float(q.y_deck) if not q.is_empty() else -INF)
 
 
-## W1: the flights of steps a levelled piazza has (as _draw_pad builds them): [[the foot, its height, the top], ...].
+## W1: the flights of steps a levelled piazza has (_draw_pad draws them, walk_y walks on them): [[the foot, its height, the top, the way
+## down, how many steps], ...].
 var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and Levelling.on and hill):
@@ -789,12 +790,18 @@ func pad_stairs(s: Dictionary) -> Array:
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
+	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var q := ep + eo * (margin + 1.0)
 		if Levelling.wants_steps(y - quays().land_y(q)):
-			tops.append([ep + eo * margin, eo])
+			var top := ep + eo * margin
+			for i in edge.size():                                  # G1: right at the paving's edge: the first step stood up to a metre out from it, with a gap to drop into
+				var x = Geometry2D.segment_intersects_segment(ep - eo * 1.5, top + eo * 0.5, edge[i], edge[(i + 1) % edge.size()])
+				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
+					top = x
+			tops.append([top, eo])
 	if tops.is_empty():
 		var worst := -1
 		var least := 0.0
@@ -815,12 +822,14 @@ func pad_stairs(s: Dictionary) -> Array:
 	var out := []
 	for t in tops:
 		var q: Vector2 = t[0]
+		var n := 0
 		for i in range(1, 80):
+			n = i
 			q = (t[0] as Vector2) + (t[1] as Vector2) * (i * float(C.step_tread))
 			if y + 0.05 - i * float(C.step_rise) <= quays().land_y(q) + 0.02:
 				break
 		q += (t[1] as Vector2) * 0.4
-		out.append([q, quays().land_y(q), t[0]])
+		out.append([q, quays().land_y(q), t[0], t[1], n])
 	if _stairs_kept.size() > 60:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
@@ -4794,6 +4803,7 @@ func sync_pads() -> void:
 	Towns.set_radii(services)                                # L2: each well's piazza size
 	_shape_piazzas()
 	Levelling.ready()
+	_walk_frame = -1
 	Levelling.pads = []
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
@@ -8699,8 +8709,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 	var rim_pt := PackedVector2Array()                         # PL1: the rim's corners, the ground outside each, and what stands on each stretch
 	var rim_g := PackedFloat32Array()
 	var rim_kind := PackedInt32Array()                         # 0 = apron, 1 = a wall down to the land, 2 = a wall up to the cut hill
-	var worst := -1
-	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
 	var rise_walls := {}                                       # issue 1: the segments with a wall up to the cut hill (for --cutcheck)
 	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls, "at": at}
@@ -8733,9 +8741,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			rim_kind.append(1)
 			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), back)
-			if drop > worst_drop:
-				worst_drop = drop
-				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
 			rim_kind.append(2)
 			rise_walls[k] = true
@@ -8750,23 +8755,14 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
 			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
-	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps
-	for e in s.get("lane_entries", []):
-		var ep := Vector2(float(e[0]), float(e[1]))
-		var eo := Vector2(float(e[2]), float(e[3]))
-		var foot := ep + eo * (margin + 1.0)
-		if Levelling.wants_steps(y - quays().land_y(foot)):
-			flights.append([ep + eo * margin, eo])
-	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
-		var am := TAU * (worst + 0.5) / segs
-		flights.append([at + Vector2(cos(am), sin(am)) * (Towns.rim(at, am) + margin), Vector2(cos(am), sin(am))])   # follow-on B
-	flights = flights.filter(func(f): return not _ramp_takes(at, f[0], f[1]))   # W2: a ramp's way stands there instead
+	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps; else down the steepest side
+	for st in pad_stairs(s):                                   # (G1: one list of them, so that people walk on what is drawn)
+		flights.append([st[2], st[3], st[4]])                    # [the top, the way down, how many steps (PL2)]
 	for fl in flights:
 		var top: Vector2 = fl[0]
 		var out: Vector2 = fl[1]
 		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
-		var i := 1
-		while i < 80:
+		for i in range(1, int(fl[2]) + 1):
 			var ty := y + 0.05 - i * float(C.step_rise)
 			var f0 := top + out * ((i - 1) * float(C.step_tread))
 			var f1 := top + out * (i * float(C.step_tread))
@@ -8779,12 +8775,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var gy := quays().land_y(f1)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
-			if ty <= gy + 0.02:
-				break
-			i += 1
-		fl.append(i)                                             # PL2: how many steps this flight has
 		if not pad_flights.has(services.find(s)):
-			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
+			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	if new_look:
 		_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
 
@@ -9679,17 +9671,32 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 
 
 ## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
-## pier, else the ground.
+## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## `walk_steps` then says whether the spot last asked about is on steps.
+var walk_steps := false
 func walk_y(p: Vector2) -> float:
+	walk_steps = false
 	if not hill:
 		return 0.0
 	var y := _ground_y(p)
+	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
+		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
+			y += 0.05
+			break
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
-		y = maxf(y, lane_ys[ns[0]][ns[1]])
+		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
 	y = quays().steps_y(p, y)
-	for s in services:
-		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
+	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
+		_walk_look()
+	for F in _walk_flights:
+		var on := p - (F[0] as Vector2)
+		var d := on.dot(F[1])
+		if d > -0.1 and d < float(F[2]) and absf(on.dot((F[1] as Vector2).orthogonal())) < float(F[3]):
+			walk_steps = true
+			y = maxf(y, float(F[4]) - (floorf(maxf(0.0, d) / float(F[5])) + 1.0) * float(F[6]))
+	for s in _walk_docks:
+		if (s.at as Vector2).distance_squared_to(p) > 1600.0:
 			continue
 		var d: Vector2 = s.get("dir", Vector2(1, 0))
 		var out := (p - (s.at as Vector2)).dot(d)
@@ -9709,13 +9716,87 @@ func walk_y(p: Vector2) -> float:
 	return y
 
 
+## G1: the height of a lane's paving at a spot beside its point i, as _draw_lanes lays it: sloping, or in level treads where it is steps.
+func _on_lane_y(li: int, i: int, p: Vector2) -> float:
+	var L: Dictionary = plots.lines[li]
+	var ys: PackedFloat32Array = lane_ys[li]
+	var pts: PackedVector2Array = L.pts
+	if i > 0 and (i + 1 >= pts.size() or (p - pts[i]).dot(pts[i + 1] - pts[i]) < 0.0):
+		i -= 1
+	if i + 1 >= pts.size():
+		return ys[i] + 0.05
+	var way := pts[i + 1] - pts[i]
+	var long := maxf(way.length(), 0.01)
+	var t := clampf((p - pts[i]).dot(way) / (long * long), 0.0, 1.0)
+	var up := ys[i + 1] - ys[i]
+	if absf(up) / long > STEP_GRADE and not bool(L.get("cart", false)):
+		walk_steps = true
+		var n := maxi(1, ceili(absf(up) / float(LaneStone.cfg.stairs.rise))) if StoneRun.on("stone") and StoneWall.on else 1
+		t = (minf(floorf(t * n), n - 1) + 0.5) / n
+	return ys[i] + up * t + 0.05
+
+
+## G1: what walk_y looks through, gathered once a frame (it is asked for thousands of spots at a time): the piazzas' flights of steps
+## [[the top, the way down, how long, half its width, the paving's height, a tread, a rise], ...], and the docks, piers and boat ramps.
+var _walk_flights := []
+var _walk_docks := []
+var _walk_frame := -1                       # the frame they were gathered in, and how many things stood then
+var _walk_n := -1
+func _walk_look() -> void:
+	_walk_frame = Engine.get_process_frames()
+	_walk_n = services.size()
+	_walk_flights = []
+	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"])
+	var C: Dictionary = Levelling.cfg
+	for s in services:
+		if s.has("pad_y"):
+			for st in pad_stairs(s):
+				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+
+
+## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
+## [how far along, height], with more points where there are steps, or []}. A curb is taken over a stride, not in a jump.
+const TREAD_EVERY := 0.16                    # metres between the heights on steps: half a tread
+func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictionary:
+	var ys := PackedFloat32Array()
+	var on := PackedByteArray()
+	var any := false
+	for q in path:
+		ys.append(walk_y(q))
+		on.append(1 if walk_steps else 0)
+		any = any or walk_steps
+	var out := {"ys": _strides(ys), "treads": []}
+	if not any:
+		return out
+	var at := PackedFloat32Array()
+	var hs := PackedFloat32Array()
+	for i in path.size():
+		at.append(cum[i])
+		hs.append(ys[i])
+		if i + 1 < path.size() and (on[i] == 1 or on[i + 1] == 1):
+			var n := ceili((cum[i + 1] - cum[i]) / TREAD_EVERY)
+			for k in range(1, n):
+				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
+				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
+	out.treads = [at, _strides(hs)]
+	return out
+
+
+static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
+	var even := ys.duplicate()
+	for i in range(1, ys.size() - 1):
+		even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
+	return even
+
+
 ## W2: the height of a ramp's landing and way at a spot, or -INF beside it.
 func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
 	var r := _ramp_run(s)
 	var b := RampJoin.beside(r, p)
 	if b[1] > float(RampJoin.cfg().half) + 0.05:
 		return -INF
-	return float(b[2]) + 0.05
+	walk_steps = walk_steps or int(r.get("steps", 0)) > 0
+	return RampJoin.tread_y(r, b) + 0.05
 
 
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.

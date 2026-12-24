@@ -364,6 +364,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
   entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
   the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
+- **What stands on a piazza goes up and down with it (v1.356).** The well, the market stalls and a shrine on it stand on the piazza's level, whatever it is raised or
+  lowered to, and stay reachable (`data/levelling.json` `stands_within`).
+- **People walk on the steps that are drawn (v1.358).** `PlotField.walk_y` gives the height to stand at for every kind of ground: paving, a piazza's flights, a lane's treads,
+  a quay and its steps, a boat ramp. The flights' shape comes from one list (`pad_stairs`) that both the drawing and the walking read.
 - **No pot plants on a piazza (v1.355, Adam: clutter).** None on its paving, its steps or round its well. Pots stand at house
   walls, on sills and balconies, and at shop fronts.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
