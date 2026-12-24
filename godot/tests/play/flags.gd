@@ -495,8 +495,8 @@ func run() -> void:
 			var ok := true
 			var notes := []
 			var pbtn: Button = null
-			for bt in game.field.game_ui.find_children("*", "Button", true, false):
-				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():
+			for bt in game.field.game_ui.find_children("Tool_production", "Button", true, false):   # by its name: the button shows a picture, no word
+				if (bt as Button).is_visible_in_tree():
 					pbtn = bt
 			if pbtn == null:
 				ok = false
