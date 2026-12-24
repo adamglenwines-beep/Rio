@@ -141,7 +141,7 @@ words in chunk D1.
     and of the shape, or let a click there fall through to the ground.
   - Plus takes an added piece away for good. Minus should bring it back.
   - The message after plus counts only the part of the shape he picked. Say which part, or count the whole shape.
-- [ ] **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
+- [ ] v1.375 so far **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
   debugger; he approved the fix 25 Dec, 12:05 am). Small: do it at once, at the next commit of whatever is in hand.
   - What he saw: "Out of bounds get index '0' (on base: 'Array')" at `var foot: Vector2 = pts[0]`, `_walked` in
     `scripts/breakwall_way.gd`, with `long` = 0.0 and `pts` empty.

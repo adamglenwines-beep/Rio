@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.375 · Starting a breakwall no longer stops the game
+**Starting to draw a breakwall no longer stops the game with an error.** (Chunk A10 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What went wrong:** right after the first click the wall that is being drawn has no length yet. The game worked out the way people walk
+  on to it all the same, found no spot to walk to, and asked for the first one: "Out of bounds get index '0'". It came in with v1.364's
+  slope on to a breakwall.
+- **Now** a wall that has no length has no way on to it, and a wall that has only just been begun has two spots at least. Nothing else about
+  breakwalls has changed.
+- **Checked:** a new rule test (`godot/tests/breakwall_start_test.gd`) begins a wall at 75 places on the test hillside, ten lengths from nothing to
+  9 m and two directions at each (1,500 walls; 9,150 in the first run), and from a quay, a lane and another wall at 1.0, 1.1, 1.2, 1.25 and 1.3 m. With the code of v1.374 it
+  stops at the first of them. With the real mouse (`godot/tests/qa/breakwater.gd`): the pointer held still on the first click, from the shore and
+  from a quay, then 0.1 m, 1.2 m and 1.3 m from it: 68 checks, no error.
+
 ## v1.374 · Old switches out: rules only a data file could switch off
 - **Nothing new to see: old switches out, group J, rules only a data file could switch off** (chunk S1 of the plan, 2 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - Fourteen rules of the game could be switched off, but only by editing a data file. Those fourteen lines are gone; the rules stay exactly as they are.
