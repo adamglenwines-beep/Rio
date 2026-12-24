@@ -239,7 +239,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
   - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
 
-- [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+- [x] v1.357 **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
   - **Added 23 Dec: Adam wants to choose straight or curved while he draws, and to draw a little out into the water (G6).** Build D3 with those
     controls from the start, so that the quay is not made twice. G6 is then a check of what is left.
   - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
@@ -299,11 +299,11 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
     the flight's width, so that people and the follow camera go tread by tread, up and down. Check the piazza-to-quay flights too (kind
     "stairs" in the ways of `quay_tool.gd`), which may have the same gap.
 
-- [ ] **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
+- [x] v1.355 **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
   pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
   (`facade.gd`) alone.**
 
-- [ ] **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+- [x] v1.356 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
   piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
   place walkable. Report what was found either way.
 
@@ -315,7 +315,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
   and carts need a gentle enough grade.
 
-- [ ] **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
+- [x] v1.357 **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
   - Today a quay is drawn in straight runs. Adam wants the choice of straight or curved **while drawing**, the way road drawing works in city
     builders such as Manor Lords: look at how such games let the player bend a road while placing it, pick the controls that fit this game
     best, and build it. No need to ask first.
@@ -324,8 +324,8 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - **Tell Adam how to draw a curve when the version is reported.**
 
 ## Part H: the new gozzo (added 24 Dec, during the run)
-Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". If time runs short, it comes before F3 (Claude's pick): it is
-something he sees.
+Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". Then, 10:55 am: "please add in
+throwing the net, polished version". If time runs short, H1 and H2 come before F3 (Claude's pick): they are things he sees.
 
 - [ ] **H1 · The new gozzo, with a man and a child aboard, rowing**
   - **Where it is:** branch `gozzo-new` (`b00ddc4`), folder `tools/kit/props/gozzo_new/`. It adds only that folder. **Read its `README.md`
@@ -351,12 +351,51 @@ something he sees.
     each boat comes home at the moment its own fish lands. The rules land the fish between 9:00 and 10:30, but the boats that are seen come in
     between about 9:10 and 9:45 (read in the code, not watched), so a crew could be carrying fish while their boat is still at sea. No change
     to the catch.
-  - **Not in this chunk** (Adam: "leave other things for now"): a lighter inside and thicker oars, splashes and ripples, the child moving,
-    throwing and hauling a net, a new sailing gozzo.
+  - **Not in this chunk** (Adam: "leave other things for now"): a lighter inside and thicker oars, splashes and ripples from the oars, a new
+    sailing gozzo. The net is H2.
   - One switch, on by default: Test tools "New gozzo", `--oldgozzo`.
   - *Done when* there are pictures before and after from close, 40 m and his usual height, of boats rowing, fishing, moored and on the beach;
     a test shows that no crew is ashore while its boat is at sea; and the late save with all its boats out is within the speed rule above,
     old and new taking turns.
+
+- [ ] **H2 · He throws the net and hauls it in, polished** (needs H1)
+  - **Adam wants a polished version, not a first go.** Take the time it needs. Up to **five** tries for this one.
+  - **The net** (Claude's pick): the round throwing net of this coast, with lead weights round its edge. A record from Ameglia, near La
+    Spezia, tells how it is used (https://sigecweb.beniculturali.it/sigec/item/print/ICCD5537527): gathered neatly over the left arm, the
+    long line held in the right hand, cast out wide over the water; the leads carry it down, and the line closes it into a bag. Older nets
+    were cotton or hemp, so an undyed or tan-brown cord, not nylon. About 5 m across when open.
+  - **The whole movement, about 30 seconds at normal speed:**
+    1. He lays the oars in and stands up, feet apart and knees soft.
+    2. He gathers the net in folds over his left arm.
+    3. He turns back, then throws. Hips and shoulders lead, the arms follow, and his weight goes from one foot to the other.
+    4. The net leaves his hands, opens into a full circle in the air, and lands edge first with a ring of small splashes. It sinks out of
+       sight and leaves a ring of ripples.
+    5. He waits, with the line in his hand, looking at the water.
+    6. He hauls hand over hand, leaning back. The net comes up closed, heavy and dripping.
+    7. He swings it over the side and shakes the fish into the crate. The crate is empty on the way out and fills with each haul.
+    8. He throws again, or sits down and takes the oars.
+  - **What polished means here. Check every one, on every try:**
+    - His hands really hold the net and the line, as they now hold the oars. The line runs from his hand to the net the whole time.
+    - His feet stay planted. They do not slide or sink into the floor.
+    - The net has real folds and weight (the cloth solver in `tools/kit/people/new/xpbd.c` is there). It never goes through him, the child,
+      the boat or the oars.
+    - No jumps. Each part starts in the pose where the last one ended, and so does going from rowing to standing and back.
+    - The boat rocks a little with his weight. The child sits low, keeps clear and watches the net. It does not fish.
+    - No two boats near each other throw at the same moment.
+    - It reads from Adam's usual height (about 150 m): the circle of the net opening and the ring on the water can be seen.
+  - **Time.** About 60 seconds of fishing gives two throws at normal speed. At faster game speeds he never moves faster than still looks
+    natural: play fewer throws, and end cleanly. A boat never leaves with its net in the water. On pause everything stops, the net in the
+    air too.
+  - The night anchovy boats do the same by their lamp for now (Claude's pick; name it in the handoff).
+  - **Drawing only.** The catch, the trips and every rule stay as they are.
+  - **How** (a suggestion): make the movement beforehand and let the graphics card play it, not the processor, as Adam's processor is old. Keep more
+    moments for the throw than for the wait. Only boats near the camera play it in full; far off, a light version. Count the memory it takes.
+  - **Look at it as a film, not as single pictures.** For each try, film it from close, from 40 m and from his usual height, lay the throw out
+    moment by moment in rows, write down the worst fault, and mend that first.
+  - **If it is still not polished after five tries:** leave H1 as it is, with the oars at rest, as the default. Put the net behind the switch
+    Test tools "Net throwing", off, and give Adam the clip to judge. If it passes, the same switch is on by default. Flags `--net` / `--nonet`.
+  - *Done when* every point above passes, there is a clip `docs/progress/plots-checks-cliffs/H2-net.mp4` with rows of pictures beside it, and
+    the late save with its boats out fishing is within the speed rule above, old and new taking turns.
 
 ## Part Z: finish
 
@@ -375,9 +414,9 @@ something he sees.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3 and not while F3 is moving the boat code. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -392,7 +431,9 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, Z1.
 - B4 is new. It will probably need a second round after Adam has seen it.
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
+- H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
+  round after Adam has watched it.
 
 ## Not in this run
-Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crew in H1 is the exception), boat sizes, the parked
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crew in H1 and H2 is the exception), boat sizes, the parked
 review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches.
