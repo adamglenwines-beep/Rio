@@ -3073,7 +3073,7 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 		for e in breakwalls().all():
 			if e[0] == s:
 				way = e[1]
-		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys"), way.get("side")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -3739,6 +3739,8 @@ func breakwalls() -> BreakwallWay:
 ## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
 func wall_side(pts: PackedVector2Array) -> float:
 	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		if not quays().at(q).is_empty():                         # G5: boats lie at a quay, so that is the harbour (its paving is no shore)
+			return 0.0
 		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
 
 
@@ -8354,11 +8356,14 @@ func wall_start(at: Vector2):
 				spot = Quay.spot(L, e[1])[0]
 		if spot != null:
 			return spot
-	var shore := height(at.x, at.y) > -0.6
-	for k in 8:
+	return at if wall_ashore(at, height) else null
+
+
+## Is a wall's start there on the shore? ground(x, z) = the land as it is, or (height_raw) as it would be with nothing built on it.
+static func wall_ashore(at: Vector2, ground: Callable) -> bool:
+	return float(ground.call(at.x, at.y)) > -0.6 or range(8).any(func(k):
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
-		shore = shore or height(q.x, q.y) > 0.0
-	return at if shore else null
+		return float(ground.call(q.x, q.y)) > 0.0)
 
 
 ## L4: why a wall along these corners may not be built ("" = it may), with stone, crossings and harbours checked.
@@ -8366,7 +8371,7 @@ func wall_check(pts: Array) -> String:
 	Breakwall.ready()
 	var others := []
 	for o in services:
-		if o.has("site") or str(o.kind) == "breakwall" or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+		if o.has("site") or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		if str(o.kind) in ["dock", "pier"]:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
@@ -8375,9 +8380,11 @@ func wall_check(pts: Array) -> String:
 	var gone := 0.0
 	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
 		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var side := (pts[i] as Vector2).direction_to(pts[i + 1]).orthogonal() * float(Breakwall.cfg.width) * 0.5
 		var m := 0.0
 		while m < far:
-			if gone + m > 1.2 and not quays().at((pts[i] as Vector2).move_toward(pts[i + 1], m)).is_empty():
+			var q := (pts[i] as Vector2).move_toward(pts[i + 1], m)
+			if gone + m > 1.2 and not quays().at(q).is_empty() or gone + m > 4.0 and not (quays().at(q + side).is_empty() and quays().at(q - side).is_empty()):   # (nor close along its edge)
 				return str(Breakwall.cfg.words.crosses)
 			m += 0.5
 		gone += far
@@ -15354,10 +15361,27 @@ func service_under(pos: Vector2):
 			var at: Vector2 = root.get_meta("svc_at")
 			for sv in services:
 				if (sv.at as Vector2).is_equal_approx(at):
-					best = sv
-					bd = d
+					if _click_on_it(sv, from, dir):
+						best = sv
+						bd = d
 					break
 	return best
+
+
+## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
+## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
+func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
+	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
+		return true
+	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
+		var hit := from + dir * ((from.y - y) / -dir.y)
+		var p := Vector2(hit.x, hit.z)
+		if s.has("poly"):
+			if Quay.away(s.poly, p) < 0.4:
+				return true
+		elif Breakwall.dist(s.pts, p) < float(Breakwall.cfg.width) * 0.5 + 1.0 or not (s.get("land", []) as Array).is_empty() and Geometry2D.is_point_in_polygon(p, PackedVector2Array(s.land)):
+			return true
+	return false
 
 
 ## The world box round everything drawn under a node (empty when nothing is).
