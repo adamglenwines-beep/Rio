@@ -146,7 +146,10 @@ func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 			if k > 0:                                         # its neighbours keep to the face
 				var o := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.6), rng.randf_range(-1.0, 1.0)) * float(C.spread)
 				q += o - n * o.dot(n)
-			s = minf(s, maxf(room - 2.0 * p.distance_to(q), 0.4))
+			var left := room - 2.0 * p.distance_to(q)
+			if left < 0.4:                                    # no room for one here: it would lie in a boat's way
+				continue
+			s = minf(s, left)
 			var cell := Vector3i(0, floori(q.x / 64.0), floori(q.z / 64.0))
 			cell.x = posmod(cell.y * 3 + cell.z * 5, _bushes().size() if bush else _blocks().size())
 			var t: Transform3D
@@ -387,9 +390,74 @@ func follow(ground: ShaderMaterial) -> void:
 				m.set_shader_parameter(k, v)
 			if k.begins_with("wet_") and _kmat != null:
 				_kmat.set_shader_parameter(k, v)
+	var works := _works_key if solid() else 0
+	var trodden := 0 if cover == null else hash([cover._lo, cover._cells, cover._wear])
+	if works == _seen[0] and trodden == _seen[1]:            # nothing was built or trodden since: most calls end here
+		return
+	var lie := 0 if cover == null else hash([cover._lo, cover._cells, cover._cells_z, cover._cell])
 	for b in _many:
-		for i in b[1].size():
-			var t: Transform3D = b[1][i]
-			var at := Vector2(t.origin.x, t.origin.z)
-			var built := (cover != null and cover.wear_at(at) > 0.12) or (t.origin.y < 4.5 and _in_works(at, t.basis.x.length() * 0.5))
-			(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else t)
+		if b.size() == 2 or lie != _seen[2]:
+			b.resize(5)
+			b[2] = _squares(b[1], b[0].mesh)
+			b[3] = PackedByteArray()                             # what stands in the way in the sea
+			if b[4] == null:
+				b[4] = PackedByteArray()                         # which are hidden now
+				b[4].resize(b[1].size())
+				b[4].fill(2)
+		var at: PackedInt32Array = b[2]
+		var hidden: PackedByteArray = b[4]
+		if b[3].size() != b[1].size() or works != _seen[0]:
+			b[3] = _wet(b[1])
+		var wet: PackedByteArray = b[3]
+		for i in hidden.size():
+			var built := wet[i]
+			for k in range(i * 5, i * 5 + 5):
+				if at[k] >= 0 and cover._wear[at[k]] > 30:           # more than 0.12 trodden
+					built = 1
+					break
+			if built != hidden[i]:
+				hidden[i] = built
+				(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
+		b[4] = hidden
+	_seen = [works, trodden, lie]
+
+
+var _seen := [-1, -1, -1]                 # what stood in the sea, what was trodden and how that map lay when follow() last looked
+
+
+## The five squares of the trodden ground's map that each of these lies on (-1: none): its middle and, so that no bush reaches out over a lane or
+## a wall, four spots near its edge. The old blocks ask at the middle only, as they did.
+func _squares(all: Array, mesh: Mesh) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(all.size() * 5)
+	out.fill(-1)
+	if cover == null:
+		return out
+	var box := mesh.get_aabb()
+	var across := maxf(maxf(-box.position.x, box.end.x), maxf(-box.position.z, box.end.z)) * 0.9
+	for i in all.size():
+		var t: Transform3D = all[i]
+		var far := across * t.basis.x.length()
+		for k in 5 if solid() else 1:
+			var m := PlotField.map_spot(Vector2(t.origin.x, t.origin.z) + _ROUND[k] * far)
+			if not is_inf(m.x) and m.x >= cover._lo.x and m.y >= cover._lo.y:
+				var ix := int((m.x - cover._lo.x) / cover._cell)
+				var iz := int((m.y - cover._lo.y) / cover._cell)
+				if ix < cover._cells and iz < cover._cells_z:
+					out[i * 5 + k] = iz * cover._cells + ix
+	return out
+
+
+const _ROUND := [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
+
+
+## Which of these stand low down where something is built in the sea (1) and which do not (0).
+func _wet(all: Array) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(all.size())
+	if solid() and not _works.is_empty():
+		for i in all.size():
+			var t: Transform3D = all[i]
+			if t.origin.y < 4.5 and _in_works(Vector2(t.origin.x, t.origin.z), t.basis.x.length() * 0.5):
+				out[i] = 1
+	return out
