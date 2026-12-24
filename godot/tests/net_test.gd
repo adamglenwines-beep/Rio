@@ -21,6 +21,7 @@ func _init() -> void:
 	T = NetShow.parts.times
 	_moments()
 	_hands()
+	_lamp()
 	_minute()
 	_faster()
 	_neighbours()
@@ -69,6 +70,29 @@ func _moments() -> void:
 	ok(most < 0.004, "he ends a throw as he began it (%.1f mm)" % (most * 1000.0))
 	ok(mostn < 0.02, "and so does the net (%.1f mm)" % (mostn * 1000.0))
 	print("joins: he %.1f mm, the net %.1f mm at most" % [most * 1000.0, mostn * 1000.0])
+
+
+## A night boat has a lamp on a post on its foredeck (trades.json night_boats): the net flies past it.
+func _lamp() -> void:
+	Rowing.ready()
+	Trades.ready()
+	var N: Dictionary = Trades.cfg.night_boats
+	var foot := Vector3(Rowing.cfg.look.lamp_at[0], Rowing.cfg.look.lamp_at[1], Rowing.cfg.look.lamp_at[2])
+	var glass := foot + Vector3(N.glass_at[0], N.glass_at[1], N.glass_at[2])
+	var nt := _img(NetShow.parts.net_places)
+	var near := INF
+	var when := 0.0
+	var t := float(T.release) - 1.0
+	while t < float(T.land) + 0.3:
+		for p in range(0, int(NetShow.parts.net_points), 5):
+			var q := _place(nt, NetShow.parts.net_points, p, t)
+			var d := minf(q.distance_to(Geometry3D.get_closest_point_to_segment(q, foot, foot + Vector3(0, 1.25, 0))) - 0.05, q.distance_to(glass) - 0.2)
+			if d < near:
+				near = d
+				when = t
+		t += 0.04
+	print("a night boat's lamp: the net passes it at %.2f m (at %.2f s)" % [near, when])
+	ok(near > 0.05, "the net does not touch the lamp of a night boat (%.2f m)" % near)
 
 
 ## His sitting shape against the rowing man's: every corner of that mesh has a point of the first moment (and of the last) where it is.

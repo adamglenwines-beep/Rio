@@ -103,6 +103,10 @@ func _film(out: String) -> void:
 	while t < to:
 		Coin.clock = float(D.there) + t if real_ else Coin.clock + 0.0001
 		f._sail_boats()
+		if night:                                              # (the day's clock stands at the boat's own fishing hours here)
+			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
+				if b.has_node(nm):
+					b.get_node(nm).visible = true
 		if real_:
 			pass
 		elif t >= 0.0:                                          # this second of it, whatever the day's clock says
