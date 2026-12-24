@@ -171,7 +171,7 @@ func _pictures(out: String) -> void:
 		["moored", _phase(12.5), 13.0, func(b): return _how(b) == "deck", [["pier", 150.0, -34.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
 		["buoy", _phase(12.5), 13.0, func(b): return _how(b) == "buoy", [["side", 60.0, -30.0, 9.0]]],
 		["beach", _phase(12.5), 13.0, func(b): return _how(b) in ["beach", "ramp"], [["side", 60.0, -30.0, 9.0], ["40m", 120.0, -35.0, 40.0]]],
-		["night", 0.93, 21.5, func(b): return b.has_meta("night") and bool(b.get_meta("sails")), [["side", 60.0, -24.0, 8.0], ["40m", 120.0, -35.0, 40.0]]]]
+		["night", float(Trades.cfg.night_boats.from) + float(Trades.cfg.night_boats.span) * _when("fish"), 21.5, func(b): return b.has_meta("night") and bool(b.get_meta("sails")), [["side", 60.0, -24.0, 8.0], ["40m", 120.0, -35.0, 40.0]]]]
 	if not _boats().any(func(b): return b.has_meta("night") and bool(b.get_meta("sails"))):   # nobody fishes for anchovies in this save: hand a day boat the lamp
 		_lamp = true
 	var ways := [GozzoNew.on()] if not QA.has("both") else [true, false]
