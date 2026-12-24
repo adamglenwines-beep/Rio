@@ -212,6 +212,14 @@ func _water() -> void:
 				was = maxf(was, absf(off))
 				now = maxf(now, absf(off - g._dip[side]))
 				n += 1
+	eye.global_position = Vector3(76, 45, -60)
+	eye.look_at(Vector3(76, 0, -90))
+	sea._process(0.0)
+	var t0 := Time.get_ticks_usec()
+	for k in 300:
+		Sea._clock += 0.016
+		sea.after.call()
+	print("QA water: buoys, ropes and blades take %.0f us a frame (%d boats)" % [(Time.get_ticks_usec() - t0) / 300.0, _boats().size()])
 	print("QA water: %d looks at a blade: without the dip it would lie up to %.2f m from where the stroke wants it, with it %.2f m" % [n, was, now])
 
 

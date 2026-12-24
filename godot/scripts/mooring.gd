@@ -734,13 +734,15 @@ func ride(sea: Sea) -> void:
 	if eye == null or not GozzoNew.on():
 		return
 	var at3 := eye.global_position
+	var planes := eye.get_frustum()
+	var out := func(p: Vector3) -> bool: return planes.any(func(pl): return pl.distance_to(p) > 6.0)   # well outside the picture
 	if buoy_node != null and is_instance_valid(buoy_node):
 		var seen := float(HarbourMaster.cfg.buoy.rides)
 		var mm := (buoy_node as MultiMeshInstance3D).multimesh
 		var at: Array = buoy_node.get_meta("at")
 		for i in at.size():
 			var p: Vector2 = at[i]
-			if at3.distance_to(Vector3(p.x, 0.0, p.y)) > seen:
+			if at3.distance_to(Vector3(p.x, 0.0, p.y)) > seen or out.call(Vector3(p.x, 0.0, p.y)):
 				continue
 			var y := sea.height_at(p) - sea.rest_y
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(p.x, y + float(HarbourMaster.cfg.line.float_size) * 0.12, p.y)))
@@ -748,5 +750,5 @@ func ride(sea: Sea) -> void:
 			if rope != null and is_instance_valid(rope):
 				(rope as MeshInstance3D).set_instance_shader_parameter("lift", y)
 	for boat in f.boats_node.get_children():
-		if boat.has_meta("crew"):
+		if boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).man.visible and not out.call(boat.position):
 			(boat.get_meta("crew") as GozzoNew).dip(sea, at3)
