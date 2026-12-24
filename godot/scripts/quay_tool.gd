@@ -70,6 +70,8 @@ func gaps(s: Dictionary) -> Array:
 	for o in f.services:
 		if str(o.kind) == "slipway" and not o.has("site") and Quay.away(s.poly, o.at) < 0.8:
 			out.append([o.at, float(PlotField.harbour_cfg().slipway.join.half)])
+		if str(o.kind) == "breakwall" and o.has("pts") and Quay.away(s.poly, o.at) < 0.8:   # G5: nor where a breakwall goes out from it
+			out.append([o.at, float(Breakwall.cfg.width) * 0.5 - 0.1])
 	return out
 
 
@@ -827,7 +829,7 @@ func _find_ways(s: Dictionary) -> Array:
 		var a0: Vector2 = e[2].line[0]
 		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [a0, a0.move_toward(e[0], float(RampJoin.cfg().start))], "ys": [y, y]})
 	for o in f.services:                                        # what starts from it
-		if o.has("site") or not (str(o.kind) in ["dock", "pier", "slipway", "dockhouse"]) or Quay.away(s.poly, o.at) > 0.8:
+		if o.has("site") or not (str(o.kind) in ["dock", "pier", "slipway", "dockhouse", "breakwall"]) or Quay.away(s.poly, o.at) > 0.8:
 			continue
 		var d: Vector2 = (o.get("dir", Vector2(1, 0)) as Vector2).normalized()
 		if str(o.kind) == "dockhouse":                           # Q3: its landward side stays clear
@@ -837,6 +839,10 @@ func _find_ways(s: Dictionary) -> Array:
 			for k in [-0.8, -0.4, 0.4, 0.8, 0.0]:
 				row.append((o.at as Vector2) - d * 0.9 + side * wide * float(k))
 			out.append({"kind": "dockhouse", "top": o.at, "in": -d, "pts": row, "ys": [y, y, y, y, y]})
+			continue
+		if str(o.kind) == "breakwall":                           # G5
+			var bd := ((o.pts[1] as Vector2) - (o.pts[0] as Vector2)).normalized()
+			out.append({"kind": "breakwall", "top": o.at, "in": -bd, "pts": [(o.at as Vector2) - bd * 0.2, (o.at as Vector2) - bd * 0.7, (o.at as Vector2) - bd * 1.2], "ys": [y, y, y]})
 			continue
 		if str(o.kind) == "slipway":
 			out.append({"kind": "ramp", "top": o.at, "in": -d, "pts": [(o.at as Vector2) + d * 0.3, (o.at as Vector2) - d * 0.5, (o.at as Vector2) - d * 1.2], "ys": [y, y, y]})
