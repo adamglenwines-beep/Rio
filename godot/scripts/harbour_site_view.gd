@@ -86,7 +86,7 @@ static func start(s: Dictionary) -> Array:
 	match str(s.kind):
 		"quay":
 			var pts: Array = s.pts
-			return [pts[-1], (pts[-1] as Vector2).direction_to(pts[-2])] if bool(s.site.get("far_end", false)) else [pts[0], (pts[0] as Vector2).direction_to(pts[1])]
+			return [pts[-1], (pts[-1] as Vector2).direction_to(pts[-2])] if bool((s.get("site", {}) as Dictionary).get("far_end", false)) else [pts[0], (pts[0] as Vector2).direction_to(pts[1])]
 		"breakwall":
 			return [s.pts[0], (s.pts[0] as Vector2).direction_to(s.pts[1])]
 	return [s.at, (s.get("dir", Vector2(1, 0)) as Vector2).normalized()]
