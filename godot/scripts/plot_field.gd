@@ -1949,7 +1949,7 @@ func trade_ship_way(tid: int) -> Dictionary:
 		return {}
 	var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
 	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
-	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir"):   # H3: the ship comes in to the dockhouse
 		out = (_dockhouse_of(tid).dir as Vector2).normalized()
 	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
 	way.reverse()
@@ -2031,7 +2031,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var on_deck := {}
-	if kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3: it stands on a dock or pier, not on the shore
+	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
 		on_deck = dockhouse_spot(clicked)
 		dry_dir = on_deck.get("dir", Vector2.ZERO)
 		dry_at = on_deck.get("at", at)
@@ -3297,7 +3297,7 @@ func _ground_under(pos: Vector2) -> bool:
 		_hover_ok = false
 		return false
 	var p: Vector3 = g
-	if tool == "place" and (place_kind in ["pier", "breakwall", "quay"] or (place_kind == "dockhouse" and dockhouse_fixed())) and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
+	if tool == "place" and place_kind in ["pier", "breakwall", "quay", "dockhouse"] and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
 		var ro: Vector3 = cam.project_ray_origin(pos)
 		var rd: Vector3 = cam.project_ray_normal(pos)
 		if rd.y < -0.01:

@@ -78,7 +78,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Boats free | towns owning their boats; the boatyard (on = no boat is ever short) | v1.116 |
 | Boat routes | boat routes between towns | J4 |
 | Routes from store houses, at a set frequency | store-to-store routes and the sailing frequency | v1.97 |
-| Boats steer round land | sea lanes round the islands | v1.96 |
 | Sea chart | uncharted islands; exploring boats | v1.128 |
 | Building over water | buildings standing partly over shallow water | v1.129 |
 | Upgrades automatic | approving house upgrades by hand (on = automatic, as before) | v1.113 |
@@ -98,7 +97,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
-| Cargo on deck | goods drawn on boats | v1.98 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
 | Frame time shown | (a view) the frame time on screen | v1.100 |
 
@@ -495,7 +493,6 @@ No new game numbers in this chunk.
 | Size of the squares the sea is cut into (smaller = closer to shore, slower to work out) | `sea_lanes.json` | `cell` | 5 m |
 | How deep the water must be to sail, and how much room each side | `sea_lanes.json` | `depth`, `keep` | 0.7 m · 4 m |
 | How far from a dock's end the nearest sailable water is looked for | `sea_lanes.json` | `snap` | 60 m |
-| Boats steer round land at all | `sea_lanes.json` | `on` | true |
 
 Knock-on: an outpost boat's reach and a founding boat's days are now counted along the course. The quarry camp on
 Palmaria is 357 m from Porto Vecchio's dock either way; Cala dello Spalmatoio is 678 m by sea (510 m straight), so

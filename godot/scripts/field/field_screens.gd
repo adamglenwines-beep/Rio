@@ -45,7 +45,6 @@ var _frame_n := 0
 var second_box: PanelContainer
 # Adam's bug 2 (v1.152): the Test tools switches' buttons are members, so each switch's handler can update its own
 # label (as locals they were captured by the handler while still empty, and the label update crashed).
-var lanes_btn: Button
 var routes_btn: Button
 var sroutes_btn: Button
 var ft_btn: Button
@@ -59,7 +58,6 @@ var wb_btn: Button
 var chart_btn: Button
 var docks_btn: Button
 var rec_btn: Button
-var cargo_btn: Button
 var up_btn: Button
 var wl_btn: Button
 var lime_btn: Button
@@ -86,7 +84,6 @@ var ml_btn: Button
 var cr_btn: Button
 var pier_btn: Button
 var berth_btn: Button
-var dockhouse_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
@@ -2643,11 +2640,6 @@ func _ui() -> void:
 		berth_btn.text = " Berths and water depth: %s " % ("on" if berths_on else "off")
 		docks_by_town()
 		_draw_preview())
-	dockhouse_btn = _button(more_box, " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off"), "Plan H3: the dockhouse is placed on a dock or pier and is where the harbour's boats come and go. Off = it is placed at the shore or on a dock's end, and boats use the dock's end, as before v1.200. Dockhouses already built stay", func():
-		harbour_cfg().dockhouse.on_pier = not dockhouse_fixed()
-		dockhouse_btn.text = " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off")
-		_ghost = {}
-		_draw_preview())
 	pier_btn = _button(more_box, " Pier tool: %s " % ("on" if Piers.on else "off"), "Plan H1: piers drawn like paths, from the Build menu's Harbour group. Off = the tool refuses to draw; piers already built stay", func():
 		Piers.cfg.on = not Piers.on
 		pier_btn.text = " Pier tool: %s " % ("on" if Piers.on else "off")
@@ -2689,16 +2681,6 @@ func _ui() -> void:
 	rec_btn = _button(more_box, " Production records: %s " % ("on" if Records.on else "off"), "P1: every rent day each town writes down what it made, used and holds of each good, and why makers stood idle. Off = nothing is written (the production screen then stays empty)", func():
 		Records.on = not Records.on
 		rec_btn.text = " Production records: %s " % ("on" if Records.on else "off"))
-	Cargo.ready()
-	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():
-		Cargo.cfg.on = not bool(Cargo.cfg.on)
-		cargo_btn.text = " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"))
-	lanes_btn = _button(more_box, " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"), "K2: founding, route and outpost boats and the trading ship follow a course over deep water round the islands. Off = straight lines, as before v1.96.", func():
-		SeaLanes.cfg.on = not bool(SeaLanes.cfg.on)
-		SeaLanes._paths = {}
-		_outpost_ab = {}
-		_courses_sig = ""
-		lanes_btn.text = " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"))
 	courses_btn = _button(more_box, " Show boat courses: off ", "K2: draws a pale line on the water along the course of every route, founding and outpost boat.", func():
 		show_courses = not show_courses
 		courses_btn.text = " Show boat courses: %s " % ("on" if show_courses else "off"))
@@ -2977,7 +2959,7 @@ func tool_hint() -> String:
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
 			t = quays().hint()
-		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
+		elif place_kind == "dockhouse" and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
