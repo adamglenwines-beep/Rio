@@ -289,7 +289,7 @@ var _boats_v := -1                     # the harbour master's version these were
 
 func _read_boats() -> void:
 	_boats = []
-	if field == null or not HarbourMaster.on() or PlotField.land != "island":
+	if field == null or PlotField.land != "island":
 		return
 	_boats_v = field.moorings().version
 	for sp in field.moorings().spots.values():
@@ -310,7 +310,7 @@ func boats_moved() -> void:
 ## Every place on the beaches where a boat could be drawn up: palms are not planted there.
 func _boat_places() -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	if field == null or not HarbourMaster.on() or PlotField.land != "island":
+	if field == null or PlotField.land != "island":
 		return out
 	var z := Mooring.size_of("gozzo")
 	for tid in Towns.ids():
