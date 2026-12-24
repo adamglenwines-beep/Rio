@@ -176,7 +176,7 @@ func _cost() -> void:
 					g.net.throw.rate = 1.0
 					k0 += 1
 			var b := _boat_for()
-			for v in [["near", 14.0], ["40 m", 40.0], ["usual", 150.0]]:
+			for v in [["near", 14.0], ["40 m", 40.0], ["usual", 150.0]] if DisplayServer.get_name() != "headless" else []:   # (with no window: only the script's part)
 				QA.look(m, Vector3(b.position.x, 0.0, b.position.z), 120.0, -38.0, v[1])
 				for k in 4:
 					await m.get_tree().process_frame
