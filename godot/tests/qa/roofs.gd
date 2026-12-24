@@ -33,11 +33,11 @@ func run(m) -> void:
 		if node != null and is_instance_valid(node):
 			for mi in (node as Node).find_children("*", "MeshInstance3D", true, false):
 				if mi.mesh != null and (str(mi.name).begins_with("Roof") or str(mi.get_parent().name).begins_with("Roof")):
-					var box: AABB = (node as Node3D).global_transform.affine_inverse() * (mi as Node3D).global_transform * mi.mesh.get_aabb()
+					var to: Transform3D = (node as Node3D).global_transform.affine_inverse() * (mi as Node3D).global_transform
 					drawn += 1
-					for c in 8:
-						var e := box.get_endpoint(c)
-						out = maxf(out, _far(pts, Vector2(e.x, e.z)))
+					for e in _corners(mi.mesh):
+						var q := to * (e as Vector3)
+						out = maxf(out, _far(pts, Vector2(q.x, q.z)))
 		var B: Dictionary = by.get_or_add(isle, {"houses": 0, "was": 0.0, "now": 0.0, "drawn": 0.0, "far before": 0})
 		B.houses += 1
 		B.was = maxf(B.was, was)
@@ -61,6 +61,15 @@ func run(m) -> void:
 				await QA.snap(m, "%s/roof%d_%s.jpg" % [QA.arg("out"), i, ["close", "far"][k]], 6)
 	print("D6 roofs: done")
 	m.get_tree().quit()
+
+
+## The points of a mesh, each once in 5 cm.
+func _corners(mesh: Mesh) -> Array:
+	var seen := {}
+	for k in mesh.get_surface_count():
+		for v in (mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			seen[v.snappedf(0.05)] = true
+	return seen.keys()
 
 
 func _far(pts: Array, q: Vector2) -> float:
