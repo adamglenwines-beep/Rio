@@ -1,4 +1,4 @@
-"""D1 (plots, checks and cliffs run): the stone of the cliffs. Three pictures of real sea cliffs from Poly Haven (CC0, by Rob Tuytel and others):
+"""D1 (plots, checks and cliffs run): the stone of the cliffs. Three pictures of real sea cliffs from Poly Haven (CC0, photographed by Amal Kumar):
 marble_cliff_05 (smooth grey faces, 20 m across), marble_cliff_04 (steep beds, 12.7 m) and marble_cliff_06 (broken rock, 8.1 m).
 
     python3 tools/cliffs/scans.py <folder with the files from polyhaven.com>

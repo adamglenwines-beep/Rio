@@ -160,7 +160,7 @@ void fragment() {
 	c = mix(c, rust * (0.6 + 0.8 * k), rust_by * smoothstep(0.7, 0.82, texture(noise_tex, vec2(q.x * 0.043 + 0.7, q.y * 0.012)).r * 0.75 + know.g * 0.4));
 	c *= own * mix(1.0, clamp(grey, 0.2, 1.8), mix(stone, stone_far, far));
 	float open = know.b;
-	float air = smoothstep(0.02, 0.62, open);
+	float air = smoothstep(0.08, 0.72, open);
 	c *= mix(mix(crack, vec3(1.0), 0.3), vec3(1.0), mix(1.0, air, shade));
 	// grass and small plants in the cracks and on ledges, in clumps, high enough above the salt
 	if (wp.y > 3.0) {
