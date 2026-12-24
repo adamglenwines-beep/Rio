@@ -10,6 +10,8 @@ const CrewPlay := preload("res://kit/props/bigboats/crew_play.gd")
 const MARGIN := 34.0                   # metres outside the picture a boat may be and still be worked on: its sail and its shadow reach in
 
 static var all := false                # work on every boat, seen or not (tests/qa/sailing.gd --list)
+static var _files := []
+static var _held := []
 static var clock := 0.0                # real seconds, standing still while the game is paused
 
 var boat: Node3D
@@ -48,7 +50,23 @@ static func of(node: Node3D, key: String) -> SailingBoat:
 	b.hull = node.get_node("Boat/Hull")
 	b.rig = node.get_node("Boat/Rig")
 	node.set_meta("sailing", b)
+	if _files.is_empty() and CrewPlay.data.is_empty():
+		_files = [CrewPlay.FILE, "res://kit/people/man_c.webp", "res://kit/people/man_n.webp"]
+		for p: String in _files:
+			ResourceLoader.load_threaded_request(p)
 	return b
+
+
+## The men's file is a tenth of a second's reading: it is read beside the game as soon as there is a boat, long before one sails. Is it in?
+static func _read() -> bool:
+	if _held.size() == _files.size():
+		return true
+	for p: String in _files:
+		if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+	for p: String in _files:
+		_held.append(ResourceLoader.load_threaded_get(p))
+	return true
 
 
 ## One frame. t: where the boat is, as moved, before the sea lifts it. W: Sailing.stand(). game, real, fast: Sailing.go(). eye, planes: the
@@ -85,6 +103,8 @@ func _crew(real: float, first: bool, far: float) -> void:
 	if not crewed:
 		return
 	if helmsman == null:
+		if not _read():
+			return
 		crewed = CrewPlay.crew().boats.has(rule.kind)
 		if not crewed:
 			return

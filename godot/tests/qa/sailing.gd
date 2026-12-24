@@ -9,6 +9,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ## --list: a whole day of a late save, no pictures: every tartana and leudo at every moment, and what is wrong; what it costs:
 ##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/sailing.gd --list [--qaspeed=fast]
 ##   --more: the save's sea routes sail with a leudo and a tartana instead, a trading ship calls and a founding boat is at sea
+##   --saveat=0.42 (part of the day): the first moment after it with a sail half up is saved as "sailmid" and every boat's numbers written down;
+##   then the same with --qasave=sailmid --at: the numbers after loading
 ##   [--every=5] (a line for each boat every so many seconds of the day)
 
 const PACE := 3.2                       # metres a second on the film's course
@@ -22,7 +24,9 @@ func run(main) -> void:
 	f = m.field
 	Play.ready()
 	Play.cfg["autosave"] = false
-	if QA.has("list"):
+	if QA.has("at"):
+		await _at_load()
+	elif QA.has("list"):
 		await _list()
 	else:
 		QA.prep(m, float(QA.arg("hour", "13")))
@@ -171,6 +175,35 @@ func _fault(who: String, what: String, hour: String) -> void:
 	_bad[k][2] += 1
 
 
+## Paused: does anything of the sails or the men still move?
+func _pause() -> void:
+	var sp := Growth.speed
+	Growth.speed = "paused"
+	for i in 3:
+		await m.get_tree().process_frame
+	var a := _all()
+	for i in 40:
+		await m.get_tree().process_frame
+	print("QA sailing: paused with a sail half up: ", "nothing moves" if _all() == a else "SOMETHING MOVES\n%s\n%s" % [a, _all()])
+	Growth.speed = sp
+
+
+func _all() -> String:
+	var t := PackedStringArray()
+	for e in _boats():
+		if e[1].has_meta("sailing"):
+			var s: SailingBoat = e[1].get_meta("sailing")
+			t.append("%s (%.1f, %.1f) %s, men %d, %s" % [e[0], e[1].position.x, e[1].position.z, s.rule.says(), s.men(), [s.play.doing, s.play.pulled(), s._run] if s.play != null else []])
+	return "\n".join(t)
+
+
+func _at_load() -> void:
+	SailingBoat.all = true
+	for i in 4:
+		await m.get_tree().process_frame
+	print("QA sailing: %.2f h, loaded:\n%s" % [f.live_hour(), _all()])
+
+
 func _more() -> void:
 	var k := 0
 	for r in Routes.list:
@@ -221,6 +254,7 @@ func _list() -> void:
 	var t0 := Coin.clock
 	var every := float(QA.arg("every", "0"))
 	var next := 0.0
+	var paused := false
 	while frames < 60000 and not (Records.today > from and Coin.clock >= t0):
 		await m.get_tree().process_frame
 		frames += 1
@@ -232,6 +266,14 @@ func _list() -> void:
 		if not line and next > Coin.clock + every:
 			next = 0.0
 		var spots: Dictionary = f.moorings().spots
+		var half := _boats().any(func(e): return e[1].has_meta("sailing") and e[1].get_meta("sailing").rule.open > 0.3 and e[1].get_meta("sailing").rule.open < 0.7)
+		if half and not paused:
+			paused = true
+			await _pause()
+		if half and QA.arg("saveat") != "" and Coin.clock > float(QA.arg("saveat")) * day:
+			f.save_game("sailmid")
+			print("QA sailing: %s, saved:\n%s" % [hour, _all()])
+			return
 		for e in _boats():
 			var who: String = e[0]
 			var b: Node3D = e[1]
@@ -301,5 +343,3 @@ func _list() -> void:
 					s.go(Transform3D(Basis(Vector3.UP, i * 0.001 if way == "under way" else 0.0), Vector3(20.0 + i * 0.1 if way == "under way" else 0.0, 0, 0 if way != "out of the picture" else 90000)), W, 0.02, 0.02, 1.0, Vector3.ZERO, cam[1])
 				print("QA sailing: one boat %s: %.1f millionths of a second a frame" % [way, (Time.get_ticks_usec() - t1) / 2000.0])
 			break
-	if QA.has("save"):
-		pass
