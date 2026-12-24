@@ -175,6 +175,74 @@ func _init() -> void:
 	ok(sea.size() == 2 and ft.no_way.size() == 1, "a trip with no dry way is kept, and written down")
 	ok(ft.dry(Vector2(60, -30), Vector2(64, -34)), "far from the sea every way is dry")
 
+	_quay()
 	print("Foot ways: %d checks, %d failed" % [n, bad])
 	f.free()
 	quit(1 if bad > 0 else 0)
+
+
+## The same at a quay with a pier from its edge, a breakwall and a boatyard: boats lie at the quay, never at a breakwall or on a boatyard's slip.
+func _quay() -> void:
+	Quay.ready()
+	Breakwall.ready()
+	f.plots.clear()
+	f.plots.add_path([Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12), Vector2(90, 40)], false)
+	f.plots.generate()
+	f.plots.houses = []
+	var store := Vector2(84, 14)
+	f.services = [{"kind": "store_house", "at": store, "town": 0}]
+	Towns.set_radii(f.services)
+	f.walk_map()
+	var Q := f.quays()
+	var mid := Vector2(105, 20)
+	var P := {}
+	for out in [2.0, 3.0, 1.0, 4.0, 5.0]:                       # as near the shore as the rule lets it
+		for z in [[6.0, 24.0], [10.0, 28.0], [2.0, 20.0], [14.0, 32.0], [-14.0, 4.0]]:
+			if P.is_empty() or str(P.why) != "":
+				P = Quay.plan([shore(Vector2(92, z[0]), Vector2(130, z[0])) + Vector2(out, 0), shore(Vector2(92, z[1]), Vector2(130, z[1])) + Vector2(out, 0)], Q.deck(), Q.world(mid, 60.0))
+	ok(str(P.get("why", "?")) == "", "a quay stands on this shore: " + str(P.get("why")))
+	var fr := Q.front(P.poly, P.pts, P.turns)
+	f.services.append({"kind": "quay", "at": fr[0], "y": 0.0, "y_deck": Q.deck(), "dir": fr[1], "pts": P.pts, "turns": P.turns, "poly": P.poly, "far": 30.0, "area": P.area, "town": 0, "level": 1})
+	var wall := shore(Vector2(90, -40), Vector2(130, -44))
+	f.services.append({"kind": "breakwall", "at": wall, "y": 0.0, "pts": [wall, wall + Vector2(14, -2), wall + Vector2(26, 2)], "town": 0, "level": 1})
+	var yard := shore(Vector2(90, -20), Vector2(130, -20))
+	f.services.append({"kind": "boatyard", "at": yard - Vector2(6, 0), "dir": Vector2(1, 0), "town": 0})
+	lines = []
+	houses = []
+	f.quays_changed()
+	f.walk_map()
+	var M := f.moorings()
+	M._solids = M._solid_things()
+	var W := M.world()
+	ok(not W.hosts.any(func(h): return Breakwall.shapes(f.services[2].pts, 1.0).any(func(q): return Geometry2D.is_point_in_polygon(h.line.at, PackedVector2Array(q)))), "no boat is given a place at a breakwall")
+	var fleet := []
+	for i in 7:
+		fleet.append(Mooring._boat("q%d" % i, "gozzo" if i < 6 else "tartana", 0, Vector2(95, 8), store))
+	var spots := HarbourMaster.allot(fleet, W)
+	var at_quay := 0
+	for b in fleet:
+		if not spots.has(b.key):
+			continue
+		var sp: Dictionary = spots[b.key]
+		ok((sp.at as Vector2).distance_to(wall + Vector2(14, -2)) > 6.0, "%s does not lie at the breakwall" % b.key)
+		if sp.how != "deck":
+			continue
+		at_quay += 1
+		var out := f.feet().step_out(sp, b)
+		ok(Quay.away(P.poly, out) < 0.1 and out.distance_to(sp.at) < float(b.ln) * 0.5 + 3.0, "%s: they step out on to the quay beside their boat" % b.key)
+		var way := f.track_way(out, store)
+		var w := walk(way)
+		ok(w[0] <= float(FootWays.cfg.deepest), "%s: nobody wades from the quay: %.2f m" % [b.key, w[0]])
+		ok(w[2] < 120.0, "%s: and it is no long way: %.0f m" % [b.key, w[2]])
+	ok(at_quay >= 5, "most lie at the quay (%d)" % at_quay)
+	var end: Vector2 = wall + Vector2(26, 2)
+	var e := walk(f.track_way(end, store))
+	var wet := 0.0
+	var line := f.track_way(end, store)
+	for i in range(1, line.size()):
+		for k in 20:
+			var p := line[i - 1].lerp(line[i], k / 20.0)
+			if not Breakwall.shapes(f.services[2].pts, 0.15).any(func(q): return Geometry2D.is_point_in_polygon(p, PackedVector2Array(q))):
+				wet = maxf(wet, deep(p))
+	ok(wet <= float(FootWays.cfg.deepest) and e[2] > 20.0, "from the end of the breakwall they walk along it, %.2f m deep" % wet)
+	print("Foot ways: at the quay: %d boats of %d" % [at_quay, spots.size()])

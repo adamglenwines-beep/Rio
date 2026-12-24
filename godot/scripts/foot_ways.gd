@@ -13,6 +13,8 @@ var _sides := []                            # what nobody steps over: [[a box ro
 var _lines := []                            # every dock and pier as a line (Piers.line_of)
 var _joints := PackedVector2Array()         # where dockhouses stand against a deck
 var _seen := 0                              # what those were gathered for
+var _boxes := []                            # those lines, and ramps, for narrow(), and what they were made for
+var _boxes_for := 0
 var _kept := {}                             # a pier's foot -> [what its way was worked out for, its way]
 var _for := 0                               # what lanes() was last worked out for, and what it gave
 var _lanes := []
@@ -385,7 +387,7 @@ func lanes(others: Array) -> Array:
 			var w := _foot(_lines[i], others, deck)
 			known[_lines[i].at] = _kept.get(_lines[i].at)
 			if not w.is_empty():
-				_lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": true, "pier": true})
+				_lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false, "pier": true})   # (a cart comes over the beach only where that is flat enough)
 				_gaps.append(PackedVector2Array(w.pts))
 		elif ends[i].is_empty():
 			_lanes.append({"pts": [_lines[i].at, (_lines[i].at as Vector2) - (_lines[i].dir as Vector2) * 1.0], "ys": [deck, deck], "closed": false, "cart": true, "pier": true})
@@ -546,6 +548,9 @@ func narrow(path: PackedVector2Array, room: Array) -> void:
 
 
 func _narrow_boxes() -> Array:
+	if _boxes_for == _seen:
+		return _boxes
+	_boxes_for = _seen
 	var out := []
 	for L in _lines:
 		out.append([_box(PackedVector2Array(Piers.shapes(L)[0] + Piers.shapes(L)[1]), 0.1), L])
@@ -554,6 +559,7 @@ func _narrow_boxes() -> Array:
 			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 			var L := {"at": s.at, "dir": d, "walk": 7.0, "len": 7.0, "half": 1.75}
 			out.append([Rect2(s.at, Vector2.ZERO).expand((s.at as Vector2) + d * 7.0).grow(1.9), L])
+	_boxes = out
 	return out
 
 
