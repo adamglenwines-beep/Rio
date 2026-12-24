@@ -3,10 +3,12 @@
     python3 tools/cliffs/make_cliffs.py <folder with the .ground files> [island ...] [--look=<json>] [--box=x0,z0,x1,z1/...]
 
 Needs numpy, scipy, Pillow and numba (pip install numba). The ground is taken as a solid. Where it is steep the rock is laid on it: buttresses,
-slabs along the beds, ledges, gullies (masses.py), cracks and broken edges (solid.py). The skin is laid over a slightly worn down copy of
+slabs along the beds, ledges, gullies (masses.py), cracks and broken edges (solid.py). The ground as it is drawn gives way under the rock (Isle.into),
+so that flat faces and gullies may cut into it; the rules never see that. The skin is laid over a slightly worn down copy of
 that rock, evenly over the face itself, so that no piece of it is thinner than its points can carry, and godot/tools/thin_cliffs.gd takes out the
 points it can spare. What the points cannot carry goes into two pictures for each island (atlas.py), a dot every 10 cm or so: which way the true
-rock looks there, how much open air it sees, and the streaks. Written: <island>.clf, .spots, .cover and <island>_n.webp, _m.webp.
+rock looks there, how much open air it sees, and the streaks. Written: <island>.clf, .spots, .cover (two
+maps, a byte for each square metre: where the rock covers the ground, and how far the drawn ground sinks there) and <island>_n.webp, _m.webp.
 Numbers: godot/data/cliff_look.json solid.
 """
 import json
