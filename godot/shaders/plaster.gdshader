@@ -128,6 +128,9 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum, float re
 
 void fragment() {
 	vec3 an = abs(wnrm);
+	if (an.y > 2.0) {     // never so, but a shader that may write NORMAL_MAP lights its walls another way: the kit's house corners and window
+		NORMAL_MAP = vec3(an.xy, 1.0);     // sides have no proper direction for bumps, and with it they stay dark in the sun. Without these lines they are lit.
+	}
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
 	if (built > 0.5) {
