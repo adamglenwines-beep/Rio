@@ -178,16 +178,15 @@ func _lay(e: Array) -> void:
 	var x0 := k.x * s
 	var z0 := k.y * s
 	_stale.erase(k)
-	# the ground at the metre corners: heights between them are close enough for grass
+	# D4: the ground at the metre corners as it is drawn: between them lie its triangles
 	var m := int(s) + 1
-	var hs := PackedFloat32Array()
-	hs.resize(m * m)
+	var sq := DrawnGround.square(x0, z0, m)
+	var hs: PackedFloat32Array = sq[0]
+	var near: PackedByteArray = sq[1]                         # empty: the ground gives way nowhere here
+	var tw: PackedFloat32Array = sq[2]                        # empty: no terraces here
 	var top := -INF
-	for iz in m:
-		for ix in m:
-			var y := PlotField.height(x0 + ix, z0 + iz)
-			hs[iz * m + ix] = y
-			top = maxf(top, y)
+	for y in hs:
+		top = maxf(top, y)
 	var was = _squares.get(k)
 	var out := {"node": null, "n": 0, "y": hs[(m / 2) * m + m / 2], "wear": 0}
 	var field := cover.field
@@ -214,10 +213,21 @@ func _lay(e: Array) -> void:
 			var gz := (h01 - h00 + h11 - h10) * 0.5
 			if 1.0 - 1.0 / sqrt(1.0 + gx * gx + gz * gz) > float(G.max_steep):
 				continue
-			var y := lerpf(lerpf(h00, h10, fx - ix), lerpf(h01, h11, fx - ix), fz - iz)
+			var u := fx - ix
+			var v := fz - iz
+			var p := Vector2(x0 + fx, z0 + fz)
+			var y := h00 + u * (h10 - h00) + v * (h11 - h10) if u >= v else h00 + v * (h01 - h00) + u * (h11 - h01)
+			if not tw.is_empty():
+				var t00 := tw[iz * m + ix]
+				var t10 := tw[iz * m + ix + 1]
+				var t01 := tw[(iz + 1) * m + ix]
+				var t11 := tw[(iz + 1) * m + ix + 1]
+				if t00 + t10 + t01 + t11 > 0.0:
+					if lerpf(lerpf(t00, t10, u), lerpf(t01, t11, u), v) > 0.5:
+						continue
+					y = DrawnGround.at(p).x
 			if y < float(G.min_height):
 				continue
-			var p := Vector2(x0 + fx, z0 + fz)
 			# bare earth in patches, the same patches the ground shader paints brown
 			var bare := cover._noise_at(p.x * 0.055 + 0.11, p.y * 0.055 + 0.83)
 			if bare > 0.70 - 0.3 * float(G.bare) * luck:
@@ -226,7 +236,9 @@ func _lay(e: Array) -> void:
 				var wear := cover.wear_at(p)
 				if wear > float(G.worn) * luck or field.plots.lane_at(p) != 0:
 					continue
-			if field.cut_at(p) or not is_nan(field.court_at(p)) or PlotField.valley_parts(p.x, p.y).y > 0.5:
+			if field.cut_at(p) or not is_nan(field.court_at(p)):
+				continue
+			if not near.is_empty() and near[iz * m + ix] > 0 and _by_edge(near, m, ix, iz, u, v) and not DrawnGround.holds(p, DrawnGround.at(p), float(G.max_steep), float(G.spread)):
 				continue
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
@@ -249,14 +261,22 @@ func _lay(e: Array) -> void:
 			out.node = mi
 			out.n = xf.size()
 		if near_built:
-			_path_stones(k, mid, hs, m, out)
+			_path_stones(k, mid, hs, m, out, near, tw)
 	if was != null and was.node != null:
 		was.node.queue_free()
 	_squares[k] = out
 
 
+## D4: does a clump here lie where the ground gives way, or reach out over a square where it does?
+static func _by_edge(near: PackedByteArray, m: int, ix: int, iz: int, u: float, v: float) -> bool:
+	var k := iz * m + ix
+	var r := float(cfg.grass.spread)
+	return near[k] == 2 or (u < r and (ix == 0 or near[k - 1] == 2)) or (u > 1.0 - r and (ix == m - 2 or near[k + 1] == 2)) \
+		or (v < r and (iz == 0 or near[k - m] == 2)) or (v > 1.0 - r and (iz == m - 2 or near[k + m] == 2))
+
+
 ## Small stones and grit along the trodden edges of lanes and stairs, thickest where the grass begins.
-func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out: Dictionary) -> void:
+func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out: Dictionary, near: PackedByteArray, tw: PackedFloat32Array) -> void:
 	var S: Dictionary = cfg.stones
 	var s := float(cfg.grass.square_m)
 	var rng := RandomNumberGenerator.new()
@@ -278,7 +298,15 @@ func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out
 			continue
 		var ix := mini(int(fx), m - 2)
 		var iz := mini(int(fz), m - 2)
-		var y := lerpf(lerpf(hs[iz * m + ix], hs[iz * m + ix + 1], fx - ix), lerpf(hs[(iz + 1) * m + ix], hs[(iz + 1) * m + ix + 1], fx - ix), fz - iz)
+		var u := fx - ix
+		var v := fz - iz
+		var h00 := hs[iz * m + ix]
+		var h11 := hs[(iz + 1) * m + ix + 1]
+		var y := h00 + u * (hs[iz * m + ix + 1] - h00) + v * (h11 - hs[iz * m + ix + 1]) if u >= v else h00 + v * (hs[(iz + 1) * m + ix] - h00) + u * (h11 - hs[(iz + 1) * m + ix])
+		if not tw.is_empty() and tw[iz * m + ix] + tw[iz * m + ix + 1] + tw[(iz + 1) * m + ix] + tw[(iz + 1) * m + ix + 1] > 0.0:
+			y = DrawnGround.at(p).x
+		if not near.is_empty() and near[iz * m + ix] > 0 and not DrawnGround.holds(p, DrawnGround.at(p), float(cfg.grass.max_steep), size):     # D4: none on a bank too steep for grass
+			continue
 		if y < float(cfg.grass.min_height):
 			continue
 		xf.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(size, size * 0.6, size * 0.8)), Vector3(p.x, y + size * 0.08, p.y) - mid))
