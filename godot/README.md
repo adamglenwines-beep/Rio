@@ -1190,6 +1190,9 @@ Part G, step 1 (G1), your note on v1.339: people drop at a piazza's steps and wa
 - **Measured in your late save:** 13 ways go over the flight by the slipway. The height people walk at and the step that is drawn differ by 0.00 m; before, people were up to 1.0 m
   under the steps.
 - **Quicker, not slower:** working out the height of one spot takes about half the time it did.
+- **Feet stand on the paving.** They were 5 cm sunk into lanes and piazzas.
+- **To tune it:** `tread_every` in `data/movers.json`: more makes the steps feel more like a ramp.
+- **Falls short:** walkers use their usual walk on steps, so a foot can hover or sink a few centimetres at the edge of a step; a mule tilts as one stiff piece.
 - Picture, before and after: `docs/progress/plots-checks-cliffs/g1-piazza-steps.jpg`. New checks: `tests/steps_test.gd` and `tests/qa/steps.gd`.
 
 ## v1.357 · Quays straight or curved, and a little out over the water
