@@ -327,7 +327,7 @@ static func y_at(r: Dictionary, p: Vector2, more := 0.0) -> float:
 	var d := p - (r.o as Vector2)
 	var s := d.dot(r.e)
 	var b := -d.dot(r.f)
-	if s < float(r.s0) - more or s > float(r.s2) + 0.01 or b < -more or b > back_at(r, s) + (float(cfg.look.lap) if s < float(r.s1) else 0.0) + more:
+	if s < float(r.s0) - more or s > float(r.s2) + 0.01 or b < -more or b > back_at(r, s) + 0.02 + more:
 		return -INF
 	return height(r, s)
 

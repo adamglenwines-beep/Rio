@@ -137,10 +137,8 @@ func of_way(s: Dictionary, qw: Dictionary) -> Dictionary:
 	if not soft.is_empty():
 		soft["was"] = qw.r
 		return {"at": qw.at, "r": soft}
-	var q := f.quays()
-	var touch := q._touch(s)
 	var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
-	var out := q._find_ways(s, false)
+	var out := f.quays()._find_ways(s, false)
 	var tops := _heads(s, qw)
 	var but := {"kind": "way", "top": qw.at}
 	var W := world(s, but, out, solid)
@@ -390,6 +388,11 @@ func flights() -> Array:
 				out.append({"of": "quay", "at": w.was.get("head", w.was.top), "q": q, "w": w, "ramp": w, "shapes": [[Ramps.shape(w), float(w.low), float(w.y)]]})
 			elif str(w.kind) in ["steps", "stairs"]:
 				out.append({"of": "quay", "at": w.get("head", w.top), "q": q, "w": w, "shapes": [_steps_shape(w)]})
+	for s in f.services:                                       # a piazza's own steps down to open ground: no ramp, but the game says why
+		for st in (f.pad_stairs(s) if s.has("pad_y") and not s.has("site") else []):
+			if Q.at(st[0], 0.6).is_empty():
+				var w := {"kind": "stairs", "head": st[2], "top": st[0], "in": st[3], "ys": [st[1]], "head_y": float(s.pad_y)}
+				out.append({"of": "pad", "at": st[2], "w": w, "shapes": [_steps_shape(w)]})
 	for at in J:
 		var r: Dictionary = J[at]
 		if r.is_empty() or int(r.get("steps", 0)) == 0 and not r.has("was"):
@@ -463,6 +466,8 @@ func offer(F: Dictionary) -> Dictionary:
 		for k in range(F.from, F.to):
 			long += pts[k].distance_to(pts[k + 1])
 		return {"grade": Ramps.steepest(pts, f.lane_ys[F.li], F.from, F.to), "long": long}
+	if F.of == "pad":
+		return {"why": str(words().no_land)}
 	var id := "%s|%s" % [F.of, F.at]
 	var key: int = hash([f._walk_marks(), Ramps.version])
 	if _offers.has(id) and int(_offers[id][0]) == key:

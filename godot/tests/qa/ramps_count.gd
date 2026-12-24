@@ -51,7 +51,7 @@ func _flights(lanes: bool) -> void:
 		var got := ""
 		if r.has("why"):
 			got = "refused: " + str(r.why)
-			for c in "0123456789.":                                # (one line for each reason, whatever its numbers)
+			for c in "0123456789":                                # (one line for each reason, whatever its numbers)
 				got = got.replace(c, "")
 		else:
 			got = "1 in 5 or gentler" if float(r.grade) <= float(Ramps.cfg.easy) + 0.001 else "steeper, to 1 in 4"
