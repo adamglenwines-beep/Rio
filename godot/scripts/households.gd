@@ -604,7 +604,7 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 		var away := at.distance_to(_p[i])
 		if away > most:
 			continue
-		if walk and _pz[i] >= 0 or _pz.size() > i and _pz[i] == -2:
+		if walk and _pz[i] != -1:                                  # (on paving, or R1: on a ramp between its head and its foot)
 			continue
 		var e := away * (1.0 if _pz.size() > i and mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb   # (as effort())
 		var net := _net[i] if _net.size() > i else 0
