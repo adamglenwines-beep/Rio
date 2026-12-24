@@ -3,6 +3,8 @@ extends RefCounted
 ## without), a tenth of a second of the slow speed at a time, and every moment is counted in which two hulls overlap: which kinds, where, how long, how deep.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/meetings.gd
 ## --meetlist: one line for each moment. --meetdump=<file>: every way and every moment as JSON (tools/run/meetings_map.py draws a map of them).
+## --more: with three more route boats of other kinds, the other way round. --oldways: as before E3.
+## It also says how often a boat's middle was over land, a pier, a quay or a breakwall (it never should be, off a beach or a ramp).
 ## --found: with a boat under way to found a town, from every town to the farthest other harbour. --meetstep=0.1: seconds from look to look.
 ## A moment = two boats overlap without a break by more than --meetdeep=0.05 metres. Boats that lie at their places all the time are not counted with each other.
 const QA := preload("res://tests/qa/qa.gd")
@@ -24,6 +26,8 @@ func run(m_) -> void:
 	Routes.ready()
 	if "--found" in OS.get_cmdline_user_args():
 		_found()
+	if "--more" in OS.get_cmdline_user_args():
+		_more()
 	var step := float(QA.arg("meetstep", "0.1"))
 	var deep := float(QA.arg("meetdeep", "0.05"))
 	var length := float(Coin.cfg.rent.every_seconds)
@@ -42,7 +46,7 @@ func run(m_) -> void:
 				var t0 := Time.get_ticks_usec()
 				f.boat_ways().look(true)
 				if f.boat_ways().plan != null:
-					print("Meetings: the ways laid out in %.1f ms, %d tried" % [(Time.get_ticks_usec() - t0) / 1000.0, f.boat_ways().plan.looks])
+					print("Meetings: the ways laid out in %.1f ms, %d tried, %.1f looks left" % [(Time.get_ticks_usec() - t0) / 1000.0, f.boat_ways().plan.looks, f.boat_ways().plan._least])
 					for x in _left():
 						print("Meetings:   ", x)
 			f._sail_boats()
@@ -59,6 +63,11 @@ func run(m_) -> void:
 					tracks[k] = {"kind": b.kind, "what": b.what, "at": []}
 				if i % maxi(1, int(round(0.5 / step))) == 0:
 					tracks[k].at.append([snappedf(i * step, 0.1), snappedf(b.at.x, 0.1), snappedf(b.at.y, 0.1)])
+			for b in bs:
+				if not b.still and b.what != "boat at rest" and i % 2 == 0:
+					var up := PlotField.height(b.at.x, b.at.y)
+					if (up > -0.3 and not b.what == "fishing boat") or up > 0.3 or f.in_sea_block(b.at) or _decks().any(func(q): return Geometry2D.is_point_in_polygon(b.at, q)):
+						_dry[b.key] = _dry.get(b.key, []) + ["%.3f of the day (%d, %d)" % [i * step / length, b.at.x, b.at.y]]
 			var now := {}
 			for a in bs.size():
 				for b in range(a + 1, bs.size()):
@@ -84,6 +93,8 @@ func run(m_) -> void:
 			if i % 200 == 0:
 				await m.get_tree().process_frame
 	Coin.clock = clock
+	for k in _dry:
+		print("Meetings: over land or a deck: %s, %d looks, the first at %s" % [k, _dry[k].size(), _dry[k][0]])
 	for k in _off:
 		print("Meetings: %s sails %.1f m and %d degrees from what was laid out, %s" % [k, _off[k][0], _off[k][1], _off[k][2]])
 	_tell(all, step, tracks)
@@ -241,6 +252,8 @@ func _same(bs: Array, phase: float) -> void:
 		by[p.boats[i].key] = i
 	for b in bs:
 		var k: String = b.key if by.has(b.key) else "?"
+		if b.key.begins_with("ship") or b.key.begins_with("outpost"):
+			continue                                              # (they lie another way round for a while than they came)
 		if k == "?":
 			_off[b.key + " unknown"] = [0.0, 0, ""]
 			continue
@@ -252,3 +265,33 @@ func _same(bs: Array, phase: float) -> void:
 		if d > 2.0 or a > 25.0:
 			if not _off.has(k) or d > _off[k][0]:
 				_off[k] = [d, int(a), "at %.3f of the day" % phase]
+
+
+var _dry := {}
+var _deck_list := []
+func _decks() -> Array:
+	if _deck_list.is_empty():
+		_deck_list.append(PackedVector2Array())
+		for h in f.moorings().hosts():
+			for q in Piers.shapes(h.line, 0.0):
+				_deck_list.append(PackedVector2Array(q))
+		for s in f.services:
+			if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
+				_deck_list.append(PackedVector2Array(PlotField.dockhouse_rect(s, 0.0)))
+	return _deck_list
+
+
+## Three more routes, each a town's own route the other way round and with a bigger boat (no rule is asked: only their ways count here).
+func _more() -> void:
+	var was := Routes.list.duplicate()
+	for i in mini(3, was.size()):
+		var r: Dictionary = was[i].duplicate(true)
+		r.id = 900 + i
+		r.from = was[i].to
+		r.to = was[i].from
+		r.boat = ["tartana", "gozzo", "tartana"][i]
+		Routes.list.append(r)
+	f.moorings().refresh()
+	f._draw_boats()
+	f._moored_t = 1.0
+	f._draw_moored(0.0)

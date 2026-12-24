@@ -19,6 +19,7 @@ extends RefCounted
 static var cfg := {}
 
 const BLOCK := 8
+const ENOUGH := 0.2                    # looks two boats may come close without counting as a meeting
 
 var boats: Array = []
 var free := Callable()                 # (Vector2) -> may a boat be here?
@@ -32,8 +33,14 @@ var _n := 0
 var _jobs: Array = []                  # [boat's number, leg], in order
 var _job := 0
 var _try := -1
+var _tries := []                       # [side, late] in the order they are tried
 var _best := []
 var _rounds := 0
+var _all: Array = []
+var _counting := false
+var _finished := false
+var _least := INF                      # the fewest meetings of any round, and what was chosen in it
+var _kept := {}
 
 
 static func ready() -> void:
@@ -52,13 +59,14 @@ func _init(list: Array, may := Callable(), day_seconds := 210.0) -> void:
 	free = may
 	_n = int(ceil(day_seconds / float(cfg.look)))
 	for i in boats.size():
-		_tracks.append(null)
+		_tracks.append(null)                                   # (nowhere yet)
 		if (boats[i].get("way", PackedVector2Array()) as PackedVector2Array).size() >= 2:
 			for leg in ["out", "back"]:
 				if (boats[i].get(leg, []) as Array).size() == 2:
 					_jobs.append([i, leg])
 		else:
 			_tracks[i] = _track(boats[i], {})
+	_all = _jobs.duplicate()
 
 
 ## Work for so many milliseconds. True when every boat has its ways.
@@ -74,20 +82,41 @@ func work(ms: float) -> bool:
 	return true
 
 
-## Another look for the boats that still meet somebody, now that all of them have a way.
+## After every round the whole town is counted, and the best round so far is kept. Then the boats that still meet somebody look again:
+## first all of them are lifted off the water and choose anew the other way round (two that block each other need that), the next time one
+## by one with all the others in place.
 func _next_round() -> bool:
-	if _rounds >= int(cfg.again) or _jobs.is_empty():
+	if _jobs.is_empty() or _finished:
+		return false
+	if not _counting:                                          # count
+		_counting = true
+		_jobs = _all.duplicate()
+		_job = 0
+		return true
+	_counting = false
+	var sum := 0.0
+	var left := []
+	for e in _all:
+		var c := float(chosen[boats[e[0]].key][e[1]][2])
+		sum += c
+		if c > ENOUGH:
+			left.append(e)
+	if sum < _least - 0.01:
+		_least = sum
+		_kept = chosen.duplicate(true)
+	if left.is_empty() or _rounds >= int(cfg.again):
+		chosen = _kept
+		_finished = true
 		return false
 	_rounds += 1
-	var left := []
-	for i in boats.size():
-		for leg in ["out", "back"]:
-			if chosen.has(boats[i].key) and chosen[boats[i].key].has(leg) and float(chosen[boats[i].key][leg][2]) > 0.2:
-				left.append([i, leg])
+	if _rounds % 2 == 1:
+		left.reverse()
+		for e in left:
+			_tracks[e[0]] = null
 	_jobs = left
 	_job = 0
 	_try = -1
-	return not left.is_empty()
+	return true
 
 
 ## Try one way of one boat's leg.
@@ -95,13 +124,20 @@ func _one() -> void:
 	var i: int = _jobs[_job][0]
 	var leg: String = _jobs[_job][1]
 	var b: Dictionary = boats[i]
-	var ss: Array = b.get("sides", [0.0])
-	var ls: Array = b.get("lates", [0.0])
+	if _counting:
+		chosen[b.key][leg] = [chosen[b.key][leg][0], chosen[b.key][leg][1], _meets(i, leg, _tracks[i]), met]
+		_job += 1
+		return
 	if _try < 0:
 		_best = []
 		_try = 0
-	var side := float(ss[_try % ss.size()])
-	var late := float(ls[_try / ss.size()])
+		_tries = []
+		var ls: Array = b.get("lates", [0.0])
+		for k in ls.size():                                      # every side at its usual hour, then its first two at the others
+			for x in (b.get("sides", [0.0]) as Array).slice(0, 99 if k == 0 else 2):
+				_tries.append([float(x), float(ls[k])])
+	var side: float = _tries[_try][0]
+	var late: float = _tries[_try][1]
 	_try += 1
 	looks += 1
 	var c := 0.0
@@ -112,7 +148,7 @@ func _one() -> void:
 		c = _meets(i, leg, _track(b, c2), INF if _best.is_empty() else float(_best[2]))
 		if _best.is_empty() or c < float(_best[2]) - 0.01:
 			_best = [side, late, c, met]
-	if c > 0.2 and _try < ss.size() * ls.size():
+	if c > ENOUGH and _try < _tries.size():
 		return
 	if not chosen.has(b.key):
 		chosen[b.key] = {}
@@ -257,7 +293,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var span: Array = b.get("span", [0.0, 1.0])
 	var ats := PackedVector2Array()
 	var dirs := PackedVector2Array()
-	var half := maxf(0.5, (float(b.ln) - float(b.bm)) * 0.5)
+	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.7)   # (its bow and stern are pointed)
 	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
 	var turn := 1.0 if bool(b.get("trims", false)) else 4.0     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
@@ -290,7 +326,7 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 	ats.resize(_n)
 	dirs.resize(_n)
 	there.resize(_n)
-	var half := maxf(0.5, (float(b.ln) - float(b.bm)) * 0.5)
+	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.7)   # (its bow and stern are pointed)
 	var hy := float(b.get("home_yaw", 0.0))
 	var home := Vector2(sin(hy), cos(hy)) * half
 	ats.fill(b.home)
@@ -311,6 +347,8 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 				there[i % _n] = 1
 		for l in legs:
 			for i in (l[1] as PackedVector2Array).size():
+				if legs.size() == 1 and int(l[0]) + i >= _n:       # (a founding trip ends its day here)
+					break
 				var j := (int(l[0]) + i) % _n
 				ats[j] = l[1][i]
 				dirs[j] = l[2][i]
@@ -359,7 +397,7 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + room
 		if not (mine.box as Rect2).grow(far).intersects(T.box, true):
 			continue
-		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + room
+		var near := (float(b.bm) + float(boats[o].bm)) * 0.42 + room
 		var far2 := far * far
 		var oa: PackedVector2Array = T.at
 		var od: PackedVector2Array = T.dir
@@ -391,7 +429,7 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 				var e := Geometry2D.get_closest_points_between_segments(pp - da, pp + da, -db, db)
 				var gap := e[0].distance_to(e[1])
 				if gap < near:
-					var x := 0.25 * (1.0 if gap < near - room else 0.05)
+					var x := 0.25 * (1.0 if gap < near - room else 0.1)
 					sum += x
 					if sum > most:                                # another way is better already
 						return sum

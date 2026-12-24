@@ -2,16 +2,16 @@ class_name BoatWays
 extends RefCounted
 ## E3: the town's side of sea_traffic.gd: which boats sail today, from where to where and when, and the ways they were given. The five
 ## places in plot_field.gd that draw boats ask it: way(key, "out" or "back", the usual course) and late(key, leg, the usual turn).
-## Worked out again when a berth, a route, a founding trip or the day's visit of a trading ship changes, a little in each frame; the
+## Worked out again when a berth, a route, a founding trip changes, a little in each frame; the
 ## boats keep their old ways until then. `--oldways` starts the game without it, for before-and-after pictures.
 
 var f: PlotField
 var plan: SeaTraffic
-var version := 0
-var _by_key := {}
+var _given := {}                       # key -> {"out" / "back": {"usual": the course it is for, "way", "late"}}: what the boats sail by now
+var _wait := {}                        # new ways of boats that are still at sea on their old one
+var _trips := {}                       # founding trips: key -> way
 var _doing: SeaTraffic
 var _sig := ""
-var _done := {}                        # what was worked out for the last few sorts of day: the facts it was for -> SeaTraffic
 var _solid := {}                       # 2 m squares a boat keeps out of: docks, dockhouses, boats at their places
 var _solid_for := -1
 
@@ -27,49 +27,57 @@ static func on() -> bool:
 
 ## The course a boat keeps to on this leg, from its home to the other end (the boat comes home along it the other way round).
 func way(key: String, leg: String, usual: PackedVector2Array) -> PackedVector2Array:
-	if plan == null or not plan.chosen.has(key) or not plan.chosen[key].has(leg):
+	if not on():
 		return usual
-	var b: Dictionary = _by_key.get(key, {})
-	if b.is_empty() or b.way != usual:                          # its berth has moved since
-		return usual
-	var side := float(plan.chosen[key][leg][0])
-	return plan.way_of(b, side if leg == "out" else -side)
+	if key.begins_with("voyage:"):                              # days at sea: one side for the whole trip, from the start
+		if not _trips.has(key):
+			_trips[key] = SeaTraffic.beside(usual, float(SeaTraffic.cfg.right.far[0]), 0.0, 0.0, _may())
+		return _trips[key]
+	var g: Dictionary = _given.get(key, {}).get(leg, {})
+	return g.way if not g.is_empty() and g.usual == usual else usual   # (its berth has moved since: the usual way until it is home)
 
 
 func late(key: String, leg: String, usual: float) -> float:
-	if plan == null or not plan.chosen.has(key) or not plan.chosen[key].has(leg):
-		return usual
-	return usual + float(plan.chosen[key][leg][1])
+	var g: Dictionary = _given.get(key, {}).get(leg, {})
+	return usual if g.is_empty() or not on() else usual + float(g.late)
 
 
 ## Once a frame, before the boats are moved. `all` = to the end now (after a load, and for the checks).
 func look(all := false) -> void:
 	if not on():
-		plan = null
 		return
 	var sig := _signature()
 	if sig != _sig:
 		_sig = sig
-		if _done.has(sig):
-			_take(_done[sig])
-			_doing = null
-		else:
-			_doing = SeaTraffic.new(_boats(), _may(), float(Coin.cfg.rent.every_seconds))
-			all = all or plan == null
+		_doing = SeaTraffic.new(_boats(), _may(), float(Coin.cfg.rent.every_seconds))
+		all = all or plan == null
 	if _doing != null and _doing.work(100000.0 if all else float(SeaTraffic.cfg.slice_ms)):
-		if _done.size() > 3:
-			_done.erase(_done.keys()[0])
-		_done[sig] = _doing
-		_take(_doing)
+		_wait = {}
+		for b in _doing.boats:
+			for leg in _doing.chosen.get(b.key, {}):
+				var c: Array = _doing.chosen[b.key][leg]
+				_wait["%s|%s" % [b.key, leg]] = [b.key, leg, float(b[leg][0]), float(b[leg][1]),
+					{"usual": b.way, "way": _doing.way_of(b, float(c[0]) if leg == "out" else -float(c[0])), "late": c[1]}]
+		plan = _doing
 		_doing = null
+	if not _wait.is_empty():
+		_hand_out(all)
 
 
-func _take(p: SeaTraffic) -> void:
-	plan = p
-	version += 1
-	_by_key = {}
-	for b in p.boats:
-		_by_key[b.key] = b
+## Each boat takes its new way when it is not at sea on the old one, so that none ever jumps.
+func _hand_out(all: bool) -> void:
+	var now := f.day_phase()
+	for k in _wait.keys():
+		var e: Array = _wait[k]
+		if not _given.has(e[0]):
+			_given[e[0]] = {}
+		var old: Dictionary = _given[e[0]].get(e[1], {"late": 0.0})
+		var from := float(e[2]) + minf(0.0, minf(old.late, e[4].late)) - 0.005
+		var to := float(e[3]) + maxf(0.0, maxf(old.late, e[4].late)) + 0.005
+		var at_sea := now > from and now < to or now + 1.0 > from and now + 1.0 < to
+		if all or not at_sea or (now < 0.01 and from < 0.01):
+			_given[e[0]][e[1]] = e[4]
+			_wait.erase(k)
 
 
 ## Everything the ways depend on, as one number. The same town on the same sort of day gives the same one.
@@ -80,20 +88,16 @@ func _signature() -> String:
 		today.append([v.id, int(v.total) - int(v.days)])
 	for r in Routes.list:
 		today.append([r.id, r.boat])
-	for tid in _ships():
-		today.append(tid)
 	return "%d %d %d %d" % [hm.version, hash(f._boats_sig), hash(f._moored_sig), hash(today)]
 
 
-## The towns a trading ship calls at today.
+## The towns a trading ship calls at (every other day; its water is kept free every day, so that all days are alike).
 func _ships() -> Array:
 	TradePost.ready()
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "trade_post" and not s.has("site"):
-			var tid := int(s.get("town", 0))
-			if int(TradePost.of(Towns.book(tid)).days) == int(TradePost.cfg.ship.every_days) - 1 and not tid in out:
-				out.append(tid)
+		if str(s.kind) == "trade_post" and not s.has("site") and not int(s.get("town", 0)) in out:
+			out.append(int(s.get("town", 0)))
 	return out
 
 
@@ -113,8 +117,8 @@ func _boats() -> Array:
 		var p: PackedVector2Array = v.get("path", PackedVector2Array([v.a, v.b]))
 		var z := Mooring.size_of(str(v.boat))
 		var done := float(int(v.total) - int(v.days))
-		out.append({"key": "voyage:%d" % int(v.id), "ln": z.x, "bm": z.y, "home": p[0], "way": p, "out": [0.0, 1.0], "even": true,
-			"span": [done / maxf(1.0, float(v.total)), (done + 1.0) / maxf(1.0, float(v.total))], "sides": cfg.right.far})
+		out.append({"key": "voyage:%d" % int(v.id), "ln": z.x, "bm": z.y, "home": p[0], "way": way("voyage:%d" % int(v.id), "out", p), "out": [0.0, 1.0], "even": true,
+			"span": [done / maxf(1.0, float(v.total)), (done + 1.0) / maxf(1.0, float(v.total))]})
 	for tid in _ships():
 		var W := f.trade_ship_way(tid)
 		if W.is_empty():
