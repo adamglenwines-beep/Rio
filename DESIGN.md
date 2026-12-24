@@ -227,6 +227,9 @@ A **Manor Lords-style hybrid**:
   stone way. Bollards and heaps of gear stand on it and are walked round.
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
+  (v1.357) Each stretch of the edge is drawn straight or curved, by two buttons or the key V. A curve runs smoothly through the clicks; a bend of 60°
+  or more stays a corner. The edge may stand up to 10 m out from the land, in water up to 6 m deep: what lies between is filled with stone and paved. Boats, piers, ramps, dockhouses,
+  foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
