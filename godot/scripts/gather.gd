@@ -12,10 +12,7 @@ static var off := false                # --nogather
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/gather.json"))
-		var ua := OS.get_cmdline_user_args()
-		if "--gather" in ua:
-			cfg.on = true
-		off = "--nogather" in ua
+		off = "--nogather" in OS.get_cmdline_user_args()
 
 
 static func on() -> bool:

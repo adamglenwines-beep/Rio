@@ -281,6 +281,14 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a count over the late save on all four islands finds nothing more than 5 cm off the drawn ground, and pictures from his places,
     in the morning, at midday, in the evening and by moonlight, show no floating things and no hatch. Speed as before.
 
+- [ ] **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
+  - Adam, on a picture of Porto Vecchio in v1.368: "remove pile of logs from out the front of the woodcutters - this visual element not needed at front of
+    house". There the pile lies on top of the outside staircase, across the door.
+  - Cause, read in the code at v1.372, not tested: `_draw_trade_props` (`field_drawing.gd`) sets down what `props` in `godot/data/trades.json` names for each trade.
+    Take the `woodcutter` entry out of `props`, and nothing else: a trade without an entry gets nothing.
+  - **Only that pile.** The logs at the wood store, at the woodcutters' camp, on carts and in yards behind houses stay. So do the things in front of other trades' houses.
+  - *Done when* a woodcutter's house, old save and new, has no logs at its front, and the wood store still has its own.
+
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
@@ -434,7 +442,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
 ## Part S: the old switches go (added 24 Dec, during the run)
 Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
 
-- [ ] **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+- [ ] v1.373 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
@@ -457,7 +465,66 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
   - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
 
-## Part T: the tartana and the leudo (added 24 Dec, during the run)
+## Part P: on foot from the boat (added 24 Dec, during the run)
+Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you think of this path? and the behaviour". Claude's answer was that the
+crew leaves the pier by its side and wades across the bay. Adam: "bingo! well done / They should also be able to get out next to the pier or dock or
+quay or anything else in the game in this sort of category that i missed", then "Anything we approve, you could also add to the code roadmap repo run".
+
+- [ ] **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
+  - Picture: `docs/mockups/boat-to-shore/1-now-red-wanted-green-MAIN.jpg`. **Red, roughly the way they go now:** off the side of the pier, through the
+    sea past the boat on the ramp, up the steps, over the piazza, to the store house. **Green, what is wanted:** along the pier to the shore, then the road.
+  - **Cause, read in the code at v1.371 and seen in his clip, not tested:** the walking map (`_hh_lanes`) holds the lanes, piazzas, boat ramps' ways, quays'
+    ways and breakwalls, but **no piers and no docks**. A spot on a pier hooks on to the easiest lane within `max_off_lane` (30 m, `households.json`) in a
+    straight line (`Households._hooks_work`), and nothing asks what lies between. `track_way` also falls back to a straight line when no way is found.
+  - **What to build**
+    1. **Piers and docks are part of the walking map**, as breakwalls already are: along the deck from the berth to the foot on the shore, round the
+       dockhouse and its goods, over branches (a pier that starts from another pier) and bends. The foot joins the nearest lane, piazza or quay by the beach.
+    2. **The same rule for every place where a boat can stop:** pier, dock, dockhouse, quay, breakwall if a boat may lie there, boat ramp, boatyard slip, beach, and
+       a mooring buoy or anchor (they come ashore on the beach). Go through what `HarbourMaster` and `moorings()` can give, and write the list in the handoff.
+       Crews step out **beside their own boat** on to the deck, quay or ramp, and get back in there. On a ramp they use the ramp, not the sea off the boat's end.
+    3. **Nobody crosses deep water, anywhere, on any trip.** That includes the straight cut to a lane and the straight-line fallback. Up to the knee
+       (about 0.4 m, Claude's pick) at a beach is fine. The same goes for water carriers, sellers, porters, shoppers, gatherers and mules, who use the same ways.
+    4. Where the way from a pier's foot crosses a lane's low wall, leave a small gap in the wall, as for ramps and quays (Claude's pick).
+    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start: that is being worked on with
+       Adam in another chat.**
+  - **The hours:** a berth's trip already counts the length of the deck plus the walk from the pier's foot (`_live_park`), so times should change little. The
+    drawn walk and the counted walk must be the same way. Nothing may be cut off from a drop-off that it reaches today: if a place has no dry way at all,
+    keep it working and name it in the handoff.
+  - **When:** after S1, or between two of its groups, and before T3, whose crews need it. Never while a group is half out. It does not wait for T1 or T2.
+  - Boats that slide up the beach by themselves are P2.
+  - *Done when* a count over a whole day on the late save, all four islands, finds nobody in water deeper than the limit and nobody walking through a deck's rail or the
+    dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
+    of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
+
+- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+  - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
+    "yes to your version". Points marked (Claude's pick) were not in that description.
+  - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a
+    rock (6.2 s). It touches the beach with both still sitting in it (7.0 s). They vanish (7.6 s). The empty boat slides up by itself (8.2 to 10.0 s).
+  - Where it is now: `_beach_boat` and the `ramp` part of the boats' sailing in `field_harbour.gd` (state "slide"), and `gozzo_new.gd` (`sail`, `ashore`).
+  - **On a beach, coming home:**
+    1. They row in until the bow touches the shore, then ship the oars. The boat keeps clear of the rocks as it turns and comes in, by its whole hull, not its middle.
+    2. They climb out over the side into water no deeper than their knees.
+    3. They pull the boat up **in short heaves**, over wooden rollers: the man at the bow, the child pushing at the stern. **The boat moves only while they heave**, a
+       little each time, slowing to a stop between heaves. It never glides.
+    4. They take the fish out and walk off with it. **Nobody disappears or appears:** the ones who rowed are the ones who pull and the ones who carry (P1's way).
+  - **In the morning** the same the other way round: they push it down over the rollers, climb in, and row off.
+  - **On a boat ramp:** a rope from the bow to a small hand winch at the top of the ramp. The man turns it, the child steadies the boat, and it comes up as the winch turns.
+    The rope stays tight and joined at both ends. In the morning the rope is let out. The winch must not block the ramp's way to its piazza or lane.
+  - **Hands and feet:** hands on the boat, the rope or the handle; feet planted while they push, no sliding and no sinking into the beach or ramp. The boat leans with
+    the slope. The rollers lie under the keel while it moves and beside the boat afterwards (Claude's pick).
+  - **Time:** about 10 to 15 real seconds at normal speed (Claude's pick), quicker and simpler at the faster speeds, stopped while the game is paused. **Drawing only:** the
+    catch, the hours and the loads stay as they are, so the pulling has to fit between the boat's coming in and its first load leaving. If there is no room, bring the
+    boat to the shore a little sooner.
+  - A gozzo only. Tartane and leudi are not pulled up like this.
+  - Far off, one simple pose is enough. Speed: the rule for H1.
+  - Up to **five** tries, looking at a clip each time from close and from Adam's usual height. If the ramp's winch is not good by then, let them pull it up the ramp by
+    the rope and say so. If neither is good, keep P1, leave the glide, and give Adam the clip to judge.
+  - **When:** after P1 and before T3. The rest of the run goes on if it is stuck.
+  - *Done when* there is a clip of a beach and a ramp, morning and homecoming, with rows of pictures beside it; a count over a day on the late save finds no boat moving on land
+    with nobody at it, nobody in two places, no crew vanishing between boat and store house, and no hull through a rock; and the fish are the same.
+
+## Part T: the tartana, the leudo and the sailing gozzo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
 run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
 Read this file again before each T chunk in case he has.
@@ -507,7 +574,7 @@ Read this file again before each T chunk in case he has.
   - **Drawing only.** No course, speed, hour, load or price changes.
   - **How** (a suggestion): sail, flutter and ropes bent on the graphics card, not the processor, as Adam's processor is old. The people as the walkers
     are drawn, few moments and blended. At faster game speeds nothing moves faster than looks natural: shorten it. On pause everything stops.
-    Write it so that the sailing gozzo can use the same sail later, but **leave the sailing gozzo as it is**.
+    Write it so that the sailing gozzo can use the same sail later, but **leave the sailing gozzo as it is** here. Its new hull is T4.
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
@@ -530,8 +597,49 @@ Read this file again before each T chunk in case he has.
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
-**For all three:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
+- [ ] **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
+  - Adam, 24 Dec, 10:46 pm: "The sail is good, and we said a sail for trade routes, but its base model is now considerably worse than its counterpart".
+    Claude described the fix below; Adam, 10:52 pm: "approved, add this to the repo runlist at the end please". Points marked (Claude's pick) were not
+    in that description.
+  - Picture, from his game: `docs/mockups/sailing-gozzo/1-new-and-old-side-by-side.jpg`. Left: the new rowing gozzo, approved. Right: the sailing gozzo, still
+    on the old hull.
+  - Where it is now: `gozzo_vela` (`tools/kit/props/boats_sail.py`, `gozzo_vela()`): the old hull with a mast, yard, sail and rudder. About 27,000 triangles
+    with the sail rolled up, flat colours. Routes, founding trips, outposts and moored boats draw it (`model` in `routes.json`, `boats.json`, `outposts.json`).
+  - **What to build:**
+    1. **One hull for both boats:** the boat of `gozzo.res`, with its worn paint and wood grain, in place of the old hull. Do not change the rowing gozzo.
+    2. **The mast, the long yard, the sail and the rudder with its tiller go on to it.** The sail keeps its shape: he likes it. The mast stands through the
+       forward seat, which is in the same place on both hulls (`-0.44` in both scripts). The rudder must hang properly on the new stern.
+    3. **Mast, yard, rudder and tiller get the same wood finish as the hull,** or they look plain against it. Ropes by T1's rule: never thinner on screen than about
+       one dot, faded out with distance (Claude's pick).
+    4. **Different colours, as the fishing boats have.** The game gives it none now, so every one is white and blue. Use the list the fishing boats use
+       (`hulls` and `trim`, `trades.json`). A boat must not change colour when its sail goes up or down, or when it ties up (Claude's pick).
+  - **Not in this chunk:** a crew aboard, and a sail that moves. The sail is up at sea and rolled up at a berth, as now. Build the rig so that T2's sail can go on it
+    later. Its load, speed, courses and berths stay as they are. The net and the pulling up the beach (H2, P2) are not for this boat.
+  - **Lighter:** aim for under 10,000 triangles with the rig (the new hull with its oars is about 7,000), with lighter versions for far off.
+  - Mind the things that go by the model: the hole in the sea (`hull_key` and `hull_skin`), `_hull_half` (not the yard, sail, rudder or oars), the places for the load in
+    `cargo.json` (they must sit on the new floor and seats), and the length of `gozzo_vela` in `kit_boats.json`: **`boat_sizes.gd` works out the tartana's size
+    from it**, so the tartana must come out 13.1 m as before.
+  - One switch, on by default: Test tools "New sailing gozzo", `--oldsailgozzo`.
+  - Up to **three** tries.
+  - *Done when* there are pictures before and after, with the sail up at sea, rolled up at a berth and on the beach, close, from 40 m and from his usual height; one
+    picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
+    triangles, old and new.
+
+**For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
+
+## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
+- [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
+  11:16 pm). His words: "if dont have enough materials to build big harbour items, eg quay/pier, can commit and have materials
+  delivered as available (just like manor lords does castles, but in this case teh quay)".
+  - Today all three take the whole price at once and refuse when short (`check` in `scripts/quay_tool.gd`; the pier and breakwater
+    tests in `scripts/field/field_harbour.gd`). `deliver` in `scripts/founding.gd` already takes stone to a site a little each day.
+  - When he commits one that is short, it stays as a marked-out site. Materials are carried to it as the town gets them, the way
+    other goods are carried. It goes up bit by bit as they arrive, clicking it says what it still wants, and it works once complete.
+  - Claude's picks, each easy to change: with enough in store it builds at once, as now. Only materials (stone, wood) can be short;
+    coin is paid on committing, as now. Houses and upgrades get stone first, and the site takes what is left. Taking an unfinished
+    one away gives back the usual share of what was actually put in.
+  - Check: start each of the three with too little, and see it fill up over the days and then work.
 
 ## Part Z: finish
 
@@ -549,10 +657,28 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
     7. Questions as tick boxes, with a picture beside each. He answers them in chat, so number them and keep them short.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
-## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, T1, T2, T3, Z1.
+## For the next run, not this one (do not start it now; it is not in the order below)
+- [ ] **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
+  Pause stops time; 1x is today's normal speed; 5x and 10x run the whole game that much faster, with people, boats, carts and the rules
+  keeping step (the same town after the same number of days at any speed).
+  **Build on what is there** (Claude, read in the code at v1.372): the menu button "Families arrive: slow / fast / fastest / paused"
+  already sets the speed of the game's clock, at 1x, 4x, 10x and stopped (`arrivals.speeds` in `data/play.json`; "fastest" shows only
+  with Real carrying on). So this is mostly clear buttons for it in place of that misleading label, with 5x in place of 4x.
+  **It should manage 10x** (Adam, 24 Dec, 11:10 pm): time it on a late save, and if it falls short, mend what holds it back, not only
+  report it.
+- [ ] **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
+  outside the piazzas and by docks (`_palms` in `scripts/island_trees.gd`) and boats' places on the beach are chosen in `beach` in
+  `scripts/mooring.gd`. Neither looks out for the other. Keep trees and boats' places clear of each other, for any tree.
+- [ ] **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
+  door lamp (`walllamp`, placed by `scripts/facade.gd`) only glows. Lamp lights are made once, at the start (`_lamp_lights` in
+  `scripts/main.gd`), and only for lamps recorded with `Props.lamp_at`, which the door lamp is not. Lamps on houses built later
+  need theirs when they are built. Real lights cost speed: time old against new as the run rules say (cloud times are not his),
+  and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. The rest stand alone: **if one is stuck, go on.**
+## The order, and what to do if time runs out
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
+
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -568,10 +694,13 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
-  and another round after Adam has watched it. All three may not fit before the time limit; finishing T1 alone is a good result.
+  and another round after Adam has watched it. All of them may not fit before the time limit; finishing T1 alone is a good result.
+- T4: expect 85 to 90% in one or two tries. Where the mast meets the seat and how the rudder hangs on the stern are the likeliest snags.
+- P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
+- P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
 
 ## Not in this run
-Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2 and Part T are the exception), boat sizes, the parked
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
 review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).

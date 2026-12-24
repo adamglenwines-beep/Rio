@@ -139,7 +139,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
-		if ahead and _asked.has(sort):
+		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
 		_asked.erase(sort)
 		_asked[sort] = _kept
@@ -679,7 +679,6 @@ func _make_grid(cell: float) -> void:
 ## v1.278: when the lanes change, nearly every question asked of the old ones (the way on to the lanes from each door,
 ## the walk to each shop) is asked again of the new ones, one after another. Here they are all worked out side by side,
 ## on every processor the computer has, and kept as if they had been asked. Only the time differs, not the answers.
-static var ahead := true
 static var _asked := {}                # by the piazzas taken in: what was kept for the last lanes they were joined to
 var _jobs := []
 var _done := []
