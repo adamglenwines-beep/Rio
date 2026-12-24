@@ -285,7 +285,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
 - [x] v1.359 **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
   no change in what anything does.** Every flag still works.
 
-- [ ] **F3 · Split `plot_field.gd`** (17,549 lines), one piece at a time: boats and harbour first, then screens, then the daily rules, then
+- [ ] v1.369 so far **F3 · Split `plot_field.gd`** (17,549 lines), one piece at a time: boats and harbour first, then screens, then the daily rules, then
   drawing. **Moving only.** After **each** piece: the full rule tests, the scripted game with the same coin, goods, families and levels as
   before to the last number, and the A5 picture check. Commit each piece alone. If a piece does not give the same game after two tries, put
   it back and stop this chunk there. Part done is fine.
