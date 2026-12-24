@@ -1131,7 +1131,7 @@ func cistern_lines(s: Dictionary) -> String:
 	if not ids.is_empty() and Cisterns.on():
 		var by_level := {}
 		for id in ids:
-			var lv := households.house_level_of(str(id)) if Households.ladder() else 1
+			var lv := households.house_level_of(str(id))
 			by_level[lv] = int(by_level.get(lv, 0)) + 1
 		var parts := PackedStringArray()
 		var lvs := by_level.keys()
@@ -1608,7 +1608,7 @@ func shop_front_for(h: Dictionary, sv: Dictionary, used: Dictionary) -> Dictiona
 		return {}
 	var pc: Vector2 = f.piazza
 	var walls := shop_walls(h, pc)
-	var lv := households.house_level_peek(house_id(h)) if Households.ladder() else 1
+	var lv := households.house_level_peek(house_id(h))
 	var res: Dictionary = ShopFronts.pick("osteria", house_id(h), walls, func(at: Vector2, r: float) -> bool: return shop_free(at, r, pc, h), clampi(lv, 1, 5), used, int(sv.get("look_try", 0)))
 	res["walls"] = walls
 	res["level"] = lv
@@ -1679,7 +1679,7 @@ func households_town() -> Dictionary:
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 		house_fn[house_id(h)] = str(h.get("use", "home"))         # F3
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_peek(house_id(h)) if Households.ladder() else homes})   # F3: the fishing house's boats follow its level
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_peek(house_id(h))})   # F3: the fishing house's boats follow its level
 	house_town = {}
 	if Play.on:                                              # F1: every house carries the town it was approved for
 		for k in houses.size():
@@ -2165,8 +2165,6 @@ func shipped_today(tid: int) -> Dictionary:
 
 func outposts_day() -> String:
 	Outposts.ready()
-	if not bool(Outposts.cfg.on):
-		return ""
 	var said := PackedStringArray()
 	var used := {}                                            # home town -> families already out at another camp
 	var camp_boats := {}
@@ -4495,7 +4493,7 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
-		if Calm.on() and tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
+		if tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
 			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
@@ -5838,11 +5836,7 @@ func promised_places(tid: int) -> Array:
 	for id in Upgrades.ready:
 		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
 			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			var times := maxi(1, int(Upgrades.ready[id].get("n", 1))) if not Households.ladder() else 1
-			var c2 := {}
-			for g in cost:
-				c2[g] = int(cost[g]) * times
-			out.append({"at": at_of[id], "cost": c2})
+			out.append({"at": at_of[id], "cost": cost})
 	for sv in services:
 		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
@@ -6349,7 +6343,7 @@ func has_trade_post(tid: int) -> bool:
 ## unsold goods is put by; when the ship is due it buys and sells. Returns the message, or "".
 func trade_post_day(tid: int) -> String:
 	TradePost.ready()
-	if not bool(TradePost.cfg.on) or not has_trade_post(tid):
+	if not has_trade_post(tid):
 		return ""
 	var b := Towns.book(tid)
 	var left := {}
@@ -6978,13 +6972,13 @@ func _households_turn() -> void:
 						got[fk] = "%d kinds of food" % int(kinds[fk])
 			town["supply"]["food%d" % want] = got
 		town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
-		if Towns.on and bool(Towns.cfg.town_levels.on):
+		if Towns.on:
 			town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
 			for tid2 in Towns.ids():
 				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 		households.pay_upgrade = _pay_upgrade
 	T3["before needs"] = Time.get_ticks_usec() - _t3
-	if Play.on and BuildingWorks.on() and Households.ladder() and SaveGame.pending.is_empty():
+	if Play.on and BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
 			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
 				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
@@ -7094,18 +7088,10 @@ func town_counts(tid: int) -> Dictionary:
 	for fam in fams_by.get(tid, []):
 		out.families += 1
 		top[fam.house] = maxi(int(top.get(fam.house, 1)), int(fam.level))
-	var by_houses: bool = bool(Towns.cfg.town_levels.get("count_houses", false))
-	for fam in fams_by.get(tid, []):                          # before: families at each house level or more
-		if by_houses:
-			break
+	for id in top:                                            # (Adam) houses at each level or more, as Manor Lords counts burgage plots
 		for k in [2, 3, 4, 5]:
-			if int(fam.level) >= k:
+			if int(top[id]) >= k:
 				out["l%d" % k] = int(out["l%d" % k]) + 1
-	if by_houses:                                             # now (Adam): houses at each level or more, as Manor Lords counts burgage plots
-		for id in top:
-			for k in [2, 3, 4, 5]:
-				if int(top[id]) >= k:
-					out["l%d" % k] = int(out["l%d" % k]) + 1
 	return out
 
 
@@ -7129,11 +7115,11 @@ func town_kinds(tid: int) -> Dictionary:
 	return out
 
 
-## The look of each town's well: its town level (G8), or by its families where levels are off
-## or the game rules are (F1): {place in services: 1 to 5}.
+## The look of each town's well: its town level (G8), or by its families where the game rules
+## are off (F1): {place in services: 1 to 5}.
 func _well_looks() -> Dictionary:
 	Towns.ready()
-	if Play.on and bool(Towns.cfg.town_levels.on) and Towns.look <= 0:
+	if Play.on and Towns.look <= 0:
 		var by_level := {}
 		for i in Towns.wells(services):
 			by_level[i] = clampi(int(Towns.book(int(services[i].get("town", 0))).get("level", 1)), 1, (Towns.cfg.levels as Array).size())
@@ -7360,7 +7346,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return str(OpenGround.cfg.words.shuts) % shuts
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
-		var free_well := later_well and bool(Coin.cfg.get("founding_well_free", true))   # issue 21: a new town's well costs nothing; no town pays for another's
+		var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
 		var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 		if Towns.is_stall(kind) or Towns.fronts(kind):
 			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
@@ -8459,9 +8445,10 @@ func wall_finish() -> bool:
 ## W1: which squares of water near the wall being drawn would be calmer with it than without.
 func _wall_tint_make() -> void:
 	wall_tint = []
-	if not Calm.on() or wall_pts.size() < 2:
+	if wall_pts.size() < 2:
 		return
 	var t0 := Time.get_ticks_msec()
+	Calm.ready()
 	var C: Dictionary = Calm.cfg
 	var shapes := Breakwall.shapes(wall_pts, 0.5)
 	var lo := Vector2(INF, INF)
@@ -8546,7 +8533,7 @@ func _wall_preview(mb: MeshBuilder) -> void:
 					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
 		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
 			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
-	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
+	if not wall_tint.is_empty():                              # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
 		for c in wall_tint:
@@ -11208,10 +11195,9 @@ func _play_tick(delta: float) -> void:
 			if trade_by.has(ktid):
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
 		records_day()                                           # P1: every town writes the day down
-		if bool(Play.cfg.get("day_turn", true)):                # K1: every family's day is worked out again each rent day
-			var keep_note := note                                 # (it used to wait for an arrival or a new building)
-			refresh(false)
-			note = keep_note
+		var keep_note := note                                   # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
+		refresh(false)
+		note = keep_note
 		_households_panel()
 		_status()
 	_cam_t += delta
@@ -11508,27 +11494,16 @@ func drop_house_level(id: String) -> String:
 	return ""
 
 
-## G7: a house gains a storey with each level its families reach. U1 (v1.222): worked out again right after the
+## G7, H1: a house has one storey more than its level. U1 (v1.222): worked out again right after the
 ## families' look, so a house that has just moved up shows its new height in the same refresh, not the next one.
-var _floors_base := {}                       # U1: a house's storeys before its level was added (plot id -> floors)
 func _level_floors() -> void:
-	var per := int(Play.cfg.levels_show.storey_per_level)
-	if per <= 0:
-		return
 	for h in plots.houses:
 		if h.kind == "annex":
 			continue
 		var id := house_id(h)
-		var lv := int(hh.get("house_level", {}).get(id, 1))
-		if households != null and Households.ladder():
-			lv = int(households.house_level_of(id))
-		if not h.has("floors_base"):
-			h["floors_base"] = int(h.floors)
+		var lv := int(households.house_level_of(id)) if households != null else 1
 		h["level"] = lv
-		if bool(Play.cfg.levels_show.get("level_is_storeys", false)):   # H1: house level = storeys minus 1
-			h.floors = mini(lv + 1, int(Play.cfg.levels_show.max_floors))
-		else:
-			h.floors = mini(int(h.floors_base) + (lv - 1) * per, maxi(int(h.floors_base), int(Play.cfg.levels_show.max_floors)))
+		h.floors = mini(lv + 1, int(Play.cfg.levels_show.max_floors))   # H1: house level = storeys minus 1
 		if lv >= int(Households.cfg.shows.get("grand_from", 99)):
 			h["grand"] = true
 
@@ -11846,8 +11821,6 @@ func calm_blocked(q: Vector2, extra := []) -> bool:
 var _calm_cache := {}
 var _calm_sig := ""
 func calm_at(q: Vector2) -> String:
-	if not Calm.on():
-		return "open"
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "dock", "pier", "quay"] and not s.has("site"):
@@ -11922,9 +11895,8 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					o.row = float(LiveFish.cfg.parking.row_h)
 				else:
 					o.eff = eff.call(sp.land, drop)
-			if Calm.on():
-				o["calm"] = calm_at(sp.at)
-				o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
+			o["calm"] = calm_at(sp.at)
+			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
 			var one := LiveFish.pick_parking([o])
 			live_parking[hid] = one if not one.is_empty() else o
 			return live_parking[hid]
@@ -11951,11 +11923,10 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					continue
 				var along := maxf(0.0, ((sp as Vector2) - (L.at as Vector2)).dot(L.dir as Vector2))
 				opts.append({"kind": "berth", "at": sp, "eff": along + eff.call(L.at, drop), "row": 0.0, "claim": claim})
-	if Calm.on():                                             # W1: boats unload faster in calm water
-		for o in opts:
-			var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
-			o["calm"] = cb
-			o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
+	for o in opts:                                            # W1: boats unload faster in calm water
+		var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
+		o["calm"] = cb
+		o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
 	var best := LiveFish.pick_parking(opts)
 	if best.has("claim"):
 		taken[str(best.claim)] = true
@@ -12289,7 +12260,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		fleet_upgraded(tid, fn, level)
 		return _works_start(hid, level, tid, {}, 0)
 	var b := Towns.book(tid)
-	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0)) if Households.ladder() else 0   # overnight 1: the builders' wages, once per house
+	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0))   # overnight 1: the builders' wages, once per house
 	coin += int(fc.get("coin", 0))
 	if coin > int(b.purse):
 		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
@@ -12305,7 +12276,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		upgrade_short.erase(tid)
 		fleet_upgraded(tid, fn, level)
 		return _works_start(hid, level, tid, cost, coin)
-	upgrade_short[tid] = ("A house is ready for level %d, but %s." if Households.ladder() else "A family is ready for level %d, but %s.") % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	upgrade_short[tid] = "A house is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
 	return false
 
 
@@ -14141,7 +14112,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
 				body.text += "\nThat town has no stone to send: it needs quarry families."
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
-	elif Towns.is_well(str(s.kind)) and Play.on and bool(Towns.cfg.town_levels.on) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
+	elif Towns.is_well(str(s.kind)) and Play.on and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
 		title.visible = false
 		body.text = ""
 		body.visible = false
@@ -14149,8 +14120,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		HouseCard.well(self, int(s.get("town", 0)), picker_box)
 	elif Towns.is_well(str(s.kind)) and Play.on:                # each town's own numbers (T2)
 		body.text = town_lines(int(s.get("town", 0)))
-		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
-			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
+		body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
 	if s.kind == "pier":                                       # H1
 		var hb := harbour_of(s)
 		var docks := 0
@@ -14303,7 +14273,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
 		if store_links.is_empty():
 			body.text += "\nNo stall is within its reach."
-	if Calm.on() and str(s.kind) in ["dock", "pier", "breakwall"] and not s.has("site"):   # W1
+	if str(s.kind) in ["dock", "pier", "breakwall"] and not s.has("site"):   # W1
 		var cq: Vector2 = s.at
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
@@ -14486,7 +14456,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				TradePost.change_import(post, g, 1)
 				_fill_service_popup(s))
 			more.name = "ImportMore_" + str(g)
-	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and bool(Towns.cfg.town_levels.on):   # G8: spend a development point
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site"):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
 		for pk in Towns.cfg.perks.list:
 			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
@@ -14831,7 +14801,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var Fw: Dictionary = W.function_tab
 	var fams: Array = (fam_by_house.get(id, []) as Array).duplicate()
 	fams.sort_custom(func(a, b): return int(a.floor) < int(b.floor))
-	var level := int(households.house_level_of(id)) if Households.ladder() else int(hh.get("house_level", {}).get(id, 1))
+	var level := int(households.house_level_of(id))
 	var wp := work_place(h)
 	var eff := walk_effort(h.m, wp.at) if not wp.is_empty() else 0.0
 	var job := str(trade.get("jobs", {}).get(id, ""))
@@ -14976,9 +14946,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var tid := int(h.get("town", 0))
 	var use := str(h.get("use", "home"))
 	var fams: Array = fam_by_house.get(id, [])
-	var level := int(hh.get("house_level", {}).get(id, 1))
-	if Households.ladder():
-		level = int(households.house_level_of(id))
+	var level := int(households.house_level_of(id))
 	var top := Households.top_level()
 	var top_words := ""
 	if house_capped(id, level):
@@ -15072,7 +15040,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 		inp["next_needs"] = nn
 		# --- the cost, with what the town holds, and the boats
 		var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, level + 1), tid) if Towns.on else upgrade_cost_in(tid, level + 1)
-		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0))
 		var fc: Dictionary = fleet_cost(use, level + 1)
 		if int(fc.get("wood", 0)) > 0:
 			cost = cost.duplicate()
@@ -15149,10 +15117,7 @@ func house_lines(h: Dictionary) -> String:
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
 		if Upgrades.ready.has(id):                              # M6
-			if Households.ladder():                                # overnight 1: one house, one payment
-				t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
-			else:
-				t += "\nREADY TO UPGRADE to level %d: %d famil%s every need. Click Upgrade below; each family's bigger home takes %s from the town's stock." % [int(Upgrades.ready[id].level), int(Upgrades.ready[id].n), "y meets" if int(Upgrades.ready[id].n) == 1 else "ies meet", " and ".join(costs)]
+			t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
 		elif Upgrades.auto:
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:

@@ -150,8 +150,9 @@ static func space_of(good: String) -> int:
 	return maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))
 
 
-## RC6: how much longer to wait for the next family, so that as many come each sunrise as before the day was made longer.
+## RC6: how much longer to wait for the next family, so that as many come each sunrise as before the day was made
+## longer (3.4 times). The first play.json first_families come at the old quick pace, so a new game does not open with minutes of nobody.
 static func arrival_wait(n_families: int) -> float:
-	if not on or _was.is_empty() or not bool(cfg.get("arrivals", {}).get("by_day", true)) or n_families < int(Play.cfg.arrivals.first_families):
+	if not on or _was.is_empty() or n_families < int(Play.cfg.arrivals.first_families):
 		return 1.0
 	return float(cfg.day.seconds) / maxf(1.0, float(_was.every))

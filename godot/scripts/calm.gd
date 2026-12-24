@@ -13,11 +13,6 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/calm.json"))
 
 
-static func on() -> bool:
-	ready()
-	return bool(cfg.on)
-
-
 ## The share (0 to 1) of directions from `at` that look out to open sea. `blocked` = (Vector2) -> true where land or
 ## a breakwall stands.
 static func open_share(at: Vector2, blocked: Callable) -> float:
