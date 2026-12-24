@@ -384,6 +384,20 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
 
+- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+  quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
+  is done.
+  - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
+    over shallow water than the 10 m of v1.357; and the other refusals only stay where a quay really cannot stand.
+  - The limits today (`data/quay.json`): the edge on ground at most 0.7 m above the water (two to five metres from it); at most 10 m out, in
+    water up to 6 m deep; refused where more than 30% of it has a steep bank or a cliff behind, or more than 25% only water; corners up to
+    120 degrees; 6 to 90 m long.
+  - What stays: never over a house, an approved plot, a lane, a piazza or another building; never shutting a harbour in; never across itself.
+  - A quay set back from the water must look right too: a low wall down to the ground in front, no gaps, no boats tied up on dry land,
+    people and carts still get on to it.
+  - *Done when* a count along the whole shore of the islands says on how much more of it a quay can be drawn (old numbers against new), a
+    rule test holds the new limits, and there are before and after pictures: one set back from the water, one further out.
+
 ## Part H: the new gozzo (added 24 Dec, during the run)
 Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". Then, 10:55 am: "please add in
 throwing the net, polished version". If time runs short, H1 and H2 come before F3 (Claude's pick): they are things he sees.
@@ -713,7 +727,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
