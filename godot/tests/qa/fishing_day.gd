@@ -163,6 +163,8 @@ var _seen := {}
 func _look(now: float, day: float, dt: float, counted: bool) -> void:
 	if dt <= 0.0 or dt > 60.0:
 		return
+	if QA.has("qawho") and f.movers != null and Engine.get_process_frames() % 20 == 0:
+		print("Fishing day: ashore ", _hm(now), " ", f.movers.guests.filter(func(g): return g.kind in ["people", "child"]).map(func(g): return [g.kind, g.who, g.get("crew", "")]))
 	var crews := _people()                                      # the clothes of everybody drawn as a man ashore
 	var catch_ := f.boats_catch("fish") + f.boats_catch("tuna")
 	for tid in LiveFish.towns:
@@ -210,7 +212,8 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 		if b.has_meta("crew"):
 			if away and not aboard:
 				_bad(now, "%s is %.1f m from its place with nobody in it" % [k, at.distance_to(home)])
-			if aboard and rest and (F.is_empty() or F.clock < float(_plan(b).leave) - 1.0 or F.clock > float(_plan(b).home) + 1.0):
+			e["sat"] = int(e.get("sat", 0)) + 1 if aboard and rest else 0   # (in the first look of a trip it has not moved a millimetre yet)
+			if aboard and rest and e.sat > 1 and (F.is_empty() or F.clock < float(_plan(b).leave) - 1.0 or F.clock > float(_plan(b).home) + 1.0):
 				_bad(now, "%s lies at its place with somebody aboard" % k)
 			if aboard and dry:
 				_bad(now, "%s slides on the land with somebody aboard" % k)
