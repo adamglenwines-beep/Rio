@@ -266,7 +266,8 @@ static func level1_base(km: Dictionary, origin: String, which: int, stairs := fa
 	out["Stone"] = level1_dressed(t, float(L.trims.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
 	out["Rubble@Quoin"] = level1_dressed(t, float(L.corners.pale.middle), float(L.corners.vary), float(L.corners.warm), float(L.trims.grime.middle), 0.34)
 	if stairs:                                                    # (the pieces carry the grey of v1.24 in their corners' own colours: made up for here)
-		var top: ShaderMaterial = out["Stone"]
+		var top := level1_dressed(t, float(L.stairs.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
+		out["Stone"] = top
 		var c: Color = top.get_shader_parameter("col")
 		var was: Array = L.stairs.was
 		top.set_shader_parameter("col", Color(c.r / float(was[0]), c.g / float(was[1]), c.b / float(was[2])))

@@ -83,8 +83,9 @@
   "grey": 0.1,
   "moss": 0.2
  },
- "stairs_about": "D7 (Adam, 25 Dec 2026: 'the stairs should be honey stone'): the outside stairs up to a door, their landing and the low step at a door on the level: sides in the wall's stone, tops in its worked stone, as the door surrounds. was = the grey the stair pieces carry in their own corners, taken out again so that it does not darken the stone; moss = how much moss on their sides.",
+ "stairs_about": "D7 (Adam, 25 Dec 2026: 'the stairs should be honey stone'): the outside stairs up to a door, their landing and the low step at a door on the level: sides in the wall's stone, tops in its worked stone, as the corner stones. pale = how far the tops lean to the pale stone of the trims (0 = the wall's own colour; 0.72, as the door surrounds, looked white in the sun). was = the grey the stair pieces carry in their own corners, taken out again so that it does not darken the stone; moss = how much moss on their sides.",
  "stairs": {
+  "pale": 0.2,
   "was": [
    0.76,
    0.715,
