@@ -6,8 +6,8 @@ render_mode skip_vertex_transform, specular_disabled;
 // picture from its number and the place of its stretch, so no two stretches look alike. Numbers: data/cliff_look.json wall and top.
 // VERTEX: x along (-1 to 1), y metres from the top edge (or from the foot), z metres out. UV2: x = 0 the face (0.1 a row that starts
 // further along), 0.5 the top row, 1 the row at the foot; y = the stone's number. COLOR.rgb = shade in the joints and on the edges, times the stretch's colour.
-uniform sampler2D col_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D nrm_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D col_tex : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D nrm_tex : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float tex_mean = 0.3;        // average brightness of the picture
 uniform float detail = 0.6;          // how strongly the picture shows
 uniform float bump = 0.8;
@@ -38,10 +38,13 @@ varying float v_foot;                // how far up the shade at the foot goes
 varying float v_high;                // metres above the foot
 varying float v_side;                // 1 where a face stands upright, 0 where it lies flat
 varying vec2 v_uv;
-varying vec2 v_place;                // where on the wall, in metres: for the weathered patches
+varying float v_old;                 // 1 in the middle of a weathered patch
+varying float v_near;                // 1 near by, 0 where the stones' unevenness is finer than a pixel
 
 float h1(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 q = fract(vec3(p.xyx) * 0.1031);       // (without a sine: cheaper)
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
 }
 
 void vertex() {
@@ -56,10 +59,10 @@ void vertex() {
 		u /= 1.0 + s;
 	}
 	Wall w = wall_at(MODEL_MATRIX, INSTANCE_CUSTOM, COLOR.a, u);
-	vec2 place = fract(MODEL_MATRIX[3].xz * 0.137);
-	float r1 = h1(place + UV2.y * 3.7);
-	float r2 = h1(place.yx + UV2.y * 5.3 + 0.31);
-	float r3 = h1(place + UV2.y * 9.1 + 0.77);
+	vec2 place = fract(MODEL_MATRIX[3].xz * 0.137) * 100.0;
+	float r1 = h1(place + UV2.y * 370.0);
+	float r2 = h1(place.yx + UV2.y * 530.0 + 31.0);
+	float r3 = h1(place + UV2.y * 910.0 + 77.0);
 	float calm = smoothstep(calm_from, calm_to, length((VIEW_MATRIX * vec4(w.top, 1.0)).xyz));
 	tone = vec3(1.0 + stone_vary * (2.0 * r1 - 1.0)) * (r3 < odd_share ? odd_dark : 1.0) * (vec3(1.0) + vec3(1.0, 0.0, -1.0) * warm_vary * (2.0 * r2 - 1.0));
 	tone = mix(tone, vec3(1.0), calm * 0.75);
@@ -89,7 +92,9 @@ void vertex() {
 	v_high = y + w.high;
 	v_foot = min(mix(foot_up, far_foot_up, calm), w.high * 0.85);
 	v_uv = UV + vec2(r1, r3) * 7.0;
-	v_place = vec2(p.x + p.z, p.x - p.z) * 0.7 + vec2(p.y * 1.7, -p.y * 0.6);
+	vec2 there = vec2(p.x + p.z, p.x - p.z) * 0.7 + vec2(p.y * 1.7, -p.y * 0.6);
+	v_old = smoothstep(0.35, 0.68, textureLod(noise_tex, there / (patch_m * 4.0), 2.0).r);
+	v_near = 1.0 - calm;
 	v_along = (VIEW_MATRIX * vec4(w.along, 0.0)).xyz;
 	v_up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	NORMAL = (VIEW_MATRIX * vec4(n, 0.0)).xyz;
@@ -99,14 +104,16 @@ void vertex() {
 void fragment() {
 	float l = dot(texture(col_tex, v_uv).rgb, vec3(0.2126, 0.7152, 0.0722)) / tex_mean;
 	vec3 c = COLOR.rgb * tone * mix(1.0, l, detail);
-	float old = smoothstep(0.35, 0.68, texture(noise_tex, v_place / (patch_m * 4.0)).r);
-	c *= mix(vec3(1.0), vec3(1.0 - patch_vary) * vec3(0.97, 1.0, 1.02), old);
+	c *= mix(vec3(1.0), vec3(1.0 - patch_vary) * vec3(0.97, 1.0, 1.02), v_old);
 	c *= mix(foot_dark, 1.0, smoothstep(0.0, v_foot, v_high));
 	ALBEDO = c;
-	vec3 nm = texture(nrm_tex, v_uv).xyz * 2.0 - 1.0;
 	vec3 n = normalize(NORMAL);
-	vec3 t = normalize(v_along);
-	NORMAL = normalize(n + (t * nm.x + cross(n, t) * nm.y) * bump);
+	if (v_near > 0.02) {
+		vec3 nm = textureGrad(nrm_tex, v_uv, dFdx(v_uv), dFdy(v_uv)).xyz * 2.0 - 1.0;
+		vec3 t = normalize(v_along);
+		n = normalize(n + (t * nm.x + cross(n, t) * nm.y) * bump * v_near);
+	}
+	NORMAL = n;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
