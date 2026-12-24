@@ -171,6 +171,33 @@ func _block(p: Vector3, up: Vector3, r: float, high: float) -> void:
 			_face(rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1], m, 0, 0)
 
 
+## A cleat on the rail: a foot and a bar along the rail, for a rope to be made fast to.
+func _cleat(p: Vector3, way: Vector3, k: float) -> void:
+	_block(p + Vector3(0, k * 0.28, 0), Vector3.UP, k * 0.26, k * 0.75)
+	_block(p + Vector3(0, k * 0.66, 0), way, k * 0.17, k * 2.6)
+
+
+## Turns of rope round something that stands still, `a` and `b` its half sizes across the turn: what a rope's end is made fast with.
+func _turns(p: Vector3, a: Vector3, b: Vector3, thick: float, rounds := 1, sides := 6) -> void:
+	var axis := a.cross(b).normalized()
+	for i in rounds:
+		var rows := []
+		for k in sides + 1:
+			var w := Vector2.from_angle(TAU * (k + 0.5) / sides)
+			var on := a * clampf(w.x * 1.3, -1.0, 1.0) + b * clampf(w.y * 1.3, -1.0, 1.0)   # a square with its corners off
+			var out := (a.normalized() * w.x + b.normalized() * w.y).normalized()
+			var row := []
+			for q in [[-0.5, 0.0], [0.0, 1.0], [0.5, 0.0]]:
+				var at_: Vector3 = p + on + axis * ((i - (rounds - 1) * 0.5 + q[0] * 1.1) * thick) + out * float(q[1]) * thick * 0.85
+				row.append(_corner(0, at_, (out + axis * float(q[0]) * 1.6).normalized(), Vector2(k * thick * 0.9, lerpf(BANDS.z + 0.004, 0.996, float(q[0]) + 0.5)), 1.0))
+			rows.append(row)
+		for k in sides:
+			for j in 2:
+				var m: Vector3 = n[rows[k][j]] + n[rows[k + 1][j + 1]]
+				_face(rows[k][j], rows[k + 1][j], rows[k][j + 1], m, 0, 0)
+				_face(rows[k + 1][j], rows[k + 1][j + 1], rows[k][j + 1], m, 0, 0)
+
+
 func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	var fore := v3(R.yard_fore_end)
 	var peak := v3(R.yard_peak)
@@ -214,13 +241,22 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 		_rope(at(Vector3(0.0, -r * 1.2, 0), 8), at(v3(R.rope_man.rope_from) * Vector3(x, 1, 1)), T[1], 0.0, 1)
 	_rope(at(v3(R.rope_man.rope_from)), at(v3(R.rope_man.rope_to)), T[1], 0.0, 4)
 	_block(v3(R.rope_man.rope_from) - Vector3(0, 0.05, 0), Vector3.UP, T[1] * 2.6, T[1] * 7.0)
-	# the yard's fore end, held down to the stem on both sides
-	var stem := v3(R.stem_head)
+	# the yard's fore end, held down to the stem on both sides, and out to the bowsprit: each ends in turns of rope
+	var stem := Vector3(0, S.fast.stem[0], S.fast.stem[1])
 	for x in [-1.0, 1.0]:
-		_rope(at(Vector3(0.012, 0, 0), 1), at(stem + Vector3(x * 0.14, -0.35, -0.25)), T[1], 0.03, 2)
-	_rope(at(Vector3(0.012, 0, 0), 1), at(tack.lerp(v3(R.bowsprit[0]), 0.25)), T[1], 0.05, 2)
+		_rope(at(Vector3(0.012, 0, 0), 1), at(stem + Vector3(x * (float(S.fast.stem[2]) + T[1] * 0.5), 0, 0)), T[1], 0.03, 2)
+	_turns(stem, Vector3(S.fast.stem[2], 0, 0), Vector3(0, 0, S.fast.stem[3]), T[1], 2, 8)
+	var spar := (v3(R.bowsprit[0]) - tack).normalized()
+	var spar_up := spar.cross(Vector3.RIGHT).normalized()
+	spar_up *= signf(spar_up.y)
+	var spar_r := lerpf(R.bowsprit_thick[1], R.bowsprit_thick[0], 0.25)
+	var on_spar := tack.lerp(v3(R.bowsprit[0]), 0.25)
+	_rope(at(Vector3(0.012, 0, 0), 1), at(on_spar + spar_up * (spar_r + T[1] * 0.4)), T[1], 0.05, 2)
+	_turns(on_spar, Vector3(spar_r, 0, 0), spar_up * spar_r, T[1])
 	# the ropes that hold the yard back from the stern (the lee one is in the way of a set sail: only when it is rolled up)
-	var quarter := v3(R.sheet.port) + Vector3(-0.12, 0.05, -0.75)
+	var quarter := v3(R.bitts.stern)                          # the hull's own cleat on the quarter, with a turn round its foot
+	for x in [-1.0, 1.0]:
+		_turns(quarter * Vector3(x, 1, 1), Vector3(T[1] * 1.6, 0, 0), Vector3(0, 0, T[1] * 2.4), T[1])
 	_rope(at(Vector3(0.80, 0, 0), 1), at(quarter, 9), T[1], 0.22, 6)
 	_rope(at(Vector3(0.80, 0, 0), 1), at(quarter, 3), T[1], 0.30, 6, 3)
 	# the sheets
@@ -228,8 +264,13 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	_rope(at(Vector3.ZERO, 2), at(v3(R.sheet.port) + Vector3(0.0, 0.0, 0.12), 3), T[1], 0.10, 4, 1)
 	for x in [-1.0, 1.0]:
 		_block(v3(R.sheet.port) * Vector3(x, 1, 1) + Vector3(0, 0.04, 0.06), Vector3.UP, T[1] * 2.6, T[1] * 6.0)
-	var jib_rail := Vector3(float(R.beam) * 0.42, float(R.rail.middle) + 0.05, v3(S.jib.clew).z - float(R.length) * 0.16)
-	_rope(at(Vector3.ZERO, 4), at(jib_rail, 3), T[1] * 0.9, 0.05, 3, 2)
+	var jib_rail := v3(S.fast.jib)                             # a cleat of its own on the rail, one on each side
+	var rail_way := Vector3(S.fast.jib_rail[0], S.fast.jib_rail[1], S.fast.jib_rail[2]).normalized()
+	_rope(at(Vector3.ZERO, 4), at(jib_rail + Vector3(0, T[1] * 1.6, 0), 3), T[1] * 0.9, 0.05, 3, 2)
+	for x in [-1.0, 1.0]:
+		var side_ := Vector3(x, 1, 1)
+		_cleat(jib_rail * side_, rail_way * side_, T[1] * 3.4)
+		_turns((jib_rail + Vector3(0, T[1] * 1.3, 0)) * side_, Vector3(T[1] * 1.0, 0, 0), Vector3(0, 0, T[1] * 1.2), T[1] * 0.9)
 	done = _made("ropes", done)
 	# the reef points, on both faces of the canvas
 	for a in S.reefs.at:
@@ -280,7 +321,7 @@ static func paint(D: Dictionary, L: Dictionary) -> ShaderMaterial:
 	var set := {
 		"colour": load("res://kit/props/bigboats/sail_c.webp"), "bumps": load("res://kit/props/bigboats/sail_n.webp"), "bands": BANDS,
 		"dye": col.call(S.dye), "faded": col.call(S.faded), "rope_colour": col.call(L.rope), "wood_colour": col.call(L.yard), "through": float(L.through),
-		"least": float(L.rope_dots), "rope_power": float(L.rope_power), "rope_far": Vector2(L.rope_far[0], L.rope_far[1]),
+		"least": float(L.rope_dots), "rope_power": float(L.rope_power), "rope_far": Vector2(L.rope_far[0], L.rope_far[1]), "rope_plain": Vector2(L.rope_plain[0], L.rope_plain[1]),
 		"fore_end": fore, "hangs": v3(R.yard_hangs), "yard_length": float(R.yard_length), "hang_at": v3(R.yard_hangs).distance_to(fore) / float(R.yard_length),
 		"yard_bend": float(S.bend), "yard_round": float(R.mast_thick[1]) + float(R.yard_thick), "mast_way": (v3(R.mast_head) - v3(R.mast_foot)).normalized(),
 		"drop": float(S.drop), "laced": Vector2(S.laced[0], S.laced[1]), "clew_at": Vector2(q / float(R.yard_length), (fore + along * q).distance_to(clew)),

@@ -26,8 +26,10 @@ uniform vec3 rope_colour : source_color = vec3(0.5, 0.42, 0.28);
 uniform vec3 wood_colour : source_color = vec3(0.5, 0.38, 0.26);
 uniform float through = 0.3;                                // how much of the sun shines through the canvas
 uniform vec4 bands = vec4(0.8, 0.85, 0.9, 1.0);             // where in the picture the canvas ends and the strips start: rolled cloth, wood, rope
+const vec3 ROPE_MEAN = vec3(0.396, 0.381, 0.339);           // the rope's strip in the picture, averaged (rig/canvas.py prints it)
 uniform float least = 1.2;                                  // no rope is thinner on the screen than so many dots
 uniform vec2 rope_far = vec2(260.0, 420.0);                 // metres from the eye: ropes start to fade, and are gone
+uniform vec2 rope_plain = vec2(2.0, 6.0);                   // dots wide on the screen: below the first a rope is one plain colour, above the second its twist shows whole
 uniform float rope_power = 0.75;                            // how a widened rope fades (1 = as much as it was widened)
 
 uniform vec3 fore_end;                                      // the yard: its fore end when it is up, where it hangs, its length
@@ -52,7 +54,7 @@ uniform vec4 jib_roll;                                      // radius, pulled in
 uniform float jib_belly;
 
 varying flat int what;
-varying vec4 v_data;                                        // rope: (which edge, length so far, seen, -); sail: (s, t, how far set, ties)
+varying vec4 v_data;                                        // rope: (which edge, length so far, how thick, how plain); sail: (s, t, how far set, ties)
 varying vec3 v_uv2;
 varying float v_dim;
 
@@ -232,7 +234,7 @@ void vertex() {
 		NORMAL = normalize(cross(across, way) + across * UV.x * 0.8);
 		TANGENT = way;
 		BINORMAL = across;
-		v_data = vec4(UV.x, u * len, thick, 0.0);
+		v_data = vec4(UV.x, u * len, thick, 1.0 - smoothstep(rope_plain.x, rope_plain.y, thick / max(least_, 0.00001) * least));
 	} else {
 		TANGENT = normalize(cross(NORMAL, vec3(0.3, 0.9, 0.2)));
 		BINORMAL = cross(NORMAL, TANGENT);
@@ -263,7 +265,7 @@ void fragment() {
 		BACKLIGHT = set * through * v_data.z;
 	} else if (what == 1) {
 		vec2 q = vec2(v_data.y * 0.5, mix(bands.z + 0.004, 0.996, v_data.x * 0.5 + 0.5));
-		ALBEDO = rope_colour * texture(colour, q).rgb * 1.6;
+		ALBEDO = rope_colour * mix(texture(colour, q).rgb, ROPE_MEAN, v_data.w) * 1.6;   // a rope a dot or two wide has one plain colour: its twist would make a dotted line of it
 		ALPHA = clamp(v_dim, 0.0, 1.0);
 	} else {
 		vec4 c = texture(colour, UV);

@@ -2,7 +2,7 @@
 """T1: draws a rig from its real shader without a graphics card and without Godot's renderer, in a second or two: shaders/big_rig.gdshader is
 turned into C++ (glm: apt-get install libglm-dev) and run over the mesh that dump.gd wrote. For shapes, movement and films; light is only roughly the game's.
    preview.py OUT.jpg boat:open,side,full,flutter,yard,sheet,jib,clock,yaw,pitch,dist[,height looked at[,level]] ...    (a sheet of all of them)
-   DUMP=dir (dump.gd's --out)   SIZE=900x700   COLS=3   MOTION=1: every shot is a frame, OUT is an .mp4 at 24 a second"""
+   DUMP=dir (dump.gd's --out)   SIZE=900x700   COLS=3   AT=x,z: what is looked at, off the mid-ship line and towards the bow  MOTION=1: every shot is a frame, OUT is an .mp4 at 24 a second"""
 import os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw

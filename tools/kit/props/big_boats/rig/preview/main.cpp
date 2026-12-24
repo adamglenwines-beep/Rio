@@ -31,7 +31,7 @@ int main(int c, char **a) {
 	{ std::ifstream f(dir + "/" + id + ".uni"); string l; while (std::getline(f, l)) { std::stringstream s(l); string n; int k; float v[4]; s >> n >> k; for (int i = 0; i < k; i++) s >> v[i]; put(n, v); } }
 	colour.load(dir + "/sail_c.webp.raw", true); bumps.load(dir + "/sail_n.webp.raw", false);
 	sail = vec4(q[0], q[1], q[2], q[3]); trim = vec4(q[4], q[5], q[6], 0.f); clock_ = q[7];
-	float y = radians(q[8]), p = radians(q[9]); vec3 look(0, q[11], 0), eye = look + vec3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * q[10];
+	float y = radians(q[8]), p = radians(q[9]); vec3 look(0, q[11], 0); if (const char *e = getenv("AT")) sscanf(e, "%f,%f", &look.x, &look.z); vec3 eye = look + vec3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * q[10];
 	mat4 view = lookAt(eye, look, vec3(0, 1, 0)); INV_VIEW_MATRIX = inverse(view); PROJECTION_MATRIX = perspective(radians(40.f), float(W) / H, .2f, 3000.f); VIEWPORT_SIZE = vec2(W, H) / 2.f;
 	mat4 VP = PROJECTION_MATRIX * view; vec3 sun = normalize(vec3(.55f, .75f, .45f));
 	vector<vec3> img(W * H); vector<float> z(W * H, 1e9f);
