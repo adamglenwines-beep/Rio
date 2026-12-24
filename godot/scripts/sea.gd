@@ -34,6 +34,7 @@ var calm_from := 2.0
 var calm_to := 34.0
 var shore_img: Image                 # the shore map, kept for height_at
 var shore_rect := Vector4(0, 0, 1, 1)
+var after := Callable()               # H1: called each frame once every boat lies on the water: what hangs between boat and water (Mooring.ride)
 var map_spot := Callable()           # optional: (Vector2) -> the spot's place in the shore map, or (INF, INF)
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
@@ -200,7 +201,7 @@ const HULL_KINDS := 6
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
 static func hull_kind(node: Node3D) -> int:
-	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.name)
+	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.get_meta("hull_key", node.name))
 	if hull_keys.has(key):
 		return int(hull_keys[key])
 	if _hull_img == null:
@@ -244,6 +245,10 @@ static func hull_shape(boat: Node3D) -> Dictionary:
 				shown = shown and (n as Node3D).visible
 			n = n.get_parent()
 		if not shown:
+			continue
+		if mi.mesh.has_meta("hull_skin"):                     # H1: one painted sheet for the whole boat: its planking is told apart in the model
+			for q in (mi.mesh.get_meta("hull_skin") as PackedVector3Array):
+				tris.append(q * s)
 			continue
 		for sidx in mi.mesh.get_surface_count():
 			var mat0: Material = mi.mesh.surface_get_material(sidx)
@@ -504,6 +509,8 @@ func _process(_delta: float) -> void:
 		f.roll = roll
 		f.pitch = pitch
 	_feed_hulls()
+	if after.is_valid():
+		after.call()
 
 
 ## Keep the fine middle of the grid under what the camera is looking at.
