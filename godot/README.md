@@ -1179,6 +1179,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.364 · The breakwater's land end comes down to the ground
+- **A breakwall no longer ends in a step at the land** (Adam, on v1.339). It meets the lane, the open ground or the quay at that place's own height and slopes gently to its own height, 1.5 m over the sea. People, mules and carts can go out to its end, and their height follows the slope.
+- The slope is 0.13 to 0.185, the gentlest that fits (a cart takes 0.2). It stays level in the bends. If a lane or piazza is close behind the land end, the slope runs on to it (up to 12 m); if not, it ends on the ground, with a way over the grass to a lane up to 16 m off.
+- **A breakwall can now start from a quay:** click on the quay's paving, or within 3 m of it, and it starts at the quay's edge, level with it. It may not run on over a quay.
+- **The game says who can go out on it** while you draw, after building and on the wall's card, and why not if not: no lane near, only steps lead to the quay, land too steep for a cart, or the wall too short for a slope.
+- New: `godot/scripts/breakwall_way.gd` (the rules). The walking height (`PlotField.walk_y`) and the lane network (`_hh_lanes`) know the slope. When a lane is drawn or taken away later, the slope follows.
+- To tune: the `land` block in `godot/data/breakwall.json` (slopes, reach, words); What the wall does for the sea and its price are as they were.
+- Checked: `godot/tests/qa/breakwater.gd` plays it with the real mouse (49 checks, 0 failed): one wall from the shore, one from a quay, a person and a cart to the end of both, saving and loading, taking away. All 94 rule tests, the 12 stories, the quay check (45) and the redraw check on the late save passed. Picture: `docs/progress/plots-checks-cliffs/g5-breakwater-land-end.jpg`.
+- Falls short: nobody walks out there by themselves yet. A cart reaches a wall on a quay only if the quay has a way without steps. Below a cliff there is no slope, and the game says so.
+
+## v1.363 · The breakwater's rocks close round its outer end
+- **The rocks go all the way round the outer end of a breakwall** (Adam, on v1.339). They left a hole at one corner of the end, where the dressed wall and the water showed through. The rows of boulders now follow the outline of the end round both corners and run back a little along the harbour side.
+- **A second fault, found on the way and mended:** a breakwall with a corner could shoot a long brown beam out over the sea. The plain sheet behind its stones folded back on itself on the inner side of the bend. It was there in v1.339 too.
+- Where the boulders lie is now worked out apart from the drawing (`BreakwallStone.boulders`), so a rule test can look at it. The end of the sheet in `godot/scripts/stone_wall.gd` is limited too, for every wall that uses it.
+- To tune, in `godot/data/breakwall_look.json`: `head_back` (1.8 m: how far the rocks run back along the harbour side) and `head_close` (0.62: how close they lie round the end; smaller is closer).
+- Checked: `godot/tests/breakwall_test.gd` lays 288 walls (many angles, with corners, either side out): the widest gap round the end stays under 12 cm, no rock on the paving, none where boats go. Seven views in the PC renderer in a new town at Porto Vecchio. Picture: `docs/progress/plots-checks-cliffs/g4-breakwater-head.jpg`.
+- Falls short: from straight above, small chinks of water still show between the rocks along the sea side. What the wall does for the sea, its price and its keep-off distance are as they were.
+
 ## v1.362 · Boats keep out of each other's way
 - **Boats pass through each other much less (E3).** In the late save (three towns, 10 fishing boats, 4 route boats, an outpost boat, a trading
   ship) two hulls overlapped 20 times a day; now 4 times. The longest lasted 11 seconds and now 1.9; the deepest was 4.4 m and now 1.3 m.
