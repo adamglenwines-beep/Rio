@@ -1179,6 +1179,26 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.368 · A new gozzo, rowed by a man and a child
+- **The small fishing boat (gozzo) is new, and it is rowed** (chunk H1, Adam's mockup and tick boxes of 24 Dec). A man takes the oars, a child sits in the stern. They row out, he rests on his oars at their fishing
+  place, and they row home. The same two, in the same clothes, then carry the fish ashore, and the boat lies empty with its oars laid inside. The anchovy boats do the same at night, by their lamp. While the two are
+  at sea, anybody else who walks for that house is drawn as a woman or another child, so nobody is in two places.
+- **Each boat has its own hours.** It is home in the very second its own fish lands, and everything else is counted back from there, so the boats come in one after another. The catch, the hour the fish lands, what it
+  earns and who eats it are as before.
+- Pictures: `docs/progress/plots-checks-cliffs/h1-new-gozzo.jpg`, `h1-landing.jpg`; film: `h1-rowing.mp4` beside them (12 seconds, in a small new town that was given 18 boats for it).
+- **The switch:** Test tools, "New gozzo" (on). Start flag `--oldgozzo`: the old boat, the old hours and nobody aboard.
+- **The numbers** (`godot/data/gozzo.json`, "trip"): he rows about 1.4 m a second, walking pace; a way of 55 m takes 40 seconds, most ways in the late save are 60 to 80 m and take 44 to 54. They fish for about a
+  minute (38 to 65 seconds there). Boats on a beach or a ramp slide 15 seconds down and 15 up with nobody in them.
+- **Claude's picks:** the pace and the minute of fishing; a family's second boat is home 9 to 24 seconds before the first; a woman or another child walks for the house while the man is out; the tartane keep the new
+  hours too, but still sail with nobody seen aboard; when the boats are drawn again in the middle of the morning, those at sea finish the trip they were on.
+- **Mended on the way:** when a house got or lost a boat in the morning, every other boat at sea jumped, some by 90 m. The game did that before, too. Now they row on. Only a boat that gets another berth still jumps.
+- **Checked:** a whole day of the late save, read from what is drawn (4,104 looks): nobody in two places, every family's first boat home at most 0.2 seconds before its fish lands. The same with anchovy boats, a ramp and
+  a pause, and at the fastest speed. The day's fish is the same with the new and the old boats, and so is the scripted game. 96 rule tests, the picture check on the late save, a clean start.
+- **Speed** (cloud, late save, all 10 boats at sea, new and old taking turns five times): the same draw calls, about 1% fewer triangles, 1 to 4% more work a frame, which is less than the swing from turn to turn. Not timed
+  on Adam's PC.
+- **What still falls short:** from 150 m the two aboard are hard to make out, from 40 m they are clear. One gozzo brushes a tartana at its buoy for 3.5 seconds each morning in the late save. Nobody is seen while a boat
+  slides down or is hauled up, and a second boat's crew is not seen ashore. With `--norealcarry` the day is short: trips are cut, and nobody carries the fish on foot.
+
 ## v1.367 · Terrace walls you notice
 - **The walls that hold the farm terraces are built anew** (chunk D2), so that you notice them before the vines. **Adam has not judged them yet: he wants to see them while he plays** (24 Dec). They are a version of their own, so that they
   can be rolled back alone.
