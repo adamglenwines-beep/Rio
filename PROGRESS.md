@@ -36,7 +36,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **G2, v1.355:** G2: the pots on a piazza's paving, on its steps and round its well are gone (25 in the late save), with their rules and the button "Pots by rule". Pots at house walls, on sills, balconies and shop fronts stay. 91 of 91 rule tests, the scripted game his way the same to the last number.
 - **G3, v1.356:** G3: Adam was right: a well kept the height it was placed at, so each press of Raise put it 0.5 m down in the paving, and lowering left it in the air (a shrine too); a new well on a slope stood off its paving by 0.7 to 1.4 m. Now what stands on a piazza goes with it. 0 of 135 looks wrong (before: 26); 91 rule tests, 12 stories, the scripted game the same to the last number.
 - **D3+G6, v1.357:** D3 with G6: a quay's edge is drawn straight or curved, stretch by stretch (buttons or V), and up to 10 m out from the land; stone, edge blocks, bollards, paving, steps, foam, boats, piers, ramps and dockhouses follow it. 91 rule tests, 12 stories, 45 of 45 checks with real clicks, the scripted game the same to the last number.
-- Where it is: G1 (people walk down a piazza's steps). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **G1, v1.358:** People, mules and the follow camera go up and down a piazza's flight tread by tread; before, they stood up to 1 m under it. The flight by the slipway in the late save is walked and drawn at the same height to the centimetre.
+- Where it is: v1.358 is out; next E2 (goods in hand), D1, D2, G4, G5, E3, H1, H2, then F2, F3 and Z1. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

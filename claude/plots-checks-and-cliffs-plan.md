@@ -288,7 +288,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
 Adam, 23 Dec: "add to end of run". Porto Vecchio, as he played it. In this order, each its own version, **with a picture of each before and
 after**. If time runs short, these come before F3 (Claude's pick): they are things he sees.
 
-- [ ] **G1 · People walk down a piazza's steps.** They drop instead.
+- [x] v1.358 **G1 · People walk down a piazza's steps.** They drop instead.
   - Seen on the flight from the levelled piazza down to the shore by the slipway: one stride past the top they are at ground level and walk
     through the stairs.
   - Likely cause, from reading the code, not tested: `Movers._fine` (`movers.gd`) puts a point every 0.6 m along each way, and
