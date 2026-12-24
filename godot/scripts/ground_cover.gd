@@ -333,7 +333,8 @@ func _candidates(mid: Vector2) -> void:
 				col = Color(0.95, 1.0, 0.9).lerp(Color(1.1, 1.0, 0.78), dry * 0.7) * (0.8 + 0.25 * rng.randf())
 			else:
 				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
-			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()] + _stand(p, y, "plants", 0.6))
+			_cand.append([p, DrawnGround.at(p).x, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
+			_stand(p, "plants", 0.6)
 	if Look.b1_on and PlotField.hill:
 		_bushes(mid)
 	if PlotField.hill and PlotField.land != "valley":
@@ -391,17 +392,17 @@ func _bushes(mid: Vector2) -> void:
 			why.kept += 1
 			var size: float = lerpf(B.size[0], B.size[1], rng.randf() * rng.randf())
 			var col := Color(1, 1, 1).lerp(Color(1.1, 1.08, 0.86), rng.randf() * 0.6) * (0.75 + 0.35 * rng.randf())
-			_cand.append([p, y, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()] + _stand(p, y, "bush", 0.8))
+			_cand.append([p, DrawnGround.at(p).x, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()])
+			_stand(p, "bush", 0.8)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Hill bushes round ", mid, ": ", why)
 
 
-## D4: what a spot needs to know to stand on the ground as it is drawn (DrawnGround), the last two of a candidate: its height there, and where
-## the ground may give way beside the cliffs, which depends on the town, how steep it may be and over how many metres that was asked (else null).
-func _stand(p: Vector2, y: float, what: String, far: float) -> Array:
+## D4: what a spot needs to know to stand on the ground as it is drawn (DrawnGround), the last of a candidate, only where the
+## ground may give way beside the cliffs: its height (INF: not asked yet), how steep it may be, over how many metres, the lowest it may stand.
+func _stand(p: Vector2, what: String, far: float) -> void:
 	if DrawnGround.near_cliff(p, far):
-		return [y, [INF, {"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]]]
-	return [DrawnGround.at(p).x, null]
+		(_cand.back() as Array).append([INF, {"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]])
 
 
 ## Its height, or NAN where the ground has given way too steeply for it or lies under the rock. Where the town is not near the answer never changes:
@@ -459,7 +460,8 @@ func _stones(mid: Vector2) -> void:
 			var sl := Vector2(gx, gz).length() / 1.6
 			if 1.0 - 1.0 / sqrt(1.0 + sl * sl) > 0.2:
 				continue
-			_cand.append([p, y, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck] + _stand(p, y, "stone", 0.8))
+			_cand.append([p, DrawnGround.at(p).x, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
+			_stand(p, "stone", 0.8)
 
 
 func _scatter() -> void:
@@ -534,21 +536,29 @@ func _plant_isle(isle: int) -> Array:
 	var n := 0
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
 	var hill_new := StoneRun.on("hill")
-	var placed: Array = field.services.map(func(sv): return sv.at)
+	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
 	for list in [_cands[isle][1]]:
 		for cnd in list:
 			var p: Vector2 = cnd[0]
-			if cnd[2] == "stone" and (not hill_new or placed.any(func(q: Vector2) -> bool: return p.distance_squared_to(q) < clear * clear)):
+			if cnd[2] == "stone" and not hill_new:
 				continue
 			var wear := wear_at(p)
 			if wear > 0.12 + 0.5 * cnd[8]:
 				continue
 			if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
 				continue
-			var y: float = cnd[9]
-			if cnd[10] != null:                                   # D4: beside the cliffs: where the ground is drawn now, if it can stand there
-				y = _beside_cliff(p, cnd[10])
+			if cnd[2] == "stone":                                 # (last of all: it asks every building)
+				var by := false
+				for q in placed:
+					if p.distance_squared_to(q) < clear * clear:
+						by = true
+						break
+				if by:
+					continue
+			var y: float = cnd[1]
+			if cnd.size() > 9:                                    # D4: beside the cliffs: where the ground is drawn now, if it can stand there
+				y = _beside_cliff(p, cnd[9])
 				if is_nan(y):
 					continue
 			var size: float = cnd[3] * (1.0 - 0.45 * wear)

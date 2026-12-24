@@ -197,6 +197,14 @@ func _lay(e: Array) -> void:
 		var near_built := field.plots.lane_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) != 0 or cover.wear_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) > 0.0 \
 			or cover.wear_at(Vector2(x0, z0)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0)) > 0.0 or cover.wear_at(Vector2(x0, z0 + s)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0 + s)) > 0.0
 		var mid := Vector3(x0 + s * 0.5, out.y, z0 + s * 0.5)
+		var most := float(G.max_steep)                        # (the same limit as a rise over a metre, squared: quicker to ask of every clump)
+		var steepest := 1.0 / ((1.0 - most) * (1.0 - most)) - 1.0
+		var low := float(G.min_height)
+		var wide := float(G.spread)
+		var worn := float(G.worn)
+		var patches := 0.3 * float(G.bare)
+		var cliff := not near.is_empty()
+		var terraced := not tw.is_empty()
 		for i in int(float(G.per_m2) * s * s):
 			var fx := rng.randf() * s
 			var fz := rng.randf() * s
@@ -209,23 +217,22 @@ func _lay(e: Array) -> void:
 			var h10 := hs[iz * m + ix + 1]
 			var h01 := hs[(iz + 1) * m + ix]
 			var h11 := hs[(iz + 1) * m + ix + 1]
-			var gone := near[iz * m + ix] if not near.is_empty() else 0
-			if gone >= 4 * DrawnGround.UNDER:                     # D4: under the cliffs' rock
-				continue
-			if gone > 0:                                          # and where the ground gives way its own triangle may be too steep
+			if cliff and near[iz * m + ix] > 0:                   # D4: beside the cliffs, where the ground gives way
+				if near[iz * m + ix] >= 4 * DrawnGround.UNDER:    # under the rock
+					continue
 				var a := h10 - h00 if fx - ix >= fz - iz else h11 - h01
 				var b := h11 - h10 if fx - ix >= fz - iz else h01 - h00
-				if 1.0 - 1.0 / sqrt(1.0 + a * a + b * b) > float(G.max_steep):
+				if a * a + b * b > steepest:                      # its own triangle may be too steep
 					continue
 			var gx := (h10 - h00 + h11 - h01) * 0.5
 			var gz := (h01 - h00 + h11 - h10) * 0.5
-			if 1.0 - 1.0 / sqrt(1.0 + gx * gx + gz * gz) > float(G.max_steep):
+			if gx * gx + gz * gz > steepest:
 				continue
 			var u := fx - ix
 			var v := fz - iz
 			var p := Vector2(x0 + fx, z0 + fz)
 			var y := h00 + u * (h10 - h00) + v * (h11 - h10) if u >= v else h00 + v * (h01 - h00) + u * (h11 - h01)
-			if not tw.is_empty():
+			if terraced:
 				var t00 := tw[iz * m + ix]
 				var t10 := tw[iz * m + ix + 1]
 				var t01 := tw[(iz + 1) * m + ix]
@@ -234,19 +241,19 @@ func _lay(e: Array) -> void:
 					if lerpf(lerpf(t00, t10, u), lerpf(t01, t11, u), v) > 0.5:
 						continue
 					y = DrawnGround.at(p).x
-			if y < float(G.min_height):
+			if y < low:
 				continue
 			# bare earth in patches, the same patches the ground shader paints brown
 			var bare := cover._noise_at(p.x * 0.055 + 0.11, p.y * 0.055 + 0.83)
-			if bare > 0.70 - 0.3 * float(G.bare) * luck:
+			if bare > 0.70 - patches * luck:
 				continue
 			if near_built:
 				var wear := cover.wear_at(p)
-				if wear > float(G.worn) * luck or field.plots.lane_at(p) != 0:
+				if wear > worn * luck or field.plots.lane_at(p) != 0:
 					continue
 			if field.cut_at(p) or not is_nan(field.court_at(p)):
 				continue
-			if not near.is_empty() and _by_edge(near, m, ix, iz, u, v, float(G.spread)) and not DrawnGround.holds(p, DrawnGround.at(p), float(G.max_steep), float(G.spread)):
+			if cliff and _by_edge(near, m, ix, iz, u, v, wide) and not DrawnGround.holds(p, DrawnGround.at(p), most, wide):
 				continue
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
