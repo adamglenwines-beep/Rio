@@ -144,7 +144,7 @@ func _take(name: String, key: String, yaw: float, pitch: float, dist: float) -> 
 		FileAccess.open(_out + "/views.json", FileAccess.WRITE).store_string(JSON.stringify(_views))
 	QA.look(m, Vector3(at.x, 0.4, at.z), turn + yaw, pitch, dist, 45.0)
 	var t0 := Time.get_ticks_msec()
-	if DisplayServer.get_name() != "headless":                  # (without a window: only where and when)
+	if DisplayServer.get_name() != "headless" and not FileAccess.file_exists("%s/%s.png" % [_out, name]):   # (one there already is kept; without a window: only where and when)
 		await QA.snap(m, "%s/%s.png" % [_out, name], 7)
 	print("QA day: %s: %s at %s, %.1f s of the day, %d ms" % [name, key, str(b.position.snapped(Vector3(0.1, 0.1, 0.1))), clock, Time.get_ticks_msec() - t0])
 
