@@ -89,7 +89,7 @@ def smin(a, b, k):
 def plan(G, M, x, y, z):
     """A place moved down along the beds to the level of the sea, so that the seams between buttresses lean as the beds do."""
     k = M.cot * y
-    w = 0.7 * noise(G.nk, 0, x / 11.0, y / 11.0 + 3.0, z / 11.0, False) + 1.5 * noise(G.nk, 1, x / 37.0 + 9.0, y / 37.0, z / 37.0, True)
+    w = 0.7 * noise(G.nk, 0, x / 11.0, y / 11.0 + 3.0, z / 11.0, False) + 0.9 * noise(G.nk, 1, x / 37.0 + 9.0, y / 37.0, z / 37.0, True)
     return x - bil(G.ex, G.half, G.cell, x, z) * k + w, z - bil(G.ez, G.half, G.cell, x, z) * k - w
 
 
@@ -175,13 +175,28 @@ def inside(G, M, P, a, x, y, z, fine):
             lo = 1e3 if k == first else u - q[4]
             hi = 1e3 if k == last else q[5] - u
             side = min(min(lo, hi), min(tt - q[6], q[7] - tt))
-            f = smin(face, side, P.round)
+            f = smin(face, side, P.round[0])
             if fine:
                 f = smin(f, (face + side) * 0.7071 - chip, 0.12)
             if f > best:
                 best, who, face_of = f, j, face
     f = best
-    if f > -3.0 and f < 4.0:
+    # a great crack at the edge between two slabs, nearly the whole height, narrowing inward and along
+    if f > -3.0 and f < 5.0:
+        E = P.crack
+        f0 = f
+        for dk in range(0, 2):
+            k = k0 + dk
+            if k <= first or k > last or rnd(k, a, 41) > E[13]:
+                continue
+            r = rnd(k, a, 43)
+            g = min(max(0.85 + 0.55 * noise(G.nk, 3, k * 4.13 + a * 1.7, t0 / 13.0, 9.5, True), 0.0), 1.0)
+            if g <= 0.0:
+                continue
+            d = u - M.p[M.s_p[k], 4]
+            deep = E[15] * g * (0.4 + 0.9 * rnd(k, a, 47))
+            wide = E[14] * g * (0.3 + 1.2 * r * r) + (0.0 if fine else 0.2)
+            f = min(f, max((abs(d) - wide * max(1.0 - 0.75 * max(f0, 0.0) / deep, 0.12)) * 0.9, f0 - deep))
         f = cracks(G, M, P, a, who, f, x, y, z, u0, t0, fine)
     return f, who
 
@@ -260,7 +275,7 @@ def field(G, M, P, x, y, z, base, fine):
             k = P.gully[1] + (P.gully[2] - P.gully[1]) * r[1]
             side = (1.0 if r[2] > 0.5 else -1.0) * (1.0 if a < b else -1.0)
             d = bd * (1.0 if side > 0 else P.gully[4]) * k
-            f = smin(f, (P.gully[3] + d + base) / math.sqrt(1.0 + k * k), 0.5)
+            f = smin(f, (P.gully[3] + d + base) / math.sqrt(1.0 + k * k), P.round[1])
     return f, who, bd
 
 
@@ -364,9 +379,9 @@ def solid(G, M, P, x, y, z, fine):
         room = min(B[0] + B[1] * rim(G, x, y, z), B[2])
         S = bil(G.S, G.half, G.cell, x, z)
         foot = B[3] + (B[4] - B[3]) * wild(G, P, S)
-        room = min(room, foot + (B[2] - foot) * ss(0.0, B[5], y))
-        room = min(room, B[6] + B[7] * max(topm - y, 0.0))
-        f = smin(f, base + room, 0.6)
+        room = min(room, P.round[2] + foot + (B[2] - foot) * ss(0.0, B[5], y))        # (the flat faces already keep to these two, nearly)
+        room = min(room, P.round[2] + B[6] + B[7] * max(topm - y, 0.0))
+        f = smin(f, base + room, P.round[1])
     f = base + (f - base) * w - 0.6 * (1.0 - w)
     f = min(f, (topm + B[8] - y) * 0.9)
     g = (ground(G, x, z) - y) * c + 0.2 * w - 0.6 * (1.0 - w)

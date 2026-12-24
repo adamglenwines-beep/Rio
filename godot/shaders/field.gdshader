@@ -95,6 +95,8 @@ uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
+#include "res://shaders/cliff_gone.gdshaderinc"
+const float SINK = 24.0;  // metres of the vertex colour's 0 to 1 below (as tools/cliffs/make_cliffs.py SINK)
 varying float rock_here;  // D1: how much of this spot is under the cliffs' rock
 
 void vertex() {
@@ -102,6 +104,10 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tilled = COLOR.r * (1.0 - COLOR.g);
 	rock_here = COLOR.g * (1.0 - COLOR.b);
+	// under the cliffs' rock the ground gives way, so that flat faces and deep clefts may be cut into it; not where something is built
+	if (COLOR.a < 0.998 && COLOR.g > 0.5) {
+		VERTEX.y -= SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
+	}
 }
 
 // Which of two kinds of ground shows: `w` is how much the second is wanted (0 to 1), ha and hb

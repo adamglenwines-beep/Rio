@@ -1,6 +1,6 @@
 """D1 (plots, checks and cliffs run), step 2 of 3: the sea cliffs as solid rock. tools/cliffs/bake.sh runs all three steps.
 
-    python3 tools/cliffs/make_cliffs.py <folder with the .ground files> [island ...] [--look=<json>] [--box=x0,z0,x1,z1]
+    python3 tools/cliffs/make_cliffs.py <folder with the .ground files> [island ...] [--look=<json>] [--box=x0,z0,x1,z1/...]
 
 Needs numpy, scipy, Pillow and numba (pip install numba). The ground is taken as a solid. Where it is steep the rock is laid on it: buttresses,
 slabs along the beds, ledges, gullies (masses.py), cracks and broken edges (solid.py). The skin is laid over a slightly worn down copy of
@@ -16,7 +16,7 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_opening, label, map_coordinates, maximum_filter, spline_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing, grey_opening, label, map_coordinates, maximum_filter, minimum_filter, spline_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
@@ -29,6 +29,7 @@ import masses  # noqa: E402
 import scans  # noqa: E402
 import solid  # noqa: E402
 
+SINK = 24.0                                                          # the ground gives way by at most this under the rock (metres; 255 in the map; field.gdshader)
 GODOT = os.path.join(HERE, '..', '..', 'godot')
 
 
@@ -102,18 +103,41 @@ class Isle:
         i = np.stack(np.meshgrid(*[np.arange(q) for q in m], indexing='ij'), -1).reshape(-1, 3)
         rim = t.query(lo + i * k, distance_upper_bound=25.0)[0]
         rim = np.minimum(rim, 25.0).reshape(m).astype(np.float32)
-        s.masses = masses.Masses(s, C['masses'])
+        s.rim_at, s.rim_step, s.rim = lo, k, rim
+        # ---- under the rock the ground gives way (the game draws it lower there: "sink"), so that a flat face and a gully may cut into it
         B = C['shape']
+        z, x = np.meshgrid(np.arange(n) * s.cell - s.half, np.arange(n) * s.cell - s.half, indexing='ij')
+        d = s.beside(np.stack([x.ravel(), s.h.ravel(), z.ravel()], 1)).reshape(n, n)
+        s.into = np.clip((d - B['into'][1]) * B['into'][2], 0.0, B['into'][0]) * smoothstep(0.4, 2.5, s.h) * (minimum_filter(s.want, 3) > 0.9)
+        s.sink = np.clip(np.round(s.into / np.maximum(s.cos, 0.12) / SINK * 255.0), 0, 255)
+        s.masses = masses.Masses(s, C['masses'])
         r = np.random.default_rng(s.seed + 12)
         nb = np.concatenate([0.5 + r.uniform(-0.42, 0.42, (64, 64, 2)), r.uniform(-1, 1, (64, 64, 4))], 2)
-        s.G = solid.Ground(s.h, s.hs, s.cos, spline_filter(s.top, order=3), s.want, s.boats, s.sd, s.tall, gx, gz, s.masses.ex, s.masses.ez, s.S,
+        s.G = solid.Ground(s.h - s.sink * SINK / 255.0, s.hs, s.cos, spline_filter(s.top, order=3), s.want, s.boats, s.sd, s.tall, gx, gz, s.masses.ex, s.masses.ez, s.S,
                            s.half, s.cell, n, rim, lo, k, s.chance, nb)
         s.M = s.masses.pack()
         low, px = scans.slow(B['scan'])
         s.P = solid.Shape(np.array([B['lip'], B['lip_by'], B['most'], *B['notch'], *B['crown'], B['brow']], float), np.array(B['worn'], float), float(B['chip']),
-                          float(B['round']), np.array(C['masses']['gully'], float), np.array(B['crack'], float), np.array(B['joint'], float),
+                          np.array([B['round'], B['soft'], B['slack']], float), np.array(C['masses']['gully'], float), np.array(B['crack'] + B['seam'], float), np.array(B['joint'], float),
                           np.array([F['bays'], *F['out'], *F['high'], *F['block'], F['rough'], F['holes'], *F['tilt'], F['gap'], F['boats'], *F['bare']], float),
                           np.array([F['hull'], F['mast']], float), low, px, 20.0, float(B['by_scan']), float(C['cover']['broken']))
+
+    def beside(s, p):
+        """Metres to the last grass or earth beside the rock."""
+        return map_coordinates(s.rim, ((p - s.rim_at) / s.rim_step).T, order=1, mode='nearest')
+
+    def free(s, p):
+        """How far rock may stand out of the ground at these places, and how far it may be cut into it: as solid.py's "room"."""
+        B, F = s.C['shape'], s.C['foot']
+        x, y, z = p.T
+        d = s.beside(p)
+        room = np.minimum(B['lip'] + B['lip_by'] * d, B['most'])
+        wild = smoothstep(F['bare'][0], F['bare'][1], s.noise(1, s.at(s.S, x, z) / F['bays'], 2.0, 0.3, True))
+        foot = B['notch'][0] + (B['notch'][1] - B['notch'][0]) * wild
+        room = np.minimum(room, foot + (B['most'] - foot) * smoothstep(0.0, B['notch'][2], y))
+        room = np.minimum(room, B['crown'][0] + B['crown'][1] * np.maximum(s.at(s.top, x, z) - y, 0.0))
+        room = np.minimum(room, np.maximum(s.at(s.boats, x, z) - F['hull'] + F['mast'] * np.maximum(y - 2.5, 0.0), 0.1))
+        return room, 0.85 * s.at(s.into, x, z)
 
     def noise(s, k, x, y, z, smooth):
         """The same chance numbers as solid.py's."""
@@ -286,7 +310,7 @@ def bake(I, box=None):
     out = []
     for x in np.arange(-I.half, I.half, size):
         for z in np.arange(-I.half, I.half, size):
-            if box is None or (x + size > box[0] and x < box[2] and z + size > box[1] and z < box[3]):
+            if box is None or any(x + size > b[0] and x < b[2] and z + size > b[1] and z < b[3] for b in box):
                 r = nets(I, x, z, size, step)
                 if r is not None:
                     out.append(r)
@@ -483,7 +507,7 @@ def main():
     opt = dict((a[2:].split('=') + ['1'])[:2] for a in sys.argv[1:] if a.startswith('--'))
     folder = args[0]
     C = json.load(open(opt.get('look', os.path.join(GODOT, 'data', 'cliff_look.json'))))['solid']
-    box = [float(v) for v in opt['box'].split(',')] if 'box' in opt else None
+    box = [[float(v) for v in b.split(',')] for b in opt['box'].split('/')] if 'box' in opt else None
     for name in args[1:] or ['capraia', 'gorgona', 'palmaria', 'giannutri']:
         t0 = time.time()
         I = Isle(os.path.join(folder, name + '.ground'), C)
@@ -493,7 +517,7 @@ def main():
         write_clf(os.path.join(folder, name + '.clf'), tiles)
         sp = spots(I, tiles)
         np.asarray(sp, '<f4').tofile(os.path.join(folder, name + '.spots'))
-        (np.clip(I.want, 0, 1) * 255 + 0.5).astype(np.uint8).tofile(os.path.join(folder, name + '.cover'))
+        np.concatenate([(np.clip(I.want, 0, 1) * 255 + 0.5).astype(np.uint8), I.sink.astype(np.uint8)]).tofile(os.path.join(folder, name + '.cover'))
         print('   bushes along the top %d, in cracks and on ledges %d; stones on land %d, at the water %d' % tuple((sp[:, 6] == k).sum() for k in range(4)))
         print('%s: %d pieces, %d points, %d triangles, %.0f s' % (name, len(tiles), sum(len(t[0]) for t in tiles), sum(len(t[5][0]) for t in tiles), time.time() - t0), flush=True)
 

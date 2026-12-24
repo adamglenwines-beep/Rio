@@ -21,6 +21,20 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def flat(P, n, by, mean):
+    """The flat face that lies best along the ground at these places: which way it looks. by: how much of it is that, the rest the whole buttress."""
+    k = n.mean(0)
+    k /= np.linalg.norm(k)
+    if len(P) > 8:
+        d = P - P.mean(0)
+        _, _, v = np.linalg.svd(d.T @ d)
+        v = v[2] if v[2] @ k > 0 else -v[2]
+        if v @ k > 0.7:
+            k = v
+    k = by * k + (1.0 - by) * mean / np.linalg.norm(mean)
+    return k / np.linalg.norm(k)
+
+
 class Masses:
     def __init__(s, I, C):
         s.I, s.M = I, C
@@ -46,6 +60,7 @@ class Masses:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         steep = I.at(I.steep, x, z)
         P = np.stack([x, y, z], 1)
+        s.O, s.N = I.free(P)                                         # room before the ground and behind it
         # ---- buttresses: middles spread unevenly over the bare face
         s.cot = 1.0 / np.tan(np.radians(M['lean'][0]))
         q = s.plan(x, y, z)
@@ -68,7 +83,7 @@ class Masses:
         cuts = np.searchsorted(own[order], np.arange(R + 1))
         for a in range(R):
             m = order[cuts[a]:cuts[a + 1]]
-            s.one(a, P[m], n[m], steep[m], pieces, strips, r)
+            s.one(a, m, P[m], n[m], steep[m], pieces, strips, r)
         # pieces: normal, constant, u from, to, t from, to, tilt of its ends, slope, tone, how broken
         s.p = np.array([p for p in pieces])
         s.s_u = np.array([v[0] for v in strips])                     # key of the strip's first edge: buttress * BIG + u
@@ -84,10 +99,10 @@ class Masses:
         """A place moved down along the beds to the level of the sea, so that the seams between buttresses lean as the beds do."""
         I = s.I
         k = s.cot * y
-        w = 0.7 * I.noise(0, x / 11.0, y / 11.0 + 3.0, z / 11.0, False) + 1.5 * I.noise(1, x / 37.0 + 9.0, y / 37.0, z / 37.0, True)
+        w = 0.7 * I.noise(0, x / 11.0, y / 11.0 + 3.0, z / 11.0, False) + 0.9 * I.noise(1, x / 37.0 + 9.0, y / 37.0, z / 37.0, True)
         return np.stack([x - I.at(s.ex, x, z) * k + w, z - I.at(s.ez, x, z) * k - w], 1)
 
-    def one(s, a, P, n, steep, pieces, strips, r):
+    def one(s, a, own, P, n, steep, pieces, strips, r):
         """The slabs of one buttress."""
         M, I = s.M, s.I
         c = P.mean(0)
@@ -126,10 +141,11 @@ class Masses:
         turn = r.normal(0, np.radians(M['turned']))                  # the whole buttress turned a little about the upright
         beside = []                                                  # the faces of the slab before this one
         saw = (1.0 if r.random() < 0.5 else -1.0)
-        off = M['off'][0] * (r.uniform(0.4, 1.2) if r.random() < 0.5 else -r.uniform(0.4, 1.2))
         up = 1.0 if r.random() < 0.5 else -1.0
+        level = r.uniform(*M['level'])                               # how far out this buttress stands, as a share of the room there is
         mean = n.mean(0)
         s.out[a] = mean / np.linalg.norm(mean)
+        O, N = s.O[own], s.N[own]
         for k in range(len(e) - 1):
             m = np.nonzero((u >= e[k]) & (u < e[k + 1]))[0]
             wide = e[k + 1] - e[k]
@@ -137,37 +153,39 @@ class Masses:
             strips.append((a * BIG + e[k] + 0.5 * BIG, r.uniform(-1, 1) * M['aslant'], len(pieces), a))
             kap = strips[-1][1]
             up = -up
-            so = up * r.uniform(M['off'][1] * 0.25, M['off'][1]) * min(1.0, wide / 4.0 + 0.3)
             tt_of = v + kap * (u - 0.5 * (e[k] + e[k + 1]))
-            tv = v[m] + kap * (u[m] - 0.5 * (e[k] + e[k + 1]))
+            if len(m) == 0:
+                m = np.argsort(np.abs(u - 0.5 * (e[k] + e[k + 1])))[:12]
             if len(m) < 5:
-                ends = [(-BIG * 0.4, BIG * 0.4, np.arange(len(P)) if len(m) == 0 else m)]
-                if len(m) == 0:
-                    ends = [(-BIG * 0.4, BIG * 0.4, np.argsort(np.abs(u - 0.5 * (e[k] + e[k + 1])))[:12])]
+                ends = [(-BIG * 0.4, BIG * 0.4, m)]
             else:
-                ends = s.ends(P[m], n[m], tv, m, r)
+                ends = s.ends(P[m], n[m], tt_of[m], m, r)
             tilt = saw * np.radians(r.uniform(*M['saw'])) * min(1.0, 5.0 / wide + 0.35)
-            below = None
+            # a slab stands out or back as a whole; a narrow one now and then lies right at the back, a slot in the face
+            share = level + up * r.uniform(0.35, 1.0) * M['swing']
+            if wide < 4.0 and r.random() < M['slot']:
+                share = 0.0
             here = []
             for j, (t0, t1, q) in enumerate(ends):
-                nn = (0.75 - 0.3 * calm) * n[q].mean(0) + (0.25 + 0.3 * calm) * mean
-                nn /= np.linalg.norm(nn)
+                nn = flat(P[q], n[q], 0.7 - 0.3 * calm, mean)
                 w = turn + tilt + np.radians(r.normal(0, 2.0))
                 nn = nn + np.array([t[0], 0.0, t[1]]) * np.tan(w) * np.hypot(nn[0], nn[2])
-                nn[1] += r.normal(0, 0.05)
+                nn[1] += r.normal(0, 0.04)
                 nn /= np.linalg.norm(nn)
                 b = P[q] @ nn
                 kk = M['gentle'] + (1.0 - M['gentle']) * float(smoothstep(M['sheer'][0], M['sheer'][1], float(np.mean(steep[q]))))
-                least = float(np.percentile(b, 50)) + M['least']
-                if below is None:
-                    at = float(np.percentile(b, 65)) + (M['out'] + off + so + 0.4 * M['back'] * (len(ends) - 1)) * kk
+                # how far out it may stand, by what is free before the ground (boats, the brow, the grass beside it), and how far in, by how far the ground gives way
+                hi = float(np.percentile(b + O[q], M['fits'][0]))
+                lo = float(np.percentile(b - N[q], 100.0 - M['fits'][1]))
+                if lo > hi:
+                    at = 0.35 * lo + 0.65 * hi
+                    lo = hi = at
                 else:
-                    # higher up the slab lies further back, so that there is a ledge and no roof; now and then it hangs over a little
-                    x = P[q[np.argsort(tt_of[q])[:max(3, len(q) // 12)]]].mean(0)
-                    step = max(M['back'] * r.uniform(0.3, 1.8) * kk, M['step']) if r.random() < 0.9 else -M['step']
-                    at = nn @ x + (below[1] - below[0] @ x) - step
-                    at = min(at, float(np.percentile(b, 65)) + (M['out'] + off + abs(so) + M['back']) * kk)
-                at = max(at, least)
+                    c0 = 0.5 * (hi + lo)
+                    half = min(0.5 * (hi - lo), 0.5 * M['most'] * kk)
+                    c0 = min(c0 + 0.25 * (hi - c0), hi - half)
+                    lo, hi = c0 - half, c0 + half
+                    at = lo + (hi - lo) * float(np.clip(share + r.normal(0, 0.12), 0.0, 1.0))
                 # beside the slab before it stands at least a step out or back, or the edge between them would be a ragged line
                 if beside:
                     x = P[q[np.argsort(np.abs(u[q] - e[k]))[:max(3, len(q) // 12)]]].mean(0)
@@ -175,8 +193,7 @@ class Masses:
                     n0, c0 = min(beside, key=lambda v: 0.0 if v[0] <= tx < v[1] else min(abs(v[0] - tx), abs(v[1] - tx)))[2:]
                     by = (at - nn @ x) - (c0 - n0 @ x)
                     if abs(by) < M['step']:
-                        at += (M['step'] if by >= 0 or at - M['step'] < least else -M['step']) - by
-                below = (nn, at)
+                        at += (M['step'] if (by >= 0 and at + M['step'] < hi + 0.4) or at - M['step'] < lo - 0.4 else -M['step']) - by
                 here.append((t0, t1, nn, at))
                 rough = float(np.clip(r.random() ** 2.2 + 0.6 * (wide < 3.0) * r.random() + 0.35 * (1.0 - kk), 0, 1))
                 pieces.append((nn[0], nn[1], nn[2], at, e[k], e[k + 1], t0, t1, kap, float(np.clip(r.normal(0, 1), -2, 2)), rough, sid * BIG + t0 + 0.5 * BIG, a))

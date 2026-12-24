@@ -4675,7 +4675,7 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 	var w := x1 - tx + 1
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
-	var cols := PackedColorArray()                          # D1: 1 less blue = how much of this spot is under the cliffs' rock (Cliffs.rock_map)
+	var cols := PackedColorArray()                          # D1: 1 less blue = how much of this spot is under the cliffs' rock, 1 less alpha = how far the ground gives way to it (Cliffs.rock_map)
 	var idx := PackedInt32Array()
 	var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
 	var land := false
@@ -4689,7 +4689,7 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 			var zd := hf[k + n] if iz < n - 1 else hf[k]
 			norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
 			if not rock.is_empty():
-				cols.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0))
+				cols.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0, 1.0 - rock[n * n + k] / 255.0))
 			if hf[k] > -depth + 0.02:
 				land = true
 	if not land:
@@ -4746,7 +4746,7 @@ func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx
 			var k := mini(tz + jz * cc, n - 1) * n + mini(tx + jx * cc, n - 1)
 			cv.append(Vector3(-half + (k % n) + at.x, hf[k] - drop, -half + (k / n) + at.y))
 			if not rock.is_empty():
-				cl.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0))
+				cl.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0, 1.0 - rock[n * n + k] / 255.0))
 			var a := hf[maxi(k - cc, 0)]
 			var b := hf[mini(k + cc, n * n - 1)]
 			var u := hf[maxi(k - cc * n, 0)]

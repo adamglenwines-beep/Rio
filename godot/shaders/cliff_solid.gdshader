@@ -12,7 +12,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 #include "res://shaders/isles.gdshaderinc"
 uniform sampler2D face_n : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D face_m : filter_linear_mipmap_anisotropic, repeat_disable;
-uniform sampler2D smooth_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D smooth_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;       // alpha: its thin dark cracks by themselves
 uniform sampler2D smooth_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D beds_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D beds_n : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -24,8 +24,7 @@ uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 wear_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
 uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 cut_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
-uniform sampler2D works_tex : filter_linear, repeat_disable, hint_default_black;     // piers, breakwalls, boat ramps, berths (Cliffs.keep_clear); lies as wear_tex
-uniform float clear = 0.7;                     // how much more room it makes than what is built takes (metres each way)
+#include "res://shaders/cliff_gone.gdshaderinc"
 uniform vec3 pale = vec3(0.47, 0.445, 0.40);
 uniform vec3 dark = vec3(0.24, 0.232, 0.22);
 uniform vec3 cream = vec3(0.62, 0.555, 0.44);
@@ -36,6 +35,7 @@ uniform float streaks = 1.0;                           // light and dark: by the
 uniform float stone = 1.0;                             // and by the stone's own picture, close by and far off
 uniform float stone_far = 0.5;
 uniform float hue = 0.5;                               // how much of the picture's own colour stays
+uniform vec2 lines_by = vec2(0.12, 0.8);         // how much the stone's fine dark cracks show: where it is calm, where it is broken
 uniform float bump = 1.0;                              // how rough the stone is
 uniform vec2 beds_from = vec2(0.45, 0.75);             // where the rock is as broken as this, the steep beds show
 uniform vec3 earth = vec3(0.29, 0.215, 0.135);         // what lies on level ledges and over the rock's rim: the bare earth of the ground beside it
@@ -80,27 +80,17 @@ void vertex() {
 	W = vec3(-st * cp, sp, ct * cp);
 	V = vec3(st * sp, cp, -ct * sp) * (cp < 0.0 ? -1.0 : 1.0);
 	// where people have trodden or built, the rock sinks out of the way
-	// (the points of a flat face lie up to a few metres apart, so each looks a little way round itself too)
-	vec3 spot = isle_spot(wp.xz);
-	float worn = 0.0;
-	float cut = 0.0;
-	for (int i = 0; i < 5; i++) {
-		vec2 p = spot.xy + (i == 0 ? vec2(0.0) : vec2(i < 3 ? clear : -clear, (i & 1) == 0 ? clear : -clear));
-		worn = max(worn, textureLod(wear_tex, (p - wear_rect.xy) * wear_rect.zw, 0.0).r);
-		cut = max(cut, textureLod(cut_tex, (p - cut_rect.xy) * cut_rect.zw, 0.0).r);
-	}
-	if (wp.y < 4.5) {
-		cut = max(cut, textureLod(works_tex, (spot.xy - wear_rect.xy) * wear_rect.zw, 0.0).r - 0.3);       // only the low rock at the water
-	}
-	VERTEX.y -= 7.0 * spot.z * max(smoothstep(0.12, 0.4, worn), step(0.05, cut));
+	VERTEX.y -= 7.0 * cliff_gone(wp);
 }
 
 // One of the three stones: its colour (times grey) and which way it tilts the face.
-void stone_look(sampler2D tc, sampler2D tn, vec2 q, vec2 qx, vec2 qy, vec3 s, vec3 t, float w, inout vec3 col, inout vec3 tilt) {
+void stone_look(sampler2D tc, sampler2D tn, vec2 q, vec2 qx, vec2 qy, vec3 s, vec3 t, float w, float lines, inout vec3 col, inout vec3 tilt) {
 	if (w < 0.01) {
 		return;
 	}
-	col += textureGrad(tc, q, qx, qy).rgb * (w / 0.42);
+	vec4 c = textureGrad(tc, q, qx, qy);
+	col += c.rgb * mix(1.0, c.a, lines) * (w / 0.42);
+	w *= mix(1.0, 0.45 + 0.55 * c.a, 1.0 - lines);
 	vec3 n = textureGrad(tn, q, qx, qy).rgb * 2.0 - 1.0;
 	tilt += (s * n.x + t * n.y) * (w / max(n.z, 0.35));
 }
@@ -144,11 +134,13 @@ void fragment() {
 	float broken = COLOR.g;
 	float low = smoothstep(0.92, 0.99, broken);
 	float wb = smoothstep(beds_from.x, beds_from.y, broken + ragged * 1.4) * (1.0 - low);
+	// great stretches of a face are calm: the stone's fine cracks gather in some places, most of all where it is broken
+	float lines = mix(lines_by.x, lines_by.y, smoothstep(0.5, 0.75, texture(noise_tex, q.xy * vec2(0.041, 0.023) + 0.31).r + 0.35 * (broken - 0.4) + ragged * 0.5));
 	vec3 col = vec3(0.0);
 	vec3 tilt = vec3(0.0);
-	stone_look(smooth_c, smooth_n, a / scan_m.x, ax / scan_m.x, ay / scan_m.x, s1, t1, (1.0 - low) * (1.0 - wb), col, tilt);
-	stone_look(beds_c, beds_n, a / scan_m.y, ax / scan_m.y, ay / scan_m.y, s1, t1, wb, col, tilt);
-	stone_look(broken_c, broken_n, a / scan_m.z, ax / scan_m.z, ay / scan_m.z, s1, t1, low, col, tilt);
+	stone_look(smooth_c, smooth_n, a / scan_m.x, ax / scan_m.x, ay / scan_m.x, s1, t1, (1.0 - low) * (1.0 - wb), lines, col, tilt);
+	stone_look(beds_c, beds_n, a / scan_m.y, ax / scan_m.y, ay / scan_m.y, s1, t1, wb, 1.0, col, tilt);
+	stone_look(broken_c, broken_n, a / scan_m.z, ax / scan_m.z, ay / scan_m.z, s1, t1, low, 1.0, col, tilt);
 	vec3 nn = normalize(n + bump * tilt);
 	// ---- colour: greys, light and dark in streaks, cream and a little rust
 	float big = texture(noise_tex, wp.xz * 0.009 + wp.y * vec2(0.011, 0.007)).r;

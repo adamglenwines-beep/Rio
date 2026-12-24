@@ -11,7 +11,7 @@ import sys
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, grey_closing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SLOW = os.path.join(HERE, 'scan_slow.png')
@@ -35,7 +35,17 @@ def main(folder):
         lin = lin / big ** 0.67 * lin.mean((0, 1)) ** 0.67
         grey = (lin * [0.3, 0.55, 0.15]).sum(-1, keepdims=True)
         lin = lin / grey.mean() * 0.42                               # all three equally light; the shader gives them the island's greys
-        Image.fromarray((np.clip(lin, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(os.path.join(to, 'cliff_%s_c.webp' % name), quality=84, method=5)
+        pic = np.clip(lin, 0, 1)
+        if name == 'smooth':
+            # its thin dark cracks are taken out of the colour and kept by themselves (alpha: 1 = none, 0 = quite dark), so that the shader can leave
+            # great stretches of a face calm and gather the cracks elsewhere
+            g = np.pad((lin * [0.3, 0.55, 0.15]).sum(-1), 24, mode='wrap')
+            k = np.arange(-9, 10)
+            whole = gaussian_filter(grey_closing(gaussian_filter(g, 1.0), footprint=k[:, None] ** 2 + k[None, :] ** 2 <= 81), 3.0)
+            line = np.clip(g / (whole * 0.86), 0.12, 1.0)
+            pic = np.clip(lin / line[24:-24, 24:-24, None], 0, 1)
+            pic = np.concatenate([pic, line[24:-24, 24:-24, None] ** 2.2], -1)        # (goes through the same curve below)
+        Image.fromarray((pic ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(os.path.join(to, 'cliff_%s_c.webp' % name), quality=84, alpha_quality=40, method=5)
         n = Image.open(os.path.join(folder, of + '_nor_gl.jpg')).convert('RGB').resize((size, size), Image.BOX)
         n = np.asarray(n).astype(float) / 127.5 - 1.0
         n /= np.linalg.norm(n, axis=2, keepdims=True)

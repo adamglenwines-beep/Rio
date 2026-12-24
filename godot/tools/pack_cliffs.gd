@@ -2,7 +2,7 @@ extends SceneTree
 ## D1 (plots, checks and cliffs run), the last step of making the cliffs: packs what tools/cliffs/make_cliffs.py wrote into
 ## kit/cliffs/<island>.res. Run it all with tools/cliffs/bake.sh. godot --headless --path godot -s res://tools/pack_cliffs.gd -- --from=<dir>
 ## The result, in the resource's meta "skin": {"tiles": [ArrayMesh, each with its reduced copies], "brow", "ledge", "stone", "shore": spots
-## as x, y, z and the way the face looks, "cover": how much of each metre of ground is rock, 0 to 255, "n": points across}.
+## as x, y, z and the way the face looks, "cover": how much of each metre of ground is rock, 0 to 255, then how far the ground gives way there, "n": points across}.
 
 func _init() -> void:
 	var from := "/tmp/cliffs"
@@ -53,7 +53,7 @@ func _pack(from: String, isle: String, copies: Array) -> void:
 		to.append(Vector3(sp[i * 7 + 3], sp[i * 7 + 4], sp[i * 7 + 5]))
 		out[["brow", "ledge", "stone", "shore"][int(sp[i * 7 + 6])]] = to
 	out["cover"] = FileAccess.get_file_as_bytes(from + ".cover")
-	out["n"] = int(sqrt(float((out.cover as PackedByteArray).size())))
+	out["n"] = int(roundf(sqrt((out.cover as PackedByteArray).size() / 2.0)))
 	var r := Resource.new()
 	r.set_meta("skin", out)
 	var to_file := "res://kit/cliffs/%s.res" % isle

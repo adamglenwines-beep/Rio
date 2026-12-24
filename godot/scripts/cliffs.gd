@@ -42,12 +42,13 @@ static func _file(isle: String) -> String:
 
 
 ## How much of each metre of an island's ground is covered by solid rock (0 to 255; empty: none, or the old blocks). The ground
-## draws grass, soil and stones everywhere else, however steep it is (shaders/field.gdshader).
+## draws grass, soil and stones everywhere else, however steep it is (shaders/field.gdshader). After those n x n, as many again: how far the
+## ground gives way under the rock (255 = 24 m), so that flat faces and clefts may be cut into it. Drawing only: the height map stays.
 static func rock_map(isle: String, n: int) -> PackedByteArray:
 	if not solid() or PlotField.land != "island" or not ResourceLoader.exists(_file(isle)):
 		return PackedByteArray()
 	var skin: Dictionary = (load(_file(isle)) as Resource).get_meta("skin")
-	return skin.cover if int(skin.n) == n else PackedByteArray()
+	return skin.cover if int(skin.n) == n and (skin.cover as PackedByteArray).size() == 2 * n * n else PackedByteArray()
 
 
 ## Load the skin of an island (nothing if there is none for it).
@@ -285,6 +286,7 @@ static func _light(m: ShaderMaterial) -> void:
 ## D1: the low rock at the water makes room for what stands in the sea or beside it: piers and docks, breakwalls, quays, boat ramps and the
 ## water where boats lie (SeaRocks.in_the_way). One small map for all islands, a metre to a square, painted again only when one of them changes.
 static var _works := PackedByteArray()
+static var _grounds: Array = []                       # the ground's materials: under the rock it gives way, and has to know the same
 static var _works_map: ImageTexture
 static var _works_key := 0
 static func keep_clear(services: Array) -> void:
@@ -320,7 +322,7 @@ static func keep_clear(services: Array) -> void:
 				if q.x >= 0.0 and q.y >= 0.0 and q.x < wide and q.y < high and Geometry2D.is_point_in_polygon(Vector2(x, z), poly):
 					_works[int(q.y) * wide + int(q.x)] = 255
 	_works_map = ImageTexture.create_from_image(Image.create_from_data(wide, high, false, Image.FORMAT_R8, _works))
-	for m in mats.values():
+	for m in mats.values() + _grounds:
 		m.set_shader_parameter("works_tex", _works_map)
 
 
@@ -342,6 +344,12 @@ func follow(ground: ShaderMaterial) -> void:
 	var rocks: Array = mats.values() if solid() else [mat]
 	if rocks.is_empty() or rocks[0] == null or ground == null:
 		return
+	if solid():
+		if not _grounds.has(ground):
+			_grounds.append(ground)
+		ground.set_shader_parameter("clear", float(S().look.clear))
+		if _works_map != null:
+			ground.set_shader_parameter("works_tex", _works_map)
 	for k in ["wear_tex", "wear_rect", "cut_tex", "cut_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "wet_height", "wet_dark", "far_from", "far_to", "rock_fill_other", "dry_tex", "tile_near"]:
 		var v = ground.get_shader_parameter(k)
 		if v != null:
