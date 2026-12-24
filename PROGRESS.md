@@ -41,7 +41,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **E2, v1.360:** people on foot now have what they carry in their hands: buckets, crates of fish, sacks, wood on the shoulder, baskets of what they have picked. The people themselves are not touched: with empty hands they are drawn exactly as before.
 - **G3, v1.361:** two more faults of raised and lowered piazzas, found with real clicks: "Enlarge the piazza" left the hill's grass over the new paving until the level changed, and a piazza by the shore could be lowered until the sea came up through it. A new check looks at a piazza from its first well to saved and loaded: 63 looks, 0 wrong.
 - **E3, v1.362:** before they sail, the boats' ways for the day are laid out so that they keep clear of each other: in the late save two hulls overlapped 20 times a day, now 4 times, for at most 2 seconds. No catch, load, price or trip changes. A new game also starts clean of what people last carried.
-- Where it is: D1 (cliffs), D2 (terrace walls), G4 and G5 (breakwater), H1 (the new gozzo) and H2 (his net) are being worked on; then F3 and the last checks. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **G4, v1.363:** the boulders of a breakwater go all the way round its outer end; the hole at one corner is gone. A second fault found on the way: a breakwater with a corner shot a long brown beam out over the sea. Rule test over 288 walls.
+- Where it is: G5 (the breakwater's land end) comes next; D1 (cliffs), D2 (terrace walls), H1 (the new gozzo) and H2 (his net) are being worked on; then F3 and the last checks. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.363 · The breakwater's rocks close round its outer end
+- **The rocks go all the way round the outer end of a breakwall** (Adam, on v1.339). They left a hole at one corner of the end, where the dressed wall and the water showed through. The rows of boulders now follow the outline of the end round both corners and run back a little along the harbour side.
+- **A second fault, found on the way and mended:** a breakwall with a corner could shoot a long brown beam out over the sea. The plain sheet behind its stones folded back on itself on the inner side of the bend. It was there in v1.339 too.
+- Where the boulders lie is now worked out apart from the drawing (`BreakwallStone.boulders`), so a rule test can look at it. The end of the sheet in `godot/scripts/stone_wall.gd` is limited too, for every wall that uses it.
+- To tune, in `godot/data/breakwall_look.json`: `head_back` (1.8 m: how far the rocks run back along the harbour side) and `head_close` (0.62: how close they lie round the end; smaller is closer).
+- Checked: `godot/tests/breakwall_test.gd` lays 288 walls (many angles, with corners, either side out): the widest gap round the end stays under 12 cm, no rock on the paving, none where boats go. Seven views in the PC renderer in a new town at Porto Vecchio. Picture: `docs/progress/plots-checks-cliffs/g4-breakwater-head.jpg`.
+- Falls short: from straight above, small chinks of water still show between the rocks along the sea side. What the wall does for the sea, its price and its keep-off distance are as they were.
+
 ## v1.362 · Boats keep out of each other's way
 - **Boats pass through each other much less (E3).** In the late save (three towns, 10 fishing boats, 4 route boats, an outpost boat, a trading
   ship) two hulls overlapped 20 times a day; now 4 times. The longest lasted 11 seconds and now 1.9; the deepest was 4.4 m and now 1.3 m.

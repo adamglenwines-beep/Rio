@@ -307,7 +307,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
   place walkable. Report what was found either way.
 
-- [ ] **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
+- [x] v1.363 **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
   and the water show through. The rocks should wrap the whole head without a break.
 
 - [ ] **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
