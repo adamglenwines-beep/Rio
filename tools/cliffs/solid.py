@@ -195,8 +195,8 @@ def inside(G, M, P, a, x, y, z, fine):
                 continue
             d = u - M.p[M.s_p[k], 4]
             deep = E[15] * g * (0.4 + 0.9 * rnd(k, a, 47))
-            wide = E[14] * g * (0.3 + 1.2 * r * r) + (0.0 if fine else 0.2)
-            f = min(f, max((abs(d) - wide * max(1.0 - 0.75 * max(f0, 0.0) / deep, 0.12)) * 0.9, f0 - deep))
+            wide = E[14] * g * (0.3 + 1.2 * r * r) + (0.0 if fine else 0.3)
+            f = min(f, max((abs(d) - wide * max(1.0 - 0.75 * max(f0, 0.0) / deep, 0.12 if fine else 0.4)) * 0.9, f0 - deep))
         f = cracks(G, M, P, a, who, f, x, y, z, u0, t0, fine)
     return f, who
 
@@ -530,13 +530,36 @@ def look(G, M, P, F, lo, step, p, n, reach, D, far):
 
 
 @njit(cache=True)
+def runs(G, a, u, v, wide, long, share, seed):
+    """Stains that begin at a spot on the face and run down from it, narrow, fading out (0 to 1): water has carried them there."""
+    u = u + 0.35 * wide * noise(G.nk, 0, u / (4.0 * wide), v / 2.6, seed + 0.5, True)
+    i0 = math.floor(u / wide)
+    out = 0.0
+    for i in range(i0 - 1, i0 + 2):
+        j0 = math.floor(v / long + rnd(i, a, seed + 1))
+        for j in range(j0, j0 + 2):
+            if rnd(i, j * 7 + a, seed + 2) > share:
+                continue
+            top = (j + rnd(i, j, seed + 3) - rnd(i, a, seed + 1)) * long
+            down = (top - v) / (long * (0.35 + 0.65 * rnd(i, j, seed + 4)))
+            if down < 0.0 or down > 1.0:
+                continue
+            half = 0.5 * wide * (0.35 + 0.9 * rnd(i, j, seed + 5)) * (0.75 + 0.5 * down)
+            d = abs(u - (i + 0.3 + 0.4 * rnd(i, j, seed + 6)) * wide) / half
+            out = max(out, max(1.0 - d * d, 0.0) * ss(0.0, 0.06, down) * (1.0 - down) ** 0.8 * (0.4 + 0.6 * rnd(i, j, seed + 7)))
+    return out
+
+
+@njit(cache=True)
 def streaks(G, a, u, v, y):
     """Streaks down a face: u along its level line, v up it. How dark or pale, how cream, how rusty (each about -1 to 1)."""
-    s1 = noise(G.nk, 1, u * 0.62 + a * 3.7, v * 0.035, 0.5, True)
-    s2 = noise(G.nk, 0, u * 1.9 + a, v * 0.07, 7.5, True)
+    # (nothing broad and soft among the dark ones: it would look like a fold in cloth. They are threads side by side)
+    thread = ss(0.1, 0.5, noise(G.nk, 1, u * 5.3 + a * 3.7, v * 0.16, 0.5, True) + 0.25 * noise(G.nk, 2, u * 1.7, v * 0.5, 4.5, True))
     s3 = noise(G.nk, 3, u * 0.17 + a * 1.3, v * 0.03, 3.5, True)
-    s4 = noise(G.nk, 2, u * 0.33 + a * 2.1, v * 0.05, 11.5, True)
-    return 0.55 * s1 + 0.3 * s2 + 0.45 * s3, s4 * 0.7 + 0.4 * s1, s3 * -0.5 + noise(G.nk, 2, u * 0.8, v * 0.09, 21.5, True)
+    s4 = noise(G.nk, 2, u * 0.9 + a * 2.1, v * 0.06, 11.5, True)
+    dark = max(runs(G, a, u, v, 0.45, 7.0, 0.35, 100), thread * runs(G, a, u, v, 1.9, 15.0, 0.45, 200))
+    pale = runs(G, a, u, v, 0.7, 10.0, 0.3, 300)
+    return 0.12 * s3 - 1.1 * dark + 0.7 * pale, s4 * 0.6 + 0.6 * pale, max(runs(G, a, u, v, 0.6, 8.0, 0.16, 400), thread * runs(G, a, u, v, 1.5, 12.0, 0.12, 500))
 
 
 @njit(cache=True, parallel=True)

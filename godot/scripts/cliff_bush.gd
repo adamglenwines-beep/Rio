@@ -32,7 +32,7 @@ static func _bush(C: Dictionary, which: int) -> ArrayMesh:
 			x += rng.randf_range(-0.10, 0.10)
 			y -= r * 1.5
 			r *= 0.72
-	var A := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array()}
+	var A := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "s": PackedVector2Array()}
 	var near := _lumps(A, lumps, leaf * float(C.inside), 0.74, rng)       # the dark middle, so that nothing is seen through
 	var some := near.duplicate()
 	near.append_array(_leaves(A, lumps, leaf, C, 0, rng))
@@ -45,6 +45,7 @@ static func _bush(C: Dictionary, which: int) -> ArrayMesh:
 	M[Mesh.ARRAY_NORMAL] = A.n
 	M[Mesh.ARRAY_COLOR] = A.c
 	M[Mesh.ARRAY_TEX_UV] = A.u
+	M[Mesh.ARRAY_TEX_UV2] = A.s
 	M[Mesh.ARRAY_INDEX] = near
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, M, [], {float(C.copies[0]): some, float(C.copies[1]): few})
@@ -63,6 +64,7 @@ static func _lumps(A: Dictionary, lumps: Array, c: Color, big: float, rng: Rando
 			A.n.append((d + Vector3.UP * 0.3).normalized())
 			A.c.append(c * lerpf(0.7, 1.15, d.y * 0.5 + 0.5))
 			A.u.append(Vector2.ZERO)
+			A.s.append(Vector2(-9.0, 0.0))                    # no sprig: solid
 		for k in 4:
 			var p := o + 2 + k
 			var q := o + 2 + (k + 1) % 4
@@ -70,7 +72,8 @@ static func _lumps(A: Dictionary, lumps: Array, c: Color, big: float, rng: Rando
 	return idx
 
 
-## Leaves all over the lumps, each one triangle, lying half along the lump and half sticking out, its good side outwards.
+## Sprigs all over the lumps, lying half along the lump and half sticking out. Close by each is a four-sided card on which the shader leaves
+## only a stem with small leaves on both sides (ARRAY_TEX_UV2: -1 to 1 across, 0 to 1 along); far off a plain three-sided leaf.
 static func _leaves(A: Dictionary, lumps: Array, leaf: Color, C: Dictionary, set_: int, rng: RandomNumberGenerator) -> PackedInt32Array:
 	var idx := PackedInt32Array()
 	var whole := 0.0
@@ -78,22 +81,35 @@ static func _leaves(A: Dictionary, lumps: Array, leaf: Color, C: Dictionary, set
 		whole += L[1].x * L[1].y
 	for L in lumps:
 		for i in int(ceilf(float(C.leaves[set_]) * L[1].x * L[1].y / whole)):
-			var y := rng.randf_range(-0.55, 1.0)
+			var y := rng.randf_range(-0.6, 1.0)
 			var a := rng.randf_range(-0.62, 0.62) * PI + PI * 0.5                 # few at the back, which is in the rock
 			var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
-			var p: Vector3 = L[0] + d * L[1] * 0.92
+			var p: Vector3 = L[0] + d * L[1] * rng.randf_range(0.74, 0.95)
 			var along := d.cross(Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))).normalized()
-			along = (along + d * 0.75 + Vector3(0, -float(C.droop), 0)).normalized()
+			along = (along + d * rng.randf_range(0.35, 1.1) + Vector3(0, -float(C.droop), 0)).normalized()
 			var side := along.cross(d).normalized() * float(C.wide[set_]) * rng.randf_range(0.7, 1.2)
-			var tip := p + along * float(C.long[set_]) * rng.randf_range(0.65, 1.25)
-			var c := leaf * rng.randf_range(0.8, 1.25) * lerpf(0.55, 1.2, d.y * 0.5 + 0.5) * lerpf(0.7, 1.0, clampf(d.z + 0.4, 0.0, 1.0))
-			var n := (d + Vector3.UP * 0.35).normalized()
+			var tip := p + along * float(C.long[set_]) * rng.randf_range(0.65, 1.3)
+			# light and dark sprigs, and here and there a dry one
+			var c := leaf * rng.randf_range(0.7, 1.4) * lerpf(0.55, 1.25, d.y * 0.5 + 0.5) * lerpf(0.7, 1.0, clampf(d.z + 0.4, 0.0, 1.0))
+			if rng.randf() < float(C.dry):
+				c = c.lerp(Color(C.dry_colour[0], C.dry_colour[1], C.dry_colour[2]), 0.6)
+			var n := (d + Vector3.UP * 0.35 + side.normalized() * rng.randf_range(-0.3, 0.3)).normalized()
 			var o: int = A.v.size()
+			if set_ < 2:
+				for e in [[p - side, -1.0, 0.0], [p + side, 1.0, 0.0], [tip + side, 1.0, 1.0], [tip - side, -1.0, 1.0]]:
+					A.v.append(e[0])
+					A.n.append(n)
+					A.c.append(c)
+					A.u.append(Vector2(0.5, 0.4 * float(e[2])))
+					A.s.append(Vector2(e[1], e[2]))
+				idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+				continue
 			for e in [[p, 0.6], [tip - side, 1.2], [tip + side - along * float(C.long[set_]) * 0.3, 1.0]]:      # blunt at the end, not a thorn
 				A.v.append(e[0])
 				A.n.append(n)
 				A.c.append(c * float(e[1]))
 				A.u.append(Vector2(0.5, 0.35 if e[1] > 0.9 else 0.0))
+				A.s.append(Vector2(-9.0, 0.0))
 			var out: bool = (A.v[o + 1] - p).cross(A.v[o + 2] - p).dot(d) > 0.0
 			idx.append_array([o, o + 2, o + 1] if out else [o, o + 1, o + 2])       # clockwise seen from outside
 	return idx

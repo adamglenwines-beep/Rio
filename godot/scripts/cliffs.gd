@@ -248,7 +248,7 @@ static func look_solid(m: ShaderMaterial, isle: String) -> void:
 	m.set_shader_parameter("at", at)
 	for k in C.look:
 		var v = C.look[k]
-		if k in ["sky_share", "own_light", "evening", "low_less"]:
+		if k in ["sky_share", "own_light", "evening", "evening_shade", "low_less"]:
 			continue
 		if v is Array:
 			match v.size():
@@ -261,15 +261,17 @@ static func look_solid(m: ShaderMaterial, isle: String) -> void:
 
 
 ## D1: by day the sky's light is blue, so the rock takes only a share of it and has a little warm light of its own instead; at night
-## it is lit as everything else is (day: 0 at night, 1 in full daylight). Under a low sun (low: up to 1) it is a little cooler by itself, or
-## grey stone would look like brick.
+## it is lit as everything else is (day: 0 at night, 1 in full daylight). Under a low sun (low: up to 1) it is a little cooler by itself where
+## the sun falls on it, or grey stone would look like brick, and a little warmer in the shade.
 static var _day := 1.0
 static var _low := 0.0
-static func daylight(day: float, low: float) -> void:
+static var _to_sun := Vector3.UP
+static func daylight(day: float, low: float, to_sun := Vector3.UP) -> void:
 	if absf(day - _day) + absf(low - _low) < 0.001:
 		return
 	_day = day
 	_low = low
+	_to_sun = to_sun.normalized()
 	if solid():
 		for m in mats.values() + [_bmat, _kmat]:
 			if m != null:
@@ -280,6 +282,8 @@ static func _light(m: ShaderMaterial) -> void:
 	var L: Dictionary = S().look
 	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day * (1.0 - float(L.low_less) * _low))
 	m.set_shader_parameter("sky_share", lerpf(L.sky_share[0], L.sky_share[1], _day) * (1.0 - float(L.low_less) * _low))
+	m.set_shader_parameter("to_sun", _to_sun)
+	m.set_shader_parameter("evening_shade", Vector3.ONE.lerp(Vector3(L.evening_shade[0], L.evening_shade[1], L.evening_shade[2]), _low))
 	m.set_shader_parameter("evening", Vector3.ONE.lerp(Vector3(L.evening[0], L.evening[1], L.evening[2]), _low))
 
 

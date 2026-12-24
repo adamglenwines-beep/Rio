@@ -194,6 +194,10 @@ class Masses:
                     by = (at - nn @ x) - (c0 - n0 @ x)
                     if abs(by) < M['step']:
                         at += (M['step'] if (by >= 0 and at + M['step'] < hi + 0.4) or at - M['step'] < lo - 0.4 else -M['step']) - by
+                # higher up the slab lies further back, so that there is a ledge and no roof
+                if here and r.random() < 0.92:
+                    x = P[q[np.argsort(tt_of[q])[:max(3, len(q) // 12)]]].mean(0)
+                    at = max(min(at, nn @ x + (here[-1][3] - here[-1][2] @ x) - M['ledge'] * r.uniform(0.1, 1.0) * kk), lo - 0.4)
                 here.append((t0, t1, nn, at))
                 rough = float(np.clip(r.random() ** 2.2 + 0.6 * (wide < 3.0) * r.random() + 0.35 * (1.0 - kk), 0, 1))
                 pieces.append((nn[0], nn[1], nn[2], at, e[k], e[k + 1], t0, t1, kap, float(np.clip(r.normal(0, 1), -2, 2)), rough, sid * BIG + t0 + 0.5 * BIG, a))

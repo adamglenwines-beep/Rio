@@ -14,14 +14,42 @@ void vertex() {
 	VERTEX.z += cos(t * 0.8) * sway * 0.6 * h;
 }
 
+// A sprig: a stem and small pointed leaves by twos. p: -1 to 1 across, 0 to 1 along. Returns 0 outside, else how light it is.
+float sprig(vec2 p) {
+	const float ROWS = 4.0;
+	float s = p.x < 0.0 ? -1.0 : 1.0;
+	float x = abs(p.x);
+	float r = floor(p.y * ROWS + (s > 0.0 ? 0.4 : 0.0));
+	float best = x < 0.05 && p.y < 0.9 ? 0.5 : 0.0;
+	for (float k = 0.0; k < 2.0; k++) {
+		float y0 = (r - k - (s > 0.0 ? 0.4 : 0.0)) / ROWS;
+		vec2 d = vec2(x, (p.y - y0) * 1.9);                          // (a card is about twice as long as it is wide)
+		float long = 1.12 - 0.45 * max(y0, 0.0);
+		float a = (d.x * 0.80 + d.y * 0.60) / long;
+		float b = abs(d.y * 0.80 - d.x * 0.60);
+		if (a > 0.0 && a < 1.0 && y0 > -0.12 && b < 0.21 * sin(PI * pow(a, 0.75))) {
+			best = max(best, 0.75 + 0.35 * a + 0.3 * (fract((r - k) * 0.618 + s * 0.27) - 0.5) - (b < 0.02 ? 0.2 : 0.0));
+		}
+	}
+	return best;
+}
+
 void fragment() {
+	float light = 1.0;
+	if (UV2.x > -5.0) {
+		light = sprig(UV2);
+		if (light <= 0.0) {
+			discard;
+		}
+	}
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	ALBEDO = COLOR.rgb;
+	vec3 c = COLOR.rgb * light;
+	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	AO = sky_share;
 	AO_LIGHT_AFFECT = 0.0;
-	EMISSION = COLOR.rgb * own_light;
+	EMISSION = c * own_light;
 }

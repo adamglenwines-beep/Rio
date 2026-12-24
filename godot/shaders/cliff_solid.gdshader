@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;         // rough stone: light reaches a little round a corner (by ROUGHNESS), nothing shines
 // D1 (plots, checks and cliffs run): the sea cliffs as solid rock (tools/cliffs/make_cliffs.py, scripts/cliffs.gd).
 // Two pictures of each island's own rock lie on its skin, a dot every 10 cm or so (UV): face_n = which way the true rock looks there, straight in
-// space, so that no triangle shows; face_m = light and dark in streaks, cream and rust, how much open air it sees. On them lie, finer, three
+// space, so that no triangle shows; face_m = light and dark in streaks, cream (over a half) and rust (under it), how much open air it sees. On them lie, finer, three
 // pictures of real sea cliffs (tools/cliffs/scans.py): smooth faces, steep beds, broken rock. They lie on the face of the buttress a
 // place belongs to, turned so that their beds run with its own, and on the sides of steps from the side.
 // What each point knows: UV2 = which way its buttress runs and leans back; COLOR.r = how the beds run on its face, COLOR.g = smooth or broken (1:
@@ -32,6 +32,7 @@ uniform vec3 rust = vec3(0.42, 0.27, 0.15);
 uniform float cream_by = 0.55;
 uniform float rust_by = 0.35;
 uniform float streaks = 1.0;                           // light and dark: by the streaks down the face
+uniform float big_by = 0.2;                            // and by great soft patches (much of it looks like folds in cloth)
 uniform float stone = 1.0;                             // and by the stone's own picture, close by and far off
 uniform float stone_far = 0.5;
 uniform float hue = 0.5;                               // how much of the picture's own colour stays
@@ -52,7 +53,9 @@ uniform float soft = 0.3;                              // how far light reaches 
 uniform float shade = 0.85;                            // how dark cracks and clefts are
 uniform vec3 own_light = vec3(0.0);
 uniform float form = 0.6;                              // how much of it comes from one side (0: from everywhere alike)
-uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low
+uniform vec3 evening = vec3(1.0);                      // times the colour, while the sun is low: where it falls on the rock
+uniform vec3 evening_shade = vec3(1.0);                // and where the rock is turned away from it
+uniform vec3 to_sun = vec3(0.0, 1.0, 0.0);
 uniform vec3 crack = vec3(0.16, 0.12, 0.085);
 uniform float wet_height = 0.0;
 uniform float wet_dark = 0.66;
@@ -113,7 +116,7 @@ void fragment() {
 	vec2 ay;
 	vec3 s = U;
 	vec3 t = V;
-	if (abs(dot(g, W)) > 0.5 + ragged) {
+	if (abs(dot(g, W)) > 0.6 + ragged) {
 		a = q.xy; ax = qx.xy; ay = qy.xy;
 	} else if (abs(dot(g, U)) > abs(dot(g, V)) + ragged) {
 		a = q.zy; ax = qx.zy; ay = qy.zy;
@@ -144,12 +147,12 @@ void fragment() {
 	vec3 nn = normalize(n + bump * tilt);
 	// ---- colour: greys, light and dark in streaks, cream and a little rust
 	float big = texture(noise_tex, wp.xz * 0.009 + wp.y * vec2(0.011, 0.007)).r;
-	float k = clamp(0.5 + (know.r - 0.5) * streaks + (big - 0.5) * 0.5 + (COLOR.a - 0.5) * 0.12, 0.0, 1.0);
+	float k = clamp(0.5 + (know.r - 0.5) * streaks + (big - 0.5) * big_by + (COLOR.a - 0.5) * 0.12, 0.0, 1.0);
 	float grey = dot(col, vec3(0.3, 0.55, 0.15));
 	vec3 own = mix(vec3(1.0), col / max(grey, 0.05), hue);
 	vec3 c = mix(dark, pale, k);
 	c = mix(c, cream * (0.7 + 0.5 * k), cream_by * smoothstep(0.56, 0.8, know.g));
-	c = mix(c, rust * (0.6 + 0.8 * k), rust_by * smoothstep(0.7, 0.82, texture(noise_tex, vec2(q.x * 0.043 + 0.7, q.y * 0.012)).r * 0.75 + know.g * 0.4));
+	c = mix(c, rust * (0.6 + 0.8 * k), rust_by * smoothstep(0.47, 0.2, know.g));
 	c *= own * mix(1.0, clamp(grey, 0.2, 1.8), mix(stone, stone_far, far));
 	float open = know.b;
 	float air = smoothstep(0.08, 0.72, open);
@@ -197,7 +200,7 @@ void fragment() {
 		nn = n;
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(nn, g, gr), 0.0)).xyz);
-	c *= mix(evening, vec3(1.0), gr);
+	c *= mix(mix(evening_shade, evening, smoothstep(-0.05, 0.3, dot(nn, to_sun))), vec3(1.0), gr);
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
 	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);

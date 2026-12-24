@@ -387,7 +387,7 @@ def finish(I, raw, folder):
         st = solid.stains(I.G, I.M, p, ir[:, :, 0].ravel()[k].astype(np.int64))
         nn = r[:, :3] / (np.linalg.norm(r[:, :3], axis=1, keepdims=True) + 1e-9)
         imn.reshape(-1, 3)[k] = nn
-        imm.reshape(-1, 4)[k] = np.stack([0.5 + 0.28 * st[:, 0] + tone, 0.5 + 0.28 * st[:, 1] + 0.12 * r[:, 5], r[:, 3] * r[:, 4], np.ones(len(k))], 1)
+        imm.reshape(-1, 4)[k] = np.stack([0.5 + 0.28 * st[:, 0] + tone, 0.5 + 0.28 * np.maximum(st[:, 1], 0.0) + 0.12 * r[:, 5] - 0.5 * st[:, 2], r[:, 3] * r[:, 4], np.ones(len(k))], 1)
     atlas.save(imn, imm, os.path.join(folder, I.name), float(A['blur']))
     out = []
     for (pos, n, uv, _, _, reg), lists in zip(pieces, copies):
@@ -468,7 +468,7 @@ def spots(I, tiles):
     m = (I.at(I.tall, x, z) > 0.5) & (I.at(I.sd, x, z) > -C['foot']['out'][1]) & (I.at(I.sd, x, z) < 0.5) & (I.at(I.boats, x, z) > C['foot']['boats']) & (r.random(len(x)) < P['shore_stones'])
     if m.any():
         y, n = surface(I, x[m], z[m])
-        ok = (y > -0.6) & (y < 2.6) & (n[:, 1] > 0.4)               # none clings to the face
+        ok = (y > -0.6) & (y < 2.6) & (n[:, 1] > 0.72)              # none clings to the face
         n *= np.clip(2.0 * (I.at(I.boats, x[m], z[m]) - C['foot']['hull']), 0.4, 9.0)[:, None]       # as long as the longest block that keeps clear of a hull
         out.append(np.c_[x[m] + I.ax, y, z[m] + I.az, n, np.full(m.sum(), 3)][ok])
     # ledges and cracks: from the skin's own points, where it is hollow
