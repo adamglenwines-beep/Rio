@@ -534,8 +534,8 @@ func run() -> void:
 					else:
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var want: String = pr.carry_line([0], best)
-						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
 						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])
