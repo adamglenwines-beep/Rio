@@ -36,6 +36,6 @@ void vertex() {
 
 void fragment() {
 	float a = 1.0 - clamp(UV.y, 0.0, 1.0);
-	a *= smoothstep(-0.02, 0.17, UV.y);        // it comes up softly over the big stones at the foot, with no edge of its own
-	ALBEDO = mix(vec3(1.0), colour, dark * a * mix(a, 1.0, 0.5) * v_fade);
+	a *= smoothstep(-0.03, 0.15, UV.y);        // it comes up softly over the big stones at the foot, with no edge of its own
+	ALBEDO = mix(vec3(1.0), colour, dark * smoothstep(0.0, 0.9, a) * v_fade);
 }
