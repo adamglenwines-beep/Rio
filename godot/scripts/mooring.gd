@@ -314,7 +314,7 @@ func beach(tid: int) -> Array:
 func _free_beach(at: Vector2, d: Vector2) -> bool:
 	var k := float(HarbourMaster.cfg.beach.keep_off)
 	for q in HarbourMaster.hull(at, d, 7.1, 2.2, k, k) + [at, at + d * 2.0, at - d * 2.0]:
-		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or not is_nan(f.court_at(q)) or PlotField.valley_parts(q.x, q.y).y > 0.5:
+		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or PlotField.valley_parts(q.x, q.y).y > 0.5:
 			return false
 	for tid in Towns.ids():
 		if Towns.on_piazza(Towns.book(tid).at, at, 4.5):

@@ -1541,8 +1541,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			valley_sea.set_float_base(boat, t)
 	if OS.get_cmdline_user_args().has("--notradecolours"):
 		Play.colours = false
-	if OS.get_cmdline_user_args().has("--plainlanes"):     # follow-on C: every lane cobbled as before
-		field.lanes_plain = true
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
