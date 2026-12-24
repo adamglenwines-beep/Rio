@@ -213,7 +213,7 @@ func _boat() -> void:
 		if w.state == "moored" and g.behind():
 			w.state = "back"
 		var t := Transform3D(Basis(Vector3.UP, w.yaw), Vector3(w.at.x, 0, w.at.y))
-		t.origin += t.basis.z * g.sail(w.state, w.at, w.yaw, home, dt, g.time_left(ph, S.back_from, dt))
+		t.origin += t.basis.z * g.sail(w.state, w.at, w.yaw, home, dt, g.time_left(ph, S.back_from, dt, ph))
 		if w.state != "moored":
 			t = g.net.place(t, w.state, dt)
 		boat.transform = t

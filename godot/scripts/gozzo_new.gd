@@ -22,6 +22,9 @@ var _dip := Vector2.ZERO
 var net: NetShow                       # H2: his round net (null: none, --nonet)
 var _day := -1.0                        # H2: where in the day the boat was last, and how fast the day runs (its parts a real second)
 var _runs := 0.0
+var _clock := -1.0                      # the same for the day itself: on its way down a ramp and out, the boat's own day runs faster than that
+var _ticks := 0.0
+var _stay := INF                        # real seconds it will be at its fishing place
 
 
 static func on() -> bool:
@@ -175,11 +178,11 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	if seconds <= 0.0 and rowing.aboard:
 		return rowing.surge()
 	if net != null:                                           # H2: he throws his net; the oars lie in the boat meanwhile
-		rowing.lay = net.throw.lay or state == "out" and net.throw.comes(left)
 		if net.go(state, left, rowing.aboard and rowing.out <= 0.0, seconds):
+			rowing.lay = true
 			_show()
 			return rowing.surge()
-		rowing.lay = net.throw.lay or state == "out" and net.throw.comes(left)
+		rowing.lay = net.throw.comes(left, _stay) if state == "out" else net.throw.lay
 	rowing.go(state, went, at.distance_to(home), seconds)
 	_show()
 	return rowing.surge()
@@ -192,6 +195,9 @@ func take_over(was: GozzoNew) -> void:
 	_yaw = was._yaw
 	_day = was._day
 	_runs = was._runs
+	_clock = was._clock
+	_ticks = was._ticks
+	_stay = was._stay
 	if net != null and was.net != null:
 		net.take_over(was.net)
 	_show()
@@ -235,14 +241,24 @@ func behind_or_busy() -> bool:
 	return net != null and (net.behind() or net.throw.busy())
 
 
-## H2: real seconds until the boat leaves its fishing place, as fast as the day runs now. day: where it is in its day; leaves: when it leaves.
-func time_left(day: float, leaves: float, seconds: float) -> float:
+## H2: real seconds until the boat is at its fishing place (out) or leaves it, as fast as the day runs now. day: where it is in its own day;
+## until: when it is there, or leaves; stays: how much of the day it is there; clock: the day itself (the two run alike once it is there).
+func time_left(day: float, until: float, seconds: float, clock: float, out := false, stays := 1.0) -> float:
 	if seconds > 0.0:
-		if _day >= 0.0 and day > _day:
-			var r := (day - _day) / seconds
-			_runs = r if _runs <= 0.0 or r > _runs * 1.7 or r < _runs * 0.6 else lerpf(_runs, r, 0.1)
+		_runs = _speed(_runs, _day, day, seconds)
+		_ticks = _speed(_ticks, _clock, clock, seconds)
 		_day = day
-	return maxf(0.0, leaves - day) / _runs if _runs > 0.0 else INF
+		_clock = clock
+	_stay = stays / _ticks if _ticks > 0.0 else INF
+	var r := _runs if out else _ticks
+	return maxf(0.0, until - day) / r if r > 0.0 else INF
+
+
+static func _speed(old: float, was: float, now: float, seconds: float) -> float:
+	if was < 0.0 or now <= was:
+		return old
+	var r := (now - was) / seconds
+	return r if old <= 0.0 or r > old * 1.7 or r < old * 0.6 else lerpf(old, r, 0.1)
 
 
 ## The blades follow the water: the boat rides the middle of the swell under its hull, so 3.7 m out the water is higher or lower than that.

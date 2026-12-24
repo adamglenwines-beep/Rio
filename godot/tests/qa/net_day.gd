@@ -25,7 +25,10 @@ func _net_look() -> void:
 		var g: GozzoNew = b.get_meta("crew")
 		var th: NetThrow = g.net.throw
 		var k := str(b.get_meta("place", b.name))
-		var e: Dictionary = N.get_or_add(k, {"throws": 0, "was_t": -1.0, "was": b.position, "drift": 0.0, "fastest": 0.0, "no_room": 0, "looks": 0, "skips": 0, "late": 0.0, "up": 0.0})
+		var e: Dictionary = N.get_or_add(k, {"throws": 0, "was_t": -1.0, "was": b.position, "drift": 0.0, "fastest": 0.0, "no_room": 0, "looks": 0, "skips": 0, "late": 0.0, "up": 0.0, "lay": false, "vain": 0})
+		if g.rowing.aboard and e.lay and not g.rowing.lay and th.t < 0.0 and e.was_t < 0.0:
+			e.vain += 1                                             # the oars laid in, and out again without a throw
+		e.lay = g.rowing.aboard and g.rowing.lay
 		if g.rowing.aboard and th.t >= 0.0:
 			var rel := float(th.times.release)
 			e.up += dt
@@ -60,6 +63,6 @@ func _net_sum() -> void:
 				near = minf(near, absf(_throws[i][1] - _throws[j][1]))
 	for k in N:
 		var e: Dictionary = N[k]
-		print("Net day: %s: %d throws, on his feet %.0f s, at most %.2f times his natural speed, the boat moves %.2f m/s at most with the net out, %d jumps, held back by the net %.1f s%s" % [k, e.throws, e.up, e.fastest, e.drift, e.skips, e.late,
+		print("Net day: %s: %d throws, on his feet %.0f s, at most %.2f times his natural speed, the boat moves %.2f m/s at most with the net out, %d jumps, held back by the net %.1f s, oars laid in for nothing %d times%s" % [k, e.throws, e.up, e.fastest, e.drift, e.skips, e.late, e.vain,
 			", no room for the net" if e.looks > 0 and e.no_room > e.looks / 2 else ""])
 	print("Net day: %d throws in %.0f s; the nearest two of neighbours %.1f s apart" % [_throws.size(), _real, near])

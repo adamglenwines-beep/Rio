@@ -6594,12 +6594,12 @@ func _sail_boats() -> void:
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
 			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
-			var ends := float(S.out_to) if st == "out" else float(S.back_from)   # H2: how long until it is at its ground, or has to leave it
-			if st in ["fishing", "turn"] and S.has("gather"):
+			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
+			if S.has("gather"):
 				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
-				if st == "turn" and ph < ends and crew.behind_or_busy():
-					st = "fishing"                                  # he still lays his net away: the boat comes round a little later
-			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, ends, real))
+			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
+				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
+			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
 		if move_boat.is_valid():
