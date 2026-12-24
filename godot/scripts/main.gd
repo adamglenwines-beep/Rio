@@ -249,8 +249,8 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
-static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --sea2 / --nosea2)
-static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --sea1 / --nosea1)
+static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --nosea2)
+static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --nosea1)
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
@@ -321,9 +321,6 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 func _ready() -> void:
 	Props.lamp_points.clear()
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
-	if OS.get_cmdline_user_args().has("--livefish"):            # L2: live fish on for this run
-		LiveFish.ready()
-		LiveFish.cfg.on = true
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -512,14 +509,10 @@ func _ready() -> void:
 			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
-		if arg == "--basic":
-			_apply_lighting(false)
 		if arg == "--fulllight":
 			_apply_lighting(true)
 		if arg == "--stains":
 			walls_stained = true
-		if arg == "--paintedwalls":
-			walls_painted = true
 		if arg == "--nostains":
 			walls_stained = false
 			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
@@ -534,8 +527,6 @@ func _ready() -> void:
 		Engine.set_meta("sea2_set", true)
 		var w2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 		sea2_floor = bool(w2.get("sea2", {}).get("on", false)) if w2 is Dictionary else false
-		if "--sea2" in OS.get_cmdline_user_args():
-			sea2_floor = true
 		if "--nosea2" in OS.get_cmdline_user_args():
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
@@ -2491,8 +2482,6 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			rolling = false
 		if not bool(wcfg.get("depth", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nodepthsea"):
 			depth_sea = false
-		if OS.get_cmdline_user_args().has("--depthsea"):
-			depth_sea = true
 		if not bool(wcfg.get("floor", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nopaintedfloor"):
 			painted_floor = false
 		if not bool(wcfg.get("soft", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nosoftshore"):
