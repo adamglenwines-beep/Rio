@@ -46,7 +46,7 @@
   "low": 0.1,
   "high": 0.8,
   "shore_about": "and no further from the water than this",
-  "shore": 5.0,
+  "shore": 2.5,
   "steep": 0.45,
   "every": 2.0
  }
