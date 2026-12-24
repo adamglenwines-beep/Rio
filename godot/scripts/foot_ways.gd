@@ -378,10 +378,7 @@ func lanes(others: Array) -> Array:
 		_lanes = []
 		_gaps = []
 		return []
-	var sig := [_seen, hash(others), f._standing_no, Play.approved.size(), hash(cfg)]
-	for s in f.services:
-		sig.append([s.at, s.kind, s.has("site"), s.get("pad_y", 0.0)])
-	var key := hash(sig)
+	var key := hash([_seen, f._walk_marks(), Play.approved.size(), hash(cfg)])   # (the marks: all that the map's other lanes are made of)
 	if key == _for:
 		return _lanes
 	_for = key

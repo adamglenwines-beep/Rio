@@ -2135,10 +2135,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 ## arrows measure it): metres plus climb.
 func walk_effort(a: Vector2, b: Vector2) -> float:
 	var p := track_way(a, b)
-	var ys := PackedFloat32Array()
-	for q in p:
-		ys.append(maxf(0.0, height(q.x, q.y)))
-	return Track.effort_of(p, ys)
+	return Track.effort_of(p, feet().heights(p))              # (P1: over a deck at the height of its planks)
 
 
 ## House card run HC1: where the people of this house work: {"name", "at"}, or {} when they work at home.

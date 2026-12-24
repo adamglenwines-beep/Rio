@@ -22,22 +22,46 @@ func run(m_) -> void:
 	for i in 6:
 		await m.get_tree().process_frame
 	if QA.has("qaramp"):
-		m.get_viewport().disable_3d = true
-		var c = FEET.new()
-		c.m = m
-		c.f = f
-		await c._ramp()
-		m.get_viewport().disable_3d = false
+		await _ramp()
 	MoversView.on = false                                      # only the boats' people
 	for tid in LiveFish.towns:
 		for L in LiveFish.towns[tid].get("plan", {}).get("landings", []):
 			print("QA feet: ", L.house, " ", L.park, " ", L.at, " to ", L.to, " eff ", L.eff, " hour ", L.hour, " ", f.moorings().spot("fish:%s:0" % L.house).get("at"))
-	if not QA.has("film"):
-		await _maps()
+	if QA.has("times"):
+		await _times()
 	else:
-		await _film()
+		if QA.arg("lines") != "":
+			await _maps()
+		if QA.has("film"):
+			await _film()
 	print("QA feet: done")
 	m.get_tree().quit()
+
+
+func _ramp() -> void:
+	m.get_viewport().disable_3d = true
+	var c = FEET.new()
+	c.m = m
+	c.f = f
+	await c._ramp()
+	m.get_viewport().disable_3d = false
+
+
+## --times: when each boat's crew sets out with its fish and is back, in seconds of the day (no window needed).
+func _times() -> void:
+	m.get_viewport().disable_3d = true
+	Growth.speed = "slow"
+	var said := {}
+	var was := Records.today
+	while Records.today < was + 2:
+		await m.get_tree().process_frame
+		for tid in LiveFish.towns:
+			for what in ["loads", "returns"]:
+				for ld in LiveFish.towns[tid].get(what, []):
+					var k := "%s %s %s %s %s %.2f" % [what, ld.who, ld.carrier, ld.from, ld.to, ld.left]
+					if not said.has(k) and (str(ld.from).begins_with("land:") or str(ld.to).begins_with("land:")):
+						said[k] = true
+						print("QA feet: %s arrive %.2f, hour now %.2f, clock %.1f day %d" % [k, float(ld.arrive), f.live_hour(), Coin.clock, Records.today])
 
 
 func _view(v: String) -> void:                                # x,z,yaw,pitch,dist
@@ -98,31 +122,46 @@ func _line(root: Node3D, path: Array, col: Color) -> void:
 	root.add_child(mi)
 
 
-## --film: "house|view|seconds before the landing's first load ... ": waits until that house's crew sets out with its fish, then a picture a frame.
+## --film --takes="house|x,z,yaw,pitch,dist|seconds|out;...": waits until that house's crew sets out with its fish ("out") or turns back from the store ("back"),
+## then a picture a frame. "ramp" as a shot: a boat ramp is built here. --pace=2: how much faster than the game's slowest speed.
 func _film() -> void:
 	var n := 0
-	for shot in QA.arg("shots").split(";", false):
+	for shot in QA.arg("takes").split(";", false):
+		if shot == "ramp":
+			await _ramp()
+			continue
 		var p := shot.split("|")
+		_view(p[1])
 		m.get_viewport().disable_3d = true
 		Growth.speed = "slow"
 		Engine.time_scale = 4.0
-		var on := false
 		var left := 40000
-		while not on and left > 0:
+		while left > 0 and not _under_way(p[0], p[3] == "out"):
 			left -= 1
 			await m.get_tree().process_frame
-			for tid in LiveFish.towns:
-				for ld in LiveFish.towns[tid].get("loads" if p[3] == "out" else "returns", []):
-					on = on or (str(ld.from) == "land:" + p[0] if p[3] == "out" else str(ld.to) == "land:" + p[0] and f.live_hour() >= float(ld.left))
-			if on:
-				break
+		Growth.speed = "paused"
 		Engine.time_scale = 1.0
 		m.get_viewport().disable_3d = false
-		_view(p[1])
-		print("QA feet: film of %s from picture %d, clock %.1f" % [p[0], n, Coin.clock])
-		for i in int(float(p[2]) * float(QA.arg("fps", "10"))):
+		for i in 10:
+			await m.get_tree().process_frame
+		Growth.speed = "slow"
+		Engine.time_scale = float(QA.arg("pace", "2"))
+		print("QA feet: %s from picture %d, clock %.1f, boat %s" % [shot, n, Coin.clock, f.moorings().spot("fish:%s:0" % p[0]).get("how")])
+		var t0 := Time.get_ticks_msec()
+		for i in maxi(1, roundi(float(p[2]) * float(QA.arg("fps", "12")))):
 			await m.get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			var img: Image = m.get_viewport().get_texture().get_image()
-			img.save_jpg("%s/f%04d.jpg" % [out, n], 0.93)
+			m.get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [out, n], 0.93)
 			n += 1
+		print("QA feet: %.1f s of film in %.0f s" % [float(p[2]), (Time.get_ticks_msec() - t0) / 1000.0])
+	Growth.speed = "paused"
+
+
+## Is this house's crew on its way with fish (or back from it), no more than a little while yet?
+func _under_way(house: String, fish: bool) -> bool:
+	for tid in LiveFish.towns:
+		for ld in LiveFish.towns[tid].get("loads" if fish else "returns", []):
+			var h := f.live_hour()
+			if str(ld.from if fish else ld.to) == "land:" + house and h >= float(ld.left) and h < lerpf(float(ld.left), float(ld.arrive), 0.45):
+				return true
+	return false
