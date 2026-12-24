@@ -1,7 +1,7 @@
 @abstract
 extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
-## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, then plot_field.gd.
+## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, field_daily, then plot_field.gd.
 ## So any of them may call any other as before, and from outside there is only PlotField.
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
@@ -27,12 +27,14 @@ var households := Households.new()           # the household rules (v1.52); they
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
 var hh_btn: Button
+var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var brush_use := "fishing"                   # what the function brush gives (A4)
 var _brush_set := 0                          # houses changed and skipped by the stroke under way
 var _brush_skip := {}
 var _brush_why := ""
+var well_looks := {}                         # the look each town's well is drawn at (W1)
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
@@ -52,8 +54,10 @@ var _cam_town := -1                          # F1: the town last found under the
 var fam_by_house := {}                       # house id -> its families, as the household rules last saw them
 var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
 var boats_node := Node3D.new()               # the fishing families' boats
+var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
 var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
+var _arrivals := {}                          # the game (v1.58): families due to arrive at the next refresh, {town id: families}
 var brush_add := true                        # the approve brush: approve, or take back
 var approve_btn: Button
 var brush_btn: Button
@@ -65,10 +69,17 @@ var boxes_btn: Button
 var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
 var _hover := Vector2.ZERO
 var _hover_ok := false
+## v1.274: the town's rules are worked out at once; what is drawn from them follows over the next frames, one step at a
+## time, so the picture keeps moving. A new refresh takes the place of what is still waiting.
+static var spread := false                # main.gd turns it on for play; scripted tests draw everything at once
+var _steps := []                          # what is waiting: [what to do, the freeze log's name for it]
+var _frames_up := 0
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
 ## RC5: the card of a carrier: who it is, "carrying 1 of 1", from where and to where. It stays beside the carrier as it
 ## walks, changes when it turns for home, and closes when it is back.
 var carrier_open := {}                       # {"tid", "carrier"} while such a card is open
+## RC4: can a cart go from a to b: a lane all the way with no steps on it?
+var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
 var _courses_sig := ""
@@ -94,6 +105,7 @@ var courses_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
+var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}
 ## The fixed valley (v1.30): a stream valley running down to the sea (the sea is to the south,
@@ -106,6 +118,7 @@ static var V := {}
 ## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
+var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
 var lane_stone := LaneStone.new()            # S2
@@ -114,6 +127,7 @@ var wall_pts := []                          # L4: the corners of the breakwall b
 var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
+static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
 ## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
 var cart_mode := false
 # ---------------------------------------------------------------- speed plan F2: draw only what changed
@@ -131,14 +145,19 @@ var _f2_keys := {}
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
 
 @abstract func refresh(replan := true, by_parts := false) -> void
+@abstract func walk_facts() -> Dictionary
+@abstract func walk_map(on: Households = null) -> Households
 @abstract func ramp_joins() -> Dictionary
+@abstract func stand_y(p: Vector2) -> float
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
 @abstract func house_capped(id: String, level: int) -> bool
 @abstract func town_cobble(s: Dictionary) -> Material
 @abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
 @abstract func _carry_place(key: String, _tid: int) -> String
+@abstract func shop_front_for(h: Dictionary, sv: Dictionary, used: Dictionary) -> Dictionary
 @abstract func owner_town(at: Vector2, with_sites := false) -> int
+@abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
 @abstract func carry_tally(tid: int) -> Dictionary
@@ -155,6 +174,7 @@ var _f2_keys := {}
 @abstract func approve_upgrade(id: String) -> String
 @abstract func approve_all_upgrades(tid: int) -> int
 @abstract func ready_houses(tid: int) -> Array
+@abstract func _draw_ready_marks() -> void
 @abstract func level_heights(at: Vector2) -> Array
 @abstract func level_cost(at: Vector2, y := NAN) -> int
 @abstract func sync_pads() -> void
