@@ -3910,6 +3910,8 @@ func _apply_time() -> void:
 	for l in lamp_lights:
 		l.visible = lamps > 0.01
 		l.light_energy = float(l.get_meta("energy")) * lamps
+	if is_inside_tree():
+		DoorLamps.light(get_tree(), lamps)                    # U3
 	if time_label:
 		var hh := int(time_h) % 24
 		var mm := int((time_h - floor(time_h)) * 60.0)
