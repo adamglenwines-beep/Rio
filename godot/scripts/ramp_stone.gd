@@ -88,8 +88,8 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	for i in range(0 if int(r.turn) != 0 else 1, m + 1):
 		var toe := i == m
 		var s := lerpf(float(r.s1), float(r.s2), float(i) / m) + (float(K.toe) if toe else 0.0)
-		var a := _at(r, s, kerb + 0.02)
-		var b := _at(r, s, Ramps.back_at(r, s) - (kerb + 0.02 if r.both else 0.02))
+		var a := _at(r, s, kerb - 0.12)                         # (its ends lie under the kerb stones and against the wall behind)
+		var b := _at(r, s, Ramps.back_at(r, s) - (kerb - 0.12 if r.both else -0.04))
 		sw.row(a, b, Ramps.height(r, s - (0.0 if toe else float(K.rib_deep))) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i, 0.0)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
