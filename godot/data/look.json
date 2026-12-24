@@ -1,8 +1,7 @@
 {
- "about": "The rest of the Cala look, in the real game (roofs and shadows run, 17 Dec 2026). Each part has its own switch in Test tools and a flag.",
+ "about": "The rest of the Cala look, in the real game (roofs and shadows run, 17 Dec 2026). Most parts have their own switch in Test tools and a flag.",
  "a1": {
-  "about": "A1: no haze by day, so colours are stronger. day_keep: how much of the haze is left in full daylight (0 = none, 1 = as before); it comes back at dusk and night as before. vol_keep: the same for the PC renderer's volumetric fog. A trace is kept so far islands and the sea's edge still look far away. Switch: Test tools 'Haze'; flag --haze (as before).",
-  "on": true,
+  "about": "A1: no haze by day, so colours are stronger. day_keep: how much of the haze is left in full daylight (0 = none, 1 = as before); it comes back at dusk and night as before. vol_keep: the same for the PC renderer's volumetric fog. A trace is kept so far islands and the sea's edge still look far away.",
   "day_keep": 0.12,
   "vol_keep": 0.0
  },
@@ -137,42 +136,13 @@
   "patch_edge": 0.06
  },
  "s1": {
-  "about": "S1: darker shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). Shade steps: 0 as now, 1 darker, 2 darkest; each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun, and sets the shadow blur. Night and lamps are not touched. edges: 'soft dark edges in corners' (SSAO's light_affect, PC renderer only), its own switch as it may slow his card. Switch: Test tools 'Shade' (three steps) and 'Soft dark edges'; flags --shade=0/1/2, --noedges.",
-  "step": 3,
-  "steps": [
-   {
-    "name": "as now",
-    "ambient": 1.0,
-    "fill": 1.0,
-    "sun": 1.0,
-    "blur": 1.4
-   },
-   {
-    "name": "darker",
-    "ambient": 0.74,
-    "fill": 0.55,
-    "sun": 1.04,
-    "blur": 1.0
-   },
-   {
-    "name": "darkest",
-    "ambient": 0.62,
-    "fill": 0.45,
-    "sun": 1.06,
-    "blur": 0.9
-   },
-   {
-    "name": "softer (v1.282)",
-    "about": "v1.282 (Adam, 20 Dec: the midday shadows were very dark and purple): between 'as now' and 'darker', and shade_colour = the colour of the flat light by day, a neutral blue-grey instead of violet (0.66, 0.64, 0.80).",
-    "ambient": 0.92,
-    "fill": 0.85,
-    "sun": 1.02,
-    "blur": 1.2,
-    "shade_colour": [0.70, 0.72, 0.78]
-   }
-  ],
+  "about": "S1: the shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). ambient, fill, sun: by day the flat light (ambient), the two fill lights and the sun are multiplied by this (1 = as at night and before S1); blur: how soft a shadow's edge is by day; shade_colour: the colour of the flat light by day, a neutral blue-grey (v1.282; Adam, 20 Dec: the midday shadows were very dark and purple). Night and lamps are not touched. edges: soft dark edges in corners and under eaves in the sun (light_affect; PC renderer only).",
+  "ambient": 0.92,
+  "fill": 0.85,
+  "sun": 1.02,
+  "blur": 1.2,
+  "shade_colour": [0.70, 0.72, 0.78],
   "edges": {
-   "on": true,
    "light_affect": 0.25
   }
  },
