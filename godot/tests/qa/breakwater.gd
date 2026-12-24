@@ -139,6 +139,16 @@ func _draw() -> void:
 	await _frames(6)
 	check(_walls().size() == 2 and str(_walls()[1][1].get("kind")) == "quay", "a second one from the quay")
 	check(_says(BreakwallWay.cfg().words.walk), "and a cart can get to it over the quay")
+	var near: Vector2 = f.wall_start(Vector2(103.4, 4.8))
+	check(f.wall_check([near, Vector2(112, 1)]) == "", "one may start close by the quay's own beginning too")
+	check(f.wall_check([near, Vector2(108, 13.5), Vector2(111, 20)]) != "", "but not run close along its edge")
+	var q: Dictionary = f.quays().standing()[0]
+	check(f.quays().holds(q) == "", "the quay may go: the one from it begins so close to the shore that it stands without it")
+	var out: Dictionary = _walls()[1][0].duplicate(true)
+	f.services.append(out)
+	out.at = Vector2(107.2, 14.5)
+	check((f.quays().holds(q) != "") == not PlotField.wall_ashore(out.at, PlotField.height_raw), "one that would then begin out in the water keeps it there")
+	f.services.erase(out)
 	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 

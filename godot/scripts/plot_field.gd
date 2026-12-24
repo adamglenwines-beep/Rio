@@ -8286,11 +8286,14 @@ func wall_start(at: Vector2):
 				spot = Quay.spot(L, e[1])[0]
 		if spot != null:
 			return spot
-	var shore := height(at.x, at.y) > -0.6
-	for k in 8:
+	return at if wall_ashore(at, height) else null
+
+
+## Is a wall's start there on the shore? ground(x, z) = the land as it is, or (height_raw) as it would be with nothing built on it.
+static func wall_ashore(at: Vector2, ground: Callable) -> bool:
+	return float(ground.call(at.x, at.y)) > -0.6 or range(8).any(func(k):
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
-		shore = shore or height(q.x, q.y) > 0.0
-	return at if shore else null
+		return float(ground.call(q.x, q.y)) > 0.0)
 
 
 ## L4: why a wall along these corners may not be built ("" = it may), with stone, crossings and harbours checked.
@@ -8298,7 +8301,7 @@ func wall_check(pts: Array) -> String:
 	Breakwall.ready()
 	var others := []
 	for o in services:
-		if o.has("site") or str(o.kind) == "breakwall" or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+		if o.has("site") or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		if str(o.kind) in ["dock", "pier"]:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
@@ -8307,9 +8310,11 @@ func wall_check(pts: Array) -> String:
 	var gone := 0.0
 	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
 		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var side := (pts[i] as Vector2).direction_to(pts[i + 1]).orthogonal() * float(Breakwall.cfg.width) * 0.5
 		var m := 0.0
 		while m < far:
-			if gone + m > 1.2 and not quays().at((pts[i] as Vector2).move_toward(pts[i + 1], m)).is_empty():
+			var q := (pts[i] as Vector2).move_toward(pts[i + 1], m)
+			if gone + m > 1.2 and not quays().at(q).is_empty() or gone + m > 4.0 and not (quays().at(q + side).is_empty() and quays().at(q - side).is_empty()):   # (nor close along its edge)
 				return str(Breakwall.cfg.words.crosses)
 			m += 0.5
 		gone += far
