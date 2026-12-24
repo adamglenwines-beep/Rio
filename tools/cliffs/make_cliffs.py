@@ -116,7 +116,7 @@ class Isle:
         c = np.maximum(s.cos, 0.12)
         s.down = np.maximum(s.into / c, np.where(s.into > 0.3, s.h - s.level + 0.8, 0.0))                 # metres straight down
         # evenly, and from an evened ground: its squares are a metre wide, and where the skin follows them on a steep slope they stand out as flutes
-        s.down = np.clip(s.h - gaussian_filter(s.h, 1.8) + gaussian_filter(s.down, 1.8), -2.0, 20.0) * smoothstep(0.0, 0.3, s.into)
+        s.down = np.clip(s.h - gaussian_filter(s.h, 1.8) + gaussian_filter(s.down, 1.8), -0.3, 20.0) * smoothstep(0.0, 0.3, s.into)
         # drawn still a little lower than the skin may be cut, or it would come through between two of the skin's points
         s.sink = np.clip(np.ceil((np.maximum(grey_dilation(s.down, (3, 3)), 0.0) + B['into'][3] / c) * smoothstep(0.0, 0.4, s.into) / SINK * 255.0), 0, 255)
         s.sink = np.maximum(s.sink, np.ceil(s.down / SINK * 255.0))
@@ -330,7 +330,7 @@ def bake(I, box=None):
 def thin(tiles, folder, by):
     """Godot takes out the points each piece can spare and makes its reduced copies (tools/thin_cliffs.gd). Returns for every piece the
     lists of triangles, the whole one first."""
-    raw = os.path.join(folder, 'thin.raw')
+    raw = os.path.join(folder, 'thin%d.raw' % os.getpid())
     with open(raw, 'wb') as f:
         f.write(np.uint32(len(tiles)).tobytes())
         for p, t in tiles:                                          # (Godot's triangles go round the other way)

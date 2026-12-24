@@ -72,7 +72,7 @@
   },
   "atlas": {
    "about": "The two pictures of an island's own rock. size = dots each way, for each island; finest = never less than this many metres to a dot. least = charts smaller than this many square metres join their neighbour. gap = empty dots round a chart. reach = how far in front of the skin or behind it the true rock is looked for (metres). blur = takes the steps off thin cracks (dots). pieces = how much the great pieces of rock differ in grey. gully = how much darker it is between two buttresses (0 to 1), and up to how many metres from the middle.",
-   "size": {"other": 2048, "capraia": 3072, "gorgona": 3072}, "least": 3.0, "gap": 5, "reach": 1.3, "finest": 0.09, "blur": 0.7, "pieces": 0.17, "gully": [0.22, 5.0]
+   "size": {"other": 2048, "capraia": 3072, "gorgona": 3072}, "least": 3.0, "gap": 5, "reach": 1.3, "finest": 0.09, "blur": 0.7, "pieces": 0.14, "gully": [0.22, 5.0]
   },
   "shade": {
    "about": "How much open air each point sees: what makes clefts dark. rays = how many directions are tried, steps = how far along each (metres).",
@@ -91,8 +91,9 @@
    "about": "Colours and light. pale, dark = the two greys of the rock; streaks = how strongly it changes between them down the face; stone, stone_far = how much of light and dark comes from the stone's own picture close by and far off, hue = how much of that picture's own colour stays, bump = how rough it makes the stone; scan_m = metres that the pictures of smooth, bedded and broken rock cover; beds_from = where the rock is this broken (from, whole; 0 to 1) the bedded picture takes over from the smooth one. lines_by = how much of the stone's fine dark cracks shows where a face is calm and where it is broken; big_by = how strong the great soft patches of light and dark are. cream, rust = the coloured streaks down the face, cream_by, rust_by = how strong. band = the stained rock just over the water (times the rock's colour), band_at = from, to (metres over the sea) and how strong. earth = colour of the earth on level ledges, over the rock's rim and on the bare ground beside it, rim_by = how far in from the edge it lies; green = plants in the cracks, green_by = how much of them. crack = colour in the cracks (times the rock's), shade = how dark cracks and clefts are (0 to 1). soft = how far light reaches round a corner. own_light = a little warm light of its own by day (red, green, blue), form = how much of that comes from one side, so that a face in shade still has a light and a dark side; sky_share = the share of the sky's blue light it takes at night and by day, sky_less = how much less where it looks up; low_less = how much less of both under a low sun, sunny, evening = times the sun's own light on the rock (red, green, blue), by day and when it is low, or grey stone would look like sand and like brick. clear = how much more room it makes than what is built takes (metres).",
    "own_light": [0.265, 0.232, 0.172], "shade": 0.95, "cream": [0.44, 0.425, 0.385], "rust": [0.34, 0.255, 0.185], "rust_by": 0.3, "cream_by": 0.45, "crack": [0.34, 0.27, 0.19],
    "pale": [0.362, 0.372, 0.366], "dark": [0.105, 0.108, 0.106], "green": [0.12, 0.125, 0.05], "green_by": 0.6, "earth": [0.29, 0.215, 0.135], "band": [1.2, 0.97, 0.7],
-   "band_at": [0.2, 1.5, 0.7], "soft": 0.16, "sky_less": 0.65, "sky_share": [0.7, 0.26], "evening": [0.68, 1.0, 1.5], "clear": 0.7, "rim_by": 0.4, "form": 0.75, "low_less": 0.35,
-   "streaks": 1.2, "stone": 0.95, "hue": 0.2, "bump": 1.15, "beds_from": [0.45, 0.75], "stone_far": 0.6, "lines_by": [0.12, 0.8], "big_by": 0.15, "sunny": [0.95, 1.0, 1.08]
+   "band_at": [0.2, 1.5, 0.7], "soft": 0.16, "sky_less": 0.65, "sky_share": [0.7, 0.26], "evening": [0.62, 1.0, 1.62], "clear": 0.7, "rim_by": 0.4, "form": 0.75,
+   "low_less": 0.12, "streaks": 1.2, "stone": 0.95, "hue": 0.2, "bump": 1.15, "beds_from": [0.45, 0.75], "stone_far": 0.6, "lines_by": [0.12, 0.8], "big_by": 0.15,
+   "sunny": [0.95, 1.0, 1.08]
   },
   "bushes": {
    "about": "range_m = the bushes are drawn up to here; shadow = they cast shadows; far_copies = how soon their simpler copies take over (1 = usual, larger = later).",
