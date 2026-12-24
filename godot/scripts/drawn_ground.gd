@@ -293,13 +293,8 @@ static func _gives_in(g: Isle, x: int, z: int, w: int, d: int) -> bool:
 	return false
 
 
-## Has the town anything within a few metres of here, so that how far the ground gives way may be its doing?
-static func town_near(p: Vector2) -> bool:
-	var s := PlotField.map_spot(p)
-	return is_inf(s.x) or _busy_at(s - _lo)
-
-
-## The square of the town a spot lies in, and whether anything is built or trodden in it: for those who ask about the same spots again and again.
+## The square of the town a spot lies in, and whether anything is built or trodden in it or within a few metres, so that how far the ground gives
+## way there may be the town's doing: for those who ask about the same spots again and again.
 static func block(p: Vector2) -> Vector2i:
 	var s := PlotField.map_spot(p) - _lo
 	return Vector2i(1 << 20, 0) if is_inf(s.x) else Vector2i(floori(s.x / TOWN), floori(s.y / TOWN))
