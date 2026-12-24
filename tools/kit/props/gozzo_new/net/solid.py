@@ -1,5 +1,5 @@
 """How far every place in and round the boat is from the nearest thing in it (boat, crate, child, oars laid in): solid.npz, a grid of 2 cm"""
-import shop,numpy as np,pickle
+import shop,numpy as np,pickle,bpy
 from mathutils.bvhtree import BVHTree as BT
 from mathutils import Vector
 S=shop.S;V=[];T=[];o=0
@@ -20,4 +20,12 @@ for i in range(n[0]):
         for k in range(n[2]):
             h=bv.find_nearest(Vector(lo+c*np.array([i,j,k])),.12)
             if h[0] is not None: D[i,j,k]=h[3]
+import gozzo as gz                                    # below the floor boards there is no room: the way out is up
+for j in range(n[1]):
+    y=lo[1]+c*j
+    if abs(y)<2.25:
+        w=max(0.,gz.inx(y/3.3,gz.FLOOR))+.02
+        for k in range(n[2]):
+            z=lo[2]+c*k
+            if z<gz.FLOOR+.03: m=np.abs(lo[0]+c*np.arange(n[0]))<w;D[m,j,k]=np.minimum(D[m,j,k],z-gz.FLOOR) if z<gz.FLOOR else D[m,j,k]
 np.savez(S+'solid.npz',D=D,lo=lo,c=c);print(D.shape,(D<.02).mean())

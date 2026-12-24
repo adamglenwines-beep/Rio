@@ -25,8 +25,9 @@ class Fig(Poser):
     def __init__(s): super().__init__('man');s.miss={}
     def limb(s,a,b,c,target,pole,rest):
         J=s.J;p=s.pos()[a];l=np.linalg.norm(J[b]-J[a])+np.linalg.norm(J[c]-J[b]);d=np.linalg.norm(np.asarray(target,float)-p)
-        s.miss[a]=max(0.,d-l*.997);
-        if d>l*.996: target=p+(np.asarray(target,float)-p)*(l*.996/d)
+        s.miss[a]=max(0.,d-l*.997);t0=np.asarray(target,float)
+        if d>l*.996: target=p+(t0-p)*(l*.996/d)
+        s.slip=t0-np.asarray(target,float)
         return super().limb(a,b,c,target,pole,rest)
     def body(s,hip,yaw,lean,side,tilt,sside,tw,look,nod=0.):
         """hip = middle of the hip joints; lean, side = of the pelvis (forward, to his left); tilt, sside, tw = what the back adds up to the shoulders"""
@@ -59,7 +60,7 @@ class Fig(Poser):
                 k=unit(np.cross(fo,ax)+1e-6);want=mina if g<90 else 180-mina;a2=axr(k,R(want-g))@ax
             pl=s.C@np.array([sg*.62,.55,-.75]) if pole is None else s.C@np.asarray(pole,float)
             s.grip(sd,c,a2,r,pl,roll=roll,it=5);fo=unit(s.Q['lowerarm_'+sd]@(J['hand_'+sd]-J['lowerarm_'+sd]))
-        s.axis=a2
+        s.axis=a2;s.held=c-s.slip                            # what his hand really gets to
         if open_>0:
             H=s.Q['hand_'+sd];d=H@unit(J['middle_01_'+sd]-J['hand_'+sd]);u=H@unit(J['index_01_'+sd]-J['pinky_01_'+sd]);n0=np.cross(d,u);th=s.pos();n0*=np.sign((H@(J['thumb_02_'+sd]-J['index_01_'+sd]))@n0) or 1;a=unit(np.cross(d,n0));o=min(1.,open_)
             for j,x in enumerate(('index','middle','ring','pinky')):
