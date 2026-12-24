@@ -81,8 +81,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Piazza size counts | piazza size in town levels | v1.121 |
 | Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
 | Production records | the records behind the Production screen | v1.101 |
-| Natural terraces | wandering terrace walls | v1.122 |
-| Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
 | Frame time shown | (a view) the frame time on screen | v1.100 |
 
@@ -114,10 +112,6 @@ All in `godot/data/chart.json`.
 | The rule on or off | `on` | true |
 | Coin an exploring trip costs | `provisions` | 6 |
 | Boats tried for exploring, in order | `boats` | gozzo, tartana, leudo |
-| Metres of height between contour lines | `look.contour_m` | 3 |
-| Width of the inked coast (metres of height) | `look.coast_m` | 0.9 |
-| How strongly steep ground is hatched | `look.hatch` | 0.55 |
-| Parchment, its darker patches, ink, contour colour (RGB 0 to 1) | `look.paper`, `paper_dark`, `ink`, `contour` | pale tan, darker tan, dark brown, mid brown |
 
 The trip's speed is the boat's `reach` in `boats.json` (gozzo 300 m a day).
 
@@ -146,7 +140,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Is an island dressed (cliff rocks, shore rocks, wall stones, vines) | `sea.json` | `islands[].decoration` | true for all three |
 | Tries at placing a bed of cliff rock | `islands/giannutri.json`, `palmaria.json` | `crags.tries` | 10,000 / 6,500 |
 | Tries at placing a rock at the water's edge; only below ground this high | same | `boulders.tries`, `above_height` | 2,000, 4 m / 1,300, 6 m |
 | Own light on cliff rock away from Capraia (share of its colour) | `ground.json` | `rock.fill_other_islands` | 0.45 |
@@ -262,7 +255,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | What the ship pays for oil | `trade_post.json` | `goods.oil.sell` | 1.5 |
 | Cost of the press and the oil stall | `coin.json` | `olive_press`, `oil_stall` | 40; 30 |
 | Where the olive terraces are, and their size | `islands/capraia.json` | `resources` (kind `olives`) | (56, -38), radius 10 |
-| Stand-in olive trees: size, spacing, colour | `trades.json` | `olive_trees` | 1.5 x lemon blobs, grey-green |
 
 ## S1 · Bread (v1.114)
 
@@ -568,7 +560,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 |---|---|---|---|
 | Several islands on (false, or the flag `--oneisland`, gives Capraia alone as before) | `sea.json` | `on` | true |
 | Where each island's square of ground sits in the sea, metres east and south of Capraia | `sea.json` | `islands[].at` | Giannutri 520, 170 · Palmaria 480, -230 |
-| Cliff rocks, fallen rocks and terrace walls with vines built on an island | `sea.json` | `islands[].decoration` | Capraia only |
 | Within how many metres of an island it is drawn in full detail; beyond that plus `margin` it is one coarse piece | `sea.json` | `far.near_within`, `far.margin` | 150 m, 30 m |
 | Spacing of the coarse piece's points | `sea.json` | `far.cell` | 4 m |
 | How far the camera can pull back | `sea.json` | `camera_far` | 1300 m |
@@ -656,7 +647,6 @@ key to rename and where.
 | How near the lemon terraces the house must be; within this it gets the full yield | `trades.json` | `trades.lemon_grower.near_within`, `full_within` | 70 m; 20 m |
 | Price and upkeep of the lemon stall | `coin.json` | `costs.lemon_stall`, `upkeep.lemon_stall` | 30 coin; 2 a day |
 | Where the lemon terraces are on Capraia | `islands/capraia.json` | resources of kind `lemons` | two, on the east slopes: above the port and above Cala del Ceppo |
-| **PLACEHOLDER lemon trees** (a brown stick and a green blob): how many, how big | `islands/capraia.json` | `placeholder_lemon_trees` | see the file; `on` = false removes them |
 
 ## G1 · Shellfish (v1.80)
 | What it does | File | Key | Now |
