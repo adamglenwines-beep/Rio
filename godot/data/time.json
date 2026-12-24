@@ -12,8 +12,6 @@
   "to": 10.5
  },
  "larder": 2,
- "spare_words": "Eating the spare",
- "hungry_words": "Hungry: the larder is empty",
  "keeps": {
   "about": "T4: with the new time a sunrise is a week, so goods that kept for days keep this many sunrises instead (Claude's pick: lemons 2, not 7). Salted fish and wood never spoil, as before.",
   "lemons": 2
@@ -88,12 +86,6 @@
  },
  "variety_keep": 3,
  "ways_tried": 1,
- "card": {
-  "about": "T7: the house card's larder lines with the new time on.",
-  "larder": "In the larder: %d crate%s of food",
-  "last_meal": "At sunrise it ate: %s",
-  "nothing": "nothing"
- },
  "spread_night": {
   "about": "T8: during the night, one town a frame, each town's trades are worked out ahead; at sunrise they are used only if what they were made from is exactly the same. Its own switch (not the new time's); flag --spreadnight / --nospreadnight.",
   "on": false
