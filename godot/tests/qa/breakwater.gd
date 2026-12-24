@@ -150,7 +150,7 @@ func _draw() -> void:
 	check(PlotField.wall_ashore(near, PlotField.height_raw) and f.quays().holds(q) == "", "it may go when that wall would begin on the shore")
 	out.at = was
 	await m.play("play_test")._in_key(KEY_ESCAPE)
-	check(str(_under(Vector2(104, 12)).get("kind")) == "quay" and str(_under(Vector2(105.8, 28)).get("kind")) == "quay", "a click on the quay's paving is on the quay, though the breakwater's box reaches over it")
+	check(str(_under(Vector2(104, 12)).get("kind")) == "quay" and str(_under(Vector2(105, 24.5)).get("kind")) == "quay", "a click on the quay's paving is on the quay, though the breakwater's box reaches over it")
 	check(str(_under(Vector2(113, 33)).get("kind")) == "breakwall", "and one on the breakwater on that")
 	check(_under(Vector2(108.8, 33)).is_empty(), "one on the water between them on neither")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
