@@ -146,7 +146,7 @@ func _choose(what: String, fits: Callable) -> Node3D:
 		if e.get_slice(":", 0) == what:
 			return bs[int(e.get_slice(":", 1))]
 	var best: Node3D = null
-	var bd := -1.0
+	var bd := -INF
 	for b: Node3D in bs:
 		if not fits.call(b):
 			continue
@@ -245,6 +245,14 @@ func _time() -> void:
 				Coin.clock += 0.02
 				f._sail_boats()
 			(t.get_or_add("script %s" % ("new" if new else "old"), []) as Array).append((Time.get_ticks_usec() - t1) / 300.0)
+			if new:                                                  # the crews alone, at 60 frames a second and 1.4 m/s (the line above jumps a slow machine's whole frame each time)
+				var gs := _boats().map(func(b): return b.get_meta("crew")).filter(func(g): return g.rowing.aboard)
+				var home := Vector2(-60, 0)
+				var t2 := Time.get_ticks_usec()
+				for k in 300:
+					for g: GozzoNew in gs:
+						g.sail("out", Vector2(0.0, k * 1.4 / 60.0), 0.0, home, 1.0 / 60.0)
+				(t.get_or_add("script, %d crews alone" % gs.size(), []) as Array).append((Time.get_ticks_usec() - t2) / 300.0)
 	for k in t:
 		var a: Array = t[k]
-		print("QA time %s: %s; middle %.2f %s" % [k, str(a.map(func(x): return snappedf(x, 0.1))), (a.duplicate() as Array).reduce(func(x, y): return x + y) / a.size(), "us a frame" if k.begins_with("script") else "ms"])
+		print("QA time %s: %s; mean %.2f %s" % [k, str(a.map(func(x): return snappedf(x, 0.1))), (a.duplicate() as Array).reduce(func(x, y): return x + y) / a.size(), "us a frame" if k.begins_with("script") else "ms"])
