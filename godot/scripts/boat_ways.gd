@@ -88,7 +88,8 @@ func _signature() -> String:
 		today.append([v.id, int(v.total) - int(v.days)])
 	for r in Routes.list:
 		today.append([r.id, r.boat])
-	return "%d %d %d %d" % [hm.version, hash(f._boats_sig), hash(f._moored_sig), hash(today)]
+	f.fishing_day().look()                                     # H1: the fishing boats' hours of today
+	return "%d %d %d %d %d %s" % [hm.version, hash(f._boats_sig), hash(f._moored_sig), hash(today), f.fishing_day().version, str(FishingDay.on())]
 
 
 ## The towns a trading ship calls at (every other day; its water is kept free every day, so that all days are alike).
@@ -154,10 +155,10 @@ func _boats() -> Array:
 		elif c.has_meta("ramp"):
 			var R: Dictionary = c.get_meta("ramp")
 			b["rest"] = (R.at as Vector2) + (R.dir as Vector2) * float(R.rest)
-		if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail"):
-			var S := f.boat_hours(c, S0, false)
-			var w: PackedVector2Array = c.get_meta("way", PackedVector2Array())
-			var spot: Vector2 = c.get_meta("spot")
+		var S := f.boat_hours(c, S0, false) if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail") else {}
+		if not S.is_empty():
+			var w: PackedVector2Array = S.get("way", c.get_meta("way", PackedVector2Array()))
+			var spot: Vector2 = S.get("spot", c.get_meta("spot"))
 			b["way"] = w if w.size() >= 2 else PackedVector2Array([b.home, spot])
 			b["lead"] = float(c.get_meta("first", 0.0))
 			b["far_yaw"] = atan2((spot - (b.home as Vector2)).x, (spot - (b.home as Vector2)).y)
@@ -170,7 +171,14 @@ func _boats() -> Array:
 				b["slide"] = [share * (o[1] - o[0]) + 0.01, share * (k[1] - k[0]) + 0.01]
 				o[0] += share * (o[1] - o[0])
 				k[1] -= share * (k[1] - k[0])
-			if c.has_meta("night"):                               # its day at sea is the night (Trades.night_phase)
+			if FishingDay.on():                                   # H1: rowing at an even pace; home at its own second, so the hour it leaves is what can give way
+				b["gather"] = float(S.gather)
+				b["turn"] = float(S.turn)
+				b["wander"] = float(S.drift) + 0.4
+				b["far_yaw"] = float(BoatRoutes.along(b.way, 1.0).yaw)
+				b["lates_out"] = f.fishing_day().waits(c)
+				b["lates_back"] = f.fishing_day().sooner(c)
+			elif c.has_meta("night"):                             # its day at sea is the night (Trades.night_phase)
 				var N: Dictionary = Trades.cfg.night_boats
 				var a := float(S.out_from) - 0.02
 				var z2 := float(S.back_to) + 0.02
@@ -180,7 +188,8 @@ func _boats() -> Array:
 			b["out"] = o
 			b["back"] = k
 			b["sides"] = cfg.right.near
-			b["trims"] = true
+			b["trims"] = not FishingDay.on()
+			b["turns"] = 1.0
 		out.append(b)
 	var SR: Dictionary = Trades.cfg.boats.sail
 	for e in f.route_ends():

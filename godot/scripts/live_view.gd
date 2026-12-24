@@ -194,6 +194,7 @@ func _process(_delta: float) -> void:
 			var itm := {"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to), "carrier": str(ld.get("carrier", ld.id))}
 			if w.has("w"):
 				itm["w"] = w.w
+				itm["trip"] = [float(ld.left), float(ld.arrive), false]
 				carriers.append({"tid": tid, "carrier": str(itm.carrier), "ld": ld, "back": false, "at": Vector3(w.at.x, float(w.w.y), w.at.y)})
 			for b in ld.get("items", []):                       # v1.339: all it carries, whatever the map shows: seen in the cart (E2: or in its hands)
 				itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
@@ -207,7 +208,7 @@ func _process(_delta: float) -> void:
 				if not wr.is_empty() and float(r.left) <= hour:
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
-					items.append({"w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
+					items.append({"trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
 			continue
@@ -396,10 +397,32 @@ func _guests(items: Array) -> Array:
 		var fam := str(it.get("carrier", it.id)).get_slice(":", 1)
 		var rf := absf(float(hash(fam) % 1000)) / 1000.0         # the family: which side of the lane
 		var rc := absf(float(hash(str(it.get("carrier", it.id))) % 1000)) / 1000.0
+		var own := _of_the_boat(kind, str(it.get("carrier", "")), it.get("trip", []))   # H1
 		out.append({"kind": kind, "w": it.w, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
 			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
 			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
+		out[-1].merge(own, true)
 	return out
+
+
+## H1: a fishing house's own people. The man and the child who carry its fish are the two of its boat, in the same clothes. While that boat
+## is out they are at sea: whoever walks for the house then (fish left from yesterday, the shopping) is drawn as another of the family, a
+## woman or another child. trip: [the hour this way began, the hour it ends, is it the walk back].
+func _of_the_boat(kind: String, carrier: String, trip: Array) -> Dictionary:
+	if trip.is_empty() or not kind in ["people", "child"] or not FishingDay.on():
+		return {}
+	var fd := field.fishing_day()
+	var c := fd.crew(carrier.get_slice(":", 1))
+	if c.is_empty():
+		return {}
+	if not carrier.begins_with("p2:"):                         # (the other adult of each family does the shopping)
+		var a := FishingDay.seconds(float(trip[0]))
+		var b := FishingDay.seconds(float(trip[1]))
+		var whole := [2.0 * a - b, b] if trip[2] else [a, 2.0 * b - a]   # there and back, so that nobody changes on the way
+		if fd.who_walks(carrier.get_slice(":", 1), whole[0], whole[1]) == "crew":
+			var p: Vector3 = c.child if kind == "child" else c.man
+			return {"look": Color(p.x, p.y, p.z, 0.0), "who": "man", "tall": float(FishTrips.cfg().child_tall) if kind == "child" else 1.0, "crew": carrier.get_slice(":", 1)}
+	return {"who": "woman"} if kind == "people" and bool(FishTrips.cfg().others) else {}
 
 
 var _blocks: MultiMeshInstance3D = null

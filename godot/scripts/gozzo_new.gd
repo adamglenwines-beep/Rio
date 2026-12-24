@@ -9,6 +9,7 @@ static var _tips := PackedVector3Array()   # where the tip of the blade on his l
 static var _paint: ShaderMaterial      # one material for every boat and oar; the hull's colours are each boat's own (instance uniforms)
 
 var rowing: Rowing
+var place := 0                         # whose boat it is, as a number (board())
 var boat: Node3D
 var man: MeshInstance3D
 var child: MeshInstance3D
@@ -16,6 +17,7 @@ var laid: MeshInstance3D               # the oars in the boat, while nobody is a
 var _shown := -2                       # the moment drawn (-1 = sitting)
 var _on := -1.0
 var _last := Vector2.INF
+var _yaw := 0.0
 var _dip := Vector2.ZERO
 
 
@@ -111,6 +113,7 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 		return null
 	var g := GozzoNew.new()
 	g.boat = to
+	g.place = place
 	g.rowing = Rowing.new(place, float(parts.rest))
 	g.laid = to.get_node("Hull/OarsIn")
 	var L: Dictionary = Rowing.cfg.look
@@ -136,7 +139,7 @@ static func clothes(place: int) -> Vector3:
 	return Vector3(rng.randf(), rng.randf(), rng.randf())
 
 
-## Where the boat is and what it does now (BoatRoutes' state; "slide" on a ramp or beach), every frame it is out. seconds: real ones, 0 while
+## Where the boat is and what it does now (BoatRoutes' state; "slide" on a ramp or beach; "turn" = it swings round at its fishing ground), every frame it is out. seconds: real ones, 0 while
 ## the game is paused. Gives back how far ahead of its place it is drawn (Rowing.surge).
 func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float) -> float:
 	if state == "moored":
@@ -152,6 +155,9 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float)
 		if d.dot(Vector2(sin(yaw), cos(yaw))) < -float(Rowing.cfg.stroke.astern) * went:
 			went = -went
 	_last = at
+	if state == "turn":                                       # pulling it round: as if it went so far for each half turn
+		went = absf(angle_difference(_yaw, yaw)) / PI * float(Rowing.cfg.trip.turn_metres)
+	_yaw = yaw
 	if seconds <= 0.0 and rowing.aboard:
 		return rowing.surge()
 	rowing.go(state, went, at.distance_to(home), seconds)

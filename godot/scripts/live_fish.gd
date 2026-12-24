@@ -18,6 +18,7 @@ extends RefCounted
 static var cfg := {}
 static var off := false                # --nolivefish
 static var towns := {}                 # town id -> T
+static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
 
 
 static func ready() -> void:
@@ -33,6 +34,7 @@ static func on() -> bool:
 static func reset() -> void:
 	deliver = {}
 	towns = {}
+	plans += 1
 
 
 ## How many of a good fit in one load of this carrier (goods take space: stone 2, every other good 1).
@@ -130,6 +132,7 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if bool(L.get("landed", false)):
 			landed[str(L.house)] = true
 	T.plan = plan.duplicate(true)
+	plans += 1
 	T["changed"] = true
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
@@ -154,14 +157,31 @@ static func fishing_hours() -> Dictionary:
 	return {"from": from, "to": to, "home": maxf(to, (hf + ht) * 0.5)}
 
 
+## The hour at which this fishing house's catch lands (before rowing it ashore from a buoy, or unloading in rough water): spread over the
+## houses between the first and the last hour, each always at its own.
+static func landing_hour(hid: String) -> float:
+	ready()
+	NewTime.ready()
+	var from := float(NewTime.cfg.landing.from) if NewTime.on else float(cfg.home_from)
+	var to := float(NewTime.cfg.landing.to) if NewTime.on else float(cfg.home_to)
+	return from + (to - from) * own_share(hid)
+
+
+static func own_share(hid: String) -> float:
+	return float(abs(hash(hid)) % 101) / 100.0
+
+
 ## v1.280: the catch aboard a fishing boat at hour t. It goes up fish by fish while the boat is at its fishing spot,
 ## stays whole on the sail home, and is 0 once it has landed (from then on the fish is at its landing place). Only
 ## read for showing: the fish is counted as caught when it lands, as before.
-static func aboard(L: Dictionary, t: float) -> int:
+## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
+static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
 	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
 		return 0
-	var total := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
-	var H := fishing_hours()
+	if total < 0:
+		total = int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+	if H.is_empty():
+		H = fishing_hours()
 	var u := clampf((t - float(H.from)) / maxf(0.001, float(H.to) - float(H.from)), 0.0, 1.0)
 	if u <= 0.0 or u >= 1.0:
 		return 0 if u <= 0.0 else total
@@ -898,6 +918,7 @@ static func to_save() -> Dictionary:
 
 static func from_save(d) -> void:
 	towns = {}
+	plans += 1
 	deliver = {}
 	if d is Dictionary:
 		for k in d:

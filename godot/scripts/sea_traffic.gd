@@ -15,6 +15,11 @@ extends RefCounted
 ##   lie_yaw          how it lies at the other end, if that is not the way it comes in (the trading ship)
 ##   trims            late means: it casts off that much later but is at sea as early as ever, and is home that much sooner (fishing boats:
 ##                    the rules count their catch by those hours)
+##   turns            metres over which it swings its bow round a bend (1 = at once, a rowing boat; otherwise 4)
+##   wander           metres it drifts about while it lies at the other end: that much more room is kept there
+##   turn             the part of the day it takes to swing round at the other end before it comes home (0 or missing: it is not looked at)
+##   gather           how much of each leg it gathers way, and again slows down (FishTrips.gone); 0 = as the others
+##   lates_out, _back instead of `lates`, for one leg
 ##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
 ## A boat that never moves has no way.
 
@@ -136,7 +141,7 @@ func _one() -> void:
 		_try = 0
 		_tries = []
 		_middles = {}
-		var ls: Array = b.get("lates", [0.0])
+		var ls: Array = b.get("lates_" + leg, b.get("lates", [0.0]))
 		for k in ls.size():                                      # every side at its usual hour, then its first two at the others
 			for x in (b.get("sides", [0.0]) as Array).slice(0, 99 if k == 0 else 2):
 				_tries.append([float(x), float(ls[k])])
@@ -304,10 +309,10 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
 	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
-	var turn := 1.0 if bool(b.get("trims", false)) else 4.0     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
+	var turn := float(b.get("turns", 4.0))     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
-		var u := t if bool(b.get("even", false)) else smoothstep(0.0, 1.0, t)
+		var u := t if bool(b.get("even", false)) else FishTrips.gone(t, float(b.get("gather", 0.0)))
 		if leg == "back":
 			u = 1.0 - u
 		var s := lerpf(float(span[0]), float(span[1]), u) * total
@@ -352,7 +357,14 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 			for i in range(int(legs[0][0]) + (legs[0][1] as PackedVector2Array).size(), int(legs[1][0])):   # it lies at the other end
 				ats[i % _n] = way[-1]
 				dirs[i % _n] = far
-				there[i % _n] = 1
+				there[i % _n] = 2 if b.has("wander") else 1
+			if b.has("turn"):                                      # H1: at the end of its fishing it swings round for home
+				var h1 := int(legs[1][0])
+				var span := h1 - int(legs[0][0]) - (legs[0][1] as PackedVector2Array).size()
+				var n := int(ceil(minf(float(b.turn) * _n, span * 0.4)))
+				for i in range(h1 - n, h1):
+					var a := fy + PI * smoothstep(0.0, 1.0, 1.0 - float(h1 - i) / maxf(1.0, n))
+					dirs[posmod(i, _n)] = Vector2(sin(a), cos(a)) * half
 		if b.has("slide"):                                       # going down the beach before it sails, and up it after
 			var i0: int = legs[0][0]
 			for i in range(i0 - int(ceil(float(b.slide[0]) * _n)), i0):
@@ -446,7 +458,9 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 				var gap := e[0].distance_to(e[1])
 				if gap < near:                                     # close: do the hulls themselves touch?
 					var x := 0.001
-					if gap < near - room and not Geometry2D.intersect_polygons(_hull(pp, da, b), _hull(Vector2.ZERO, db, boats[o])).is_empty():
+					var wa := float(b.wander) if here[j] == 2 else 0.0      # H1: it drifts about while it fishes
+					var wo := float(boats[o].wander) if th[j] == 2 else 0.0
+					if gap < near - room + maxf(wa, wo) and not Geometry2D.intersect_polygons(_hull(pp, da, b, wa), _hull(Vector2.ZERO, db, boats[o], wo)).is_empty():
 						x = 0.25
 					sum += x
 					if sum > most:                                # another way is better already
@@ -456,8 +470,8 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 
 
 ## A hull from above, pointed at both ends: `d` = the way it points.
-static func _hull(at: Vector2, d: Vector2, b: Dictionary) -> PackedVector2Array:
-	var h := d.normalized() * float(b.ln) * 0.5
-	var s := h.orthogonal().normalized() * float(b.bm) * 0.5
+static func _hull(at: Vector2, d: Vector2, b: Dictionary, more := 0.0) -> PackedVector2Array:
+	var h := d.normalized() * (float(b.ln) * 0.5 + more)
+	var s := h.orthogonal().normalized() * (float(b.bm) * 0.5 + more)
 	return PackedVector2Array([at + h, at + h * 0.6 + s * 0.72, at + h * 0.1 + s, at - h * 0.4 + s * 0.92, at - h + s * 0.3,
 		at - h - s * 0.3, at - h * 0.4 - s * 0.92, at + h * 0.1 - s, at + h * 0.6 - s * 0.72])
