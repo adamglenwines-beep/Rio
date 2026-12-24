@@ -32,12 +32,31 @@ func run(m_) -> void:
 	for tid in LiveFish.towns:
 		for L in LiveFish.towns[tid].get("plan", {}).get("landings", []):
 			print("QA feet: ", L.house, " ", L.park, " ", L.at, " to ", L.to, " eff ", L.eff, " hour ", L.hour, " ", f.moorings().spot("fish:%s:0" % L.house).get("at"))
-	if not QA.has("film"):
+	if QA.has("times"):
+		await _times()
+	elif not QA.has("film"):
 		await _maps()
 	else:
 		await _film()
 	print("QA feet: done")
 	m.get_tree().quit()
+
+
+## --times: when each boat's crew sets out with its fish and is back, in seconds of the day (no window needed).
+func _times() -> void:
+	m.get_viewport().disable_3d = true
+	Growth.speed = "slow"
+	var said := {}
+	var was := Records.today
+	while Records.today < was + 2:
+		await m.get_tree().process_frame
+		for tid in LiveFish.towns:
+			for what in ["loads", "returns"]:
+				for ld in LiveFish.towns[tid].get(what, []):
+					var k := "%s %s %s %s %s %.2f" % [what, ld.who, ld.carrier, ld.from, ld.to, ld.left]
+					if not said.has(k) and (str(ld.from).begins_with("land:") or str(ld.to).begins_with("land:")):
+						said[k] = true
+						print("QA feet: %s arrive %.2f, hour now %.2f, clock %.1f day %d" % [k, float(ld.arrive), f.live_hour(), Coin.clock, Records.today])
 
 
 func _view(v: String) -> void:                                # x,z,yaw,pitch,dist

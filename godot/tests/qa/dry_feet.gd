@@ -2,7 +2,7 @@ extends RefCounted
 ## P1: does anybody walk through the sea, through a pier's rail or through a dockhouse? A whole day of a saved town, dawn to dawn, in small steps, read
 ## from the places the figures are drawn at: everybody on foot, and the mules and carts, on every island. With no window:
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/dry_feet.gd
-## --qaspeed=fast: a faster game speed (then --fixed-fps 60). --worst=20: how many places are written out. --qaramp: a boat ramp for one house.
+## --qaspeed=fast: a faster game speed (then --fixed-fps 60). --worst=20: how many places are written out. --qaramp: a boat ramp for one house (--rampisle=capraia: on that island; --rampat=x,z: near this spot).
 ## --lines=<file>: every way that was walked, for a picture (tools/run/foot_map.py).
 ## What is dry is worked out here, from the things that stand, and not asked of the game: a deck, a quay, a breakwall, a ramp as far as it is out of
 ## the water. "Through a rail": a step that crosses the side or the end of a deck where no other deck joins it.
@@ -106,8 +106,19 @@ func _ramp() -> void:
 		Towns.book(tid).purse = 99999
 		for g in ["stone", "wood", "lime"]:
 			Towns.book(tid).stock[g] = 999
-	for h in f.plots.houses:
-		if h.kind == "annex" or not f.trade.get("boats", {}).has(f.house_id(h)):
+	if QA.arg("rampat") != "":                                   # the first place on the shore round this spot where one may stand
+		var c := QA.arg("rampat").split_floats(",")
+		var why := "?"
+		for k in 90:
+			var sp = f.shore_point(Vector2(c[0], c[1]) + Vector2.from_angle(k * 2.4) * sqrt(k) * 2.2)
+			why = f.place_service("slipway", sp, true) if sp != null else "no shore"
+			if why == "":
+				print("Dry feet: a ramp at %s" % str(sp))
+				break
+		if why != "":
+			print("Dry feet: no ramp there: ", why)
+	for h in f.plots.houses if QA.arg("rampat") == "" else []:
+		if h.kind == "annex" or not f.trade.get("boats", {}).has(f.house_id(h)) or not PlotField.isle_name(h.m).contains(QA.arg("rampisle")):
 			continue
 		var sp = f.shore_point(h.m)
 		var why: String = f.place_service("slipway", sp, true) if sp != null else "no shore"
