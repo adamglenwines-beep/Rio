@@ -378,7 +378,12 @@ func ride(sea: Sea) -> void:
 	var back := t.affine_inverse()
 	var mid: Vector2 = parts.middle
 	var h := []
-	for p in [Vector3(1.4, 0, 0), Vector3(mid.x + 1.0, 0, mid.y - 1.7), Vector3(mid.x + 1.0, 0, mid.y + 1.7)]:
+	var from := Vector3(1.4, 0, 0)                            # out where it falls; and later along the side, where it comes up
+	var out := Vector2(mid.x + 1.0, 1.7)
+	var u := smoothstep(float(parts.times.sunk), float(parts.times.haul), throw.t)
+	from.x = lerpf(from.x, 1.1, u)
+	out = out.lerp(Vector2(2.3, 0.8), u)
+	for p in [from, Vector3(out.x, 0, mid.y - out.y), Vector3(out.x, 0, mid.y + out.y)]:
 		var g := t * (p as Vector3)
 		h.append(back * Vector3(g.x, sea.height_at(Vector2(g.x, g.z)), g.z))
 	var n: Vector3 = ((h[2] as Vector3) - h[0]).cross((h[1] as Vector3) - h[0])

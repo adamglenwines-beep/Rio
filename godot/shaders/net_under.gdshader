@@ -65,5 +65,5 @@ void fragment() {
 	float c = kind < 0.5 ? max(cords(UV, open_, 2.6), smoothstep(0.42, 0.16, open_)) : 1.0;
 	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.34, 0.66, 0.86), clamp(water_ * 0.9, 0.0, 1.0));
 	ROUGHNESS = 1.0;
-	ALPHA = c * through * exp(-water_ * murk) * smoothstep(0.0, 0.04, depth_);
+	ALPHA = c * through * exp(-water_ * murk) * smoothstep(0.0, 0.04, depth_) * (1.0 - smoothstep(0.6, 1.15, depth_));
 }

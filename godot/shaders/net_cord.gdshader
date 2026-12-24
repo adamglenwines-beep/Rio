@@ -47,7 +47,8 @@ void fragment() {
 		float pleat = 0.5 + 0.2 * sin(a * 9.0 + 0.7) + 0.17 * sin(a * 23.0 + UV.y * 0.12) + 0.13 * sin(a * 41.0 - UV.y * 0.2);
 		c *= mix(1.0, 0.62 + 0.76 * pleat, smoothstep(0.3, 0.7, open_));
 		float shut = smoothstep(0.42, 0.16, open_);
-		ALBEDO = tan_ * mix(1.0, 0.68, w) * mix(1.0, 0.45 + 0.55 * c, shut);
+		ALBEDO = tan_ * mix(1.0, 0.68, w) * mix(1.0, 0.62 + 0.38 * c, shut);
+		NORMAL = normalize(NORMAL + VIEW * 0.7 * shut);          // drawn together it is a soft bundle of cord: no black backs of folds
 		ALPHA = clamp(mix(c, 1.0, shut), 0.0, 1.0);
 	} else if (kind < 1.5) {
 		float bead = step(0.35, abs(fract(UV.y / 0.055) - 0.5) * 2.0);

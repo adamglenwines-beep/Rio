@@ -65,7 +65,8 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		nor = normalize(mat3(mv) * (m * normalize(own * vec3(1.0, 0.5, 0.1) + vec3(0.0, 0.0001, 0.0))));
 	}
 	at_here = c;
-	deep = c.x > 1.12 || c.y < -0.4 ? sea_at(c) - c.y : -1.0;
+	float side_x = 0.97 + (c.y > 0.0 ? 0.42 : 0.95) * c.y;          // how wide the hull is at this height: what hangs outside it may be under water
+	deep = c.x > min(side_x, 1.08) || c.y < -0.45 ? sea_at(c) - c.y : -1.0;
 }
 
 // how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn
