@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.375 · Starting a breakwall no longer stops the game"
+const VERSION := "v1.377 · Deeper, less blue shade by day"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -3841,13 +3841,18 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	if not lighting_full:                                # S1: darker shade by day (data/look.json s1)
-		var sh := Look.shade_step()
-		sun.light_energy *= lerpf(1.0, float(sh.sun), day)
-		fill.light_energy *= lerpf(1.0, float(sh.fill), day)
-		bounce.light_energy *= lerpf(1.0, float(sh.fill), day)
-		sun.shadow_blur = lerpf(1.4, float(sh.blur), day)
-	env.ssao_light_affect = (float(Look.cfg.s1.edges.light_affect) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
+	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
+	if not lighting_full:
+		sun.light_energy *= lerpf(1.0, sh.sun, day)
+		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
+		fill.light_energy *= lerpf(1.0, sh.fill, day)
+		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
+		sun.shadow_blur = lerpf(1.4, sh.blur, day)
+		env.ssao_intensity = lerpf(2.2, sh.strength, day)
+		env.ssao_radius = lerpf(1.2, sh.reach, day)
+		env.ssao_power = lerpf(1.5, sh.power, day)
+		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
+	env.ssao_light_affect = (float(sh.in_sun) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
@@ -3870,9 +3875,8 @@ func _apply_time() -> void:
 	elif lighting_full:
 		env.volumetric_fog_density = 0.004
 	var amb_day := Color(0.66, 0.64, 0.80)
-	if not lighting_full and Look.shade_step().has("shade_colour"):   # v1.282: the colour of shade by day (less violet)
-		var sc: Array = Look.shade_step().shade_colour
-		amb_day = Color(sc[0], sc[1], sc[2])
+	if not lighting_full:                                # v1.282: the colour of shade by day (less violet)
+		amb_day = sh.shade_colour
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -3881,7 +3885,7 @@ func _apply_time() -> void:
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
 	if not lighting_full:                                # S1
-		env.ambient_light_energy *= lerpf(1.0, float(Look.shade_step().ambient), day)
+		env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)
 	env.glow_intensity = base.glow + 0.55 * lamps
 	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 
@@ -4476,7 +4480,7 @@ func _ui() -> void:
 	row.add_child(bushes_btn)
 	shade_btn = Button.new()                                  # S1
 	shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
-	shade_btn.tooltip_text = "S1: how dark the shade is by day: as now, darker, darkest. Night and lamps stay the same"
+	shade_btn.tooltip_text = "S1: how dark the shade is by day. \"Deeper, less blue\" is the one in use (D8, 25 Dec 2026); \"softer (v1.282)\" is the one before it. Evenings, nights and lamps stay the same in all of them"
 	shade_btn.focus_mode = Control.FOCUS_NONE
 	shade_btn.pressed.connect(func():
 		Look.shade = (Look.shade + 1) % maxi(1, (Look.cfg.s1.steps as Array).size())
