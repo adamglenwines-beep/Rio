@@ -64,6 +64,9 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.378 | D7 | honey stone under houses of every level, and on their outside stairs ([before beside now](../docs/progress/plots-checks-cliffs/d7-honey-stone.jpg)) | none; numbers in `godot/data/level1_look.json` |
 | v1.379 | G7 | a quay can be drawn at 215 of 222 places along the shores (it was 124): up on the beach, further out, in deeper water ([before beside now](../docs/progress/plots-checks-cliffs/g7-quays.jpg)) | none; the limits are in `godot/data/quay.json` |
 | v1.380 | S1, group I | old haze, "no colour grade", "no soft dark edges" and the darker steps of shade are gone; the Shade button keeps its two steps | none |
+| v1.381 | D4, D5 | nothing hangs in the air by the cliffs any more, no cross-hatch on the cut banks ([before beside now](../docs/progress/plots-checks-cliffs/d4-floating.jpg)); no log pile in front of a woodcutter's house | none |
+| v1.382 | U2 | no palm grows up through a beached boat ([before beside now](../docs/progress/plots-checks-cliffs/u2-palm-and-boat.jpg)) | none |
+| v1.383 | U3 | the lamps by the doors light the lane and the wall at night ([before beside now](../docs/progress/plots-checks-cliffs/u3-door-lamps.jpg)); the three other islands' cliffs no longer glow at night | none in Test tools; `--nodoorlights`; numbers in `godot/data/door_lamps.json` |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 
@@ -139,6 +142,12 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - Water: an empty bucket on the way to the well, a full one home. Buckets hang from the right hand, sacks and wood lie on the right shoulder, the rest is held in both arms.
 - A load is put down half way through the stop. Pickers show only what they have picked so far.
 - Up to 45 m from the camera you see the real model, further off one simple shape. From your usual height you can hardly see it.
+
+**Your small wishes of 24 December**
+- Beside a cliff nothing grows where the bank is too steep to hold it, so the banks right beside the rock are barer than before.
+- Where a boat is drawn up on the beach, every tree on that ground gives way, not only palms, and comes back when the boat has gone.
+- The door lamps are real lights without shadows, so their light can fall a little through a thin wall. They fade out when you are more than about 190 to 250 m away.
+- These three went out before Part V's speed work, because they were ready and you had asked for them yourself.
 
 **Checks**
 - The scripted game draws a shape of 14 to 34 m along the free ground nearest the well, with 6 to 8 free homes in hand. Older checks that were written for the old town still play the old way.

@@ -15,7 +15,8 @@ const KEPT := {
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
 		"stone_wall _mortar", "stone_wall _capm"],              # (D2: the garden walls' materials; the terraces used to ask for them at the start)
-	"kept by what it looks like, so the old town's is never taken for the new one's": ["households _graphs", "households _graph_order",
+	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
+		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
 	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
@@ -64,10 +65,29 @@ func run(main) -> void:
 		if not noise.has(k) and d.get(k) != b[k] and not kept.has(k):
 			left += 1
 			print("  left over: %s: %s -> %s" % [k, str(b[k]).left(150), str(d.get(k, "-")).left(150)])
+	var wrong := _ground_wrong()
+	print("New game: the drawn ground beside the cliffs is remembered in %d squares of the town; %d things remembered are no longer true" % [DrawnGround._busy.size(), wrong])
+	left += wrong
 	if not full:
 		print("New game: the town did not use every tool: FAIL")
 	print("New game: %d left over: %s" % [left, "PASS" if left == 0 and full else "FAIL"])
 	m.get_tree().quit(0 if left == 0 and full else 1)
+
+
+## D4: what DrawnGround remembers of the town (where anything is built or trodden, how far each spot has given way), worked out again from
+## the maps as they are now: how many answers are no longer true?
+func _ground_wrong() -> int:
+	var wrong := 0
+	for b in DrawnGround._busy:
+		wrong += int(DrawnGround._busy[b] != DrawnGround._any(b))
+	for i in DrawnGround._isles:
+		var g = DrawnGround._isles[i]
+		for k in g.sunk.size():
+			var was: float = g.sunk[k]
+			if was >= 0.0:
+				g.sunk[k] = -1.0
+				wrong += int(absf(DrawnGround.drop(g, k) - was) > 0.001)
+	return wrong
 
 
 func _settle() -> void:

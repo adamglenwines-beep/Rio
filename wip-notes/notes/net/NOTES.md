@@ -31,3 +31,12 @@ sheet.py dir out.jpg from fps t0 t1 step cols width. Must be named extras.py, ne
 - 24 Dec ~17:15: final commit dd972ed6 on wt-net, on top of v1.379. Timing: pictures 727/787/944 ms with nets, 775/778/977 without (near, 40 m, usual; software renderer);
   script +0.46 ms a frame with nine boats all throwing. Mended last: a gap in the landing disc on a bent swell (net_under.gdshader, `spread`).
 - Not done: the night film with the lamp lit (queue); command: LIMIT=3500 ./shoot.sh N_lit 12 --view=side --night --from=9.5 --to=15.5
+
+## 24 Dec 22:50 UTC, from the lead: IF YOU START NOW, READ THIS
+The helper that mended the first judge's faults (second try) was cut off by a usage limit at about 17:48 and the machine was restarted. What it had done so far is commit 37845322 on wt-net
+(`git show --stat 37845322`): changed net_show.gd, the net's shaders, water.gdshader, bake_net.gd, cast.py, moments.py, net.c, netsim.py. Read that diff first, look whether it runs, keep what is good and go on from there; do not start from nothing.
+
+## Try 2, second helper (from 24 Dec 22:50)
+- net.so must be built with ./cc.sh (n/ is a symlink: `cc -o ../net.so` lands in the repo). New check: ./run.sh ../n/cross.py (threads through the seat, his legs in it).
+- Seat: threads now collide too (net.c), 0 threads clean through (before 407 and 126). His port leg never was in the seat (nearest point is behind its edge, y > .20): only the view made it look so.
+- Haul: HEAVY sink, more air drag on a wet net, third lift slower. Order: poses.py -> netsim.py -> cross.py -> dress.py (10 min) -> moments.py -> check.py -> bake (godot/tools/bake_net.gd) -> shoot.sh.

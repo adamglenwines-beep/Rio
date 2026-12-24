@@ -269,7 +269,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a curved quay at Porto Vecchio stands with boats, a pier and a dockhouse on it, survives a save and a load, and is pictured
     beside `docs/mockups/stone-and-quay/6-wide-target-quay-ramp-MAIN.jpg`.
 
-- [ ] **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
+- [x] v1.381 **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
   in hand is done, as a version of its own.
   - Adam: "Cliffs look great! Stone is incredible". **Leave the cliffs' shape, stone and colours as they are. Leave the dark grey slabs too
     (the broken blocks, `cliffs.gd _grow`): he likes them and wants nothing changed with them.**
@@ -290,7 +290,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a count over the late save on all four islands finds nothing more than 5 cm off the drawn ground, and pictures from his places,
     in the morning, at midday, in the evening and by moonlight, show no floating things and no hatch. Speed as before.
 
-- [ ] **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
+- [x] v1.381 **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
   - Adam, on a picture of Porto Vecchio in v1.368: "remove pile of logs from out the front of the woodcutters - this visual element not needed at front of
     house". There the pile lies on top of the outside staircase, across the door.
   - Cause, read in the code at v1.372, not tested: `_draw_trade_props` (`field_drawing.gd`) sets down what `props` in `godot/data/trades.json` names for each trade.

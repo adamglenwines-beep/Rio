@@ -154,12 +154,14 @@ func _add(list: Array) -> void:
 			holders[nm].name = "Trees_" + nm
 			add_child(holders[nm])
 		var mid := Vector3((key[2] + 0.5) * g, 0, (key[3] + 0.5) * g)
-		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": []}
+		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": [], "cliff": [], "y": []}
 		for t in groups[key]:
 			b.at.append(t[1])
 			b.size.append(t[2])
 			b.turn.append(t[3])
 			b.slope.append(_slope(t[1]))
+			b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))      # D4: only there the height of the drawn ground depends on the town
+			b.y.append(DrawnGround.at(t[1]).x)
 		var M := meshes(key[1])
 		for part in ["trunk", "leaves", "far"]:
 			var mm := MultiMesh.new()
@@ -276,8 +278,6 @@ func taken(p: Vector2) -> bool:
 			var h: Array = PlotField.svc_half(str(s.kind))
 			if p.distance_to(s.at) < Vector2(float(h[0]), float(h[1])).length() + r:
 				return true
-	if Cliffs.hangs(p):                                         # D1: solid rock takes the place of a needle of ground
-		return true
 	if cover == null:
 		return false
 	if cover.wear_at(p) > lim or (field != null and field.cut_at(p)):
@@ -286,6 +286,12 @@ func taken(p: Vector2) -> bool:
 		if cover.wear_at(p + Vector2.from_angle(TAU * i / 8.0) * r) > 0.75:
 			return true
 	return false
+
+
+## Beside the cliffs the ground gives way under the rock (DrawnGround): is it gone too deep here (D1: solid rock takes the place of a needle of
+## ground), or too steep, or under the rock?
+func _hangs(p: Vector2, here: Vector4) -> bool:
+	return here.z > float(Cliffs.S().plants.tree_sink) or not DrawnGround.holds(p, here, DrawnGround.steep(float(cfg().max_slope) * 1.3), 1.2)
 
 
 ## After a change to the town: which trees still stand, and how high the ground is under them.
@@ -297,9 +303,15 @@ func rehide() -> void:
 		for i in b.at.size():
 			var p: Vector2 = b.at[i]
 			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
-			if not taken(p):
+			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
+			var no := taken(p)
+			if not no and b.cliff[i]:
+				var here := DrawnGround.at(p)
+				y = here.x
+				no = _hangs(p, here)
+			if not no:
 				shown += 1
-				var y := PlotField.height(p.x, p.y) - minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
+				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
 				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
 			for mm in b.mms:
 				(mm as MultiMesh).set_instance_transform(i, xf)
