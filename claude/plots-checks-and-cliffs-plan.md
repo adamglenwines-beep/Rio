@@ -516,7 +516,7 @@ quay or anything else in the game in this sort of category that i missed", then 
   - *Done when* there is a clip of a beach and a ramp, morning and homecoming, with rows of pictures beside it; a count over a day on the late save finds no boat moving on land
     with nobody at it, nobody in two places, no crew vanishing between boat and store house, and no hull through a rock; and the fish are the same.
 
-## Part T: the tartana and the leudo (added 24 Dec, during the run)
+## Part T: the tartana, the leudo and the sailing gozzo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
 run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
 Read this file again before each T chunk in case he has.
@@ -566,7 +566,7 @@ Read this file again before each T chunk in case he has.
   - **Drawing only.** No course, speed, hour, load or price changes.
   - **How** (a suggestion): sail, flutter and ropes bent on the graphics card, not the processor, as Adam's processor is old. The people as the walkers
     are drawn, few moments and blended. At faster game speeds nothing moves faster than looks natural: shorten it. On pause everything stops.
-    Write it so that the sailing gozzo can use the same sail later, but **leave the sailing gozzo as it is**.
+    Write it so that the sailing gozzo can use the same sail later, but **leave the sailing gozzo as it is** here. Its new hull is T4.
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
@@ -589,7 +589,35 @@ Read this file again before each T chunk in case he has.
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
-**For all three:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
+- [ ] **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
+  - Adam, 24 Dec, 10:46 pm: "The sail is good, and we said a sail for trade routes, but its base model is now considerably worse than its counterpart".
+    Claude described the fix below; Adam, 10:52 pm: "approved, add this to the repo runlist at the end please". Points marked (Claude's pick) were not
+    in that description.
+  - Picture, from his game: `docs/mockups/sailing-gozzo/1-new-and-old-side-by-side.jpg`. Left: the new rowing gozzo, approved. Right: the sailing gozzo, still
+    on the old hull.
+  - Where it is now: `gozzo_vela` (`tools/kit/props/boats_sail.py`, `gozzo_vela()`): the old hull with a mast, yard, sail and rudder. About 27,000 triangles
+    with the sail rolled up, flat colours. Routes, founding trips, outposts and moored boats draw it (`model` in `routes.json`, `boats.json`, `outposts.json`).
+  - **What to build:**
+    1. **One hull for both boats:** the boat of `gozzo.res`, with its worn paint and wood grain, in place of the old hull. Do not change the rowing gozzo.
+    2. **The mast, the long yard, the sail and the rudder with its tiller go on to it.** The sail keeps its shape: he likes it. The mast stands through the
+       forward seat, which is in the same place on both hulls (`-0.44` in both scripts). The rudder must hang properly on the new stern.
+    3. **Mast, yard, rudder and tiller get the same wood finish as the hull,** or they look plain against it. Ropes by T1's rule: never thinner on screen than about
+       one dot, faded out with distance (Claude's pick).
+    4. **Different colours, as the fishing boats have.** The game gives it none now, so every one is white and blue. Use the list the fishing boats use
+       (`hulls` and `trim`, `trades.json`). A boat must not change colour when its sail goes up or down, or when it ties up (Claude's pick).
+  - **Not in this chunk:** a crew aboard, and a sail that moves. The sail is up at sea and rolled up at a berth, as now. Build the rig so that T2's sail can go on it
+    later. Its load, speed, courses and berths stay as they are. The net and the pulling up the beach (H2, P2) are not for this boat.
+  - **Lighter:** aim for under 10,000 triangles with the rig (the new hull with its oars is about 7,000), with lighter versions for far off.
+  - Mind the things that go by the model: the hole in the sea (`hull_key` and `hull_skin`), `_hull_half` (not the yard, sail, rudder or oars), the places for the load in
+    `cargo.json` (they must sit on the new floor and seats), and the length of `gozzo_vela` in `kit_boats.json`: **`boat_sizes.gd` works out the tartana's size
+    from it**, so the tartana must come out 13.1 m as before.
+  - One switch, on by default: Test tools "New sailing gozzo", `--oldsailgozzo`.
+  - Up to **three** tries.
+  - *Done when* there are pictures before and after, with the sail up at sea, rolled up at a berth and on the beach, close, from 40 m and from his usual height; one
+    picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
+    triangles, old and new.
+
+**For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
 
 ## Part Z: finish
@@ -609,9 +637,9 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, T1, T2, T3, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, T1, T2, T3, T4, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -627,7 +655,8 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
-  and another round after Adam has watched it. All three may not fit before the time limit; finishing T1 alone is a good result.
+  and another round after Adam has watched it. All of them may not fit before the time limit; finishing T1 alone is a good result.
+- T4: expect 85 to 90% in one or two tries. Where the mast meets the seat and how the rudder hangs on the stern are the likeliest snags.
 - P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
