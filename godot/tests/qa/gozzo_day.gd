@@ -166,9 +166,10 @@ func _film() -> void:
 	var key := QA.arg("boat", DECK)
 	var b := _boat(key)
 	f.fishing_day().look()
-	var D: Dictionary = b.get_meta("trip")
+	f.boat_ways().look(true)                                    # (a boat may leave a little later, out of another's way)
+	var leaves := float(f.boat_hours(b, f.fish_hours()).out_from) * float(Coin.cfg.rent.every_seconds)
 	var n := int(float(QA.arg("secs", "12")) * 15.0)
-	var from := float(D.leave) + float(QA.arg("after", "9"))
+	var from := leaves + float(QA.arg("after", "9"))
 	QA.look(m, Vector3(b.position.x, 0.6, b.position.z), 0.0, -24.0, 14.0, 45.0)
 	await _to(from)
 	b = _boat(key)
@@ -176,8 +177,13 @@ func _film() -> void:
 	Growth.speed = "slow"
 	for i in n + 6:
 		var at := b.position
-		QA.look(m, Vector3(at.x, 0.6, at.z), yaw + 118.0 - 30.0 * i / n, -24.0, 13.0, 45.0)
+		QA.look(m, Vector3(at.x, 0.6, at.z), yaw + float(QA.arg("yaw", "118")) - 30.0 * i / n, -24.0, 13.0, 45.0)
 		await m.get_tree().process_frame
+		if DisplayServer.get_name() == "headless":                  # (without a window: where it is, and what is near it)
+			if i % 30 == 0:
+				var all := _boats() + f.moored_node.get_children()
+				print("QA day: film %d: %s heading %.0f, others: %s" % [i, str(b.position.snapped(Vector3.ONE)), rad_to_deg(b.transform.basis.get_euler().y), ", ".join(all.filter(func(o): return o != b and o.position.distance_to(b.position) < 22.0).map(func(o): return "%s %s" % [o.get_meta("place", o.name), str((o.position - b.position).snapped(Vector3.ONE))]))])
+			continue
 		await RenderingServer.frame_post_draw
 		if i >= 6:
 			DirAccess.make_dir_recursive_absolute(_out)
