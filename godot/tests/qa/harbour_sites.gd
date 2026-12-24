@@ -242,7 +242,38 @@ func _begin_three() -> void:
 	if say:
 		print("  breakwater, begun: ", f.note)
 	await _key(KEY_ESCAPE)
+	_grows()
 	_nothing_works()
+
+
+## Each tenth of its materials: more of it stands, fewer stakes are left, and what waits lies on dry ground.
+func _grows() -> void:
+	for kind in ["quay", "pier", "breakwall"]:
+		var s: Dictionary = _one(kind).duplicate(true)
+		if not s.has("site"):
+			continue
+		var built := []
+		var ropes := []
+		for t in 11:
+			for g in HarbourSite.GOODS:
+				s.site[g] = ceili(int(s.site.price[g]) * t * 0.1)
+			var root := Node3D.new()
+			f.add_child(root)
+			f.harbour_sites().draw(root, s)
+			var b := root.get_node_or_null("Built")
+			var faces := 0
+			for mi in (b.find_children("*", "MeshInstance3D", true, false) if b else []):
+				faces += (mi.mesh as Mesh).get_faces().size() / 3
+			built.append(faces)
+			ropes.append(root.get_children().filter(func(c): return c != b and absf(c.scale.x - 1.0) > 0.001 or c.name.contains("Rope")).size())
+			root.free()
+		check(built[0] == 0 and built[1] >= 0 and built[-1] > 0, "a %s has nothing standing at first" % kind)
+		check(range(1, 11).all(func(i): return built[i] >= built[i - 1] * 0.9) and built[10] > built[3], "a %s grows: %s" % [kind, str(built)])
+		check(ropes[0] > ropes[10] and ropes[0] >= 4, "and its rope gets shorter: %s" % str(ropes))
+		var at: Array = f.harbour_sites().spots(s, 2)
+		check(at.size() == 2 and at.all(func(q): return PlotField.height(q.x, q.y) > 0.2), "there is dry ground for its heaps: %s" % str(at))
+		if say:
+			print("  %s: triangles %s, stakes' ropes %s, heaps at %s" % [kind, str(built), str(ropes), str(at)])
 
 
 ## One begun is no quay, pier or breakwater yet; but it holds its place, and boats keep off it.
