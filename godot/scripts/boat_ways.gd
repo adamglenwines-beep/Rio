@@ -145,7 +145,7 @@ func _boats() -> Array:
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
 		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
 		if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail"):
-			var S := f.boat_hours(c, S0)
+			var S := f.boat_hours(c, S0, false)
 			var w: PackedVector2Array = c.get_meta("way", PackedVector2Array())
 			var spot: Vector2 = c.get_meta("spot")
 			b["way"] = w if w.size() >= 2 else PackedVector2Array([b.home, spot])
@@ -153,6 +153,8 @@ func _boats() -> Array:
 			b["far_yaw"] = atan2((spot - (b.home as Vector2)).x, (spot - (b.home as Vector2)).y)
 			var o := [float(S.out_from), float(S.out_to)]
 			var k := [float(S.back_from), float(S.back_to)]
+			var most := minf(0.5 * (float(S0.out_to) - float(S0.out_from)), 0.4 * (float(S0.back_to) - float(S0.back_from)))   # (as boat_hours has it)
+			b["lates"] = _lates(f.boat_turn(c), cfg.wait, most)
 			if c.has_meta("ramp"):                                # the first of the morning it slides down its ramp, the last it is hauled up
 				var share := clampf(float(S.get("ramp_share", 0.25)), 0.01, 0.9)
 				o[0] += share * (o[1] - o[0])
@@ -167,26 +169,31 @@ func _boats() -> Array:
 			b["out"] = o
 			b["back"] = k
 			b["sides"] = cfg.right.near
+			b["trims"] = true
 		out.append(b)
 	var SR: Dictionary = Trades.cfg.boats.sail
 	for e in f.route_ends():
 		var c: PackedVector2Array = e.course
 		var z := Mooring.size_of(str(e.r.boat))
 		var u := float(e.late)
-		var lates := []
-		var most := float((cfg.late as Array).max())
-		for l in cfg.late:
-			for x in [u + float(l), u - float(l)]:
-				if x >= 0.0 and x <= most and not lates.has(snappedf(x - u, 0.001)):
-					lates.append(snappedf(x - u, 0.001))
 		var b := {"key": "route:%d" % int(e.r.id), "ln": z.x, "bm": z.y, "home": c[0], "way": c, "out": [float(SR.out_from) + u, float(SR.out_to) + u],
-			"back": [float(SR.back_from) + u, float(SR.back_to) + u], "sides": cfg.right.far, "lates": lates}
+			"back": [float(SR.back_from) + u, float(SR.back_to) + u], "sides": cfg.right.far, "lates": _lates(u, cfg.late)}
 		if not e.a.is_empty():
 			b["home_yaw"] = float(e.a.yaw)
 			b["far_yaw"] = float(e.b.yaw)
 			b["lead"] = c[0].distance_to(c[1]) if c.size() > 2 else 0.0
 			b["lead_far"] = c[-1].distance_to(c[-2]) if c.size() > 2 else 0.0
 		out.append(b)
+	return out
+
+
+## What may be added to a boat's usual turn `u`, the nearest first, so that it stays between 0 and the last of `list`.
+static func _lates(u: float, list: Array, most := 1.0) -> Array:
+	var out := []
+	for l in list:
+		for x in [u + float(l), u - float(l)]:
+			if x >= 0.0 and x <= minf(most, float(list.max())) and not out.has(snappedf(x - u, 0.001)):
+				out.append(snappedf(x - u, 0.001))
 	return out
 
 

@@ -42,7 +42,7 @@ func run(m_) -> void:
 				var t0 := Time.get_ticks_usec()
 				f.boat_ways().look(true)
 				if f.boat_ways().plan != null:
-					print("Meetings: the ways laid out in %.1f ms, %d tried; still meeting:%s" % [(Time.get_ticks_usec() - t0) / 1000.0, f.boat_ways().plan.looks, "")])
+					print("Meetings: the ways laid out in %.1f ms, %d tried" % [(Time.get_ticks_usec() - t0) / 1000.0, f.boat_ways().plan.looks])
 					for x in _left():
 						print("Meetings:   ", x)
 			f._sail_boats()
@@ -51,6 +51,8 @@ func run(m_) -> void:
 			f._sail_voyages()
 			f._sail_trade_ships()
 			var bs := boats()
+			if f.has_method("boat_ways") and f.boat_ways().plan != null:
+				_same(bs, i * step / length)
 			for b in bs:
 				var k: String = "%s day %d" % [b.key, day]
 				if not tracks.has(k):
@@ -82,6 +84,8 @@ func run(m_) -> void:
 			if i % 200 == 0:
 				await m.get_tree().process_frame
 	Coin.clock = clock
+	for k in _off:
+		print("Meetings: %s sails %.1f m and %d degrees from what was laid out, %s" % [k, _off[k][0], _off[k][1], _off[k][2]])
 	_tell(all, step, tracks)
 	if QA.arg("meetdump", "") != "":
 		var fa := FileAccess.open(QA.arg("meetdump", ""), FileAccess.WRITE)
@@ -223,3 +227,28 @@ func _left() -> Array:
 			if float(c[k][leg][2]) > 0.2:
 				out.append("%s %s %s" % [k, leg, str(c[k][leg])])
 	return out
+
+
+## Does every boat sail as it was laid out? The farthest each is from it, if more than 2 m or 25 degrees.
+var _off := {}
+func _same(bs: Array, phase: float) -> void:
+	var p: SeaTraffic = f.boat_ways().plan
+	var at := phase * p._n
+	if absf(at - round(at)) > 0.01:
+		return
+	var by := {}
+	for i in p.boats.size():
+		by[p.boats[i].key] = i
+	for b in bs:
+		var k: String = b.key if by.has(b.key) else "?"
+		if k == "?":
+			_off[b.key + " unknown"] = [0.0, 0, ""]
+			continue
+		var T: Dictionary = p._tracks[by[k]]
+		var j := int(round(at)) % p._n
+		var d := (T.at[j] as Vector2).distance_to(b.at)
+		var h: Vector2 = (b.poly[0] + b.poly[11]) * 0.5 - b.at
+		var a := rad_to_deg(absf(h.angle_to(T.dir[j])))
+		if d > 2.0 or a > 25.0:
+			if not _off.has(k) or d > _off[k][0]:
+				_off[k] = [d, int(a), "at %.3f of the day" % phase]

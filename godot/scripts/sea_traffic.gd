@@ -11,6 +11,8 @@ extends RefCounted
 ##   out, back        the parts of the day it sails, [from, to]; past 1 it goes on into the morning; back may be empty
 ##   span             [0, 1], or the part of the way it does today (a founding trip takes days, at an even pace: `even`)
 ##   lie_yaw          how it lies at the other end, if that is not the way it comes in (the trading ship)
+##   trims            late means: it casts off that much later but is at sea as early as ever, and is home that much sooner (fishing boats:
+##                    the rules count their catch by those hours)
 ##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
 ## A boat that never moves has no way.
 
@@ -102,7 +104,7 @@ func _one() -> void:
 	var c := 0.0
 	var way := way_of(b, side)
 	if side == 0.0 or way != (b.way as PackedVector2Array):     # (no water to that side: the same as the middle)
-		c = _meets(i, leg, way, side, late)
+		c = _meets(i, leg, way, late, INF if _best.is_empty() else float(_best[2]))
 		if _best.is_empty() or c < float(_best[2]) - 0.01:
 			_best = [side, late, c, met]
 	if c > 0.2 and _try < ss.size() * ls.size():
@@ -236,8 +238,10 @@ static func spot(way: PackedVector2Array, cum: PackedFloat32Array, s: float) -> 
 
 ## A boat's leg, look by look: [the number of its first look, where it is, half its length as a line along its hull].
 func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> Array:
-	var from := float(b[leg][0]) + late
+	var from := float(b[leg][0]) + (0.0 if leg == "back" and bool(b.get("trims", false)) else late)
 	var to := float(b[leg][1]) + late
+	if bool(b.get("trims", false)):                            # it waits before it leaves, or is home sooner: the other end of the leg stays
+		to = float(b[leg][1]) - (late if leg == "back" else 0.0)
 	var i0 := int(ceil(from * _n))
 	var i1 := int(floor(to * _n))
 	var cum := lengths(way)
@@ -248,6 +252,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var half := maxf(0.5, (float(b.ln) - float(b.bm)) * 0.5)
 	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
+	var turn := 1.0 if bool(b.get("trims", false)) else 4.0     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
 		var u := t if bool(b.get("even", false)) else smoothstep(0.0, 1.0, t)
@@ -255,7 +260,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 			u = 1.0 - u
 		var s := lerpf(float(span[0]), float(span[1]), u) * total
 		var at := spot(way, cum, s)
-		var d := spot(way, cum, minf(s + 1.0, total)) - spot(way, cum, maxf(s - 1.0, 0.0))
+		var d := spot(way, cum, minf(s + turn, total)) - spot(way, cum, maxf(s - turn, 0.0))
 		var yaw := atan2(d.x, d.y) + (PI if leg == "back" else 0.0)
 		if b.has("home_yaw") and s < lead + 9.0:                 # as it lies until it is clear of its berth, then it turns
 			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s))
@@ -307,7 +312,7 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 
 
 ## For how many looks this way would meet the boats already placed (0 = it meets nobody).
-func _meets(me: int, leg: String, way: PackedVector2Array, _side: float, late: float) -> float:
+func _meets(me: int, leg: String, way: PackedVector2Array, late: float, most := INF) -> float:
 	var b: Dictionary = boats[me]
 	var l := _leg(b, leg, way, late)
 	var ats: PackedVector2Array = l[1]
@@ -352,5 +357,7 @@ func _meets(me: int, leg: String, way: PackedVector2Array, _side: float, late: f
 				if gap < near:
 					var x := 0.25 * (1.0 if gap < near - float(cfg.room) else 0.05)
 					sum += x
+					if sum > most:                                # another way is better already
+						return sum
 					met[boats[o].key] = float(met.get(boats[o].key, 0.0)) + x
 	return sum

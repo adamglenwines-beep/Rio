@@ -6449,15 +6449,19 @@ func fish_hours() -> Dictionary:
 
 
 ## M1: the same for one boat: neighbours do not leave or come home in the same minute.
-func boat_hours(boat: Node3D, S0: Dictionary) -> Dictionary:
-	if not boat.has_meta("turn"):
-		return S0
-	var L: Dictionary = HarbourMaster.cfg.sailing
-	var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
+## `ways` = false: before boat_ways.gd has had its say.
+func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
+	var e := boat_turn(boat)
+	var key := BoatWays.key_of(boat)
 	var S := S0.duplicate()
-	S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
-	S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+	S.out_from = minf(float(S0.out_from) + (boat_ways().late(key, "out", e) if ways else e), lerpf(float(S0.out_from), float(S0.out_to), 0.5))   # E3: or it waits until the way is clear
+	S.back_to = maxf(float(S0.back_to) - (boat_ways().late(key, "back", e) if ways else e), lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
 	return S
+
+
+func boat_turn(boat: Node3D) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.gozzo_late) * (int(boat.get_meta("turn", 0)) % int(L.gozzo_turns))
 
 
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
