@@ -282,3 +282,12 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - How it was found, for the next one: `gdb -batch -ex run -ex bt --args <the Godot file> --headless --path godot --quit-after 30 -- --play`.
   Godot's own functions have no names there, but the memory near the pointers held the script's path and the signal's name in plain letters.
   `valgrind` works too: half a minute for a tiny project.
+
+## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
+- **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
+  field set the sailing boats down again, flat at sea level, later in the same frame, so a swell ran over every boat under way. Boats at rest
+  never showed it. Mended with `process_priority = 1` on the sea.
+- **A figure can be blended between ready-made poses with no skeleton:** one mesh a pose, the way to the next pose in CUSTOM0 (and its normal
+  in CUSTOM1), and one instance uniform for how far on it is. Every boat shares the same meshes and materials; nothing is made in play.
+- **Godot's own reduced versions work for such a set:** made once with `ImporterMesh.generate_lods` for one pose, the same index lists fit all
+  the poses, as they share their points. Swapping the mesh then never changes which triangles are drawn.
