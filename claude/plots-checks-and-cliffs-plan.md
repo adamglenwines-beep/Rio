@@ -299,7 +299,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
     the flight's width, so that people and the follow camera go tread by tread, up and down. Check the piazza-to-quay flights too (kind
     "stairs" in the ways of `quay_tool.gd`), which may have the same gap.
 
-- [ ] **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
+- [x] v1.355 **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
   pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
   (`facade.gd`) alone.**
 

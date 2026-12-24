@@ -361,6 +361,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
   entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
   the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
+- **No pot plants on a piazza (v1.355, Adam: clutter).** None on its paving, its steps or round its well. Pots stand at house
+  walls, on sills and balconies, and at shop fronts.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn

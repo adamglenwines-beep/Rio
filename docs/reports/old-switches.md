@@ -215,7 +215,7 @@ You could no longer compare: the land as it was before each change.
 | **Hide the stick lemon trees.** Nothing now. It hid the sticks that real trees have replaced. | `--nolemontrees`, `islands/capraia.json`: `placeholder_lemon_trees.on`, `islands/giannutri.json`: `placeholder_lemon_trees.on` | v1.81 | Nothing. | Does nothing. |
 | **Old chart islands.** An unexplored island in the brown colours of an old chart. | `--oldchart`, `chart.json`: `look.far_land.on` | v1.282 | Nothing. | You asked for plain far land. |
 | **No signs on the island.** No signs at stone, wood, springs and other resources. | `--nomarks`, `islands/capraia.json`: `marks.on`, `islands/giannutri.json`: `marks.on`, `islands/gorgona.json`: `marks.on`, `islands/palmaria.json`: `marks.on` | v1.65 | Nothing. | The Map layers panel does this now. |
-| **Pots by rule.** No pots on piazzas, and plain clay for all pots. | button "Pots by rule", `dressing.json`: `on`, `clay.on` | v1.124 | `dressing_test` turns it off once. | Chunk G2 of the plan takes the pots off the piazzas, so the switch has almost nothing left to do. Take it out after that chunk. |
+| ~~**Pots by rule.**~~ **Gone in v1.355** (chunk G2 of the plan): there are no pots on piazzas any more. | was button "Pots by rule"; `dressing.json`: `clay.on` is left | v1.124 | `dressing_test`. | Done. The colour of pots at houses stays. |
 
 ### I · Light and shade
 
@@ -475,7 +475,7 @@ These change how the work is done, not what you see.
 4. The looks you turned down on 10 December (group L) are in doubt. They are new work that was never used, not old ways.
 5. Trees, ground plants, plants, bushes and parallax (group P) stay until your PC has been timed again.
 6. A switch stays when a test is built on it. It can go when only a small part of a test uses it: that part then goes too.
-7. "Pots by rule" goes after chunk G2 of the plan, and the rest of group H after chunk D2.
+7. "Pots by rule" went with chunk G2 of the plan (v1.355). The rest of group H goes after chunk D2.
 8. The switches of the last runs stay for now, and so do the two new ones of this plan.
 9. The best time to take switches out is after this run, when chunks F2 and F3 of the plan have moved the code. One group is one version, so that each can be rolled back.
 10. The list of 15 December called 32 switches safe to remove. Of those, 14 can go. 15 are in doubt: they are rules of the game (groups M and N), you may be using them, and tests use most of them. 3 should stay, as tests are built on them (Docks matter, Carrying order, Piazza size counts). "Wealth shown on houses" was on the side to keep for testing. It can go: the look stays, and only one line of a test names the switch.

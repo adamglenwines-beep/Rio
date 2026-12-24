@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.355 · No pot plants on piazzas
+Part G, step 2 (G2), your note on v1.339: pot plants on the piazza are clutter.
+
+- **Gone:** the pots round the piazza's edge, on its steps and round its well. In your late save that is 25 pots.
+- **Left alone:** pots against house walls, on sills and balconies, and at shop fronts. They still take the colour of the town's clay.
+- The three rules are out of `scripts/dressing.gd` and `data/dressing.json`, not switched off. Only the clay colour is left there.
+- **The button "Pots by rule" is gone from Test tools**, as it had nothing left to do.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g2-no-pots.jpg`.
+
 ## v1.354 · The scripted game plays your way
 Part C, step 1 (C1). The scripted game now plays the way you play, and it found two faults, both mended.
 
