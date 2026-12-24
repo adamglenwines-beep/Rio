@@ -190,14 +190,13 @@ func _draw_out() -> void:
 	var Q = f.quays()
 	await _look(Vector2(105, -30))
 	await _build("quay")
-	await _click(Vector2(119, -36))
-	check(Q.pts.is_empty(), "a quay cannot begin far out at sea")
+	await _click(Vector2(127, -36))                               # G7: far out at sea: the nearest place where a quay's edge may stand
+	check(Q.pts.size() == 1 and (Q.pts[0] as Vector2).distance_to(Vector2(127, -36)) > 3.0 and _may_stand(Q.pts[0]), "a click far out at sea counts as the nearest place that will do")
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
+	check(Q.pts.is_empty(), "Backspace takes the first click back too")
 	await _click(OUT[0])
 	if Q.curved:
 		await m.play("play_test")._in_press("Quay_straight")
-	await _click(Vector2(119, -36))
-	check(str(Q.plan.get("why", "")) != "", "an edge far out over the water is refused")
-	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	for q in OUT.slice(1):
 		await _click(q)
 	await m.play("play_test")._in_click(_at(OUT[3]), MOUSE_BUTTON_RIGHT)
@@ -219,6 +218,12 @@ func _draw_out() -> void:
 	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
 	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+
+
+## G7: may the edge of a quay stand here: not too high on the land, not too far out, not too deep?
+func _may_stand(p: Vector2) -> bool:
+	var h := PlotField.height_raw(p.x, p.y)
+	return h <= float(Quay.cfg.edge_land) + 0.02 and h >= -float(Quay.cfg.max_depth) and (h >= 0.0 or not is_inf(Quay._to_land(p, func(q: Vector2) -> float: return PlotField.height_raw(q.x, q.y)).x))
 
 
 ## People walk from a spot on a lane to one on a quay: by a short way, up and down its steps, never dropping or jumping.
@@ -265,7 +270,8 @@ func _no_way_on() -> void:
 	check(Q.joined(s), "a lane drawn to its edge leads on to it")
 	await _on_foot(Vector2(84, 10.6), Vector2(104, 14))
 	await _click(Vector2(104, 14))
-	check(str(f.note) == str(Quay.cfg.words.taken), "a new quay does not begin on one that stands")
+	check(Q.pts.size() == 1, "a new quay may begin on one that stands (G7)")
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	await _look(Vector2(103, 0))
 	for q in [Vector2(102.4, 3.1), Vector2(102, -10)]:             # on along the shore, from close by its end
 		await _click(q)

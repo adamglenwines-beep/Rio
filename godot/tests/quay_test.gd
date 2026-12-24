@@ -35,9 +35,9 @@ func _init() -> void:
 	var cut := Quay.plan([Vector2(0, -2), Vector2(20, -2)], 1.2, shore(0.33, func(p: Vector2) -> String: return "piazza" if p.y > 8.0 else ""))
 	ok(float(cut.area) > float(hill.area) + 40.0, "but it cuts into the slope to reach a piazza (%.0f m2)" % float(cut.area))
 	ok(Quay.plan([Vector2(0, -2), Vector2(20, -2)], 1.2, shore(3.0)).why == str(W.steep), "a cliff is refused")
-	ok(Quay.plan([Vector2(0, -45), Vector2(20, -45)], 1.2, shore(0.1)).why == str(W.deep) % 6, "deep water is refused")
-	ok(Quay.plan([Vector2(0, -20), Vector2(20, -20)], 1.2, shore(0.1)).why == str(W.out) % 10, "a quay out at sea is refused")
-	ok(Quay.plan([Vector2(0, 12), Vector2(20, 12)], 1.2, shore(0.1)).why == str(W.inland), "a quay inland is refused")
+	ok(Quay.plan([Vector2(0, -55), Vector2(20, -55)], 1.2, shore(0.1)).why == str(W.deep) % 8, "deep water is refused")
+	ok(Quay.plan([Vector2(0, -20), Vector2(20, -20)], 1.2, shore(0.1)).why == str(W.out) % 16, "a quay out at sea is refused")
+	ok(Quay.plan([Vector2(0, 19), Vector2(20, 19)], 1.2, shore(0.1)).why == str(W.inland) % 1.65, "a quay far inland is refused")
 	ok(Quay.plan([Vector2(0, -2), Vector2(4, -2)], 1.2, shore(0.1)).why.contains("too short"), "a very short one is refused")
 	ok(Quay.plan([Vector2(0, -2), Vector2(100, -2)], 1.2, shore(0.1)).why.contains("too long"), "a very long one is refused")
 	ok(Quay.plan([Vector2(0, -2), Vector2(12, -2), Vector2(2, -4)], 1.2, shore(0.1)).why == str(W.sharp), "a sharp corner is refused")
@@ -73,6 +73,8 @@ func _init() -> void:
 	_out(W)
 	_side_by_side()
 	_steps_down()
+	_fewer_limits(W)
+	_any_shore()
 	var c := Quay.cost(256.0)
 	ok(int(c.stone) == 26 and int(c.coin) == 77, "price of 256 m2: %s" % str(c))
 	ok(int(Quay.back(c, 0.5).stone) == 13, "half comes back")
@@ -192,14 +194,14 @@ func _curves(W: Dictionary) -> void:
 
 ## D3: a little out over the water, filled and paved back to the shore.
 func _out(W: Dictionary) -> void:
-	for far: float in [6.0, 9.5]:
+	for far: float in [6.0, 9.5, 15.5]:
 		var P := Quay.plan([Vector2(0, -far), Vector2(24, -far)], 1.2, shore(0.05))
 		ok(P.why == "", "%.1f m out from the land is fine: %s" % [far, str(P.why)])
 		ok(absf(float(P.area) - 24.0 * maxf(12.0, far + 4.0)) < 9.0, "it is paved back on to the shore (%.0f m2)" % float(P.area))
-	ok(Quay.plan([Vector2(0, -11.5), Vector2(24, -11.5)], 1.2, shore(0.05)).why == str(W.out) % 10, "11.5 m is too far")
-	ok(Quay.plan([Vector2(0, -2), Vector2(24, -11.5)], 1.2, shore(0.05)).why == str(W.out) % 10, "even at one end")
+	ok(Quay.plan([Vector2(0, -17.5), Vector2(24, -17.5)], 1.2, shore(0.05)).why == str(W.out) % 16, "17.5 m is too far")
+	ok(Quay.plan([Vector2(0, -2), Vector2(24, -17.5)], 1.2, shore(0.05)).why == str(W.out) % 16, "even at one end")
 	var drop := {"ground": func(p: Vector2) -> float: return p.y * (0.05 if p.y > -5.0 else 1.0), "stop": func(_p: Vector2) -> String: return ""}
-	ok(Quay.plan([Vector2(0, -4), Vector2(24, -4)], 1.2, drop).why == "" and Quay.plan([Vector2(0, -7), Vector2(24, -7)], 1.2, drop).why == str(W.deep) % 6, "deep water stops it sooner")
+	ok(Quay.plan([Vector2(0, -4), Vector2(24, -4)], 1.2, drop).why == "" and Quay.plan([Vector2(0, -14), Vector2(24, -14)], 1.2, drop).why == str(W.deep) % 8, "deep water stops it sooner")
 	# out from the shore, along, and back: straight and curved
 	for c: bool in [false, true]:
 		var clicks := [Vector2(0, 0.4), Vector2(0, -8), Vector2(18, -8), Vector2(18, 0.4)] if not c else [Vector2(0, 0.4), Vector2(5, -6), Vector2(13, -6), Vector2(18, 0.4)]
@@ -306,3 +308,93 @@ func _steps_down() -> void:
 
 func size_of(p: PackedVector2Array) -> float:
 	return Quay.size(p)
+
+
+## G7 (Adam, 25 Dec 2026): further from the water on the land side, further out, against steeper banks, and drawn on from a quay that stands.
+func _fewer_limits(W: Dictionary) -> void:
+	var set_back := Quay.plan([Vector2(0, 11), Vector2(24, 11)], 1.2, shore(0.1))
+	ok(set_back.why == "" and absf(float(set_back.area) - 24.0 * 5.4) < 12.0, "an edge 11 m from the water, on ground 1.1 m over it (%.0f m2) %s" % [float(set_back.area), str(set_back.why)])
+	ok((set_back.poly as Array).all(func(q): return q.y > 10.9), "its paving lies behind that edge, none in front of it")
+	var high := Quay.plan([Vector2(0, 16), Vector2(24, 16)], 1.2, shore(0.1))
+	ok(high.why == "" and float(high.area) > 24.0 * 2.9, "on ground a little higher than its paving it is dug in (%.0f m2) %s" % [float(high.area), str(high.why)])
+	# drawn from far up on the land down to the shore, along, and up again: what is too high is left off at both ends
+	for up: float in [0.1, 0.3]:
+		var P := Quay.plan([Vector2(0, 9), Vector2(0, -6), Vector2(20, -6), Vector2(20, 9)].map(func(q): return Vector2(q.x, q.y if q.y < 0.0 else q.y * 0.3 / up)), 1.2, shore(up))
+		ok(P.why == "", "from up on the land, slope %.1f: %s" % [up, str(P.why)])
+		var top := 1.65 / up
+		ok(absf(P.pts[0].y - top) < 0.3 and absf(P.pts[-1].y - top) < 0.3, "its sides end where the ground stands 1.65 m over the water (%.1f and %.1f m up, wanted %.1f)" % [P.pts[0].y, P.pts[-1].y, top])
+		ok(Geometry2D.is_point_in_polygon(Vector2(10, -5), PackedVector2Array(P.poly)) and Geometry2D.is_point_in_polygon(Vector2(10, 2), PackedVector2Array(P.poly)), "and it is paved between them")
+	# a click that will not do is taken as the nearest place that will
+	var g: Callable = shore(0.1).ground
+	for e in [[Vector2(10, 5), Vector2(10, 5), "a place that will do stays"], [Vector2(10, -15), Vector2(10, -15), "out over the water too"], [Vector2(10, 40), Vector2(10, 16.3), "from too far up the land down to the shore"],
+			[Vector2(10, -30), Vector2(10, -15.5), "from too far out in towards the land"], [Vector2(10, 90), Vector2(10, 90), "none within reach: as clicked"]]:
+		var q := Quay.to_shore(e[0], g)
+		ok(q.distance_to(e[1]) < 0.6, "%s: %s" % [e[2], str(q)])
+	var steep_sea := func(p: Vector2) -> float: return p.y * (0.1 if p.y > 0.0 else 0.8)
+	ok(Quay.to_shore(Vector2(10, -14), steep_sea).distance_to(Vector2(10, -9.9)) < 0.4, "from too deep in to where it is 8 m deep: %s" % str(Quay.to_shore(Vector2(10, -14), steep_sea)))
+	# a steep bank: the paving is dug into it, as deep as a wall may hold the ground back
+	var bank := Quay.plan([Vector2(0, 0), Vector2(20, 0)], 1.2, shore(1.0))
+	ok(bank.why == "" and float(bank.area) > 20.0 * 2.3 and float(bank.area) < 20.0 * 3.1, "a bank of 45 degrees takes a narrow quay (%.0f m2) %s" % [float(bank.area), str(bank.why)])
+	var foot := {"ground": func(p: Vector2) -> float: return 12.0 if p.y > 2.0 else (p.y - 2.0) * 0.4, "stop": func(_p: Vector2) -> String: return ""}
+	var under := Quay.plan([Vector2(0, -4), Vector2(20, -4)], 1.2, foot)
+	ok(under.why == "" and absf(float(under.area) - 20.0 * 6.0) < 12.0, "at the foot of a cliff it goes back to the rock (%.0f m2) %s" % [float(under.area), str(under.why)])
+	ok(Quay.plan([Vector2(0, 1), Vector2(20, 1)], 1.2, foot).why == str(W.steep), "with no room before the cliff it is refused")
+	# from the middle of a quay that stands, out at its side
+	var old := PackedVector2Array([Vector2(-30, -2), Vector2(0, -2), Vector2(0, 10), Vector2(-30, 10)])
+	var by := shore(0.1, func(p: Vector2) -> String: return "quay" if Geometry2D.is_point_in_polygon(p, old) else "")
+	var on := Quay.plan([Vector2(-9, 0), Vector2(18, -1)], 1.2, by)
+	ok(on.why == "" and absf((on.pts[0] as Vector2).x) < 0.3, "drawn on from the middle of a quay it begins at that quay's side (%s) %s" % [str(on.pts[0]), str(on.why)])
+	ok(Geometry2D.intersect_polygons(PackedVector2Array(on.poly), Geometry2D.offset_polygon(old, -0.15)[0]).is_empty(), "and does not lie over it")
+
+
+## G7: a few hundred edges drawn at random on crooked shores: whatever is not refused is one whole piece of paving with the edge along it,
+## nothing in front of the edge, and nothing over what stands there.
+func _any_shore() -> void:
+	var rng := RandomNumberGenerator.new()
+	var built := 0
+	var bad := {}
+	var slow := 0.0
+	for n in 400:
+		rng.seed = hash([n, "any shore"])
+		var slope := rng.randf_range(0.04, 0.9)
+		var deep := rng.randf_range(0.05, 0.5)
+		var wave := rng.randf_range(0.0, 4.0)
+		var turn := rng.randf_range(0.08, 0.3)
+		var hx := rng.randf_range(4.0, 30.0)
+		var hy := rng.randf_range(5.0, 14.0)
+		var ground := func(p: Vector2) -> float:
+			var y := p.y + sin(p.x * turn) * wave
+			return y * (slope if y > 0.0 else deep)
+		var stands := Rect2(hx, hy, 7, 7)
+		var stop := func(p: Vector2) -> String: return "house" if stands.has_point(p) else ""
+		var clicks := [Vector2(rng.randf_range(0.0, 6.0), rng.randf_range(-14.0, 12.0))]
+		var bent := []
+		for k in rng.randi_range(1, 4):
+			clicks.append((clicks[-1] as Vector2) + Vector2(rng.randf_range(3.0, 16.0), 0).rotated(rng.randf_range(-1.3, 1.3)))
+			bent.append(rng.randf() < 0.6)
+		var E := Quay.line(clicks, bent)
+		var t := Time.get_ticks_usec()
+		var P := Quay.plan(E.pts, 1.2, {"ground": ground, "stop": stop}, E.turns)
+		slow = maxf(slow, (Time.get_ticks_usec() - t) / 1000.0)
+		if P.why != "":
+			continue
+		built += 1
+		var poly := PackedVector2Array(P.poly)
+		var why := ""
+		if Geometry2D.triangulate_polygon(poly).is_empty():
+			why = "it cannot be paved"
+		elif not (P.pts as Array).all(func(q): return Quay.on_edge(q, Array(poly) + [poly[0]], 0.4)):
+			why = "part of its edge has no paving behind it"
+		elif Geometry2D.intersect_polygons(poly, PackedVector2Array([stands.position, stands.position + Vector2(7, 0), stands.end, stands.position + Vector2(0, 7)])).any(func(q): return size_of(q) > 0.4):
+			why = "it lies over the house"
+		else:
+			for q in poly:
+				if absf(q.x) > 200.0 or absf(q.y) > 200.0:
+					why = "it runs off into the distance"
+				if float(ground.call(q)) > 1.2 + 1.75 + 0.6:
+					why = "it is dug in too deep (%.1f m)" % float(ground.call(q))
+		if why != "":
+			bad[why] = bad.get(why, []) + [n]
+	ok(bad.is_empty(), "of %d quays on crooked shores: %s" % [built, str(bad)])
+	ok(built > 120, "a good share of them may be built (%d of 400)" % built)
+	print("Quay tests: %d of 400 random edges may be built; the longest plan took %.0f ms" % [built, slow])
