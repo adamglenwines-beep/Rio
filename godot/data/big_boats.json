@@ -842,13 +842,13 @@
 		"middle": 0.85,
 		"arms": 0.68,
 		"lace": 0.3,
-		"bubbles": 0.6,
+		"bubbles": 0.55,
 		"most": 0.9,
 		"tile": [
 			6.0,
 			3.0
 		],
-		"milk": 0.35,
+		"milk": 0.2,
 		"gone": [
 			230.0,
 			330.0

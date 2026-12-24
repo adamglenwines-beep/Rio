@@ -208,10 +208,10 @@ void fragment() {
 	float inside = (1.0 - smoothstep(0.7, 1.0, (side + ragged * 0.4) / half_w)) * back;
 	amt = max(amt, max(middle * mid * pow(left, 1.5), arms * arm * pow(left, 1.1)));
 	amt = max(amt, lace * inside * left);
-	soft = max(soft, (0.6 * mid + 0.55 * inside + 0.3 * arm) * pow(left, 1.3));
+	soft = max(soft, (0.6 * mid + 0.55 * inside + 0.3 * arm) * pow(left, 1.6));
 	float hem = 1.0 - smoothstep(0.88, 1.0, abs(UV.x));
 	amt = clamp(amt * mix(0.72, 1.2, n1.g) * force * hem * show, 0.0, most);
-	soft *= force * hem * show * mix(0.6, 1.1, n1.b);
+	soft *= force * hem * show * mix(0.35, 1.25, smoothstep(0.3, 0.7, n1.b * 0.6 + n2.r * 0.4));
 	// foam that wears from thick white through lace to nothing, as all the sea's foam does
 	vec2 f = texture(foam_age_tex, vec2(along, across) / tile + (n1.gb - 0.5) * 0.12).rg;
 	float farf = smoothstep(0.14, 0.8, px);
