@@ -1424,22 +1424,14 @@ func run() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
-		if arg == "--splitannex":                            # R10: as before v1.182: an annex is drawn as its own box, outside the highlight
-			PlotField.joined_boxes = false
 		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
 			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
 			PlotField.face_on = false
-		if arg == "--backpaving":                            # A4: as v1.179 to v1.187: a back wall with a lane behind it is paved
-			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and game.field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			of("rows_and_paving")._backlane_test(arg == "--backlaneonly")
 		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
 			PlotRows.off = true
-		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
-			Plots.apron_reach = false
-		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
-			PlotField.block_paving = true
 		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
 			PlotField.paving_on = false
 		if arg == "--aprontest" and game.field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
@@ -1867,9 +1859,6 @@ func run() -> void:
 				said.append("%s %.3f" % [pn, float(Time.get_ticks_usec() - p0) / 100000.0])
 			print("Script time by part (ms a call): " + ", ".join(said))
 			game.get_tree().quit()
-		if arg == "--nostalllegs" and game.field:                # K5: stalls as before v1.99, for comparison pictures
-			Households.cfg.services.stall_legs.on = false
-			game.field.services_changed()
 		if arg.begins_with("--growpiazza=") and game.field:      # L2, for pictures: the first well's piazza at this radius, whatever stands there
 			for gs in game.field.services:
 				if Towns.is_well(str(gs.kind)):

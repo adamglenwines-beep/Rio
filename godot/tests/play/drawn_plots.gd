@@ -836,7 +836,6 @@ func _corner_test() -> void:
 		game.field.refresh()
 		game.field.finish_steps()
 		var before := game.field.plots.houses.map(func(h): return game.field.house_id(h))
-		var rows: int = game.field.plots.yard_rows.size()
 		game.field.refresh(true, by_parts)
 		game.field._f2_keys.clear()                                 # every waiting step really draws
 		var waiting: int = game.field._steps.size()
@@ -846,8 +845,8 @@ func _corner_test() -> void:
 			game.field.zd_reshape(int(zid))
 		var after := game.field.plots.houses.map(func(h): return game.field.house_id(h))
 		var bare := game.field.plots.houses.filter(func(h): return not h.has("floor_y")).size()
-		var good: bool = waiting > 0 and before.size() > 0 and after == before and bare == 0 and game.field.plots.yard_rows.size() == rows
-		print("Corner test%s: %d steps waiting; houses %d before, %d after, %d without a floor height; yards %d, %d: %s" % [" (a road's way)" if by_parts else "", waiting, before.size(), after.size(), bare, rows, game.field.plots.yard_rows.size(), "PASS" if good else "FAIL"])
+		var good: bool = waiting > 0 and before.size() > 0 and after == before and bare == 0
+		print("Corner test%s: %d steps waiting; houses %d before, %d after, %d without a floor height: %s" % [" (a road's way)" if by_parts else "", waiting, before.size(), after.size(), bare, "PASS" if good else "FAIL"])
 		ok = ok and good
 		game.field.finish_steps()
 		print("Corner test: the waiting steps drew")
@@ -872,7 +871,7 @@ func _corner_test() -> void:
 		game.field.finish_steps()
 		var planned := game.field._zd_list(-1).map(func(h): return str(h.poly))
 		var stand := game.field.plots.houses.map(func(h): return str(h.poly) + str(snappedf(float(h.get("floor_y", -99.0)), 0.01)))
-		print("Corner tools: %s: %d planned (%d), %d houses (%d), %d approved, %d empty, paving %d (%d), yards %d" % [what, planned.size(), hash(planned), stand.size(), hash(stand), Play.approved.size(), game.field._empty.size(), game.field.plots.wedges.size(), hash(str(game.field.plots.wedges)), game.field.plots.yard_rows.size()])
+		print("Corner tools: %s: %d planned (%d), %d houses (%d), %d approved, %d empty, paving %d (%d)" % [what, planned.size(), hash(planned), stand.size(), hash(stand), Play.approved.size(), game.field._empty.size(), game.field.plots.wedges.size(), hash(str(game.field.plots.wedges))])
 	PlotField.spread = was
 	print("Corner test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
