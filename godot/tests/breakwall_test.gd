@@ -54,6 +54,7 @@ func _init() -> void:
 	ok(on_way, "out and back, the boat never touches the wall")
 	_head()
 	_loops()
+	_land()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -122,3 +123,50 @@ func _loops() -> void:
 				if (q[i] - q[i - 1]).dot(way) < -0.001:
 					back += 1
 	ok(back == 0, "the edge of the paving never runs back on itself in a bend (%d times)" % back)
+
+
+## G5: the way on to it from the land.
+func _land() -> void:
+	var C: Dictionary = BreakwallWay.cfg()
+	var top := float(Breakwall.cfg.above_water)
+	var none := func(_p: Vector2) -> Array: return []
+	var far := func(_p: Vector2) -> float: return 50.0
+	var free := func(_p: Vector2) -> bool: return false
+	var wall := PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(24, 12)])          # out to sea along x
+	var shores := {                                             # the land behind it, by how it lies
+		"low": func(p: Vector2) -> float: return clampf(-p.x * 0.1 - 0.2, -4.0, 1.0),
+		"high": func(p: Vector2) -> float: return clampf(-p.x * 0.45 + 0.6, -4.0, 3.0),
+		"sideways": func(p: Vector2) -> float: return clampf(-p.x * 0.2 + p.y * 0.08, -4.0, 2.5)}
+	for name: String in shores:
+		for side: float in [1.0, -1.0]:
+			var g: Callable = shores[name]
+			var w := BreakwallWay.find(wall, side, 2.0, 0.75, top, g, none, far, free)
+			ok(not w.is_empty(), "%s land: there is a way on to it" % name)
+			if w.is_empty():
+				continue
+			var ys: PackedFloat32Array = w.ys
+			var steep := 0.0
+			var under := 0.0
+			for i in ys.size():
+				var p := BreakwallWay.at(w.line, i * float(w.step))
+				under = maxf(under, float(g.call(p)) - ys[i])
+				if i > 0:
+					steep = maxf(steep, absf(ys[i] - ys[i - 1]) / float(w.step))
+			ok(steep <= float(Carrying.cfg.get("cart_grade", 0.2)) + 0.001, "%s land: a cart can take the slope (%.2f)" % [name, steep])
+			ok(under < 0.13, "%s land: the ground does not come through the paving (%.2f m)" % [name, under])
+			ok(absf(ys[0] - float(g.call(w.line[0]))) < 0.4 and ys[0] >= float(C.dry) - 0.01, "%s land: it begins on dry ground, level with it (%.2f)" % [name, ys[0]])
+			ok(is_equal_approx(ys[ys.size() - 1], top) and is_equal_approx(BreakwallWay.height_at(w, 30.0), top), "%s land: the rest of it is level" % name)
+	var lane := func(p: Vector2) -> Array: return ["lane", 2.4] if p.x < -6.0 and p.x > -10.0 else []
+	var high := func(p: Vector2) -> float: return 2.4 if p.x < -6.0 else clampf(-p.x * 0.4, -4.0, 2.4)
+	var near := func(p: Vector2) -> float: return maxf(0.0, p.x + 6.0)
+	var w2 := BreakwallWay.find(wall, 1.0, 2.0, 0.75, top, high, lane, near, free)
+	ok(str(w2.get("kind")) == "lane" and absf((w2.line as PackedVector2Array)[0].x + 6.0) < 0.6 and is_equal_approx(w2.ys[0], 2.4), "a lane close by: it comes down from the lane's edge, at the lane's height (%s)" % str(w2.get("line")))
+	var shut := func(p: Vector2) -> bool: return p.x < -2.0 and absf(p.y) < 30.0
+	var w3 := BreakwallWay.find(wall, 1.0, 2.0, 0.75, top, high, lane, near, shut)
+	ok(w3.is_empty() or (w3.line as PackedVector2Array)[0].x > -2.6, "not through a house that stands between")
+	var quay := BreakwallWay.find(wall, 1.0, 2.0, 0.75, top, high, none, far, free, ["quay", 1.25])
+	ok(str(quay.kind) == "quay" and is_equal_approx(quay.ys[0], 1.25) and quay.line[0] == wall[0], "from a quay it starts at the quay's height, at the wall's own first point")
+	var cliff := func(p: Vector2) -> float: return 9.0 if p.x < 0.5 else -3.0
+	ok(BreakwallWay.find(wall, 1.0, 2.0, 0.75, top, cliff, none, far, free).is_empty(), "below a cliff there is none")
+	ok(BreakwallWay.find(PackedVector2Array([Vector2(0, 0), Vector2(4, 0)]), 1.0, 2.0, 0.75, top, high, lane, near, free, ["lane", 2.9]).is_empty(), "a wall too short for the slope has none")
+	ok(BreakwallWay._rise(1.0, PackedFloat32Array([1.0, 1.0, 2.2, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]), top, 0.5, 20.0).is_empty(), "nor where a step of rock stands in it")
