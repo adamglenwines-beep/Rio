@@ -1708,6 +1708,7 @@ func _island_ground(mat: Material) -> void:
 		hf[k] = PlotField.terraced(p.x, p.y)
 	terrace_grid = [parts, n, half]
 	var rock := Cliffs.rock_map(str(Island.isles[0].name), n)    # D1
+	DrawnGround.know(0, hf, rock)                                # D4: what stands on the ground asks there how high it is drawn
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
 	terrace_mat = wall_mat
 	_rock_look()
@@ -1792,6 +1793,7 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()                          # D1: 1 less blue = how much of this spot is under the cliffs' rock, 1 less alpha = how far the ground gives way to it (Cliffs.rock_map)
+	var round_it := PackedByteArray()                       # D4: how far it gives way a metre to the left, right, up and down, so that the shader can work out which way the ground faces there
 	var idx := PackedInt32Array()
 	var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
 	var land := false
@@ -1806,6 +1808,9 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 			norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
 			if not rock.is_empty():
 				cols.append(Color(1.0, 1.0, 1.0 - rock[k] / 255.0, 1.0 - rock[n * n + k] / 255.0))
+				var g := n * n + k
+				for by in [rock[g - 1] if ix > 0 else 0, rock[g + 1] if ix < n - 1 else 0, rock[g - n] if iz > 0 else 0, rock[g + n] if iz < n - 1 else 0]:
+					round_it.append(by)
 			if hf[k] > -depth + 0.02:
 				land = true
 	if not land:
@@ -1837,7 +1842,11 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 		if not cols.is_empty():
 			arr[Mesh.ARRAY_COLOR] = cols
 		arr[Mesh.ARRAY_INDEX] = idx
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var with := 0
+		if round_it.count(0) < round_it.size():
+			arr[Mesh.ARRAY_CUSTOM0] = round_it
+			with = Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, with)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
 	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
 		if out[surf[0]].size() == 0:
@@ -1911,6 +1920,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	near.name = "IslandGround_" + str(s.name)
 	add_child(near)
 	var rock := Cliffs.rock_map(str(s.name), n)                  # D1
+	DrawnGround.know(i, hf, rock)                                # D4
 	var tile := int(Island.cfg.ground.tile)
 	var tz := 0
 	while tz < n - 1:
@@ -2778,6 +2788,9 @@ func _stone_switched(what: String) -> void:
 		_rock_look()
 		if not _crag_args.is_empty():
 			_crags_rehide(_crag_args[0], _crag_args[1])
+			(_crag_args[1] as GroundCover).replant()             # D4: without the rock the ground stands, and the plants on it
+			if field.trees != null:
+				field.trees.rehide()
 	if what == "weave":
 		_shore_switch()
 	if what == "level1" and field:                             # H1 to H3
@@ -3096,8 +3109,6 @@ func _crag_slope(p: Vector2) -> Vector3:
 ## Hide crags that stand where the town is built (after every re-plan).
 func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
-	if field != null and not cliffs.is_empty():                # D1
-		Cliffs.keep_clear(field.services)
 	for cl in cliffs:                                          # C2
 		cl.follow(field_mat)
 	if crag_holder != null:
