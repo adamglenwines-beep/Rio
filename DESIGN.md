@@ -537,6 +537,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   quay, a breakwall) goes away when another tool is picked.
 - **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
   quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
+- **On foot from the boat (P1).** Piers and docks are part of the walking map: along the planks, over branches and bends, round a dockhouse, and from the foot over the beach to the nearest
+  lane, piazza or quay. A crew steps out beside its own boat and gets back in there: on the deck, the quay, the ramp or the beach it lies at; from a buoy it comes ashore on the
+  beach near it. Nobody goes through water deeper than 0.4 m, over a deck's side or through a dockhouse, on any trip: they go round. Where there is no dry way at all the trip
+  goes on as it was, and is written down. Breakwalls and boatyards never hold a boat. Rules `godot/scripts/foot_ways.gd`, numbers `godot/data/foot_ways.json`.
 - **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that

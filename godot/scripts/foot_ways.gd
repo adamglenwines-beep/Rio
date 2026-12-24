@@ -29,6 +29,24 @@ func _init(field: PlotField) -> void:
 	ready()
 
 
+## A new game: nothing of the old town's harbour is kept (new_game.gd). The object stays: Households and Movers ask it.
+func forget() -> void:
+	no_way = {}
+	_decks = []
+	_sides = []
+	_lines = []
+	_boxes = []
+	_boxes_for = 0
+	_rounds = {}
+	_joints = PackedVector2Array()
+	_seen = 0
+	_kept = {}
+	_for = 0
+	_lanes = []
+	_gaps = []
+	_shore = {}
+
+
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/foot_ways.json"))
