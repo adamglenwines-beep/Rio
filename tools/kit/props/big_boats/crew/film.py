@@ -7,15 +7,7 @@ class Cam:
         s.W,s.H=W,H;e=np.array(eye,float);f=np.array(at,float)-e;f/=np.linalg.norm(f);r=np.cross(f,[0,0,1.]);r/=np.linalg.norm(r);s.M=np.stack([r,np.cross(f,r),f]);s.e=e;s.k=.5*H/np.tan(np.radians(fov/2))
     def __call__(s,V):
         p=(np.asarray(V)-s.e)@s.M.T;z=np.maximum(p[:,2],1e-3);o=np.stack([p[:,0]/z*s.k+s.W/2,p[:,1]/z*s.k+s.H/2,p[:,2]],1);return np.ascontiguousarray(o,np.float32)
-CAMS=dict(sea=((3.5,9.5,4.2),(2.4,.4,.5),36,560,420),nw=((-4.5,-2.5,3.2),(1.6,.4,.6),44,520,420),fs=((3.6,3.4,2.4),(.35,.5,.6),32,400,420),fa=((4.2,3.4,2.2),(.15,.5,.72),23,380,420),fb=((-3.6,-2.6,2.0),(.1,.45,.72),25,380,420),fc=((.3,-5,1.9),(.15,.5,.72),21,380,420),thr=((3.4,3.4,2.1),(.75,.4,.6),44),thb=((-3.2,-2.2,2.),(.5,.4,.6),44),side=((2.2,3.6,2.0),(.1,.35,.55),42),back=((-3.6,-.9,1.9),(.2,.5,.5),42),front=((3.6,.1,1.7),(.1,.45,.5),42),wide=((6.5,9.5,5.5),(2.3,.5,.4),42),top=((.2,.6,6.),(.2,.5,0),34),near=((1.6,2.4,1.5),(.1,.45,.75),36))
-def boat():
-    g=pickle.load(open(S+'g/data/gozzo_low.pkl','rb'));V=[];T=[];C=[];o=0;col=dict(hull=(150,160,165),strake=(90,110,190),inside=(150,170,175),seats=(95,130,165),crate=(140,110,60),floor=(85,115,145),oar=(80,110,140),fish=(200,200,190),net=(60,80,120))
-    for k,p in g.items():
-        if k in('oar','net','fish'): continue
-        v=np.array(p['V'],float);t=np.array(p['T'])
-        if k=='crate': v=v*[-1,1,1];t=t[:,::-1]
-        V.append(v);T.append(t+o);o+=len(v);C.append(np.tile(col.get(k,(90,120,150)),(len(t),1)))
-    return np.concatenate(V),np.concatenate(T),np.concatenate(C).astype(float)
+CAMS=dict(tf=((2.2,-3.2,1.6),(-.35,-.95,.7),32,360,360),ts=((-.4,-4.2,1.5),(-.35,-.95,.7),32,360,360),tb=((2.6,.5,1.9),(-.35,-.95,.7),32,360,360),tt=((-.4,-.6,4.4),(-.35,-.95,.6),32,360,360),l=((3.0,-.35,1.5),(0,.22,1.0),36,300,420),r=((-3.0,-.35,1.5),(0,.22,1.0),36,300,420),f=((1.9,-2.2,1.7),(0,.25,1.0),36,300,420),b=((-1.8,2.7,2.2),(0,.2,.98),38,300,420),hand=((1.2,-1.0,1.7),(0,.1,1.4),40,420,420))
 class Scene:
     """things with fixed triangles; each frame gives their points"""
     def __init__(s,cam,bg=(150,120,70)): s.c=Cam(*CAMS[cam]) if isinstance(cam,str) else cam;s.bg=bg

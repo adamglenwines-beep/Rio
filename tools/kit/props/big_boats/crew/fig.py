@@ -44,7 +44,7 @@ class Fig(Poser):
         F=axr([1,0,0],R(heel-toe));piv=b0 if heel>=toe else hl;ank=np.array([p[0],p[1],floor+z])+M@(piv-b0+F@(an-piv))
         sg=1 if sd=='l' else -1;fw=M@np.array([sg*(.10+knee),-1,0.]);s.limb('thigh_'+sd,'calf_'+sd,'foot_'+sd,ank,fw+np.array([0,0,.35]),(0,-1,0))
         s.Q['foot_'+sd]=M@F;s.Q['ball_'+sd]=M@axr([1,0,0],R(-toe));return ank
-    def hand(s,sd,c,ax,open_=0.,r=.016,pole=None,mina=52.,roll=0.):
+    def hand(s,sd,c,ax,open_=0.,r=.016,pole=None,mina=52.,roll=0.,elbow=(.62,.55,-.75)):
         """close (open_=0) the hand round a cord or a bundle of net at c; ax = along it, to the thumb's side"""
         J=s.J;sg=1 if sd=='l' else -1;c=np.asarray(c,float);ax=unit(ax);cl='clavicle_'+sd;ua='upperarm_'+sd
         # the shoulder goes with a long reach
@@ -58,7 +58,7 @@ class Fig(Poser):
             g=np.degrees(np.arccos(np.clip(fo@ax,-1,1)));a2=ax
             if g<mina or g>180-mina:
                 k=unit(np.cross(fo,ax)+1e-6);want=mina if g<90 else 180-mina;a2=axr(k,R(want-g))@ax
-            dl=s.C.T@unit(c-s.pos()[ua]);up_=np.clip(-(dl@unit(np.array([sg*.62,.55,-.75])))-.35,0,1)/.65;pl=s.C@np.array([sg*(.62+1.8*up_),.55*(1-up_),-.75]) if pole is None else s.C@np.asarray(pole,float)
+            dl=s.C.T@unit(c-s.pos()[ua]);up_=np.clip(-(dl@unit(np.array([sg*.62,.55,-.75])))-.35,0,1)/.65;pl=s.C@np.array([sg*(elbow[0]+1.0*up_),elbow[1]*(1-up_),elbow[2]]) if pole is None else s.C@np.asarray(pole,float)
             s.grip(sd,c,a2,r,pl,roll=roll,it=5);fo=unit(s.Q['lowerarm_'+sd]@(J['hand_'+sd]-J['lowerarm_'+sd]))
         s.axis=a2;s.held=c-s.slip                            # what his hand really gets to
         if open_>0:
