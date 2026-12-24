@@ -12,6 +12,7 @@ uniform float dark = 0.9;
 uniform float start = 0.18;        // metres out from the wall's foot where the fading begins: the big stones stand on the ground before it
 uniform float far_wide = 1.9;
 uniform float far_m = 180.0;
+uniform float nearer = 0.25;       // metres it is drawn nearer to the camera than it lies: the ground is not as smooth as its rule, and hid most of it
 varying float v_fade;
 
 void vertex() {
@@ -28,12 +29,13 @@ void vertex() {
 	float right = free_right(COLOR.a) ? 1.0 : 0.0;
 	v_fade = 1.0 - max(left * smoothstep(0.1, -1.0, u), right * smoothstep(-0.1, 1.0, u));
 	vec4 v = VIEW_MATRIX * vec4(p, 1.0);
-	v.xyz *= 1.0 - 0.0015 - 0.02 / max(d, 1.0);     // a hair nearer the camera than what it lies on
+	v.xyz *= 1.0 - 0.0015 - min(nearer / max(d, 1.0), 0.2);     // nearer to the camera than what it lies on
 	VERTEX = v.xyz;
 	POSITION = PROJECTION_MATRIX * v;
 }
 
 void fragment() {
 	float a = 1.0 - clamp(UV.y, 0.0, 1.0);
+	a *= smoothstep(-0.02, 0.17, UV.y);        // it comes up softly over the big stones at the foot, with no edge of its own
 	ALBEDO = mix(vec3(1.0), colour, dark * a * mix(a, 1.0, 0.5) * v_fade);
 }

@@ -9,6 +9,7 @@ const SHAPES := 2                      # how many different stretches of wall an
 static var cfg := {}
 static var _walls: Array[ArrayMesh] = []
 static var _wall_mat: ShaderMaterial
+static var _steps_mat: ShaderMaterial
 static var _vines: Array[ArrayMesh] = []
 static var _shade: ArrayMesh
 static var _leaf_mat: ShaderMaterial
@@ -80,7 +81,7 @@ static func walls() -> Array[ArrayMesh]:
 		for i in SHAPES:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 611 + i
-			var m := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "k": PackedVector2Array(), "i": PackedInt32Array(), "far": PackedInt32Array(), "stones": 0}
+			var m := _empty()
 			# the dark between the stones: a plain sheet behind them, in four parts so that it follows a bend
 			for q in 4:
 				var x := -1.0 + q * 0.5
@@ -130,19 +131,87 @@ static func walls() -> Array[ArrayMesh]:
 			at = -1.0 + float(W.shift) * 1.5
 			for st in _row(rng, at, at + 2.0, T.length):
 				_slab(m, rng, st[0], st[1])
-			var a := []
-			a.resize(Mesh.ARRAY_MAX)
-			a[Mesh.ARRAY_VERTEX] = m.v
-			a[Mesh.ARRAY_NORMAL] = m.n
-			a[Mesh.ARRAY_COLOR] = m.c
-			a[Mesh.ARRAY_TEX_UV] = m.u
-			a[Mesh.ARRAY_TEX_UV2] = m.k
-			a[Mesh.ARRAY_INDEX] = m.i
-			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {float(W.far_detail): m.far})      # from where a stone's sides are no more than a pixel, only the fronts and the top row
-			mesh.resource_name = "TerraceWall%d" % i
-			_walls.append(mesh)
+			_walls.append(_wall_mesh(m, "TerraceWall%d" % i))
+		_walls.append(_end())                                  # the last one: where a wall stops
 	return _walls
+
+
+static func _empty() -> Dictionary:
+	return {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "k": PackedVector2Array(), "i": PackedInt32Array(), "far": PackedInt32Array(), "stones": 0}
+
+
+static func _wall_mesh(m: Dictionary, name: String) -> ArrayMesh:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = m.v
+	a[Mesh.ARRAY_NORMAL] = m.n
+	a[Mesh.ARRAY_COLOR] = m.c
+	a[Mesh.ARRAY_TEX_UV] = m.u
+	a[Mesh.ARRAY_TEX_UV2] = m.k
+	a[Mesh.ARRAY_INDEX] = m.i
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {float(cfg.wall.far_detail): m.far})      # from where a stone's sides are no more than a pixel, only the fronts and the top row
+	mesh.resource_name = name
+	return mesh
+
+
+## D2, second try: the squared end of a wall: big rough blocks one on the other, by turns one long one and two short ones, from the
+## front round to both sides, with a heavy stone on top. x from -1 to 1 is wall.end.length metres long.
+static func _end() -> ArrayMesh:
+	var E: Dictionary = cfg.wall.end
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 97
+	var m := _empty()
+	m.stones = 40
+	var half := float(E.length) * 0.5
+	var y := 0.0
+	var r := 0
+	while y > -float(cfg.wall.deepest):
+		var h := rng.randf_range(E.row[0], E.row[1])
+		var cuts := [-1.0, 1.0] if r % 3 == 0 else [-1.0, rng.randf_range(-0.35, 0.35), 1.0]
+		for i in cuts.size() - 1:
+			_block(m, rng, cuts[i] * half, cuts[i + 1] * half, y - h, y, rng.randf_range(E.proud[0], E.proud[1]), -float(E.deep), 0.0, half)
+		y -= h
+		r += 1
+	var top := rng.randf_range(E.top[0], E.top[1])
+	var out := float(cfg.top.out[1]) + float(cfg.wall.stand_out)
+	_block(m, rng, -half * 1.12, half * 1.12, -0.03, top, out, -float(E.deep), 0.5, half)
+	return _wall_mesh(m, "TerraceWallEnd")
+
+
+## One rough block, seen from the front, from above and from both sides. Metres; x is written as a share of `half`.
+static func _block(m: Dictionary, rng: RandomNumberGenerator, x0: float, x1: float, y0: float, y1: float, z1: float, z0: float, kind: float, half: float) -> void:
+	m.stones += 1
+	var number := fposmod(m.stones * 0.6180339, 1.0)
+	var g := float(cfg.wall.joint) * 0.5
+	var e := 0.03
+	var dark := float(cfg.wall.joint_dark)
+	var j := func(a: float) -> float: return rng.randf_range(-a, a)
+	var at := func(x: float, y: float, z: float) -> Vector3: return Vector3(x / half, y, z)
+	var a := []                                                # the front's four corners, set back at the joint; and standing out
+	var b := []
+	for c in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
+		var sx: float = 1.0 if c.x == x0 else -1.0
+		var sy: float = 1.0 if c.y == y0 else -1.0
+		a.append(at.call(c.x + sx * g, c.y + sy * g, z1 - e * 1.6))
+		b.append(at.call(c.x + sx * (g + e * rng.randf_range(0.6, 1.8)), c.y + sy * (g + e * rng.randf_range(0.5, 1.5)), z1 + j.call(0.02)))
+	var front := b.duplicate()
+	front.append((b[0] + b[1] + b[2] + b[3]) * 0.25 + Vector3(0, 0, 0.025))
+	var tilt := Vector3(j.call(0.12), j.call(0.1), 0.0)
+	_face(m, front, Vector3.BACK, [Vector3(-0.25, -0.2, 1) + tilt, Vector3(0.25, -0.2, 1) + tilt, Vector3(0.25, 0.25, 1) + tilt, Vector3(-0.25, 0.25, 1) + tilt, Vector3(0, 0, 1) + tilt], [0.84, 0.84, 0.95, 0.95, 1.0], kind, number, true)
+	_face(m, [a[3], a[2], b[2], b[3]], Vector3(0, 1, 0.7), [Vector3(0, 1, 0.6)], [dark, dark, 0.95, 0.95], kind, number)
+	_face(m, [a[1], b[1], b[2], a[2]], Vector3(1, 0, 0.7), [Vector3(1, 0, 0.6)], [0.7, 0.85, 0.85, 0.7], kind, number)
+	_face(m, [a[0], a[3], b[3], b[0]], Vector3(-1, 0, 0.7), [Vector3(-1, 0, 0.6)], [0.7, 0.7, 0.85, 0.85], kind, number)
+	for s in 2:                                                # the sides reach back into the bank
+		var c0: Vector3 = a[1] if s == 1 else a[0]
+		var c1: Vector3 = a[2] if s == 1 else a[3]
+		var w := Vector3(1, 0, 0) if s == 1 else Vector3(-1, 0, 0)
+		var q := [c0, Vector3(c0.x, c0.y, z0), Vector3(c1.x, c1.y, z0), c1]
+		q.append((q[0] + q[1] + q[2] + q[3]) * 0.25 + w * 0.04 / half)
+		_face(m, q, w, [w + Vector3(0, -0.2, 0.2), w + Vector3(0, -0.2, -0.2), w + Vector3(0, 0.25, -0.2), w + Vector3(0, 0.25, 0.2), w], [0.72, 0.72, 0.85, 0.85, 0.95], kind, number, true)
+	if kind > 0.25:                                            # the stone on top
+		_face(m, [a[3], a[2], Vector3(a[2].x, y1 - 0.03, z0), Vector3(a[3].x, y1 - 0.03, z0)], Vector3.UP, [Vector3(-0.1, 1, 0.1), Vector3(0.1, 1, 0.1), Vector3(0.1, 1, -0.1), Vector3(-0.1, 1, -0.1)], [0.95, 1.0, 0.85, 0.9], kind, number, true)
+		_face(m, [Vector3(a[2].x, -0.6, z0), Vector3(a[3].x, -0.6, z0), Vector3(a[3].x, y1 - 0.03, z0), Vector3(a[2].x, y1 - 0.03, z0)], Vector3.FORWARD, [Vector3(0, 0.3, -1)], [0.6, 0.6, 0.75, 0.75], kind, number)
 
 
 ## Where the stones of a row begin and end, from x0 to x1 metres. More short ones than long ones.
@@ -246,6 +315,8 @@ static func _slab(m: Dictionary, rng: RandomNumberGenerator, x0: float, x1: floa
 	_face(m, t, Vector3.UP, ns, [0.93, 0.93, 0.8, 0.8, 1.0], 0.5, number, true)
 	_face(m, [b[0], b[1], t[1], t[0]], Vector3.BACK, [Vector3(0, 0.25, 1)], [0.55, 0.55, 0.88, 0.88], 0.5, number, true)
 	_face(m, [b[1], b[2], t[2], t[1]], Vector3.RIGHT, [Vector3(1, 0.7, 0)], [0.4, 0.4, 0.8, 0.8], 0.5, number)
+	b[2].y = -0.6                                              # its back goes down into the soil, as the wall may stand over it a little
+	b[3].y = -0.6
 	_face(m, [b[2], b[3], t[3], t[2]], Vector3.FORWARD, [Vector3(0, 0.4, -1)], [0.6, 0.6, 0.75, 0.75], 0.5, number)
 	_face(m, [b[3], b[0], t[0], t[3]], Vector3.LEFT, [Vector3(-1, 0.7, 0)], [0.4, 0.4, 0.8, 0.8], 0.5, number)
 
@@ -264,9 +335,24 @@ static func wall_material() -> ShaderMaterial:
 		for k in ["upright", "stand_out", "detail", "bump", "stone_vary", "warm_vary", "odd_share", "odd_dark", "foot_dark", "foot_up", "bounce", "calm_from", "calm_to", "far_joint", "far_foot_up", "joint_dark", "shift", "patch_vary", "patch_m"]:
 			_wall_mat.set_shader_parameter(k, float(W[k]))
 		_wall_mat.set_shader_parameter("top_light", float(T.light))
+		_wall_mat.set_shader_parameter("ragged", float(T.ragged))
 		_wall_mat.set_shader_parameter("dusk", Vector3(W.dusk[0], W.dusk[1], W.dusk[2]))
+		for k in ["patch_hue", "growth", "foot_hue"]:
+			_wall_mat.set_shader_parameter(k, Vector3(W[k][0], W[k][1], W[k][2]))
 		_wall_mat.set_shader_parameter("far_top", float(T.far_light))
 	return _wall_mat
+
+
+## D2, second try: the flights of steps up the walls: the stone blocks of the lanes, but in the same light as the wall they lean on.
+static func steps_material() -> ShaderMaterial:
+	ready()
+	if _steps_mat == null:
+		var W: Dictionary = cfg.wall
+		_steps_mat = StoneWall.material().duplicate()
+		_steps_mat.shader = load("res://shaders/terrace_steps.gdshader")
+		_steps_mat.set_shader_parameter("bounce", float(W.bounce))
+		_steps_mat.set_shader_parameter("dusk", Vector3(W.dusk[0], W.dusk[1], W.dusk[2]))
+	return _steps_mat
 
 
 ## The ground's own flat face (a picture of a stone wall): seen beside houses, where the stretches are hidden, and beyond their range.
@@ -309,7 +395,7 @@ static func shade_material() -> ShaderMaterial:
 		_shade_mat.shader = load("res://shaders/foot_shade.gdshader")
 		var S: Dictionary = cfg.shade
 		_shade_mat.set_shader_parameter("colour", Vector3(S.colour[0], S.colour[1], S.colour[2]))
-		for k in ["dark", "start", "far_wide", "far_m"]:
+		for k in ["dark", "start", "far_wide", "far_m", "nearer"]:
 			_shade_mat.set_shader_parameter(k, float(S[k]))
 		for k in ["upright", "stand_out"]:
 			_shade_mat.set_shader_parameter(k, float(cfg.wall[k]))

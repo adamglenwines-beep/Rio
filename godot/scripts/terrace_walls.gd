@@ -300,8 +300,7 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			next_steps -= seg
 			if next_steps <= 0.0 and i > 1 and i < np - 2 and parts.y > float(Island.NT.steps_tw) and w < 1.6 and hgt > 0.9:
 				next_steps = _steps_every() * rng.randf_range(0.7, 1.3)
-				_flights.append([bm, y_foot, hgt, out, bx, int(roundf(bm.x * 10.0)) * 7919 + int(roundf(bm.y * 10.0))])
-				count.steps += 1
+				laid[i]["flight"] = [bm, y_foot, hgt, out, bx, int(roundf(bm.x * 10.0)) * 7919 + int(roundf(bm.y * 10.0))]
 			continue
 		_add(many, runs[rng.randi() % runs.size()], cell, tm, Transform3D(Basis(bx * sx, lean, out), Vector3(bm.x, y_foot - float(cfg.sink), bm.y) + out * float(cfg.stand_out)))
 		count.runs += 1
@@ -337,7 +336,7 @@ func _joint(p: Vector2, way: Vector2, tst: float, wf: float) -> Array:
 
 
 ## D2: one line's wall: stretches of single stones that share their joints, so that the wall and its top row run on without a step or a
-## kink; the shade at its foot; and loose stones where it stops. What a stretch carries: shaders/terrace_wall.gdshaderinc.
+## kink; the shade at its foot; and a squared end of big stones where it stops. What a stretch carries: shaders/terrace_wall.gdshaderinc.
 func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary) -> void:
 	var L := TerraceLook.cfg
 	var base := TerraceLook.wall_stone(isle)
@@ -354,9 +353,13 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 		if way.dot(r.way if not r.is_empty() else l.way) < 0.0:
 			way = -way
 		ends.append(_joint(r.a if not r.is_empty() else l.b, way, tst, wf))
+	_trim(laid, ends)
 	for i in laid.size():
 		if laid[i].is_empty():
 			continue
+		if laid[i].has("flight"):
+			_flights.append(laid[i].flight)
+			count.steps += 1
 		var tm: Vector2 = laid[i].at
 		var rng := RandomNumberGenerator.new()                # from the place, so a wall is the same after a redraw
 		rng.seed = hash([int(roundf(tm.x * 10.0)), int(roundf(tm.y * 10.0))])
@@ -369,10 +372,9 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 			var jt: Array = ends[i + e]
 			var top: Vector3 = jt[0]
 			var foot: Vector3 = jt[1]
-			if (left if e == 0 else right):                     # it runs down where the wall stops
-				top = foot.lerp(top, float(L.ends.last))
-			var high := maxf(top.y - foot.y, 0.05)
 			var run := Vector2(top.x - foot.x, top.z - foot.z).length()
+			top.y += float(jt[4]) if jt.size() > 4 else 0.0     # (_trim: a little over the soil towards its ends, and never quite level)
+			var high := maxf(top.y - foot.y, 0.05)
 			tops.append(top + Vector3(jt[2].x, 0.0, jt[2].y) * run * upright)
 			highs.append(high)
 			leans.append(run * (1.0 - upright) / high)
@@ -394,20 +396,59 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 		for e in 3:
 			feet.append(flat + o * (high * lean + reach) if e == 2 else Vector2(tops[e].x, tops[e].z) + ends[i + e][2] * (highs[e] * leans[e] + reach))
 		var tall := clampf(high / 4.0, 0.01, 0.99) + (1.0 if left else 0.0) + (2.0 if right else 0.0)
-		_add(many, "Wall%d" % (rng.randi() % TerraceLook.walls().size()), cell, tm, xf, Color(base.r * g, base.g * g, base.b * g, tall), cus, feet)
+		_add(many, "Wall%d" % (rng.randi() % TerraceLook.SHAPES), cell, tm, xf, Color(base.r * g, base.g * g, base.b * g, tall), cus, feet)
 		count.runs += 1
 		count.caps += 1
-		var foot2 := flat + o * (high * lean)
 		_add(many, "Shade", cell, tm, xf, Color(0.5 + float(ends[i][3]), 0.5 + float(ends[i + 1][3]), 0.0, tall), cus)
-		if left or right:
-			var span: Vector3 = tops[1] - tops[0]
-			var way := span.normalized() * (1.0 if (right and not left) else -1.0)
-			for k in rng.randi_range(int(L.ends.stones[0]), int(L.ends.stones[1])):
-				var q := foot2 + Vector2(way.x, way.z) * rng.randf_range(0.5, 1.0 + float(L.ends.spread)) + o * rng.randf_range(-0.3, 0.6)
-				var z := rng.randf_range(L.ends.size[0], L.ends.size[1])
-				var bs := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))).scaled(Vector3(z * 1.3, z * 0.8, z))
-				var t := g * rng.randf_range(0.85, 1.1)
-				_add(many, "Loose%d" % (StoneWall.meshes().size() - 1), cell, tm, Transform3D(bs, Vector3(q.x, PlotField.height(q.x, q.y) + z * 0.18, q.y)), Color(base.r * t, base.g * t, base.b * t))
+		for e in 2:                                            # where the wall stops: a squared end of big stones, as high as the wall
+			if not (left if e == 0 else right):
+				continue
+			var way: Vector3 = (tops[1] - tops[0]).normalized() * (1.0 if e == 0 else -1.0)      # from the end into the wall
+			var half := float(L.wall.end.length) * 0.5
+			var oe: Vector2 = ends[i + e][2]
+			var side := Vector3(oe.y, 0.0, -oe.x)                 # the same way round as the stretch
+			if side.dot(tops[1] - tops[0]) < 0.0:
+				side = -side
+			var ex := Transform3D(Basis(side * half, Vector3(-oe.x * leans[e], 1.0, -oe.y * leans[e]), Vector3(oe.x, 0.0, oe.y)), (tops[e] as Vector3) + way * half * 0.8)
+			_add(many, "Wall%d" % TerraceLook.SHAPES, cell, tm, ex, Color(base.r * g, base.g * g, base.b * g, clampf(highs[e] / 4.0, 0.01, 0.99)), Color(0, 0, 0, 0), feet.duplicate())
+
+
+## D2, second try: a wall no longer runs out into a point. From each end the stretches are left out where the step in the ground is too
+## low (wall.end.cut), and towards the ends the wall keeps some of its height by standing over the soil behind it (wall.end.keep, lift).
+## Leftover bits that are too short are not drawn. Along the way the top sinks and rises a little (wall.sag).
+func _trim(laid: Array, ends: Array) -> void:
+	var E: Dictionary = TerraceLook.cfg.wall.end
+	var sag := float(TerraceLook.cfg.wall.sag)
+	var real := func(j: int) -> float: return (ends[j][0] as Vector3).y - (ends[j][1] as Vector3).y
+	var i := 0
+	while i < laid.size():
+		if laid[i].is_empty():
+			i += 1
+			continue
+		var a := i
+		while i < laid.size() and not laid[i].is_empty():
+			i += 1
+		var b := i                                             # the wall is a ... b - 1, its joints a ... b
+		var full := 0.0
+		for j in range(a, b + 1):
+			full = maxf(full, real.call(j))
+		while a < b and real.call(a) < full * float(E.cut):
+			laid[a] = {}
+			a += 1
+		while b > a and real.call(b) < full * float(E.cut):
+			b -= 1
+			laid[b] = {}
+		if b - a < int(E.shortest):
+			for j in range(a, b):
+				laid[j] = {}
+			continue
+		for j in range(a, b + 1):
+			var p: Vector3 = ends[j][0]
+			var up := clampf(full * float(E.keep) - float(real.call(j)), 0.0, float(E.lift))
+			ends[j].append(up + sag * 0.5 * (sin(p.x * 0.55 + p.z * 0.31) + sin(p.x * 0.23 - p.z * 0.71 + 1.7)))
+		for j in range(a, b):
+			if laid[j].has("flight") and (j - a < int(E.no_steps) or b - 1 - j < int(E.no_steps)):
+				laid[j].erase("flight")
 
 
 ## C1: single vines on the level strip above one stretch of wall, in rows along it.
@@ -510,7 +551,7 @@ func _stairs() -> void:
 	var S: Dictionary = LaneStone.cfg.stairs
 	var P: Dictionary = TerraceLook.cfg.steps
 	var tread := float(P.tread)
-	var col := Color(P.colour[0], P.colour[1], P.colour[2]) * TerraceLook.wall_colour(isle)
+	var col := (TerraceLook.wall_stone(isle) * float(TerraceLook.cfg.wall.steps_light)).linear_to_srgb()      # D2: the wall's own stone (it was a paler grey, blue in the shade)
 	_stair_nodes = []
 	for f in _flights:
 		var holder := Node3D.new()
@@ -526,5 +567,7 @@ func _stairs() -> void:
 			var a: Vector2 = c + bx * (i - n * 0.5) * tread
 			sw.step(a, out, a + bx * tread, out, float(P.half), float(f[1]) + rise * (i + 1), rise * (i + 1), col, S, i)
 		sw.commit(holder)
+		for part in holder.find_children("*", "GeometryInstance3D", true, false):
+			(part as GeometryInstance3D).material_override = TerraceLook.steps_material()
 		_stair_nodes.append([holder, f[0]])
 	_flights = []
