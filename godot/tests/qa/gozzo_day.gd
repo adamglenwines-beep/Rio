@@ -3,6 +3,7 @@ extends "res://tests/qa/fishing_day.gd"
 ##   godot --path godot --rendering-method forward_plus ... --fixed-fps 15 -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/gozzo_day.gd --out=/tmp/x
 ## New boats first: it writes down in --out/views.json where it stood. Then the same again with --oldgozzo: the same places and (but for the boats under
 ## way, which then row at other times) the same seconds. --only=row,fish,land,moored,beach,night. --film: a boat rowing out, a picture for each frame, --secs=12.
+## --newtown: without a save, 18 boats of nobody at a dock (a third of the memory), for --film, --cost and --only=night.
 ## --cost: the frame with all boats out, new and old taking turns (--turns=5 --frames=5): time, work of the processor, draw calls, triangles, memory.
 
 const ROW := "fish:95.7,-20.9:0"
@@ -21,6 +22,16 @@ func run(m_) -> void:
 	QA.prep(m, 10.0)
 	for i in 6:
 		await m.get_tree().process_frame
+	if QA.has("newtown"):                                       # no save: gozzo.gd's cove with a dock and 18 boats (a third of the memory): for --film and --only=night
+		var g = load("res://tests/qa/gozzo.gd").new()
+		g.m = m
+		g.f = f
+		f.set_meta("qa_fleet", g)
+		g._harbour(18)
+		f.fishing_day().look()
+		for b in _boats():
+			var D: Dictionary = b.get_meta("trip", {})
+			print("QA day: %s %s%s leaves %.0f, home %.0f" % [b.get_meta("place"), str(f.moorings().spot(str(b.get_meta("place"))).get("how")), " by night" if b.has_meta("night") else "", D.get("leave", -1.0), D.get("home", -1.0)])
 	if QA.has("cost"):
 		await _cost()
 	elif QA.has("film"):
@@ -91,7 +102,8 @@ func _all() -> void:
 		await _take("moored-side", DECK, 150.0, -34.0, 9.0)
 		await _take("moored-40m", DECK, 125.0, -35.0, 40.0)
 	if "night" in only:
-		await _anchovies()
+		if not QA.has("newtown"):
+			await _anchovies()
 		var nb: Array = _boats().filter(func(b): return b.has_meta("night"))
 		if nb.is_empty():
 			print("QA day: no night boat")
@@ -151,14 +163,15 @@ func _take(name: String, key: String, yaw: float, pitch: float, dist: float) -> 
 
 ## A boat rowing out: the camera goes along beside it.
 func _film() -> void:
-	var b := _boat(DECK)
+	var key := QA.arg("boat", DECK)
+	var b := _boat(key)
 	f.fishing_day().look()
 	var D: Dictionary = b.get_meta("trip")
 	var n := int(float(QA.arg("secs", "12")) * 15.0)
 	var from := float(D.leave) + float(QA.arg("after", "9"))
 	QA.look(m, Vector3(b.position.x, 0.6, b.position.z), 0.0, -24.0, 14.0, 45.0)
 	await _to(from)
-	b = _boat(DECK)
+	b = _boat(key)
 	var yaw := rad_to_deg(b.transform.basis.get_euler().y)
 	Growth.speed = "slow"
 	for i in n + 6:
@@ -188,6 +201,8 @@ func _cost() -> void:
 		for new in ([false, true] if turn % 2 == 0 else [true, false]):
 			StoneRun.set_on("gozzo", new)
 			m._stone_switched("gozzo")
+			if f.has_meta("qa_fleet"):
+				f.get_meta("qa_fleet")._draw_fleet()
 			await m.get_tree().process_frame
 			for v in [["usual", 150.0], ["near", 45.0]]:
 				QA.look(m, mid, 120.0, -42.0, v[1])
