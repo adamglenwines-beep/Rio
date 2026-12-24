@@ -90,13 +90,10 @@ var _buckets := {}               # Vector2i (4 m squares) -> PackedInt32Array of
 var _tips := []                  # the paved tip in front of each wedge house's nose (gap filling leaves these alone)
 var _lane_polys := []            # the lanes as short overlapping outlines: [Rect2, PackedVector2Array]
 var ground := Callable()         # (Vector2) -> height of the land there; not set on flat ground. Supplied by whoever knows the land (v1.27)
-static var slope_on := true      # steepness rules (v1.27) on or off; kept while the scene is switched
 var too_steep := 0               # how many spots along lanes were left empty for being too steep
 var inland_spots := 0            # v1.168: how many spots were judged by the inland (steeper) limits
-static var inland_off := false   # v1.168: flag --noinland: every plot by the shore's limits, as before
 static var back_paving := false  # A4 (v1.188): true (flag --backpaving) = as v1.179 to v1.187: a back wall with a lane behind it is paved out to that lane
 static var apron_reach := true  # R7 (v1.179): paving from a house front runs out to its lane's edge; off (flag --shortapron) = a fixed fill.apron
-static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
 
 
@@ -511,12 +508,12 @@ func generate() -> void:
 		_front_strips(int(face.get("front", -1)))
 	if planning and face.has("line"):
 		_free_front(face.line)
-	if planning and fill_on and cfg.has("fill"):
+	if planning and cfg.has("fill"):
 		PlotRows.lay(self)                                    # Part B (v1.347): small gaps, ground that narrows, one line for the backs
 	_pave_gaps()
-	if planning and fill_on and cfg.has("fill"):
+	if planning and cfg.has("fill"):
 		_stretch_backs()
-	if (planning or not fill_for.is_empty()) and fill_on and cfg.has("fill"):
+	if (planning or not fill_for.is_empty()) and cfg.has("fill"):
 		_fill_pockets()
 	for h in houses:                                          # (notes for the rows only: not to be kept with the plots)
 		h.erase("own")
@@ -1006,7 +1003,7 @@ func _strip(pi: int, side: float) -> void:
 		# steepness (v1.27): steeper land gets narrower, shallower houses; a lane that climbs along
 		# the front keeps the front short; land that is too steep gets no house at all
 		var steep := 0.0
-		if ground.is_valid() and slope_on and cfg.has("slope"):
+		if ground.is_valid() and cfg.has("slope"):
 			var S: Dictionary = cfg.slope
 			var out_v: Vector2 = away.call(s)
 			var c := a + out_v * 4.0
@@ -1016,7 +1013,7 @@ func _strip(pi: int, side: float) -> void:
 			var lim_too := float(S.too_steep)                       # Adam, 14 Dec (v1.168): the shore keeps these; inland may be steeper
 			var lim_steep := float(S.steep)
 			var IL: Dictionary = S.get("inland", {})
-			if not IL.is_empty() and not inland_off and float(ground.call(a)) > float(IL.get("from_height", 6.0)):
+			if not IL.is_empty() and float(ground.call(a)) > float(IL.get("from_height", 6.0)):
 				lim_too = float(IL.get("too_steep", lim_too))
 				lim_steep = float(IL.get("steep", lim_steep))
 				inland_spots += 1
@@ -1391,7 +1388,7 @@ func _faces() -> void:
 				faces.append("side")
 			elif lanes >= 2:
 				faces.append("lane")
-				if fill_on and cfg.has("fill"):
+				if cfg.has("fill"):
 					_apron(p, q, out, i)
 				if e != 2 and not wedge:
 					walls[e] = {"door": false}                 # a second front, but one door is enough
@@ -1399,7 +1396,7 @@ func _faces() -> void:
 				faces.append("back" if (e == 2 and cnt == 4) else "side")
 		if wedge:
 			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
-		if fill_on and cfg.has("fill") and not h.has("cottage"):
+		if cfg.has("fill") and not h.has("cottage"):
 			_apron(poly[0], poly[1], n, i)
 		if h.kind == "annex":
 			walls[0] = {"door": false}                           # an added piece is entered from its house

@@ -347,8 +347,6 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
-	if OS.get_cmdline_user_args().has("--nocliffrule"):     # plan N2: the same
-		PlotField.cliff_rule_off = true
 	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
 		Island.natural = false
 	if OS.get_cmdline_user_args().has("--bareislands"):     # V3: the other islands bare, as before v1.125
@@ -1568,7 +1566,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--boxes"):        # the boxes view (v1.57)
 		field.show_houses = false
 		field.view = "boxes"
-	PlotField.keep_clear = not OS.get_cmdline_user_args().has("--overlap")   # v1.57: houses keep clear of placed services
 	for a in OS.get_cmdline_user_args():                 # --choose=x,z,use: a use picked by hand, for screenshots (v1.33)
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
@@ -1584,10 +1581,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		YardLife.on = false
 	if OS.get_cmdline_user_args().has("--nouses"):
 		Uses.on = false
-	if OS.get_cmdline_user_args().has("--noslope"):
-		Plots.slope_on = false
-	if OS.get_cmdline_user_args().has("--nofill"):
-		Plots.fill_on = false
 	if example != "":
 		field.plots.load_example(example)
 	add_child(field)
@@ -3649,12 +3642,6 @@ func _materials() -> void:
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
-	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
-		Towns.natural_off = true
-	Plots.inland_off = "--noinland" in OS.get_cmdline_user_args()   # v1.168
-	if not _opened and "--nomeet" in OS.get_cmdline_user_args():   # v1.165: lanes meet piazzas mid-edge, as before
-		Towns.ready()
-		Towns.cfg.natural_piazza.meet_lanes = false
 	if not _opened:                                      # v1.141: only when the game first opens; a reload or a load keeps the chart
 		Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})

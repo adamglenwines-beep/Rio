@@ -630,12 +630,6 @@ func run() -> void:
 						plow = g
 						pout = d
 				var pfl: Dictionary = game.field.pad_flights.get(game.field.services.find(psv), {})
-				if OS.get_cmdline_user_args().has("--piazzaflat"):     # PL4: the same piazza lying on the ground (levelling off), to see its ragged edge
-					Levelling.on = false
-					game.field.services_changed()
-					await game.get_tree().process_frame
-					py = PlotField.height_raw(pat.x, pat.y)
-					pfl = {}
 				var ptop: Vector2 = pfl.get("top", pat + pout * Towns.rim(pat, pout.angle()))
 				if pfl.has("out"):
 					pout = pfl.out
@@ -1235,29 +1229,23 @@ func run() -> void:
 				res = "%s: spring %s on %s, boat %s loaded ('%s'), mouse on the ground at %s (hover ok %s), note '%s'" % ["PASS" if placed else "FAIL", target, tname, kind, lw, hov, game.field._hover_ok, game.field.note]
 			print("Island click: " + res)
 			game.get_tree().quit()
-		if arg == "--slopetest" and game.field:                  # follow-on A: where each building may stand, old rule against new
+		if arg == "--slopetest" and game.field:                  # follow-on A: where each building may stand on a slope
 			var b0 := Towns.book(0)
 			b0.purse = int(b0.purse) + 5000
 			for g in ["stone", "wood", "lime", "tiles"]:
 				b0.stock[g] = int(b0.stock.get(g, 0)) + 500
-			var SR: Dictionary = Households.cfg.services.slope_rule
 			var centre: Vector2 = Towns.book(0).at
 			var best := {}
 			for kind in ["store_house", "mule_stable", "cart_shed", "osteria", "olive_press", "chapel"]:
-				var n_old := 0
 				var n_new := 0
 				var tried := 0
 				for r in range(14, 70, 6):
 					for k in 24:
 						var p: Vector2 = centre + Vector2.from_angle(TAU * k / 24.0) * r
 						tried += 1
-						SR.on = false
-						var w_old: String = game.field.place_service(kind, p, false, true)
-						SR.on = true
 						var w_new: String = game.field.place_service(kind, p, false, true)
-						n_old += 1 if w_old == "" else 0
 						n_new += 1 if w_new == "" else 0
-						if w_new == "" and w_old != "":
+						if w_new == "":
 							var lo := 1e9
 							var hi := -1e9
 							for c in PlotField.service_keep(kind, p):
@@ -1265,7 +1253,7 @@ func run() -> void:
 								hi = maxf(hi, game.field.height(c.x, c.y))
 							if hi - lo > float(best.get(kind, {}).get("fall", 0.0)):
 								best[kind] = {"at": p, "fall": hi - lo}
-				print("Slope test: %s: %d of %d spots before, %d now%s" % [kind, n_old, tried, n_new, (", steepest newly allowed: %.1f m of fall at %s" % [float(best[kind].fall), best[kind].at]) if best.has(kind) else ""])
+				print("Slope test: %s: %d of %d spots%s" % [kind, n_new, tried, (", steepest: %.1f m of fall at %s" % [float(best[kind].fall), best[kind].at]) if best.has(kind) else ""])
 			print("Slope test: done")
 			if "--shots" in " ".join(OS.get_cmdline_user_args()):      # for pictures: put the steepest of each down for real
 				for kind in best:
@@ -1312,7 +1300,6 @@ func run() -> void:
 			var res := []
 			var ok := true
 			var kind := "store_house"
-			PlotField.face_on = false                             # R8: this test is of the v1.147 rule (square to the map); --facetest covers facing a lane
 			for kk in Households.cfg.services:
 				var SK = Households.cfg.services[kk]
 				if SK is Dictionary and SK.has("half") and PlotField.can_turn(kk) and not is_equal_approx(float(SK.half[0]), float(SK.half[1])) and Coin.cost_stone(kk) < 30:
@@ -1344,12 +1331,11 @@ func run() -> void:
 						if why != "":
 							continue
 						var nd: Dictionary = game.field.plots.nearest(spot)
-						var sq: Array = PlotField.service_keep(kind, spot, 0.0, turn)
-						var gap := 1e9
-						for c in sq:
-							gap = minf(gap, float(game.field.plots.nearest(c).dist))
 						var real: String = game.field.place_service(kind, spot)
 						var sv: Dictionary = game.field.services[-1]
+						var gap := 1e9
+						for c in PlotField.service_shape(sv):      # as it stands: turned to its lane
+							gap = minf(gap, float(game.field.plots.nearest(c).dist))
 						res.append("turn %d: snapped %.1f m from the lane's middle, nearest corner %.1f m from it, dry run ok, real placing '%s', turn kept %d" % [turn, float(nd.dist), gap, real, int(sv.get("turn", 0))])
 						ok = ok and real == "" and int(sv.get("turn", 0)) == turn and gap >= game.field.plots.half_w - 0.05 and gap < game.field.plots.half_w + 2.0
 						found[turn] = true
@@ -1415,25 +1401,16 @@ func run() -> void:
 					if d < Towns.radius_at(sv.at) + 12.0:
 						var ha: Array = game.field.households._attach(h.at, float(h.y))
 						print("Water:   house %s %.1f m from the well, floor y %.2f, water effort %.0f (reach %d); its lane point %d y %.2f attach %.0f" % [h.id, d, float(h.y), float(eff.water.get(h.id, INF)), int(Households.cfg.needs.water.reach), ha[0], game.field.households._y[ha[0]] if ha[0] >= 0 else 0.0, ha[1]])
-		if arg == "--nofixed":                               # R1: as before v1.173 (for the before picture): approved plots are planned again with the rest
-			Play.fix_on = false
-			Play.fixed = {}
 		if arg.begins_with("--fixedonly="):
 			game.fixed_only = arg.trim_prefix("--fixedonly=")
 		if arg == "--leveltest" and game.field:                  # issue 12 (v1.142): with --freshstart: raise and lower the piazza, levels must stay
 			of("piazzas")._level_test()
 		if arg == "--savetest" and game.field:                   # v1.141: play (with --freshstart), save, load, compare
 			of("saves_and_speed")._save_test()
-		if arg == "--nopiazzaopen":                          # R3: as before v1.175: a piazza joins nothing (only the walk to its own well)
-			Households.open_piazzas = false
-		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
-			Households.many_hooks = false
 		if arg == "--splitannex":                            # R10: as before v1.182: an annex is drawn as its own box, outside the highlight
 			PlotField.joined_boxes = false
 		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
 			PlotField.ramps_on = false
-		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
-			PlotField.face_on = false
 		if arg == "--backpaving":                            # A4: as v1.179 to v1.187: a back wall with a lane behind it is paved
 			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and game.field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
@@ -1444,8 +1421,6 @@ func run() -> void:
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
 			PlotField.block_paving = true
-		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
-			PlotField.paving_on = false
 		if arg == "--aprontest" and game.field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
 			of("rows_and_paving")._apron_test()
 		if arg == "--facetest" and game.field:                    # R8 (v1.180): with --freshstart: buildings placed beside a slanting lane face it
@@ -1538,10 +1513,6 @@ func run() -> void:
 			of("water")._cistern_test()
 		if arg == "--noquietown":                             # plan F1: a fishing family's own food comes out of its catch, as before v1.211
 			Trades.quiet_own_off = true
-		if arg == "--nocliffrule":                            # plan N2: lanes and land ways may run over cliffs, as before v1.210
-			PlotField.cliff_rule_off = true
-			Haul.ready()
-			Haul.cfg["cliff_grade"] = 0.0
 		if arg == "--nocisterns":                             # plan W2: a cistern feeds nobody, as before v1.208
 			Cisterns.off = true
 		if arg == "--cottagetest" and game.field:                  # v1.217: with --freshstart, under xvfb: a cistern by the Build menu, cottages round it, families, level 2, take one away, save and load. --cottageshots=<prefix>
@@ -1806,8 +1777,6 @@ func run() -> void:
 			of("rows_and_paving")._block_test()
 		if arg == "--pavingtest" and game.field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
 			of("rows_and_paving")._paving_test()
-		if arg == "--noround":                               # R2: as before v1.174: a lane runs straight through what stands there
-			PlotField.round_on = false
 		if arg == "--roundtest" and game.field:                  # R2 (v1.174): with --freshstart: a path clicked straight through a built row goes round it; no way round is refused
 			of("rows_and_paving")._round_test()
 		if arg == "--fixedtest" and game.field:                  # R1 (v1.173): with --freshstart: lanes behind and beside a built row, a lane deleted and redrawn, the piazza enlarged, save and load: every approved plot stays as it was

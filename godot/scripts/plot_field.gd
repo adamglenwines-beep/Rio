@@ -113,8 +113,6 @@ var use_btn: Button
 var note := ""                               # what the last click with the use tool did
 var _click_pos := Vector2.ZERO
 var view_btn: Button
-var fill_btn: Button
-var slope_btn: Button
 var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var uses_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
@@ -158,7 +156,6 @@ var place_btn: Button
 var reach_btn: Button
 var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
-static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
 var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
@@ -550,8 +547,8 @@ var _standing := []                         # the houses that stand (plots nobod
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
 func _walk_marks() -> int:
-	return hash([plots.lines, plots.paths, plots.half_w, services, Levelling.pads, Levelling.on, hill, well_looks, _standing_no, Towns.natural(), Play.on,
-		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.open_piazzas, Households.many_hooks, Households.cfg.get("effort", {})])
+	return hash([plots.lines, plots.paths, plots.half_w, services, Levelling.pads, hill, well_looks, _standing_no, Play.on,
+		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.cfg.get("effort", {})])
 
 
 func _stand(list: Array) -> void:
@@ -757,7 +754,7 @@ func _hh_services() -> Array:
 			c["town"] = 0
 		if Towns.has_piazza(str(s.kind)) and not s.has("site"):    # issue 20: the well stands on its levelled piazza, and its edge can be walked to (B1: a piazzetta too)
 			c = c.duplicate() if c == s else c
-			if s.has("pad_y") and Levelling.on and hill:
+			if s.has("pad_y") and hill:
 				c["y"] = float(s.pad_y)
 			c["edge_r"] = Towns.radius_at(s.at)
 			var rims := PackedFloat32Array()                       # follow-on B: the edge in 48 directions
@@ -786,7 +783,7 @@ func stand_y(p: Vector2) -> float:
 ## down, how many steps], ...].
 var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
-	if not (s.has("pad_y") and Levelling.on and hill):
+	if not (s.has("pad_y") and hill):
 		return []
 	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at)])
 	if _stairs_kept.has(key):
@@ -2783,7 +2780,7 @@ static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> 
 ## door side is given in data (services.<kind>.door), but not one that faces something else by rule.
 static func faces_lane(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
-	return face_on and S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
+	return S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
 		and not Towns.is_well(kind) and not Towns.is_stall(kind) and not Towns.fronts(kind)
 
 
@@ -2794,7 +2791,7 @@ static func svc_half(kind: String) -> Array:
 
 
 ## R8: how far a placed thing is turned about the upright (radians), or NAN when it stands square to the map
-## as before v1.180. `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
+## (no lane beside it). `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
 static func svc_yaw(s: Dictionary) -> float:
 	return float(s.face) + int(s.get("turn", 0)) * PI * 0.5 if s.has("face") else NAN
 
@@ -2838,12 +2835,11 @@ func _keep_clear(list: Array) -> Array:
 	for i in list.size():                                    # plan G1: ground left bare by hand is no plot
 		if bool(list[i].get("bare", false)):
 			gone[i] = true
-	if (services.is_empty() or not keep_clear) and gone.is_empty():
+	if services.is_empty() and gone.is_empty():
 		return list
 	var squares := []
-	if keep_clear:
-		for s in services:
-			squares.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	for s in services:
+		squares.append_array(service_shapes(s, float(Households.cfg.services.clear)))
 	for i in list.size():
 		if gone.has(i):
 			continue
@@ -2901,7 +2897,7 @@ func shore_dist(h: Dictionary) -> float:
 		return _shore[id]
 	var d := INF
 	if land == "valley" or land == "island":
-		var pk := hash([Levelling.pads, Levelling.on, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
+		var pk := hash([Levelling.pads, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
 		if pk != _shore_pads:
 			_shore_pads = pk
 			_shore_at = {}
@@ -4853,7 +4849,7 @@ func level_heights(at: Vector2) -> Array:
 
 ## L1: stone it takes to level a piazza at `at` (at the average height, or at `y`).
 func level_cost(at: Vector2, y := NAN) -> int:
-	if not Levelling.on or not hill:
+	if not hill:
 		return 0
 	var hs := level_heights(at)
 	return Levelling.cost(hs, Levelling.default_y(hs) if is_nan(y) else y)
@@ -4868,8 +4864,8 @@ func sync_pads() -> void:
 	Levelling.pads = []
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
-			s["y"] = float(s.pad_y) if Levelling.on else height_raw(s.at.x, s.at.y)
-	if not Levelling.on or not hill:
+			s["y"] = float(s.pad_y)
+	if not hill:
 		return
 	for s in services:
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)):
@@ -4973,7 +4969,7 @@ func entrance_lead(p: Vector2, cart: bool) -> Dictionary:
 
 
 func _shape_piazzas() -> void:
-	if not Towns.natural() or not hill:
+	if not hill:
 		plots.joins = {}
 		return
 	var C: Dictionary = Towns.cfg.natural_piazza
@@ -5003,7 +4999,7 @@ func _shape_piazzas() -> void:
 			Towns.set_shape(s.at, opoly)
 			continue
 		var base: PackedVector2Array = s.piazza_base
-		var ents := PiazzaShape.entries(base, piazza_lanes(), float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0))) if bool(C.get("meet_lanes", false)) else []   # v1.165
+		var ents := PiazzaShape.entries(base, piazza_lanes(), float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0)))   # v1.165
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
 		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
 			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
@@ -5033,7 +5029,7 @@ func _set_piazza_fronts() -> void:
 	plots.fronts = []
 	plots.keep_out = []
 	var PF: Dictionary = plots.cfg.get("piazza_front", {})
-	if not bool(PF.get("on", false)) or not Play.on or flag("--nopiazzaplots"):
+	if not Play.on:
 		return
 	Households.ready()
 	plots.front_gap = maxf(float(PF.get("gap", 0.75)), float(Households.cfg.services.clear) + 0.15)   # clear of the keep-clear line houses are held to
@@ -5069,10 +5065,9 @@ func _set_piazza_fronts() -> void:
 			var e0: Vector2 = (E.at as Vector2) - eo * 0.5
 			var e1: Vector2 = (E.at as Vector2) + eo * float(piazza_model(s).clear)
 			plots.keep_out.append(PackedVector2Array([e0 - es, e0 + es, e1 + es, e1 - es]))
-	if bool(PF.get("fit_round_buildings", true)):            # plots are fitted round every placed building, not laid and then set aside
-		for s in services:
-			if not Towns.has_piazza(str(s.kind)) and not s.has("site"):
-				plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	for s in services:                                        # plots are fitted round every placed building, not laid and then set aside
+		if not Towns.has_piazza(str(s.kind)) and not s.has("site"):
+			plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
 
 
 ## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.
@@ -5108,7 +5103,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 			return "The %s is in the way." % str(Households.cfg.services[o.kind].name)
 	var b := Towns.book(int(s.get("town", 0)))
 	var stone := int(nx.stone)
-	if Levelling.on and hill and s.has("pad_y"):               # L1: the bigger platform's levelling, less what was paid
+	if hill and s.has("pad_y"):               # L1: the bigger platform's levelling, less what was paid
 		var was := level_cost(s.at, float(s.pad_y))
 		Towns.well_r[Towns._rkey(s.at)] = float(nx.r)
 		stone += maxi(0, level_cost(s.at, float(s.pad_y)) - was)
@@ -5260,7 +5255,7 @@ var _zd_planning := []                   # plot drawing D2: the zones the planne
 
 ## The stored plots the planner works round: approved and built ones, and (G1) hand-made ones and bare ground.
 func _plan_fixed() -> Array:
-	var out: Array = Play.fixed_list() if Play.on and Play.fix_on else []
+	var out: Array = Play.fixed_list() if Play.on else []
 	if Play.on and PlotEdit.on():
 		out = out + PlotEdit.fixed_extra(Play.fixed)
 	if zd_on():                                               # plot drawing: the zones' planned houses
@@ -6173,7 +6168,7 @@ func land_effort_between(a: int, b: int) -> float:
 ## N2 (v1.210): true when the two spots are on one island and no way by land joins them (a cliff
 ## stands between, as between Gorgona's two plains). Worked out once for each pair of spots.
 func no_land_way(a: Vector2, b: Vector2) -> bool:
-	if cliff_rule_off or not hill or not bool(plots.cfg.lane.get("cliff", {}).get("on", false)) or Island.which(a.x, a.y) != Island.which(b.x, b.y):
+	if not hill or Island.which(a.x, a.y) != Island.which(b.x, b.y):
 		return false
 	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_effort.has(key):
@@ -7218,7 +7213,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		second_of = second_town(at)
 		if second_of.is_empty():
 			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
-	if (Towns.is_well(kind) or Towns.is_second(kind)) and Towns.natural() and hill:       # follow-on B: its outline from the ground, before anything is measured against it
+	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
@@ -7314,7 +7309,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 				return "Too close to the water for a %s." % Households.cfg.services[kind].name
 			var SR: Dictionary = Households.cfg.services.get("slope_rule", {})
 			var S0: Dictionary = Households.cfg.services[kind]
-			if bool(SR.get("on", false)) and not S0.has("sit") and not bool(S0.get("terrace", false)) and not bool(S0.get("own_base", false)):
+			if not S0.has("sit") and not bool(S0.get("terrace", false)) and not bool(S0.get("own_base", false)):
 				var slope := (hi - lo) / maxf(0.5, p_hi.distance_to(p_lo))
 				var steep_most := float(S0.get("too_steep", SR.get("too_steep", 0.42)))   # M1: a building made for steep ground has its own limit
 				if slope > steep_most or hi - lo > float(SR.get("base_most", 4.5)):
@@ -7323,9 +7318,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 					base = {"y": hi, "low": lo}
 			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
 				return "The ground is too steep there for a %s: it needs a flatter spot." % S0.name
-	var sq: Array = (as_placed.call(at, float(Households.cfg.services.clear) if keep_clear else 0.0) if on_deck.is_empty() else own)
+	var sq: Array = (as_placed.call(at, float(Households.cfg.services.clear)) if on_deck.is_empty() else own)
 	for h in plots.houses:
-		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
+		if Plots._inside(h.poly, at) or Plots._overlap(h.poly, sq):
 			if Towns.is_well(kind) or Towns.is_second(kind):
 				return "Houses stand too close to this spring: the piazza needs %.0f m clear all round the well." % float(Towns.cfg.piazza_radius)
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
@@ -7410,7 +7405,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["town"] = payer
 		if Towns.is_second(kind):                               # B4: levelled and paid for at once; no site, no book
 			var lv2 := level_cost(at)
-			if Levelling.on and hill:
+			if hill:
 				placed["pad_y"] = Levelling.default_y(level_heights(at))
 			if lv2 > 0:
 				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
@@ -7418,7 +7413,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if Towns.is_well(kind):
 			var as_site := later_well and bool(Founding.cfg().on)
 			var lv_cost := level_cost(at) if later_well else 0     # L1: the first well of a game is levelled for nothing
-			if Levelling.on and hill:
+			if hill:
 				placed["pad_y"] = Levelling.default_y(level_heights(at))
 			if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
 				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
@@ -7449,7 +7444,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	_take_warn = {}
 	services.append(placed)
 	_save_services()
-	if Households.on or Towns.has_piazza(kind) or (keep_clear and _stands_on_plan(sq)):
+	if Households.on or Towns.has_piazza(kind) or _stands_on_plan(sq):
 		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
 	else:
 		services_changed()
@@ -7577,8 +7572,8 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	var P: Dictionary = Play.cfg.get("place", {})
 	place_face = NAN
-	var facing := faces_lane(kind) and bool(P.get("face", true))
-	if not (S.has("half") or facing) or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty() or not bool(P.get("snap", true)):
+	var facing := faces_lane(kind)
+	if not (S.has("half") or facing) or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty():
 		return at
 	var n := plots.nearest(at)
 	if n.path < 0 or float(n.dist) > float(P.get("snap_m", 6.0)):
@@ -7786,7 +7781,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			if i < Play.approved_town.size() and int(Play.approved_town[i]) == gt:
 				Play.approved_town[i] = owner_town(Play.approved[i], true)
 	_save_services()
-	if Households.on or Towns.on or (keep_clear and _stands_on_plan(sq)):
+	if Households.on or Towns.on or _stands_on_plan(sq):
 		refresh(false)                                         # a plot it stood on can be built again
 	else:
 		services_changed()
@@ -7879,7 +7874,7 @@ func piazzetta_plan(poly: PackedVector2Array) -> Dictionary:
 		tid = 0
 	out.town = tid
 	out.stone = int(ceil(float(out.area) / 100.0 * float(Z.stone_per_100m2)))
-	if Levelling.on and hill:                                  # the levelling, as the main piazza: the stone the slope asks for
+	if hill:                                                   # the levelling, as the main piazza: the stone the slope asks for
 		var key := Towns._rkey(at)
 		var had = Towns.shapes.get(key)
 		var had_r = Towns.well_r.get(key)
@@ -9045,7 +9040,6 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	sw.commit(root, off)
 
 
-static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
 var place_face := NAN                       # R8: the facing place_spot last worked out (radians), or NAN
 var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
@@ -9081,7 +9075,6 @@ var boats_btn: Button
 var isl_btn: Button
 var nat_btn: Button
 var psz_btn: Button
-var pad_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
@@ -9109,7 +9102,6 @@ var berth_btn: Button
 var dockhouse_btn: Button
 var door_btn: Button
 var cap_btn: Button
-var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pzl_btn: Button                         # piazza look run: stonework new / old
 var pzf_btn: Button                         # piazza look run: the floor, slabs or cobbles
 var pzw_btn: Button                         # piazza look run: the wall's style
@@ -9164,7 +9156,7 @@ func cut_check() -> Array:
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
 func _cut_pads() -> void:
-	if not Levelling.on or Levelling.pads.is_empty():
+	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
@@ -9261,7 +9253,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 	var segs := 40
 	var edge := float(L.edge)
 	var at: Vector2 = s.at
-	var padded: bool = s.has("pad_y") and Levelling.on and hill
+	var padded: bool = s.has("pad_y") and hill
 	var pt := func(k: int, j: int) -> Vector3:
 		var a := TAU * (k % segs) / segs
 		var t := float(j) / rings
@@ -9311,7 +9303,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			for k in segs:
 				var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
 				pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
-	if s.has("pad_y") and Levelling.on and hill:
+	if s.has("pad_y") and hill:
 		if not piazza_model(s).is_empty():
 			_draw_piazza_model(root, s, lvl)
 		else:
@@ -14511,7 +14503,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if not piazza_model(s).is_empty():                        # P1: a fixed model: no raise, lower or enlarge
 		body.text = (body.text + "\n" + str(piazza_model(s).card)).strip_edges()
 		body.visible = true
-	if Levelling.on and hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site") and piazza_model(s).is_empty():   # L1: the piazza's height is the player's to choose
+	if hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site") and piazza_model(s).is_empty():   # L1: the piazza's height is the player's to choose
 		var lh := level_heights(s.at)
 		var lsp := Levelling.spread(lh)
 		body.text += "\nThe piazza is levelled at %.1f m (the ground under it runs from %.1f to %.1f m)." % [float(s.pad_y), float(lsp.lo), float(lsp.hi)]
@@ -15372,16 +15364,12 @@ var _route_lanes := []
 var _route_shapes := []
 var _route_obs = null                       # what a lane may not cross, worked out when first asked for after a change
 
-static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
-
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
 	var out := _cart_rule(_no_cliff(_no_paving(_route_round(pts, closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
 
-
-static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
 
 ## N2 (v1.210): a lane cannot be drawn over a cliff. Ground steeper than plots.json lane.round.max_grade
 ## (the same number that says where a lane cannot go round) for lane.cliff.least metres or more along the
@@ -15395,7 +15383,7 @@ func is_cliff(q: Vector2) -> bool:
 
 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary:
 	var C: Dictionary = plots.cfg.lane.get("cliff", {})
-	if not hill or cliff_rule_off or not bool(C.get("on", false)) or (r.pts as Array).size() < 2:
+	if not hill or (r.pts as Array).size() < 2:
 		return r
 	var line := Plots.smooth(r.pts, closed, 0.5)
 	var run_from := -1
@@ -15534,11 +15522,10 @@ func _cart_shade_show() -> void:
 static var block_paving := false             # R6 (v1.178): on (flag --blockpaving, or plots.json fill.block_paving) = as before: the inside of a block of lanes is paved and levelled
 var _lane_looks := {}                        # R7: lane -> the surface look of each of its pieces, as last drawn
 var _lane_mats := {}
-static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 	var P: Dictionary = plots.cfg.lane.get("paving", {})
-	if not Play.on or not paving_on or not bool(P.get("on", false)) or (r.pts as Array).size() < 2:
+	if not Play.on or (r.pts as Array).size() < 2:
 		return r
 	var line := Plots.smooth(r.pts, closed, 0.5)
 	for s in services:
@@ -15570,7 +15557,7 @@ func _route_why(r: Dictionary) -> String:
 
 func _route_round(pts: Array, closed := false) -> Dictionary:
 	var R: Dictionary = plots.cfg.lane.get("round", {})
-	if not Play.on or not round_on or not bool(R.get("on", false)) or pts.size() < 2:
+	if not Play.on or pts.size() < 2:
 		return {"pts": pts.duplicate(), "bad": [], "round": 0}
 	if _route_obs == null:
 		var shapes := []
@@ -15841,10 +15828,6 @@ func _ui() -> void:
 		lanes_plain = not lanes_plain
 		surf_btn.text = " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled")
 		_draw_lanes())
-	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
-		Towns.natural_off = not Towns.natural_off
-		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
-		refresh(true))
 	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
 		Origins.looks = not bool(Origins.cfg.looks.on)
 		look_btn.text = " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off")
@@ -16075,10 +16058,6 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
-		Levelling.on = not Levelling.on
-		pad_btn.text = " Piazza levelling: %s " % ("on" if Levelling.on else "off")
-		refresh(true))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
@@ -16122,20 +16101,11 @@ func _ui() -> void:
 		Uses.on = not Uses.on
 		uses_btn.text = " Uses: on " if Uses.on else " Uses: off "
 		refresh())
-	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
-		Plots.fill_on = not Plots.fill_on
-		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
-		refresh())
 	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close. v1.349: at a sharp junction the corner house grows until it meets the rows on both sides. v1.350: where two lanes come together slowly the row ends in one house as wide as the others, then paving. v1.351: the backs of a row stand on one straight line, and the rows of two lanes run back until they meet. v1.352: a small loop of lane keeps its ring of houses, and they take in the scraps in the middle. (data/plots.json -> rows, with one on/off line for each part.) Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
 		PlotRows.off = not PlotRows.off
 		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
 		zd_plan_again()
 		refresh())
-	if hill:
-		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
-			Plots.slope_on = not Plots.slope_on
-			slope_btn.text = " Steepness rules: on " if Plots.slope_on else " Steepness rules: off "
-			refresh())
 	_button(box, " Ground: %s " % LAND_NAMES[land], "Switches the land: flat, the test hillside (v1.22), or the valley by the sea (v1.30: a valley running down to a beach, with cliffs, farm terraces and wild slopes). Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door. What you drew is kept.", func():
 		land = LANDS[(LANDS.find(land) + 1) % LANDS.size()]
 		hill = land != "flat"
@@ -17814,7 +17784,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 
 func _f2_key_uphill() -> String:
-	return "%s|%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(Levelling.on)]
+	return "%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look]
 
 
 func _f2_keep_uphill() -> void:

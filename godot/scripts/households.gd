@@ -154,7 +154,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 ## What a walking map is known by: all it is made from.
 static func map_key(lanes: Array, piazzas: Array) -> int:
 	ready()
-	return hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
+	return hash([lanes, piazzas, cfg.effort, StoneRun.on("walk")])
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
@@ -162,7 +162,7 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
-	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
+	_piazzas = piazzas
 	var lkey := hash([lanes, cfg.effort])                        # v1.278: every town starts from the same lanes: those are joined up once
 	if graph_keep and not _lanes_only.is_empty() and int(_lanes_only[0]) == lkey:
 		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
@@ -460,10 +460,6 @@ func _join_lanes(lanes: Array) -> void:
 						_link(i, j, -1.0)
 
 
-static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
-static var open_piazzas := true        # R3: off (flag --nopiazzaopen) = as before v1.175: a piazza joins nothing
-
-
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
 ## for one shaped by the ground), as plot_field.gd marks every founded well.
 static func piazzas_of(services: Array) -> Array:
@@ -605,12 +601,6 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
 	var out: Array = best.values()
-	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
-		var one := []
-		for v in best.values():
-			if one.is_empty() or v[1] < one[1]:
-				one = v
-		out = [one]
 	out.append_array(open)
 	return out
 

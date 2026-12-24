@@ -547,17 +547,11 @@ func _face_test() -> void:
 			"towards" if door.dot(to_lane) > 0.98 else ("along" if absf(door.dot(to_lane)) < 0.05 else "NOT towards"), door.dot(to_lane), rad_to_deg(asin(clampf(square, 0.0, 1.0))), nearest, "ok" if good else "WRONG"])
 		ok = ok and good
 	game.field.place_turn = 0
-	# away from any lane: as before, square to the map
+	# away from any lane: square to the map
 	var far: Vector2 = c + nrm * 14.0
 	var fs: Vector2 = game.field.place_spot("store_house", far)
 	print("Face test: 14 m from the lane the store house is %s" % ("left where the mouse is, square to the map" if fs.distance_to(far) < 0.01 and is_nan(game.field.place_face) else "MOVED"))
 	ok = ok and fs.distance_to(far) < 0.01 and is_nan(game.field.place_face)
-	# with the rule off: no facing
-	PlotField.face_on = false
-	game.field.place_spot("chapel", c + u * 30.0 + nrm * 5.0)
-	print("Face test: with the rule off (--noface) a chapel by the lane gets %s" % ("no facing" if is_nan(game.field.place_face) else "A FACING"))
-	ok = ok and is_nan(game.field.place_face)
-	PlotField.face_on = true
 	if OS.get_cmdline_user_args().has("--faceonly"):                    # for pictures
 		for sv in made:
 			print("Face test: %s at %s y %.1f" % [str(sv.kind), str(sv.at), float(sv.y)])
@@ -758,12 +752,6 @@ func _paving_test() -> void:
 	var kept: bool = game.field.plots.paths.size() == paths0 + 1
 	print("Paving test: a path that ends at the piazza's edge: %s (%d red)%s" % ["kept" if kept else "REFUSED", (seen2.bad as Array).size(), "" if kept else "; the game says: " + game.field.note])
 	ok = ok and kept
-	# 3. with the rule off a path across is kept (old saves keep theirs: lanes already there are never looked at)
-	PlotField.paving_on = false
-	var seen3: Dictionary = game.field.route_round([a, b])
-	PlotField.paving_on = true
-	print("Paving test: with the rule off the same path has %d red" % (seen3.bad as Array).size())
-	ok = ok and not bool(seen3.get("paving", false))
 	print("Paving test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
 
@@ -866,7 +854,7 @@ func _fixed_test() -> void:
 		return
 	var base := _fixed_sum()
 	var row := _fixed_row()
-	if (base.is_empty() and Play.fix_on) or row.is_empty():
+	if base.is_empty() or row.is_empty():
 		print("Fixed test: FAIL no built row to test on")
 		game.get_tree().quit()
 		return
