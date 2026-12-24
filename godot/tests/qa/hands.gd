@@ -199,6 +199,17 @@ func _as_a_player(m, f, out: String) -> void:
 		if C.is_empty():
 			print("QA click: nobody with a load near the ", kind)
 			continue
+		var free := 0
+		for y in range(0, 360, 20):                              # (and until none is in front of this one: a carrier behind a house cannot be clicked, by the rules)
+			QA.look(m, C.at, y, -38.0, 9.0)
+			if not f.house_between((C.at as Vector3) + Vector3(0, 0.9, 0)):
+				free = y
+				break
+		QA.look(m, C.at, free, -38.0, 150.0)
+		for i in 4:
+			Coin.clock = s.now
+			await m.get_tree().process_frame
+		C = f.live_view.carrier_named(int(C.tid), str(C.carrier))
 		tried += 1
 		var turns := 0
 		var cam: Camera3D = m.get_viewport().get_camera_3d()
