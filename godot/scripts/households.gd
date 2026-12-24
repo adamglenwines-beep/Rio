@@ -24,13 +24,8 @@ var levels := {}                      # "house id/floor" -> the level that famil
 var house_levels := {}                # overnight 1, the ladder: house id -> the house's one level (its top family's)
 
 
-## Overnight 1: is the ladder rule on? A house has one level; its families stand on a ladder below it.
-static func ladder() -> bool:
-	ready()
-	return bool(cfg.get("ladder", {}).get("on", false))
-
-
-## The ladder's rung for a family: the top family (floor 0) is at the house's level, each one below
+## Overnight 1, the ladder: a house has one level; its families stand on a ladder below it.
+## A family's rung: the top family (floor 0) is at the house's level, each one below
 ## one less, never below 1 (a level 3 house holds 3, 2, 1).
 static func rung(house_level: int, floor: int) -> int:
 	return maxi(1, house_level - floor)
@@ -1074,10 +1069,10 @@ func evaluate(town: Dictionary) -> Array:
 	var supply: Dictionary = town.get("supply", {})
 	var out := []
 	for h in town.get("houses", []):
-		var hl := house_level_of(str(h.id)) if ladder() else 0
+		var hl := house_level_of(str(h.id))
 		for f in int(h.get("home_floors", 1)):
 			var key := "%s/%d" % [h.id, f]
-			var level: int = rung(hl, f) if ladder() else levels.get(key, 1)   # overnight 1: the family's rung
+			var level: int = rung(hl, f)                         # overnight 1: the family's rung
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
@@ -1194,51 +1189,40 @@ static func trade_capped(function: String, level: int) -> bool:
 	return m > 0 and level >= m
 
 
-## One turn: families with every need met move up a level (if there is one), then everyone is
-## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
-## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
-## level's materials from the town's stock; if it says no, the family stays as it is for now.
+## One turn: a house whose families all have every need of their rung met moves up a level (if there is one), then
+## everyone is looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
+## G7: `pay_upgrade` (optional): (the house's top family, next level) -> bool. The game sets it to take the
+## level's materials from the town's stock; if it says no, the house stays as it is for now.
 func step(town: Dictionary) -> Array:
 	var fn_of := {}                                          # F2: a fishing house stops at its trade's own top level
 	for h in town.get("houses", []):
 		fn_of[h.id] = str(h.get("function", "home"))
 	var first := evaluate(town)                              # F1: worked out once; again only if somebody moved up
 	var moved := false
-	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
-		var by_house := {}
-		for fam in first:
-			if not by_house.has(fam.house):
-				by_house[fam.house] = []
-			by_house[fam.house].append(fam)
-		for id in by_house:
-			var fams: Array = by_house[id]
-			var hl := house_level_of(str(id))
-			if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
-				continue
-			if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
-				continue
-			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
-				continue
-			var top: Dictionary = fams[0]
-			for f in fams:
-				if int(f.floor) < int(top.floor):
-					top = f
-			top["house_families"] = fams.size()
-			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
-				continue
-			house_levels[id] = hl + 1
-			moved = true
-		return evaluate(town) if moved else first
+	# overnight 1: the house moves up when every rung is met, and pays once
+	var by_house := {}
 	for fam in first:
-		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
+		if not by_house.has(fam.house):
+			by_house[fam.house] = []
+		by_house[fam.house].append(fam)
+	for id in by_house:
+		var fams: Array = by_house[id]
+		var hl := house_level_of(str(id))
+		if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
 			continue
-		if trade_capped(str(fn_of.get(fam.house, "home")), int(fam.level)):
+		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
-		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
-			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
-				continue
-			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
-			moved = true
+		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
+			continue
+		var top: Dictionary = fams[0]
+		for f in fams:
+			if int(f.floor) < int(top.floor):
+				top = f
+		top["house_families"] = fams.size()
+		if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
+			continue
+		house_levels[id] = hl + 1
+		moved = true
 	return evaluate(town) if moved else first
 
 

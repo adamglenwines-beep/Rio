@@ -3,7 +3,7 @@ extends RefCounted
 ## Overnight 9 (v1.163): the house card, after Adam's mockup. Drawing only: it reads what the
 ## field already knows (the families and their needs, the house's level, the cost of the next
 ## one) and lays it out. Every colour, size and word is in data/ui.json "house_card".
-## Under the ladder rule a house has one level; its families are the rungs below it.
+## A house has one level; its families are the rungs below it.
 
 static func C() -> Dictionary:
 	GameUI.ready()
@@ -196,9 +196,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	var id: String = field.house_id(h)
 	var tid := int(h.get("town", 0))
 	var fams: Array = field.fam_by_house.get(id, [])
-	var level := int(field.hh.get("house_level", {}).get(id, 1))
-	if Households.ladder():
-		level = int(field.households.house_level_of(id))
+	var level := int(field.households.house_level_of(id))
 	var top := Households.top_level()
 	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 	# --- header: portrait with its level badge, name, the place and the counts, close
@@ -244,7 +242,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	title.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.heading) + 5)
 	var tname := str(Towns.book(tid).name) if Towns.on else ""
 	_wrap(_label(names, str(W("sub")) % [tname if tname != "" else "Borgo", level, int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"], "quiet"))
-	var fleet_line := Trades.fleet_words(str(h.get("use", "home")), level if Households.ladder() else homes)   # F2: a fishing house's boats
+	var fleet_line := Trades.fleet_words(str(h.get("use", "home")), level)   # F2: a fishing house's boats
 	if fleet_line != "":
 		var fll := _label(names, fleet_line, "quiet")
 		fll.name = "FleetLine"
@@ -305,7 +303,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		var where_words := str(pw.get(str(pk.get("kind", "anchor")), pk.get("kind", "")))
 		var pl := _wrap(_label(box, str(pw.line) % [where_words, int(round(float(pk.get("hours", 0.0)) * 60.0))], "text"))
 		pl.name = "BoatParks"
-		if Calm.on() and pk.has("calm"):                       # W1
+		if pk.has("calm"):                                     # W1
 			_wrap(_label(box, Calm.words(str(pk.calm)), "text")).name = "CalmWater"
 	# --- L5: with live fish, the larder of the family and its last meal
 	if LiveFish.on() and LiveFish.towns.has(tid):
@@ -394,7 +392,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	var fleet_blocked := false
 	if level < top and Play.on:
 		var cost: Dictionary = Towns.trim(field.upgrade_cost_in(tid, level + 1), tid) if Towns.on else field.upgrade_cost_in(tid, level + 1)
-		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0))
 		var fc: Dictionary = field.fleet_cost(str(h.get("use", "home")), level + 1)   # F3: the boatyard builds the leudo as part of the upgrade
 		if int(fc.get("wood", 0)) > 0:
 			cost = cost.duplicate()

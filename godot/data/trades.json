@@ -942,8 +942,7 @@
   "spacing_scale": 1.35
  },
  "keeping": {
-  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made, as before; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). on: false = every day good is lost at the end of its day, as before v1.144. Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
-  "on": true,
+  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
   "most_units": 200
  },
  "direct": {
