@@ -580,7 +580,7 @@ ICONS = {
               "new model: icon_models.warning_sign()", {}),
     "tartana": ("A", b_tartana, 70, 16, "A tartana under sail, seen from the side: one mast",
                 "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set", {}),
-    "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
+    "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big hull with the foot of its mast and yard",
               "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out", {"flip": True}),
     "lime": ("A", b_lime, 38, 20, "A wooden bin heaped with white lime",
              "godot/kit/props/goods/lime_bin.glb (Fill2)", {}),
