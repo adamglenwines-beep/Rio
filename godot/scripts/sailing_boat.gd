@@ -109,6 +109,7 @@ func _crew(real: float, first: bool, far: float) -> void:
 		if not crewed:
 			return
 		_board(seen)
+		first = true
 	if not helmsman.visible:
 		helmsman.visible = true
 		hand.visible = true
