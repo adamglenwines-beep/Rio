@@ -1056,6 +1056,8 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 	}
 	if spec.has("bare_tint") and StoneRun.on("level1"):       # H2: worked stone in the wall's own colour, not cream paint
 		Look.level1_trims(out, spec, wall)
+	elif spec.has("foot_stone"):                              # D7
+		out["Stone@Plinth"] = Look.level1_foot(str(spec.foot_stone), int(spec.get("seed", 0)), float(spec.get("base_y", 0.0)))
 	return out
 
 

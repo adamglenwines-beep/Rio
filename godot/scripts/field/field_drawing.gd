@@ -2315,15 +2315,21 @@ func _draw_bases() -> void:
 	bases_mi.mesh = mb.commit(mats)
 
 
-## H2: which houses stand on a base of their own wall's stone. When that changes (a house is plastered at Level 2, say) the
-## bases are drawn again.
+## H2: the stone of the base under each house. When that changes the bases are drawn again. (D7: houses of every level stand on the
+## stone of the Level 1 walls, so a house that is plastered at Level 2 keeps its base.)
 func _bases_key() -> int:
 	var out := [StoneRun.on("level1")]
 	if out[0] and hill:
 		for h in plots.houses:
-			if not h.has("cottage") and house_bare(h):
+			if not h.has("cottage"):
 				out.append([h.m, look_stone(h), int(h.get("seed", 0))])
 	return hash(out)
+
+
+## D7: does so much of the base under a house show that no foot of stones runs round its walls? (The base itself goes up to the floor.)
+func _on_a_base(h: Dictionary) -> bool:
+	Look.level1_ready()
+	return hill and _base_most(h) >= float(Look.level1.foot.up_to)
 
 
 ## H2: how much of the base under a house shows, at the most, on its open walls.
@@ -2385,7 +2391,7 @@ func _kit_bases() -> void:
 		var fy: float = h.floor_y
 		var plain_base := false                              # H2: the wall's own stone carries on down, with no pale band
 		var kmh := km
-		if StoneRun.on("level1") and house_bare(h):
+		if StoneRun.on("level1") and look_stone(h) != "":       # D7: under houses of every level (H2: only the bare ones)
 			var LH := Look.level1_house(int(h.get("seed", 0)))
 			own[0] = Color(LH.r, fy, LH.k)
 			of_stone[0] = "L1-%s-%d" % [look_stone(h), LH.which]
@@ -2500,8 +2506,8 @@ func _kit_bases() -> void:
 
 
 func _stone_km(km: Dictionary, origin: String) -> Dictionary:
-	if not _stone_kms.has(origin) and origin.begins_with("L1-"):   # H2: "L1-<stone>-<which wall>"
-		_stone_kms[origin] = Look.level1_base(km, origin.get_slice("-", 1), int(origin.get_slice("-", 2)))
+	if not _stone_kms.has(origin) and origin.begins_with("L1"):   # H2: "L1-<stone>-<which wall>" is a base; D7: "L1s-..." the outside stairs
+		_stone_kms[origin] = Look.level1_base(km, origin.get_slice("-", 1), int(origin.get_slice("-", 2)), origin.begins_with("L1s-"))
 	if not _stone_kms.has(origin):
 		var t := Origins.tint(origin, float(Origins.cfg.looks.base_mix))
 		var out := km.duplicate()
@@ -2897,16 +2903,28 @@ func _draw_steps() -> void:
 		var use_kit: bool = kit_bases and Kit.has("steps")
 		var SP: Dictionary = Kit.pieces.get("steps", {})
 		var many := {}
+		var customs := {}
+		var of_stone := [""]                                       # D7: the Level 1 stone of the house being drawn, as its base has it, and that house's own numbers
+		var own := [Color()]
 		var gh: float = Kit.dim("ground_h")
 		var uh: float = Kit.dim("upper_h")
 		var put := func(node: String, at2: Vector2, top: float, out3: Vector3) -> void:
-			var key := "steps/" + node
+			var key := "steps/" + node + str(of_stone[0])
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
+			if of_stone[0] != "":
+				if not customs.has(key):
+					customs[key] = []
+				customs[key].append(own[0])
 		for h in plots.houses:
 			if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
 				continue
+			of_stone[0] = ""
+			if use_kit and StoneRun.on("level1") and look_stone(h) != "":
+				var LH := Look.level1_house(int(h.get("seed", 0)))
+				of_stone[0] = "/L1s-%s-%d" % [look_stone(h), LH.which]
+				own[0] = Color(LH.r, h.floor_y, LH.k)
 			var info: Dictionary = house_nodes[h.key].get_meta("info")
 			var fy0: float = h.floor_y
 			for i in mini((info.walls as Array).size(), (h.local as Array).size()):
@@ -2983,7 +3001,7 @@ func _draw_steps() -> void:
 						else:
 							mb.box("stone", _v3(sp2 + out * (deep * 0.5 + 0.05), (top2 + g2) * 0.5 - 0.16), Vector3(float(T.tread), top2 - g2 + 0.3, deep), basis, col.darkened(0.04 * (shade % 3)))
 		if use_kit:
-			_kit_batches(many, _kit_km(), step_kit)
+			_kit_batches(many, _kit_km(), step_kit, customs)
 	steps_mi.mesh = mb.commit(mats)
 
 
@@ -3442,8 +3460,11 @@ func _sync_houses() -> void:
 			h.key += "R"
 		if Look.w1_on or Look.w2_on:                             # W1, W2: drawn again when the stone walls are switched
 			h.key += "W%d%d" % [int(Look.w1_on), int(Look.w2_on)]
-		if StoneRun.on("level1") and house_bare(h):              # H1
-			h.key += "L"
+		if StoneRun.on("level1"):
+			if house_bare(h):                                    # H1
+				h.key += "L"
+			if look_stone(h) != "" and _on_a_base(h):            # D7: drawn again when so much of its base comes to show that its foot goes
+				h.key += "B"
 		if Play.on:
 			h.key += " t:%s%s" % [str(h.use), " c" if Play.colours else ""]
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
@@ -3540,6 +3561,10 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
 				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
 				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
+		elif StoneRun.on("level1"):                          # D7: painted walls on the same stone, with no grey band between
+			spec["foot_stone"] = ls
+			if _on_a_base(h):
+				spec["plinth"] = false
 	if Uses.cfg.uses[h.use].ground == "workshop":
 		var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 		var w0: Dictionary = ww.get(0, {})
