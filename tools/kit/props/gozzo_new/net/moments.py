@@ -36,7 +36,7 @@ names=pickle.load(open(S+'w/man_low.pkl','rb'));order=sorted(names['L'],key=lamb
 hv=np.where(NM=='hands')[0][::2];bv=np.arange(0,X.shape[1],9);vis=np.where(NX[:,:,2]>-1.0,1,0)
 key=np.concatenate([X[:,hv],X[:,bv]],1);nk=NX[:,::5];nv=(nk[:,:,2]>-.8)
 SEG=[(0,F0),(F0,F1),(F1,nf-1)]
-LIM=(.018,.034,.065)                                               # metres: how far his hands, the rest of him (but for a fiftieth of it) and the net may be from the full movement
+LIM=(.018,.034,.085)                                               # metres: how far his hands, the rest of him (but for a fiftieth of it) and the net may be from the full movement
 nh=len(hv);line=NX[:,N:N+75:2];lv=(line[:,:,2]>.1)&(line[:,:,0]<1.3)
 def off_hand(L,f):                                                  # how far a closed hand is from the line
     o=0.
@@ -47,7 +47,7 @@ def off_hand(L,f):                                                  # how far a 
 def err(f,ks):
     w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max(1);b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f]
     if off_hand(np.tensordot(w,NX[ks][:,N:],1),f)>max(.018,off_hand(NX[f][N:],f)+.008): return 9.
-    return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.07)
+    return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.14)
 quick=lambda f:WOUND-.5<=f/FPS<=LAND+.9                              # the throw itself: every one of the 24 a second
 keep=[]
 for a,b in SEG:
