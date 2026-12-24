@@ -53,7 +53,7 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	var S: Dictionary = cfg.stroke
-	var step := seconds / float(cfg.oars.seconds)
+	var step := maxf(seconds / float(cfg.oars.seconds), absf(went) / float(cfg.oars.within))   # (at the faster game speeds he has less time for it)
 	if near:                                                  # between its neighbours: the oars laid in
 		if out < 1.0 or _settled(seconds):
 			out = maxf(0.0, out - step)
@@ -66,7 +66,7 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 		_settled(seconds)
 		return
 	if not rows:
-		_wait -= seconds / float(S.slowest)
+		_wait -= maxf(seconds / float(S.slowest), absf(went) / metres)
 		if _wait > 0.0:
 			return
 		rows = true

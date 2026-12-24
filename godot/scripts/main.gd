@@ -4581,6 +4581,7 @@ func _valley_ground(mat: Material) -> void:
 	sea.name = "Sea"
 	sea.setup(water, 0.0)
 	valley_sea = sea
+	sea.process_priority = 1                                  # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them
 	add_child(sea)
 
 
@@ -4673,6 +4674,7 @@ func _island_ground(mat: Material) -> void:
 	sea.name = "Sea"
 	sea.setup(water, 0.0)
 	valley_sea = sea
+	sea.process_priority = 1                                  # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them
 	add_child(sea)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")

@@ -24,7 +24,7 @@ func run(main) -> void:
 	for i in 8:
 		await m.get_tree().process_frame
 	if QA.has("list"):
-		_list()
+		await _list()
 	elif QA.has("time"):
 		await _time()
 	else:
@@ -213,7 +213,7 @@ func _time() -> void:
 			for v in [["near", 45.0], ["usual", 140.0]]:
 				var b := _choose("row", func(q): return not q.has_meta("night") and bool(q.get_meta("sails")))
 				QA.look(m, Vector3(b.position.x, 0.0, b.position.z), 120.0, -38.0, v[1])
-				for k in 6:
+				for k in 4:
 					await m.get_tree().process_frame
 				var fr := []
 				for k in int(QA.arg("frames", "9")):

@@ -1,6 +1,26 @@
-# The new gozzo, with a man and a child aboard (mock-up, 24 Dec 2026)
+# The new gozzo, with a man and a child aboard
 
-**Not in the game. Branch `gozzo-new` only.** Nothing outside this folder is changed, so a run on `godot-v1` is not affected.
+## In the game (H1, 24 Dec 2026)
+The game's files are in `godot/kit/props/gozzo/`: `gozzo.res` (all shapes) and five pictures (the man wears the villager's own, `kit/people/man_*.webp`).
+Made again from `data/` in this folder, with no Blender (needs numpy, scipy and Pillow):
+
+    python3 tools/kit/props/gozzo_new/pack.py                               # writes /tmp/gozzo_new/gozzo.bin and the pictures
+    godot --headless --path godot --import                                  # only if a picture changed
+    godot --headless --path godot -s res://tools/bake_gozzo.gd              # writes kit/props/gozzo/gozzo.res
+
+- **16 moments of the 56:** `pack.py` picks the 16 that keep hands and blades nearest to the full stroke when the game goes in a straight line from
+  each to the next (more of them where the blades go in and come out). Greatest error: hands 0.9 cm, oar handles 0.9 cm, blades 2.6 cm; hand and handle
+  part by 0.1 mm, as the two oars are part of the man's own shape and go the same way. It prints these numbers.
+- **One more moment:** sitting with his fists on his thighs and the oars laid in. It leads to the moment he rests at (upright, blades clear of the water).
+- **Light versions for far off:** Godot's own reduction, made by `bake_gozzo.gd`, the same triangles for every moment. `data/gozzo.json` `lighter` says how soon they come.
+- **The oars laid in** point their blades to the bow, on the two forward seats, clear of the child's seat (the mock-up had them the other way round).
+- Rules `godot/scripts/rowing.gd`, drawing `godot/scripts/gozzo_new.gd`, numbers `godot/data/gozzo.json`, test `godot/tests/gozzo_test.gd`, pictures `godot/tests/qa/gozzo.gd`.
+- `new_gozzo.gd.txt`, `game_test.patch`, `export.py` and `export_row.py` are the mock-up's; nothing uses them now.
+
+The rest of this file is the mock-up's own.
+
+# The mock-up (24 Dec 2026)
+
 Adam asked for a better gozzo, people aboard and a fishing animation. He said yes to a mock-up first, then asked for the rower's grip to be put right and a clip of him rowing. Both are done; he has not yet said what he thinks of them.
 
 ## State

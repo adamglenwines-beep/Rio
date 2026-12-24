@@ -131,7 +131,7 @@ func _trip() -> void:
 					ok(r.out < 0.05, "he puts out with the oars laid in")
 				var step := fposmod(r.phase - was, 1.0)
 				quick = maxf(quick, step / dt)
-				jump = maxf(jump, absf(r.out - was_out))
+				jump = maxf(jump, absf(r.out - was_out) - d.length() / float(O.within))
 				if r.rows:
 					turned += step
 					rowed += d.length()
