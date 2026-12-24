@@ -190,6 +190,7 @@ func _cost() -> void:
 				fr.sort()
 				var key := "%s %s" % [v[0], "net" if new else "no net"]
 				(t.get_or_add(key, []) as Array).append(fr[fr.size() / 2])
+				print("QA frame %d, %s: %.0f ms" % [turn, key, fr[fr.size() / 2]])
 				if turn == 0:
 					print("QA count %s: %s" % [key, _count()])
 			var sea: Sea = m.valley_sea
