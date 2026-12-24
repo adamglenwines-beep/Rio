@@ -7,6 +7,8 @@ extends RefCounted
 ## A boat (a Dictionary):
 ##   key, ln, bm      its name, length and beam
 ##   home, home_yaw   where it lies at the start of the day, and how; far, far_yaw: the same at the other end
+##   rest             where it lies at home if that is not where it floats (drawn up on the beach or its ramp)
+##   slide            how long it takes down to the water and back up, as parts of the day
 ##   way              its course from home to far; lead, lead_far: the first and last metres of it are left as they are (it backs off its berth)
 ##   out, back        the parts of the day it sails, [from, to]; past 1 it goes on into the morning; back may be empty
 ##   span             [0, 1], or the part of the way it does today (a founding trip takes days, at an even pace: `even`)
@@ -19,7 +21,7 @@ extends RefCounted
 static var cfg := {}
 
 const BLOCK := 8
-const ENOUGH := 0.2                    # looks two boats may come close without counting as a meeting
+const ENOUGH := 0.24                    # looks two boats may come close without counting as a meeting
 
 var boats: Array = []
 var free := Callable()                 # (Vector2) -> may a boat be here?
@@ -34,6 +36,7 @@ var _jobs: Array = []                  # [boat's number, leg], in order
 var _job := 0
 var _try := -1
 var _tries := []                       # [side, late] in the order they are tried
+var _middles := {}
 var _best := []
 var _rounds := 0
 var _all: Array = []
@@ -132,6 +135,7 @@ func _one() -> void:
 		_best = []
 		_try = 0
 		_tries = []
+		_middles = {}
 		var ls: Array = b.get("lates", [0.0])
 		for k in ls.size():                                      # every side at its usual hour, then its first two at the others
 			for x in (b.get("sides", [0.0]) as Array).slice(0, 99 if k == 0 else 2):
@@ -140,9 +144,13 @@ func _one() -> void:
 	var late: float = _tries[_try][1]
 	_try += 1
 	looks += 1
-	var c := 0.0
+	var c := INF
 	var way := way_of(b, side)
-	if side == 0.0 or way != (b.way as PackedVector2Array):     # (no water to that side: the same as the middle)
+	var middle := way == (b.way as PackedVector2Array)          # (no water to that side is the same as the middle: looked at once for each hour)
+	if not (middle and _middles.has(late)):
+		if middle:
+			_middles[late] = true
+			side = 0.0
 		var c2: Dictionary = (chosen.get(b.key, {}) as Dictionary).duplicate()
 		c2[leg] = [side, late]
 		c = _meets(i, leg, _track(b, c2), INF if _best.is_empty() else float(_best[2]))
@@ -293,7 +301,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var span: Array = b.get("span", [0.0, 1.0])
 	var ats := PackedVector2Array()
 	var dirs := PackedVector2Array()
-	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.7)   # (its bow and stern are pointed)
+	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
 	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
 	var turn := 1.0 if bool(b.get("trims", false)) else 4.0     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
@@ -326,10 +334,10 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 	ats.resize(_n)
 	dirs.resize(_n)
 	there.resize(_n)
-	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.7)   # (its bow and stern are pointed)
+	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
 	var hy := float(b.get("home_yaw", 0.0))
 	var home := Vector2(sin(hy), cos(hy)) * half
-	ats.fill(b.home)
+	ats.fill(b.get("rest", b.home))
 	dirs.fill(home)
 	there.fill(1 if bool(b.get("seen", true)) else 0)
 	var way: PackedVector2Array = b.get("way", PackedVector2Array())
@@ -345,6 +353,14 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 				ats[i % _n] = way[-1]
 				dirs[i % _n] = far
 				there[i % _n] = 1
+		if b.has("slide"):                                       # going down the beach before it sails, and up it after
+			var i0: int = legs[0][0]
+			for i in range(i0 - int(ceil(float(b.slide[0]) * _n)), i0):
+				ats[posmod(i, _n)] = b.home
+			if legs.size() > 1:
+				var i1: int = int(legs[1][0]) + (legs[1][1] as PackedVector2Array).size()
+				for i in range(i1, i1 + int(ceil(float(b.slide[1]) * _n))):
+					ats[posmod(i, _n)] = b.home
 		for l in legs:
 			for i in (l[1] as PackedVector2Array).size():
 				if legs.size() == 1 and int(l[0]) + i >= _n:       # (a founding trip ends its day here)
@@ -397,7 +413,7 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + room
 		if not (mine.box as Rect2).grow(far).intersects(T.box, true):
 			continue
-		var near := (float(b.bm) + float(boats[o].bm)) * 0.42 + room
+		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + room
 		var far2 := far * far
 		var oa: PackedVector2Array = T.at
 		var od: PackedVector2Array = T.dir
@@ -428,10 +444,20 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 				var db := od[j].lerp(od[j2], t)
 				var e := Geometry2D.get_closest_points_between_segments(pp - da, pp + da, -db, db)
 				var gap := e[0].distance_to(e[1])
-				if gap < near:
-					var x := 0.25 * (1.0 if gap < near - room else 0.1)
+				if gap < near:                                     # close: do the hulls themselves touch?
+					var x := 0.001
+					if gap < near - room and not Geometry2D.intersect_polygons(_hull(pp, da, b), _hull(Vector2.ZERO, db, boats[o])).is_empty():
+						x = 0.25
 					sum += x
 					if sum > most:                                # another way is better already
 						return sum
 					met[boats[o].key] = float(met.get(boats[o].key, 0.0)) + x
 	return sum
+
+
+## A hull from above, pointed at both ends: `d` = the way it points.
+static func _hull(at: Vector2, d: Vector2, b: Dictionary) -> PackedVector2Array:
+	var h := d.normalized() * float(b.ln) * 0.5
+	var s := h.orthogonal().normalized() * float(b.bm) * 0.5
+	return PackedVector2Array([at + h, at + h * 0.6 + s * 0.72, at + h * 0.1 + s, at - h * 0.4 + s * 0.92, at - h + s * 0.3,
+		at - h - s * 0.3, at - h * 0.4 - s * 0.92, at + h * 0.1 - s, at + h * 0.6 - s * 0.72])

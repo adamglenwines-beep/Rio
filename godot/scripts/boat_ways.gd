@@ -148,6 +148,12 @@ func _boats() -> Array:
 		var z := Mooring.size_of("tartana" if str(c.scene_file_path).contains("tartana") else "gozzo")
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
 		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
+		var sp := hm.spot(key_of(c))
+		if str(sp.get("how", "")) == "beach":                     # drawn up on the beach, not where it floats free
+			b["rest"] = sp.at
+		elif c.has_meta("ramp"):
+			var R: Dictionary = c.get_meta("ramp")
+			b["rest"] = (R.at as Vector2) + (R.dir as Vector2) * float(R.rest)
 		if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail"):
 			var S := f.boat_hours(c, S0, false)
 			var w: PackedVector2Array = c.get_meta("way", PackedVector2Array())
@@ -161,6 +167,7 @@ func _boats() -> Array:
 			b["lates"] = _lates(f.boat_turn(c), cfg.wait, most)
 			if c.has_meta("ramp"):                                # the first of the morning it slides down its ramp, the last it is hauled up
 				var share := clampf(float(S.get("ramp_share", 0.25)), 0.01, 0.9)
+				b["slide"] = [share * (o[1] - o[0]) + 0.01, share * (k[1] - k[0]) + 0.01]
 				o[0] += share * (o[1] - o[0])
 				k[1] -= share * (k[1] - k[0])
 			if c.has_meta("night"):                               # its day at sea is the night (Trades.night_phase)

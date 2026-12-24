@@ -49,11 +49,16 @@ func run(m_) -> void:
 					print("Meetings: the ways laid out in %.1f ms, %d tried, %.1f looks left" % [(Time.get_ticks_usec() - t0) / 1000.0, f.boat_ways().plan.looks, f.boat_ways().plan._least])
 					for x in _left():
 						print("Meetings:   ", x)
+			var t1 := Time.get_ticks_usec()
+			if f.has_method("boat_ways"):
+				f.boat_ways().look()
 			f._sail_boats()
 			f._sail_route_boats()
 			f._sail_outposts()
 			f._sail_voyages()
 			f._sail_trade_ships()
+			_spent += Time.get_ticks_usec() - t1
+			_frames += 1
 			var bs := boats()
 			if f.has_method("boat_ways") and f.boat_ways().plan != null:
 				_same(bs, i * step / length)
@@ -98,6 +103,7 @@ func run(m_) -> void:
 	for k in _off:
 		print("Meetings: %s sails %.1f m and %d degrees from what was laid out, %s" % [k, _off[k][0], _off[k][1], _off[k][2]])
 	_tell(all, step, tracks)
+	print("Meetings: moving every boat takes %.3f ms a frame" % (_spent / 1000.0 / _frames))
 	if QA.arg("meetdump", "") != "":
 		var fa := FileAccess.open(QA.arg("meetdump", ""), FileAccess.WRITE)
 		var out := []
@@ -242,6 +248,8 @@ func _left() -> Array:
 
 ## Does every boat sail as it was laid out? The farthest each is from it, if more than 2 m or 25 degrees.
 var _off := {}
+var _spent := 0
+var _frames := 0
 func _same(bs: Array, phase: float) -> void:
 	var p: SeaTraffic = f.boat_ways().plan
 	var at := phase * p._n
