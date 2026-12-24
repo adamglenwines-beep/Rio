@@ -11,12 +11,9 @@ var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
-var bases_mi := MeshInstance3D.new()
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
-var _kit_copies := {}
-var step_kit := Node3D.new()                # false = the stone drawn in code (v1.24)
+var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
-var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
 var mats := {}
 var cam: Camera3D
