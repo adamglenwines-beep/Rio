@@ -12,31 +12,10 @@ var G: Variant = load("res://scripts/drawn_ground.gd")     # not by its name, so
 func run(m) -> void:
 	for i in 6:
 		await m.get_tree().process_frame
-	G.isle(Vector2.ZERO)
-	G.gives = true
-	var spots := _find(m)
 	var hours := []
 	for h in QA.arg("hours", "11.5").split(","):
 		hours.append(float(h))
-	var views := []
-	var want := QA.arg("banks", "")
-	for i in spots.size():
-		if want != "all" and not str(i) in want.split(","):
-			continue
-		var s: Array = spots[i]
-		var side := (s[1] as Vector2).orthogonal()
-		var pts := []
-		for k in range(-4, 5):                                # along the cliff's edge, as it bends
-			var q: Vector2 = s[0] + side * k * 2.5
-			var d := _way(q)
-			pts.append(q - (d if d != Vector2.ZERO else s[1] as Vector2) * 1.0)
-		m.field.plots.add_path(pts, false)
-		var at := Vector3(s[0].x + s[1].x * 2.5, 0.0, s[0].y + s[1].y * 2.5)
-		at.y = PlotField.height(s[0].x, s[0].y) - 1.5
-		views.append(["bank%d" % i, at, rad_to_deg(atan2(s[1].x, s[1].y)), -38.0, 15.0])
-	if not views.is_empty():
-		m.field.refresh()
-		m.field.finish_steps()
+	var views := lay(m)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
 			var b: PackedStringArray = a.trim_prefix("--view=").split(",")
@@ -71,6 +50,33 @@ func run(m) -> void:
 			print("BANK picture ", v[0], " ", h)
 	print("BANK done")
 	m.get_tree().quit()
+
+
+## Lay the lanes asked for (--banks=0,3 or all). Gives a view of each: its name, the place, which way to look at it from.
+func lay(m) -> Array:
+	G.isle(Vector2.ZERO)
+	G.gives = true
+	var spots := _find(m)
+	var views := []
+	var want := QA.arg("banks", "")
+	for i in spots.size():
+		if want != "all" and not str(i) in want.split(","):
+			continue
+		var s: Array = spots[i]
+		var side := (s[1] as Vector2).orthogonal()
+		var pts := []
+		for k in range(-4, 5):                                # along the cliff's edge, as it bends
+			var q: Vector2 = s[0] + side * k * 2.5
+			var d := _way(q)
+			pts.append(q - (d if d != Vector2.ZERO else s[1] as Vector2) * 1.0)
+		m.field.plots.add_path(pts, false)
+		var at := Vector3(s[0].x + s[1].x * 2.5, 0.0, s[0].y + s[1].y * 2.5)
+		at.y = PlotField.height(s[0].x, s[0].y) - 1.5
+		views.append(["bank%d" % i, at, rad_to_deg(atan2(s[1].x, s[1].y)), -38.0, 15.0])
+	if not views.is_empty():
+		m.field.refresh()
+		m.field.finish_steps()
+	return views
 
 
 ## Which way the ground gives way most within a few metres (nothing: nowhere).
