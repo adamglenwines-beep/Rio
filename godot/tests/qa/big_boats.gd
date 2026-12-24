@@ -140,6 +140,8 @@ func _draw(new: bool) -> void:
 		for k in 9:
 			y = maxf(y, PlotField.height(q.x, q.y + k * 1.4 - 5.6))
 		_boats[e[0]] = PropKit.add(f, e[1], Vector3(q.x, y, q.y), 90.0 if e[0] == "beach-stocks" else 0.0, e[3])
+		if BigBoats.is_new(_boats[e[0]]):
+			BigBoats.lie(_boats[e[0]], PlotField.height)
 	_put("tartana-load", "tartana", _sea + Vector2(-26, -45), 200.0, "Afloat", {"fish": 20})
 	_put("leudo-load", "leudo", _sea + Vector2(26, -45), 200.0, "Afloat", {"wine": 18, "stone": 12, "grain": 10})
 

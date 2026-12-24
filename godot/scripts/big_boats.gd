@@ -12,7 +12,7 @@ static var cfg := {}
 static var _paint := {}                # boat -> the hull's material, shared by all boats of the kind (their colours are instance uniforms)
 static var _rig := {}                  # boat -> {"mesh", "mat"}
 static var _hull := {}                 # boat -> what its .res holds: "hull" (the mesh), "skin" (the planking that keeps the sea out)
-static var _logs := {}                 # boat -> the rollers it lies on when hauled out
+static var _logs := {}                 # boat -> the rollers and props it lies on when hauled out
 static var _clock := 0.0
 
 
@@ -86,27 +86,93 @@ static func make_half() -> Node3D:
 	return root
 
 
-## Four round logs across the keel, one mesh.
+## What it stands on when hauled out, one mesh: four round logs across the keel, and wooden props against the bilge on both sides, each on a
+## block that takes up what the ground falls away.
 static func _rollers(id: String) -> ArrayMesh:
 	if not _logs.has(id):
 		var B: Dictionary = cfg[id].beached
 		var long := float(cfg[id].rig.hull_length)
+		var wide := float(cfg[id].rig.beam) * 0.475
+		var r := float(B.roller)
 		var st := SurfaceTool.new()
-		var log := CylinderMesh.new()
-		log.top_radius = float(B.roller)
-		log.bottom_radius = float(B.roller) * 0.94
-		log.height = float(cfg[id].rig.beam) * 0.95
-		log.radial_segments = 9
-		log.rings = 0
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for k in 4:
-			st.append_from(log, 0, Transform3D(Basis(Vector3.UP, [0.05, -0.04, 0.02, -0.06][k]) * Basis(Vector3.BACK, PI / 2), Vector3([0.1, -0.15, 0.05, 0.12][k], float(B.roller) - 0.02, long * (-0.29 + 0.195 * k))))
+			var mid := Vector3([0.1, -0.15, 0.05, 0.12][k], r - 0.02, long * (-0.29 + 0.195 * k))
+			var way := Vector3(wide, 0, 0).rotated(Vector3.UP, [0.05, -0.04, 0.02, -0.06][k])
+			_log(st, mid - way, mid + way, r, r * 0.94, 9)
+		var tip := _ashore(B)
+		for z: float in B.props:
+			for side: float in [-1.0, 1.0]:
+				var top := tip * Vector3(side * _bilge(id, float(B.prop_at), z * long), float(B.prop_at), z * long)
+				var foot := Vector3(top.x + side * top.y * float(B.prop_out), -0.35, top.z - 0.12 * signf(z))
+				_log(st, foot, top + (top - foot).normalized() * 0.05, float(B.prop), float(B.prop) * 0.85, 7)
+				_log(st, top + Vector3(0, -0.10, -0.34), top + Vector3(0, -0.10, 0.34), float(B.prop) * 0.9, float(B.prop) * 0.9, 4)   # the pad between prop and planks
 		var m := st.commit()
-		var wood := StandardMaterial3D.new()
-		wood.albedo_color = Color(cfg.look.yard[0], cfg.look.yard[1], cfg.look.yard[2]).darkened(0.25)
+		var wood := StandardMaterial3D.new()                     # the grain of the yard's wood (rig/canvas.py)
+		wood.albedo_texture = load("res://kit/props/bigboats/sail_c.webp")
+		wood.albedo_color = Color(cfg.look.yard[0], cfg.look.yard[1], cfg.look.yard[2]).lightened(0.12)
 		wood.roughness = 0.95
 		m.surface_set_material(0, wood)
 		_logs[id] = m
 	return _logs[id]
+
+
+## How the hull lies ashore: heeled a little, its keel on the rollers.
+static func _ashore(B: Dictionary) -> Transform3D:
+	return Transform3D(Basis(Vector3.BACK, deg_to_rad(float(B.tip))), Vector3(0, float(B.lift), 0))
+
+
+## How far out the planking is at this height and place along the hull.
+static func _bilge(id: String, y: float, z: float) -> float:
+	var skin: PackedVector3Array = _hull[id].skin
+	for i in range(0, skin.size() - 2, 3):
+		var hit = Geometry3D.ray_intersects_triangle(Vector3(9, y, z), Vector3.LEFT, skin[i], skin[i + 1], skin[i + 2])
+		if hit != null and hit.x > 0.0:
+			return hit.x
+	return float(cfg[id].rig.beam) * 0.4
+
+
+## A round stick from a to b, its grain from the picture of the rig, with sawn ends.
+static func _log(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides: int) -> void:
+	var way := (b - a).normalized()
+	var x := way.cross(Vector3(0.3, 0.2, 0.93)).normalized()
+	var z := x.cross(way)
+	var from := a.x * 0.13 + a.z * 0.37                        # no two alike
+	var bands := Vector2(BigRig.BANDS.y + 0.004, BigRig.BANDS.z - 0.004)
+	var put := func(k: int, end: int, normal := Vector3.ZERO) -> void:
+		var out := x * cos(TAU * k / sides) + z * sin(TAU * k / sides)
+		st.set_normal(out if normal == Vector3.ZERO else normal)
+		var along := from + (0.0 if end == 0 else a.distance_to(b) * 0.22)
+		st.set_uv(Vector2(along, lerpf(bands.x, bands.y, float(k) / sides)) if normal == Vector3.ZERO else Vector2(from + 0.01 * cos(TAU * k / sides), 0.93 + 0.01 * sin(TAU * k / sides)))
+		st.add_vertex((a if end == 0 else b) + out * (ra if end == 0 else rb))
+	for k in sides:
+		for q in [[k, 0], [k, 1], [k + 1, 0], [k + 1, 0], [k, 1], [k + 1, 1]]:
+			put.call(q[0], q[1])
+	for k in range(1, sides - 1):
+		for q in [[0, 0], [k, 0], [k + 1, 0]]:
+			put.call(q[0], q[1], -way)
+		for q in [[0, 1], [k + 1, 1], [k, 1]]:
+			put.call(q[0], q[1], way)
+
+
+## Lays a hauled-out boat on sloping ground: it leans with the slope and rests on its rollers. ground(x, z) = the height there; the boat keeps
+## its place and its yaw. For whoever puts one ashore, after PropKit.add(..., "Beached").
+static func lie(boat: Node3D, ground: Callable) -> void:
+	var R: Dictionary = numbers()[boat.get_meta("big_boat")].rig
+	var turned := Basis(Vector3.UP, boat.rotation.y)
+	var fore := turned.z * float(R.hull_length) * 0.29
+	var port := turned.x * float(R.beam) * 0.35
+	var h := func(p: Vector3) -> float: return ground.call(boat.position.x + p.x, boat.position.z + p.z)
+	var up_z: float = (h.call(fore) - h.call(-fore)) / (2.0 * fore.length())
+	var up_x: float = (h.call(port) - h.call(-port)) / (2.0 * port.length())
+	var z := (turned.z + Vector3.UP * up_z).normalized()
+	var y := z.cross(turned.x + Vector3.UP * up_x).normalized()
+	var lies := Basis(y.cross(z), y, z)
+	var rest := -INF                                           # the highest ground under the keel carries it
+	for k in 7:
+		var p := fore * (k / 3.0 - 1.0)
+		rest = maxf(rest, h.call(p) - up_z * p.dot(turned.z))
+	boat.transform = Transform3D(lies, Vector3(boat.position.x, rest - 0.03, boat.position.z))
 
 
 static func _part(to: Node, name: String, mesh: Mesh, sooner: float) -> MeshInstance3D:
@@ -138,9 +204,9 @@ static func make(id: String, variant: String, colours: Dictionary) -> Node3D:
 	var rig := _part(body, "Rig", _rig[id].mesh, float(L.lighter.rig))
 	rig.set_meta("not_hull", true)
 	stand(root, "sea" if variant == "Sailing" else "berth")
-	if variant == "Beached":                                 # hauled out: heeled a little, on rollers
+	if variant == "Beached":                                 # hauled out: heeled a little, on rollers and props
 		var B: Dictionary = cfg[id].beached
-		body.transform = Transform3D(Basis(Vector3.BACK, deg_to_rad(float(B.tip))), Vector3(0, float(B.lift), 0))
+		body.transform = _ashore(B)
 		var rollers := _part(root, "Rollers", _rollers(id), 1.0)
 		rollers.set_meta("not_hull", true)
 	return root

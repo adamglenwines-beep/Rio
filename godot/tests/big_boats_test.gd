@@ -106,7 +106,27 @@ func _boats() -> void:
 		ok(absf(float(hole.reach) * 2.0 - float(R.hull_length)) < 1.2, "%s: the hole is as long as the hull (%.1f m)" % [id, float(hole.reach) * 2.0])
 		var beached := PropKit.add(holder, id, Vector3.ZERO, 0.0, "Beached")
 		ok(beached.get_node_or_null("Rollers") != null and (beached.get_node("Boat") as Node3D).position.y > 0.5, "%s: on the beach it lies on its rollers" % id)
+		BigBoats.lie(beached, func(x: float, z: float) -> float: return 5.0 + x * 0.05 + z * 0.12)
+		var fore := beached.transform * Vector3(0, 0, 3)
+		var aft := beached.transform * Vector3(0, 0, -3)
+		ok(absf(fore.y - 5.0 - fore.z * 0.12) < 0.1 and absf(aft.y - 5.0 - aft.z * 0.12) < 0.1, "%s: on a slope it lies along the slope (%.2f, %.2f)" % [id, fore.y, aft.y])
+		# where ropes are made fast on the hull there is wood: the jib's cleats on the rail, the turns round the stem
+		var F: Dictionary = BigBoats.cfg[id].sail.fast
+		var solid: PackedVector3Array = (BigBoats._hull[id].hull as ArrayMesh).get_faces()
+		var cleat := BigRig.v3(F.jib)
+		ok(absf(_first(solid, cleat + Vector3.UP, Vector3.DOWN).y - cleat.y) < 0.03, "%s: the jib's cleat stands on the rail" % id)
+		ok(absf(_first(solid, Vector3(-3, F.stem[0], F.stem[1]), Vector3.RIGHT).x + float(F.stem[2])) < 0.03, "%s: the turns of rope lie round the stem" % id)
 	holder.free()
+
+
+## The first thing a straight line meets, of these triangles.
+func _first(faces: PackedVector3Array, from: Vector3, way: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for i in range(0, faces.size(), 3):
+		var hit = Geometry3D.ray_intersects_triangle(from, way, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null and from.distance_to(hit) < from.distance_to(best):
+			best = hit
+	return best
 
 
 func _load() -> void:

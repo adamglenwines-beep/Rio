@@ -390,7 +390,15 @@
 		"beached": {
 			"tip": 3.5,
 			"lift": 1.21,
-			"roller": 0.08
+			"roller": 0.08,
+			"prop": 0.055,
+			"prop_at": -0.2,
+			"prop_out": 0.55,
+			"props": [
+				-0.27,
+				0.02,
+				0.25
+			]
 		},
 		"about_half_size": "T1: how large the half-built tartana is drawn on the stocks of a boatyard, so that it takes the room of the old frame (9.2 m).",
 		"half_size": 0.92
@@ -794,7 +802,15 @@
 		"beached": {
 			"tip": 3.5,
 			"lift": 1.82,
-			"roller": 0.11
+			"roller": 0.11,
+			"prop": 0.075,
+			"prop_at": -0.4,
+			"prop_out": 0.55,
+			"props": [
+				-0.28,
+				-0.02,
+				0.24
+			]
 		}
 	},
 	"about_look": "T1: colours and drawing. hull, trim: a boat with no colours of its own. lighter: how soon the lighter versions of a part come (smaller = sooner). wood, paint: how bright bare wood and paint are drawn, as in gozzo.json. dye, faded: the canvas fresh, and where the sun has bleached it: tan on the tartana, pale on the leudo (a pick, to tell them apart). rope, yard: the colours of rope and spars. through: how much of the sun shines through a sail. rope_dots: no rope is drawn thinner than so many dots of the screen; the more it had to be widened the fainter it is (rope_power 1 = by as much as it was widened, smaller = stronger). rope_far: metres from the eye at which ropes start to fade and are gone. rope_plain: dots wide on the screen; a rope narrower than the first is one plain colour, wider than the second its twist shows whole.",
@@ -851,6 +867,6 @@
 	"about_sail": "T1: the sail and ropes on the places of `rig`. Metres, degrees, or shares of a length. drop = how far the yard is let down at a berth; bend = how far its ends bend down; laced = the part of the yard the canvas is laced to; clew = where the sail's free corner is with the sheet hauled in, [y, z]; swing = degrees the yard turns out with the sheet in and out, then the canvas below it; belly = how deep the sail fills in the middle, along its foot, along its aft edge, and how far the foot is cut; roll = the rolled-up sail: radius, how much the ties pull it in, how far it hangs between them; ties = how many; rows = how many rows of cloth; shake = how far the edge flutters, waves to the metre; jib: head = share of the way up from the bowsprit's end to the masthead, clew = its free corner on the port side; ropes = thickness of shrouds, running ropes, thin lines; reefs = where the rows of reef points are (share of the way down), how many points, how long.",
 	"about_rig": "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw].",
 	"about_load_size": "T1: how big the goods of data/cargo.json are drawn on this deck (1 = as that file says).",
-	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres).",
+	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres); the wooden props that hold it up: prop = their thickness (radius), prop_at = the height on the hull they stand against (from the waterline), prop_out = how far their feet stand out (metres for each metre of height), props = where along the hull (shares of its length from the middle).",
 	"about_fast": "T1: where ropes are made fast, measured on the hull (metres, the boat's own frame, port side). stem = the turns of rope round the stem that hold the yard's fore end: height, how far forward, half the stem's thickness across and fore and aft there; jib = the cleat on the rail for the jib's sheet; jib_rail = which way the rail runs there."
 }

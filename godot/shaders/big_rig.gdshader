@@ -52,6 +52,7 @@ uniform vec3 jib_clew;
 uniform vec3 jib_down;
 uniform vec4 jib_roll;                                      // radius, pulled in, hangs, ties
 uniform float jib_belly;
+uniform float shade_off = 0.15;                             // metres
 
 varying flat int what;
 varying vec4 v_data;                                        // rope: (which edge, length so far, how thick, how plain); sail: (s, t, how far set, ties)
@@ -194,6 +195,9 @@ void vertex() {
 			p0 = jib(ss, t0);
 			ps = jib(ss + e, t0);
 			pt = jib(ss, t0 + e);
+		}
+		if (flat_eye) {                                          // the sun sees the canvas a little further off than it is: it shades the deck, but not itself in teeth where light grazes it
+			VERTEX -= look * shade_off;
 		}
 		TANGENT = normalize(ps - p0);
 		vec3 dt = normalize(pt - p0);
