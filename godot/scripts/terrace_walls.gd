@@ -699,9 +699,9 @@ func rehide() -> void:
 			var built := cover != null and cover.wear_at(bt.at[i]) > limit
 			var xf: Transform3D = bt.xf[i]
 			if not built and not here.is_empty():
-				var along := Vector2(xf.basis.x.x, xf.basis.x.z) if mm.use_custom_data else Vector2.ZERO
-				for p in [bt.at[i], bt.at[i] - along, bt.at[i] + along, feet[i * 3], feet[i * 3 + 1], feet[i * 3 + 2]]:
-					built = built or _on_one(here, p)
+				built = _on_one(here, bt.at[i]) or _on_one(here, feet[i * 3 + 2])      # (a stretch that only reaches into its side runs up against it)
+				if not mm.use_custom_data:
+					built = built or _on_one(here, feet[i * 3]) or _on_one(here, feet[i * 3 + 1])
 			if built:
 				xf = gone
 			elif cover != null and not feet.is_empty():
