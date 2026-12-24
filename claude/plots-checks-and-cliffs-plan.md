@@ -141,7 +141,7 @@ words in chunk D1.
     and of the shape, or let a click there fall through to the ground.
   - Plus takes an added piece away for good. Minus should bring it back.
   - The message after plus counts only the part of the shape he picked. Say which part, or count the whole shape.
-- [ ] v1.375 so far **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
+- [x] v1.375, v1.376 **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
   debugger; he approved the fix 25 Dec, 12:05 am). Small: do it at once, at the next commit of whatever is in hand.
   - What he saw: "Out of bounds get index '0' (on base: 'Array')" at `var foot: Vector2 = pts[0]`, `_walked` in
     `scripts/breakwall_way.gd`, with `long` = 0.0 and `pts` empty.
@@ -297,7 +297,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     Take the `woodcutter` entry out of `props`, and nothing else: a trade without an entry gets nothing.
   - **Only that pile.** The logs at the wood store, at the woodcutters' camp, on carts and in yards behind houses stay. So do the things in front of other trades' houses.
   - *Done when* a woodcutter's house, old save and new, has no logs at its front, and the wood store still has its own.
-- [ ] **D6 · A long strip of roof tiles sticks out from a house and runs across the town** (Adam, 24 Dec, 11:31 pm: "see this weird
+- [x] v1.376 **D6 · A long strip of roof tiles sticks out from a house and runs across the town** (Adam, 24 Dec, 11:31 pm: "see this weird
   line of tiles?"). Small: do it as soon as the chunk in hand is done. Porto Vecchio, v1.372: by day it starts at a roof right of the
   lime kiln; at night it is a thin black line in the air with a broken line under it on the grass.
   - Pictures: `docs/mockups/roof-strip/1-line-and-shadow-at-night.png`, `2-from-another-side.png`, `3-the-roof-it-comes-from-by-day.jpg`.
@@ -324,7 +324,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
     and there are before and after pictures of one.
 
-- [ ] **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
+- [x] v1.377 **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
   both angles, but dial back just a fraction of the shadow darkening, around 10–15% toward the "gentler" pass, without bringing back the
   blue tint.'). Small, and already written and tried: do it between any two chunks.
   - Pictures: `docs/mockups/light-pass/`, seafront and piazza, `-before` and `-after`, at 10:30 am, taken from v1.374 with the change in.
