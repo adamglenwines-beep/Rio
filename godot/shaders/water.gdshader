@@ -123,6 +123,7 @@ uniform float break_scale = 1.0;              // the waves' height (from the rol
 // Ocean run W2: the sea floor painted inside the water (data/water.json -> floor). floor_on = 0 gives W1's
 // plain colours. The floor seen at each spot is found along the line of sight, bent at the surface.
 uniform float floor_on = 0.0;
+uniform vec3 bed_mean = vec3(0.2224, 0.2115, 0.1716);   // V1: the pebbles' light, by which their picture is divided (data/water.json, floor)
 uniform sampler2D floor_sand_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D floor_rock_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D floor_weed_tex : source_color, repeat_enable, filter_linear_mipmap;
@@ -526,7 +527,7 @@ void fragment() {
 				flat_k = max(flat_k, 0.8 * smoothstep(0.03, 0.08, max(length(dFdx(uv)), length(dFdy(uv)))));      // no glitter of single pebbles from further off
 			}
 			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
-			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
+			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(bed_mean, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 			if (soft_on > 0.5) {
 				float pn = texture(noise_tex, fq / soft_patch_size + vec2(0.61, 0.23)).g * 0.7 + texture(noise_tex, fq / (soft_patch_size * 0.37) + vec2(0.13, 0.87)).r * 0.3;
 				float pk = 1.0 + soft_patch * (pn - 0.5) * 2.0;
