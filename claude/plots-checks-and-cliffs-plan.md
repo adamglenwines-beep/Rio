@@ -338,6 +338,9 @@ Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". T
 throwing the net, polished version". If time runs short, H1 and H2 come before F3 (Claude's pick): they are things he sees.
 
 - [x] v1.368 **H1 · The new gozzo, with a man and a child aboard, rowing**
+  - **APPROVED by Adam, 24 Dec, 9:49 pm: "Looks great, gozzo approved".** He judged it from `h1-new-gozzo.jpg` and `h1-rowing.mp4`, not yet in
+    the game. Keep the boat, the crew and the stroke as they are; H2 builds on them. Mend only plain faults. No question about its look is
+    needed in the handoff.
   - **Where it is:** branch `gozzo-new` (`b00ddc4`), folder `tools/kit/props/gozzo_new/`. It adds only that folder. **Read its `README.md`
     first.** Look at `pictures/`: the boat before and after, the crew, the grip, and `gozzo-rowing-clip.mp4`, the stroke he asked to have
     built in. `new_gozzo.gd.txt` and `game_test.patch` are mock-up code that reads files from a cloud folder. Use them to see how the parts
