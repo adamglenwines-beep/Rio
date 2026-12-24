@@ -31,8 +31,6 @@ static func ready() -> void:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
 	on = bool(cfg.get("on", false))
-	if "--searocks" in ua:
-		on = true
 	if "--nosearocks" in ua:
 		on = false
 

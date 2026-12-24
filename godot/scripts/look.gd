@@ -23,18 +23,12 @@ static func ready() -> void:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
 	a1_on = bool(cfg.get("a1", {}).get("on", false))
-	if "--nohaze" in ua:
-		a1_on = true
 	if "--haze" in ua:
 		a1_on = false
 	g1_on = bool(cfg.get("g1", {}).get("on", false))
-	if "--newground" in ua:
-		g1_on = true
 	if "--oldground" in ua:
 		g1_on = false
 	b1_on = bool(cfg.get("b1", {}).get("on", false))
-	if "--bushes" in ua:
-		b1_on = true
 	if "--nobushes" in ua:
 		b1_on = false
 	shade = int(cfg.get("s1", {}).get("step", 0))
@@ -42,18 +36,12 @@ static func ready() -> void:
 	for a in ua:
 		if a.begins_with("--shade="):
 			shade = int(a.trim_prefix("--shade="))
-	if "--edges" in ua:
-		edges_on = true
 	if "--noedges" in ua:
 		edges_on = false
 	w1_on = bool(cfg.get("w1", {}).get("on", false))
 	w2_on = bool(cfg.get("w2", {}).get("on", false))
-	if "--stonebumps" in ua:
-		w1_on = true
 	if "--nostonebumps" in ua:
 		w1_on = false
-	if "--stonemix" in ua:
-		w2_on = true
 	if "--nostonemix" in ua:
 		w2_on = false
 
