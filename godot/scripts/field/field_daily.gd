@@ -575,7 +575,7 @@ func land_effort_between(a: int, b: int) -> float:
 ## N2 (v1.210): true when the two spots are on one island and no way by land joins them (a cliff
 ## stands between, as between Gorgona's two plains). Worked out once for each pair of spots.
 func no_land_way(a: Vector2, b: Vector2) -> bool:
-	if cliff_rule_off or not hill or not bool(plots.cfg.lane.get("cliff", {}).get("on", false)) or Island.which(a.x, a.y) != Island.which(b.x, b.y):
+	if not hill or Island.which(a.x, a.y) != Island.which(b.x, b.y):
 		return false
 	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_effort.has(key):

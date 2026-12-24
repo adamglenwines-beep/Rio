@@ -79,7 +79,6 @@ func _init() -> void:
 	var townf := {"lanes": [a, far_b], "houses": [house("far_lane", 15, 43.0)], "services": [svc("fountain", 15, -3.0)]}
 	var rf: Array = hhf.evaluate(townf)
 	ok(not fam(rf, "far_lane").needs.water.met, "a fountain on a lane that does not join yours and is further than max_off_lane is out of reach")
-	H.open_piazzas = true
 	# 3b. issue 20: the same fountain as a piazza's well (edge_r): a door at the piazza's edge walks straight across
 	var hh3 = H.new()
 	var pw := svc("well", 15, 6.0, 0.5)
