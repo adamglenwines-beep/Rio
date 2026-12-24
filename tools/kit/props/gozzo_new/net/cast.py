@@ -1,0 +1,142 @@
+"""He throws the round net and hauls it in: what his body does, second by second.
+Three parts on one clock: UP (from sitting with the oars laid in, to standing with the net in his hands), CAST (gather, throw, wait, haul, empty it
+into the crate; ends in the pose it began with, so it can be done again) and DOWN (lays the net away, turns, sits)."""
+from fig import *
+import gozzo as gz
+FL=gz.FLOOR;FPS=24
+UP,CAST,DOWN=5.0,24.5,4.6                                   # seconds
+HEAP=np.array([.02,-.42]);CRATE=np.array([.27,1.25]);RAIL=1.0;AIM=np.array([4.7,.25])
+B0=UP;C0=UP+CAST;END=UP+CAST+DOWN;NF=int(round(END*FPS))+1
+WOUND,REL,LAND=B0+5.45,B0+6.05,B0+7.2                       # wound up, the net leaves his hands, it meets the water
+HAUL0,PULL,NP=B0+11.4,.86,8                                  # the hauling: from when, seconds a pull, how many pulls
+LIFT=HAUL0+PULL*NP                                           # both hands on the net itself
+def at(b,K): return [(b+k[0],)+tuple(k[1:]) for k in K]
+def loop(K,fill): return K
+# --- the body ---------------------------------------------------------------
+G0=dict(hip=(.01,.50,.705),yaw=40,lean=5,side=0,tilt=11,sside=0,tw=-6,look=(.15,-.5,.5))     # standing with the net in his hands
+def pulls():
+    """(time, which hand pulls, how far through) of every pull"""
+    return [(HAUL0+i*PULL,'lr'[i%2]) for i in range(NP)]
+def body_keys():
+    K={k:[] for k in G0}
+    def put(t,**kw):
+        for k,v in kw.items(): K[k].append((t,v))
+    # UP: feet back, lean, stand, turn to the bow by his right, over the seat, up with the net
+    put(0.,hip=(0,.056,.50),yaw=180,lean=SIT['lean'],tilt=SIT['tilt'],side=0,sside=0,tw=0,look=(0,3.2,.5))
+    put(.35,hip=(0,.060,.50),yaw=180,lean=SIT['lean'],tilt=SIT['tilt'],tw=0,look=(0,2.5,.2))
+    put(.95,hip=(0,.20,.52),yaw=180,lean=38,tilt=22,tw=0,look=(.05,1.9,-.1))
+    put(1.65,hip=(.02,.43,.70),yaw=174,lean=9,tilt=10,tw=-6,look=(.7,1.6,.3))
+    put(2.45,hip=(.03,.52,.715),yaw=95,lean=5,tilt=9,tw=-20,side=0,sside=0,look=(1.6,-.6,.1))
+    put(3.10,hip=(.02,.50,.70),yaw=28,lean=14,tilt=16,tw=-10,look=(.1,-.6,-.1))
+    put(3.80,hip=(.01,.46,.625),yaw=14,lean=52,tilt=30,tw=0,side=0,sside=0,look=(.02,-.55,-.1))
+    put(4.05,hip=(.01,.465,.625),yaw=14,lean=52,tilt=30,tw=0,look=(.02,-.50,-.1))
+    put(B0,**G0)
+    # CAST
+    b=B0
+    for t,dx,s in((.9,.02,3),(1.8,-.02,-3),(2.7,.02,3),(3.5,-.01,-1)): put(b+t,hip=(.01+dx,.50,.70),side=s*.6,sside=-s,tilt=13,lean=5,yaw=40+s,tw=-6-s,look=(.12,-.35,.55))
+    put(b+4.25,hip=(.02,.50,.695),yaw=42,lean=4,tilt=9,tw=2,side=0,sside=0,look=(4.5,-.2,.2))
+    put(b+4.65,hip=(.09,.52,.69),yaw=46,lean=4,tilt=9,tw=6,side=2,sside=0,look=(4.7,0,.2))                      # a small swing forward first
+    put(b+5.45,hip=(-.15,.455,.635),yaw=4,lean=6,tilt=8,tw=-52,side=-7,sside=-3,look=(4.7,.1,.4))              # wound up: weight on the right foot
+    put(b+5.58,hip=(-.12,.46,.64),yaw=9,tw=-54,look=(4.7,.2,.5))
+    put(b+5.80,hip=(.02,.505,.685),yaw=44,tw=-44,lean=3,tilt=6,side=0,sside=2)
+    put(b+6.05,hip=(.12,.535,.715),yaw=76,tw=-2,lean=2,tilt=5,side=5,sside=2,look=(4.6,.25,1.1))
+    put(b+6.35,hip=(.165,.55,.715),yaw=90,tw=26,lean=6,tilt=8,side=5,sside=0,look=(4.6,.25,.9))
+    put(b+7.2,hip=(.12,.54,.70),yaw=84,tw=6,lean=5,tilt=8,side=1,sside=0,look=(4.6,.25,0))
+    put(b+8.6,hip=(.04,.52,.70),yaw=80,tw=0,lean=3,tilt=9,side=0,sside=0,look=(4.4,.25,0))
+    put(b+10.0,hip=(.055,.525,.698),yaw=81,tw=2,lean=4,tilt=11,side=0,sside=0,look=(4.2,.3,0))
+    put(b+11.0,hip=(.06,.525,.69),yaw=80,tw=0,lean=5,tilt=10,side=0,sside=0,look=(3.6,.3,0))
+    for i,(t,h) in enumerate(pulls()):
+        sg=1 if h=='l' else -1;u=i/(NP-1);d=1+.35*u                                                             # each pull a little heavier
+        put(t+.05,hip=(.045,.525,.672),lean=5,tilt=11,tw=-9*sg,yaw=80-2*sg,side=0,sside=0,look=(3.2-1.6*u,.4,0))
+        put(t+PULL*.62,hip=(-.055*d,.515,.655),lean=-9*d,tilt=7,tw=9*sg,yaw=80+2*sg,side=0,sside=0)
+    L=LIFT
+    put(L+.35,hip=(.12,.545,.645),yaw=80,lean=19,tilt=26,tw=-14,side=0,sside=0,look=(1.35,.6,.1))                   # over the rail, both hands down to the net
+    put(L+.95,hip=(-.03,.53,.665),yaw=80,lean=-3,tilt=10,tw=8,look=(1.2,.6,.2))
+    put(L+1.45,hip=(.13,.545,.645),yaw=80,lean=20,tilt=26,tw=16,look=(1.25,.6,.1))
+    put(L+2.15,hip=(-.06,.54,.70),yaw=84,lean=-7,tilt=4,tw=4,side=0,sside=0,look=(1.0,.65,.7))                    # up and over
+    put(L+2.60,hip=(-.03,.56,.715),yaw=104,lean=-4,tilt=5,tw=16,look=(.7,.95,.5))
+    put(L+3.15,hip=(.06,.62,.70),yaw=128,lean=8,tilt=14,tw=16,side=0,sside=0,look=(.3,1.25,-.1))
+    for i in range(4): t=L+3.35+i*.23;put(t,hip=(.07,.63,.70+(.012 if i%2 else -.008)),lean=8,tilt=14+(2 if i%2 else -1))
+    put(L+4.45,hip=(.06,.62,.70),yaw=128,lean=9,tilt=15,tw=16,look=(.28,1.25,-.1))
+    put(L+5.35,hip=(.02,.52,.705),yaw=78,lean=5,tilt=11,tw=0,side=0,sside=0,look=(.6,.2,.2))
+    put(C0,**G0)
+    # DOWN: lays the net where it was, turns back by his left, sits
+    c=C0
+    put(c+.85,hip=(.01,.46,.625),yaw=14,lean=52,tilt=30,tw=0,side=0,sside=0,look=(.02,-.55,-.1))
+    put(c+1.15,hip=(.01,.465,.625),yaw=14,lean=51,tilt=30,tw=0,look=(.02,-.55,-.1))
+    put(c+1.85,hip=(.02,.52,.71),yaw=48,lean=8,tilt=11,tw=10,look=(1.2,.6,.1))
+    put(c+2.65,hip=(.02,.52,.71),yaw=135,lean=6,tilt=9,tw=14,side=0,sside=0,look=(.4,2.2,.2))
+    put(c+3.15,hip=(.01,.38,.67),yaw=176,lean=18,tilt=16,tw=0,look=(0,1.8,-.1))
+    put(c+3.75,hip=(0,.10,.515),yaw=180,lean=30,tilt=20,tw=0,look=(0,2.0,.0))
+    put(END,hip=(0,.056,.50),yaw=180,lean=SIT['lean'],tilt=SIT['tilt'],side=0,sside=0,tw=0,look=(0,3.2,.5))
+    return K
+def sit_pose():
+    sys.argv=['x'];import row;k=row.stroke(39/56);return dict(lean=k['lean'],tilt=k['tilt'],nod=0)
+SIT=sit_pose()
+# --- the feet ---------------------------------------------------------------
+def feet():
+    c=C0;H=LIFT
+    l0=((-.155,.686+.13),187);r0=((.155,.686+.13),173)                                  # his left foot is on the boat's -x side while he sits
+    Ls=[(.10,.50,(-.15,.60),184,.05),(1.75,2.20,(.13,.74),112,.07),(2.55,2.95,(.29,.52),62,.07),
+        (B0+5.62,B0+6.0,(.31,.52),80,.02),(H+2.35,H+2.85,(.25,.74),120,.07),(H+4.6,H+5.05,(.29,.52),62,.07),
+        (c+1.45,c+1.9,(.12,.72),118,.07),(c+2.15,c+2.6,(-.15,.60),182,.07),(c+3.85,c+4.25,l0[0],187,.05)]
+    Rs=[(.40,.80,(.15,.58),176,.05),(1.38,1.80,(.05,.40),96,.06),(2.12,2.58,(-.25,.36),14,.07),
+        (c+1.75,c+2.25,(.07,.40),104,.07),(c+2.45,c+2.85,(.15,.58),176,.07),(c+4.05,c+4.45,r0[0],173,.05)]
+    Lh=[(0,0),(B0+5.3,0),(B0+5.45,16),(B0+5.62,14),(B0+5.80,0),(END,0)]                    # wound up, the left heel lifts; thrown, the right one
+    Rh=[(0,0),(.85,0),(B0+5.55,0),(B0+5.80,10),(B0+6.05,34),(B0+6.4,42),(B0+7.0,26),(B0+7.7,0),(H,0),(H+.35,10),(H+.8,0),(H+1.1,0),(H+1.45,10),(H+1.95,0),(H+2.95,0),(H+3.2,16),(H+4.4,16),(H+4.72,0),(END,0)]
+    Lt=[(0,24),(.12,22),(.5,0),(c+3.85,0),(c+4.3,24),(END,24)];Rt=[(0,24),(.42,22),(.8,0),(c+4.05,0),(c+4.45,24),(END,24)]
+    # the right foot turns on its ball as he throws
+    Rs+=[(B0+5.62,B0+6.2,(-.25,.36),46,0.),(H+2.45,H+2.9,(-.10,.46),88,.06),(H+4.75,H+5.2,(-.25,.36),14,.06)]
+    return dict(l=Foot(FL,l0[0],l0[1],Ls,curve(Lh),curve(Lt)),r=Foot(FL,r0[0],r0[1],Rs,curve(Rh),curve(Rt)))
+# --- the hands --------------------------------------------------------------
+def hand_keys():
+    b,c,H=B0,C0,LIFT;thigh=lambda sg:(sg*.135,.37,.615)
+    L=[(0.,'w',thigh(-1),(1,0,0),0.),(.30,'w',thigh(-1),(1,.1,0),.1),(.95,'c',(.20,-.36,-.36),(-1,-.2,.1),.5),(1.65,'c',(.22,-.12,-.50),(-.2,-1,.2),.6),(2.45,'c',(.22,-.12,-.50),(-.2,-1,.2),.6),(3.1,'c',(.18,-.28,-.44),(-.4,-1,0),.6),
+       (3.78,'w',(.12,-.30,.27),(-.6,-.5,.4),.75),(4.0,'w',(.09,-.30,.23),(-.6,-.5,.4),0.)]
+    Rr=[(0.,'w',thigh(1),(-1,0,0),0.),(.30,'w',thigh(1),(-1,.1,0),.1),(.95,'c',(-.20,-.36,-.36),(1,-.2,.1),.5),(1.65,'c',(-.22,-.12,-.50),(.2,-1,.2),.6),(2.45,'c',(-.22,-.14,-.50),(.2,-1,.2),.6),(3.1,'c',(-.18,-.28,-.44),(.4,-1,0),.6),
+       (3.82,'w',(-.08,-.32,.23),(.6,-.5,.4),.75),(4.05,'w',(-.06,-.32,.20),(.6,-.5,.4),0.)]
+    g0L=('c',(.13,-.31,-.24),(-.35,-.25,1),0.);g0R=('c',(-.10,-.33,-.40),(.45,-.2,1),0.)
+    L+=[(b,)+g0L];Rr+=[(b,)+g0R]
+    # gathering: the left holds, forearm across; the right brings fold after fold up to it
+    L+=[(b+.5,'c',(.10,-.30,-.21),(-.45,-.25,1),0.),(b+3.6,'c',(.10,-.30,-.21),(-.45,-.25,1),0.)]
+    for i,(t,x) in enumerate(((.35,-.02),(1.35,.02),(2.35,-.04))):
+        Rr+=[(b+t,'c',(-.10,-.32,-.42),(.45,-.2,1),.0 if i==0 else .8),(b+t+.30,'c',(x,-.30,-.55),(.5,-.3,1),.5),(b+t+.42,'c',(x,-.29,-.55),(.5,-.3,1),0.),(b+t+.85,'c',(.10,-.36,-.17),(.8,-.3,.6),0.)]
+    Rr+=[(b+3.3,'c',(-.04,-.36,-.55),(.5,-.3,1),0.),(b+3.75,'c',(-.17,-.36,-.33),(.5,-.3,1),0.)]
+    # the throw
+    L+=[(b+4.25,'c',(.09,-.34,-.24),(-.45,-.3,1),0.),(b+4.65,'c',(.10,-.40,-.22),(-.45,-.3,1),0.),(b+5.45,'c',(-.10,-.38,-.26),(-.3,-.5,1),0.),(b+5.62,'c',(-.09,-.39,-.25),(-.3,-.5,1),0.),(b+5.85,'c',(.05,-.47,-.08),(-.3,-.4,1),0.),
+        (b+REL-B0,'c',(.13,-.53,.06),(-.4,.2,1),0.),(b+6.16,'c',(.17,-.54,.12),(-.4,.2,1),1.),(b+6.42,'c',(.27,-.53,.17),(-.4,.2,1),1.),(b+6.8,'c',(.33,-.50,.06),(-.4,.1,1),.9),(b+7.4,'c',(.30,-.34,-.24),(-.4,-.2,1),.7)]
+    Rr+=[(b+4.25,'c',(-.17,-.36,-.33),(.5,-.3,1),0.),(b+4.65,'c',(-.13,-.42,-.30),(.5,-.3,1),0.),(b+5.45,'c',(-.34,-.30,-.32),(.5,-.5,.9),0.),(b+5.62,'c',(-.34,-.31,-.31),(.5,-.5,.9),0.),(b+5.85,'c',(-.20,-.47,-.12),(.5,-.4,.9),0.),
+        (b+REL-B0,'c',(-.05,-.58,.05),(.5,.2,.9),0.),(b+6.16,'c',(-.01,-.58,.12),(.5,.2,.9),.8),(b+6.42,'c',(.05,-.59,.17),(.5,.1,.9),.6),(b+6.8,'c',(-.02,-.56,.05),(.4,-.4,.6),.3),(b+7.3,'c',(-.08,-.42,-.20),(.3,-.9,.1),0.)]
+    # the wait: the line in the right hand, then in both
+    L+=[(b+8.0,'c',(.12,-.30,-.42),(-.3,-1,.1),.7),(b+8.7,'c',(.05,-.40,-.34),(-.25,-1,-.05),.25),(b+9.0,'c',(.05,-.40,-.34),(-.25,-1,-.05),0.),(b+11.1,'c',(.05,-.42,-.33),(-.25,-1,-.05),0.)]
+    Rr+=[(b+8.0,'c',(-.07,-.34,-.33),(.25,-1,0),0.),(b+9.0,'c',(-.08,-.26,-.40),(.25,-1,0),0.),(b+11.1,'c',(-.08,-.27,-.40),(.25,-1,0),0.)]
+    # hand over hand
+    far=lambda sg:(sg*.035,-.57,-.20);near=lambda sg:(sg*.13,-.20,-.44);way=lambda sg:(sg*.15,-.38,-.20)
+    for i,(t,h) in enumerate(pulls()):
+        sg=1 if h=='l' else -1;K=L if h=='l' else Rr;ax=(-sg*.15,-1,-.25)
+        K+=[(t-.10,'c',far(sg),ax,.55),(t+.02,'c',far(sg),ax,0.),(t+PULL*.95,'c',near(sg),(-sg*.3,-1,.1),0.),(t+PULL*1.12,'c',near(sg),(-sg*.3,-1,.1),.6),(t+PULL*1.5,'c',way(sg),(-sg*.2,-1,-.1),.75)]
+    L=[k for k in L if not(H-.02<k[0]<H+.30)];Rr=[k for k in Rr if not(H+PULL*.2<k[0])]
+    # the net itself: over the rail, two holds, up, over the crate
+    L+=[(H+.30,'w',(.95,.66,.72),(-.2,.1,-1),.5),(H+.42,'w',(.95,.66,.70),(-.2,.1,-1),0.),(H+.95,'c',(.08,-.26,-.16),(-.3,-.2,-1),0.),(H+1.6,'c',(.08,-.30,-.14),(-.3,-.2,-1),0.),(H+2.15,'c',(.05,-.40,.10),(-.3,-.2,-1),0.),(H+2.6,'c',(.07,-.42,.10),(-.3,-.2,-1),0.)]
+    Rr+=[(H+.62,'c',(-.10,-.24,-.36),(.2,-.3,-1),0.),(H+.85,'c',(-.10,-.30,-.30),(.2,-.3,-1),.8),(H+1.40,'w',(.97,.52,.74),(.2,.1,-1),.5),(H+1.52,'w',(.97,.52,.72),(.2,.1,-1),0.),(H+2.15,'c',(-.05,-.46,-.10),(.3,-.2,-1),0.),(H+2.6,'c',(-.04,-.48,-.08),(.3,-.2,-1),0.)]
+    L+=[(H+3.15,'w',(.27,1.10,.98),(-.3,-.2,-1),0.)];Rr+=[(H+3.15,'w',(.33,1.13,.80),(.3,-.2,-1),0.)]
+    for i in range(5):
+        t=H+3.30+i*.23;z=(-.07 if i%2==0 else .07);L+=[(t,'w',(.27,1.11,.98+z),(-.3,-.2,-1),0.)];Rr+=[(t+.02,'w',(.33,1.14,.80+z*1.2),(.3,-.2,-1),0.)]
+    L+=[(H+4.5,'w',(.26,1.08,1.0),(-.3,-.2,-1),0.),(H+5.35,'c',(.12,-.32,-.22),(-.3,-.2,1),0.),(c,)+g0L];Rr+=[(H+4.5,'w',(.30,1.10,.84),(.3,-.2,-1),0.),(H+5.35,'c',(-.10,-.34,-.40),(.45,-.2,1),0.),(c,)+g0R]
+    # laying it away
+    L+=[(c+.90,'w',(.09,-.30,.23),(-.6,-.5,.4),0.),(c+1.12,'w',(.12,-.30,.27),(-.6,-.5,.4),.75),(c+1.85,'c',(.20,-.18,-.48),(-.3,-1,.1),.6),(c+2.65,'c',(.22,-.12,-.50),(-.2,-1,.2),.6),(c+3.2,'c',(.20,-.30,-.40),(-.6,-.6,.1),.5),(c+4.0,'w',thigh(-1),(1,.1,0),.2),(END,'w',thigh(-1),(1,0,0),0.)]
+    Rr+=[(c+.95,'w',(-.06,-.32,.20),(.6,-.5,.4),0.),(c+1.17,'w',(-.08,-.32,.23),(.6,-.5,.4),.75),(c+1.85,'c',(-.20,-.18,-.48),(.3,-1,.1),.6),(c+2.65,'c',(-.22,-.12,-.50),(.2,-1,.2),.6),(c+3.2,'c',(-.20,-.30,-.40),(.6,-.6,.1),.5),(c+4.0,'w',thigh(1),(-1,.1,0),.2),(END,'w',thigh(1),(-1,0,0),0.)]
+    return L,Rr
+class Mover:
+    def __init__(s):
+        s.f=Fig();s.K={k:curve(v) for k,v in body_keys().items()};s.feet=feet();L,Rr=hand_keys();s.hd=dict(l=Hand(L),r=Hand(Rr))
+        for h in s.hd.values(): h.solve(s.chest)
+    def torso(s,t):
+        K=s.K;br=np.sin(t*1.7)*.6;s.f.body(K['hip'](t),float(K['yaw'](t)),float(K['lean'](t)),float(K['side'](t)),float(K['tilt'](t))+br*.5,float(K['sside'](t)),float(K['tw'](t)),K['look'](t))
+    def chest(s,t): s.torso(t);return s.f.C.copy(),s.f.O.copy()
+    def pose(s,t):
+        s.torso(t);f=s.f;o={}
+        for q in 'lr': o['foot_'+q]=f.foot(q,s.feet[q](t),FL)
+        for q in 'lr':
+            p,a,op=s.hd[q](t,f.C,f.O);f.hand(q,p,a,op);o[q]=(p,f.axis.copy(),op)
+        o['miss']=dict(f.miss);o['bend']=f.bend;return f.snap(),o
