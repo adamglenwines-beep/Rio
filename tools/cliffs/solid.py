@@ -195,7 +195,7 @@ def inside(G, M, P, a, x, y, z, fine):
                 continue
             d = u - M.p[M.s_p[k], 4]
             deep = E[15] * g * (0.4 + 0.9 * rnd(k, a, 47))
-            wide = E[14] * g * (0.3 + 1.2 * r * r) + (0.0 if fine else 0.3)
+            wide = E[14] * g * (0.3 + 1.2 * r * r) + (0.0 if fine else 0.36)
             f = min(f, max((abs(d) - wide * max(1.0 - 0.75 * max(f0, 0.0) / deep, 0.12 if fine else 0.4)) * 0.9, f0 - deep))
         f = cracks(G, M, P, a, who, f, x, y, z, u0, t0, fine)
     return f, who
@@ -533,7 +533,7 @@ def look(G, M, P, F, lo, step, p, n, reach, D, far):
 @njit(cache=True)
 def runs(G, a, u, v, wide, long, share, seed):
     """Stains that begin at a spot on the face and run down from it, narrow, fading out (0 to 1): water has carried them there."""
-    u = u + 0.35 * wide * noise(G.nk, 0, u / (4.0 * wide), v / 2.6, seed + 0.5, True)
+    u = u + 0.2 * wide * noise(G.nk, 0, u / (4.0 * wide), v / 2.6, seed + 0.5, True)
     i0 = math.floor(u / wide)
     out = 0.0
     for i in range(i0 - 1, i0 + 2):
@@ -557,19 +557,25 @@ def streaks(G, a, u, v, y):
     # (nothing broad and soft among the dark ones: it would look like a fold in cloth. They are threads side by side)
     thread = ss(0.1, 0.5, noise(G.nk, 1, u * 5.3 + a * 3.7, v * 0.16, 0.5, True) + 0.25 * noise(G.nk, 2, u * 1.7, v * 0.5, 4.5, True))
     s3 = noise(G.nk, 3, u * 0.17 + a * 1.3, v * 0.03, 3.5, True)
-    s4 = noise(G.nk, 2, u * 0.9 + a * 2.1, v * 0.06, 11.5, True)
+    s4 = noise(G.nk, 2, u * 0.4 + a * 2.1, v * 0.06, 11.5, True) * (0.25 + 0.75 * thread) + 0.35 * noise(G.nk, 0, u * 3.1, v * 0.11, 2.5, True)
     dark = max(runs(G, a, u, v, 0.45, 7.0, 0.35, 100), thread * runs(G, a, u, v, 1.9, 15.0, 0.45, 200))
     pale = runs(G, a, u, v, 0.7, 10.0, 0.3, 300)
-    return 0.12 * s3 - 1.1 * dark + 0.45 * pale, s4 * 0.6 + 0.6 * pale, max(runs(G, a, u, v, 0.6, 8.0, 0.16, 400), thread * runs(G, a, u, v, 1.5, 12.0, 0.12, 500))
+    return 0.12 * s3 - 1.1 * dark + 0.4 * pale * (0.4 + 0.6 * thread), s4 * 0.6 + 0.4 * pale, max(runs(G, a, u, v, 0.6, 8.0, 0.16, 400), thread * runs(G, a, u, v, 1.5, 12.0, 0.12, 500))
 
 
 @njit(cache=True, parallel=True)
-def stains(G, M, p, reg):
+def stains(G, M, p, who, side):
+    """The streaks at every dot; they run straight down the slab it belongs to (who), or down its side face (side: which way the skin looks)."""
     out = np.empty((len(p), 3), np.float32)
     for i in prange(len(p)):
-        u, v, w, _, _ = frame(M, reg[i], p[i, 0], p[i, 1], p[i, 2])
-        wob = 0.25 * noise(G.nk, 1, p[i, 0] / 2.3, p[i, 1] / 2.3, p[i, 2] / 2.3, True)
-        out[i] = streaks(G, reg[i], u + 0.8 * w + wob, v, p[i, 1])
+        q = M.p[max(who[i], 0)]
+        a, c = -q[2], q[0]
+        r = math.hypot(a, c) + 1e-6
+        a, c = a / r, c / r
+        if abs(side[i, 0] * a + side[i, 2] * c) > 0.6:
+            a, c = -c, a
+        wob = 0.1 * noise(G.nk, 1, p[i, 0] / 2.3, p[i, 1] / 2.3, p[i, 2] / 2.3, True)
+        out[i] = streaks(G, max(who[i], 0) % 97, p[i, 0] * a + p[i, 2] * c + wob, p[i, 1], p[i, 1])
     return out
 
 

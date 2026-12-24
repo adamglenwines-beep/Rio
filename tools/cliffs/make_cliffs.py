@@ -394,7 +394,7 @@ def finish(I, raw, folder):
         tone = float(A['pieces']) * I.M.p[np.maximum(who, 0), 9]
         # and between two buttresses, where water runs down and plants hold, it is darker
         tone -= A['gully'][0] * smoothstep(A['gully'][1], 0.0, np.abs(bd)) * smoothstep(0.75, 0.35, r[:, 4])
-        st = solid.stains(I.G, I.M, p, ir[:, :, 0].ravel()[k].astype(np.int64))
+        st = solid.stains(I.G, I.M, p, who, q)
         nn = r[:, :3] / (np.linalg.norm(r[:, :3], axis=1, keepdims=True) + 1e-9)
         imn.reshape(-1, 3)[k] = nn
         imm.reshape(-1, 4)[k] = np.stack([0.5 + 0.28 * st[:, 0] + tone, 0.5 + 0.28 * np.maximum(st[:, 1], 0.0) + 0.12 * r[:, 5] - 0.5 * st[:, 2], r[:, 3] * r[:, 4], np.ones(len(k))], 1)
