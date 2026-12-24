@@ -1,0 +1,59 @@
+# The crew of the tartana and the leudo (T1, 24 Dec 2026; for T2 and T3)
+
+In the game's folder `godot/kit/props/bigboats/`:
+- `crew.res`: one man (the villager of the streets, @TRI@ triangles, with lighter versions for far off by Godot) and the place of every point of him at @MOM@ moments, in two textures. @MB@ MB.
+- `crew_man.gdshader`: draws him. His shape is a blend of four moments; clothes, cap and skin are picked as in `shaders/crew.gdshader` (`pick`; pictures `kit/people/man_*.webp`).
+- `crew_play.gd`: plays him. **Nothing else is needed to use him.** One mesh, one material, one draw a man; the processor works out eight numbers a man a frame.
+- `crew_test.gd`: shows every movement without the game (its first lines say how).
+
+## Using it (T2)
+```gdscript
+const CrewPlay := preload("res://kit/props/bigboats/crew_play.gd")
+# the man at the tiller
+var helm := CrewPlay.man(clothes)                          # clothes: Vector3, as GozzoNew.clothes(place)
+boat_node.add_child(helm)                                  # the boat's own frame: metres, y up, bow +z, water at 0
+helm.transform = CrewPlay.station("leudo", "tiller")
+CrewPlay.steer(helm, angle, clock)                         # each frame
+# the man at the ropes
+var hand := CrewPlay.new("leudo", clock_to_begin_with)     # remembers what he is doing
+var man := CrewPlay.man(other_clothes)
+boat_node.add_child(man); man.transform = CrewPlay.station("leudo", "rope")
+hand.goal = "haul"                                         # "rest", "haul", "lower", "gather", "sit"; and on the tartana "net_rest", "net"
+hand.go(delta); hand.show(man)                             # each frame; delta 0 = pause; a faster game: a larger delta
+hand.pulled()                                              # metres of rope run through his hands since this clip began (lower: less than nothing)
+hand.hands()                                               # [left, right], the middle of each fist, in the station's frame
+```
+- **Tiller:** `angle` in degrees, 25 at most, + = the tiller's end goes to PORT (the rudder's blade to starboard, the boat turns to starboard). Turn the tiller's mesh about
+  `rudder_axis` by the same angle at the same time: his left hand holds it 0.85 m from the axis at every angle. 9 angles x 3 looks (ahead; breathing in and up at the sail; out to port).
+  Turn it no faster than about 25 degrees a second, or he looks jerked. He sits with his hips 0.62 m to starboard of the middle line, 0.43 m above the stern deck.
+- **Rope:** draw it as ONE STRAIGHT LINE from `rope_man.rope_from` to `rope_man.rope_to` of the rig block. His closed hands are on that line at every moment, so the rope needs no bending.
+  Move the picture on the rope by `pulled()`. The place where his hands work is @HANDS@ above the deck.
+- **From one thing to another** he goes by himself, without a jump: a round that has begun is ended first (2.0 s hauling, 2.7 s gathering), so set `goal` to "rest" a little before the yard is up.
+
+| clip | seconds | moments | what |
+|---|---|---|---|
+| rest | 6.0, goes round | 8 | stands, right hand on the rope, breathes, looks at the sea and up at the sail |
+| to_haul, from_haul | 1.25 | 9 | |
+| haul | 2.0, goes round | 16 | hand over hand, two pulls, 1.20 m of rope |
+| lower | 2.0 | | haul backwards: pays out hand under hand, eyes on the load (T3) |
+| to_gather, from_gather | 1.25 | 9 | |
+| gather | 2.67, goes round | 16 | both hands together, long and low with the back, 0.72 m; then up again one after the other. He pulls on the same line: a brail rope, or the bunched sail hanging there |
+| sit_down (stand_up backwards) | 2.5 | 13 | tartana: two steps back from the rope to the front edge of the hatch |
+| sit | 6.0, goes round | 8 | hands on his thighs, looks about |
+| net_rest, to_net, net, from_net | 5.0, 1.5, 2.4, 1.5 | 8, 10, 16, 10 | tartana, T3: hauls a gathered net in over the port rail, hand over hand, 0.84 m a round |
+
+- **Leudo:** its hatch is in front of the mast, so he cannot step back on to it: do not give the rope man the goal "sit" there. A man who only sits:
+  `man.transform = CrewPlay.station("leudo", "hatch")`, `hand.goal = "sit"; hand.doing = "sit"` (he sits on the hatch's after edge, facing aft).
+- **Two men at the net (T3):** station "net" is half way between them, facing port. Put them 0.5 m fore and aft of it (`Transform3D(Basis.IDENTITY, Vector3(+-0.5, 0, 0))` after the station),
+  the second one with `t` half a round (1.2 s) on: start him 1.2 s later. The gathered net runs as a straight line from the rail (`net.line[0]`) to `net.line[1]`, 5 to 6 cm thick, and falls between his feet.
+
+## How it is made again
+Workshop: `BIGCREW` = a folder with `w/` (tools/kit/people/new with gozzo_new/people over it, `xpbd.so`, `man.pkl`, `man_low.pkl`), `out/`, `rast.so` (`gcc -O3 -march=native -ffast-math -shared -fPIC rast.c`), and a Python with bpy, cv2 and scipy.
+1. `moves.py`: what he does, as curves in time; `boats.py`: the numbers of each boat, read from `rig` in `godot/data/big_boats.json`. `quick.py rope tartana 11 14 l,f 6 name` = a quick film and rows, without clothes; `steer_look.py`.
+2. `dress.py rope tartana`, `rope leudo`, `net tartana`, `tiller tartana`: his clothes through each take, 5 to 15 minutes each (`bare`: seconds, no cloth, to try out the rest). `look.py`: as quick.py, dressed.
+3. `moments.py` -> `out/crew.bin`; `check.py` = the numbers below; `godot --headless --path godot -s res://tools/bake_big_crew.gd -- --from=<out>/crew.bin`.
+
+If the rig block's `rope_man`, `tiller`, `helmsman` or `hatch` changes: run 2 and 3 again. If only the station moves (same heights, same lean), change `at` alone: moments.py does it.
+
+## Checked (check.py, 30 looks a second, as the game plays it)
+@CHECK@
