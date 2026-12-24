@@ -112,6 +112,8 @@ func world(mid: Vector2, far: float, but := {}) -> Dictionary:
 		elif kind == "breakwall":
 			for q in Breakwall.shapes(s.pts, 0.1):
 				add.call(q, name)
+			if not (s.get("land", []) as Array).is_empty():       # G5: nor over the slope up to it
+				add.call(_grown(s.land, 0.1), name)
 		elif kind == "quay":
 			add.call(s.poly, name)
 		elif kind == "slipway":
@@ -367,6 +369,10 @@ func build(P: Dictionary) -> String:
 func holds(s: Dictionary) -> String:
 	for o in f.services:
 		if o == s or Towns.is_well(str(o.kind)) or str(o.kind) == "quay":
+			continue
+		if str(o.kind) == "breakwall" and o.has("pts"):            # G5: one that would then begin out in the water (on the shore it stands by itself)
+			if Quay.away(s.poly, o.at) < 0.8 and not PlotField.wall_ashore(o.at, PlotField.height_raw):
+				return str(Households.cfg.services[o.kind].name)
 			continue
 		if str(o.kind) in ["dock", "pier", "slipway", "dockhouse"] and Quay.away(s.poly, o.at) < 0.8 or Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
 			return str(Households.cfg.services[o.kind].name)

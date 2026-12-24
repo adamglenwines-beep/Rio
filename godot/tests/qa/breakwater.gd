@@ -139,12 +139,32 @@ func _draw() -> void:
 	await _frames(6)
 	check(_walls().size() == 2 and str(_walls()[1][1].get("kind")) == "quay", "a second one from the quay")
 	check(_says(BreakwallWay.cfg().words.walk), "and a cart can get to it over the quay")
+	var near: Vector2 = f.wall_start(Vector2(103.4, 4.8))
+	check(f.wall_check([near, Vector2(112, 1)]) == "", "one may start close by the quay's own beginning too")
+	check(f.wall_check([near, Vector2(108, 13.5), Vector2(111, 20)]) != "", "but not run close along its edge")
+	var q: Dictionary = f.quays().standing()[0]
+	check(f.quays().holds(q) != "", "the quay stays while the wall from it would begin out in the water without it")
+	var out: Dictionary = _walls()[1][0]
+	var was: Vector2 = out.at
+	out.at = near
+	check(PlotField.wall_ashore(near, PlotField.height_raw) and f.quays().holds(q) == "", "it may go when that wall would begin on the shore")
+	out.at = was
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+	check(str(_under(Vector2(104, 12)).get("kind")) == "quay" and str(_under(Vector2(105, 24.5)).get("kind")) == "quay", "a click on the quay's paving is on the quay, though the breakwater's box reaches over it")
+	check(str(_under(Vector2(113, 33)).get("kind")) == "breakwall", "and one on the breakwater on that")
+	check(_under(Vector2(108.8, 33)).is_empty(), "one on the water between them on neither")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## Is that on the screen, in the message that comes up or in a card?
 func _says(t: String) -> bool:
 	return m.get_tree().root.find_children("*", "Label", true, false).any(func(l): return l.is_visible_in_tree() and str(l.text).contains(t))
+
+
+## The building or harbour thing a click there would open, or {}.
+func _under(q: Vector2) -> Dictionary:
+	var r = f.service_under(_at(q))
+	return {} if r == null else r
 
 
 func _build_again() -> void:

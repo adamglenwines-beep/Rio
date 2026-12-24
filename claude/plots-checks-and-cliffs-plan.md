@@ -203,7 +203,12 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
 ## Part D: the look
 
-- [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+- [x] v1.366 **D1 · Cliffs of solid rock** (Adam's photos)
+  - **APPROVED by Adam, 24 Dec, 6:26 pm: "Cliffs approved, great work", put them in the game.** He saw try 4 in
+    `cliffs-try4-before-after.jpg` (commit `112b860`). No more tries at the look: keep it as it is in that picture, and mend only plain faults.
+    Finish the checks and **publish it next**, as a version of its own, on by default, on all four islands.
+  - The speed rule below still holds as the aim. Win time back only where it cannot be seen. If it is still slower than v1.339 after that,
+    publish it all the same and give the numbers in the handoff (Claude's pick).
   - **What is wrong.** Adam: real cliffs "look less like clumps of boulders". That is what the code draws. `godot/tools/bake_cliffs.gd`
     `_rock` pushes the rock out in two sizes of block from a cell pattern (`cliff_look.json` `rock.shape`: 4.6 m and 1.9 m across), each
     with a dark gap round it and sharp faces (`facet` 0.85).
@@ -233,7 +238,12 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     midday and in the evening, and write down plainly what still falls short. *Done when* a fresh look at the pictures no longer says
     "pile of boulders".
 
-- [ ] **D2 · Bolder terrace walls, same ground**
+- [x] v1.367 **D2 · Bolder terrace walls, same ground**
+  - **Not approved yet. Adam, 24 Dec, 6:26 pm: he needs to play it himself to judge it.** He saw try 3 in `d2-terrace-walls.jpg` (commit
+    `8bd93d0`). Finish the checks and publish it as a version of its own, **not together with the cliffs**, so that either can be rolled back
+    alone. No more tries at the look before he has played it.
+  - In the handoff, make it one of the first things to look at: where to stand, close and from 150 m, at midday and in the evening, and a
+    tick-box question on whether the walls stay.
   - The target is `docs/mockups/stone-and-quay/18-cliffs-terraces-target-MAIN.jpg`: paler, thicker walls that you notice before the
     vines. `cliff_look.json` `wall`, `top`, `shade`; `scripts/terrace_walls.gd`.
   - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
@@ -310,7 +320,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
 - [x] v1.363 **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
   and the water show through. The rocks should wrap the whole head without a break.
 
-- [x] v1.364 **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
+- [x] v1.364, v1.365 **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
   nothing can get on to it. It should come down gradually to ground level, or to the quay's level where it joins a quay, so that people,
   mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
   and carts need a gentle enough grade.

@@ -1179,6 +1179,60 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.367 · Terrace walls you notice
+- **The walls that hold the farm terraces are built anew** (chunk D2), so that you notice them before the vines. **Adam has not judged them yet: he wants to see them while he plays** (24 Dec). They are a version of their own, so that they
+  can be rolled back alone.
+- **What you see:** walls of single stones in level rows, about twice as light as the soil, each a little different, with patches of older, browner stone and a little lichen. A heavier top row: thick pale slabs that stand out over the
+  face; from far off a wall is a pale line over a darker one. More depth: big stones along the foot, and the shade on the ground now takes away a share of whatever light there is, so it still shows in the evening. A wall no longer runs
+  out into a point: it turns up the slope and ends at a boulder or two. The hard diamonds and saw teeth in the ground beside the terraces are gone.
+- **What did not change:** the vines (each on its old spot), the soil, the height of every step, and which ground is terraced. Gorgona has no terraces.
+- **What there is less of:** short scraps of wall and walls that faded to nothing are left out (651 stretches of two metres instead of 846 over three islands; the bank there is plain hill), and there are 5 flights of steps instead of 12.
+- **Beside what you build:** walls, boulders and shade keep out of lanes, plots, yards, houses, quays and piazzas as before. New: a wall now also stops at a placed building (a mill, a lighthouse, a stable); it used to run through it.
+- **Where to look:** the terraces above Cala, close by and from about 150 m, at midday and in the evening. Pictures: `docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg` (before beside now; the cliffs in it are still the old ones),
+  `d2-with-the-new-cliffs.jpg`, `d2-beside-target.jpg` (beside the target picture).
+- **Going back:** roll back this version. The start flag `--oldcliffs` also brings back the old terraces, together with the old ledges. There is no new button.
+- **To turn it up or down:** `godot/data/cliff_look.json`: `wall.colour` (lower all three for a darker wall), `top.light`, `top.height`, `top.out` (how pale and heavy the top row is), `shade.dark`, `shade.out` (the shade at the foot),
+  `wall.dusk` (how light the walls are in the evening), `wall.end.rocks` (the boulders at the ends).
+- **Checked:** heights, terraced ground and vines are the same number for number; in the late save no wall, boulder or shade lies in anything built; 94 rule tests, the picture check on the late save, a clean start, the late save in real
+  frames.
+- **Speed:** the same as before within the noise. Late save, PC renderer on the cloud machine, thousandths of a second of the processor for a picture, before and now: terraces from 60 m 1,253 and 1,261, from 25 m 1,146 and 1,109, the
+  hill from 150 m 1,634 and 1,640, the town 2,051 and 2,039. A few drawing orders fewer. **Not timed on Adam's GTX 1050 Ti.**
+- **What still falls short of the target picture:** its walls are browner, and lower beside taller vines; the side walls and long stairs that close a block of terraces are missing; the ends look alike (two kinds of boulder); a piazza laid
+  over terraces still shows the ground's bare steps, as before.
+
+## v1.366 · Cliffs of solid rock
+- **The sea cliffs are solid rock now, not heaps of boulders** (chunk D1; Adam, 24 Dec: "Cliffs approved, great work"). Big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad
+  smooth faces beside rougher ones; warm grey with streaks that run down it; bushes in the cracks and hanging over the top edge; broken rock only at the foot. On all four islands.
+- The "organ pipes" are gone: the rock's points now lie evenly over the face itself, where they used to stand on a flat grid seen from above.
+- **Where rock ends it goes over into grass, soil and a few stones.** The plain grey strip beside the terraces is gone.
+- **Looks only.** The height map and every rule are as before. Rock, bushes and stones keep out of lanes, plots, yards, houses, piazzas, quays, piers, boats' ways, and (new) out of the buildings you place, such as a mill or a
+  lime kiln. Where a tree would have hung in the air because the rock had cut away the ground under it, it is not drawn.
+- Pictures: `docs/progress/plots-checks-cliffs/cliffs-try4-before-after.jpg` (v1.339 beside now).
+- **Going back:** start with `--blockcliffs` for the rock of v1.339, or `--oldcliffs` for the ledges before that. There is no new button.
+- **To turn it up or down:** `godot/data/cliff_look.json`, "solid"; every number is explained there. The shapes are made beforehand by `tools/cliffs/bake.sh` (five minutes for all four islands). The close grain of the stone comes
+  from photographs of real rock (Poly Haven, free to use; named in `ASSETS.md`).
+- **Checked:** 94 rule tests, the scripted game with the same words, the picture check on the late save, a clean start, the late save in real frames. The late save of three towns was searched for rock, bushes and stones that
+  reach into anything built or into a boat's way, and what was found was mended.
+- **Speed:** cloud machine without a graphics card, PC renderer, old (v1.339) and new taking turns five times in one run, seconds of the processor for a picture: the opening view 2.85 before and 2.82 now, the coast by Cala from 40 m 2.42 and
+  2.37, the west cliff from 40 m 2.36 and 2.35. The swing from turn to turn is bigger than that. (Measured with the bushes a little thinner than they are now.) From 40 m there are a seventh to a quarter fewer triangles and about as
+  many drawing orders. **Not timed on Adam's GTX 1050 Ti**; the stone's pictures take about 70 MB more of its memory.
+- **What still falls short:** the face right at the west cape is one large flat plane; at 20 m the stone's picture is smeared a little inside deep cracks; the broken rock at the foot is a busy net of lines; in the evening the west
+  face is a little pink and the coast by Cala a little dull; a few thin slabs stand on Gorgona's tops. The old rock (5.9 MB) stays in the project for `--blockcliffs`; the new one adds 16.5 MB.
+
+## v1.365 · Breakwaters from a quay: rocks to the sea, and five small mends
+- **Five faults that a second look at v1.364 found, mended** (chunk G5):
+  - On a breakwall that starts from a quay, the boulders could lie on the harbour side and the upright wall towards the open sea. Now the boulders lie to the sea and the upright side to
+    the quay. Picture: `docs/progress/plots-checks-cliffs/g5-breakwater-rocks-side.jpg`.
+  - It could not start within about 5 m of a quay's first point. Now it may start anywhere along the quay's edge, but not run close along it.
+  - The words beside the mouse said that people and carts can go out on it when no lane touches the quay it starts from. Now they say: draw a lane to the quay (`quay_alone` in
+    `godot/data/breakwall.json`).
+  - Whether a quay with a breakwall on it could be taken away was a matter of luck. Now the quay stays if the wall would then begin out in the water, and may go if the wall stands on the shore
+    without it.
+  - **A click on a quay could open the card of a breakwall beside it**, and "Take it away" then took the wrong thing. Now the click counts for what it falls on.
+- A new quay's paving also keeps off the slope of a breakwall.
+- Checked: all rule tests, the 12 stories, the scripted game with the same words, `tests/qa/breakwater.gd` (56 checks) and `tests/qa/quays.gd` (45) with the real mouse, 296 odd quays and 24
+  breakwalls in the late save.
+
 ## v1.364 · The breakwater's land end comes down to the ground
 - **A breakwall no longer ends in a step at the land** (Adam, on v1.339). It meets the lane, the open ground or the quay at that place's own height and slopes gently to its own height, 1.5 m over the sea. People, mules and carts can go out to its end, and their height follows the slope.
 - The slope is 0.13 to 0.185, the gentlest that fits (a cart takes 0.2). It stays level in the bends. If a lane or piazza is close behind the land end, the slope runs on to it (up to 12 m); if not, it ends on the ground, with a way over the grass to a lane up to 16 m off.

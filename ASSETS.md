@@ -71,3 +71,8 @@ already in `assets/textures/` covers every surface used so far.
   [cobblestone_floor_08](https://polyhaven.com/a/cobblestone_floor_08) (Rob Tuytel, CC0). `tools/paving/make_paving.py`
   downloads the 1k sets and makes, for each, the colour picture, the bump picture and one packed picture (height, a grey
   that differs from stone to stone, joints). 1.8 MB in the repository for the six pictures.
+
+- **The sea cliffs' stone (D1, plots, checks and cliffs run)**: `godot/textures/cliff_smooth_*`, `cliff_beds_*` and `cliff_broken_*` from Poly Haven
+  [marble_cliff_05](https://polyhaven.com/a/marble_cliff_05), [marble_cliff_04](https://polyhaven.com/a/marble_cliff_04) and
+  [marble_cliff_06](https://polyhaven.com/a/marble_cliff_06) (Amal Kumar, CC0): photo scans of real cliff faces, 20, 12.7 and 8.1 m across.
+  `tools/cliffs/scans.py` makes the six pictures (2.9 MB) and `tools/cliffs/scan_slow.png` (0.1 MB) from the downloaded ones.
