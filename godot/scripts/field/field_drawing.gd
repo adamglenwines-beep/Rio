@@ -18,14 +18,10 @@ static var kit_bases := true
 var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
 var cut := PackedByteArray()                # top-down map of ground that is not drawn, CUT_CELL squares over +-CUT_HALF
 var dug := PackedByteArray()                # the same map, back yards only
-var court := PackedFloat32Array()           # per square of the plots raster: the level of courtyard paving there, or NAN (v1.25)
-var court_draw := PackedFloat32Array()      # the same, spread one square under houses and lanes so no gap shows
-var courts := 0
 const CUT_CELL := 0.25
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
 var house_nodes := {}                       # key -> Node3D
 var life_count := 0
-var _court_cut := PackedByteArray()          # the ground mask as the courtyards left it, kept between growth steps
 var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
 var pad_flights := {}                        # V2: well index -> the first flight of steps its levelled piazza has {out, count, y, r, top}
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
@@ -61,7 +57,6 @@ var _stone_kms := {}
 ## paving, steps or a piazza. Laid again only when a house or a lane's surface changes.
 var house_feet: Node3D
 var _feet_sig := 0
-static var joined_boxes := true              # R10: in the boxes view a house and its annexes are one box; off = flag --splitannex
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
 var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
 var _cart_shade_for := ""
@@ -69,7 +64,6 @@ var _cart_shade_for := ""
 ## piazza's edge; a stretch that runs over the paving further in than lane.paving.edge metres is added to
 ## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
 ## old save's) are not looked at.
-static var block_paving := false             # R6 (v1.178): on (flag --blockpaving, or plots.json fill.block_paving) = as before: the inside of a block of lanes is paved and levelled
 var _lane_looks := {}                        # R7: lane -> the surface look of each of its pieces, as last drawn
 var _lane_mats := {}
 static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
@@ -1492,7 +1486,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 					placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 		return root
 	var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
-	var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
+	var on_paving: bool = Towns.is_stall(str(s.kind))   # G9: a stall stands straight on the piazza's cobbles
 	if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 		var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
 		mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
@@ -1517,7 +1511,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		root.rotation.y += int(s.turn) * PI * 0.5
 	elif bool(S.get("face_downhill", false)) and hill:      # the lime kiln: its stoking mouth on the downhill side (a quarter turn at a time), unless the player turned it
 		root.rotation.y += snappedf(float(Sit.place(s.at, {"half": [1.5, 1.5]}, height).yaw), PI * 0.5)
-	if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
+	if Towns.is_stall(str(s.kind)) and hill:   # K5: level on sloping paving, with longer legs
 		var LG: Dictionary = C.services.stall_legs
 		var lg := Sit.legs(s.at, LG.feet, height)
 		root.position.y = float(lg.y)
@@ -1658,11 +1652,6 @@ func _uphill() -> void:
 	cut.resize(cells_x * cells_z)
 	dug = PackedByteArray()
 	dug.resize(cells_x * cells_z)
-	if _replanned or _court_cut.size() != cut.size():       # courtyards follow the plan, not what is built so far
-		_courtyards()
-		_court_cut = cut.duplicate()
-	else:
-		cut = _court_cut.duplicate()
 	for h in plots.houses:
 		h["buried"] = {}
 		h["doors"] = {}
@@ -1745,219 +1734,6 @@ func _uphill() -> void:
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
 		maps_to_shader(mats["field"])
-
-
-## Courtyards on a hillside (v1.25). The open ground inside a closed block is made level: one
-## level if the hill rises little across it, otherwise terraces a fixed height apart, each with
-## a rubble wall below it. Numbers: plots.json -> hill.court.
-func block_paved() -> bool:
-	return block_paving or bool(plots.cfg.fill.get("block_paving", false))
-
-
-func _courtyards() -> void:
-	court = PackedFloat32Array()
-	court_draw = PackedFloat32Array()
-	courts = 0
-	var nx: int = plots._nx
-	var nz: int = plots._nz
-	if not block_paved():                                    # R6: the ground inside a block is left as the island's own
-		return
-	if not hill or nx == 0 or plots._mark.size() != nx * nz:
-		return
-	var C: Dictionary = plots.cfg.hill.court
-	var cell: float = plots._cell
-	var ox: float = plots._ox
-	var oz: float = plots._oz
-	var built := PackedByteArray()
-	built.resize(nx * nz)
-	for h in _planned:
-		var hs: Vector2 = plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2: islands lie side by side in it)
-		var lo := Vector2(1e9, 1e9)
-		var hi := Vector2(-1e9, -1e9)
-		for q in h.poly:
-			lo = lo.min(q + hs)
-			hi = hi.max(q + hs)
-		for iz in range(maxi(0, int((lo.y - oz) / cell)), mini(nz, int((hi.y - oz) / cell) + 1)):
-			for ix in range(maxi(0, int((lo.x - ox) / cell)), mini(nx, int((hi.x - ox) / cell) + 1)):
-				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell) - hs):
-					built[iz * nx + ix] = 1
-	court.resize(nx * nz)
-	court.fill(NAN)
-	var seen := PackedByteArray()
-	seen.resize(nx * nz)
-	var stack := PackedInt32Array()
-	for k0 in nx * nz:
-		if seen[k0] != 0 or plots._mark[k0] != 2 or built[k0] != 0:
-			continue
-		var cells := PackedInt32Array()
-		var hs := []
-		stack.append(k0)
-		while stack.size() > 0:
-			var k := stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			if seen[k] != 0 or plots._mark[k] != 2 or built[k] != 0:
-				continue
-			seen[k] = 1
-			cells.append(k)
-			var ix := k % nx
-			var hp := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
-			hs.append(height(hp.x, hp.y))
-			if ix > 0:
-				stack.append(k - 1)
-			if ix < nx - 1:
-				stack.append(k + 1)
-			if k >= nx:
-				stack.append(k - nx)
-			if k < nx * nz - nx:
-				stack.append(k + nx)
-		if cells.size() * cell * cell < float(C.min_area):
-			continue
-		courts += 1
-		var sorted := hs.duplicate()
-		sorted.sort()
-		var h_min: float = sorted[0]
-		var h_max: float = sorted[sorted.size() - 1]
-		if h_max - h_min <= float(C.one_level_max):
-			for n in cells.size():
-				court[cells[n]] = sorted[sorted.size() / 2]
-			continue
-		# terraces: straight strips across the slope, along whichever of the map's two directions
-		# the hill climbs more steeply, each at the middle height of the ground it covers
-		var c_lo := Vector2i(1 << 30, 1 << 30)
-		var c_hi := Vector2i(-1, -1)
-		for k in cells:
-			c_lo = c_lo.min(Vector2i(k % nx, k / nx))
-			c_hi = c_hi.max(Vector2i(k % nx, k / nx))
-		var mid := plots.ws(Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell))
-		var gx := absf(height(mid.x + 2.0, mid.y) - height(mid.x - 2.0, mid.y)) / 4.0
-		var gz := absf(height(mid.x, mid.y + 2.0) - height(mid.x, mid.y - 2.0)) / 4.0
-		var along_z := gz >= gx
-		var width := clampf(float(C.terrace) / maxf(maxf(gx, gz), 0.01), float(C.strip_min), float(C.strip_max))
-		var per := maxi(1, int(round(width / cell)))
-		var strips := {}
-		for n in cells.size():
-			var k: int = cells[n]
-			var si := ((k / nx - c_lo.y) if along_z else (k % nx - c_lo.x)) / per
-			if not strips.has(si):
-				strips[si] = []
-			strips[si].append(hs[n])
-		for si in strips:
-			(strips[si] as Array).sort()
-		for n in cells.size():
-			var k: int = cells[n]
-			var si := ((k / nx - c_lo.y) if along_z else (k % nx - c_lo.x)) / per
-			var arr: Array = strips[si]
-			court[k] = arr[arr.size() / 2]
-	# spread one square under houses, and under lanes that are no lower, so no gap shows
-	court_draw = court.duplicate()
-	var mr := maps_rect()
-	var cut_x := int(mr.size.x / CUT_CELL)
-	var cut_z := int(mr.size.y / CUT_CELL)
-	for iz in nz:
-		for ix in nx:
-			var k := iz * nx + ix
-			var centre := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
-			var by_lane := false
-			if is_nan(court[k]):
-				var best := NAN
-				for d in [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]:
-					var jx: int = ix + d[0]
-					var jz: int = iz + d[1]
-					if jx >= 0 and jz >= 0 and jx < nx and jz < nz and not is_nan(court[jz * nx + jx]):
-						best = court[jz * nx + jx] if is_nan(best) else maxf(best, court[jz * nx + jx])
-				if not is_nan(best) and (built[k] != 0 or (plots._lane[k] != 0 and lane_y_at(centre) >= best - 0.03)):
-					court_draw[k] = best
-				continue
-			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
-				var jx: int = ix + d[0]
-				var jz: int = iz + d[1]
-				if jx >= 0 and jz >= 0 and jx < nx and jz < nz and plots._lane[jz * nx + jx] != 0:
-					by_lane = true
-			if by_lane:
-				continue
-			# the hill is not drawn where a courtyard is
-			var mc := map_spot(centre)
-			if is_inf(mc.x):
-				continue
-			for cz in range(maxi(0, int((mc.y - cell * 0.5 - mr.position.y) / CUT_CELL)), mini(cut_z, int((mc.y + cell * 0.5 - mr.position.y) / CUT_CELL) + 1)):
-				for cx in range(maxi(0, int((mc.x - cell * 0.5 - mr.position.x) / CUT_CELL)), mini(cut_x, int((mc.x + cell * 0.5 - mr.position.x) / CUT_CELL) + 1)):
-					cut[cz * cut_x + cx] = 255
-
-
-## The level of the courtyard paving at a spot, or NAN where there is no courtyard.
-func court_at(p: Vector2) -> float:
-	if court.size() == 0:
-		return NAN
-	p = plots.rs(p)
-	var ix := int(floor((p.x - plots._ox) / plots._cell))
-	var iz := int(floor((p.y - plots._oz) / plots._cell))
-	if ix < 0 or iz < 0 or ix >= plots._nx or iz >= plots._nz:
-		return NAN
-	return court[iz * plots._nx + ix]
-
-
-## Draw the levelled courtyards: paving, and a rubble wall wherever one level stands above the
-## next, above a lane, or below a lane.
-func _draw_courts(mb: MeshBuilder) -> void:
-	if court_draw.size() == 0:
-		return
-	var nx: int = plots._nx
-	var nz: int = plots._nz
-	var cell: float = plots._cell
-	var ox: float = plots._ox
-	var oz: float = plots._oz
-	for iz in nz:
-		var start := -1
-		var level := 0.0
-		for ix in nx + 1:
-			var v := NAN
-			if ix < nx:
-				v = court_draw[iz * nx + ix]
-				if not is_nan(v) and cut_at(plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))):
-					v = NAN
-			if start >= 0 and (is_nan(v) or absf(v - level) > 0.001):
-				var r0 := plots.ws(Vector2(ox + start * cell, oz + iz * cell))    # a row lies on one island
-				var x0 := r0.x
-				var x1 := r0.x + (ix - start) * cell
-				var z0 := r0.y
-				mb.quad("cobble", Vector3(x0, level + 0.03, z0), Vector3(x1, level + 0.03, z0), Vector3(x1, level + 0.03, z0 + cell), Vector3(x0, level + 0.03, z0 + cell), Vector3.UP)
-				start = -1
-			if start < 0 and not is_nan(v):
-				start = ix
-				level = v
-	for iz in nz:
-		for ix in nx:
-			var lv := court[iz * nx + ix]
-			if is_nan(lv):
-				continue
-			var c := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
-			if cut_at(c):
-				continue
-			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
-				var jx: int = ix + d[0]
-				var jz: int = iz + d[1]
-				if jx < 0 or jz < 0 or jx >= nx or jz >= nz:
-					continue
-				var dv := Vector2(d[0], d[1])
-				var e := c + dv * (cell * 0.5)
-				var t := Vector2(-dv.y, dv.x) * (cell * 0.5)
-				var other := court[jz * nx + jx]
-				var lo := NAN
-				var hi := lv + 0.03
-				var face := dv                                   # the way the wall faces
-				if not is_nan(other):
-					if other < lv - 0.02:
-						lo = other
-				elif plots._lane[jz * nx + jx] != 0:
-					var ly := lane_y_at(c + dv * cell)
-					if lv > ly + 0.05:
-						lo = ly - 0.3
-					elif lv < ly - 0.05:
-						lo = lv
-						hi = ly + 0.05
-						face = -dv
-				if not is_nan(lo):
-					mb.quad("rubble", _v3(e - t, lo), _v3(e + t, lo), _v3(e + t, hi), _v3(e - t, hi), Vector3(face.x, 0, face.y))
 
 
 ## Which parts of which walls are below the ground or the lane outside them (v1.26), and where
@@ -2133,7 +1909,7 @@ func _draw_backyards(mb: MeshBuilder) -> void:
 		var q: Array = yd.poly
 		var y: float = yd.y
 		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
-		mb.quad("cobble" if block_paved() else "yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		mb.quad("yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
 		if stone:
 			continue
 		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
@@ -2838,7 +2614,7 @@ func _draw_life() -> void:
 				stretches.append({"p": w.p, "dir": w.dir, "out": w.out, "len": w.len, "use": h.get("use", "home"), "seed": int(h.seed) * 7 + i})
 		var level_ok := Callable()
 		if hill:
-			level_ok = func(p: Vector2) -> bool: return cut_at(p) or not is_nan(court_at(p))
+			level_ok = func(p: Vector2) -> bool: return cut_at(p)
 		var things := YardLife.plan(plots, stretches, level_ok)
 		life_count = things.size()
 		var rng := RandomNumberGenerator.new()
@@ -3011,7 +2787,7 @@ func _draw_lanes() -> void:
 	var pale := Color(0.80, 0.76, 0.69)
 	var tread_col := Color(0.76, 0.73, 0.67)
 	var LS: Dictionary = Play.cfg.get("lane_surface", {})      # follow-on C: dirt first, paving as the houses along a lane rise
-	var surf_on: bool = Play.on and bool(LS.get("on", false)) and not lanes_plain
+	var surf_on: bool = Play.on
 	var by_lane := {}                                          # lane -> [[front middle, house level], ...]
 	if surf_on:
 		for h in plots.houses:
@@ -3268,18 +3044,6 @@ func _paved_beside(grid: Dictionary, p: Vector2) -> bool:
 
 
 func _draw_yards() -> void:
-	if _replanned:
-		var sb := MeshBuilder.new()
-		for r in (plots.yard_rows if block_paved() else []):      # R6: no stone slab inside a block of lanes
-			if not hill:
-				sb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
-				continue
-			var x: float = r[0]                                 # on a hillside the paving follows the ground, a metre at a time
-			while x < float(r[1]) - 0.001:
-				var x2 := minf(x + 1.0, float(r[1]))
-				sb.quad("cobble", _g3(Vector2(x, r[2]), 0.03), _g3(Vector2(x2, r[2]), 0.03), _g3(Vector2(x2, r[3]), 0.03), _g3(Vector2(x, r[3]), 0.03), Vector3.UP)
-				x = x2
-		rows_mi.mesh = sb.commit(mats)
 	var mb := MeshBuilder.new()
 	# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
 	# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
@@ -3287,19 +3051,15 @@ func _draw_yards() -> void:
 	for w in plots.wedges:
 		if not built.is_empty() and _hangs(w, built):
 			continue
-		var wm := "cobble"
-		if Plots.apron_reach:
-			var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)
-			wm = "cobble_warm"
-			if ns[0] >= 0 and _lane_looks.has(ns[0]):
-				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
-				if look > 0:
-					wm = "lane_%d" % look
+		var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)
+		var wm := "cobble_warm"
+		if ns[0] >= 0 and _lane_looks.has(ns[0]):
+			var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
+			if look > 0:
+				wm = "lane_%d" % look
 		mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
 		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
 			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
-	if hill:
-		_draw_courts(mb)
 	if not mats.has("yard_earth"):
 		var em := StandardMaterial3D.new()
 		var gj = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
@@ -3342,7 +3102,7 @@ func whole_outline(h: Dictionary, annexes: Array = []) -> Array:
 func _draw_plots() -> void:
 	var mb := MeshBuilder.new()
 	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
-	if view == "boxes" and joined_boxes:
+	if view == "boxes":
 		for h in plots.houses:
 			if h.kind == "annex":
 				continue
@@ -3831,7 +3591,7 @@ func _draw_preview() -> void:
 			_ribbon(mb, plots.lines[n.path].pts, hw, 0.1, Color(0.95, 0.15, 0.1, 0.6))
 	var ph = picked_house()
 	if ph != null:                                           # the house whose function is being chosen: a bright outline
-		var q: Array = whole_outline(ph) if joined_boxes else ph.poly   # R10: round the house and its annexes together
+		var q: Array = whole_outline(ph)   # R10: round the house and its annexes together
 		var lift: float = float(ph.get("floor_y", 0.0)) + (0.5 if show_houses else float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(ph.get("floors", 1)) + 0.1)
 		for k in q.size():
 			var a: Vector2 = q[k]
@@ -4278,11 +4038,11 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(lanes_plain), str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
 
 
 func _f2_key_yards() -> String:
-	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.yard_rows)), str(block_paved()), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life, str(Plots.apron_reach)]
+	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
 func _f2_key_life() -> String:
@@ -4305,7 +4065,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(yards)) + str(hash(court)), str(block_paved())]
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(yards))]
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
@@ -4341,7 +4101,7 @@ func _f2_outputs() -> Dictionary:
 	var gc := get_parent().get_node_or_null("GroundCover") if get_parent() else null
 	var out := {
 		"lanes": _f2_digest(lanes_mi),
-		"yards": _f2_digest(yards_mi) + _f2_digest(rows_mi) + _f2_digest(bases_mi),
+		"yards": _f2_digest(yards_mi) + _f2_digest(bases_mi),
 		"life": _f2_digest(life_mi) + _f2_digest(life_props),
 		"buildings": _f2_digest(services_node),
 	}

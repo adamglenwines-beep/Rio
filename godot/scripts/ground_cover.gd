@@ -2,7 +2,7 @@ class_name GroundCover
 extends Node3D
 ## What lies on the open ground round the town (drawing only; no rules):
 ##  - the wear map: a top-down picture of trodden ground beside lanes, round houses, in back
-##    yards and inside closed blocks. shaders/field.gdshader turns it into pale packed earth.
+##    yards. shaders/field.gdshader turns it into pale packed earth.
 ##  - low plants: tufts of dry grass, leafy weeds and low scrub, scattered where the ground is
 ##    open and not worn. No trees, vines or crops.
 ## Rebuilt after every PlotField.refresh(). Numbers: data/ground.json -> wear, plants.
@@ -192,25 +192,6 @@ func _paint_wear() -> void:
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
 	_stamps = _stamps_now
-	# inside closed blocks: the shared ground behind the houses
-	var inside := float(W.block)
-	if inside > 0.0 and plots._nx > 0 and field.block_paved():   # R6: the ground inside a block is normal ground, not trodden bare
-		# the squares of this map that lie in the plots' raster (J2: each island's lanes have their own window there)
-		var wins: Array = plots._wins if not plots._wins.is_empty() else [[Rect2(plots._ox, plots._oz, plots._nx * plots._cell, plots._nz * plots._cell), Vector2.ZERO]]
-		for win in wins:
-			var wr := Rect2((win[0] as Rect2).position - win[1], (win[0] as Rect2).size)      # the window on the ground
-			var mm := PlotField.map_spot(wr.get_center())
-			if is_inf(mm.x):
-				continue
-			var sh: Vector2 = mm - wr.get_center()                                           # from the ground to this map
-			var x0 := maxi(0, int((wr.position.x + sh.x - _lo.x) / _cell))
-			var z0 := maxi(0, int((wr.position.y + sh.y - _lo.y) / _cell))
-			var x1 := mini(_cells, int((wr.end.x + sh.x - _lo.x) / _cell) + 1)
-			var z1 := mini(_cells_z, int((wr.end.y + sh.y - _lo.y) / _cell) + 1)
-			for iz in range(z0, z1):
-				for ix in range(x0, x1):
-					if plots.enclosed_at(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh):
-						_stamp(ix, iz, inside)
 	if ground_mat:
 		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
@@ -488,7 +469,7 @@ func _scatter() -> void:
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
 	_isle_kept = {}
-	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
+	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
 	count = 0
 	for isle in sums:
 		var mine := []
@@ -542,7 +523,7 @@ func _plant_isle(isle: int) -> Array:
 			var wear := wear_at(p)
 			if wear > 0.12 + 0.5 * cnd[8]:
 				continue
-			if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
+			if plots.lane_at(p) != 0 or field.cut_at(p):
 				continue
 			var y: float = cnd[9]
 			if cnd[10] != null:                                   # D4: beside the cliffs: where the ground is drawn now, if it can stand there

@@ -79,8 +79,6 @@
  },
  "fill": {
   "about": "Gap filling (v1.20). reach_lane / reach_house: a house's back corners run on along its side walls when a lane / another house is within this distance behind, so backs can slant; min_corner: no corner of a stretched house may get sharper than this (degrees). close: leftover land narrower than twice this, and hemmed in on at least `hemmed` of its edge, counts as a pocket. A pocket piece on a lane with at least plot_front of frontage, plot_area of land and plot_fat of thickness becomes a new plot; otherwise one sharing annex_shared of wall with a house, with annex_area of land and annex_fat of thickness, is added to that house (at the house's full height from annex_full_height square metres, one floor lower below that); a pocket off the lane bigger than yard_area stays a yard; thin leftovers on a lane are paved. Corners sharper than `sharp` get their point cut off, leaving an end wall blunt_width wide. apron: paving reaches this far out from every wall that faces a lane.",
-  "block_paving": false,
-  "block_paving_about": "R6 (v1.178): false = the ground inside a block of lanes is left as the island's own ground: no cobbles, no levelling, no court walls, and a back yard cut into the hill has an earth floor. true (or flag --blockpaving) = as before.",
   "reach_lane": 6.0,
   "reach_house": 4.0,
   "min_corner": 68,
@@ -98,7 +96,7 @@
   "blunt_width": 1.2,
   "apron": 1.4,
   "apron_max": 4.0,
-  "apron_max_about": "R7 (v1.179): the paving before a house front runs out to the edge of its lane, in the lane's own surface, where the lane is within this many metres; further than that the ground is left and the front keeps the plain `apron`. Off: flag --shortapron, or 0."
+  "apron_max_about": "R7 (v1.179): the paving before a house front runs out to the edge of its lane, in the lane's own surface, where the lane is within this many metres; further than that the ground is left and the front keeps the plain `apron`. 0: the plain `apron` everywhere."
  },
  "rows": {
   "about": "Part B (v1.347 on): how houses fit together, after the lanes have their houses. One line for each change, each with its own on (true) or off (false). All of it off: Test tools, Tidier rows, or the flag --oldrows. Only planned houses change, never approved or built ones.",
@@ -181,14 +179,6 @@
    "back_vent_from": 2.2,
    "back_vent_every": 3.0,
    "back_vent_below": 0.9
-  },
-  "court": {
-   "about": "Courtyards on a slope (v1.25). The open ground inside a closed block, if at least min_area, is levelled: at one height when the hill rises no more than one_level_max across it, otherwise in straight terraces across the slope, about `terrace` apart in height and between strip_min and strip_max wide, each held by a rubble wall.",
-   "strip_min": 2.5,
-   "strip_max": 12.0,
-   "min_area": 10.0,
-   "one_level_max": 1.6,
-   "terrace": 1.4
   },
   "lane_steps": {
    "about": "A stepped lane (v1.25) is broken into flights of `flight` steps (half a metre each) with a level landing `landing` half-metres long between them.",

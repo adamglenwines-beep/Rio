@@ -236,7 +236,7 @@ func _lay(e: Array) -> void:
 				var wear := cover.wear_at(p)
 				if wear > float(G.worn) * luck or field.plots.lane_at(p) != 0:
 					continue
-			if field.cut_at(p) or not is_nan(field.court_at(p)):
+			if field.cut_at(p):
 				continue
 			if not near.is_empty() and near[iz * m + ix] > 0 and _by_edge(near, m, ix, iz, u, v) and not DrawnGround.holds(p, DrawnGround.at(p), float(G.max_steep), float(G.spread)):
 				continue
@@ -294,7 +294,7 @@ func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out
 		var wear := cover.wear_at(p)
 		if wear < float(S.path_from) or wear > float(S.path_to) or luck > 1.0 - absf(wear - 0.45) * 1.4:
 			continue
-		if cover.field.plots.lane_at(p) != 0 or cover.field.cut_at(p) or not is_nan(cover.field.court_at(p)):
+		if cover.field.plots.lane_at(p) != 0 or cover.field.cut_at(p):
 			continue
 		var ix := mini(int(fx), m - 2)
 		var iz := mini(int(fz), m - 2)

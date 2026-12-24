@@ -139,7 +139,7 @@
 		"range_margin": 20.0
 	},
 	"wear": {
-		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. block: open ground inside a closed block. cell: size of one square of the map, metres.",
+		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. cell: size of one square of the map, metres.",
 		"amount": 1.0,
 		"cell": 1.0,
 		"lane": 1.0,
@@ -147,7 +147,6 @@
 		"house": 0.85,
 		"house_reach": 2.5,
 		"yard": 1.0,
-		"block": 0.6,
 		"colour": [
 			0.74,
 			0.66,
