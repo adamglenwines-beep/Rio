@@ -5736,7 +5736,8 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 						out.tv.append(pts[t])
 						# D2: where the terraces fade out into the hill the light goes over into the hill's own, corner by corner: with one
 						# light for each triangle the rock and the grass there met in hard diamonds and saw teeth. The shape stays as it is.
-						var fade := 1.0 - smoothstep(0.35, 0.8, poly[t].w) if out.has("hill") and TerraceLook.on() else 0.0
+						# A steep bank with no wall before it takes the hill's light too, or it lies there as a patch of bare rock.
+						var fade := (1.0 if band[2] and out.has("walled") and not out.walled.has(out.cell) else 1.0 - smoothstep(0.35, 0.8, poly[t].w)) if out.has("hill") and TerraceLook.on() else 0.0
 						out.tn.append(nrm if fade <= 0.0 else nrm.lerp(_hill_normal(out.hill, poly[t].x, poly[t].y), fade).normalized())
 						out.tc.append(Color(0.0 if band[2] else poly[t].w, 0.0, 0.0))
 
