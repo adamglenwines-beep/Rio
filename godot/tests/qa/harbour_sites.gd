@@ -415,11 +415,37 @@ func _days_go_by(n: int) -> void:
 	_nothing_works()
 
 
+## Families are to come to new plots: what their homes will take stays in the store, though the three want it, and the families come.
+func _houses_first() -> void:
+	await st._draw_quick(st._along(0, 44, 77, -1.0, 9.0))
+	f.zd_approve_all()
+	f.set_tool("select")
+	f.refresh()
+	f.finish_steps()
+	var b := Towns.book(0)
+	var want: Dictionary = f.houses_want(0)
+	var homes: int = st._homes().size()
+	check(int(want.stone) > 0 and int(want.wood) > 0, "the homes to come want something: %s, room for %d" % [str(want), int(Play.room_by.get(0, 0))])
+	b.stock.stone = int(want.stone)
+	b.stock.wood = int(want.wood)
+	for g in HarbourSite.GOODS:
+		check(int(f.site_spare(0)[g]) == 0, "no %s to spare" % g)
+	b.stock.stone = int(want.stone) * 2
+	b.stock.wood = int(want.wood) * 2
+	await _day(0, 0)
+	var next: Dictionary = f.houses_want(0)
+	check(st._homes().size() > homes, "families came: %d homes, then %d" % [homes, st._homes().size()])
+	check(int(b.stock.stone) >= mini(int(next.stone), 1) and int(b.stock.wood) >= mini(int(next.wood), 1), "and what the next will want is still there: %d stone, %d wood of %s" % [int(b.stock.stone), int(b.stock.wood), str(next)])
+	if say:
+		print("  houses first: wanted %s, then %s; homes %d to %d" % [str(want), str(next), homes, st._homes().size()])
+
+
 func _to_the_end() -> void:
 	var price := {}
 	for s in f.services.filter(HarbourSite.is_one):
 		price[str(s.kind)] = (s.site.price as Dictionary).duplicate()
 	check(price.size() == 3, "three are being built")
+	await _houses_first()
 	var order := []
 	var told := []
 	var n := 0
