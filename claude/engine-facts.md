@@ -292,3 +292,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - Import settings that suit it: `compress/mode=2`, `high_quality=true` (BPTC) for pictures of directions; `high_quality=false` for colours (four times
   quicker to import, half the video memory); `mipmaps/generate=true`; `detect_3d/compress_to=0`, or the editor changes the settings again by itself.
 - `render_mode specular_disabled` does not stop the sky being mirrored: with a low `ROUGHNESS` it also needs `SPECULAR = 0.0`.
+
+## Pictures packed for the card (BPTC) are slow in the cloud only (found 24 Dec 2026, the solid cliffs)
+- A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
+  every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
+  (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
+- So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.

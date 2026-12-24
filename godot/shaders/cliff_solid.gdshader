@@ -166,10 +166,13 @@ void fragment() {
 	if (wp.y > 3.0) {
 		vec2 k2 = vec2(0.07, 0.05);
 		float gn = textureGrad(noise_tex, a * k2 + vec2(0.2, 0.0), ax * k2, ay * k2).r;
-		float tuft = textureGrad(noise_tex, a * 1.3, ax * 1.3, ay * 1.3).r;
-		float fine = textureGrad(noise_tex, a * 5.1, ax * 5.1, ay * 5.1).r;
-		float gp = smoothstep(0.16, 0.3, (0.62 - open) * 1.3 + max(nn.y - 0.45, 0.0) * 0.5 + (tuft - 0.5) * 1.3 + (gn - 0.56) * 2.2) * smoothstep(3.0, 9.0, wp.y) * green_by;
-		c = mix(c, green * (0.3 + 1.1 * tuft + 0.8 * fine) * (0.35 + 0.65 * air), gp);
+		float here = (0.62 - open) * 1.3 + max(nn.y - 0.45, 0.0) * 0.5 + (gn - 0.56) * 2.2;
+		if (here > -0.5) {                               // (else no tuft can make it green: two pictures fewer to look at)
+			float tuft = textureGrad(noise_tex, a * 1.3, ax * 1.3, ay * 1.3).r;
+			float fine = textureGrad(noise_tex, a * 5.1, ax * 5.1, ay * 5.1).r;
+			float gp = smoothstep(0.16, 0.3, here + (tuft - 0.5) * 1.3) * smoothstep(3.0, 9.0, wp.y) * green_by;
+			c = mix(c, green * (0.3 + 1.1 * tuft + 0.8 * fine) * (0.35 + 0.65 * air), gp);
+		}
 	}
 	vec2 wx = dFdx(wp.xz);
 	vec2 wy = dFdy(wp.xz);
