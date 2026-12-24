@@ -3006,6 +3006,8 @@ func tool_hint() -> String:
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint()
 	elif tool == "zone":                                      # plot drawing
 		t = zd_hint()
 	elif tool == "approve":
@@ -3055,6 +3057,8 @@ func _status() -> void:
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint() + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	if Play.on:

@@ -32,6 +32,7 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	OpenGround.walled = {}
+	Ramps.reset()                                             # R1: the steps made into ramps
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
@@ -93,6 +94,7 @@ static func strip(f: PlotField) -> void:
 	f.quays().drop()
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
+	f._ramps = null                                           # R1
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level

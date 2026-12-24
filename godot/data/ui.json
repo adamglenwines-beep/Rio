@@ -358,6 +358,13 @@
    "tip": "Place a building. Each costs coin."
   },
   {
+   "id": "logistics",
+   "key": "J",
+   "icon": "res://ui/tools/logistics.svg",
+   "name": "Logistics",
+   "tip": "Ways for carts: turn a flight of public steps into a ramp, or a ramp back into steps. It costs nothing."
+  },
+  {
    "id": "use",
    "key": "H",
    "icon": "res://ui/tools/functions.svg",
@@ -379,7 +386,7 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nQuays: the same; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, H functions, B boxes view, G production.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nQuays: the same; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",

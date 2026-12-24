@@ -488,7 +488,8 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	var open := gaps(s)
 	var ds := doors(s)
 	var flights := ways(s).filter(func(w): return str(w.kind) == "steps")
-	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style])
+	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope")   # R1
+	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes])
 	if _laid.has(s.at) and _laid[s.at][0] != key:
 		_laid[s.at][1].free()
 		_laid.erase(s.at)
@@ -499,6 +500,9 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		LaneStone.ready()
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
+		for r in slopes:
+			RampStone.draw(node, r, W.ground, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
+				f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 		for e in ds:                                             # Q2: its way to the lane
 			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO, "poly": PackedVector2Array(s.poly)}, e[2], float(s.y_deck) - 0.05)
 	root.add_child((_laid[s.at][1] as Node3D).duplicate())
@@ -557,7 +561,7 @@ func land_y(p: Vector2) -> float:
 ## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp" / "quay" ..., "pts", "ys" (a short lane to walk),
 ## and for steps "top", "in" (the way down), "y", "low", "n" (steps), "long"}]
 func ways(s: Dictionary) -> Array:
-	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone")]
+	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone"), Ramps.version]
 	for o in f.services:
 		if o != s and (o.at as Vector2).distance_to(s.at) < 90.0:
 			sig.append([o.at, o.kind, o.has("site"), o.get("pad_y", 0.0), o.get("dir", 0), o.get("n", 0), o.get("lane_entries", [])])
@@ -583,7 +587,7 @@ func joined(s: Dictionary, seen := []) -> bool:
 	if not StoneRun.on("walk"):
 		return true
 	var W := ways(s)
-	if W.any(func(w): return str(w.kind) in ["level", "stairs", "steps", "way"]):
+	if W.any(func(w): return str(w.kind) in ["level", "stairs", "steps", "way", "slope"]):
 		return true
 	for w in W:
 		if str(w.kind) == "quay" and not seen.has(w.of.at) and joined(w.of, seen + [s.at]):
@@ -794,10 +798,10 @@ func _on_from(s: Dictionary, T: Dictionary, solid: Array) -> Array:
 		return out
 	var down := []
 	if T.has("of"):                                             # its own stairs may come down on the quay
-		down = f.pad_stairs(T.of).filter(func(st): return Quay.away(s.poly, st[0]) < 0.6)
+		down = f.pad_flights_all(T.of).filter(func(st): return Quay.away(s.poly, st[0]) < 0.6)
 	for st in down:
 		var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
-		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y]})
+		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y], "head": st[2], "head_y": float(T.of.pad_y)})
 	if down.is_empty():
 		var w := _flight(s, T.at, solid)
 		if not w.is_empty():
@@ -805,7 +809,8 @@ func _on_from(s: Dictionary, T: Dictionary, solid: Array) -> Array:
 	return out
 
 
-func _find_ways(s: Dictionary) -> Array:
+## R1: joined_too = with its stone way to a lane, and what the player made of that.
+func _find_ways(s: Dictionary, joined_too := true) -> Array:
 	var W: Dictionary = Quay.cfg.walk
 	var y := float(s.y_deck)
 	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 0.5)
@@ -833,7 +838,10 @@ func _find_ways(s: Dictionary) -> Array:
 			if (e[0] as Vector2).distance_to(last) >= float(W.every) or is_inf(last.x):
 				last = e[0]
 				out.append({"kind": "quay", "of": o, "top": e[0], "in": -(e[1] as Vector2), "pts": [(e[0] as Vector2) + (e[1] as Vector2) * 0.9, e[0], (e[0] as Vector2) - (e[1] as Vector2) * 0.9], "ys": [y, y, y]})
-	for e in doors(s):                                          # (walked as a lane of its own: _hh_lanes)
+	for e in (doors(s) if joined_too else []):                  # (walked as a lane of its own: _hh_lanes)
+		if e[2].has("slope"):                                    # R1: that comes in level, and a ramp goes down from there
+			out.append(e[2].slope)
+			continue
 		var a0: Vector2 = e[2].line[0]
 		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [a0, a0.move_toward(e[0], float(RampJoin.cfg().start))], "ys": [y, y]})
 	for o in f.services:                                        # what starts from it
@@ -865,6 +873,7 @@ func _find_ways(s: Dictionary) -> Array:
 		pts.append((L.at as Vector2) - (L.dir as Vector2) * 1.0)
 		ys.append(y)
 		out.append({"kind": "pier", "top": o.at, "in": -d, "pts": pts, "ys": ys})
+	f.ramps().on_quay(s, out, touch, solid)                    # R1: the flights the player made into ramps
 	return out
 
 
@@ -957,7 +966,9 @@ func steps_y(p: Vector2, y := -INF) -> float:
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
 		for w in ways(s):
-			if str(w.kind) == "way":
+			if str(w.kind) == "slope":                              # R1
+				y = maxf(y, Ramps.y_at(w, p))
+			if str(w.kind) == "way" or str(w.kind) == "slope" and str(w.was.kind) == "way":
 				for e in doors(s):
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
@@ -983,6 +994,9 @@ func ground(s: Dictionary) -> Dictionary:
 	for t in things(s):
 		blocks.append(t.poly)
 	blocks.append_array(_on_paving(s))
+	for w in ways(s):
+		if str(w.kind) == "slope":                               # R1: people go round a ramp, or over it from its head to its foot
+			blocks.append(Ramps.shape(w))
 	var spots := PackedVector2Array()
 	for o in f.services:
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
@@ -1025,6 +1039,8 @@ func things(s: Dictionary) -> Array:
 			var turn := rng.randf_range(0.0, 360.0)
 			if not Geometry2D.is_point_in_polygon(p, poly) or not free.call(p, -0.9):
 				continue
+			if ws.any(func(w): return str(w.kind) == "slope" and Ramps.y_at(w, p, 0.4) > -INF):   # R1: nor in a ramp
+				continue
 			var ring := []
 			for e in 6:
 				ring.append(p + Vector2.from_angle(TAU * e / 6.0) * float(C.bollard_r))
@@ -1036,6 +1052,9 @@ func things(s: Dictionary) -> Array:
 	for t in out:
 		base.append(t.poly)
 	base.append_array(_on_paving(s))
+	for w in ws:
+		if str(w.kind) == "slope":                               # R1
+			base.append(Ramps.shape(w))
 	var places := []
 	for w in ws:
 		places.append([w.pts[-1], "way"])
