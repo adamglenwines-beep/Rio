@@ -163,15 +163,17 @@ func _splash(from: float, to: float) -> void:
 	var W: Dictionary = NetThrow.cfg.water
 	var land := float(parts.times.land)
 	if from < land and to >= land:
-		_ring(parts.middle, float(parts.wide), float(W.strong))
+		_ring(parts.middle, float(parts.wide), float(W.strong), parts.first)
 	for p in parts.pulls:
 		if from < float(p[0]) and to >= float(p[0]):
 			_ring(Vector2(p[1], p[2]), 0.05, float(W.pull))
 
 
-func _ring(where: Vector2, wide: float, strong: float) -> void:
+## first: which way the net's edge touched the water first (the boat's metres), as long as the seconds until it was in all round.
+func _ring(where: Vector2, wide: float, strong: float, first := Vector2.ZERO) -> void:
 	var p := _boat.transform * Vector3(where.x, 0.0, where.y)
-	_rings.append([Vector2(p.x, p.z), _clock, wide, strong])
+	var way := _boat.transform.basis * Vector3(first.x, 0.0, first.y)
+	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2(way.x, way.z)])
 
 
 ## The rings, handed to the sea once a frame: the nearest to the eye if there are more than it can hold.
@@ -193,15 +195,19 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 	sea.mat.set_meta("rings", n)
 	var at := PackedVector4Array()
 	var wide := PackedFloat32Array()
+	var first := PackedVector2Array()
 	at.resize(24)
 	wide.resize(24)
+	first.resize(24)
 	for i in n:
 		var r: Array = list[i]
 		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(lasts * 0.7, lasts, _clock - r[1])))
 		wide[i] = r[2]
+		first[i] = r[4]
 	sea.mat.set_shader_parameter("ring_count", n)
 	sea.mat.set_shader_parameter("rings", at)
 	sea.mat.set_shader_parameter("ring_size", wide)
+	sea.mat.set_shader_parameter("ring_first", first)
 
 
 ## The four moments round t and how much each counts: a smooth curve through them that never leaves its own part of the movement.
@@ -283,11 +289,17 @@ func _draw() -> void:
 	var F: Array = NetThrow.cfg.boat.fill
 	var full := float(F[mini(throw.thrown, F.size() - 1)])
 	if up and t < float(parts.times.lay):
-		full = lerpf(full, float(F[mini(throw.thrown + 1, F.size() - 1)]), smoothstep(float(parts.times.shake) + 0.35, float(parts.times.shake) + 1.45, t))
+		full = lerpf(full, float(F[mini(throw.thrown + 1, F.size() - 1)]), _landed(t))
 	if full != _full:
 		_full = full
 		fish.visible = full > 0.0
 		fish.set_instance_shader_parameter("full", full)
+
+
+## How many of the fish he shakes out have fallen into the crate by now (0 to 1).
+static func _landed(t: float) -> float:
+	var L: PackedFloat32Array = parts.landed
+	return float(L.bsearch(t, false)) / L.size()
 
 
 ## Is it still waiting for its net, or behind its course because it did: the day was made faster in the middle of a throw.
@@ -377,17 +389,18 @@ func ride(sea: Sea) -> void:
 	var t := _boat.transform
 	var back := t.affine_inverse()
 	var mid: Vector2 = parts.middle
-	var h := []
-	var from := Vector3(1.4, 0, 0)                            # out where it falls; and later along the side, where it comes up
-	var out := Vector2(mid.x + 1.0, 1.7)
+	# where the net is: out where it fell, and later beside the boat, where it comes up; half: how far round that place the water is asked for
 	var u := smoothstep(float(parts.times.sunk), float(parts.times.haul), throw.t)
-	from.x = lerpf(from.x, 1.1, u)
-	out = out.lerp(Vector2(2.3, 0.8), u)
-	for p in [from, Vector3(out.x, 0, mid.y - out.y), Vector3(out.x, 0, mid.y + out.y)]:
-		var g := t * (p as Vector3)
-		h.append(back * Vector3(g.x, sea.height_at(Vector2(g.x, g.z)), g.z))
-	var n: Vector3 = ((h[2] as Vector3) - h[0]).cross((h[1] as Vector3) - h[0])
-	var w := Vector3(0.0, -n.x / n.y, -n.z / n.y)            # the plane through the three: height = x + y * across + z * along
-	w.x = (h[0] as Vector3).y - w.y * (h[0] as Vector3).x - w.z * (h[0] as Vector3).z
-	net.set_instance_shader_parameter("water", w)
-	drops.set_instance_shader_parameter("water", w)
+	var c := Vector2(mid.x, mid.y).lerp(Vector2(2.0, mid.y), u)
+	var half := lerpf(2.1, 0.8, u)
+	var h := PackedFloat32Array()
+	for d: Vector2 in [Vector2.ZERO, Vector2(half, 0), Vector2(-half, 0), Vector2(0, half), Vector2(0, -half)]:
+		var g := t * Vector3(c.x + d.x, 0, c.y + d.y)
+		h.append((back * Vector3(g.x, sea.height_at(Vector2(g.x, g.z)), g.z)).y)
+	# height = x + y * across + z * along, and the swell's own bend round that place
+	var w := Vector3(0.0, (h[1] - h[2]) / (2.0 * half), (h[3] - h[4]) / (2.0 * half))
+	w.x = h[0] - w.y * c.x - w.z * c.y
+	var bend := Vector4(c.x, c.y, (h[1] + h[2] - 2.0 * h[0]) / (2.0 * half * half), (h[3] + h[4] - 2.0 * h[0]) / (2.0 * half * half))
+	for mi: MeshInstance3D in [net, drops]:
+		mi.set_instance_shader_parameter("water", w)
+		mi.set_instance_shader_parameter("bend", bend)

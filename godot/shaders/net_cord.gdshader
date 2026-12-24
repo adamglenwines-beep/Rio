@@ -42,17 +42,18 @@ void fragment() {
 	NORMAL = FRONT_FACING || kind > 0.5 ? NORMAL : -NORMAL;
 	if (kind < 0.5) {
 		float px = length(fwidth(at_)) * 0.7;
-		float c = cords(UV, open_, mix(1.0, far_cover / 0.3, smoothstep(0.02, 0.09, px)));
+		float c = cords(UV, open_, smoothstep(0.02, 0.08, px));
 		float a = UV.x * TAU;                              // it does not open quite evenly: here and there the cords lie closer, in lines from the horn
 		float pleat = 0.5 + 0.2 * sin(a * 9.0 + 0.7) + 0.17 * sin(a * 23.0 + UV.y * 0.12) + 0.13 * sin(a * 41.0 - UV.y * 0.2);
-		c *= mix(1.0, 0.62 + 0.76 * pleat, smoothstep(0.3, 0.7, open_));
+		c *= mix(1.0, 0.8 + 0.4 * pleat, smoothstep(0.3, 0.7, open_));
 		float shut = smoothstep(0.42, 0.16, open_);
-		ALBEDO = tan_ * mix(1.0, 0.68, w) * mix(1.0, 0.62 + 0.38 * c, shut);
-		NORMAL = normalize(NORMAL + VIEW * 0.7 * shut);          // drawn together it is a soft bundle of cord: no black backs of folds
+		float out_ = clamp((open_ - 0.02) / 0.13, 0.0, 1.0);     // drawn together, this says how far out of the bundle the cord lies: deep between the folds it is dark
+		ALBEDO = tan_ * mix(1.0, 0.66, w) * mix(1.0, (0.26 + 0.80 * out_ * out_) * (0.80 + 0.20 * c), shut);
+		NORMAL = normalize(NORMAL + VIEW * 0.45 * shut);
 		ALPHA = clamp(mix(c, 1.0, shut), 0.0, 1.0);
 	} else if (kind < 1.5) {
-		float bead = step(0.35, abs(fract(UV.y / 0.055) - 0.5) * 2.0);
-		ALBEDO = mix(tan_ * 0.6, lead_colour, bead);
+		float bead = step(0.45, abs(fract(UV.y / 0.098) - 0.5) * 2.0);
+		ALBEDO = mix(tan_ * 0.7, lead_colour, bead * 0.85);
 		ALPHA = 1.0;
 	} else if (kind < 2.5) {
 		ALBEDO = line_colour * mix(1.0, 0.7, w) * (0.8 + 0.2 * sin(UV.y * 260.0));

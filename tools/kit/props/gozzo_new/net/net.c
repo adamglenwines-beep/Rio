@@ -13,6 +13,9 @@ static void side(float*x,int*out){if(fabsf(x[1])>2.f)return;float h=hx(x[2]);
  if(x[2]>RAIL-.03f){if(x[0]>1.10f)*out=1;else if(x[0]<1.02f)*out=0;}
  if(*out){float a=h+.012f-x[0],b=RAIL+.012f-x[2];if(a>0&&b>0){if(b<a)x[2]+=b;else x[0]+=a;}}
  else{float a=x[0]-(h-.075f),b=RAIL+.012f-x[2];if(a>0&&b>0&&x[2]>-.3f){if(b<a)x[2]+=b;else x[0]-=a;}}}
+// the seat he works behind: a plank, thin enough to be passed in a jerk, so it is kept as a box; what comes from above stays above
+static int plank(float*x,const float*p){const float m=.020f;if(fabsf(x[0])>1.05f)return 0;float a=x[1]-(-.07f-m),b=(.20f+m)-x[1],c=x[2]-(.37f-m),d=(.41f+m)-x[2];if(a<=0||b<=0||c<=0||d<=0)return 0;
+ if(p[2]>=.41f+m-1e-4f)x[2]+=d;else if(p[1]<=-.07f-m+1e-4f)x[1]-=a;else if(p[1]>=.20f+m-1e-4f)x[1]+=b;else if(p[2]<=.37f-m+1e-4f)x[2]-=c;else if(d<a&&d<b)x[2]+=d;else if(a<b)x[1]-=a;else x[1]+=b;return 1;}
 static const float*SD;static int sx,sy,sz;static float ox,oy,oz,sc;
 static float sdf(const float*p,float*g){float x=(p[0]-ox)/sc,y=(p[1]-oy)/sc,z=(p[2]-oz)/sc;int i=floorf(x),j=floorf(y),k=floorf(z);if(i<0||j<0||k<0||i>=sx-1||j>=sy-1||k>=sz-1)return 9;x-=i;y-=j;z-=k;
 #define A(a,b,c) SD[((i+a)*sy+(j+b))*sz+(k+c)]
@@ -24,7 +27,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
  int ne,const int*E,const float*L,const float*C,const int*kind,        // kind 0 = keeps its length, 1 = only never longer
  int nb,const float*B0,const float*B1,const float*BN,float bthick,
  const float*sd,const int*dim,const float*org,float cell,float sthick,
- int nr,int ns,const float*cap,                                        // rows of the net: how far from the row's middle a knot may be
+  int nr,int ns,const float*bag,const float*cap,                                        // rows of the net: how far from the row's middle a knot may be
  int sub,float dt,const float*air,float selfd,const int*tag,float fric,const float*sinkv,float waterdrag,int*out){
  Grid g,s;g.head=malloc(HS*4);g.next=malloc((nb+1)*4);s.head=malloc(HS*4);s.next=malloc(n*4);SD=sd;sx=dim[0];sy=dim[1];sz=dim[2];ox=org[0];oy=org[1];oz=org[2];sc=cell;
  float*B=malloc(nb*12+12),*P=malloc(n*12);int*near_=malloc(n*4);float h=dt/sub;
@@ -43,7 +46,8 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
    float d[3]={X[3*a]-X[3*b],X[3*a+1]-X[3*b+1],X[3*a+2]-X[3*b+2]};float l=sqrtf(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])+1e-9f,c=l-L[e];if(kind[e]==1&&c<0)continue;if(kind[e]==2&&c>0)continue;
    float lam=-c/(wa+wb+C[e]/(h*h))/l;for(int k=0;k<3;k++){X[3*a+k]+=lam*wa*d[k];X[3*b+k]-=lam*wb*d[k];}}
   for(int r=0;r<nr;r++)if(cap[r]>0&&cap[r]<9){float m[3]={0,0,0};for(int j=0;j<ns;j++)for(int k=0;k<3;k++)m[k]+=X[3*(r*ns+j)+k];for(int k=0;k<3;k++)m[k]/=ns;
-   for(int j=0;j<ns;j++){int i=r*ns+j;if(ps[i]>=1)continue;float d[3]={X[3*i]-m[0],X[3*i+1]-m[1],X[3*i+2]-m[2]};float l=sqrtf(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])+1e-9f;if(l>cap[r]){float f=(l-cap[r])/l*.08f;for(int k=0;k<3;k++)X[3*i+k]-=d[k]*f;}}}
+   for(int j=0;j<ns;j++){int i=r*ns+j;if(ps[i]>=1)continue;float d[3]={X[3*i]-m[0],X[3*i+1]-m[1],X[3*i+2]-m[2]};float l=sqrtf(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])+1e-9f;float lo=bag[r]*(.62f+.38f*sinf(j*.7854f+r*.35f)*sinf(j*.2356f+1.f));if(l<lo){float f=(lo-l)/l*.05f;X[3*i]+=d[0]*f;X[3*i+1]+=d[1]*f;}
+    if(l>cap[r]){float f=(l-cap[r])/l*.08f;for(int k=0;k<3;k++)X[3*i+k]-=d[k]*f;}}}
   if(selfd>0&&q%3==0){gb(&s,X,n,selfd);for(int i=0;i<n;i++){int cx=floorf(X[3*i]/selfd),cy=floorf(X[3*i+1]/selfd),cz=floorf(X[3*i+2]/selfd);int nn=0;
     for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++)for(int j=s.head[hs(cx+x,cy+y,cz+z)];j>=0&&nn<40;j=s.next[j]){if(j<=i)continue;
      float d[3]={X[3*i]-X[3*j],X[3*i+1]-X[3*j+1],X[3*i+2]-X[3*j+2]},r=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];if(r>selfd*selfd||r<1e-12f)continue;nn++;
@@ -55,6 +59,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
    int j=near_[i];if(nb&&j>=0){const float*N=BN+3*j;float dd=(X[3*i]-B[3*j])*N[0]+(X[3*i+1]-B[3*j+1])*N[1]+(X[3*i+2]-B[3*j+2])*N[2];
     if(dd<bthick&&dd>-.07f){float pu=bthick-dd;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k]-(B1[3*j+k]-B0[3*j+k])/sub;md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}}
    float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}
+   if(plank(X+3*i,P+3*i)){for(int k=0;k<2;k++)X[3*i+k]-=(X[3*i+k]-P[3*i+k])*.35f;}
    if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.85f;(void)x0;}else if(X[3*i]>=1.4f)out[i]=1;}
   for(int i=0;i<3*n;i++)Vel[i]=(X[i]-P[i])/h;
  }

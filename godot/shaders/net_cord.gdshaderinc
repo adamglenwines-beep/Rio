@@ -3,20 +3,22 @@
 // eye; UV: side -1 or 1, and metres along; UV2.y the next point), 3 a fish (VERTEX is its own shape, UV2.y its number).
 #include "res://shaders/moments.gdshaderinc"
 instance uniform vec3 water : instance_index(2) = vec3(0.0);     // how the sea lies beside the boat, in the boat's frame: height, and how it slants to +x and +z
+instance uniform vec4 bend : instance_index(4) = vec4(0.0);      // a swell is bent: round this place (x, z) it curves so much along x and along z
 instance uniform vec2 wet : instance_index(3) = vec2(0.0);       // x: how far the net follows that water (0 in his hands, 1 when it lands); y: how wet it is
 uniform float net_rows = 28.0;
 uniform float net_round = 80.0;
 uniform float reach = 2.5;             // metres from the horn to the leads
-uniform float cell = 0.05;             // metres from cord to cord where the net is pulled open
-uniform float cord = 0.0042;           // half as thick as a cord is drawn
+uniform float cell = 0.0755;            // metres from cord to cord where the net is pulled open
+uniform float cord = 0.0034;           // half as thick as a cord is drawn
 uniform float far_cover = 0.5;         // how much of the light the open net stops when its cords are too fine to see
 uniform float line_half = 0.0065;
-uniform float lead_half = 0.013;
-uniform float least_px = 0.75;         // half as many dots wide a line is drawn at least
+uniform float lead_half = 0.0085;
+uniform float least_px = 0.55;         // half as many dots wide a line is drawn at least
 // (the shaders that take this in have: varying float kind, open_, depth_; varying vec3 at_)
 
 float sea_at(vec3 p) {
-	return (water.x + water.y * p.x + water.z * p.z);
+	vec2 d = clamp(p.xz - bend.xy, vec2(-3.2), vec2(3.2));
+	return water.x + water.y * p.x + water.z * p.z + bend.z * d.x * d.x + bend.w * d.y * d.y;
 }
 
 vec3 lifted(vec3 p) {                  // out over the water, the net goes by the water that is there
@@ -69,18 +71,19 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 	deep = c.x > min(side_x, 1.08) || c.y < -0.45 ? sea_at(c) - c.y : -1.0;
 }
 
-// how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn
-float cords(vec2 uv, float open_here, float gain) {
+// how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn. plain: 0 = as thin as they
+// are, 1 = as much as far_cover says, so that the open net can still be made out when a cord is much finer than a dot
+float cords(vec2 uv, float open_here, float plain) {
 	float r = uv.y / (net_rows - 1.0) * reach;
 	float band = clamp(floor(log2(max(r, 0.02) / reach) + 1.0), -4.0, 0.0);
-	float n = 320.0 * exp2(band);
+	float n = 208.0 * exp2(band);
 	vec2 s = vec2(uv.x * n + r / (cell * 1.25), uv.x * n - r / (cell * 1.25));
 	vec2 f = fwidth(s);
 	f = min(f, vec2(4.0));
 	float half_ = cord / cell / clamp(open_here, 0.12, 1.0) * 1.25;
 	vec2 d = min(fract(s), 1.0 - fract(s));
 	vec2 near = clamp((half_ - d) / max(f, vec2(0.001)) + 0.5, 0.0, 1.0);
-	vec2 flat_ = vec2(clamp(half_ * 2.0 * gain, 0.0, 1.0));
+	vec2 flat_ = vec2(clamp(mix(half_ * 2.0, max(half_ * 2.0, 1.0 - sqrt(1.0 - far_cover)), plain), 0.0, 1.0));
 	vec2 c = mix(near, flat_, smoothstep(0.35, 0.9, f));
 	return 1.0 - (1.0 - c.x) * (1.0 - c.y);
 }

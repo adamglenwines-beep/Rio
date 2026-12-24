@@ -49,6 +49,7 @@ uniform float surf_period = 3.4;
 uniform int ring_count = 0;
 uniform vec4 rings[24];
 uniform float ring_size[24];
+uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
 uniform float ring_speed = 0.62;
 uniform float ring_wave = 0.46;
 
@@ -64,6 +65,7 @@ vec3 net_rings(vec2 p, float rough_) {
 			continue;
 		}
 		vec2 dir = d / max(l, 0.001);
+		age = max(age - 0.5 * (length(ring_first[i]) - dot(dir, ring_first[i])), 0.0);      // it runs round from there
 		float wide = 0.24 + 0.13 * age;
 		float dies = rings[i].w * exp(-age * 0.42) * smoothstep(0.0, 0.12, age);
 		float a = l - r0 - ring_speed * age;

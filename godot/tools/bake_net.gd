@@ -39,6 +39,8 @@ func _initialize() -> void:
 	out["middle"] = Vector2(H.middle[0], H.middle[1])
 	out["wide"] = float(H.wide)
 	out["pulls"] = H.pulls
+	out["first"] = Vector2(H.first[0], H.first[1])
+	out["landed"] = PackedFloat32Array(H.landed)
 	var res := Resource.new()
 	res.set_meta("net", out)
 	print("saved ", ResourceSaver.save(res, "res://kit/props/gozzo/net.res", ResourceSaver.FLAG_COMPRESS))
@@ -180,7 +182,7 @@ func _drops(H: Dictionary) -> ArrayMesh:
 			put.call(p + Vector3(rng.randf_range(-0.09, 0.09), 0, rng.randf_range(-0.09, 0.09)), way, float(s[2]) + rng.randf_range(0.0, 0.10), 2.0 * up / 9.8, rng.randf_range(0.007, 0.023))
 	var n := v.size() / 4
 	for d in H.drops:
-		put.call(Vector3(d[0], d[1], d[2]), Vector3(d[3], d[4], d[5]), d[6], d[7], rng.randf_range(0.005, 0.010))
+		put.call(Vector3(d[0], d[1], d[2]), Vector3(d[3], d[4], d[5]), d[6], d[7], rng.randf_range(0.005, 0.012))
 	print("drops: %d of the splash, %d from the net" % [n, v.size() / 4 - n])
 	var A := []
 	A.resize(Mesh.ARRAY_MAX)

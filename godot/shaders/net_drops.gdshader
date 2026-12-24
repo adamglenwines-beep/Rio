@@ -4,6 +4,7 @@ render_mode cull_disabled, shadows_disabled, skip_vertex_transform;
 // CUSTOM0: where it starts (the boat's metres) and when (seconds of the movement); CUSTOM1: its speed and how long it lasts. UV: corner; UV2.x: size.
 instance uniform float now : instance_index(0) = 0.0;
 instance uniform vec3 water : instance_index(2) = vec3(0.0);
+instance uniform vec4 bend : instance_index(4) = vec4(0.0);
 uniform vec3 tint : source_color = vec3(0.86, 0.94, 0.97);
 uniform float least_px = 0.55;
 varying float fade;
@@ -17,7 +18,8 @@ void vertex() {
 	} else {
 		vec3 p = CUSTOM0.xyz + CUSTOM1.xyz * s - vec3(0.0, 4.9 * s * s, 0.0);
 		if (p.x > 1.2) {
-			p.y += water.x + water.y * p.x + water.z * p.z;
+			vec2 d = clamp(p.xz - bend.xy, vec2(-3.2), vec2(3.2));
+			p.y += water.x + water.y * p.x + water.z * p.z + bend.z * d.x * d.x + bend.w * d.y * d.y;
 		}
 		vec3 v = (MODELVIEW_MATRIX * vec4(p, 1.0)).xyz;
 		vec3 way = mat3(MODELVIEW_MATRIX) * (CUSTOM1.xyz - vec3(0.0, 9.8 * s, 0.0));

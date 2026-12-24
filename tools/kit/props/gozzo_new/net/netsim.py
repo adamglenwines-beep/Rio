@@ -4,7 +4,7 @@ import sys;OPT=sys.argv[1:]
 from cast import *
 import ctypes,time
 _l=ctypes.CDLL(shop.S+'net.so');fp=np.ctypeslib.ndpointer(np.float32,flags='C');ip=np.ctypeslib.ndpointer(np.int32,flags='C');cf=ctypes.c_float;ci=ctypes.c_int
-_l.sim.argtypes=[ci,fp,fp,fp,fp,fp,fp,ci,ip,fp,fp,ip,ci,fp,fp,fp,cf,fp,ip,fp,cf,cf,ci,ci,fp,ci,cf,fp,cf,ip,cf,fp,cf,ip];_l.sim.restype=None
+_l.sim.argtypes=[ci,fp,fp,fp,fp,fp,fp,ci,ip,fp,fp,ip,ci,fp,fp,fp,cf,fp,ip,fp,cf,cf,ci,ci,fp,fp,ci,cf,fp,cf,ip,cf,fp,cf,ip];_l.sim.restype=None
 f32=lambda a:np.ascontiguousarray(a,np.float32);i32=lambda a:np.ascontiguousarray(a,np.int32)
 NR,NS,RAD,NL,DL=28,80,2.5,112,.065
 rr=np.linspace(.035,RAD,NR);dr=rr[1]-rr[0];phi=np.arange(NS)*2*np.pi/NS;N=NR*NS;NT=N+NL
@@ -27,7 +27,7 @@ for k in range(NL-2): th(N+k,N+k+2,DL*1.7,2,1e-5)
 rg=np.random.default_rng(3);pm=rg.permutation(len(E));E=i32(np.array(E)[pm]);L=f32(np.array(L)[pm]);K=i32(np.array(K)[pm]);C=f32(np.array(C)[pm])
 w=np.ones(NT);w[(NR-1)*NS:N]=.22;w[(NR-2)*NS:(NR-1)*NS]=.6;w[N:]=1.;w=f32(w)
 air=np.full(NT,.10);air[(NR-1)*NS:N]=.02;air[N:]=.05;air=f32(air)
-sink=np.repeat(np.linspace(.45,.95,NR),NS);sink=f32(np.r_[sink,np.full(NL,.06)]);tag=i32(np.r_[np.arange(N),np.full(NL,-1)])
+sink=np.repeat(np.linspace(.42,.68,NR),NS);sink=f32(np.r_[sink,np.full(NL,.06)]);tag=i32(np.r_[np.arange(N),np.full(NL,-1)])
 # --- him, as something the net does not go through (his hands and wrists are left out)
 W=b_W=None;BB=Bare(getattr(bd,'man')());hw=BB.W[:,[i for i,n in enumerate(BN) if any(k in n for k in('hand','index','middle','ring','pinky','thumb'))]].sum(1);body=hw<.05
 XB=P['X'].astype(float) if 'dressed' not in OPT else np.load(shop.S+'dressed.npz')['X'].astype(float);Tn=P['T']
@@ -57,14 +57,18 @@ def holds(part):
             Hold(b+1.62,b+2.18,'r',None,near=(23,25)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
             Hold(b+2.74,b+3.22,'r',None,near=(13,16)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.77,REL+.03,'r',NR-2,near=None),
-            Hold(H+.42,99,'l',0),Hold(H+1.36,H+1.95,'r',None,near=(3,R1)),Hold(H+1.92,99,'l',None,.010,near='prev'),Hold(H+2.48,99,'r',None,near=(9,R2))]
+            Hold(H+.42,99,'l',0),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,R1),soft=5),Hold(GRAB[0]+.48,99,'l',None,.010,near='prev'),
+            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',None,near=(9,17),soft=5),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,99,'r',None,near=(14,18),soft=5)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([-.36,-.40]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[-.60,-.62,-.02]
 class Sim:
     def __init__(s): s.out=np.zeros(NT,np.int32)
-    def run(s,X,V,f,f1,T0,T1,ps,cap,sub=40,selfd=.021,wd=3.5):
-        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),.016,SD,DIM,LO,CELL,.021,NR,NS,f32(cap),sub,1/FPS,air,selfd,tag,.55,sink,wd,s.out)
+    def run(s,X,V,f,f1,T0,T1,ps,cap,sub=40,selfd=.021,wd=11.):
+        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),.016,SD,DIM,LO,CELL,.021,NR,NS,f32(BAG),f32(cap),sub,1/FPS,air if f/FPS<GRAB[1]+.3 or f/FPS>C0-.5 else f32(np.r_[np.full(N,.8),air[N:]]),selfd,tag,.55,sink,wd,s.out)
+BAG=np.zeros(NR)                                      # how wide the fish hold it open, row by row
+SHAPE=np.exp(-((np.arange(NR)-22.5)/2.9)**2)*(np.arange(NR)<NR-1)
+FISHED=jerks()[0]+.35,jerks()[-1]+.45                      # from when until when they fall out
 def smooth01(u): u=np.clip(u,0,1);return u*u*(3-2*u)
 def heapat():
     """the net laid down in folds, as it leaves his hands: the horn, the first and the second fold on top, by his left and his right hand"""
@@ -97,7 +101,7 @@ def play(S,X,V,f0,f1,hl,part,goal=None,log=True):
         if ending>0:
             Q,o=rigid(g,FR(B0));G=goal@Q.T+o;G[N+int(1.3/DL):]=goal[N+int(1.3/DL):];free=ps<ending;T1[free]=G[free];ps[free]=np.maximum(ps[free],ending*.55)
         moved=ps>0;T0=T.copy();T0[(ps>0)&(st.get('ps',np.zeros(NT))<=0)]=X[(ps>0)&(st.get('ps',np.zeros(NT))<=0)];st['ps']=ps
-        S.run(X,V,f,g,T0,T1,ps,cap,sub=60 if part=='B' and REL-1<t<LAND+.6 else 40);T=np.where(ps[:,None]>0,T1,X);out.append(X.copy())
+        S.run(X,V,f,g,T0,T1,ps,cap,sub=60 if part=='B' and REL-1<t<LAND+.6 else 40,wd=11. if t<HAUL0-1 else 4.);T=np.where(ps[:,None]>0,T1,X);out.append(X.copy())
         if not np.isfinite(X).all(): print('blew up at',t);break
     if log:
         for i in info: print(' ',*i)
@@ -131,8 +135,8 @@ def line(part,g,X,st,f0):
         if part=='settle': T1,ps=ropepin(T1,ps,M0,R);return heappins(T1,ps,2.0,.2)
         if t<=REL+.02: st['m']=M0;T1,ps=ropepin(T1,ps,M0,R);return heappins(T1,ps,2.0)
         if t<HAUL0:
-            d=np.linalg.norm(X[N]-R);m=max(st['m'],min(d*1.05+.06,MR));
-            if t>LAND+1.2: m=max(m,min(MR,st['m']+.05))
+            d=np.linalg.norm(X[N]-R);m=max(st['m'],min(d*1.03+.05,5.2)) if t<LAND+1.2 else MR+(st['mx']-MR)*(1-smooth01((t-LAND-1.2)/(HAUL0-1.0-LAND-1.2)))**1.
+            if t<LAND+1.2: st['mx']=m
             st['m']=m;T1,ps=ropepin(T1,ps,m,R);
             if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.3)**2)
             return heappins(T1,ps,m+1.6,.03)
@@ -141,44 +145,49 @@ def line(part,g,X,st,f0):
             nxt=pulls()[i+1][0] if i+1<NP else H+.42
             if tp-.14<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.02+max(0,t-tp+.14)**2/.0256));far=max(far,MP[i])
         if t<pulls()[0][0]+.1 or t<pulls()[0][0]+.4 and HH[g]['r'][2]<.05: T1,ps=ropepin(T1,ps,MR,R);far=MR
-        if t>H+1.95: T1,ps=ropepin(T1,ps,M0,R if t>H+2.6 else Lh+np.array([0,0,-.05]),min(.9,.05+(t-H-1.95)*.5)) if t>H+2.6 else (T1,ps);far=1.2
+        if t>H+3.3: T1,ps=ropepin(T1,ps,M0,R,min(.9,.03+(t-H-3.3)*.5));far=1.2
         return heappins(T1,ps,max(far,.4)+1.3,.02+.05*smooth01((t-H-1)/4))
     return go
 AIMZ=0.;Hsunk=None
-GF=7.0                                              # an open net falls slower than a stone
+CLEAR=.78                                           # what is nearer to the boat's middle than this is him
+GF=6.0                                              # an open net falls slower than a stone
 def disc(t):
-    """the open net in the air: a target for every knot"""
-    T=LAND-REL;u=(t-REL)/T;h0=(HH[FR(REL)]['l'][0]+HH[FR(REL)]['r'][0])/2;v=np.array([(AIM[0]-h0[0])/T,(AIM[1]-h0[1])/T,(AIMZ+.0-h0[2]+GF/2*T*T)/T]);tt=t-REL
-    c=h0+v*tt-np.array([0,0,GF/2*tt*tt]);turn=np.radians(120*(1-np.exp(-2.2*tt)));sg=np.radians(37*(1-smooth01(u))-3)
-    n=np.array([-np.sin(sg),0,np.cos(sg)]);n=np.array([-np.sin(sg)*.9,0.,np.cos(sg)]);n=unit(n);e2=np.array([0,1.,0]);e1=np.cross(e2,n);X=np.zeros((NR,NS,3))
+    """the open net in the air: a target for every knot. The leads fly ahead, the middle hangs back on the line: a shallow dome with a wavy edge"""
+    T=LAND-REL;u=(t-REL)/T;h0=(HH[FR(REL)]['l'][0]+HH[FR(REL)]['r'][0])/2;v=np.array([(AIM[0]-h0[0])/T,(AIM[1]-h0[1])/T,(AIMZ-h0[2]+GF/2*T*T)/T]);tt=t-REL
+    c=h0+v*tt-np.array([0,0,GF/2*tt*tt]);turn=np.radians(135*(1-np.exp(-2.*tt)));sg=np.radians(40*(1-smooth01(u))-5);n=unit(np.array([-np.sin(sg)*.9,0.,np.cos(sg)]));e2=np.array([0,1.,0]);e1=np.cross(e2,n);X=np.zeros((NR,NS,3));q=rr/RAD
+    dome=.34+.62*np.exp(-2.2*tt);lag=.42*np.sin(np.pi*min(1,u*1.02))
     for j in range(NS):
-        a=phi[j]+turn;lead=.5-.5*np.cos(a+.6);o=.06+.94*smooth01((tt-.13*lead)/.72)**.9;d=np.cos(a)*e1+np.sin(a)*e2
-        rho=rr*o*.985;hgt=np.sqrt(np.maximum(0,rr**2-rho**2))*.0+(.22+.7*np.exp(-3.*tt))*(1-(rr/RAD)**2)+.05*np.sin(a*5+tt*3+rr*1.5)*(rr/RAD)*(1-.6*u)
-        X[:,j]=c+rho[:,None]*d+hgt[:,None]*n
+        a=phi[j]+turn;lead=.5-.5*np.cos(a+.6);x=np.clip((tt+.03-.09*lead)/.66,0,1);o=.07+.93*np.sin(np.pi/2*x)**1.25
+        o=o*(1+.010*np.sin(2*a+1.)+.010*np.sin(5*a+.4));d=np.cos(a)*e1+np.sin(a)*e2;o=min(o,1.);k=-d[0];lim=(c[0]-CLEAR)/max(k,1e-3)/RAD if k>0 else 9.;o=min(o,.05+.95*lim) if lim<o else o;rho=rr*o*.97      # not through him: on his side it opens as it gets clear
+        fold=np.minimum(.20,rho/11*1.3*np.sqrt(np.maximum(0,1/min(o,1.)**2-1)))*q                                      # what is not open yet lies in folds that run out from the middle
+        hgt=dome*(1-q**1.8)+fold*np.sin(11*phi[j]+q*1.4)+(.055*np.sin(3*a+tt*4)+.035*np.sin(7*a-tt*3+1.))*q**2*(1-.35*u)
+        X[:,j]=c+rho[:,None]*d+hgt[:,None]*n+np.outer((1-q**1.5)*lag,np.array([-1,0,.25]))
     return X.reshape(-1,3),c,c-h0
 def flight(g,X,V,T1,ps,cap,st):
     global S;t=g/FPS
     if g==FR(REL): st['bundle']=X[:N].copy()          # it leaves his hands as it lies in them, flies on whole, and opens on its way
     if t>REL+.02 and t<=LAND+.10:
-        D,c,way=disc(t);u=np.repeat(smooth01((t-REL-np.linspace(.10,.0,NR))/.40),NS)[:,None];D=(st['bundle']+way)*(1-u)+D*u;k=np.arange(N);s=np.repeat(np.linspace(.30,.55,NR),NS)*smooth01((t-REL)/.10);s=s*(1-smooth01((t-LAND+.10)/.18));m=ps[:N]<=0;T1[:N][m]=D[m];ps[:N][m]=s[m]*(X[:N][m][:,2]>.0);cap=np.full(NR,9.)
+        D,c,way=disc(t);u=np.repeat(smooth01((t-REL+.03-np.linspace(.05,.0,NR))/.24),NS)[:,None];D=(st['bundle']+way)*(1-u)+D*u;k=np.arange(N);s=np.repeat(np.linspace(.30,.55,NR),NS)*smooth01((t-REL)/.10);s=s*(1-smooth01((t-LAND+.04)/.16));m=ps[:N]<=0;T1[:N][m]=D[m];ps[:N][m]=s[m]*(X[:N][m][:,2]>.0);cap=np.full(NR,9.)
     elif t>LAND+.10 and t<HAUL0-.9: cap=np.full(NR,9.)
     if g==FR(HAUL0-.8):                              # out of sight, deep down: the line has closed it into a bag
         R=HH[FR(HAUL0)]['r'][0];dr_=unit(np.array([3.4,.25,-1.6])-R);hn=R+dr_*(MR*.985);q=X[:N].reshape(NR,NS,3).copy();s=spin*1.0;ra=np.array([1.11,R[1]+.02,.56]);la=np.linalg.norm(ra-R);dr_=unit(np.array([3.3,.25,-1.9])-ra);hn=ra+dr_*(MR*.99-la);S.out[:N]=1
-        for i in range(NR): q[i]=hn+np.array([.10,0,-1.])*rr[i]*.97+np.c_[s*(.02+.055*(i/NR)),np.zeros(NS)]
+        for i in range(NR): q[i]=hn+np.array([.10,0,-1.])*rr[i]*.97+np.c_[s*(.014+.03*(i/NR)+.11*SHAPE[i]),np.zeros(NS)]
         X=X.copy();V=V.copy();X[:N]=q.reshape(-1,3);V[:N]=0;m=st['m'];
         lb=np.linalg.norm(hn-ra)
         for k in range(int(m/DL)+1): d_=k*DL/m*(la+lb);X[N+k]=hn+(ra-hn)*d_/lb if d_<lb else ra+(R-ra)*(d_-lb)/la;S.out[N+k]=d_<lb
         V[N:]=0;X=f32(X);V=f32(V);st['hn']=hn
     if HAUL0-.8<=t<HAUL0+.1:
         for i in(0,): T1[:NS]=st['hn'];ps[:NS]=.6
-    if t>=HAUL0-.9: cap=np.linspace(.03,.115,NR);cap[-4:]=.10
-    if H+4.1<t<H+5.4: cap=np.linspace(.04,.16,NR);cap[-3:]=.2                     # the leads let go: the fish fall out
+    BAG[:]=0
+    if t>=HAUL0-.9:                                   # narrow where it is pulled, wide low down where the fish are, drawn in again by the leads
+        left=1-.95*smooth01((t-FISHED[0])/(FISHED[1]-FISHED[0]));cap=np.linspace(.022,.062,NR)+.115*SHAPE*left;cap[-3:]=.085;BAG[:]=.125*SHAPE*left
+        if t>jerks()[-1]+JERK: cap=cap+(np.linspace(.05,.13,NR)-cap)*smooth01((t-jerks()[-1]-JERK)/1.2)
     return T1,ps,cap,X,V
 if __name__=='__main__':
     S=Sim();fb,fc,fe=FR(B0),FR(C0),NF-1
     # the pose it all hangs on: the net folded in his hands
     X=np.zeros((NT,3));LH,RH=HH[fb]['l'][0],HH[fb]['r'][0];fw=np.array([.45,-.9,0])*.05
-    way=[(0,LH),(.40,LH+[.02,-.03,-.40]),(rr[R1],LH),((rr[R1]+rr[R2])/2,(LH+RH)/2+[-.03,-.05,-.36]),(rr[R2],RH),(RAD,RH+[-.02,-.06,-.62])]
+    way=[(0,LH),(.40,LH+[.02,-.03,-.36]),(rr[R1],LH),((rr[R1]+rr[R2])/2,np.array([(LH[0]+RH[0])/2,(LH[1]+RH[1])/2-.02,.52])),(rr[R2],RH),(rr[R2]+.20,np.array([RH[0]-.02,.10,.50])),(rr[R2]+.42,np.array([RH[0]-.03,-.11,.45])),(RAD,np.array([RH[0]-.04,-.15,.02]))]
     cen=np.stack([np.interp(rr,[k[0] for k in way],[k[1][q] for k in way]) for q in range(3)],1)
     for i in range(NR): X[i*NS:(i+1)*NS]=cen[i]+np.c_[spin*(.012+.05*rr[i]/RAD),np.zeros(NS)]
     k=np.arange(NL)*DL;q=[(0,LH),(M0,RH),(1.3,np.array([-.20,-.22,.25])),(2.1,PT[int(2.1/DL)]+[0,0,.05])];X[N:]=np.stack([np.interp(k,[a[0] for a in q],[a[1][z] for a in q]) for z in range(3)],1);X[N:][k>2.1]=PT[k>2.1]
