@@ -97,12 +97,12 @@
   },
   "bushes": {
    "about": "range_m = the bushes are drawn up to here; shadow = they cast shadows; far_copies = how soon their simpler copies take over (1 = usual, larger = later).",
-   "range_m": 420, "shadow": false, "far_copies": 3.0
+   "range_m": 420, "shadow": false, "far_copies": 1.0
   },
   "bush": {
    "about": "The bushes themselves (scripts/cliff_bush.gd), drawn a metre across. colours = one shape for each of these colours of leaf (red, green, blue). leaves = how many sprigs a bush has close by and further off (each a stem with small leaves), and how many plain leaves far away; long, wide = how long and half how wide each is in each of the three (metres). droop = how much they hang down; dry, dry_colour = one sprig in so many (share) is dry, and its colour. inside, outside = brightness of the dark middle, and of the plain lumps that are seen far away (times the leaves). copies = how far off the second and the third take over (larger = further).",
    "colours": [[0.098, 0.138, 0.052], [0.12, 0.145, 0.06], [0.08, 0.122, 0.056], [0.128, 0.148, 0.078]], "leaves": [260, 90, 36], "long": [0.18, 0.29, 0.27],
-   "wide": [0.06, 0.1, 0.1], "droop": 0.35, "inside": 0.6, "outside": 0.7, "copies": [0.14, 0.36], "dry": 0.12, "dry_colour": [0.2, 0.16, 0.07]
+   "wide": [0.06, 0.1, 0.1], "droop": 0.35, "inside": 0.6, "outside": 0.7, "copies": [0.03, 0.1], "dry": 0.12, "dry_colour": [0.2, 0.16, 0.07]
   },
   "brow": {
    "about": "Bushes along the top edge, hanging over it. each = how many at a spot (fewest, most); size = across (metres); spread = metres between them; sink = share of the size that is in the ground; lean = how much they lean out the way the face looks (0 upright, 1 square to the face).",
