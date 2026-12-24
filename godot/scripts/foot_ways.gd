@@ -1,0 +1,620 @@
+class_name FootWays
+extends RefCounted
+## P1 (24 Dec 2026): on foot from the boat. Piers and docks as ways of the walking map (plot_field.gd, _hh_lanes), and the one rule that nobody
+## wades: dry() says whether somebody can go straight from one spot to another, round() finds the way round the water where not.
+## Also where a crew steps out of its boat, for every kind of place a boat can lie (step_out). Rules only, no drawing. Numbers: data/foot_ways.json.
+## dry() and round() are asked by many threads at once (Households._ask_ahead), so they write nothing: what stands is gathered before, by look().
+
+static var cfg := {}
+var f: PlotField
+var no_way := {}                            # "from>to" -> words: trips with no dry way at all; they go on as before, through the water
+var _decks := []                            # dry places over the water: [[a box round it, its outline], ...]
+var _sides := []                            # what nobody steps over: [[a box round it, [[a, b], ...], its line or {}], ...]: decks' sides, dockhouses
+var _lines := []                            # every dock and pier as a line (Piers.line_of)
+var _joints := PackedVector2Array()         # where dockhouses stand against a deck
+var _seen := 0                              # what those were gathered for
+var _kept := {}                             # a pier's foot -> [what its way was worked out for, its way]
+var _for := 0                               # what lanes() was last worked out for, and what it gave
+var _lanes := []
+var _gaps := []
+var _shore := {}                            # where a crew comes ashore from a buoy, for what stands now
+
+
+func _init(field: PlotField) -> void:
+	f = field
+	ready()
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/foot_ways.json"))
+
+
+# ------------------------------------------------------------------ what stands
+
+func _docks() -> Array:
+	return f.services.filter(func(s): return str(s.kind) in ["dock", "pier"] and not s.has("site"))
+
+
+static func _box(poly: PackedVector2Array, by := 0.0) -> Rect2:
+	var b := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		b = b.expand(q)
+	return b.grow(by)
+
+
+## Gather the decks, quays, breakwalls, ramps and dockhouses. Called before the walking map is made or asked anything.
+func look() -> void:
+	var sig := []
+	for s in f.services:
+		if str(s.kind) in ["dock", "pier", "quay", "breakwall", "slipway", "dockhouse"]:
+			sig.append([s.kind, s.at, s.get("dir", 0), s.get("n", 0), s.get("level", 0), s.has("site"), s.get("poly", 0), s.get("pts", 0)])
+	var key := hash(sig)
+	if key == _seen:
+		return
+	_seen = key
+	_shore = {}
+	_decks = []
+	_sides = []
+	_lines = []
+	_joints = PackedVector2Array()
+	for s in _docks():
+		_lines.append(Piers.line_of(s, PlotField.dock_length() - Piers.head()))
+	var add := func(q: Array, by: float) -> void:
+		_decks.append([_box(PackedVector2Array(q), 0.1), PackedVector2Array(q), by])
+	for L in _lines:
+		for q in Piers.shapes(L, 0.1):
+			add.call(q, 0.0)
+		var w: Array = Piers.shapes(L)[0]
+		var h: Array = Piers.shapes(L)[1]
+		_sides.append([_box(PackedVector2Array(w + h), 0.1), [[w[0], w[3]], [w[1], w[2]], [h[0], w[3]], [w[2], h[1]], [h[0], h[3]], [h[1], h[2]], [h[2], h[3]]], L])
+	for s in f.services:
+		if s.has("site"):
+			continue
+		match str(s.kind):
+			"quay":
+				if s.has("poly"):
+					for q in Quay.parts(s.poly, 0.15):
+						add.call(q, 0.0)
+			"breakwall":
+				if s.has("pts"):
+					for q in Breakwall.shapes(s.pts, 0.1):
+						add.call(q, 0.0)
+			"slipway":                                         # a ramp, as far as it is out of the water (or a little under it)
+				var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+				var long := (float(PlotField.harbour_cfg().deck_above_water) + float(cfg.deepest)) / tan(deg_to_rad(16.7)) - 0.1
+				var p := d.orthogonal() * 1.75
+				add.call([(s.at as Vector2) - d * 3.0 - p, (s.at as Vector2) - d * 3.0 + p, (s.at as Vector2) + d * long + p, (s.at as Vector2) + d * long - p], 0.0)
+			"dockhouse":
+				_joints.append(s.at)
+				var r := PackedVector2Array(PlotField.dockhouse_rect(s, 0.0, 0.1))
+				_sides.append([_box(r, 0.1), [[r[0], r[1]], [r[1], r[2]], [r[2], r[3]], [r[3], r[0]]], {}])
+
+
+# ------------------------------------------------------------------ dry feet (read only: many threads ask at once)
+
+## How deep the water is under somebody at a spot (0 on land, on a deck, a quay, a breakwall or a ramp).
+func depth(p: Vector2) -> float:
+	var d := -PlotField.valley_height(p.x, p.y)
+	if d <= 0.0 or _on_deck(p):
+		return 0.0
+	return d
+
+
+func _on_deck(p: Vector2) -> bool:
+	for D in _decks:
+		if (D[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, D[1]):
+			return true
+	return false
+
+
+## Can somebody go straight from a to b without wading, stepping over a deck's side or through a dockhouse? (They keep to one side of their way,
+## so a deck's corner is passed with a little room.)
+func dry(a: Vector2, b: Vector2) -> bool:
+	if PlotField.land != "island":
+		return true
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5
+	if Island.coast(mid.x, mid.y) > half + 6.0:                # (the islands' own map of how far the coast is: nothing of this can be near)
+		return true
+	var side := a.direction_to(b).orthogonal() * float(cfg.beside)
+	if _over_side(a, b) or _over_side(a + side, b + side) or _over_side(a - side, b - side):
+		return false
+	var n := maxi(1, ceili(half * 2.0 / 0.8))
+	var deepest := float(cfg.deepest)
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / n)
+		if PlotField.valley_height(p.x, p.y) < -deepest and not _on_deck(p):
+			return false
+	return true
+
+
+func _over_side(a: Vector2, b: Vector2) -> bool:
+	var box := Rect2(a, Vector2.ZERO).expand(b).grow(0.05)
+	for S in _sides:
+		if not (S[0] as Rect2).intersects(box):
+			continue
+		var L: Dictionary = S[2]
+		for e in S[1]:
+			var x = Geometry2D.segment_intersects_segment(a, b, e[0], e[1])
+			if x == null:
+				continue
+			if not L.is_empty():
+				if ((x as Vector2) - (L.at as Vector2)).dot(L.dir) < 0.3:   # on to it over its foot
+					continue
+				if _lines.any(func(o): return o != L and Piers.dist(o, x) < 0.3):   # from one deck to the next
+					continue
+				if _on_paving(x) or _at_joint(x):   # (or to where a dockhouse stands against it: goods go in and out there)
+					continue
+			return true
+	return false
+
+
+## The straight way over open ground between two places by the sea, where that is easier than by the lanes: a crew on the beach and a store house
+## beside it. way = the way by the lanes.
+func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Array:
+	var S: Dictionary = cfg.short
+	var d := a.distance_to(b)
+	if PlotField.land != "island" or d > float(S.most) or Island.coast(a.x, a.y) > float(S.coast) or Island.coast(b.x, b.y) > float(S.coast):
+		return way
+	if d * float(cfg.round.metre) >= Track.effort_of(way, heights(way)) or not _straight(a, b, func(p: Vector2) -> bool: return _on_deck(p) or f.plots.enclosed_at(p)):
+		return way
+	var box := Rect2(a, Vector2.ZERO).expand(b)
+	for h in f.plots.houses:
+		if _box(PackedVector2Array(h.poly)).intersects(box) and not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), PackedVector2Array(h.poly)).is_empty():
+			return way
+	return PackedVector2Array([a, b])
+
+
+func _at_joint(x: Vector2) -> bool:
+	for j in _joints:
+		if j.distance_to(x) < 0.6:
+			return true
+	return false
+
+
+func _on_paving(x: Vector2) -> bool:
+	return f.quays().standing().any(func(q): return Quay.away(q.poly, x) < 0.3)
+
+
+## Is the ground between two near spots too steep to climb?
+static func _steep(ya: float, yb: float, d: float) -> bool:
+	return absf(ya - yb) > float(cfg.round.steep) * maxf(d, 0.4) + 0.15
+
+
+static func _ground(p: Vector2) -> float:
+	return maxf(0.0, PlotField.valley_height(p.x, p.y))
+
+
+## The least-effort way over open ground from a to one of some goals ([[spot, height, extra effort], ...]) that keeps dry, off the sides of decks, off what is
+## `blocked` (Vector2 -> bool) and off what is too steep: {"goal": which, "pts": from a to that goal, "effort"}, or {}.
+func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), most := -1, step_up := -1.0) -> Dictionary:
+	var R: Dictionary = cfg.round
+	var cell := float(R.cell)
+	var metre := float(R.metre)
+	var climb := float(Households.cfg.effort.climb)
+	most = int(R.most) if most < 0 else most
+	step_up = float(R.step) if step_up < 0.0 else step_up
+	var by_cell := {}
+	var box := Rect2(a, Vector2.ZERO)
+	for g in goals.size():
+		var c := Vector2i((((goals[g][0] as Vector2) - a) / cell).round())
+		(by_cell.get_or_add(c, []) as Array).append(g)
+		box = box.expand(goals[g][0])
+	box = box.grow(float(R.beyond))
+	var ys := {Vector2i.ZERO: _ground(a)}
+	var dist := {Vector2i.ZERO: 0.0}
+	var from := {}
+	var heap := [[0.0, 0, Vector2i.ZERO]]                       # [effort, 0 = a square or 1 = a goal, which]
+	var came := {}                                              # goal -> the square it was reached from
+	var looked := 0
+	while not heap.is_empty() and looked < most:
+		var top: Array = Households._pop(heap)
+		if int(top[1]) == 1:
+			var g := int(top[2])
+			var back := [goals[g][0]]
+			var c: Vector2i = came[g]
+			while c != Vector2i.ZERO:
+				back.append(a + Vector2(c) * cell)
+				c = from[c]
+			back.append(a)
+			back.reverse()
+			return {"goal": g, "pts": _pulled(PackedVector2Array(back), blocked), "effort": float(top[0])}
+		var c: Vector2i = top[2]
+		var d := float(top[0])
+		if d > float(dist[c]):
+			continue
+		looked += 1
+		var p := a + Vector2(c) * cell
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				for g in by_cell.get(c + Vector2i(dx, dz), []):
+					var q: Vector2 = goals[g][0]
+					var e := d + p.distance_to(q) * metre + absf(float(goals[g][1]) - float(ys[c])) * climb + float(goals[g][2])
+					if (not came.has(g) or e < float(came[[g]])) and absf(float(goals[g][1]) - float(ys[c])) <= step_up and dry(p, q):
+						came[g] = c
+						came[[g]] = e
+						Households._push(heap, [e, 1, g])
+				if dx == 0 and dz == 0:
+					continue
+				var n := c + Vector2i(dx, dz)
+				var q := a + Vector2(n) * cell
+				if not box.has_point(q) or q.distance_to(a) > far:
+					continue
+				if not ys.has(n):
+					ys[n] = _ground(q)
+				var step := cell * (1.0 if dx == 0 or dz == 0 else 1.41421)
+				if _steep(ys[c], ys[n], step):
+					continue
+				var e := d + step * metre + absf(float(ys[n]) - float(ys[c])) * climb
+				if e < float(dist.get(n, INF)) and not (blocked.is_valid() and blocked.call(q)) and dry(p, q):
+					dist[n] = e
+					from[n] = c
+					Households._push(heap, [e, 0, n])
+	return {}
+
+
+## A way over the squares pulled straight, where the ground lets it.
+func _pulled(p: PackedVector2Array, blocked: Callable) -> PackedVector2Array:
+	var out := PackedVector2Array([p[0]])
+	var i := 0
+	while i < p.size() - 1:
+		var to := i + 1
+		for j in range(mini(p.size() - 1, i + 14), i + 1, -1):
+			if _straight(p[i], p[j], blocked):
+				to = j
+				break
+		out.append(p[to])
+		i = to
+	return out
+
+
+func _straight(a: Vector2, b: Vector2, blocked: Callable) -> bool:
+	if not dry(a, b):
+		return false
+	var n := maxi(1, ceili(a.distance_to(b)))
+	var was := _ground(a)
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		var y := _ground(p)
+		if _steep(was, y, a.distance_to(b) / n) or (blocked.is_valid() and blocked.call(p)):
+			return false
+		was = y
+	return true
+
+
+## For Households: the way from a door to a place on a lane that cannot be walked straight: the spots between them, and what it costs beside the
+## straight one: [PackedVector2Array, effort], or [] where there is no dry way.
+func round(a: Vector2, ya: float, b: Vector2, yb: float) -> Array:
+	var r := over_ground(a, [[b, yb, 0.0]], a.distance_to(b) + float(cfg.round.beyond))
+	if r.is_empty():
+		return []
+	return [(r.pts as PackedVector2Array), float(r.effort) + absf(ya - _ground(a)) * float(Households.cfg.effort.climb)]
+
+
+## The way where no lane joins two places: over open ground if that is dry, else straight as before; then it is noted.
+func across(a: Vector2, b: Vector2) -> PackedVector2Array:
+	if dry(a, b):
+		return PackedVector2Array([a, b])
+	if a.distance_to(b) <= float(cfg.round.far):
+		var r := over_ground(a, [[b, _ground(b), 0.0]], a.distance_to(b) * 1.5 + float(cfg.round.beyond), Callable(), int(cfg.round.most) * 4)
+		if not r.is_empty():
+			return r.pts
+	note(a, b)
+	return PackedVector2Array([a, b])
+
+
+func note(a: Vector2, b: Vector2) -> void:
+	no_way["%s>%s" % [str(a.round()), str(b.round())]] = "from %s to %s (%s)" % [_name(a), _name(b), PlotField.isle_name(a)]
+
+
+func _name(p: Vector2) -> String:
+	for s in f.services:
+		if (s.at as Vector2).distance_to(p) < 0.6:
+			return "%s at %s" % [s.kind, str(p.round())]
+	for h in f.plots.houses:
+		if (h.m as Vector2).distance_to(p) < 0.6:
+			return "the house at %s" % str(p.round())
+	return str(p.snapped(Vector2(0.1, 0.1)))
+
+
+# ------------------------------------------------------------------ piers and docks as ways
+
+## The ways over every dock and pier for the walking map, as PlotField._hh_lanes wants them: along each deck ("apart": joined to others only where they
+## share a spot, so nobody steps over a side), and from each foot to the lane, piazza or quay. others = the lanes known already.
+func lanes(others: Array) -> Array:
+	look()
+	var mine := _docks()
+	if mine.is_empty() or not PlotField.hill:
+		_for = 0
+		_lanes = []
+		_gaps = []
+		return []
+	var sig := [_seen, hash(others), f._standing_no, Play.approved.size(), hash(cfg)]
+	for s in f.services:
+		sig.append([s.at, s.kind, s.has("site"), s.get("pad_y", 0.0)])
+	var key := hash(sig)
+	if key == _for:
+		return _lanes
+	_for = key
+	_lanes = []
+	_gaps = []
+	no_way = {}
+	_shore = {}
+	var deck := float(PlotField.harbour_cfg().deck_above_water) + 0.05
+	var joins := []                                             # for each: the places along it where others leave it
+	for i in _lines.size():
+		joins.append([])
+	var ends := []                                              # for each: [where its way goes on, on another deck] or []
+	for i in _lines.size():
+		var on := []
+		if str(mine[i].get("from", "shore")) != "shore" or _on_other(i) >= 0:
+			var j := _on_other(i)
+			if j >= 0:
+				var L: Dictionary = _lines[j]
+				var t := clampf(((_lines[i].at as Vector2) - (L.at as Vector2)).dot(L.dir), 0.0, float(L.len) - float(cfg.deck.end))
+				joins[j].append(t)
+				on = [(L.at as Vector2) + (L.dir as Vector2) * t]
+		ends.append(on)
+	var decks := []
+	for i in _lines.size():
+		var L: Dictionary = _lines[i]
+		var last := float(L.len) - float(cfg.deck.end)
+		var ts := [0.0]
+		var t := float(cfg.deck.every)
+		while t < last - 0.3:
+			ts.append(t)
+			t += float(cfg.deck.every)
+		ts.append(last)
+		ts.append_array(joins[i])
+		ts.sort()
+		var pts := []
+		var ys := []
+		for u in ts:
+			var p: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(u)
+			if pts.is_empty() or (pts[-1] as Vector2).distance_to(p) > 0.02:
+				pts.append(p)
+				ys.append(deck)
+		if not ends[i].is_empty():
+			pts.push_front(ends[i][0])
+			ys.push_front(deck)
+		decks.append({"pts": pts, "ys": ys, "closed": false, "cart": true, "apart": true, "pier": true})
+	var known := {}
+	for i in _lines.size():
+		if ends[i].is_empty() and not _from_quay(_lines[i]):       # (a pier from a quay: the quay's own way there, QuayTool)
+			var w := _foot(_lines[i], others, deck)
+			known[_lines[i].at] = _kept.get(_lines[i].at)
+			if not w.is_empty():
+				_lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": true, "pier": true})
+				_gaps.append(PackedVector2Array(w.pts))
+		elif ends[i].is_empty():
+			_lanes.append({"pts": [_lines[i].at, (_lines[i].at as Vector2) - (_lines[i].dir as Vector2) * 1.0], "ys": [deck, deck], "closed": false, "cart": true, "pier": true})
+	_kept = known
+	_lanes.append_array(decks)
+	return _lanes
+
+
+## The dock or pier that pier i leaves from, or -1.
+func _on_other(i: int) -> int:
+	var best := -1
+	var bd := float(Piers.cfg.joined_within)
+	for j in _lines.size():
+		if j == i:
+			continue
+		var d := Piers.dist(_lines[j], _lines[i].at)
+		var back := Piers.dist(_lines[i], _lines[j].at) <= float(Piers.cfg.joined_within) and j > i   # (two that begin at one spot: the later leaves the earlier)
+		if d <= bd and not back:
+			bd = d
+			best = j
+	return best
+
+
+func _from_quay(L: Dictionary) -> bool:
+	return f.quays().standing().any(func(q): return Quay.away(q.poly, L.at) <= 0.8)
+
+
+## From a pier's foot over the beach to the lane, piazza or quay that is least effort to get to: {"pts", "ys"} or {} where there is none.
+func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
+	var F: Dictionary = cfg.foot
+	var reach := float(F.reach)
+	var at: Vector2 = L.at
+	var goals := []
+	for o in others:
+		var P: Array = Array(o.pts)
+		var was := Vector2(INF, INF)
+		for k in P.size():
+			if (P[k] as Vector2).distance_to(at) <= reach and (was.distance_to(P[k]) >= 1.0 or k == P.size() - 1):
+				was = P[k]
+				goals.append([P[k], float(o.ys[k]) if k < (o.ys as Array).size() else 0.0, 0.0])
+	for s in f.services:
+		if not Towns.has_piazza(str(s.kind)) or s.has("site") or (s.at as Vector2).distance_to(at) > reach + 40.0:
+			continue
+		if s.has("pad_y"):                                       # a raised one: up its own steps, not over its wall
+			for st in f.pad_stairs(s):
+				if (st[0] as Vector2).distance_to(at) <= reach:
+					goals.append([st[0], float(st[1]), 0.0])
+		for k in 24:
+			var ang := TAU * k / 24.0
+			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(ang) * (Towns.rim(s.at, ang) - float(F.paving))
+			if q.distance_to(at) <= reach:
+				goals.append([q, float(s.pad_y) + 0.05 if s.has("pad_y") else f.stand_height(q), 0.0])
+	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen])
+	if _kept.has(at) and int(_kept[at][0]) == key:
+		return _kept[at][1]
+	var solid := []
+	for b in f.ground_blocks(at, reach):
+		solid.append([_box(PackedVector2Array(b), float(F.keep)), PackedVector2Array(b)])
+	for h in f.plots.houses:
+		if (h.poly[0] as Vector2).distance_to(at) < reach + 20.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h) or int(Play.homes.get(f.house_id(h), 0)) > 0):
+			solid.append([_box(PackedVector2Array(h.poly), float(F.keep)), PackedVector2Array(h.poly)])
+	var keep := float(F.keep)
+	var blocked := func(p: Vector2) -> bool:
+		for b in solid:
+			if (b[0] as Rect2).has_point(p):
+				if Geometry2D.is_point_in_polygon(p, b[1]):
+					return true
+				for i in b[1].size():
+					if Geometry2D.get_closest_point_to_segment(p, b[1][i - 1], b[1][i]).distance_to(p) < keep:
+						return true
+		return false
+	var foot := at - (L.dir as Vector2) * float(cfg.deck.shoulder)
+	var out := {}
+	var r := over_ground(foot, goals, reach, blocked, -1, float(F.low)) if not goals.is_empty() else {}
+	if r.is_empty() and not goals.is_empty():                    # no place where the lane lies level with the ground: a higher step
+		r = over_ground(foot, goals, reach, blocked)
+	if not r.is_empty():
+		var pts := [at]
+		var ys := [deck]
+		var line: PackedVector2Array = r.pts
+		for i in line.size():
+			var n := 1 if i == 0 else maxi(1, ceili(line[i].distance_to(line[i - 1]) / 1.5))
+			for k in range(1, n + 1):
+				var p := line[i] if i == 0 else line[i - 1].lerp(line[i], float(k) / n)
+				pts.append(p)
+				ys.append(deck if i == 0 else f.stand_height(p))
+		ys[-1] = float(goals[int(r.goal)][1])
+		out = {"pts": pts, "ys": ys}
+	_kept[at] = [key, out]
+	return out
+
+
+## Where the ways from piers' feet cross the edge of a lane: no low wall there. One strip for each stretch, as PlotField._note_beside takes them.
+func gaps() -> Array:
+	var out := []
+	var half := float(cfg.foot.gap)
+	for P: PackedVector2Array in _gaps:
+		for i in range(maxi(1, P.size() - 6), P.size()):
+			var d := P[i - 1].direction_to(P[i])
+			var n := d.orthogonal() * half
+			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
+	return out
+
+
+## The height of the planks at a spot (and of the stone landing at the shore end), or -INF beside them.
+static func deck_y(L: Dictionary, p: Vector2) -> float:
+	var o := p - (L.at as Vector2)
+	var out := o.dot(L.dir)
+	var side := absf(o.dot((L.dir as Vector2).orthogonal()))
+	var on := side <= float(Piers.cfg.walk_width) * 0.5 + 0.1 if out < float(L.walk) else side <= float(Piers.cfg.head_width) * 0.5 + 0.1
+	if out < 0.0:
+		on = out > -1.5 and side < 1.7
+	return float(PlotField.harbour_cfg().deck_above_water) + 0.05 if on and out <= float(L.len) + 0.1 else -INF
+
+
+## The heights a way goes at for what a load costs: over a deck its planks, elsewhere the ground (the sea counts as 0, as before).
+func heights(p: PackedVector2Array) -> PackedFloat32Array:
+	look()
+	var ys := PackedFloat32Array()
+	for q in p:
+		var y := maxf(0.0, PlotField.height(q.x, q.y))
+		for L in _lines:
+			if (L.at as Vector2).distance_squared_to(q) < pow(float(L.len) + 4.0, 2.0):
+				y = maxf(y, deck_y(L, q))
+		ys.append(y)
+	return ys
+
+
+## Nobody walks beside the planks: how far to each side of a way somebody may keep, from MoversView._room, held within a deck's edges.
+func narrow(path: PackedVector2Array, room: Array) -> void:
+	var edge := float(cfg.deck.edge)
+	for D in _narrow_boxes():
+		var L: Dictionary = D[1]
+		for i in path.size():
+			if not (D[0] as Rect2).has_point(path[i]):
+				continue
+			var o := path[i] - (L.at as Vector2)
+			var out := o.dot(L.dir)
+			if out < -0.2 or out > float(L.len):
+				continue
+			var across_ := (L.dir as Vector2).orthogonal()
+			var half := float(L.half) if L.has("half") else (float(Piers.cfg.walk_width) * 0.5 if out < float(L.walk) + 0.4 else float(Piers.cfg.head_width) * 0.5)
+			var side := o.dot(across_)
+			if absf(side) > half:
+				continue
+			var d := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
+			for k in 2:                                              # (as _room: on one side of the way, on the other)
+				var to := Vector2(-d.y, d.x) * (1.0 if k == 0 else -1.0)
+				var s := to.dot(across_)
+				var free := INF
+				if absf(s) > 0.05:
+					free = (half - edge - side * signf(s)) / absf(s)
+				var along := to.dot(L.dir)
+				if along > 0.05:
+					free = minf(free, (float(L.len) - 0.3 - out) / along)
+				if free < float(room[k][i]):
+					room[k][i] = maxf(free, 0.0)
+
+
+func _narrow_boxes() -> Array:
+	var out := []
+	for L in _lines:
+		out.append([_box(PackedVector2Array(Piers.shapes(L)[0] + Piers.shapes(L)[1]), 0.1), L])
+	for s in f.services:
+		if str(s.kind) == "slipway" and not s.has("site"):
+			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var L := {"at": s.at, "dir": d, "walk": 7.0, "len": 7.0, "half": 1.75}
+			out.append([Rect2(s.at, Vector2.ZERO).expand((s.at as Vector2) + d * 7.0).grow(1.9), L])
+	return out
+
+
+# ------------------------------------------------------------------ where a crew steps out
+
+## Where the people of a boat step out and get back in: beside their own boat, on the deck, quay or ramp it is tied up at, or on the beach it is
+## drawn up on; from a buoy, on the beach nearest to it that leads anywhere dry. sp = its place (HarbourMaster), b = the boat (Mooring.boats).
+func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
+	var A: Dictionary = cfg.ashore
+	var drop: Vector2 = b.get("drop", sp.at)
+	match str(sp.how):
+		"ramp":
+			for s in f.services:
+				if str(s.kind) == "slipway" and (s.at as Vector2).distance_to(sp.at) < 0.1:
+					var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+					var n := d.orthogonal() * float(A.ramp[1])
+					if n.dot(drop - (s.at as Vector2)) < 0.0:
+						n = -n
+					return (s.at as Vector2) + d * float(A.ramp[0]) + n
+		"beach":
+			var n2 := Vector2(sin(float(sp.yaw)), cos(float(sp.yaw))).orthogonal() * (float(b.get("bm", 2.2)) * 0.5 + float(A.beside))
+			return (sp.at as Vector2) + (n2 if n2.dot(drop - (sp.at as Vector2)) >= 0.0 else -n2)
+		"buoy":
+			var key := [sp.at, b.get("from", sp.at), drop]
+			if not _shore.has(key):
+				_shore[key] = _ashore(sp.at, b.get("from", sp.at), drop)
+			return _shore[key]
+		"deck":                                                 # HarbourMaster._land: a step in from the edge; but a long boat at the wide head may have its middle beside the narrow walkway
+			for L in _lines:
+				var o := (sp.land as Vector2) - (L.at as Vector2)
+				var u := o.dot(L.dir)
+				if absf((sp.foot as Vector2).distance_to((L.at as Vector2) + (L.dir as Vector2) * u)) < 0.05 and u < float(L.walk) + 0.6:
+					var out := (L.dir as Vector2).orthogonal() * signf(o.dot((L.dir as Vector2).orthogonal()))
+					if o.dot(out) > float(Piers.cfg.walk_width) * 0.5:
+						return (L.at as Vector2) + (L.dir as Vector2) * (float(L.walk) + 0.7) + out * (float(Piers.cfg.head_width) * 0.5 - 0.6)
+	return sp.land
+
+
+## The place on the beach for a boat at `at`: nearest to the boat and to where they go; `home` if there is no such place near.
+func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
+	var A: Dictionary = cfg.ashore
+	var step := float(A.every)
+	var n := int(float(A.buoy) / step)
+	var found := []
+	for iz in range(-n, n + 1):
+		for ix in range(-n, n + 1):
+			var p := (at / step).round() * step + Vector2(ix, iz) * step
+			if p.distance_to(at) > float(A.buoy) or absf(Island.coast(p.x, p.y) - 4.0) > 7.0:
+				continue
+			var y := PlotField.valley_height(p.x, p.y)
+			if y < float(A.low) or y > float(A.high):
+				continue
+			var g := Vector2(PlotField.valley_height(p.x + 2.0, p.y) - PlotField.valley_height(p.x - 2.0, p.y), PlotField.valley_height(p.x, p.y + 2.0) - PlotField.valley_height(p.x, p.y - 2.0)) / 4.0
+			if g.length() <= float(A.steep):
+				found.append([p.distance_to(at) + p.distance_to(drop), p])
+	found.sort_custom(func(x, y): return x[0] < y[0])
+	var tried := 0
+	for e in found:
+		if tried > 24:
+			break
+		tried += 1
+		if Movers.route(f.walk_map(), e[1], drop).size() >= 2 and f.households.hooks(e[1], f.households.y_of(e[1])).any(func(h): return dry(e[1], f.households._p[int(h[0])])):
+			return e[1]
+	return home

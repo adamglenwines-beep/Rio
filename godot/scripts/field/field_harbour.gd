@@ -3069,18 +3069,9 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 		if not sp.is_empty():
 			var o := {"kind": {"deck": "berth", "buoy": "buoy"}.get(sp.how, sp.how), "at": sp.land, "row": 0.0, "eff": INF}
 			if drop != null:
-				if sp.how == "deck":
-					var foot: Vector2 = sp.foot
-					for h in moorings().hosts():
-						if str(h.id) == str(sp.id.host):
-							foot = h.line.at if not h.line.has("quay") else sp.land
-					o.eff = float(sp.along) + eff.call(foot, drop)
-				elif sp.how == "buoy":
-					o.at = home
-					o.eff = eff.call(home, drop)
+				o.eff = eff.call(sp.land, drop)                       # P1: the way they are seen to walk: from beside their boat, along the deck
+				if sp.how == "buoy":                                  # rowed to the beach first
 					o.row = float(LiveFish.cfg.parking.row_h)
-				else:
-					o.eff = eff.call(sp.land, drop)
 			o["calm"] = calm_at(sp.at)
 			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
 			var one := LiveFish.pick_parking([o])

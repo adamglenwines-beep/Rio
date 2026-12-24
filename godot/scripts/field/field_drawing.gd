@@ -2550,6 +2550,8 @@ func _draw_lanes() -> void:
 		for sv in services:                                     # G5: nor where the slope of a breakwall does
 			if not (sv.get("land", []) as Array).is_empty():
 				_note_beside(beside, PackedVector2Array(sv.land))
+		for q in feet().gaps():                                 # P1: nor where the way from a pier's foot does
+			_note_beside(beside, q)
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))

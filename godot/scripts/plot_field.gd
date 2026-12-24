@@ -364,6 +364,8 @@ func walk_facts() -> Dictionary:
 	var marks := _walk_marks()
 	if marks != _walk_seen or _walk.is_empty():
 		_walk_seen = marks
+		_point_uses_here()
+		feet().look()                                          # P1: what is dry, before anybody asks
 		_lane_heights()
 		var lanes := _hh_lanes()
 		var svs := _hh_services()
@@ -409,12 +411,21 @@ func _hh_lanes() -> Array:
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
+		lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
 	return lanes
 
 
-## What opens a lane's edge: the stone ways of ramps and quays, and (G5) the slopes of breakwalls.
+## What opens a lane's edge: the stone ways of ramps and quays, (G5) the slopes of breakwalls and (P1) the ways from piers' feet.
 func _lanes_open() -> int:
-	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", []))])
+	walk_facts()                                              # (P1: those ways are worked out with the walking map)
+	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", [])), feet().gaps()])
+
+
+var _feet: FootWays = null
+func feet() -> FootWays:
+	if _feet == null:
+		_feet = FootWays.new(self)
+	return _feet
 
 
 ## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
@@ -2847,7 +2858,7 @@ func stand_height(p: Vector2) -> float:
 			walk_steps = true
 			y = maxf(y, float(F[4]) - (floorf(maxf(0.0, d) / float(F[5])) + 1.0) * float(F[6]))
 	for s in _walk_docks:
-		if (s.at as Vector2).distance_squared_to(p) > 1600.0:
+		if (s.at as Vector2).distance_squared_to(p) > (1600.0 if str(s.kind) == "slipway" else pow(float(s._line.len) + 4.0, 2.0)):
 			continue
 		var d: Vector2 = s.get("dir", Vector2(1, 0))
 		var out := (p - (s.at as Vector2)).dot(d)
@@ -2862,8 +2873,8 @@ func stand_height(p: Vector2) -> float:
 			if out > -float(SL.get("landing_max", 8.0)) - 3.0 and out < 7.0 and side < float(SL.get("landing_half", 2.5)):
 				var back := -out - float(SL.get("landing_max", 8.0))
 				y = maxf(y, deck - 0.03 - maxf(0.0, out) * tan(deg_to_rad(16.7)) - maxf(0.0, back) * float(SL.get("step_rise", 0.2)) / float(SL.get("step_tread", 0.35)))
-		elif out > -0.3 and side < 1.4:
-			y = maxf(y, deck)
+		else:                                                  # P1: on its planks, and not beside or beyond them
+			y = maxf(y, FootWays.deck_y(s._line, p))
 	return y
 
 
@@ -2897,7 +2908,8 @@ func _walk_look() -> void:
 	_walk_frame = Engine.get_process_frames()
 	_walk_n = services.size()
 	_walk_flights = []
-	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"])
+	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"]).map(func(s):
+		return s if str(s.kind) == "slipway" else {"kind": s.kind, "at": s.at, "dir": s.get("dir", Vector2(1, 0)), "_line": Piers.line_of(s, dock_length() - Piers.head())})
 	var C: Dictionary = Levelling.cfg
 	for s in services:
 		if s.has("pad_y"):
