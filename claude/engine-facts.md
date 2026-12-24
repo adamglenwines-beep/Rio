@@ -292,3 +292,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   in CUSTOM1), and one instance uniform for how far on it is. Every boat shares the same meshes and materials; nothing is made in play.
 - **Godot's own reduced versions work for such a set:** made once with `ImporterMesh.generate_lods` for one pose, the same index lists fit all
   the poses, as they share their points. Swapping the mesh then never changes which triangles are drawn.
+- **The sea is drawn solid**, so whatever dips into it is cut off at the surface. To show a thin thing under water, draw it a second time as a
+  see-through pass and set its depth a little nearer to the eye (`POSITION.z` in vertex(), shaders/oar_under.gdshader). It costs no copy of the depth picture.
+- **A rope between something that moves and something that stands still** needs no work each frame: put the fixed end's place in the world in
+  CUSTOM1 and let the vertex shader pull each corner towards it by its share of the length (shaders/rope.gdshader).

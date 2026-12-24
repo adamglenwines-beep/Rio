@@ -43,7 +43,7 @@ Adam asked for a better gozzo, people aboard and a fishing animation. He said ye
 - One hull for both kinds, with the mast, sail and rudder added.
 
 ## Still to do
-- Oar splashes and ripples, and the child moving a little. Small gaps can show under a cuff when very close.
+- Oar splashes and ripples (since 24 Dec the blades meet the swell and show through the water; nothing splashes), and the child moving a little. Small gaps can show under a cuff when very close.
 - For the game, 56 moments of a 7,799-triangle man are too many to keep in full: the walkers use 16 moments, blended.
 - Easier to see from 60 m and more: lighter inside, thicker oars. Adam: leave for now.
 - Light versions of the boat, man and child for far off. The fishing movements. The sailing version. Speed on his PC.

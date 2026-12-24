@@ -8,6 +8,7 @@ uniform float through = 0.8;
 uniform float seen = 70.0;                 // metres from the eye beyond which it is left out
 const float FORWARD = 0.7;                 // drawn as if this many metres nearer: in front of the sea over it, behind the boat and the man
 #include "res://shaders/oar.gdshaderinc"
+const float EDGE = 0.05;                   // begins this far above the water, as the sea drawn may stand a little higher: no gap between wet and dry
 varying float deep;                        // metres under the water
 
 void vertex() {
@@ -31,12 +32,12 @@ void vertex() {
 }
 
 void fragment() {
-	if (deep < 0.0) {
+	if (deep < -EDGE) {
 		discard;
 	}
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-	float water = deep / max(dot(VIEW, up), 0.2);
-	ALBEDO = texture(colour, UV).rgb * mix(vec3(0.75, 0.95, 1.0), vec3(0.15, 0.5, 0.65), clamp(water * 2.0, 0.0, 1.0));
+	float water = max(deep, 0.0) / max(dot(VIEW, up), 0.2);
+	ALBEDO = texture(colour, UV).rgb * mix(vec3(0.85, 0.97, 1.0), vec3(0.12, 0.5, 0.68), clamp(water * 5.0, 0.0, 1.0));
 	ROUGHNESS = 1.0;
-	ALPHA = through * exp(-water * 1.6) * smoothstep(0.0, 0.02, deep) * (1.0 - smoothstep(seen * 0.6, seen, length(VERTEX)));
+	ALPHA = through * exp(-water * 2.6) * smoothstep(-EDGE, 0.0, deep) * (1.0 - smoothstep(seen * 0.6, seen, length(VERTEX)));
 }
