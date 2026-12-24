@@ -306,6 +306,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - An include may not write to a varying inside its own function; declare them in the shader itself.
 - **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
   `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
+- With the PC renderer `PROJECTION_MATRIX[1][1]` is below 0 in a shader (Vulkan's picture is upside down). Whoever works out how big something is
+  on the screen from it must take `abs()`: ours came out negative and the drops were never drawn.
 - **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
 
 ## Extra numbers for each corner of a model, without changing the model (found 23 Dec 2026, E2)

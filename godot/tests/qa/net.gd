@@ -69,6 +69,9 @@ func _film(out: String) -> void:
 	var t := from
 	var every := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = _phase(float(F.from) + 0.02) * every
+	var D: Dictionary = b.get_meta("trip", {})
+	if FishingDay.on() and not D.is_empty():                  # the hours of this very boat
+		Coin.clock = float(D.there) + 0.5
 	var views := {}                                           # several at once: each moment is drawn once for each (--fixed-fps that many times --fps)
 	for name in QA.arg("view", "close").split(","):
 		views[name] = VIEWS.get(name)
