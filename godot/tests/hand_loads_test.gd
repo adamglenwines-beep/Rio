@@ -160,6 +160,8 @@ func _drawn() -> void:
 	check(H.seen == {"fish": 1, "grain": 1, "water": 1, "something new": 1}, "four people seen carrying")
 	check((H._simple[0] as MultiMeshInstance3D).multimesh.visible_instance_count == 1 and (H._simple[1] as MultiMeshInstance3D).multimesh.visible_instance_count == 3, "the far one is one simple shape; the three near ones throw their shadow with one")
 	check((H._simple[0] as MultiMeshInstance3D).multimesh.mesh.get_faces().size() / 3 == 28, "of 28 triangles")
+	check(_inside_out(HandLoads.bucket(true)) + _inside_out(HandLoads.bucket(false)) + _inside_out(HandLoads.pole()) + _inside_out(HandLoads.simple_shape()) == 0,
+		"every triangle of the bucket, the pole and the simple shape faces the way its light is worked out for")
 	H.clear()
 	H.done()
 	check(H.seen.is_empty() and H.get_children().all(func(c): return not (c is Node3D) or not (c as Node3D).visible), "nobody about: nothing drawn")
@@ -170,6 +172,18 @@ func _drawn() -> void:
 	check(H.carry(here, "man", 3, 0.4, "fish", 2, false) == 0 and H.seen.is_empty(), "switched off in hand_loads.json: empty hands")
 	HandLoads.hand_cfg.on = true
 	H.free()
+
+
+## Triangles that are seen from the back where their normal points out: the light would fall on them from the wrong side.
+func _inside_out(mesh: ArrayMesh) -> int:
+	var many := 0
+	for s in mesh.get_surface_count():
+		var A := mesh.surface_get_arrays(s)
+		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+		for i in range(0, V.size(), 3):
+			many += int((V[i + 2] - V[i]).cross(V[i + 1] - V[i]).dot(N[i] + N[i + 1] + N[i + 2]) <= 0.0)
+	return many
 
 
 ## The game's own view of the people: a fisher with two crates is drawn with them, and when nobody is left (a new game) nobody stays

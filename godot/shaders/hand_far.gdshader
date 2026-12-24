@@ -10,5 +10,5 @@ void vertex() {
 void fragment() {
 	ALBEDO = tint;
 	ROUGHNESS = 0.9;
-	SPECULAR = 0.2;
+	SPECULAR = 0.5;
 }

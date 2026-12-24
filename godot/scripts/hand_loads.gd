@@ -310,7 +310,7 @@ static func bucket(full: bool) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var quad := func(q: Array, uv: Array, shade: float, n: Vector3) -> void:
-		for k in [0, 1, 2, 0, 2, 3]:
+		for k in [0, 2, 1, 0, 3, 2]:                                  # (seen from its own side, or the light falls on it from the wrong one)
 			st.set_color(Color(shade, shade, shade))
 			st.set_normal(n)
 			st.set_uv(uv[k])
@@ -354,7 +354,7 @@ static func bucket(full: bool) -> ArrayMesh:
 			var o := Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5))
 			var r0: float = out_r.call(y) + 0.004
 			var r1: float = out_r.call(y + 0.026) + 0.004
-			for q in [[r1, y + 0.026, a0], [r1, y + 0.026, a1], [r0, y, a1], [r1, y + 0.026, a0], [r0, y, a1], [r0, y, a0]]:
+			for q in [[r1, y + 0.026, a0], [r0, y, a1], [r1, y + 0.026, a1], [r1, y + 0.026, a0], [r0, y, a0], [r0, y, a1]]:
 				st.set_normal(o)
 				st.add_vertex(at.call(q[0], q[1], q[2]))
 	var bail := []
