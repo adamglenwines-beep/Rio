@@ -364,6 +364,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
   entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
   the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
+- **What stands on a piazza goes up and down with it (v1.356).** The well, the market stalls and a shrine on it stand on the piazza's level, whatever it is raised or
+  lowered to, and stay reachable (`data/levelling.json` `stands_within`).
+- **People walk on the steps that are drawn (v1.358).** `PlotField.walk_y` gives the height to stand at for every kind of ground: paving, a piazza's flights, a lane's treads,
+  a quay and its steps, a boat ramp. The flights' shape comes from one list (`pad_stairs`) that both the drawing and the walking read.
 - **No pot plants on a piazza (v1.355, Adam: clutter).** None on its paving, its steps or round its well. Pots stand at house
   walls, on sills and balconies, and at shop fronts.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
@@ -521,6 +525,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
+  2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
+  quay, a breakwall) goes away when another tool is picked.
+- **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
+  quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
+- **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The

@@ -308,7 +308,7 @@ func _shape(tid: int, part: Dictionary) -> void:
 		return
 	shapes += 1
 	if shapes % 2 == 1:                                       # the tick: Enter and the round button in turn
-		await m._in_key(KEY_ENTER)
+		await m.play("play_test")._in_key(KEY_ENTER)
 	else:
 		await _press("Zone_tick")
 		if broke != "":
@@ -378,17 +378,17 @@ func _nothing(spots: Array, words: String) -> void:
 func _click_round(spots: Array, dist: float) -> String:
 	await _clear_tool()
 	if f.tool != "zone":
-		await m._wl_tool("zone")
+		await m.play("play_test")._wl_tool("zone")
 	if f.tool != "zone":
 		return "the Plots button does not take the Plots tool (the tool in hand is '%s')" % f.tool
 	var mid := Vector2.ZERO
 	for q in spots:
 		mid += q / float(spots.size())
-	await m._in_look(mid, dist)
+	await m.play("play_test")._in_look(mid, dist)
 	for q in spots:
 		var had := PlotDraw.drawing.size()
 		clicks += 1
-		await m._in_click(m._in_at(q))
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(q))
 		if PlotDraw.drawing.size() != had + 1:
 			var over: Control = f.get_viewport().gui_get_hovered_control()
 			return "a click with the Plots tool on the ground at (%.1f, %.1f) put no point there (point %d of %d; under the mouse: %s)" % [q.x, q.y, had + 1, spots.size(), str(over.name) if over != null else "nothing of the game's panels"]
@@ -400,14 +400,14 @@ func _clear_tool() -> void:
 	for k in 3:
 		if f.tool != "zone" or (PlotDraw.drawing.is_empty() and PlotDraw.picked < 0):
 			return
-		await m._in_key(KEY_ESCAPE)
+		await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## Done drawing: Esc until the tool is put away.
 func _put_away() -> void:
 	await _clear_tool()
 	if f.tool == "zone":
-		await m._in_key(KEY_ESCAPE)
+		await m.play("play_test")._in_key(KEY_ESCAPE)
 	if f.tool == "zone":
 		broke = "Esc does not put the Plots tool away"
 
@@ -421,7 +421,7 @@ func _press(name: String) -> void:
 			break
 		b = null
 		await _frames(1)
-	if b == null or not await m._in_press(name):
+	if b == null or not await m.play("play_test")._in_press(name):
 		broke = "the Plots tool's round button '%s' is not on the screen, or takes no clicks" % name
 
 
