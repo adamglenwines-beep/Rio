@@ -86,11 +86,11 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	var every := float(K.rib_every)
 	var m := maxi(1, roundi(float(r.long) / every))
 	for i in range(0 if int(r.turn) != 0 else 1, m + 1):
-		var s := lerpf(float(r.s1), float(r.s2), float(i) / m) - (0.02 if i == m else 0.0)
 		var toe := i == m
+		var s := lerpf(float(r.s1), float(r.s2), float(i) / m) + (float(K.toe) if toe else 0.0)
 		var a := _at(r, s, kerb + 0.02)
 		var b := _at(r, s, Ramps.back_at(r, s) - (kerb + 0.02 if r.both else 0.02))
-		sw.row(a, b, Ramps.height(r, s) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i, 0.0)
+		sw.row(a, b, Ramps.height(r, s - (0.0 if toe else float(K.rib_deep))) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i, 0.0)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
 	core.vertex_color_is_srgb = true
@@ -107,7 +107,7 @@ static func _at(r: Dictionary, s: float, back: float) -> Vector2:
 	return (r.o as Vector2) + (r.e as Vector2) * s - (r.f as Vector2) * back
 
 
-## A stone way or a lane without its steps: the places of its cross-ribs: [[place, sideways, the way down, the paving's height], ...] from
+## A stone way or a lane without its steps: the places of its cross-ribs: [[place, sideways, the way down, the height of its top], ...] from
 ## so many metres along it to so many. at(metres) -> [place, sideways, height].
 static func ribs(from: float, to: float, at: Callable) -> Array:
 	Ramps.ready()
@@ -118,7 +118,8 @@ static func ribs(from: float, to: float, at: Callable) -> Array:
 		var c2: Array = at.call(minf(to, lerpf(from, to, float(i) / m) + 0.1))
 		var c1: Array = at.call(maxf(from, lerpf(from, to, float(i) / m) - 0.1))
 		var way := ((c2[0] as Vector2) - (c1[0] as Vector2)).normalized()
-		out.append([c[0], c[1], way if float(c2[2]) <= float(c1[2]) else -way, c[2]])
+		var up := absf(float(c2[2]) - float(c1[2])) / maxf(0.01, (c2[0] as Vector2).distance_to(c1[0])) * float(Ramps.cfg.look.rib_deep)
+		out.append([c[0], c[1], way if float(c2[2]) <= float(c1[2]) else -way, float(c[2]) + up])   # (a rib lies level: its back flush with the paving, its front a little over it)
 	return out
 
 

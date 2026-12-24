@@ -1507,7 +1507,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if bool(Carrying.cfg.get("locks", true)) and Play.on:
 			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
-		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
+		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps, and steps can be made into a ramp for it (Logistics)." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	var store_mine := {}

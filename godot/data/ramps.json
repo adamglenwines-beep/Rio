@@ -8,8 +8,8 @@
  "head": 7.0, "head_least": 0.6, "most": 14.0, "dry": 0.35,
  "lane_about": "a stepped lane: join = rows of steps with no more than this much level lane between them are one flight, metres. near = how near the pointer must be to a flight, metres.",
  "join": 2.0, "near": 0.4,
- "look_about": "the stonework, metres. rib_every = from one cross-rib to the next, so that hooves and wheels hold; rib_deep, rib_high, rib_up = a rib from front to back, from top to bottom, and how far it stands over the paving. kerb_up = how far the kerb stands over the paving. lap = how far the level landing runs back over the edge it leaves, and lap_down = how much lower it lies there (so that no two floors lie at one height). toe = the row of stones at its foot, front to back.",
- "look": {"rib_every": 1.1, "rib_deep": 0.13, "rib_high": 0.16, "rib_up": 0.014, "kerb_up": 0.13, "lap": 0.3, "lap_down": 0.015, "toe": 0.34, "lens": [0.3, 0.7], "uneven": [0.008, 0.004], "lean": 0.25},
+ "look_about": "the stonework, metres. rib_every = from one cross-rib to the next, so that hooves and wheels hold; rib_deep, rib_high, rib_up = a rib from front to back, from top to bottom, and how far its back stands over the paving (it lies level, so its front stands a little higher). kerb_up = how far the kerb stands over the paving. toe = the row of stones before its foot, front to back.",
+ "look": {"rib_every": 1.1, "rib_deep": 0.17, "rib_high": 0.18, "rib_up": 0.012, "kerb_up": 0.1, "toe": 0.34, "lens": [0.3, 0.7], "uneven": [0.008, 0.004], "lean": 0.25},
  "show_about": "the marking under the pointer: ok = it may be built, no = it may not, steps = the flight itself; each red, green, blue, how solid. lift = metres over the stones.",
  "show": {"ok": [1.0, 1.0, 1.0, 0.9], "no": [0.95, 0.2, 0.12, 0.9], "steps": [1.0, 0.85, 0.2, 0.95], "soft": 0.42, "lift": 0.09, "line": 0.09},
  "words": {
@@ -28,6 +28,7 @@
   "no_thing": "No room for a ramp here: %s in the way.",
   "no_long": "No room for a ramp here: it would have to be %.1f m long, and only %.1f m fits.",
   "no_steep": "Too steep for a ramp: this lane climbs 1 in %s at its steepest, and a cart needs 1 in %s.",
+  "no_land": "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot.",
   "no_shut": "No room for a ramp here: it would shut in the %s.",
   "lost": "A ramp no longer fits where it was, so its steps are back. %s",
   "building": "a building is", "steps": "other steps are", "level": "the way in from the lane is", "stairs": "other steps are", "way": "another way is", "pier": "a pier is",
