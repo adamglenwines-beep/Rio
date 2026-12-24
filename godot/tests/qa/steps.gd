@@ -6,7 +6,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##     --resolution 1600x900 -- --play --qa=res://tests/qa/steps.gd --qasave=<slot>
 ## Prints what failed, then "Steps walked: N checks, M failed" (about a minute). --long prints every 0.3 m of each flight.
-## Pictures instead, of people on the first flight of a piazza: --out=<dir> [--name=...] [--view=yaw,pitch,dist ...]
+## Pictures instead, of people on the first flight of a piazza: --out=<dir> [--name=...] [--view=yaw,pitch,dist[,mule] ...]
 
 var m
 var f
@@ -65,13 +65,16 @@ func _set_out() -> void:
 			return
 
 
-## With the real mouse: click the well, press Raise in its card.
+## With the real mouse: click the well, its card's Piazza tab, and Raise.
 func _raise(s: Dictionary) -> void:
 	await m._wl_tool("select")
 	await m._in_look(s.at)
 	await m._in_click(m._in_at(s.at))
-	if not await m._in_press("PiazzaUp", f):
-		check(f.pad_stairs(s).size() >= 0 and Levelling.clamp_y(f.level_heights(s.at), float(s.pad_y) + 0.5) <= float(s.pad_y) + 0.001, "no Raise button in the card of the well at %s" % str(s.at))
+	await m._in_press("Tab1", f.picker_box)
+	var was := float(s.pad_y)
+	check(await m._in_press("PiazzaUp", f.picker_box), "no Raise button in the card of the well at %s" % str(s.at))
+	var most := Levelling.clamp_y(f.level_heights(s.at), was + float(Levelling.cfg.nudge))
+	check(is_equal_approx(float(s.pad_y), most), "the piazza is at %.2f m and not at %.2f" % [s.pad_y, most])
 	await m._in_key(KEY_ESCAPE)
 	await _settle()
 
@@ -198,29 +201,32 @@ func _walk_all(when: String) -> void:
 func _pictures() -> void:
 	var F: Dictionary = flights()[0]
 	print("Steps: pictures of ", F.name)
-	# three people on it, by the clock: one near the top, one half way, one near the foot
-	var on := []
-	var used := {}
-	for t in f.movers.trips:
-		if t.kind != "people" or used.has(hash(t.path)) or on.size() == 3:
-			continue
-		var want: float = F.long * [0.52, 0.85, 0.2][on.size()]
-		for k in int(float(t.len) / 0.05):
-			var T := {"path": t.path, "cum": t.cum, "ys": t.ys, "treads": t.get("treads", []), "len": t.len, "speed": 1.0, "start": 0.0, "stay": 0.0}
-			var w := Movers.where(T, k * 0.05)
-			var d: Vector2 = (w.at as Vector2) - F.top
-			if absf(d.dot(F.out) - want) < 0.05 and absf(d.dot((F.out as Vector2).orthogonal())) < 0.8 and (w.dir as Vector2).dot(F.out) > 0.7:
-				used[hash(t.path)] = true
-				on.append([t, k * 0.05])
-				print("  somebody %.1f m down: at %.2f m, drawn %s" % [want, w.y, "-"])
-				break
-	QA.prep(m, float(QA.arg("hour", "11.5")))
+	# two people on it, one near the middle and one near the foot, and for a view that ends in ",mule" a mule half way (where only mules go
+	# that way, somebody walks as the mule does)
+	var sets := {"people": [0.42, 0.84], "mule": [0.5]}
+	var on := {"people": [], "mule": []}
 	var now := float(Coin.cfg.rent.every_seconds) * 0.3
-	for o in on:                                                # (they set out so that they are there now)
-		var t: Dictionary = o[0]
-		t.start = now - float(o[1]) / float(t.speed)
-		t.end = maxf(float(t.end), now + 60.0)
-	f.movers.trips = on.map(func(o): return o[0])
+	for kind: String in sets:
+		for part: float in sets[kind]:
+			var got := {}
+			for t in f.movers.trips:
+				if (kind == "mule" and t.kind != "mule") or t.kind == "cart" or on[kind].any(func(o): return o.path == t.path and o.look == t.look):
+					continue
+				var T := {"path": t.path, "cum": t.cum, "ys": t.ys, "treads": t.get("treads", []), "len": t.len, "speed": 1.0, "start": 0.0, "stay": 0.0}
+				for k in range(1, int(float(t.len) * 2.0 / 0.05)):
+					var w := Movers.where(T, k * 0.05)
+					var d: Vector2 = (w.at as Vector2) - F.top
+					if absf(d.dot(F.out) - F.long * part) < 0.05 and absf(d.dot((F.out as Vector2).orthogonal())) < 0.8 and (w.dir as Vector2).dot(F.out) > 0.5:
+						got = t.duplicate()
+						got.kind = kind
+						got.start = now - k * 0.05 / float(t.speed) - (float(t.stay) if bool(w.back) else 0.0)   # (they set out so that they are there now)
+						got.end = now + 600.0
+						on[kind].append(got)
+						print("  %s %.1f m down the flight, at %.2f m" % [kind, F.long * part, w.y])
+						break
+				if not got.is_empty():
+					break
+	QA.prep(m, float(QA.arg("hour", "11.5")))
 	Engine.time_scale = 0.0
 	m.get_viewport().disable_3d = false
 	var mid: Vector2 = F.top + F.out * F.long * 0.5
@@ -229,6 +235,7 @@ func _pictures() -> void:
 		if not a.begins_with("--view="):
 			continue
 		var b := a.trim_prefix("--view=").split(",")
+		f.movers.trips = on["mule" if a.ends_with(",mule") else "people"]
 		QA.look(m, Vector3(mid.x, F.y - 0.4, mid.y), float(b[0]), float(b[1]), float(b[2]))
 		for i in 3:
 			Coin.clock = now
