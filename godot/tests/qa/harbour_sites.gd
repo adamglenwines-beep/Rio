@@ -8,7 +8,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/harbour_sites.gd
 ## Prints what failed, then "Begun with too little: N checks, M failed" (about a minute). --sitesay: each day, and every word it reads.
-## Pictures instead, of each of the three at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6; --nocard; --dry: only to see that it runs)
+## Pictures instead, of each of the three with nothing in yet, at about a third, two thirds and finished, with the card: --out=<dir> (--hour=11.5 --frames=6; --nocard; --dry: only to see that it runs)
 ## Is a day slower with sites (a saved game, no window)? --sitetime=<days> --qasave=<slot>, with and without --sites
 
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
@@ -60,6 +60,7 @@ func run(main) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path(SLOT)))
 	check(_stands() == was.stands, "what is being built is not the same after a save and a load:\n%s\n%s" % [was.stands, _stands()])
 	await _to_the_end()
+	await _upgrades_first()
 	print("Begun with too little: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(0 if bad == 0 else 1)
 
@@ -265,15 +266,54 @@ func _grows() -> void:
 			for mi in (b.find_children("*", "MeshInstance3D", true, false) if b else []):
 				faces += (mi.mesh as Mesh).get_faces().size() / 3
 			built.append(faces)
-			ropes.append(root.get_children().filter(func(c): return c != b and absf(c.scale.x - 1.0) > 0.001 or c.name.contains("Rope")).size())
+			var marked := root.get_node_or_null("Marked") as MeshInstance3D
+			ropes.append((marked.mesh as Mesh).get_faces().size() / 3 if marked else 0)
 			root.free()
 		check(built[0] == 0 and built[1] >= 0 and built[-1] > 0, "a %s has nothing standing at first" % kind)
 		check(range(1, 11).all(func(i): return built[i] >= built[i - 1] * 0.9) and built[10] > built[3], "a %s grows: %s" % [kind, str(built)])
-		check(ropes[0] > ropes[10] and ropes[0] >= 4, "and its rope gets shorter: %s" % str(ropes))
+		check(ropes[0] > ropes[10] and ropes[0] >= 4, "and less of it is marked out: %s" % str(ropes))
 		var at: Array = f.harbour_sites().spots(s, 2)
 		check(at.size() == 2 and at.all(func(q): return PlotField.height(q.x, q.y) > 0.2), "there is dry ground for its heaps: %s" % str(at))
 		if say:
-			print("  %s: triangles %s, stakes' ropes %s, heaps at %s" % [kind, str(built), str(ropes), str(at)])
+			print("  %s: triangles %s, rope and tint %s, heaps at %s" % [kind, str(built), str(ropes), str(at)])
+
+
+## Nothing can be placed so that the finished quay would lie over it: wherever the game would let one stand by its shore, it is off its outline.
+func _nothing_on_it(q: Dictionary) -> void:
+	var o := HarbourSiteView.outline(q)
+	var b := Towns.book(0)
+	var had := [b.stock.stone, b.stock.wood, b.purse]
+	b.stock.stone = 900
+	b.stock.wood = 900
+	b.purse = 9000
+	var on := 0
+	var free := 0
+	var why := {}
+	for kind in ["dock", "slipway", "boatyard", "salting_house", "wood_store", "shrine", "mill", "lime_kiln"]:
+		for z in range(-6, 48, 3):
+			for x in [98.0, 101.0, 104.0, 107.0]:
+				var at := Vector2(x, z)
+				var no: String = f.place_service(kind, at, false, true)
+				if no != "":
+					why[no] = int(why.get(no, 0)) + 1
+					continue
+				free += 1
+				var where: Vector2 = f.dry_at
+				var its := [where]
+				if kind in ["dock", "slipway", "boatyard"]:
+					var d: Vector2 = f.shore_snap(at).dir
+					for k in range(1, 7):
+						its.append(where + d * k)
+				if its.any(func(v): return Geometry2D.is_point_in_polygon(v, o)):
+					on += 1
+	b.stock.stone = had[0]
+	b.stock.wood = had[1]
+	b.purse = had[2]
+	check(on == 0 and free > 5, "nothing goes on a quay still being built (%d of %d that may stand would)" % [on, free])
+	check(why.has(str(HarbourSite.cfg.words.busy) % "quay") and why.has(str(HarbourSite.cfg.words.under) % "quay"), "and it says why")
+	check(str(f.piazzetta_plan(PackedVector2Array([Vector2(99, 8), Vector2(103, 8), Vector2(103, 14), Vector2(99, 14)])).why) != "", "no piazzetta either")
+	if say:
+		print("  on the begun quay: ", why)
 
 
 ## One begun is no quay, pier or breakwater yet; but it holds its place, and boats keep off it.
@@ -293,6 +333,7 @@ func _nothing_works() -> void:
 		check(f.wall_start(Vector2(107.2, 24.3)) == null, "no breakwater does")
 		check(f.quays().not_here(Vector2(103, 4)) != "", "no other quay does")
 		check(f.in_sea_block(Vector2(106.5, 14)), "but boats keep off it")
+		_nothing_on_it(q)
 	if p.has("site"):
 		var mid: Vector2 = (p.at as Vector2) + (p.dir as Vector2) * 6.0
 		var side: Vector2 = (p.dir as Vector2).orthogonal()
@@ -411,7 +452,7 @@ func _days_go_by(n: int) -> void:
 		await _day([4, 0, 5][d % 3], [0, 0, 3][d % 3])
 		if d == 1 and _one("pier").has("site"):
 			var s := _one("pier")
-			check(str(s.site.why) in ["no_stock", "houses", "first"] and HarbourSite.card(s.site, "pier", "Cala", "quay").contains("Nothing came yesterday"), "a day without stone and wood: nothing comes, and it says why ('%s')" % str(s.site.why))
+			check(str(s.site.why) in ["no_stock", "houses", "first"] and HarbourSite.card(s.site, "pier", "Cala").contains("Nothing came yesterday"), "a day without stone and wood: nothing comes, and it says why ('%s')" % str(s.site.why))
 	_nothing_works()
 
 
@@ -438,6 +479,58 @@ func _houses_first() -> void:
 	check(int(b.stock.stone) >= mini(int(next.stone), 1) and int(b.stock.wood) >= mini(int(next.wood), 1), "and what the next will want is still there: %d stone, %d wood of %s" % [int(b.stock.stone), int(b.stock.wood), str(next)])
 	if say:
 		print("  houses first: wanted %s, then %s; homes %d to %d" % [str(want), str(next), homes, st._homes().size()])
+
+
+## One stone comes a day and a house wants two or more to move up: with a breakwall being built too it still moves up on the day it is all
+## there, clicked every day or by itself. (It got nothing for as long as the breakwall wanted stone.)
+func _upgrades_first() -> void:
+	var b := Towns.book(0)
+	var need := float(Households.cfg.move_up_at)
+	Households.cfg.move_up_at = 0.0                            # (every family is content: all houses are ready)
+	for own in [false, true]:
+		for s in f.services.duplicate():
+			if str(s.kind) in ["breakwall", "quay", "pier"]:
+				f.remove_service(s.at, s)
+		_stock(0, 200)
+		b.purse = 9000
+		for g in ["lime", "tiles", "slate"]:
+			b.stock[g] = 500
+		Upgrades.auto = false
+		f.set_tool("place")
+		f.place_kind = "breakwall"
+		f.wall_pts = WALL.duplicate()
+		check(f.wall_finish(), "a breakwall begun with nothing")
+		f.set_tool("select")
+		Play.cfg.arrivals.first_families = 0
+		Play.waiting_by[0] = 0
+		Upgrades.auto = own
+		f.refresh(false)
+		f.finish_steps()
+		var way := "by themselves" if own else "by hand"
+		var went := -1
+		var id := ""
+		var takes := 0                                          # what the first of them takes
+		for d in 8:
+			var works: int = BuildingWorks.list.size()
+			b.stock["stone"] = int(b.stock.stone) + 1
+			Origins.settle_book(b)
+			var said := ""
+			if not own and went < 0:
+				if id == "":
+					id = str(f.ready_houses(0)[0])
+				said = f.approve_upgrade(id)
+			else:
+				f.refresh(false)
+			if went < 0 and BuildingWorks.list.size() > works:
+				went = d + 1
+			elif went < 0 and takes == 0 and not Upgrades.waiting.is_empty():
+				takes = Upgrades.waiting.values().map(func(w): return int(w.cost.get("stone", 0))).min()
+			await st._days(1)
+			if say:
+				print("  upgrades %s, day %d: %d stone in store, %d in the breakwall, %d houses being made bigger, kept for houses %s. %s" % [way, d + 1, int(b.stock.stone), int(_one("breakwall").site.stone), BuildingWorks.list.size(), str(f.houses_want(0)), said])
+		check(takes > 1 and went == takes, "upgrades %s: a stone a day, %d wanted, a breakwall begun: the first house went up on day %d" % [way, takes, went])
+	Upgrades.auto = false
+	Households.cfg.move_up_at = need
 
 
 func _to_the_end() -> void:
@@ -526,7 +619,7 @@ func _times() -> void:
 
 ## ---- pictures
 
-## The three begun by the rules, each at so much of what it costs (--at=0.3,0.65,1), with its card; and the tool's words while drawing.
+## The three begun by the rules, each at so much of what it costs (--at=0,0.3,0.65,1), with its card; and the tool's words while drawing.
 func _pictures() -> void:
 	m.get_viewport().disable_3d = true
 	await st._town([LANE])
@@ -569,12 +662,12 @@ func _pictures() -> void:
 	f.game_ui.goal_card.modulate.a = 0.0                        # (the goals and the last message would lie over the picture)
 	f.game_ui.toast_panel.modulate.a = 0.0
 	var only := QA.arg("only", "quay,pier,breakwall").split(",")
-	var V := {"quay": [Vector2(103.5, 18), 62.0, -30.0, 46.0], "pier": [Vector2(110, -12), 30.0, -26.0, 34.0], "breakwall": [Vector2(109, -36), 40.0, -30.0, 36.0]}
+	var V := {"quay": [Vector2(103.5, 18), 62.0, -30.0, 46.0], "pier": [Vector2(110, -12), 30.0, -26.0, 34.0], "breakwall": [Vector2(109, -36), 40.0, -30.0, 36.0], "all": [Vector2(103, -4), 62.0, -40.0, 110.0]}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
 			var t := a.trim_prefix("--view=").split(",")
 			V[t[0]] = [Vector2(float(t[1]), float(t[2])), float(t[3]), float(t[4]), float(t[5])]
-	for share in QA.arg("at", "0.3,0.65,1").split(","):
+	for share in QA.arg("at", "0,0.3,0.65,1").split(","):
 		for kind in ["quay", "pier", "breakwall"]:
 			var s := _one(kind)
 			if not HarbourSite.is_one(s):
@@ -586,7 +679,10 @@ func _pictures() -> void:
 				var n := ceili(int(W.price[g]) * float(share))
 				if n > int(W[g]):
 					W.came[g] = mini(n - int(W[g]), int(HarbourSite.cfg.a_day))
-				if n > 0:
+				if float(share) <= 0.0:                               # nothing in store when it was begun, and nothing has come
+					W[g] = 0
+					W["why"] = "no_stock"
+				elif n > 0:
 					W[g] = mini(n + (1 if g == "stone" and float(share) < 1.0 else 0), int(W.price[g]))
 			if HarbourSite.done(W):
 				f._site_done(s)
@@ -594,6 +690,10 @@ func _pictures() -> void:
 		f.finish_steps()
 		await _frames(3)
 		m.get_viewport().disable_3d = QA.has("dry")
+		if V.has("all") and float(share) < 1.0:                    # all three from further off
+			QA.look(m, Vector3(V.all[0].x, 0.0, V.all[0].y), V.all[1], V.all[2], V.all[3])
+			await _frames(2)
+			await QA.snap(m, "%s/all-%s.jpg" % [QA.arg("out"), share], frames)
 		for kind in ["quay", "pier", "breakwall"]:
 			if not kind in only:
 				continue

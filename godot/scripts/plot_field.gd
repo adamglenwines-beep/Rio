@@ -2135,6 +2135,11 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
 	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
 	dry_at = at
+	var begun := site_under(kind, at, extra.get("dir", Vector2.ZERO), own) if on_deck.is_empty() else ""   # W1: what is still being built lays its paving there later
+	if begun == "" and on_deck.is_empty() and bool(Households.cfg.services[kind].get("shore", false)):
+		begun = site_busy(clicked) if site_busy(clicked) != "" else site_busy(at)
+	if begun != "":
+		return begun
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
 			continue
@@ -2624,6 +2629,9 @@ func piazzetta_plan(poly: PackedVector2Array) -> Dictionary:
 		if (h.has("pid") or h.has("of_pid")) and Plots._overlap(h.poly, Array(grown)):
 			out.why = "A house or an approved plot stands there: a piazzetta goes beside houses, never over them."
 			return out
+	out.why = site_under("piazzetta", at, Vector2.ZERO, Array(grown))   # W1: nor on the ground of a quay still being built
+	if out.why != "":
+		return out
 	for o in services:
 		if Plots._overlap(service_shape(o, clear), Array(poly)):
 			out.why = "Too close to the %s." % ("piazza" if Towns.is_well(str(o.kind)) else str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind)))

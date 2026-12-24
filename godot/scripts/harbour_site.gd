@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## A begun quay, pier or breakwall is the placed thing it will be, with "site": {"price": {"stone", "wood", "coin"}, "stone", "wood",
 ## "coin": what was put in so far, "stone_from": where that stone is from (Origins), "days", "came": yesterday's load, "why": why
-## nothing came}. A town being founded has a "site" too, without a "price": every rule that leaves out a site leaves out both, and
+## nothing came, "why_who": what had it instead}. A town being founded has a "site" too, without a "price": every rule that leaves out a site leaves out both, and
 ## what is meant for new towns alone asks Founding.is_site.
 
 const GOODS := ["stone", "wood"]             # what may come later; coin is paid when it is begun
@@ -96,18 +96,21 @@ static func spare(stock: Dictionary, houses: Dictionary, keeps := {}) -> Diction
 
 ## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it); carry(site, good, n) -> how
 ## many of n pieces the carriers can still take there today. Each site's "came" and "why" are set. Returns one {good: n} for each site.
-## why: "" / "no_stock" / "houses" / "carry" / "first", for the first material it wants.
-static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callable) -> Array:
+## why: "" / "no_stock" / "houses" / "carry" / "first", for the first material it wants. names = what each is called: the card says which of
+## them had the material that day.
+static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callable, names := []) -> Array:
 	ready()
 	var out := []
 	var may := {}
-	var gone := {}                                             # a material somebody before has taken some of
+	var gone := {}                                             # a material somebody before has taken some of -> their names
 	for g in GOODS:
 		may[g] = int(cfg.a_day)
-	for site: Dictionary in sites:
+	for i in sites.size():
+		var site: Dictionary = sites[i]
 		site.days = int(site.get("days", 0)) + 1
 		site["came"] = {}
 		site["why"] = ""
+		site.erase("why_who")
 		var want := wants(site)
 		for g in want:
 			var n := mini(int(want[g]), mini(int(left[g]), int(may[g])))
@@ -122,10 +125,15 @@ static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callab
 				site.came[g] = n
 				left[g] = int(left[g]) - n
 				may[g] = int(may[g]) - n
-				gone[g] = true
+				var who: Array = gone.get(g, [])
+				if i < names.size() and not who.has(names[i]):
+					who.append(names[i])
+				gone[g] = who
 			elif str(site.why) == "":
 				site["why"] = why
 				site["why_good"] = g
+				if why == "first":
+					site["why_who"] = " and the ".join(PackedStringArray(gone[g]))
 		if not (site.came as Dictionary).is_empty():
 			site["why"] = ""
 		out.append((site.came as Dictionary).duplicate())
@@ -168,8 +176,8 @@ static func colour() -> Color:
 	return Color(c[0], c[1], c[2], c[3])
 
 
-## The card of one: `name` = what it is, `town` = whose, `before` = the name of the site begun before it.
-static func card(site: Dictionary, name: String, town: String, before: String) -> String:
+## The card of one: `name` = what it is, `town` = whose.
+static func card(site: Dictionary, name: String, town: String) -> String:
 	ready()
 	var W: Dictionary = cfg.words
 	var t := PackedStringArray([str(W.head) % [name, floori(share(site) * 100.0)]])
@@ -184,19 +192,19 @@ static func card(site: Dictionary, name: String, town: String, before: String) -
 	elif not (site.get("came", {}) as Dictionary).is_empty():
 		t.append(str(W.came) % words(site.came))
 	else:
-		t.append(str(W.none) % why_words(site, town, before))
+		t.append(str(W.none) % why_words(site, town))
 	t.append(str(W.rest) % int(cfg.a_day))
 	return "\n".join(t)
 
 
-static func why_words(site: Dictionary, town: String, before: String) -> String:
+static func why_words(site: Dictionary, town: String) -> String:
 	var W: Dictionary = cfg.words
 	var g := str(site.get("why_good", "stone"))
 	match str(site.get("why", "")):
 		"no_stock": return str(W.why_no_stock) % [g, town]
 		"houses": return str(W.why_houses) % [town, g]
 		"carry": return str(W.why_carry)
-		"first": return str(W.why_first) % before
+		"first": return str(W.why_first) % str(site.get("why_who", ""))
 	return ""
 
 

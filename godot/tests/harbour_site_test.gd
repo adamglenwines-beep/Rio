@@ -14,18 +14,58 @@ func ok(cond: bool, what: String) -> void:
 
 
 ## One day of a town, as the game does it: what comes is taken off the stock.
-func a_day(sites: Array, stock: Dictionary, houses := {}, time := INF, keeps := {}) -> Array:
+func a_day(sites: Array, stock: Dictionary, houses := {}, time := INF, keeps := {}, names := []) -> Array:
 	var left_time := [time]
 	var carry := func(_s: Dictionary, _g: String, n: int) -> int:
 		n = mini(n, int(minf(left_time[0], 1e6)))
 		left_time[0] -= n
 		return n
-	var got := HarbourSite.day(sites, stock, HarbourSite.spare(stock, houses, keeps), carry)
+	var got := HarbourSite.day(sites, stock, HarbourSite.spare(stock, houses, keeps), carry, names)
 	for i in sites.size():
 		for g in got[i]:
 			sites[i][g] = int(sites[i][g]) + int(got[i][g])
 			stock[g] = int(stock[g]) - int(got[i][g])
 	return got
+
+
+## Which houses a site leaves its stone for: those that were to move up and could not be paid.
+func _houses_wait() -> void:
+	Upgrades.ready_cfg()
+	Upgrades.reset()
+	Upgrades.auto = false
+	var look := func(ready: Array, pays := false) -> void:     # one look at the families: these houses are ready; can their town pay?
+		Upgrades.begin()
+		for h in ready:
+			if Upgrades.may(h, 2):
+				Upgrades.waiting.erase(h)
+				if not pays:
+					Upgrades.wait_for(h, 2, {"stone": 2})
+		Upgrades.end()
+	look.call(["a", "b"])
+	ok(Upgrades.waiting.is_empty(), "by hand: a house that is only ready holds nothing back")
+	Upgrades.approve("a")
+	look.call(["a", "b"])
+	ok(Upgrades.waiting.keys() == ["a"] and int(Upgrades.waiting.a.cost.stone) == 2, "one that was clicked and could not be paid does")
+	look.call(["a", "b"])
+	ok(Upgrades.waiting.keys() == ["a"], "and goes on doing so the next day, though the click is used up")
+	ok(int(Upgrades.ready.a.n) == 1, "asking who waits does not count a house as ready once more")
+	Upgrades.begin()
+	Upgrades.end(false)
+	ok(Upgrades.waiting.keys() == ["a"], "a save being loaded: nobody was asked, the list stays")
+	Upgrades.approve("a")
+	look.call(["a", "b"], true)
+	ok(Upgrades.waiting.is_empty(), "until it is paid")
+	Upgrades.approve("a")
+	look.call(["a"])
+	look.call(["b"])
+	ok(Upgrades.waiting.is_empty(), "or is no longer ready")
+	Upgrades.auto = true
+	look.call(["a", "b"])
+	ok(Upgrades.waiting.keys() == ["a", "b"], "by themselves: every ready house the town cannot pay")
+	Upgrades.auto = false
+	look.call(["a", "b"])
+	ok(Upgrades.waiting.is_empty(), "switched back to by hand: only a click counts")
+	Upgrades.reset()
 
 
 func _init() -> void:
@@ -57,7 +97,7 @@ func _init() -> void:
 	a_day([s], stock, {"stone": 4})
 	ok(int(s.stone) == 6 and int(stock.stone) == 4 and str(s.why) == "", "what is left over comes")
 	a_day([s], {"stone": 0, "wood": 50})
-	ok(str(s.why) == "no_stock" and HarbourSite.why_words(s, "Cala", "") == "there is no stone in Cala.", "no stone in the town")
+	ok(str(s.why) == "no_stock" and HarbourSite.why_words(s, "Cala") == "there is no stone in Cala.", "no stone in the town")
 	a_day([s], {"stone": 50, "wood": 0}, {}, 0.0)
 	ok(str(s.why) == "carry" and int(s.stone) == 6, "nobody has time to carry")
 	a_day([s], {"stone": 50, "wood": 0}, {}, 7.0)
@@ -86,8 +126,20 @@ func _init() -> void:
 	stock = {"stone": 3, "wood": 0}
 	b = HarbourSite.begin({"stone": 30})
 	c = HarbourSite.begin({"stone": 5})
-	a_day([b, c], stock)
-	ok(str(c.why) == "first" and HarbourSite.why_words(c, "Cala", "quay") == "what there was went to the quay begun before it.", "the second says that the first had it")
+	a_day([b, c], stock, {}, INF, {}, ["quay", "pier"])
+	ok(str(c.why) == "first" and HarbourSite.why_words(c, "Cala") == "what there was went to the quay begun before it.", "the second says that the first had it")
+	a = HarbourSite.begin({"stone": 3})                      # (the day the first is finished, and one between that got nothing)
+	b = HarbourSite.begin({"stone": 30})
+	c = HarbourSite.begin({"stone": 5})
+	a_day([a, b, c], {"stone": 3, "wood": 0}, {}, INF, {}, ["quay", "pier", "breakwall"])
+	ok(HarbourSite.done(a) and HarbourSite.why_words(c, "Cala") == "what there was went to the quay begun before it.", "the third names who had it, not who stands before it: " + HarbourSite.why_words(c, "Cala"))
+	a_day([b, c], {"stone": 5, "wood": 0}, {}, INF, {}, ["pier", "breakwall"])
+	ok(HarbourSite.why_words(c, "Cala") == "what there was went to the pier begun before it.", "and the next day whoever had it then")
+	a = HarbourSite.begin({"stone": 2})
+	b = HarbourSite.begin({"stone": 2})
+	a_day([a, b, c], {"stone": 4, "wood": 0}, {}, INF, {}, ["quay", "pier", "breakwall"])
+	ok(HarbourSite.why_words(c, "Cala") == "what there was went to the quay and the pier begun before it.", "or both")
+	_houses_wait()
 	# two materials: the one that lags counts
 	var p := HarbourSite.begin(Piers.cost(5, true))
 	ok(int(p.price.wood) == 14 and int(p.price.stone) == 9, "a pier of 5 lengths")
@@ -105,12 +157,12 @@ func _init() -> void:
 	b.stone = 41
 	ok(HarbourSite.back(b, 0.5) == {"wood": 0, "stone": 20, "coin": 15}, "half of what was put in comes back")
 	# the card
-	var t := HarbourSite.card(b, "quay", "Cala", "")
+	var t := HarbourSite.card(b, "quay", "Cala")
 	ok(t.contains("41% done") and t.contains("Stone: 41 of 100 brought, 59 still to come.") and t.contains("31 coin is paid") and t.contains("first load comes"), "the card: " + t)
 	a_day([b], {"stone": 12, "wood": 0})
-	ok(HarbourSite.card(b, "quay", "Cala", "").contains("Yesterday 12 stone came."), "the card says what came yesterday")
+	ok(HarbourSite.card(b, "quay", "Cala").contains("Yesterday 12 stone came."), "the card says what came yesterday")
 	a_day([b], {"stone": 0, "wood": 0})
-	ok(HarbourSite.card(b, "quay", "Cala", "").contains("Nothing came yesterday:\nthere is no stone in Cala."), "and why nothing did")
+	ok(HarbourSite.card(b, "quay", "Cala").contains("Nothing came yesterday:\nthere is no stone in Cala."), "and why nothing did")
 	# a save and a load in the middle
 	var back = str_to_var(var_to_str(SaveGame._clean(b)))
 	ok(back == b, "a save keeps it")
