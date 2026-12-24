@@ -66,7 +66,9 @@ func _go(m, p: Dictionary, aside := 0.0) -> void:
 
 
 static func most() -> String:
-	for l in FileAccess.open("/proc/self/status", FileAccess.READ).get_as_text().split("\n") if FileAccess.file_exists("/proc/self/status") else PackedStringArray():
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)      # (Linux only)
+	while f and not f.eof_reached():
+		var l := f.get_line()
 		if l.begins_with("VmHWM"):
 			return l.trim_prefix("VmHWM:").strip_edges()
 	return "?"

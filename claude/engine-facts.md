@@ -32,10 +32,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
-- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
-  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
-  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
-  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
+- **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
+  card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
+  numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
+  `tests/pictures_test.gd` notices a forgotten one. The section "Mipmaps and packed pictures" below has what was measured.
 - **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
   minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
@@ -60,9 +60,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
   in colour as well as brightness. To keep the colour underneath, use the brightness of that
   ratio for the light and dark, and mix in only a little of the colour swing.
-- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
-  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
-  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
+- New textures import uncompressed and without smaller copies by default: run `python3 tools/textures/set_imports.py` after adding one (V1).
 
 ## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
 - A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
