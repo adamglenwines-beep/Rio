@@ -589,7 +589,7 @@ func _hh_services() -> Array:
 			if StoneRun.on("walk"):
 				c["blocks"] = ground_blocks(s.at, Towns.radius_at(s.at) + 8.0)
 				c["stairs"] = pad_stairs(s)
-		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("walk") and Quay.on():   # Q2: open ground
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("walk") and Quay.on():   # Q2: open ground
 			c = c.duplicate() if c == s else c
 			c["ground"] = quays().ground(s)
 		svs.append(c)

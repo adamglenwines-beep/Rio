@@ -281,6 +281,12 @@ func _nothing_works() -> void:
 	var q := _one("quay")
 	var p := _one("pier")
 	var w := _one("breakwall")
+	if q.has("site") and p.has("site"):
+		f.moorings().refresh()
+		var lie: Dictionary = f.moorings().spots
+		check(lie.values().all(func(o): return str(o.get("how")) != "deck"), "no boat ties up at them")
+		if say:
+			print("  boats: ", lie.keys().map(func(k): return [k, lie[k].get("how"), lie[k].get("at"), Quay.away(q.poly, lie[k].get("at", Vector2.ZERO))]))
 	if q.has("site"):
 		check(f.quays().standing().is_empty() and f.quays().at(Vector2(103.5, 12)).is_empty(), "nobody and nothing finds a quay there")
 		check(str(f.pier_plan(Vector2(107, 18), Vector2(124, 20)).why) == str(HarbourSite.cfg.words.busy) % "quay", "no pier starts from it: '%s'" % f.pier_plan(Vector2(107, 18), Vector2(124, 20)).why)
@@ -304,6 +310,8 @@ func _all_work() -> void:
 	check(f.quays().standing().size() == 1 and not f.quays().at(Vector2(103.5, 12)).is_empty(), "the quay is a quay")
 	check(str(f.pier_plan(Vector2(107, 18), Vector2(124, 20)).why) == "", "a pier can start from it: '%s'" % f.pier_plan(Vector2(107, 18), Vector2(124, 20)).why)
 	check(f.wall_start(Vector2(107.2, 24.3)) != null, "a breakwater can")
+	f.moorings().refresh()
+	check(f.moorings().spots.values().any(func(o): return str(o.get("how")) == "deck"), "boats tie up again")
 	check(f.quays().joined(_one("quay")), "a lane leads on to it")
 	check(not f.quays().hosts(_one("quay")).is_empty(), "boats have places along it")
 	var p := _one("pier")
@@ -492,7 +500,7 @@ func _times() -> void:
 
 ## ---- pictures
 
-## The three begun by the rules, each at --shares of what it costs (0.33,0.67,1), with its card; and the tool's words while drawing.
+## The three begun by the rules, each at so much of what it costs (--at=0.35,0.7,1), with its card; and the tool's words while drawing.
 func _pictures() -> void:
 	m.get_viewport().disable_3d = true
 	await st._town([LANE])
@@ -527,7 +535,7 @@ func _pictures() -> void:
 		if a.begins_with("--view="):
 			var t := a.trim_prefix("--view=").split(",")
 			V[t[0]] = [Vector2(float(t[1]), float(t[2])), float(t[3]), float(t[4]), float(t[5])]
-	for share in QA.arg("shares", "0.35,0.7,1").split(","):
+	for share in QA.arg("at", "0.35,0.7,1").split(","):
 		for kind in ["quay", "pier", "breakwall"]:
 			var s := _one(kind)
 			if not HarbourSite.is_one(s):
@@ -561,6 +569,8 @@ func _pictures() -> void:
 			await _frames(2)
 			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out"), kind, str(share)], frames)
 			print("Picture: %s %s: %s" % [kind, share, _card().replace("\n", " / ").left(300)])
+			var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("  things drawn: %d" % calls)
 			f.close_picker()
 		m.get_viewport().disable_3d = true
 	m.get_tree().quit()

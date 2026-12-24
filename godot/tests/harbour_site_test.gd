@@ -110,7 +110,7 @@ func _init() -> void:
 	a_day([b], {"stone": 12, "wood": 0})
 	ok(HarbourSite.card(b, "quay", "Cala", "").contains("Yesterday 12 stone came."), "the card says what came yesterday")
 	a_day([b], {"stone": 0, "wood": 0})
-	ok(HarbourSite.card(b, "quay", "Cala", "").contains("Nothing came yesterday: there is no stone in Cala."), "and why nothing did")
+	ok(HarbourSite.card(b, "quay", "Cala", "").contains("Nothing came yesterday:\nthere is no stone in Cala."), "and why nothing did")
 	# a save and a load in the middle
 	var back = str_to_var(var_to_str(SaveGame._clean(b)))
 	ok(back == b, "a save keeps it")

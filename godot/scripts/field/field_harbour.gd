@@ -669,7 +669,7 @@ func _near_with_landing(h: Dictionary) -> Dictionary:
 		return out
 	var ok := false
 	for s in services:
-		if str(s.kind) in ["dock", "slipway", "pier"] and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
+		if str(s.kind) in ["dock", "slipway", "pier"] and not s.has("site") and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
 			ok = true
 	out["landing"] = ok
 	return out

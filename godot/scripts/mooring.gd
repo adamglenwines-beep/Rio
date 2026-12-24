@@ -178,7 +178,7 @@ func room_words(hs) -> String:                                # one line, or eac
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
