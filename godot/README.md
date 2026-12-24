@@ -1179,6 +1179,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.360 · People carry what they carry, in their hands
+- **People on foot now show what they carry (E2)**: a bucket for water (empty on the way to the well, full on the way home), one to three
+  crates of fish, sacks and poles on the shoulder, baskets of what has been picked so far. Twenty-five loads in all, small versions of the
+  models the carts and boats use. Empty hands mean that the rules give that person nothing to carry.
+- **The people themselves are the same.** Only the arms bend round a load. 60 people with empty hands, near and far, gave the same picture to
+  the last dot with and without this change.
+- Who carries what is a rule (`Movers.carries` in `movers.gd`, and the live fish carriers). The drawing is `scripts/hand_loads.gd`, with the
+  arms in `kit/people/holds.res` and `shaders/people.gdshader`.
+- **To tune or switch off:** `data/hand_loads.json`. `"on": false` gives empty hands again; `near_m` (45) is how far off the real models are
+  drawn, beyond it one simple shape; each good has its place, size and number of pieces.
+- Mended beside it: after a new game the last people out no longer stay standing about.
+- **Checked:** a whole day of the late save, saved and loaded in the middle: in 8,331 looks the hands never differed from the rules. The cards
+  of 3,441 live carriers said the same as their hands. 93 rule tests, `tests/hand_loads_test.gd` among them (67 checks).
+- **Speed:** at the well at its busiest about 10 more draw calls in 4,500, and no difference in frame time beyond the noise (cloud machine,
+  not Adam's PC). The people's own share of the work grew by about 0.2 to 0.35 thousandths of a second a frame.
+- **Falls short:** from the usual height (150 m) the loads can hardly be seen; from 60 m they are small darkish shapes. Three crates of fish
+  hide much of the woman who carries them.
+- Pictures: `docs/progress/plots-checks-cliffs/e2-before-after.jpg`, `e2-two-sides.jpg`, `e2-walk.jpg`.
+
 ## v1.359 · The tests moved out of the game's biggest file (F2)
 Part F, step 2 (F2). **You see nothing new.** This only makes the code easier and safer to work on.
 
