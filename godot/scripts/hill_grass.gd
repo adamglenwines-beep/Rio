@@ -209,6 +209,14 @@ func _lay(e: Array) -> void:
 			var h10 := hs[iz * m + ix + 1]
 			var h01 := hs[(iz + 1) * m + ix]
 			var h11 := hs[(iz + 1) * m + ix + 1]
+			var gone := near[iz * m + ix] if not near.is_empty() else 0
+			if gone >= 4 * DrawnGround.UNDER:                     # D4: under the cliffs' rock
+				continue
+			if gone > 0:                                          # and where the ground gives way its own triangle may be too steep
+				var a := h10 - h00 if fx - ix >= fz - iz else h11 - h01
+				var b := h11 - h10 if fx - ix >= fz - iz else h01 - h00
+				if 1.0 - 1.0 / sqrt(1.0 + a * a + b * b) > float(G.max_steep):
+					continue
 			var gx := (h10 - h00 + h11 - h01) * 0.5
 			var gz := (h01 - h00 + h11 - h10) * 0.5
 			if 1.0 - 1.0 / sqrt(1.0 + gx * gx + gz * gz) > float(G.max_steep):
@@ -238,7 +246,7 @@ func _lay(e: Array) -> void:
 					continue
 			if field.cut_at(p) or not is_nan(field.court_at(p)):
 				continue
-			if not near.is_empty() and near[iz * m + ix] > 0 and _by_edge(near, m, ix, iz, u, v) and not DrawnGround.holds(p, DrawnGround.at(p), float(G.max_steep), float(G.spread)):
+			if not near.is_empty() and _by_edge(near, m, ix, iz, u, v, float(G.spread)) and not DrawnGround.holds(p, DrawnGround.at(p), float(G.max_steep), float(G.spread)):
 				continue
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
@@ -268,11 +276,10 @@ func _lay(e: Array) -> void:
 
 
 ## D4: does a clump here lie where the ground gives way, or reach out over a square where it does?
-static func _by_edge(near: PackedByteArray, m: int, ix: int, iz: int, u: float, v: float) -> bool:
+static func _by_edge(near: PackedByteArray, m: int, ix: int, iz: int, u: float, v: float, r: float) -> bool:
 	var k := iz * m + ix
-	var r := float(cfg.grass.spread)
-	return near[k] == 2 or (u < r and (ix == 0 or near[k - 1] == 2)) or (u > 1.0 - r and (ix == m - 2 or near[k + 1] == 2)) \
-		or (v < r and (iz == 0 or near[k - m] == 2)) or (v > 1.0 - r and (iz == m - 2 or near[k + m] == 2))
+	return near[k] > 0 or (u < r and (ix == 0 or near[k - 1] > 0)) or (u > 1.0 - r and (ix == m - 2 or near[k + 1] > 0)) \
+		or (v < r and (iz == 0 or near[k - m] > 0)) or (v > 1.0 - r and (iz == m - 2 or near[k + m] > 0))
 
 
 ## Small stones and grit along the trodden edges of lanes and stairs, thickest where the grass begins.
@@ -305,7 +312,7 @@ func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out
 		var y := h00 + u * (hs[iz * m + ix + 1] - h00) + v * (h11 - hs[iz * m + ix + 1]) if u >= v else h00 + v * (hs[(iz + 1) * m + ix] - h00) + u * (h11 - hs[(iz + 1) * m + ix])
 		if not tw.is_empty() and tw[iz * m + ix] + tw[iz * m + ix + 1] + tw[(iz + 1) * m + ix] + tw[(iz + 1) * m + ix + 1] > 0.0:
 			y = DrawnGround.at(p).x
-		if not near.is_empty() and near[iz * m + ix] > 0 and not DrawnGround.holds(p, DrawnGround.at(p), float(cfg.grass.max_steep), size):     # D4: none on a bank too steep for grass
+		if not near.is_empty() and _by_edge(near, m, ix, iz, u, v, size) and not DrawnGround.holds(p, DrawnGround.at(p), float(cfg.grass.max_steep), size):     # D4: none on a bank too steep for grass
 			continue
 		if y < float(cfg.grass.min_height):
 			continue

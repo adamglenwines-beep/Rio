@@ -6,7 +6,8 @@ extends RefCounted
 ## Drawing only: no rule may ask here.
 
 const SINK := 24.0                       # metres, as in field.gdshader
-const BLOCK := 8                         # metres: the maps of the town are looked through in squares of this size first
+const BLOCK := 8                         # metres: the map of the cliffs is looked through in squares of this size first
+const TOWN := 16                         # and the maps of the town in squares of this
 
 
 ## One island's grid: a point every metre.
@@ -39,7 +40,8 @@ static var _works_h := 0
 static var _lo := Vector2.ZERO
 static var _size := Vector2.ONE
 static var _clear := 0.7
-static var _busy := {}                   # square of BLOCK metres -> is anything built or trodden in or just beside it?
+static var _was := []                    # copies of the three maps as they were when _busy was found out
+static var _busy := {}                   # square of TOWN metres -> is anything built or trodden in or just beside it?
 
 
 ## main.gd hands over what it has worked out for the ground's triangles, so that it need not be done twice.
@@ -75,6 +77,7 @@ static func town(cover: GroundCover) -> void:
 
 
 static func maps(r: Rect2, wear: PackedByteArray, ww: int, wh: int, cut: PackedByteArray, cw: int, ch: int, works: PackedByteArray, kw: int, kh: int) -> void:
+	var same := _lo == r.position and _size == r.size
 	_lo = r.position
 	_size = r.size
 	_wear = wear if wear.size() == ww * wh else PackedByteArray()
@@ -87,9 +90,36 @@ static func maps(r: Rect2, wear: PackedByteArray, ww: int, wh: int, cut: PackedB
 	_works_w = kw
 	_works_h = kh
 	_clear = float(Cliffs.S().look.clear)
-	_busy = {}
+	_changed(same)
 	for k in _isles:
 		_forget(_isles[k])
+
+
+## What was found out about the squares of the town is kept for the strips (TOWN metres, all the way across) whose maps are as they were.
+static func _changed(same: bool) -> void:
+	var now := [_wear, _cut, _works]
+	if not same or _was.size() != 3 or range(3).any(func(i: int) -> bool: return _was[i].size() != now[i].size()):
+		_busy = {}
+		_was = now.map(func(a: PackedByteArray) -> PackedByteArray: return a.duplicate())
+		return
+	var strips := {}
+	for i in 3:
+		if _was[i] == now[i]:
+			continue
+		var n := ceili(_size.y / TOWN)
+		var all: int = now[i].size()
+		var w := all / int([_wear_h, _cut_h, _works_h][i])
+		for j in n:
+			var from := floori(float(all / w) * j * TOWN / _size.y) * w
+			var to := mini(ceili(float(all / w) * (j + 1) * TOWN / _size.y) * w, all)
+			if _was[i].slice(from, to) != now[i].slice(from, to):
+				for d in [-1, 0, 1]:                                 # a square also looks 5 m past its own sides
+					strips[j + d] = true
+		_was[i] = now[i].duplicate()
+	if not strips.is_empty():
+		for b in _busy.keys():
+			if strips.has(b.y):
+				_busy.erase(b)
 
 
 ## The island's grid a spot lies on (null: open sea, or a test ground).
@@ -171,8 +201,9 @@ static func drop(g: Isle, k: int) -> float:
 	return s
 
 
-## A square of grass at once (HillGrass): the heights of its m x m corners as drawn, whether each of its metre squares has given way or lies next to
-## one that has (2: here, 1: beside; empty: nowhere), and how much each corner is terraced (empty: not at all).
+## A square of grass at once (HillGrass): the heights of its m x m corners as drawn, how many corners of each of its metre squares have given way
+## (and UNDER more for each of them that lies under the rock; empty: none), and how much each corner is terraced (empty: not at all).
+const UNDER := 16
 static func square(x0: float, z0: float, m: int) -> Array:
 	var hs := PackedFloat32Array()
 	hs.resize(m * m)
@@ -187,7 +218,6 @@ static func square(x0: float, z0: float, m: int) -> Array:
 	var az := int(z0 - g.at.y + g.half)
 	var a := clampi(ax - 1, 0, g.n - 1)
 	var b := clampi(ax + m, 0, g.n - 1)
-	var rock := false
 	var stepped := false
 	for iz in m:
 		var row := clampi(az + iz, 0, g.n - 1) * g.n
@@ -203,25 +233,34 @@ static func square(x0: float, z0: float, m: int) -> Array:
 			for ix in m:
 				tw[iz * m + ix] = g.tw[clampi(az + iz, 0, g.n - 1) * g.n + clampi(ax + ix, 0, g.n - 1)]
 	if gives and not g.rock.is_empty():
-		for iz in range(-1, m + 1):
-			var r := g.n * g.n + clampi(az + iz, 0, g.n - 1) * g.n
-			var t := g.rock.slice(r + a, r + b + 1)
-			if t.count(0) < t.size():
-				rock = true
-				break
-	if rock:
-		near.resize(m * m)
-		for iz in range(-1, m + 1):
-			var row := clampi(az + iz, 0, g.n - 1) * g.n
-			for ix in range(-1, m + 1):
-				var d := drop(g, row + clampi(ax + ix, 0, g.n - 1))
+		var nn := g.n * g.n
+		var full := int(float(Cliffs.S().plants.under_rock) * 255.0)
+		for iz in range(0, m):
+			var r := nn + clampi(az + iz, 0, g.n - 1) * g.n
+			var row := g.rock.slice(r + a, r + b + 1)
+			if row.count(0) == row.size():
+				continue
+			if near.is_empty():
+				near.resize(m * m)
+			for ix in m:
+				var c := r - nn + clampi(ax + ix, 0, g.n - 1)
+				if g.rock[nn + c] == 0:
+					continue
+				var d := g.sunk[c]
+				if d < 0.0:
+					d = drop(g, c)
 				if d <= 0.0:
 					continue
-				if ix >= 0 and iz >= 0 and ix < m and iz < m:
-					hs[iz * m + ix] -= d
-				for jz in range(maxi(iz - 2, 0), mini(iz + 2, m)):           # the squares round this corner, and those round them
-					for jx in range(maxi(ix - 2, 0), mini(ix + 2, m)):
-						near[jz * m + jx] = maxi(near[jz * m + jx], 2 if jx >= ix - 1 and jx <= ix and jz >= iz - 1 and jz <= iz else 1)
+				var k := iz * m + ix
+				hs[k] -= d
+				var by := 1 + UNDER if d > 0.05 and g.rock[c] > full else 1
+				near[k] += by                                     # the four squares round this corner
+				if ix > 0:
+					near[k - 1] += by
+				if iz > 0:
+					near[k - m] += by
+					if ix > 0:
+						near[k - m - 1] += by
 	return [hs, near, tw]
 
 
@@ -260,8 +299,19 @@ static func town_near(p: Vector2) -> bool:
 	return is_inf(s.x) or _busy_at(s - _lo)
 
 
+## The square of the town a spot lies in, and whether anything is built or trodden in it: for those who ask about the same spots again and again.
+static func block(p: Vector2) -> Vector2i:
+	var s := PlotField.map_spot(p) - _lo
+	return Vector2i(1 << 20, 0) if is_inf(s.x) else Vector2i(floori(s.x / TOWN), floori(s.y / TOWN))
+
+
+static func busy(b: Vector2i) -> bool:
+	var was = _busy.get(b)
+	return was if was != null else _busy_at(Vector2(b) * TOWN) if b.x < 1 << 20 else true
+
+
 static func _busy_at(s: Vector2) -> bool:
-	var b := Vector2i(floori(s.x / BLOCK), floori(s.y / BLOCK))
+	var b := Vector2i(floori(s.x / TOWN), floori(s.y / TOWN))
 	var busy = _busy.get(b)
 	if busy == null:
 		busy = _any(b)
@@ -398,15 +448,15 @@ static func _read(map: PackedByteArray, w: int, h: int, uv: Vector2, each: int, 
 
 ## Is anything at all built or trodden in this square of the maps, or within 5 m of it?
 static func _any(b: Vector2i) -> bool:
-	for m in [[_wear, _wear_w, _wear_h, 1], [_cut, _cut_w, _cut_h, 1], [_works, _works_w, _works_h, 2]]:
+	for m in [[_wear, _wear_w, _wear_h, 1, 1], [_cut, _cut_w, _cut_h, 1, 3], [_works, _works_w, _works_h, 2, 1]]:      # (the dug-out ground is kept in squares of 25 cm: every third row will do)
 		var map: PackedByteArray = m[0]
 		if map.is_empty():
 			continue
 		var w: int = m[1]
 		var per := Vector2(w / _size.x, int(m[2]) / _size.y)
-		var x0 := clampi(floori((b.x * BLOCK - 5) * per.x), 0, w)
-		var x1 := clampi(ceili((b.x * BLOCK + BLOCK + 5) * per.x), 0, w)
-		for iy in range(clampi(floori((b.y * BLOCK - 5) * per.y), 0, int(m[2])), clampi(ceili((b.y * BLOCK + BLOCK + 5) * per.y), 0, int(m[2]))):
+		var x0 := clampi(floori((b.x * TOWN - 5) * per.x), 0, w)
+		var x1 := clampi(ceili((b.x * TOWN + TOWN + 5) * per.x), 0, w)
+		for iy in range(clampi(floori((b.y * TOWN - 5) * per.y), 0, int(m[2])), clampi(ceili((b.y * TOWN + TOWN + 5) * per.y), 0, int(m[2])), int(m[4])):
 			var row := map.slice((iy * w + x0) * int(m[3]), (iy * w + x1) * int(m[3]))
 			if row.count(0) < row.size():
 				return true

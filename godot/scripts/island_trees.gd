@@ -154,13 +154,14 @@ func _add(list: Array) -> void:
 			holders[nm].name = "Trees_" + nm
 			add_child(holders[nm])
 		var mid := Vector3((key[2] + 0.5) * g, 0, (key[3] + 0.5) * g)
-		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": [], "cliff": []}
+		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": [], "cliff": [], "y": []}
 		for t in groups[key]:
 			b.at.append(t[1])
 			b.size.append(t[2])
 			b.turn.append(t[3])
 			b.slope.append(_slope(t[1]))
-			b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))
+			b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))      # D4: only there the height of the drawn ground depends on the town
+			b.y.append(DrawnGround.at(t[1]).x)
 		var M := meshes(key[1])
 		for part in ["trunk", "leaves", "far"]:
 			var mm := MultiMesh.new()
@@ -302,10 +303,15 @@ func rehide() -> void:
 		for i in b.at.size():
 			var p: Vector2 = b.at[i]
 			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
-			var here := DrawnGround.at(p)                          # D4: on the ground as it is drawn
-			if not taken(p) and not (b.cliff[i] and _hangs(p, here)):
+			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
+			var no := taken(p)
+			if not no and b.cliff[i]:
+				var here := DrawnGround.at(p)
+				y = here.x
+				no = _hangs(p, here)
+			if not no:
 				shown += 1
-				var y := here.x - minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
+				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
 				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
 			for mm in b.mms:
 				(mm as MultiMesh).set_instance_transform(i, xf)

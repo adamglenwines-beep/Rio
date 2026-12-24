@@ -407,7 +407,9 @@ func _stand(p: Vector2, y: float, what: String, far: float) -> Array:
 ## Its height, or NAN where the ground has given way too steeply for it or lies under the rock. Where the town is not near the answer never changes:
 ## it is kept (at[0]; INF: not asked yet).
 func _beside_cliff(p: Vector2, at: Array) -> float:
-	var own := DrawnGround.gives and not DrawnGround.town_near(p)
+	if at.size() < 5:
+		at.append(DrawnGround.block(p))
+	var own := DrawnGround.gives and not DrawnGround.busy(at[4])
 	if own and at[0] != INF:
 		return at[0]
 	var here := DrawnGround.at(p)
