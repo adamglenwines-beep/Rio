@@ -145,23 +145,5 @@
   "edges": {
    "light_affect": 0.25
   }
- },
- "w1": {
-  "about": "W1: bumps and damp on bare stone houses (level 1): the bump picture stone_wall_n.jpg, roughness that varies, a damp darker foot, faint streaks under the sills, and a slightly different stone size and colour from house to house. House walls only. Switch: Test tools 'Stone walls: bumps'; flag --nostonebumps.",
-  "on": true
- },
- "w2": {
-  "about": "W2: a mix of wall stones: each bare stone house takes one of three stones, always in its own island's colour, and keeps it. stones: the three pictures (the present one, also the cottages' wall stone, used most); share: how often each is taken. Switch: Test tools 'Stone walls: mix'; flag --nostonemix. The third stone is stone_wall_04 from Poly Haven (CC0, assets/textures/stone_wall_04), calmer than rock_face_03 which the report found too rough.",
-  "on": true,
-  "stones": [
-   "stone_wall_c.jpg",
-   "wall_stone_c.jpg",
-   "stone_wall_04_c.jpg"
-  ],
-  "share": [
-   0.5,
-   0.3,
-   0.2
-  ]
  }
 }

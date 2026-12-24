@@ -2192,7 +2192,7 @@ func _sail_outposts() -> void:
 		if ab.is_empty() or int(s.outpost.workers) <= 0:
 			continue
 		var key := str(s.at)
-		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
+		var pa := moorings().spot("outpost:" + str(s.at)) if land == "island" else {}   # M1: its berth at home
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
 		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var w := Outposts.at(course[0], ab[1], phase, course)
@@ -3548,7 +3548,7 @@ func shore_point(from: Vector2):
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
 	_draw_trade_props()
-	if HarbourMaster.on() and land == "island":                # M1: the harbour master says where each lies
+	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
@@ -3927,7 +3927,7 @@ func _draw_moored(delta: float) -> void:
 		if str(s.kind) in ["dock", "boatyard"] and not s.has("site"):
 			docks.append([s.kind, s.at, s.get("dir", Vector2.ZERO), int(s.get("town", 0))])
 	var sig := str(list) + str(docks) + str(boat_load.get("cargo", {}))
-	var by_master := HarbourMaster.on() and land == "island"
+	var by_master := land == "island"
 	if by_master:                                              # M1
 		sig += str(Routes.list.size()) + str(moorings().version)
 	if sig == _moored_sig:
@@ -4469,7 +4469,7 @@ func _sail_route_boats() -> void:
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
 		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
-		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
+		if land == "island":               # M1: one after the other, not on top of each other
 			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
@@ -4478,7 +4478,7 @@ func _sail_route_boats() -> void:
 		var pa := {}
 		var pb := {}
 		var course: PackedVector2Array
-		if HarbourMaster.on() and land == "island":               # M1: from its own berth to its berth at the other end
+		if land == "island":               # M1: from its own berth to its berth at the other end
 			pa = moorings().spot("route:%d" % int(r.id))
 			pb = moorings().spot("visit:%d" % int(r.id))
 		if not pa.is_empty() and not pb.is_empty():
@@ -6503,7 +6503,7 @@ func _start_site(h: Dictionary, key: String, t := 0.0) -> Dictionary:
 	root.name = "Site"
 	sites_node.add_child(root)
 	var parts := _kit_site(root, poly, mid, y0, top, h)       # F4: the Blender-made site pieces
-	if StoneRun.on("level1") and house_bare(h) and not h.has("cottage"):   # H1: the wall going up is the wall it will have
+	if house_bare(h) and not h.has("cottage"):   # H1: the wall going up is the wall it will have
 		Look.level1_site(parts[1], look_stone(h), int(h.get("seed", 0)), float(h.get("floor_y", y0)), y0 + top)
 	var site := {"id": house_id(h), "key": key, "t": t, "top": top, "root": root, "walls": parts[1], "poles": parts[2], "rafters": parts[3],
 		"courses": parts[4], "lifts": parts[5], "wall_tops": parts[6], "y0": y0}
@@ -8520,7 +8520,7 @@ func _pier_preview(mb: MeshBuilder) -> void:
 			elif end_deep >= Routes.depth_need("tartana"):
 				who = "a tartana"
 			var deep_words := (" The water at its end is %s m deep: %s can lie there." % [Routes._m(maxf(0.0, end_deep)), who]) if berths_on and land == "island" else ""
-			if good and HarbourMaster.on() and land == "island":  # M1: how many boats could tie up to it
+			if good and land == "island":  # M1: how many boats could tie up to it
 				deep_words += " " + moorings().room_words({"id": "new", "town": Towns.active, "line": {"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}, "sides": [1.0, -1.0]})
 			note = ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
 		else:
@@ -10194,8 +10194,8 @@ func _draw_bases() -> void:
 ## H2: which houses stand on a base of their own wall's stone. When that changes (a house is plastered at Level 2, say) the
 ## bases are drawn again.
 func _bases_key() -> int:
-	var out := [StoneRun.on("level1")]
-	if out[0] and hill:
+	var out := []
+	if hill:
 		for h in plots.houses:
 			if not h.has("cottage") and house_bare(h):
 				out.append([h.m, look_stone(h), int(h.get("seed", 0))])
@@ -10260,7 +10260,7 @@ func _kit_bases() -> void:
 		var fy: float = h.floor_y
 		var plain_base := false                              # H2: the wall's own stone carries on down, with no pale band
 		var kmh := km
-		if StoneRun.on("level1") and house_bare(h):
+		if house_bare(h):
 			var LH := Look.level1_house(int(h.get("seed", 0)))
 			own[0] = Color(LH.r, fy, LH.k)
 			of_stone[0] = "L1-%s-%d" % [look_stone(h), LH.which]
@@ -10443,7 +10443,7 @@ func _draw_house_feet() -> void:
 	for sv in services:
 		if Towns.has_piazza(str(sv.kind)) and not sv.has("site"):
 			piazzas.append(sv.at)
-	if hill and show_houses and StoneRun.on("level1"):
+	if hill and show_houses:
 		for h in plots.houses:
 			if house_nodes.has(h.key) and not h.has("cottage") and house_bare(h):
 				bare.append(h)
@@ -11140,7 +11140,7 @@ func live_plan(tid: int) -> Dictionary:
 	var H := harbour_cfg()
 	var set_aside := int(w.get("goods", {}).get("fish", {}).get("set_aside", 0))
 	var first := true
-	if HarbourMaster.on() and land == "island":
+	if land == "island":
 		moorings().refresh()
 	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
@@ -11402,7 +11402,7 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 ## of the town that no route or outpost boat holds and is deep enough for a gozzo (the catch is carried along the deck).
 func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken: Dictionary) -> Dictionary:
 	var H := harbour_cfg()
-	if HarbourMaster.on() and land == "island":                # M1: where the harbour master put it; the catch comes ashore there
+	if land == "island":                # M1: where the harbour master put it; the catch comes ashore there
 		var sp := moorings().spot("fish:%s:0" % hid)
 		if not sp.is_empty():
 			var o := {"kind": {"deck": "berth", "buoy": "buoy"}.get(sp.how, sp.how), "at": sp.land, "row": 0.0, "eff": INF}
@@ -12659,10 +12659,6 @@ func _sync_houses() -> void:
 		if Households.on:                                      # winemaker looked like no change, and the house kept its old colour
 			h.key += " w:%s" % str(h.wealth)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
-		if Look.w1_on or Look.w2_on:                             # W1, W2: drawn again when the stone walls are switched
-			h.key += "W%d%d" % [int(Look.w1_on), int(Look.w2_on)]
-		if StoneRun.on("level1") and house_bare(h):              # H1
-			h.key += "L"
 		if Play.on:
 			h.key += " t:%s" % str(h.use)
 			if Origins.on:                                    # M2: rebuilt when its stone or roof shows differently
@@ -12755,10 +12751,8 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 		if house_roof(h) == "slate" and mats.has("roof_slate"):
 			spec["mat_roof"] = "roof_slate"
 		if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
-			spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
-			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
-				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
-				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
+			spec["bare_tint"] = Look.level1_tint(ls, Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade))   # H1: the wall's own colour, apart from the quarry's stone
+			Look.level1_spec(spec, _base_most(h) if hill else 0.0)
 	if Uses.cfg.uses[h.use].ground == "workshop":
 		var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 		var w0: Dictionary = ww.get(0, {})
@@ -13629,7 +13623,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		docks_by_town()
 		body.text += "\n" + berth_words(int(s.get("town", 0)))
 	if str(s.kind) == "quay" and s.has("poly"):                # Q3
-		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)) if HarbourMaster.on() else "",
+		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)),
 			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if (s.kind == "dock" or (s.kind in ["pier", "quay"] and _dock_of(int(s.get("town", 0))) == s)) and Play.on and not s.has("site"):   # J4; H2: a town's first pier is its dock
 		Routes.ready()
