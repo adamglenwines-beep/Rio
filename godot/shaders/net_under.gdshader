@@ -4,8 +4,6 @@ render_mode blend_mix, cull_disabled, skip_vertex_transform, depth_draw_never, s
 // over it (as oar_under.gdshader does for a blade).
 #include "res://shaders/net_cord.gdshaderinc"
 varying float kind;
-varying vec3 here_;                           // the point as the eye sees it
-uniform sampler2D depths : hint_depth_texture, repeat_disable, filter_nearest;
 varying float open_;
 varying float depth_;
 varying vec3 at_;
@@ -33,7 +31,6 @@ void vertex() {
 	at_ = q;
 	eye_ = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	VERTEX = pos;
-	here_ = pos;
 	NORMAL = nor;
 	vec4 v = PROJECTION_MATRIX * vec4(pos, 1.0);
 	float far = length(pos);
@@ -49,19 +46,8 @@ void vertex() {
 }
 
 void fragment() {
-	if (depth_ < -0.3 || kind > 2.5) {
-		discard;
-	}
-	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-	float lie = depth_;                        // metres of water over it
-	float under = smoothstep(0.0, 0.04, depth_);
-	if (kind < 1.5 && open_ > 0.3) {          // spread out on a bent swell: under water is what the sea is drawn in front of
-		vec4 s = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depths, SCREEN_UV).r, 1.0);
-		float over = (length(here_) - length(s.xyz / s.w)) * max(dot(VIEW, up), 0.0);
-		float to = dry_to(open_);
-		under = max(smoothstep(0.004, 0.03, over), smoothstep(to - 0.02, to + 0.02, depth_));
-		lie = max(depth_, min(over, 0.3));
-	} else if (depth_ < 0.0) {
+	bool spread = kind < 0.5 && open_ > 0.35;  // the sea beside the boat counts as a plane, but a swell is bent: the open net may be under it a little sooner,
+	if (depth_ < (spread ? -0.3 : 0.0) || kind > 2.5) {         // so this picture of it begins before the plane does, over the one in the air
 		discard;
 	}
 	if (eye_.x < at_.x) {                     // looking over the boat, or through it: not where its side is in the way
@@ -75,9 +61,10 @@ void fragment() {
 			discard;
 		}
 	}
-	float water_ = lie / max(dot(VIEW, up), 0.25);
+	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	float water_ = max(depth_, 0.0) / max(dot(VIEW, up), 0.25);
 	float c = kind < 0.5 ? max(cords(UV, open_, 2.6), smoothstep(0.42, 0.16, open_)) : 1.0;
 	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.34, 0.66, 0.86), clamp(water_ * 0.9, 0.0, 1.0));
 	ROUGHNESS = 1.0;
-	ALPHA = c * through * exp(-water_ * murk) * under * (1.0 - smoothstep(0.6, 1.15, depth_));
+	ALPHA = c * through * exp(-water_ * murk) * (spread ? smoothstep(-0.3, -0.12, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));
 }

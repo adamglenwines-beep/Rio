@@ -69,12 +69,6 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 	deep = c.x > min(side_x, 1.08) || c.y < -0.45 ? sea_at(c) - c.y : -1.0;
 }
 
-// The sea beside the boat counts as a plane (water), but a swell is bent: spread out, the net may still lie this many metres under that plane
-// and be drawn dry; the sea itself covers it where it is really under (net_under.gdshader looks at the picture's depth for that).
-float dry_to(float open_here) {
-	return mix(0.02, 0.12, smoothstep(0.3, 0.6, open_here));
-}
-
 // how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn
 float cords(vec2 uv, float open_here, float gain) {
 	float r = uv.y / (net_rows - 1.0) * reach;
