@@ -1279,6 +1279,7 @@ func services_changed() -> void:
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
 				_svc_kept[key] = was[key]
 				keep[was[key][0]] = true
+				harbour_sites().say(was[key][0], s)                # (how far it is changes each day)
 				continue
 		if plain:
 			var left := int(stocks.get(si, 0))

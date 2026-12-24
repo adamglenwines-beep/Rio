@@ -2662,6 +2662,28 @@ func site_busy(p: Vector2) -> String:
 	return "" if s.is_empty() else str(HarbourSite.cfg.words.busy) % str(Households.cfg.services[s.kind].name)
 
 
+## W1: why a new building may not stand here because of a quay, pier or breakwall still being built ("" = it may): its own ground (`own`), or
+## what a dock, ramp or boatyard stretches out towards the sea (`dir`), would lie over it. The spot may be free; it is not once that is finished.
+func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
+	HarbourSite.ready()
+	var mine := [own]
+	if kind == "dock":
+		mine = Piers.shapes(Piers.line_of({"kind": "dock", "at": at, "dir": dir}, dock_length() - Piers.head()), 0.3)
+	elif (HarbourSite.cfg.reach as Dictionary).has(kind) and dir != Vector2.ZERO:
+		var R: Array = HarbourSite.cfg.reach[kind]
+		var d := dir.normalized()
+		var side := d.orthogonal() * float(R[2])
+		mine = [[at - d * float(R[0]) - side, at - d * float(R[0]) + side, at + d * float(R[1]) + side, at + d * float(R[1]) - side]]
+	for s in services:
+		if not HarbourSite.is_one(s):
+			continue
+		var ring := HarbourSiteView.outline(s)
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ring).is_empty():
+				return str(HarbourSite.cfg.words.under) % str(Households.cfg.services[s.kind].name)
+	return ""
+
+
 ## W1: the quay, pier or breakwall still being built that a spot is on (or within `near` metres of), or {}.
 func harbour_site_at(p: Vector2, near := 0.0) -> Dictionary:
 	for s in services:

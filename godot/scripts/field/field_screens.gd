@@ -509,10 +509,9 @@ func promised_places(tid: int) -> Array:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			at_of[house_id(h)] = h.m
-	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
-			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			out.append({"at": at_of[id], "cost": cost})
+	for id in Upgrades.waiting:                                 # W1: those that were to move up and could not be paid yet
+		if int(house_town.get(id, 0)) == tid and at_of.has(id):
+			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in services:
 		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
 			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
@@ -1864,13 +1863,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 ## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
-	var before := ""                                            # the one begun before it that still wants something
-	for o in services:
-		if o == s:
-			break
-		if HarbourSite.is_one(o) and int(o.get("town", 0)) == int(s.get("town", 0)):
-			before = str(Households.cfg.services[o.kind].name)
-	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town", before)
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
 	picker_box.add_child(body)
 	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
 		remove_service(s.at, s)

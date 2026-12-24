@@ -359,17 +359,14 @@ func sites_day() -> String:
 	return said
 
 
-## W1: the stone and wood the houses of a town wait for: those approved to move up that are not paid yet, and the homes of the families
+## W1: the stone and wood the houses of a town wait for: those that were to move up and could not be paid (Upgrades.waiting), and the homes of the families
 ## that will come before the next day ends. A quay, pier or breakwall still being built leaves this much in store.
 func houses_want(tid: int) -> Dictionary:
 	var out := {"stone": 0, "wood": 0}
-	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) != tid or not Upgrades.may(str(id), int(Upgrades.ready[id].level)) or BuildingWorks.has(str(id)):
-			continue
-		var level := int(Upgrades.ready[id].level)
-		var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, level), tid)
-		out.stone += int(cost.get("stone", 0))
-		out.wood += int(cost.get("wood", 0)) + int(fleet_cost(str(house_fn.get(str(id), "home")), level).get("wood", 0))
+	for id in Upgrades.waiting:                                 # (never by asking Upgrades.may again: that counts the house as ready once more)
+		if int(house_town.get(id, 0)) == tid and not BuildingWorks.has(str(id)):
+			for g in out:
+				out[g] += int(Upgrades.waiting[id].cost.get(g, 0))
 	var n := 0
 	var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)
 	if wait > 0.0:
@@ -453,7 +450,7 @@ func harbour_sites_day() -> void:
 			n = mini(n, floori(time / (Carrying.weight(good) * Carrying.factor(hard)) + 0.001))
 			return Carrying.move(tally, n, good, hard) if n > 0 else 0
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
-		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry)
+		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(func(s): return str(Households.cfg.services[s.kind].name)))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
 			for g in loads[i]:
@@ -953,7 +950,7 @@ func _households_turn() -> void:
 				_works_done[str(wid)] = true
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
-	Upgrades.end()
+	Upgrades.end(SaveGame.pending.is_empty())
 	T3["needs (step)"] = Time.get_ticks_usec() - _t3
 	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
@@ -1835,6 +1832,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		if fam.has("house_families"):                          # overnight 1: the whole house is ready
 			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
 		return false
+	Upgrades.waiting.erase(hid)                               # W1: asked now; it goes back on the list below if it cannot be paid
 	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
 	var fn := str(house_fn.get(str(fam.house), "home"))
 	var unmet := PackedStringArray()                           # F3: a fishing house's boats
@@ -1856,6 +1854,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	coin += int(fc.get("coin", 0))
 	if coin > int(b.purse):
 		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
+		_upgrade_waits(hid, level, cost, b)
 		return false
 	var up_parts := Origins.spend(b, int(cost.get("stone", 0))) if Play.can_pay_goods(cost, b.stock) else {}   # M1
 	if Play.pay_goods(cost, b.stock):
@@ -1869,7 +1868,17 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		fleet_upgraded(tid, fn, level)
 		return _works_start(hid, level, tid, cost, coin)
 	upgrade_short[tid] = "A house is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	_upgrade_waits(hid, level, cost, b)
 	return false
+
+
+## W1: the town could not pay for this house now. What it has of its stone and wood is kept for it, unless the house lacks something else
+## as well (lime, tiles): its stone could not be used yet, and a harbour site would stand still for as long as that takes.
+func _upgrade_waits(hid: String, level: int, cost: Dictionary, b: Dictionary) -> void:
+	for g in cost:
+		if not str(g) in HarbourSite.GOODS and int(cost[g]) > int(b.stock.get(g, 0)):
+			return
+	Upgrades.wait_for(hid, level, cost)
 
 
 ## A family leaves a town whose approval has stayed very low (G6): one with no job first, the
