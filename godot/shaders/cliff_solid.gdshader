@@ -206,7 +206,7 @@ void fragment() {
 	ALBEDO = c;
 	// what looks up at the sky takes less of its light, or it would turn blue: the edges of slabs most of all, which stand in a crack
 	float sky = 1.0 - sky_less * smoothstep(-0.15, 0.6, nn.y);
-	AO = mix(sky_share * mix(0.3, 1.0, air) * sky, 1.0, gr);
+	AO = mix(sky_share * mix(0.12, 1.0, air) * sky, 1.0, gr);
 	AO_LIGHT_AFFECT = 0.25;
 	ROUGHNESS = soft * (1.0 - gr);
 	SPECULAR = 0.0;                                      // without this the sky is mirrored in it (ROUGHNESS is low, for another reason): blue, and like satin
