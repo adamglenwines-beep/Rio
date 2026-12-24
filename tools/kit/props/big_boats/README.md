@@ -13,6 +13,9 @@ Far off Godot draws lighter versions, made when the resource is baked: first the
 The tartana has 4,380 triangles from 7 cm a dot of the screen and 2,190 from 11 cm; the leudo 4,261 from 7 cm and 2,099 from 21 cm. Versions under a third of the boat are thrown away: the mast and the deck were gone in them.
 The pictures are about 3.5 MB a boat (the half-built one 0.9 MB), the mesh 0.2 MB.
 
+**Import settings** of all nine sheets as the gozzo's (`compress/mode=2`, `mipmaps/generate=true`, `_n` with `compress/normal_map=1`): without the smaller copies plank seams, hatches and net
+broke into rows of dark dots from 20 m on. A big boat's three sheets now take 11.9 MB on the card. A new sheet must get the same settings before it is committed.
+
 ## Told apart from above
 - **Tartana:** slim, a pointed bow, a low flat deck of grey old wood, bare wooden rail, white (trim colour) hatch lids, a heap of tanned nets with corks aft, two long poles along the port rail, an upright mast.
 - **Leudo:** broad and full at both ends, a strongly arched deck (0.73 m on the boat of 1924) of pale scrubbed pine, painted rail, red inside, a big hatch under dark tarred canvas, a tall stem that bends forward, a mast that leans 13 degrees forward.
@@ -31,6 +34,12 @@ The pictures are about 3.5 MB a boat (the half-built one 0.9 MB), the mesh 0.2 M
     godot --headless --path godot -s res://tools/bake_big_boats.gd -- --from=<BB_WORK>
     godot --headless --path godot --import
 A small move of a shape needs no new sheet: `pack.py --mesh` takes the new corners and keeps their places on the picture, as long as nothing is added or taken away. After a bigger move paint the shade alone again: `bake.py tartana 2048 ao` keeps every piece where it is on the sheet.
+
+What keeps the sheets clean from far off (24 Dec):
+- `pack.py` fills the empty ground of a sheet with the colours round about (`filled`), so that the smaller copies do not mix a strange colour into the edges.
+- `half_mask`: where paint meets bare wood the paint wins; before, a pale ring stood round every chip.
+- The leudo has one broad plank down the middle of the deck (`deck(king=True)`): a tarred seam there lay on the edge of the sheet and showed as a dashed line. The tartana's deck keeps its middle seam.
+- The leudo's green paint is worn by `bmats.rubbed()`: at the edges, by the fenders, shrouds, sheets and the after cleats, and in a few poor stretches; whole elsewhere. The places are in `all()` (`rb`): move them when hull.py moves those things.
 
 ## What the mesh says to the game
 - `res.get_meta("hull")` one mesh, one surface; `res.get_meta("skin")` the planking, for the hole in the sea (also the mesh's meta `hull_skin`).
