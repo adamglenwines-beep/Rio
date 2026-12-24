@@ -37,6 +37,8 @@ A small move of a shape needs no new sheet: `pack.py --mesh` takes the new corne
 
 What keeps the sheets clean from far off (24 Dec):
 - `pack.py` fills the empty ground of a sheet with the colours round about (`filled`), so that the smaller copies do not mix a strange colour into the edges.
+- **No slits:** the tartana's hatch boards lie board against board and the two poles touch all along. Through slits of 1 to 3 cm the dark behind showed as rows of dots and dashes from 30 m on,
+  and the smaller copies of a picture cannot cure what is shape. On Adam's scaled picture (FSR) such dots are sharpened as well: judge them in the PC renderer.
 - `_m` (where there is paint) is as large as the colours and saved without loss; at half the size a pale ring stood round every chip.
 - The leudo has one broad plank down the middle of the deck (`deck(king=True)`): a tarred seam there lay on the edge of the sheet and showed as a dashed line. The tartana's deck keeps its middle seam.
 - The leudo's green paint is worn by `bmats.rubbed()`: at the edges, by the fenders, shrouds, sheets and the after cleats, and in a few poor stretches; whole elsewhere. The places are in `all()` (`rb`): move them when hull.py moves those things.
