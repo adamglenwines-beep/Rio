@@ -263,8 +263,9 @@ void fragment() {
 		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
 		rock_w = relief * rk;
 		if (rock_w > 0.0 && cliff_on > 0.5) {
-			float ct = texture(noise_tex, wp.xz * 0.09 + wp.y * 0.13).r;
-			c = mix(c, cliff_rock(noise_tex, wp, normalize(wn), ct, far, rock_bend), rock_w);
+			vec3 rp = vec3(wp.x, wp.y - fell, wp.z);         // D4: where it is drawn, or the stone's picture is pulled out down a bank
+			float ct = texture(noise_tex, rp.xz * 0.09 + rp.y * 0.13).r;
+			c = mix(c, cliff_rock(noise_tex, rp, normalize(wn), ct, far, rock_bend), rock_w);
 		} else if (rock_w > 0.0) {
 		vec3 an = abs(normalize(wn));
 		float sidex = an.x / (an.x + an.z + 0.0001);

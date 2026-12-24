@@ -19,6 +19,7 @@ class Isle:
 	var tw: PackedFloat32Array
 	var rock: PackedByteArray            # Cliffs.rock_map: how much is covered by rock, then how far the ground gives way
 	var sunk: PackedFloat32Array         # how far each point has given way (-1: not asked yet)
+	var cliffs := {}                     # square of BLOCK metres -> may the ground give way in it, or just beside it?
 	var steps := {}                      # corner * 2 + which triangle -> the pieces of a terraced one, three corners each
 
 
@@ -171,7 +172,7 @@ static func drop(g: Isle, k: int) -> float:
 
 
 ## A square of grass at once (HillGrass): the heights of its m x m corners as drawn, whether each of its metre squares has given way or lies next to
-## one that has (2: here, 1: beside), and whether any of it is terraced.
+## one that has (2: here, 1: beside; empty: nowhere), and how much each corner is terraced (empty: not at all).
 static func square(x0: float, z0: float, m: int) -> Array:
 	var hs := PackedFloat32Array()
 	hs.resize(m * m)
@@ -181,7 +182,7 @@ static func square(x0: float, z0: float, m: int) -> Array:
 		for iz in m:
 			for ix in m:
 				hs[iz * m + ix] = PlotField.height(x0 + ix, z0 + iz)
-		return [hs, near, false, null]
+		return [hs, near, PackedFloat32Array()]
 	var ax := int(x0 - g.at.x + g.half)
 	var az := int(z0 - g.at.y + g.half)
 	var a := clampi(ax - 1, 0, g.n - 1)
@@ -195,6 +196,12 @@ static func square(x0: float, z0: float, m: int) -> Array:
 		if not stepped:
 			var t := g.tw.slice(row + a, row + b + 1)
 			stepped = t.count(0.0) < t.size()
+	var tw := PackedFloat32Array()
+	if stepped:
+		tw.resize(m * m)
+		for iz in m:
+			for ix in m:
+				tw[iz * m + ix] = g.tw[clampi(az + iz, 0, g.n - 1) * g.n + clampi(ax + ix, 0, g.n - 1)]
 	if gives and not g.rock.is_empty():
 		for iz in range(-1, m + 1):
 			var r := g.n * g.n + clampi(az + iz, 0, g.n - 1) * g.n
@@ -215,22 +222,51 @@ static func square(x0: float, z0: float, m: int) -> Array:
 				for jz in range(maxi(iz - 2, 0), mini(iz + 2, m)):           # the squares round this corner, and those round them
 					for jx in range(maxi(ix - 2, 0), mini(ix + 2, m)):
 						near[jz * m + jx] = maxi(near[jz * m + jx], 2 if jx >= ix - 1 and jx <= ix and jz >= iz - 1 and jz <= iz else 1)
-	return [hs, near, stepped, g]
+	return [hs, near, tw]
 
 
 ## May the ground give way anywhere within `far` metres of here? (By the cliffs alone, whatever the town has done.)
 static func near_cliff(p: Vector2, far: float) -> bool:
 	var g := isle(p)
-	if g == null or g.rock.is_empty() or not Cliffs.solid():
+	if g == null or g.rock.is_empty():
 		return false
-	var x0 := clampi(floori(p.x - g.at.x + g.half - far), 0, g.n - 1)
-	var x1 := clampi(floori(p.x - g.at.x + g.half + far) + 1, 0, g.n - 1)
-	for iz in range(clampi(floori(p.y - g.at.y + g.half - far), 0, g.n - 1), clampi(floori(p.y - g.at.y + g.half + far) + 1, 0, g.n - 1) + 1):
+	var b := Vector2i(int(p.x - g.at.x + g.half) / BLOCK, int(p.y - g.at.y + g.half) / BLOCK)
+	var any = g.cliffs.get(b)
+	if any == null:                                           # most of an island is nowhere near one: looked up once for each square
+		any = _gives_in(g, b.x * BLOCK - 2, b.y * BLOCK - 2, BLOCK + 5, BLOCK + 5)
+		g.cliffs[b] = any
+	if not any and far <= 2.0:
+		return false
+	var x := floori(p.x - g.at.x + g.half - far)
+	var z := floori(p.y - g.at.y + g.half - far)
+	return _gives_in(g, x, z, floori(p.x - g.at.x + g.half + far) + 2 - x, floori(p.y - g.at.y + g.half + far) + 2 - z)
+
+
+## May the ground give way at any of these w x d corners?
+static func _gives_in(g: Isle, x: int, z: int, w: int, d: int) -> bool:
+	var x0 := clampi(x, 0, g.n - 1)
+	var x1 := clampi(x + w, 0, g.n)
+	for iz in range(clampi(z, 0, g.n - 1), clampi(z + d, 0, g.n)):
 		var r := g.n * g.n + iz * g.n
-		var row := g.rock.slice(r + x0, r + x1 + 1)
+		var row := g.rock.slice(r + x0, r + x1)
 		if row.count(0) < row.size():
 			return true
 	return false
+
+
+## Has the town anything within a few metres of here, so that how far the ground gives way may be its doing?
+static func town_near(p: Vector2) -> bool:
+	var s := PlotField.map_spot(p)
+	return is_inf(s.x) or _busy_at(s - _lo)
+
+
+static func _busy_at(s: Vector2) -> bool:
+	var b := Vector2i(floori(s.x / BLOCK), floori(s.y / BLOCK))
+	var busy = _busy.get(b)
+	if busy == null:
+		busy = _any(b)
+		_busy[b] = busy
+	return busy
 
 
 ## May something that keeps to ground no steeper than `limit` (1 less the upward part of the ground's direction, as each plant counts it)
@@ -330,12 +366,7 @@ static func gone(p: Vector2, y: float) -> float:
 	if is_inf(s.x):
 		return 0.0
 	s -= _lo
-	var b := Vector2i(floori(s.x / BLOCK), floori(s.y / BLOCK))
-	var busy = _busy.get(b)
-	if busy == null:
-		busy = _any(b)
-		_busy[b] = busy
-	if not busy:
+	if not _busy_at(s):
 		return 0.0
 	var worn := 0.0
 	var cut := 0.0
@@ -365,7 +396,7 @@ static func _read(map: PackedByteArray, w: int, h: int, uv: Vector2, each: int, 
 	return lerpf(lerpf(map[(y0 + x0) * each + which], map[(y0 + x1) * each + which], x - ix), lerpf(map[(y1 + x0) * each + which], map[(y1 + x1) * each + which], x - ix), y - iy) / 255.0
 
 
-## Is anything at all built or trodden in this square of the maps, or within 2 m of it?
+## Is anything at all built or trodden in this square of the maps, or within 5 m of it?
 static func _any(b: Vector2i) -> bool:
 	for m in [[_wear, _wear_w, _wear_h, 1], [_cut, _cut_w, _cut_h, 1], [_works, _works_w, _works_h, 2]]:
 		var map: PackedByteArray = m[0]
@@ -373,9 +404,9 @@ static func _any(b: Vector2i) -> bool:
 			continue
 		var w: int = m[1]
 		var per := Vector2(w / _size.x, int(m[2]) / _size.y)
-		var x0 := clampi(floori((b.x * BLOCK - 2) * per.x), 0, w)
-		var x1 := clampi(ceili((b.x * BLOCK + BLOCK + 2) * per.x), 0, w)
-		for iy in range(clampi(floori((b.y * BLOCK - 2) * per.y), 0, int(m[2])), clampi(ceili((b.y * BLOCK + BLOCK + 2) * per.y), 0, int(m[2]))):
+		var x0 := clampi(floori((b.x * BLOCK - 5) * per.x), 0, w)
+		var x1 := clampi(ceili((b.x * BLOCK + BLOCK + 5) * per.x), 0, w)
+		for iy in range(clampi(floori((b.y * BLOCK - 5) * per.y), 0, int(m[2])), clampi(ceili((b.y * BLOCK + BLOCK + 5) * per.y), 0, int(m[2]))):
 			var row := map.slice((iy * w + x0) * int(m[3]), (iy * w + x1) * int(m[3]))
 			if row.count(0) < row.size():
 				return true

@@ -311,10 +311,10 @@ func _candidates(mid: Vector2) -> void:
 				kind = "tuft" if rng.randf() < 0.35 + 0.55 * dry else "weed"
 			if kind == "":
 				continue
-			var y := PlotField.height(p.x, p.y)
+			var y := _height(p.x, p.y)
 			if PlotField.hill:
-				var gx := PlotField.height(p.x + 0.6, p.y) - PlotField.height(p.x - 0.6, p.y)
-				var gz := PlotField.height(p.x, p.y + 0.6) - PlotField.height(p.x, p.y - 0.6)
+				var gx := _height(p.x + 0.6, p.y) - _height(p.x - 0.6, p.y)
+				var gz := _height(p.x, p.y + 0.6) - _height(p.x, p.y - 0.6)
 				var s := Vector2(gx, gz).length() / 1.2
 				if 1.0 - 1.0 / sqrt(1.0 + s * s) > float(P.max_steep):      # rock or a terrace wall
 					continue
@@ -366,12 +366,12 @@ func _bushes(mid: Vector2) -> void:
 			if not PlotField.on_maps(p):
 				why.map += 1
 				continue
-			var y := PlotField.height(p.x, p.y)
+			var y := _height(p.x, p.y)
 			if y < float(B.min_height):
 				why.low += 1
 				continue
-			var gx := PlotField.height(p.x + 0.8, p.y) - PlotField.height(p.x - 0.8, p.y)
-			var gz := PlotField.height(p.x, p.y + 0.8) - PlotField.height(p.x, p.y - 0.8)
+			var gx := _height(p.x + 0.8, p.y) - _height(p.x - 0.8, p.y)
+			var gz := _height(p.x, p.y + 0.8) - _height(p.x, p.y - 0.8)
 			var sl := Vector2(gx, gz).length() / 1.6
 			var steep := 1.0 - 1.0 / sqrt(1.0 + sl * sl)
 			if steep < float(B.steep_from):
@@ -400,8 +400,31 @@ func _bushes(mid: Vector2) -> void:
 ## the ground may give way beside the cliffs, which depends on the town, how steep it may be and over how many metres that was asked (else null).
 func _stand(p: Vector2, y: float, what: String, far: float) -> Array:
 	if DrawnGround.near_cliff(p, far):
-		return [y, [{"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]]]
+		return [y, [INF, {"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]]]
 	return [DrawnGround.at(p).x, null]
+
+
+## Its height, or NAN where the ground has given way too steeply for it or lies under the rock. Where the town is not near the answer never changes:
+## it is kept (at[0]; INF: not asked yet).
+func _beside_cliff(p: Vector2, at: Array) -> float:
+	var own := DrawnGround.gives and not DrawnGround.town_near(p)
+	if own and at[0] != INF:
+		return at[0]
+	var here := DrawnGround.at(p)
+	var y := here.x
+	if here.z > 0.0 and y < float(at[3]) or not DrawnGround.holds(p, here, at[1], at[2]):
+		y = NAN
+	if own:
+		at[0] = y
+	return y
+
+
+## The rules' height, without remembering it for the next time: these spots are asked once.
+static func _height(x: float, z: float) -> float:
+	if not (PlotField.hill and (PlotField.land == "island" or PlotField.land == "valley")):
+		return PlotField.height(x, z)
+	var g := PlotField.valley_height(x, z)
+	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)
 
 
 ## L1: half-buried pale stones on the open hill, in loose drifts (data/hill_look.json stones). Shown with the new hillside only.
@@ -426,11 +449,11 @@ func _stones(mid: Vector2) -> void:
 			var drift := _noise_at(p.x * 0.026 + 0.63, p.y * 0.026 + 0.17) * 0.65 + _noise_at(p.x * 0.11 + 0.2, p.y * 0.11 + 0.9) * 0.35
 			if k > smoothstep(float(S.patch) - 0.16, float(S.patch) + 0.16, drift):
 				continue
-			var y := PlotField.height(p.x, p.y)
+			var y := _height(p.x, p.y)
 			if y < 1.6 or PlotField.valley_parts(p.x, p.y).y > 0.5:
 				continue
-			var gx := PlotField.height(p.x + 0.8, p.y) - PlotField.height(p.x - 0.8, p.y)
-			var gz := PlotField.height(p.x, p.y + 0.8) - PlotField.height(p.x, p.y - 0.8)
+			var gx := _height(p.x + 0.8, p.y) - _height(p.x - 0.8, p.y)
+			var gz := _height(p.x, p.y + 0.8) - _height(p.x, p.y - 0.8)
 			var sl := Vector2(gx, gz).length() / 1.6
 			if 1.0 - 1.0 / sqrt(1.0 + sl * sl) > 0.2:
 				continue
@@ -523,9 +546,8 @@ func _plant_isle(isle: int) -> Array:
 				continue
 			var y: float = cnd[9]
 			if cnd[10] != null:                                   # D4: beside the cliffs: where the ground is drawn now, if it can stand there
-				var here := DrawnGround.at(p)
-				y = here.x
-				if here.z > 0.0 and y < float(cnd[10][2]) or not DrawnGround.holds(p, here, cnd[10][0], cnd[10][1]):
+				y = _beside_cliff(p, cnd[10])
+				if is_nan(y):
 					continue
 			var size: float = cnd[3] * (1.0 - 0.45 * wear)
 			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))

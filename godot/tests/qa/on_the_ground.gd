@@ -105,7 +105,7 @@ func _grass() -> void:
 ## Everything else: what was set down at the rules' ground (within 30 cm of it) where the drawn ground lies lower.
 func _others(cover: GroundCover) -> void:
 	var seen := {}
-	var skip := [cover._holder, m.hill_grass, m.field.trees]
+	var skip: Array = [cover._holder, m.hill_grass, m.field.trees] + m.cliffs   # (the cliffs' own bushes and blocks stand on the rock)
 	var walk := func(self_fn: Callable, x: Node) -> void:
 		if x in skip or (x is Node3D and not (x as Node3D).visible):
 			return
@@ -137,6 +137,7 @@ func _others(cover: GroundCover) -> void:
 		for c in x.get_children():
 			self_fn.call(self_fn, c)
 	walk.call(walk, m)
+	print("GROUND others: %d kinds of things near the cliffs looked at (%d things)" % [seen.size(), seen.values().reduce(func(a, b): return a + int(b[0]), 0)])
 	for nm in seen:
 		if seen[nm][1] > 0:
 			print("GROUND others: %s: %d of %d near cliffs hang, the worst %.2f m at %s" % [nm, seen[nm][1], seen[nm][0], seen[nm][2], seen[nm][3]])
