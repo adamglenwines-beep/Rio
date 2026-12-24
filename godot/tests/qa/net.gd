@@ -6,7 +6,7 @@ extends "res://tests/qa/gozzo.gd"
 
 const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.0, 5.4, 0.6, 7.0, 1.9], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
 	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "trip": [62.0, -24.0, 11.0, 1.5], "150m": [120.0, -40.0, 150.0, 2.0],
-	"pair": [0.0, -40.0, 150.0, 0.0], "pair near": [0.0, -30.0, 62.0, 0.0]}   # --real: the two nearest boats that fish at the same time, from between them
+	"pair": [0.0, -40.0, 150.0, 0.0], "pair_near": [0.0, -30.0, 62.0, 0.0]}   # --real: the two nearest boats that fish at the same time, from between them
 
 
 func run(main) -> void:
@@ -26,14 +26,42 @@ func run(main) -> void:
 	elif QA.has("time"):
 		await _cost()
 	else:
-		await _film(QA.arg("out", "/tmp/net"))
+		# --list=<file>: several films in one run, a line of arguments each (or a file beside --out, of the same name with .list). --fixed-fps is then --rate.
+		var out := QA.arg("out", "/tmp/net")
+		var list := QA.arg("list", out + ".list")
+		if FileAccess.file_exists(list):
+			for l in FileAccess.get_file_as_string(list).split("\n", false):
+				_line = {}
+				for a in l.split(" ", false):
+					var q := a.trim_prefix("--").split("=")
+					_line[q[0]] = q[1] if q.size() > 1 else ""
+				Coin.clock = 0.0
+				for b: Node3D in _boats():                       # everybody home and seated first
+					var g: GozzoNew = b.get_meta("crew")
+					g.rowing.ashore()
+					if g.net != null:
+						g.net.ashore()
+				await _film(out + "/" + str(_line.name))
+		else:
+			await _film(out)
 	print("QA net: done")
 	m.get_tree().quit()
 
 
+var _line := {}                         # the arguments of the film being made, if there are several
+
+
+func _arg(k: String, d := "") -> String:
+	return str(_line.get(k, d)) if not _line.is_empty() else QA.arg(k, d)
+
+
+func _has(k: String) -> bool:
+	return _line.has(k) if not _line.is_empty() else QA.has(k)
+
+
 func _boat_for() -> Node3D:
-	if QA.arg("boat") != "":
-		return _boats()[int(QA.arg("boat"))]
+	if _arg("boat") != "":
+		return _boats()[int(_arg("boat"))]
 	var best: Node3D = null                                   # the one with the most open water round it
 	var most := -INF
 	for b: Node3D in _boats():
@@ -74,13 +102,13 @@ func _pair() -> Array:
 
 func _film(out: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
-	var fps := float(QA.arg("fps", "24"))
-	var from := float(QA.arg("from", "0"))
-	var to := float(QA.arg("to", "35"))
-	var night := QA.has("night")
+	var fps := float(_arg("fps", "24"))
+	var from := float(_arg("from", "0"))
+	var to := float(_arg("to", "35"))
+	var night := _has("night")
 	_clock(_when("fish"))
 	var b := _boat_for()
-	var two := _pair() if QA.arg("view").begins_with("pair") else []
+	var two := _pair() if _arg("view").begins_with("pair") else []
 	if not two.is_empty():
 		b = two[0]
 	if night:
@@ -91,7 +119,7 @@ func _film(out: String) -> void:
 	var F := LiveFish.fishing_hours()
 	print("QA net: %s; a boat fishes for %.0f s of real time at the slow speed; the day %s" % [b.name, (_phase(float(F.to)) - _phase(float(F.from))) * float(Coin.cfg.rent.every_seconds), str(F)])
 	# the movement is played as the rules would: he sits, his oars are laid in, then the clock of the throw runs. The day's clock creeps on with it.
-	var real_ := QA.has("real")                               # --real: nothing is set, the game's own rules play the outing: --from and --to are seconds from when the boat comes to its ground
+	var real_ := _has("real")                               # --real: nothing is set, the game's own rules play the outing: --from and --to are seconds from when the boat comes to its ground
 	g.net.throw.first = 0.0 if real_ else INF                  # (else he would get up by himself in the seconds before 0)
 	var lead := maxf(0.0, -from)
 	var t := from
@@ -101,10 +129,10 @@ func _film(out: String) -> void:
 	if FishingDay.on() and not D.is_empty():                  # the hours of this very boat
 		Coin.clock = float(D.there) + 0.5
 	var views := {}                                           # several at once: each moment is drawn once for each (--fixed-fps that many times --fps)
-	for name in QA.arg("view", "close").split(","):
+	for name in _arg("view", "close").split(","):
 		views[name] = VIEWS.get(name)
-	if QA.arg("cam") != "":
-		var c := QA.arg("cam").split(",")
+	if _arg("cam") != "":
+		var c := _arg("cam").split(",")
 		views = {"cam": [float(c[0]), float(c[1]), float(c[2]), float(c[3]) if c.size() > 3 else 1.0]}
 	for name in views:
 		DirAccess.make_dir_recursive_absolute(out + "/" + name)
@@ -112,7 +140,9 @@ func _film(out: String) -> void:
 	var began := Time.get_ticks_msec()
 	# a run that was stopped goes on where it was: what is there already is played through without being drawn
 	var skip := maxi(DirAccess.get_files_at(out + "/" + str(views.keys()[-1])).size() - 1, 0)
-	var step := 1.0 / fps / views.size()
+	skip += roundi((float(_arg("draw", str(from))) - from) * fps)     # --draw=<seconds>: played from --from, drawn from here
+	var pad := maxi(roundi(float(_arg("rate", "0")) / fps) - views.size(), 0)   # frames that go by undrawn, so that the clock of the whole run fits this film
+	var step := 1.0 / fps / (views.size() + pad)
 	Sea._clock = 200.0
 	if real_:
 		Coin.clock = float(D.there) + from - 4.0
@@ -128,8 +158,15 @@ func _film(out: String) -> void:
 	g.rowing.out = 1.0 if lead > 0.0 else 0.0
 	var eye_yaw := NAN
 	while t < to:
-		Coin.clock = float(D.there) + t if real_ else Coin.clock + 0.0001
-		f._sail_boats()
+		var go := func(i: int) -> void:                          # --real: the game's clock goes on a little with every frame, drawn or not
+			if real_:
+				Coin.clock = float(D.there) + t + i * step
+				f._sail_boats()
+		if not real_:
+			Coin.clock += 0.0001
+			f._sail_boats()
+		else:
+			go.call(0)
 		if night:                                              # (the day's clock stands at the boat's own fishing hours here)
 			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
 				if b.has_node(nm):
@@ -138,7 +175,7 @@ func _film(out: String) -> void:
 			pass
 		elif t >= 0.0:                                          # this second of it, whatever the day's clock says
 			var was: float = g.net.throw.t
-			g.net.throw.thrown = int(QA.arg("thrown", "0")) + (1 if t >= float(g.net.throw.times.lay) else 0)
+			g.net.throw.thrown = int(_arg("thrown", "0")) + (1 if t >= float(g.net.throw.times.lay) else 0)
 			g.net.throw.t = minf(t, float(g.net.throw.times.end) - 0.001)
 			g.rowing.out = 0.0
 			if was >= 0.0 and t > was and t - was < 0.5:
@@ -154,8 +191,16 @@ func _film(out: String) -> void:
 		if real_:                                              # the eye goes round after the boat, slowly
 			eye_yaw = yaw if is_nan(eye_yaw) else rad_to_deg(lerp_angle(deg_to_rad(eye_yaw), deg_to_rad(yaw), 0.4 / fps))
 			yaw = eye_yaw
+		if QA.has("say") and n % 6 == 0:
+			var say := []
+			for o: Node3D in _boats():
+				var th: NetThrow = (o.get_meta("crew") as GozzoNew).net.throw
+				say.append("%s %.1f/%d" % [str(o.name).trim_prefix("gozzo"), th.t, th.thrown])
+			print("QA say %.1f: %s" % [t, ", ".join(say)])
 		if n < skip:
-			for name in views:
+			for k in views.size() + pad:
+				if k > 0:
+					go.call(k)
 				await m.get_tree().process_frame
 			n += 1
 			t += 1.0 / fps
@@ -165,6 +210,8 @@ func _film(out: String) -> void:
 				print("QA net: goes on at picture %d, after %.0f s" % [n, (Time.get_ticks_msec() - began) / 1000.0])
 			continue
 		for name in views:
+			if name != views.keys()[0]:
+				go.call(views.keys().find(name))
 			var v: Array = views[name]
 			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if v.size() > 4 else 0.0   # it draws back while the net flies
 			if not two.is_empty():                              # the eye stands still, over the middle between the two
@@ -178,10 +225,16 @@ func _film(out: String) -> void:
 			if n == skip and name == views.keys()[0]:          # the first pictures are for the shaders to be made ready
 				for k in 6 if n == 0 else 1:
 					await RenderingServer.frame_post_draw
-			if QA.has("count"):
+			if _has("count"):
 				print("QA net %s at %.2f: %s" % [name, t, _count()])
 			m.get_viewport().get_texture().get_image().save_jpg("%s/%s/%05d.jpg" % [out, name, n], 0.93)
 			await m.get_tree().process_frame
+		if pad > 0:
+			RenderingServer.render_loop_enabled = false
+			for k in pad:
+				go.call(views.size() + k)
+				await m.get_tree().process_frame
+			RenderingServer.render_loop_enabled = true
 		if n % 24 == 0:
 			print("QA net: %.2f s of it after %.0f s" % [t, (Time.get_ticks_msec() - began) / 1000.0])
 		n += 1

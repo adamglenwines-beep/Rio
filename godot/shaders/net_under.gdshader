@@ -9,7 +9,7 @@ varying float depth_;
 varying vec3 at_;
 uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
 uniform float through = 1.0;
-uniform float murk = 1.25;                    // how fast it fades with the metres of water over it
+uniform float murk = 0.8;                     // how fast it fades with the metres of water over it
 uniform float seen = 260.0;
 varying vec3 eye_;                            // the eye, in the boat's frame
 
@@ -64,7 +64,7 @@ void fragment() {
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	float water_ = max(depth_, 0.0) / max(dot(VIEW, up), 0.25);
 	float c = kind < 0.5 ? max(cords(UV, open_, 1.0), smoothstep(0.42, 0.16, open_)) : 1.0;
-	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.34, 0.66, 0.86), clamp(water_ * 0.9, 0.0, 1.0));
+	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.46, 0.74, 0.90), clamp(water_ * 0.7, 0.0, 1.0));
 	ROUGHNESS = 1.0;
 	ALPHA = c * through * exp(-water_ * murk) * (spread ? smoothstep(-0.3, -0.12, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));
 }

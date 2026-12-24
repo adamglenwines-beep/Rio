@@ -109,7 +109,7 @@ func go(fishing: bool, left: float, settled: bool, seconds: float) -> void:
 		_waited += seconds
 		var n := fits(left)
 		lay = n > 0 if lay or settled else fits(left - _oars() - 1.0) > 0   # (not laid in for nothing: they take a moment too)
-		if n > 0 and settled and (_waited >= first or left - need(n, _fastest()) < 0.3):   # (he does not sit so long that it costs him a throw)
+		if n > 0 and settled and (_waited >= first or left - need(n, _fastest()) < float(cfg.throwing.early)):   # (he does not sit so long that it costs him a throw)
 			_start(left)
 		return
 	if not fishing:
@@ -131,6 +131,9 @@ func go(fishing: bool, left: float, settled: bool, seconds: float) -> void:
 			t = float(times.up) + over
 			_look = lerpf(float(cfg.throwing.look), 1.0, _rng.randf())
 			_plan(left)
+			if not _clear:                                # no moment free of the neighbours' throws: he puts it away, and may take it up again later
+				t = float(times.lay) + over
+				_todo = 0
 	elif t >= float(times.end):
 		_sit()
 
@@ -165,15 +168,18 @@ func _plan(left: float) -> void:
 	var W: Dictionary = cfg.throwing
 	var best := -1.0
 	_gather = 1.0
-	for k in 26:
-		var r := lerpf(1.0, float(W.slow), k / 25.0)
+	var hurry := _fastest() / rate
+	for k in 36:
+		var r := lerpf(1.0, float(W.slow), k / 25.0) if k < 26 else lerpf(1.0, hurry, (k - 25) / 10.0)
+		if k > 0 and r < 1.0 and (float(times.release) - done) / (rate * r) + (_moves(n) - float(times.release)) / _fastest() > left - float(W.spare) - _oars():
+			continue                                          # (so slow that the time would no longer do: he would have to sit down again)
 		var gap := _gap((float(times.release) - done) / (rate * r))
 		if gap > best + 0.01:
 			best = gap
 			_gather = r
 		if gap >= float(W.together):
 			break
-	_clear = best >= float(W.together) * 0.5
+	_clear = best >= float(W.least)
 
 
 ## How many seconds lie between this moment and the nearest neighbour's throw.
