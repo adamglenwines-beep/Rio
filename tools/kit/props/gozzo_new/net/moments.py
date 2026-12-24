@@ -38,8 +38,15 @@ key=np.concatenate([X[:,hv],X[:,bv]],1);nk=NX[:,::5];nv=(nk[:,:,2]>-.8)
 SEG=[(0,F0),(F0,F1),(F1,nf-1)]
 LIM=(.018,.034,.065)                                               # metres: how far his hands, the rest of him (but for a fiftieth of it) and the net may be from the full movement
 nh=len(hv);line=NX[:,N:N+75:2];lv=(line[:,:,2]>.1)&(line[:,:,0]<1.3)
+def off_hand(L,f):                                                  # how far a closed hand is from the line
+    o=0.
+    for q in 'lr':
+        if HH[f][q][2]<.05 and REL-.1<f/FPS<LIFT+.3:
+            a=L[:-1];d=L[1:]-a;c=HH[f][q][0];u=np.clip(((c-a)*d).sum(1)/((d*d).sum(1)+1e-9),0,1);o=max(o,np.linalg.norm(a+d*u[:,None]-c,axis=1).min())
+    return o
 def err(f,ks):
     w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max(1);b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f]
+    if off_hand(np.tensordot(w,NX[ks][:,N:],1),f)>max(.018,off_hand(NX[f][N:],f)+.008): return 9.
     return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.07)
 quick=lambda f:WOUND-.5<=f/FPS<=LAND+.9                              # the throw itself: every one of the 24 a second
 keep=[]
@@ -108,7 +115,7 @@ for j in range(NS):
     for f in range(int(REL*FPS),int((LAND+.6)*FPS)):
         a,b=Q[f,-1,j,2],Q[f+1,-1,j,2]
         if a>0>=b: u=a/(a-b);p=Q[f,-1,j]*(1-u)+Q[f+1,-1,j]*u;spl.append([p[0],p[1],(f+u)/FPS]);break
-spl=np.array(spl);print('leads meet the water between %.2f and %.2f s (%d of %d)'%(spl[:,2].min(),spl[:,2].max(),len(spl),NS));cen=spl[:,:2].mean(0);rad_=np.linalg.norm(spl[:,:2]-cen,axis=1);q=spl[:,:2]-cen;A_=np.linalg.lstsq(np.c_[q/np.linalg.norm(q,axis=1)[:,None],np.ones(len(q))],spl[:,2],rcond=None)[0];first=-A_[:2]*2*min(1.,(spl[:,2].max()-spl[:,2].min())/(2*np.linalg.norm(A_[:2])+1e-9));touch=float(np.percentile(spl[:,2],3));print('it touches first at',first.round(3));print('ring: middle',cen.round(2),'radius %.2f to %.2f'%(rad_.min(),rad_.max()))
+spl=np.array(spl);print('leads meet the water between %.2f and %.2f s (%d of %d)'%(spl[:,2].min(),spl[:,2].max(),len(spl),NS));cen=spl[:,:2].mean(0);rad_=np.linalg.norm(spl[:,:2]-cen,axis=1);q=spl[:,:2]-cen;A_=np.linalg.lstsq(np.c_[q/np.linalg.norm(q,axis=1)[:,None],np.ones(len(q))],spl[:,2],rcond=None)[0];touched=-A_[:2]*2*min(1.,(spl[:,2].max()-spl[:,2].min())/(2*np.linalg.norm(A_[:2])+1e-9));touch=float(np.percentile(spl[:,2],3));print('it touches first at',touched.round(3));print('ring: middle',cen.round(2),'radius %.2f to %.2f'%(rad_.min(),rad_.max()))
 drops=[];rate=np.interp(np.arange(nf)/FPS,[0,LIFT-1.6,LIFT-.4,LIFT+2.8,LIFT+4.2,SHK+1.6,SHK+3.4,END],[0,0,60,85,45,30,0,0])/FPS;acc=0.
 for f in range(nf-1):
     acc+=rate[f]
@@ -151,6 +158,6 @@ MX=X[KS]@G.T;head['man']=tex(MX);nn=np.array([snorm(X[f]) for f in KS])@G.T;W=20
 A=np.concatenate([np.concatenate([Q[KS].reshape(len(KS),N,3)@G.T,op[KS].reshape(len(KS),N,1)],2),np.concatenate([NX[KS][:,N:]@G.T,np.ones((len(KS),NL,1))],2),np.concatenate([fish[KS]@G.T,np.ones((len(KS),NFISH*2,1))],2)],1);head['net']=tex(A)
 key_=np.c_[T.reshape(-1),np.round(U.reshape(-1,2)*16384)].astype(np.int64);_,first,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[first];uv=U.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1]
 ref=int(round((B0+.1)*FPS));head['man_mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],c],'<f4'),v=add((X[ref]@G.T)[c],'<f4'),n=add((snorm(X[ref])@G.T)[c],'<f4'))
-head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,when=dict(up=B0,gathered=B0+3.9,release=REL,land=touch,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END),landed=[round(t,3) for t in landed],first=[float(first[0]),float(-first[1])],roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
+head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,when=dict(up=B0,gathered=B0+3.9,release=REL,land=touch,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END),landed=[round(t,3) for t in landed],first=[float(touched[0]),float(-touched[1])],roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
   splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],wide=float(rad_.mean()),pulls=pulls_,drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
 h=json.dumps(head).encode();open(S+'net.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('net.bin %.1f MB: him %.1f, his normals %.1f, the net %.1f'%(size/1e6,head['man']['data'][1]/1e6,head['man_n']['data'][1]/1e6,head['net']['data'][1]/1e6))

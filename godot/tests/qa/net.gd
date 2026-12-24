@@ -5,7 +5,8 @@ extends "res://tests/qa/gozzo.gd"
 ## before 0 he lays in his oars. --time: what it costs, on and off in turn. --count: triangles and draw calls. --all: every boat throws (for --time).
 
 const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.0, 5.4, 0.6, 7.0, 1.9], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
-	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "trip": [62.0, -24.0, 11.0, 1.5], "150m": [120.0, -40.0, 150.0, 2.0]}
+	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "trip": [62.0, -24.0, 11.0, 1.5], "150m": [120.0, -40.0, 150.0, 2.0],
+	"pair": [0.0, -40.0, 150.0, 0.0], "pair near": [0.0, -30.0, 62.0, 0.0]}   # --real: the two nearest boats that fish at the same time, from between them
 
 
 func run(main) -> void:
@@ -19,7 +20,10 @@ func run(main) -> void:
 		_harbour(int(QA.arg("fleet", "10")))
 	for i in 4:
 		await m.get_tree().process_frame
-	if QA.has("time"):
+	if QA.has("find"):                                         # (headless) which boats lie near each other, and when
+		_clock(_when("fish"))
+		_pair()
+	elif QA.has("time"):
 		await _cost()
 	else:
 		await _film(QA.arg("out", "/tmp/net"))
@@ -48,6 +52,26 @@ func _boat_for() -> Node3D:
 	return best
 
 
+## The two boats whose fishing places are nearest to each other, of those that are there together for the length of a throw at least; and the places.
+func _pair() -> Array:
+	var best := []
+	var least := INF
+	var bs := _boats().filter(func(x): return not x.has_meta("night") and bool(x.get_meta("sails")) and not (x.get_meta("trip", {}) as Dictionary).is_empty())
+	for i in bs.size():
+		for j in range(i + 1, bs.size()):
+			var A: Dictionary = bs[i].get_meta("trip")
+			var B: Dictionary = bs[j].get_meta("trip")
+			var both: float = minf(A.start, B.start) - maxf(A.there, B.there)
+			var d := (A.spot as Vector2).distance_to(B.spot)
+			print("QA net: %s and %s: %.0f m apart, %.0f s together" % [bs[i].name, bs[j].name, d, both])
+			if both > 38.0 and d < least and d > 18.0:
+				least = d
+				var first: bool = A.there <= B.there
+				best = [bs[i] if first else bs[j], bs[j] if first else bs[i], A.spot, B.spot]
+	print("QA net: the pair %s, %.0f m apart" % [str(best.slice(0, 2)), least])
+	return best
+
+
 func _film(out: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var fps := float(QA.arg("fps", "24"))
@@ -56,6 +80,9 @@ func _film(out: String) -> void:
 	var night := QA.has("night")
 	_clock(_when("fish"))
 	var b := _boat_for()
+	var two := _pair() if QA.arg("view").begins_with("pair") else []
+	if not two.is_empty():
+		b = two[0]
 	if night:
 		b.set_meta("night", true)
 		f._rig_lampara(b)
@@ -140,8 +167,13 @@ func _film(out: String) -> void:
 		for name in views:
 			var v: Array = views[name]
 			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if v.size() > 4 else 0.0   # it draws back while the net flies
+			if not two.is_empty():                              # the eye stands still, over the middle between the two
+				var e: Vector2 = (two[2] + two[3]) / 2.0
+				var along: Vector2 = two[3] - two[2]
+				QA.look(m, Vector3(e.x, 0.8, e.y), rad_to_deg(atan2(along.x, along.y)) + 90.0, float(v[1]), float(v[2]), 45.0)
 			var p := b.transform * Vector3(lerpf(float(v[3]), float(v[5]), far) if v.size() > 4 else float(v[3]), 0.7, 0.2)
-			QA.look(m, Vector3(p.x, 0.8, p.z), yaw + float(v[0]), float(v[1]), lerpf(float(v[2]), float(v[4]), far) if v.size() > 4 else float(v[2]), 45.0)
+			if two.is_empty():
+				QA.look(m, Vector3(p.x, 0.8 + 0.85 * (m.valley_sea.height_at(Vector2(b.position.x, b.position.z)) - m.valley_sea.rest_y), p.z), yaw + float(v[0]), float(v[1]), lerpf(float(v[2]), float(v[4]), far) if v.size() > 4 else float(v[2]), 45.0)
 			await RenderingServer.frame_post_draw
 			if n == skip and name == views.keys()[0]:          # the first pictures are for the shaders to be made ready
 				for k in 6 if n == 0 else 1:

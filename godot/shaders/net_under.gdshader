@@ -8,7 +8,7 @@ varying float open_;
 varying float depth_;
 varying vec3 at_;
 uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
-uniform float through = 0.85;
+uniform float through = 1.0;
 uniform float murk = 1.25;                    // how fast it fades with the metres of water over it
 uniform float seen = 260.0;
 varying vec3 eye_;                            // the eye, in the boat's frame
@@ -36,7 +36,7 @@ void vertex() {
 	float far = length(pos);
 	vec3 up = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float slant = max(dot(-pos / far, up), 0.22);
-	float forward = max(depth_, 0.0) / slant + 0.35 + 0.2 * smoothstep(1.6, 2.6, at_.x);                 // as if it lay just on the water
+	float forward = max(depth_, 0.0) / slant + 0.35 + (k < 0.5 && o > 0.35 ? 1.3 : 0.2) * smoothstep(1.6, 2.8, at_.x);     // as if it lay just on the water, and a little over the small waves
 	vec4 near = PROJECTION_MATRIX * vec4(pos * (1.0 - min(forward / far, 0.6)), 1.0);
 	POSITION = v;
 	POSITION.z = near.z / near.w * v.w;

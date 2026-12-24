@@ -30,7 +30,14 @@ air=np.full(NT,.10);air[(NR-1)*NS:N]=.02;air[N:]=.05;air=f32(air)
 sink=np.repeat(np.linspace(.42,.68,NR),NS);sink=f32(np.r_[sink,np.full(NL,.06)]);HEAVY=sink*2.6;tag=i32(np.r_[np.arange(N),np.full(NL,-1)])
 # --- him, as something the net does not go through (his hands and wrists are left out)
 W=b_W=None;BB=Bare(getattr(bd,'man')());hw=BB.W[:,[i for i,n in enumerate(BN) if any(k in n for k in('hand','index','middle','ring','pinky','thumb'))]].sum(1);body=hw<.05
-XB=P['X'].astype(float) if 'dressed' not in OPT else np.load(shop.S+'dressed.npz')['X'].astype(float);Tn=P['T']
+XB=P['X'].astype(float);Tn=P['T'];BT=.016
+import os
+if 'bare' not in OPT and os.path.exists(shop.S+'dressed.npz'):                             # against his clothes, if they are worked out for these poses
+    D_=np.load(shop.S+'dressed.npz')
+    if len(D_['X'])==len(P['X']):
+        XB=D_['X'].astype(float);Tn=D_['T'];order_=sorted(pickle.load(open(shop.S+'w/man_low.pkl','rb'))['L'],key=lambda g:g['name'] in('shirt','neck'));body=np.concatenate([np.full(len(g['V']),g['name']) for g in order_])!='hands';x_=XB[FR(B0)];h_=HH[FR(B0)]      # the bare forearms belong to the hands' piece: from a little behind the wrist they count
+        for q_ in 'lr': d_=h_[q_][4]-h_[q_][3];u_=((x_-h_[q_][3])@d_)/(d_@d_);body|=(u_>.22)&(np.linalg.norm(x_-h_[q_][3]-u_[:,None]*d_,axis=1)<.08)&(u_<1.1)
+        BT=.010;print('against his clothes')
 def nrm(X): n=np.cross(X[Tn[:,1]]-X[Tn[:,0]],X[Tn[:,2]]-X[Tn[:,0]]);o=np.zeros_like(X);[np.add.at(o,Tn[:,k],n) for k in range(3)];return o/(np.linalg.norm(o,axis=1,keepdims=True)+1e-12)
 # --- his holds
 def fist(h,f): c,a,o=HH[f][h][:3];d=unit(HH[f][h][0]-HH[f][h][3]);d=unit(d-a*(d@a));return c,a,np.cross(a,d),d      # middle, along the thumb, out of the palm, towards the knuckles
@@ -57,7 +64,7 @@ def holds(part):
             Hold(b+1.62,b+2.18,'r',None,near=(23,25)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
             Hold(b+2.74,b+3.22,'r',None,near=(13,16)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.77,REL+.03,'r',NR-2,near=None),
-            Hold(H+.42,99,'l',0),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,R1),soft=5),Hold(GRAB[0]+.48,99,'l',None,.010,near='prev'),
+            Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,R1),soft=5),Hold(GRAB[0]+.48,99,'l',None,.010,near='prev'),
             Hold(GRAB[1]+.04,GRAB[1]+.52,'r',None,near=(9,17),soft=5),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,99,'r',None,near=(14,18),soft=5)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([-.36,-.40]);FZ=FL+.024
@@ -65,7 +72,7 @@ pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.12
 class Sim:
     def __init__(s): s.out=np.zeros(NT,np.int32)
     def run(s,X,V,f,f1,T0,T1,ps,cap,sub=40,selfd=.021,wd=11.):
-        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),.016,SD,DIM,LO,CELL,.021,NR,NS,f32(BAG),f32(cap),sub,1/FPS,air if f/FPS<HAUL0-1 or f/FPS>C0-.5 else f32(np.r_[np.full(N,.8 if f/FPS>GRAB[1]+.3 else 1.8),air[N:]]),selfd,tag,.55,sink if f/FPS<HAUL0-1 else HEAVY,wd,s.out)
+        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),BT,SD,DIM,LO,CELL,.021,NR,NS,f32(BAG),f32(cap),sub,1/FPS,air if f/FPS<HAUL0-1 or f/FPS>C0-.5 else f32(np.r_[np.full(N,.8 if f/FPS>GRAB[1]+.3 else 1.8),air[N:]]),selfd,tag,.55,sink if f/FPS<HAUL0-1 else HEAVY,wd,s.out)
 BAG=np.zeros(NR)                                      # how wide the fish hold it open, row by row
 SHAPE=np.exp(-((np.arange(NR)-22.5)/2.9)**2)*(np.arange(NR)<NR-1)
 FISHED=jerks()[0]+.35,jerks()[-1]+.45                      # from when until when they fall out
@@ -138,12 +145,12 @@ def line(part,g,X,st,f0):
             d=np.linalg.norm(X[N]-R);m=max(st['m'],min(d*1.03+.05,5.2)) if t<LAND+1.2 else MR+(st['mx']-MR)*(1-smooth01((t-LAND-1.2)/(HAUL0-1.0-LAND-1.2)))**1.
             if t<LAND+1.2: st['mx']=m
             st['m']=m;T1,ps=ropepin(T1,ps,m,R);
-            if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.3)**2)
+            if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.2)**2)
             return heappins(T1,ps,m+1.6,.03)
         far=0.
         for i,(tp,h) in enumerate(pulls()):
             nxt=pulls()[i+1][0] if i+1<NP else H+.42
-            if tp-.14<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.02+max(0,t-tp+.14)**2/.0256));far=max(far,MP[i])
+            if tp-.14<=t<=nxt+PULL*.12: T1,ps=ropepin(T1,ps,MP[i],HH[g][h][0],min(1.,.02+max(0,t-tp+.14)**2/.0100));far=max(far,MP[i])
         if t<pulls()[0][0]+.1 or t<pulls()[0][0]+.4 and HH[g]['r'][2]<.05: T1,ps=ropepin(T1,ps,MR,R);far=MR
         if t>H+3.3: T1,ps=ropepin(T1,ps,M0,R,min(.9,.03+(t-H-3.3)*.5));far=1.2
         return heappins(T1,ps,max(far,.4)+1.3,.02+.05*smooth01((t-H-1)/4))
