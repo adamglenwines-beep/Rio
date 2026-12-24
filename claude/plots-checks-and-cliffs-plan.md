@@ -324,6 +324,22 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
     and there are before and after pictures of one.
 
+- [ ] **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
+  both angles, but dial back just a fraction of the shadow darkening, around 10–15% toward the "gentler" pass, without bringing back the
+  blue tint.'). Small, and already written and tried: do it between any two chunks.
+  - Pictures: `docs/mockups/light-pass/`, seafront and piazza, `-before` and `-after`, at 10:30 am, taken from v1.374 with the change in.
+  - The change is `docs/mockups/light-pass/shade.patch` (made on v1.374: `git apply --3way`). It adds a fifth shade step, "deeper, less blue", to `s1` in
+    `data/look.json` and makes it the one in use; `Look.shade_at()` in `scripts/look.gd`; `_apply_time` in `scripts/main.gd` uses it; and
+    `tests/qa/light_shots.gd` takes the pictures. If S1 or another chunk has moved that code, do the same by hand from the numbers in the patch.
+  - Measured on the shaded piazza: the shade is lighter than shot 6 by 11 to 15% of the way to the gentler version, and no bluer than shot 6.
+    Keep both when touching it.
+  - Shade only by day. It is full from about 9 am to 3 pm, then eases back to today's light by about 4:40 pm (mornings the same way round),
+    because the town went too dark in the evening. *(Claude's pick; Adam was told.)* Evening and night stay as they are.
+  - The Test tools button "Shade" already steps through all of them, so "softer (v1.282)" is the way back. Bring its hint up to date.
+  - **V2 and V6 build on this.** V2: fade the corner shade from the strength this step sets, not from the old 2.2. V6: see the line there.
+  - *Done when* the game opens with the new shade; the numbers at 5:18 pm and at night are the same as before; a rule test covers
+    `Look.shade_at` at noon, 4 pm and night; and there are before and after pictures from both angles.
+
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
@@ -794,6 +810,8 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind, the same patch across all of them. Gentle; none at night.
 - [ ] **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep
   it slight. Put two strengths side by side in the handoff; the weaker one is on.
+  **On 25 Dec he asked for shade "without bringing back the blue tint" (D8).** So start from D8 and measure the shaded walls of the piazza: if even the weaker strength
+  makes them bluer than D8 does, leave V6 off and show both in the handoff for him to choose.
 - [ ] **V7 · One wind.** Washing, awnings, trees and vines move gently, bent on the graphics card (his processor is old), all by one wind in data, the one T2's sails use.
   Trunks, pegs and stems stay put, and nothing sways in step.
 - [ ] **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
@@ -824,7 +842,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14, the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14, the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
