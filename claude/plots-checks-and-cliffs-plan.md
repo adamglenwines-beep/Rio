@@ -483,10 +483,38 @@ quay or anything else in the game in this sort of category that i missed", then 
     drawn walk and the counted walk must be the same way. Nothing may be cut off from a drop-off that it reaches today: if a place has no dry way at all,
     keep it working and name it in the handoff.
   - **When:** after S1, or between two of its groups, and before T3, whose crews need it. Never while a group is half out. It does not wait for T1 or T2.
-  - **Not in this job:** boats that slide up the beach by themselves. Adam has raised it; how it should look is still being talked over with him.
+  - Boats that slide up the beach by themselves are P2.
   - *Done when* a count over a whole day on the late save, all four islands, finds nobody in water deeper than the limit and nobody walking through a deck's rail or the
     dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
     of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
+
+- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+  - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
+    "yes to your version". Points marked (Claude's pick) were not in that description.
+  - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a
+    rock (6.2 s). It touches the beach with both still sitting in it (7.0 s). They vanish (7.6 s). The empty boat slides up by itself (8.2 to 10.0 s).
+  - Where it is now: `_beach_boat` and the `ramp` part of the boats' sailing in `field_harbour.gd` (state "slide"), and `gozzo_new.gd` (`sail`, `ashore`).
+  - **On a beach, coming home:**
+    1. They row in until the bow touches the shore, then ship the oars. The boat keeps clear of the rocks as it turns and comes in, by its whole hull, not its middle.
+    2. They climb out over the side into water no deeper than their knees.
+    3. They pull the boat up **in short heaves**, over wooden rollers: the man at the bow, the child pushing at the stern. **The boat moves only while they heave**, a
+       little each time, slowing to a stop between heaves. It never glides.
+    4. They take the fish out and walk off with it. **Nobody disappears or appears:** the ones who rowed are the ones who pull and the ones who carry (P1's way).
+  - **In the morning** the same the other way round: they push it down over the rollers, climb in, and row off.
+  - **On a boat ramp:** a rope from the bow to a small hand winch at the top of the ramp. The man turns it, the child steadies the boat, and it comes up as the winch turns.
+    The rope stays tight and joined at both ends. In the morning the rope is let out. The winch must not block the ramp's way to its piazza or lane.
+  - **Hands and feet:** hands on the boat, the rope or the handle; feet planted while they push, no sliding and no sinking into the beach or ramp. The boat leans with
+    the slope. The rollers lie under the keel while it moves and beside the boat afterwards (Claude's pick).
+  - **Time:** about 10 to 15 real seconds at normal speed (Claude's pick), quicker and simpler at the faster speeds, stopped while the game is paused. **Drawing only:** the
+    catch, the hours and the loads stay as they are, so the pulling has to fit between the boat's coming in and its first load leaving. If there is no room, bring the
+    boat to the shore a little sooner.
+  - A gozzo only. Tartane and leudi are not pulled up like this.
+  - Far off, one simple pose is enough. Speed: the rule for H1.
+  - Up to **five** tries, looking at a clip each time from close and from Adam's usual height. If the ramp's winch is not good by then, let them pull it up the ramp by
+    the rope and say so. If neither is good, keep P1, leave the glide, and give Adam the clip to judge.
+  - **When:** after P1 and before T3. The rest of the run goes on if it is stuck.
+  - *Done when* there is a clip of a beach and a ramp, morning and homecoming, with rows of pictures beside it; a count over a day on the late save finds no boat moving on land
+    with nobody at it, nobody in two places, no crew vanishing between boat and store house, and no hull through a rock; and the fish are the same.
 
 ## Part T: the tartana and the leudo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
@@ -581,9 +609,9 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, T1, T2, T3, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, T1, T2, T3, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; T1 and T2 may go on beside it. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -601,9 +629,10 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
   and another round after Adam has watched it. All three may not fit before the time limit; finishing T1 alone is a good result.
 - P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
+- P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
 
 ## Not in this run
-Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2 and Part T are the exception), boat sizes, the parked
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
 review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
