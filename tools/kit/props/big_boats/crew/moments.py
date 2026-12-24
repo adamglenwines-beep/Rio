@@ -18,32 +18,38 @@ def put(X):
     global rows
     P.append(X.astype(np.float32));rows+=1;return rows-1
 gd=lambda v:[round(float(x),4) for x in np.asarray(v,float)@G.T]
-XV=np.concatenate([g['V'] for g in L])[:,0];hv=np.r_[np.where((NM=='hands')&(XV>.25))[0][::4],np.where((NM=='hands')&(XV<-.25))[0][::4]];hl=XV[hv]>0;bv=np.arange(0,len(NM),31)
-def pick(Y,n,lp,before,after,shut):
-    """which n+1 frames of a clip to keep: the ones that bring the curve through them nearest to the whole movement, a closed hand counting most, an open one a quarter as much (shut[frame] = left, right; Y: the clip's frames;
+XV=np.concatenate([g['V'] for g in L])[:,0];hv=np.r_[np.where((NM=='hands')&(XV>.25))[0][::4],np.where((NM=='hands')&(XV<-.25))[0][::4]];who=np.where(XV[hv]>0,0,1);so=np.array([str(n).startswith('sole') for n in NM]);sv=np.where(so)[0][::4];who=np.r_[who,np.where(XV[sv]>0,2,3)];hv=np.r_[hv,sv];bv=np.arange(0,len(NM),31)
+GOOD=.0065                                                    # metres a closed hand may be from where it should be: more moments until it is so (3 more at most)
+def pick(Y,n,*a):
+    for k in range(4):
+        f,e=pick_(Y,n+k,*a)
+        if e<GOOD: break
+    return f
+def pick_(Y,n,lp,before,after,shut):
+    """which n+1 frames of a clip to keep: the ones that bring the curve through them nearest to the whole movement, a closed hand and a standing foot counting most, an open hand little (shut[frame] = left hand, right hand, left foot flat on the deck, right foot; Y: the clip's frames;
     before, after: 4 frames outside it, on either side)"""
-    F=len(Y)-1;E=np.concatenate([Y[-41:-1] if lp else np.repeat(before[None],40,0),Y,Y[1:41] if lp else np.repeat(after[None],40,0)]);A=np.concatenate([E[:,hv],E[:,bv]*.35],1);o=40;far=max(6,int(F/n*1.5))
+    F=len(Y)-1;E=np.concatenate([Y[-41:-1] if lp else np.repeat(before[None],40,0),Y,Y[1:41] if lp else np.repeat(after[None],40,0)]);A=np.concatenate([E[:,hv],E[:,bv]*.25],1);o=40;far=max(6,int(F/n*1.5))
     f=np.round(np.linspace(0,F,n+1)).astype(int);f=np.array(f)
     tell=[]
     def cost(f,i0=0,i1=None):
         k=np.r_[f[0]-(f[-1]-f[-2] if lp else 4),f,f[-1]+(f[1]-f[0] if lp else 4)];c=0.;m=0.
         for i in range(max(0,i0),min(n,n if i1 is None else i1)):
             q=k[i:i+4]
-            for t in range(q[1]+1,q[2]): e=np.linalg.norm(np.tensordot(weights(float(t),q.astype(float)),A[q+o],1)-A[t+o],axis=1);nh=len(hv);sh=np.where(hl,*shut[t]);tell.append((float((e[:nh]*sh).max()),t));e=max((e[:nh]*np.where(hl,*[1. if v else .25 for v in shut[t]])).max(),e[nh:].max());c+=(e*100)**6;m=max(m,e)
+            for t in range(q[1]+1,q[2]): e=np.linalg.norm(np.tensordot(weights(float(t),q.astype(float)),A[q+o],1)-A[t+o],axis=1);nh=len(hv);sh=np.array(shut[t],float)[who];tell.append((float((e[:nh]*sh).max()),t));e=max((e[:nh]*np.array([1. if v else .18 for v in shut[t]])[who]).max(),e[nh:].max());c+=(e*100)**6;m=max(m,e)
         return c,m
     was=cost(f)[1]
-    for _ in range(4):
+    for _ in range(8):
         ch=False
         for j in range(1,n):
             b=cost(f,j-3,j+3)[0];best=0
-            for d in(-1,1):
+            for d in(-1,1,-2,2,-3,3):
                 g=f.copy();g[j]+=d
                 if g[j]-g[j-1]<1 or g[j+1]-g[j]<1 or max(g[j]-g[j-1],g[j+1]-g[j])>far: continue
                 c=cost(g,j-3,j+3)[0]
                 if c<b*.98: b=c;best=d
             if best: f[j]+=best;ch=True
         if not ch: break
-    tell.clear();cost(f);print('     moments',f.tolist(),'closed hands off by %.2f cm at frame %d'%((max(tell)[0]*100,max(tell)[1]) if tell else (0,0)),flush=True);return f
+    tell.clear();cost(f);print('     moments',f.tolist(),'closed hands off by %.2f cm at frame %d'%((max(tell)[0]*100,max(tell)[1]) if tell else (0,0)),flush=True);return f,max(tell)[0] if tell else 0.
 def take(what,boat):
     m=boats.mover(what,boat);X,Z=load(what,boat);C=(net_clips if what=='net' else rope_clips)(m);fr=lambda t:int(round(t*FPS));key={k:X[fr(C[k][0])].copy() for k in C if JOIN[k]==(k,k)};out={}
     for nm,(a,b,n,lp) in C.items():
@@ -58,7 +64,7 @@ def take(what,boat):
             j=JOIN[nm][k]
             if j not in first: first[j]=put(Y[q])
     for nm,(Y,fa,fb,n,lp) in C.items():
-        f=pick(Y,n,lp,X[max(0,fa-4)],X[min(len(X)-1,fb+4)],[[m.closed(q,(fa+i)/FPS) is not None for q in 'lr'] for i in range(fb-fa+1)]);r=[first[JOIN[nm][0]]]+[put(Y[i]) for i in f[1:-1]]+[first[JOIN[nm][1]]]
+        f=pick(Y,n,lp,X[max(0,fa-4)],X[min(len(X)-1,fb+4)],[[m.closed(q,(fa+i)/FPS) is not None for q in 'lr']+[bool(w[2]==0 and w[3]==0) for w in(m.feet(q)((fa+i)/FPS) for q in 'lr')] for i in range(fb-fa+1)]);r=[first[JOIN[nm][0]]]+[put(Y[i]) for i in f[1:-1]]+[first[JOIN[nm][1]]]
         out[nm]=dict(rows=r,at=(f/FPS).tolist(),length=(fb-fa)/FPS,loop=lp,frames=[fa,fb])
     for nm,c in out.items():                                   # one more at either end: from the loop it comes out of or goes into
         p,q=out[JOIN[nm][0]],out[JOIN[nm][1]];c['_']=([p['rows'][-2]],[-(p['length']-p['at'][-2])],[q['rows'][1]],[c['length']+q['at'][1]])

@@ -34,6 +34,7 @@ def run(t):
 GAP,GPULL=.20,.72
 def grun(t): return GPULL*sm(t,.12,1.18)                      # within one round
 class Rope:
+    FLAT=1.8
     def __init__(s,rig):
         global TOP,GTOP
         TOP=rig.get('top',1.86);GTOP=TOP-.01;s.g=rig;s.L=Line(rig.get('pin',.85),rig.get('lean',(0,0)));s.f=Fig();W=WAY
@@ -62,7 +63,7 @@ class Rope:
             put(b+.62,hip=(0,y+.05,.825),lean=11,tilt=13,tw=-1,sside=0,yaw=1,look=(0,-.7,1.7))
             put(b+1.18,hip=(0,y+.12,.715),lean=24,tilt=20,tw=2,sside=0,yaw=2,look=(0,-.55,1.0))
             put(b+1.42,hip=(0,y+.105,.730),lean=21,tilt=19,tw=0,sside=0,yaw=2,look=(0,-.6,1.2))
-            put(b+1.95,hip=(.012,y-.015,.885),lean=9,tilt=8,tw=-16,sside=-5,yaw=-3,look=(.05,-1.0,2.3))
+            put(b+1.95,hip=(.012,y-.03,.845),lean=13,tilt=9,tw=-16,sside=-5,yaw=-3,look=(.05,-1.0,2.3))
             put(b+2.2,hip=(.005,y-.035,.905),lean=8,tilt=6,tw=-15,sside=-5,yaw=-2);put(b+2.45,hip=(-.006,y-.035,.91),lean=8,tilt=6,tw=-8,sside=0,yaw=0,look=(-.03,-1.0,2.4))
         b=s.G1;put(b+.55,hip=(.0,y+.0,.895),lean=5,tilt=7,sside=0,tw=0,yaw=4,look=(.3,-2.,2.3));put(s.R2,**rest);put(s.S0,**rest)
         # to the hatch behind him, and down on its edge
@@ -121,7 +122,7 @@ class Rope:
         s.stop=stop;hr=(lambda b_:lambda t:TOP-(stop(t)-run(b_-s.H0)))(b);e=s.G0+1.20
         s.hend=hr(s.R1);corr=lambda t:hr(t)+(s.low-s.hend)*sm(t,s.H1,s.R1)                         # and he lets it settle to where he holds it at rest
         # the left takes hold once more (the beginning of a round that is not hauled), then lets go and comes down to his side
-        hl=lambda t:TOP-(stop(t)-run(s.H1-s.H0));on('l',s.H1-.035,s.H1+.30,hl);off('l',s.H1+.48,TOP-.12,.08,.07);K['l']+=[(s.R1-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R1,)+side(0),(s.R1+.45,)+side(0)]
+        hl=lambda t:TOP-(stop(t)-run(s.H1-s.H0));on('l',s.H1-.035,s.H1+.20,hl);off('l',s.H1+.40,TOP-.12,.08,.07);K['l']+=[(s.R1-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R1,)+side(0),(s.R1+.45,)+side(0)]
         # gathering: the left above, the right a span below
         gt=s.G0;K['l']+=[(s.R1+.80,'c',(.285,-.20,-.46),(-.2,-1,.3),.65),(s.R1+1.0,'c',(.22,-.32,-.28),(-.3,-.9,.5),.7)];off('l',gt-.25,GTOP-.03,.05,.045,.6)
         on('r',b-.035,s.R1+.70,corr);h0=corr(s.R1+.70);on('r',s.R1+.72,gt,lambda t:h0+(GTOP-GAP-h0)*sm(t,s.R1+.72,gt-.02))   # his hold slides up the rope
@@ -131,14 +132,14 @@ class Rope:
             on('l',b+2.10,b+GATHER,lambda t:GTOP)
             on('r',b+.001,b+2.02,(lambda b_:lambda t:GTOP-GAP-grun(t-b_))(b));off('r',b+2.15,GTOP-GAP-GPULL+.06,.055,.045);off('r',b+2.36,GTOP-GAP-.18,.085,.07);off('r',b+2.55,GTOP-GAP-.01,.035,.03,.6)
             on('r',b+2.63,b+GATHER,lambda t:GTOP-GAP)
-        b=s.G1;on('l',b+.01,b+.22,lambda t:GTOP);off('l',b+.40,GTOP-.10,.08,.07);K['l']+=[(s.R2-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R2,)+side(0),(s.S0+.6,)+side(0)]
+        b=s.G1;on('l',b+.01,b+.10,lambda t:GTOP);off('l',b+.30,GTOP-.10,.08,.07);K['l']+=[(s.R2-.32,'c',(.20,-.25,-.36),(-.2,-1,.3),.65),(s.R2,)+side(0),(s.S0+.6,)+side(0)]
         on('r',b+.01,s.S0+.10,(lambda b_:lambda t:GTOP-GAP+(s.low-GTOP+GAP)*sm(t,b_+.1,s.R2))(b))
         off('r',s.S0+.25,s.low-.03,.06,.06);K['r']+=[(s.S0+.75,'c',(-.28,-.16,-.45),(.1,-1,.1),.6)]
         s.torso(s.S1);f=s.f;[f.foot(q,s.feet(q)(s.S1),0.) for q in 'lr'];P=f.pos()
         for q,sg in(('l',1),('r',-1)):
-            t_=P['thigh_'+q]*.22+P['calf_'+q]*.78;d=unit(P['calf_'+q]-P['thigh_'+q]);c=t_+[-sg*.005,0,.112];a=unit(np.cross(d,[0,0,1.])*sg*-1+d*.25)
+            t_=P['thigh_'+q]*.22+P['calf_'+q]*.78;d=unit(P['calf_'+q]-P['thigh_'+q]);c=t_+[-sg*.005,0,.127];a=unit(np.cross(d,[0,0,1.])*sg*-1+d*.25)
             if np.dot(a,[-sg,0,0])<0: a=-a
-            K[q]+=[(s.S1-1.0,'c',(sg*.27,-.36,-.32),(-sg*1.,-.3,.1),.7),(s.S1-.42,'w',c+[0,.02,.05],a,.84),(s.S1-.08,'w',c,a,1.),(s.END,'w',c,a,1.)]
+            K[q]+=[(s.S1-1.0,'c',(sg*.27,-.36,-.32),(-sg*1.,-.3,.1),.7),(s.S1-.42,'w',c+[0,.02,.05],a,.84),(s.S1-.08,'w',c,a,s.FLAT),(s.END,'w',c,a,s.FLAT)]
         for q in 'lr':                                         # one key a time
             k=sorted(K[q],key=lambda k:k[0]);o=[k[0]]
             for x in k[1:]:
@@ -169,8 +170,8 @@ class Steer:
     def pose(s,a,look=0.):
         f=s.f;u=(a/25+1)/2;far=curve([(0,0.),(.5,.5),(1,1.)]);w=float(far(u));K=lambda *v:float(curve(list(zip((0,.25,.5,.75,1),v)))(u))
         eye=[np.array([.9,-9,1.75]),np.array([1.6,-5.5,4.2]),np.array([6.5,-4.5,1.5])];i=min(1,int(look));l=eye[i]+(eye[i+1]-eye[i])*(look-i);br=1-abs(look-1)
-        hip=(s.x+K(-.05,-.035,-.02,.01,.045),-s.g['out']+.02,s.h+.098)
-        f.body(hip,K(62,62,64,68,72),K(-14,-6,3,16,31),K(0,0,0,0,0),K(6,7,9,15,22)-1.6*br,K(3,2,0,-3,-6),K(-10,-8,0,16,32),l);o={}
+        hip=(s.x+K(-.05,-.035,-.02,.015,.07),-s.g['out']+.02,s.h+.098)
+        f.body(hip,K(62,62,64,68,72),K(-14,-6,3,16,32),K(0,0,0,0,0),K(6,7,9,15,22)-1.6*br,K(3,2,0,-3,-6),K(-10,-8,0,16,32),l);o={}
         for q,sg in(('l',1),('r',-1)):
             p=(s.x+(.50 if q=='l' else .44),-s.g['out']+(.19 if q=='l' else -.22));o['foot_'+q]=f.foot(q,(np.array(p),66+sg*12,0.,0.,0.,1.),0.)
         c,ax=s.stick(a);f.hand('l',c,ax,0.,r=s.g.get('thick',.022),pole=(.55,.25,-.7),mina=62);o['l']=(f.held.copy(),f.axis.copy(),0.);o['miss']=dict(f.miss)
@@ -224,7 +225,7 @@ class Net(Rope):
                 if r==0 and q=='r':                            # holds what the left has just let go of
                     e=s.H0+.10*P;h0=lambda t:HI+nrun(max(0,t-s.H0));on('r',s.H0-.40,e,h0);off('r',e+.12,h0(e)-.02,.06,.05);off('r',s.H0+.5*P,.35,.10,.09);off('r',s.H0+.84*P,LO+.03,.045,.035,.6)
                 if r==0 and q=='l': off('l',s.H0-.30,LO+.06,.07,.05,.7)
-                if r==3: on('l',b-.035,b+.20,h);off('l',b+.40,LO+.10,.08,.06);break
+                if r==3: on('l',b-.035,b+.08,h);off('l',b+.28,LO+.10,.08,.06);break
                 last=q=='r' and r==2;e=s.H1+.26 if last else b+1.10*P;on(q,b-.035,e,h)
                 if last: off(q,e+.18,h(e)-.02,.07,.07);break
                 off(q,e+.12,h(e)-.02,.06,.05);off(q,b+1.5*P,(h(e)+LO)/2,.10,.09);off(q,b+1.84*P,LO+.03,.045,.035,.6)
