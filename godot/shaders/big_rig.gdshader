@@ -210,7 +210,7 @@ void vertex() {
 		float far = flat_eye ? 0.0 : distance(eye, mid) * dot_ * 0.6;   // a thin end is no thinner than a dot either
 		vec2 way = NORMAL.yz;
 		VERTEX = mid + down * off.x + side * off.y + (down * way.x + side * way.y) * max(0.0, far - CUSTOM0.w);
-		TANGENT = along;
+		TANGENT = abs(NORMAL.x) > 0.5 ? down : along;            // (its two sawn ends look along it)
 		NORMAL = normalize(along * NORMAL.x + down * NORMAL.y + side * NORMAL.z);
 		BINORMAL = cross(NORMAL, TANGENT);
 		float s = (CUSTOM0.x - laced.x) / (laced.y - laced.x);
