@@ -13,6 +13,8 @@ static var _nx := 0
 static var _nz := 0
 static var _ok := PackedByteArray()    # 1 = can be sailed
 static var _paths := {}
+static var _rows := PackedInt32Array() # D3: rows of sailable squares side by side: the number of the first of each, in order
+static var _sea := PackedInt32Array()  # ... and which water each belongs to: a boat gets from one to the other when it is the same
 static var _blocked := {}              # plan H1: squares under a pier (their number in _ok): boats steer round                # "a|b" -> PackedVector2Array
 
 
@@ -29,6 +31,7 @@ static func setup(height: Callable, rect: Rect2) -> void:
 	_rect = rect.grow(float(cfg.margin))
 	_ok = PackedByteArray()
 	_paths = {}
+	_rows = PackedInt32Array()
 
 
 ## A3 (v1.342): a new game: the water is looked at again when the first boat asks (a quay of the old town counted as land).
@@ -39,6 +42,8 @@ static func reset() -> void:
 	_nz = 0
 	_ok = PackedByteArray()
 	_paths = {}
+	_rows = PackedInt32Array()
+	_sea = PackedInt32Array()
 	_blocked = {}
 
 
@@ -47,6 +52,7 @@ static func reset() -> void:
 static func set_blocks(polys: Array) -> void:
 	_blocked = {}
 	_paths = {}
+	_rows = PackedInt32Array()
 	if polys.is_empty() or not is_set():
 		return
 	if _ok.is_empty():
@@ -66,6 +72,18 @@ static func set_blocks(polys: Array) -> void:
 					_blocked[j * _nx + i] = true
 
 
+## D3: what set_blocks() left, to put back after trying other walls (the courses found so far come back with it).
+static func kept() -> Array:
+	return [_blocked, _paths, _rows, _sea]
+
+
+static func put_back(k: Array) -> void:
+	_blocked = k[0]
+	_paths = k[1]
+	_rows = k[2]
+	_sea = k[3]
+
+
 ## Plan H1: is there any way by sea from a to b (round land and piers)?
 static func reaches(a: Vector2, b: Vector2) -> bool:
 	if not is_set():
@@ -76,7 +94,54 @@ static func reaches(a: Vector2, b: Vector2) -> bool:
 	var sb := _snap(b)
 	if sa.x < 0 or sb.x < 0:
 		return false
-	return sa == sb or not _astar(sa, sb).is_empty()
+	return sa == sb or _water(sa) == _water(sb)
+
+
+## D3: which water a sailable square belongs to. Worked out for the whole sea once for each set of walls (some thousandths of a
+## second), instead of looking for a course each time (a tenth or more; building a quay asked for some twenty and froze the game).
+static func _water(c: Vector2i) -> int:
+	if _rows.is_empty():
+		var free := _ok.duplicate()
+		for shut in _blocked:
+			free[shut] = 0
+		var ends := PackedInt32Array()
+		var same := PackedInt32Array()                          # row -> another row of the same water, or itself
+		var k := 0                                               # the row above that may still touch
+		for j in _nz:
+			var at := j * _nx
+			var end := at + _nx
+			while true:
+				at = free.find(1, at)
+				if at < 0 or at >= end:
+					break
+				var to := free.find(0, at)
+				if to < 0 or to > end:
+					to = end
+				var me := same.size()
+				_rows.append(at)
+				ends.append(to)
+				same.append(me)
+				while k < me and _rows[k] + _nx < to:                 # (boats go from square to square by their sides)
+					if ends[k] + _nx > at:
+						var a := _first(same, k)
+						var b := _first(same, me)
+						same[maxi(a, b)] = mini(a, b)
+					if ends[k] + _nx > to:                               # it goes on over the next one too
+						break
+					k += 1
+				at = to
+				if at >= end:
+					break
+		_sea.resize(same.size())
+		for i in same.size():
+			_sea[i] = _first(same, i)
+	return _sea[_rows.bsearch(c.y * _nx + c.x, false) - 1]
+
+
+static func _first(same: PackedInt32Array, i: int) -> int:
+	while same[i] != i:
+		i = same[i]
+	return i
 
 
 static func is_set() -> bool:

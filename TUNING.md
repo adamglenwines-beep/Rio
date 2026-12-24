@@ -96,7 +96,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Trade colours | house colours by trade | v1.123 |
 | Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
 | Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
-| Pots by rule | pots round the piazza and its steps, clay colour | v1.124 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Cargo on deck | goods drawn on boats | v1.98 |
@@ -169,25 +168,12 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | Tries at placing a rock at the water's edge; only below ground this high | same | `boulders.tries`, `above_height` | 2,000, 4 m / 1,300, 6 m |
 | Own light on cliff rock away from Capraia (share of its colour) | `ground.json` | `rock.fill_other_islands` | 0.45 |
 
-## V2 · Pots by rule (v1.124)
+## V2 · The colour of pots (v1.124; the pots on piazzas went in v1.355)
 
-All in `godot/data/dressing.json`.
-
-| What it does | Key | Now |
-|---|---|---|
-| Distance between spots tried round the rim | `piazza.spacing` | 1.9 m |
-| How far in from the rim the pots stand | `piazza.inset` | 0.8 m |
-| Kept clear either side of a lane's middle | `piazza.lane_clear` | 2.6 m |
-| Kept clear of house walls | `piazza.wall_clear` | 1.5 m |
-| Kept clear of stalls and buildings | `piazza.thing_clear` | 2.4 m |
-| Most the ground may differ from the middle (unlevelled piazza) | `piazza.slope_most` | 0.45 m |
-| Share of free spots that get a pot, by town level 1 to 6 | `piazza.share` | 0.3, 0.5, 0.65, 0.8, 0.9, 1.0 |
-| Tall pieces beside a lane's mouth: piece, kind, from level | `piazza.gate` | bay tree 2, lemon tree 3, agave urn 2, flowering urns 5 |
-| Other pieces: piece, kind, from level | `piazza.pieces` | 18 entries |
-| Steps: from which level, every how many treads, how far in | `steps.from_level`, `every`, `inset` | 1, 2, 0.28 m |
-| Bowls round the well: from level, how many, how far out | `well.from_level`, `count`, `r` | 4, 4, 3.15 m |
-| Pots take the clay's colour; how much darker the weathered parts | `clay.on`, `clay.aged` | true, 0.22 |
-| Chances of plants on houses by wealth (v1.45) | `plants.json` `wealth` | unchanged |
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Pots take the clay's colour; how much darker the weathered parts | `dressing.json` | `clay.on`, `clay.aged` | true, 0.22 |
+| Chances of plants on houses by wealth (v1.45) | `plants.json` | `wealth` | unchanged |
 
 ## V1 · Trade colours finished (v1.123)
 
@@ -519,7 +505,8 @@ the leudo (450 m a day) takes two days, as before.
 ## K1 · The fresh-start game (v1.95)
 
 These were retuned so a new town can pay its way from nothing. The fresh-start game
-(`tools/run/fresh_start.sh`, about a minute and a half) shows what a change does: it prints the coin curve.
+(`tools/run/fresh_start.sh`, three to ten minutes) shows what a change does: it prints the coin curve. Since C1 (23 Dec 2026) it plays
+the way Adam plays: every plot is drawn with the Plots tool by real clicks. `tools/run/fresh_start.sh --old` plays the old way.
 
 | What it does | File | Key | Now (was) |
 |---|---|---|---|
@@ -529,7 +516,12 @@ These were retuned so a new town can pay its way from nothing. The fresh-start g
 | What the trading ship pays for one unit | `trade_post.json` | `goods.<good>.sell` | fish 0.5 · shellfish 0.75 · lemons 0.5 · wine 0.75 · clothing 1.5 · stone 1 · wood 0.5 (were 2, 3, 3, 5, 6, 2, 1) |
 | What a town pays the ship for stone | `trade_post.json` | `goods.stone.buy` | 4 (5) |
 | The town is worked out again every rent day | `play.json` | `day_turn` | true |
-| What the scripted player does, in order | `fresh_start.json` | `plan` | 55 steps |
+| What the scripted player does, in order | `fresh_start.json` | `plan` | 92 steps |
+| How long the shapes are that the scripted player draws along a lane | `fresh_start.json` | `drawn.along_each`, `along_some`, `along_most`, `along_least` | 7 m for each house wanted, 14 to 34 m; none under 9 m |
+| How deep those shapes are | `fresh_start.json` | `drawn.deep` | 13 m (10 or 8 inside a sharp bend) |
+| How many free places he draws for | `fresh_start.json` | plan steps `free`; `drawn.more` | 6 to 8 a step; 5 more when a town has under 2 |
+| How long the scripted player plays on for something not reached yet, and what he then sells no more of | `fresh_start.json` | `coin.days_more`, `coin.ship_less` | 10 days at most; stone and roof tiles |
+| When the scripted game says the Plots tool is broken | `fresh_start.json` | `drawn.empty_most`, `shared_most` | 3 shapes in a row without a house; two houses sharing over 0.5 m2 |
 | When the scripted player gives a house a trade on its own | `fresh_start.json` | `reflex` | 3 families short of a need |
 | What counts as coin piling up in that game | `fresh_start.json` | `coin` | over 300 coin on more than 6 days, or the dearest building saved for in under 8 days late on |
 

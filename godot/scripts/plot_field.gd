@@ -148,9 +148,7 @@ var _brush_skip := {}
 var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
 var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
-var pots_node := Node3D.new()                # V2: pots by rule on the piazzas (Dressing)
-var _pots_key := 0
-var pad_flights := {}                        # V2: well index -> the flight of steps its levelled piazza has {out, count, y}
+var pad_flights := {}                        # V2: well index -> the first flight of steps its levelled piazza has {out, count, y, r, top}
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
@@ -466,7 +464,6 @@ func _refresh_rest(t0: int, t1: int) -> void:
 				services_changed()
 			else:                                                 # F2: what services_changed also does each time, which follows the day
 				kiln_smoke_update()
-				draw_pots()
 				_draw_reach()
 				_status(), "buildings"],
 		[_ground_steps, "town life"],
@@ -610,7 +607,13 @@ func _hh_lanes() -> Array:
 			for q in quays().standing():
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
+		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 	return lanes
+
+
+## What opens a lane's edge: the stone ways of ramps and quays, and (G5) the slopes of breakwalls.
+func _lanes_open() -> int:
+	return hash([ramp_joins(), breakwalls().all().map(func(e): return e[0].get("land", []))])
 
 
 ## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
@@ -622,6 +625,8 @@ static func ramp_joins_on() -> bool:
 ## a piazza, lane, house or building changes.
 var _joins := {}
 var _joins_for := 0
+var _joins_quick := 0                       # D3: the same in short, looked at first
+var _joins_kept := {}                       # ... and the last few answers: key -> [joins, runs]
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
 var _lanes_joins := 0                       # W2: the joins the lanes were last drawn with
 func ramp_joins() -> Dictionary:
@@ -635,13 +640,29 @@ func ramp_joins() -> Dictionary:
 	if not any:
 		_joins = {}
 		_joins_for = 0
+		_joins_quick = 0
+		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), _standing_no, hash(lane_ys)])
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys)])
+	var quick := hash([sig, _standing_no])
+	if quick == _joins_quick:
+		return _joins
+	_joins_quick = quick
+	for s in services:
+		if str(s.kind) in ["slipway", "quay"]:
+			sig.append(houses_near(s.at, float(s.get("far", 0.0)) + float(RampJoin.cfg().within) + 30.0))
 	var key := hash(sig)
-	if key != _joins_for:
+	if _joins_kept.has(key):                                  # D3: every look at the plan puts plots nobody asked for beside the houses and takes them away again: both answers are kept
+		_joins_for = key
+		_joins = _joins_kept[key][0]
+		_runs = _joins_kept[key][1]
+	elif key != _joins_for:
 		_joins_for = key
 		_joins = {}
 		_runs = {}
+		if _joins_kept.size() > 3:
+			_joins_kept = {}
+		_joins_kept[key] = [_joins, _runs]
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
 				_joins[s.at] = ramp_join_at(s.at, s.dir)
@@ -652,15 +673,24 @@ func ramp_joins() -> Dictionary:
 	return _joins
 
 
-## W2: what a ramp at this spot would join (Q2: `lanes_only` and `half` for a quay's way to a lane).
-func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) -> Dictionary:
-	if not lanes_only and not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
+## D3: a number that stands for the houses that stand (F1) within `far` metres of a spot, whatever their order.
+func houses_near(at: Vector2, far: float) -> int:
+	var n := 0
+	for h in _standing:
+		if (h.poly[0] as Vector2).distance_squared_to(at) < far * far:
+			n = n ^ hash(h.poly)
+	return n
+
+
+## W2: what a ramp at this spot would join (a quay's own way to a lane: QuayTool.lane_way).
+func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
+	if not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
 		return {}
 	var C := RampJoin.cfg()
 	var within := float(C.within)
 	var targets := []
 	for s in services:
-		if lanes_only or not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
+		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
 			continue
 		var m := float(Levelling.cfg.margin)
 		for k in 48:
@@ -686,16 +716,31 @@ func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) 
 			var stepped := i > 0 and absf(lane_ys[li][i] - lane_ys[li][i - 1]) > 0.12
 			if not stepped:
 				targets.append({"kind": "lane", "at": pts[i] + n * plots.half_w, "in": -n, "y": float(lane_ys[li][i]), "of": pts[i]})
-	var stand := []
-	for h in _standing:
-		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
-			stand.append(PackedVector2Array(h.poly))
-	for s in services:
-		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
-			stand.append(PackedVector2Array(service_shape(s)))
+	var stand := ramp_stand(at, within)
 	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
 		func(p: Vector2) -> float: return height_raw(p.x, p.y),
-		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)), half)
+		func(p: Vector2) -> bool: return stand.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(p, b[2])))
+
+
+## The houses and buildings a stone way within so many metres of a spot has to keep clear of: [[middle, half its size, outline], ...]
+func ramp_stand(at: Vector2, within: float) -> Array:
+	var shapes := []
+	for h in _standing:
+		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
+			shapes.append(PackedVector2Array(h.poly))
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
+			shapes.append(PackedVector2Array(service_shape(s)))
+	var out := []
+	for w: PackedVector2Array in shapes:
+		var mid := Vector2.ZERO
+		for q in w:
+			mid += q / w.size()
+		var far := 0.0
+		for q in w:
+			far = maxf(far, q.distance_to(mid))
+		out.append([mid, far, w])
+	return out
 
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
@@ -737,7 +782,8 @@ func stand_y(p: Vector2) -> float:
 	return maxf(height(p.x, p.y), float(q.y_deck) if not q.is_empty() else -INF)
 
 
-## W1: the flights of steps a levelled piazza has (as _draw_pad builds them): [[the foot, its height, the top], ...].
+## W1: the flights of steps a levelled piazza has (_draw_pad draws them, walk_y walks on them): [[the foot, its height, the top, the way
+## down, how many steps], ...].
 var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and Levelling.on and hill):
@@ -750,12 +796,18 @@ func pad_stairs(s: Dictionary) -> Array:
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
+	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var q := ep + eo * (margin + 1.0)
 		if Levelling.wants_steps(y - quays().land_y(q)):
-			tops.append([ep + eo * margin, eo])
+			var top := ep + eo * margin
+			for i in edge.size():                                  # G1: right at the paving's edge: the first step stood up to a metre out from it, with a gap to drop into
+				var x = Geometry2D.segment_intersects_segment(ep - eo * 1.5, top + eo * 0.5, edge[i], edge[(i + 1) % edge.size()])
+				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
+					top = x
+			tops.append([top, eo])
 	if tops.is_empty():
 		var worst := -1
 		var least := 0.0
@@ -776,12 +828,14 @@ func pad_stairs(s: Dictionary) -> Array:
 	var out := []
 	for t in tops:
 		var q: Vector2 = t[0]
+		var n := 0
 		for i in range(1, 80):
+			n = i
 			q = (t[0] as Vector2) + (t[1] as Vector2) * (i * float(C.step_tread))
 			if y + 0.05 - i * float(C.step_rise) <= quays().land_y(q) + 0.02:
 				break
 		q += (t[1] as Vector2) * 0.4
-		out.append([q, quays().land_y(q), t[0]])
+		out.append([q, quays().land_y(q), t[0], t[1], n])
 	if _stairs_kept.size() > 60:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
@@ -2159,6 +2213,7 @@ func _sail_outposts() -> void:
 		var key := str(s.at)
 		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
+		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var w := Outposts.at(course[0], ab[1], phase, course)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
@@ -2488,7 +2543,7 @@ func _sail_voyages() -> void:
 	var live := {}
 	for v in Voyages.list:
 		var id := int(v.id)
-		var w := Voyages.at(v, phase)
+		var w := Voyages.at(v, phase, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array())   # E3
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		live[id] = true
@@ -2769,6 +2824,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
+		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
 
 
@@ -2929,6 +2986,7 @@ func shore_snap(at: Vector2) -> Dictionary:
 
 ## How long a dock is, shore to the end of its head (B1).
 static func dock_length() -> float:
+	PropKit.ready()                                           # D3: a loaded save with a pier on a quay asks before anything is drawn
 	var D: Dictionary = harbour_cfg().dock
 	var z := 0.0
 	for c in D.chain:
@@ -3011,7 +3069,11 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
 						joined[e] = true
 		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
-		var key := hash([line, joined, others, StoneWall.style])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		var way := {}                                             # G5: its slope down to the land
+		for e in breakwalls().all():
+			if e[0] == s:
+				way = e[1]
+		var key := hash([line, joined, others, StoneWall.style, way.get("line"), way.get("ys"), way.get("side")])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
 		if not walls_laid.has(key):
 			for k in walls_laid.keys():                        # one that has gone or changed
 				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
@@ -3020,11 +3082,10 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 			var laid := Node3D.new()
 			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
-			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
-				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+			var side := float(way.side) if not way.is_empty() else wall_side(line)
 			BreakwallStone.ready()
 			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
-				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}))
+				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}), way, func(p: Vector2) -> bool: return not quays().at(p, 0.5).is_empty() or plots.lane_at(p) != 0)
 		root.add_child((walls_laid[key][0] as Node3D).duplicate())
 		return
 	var mat := StandardMaterial3D.new()
@@ -3219,7 +3280,8 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var met := false
 	var on_quay := quays().at((s.at as Vector2) - d * 0.9, 0.3)
 	if not on_quay.is_empty():                                # Q1: the quay is its landing: just up to the paving
-		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2)
+		var run := quays().run_at(s.at)                          # (D3: where the edge bulges, as far in as its sides need)
+		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2) + (float(Quay.beside(run[0], run[1], float(C.half) * 2.0)[3]) if not run.is_empty() else 0.0)
 		met = true
 	while not met and back < float(SL.landing_max):
 		var low := INF
@@ -3282,6 +3344,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var isle := isle_name(s.at)
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle)))
 	var ground := func(p: Vector2) -> float: return height_raw(p.x, p.y)
+	var poly: PackedVector2Array = s.get("poly", PackedVector2Array())   # D3: a quay's way: steps may stand on its paving, and what lies level on that is not laid again
+	var paved := func(p: Vector2) -> bool: return not poly.is_empty() and Geometry2D.is_point_in_polygon(p, poly)
 	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "ramp"]))
 	sw.datum = _rows_from(s.at)
 	sw.few = int(LaneStone.cfg.few)
@@ -3323,6 +3387,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			a = e[0]
 			na = e[1] * hw
 			ya = y2
+		if maxf(ya, yb) < deck + 0.012 and paved.call(a - na) and paved.call(a + na) and paved.call(b - nb) and paved.call(b + nb):
+			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
@@ -3339,9 +3405,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
+		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
 		for i in n:
 			var p := line[i] + nrm[i] * hw * sd
+			on.append(1 if paved.call(p) else 0)
 			var g := minf(height_raw(p.x, p.y), minf(height_raw(p.x + nrm[i].x * sd * 0.4, p.y + nrm[i].y * sd * 0.4), ys[i]))
+			if on[i] == 1:
+				g = deck
 			E.pts.append(p)
 			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
@@ -3351,11 +3421,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
+		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+			i += 1
 		while i < n - 1:
 			var j := i
-			while j < n - 1 and E.kind[j] == E.kind[i]:
+			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
-			lane_stone._run(sw, foot, E, i, j, E.kind[i], tint)
+			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
 	# the ramp's own body: upright stone sides and foot under the slab, a plain sheet below the stones
 	var d: Vector2 = s.dir
@@ -3655,6 +3727,22 @@ func quays() -> QuayTool:
 	return _quays
 
 
+## G5: the ways on to the breakwalls that stand (scripts/breakwall_way.gd).
+var _breakwalls: BreakwallWay = null
+func breakwalls() -> BreakwallWay:
+	if _breakwalls == null:
+		_breakwalls = BreakwallWay.new(self)
+	return _breakwalls
+
+
+## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
+func wall_side(pts: PackedVector2Array) -> float:
+	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
+		if not quays().at(q).is_empty():                         # G5: boats lie at a quay, so that is the harbour (its paving is no shore)
+			return 0.0
+		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+
+
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
 func quays_changed() -> void:
 	sync_pads()
@@ -3666,6 +3754,14 @@ func moorings() -> Mooring:
 	if _moorings == null:
 		_moorings = Mooring.new(self)
 	return _moorings
+
+
+## E3: how the boats keep out of each other's way (scripts/boat_ways.gd).
+var _ways: BoatWays
+func boat_ways() -> BoatWays:
+	if _ways == null:
+		_ways = BoatWays.new(self)
+	return _ways
 
 
 ## F4: does this house fish by night, with a lampara?
@@ -4070,7 +4166,7 @@ func in_sea_block(p: Vector2) -> bool:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s%s;" % [str(s.at), str(s.get("pts", "")), str(s.get("n", ""))]
+			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
 		_blocks = _pier_block_polys()
@@ -4192,11 +4288,11 @@ func dockhouse_spot(click: Vector2) -> Dictionary:
 		if not StoneRun.on("quay") or Quay.away(s.poly, click) > float(Z.snap) + 4.0 or bd < 4.0:
 			continue
 		var tries := []
-		for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-			var n := maxi(1, int(float(L.len) / float(Quay.cfg.berths.house_every)))
+		for h in quays().hosts(s):
+			var n := maxi(1, int(float(h.line.len) / float(Quay.cfg.berths.house_every)))
 			for k in n:
-				var at: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * (k + 0.5) / n
-				tries.append([at.distance_to(click), at, L.out])
+				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(1)[0]))   # (D3: along a curve, where its front touches)
+				tries.append([(by[0] as Vector2).distance_to(click), by[0], by[2]])
 		tries.sort_custom(func(a, b): return a[0] < b[0])
 		for k in mini(3, tries.size()):                        # the nearest place, or the next if there is no room
 			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": 1})
@@ -4249,9 +4345,10 @@ func berth_depths(tid: int) -> Array:
 	var more := []                                            # Q3: along a quay's edge
 	for s in quays().standing():
 		if int(s.get("town", 0)) == tid and StoneRun.on("quay"):
-			for L in Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least)):
-				for k in int(floor(float(L.len) / float(B.every) + 0.001)):
-					more.append((L.at as Vector2) + (L.dir as Vector2) * (k + 0.5) * float(B.every) + (L.out as Vector2) * float(B.off))
+			for h in quays().hosts(s):
+				for k in int(floor(float(h.line.len) / float(B.every) + 0.001)):
+					var by := Quay.spot(h.line, (k + 0.5) * float(B.every))
+					more.append((by[0] as Vector2) + (by[2] as Vector2) * float(B.off))
 	for s in services:                                        # H3: a dockhouse takes the berths under it
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			var sz := dockhouse_size(int(s.get("level", 1)))
@@ -4433,9 +4530,9 @@ func _sail_route_boats() -> void:
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
+		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
 		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			phase = maxf(0.0, day_phase() - float(L.late) * (nth % int(L.late_boats)))
+			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
@@ -4452,6 +4549,7 @@ func _sail_route_boats() -> void:
 			b = course[course.size() - 1]
 		else:
 			course = sea_path(a, b)                                 # K2: the boat's course round the land
+		course = boat_ways().way("route:%d" % int(r.id), leg, course)   # E3: to the right of its middle
 		var steered := course.size() > 2 or SeaLanes.is_set()
 		if steered:
 			off = 1.0
@@ -4519,6 +4617,32 @@ func _sail_route_boats() -> void:
 			if is_instance_valid(_route_boats[id]):
 				_route_boats[id].queue_free()
 			_route_boats.erase(id)
+
+
+## M1: how much later than the first the nth route boat of the day sails, as a part of the day.
+static func _route_late(nth: int) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.late) * (nth % int(L.late_boats))
+
+
+## E3: every route boat with its course and its berths, for boat_ways.gd: {"r", "course", "a", "b": its berths (or {}), "late"}.
+func route_ends() -> Array:
+	Routes.ready()
+	var out := []
+	var nth := 0
+	for r in Routes.list:
+		var da = _dock_of(int(r.from))
+		var db = _dock_of(int(r.to))
+		if da == null or db == null or Routes.is_land(r):
+			continue
+		var pa := moorings().spot("route:%d" % int(r.id))
+		var pb := moorings().spot("visit:%d" % int(r.id))
+		var both := not pa.is_empty() and not pb.is_empty()
+		var off := 5.0 + 3.0 * (int(r.id) % 3)
+		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else sea_path(sea_end_of(da, off), sea_end_of(db, off)),
+			"a": pa if both else {}, "b": pb if both else {}, "late": _route_late(nth)})
+		nth += 1
+	return out
 
 
 ## The dock of a town (its first), or null.
@@ -4742,7 +4866,11 @@ func sync_pads() -> void:
 	Towns.set_radii(services)                                # L2: each well's piazza size
 	_shape_piazzas()
 	Levelling.ready()
+	_walk_frame = -1
 	Levelling.pads = []
+	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
+		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
+			s["y"] = float(s.pad_y) if Levelling.on else height_raw(s.at.x, s.at.y)
 	if not Levelling.on or not hill:
 		return
 	for s in services:
@@ -4750,7 +4878,7 @@ func sync_pads() -> void:
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
 		if str(s.kind) == "quay" and s.has("poly"):
-			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12})
+			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
 	Levelling.pads_new()
 
 
@@ -5014,6 +5142,8 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	var hs := level_heights(s.at)
 	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 	if is_equal_approx(y, float(s.pad_y)):
+		if not up and y > float(Levelling.spread(hs).lo) + 0.01:
+			return "The piazza is already as low as it goes: lower, and the waves would wash over it."   # G3
 		return "The piazza is already at the %s ground under it." % ("highest" if up else "lowest")
 	var more := maxi(0, Levelling.cost(hs, y) - Levelling.cost(hs, float(s.pad_y)))
 	var b := Towns.book(int(s.get("town", 0)))
@@ -5023,6 +5153,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		Origins.spend(b, more)
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
+	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	s["pad_y"] = y
 	_save_services()
 	refresh(true)
@@ -6250,30 +6381,21 @@ func _sail_trade_ships() -> void:
 		var w := TradePost.ship_at(phase)
 		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
 			continue
-		var dock = null
-		for o in services:
-			if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(s.at) < (dock.at as Vector2).distance_to(s.at)):
-				dock = o
-		if dock == null:
-			dock = _dock_of(tid)                                    # H2: a town with only a pier
-		if dock == null:
+		var W := trade_ship_way(tid)
+		if W.is_empty():
 			continue
-		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
-		if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
-			out = (_dockhouse_of(tid).dir as Vector2).normalized()
-		var far: Vector2 = berth + out * float(S.from_distance)
-		var at := berth
+		var out: Vector2 = W.out
+		var way: PackedVector2Array = W.way                      # K2: in and out round the land; E3: each on its own side
+		var at := way[way.size() - 1]
 		var head := -out
-		var ship_course := sea_path(berth, far)                    # K2: in and out round the land
 		if str(w.state) == "in":
-			var ci := SeaLanes.along(ship_course, 1.0 - smoothstep(0.0, 1.0, float(w.t)))
+			var ci := SeaLanes.along(boat_ways().way("ship:%d" % tid, "out", way), smoothstep(0.0, 1.0, float(w.t)))
 			at = ci.at
-			head = -(ci.heading as Vector2)
+			head = ci.heading
 		elif str(w.state) == "out":
-			var co := SeaLanes.along(ship_course, smoothstep(0.0, 1.0, float(w.t)))
+			var co := SeaLanes.along(boat_ways().way("ship:%d" % tid, "back", way), 1.0 - smoothstep(0.0, 1.0, float(w.t)))
 			at = co.at
-			head = co.heading
+			head = -(co.heading as Vector2)
 		elif str(w.state) == "docked":
 			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
 		live[tid] = true
@@ -6302,6 +6424,32 @@ func _sail_trade_ships() -> void:
 			_trade_ships.erase(tid)
 
 
+## The trading ship's way in to a town, from out at sea to where it lies: {"way", "out": the way out to sea from there}, or {}.
+func trade_ship_way(tid: int) -> Dictionary:
+	var S: Dictionary = TradePost.cfg.ship.sail
+	var post = null
+	for s in services:
+		if str(s.kind) == "trade_post" and not s.has("site") and int(s.get("town", 0)) == tid:
+			post = s
+	if post == null:
+		return {}
+	var dock = null
+	for o in services:
+		if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(post.at) < (dock.at as Vector2).distance_to(post.at)):
+			dock = o
+	if dock == null:
+		dock = _dock_of(tid)                                    # H2: a town with only a pier
+	if dock == null:
+		return {}
+	var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
+	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+		out = (_dockhouse_of(tid).dir as Vector2).normalized()
+	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
+	way.reverse()
+	return {"way": way, "out": out}
+
+
 ## How far through the day it is, 0 (dawn) to 1 (dusk): the day is one rent day (C1).
 func day_phase() -> float:
 	Coin.ready()
@@ -6313,8 +6461,8 @@ func day_hour() -> float:
 	return Coin.hour(day_phase())
 
 
-## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
-func _sail_boats() -> void:
+## The hours of a fishing boat's day (trades.json boats.sail, moved to the hours the catch aboard is counted by).
+func fish_hours() -> Dictionary:
 	var S: Dictionary = Trades.cfg.boats.sail
 	if Play.on and LiveFish.on():                             # L2: out at dawn, home between noon and half past two
 		S = S.duplicate()
@@ -6326,6 +6474,28 @@ func _sail_boats() -> void:
 		S.out_to = ph.call(float(FH.from))
 		S.back_from = ph.call(float(FH.to))
 		S.back_to = ph.call(float(FH.home))
+	return S
+
+
+## M1: the same for one boat: neighbours do not leave or come home in the same minute.
+## `ways` = false: before boat_ways.gd has had its say.
+func boat_hours(boat: Node3D, S0: Dictionary, ways := true) -> Dictionary:
+	var e := boat_turn(boat)
+	var key := BoatWays.key_of(boat)
+	var S := S0.duplicate()
+	S.out_from = minf(float(S0.out_from) + (boat_ways().late(key, "out", e) if ways else e), lerpf(float(S0.out_from), float(S0.out_to), 0.5))   # E3: or it waits until the way is clear
+	S.back_to = maxf(float(S0.back_to) - (boat_ways().late(key, "back", e) if ways else e), lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+	return S
+
+
+func boat_turn(boat: Node3D) -> float:
+	var L: Dictionary = HarbourMaster.cfg.sailing
+	return float(L.gozzo_late) * (int(boat.get_meta("turn", 0)) % int(L.gozzo_turns))
+
+
+## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
+func _sail_boats() -> void:
+	var S := fish_hours()
 	if not bool(S.on) or flag("--nosail"):
 		return
 	var phase := day_phase()
@@ -6334,13 +6504,7 @@ func _sail_boats() -> void:
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
-		S = S0
-		if boat.has_meta("turn"):                               # M1: neighbours do not leave or come home in the same minute
-			var L: Dictionary = HarbourMaster.cfg.sailing
-			var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
-			S = S0.duplicate()
-			S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
-			S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
+		S = boat_hours(boat, S0)
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
@@ -6361,7 +6525,11 @@ func _sail_boats() -> void:
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()), float(boat.get_meta("first", 0.0)))
+		var course: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+		if course.size() < 2:
+			course = PackedVector2Array([boat.get_meta("home"), boat.get_meta("spot")])
+		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, course, float(boat.get_meta("first", 0.0)))
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
@@ -7502,11 +7670,16 @@ func _service_km() -> Dictionary:
 	return {"Stone": mats["service_stone"]}
 
 
-## Take away the service nearest a spot, if one is within reach of the click. True if one went.
-func remove_service(at: Vector2) -> bool:
+## Take away the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one
+## (D3: a quay's panel took away the pier that starts from it, if that began near its middle).
+func remove_service(at: Vector2, that := {}) -> bool:
 	var best := -1
 	var bd := 3.0
 	for i in services.size():
+		if not that.is_empty():
+			if is_same(services[i], that):
+				best = i
+			continue
 		var d: float = (services[i].at as Vector2).distance_to(at)
 		if str(services[i].kind) == "dockhouse" and services[i].has("dir") and Plots._inside(dockhouse_rect(services[i]), at):   # H3: anywhere on it
 			d = 0.0
@@ -8103,11 +8276,26 @@ func wall_start(at: Vector2):
 			for e in [s.pts[0], s.pts[-1]]:
 				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
 					return e
-	var shore := height(at.x, at.y) > -0.6
-	for k in 8:
+	for q in quays().standing():                              # G5: on the edge of a quay, towards the water
+		if (q.at as Vector2).distance_to(at) > float(q.far) + 4.0:
+			continue
+		var from := float(Breakwall.cfg.join_m) if Quay.away(q.poly, at) > 0.0 else INF   # (a click anywhere on its paving means the edge in front)
+		var spot = null
+		for L in Quay.runs(q.poly, q.pts, 0.0, q.get("turns")):
+			var e := Quay.nearest(L, at)
+			if e[0] <= from:
+				from = e[0]
+				spot = Quay.spot(L, e[1])[0]
+		if spot != null:
+			return spot
+	return at if wall_ashore(at, height) else null
+
+
+## Is a wall's start there on the shore? ground(x, z) = the land as it is, or (height_raw) as it would be with nothing built on it.
+static func wall_ashore(at: Vector2, ground: Callable) -> bool:
+	return float(ground.call(at.x, at.y)) > -0.6 or range(8).any(func(k):
 		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
-		shore = shore or height(q.x, q.y) > 0.0
-	return at if shore else null
+		return float(ground.call(q.x, q.y)) > 0.0)
 
 
 ## L4: why a wall along these corners may not be built ("" = it may), with stone, crossings and harbours checked.
@@ -8115,12 +8303,23 @@ func wall_check(pts: Array) -> String:
 	Breakwall.ready()
 	var others := []
 	for o in services:
-		if o.has("site") or str(o.kind) == "breakwall" or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+		if o.has("site") or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		if str(o.kind) in ["dock", "pier"]:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
 		else:
 			others.append(service_shape(o, 0.5))
+	var gone := 0.0
+	for i in pts.size() - 1:                                  # G5: not over a quay either; it may start from its edge
+		var far := (pts[i] as Vector2).distance_to(pts[i + 1])
+		var side := (pts[i] as Vector2).direction_to(pts[i + 1]).orthogonal() * float(Breakwall.cfg.width) * 0.5
+		var m := 0.0
+		while m < far:
+			var q := (pts[i] as Vector2).move_toward(pts[i + 1], m)
+			if gone + m > 1.2 and not quays().at(q).is_empty() or gone + m > 4.0 and not (quays().at(q + side).is_empty() and quays().at(q - side).is_empty()):   # (nor close along its edge)
+				return str(Breakwall.cfg.words.crosses)
+			m += 0.5
+		gone += far
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
@@ -8166,9 +8365,10 @@ func sea_shut_by(shapes: Array) -> bool:
 			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
-	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
-	_pier_sig = "-"
 	_sync_pier_blocks()
+	var before := SeaLanes.kept()                                # D3: put back below; finding every course again took half a second
+	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
+	SeaLanes.set_blocks(_pier_block_polys())
 	var open := []
 	for w in ways:
 		open.append(SeaLanes.reaches(w[0], w[1]))
@@ -8180,8 +8380,7 @@ func sea_shut_by(shapes: Array) -> bool:
 		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 			shut = true
 	SeaRocks.ignore = false
-	_pier_sig = "-"
-	_sync_pier_blocks()
+	SeaLanes.put_back(before)
 	return shut
 
 
@@ -8252,6 +8451,9 @@ func wall_finish() -> bool:
 	wall_pts = []
 	wall_tint = []
 	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
+	for e in breakwalls().all():                              # G5: who can get on to it
+		if e[0] == placed:
+			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
 	if Households.on:
@@ -8337,6 +8539,20 @@ func _wall_preview(mb: MeshBuilder) -> void:
 				var b: Vector2 = sh[(e + 1) % 4]
 				var nn := (b - a).orthogonal().normalized() * 0.15
 				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if pts.size() > 1:                                        # G5: the slope to its land end, or why there is none
+		var way := breakwalls().look(PackedVector2Array(pts))
+		var line: PackedVector2Array = way.get("line", PackedVector2Array())
+		if not line.is_empty() and float(way.from) > 0.3:
+			for sh in Breakwall.shapes([line[0], line[1]], -0.6):
+				for e in [0, 2, 3]:
+					var a: Vector2 = sh[e]
+					var b: Vector2 = sh[(e + 1) % 4]
+					var nn := (b - a).orthogonal().normalized() * 0.12
+					var ya := BreakwallWay.height_at(way, BreakwallWay.along(line, a)[0]) + 0.15
+					var yb := BreakwallWay.height_at(way, BreakwallWay.along(line, b)[0]) + 0.15
+					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
+		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
+			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
 	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
@@ -8638,8 +8854,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 	var rim_pt := PackedVector2Array()                         # PL1: the rim's corners, the ground outside each, and what stands on each stretch
 	var rim_g := PackedFloat32Array()
 	var rim_kind := PackedInt32Array()                         # 0 = apron, 1 = a wall down to the land, 2 = a wall up to the cut hill
-	var worst := -1
-	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
 	var rise_walls := {}                                       # issue 1: the segments with a wall up to the cut hill (for --cutcheck)
 	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls, "at": at}
@@ -8672,9 +8886,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			rim_kind.append(1)
 			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), back)
-			if drop > worst_drop:
-				worst_drop = drop
-				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
 			rim_kind.append(2)
 			rise_walls[k] = true
@@ -8689,23 +8900,14 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
 			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
-	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps
-	for e in s.get("lane_entries", []):
-		var ep := Vector2(float(e[0]), float(e[1]))
-		var eo := Vector2(float(e[2]), float(e[3]))
-		var foot := ep + eo * (margin + 1.0)
-		if Levelling.wants_steps(y - quays().land_y(foot)):
-			flights.append([ep + eo * margin, eo])
-	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
-		var am := TAU * (worst + 0.5) / segs
-		flights.append([at + Vector2(cos(am), sin(am)) * (Towns.rim(at, am) + margin), Vector2(cos(am), sin(am))])   # follow-on B
-	flights = flights.filter(func(f): return not _ramp_takes(at, f[0], f[1]))   # W2: a ramp's way stands there instead
+	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps; else down the steepest side
+	for st in pad_stairs(s):                                   # (G1: one list of them, so that people walk on what is drawn)
+		flights.append([st[2], st[3], st[4]])                    # [the top, the way down, how many steps (PL2)]
 	for fl in flights:
 		var top: Vector2 = fl[0]
 		var out: Vector2 = fl[1]
 		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
-		var i := 1
-		while i < 80:
+		for i in range(1, int(fl[2]) + 1):
 			var ty := y + 0.05 - i * float(C.step_rise)
 			var f0 := top + out * ((i - 1) * float(C.step_tread))
 			var f1 := top + out * (i * float(C.step_tread))
@@ -8718,12 +8920,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var gy := quays().land_y(f1)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
-			if ty <= gy + 0.02:
-				break
-			i += 1
-		fl.append(i)                                             # PL2: how many steps this flight has
 		if not pad_flights.has(services.find(s)):
-			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
+			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	if new_look:
 		_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
 
@@ -8889,7 +9087,6 @@ var press_btn: Button
 var boats_btn: Button
 var isl_btn: Button
 var nat_btn: Button
-var pot_btn: Button
 var psz_btn: Button
 var pad_btn: Button
 var top_btn: Button
@@ -8993,13 +9190,23 @@ func _cut_pads() -> void:
 			continue
 		var cells := PackedInt32Array()
 		var sh: Vector2 = m0 - at
-		var r := float(p.r) - 0.05
-		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
-			for ix in range(maxi(0, int((m0.x - r - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + r - mr.position.x) / CUT_CELL) + 1)):
+		var back := float(p.get("back", -0.05))                    # D3: behind a quay's back wall a little beyond its edge, else the ground hangs over the stones here and there
+		var r := float(p.r) + back if p.has("back") else float(p.r) - 0.05
+		var box := Rect2(m0 - Vector2(r, r), Vector2(r, r) * 2.0)
+		if p.has("poly"):                                          # (D3: no need to look further than its outline)
+			var own := Rect2(p.poly[0], Vector2.ZERO)
+			for q in p.poly:
+				own = own.expand(q)
+			own = own.grow(maxf(back, 0.0) + CUT_CELL)
+			own.position += sh
+			box = box.intersection(own)
+		for iz in range(maxi(0, int((box.position.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((box.end.y - mr.position.y) / CUT_CELL) + 1)):
+			for ix in range(maxi(0, int((box.position.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((box.end.x - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
 				var inside := w.distance_to(at) <= r
 				if inside and p.has("poly"):                        # follow-on B: its own outline
-					inside = PiazzaShape.edge_dist(p.poly, w) <= -0.05
+					var off := PiazzaShape.edge_dist(p.poly, w)
+					inside = off <= -0.05 or (off <= back and height_raw(w.x, w.y) > float(p.y) + 0.2)
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
 					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
@@ -9130,84 +9337,10 @@ func pot_slots(at: Vector2) -> Dictionary:
 	return Dressing.clay_slots(clay_colour(owner_town(at)))
 
 
-## V2: pots by rule on every piazza: round the rim (clear of lanes, house fronts and stalls),
-## on the steps of a levelled piazza and round the well's foot. Rules: Dressing. Drawn again
-## only when something they depend on has changed.
-func draw_pots() -> void:
-	Dressing.ready()
-	HousePlants.ready()
-	if pots_node.get_parent() == null:
-		pots_node.name = "PiazzaPots"
-		add_child(pots_node)
-	well_looks = _well_looks() if well_looks.is_empty() else well_looks
-	var jobs := []
-	var key := [Dressing.on, Play.on, Levelling.on, plots.houses.size(), plots.lines.size(), services.size()]
-	if Play.on and Dressing.on:
-		for i in Towns.wells(services):
-			var s: Dictionary = services[i]
-			if s.has("site") or not piazza_model(s).is_empty():   # P1: no pots on the model (they floated)
-				continue
-			var job := {"i": i, "s": s, "r": Towns.radius_at(s.at), "level": int(well_looks.get(i, 1)), "flight": pad_flights.get(i, {})}
-			jobs.append(job)
-			key.append([s.at, job.r, job.level, s.get("pad_y", 0.0), job.flight.get("count", 0)])
-	var k := hash(key)
-	if k == _pots_key:
-		return
-	_pots_key = k
-	for c in pots_node.get_children():
-		c.queue_free()
-	for job in jobs:
-		var s: Dictionary = job.s
-		var at: Vector2 = s.at
-		var reach := float(job.r) + 8.0
-		var lanes := []
-		for ln in plots.lines:
-			var pts := []
-			var near := false
-			for q in ln.pts:
-				var w := plots.ws(q)
-				pts.append(w)
-				near = near or w.distance_to(at) < reach
-			if near:
-				lanes.append(pts)
-		var walls := []
-		for h in plots.houses:
-			if (h.poly[0] as Vector2).distance_to(at) < reach + 12.0:
-				walls.append(h.poly)
-		var things := []
-		for o in services:
-			if o != s and (o.at as Vector2).distance_to(at) < reach:
-				things.append(o.at)
-		var padded: bool = s.has("pad_y") and Levelling.on and hill
-		var y0 := float(s.pad_y) + 0.07 if padded else (height(at.x, at.y) if hill else 0.0) + 0.065
-		var y_of := func(p: Vector2) -> float:
-			return y0 if padded or not hill else height(p.x, p.y) + 0.065
-		var rise := func(p: Vector2) -> float:
-			return y_of.call(p) - y0
-		var slots := pot_slots(at)
-		var seed := int(at.x * 31.0 + at.y * 17.0)
-		var cols := HousePlants.colours(seed)
-		cols.merge(slots, true)
-		for q in Dressing.piazza(at, float(job.r), int(job.level), seed, lanes, walls, things, rise, (func(a): return Towns.rim(at, a)) if not Towns.shape_of(at).is_empty() else Callable()):
-			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
-		for q in Dressing.well(at, int(job.level), seed, lanes):
-			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
-		var F: Dictionary = job.flight
-		if padded and not F.is_empty():
-			var LC: Dictionary = Levelling.cfg
-			var PS: Dictionary = StoneWall.cfg.get("steps", {}) if StoneWall.on else {}
-			for q in Dressing.flight(F.get("top", at + (F.out as Vector2) * float(F.r)), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed, float(PS.get("pot_inset", -1.0))):
-				var fit := 1.0                                      # PL2: a pot stands wholly on its own tread (it was wider than the tread, and the step above cut through it)
-				if not PS.is_empty():
-					var psz := PropKit.size(q.prop, q.variant)
-					fit = minf(1.0, (float(LC.step_tread) - float(PS.pot_fit)) / maxf(0.05, maxf(psz.x, psz.z)))
-				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop) + (float(PS.get("block_lift", 0.0)) if fit < 1.0 else 0.0)), cols, 0.0, fit)
-
-
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	if StoneRun.on("stone") and StoneWall.on and hill and hash(ramp_joins()) != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+	if StoneRun.on("stone") and StoneWall.on and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
 		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
@@ -9272,7 +9405,6 @@ func services_changed() -> void:
 		mats["hut_roof"] = hr
 	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	draw_pots()
 	_draw_reach()
 	_status()
 
@@ -9684,17 +9816,38 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 
 
 ## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
-## pier, else the ground.
+## pier, else the ground. G1: and a flight of steps, tread by tread as it is drawn: from a levelled piazza, on to a quay, or in a lane.
+## G5: and a breakwall, with its slope down to the land.
+## `walk_steps` then says whether the spot last asked about is on steps.
+var walk_steps := false
 func walk_y(p: Vector2) -> float:
+	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
+	walk_steps = false
 	if not hill:
 		return 0.0
 	var y := _ground_y(p)
+	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
+		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
+			y += 0.05
+			break
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
-		y = maxf(y, lane_ys[ns[0]][ns[1]])
-	y = maxf(y, quays().steps_y(p))
-	for s in services:
-		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
+		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
+	y = quays().steps_y(p, y)
+	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
+		_walk_look()
+	for F in _walk_flights:
+		var on := p - (F[0] as Vector2)
+		var d := on.dot(F[1])
+		if d > -0.1 and d < float(F[2]) and absf(on.dot((F[1] as Vector2).orthogonal())) < float(F[3]):
+			walk_steps = true
+			y = maxf(y, float(F[4]) - (floorf(maxf(0.0, d) / float(F[5])) + 1.0) * float(F[6]))
+	for s in _walk_docks:
+		if (s.at as Vector2).distance_squared_to(p) > 1600.0:
 			continue
 		var d: Vector2 = s.get("dir", Vector2(1, 0))
 		var out := (p - (s.at as Vector2)).dot(d)
@@ -9714,13 +9867,88 @@ func walk_y(p: Vector2) -> float:
 	return y
 
 
+## G1: the height of a lane's paving at a spot beside its point i, as _draw_lanes lays it: sloping, or in level treads where it is steps.
+func _on_lane_y(li: int, i: int, p: Vector2) -> float:
+	var L: Dictionary = plots.lines[li]
+	var ys: PackedFloat32Array = lane_ys[li]
+	var pts: PackedVector2Array = L.pts
+	if i > 0 and (i + 1 >= pts.size() or (p - pts[i]).dot(pts[i + 1] - pts[i]) < 0.0):
+		i -= 1
+	if i + 1 >= pts.size():
+		return ys[i] + 0.05
+	var way := pts[i + 1] - pts[i]
+	var long := maxf(way.length(), 0.01)
+	var t := clampf((p - pts[i]).dot(way) / (long * long), 0.0, 1.0)
+	var up := ys[i + 1] - ys[i]
+	if absf(up) / long > STEP_GRADE and not bool(L.get("cart", false)):
+		walk_steps = true
+		var n := maxi(1, ceili(absf(up) / float(LaneStone.cfg.stairs.rise))) if StoneRun.on("stone") and StoneWall.on else 1
+		t = (minf(floorf(t * n), n - 1) + 0.5) / n
+	return ys[i] + up * t + 0.05
+
+
+## G1: what walk_y looks through, gathered once a frame (it is asked for thousands of spots at a time): the piazzas' flights of steps
+## [[the top, the way down, how long, half its width, the paving's height, a tread, a rise], ...], and the docks, piers and boat ramps.
+var _walk_flights := []
+var _walk_docks := []
+var _walk_frame := -1                       # the frame they were gathered in, and how many things stood then
+var _walk_n := -1
+func _walk_look() -> void:
+	_walk_frame = Engine.get_process_frames()
+	_walk_n = services.size()
+	_walk_flights = []
+	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"])
+	var C: Dictionary = Levelling.cfg
+	for s in services:
+		if s.has("pad_y"):
+			for st in pad_stairs(s):
+				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+
+
+## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
+## [how far along, height], with more points where there are steps, or []}. A curb is taken over a stride, not in a jump.
+func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictionary:
+	Movers.ready()
+	var every := float(Movers.cfg.tread_every)               # on steps: about half a tread
+	var ys := PackedFloat32Array()
+	var on := PackedByteArray()
+	var any := false
+	for q in path:
+		ys.append(walk_y(q))
+		on.append(1 if walk_steps else 0)
+		any = any or walk_steps
+	var out := {"ys": _strides(ys), "treads": []}
+	if not any:
+		return out
+	var at := PackedFloat32Array()
+	var hs := PackedFloat32Array()
+	for i in path.size():
+		at.append(cum[i])
+		hs.append(ys[i])
+		if i + 1 < path.size() and (on[i] == 1 or on[i + 1] == 1):
+			var n := ceili((cum[i + 1] - cum[i]) / every)
+			for k in range(1, n):
+				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
+				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
+	out.treads = [at, _strides(hs)]
+	return out
+
+
+static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
+	var even := ys.duplicate()
+	for i in range(1, ys.size() - 1):
+		even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
+	return even
+
+
 ## W2: the height of a ramp's landing and way at a spot, or -INF beside it.
 func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
 	var r := _ramp_run(s)
 	var b := RampJoin.beside(r, p)
 	if b[1] > float(RampJoin.cfg().half) + 0.05:
 		return -INF
-	return float(b[2]) + 0.05
+	walk_steps = walk_steps or int(r.get("steps", 0)) > 0
+	return RampJoin.tread_y(r, b) + 0.05
 
 
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.
@@ -10889,6 +11117,7 @@ func _process(delta: float) -> void:
 		paint_flush()                                         # F1: let go outside the window
 	if Play.on:
 		_play_tick(delta)
+		boat_ways().look()                                     # E3
 		_sail_boats()
 		_sail_trade_ships()
 		_sail_route_boats()
@@ -10999,6 +11228,8 @@ func _play_tick(delta: float) -> void:
 	var coming := {}                                          # each town has its own arrival clock (F1)
 	var second := false
 	for tid in Towns.ids():
+		if speed <= 0.0:                                         # C1 (v1.354): paused: the wait for the next family stands still. (It began again: who paused every few minutes, to draw plots, got no families at all.)
+			break
 		var b := Towns.book(tid)
 		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
@@ -11627,7 +11858,7 @@ func calm_at(q: Vector2) -> String:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "dock", "pier", "quay"] and not s.has("site"):
-			sig += "%s%s;" % [str(s.at), str(s.get("pts", s.get("n", "")))]
+			sig += "%s%d;" % [str(s.at), hash(s.get("pts", s.get("n", 0)))]
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
@@ -12508,7 +12739,10 @@ func _draw_lanes() -> void:
 	var beside := _beside_lanes() if stone else {}
 	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
 		var J := ramp_joins()
-		_lanes_joins = hash(J)
+		_lanes_joins = _lanes_open()
+		for sv in services:                                     # G5: nor where the slope of a breakwall does
+			if not (sv.get("land", []) as Array).is_empty():
+				_note_beside(beside, PackedVector2Array(sv.land))
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
@@ -13560,6 +13794,9 @@ func _unhandled_input(e: InputEvent) -> void:
 					if _hover_ok:
 						_update_ghost()
 					_draw_preview()
+			KEY_V:
+				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
+					quays().bend(not quays().curved)
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
@@ -13845,6 +14082,19 @@ func _fill_picker() -> void:
 	picker.visible = true
 
 
+## What comes back when a thing is taken away. D3: a quay, pier or breakwall gives back part of what was paid for it (its button said
+## "0 coin back").
+func _back_words(s: Dictionary) -> String:
+	var share := float(Coin.cfg.refund_share)
+	var back := {"coin": int(floor(Coin.cost(s.kind) * share))}
+	match str(s.kind):
+		"quay": back = Quay.back(s.get("paid", {}), share)
+		"pier": back = Piers.back(s.get("paid", {}), share)
+		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	var words := Piers.price(back)
+	return words if words != "free" else "0 coin"
+
+
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
@@ -13930,6 +14180,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if berths_on and land == "island":                       # H2
 			docks_by_town()
 			body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if str(s.kind) == "breakwall" and s.has("pts"):            # G5
+		for e in breakwalls().all():
+			if e[0] == s:
+				body.text += "\n" + breakwalls().words(e[1])
+	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
+		body.text += "\n" + str(Quay.cfg.words.no_way)
 	if s.has("outpost") and Play.on:                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
@@ -14300,8 +14556,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	if Play.on:
-		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
-			remove_service(s.at)
+		GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
+			remove_service(s.at, s)
 			close_picker()))
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
@@ -15034,10 +15290,27 @@ func service_under(pos: Vector2):
 			var at: Vector2 = root.get_meta("svc_at")
 			for sv in services:
 				if (sv.at as Vector2).is_equal_approx(at):
-					best = sv
-					bd = d
+					if _click_on_it(sv, from, dir):
+						best = sv
+						bd = d
 					break
 	return best
+
+
+## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
+## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
+func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
+	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
+		return true
+	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
+		var hit := from + dir * ((from.y - y) / -dir.y)
+		var p := Vector2(hit.x, hit.z)
+		if s.has("poly"):
+			if Quay.away(s.poly, p) < 0.4:
+				return true
+		elif Breakwall.dist(s.pts, p) < float(Breakwall.cfg.width) * 0.5 + 1.0 or not (s.get("land", []) as Array).is_empty() and Geometry2D.is_point_in_polygon(p, PackedVector2Array(s.land)):
+			return true
+	return false
 
 
 ## The world box round everything drawn under a node (empty when nothing is).
@@ -15540,8 +15813,8 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
-	var fz_btn: Button
-	fz_btn = _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func():
+	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
+	fz_btn.pressed.connect(func():                            # (connected here: a nameless function keeps the button as it was when the function was made)
 		FreezeLog.on = not FreezeLog.on
 		if FreezeLog.on:
 			FreezeLog.start(main_version)
@@ -15809,12 +16082,6 @@ func _ui() -> void:
 		Island.reset()
 		if rebuild_hook.is_valid():
 			rebuild_hook.call())
-	Dressing.ready()
-	pot_btn = _button(more_box, " Pots by rule: %s " % ("on" if Dressing.on else "off"), "V2: pots stand round each piazza's rim (more as the town rises a level, clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well; every pot in a town is the colour of its clay. Off = no pots on the piazza and plain terracotta, as before v1.124", func():
-		Dressing.on = not Dressing.on
-		pot_btn.text = " Pots by rule: %s " % ("on" if Dressing.on else "off")
-		refresh(false)
-		services_changed())
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
@@ -15989,7 +16256,7 @@ func tool_hint() -> String:
 			if Piers.on and berths_on and land == "island":       # H2
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
-			t = str(Quay.cfg.words.off) if not Quay.on() else str(Quay.cfg.words.first if quays().pts.is_empty() else Quay.cfg.words.next)
+			t = quays().hint()
 		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
@@ -17537,7 +17804,8 @@ func _f2_begin() -> void:
 		set_meta("f2_svc", svs)
 	var places := []                                          # where each placed thing stands and how big (not its day's state)
 	for sv in services:
-		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null)])
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
+			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}

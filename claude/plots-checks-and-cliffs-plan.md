@@ -7,6 +7,9 @@ Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed 
 
 **Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
 
+**Time limit (Adam, 24 Dec, 10:47 am): this run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).**
+See "The order, and what to do if time runs out".
+
 **PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
 
 ## Read first
@@ -184,7 +187,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
 ## Part C: the checks play Adam's way
 
-- [ ] **C1 · The scripted game draws its own plots** (tools only)
+- [x] v1.354 **C1 · The scripted game draws its own plots** (tools only)
   - The main check (`--freshstart`) turns Draw plots off and suggests plots along every road. Adam plays the other way. Run his way it
     stops at step 3 of 92, because it does not know how to draw a zone. So "PASS" can be printed while his game is broken.
   - Teach it to draw zones and approve them with the real tool and real clicks. The drawn plots review did this for 52 houses over 108
@@ -201,6 +204,11 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 ## Part D: the look
 
 - [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+  - **APPROVED by Adam, 24 Dec, 6:26 pm: "Cliffs approved, great work", put them in the game.** He saw try 4 in
+    `cliffs-try4-before-after.jpg` (commit `112b860`). No more tries at the look: keep it as it is in that picture, and mend only plain faults.
+    Finish the checks and **publish it next**, as a version of its own, on by default, on all four islands.
+  - The speed rule below still holds as the aim. Win time back only where it cannot be seen. If it is still slower than v1.339 after that,
+    publish it all the same and give the numbers in the handoff (Claude's pick).
   - **What is wrong.** Adam: real cliffs "look less like clumps of boulders". That is what the code draws. `godot/tools/bake_cliffs.gd`
     `_rock` pushes the rock out in two sizes of block from a cell pattern (`cliff_look.json` `rock.shape`: 4.6 m and 1.9 m across), each
     with a dark gap round it and sharp faces (`facet` 0.85).
@@ -231,12 +239,17 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     "pile of boulders".
 
 - [ ] **D2 · Bolder terrace walls, same ground**
+  - **Not approved yet. Adam, 24 Dec, 6:26 pm: he needs to play it himself to judge it.** He saw try 3 in `d2-terrace-walls.jpg` (commit
+    `8bd93d0`). Finish the checks and publish it as a version of its own, **not together with the cliffs**, so that either can be rolled back
+    alone. No more tries at the look before he has played it.
+  - In the handoff, make it one of the first things to look at: where to stand, close and from 150 m, at midday and in the evening, and a
+    tick-box question on whether the walls stay.
   - The target is `docs/mockups/stone-and-quay/18-cliffs-terraces-target-MAIN.jpg`: paler, thicker walls that you notice before the
     vines. `cliff_look.json` `wall`, `top`, `shade`; `scripts/terrace_walls.gd`.
   - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
   - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
 
-- [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+- [x] v1.357 **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
   - **Added 23 Dec: Adam wants to choose straight or curved while he draws, and to draw a little out into the water (G6).** Build D3 with those
     controls from the start, so that the quay is not made twice. G6 is then a check of what is left.
   - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
@@ -251,10 +264,10 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 Each on its own. Skip one after two tries.
 
 - [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
-- [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
+- [x] v1.360 **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.
-- [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
+- [x] v1.362 **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
 - [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
@@ -269,7 +282,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
   - One function that makes and remembers the map from all the facts, and one list of what makes it out of date. Everything asks it.
   - Walks may shift a little. Count how many houses gain or lose water, market or church in the late save. More than 1 in 50 is a fault.
 
-- [ ] **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
+- [x] v1.359 **F2 · The tests move out of `main.gd`** (19,438 lines, about half of it tests and picture-taking) into files of their own. **Moving only:
   no change in what anything does.** Every flag still works.
 
 - [ ] **F3 · Split `plot_field.gd`** (17,549 lines), one piece at a time: boats and harbour first, then screens, then the daily rules, then
@@ -285,7 +298,7 @@ to `godot-v1` in the last hour. Adam sees nothing new from it.
 Adam, 23 Dec: "add to end of run". Porto Vecchio, as he played it. In this order, each its own version, **with a picture of each before and
 after**. If time runs short, these come before F3 (Claude's pick): they are things he sees.
 
-- [ ] **G1 · People walk down a piazza's steps.** They drop instead.
+- [x] v1.358 **G1 · People walk down a piazza's steps.** They drop instead.
   - Seen on the flight from the levelled piazza down to the shore by the slipway: one stride past the top they are at ground level and walk
     through the stairs.
   - Likely cause, from reading the code, not tested: `Movers._fine` (`movers.gd`) puts a point every 0.6 m along each way, and
@@ -296,29 +309,129 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
     the flight's width, so that people and the follow camera go tread by tread, up and down. Check the piazza-to-quay flights too (kind
     "stairs" in the ways of `quay_tool.gd`), which may have the same gap.
 
-- [ ] **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
+- [x] v1.355 **G2 · No pot plants on piazzas.** All three rules in `dressing.gd` go: the pots on the paving ("piazza pots"), on the steps ("step
   pots") and round the well ("well pots"). Adam finds them visual clutter. **Leave the pots against house walls and on balconies
   (`facade.gd`) alone.**
 
-- [ ] **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
+- [x] v1.356, v1.361 **G3 · Check: does the well get buried, or vanish, when a piazza's level is raised?** Adam thinks he saw this but is not sure. Raise a
   piazza that has a well, in steps, and look. If the well stays at the old height or is hidden, make it stand on the new level, and keep its
   place walkable. Report what was found either way.
 
-- [ ] **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
+- [x] v1.363 **G4 · Breakwater: the rocks close round the sea end.** The rock armour leaves a hole at one corner of the head, where the dressed wall
   and the water show through. The rocks should wrap the whole head without a break.
 
-- [ ] **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
+- [x] v1.364, v1.365 **G5 · Breakwater: the land end comes down to the ground.** Where it meets the shore it stands as a square step up from the ground, so
   nothing can get on to it. It should come down gradually to ground level, or to the quay's level where it joins a quay, so that people,
   mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
   and carts need a gentle enough grade.
 
-- [ ] **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
+- [x] v1.357 **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
   - Today a quay is drawn in straight runs. Adam wants the choice of straight or curved **while drawing**, the way road drawing works in city
     builders such as Manor Lords: look at how such games let the player bend a road while placing it, pick the controls that fit this game
     best, and build it. No need to ask first.
   - The curved quay needs its stone, edge blocks, steps, bollards and walking surface to follow the curve.
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
+
+## Part H: the new gozzo (added 24 Dec, during the run)
+Adam, 24 Dec: "add to end of job list, build in gozzo rework from other chat". Then, 10:55 am: "please add in
+throwing the net, polished version". If time runs short, H1 and H2 come before F3 (Claude's pick): they are things he sees.
+
+- [ ] **H1 · The new gozzo, with a man and a child aboard, rowing**
+  - **Where it is:** branch `gozzo-new` (`b00ddc4`), folder `tools/kit/props/gozzo_new/`. It adds only that folder. **Read its `README.md`
+    first.** Look at `pictures/`: the boat before and after, the crew, the grip, and `gozzo-rowing-clip.mp4`, the stroke he asked to have
+    built in. `new_gozzo.gd.txt` and `game_test.patch` are mock-up code that reads files from a cloud folder. Use them to see how the parts
+    fit, then build it properly, as the walkers are.
+  - **Decided by Adam:** one man and one child in every fishing gozzo, the night anchovy boats included. The child never fishes, it only
+    carries.
+  - **As the game does now:** fishing boats use the rowing gozzo; routes, founding trips and outposts use the one with a sail. Keep that, and
+    leave the sailing model as it is.
+  - **What to build:**
+    1. The new boat takes the place of the rowing gozzo wherever it is drawn: out fishing, moored, at a pier or quay, on the beach. Same
+       size and waterline, and each boat keeps its colours. The sea must stay out of the hull (`sea.gd hull_shape` goes by material names),
+       and the oars must not count in `_hull_half`.
+    2. The crew is aboard only on a trip. A boat at rest is empty, with its oars laid inside. When it lands, the man and child who unload
+       are the ones who were aboard: never two of each.
+    3. He rows out and home, in time with the boat's own speed, and the oars rest while it fishes. The boats do not all row in step. At the
+       faster game speeds the stroke is held to a pace that still looks natural. On pause he stops.
+    4. The README says 56 full moments of him are too many to keep: use about 16, blended, as the walkers do. Light versions of the boat,
+       man and child for far off.
+  - **Claude's picks, suggested to Adam in the other chat and not settled by him** (all in data, say so in the handoff): the boat rows the
+    same distance at about 1.4 m a second, walking pace, so 35 to 40 seconds each way at normal speed; it fishes for about 60 seconds; and
+    each boat comes home at the moment its own fish lands. The rules land the fish between 9:00 and 10:30, but the boats that are seen come in
+    between about 9:10 and 9:45 (read in the code, not watched), so a crew could be carrying fish while their boat is still at sea. No change
+    to the catch.
+  - **Not in this chunk** (Adam: "leave other things for now"): a lighter inside and thicker oars, splashes and ripples from the oars, a new
+    sailing gozzo. The net is H2.
+  - One switch, on by default: Test tools "New gozzo", `--oldgozzo`.
+  - *Done when* there are pictures before and after from close, 40 m and his usual height, of boats rowing, fishing, moored and on the beach;
+    a test shows that no crew is ashore while its boat is at sea; and the late save with all its boats out is within the speed rule above,
+    old and new taking turns.
+
+- [ ] **H2 · He throws the net and hauls it in, polished** (needs H1)
+  - **Adam wants a polished version, not a first go.** Take the time it needs. Up to **five** tries for this one.
+  - **The net** (Claude's pick): the round throwing net of this coast, with lead weights round its edge. A record from Ameglia, near La
+    Spezia, tells how it is used (https://sigecweb.beniculturali.it/sigec/item/print/ICCD5537527): gathered neatly over the left arm, the
+    long line held in the right hand, cast out wide over the water; the leads carry it down, and the line closes it into a bag. Older nets
+    were cotton or hemp, so an undyed or tan-brown cord, not nylon. About 5 m across when open.
+  - **The whole movement, about 30 seconds at normal speed:**
+    1. He lays the oars in and stands up, feet apart and knees soft.
+    2. He gathers the net in folds over his left arm.
+    3. He turns back, then throws. Hips and shoulders lead, the arms follow, and his weight goes from one foot to the other.
+    4. The net leaves his hands, opens into a full circle in the air, and lands edge first with a ring of small splashes. It sinks out of
+       sight and leaves a ring of ripples.
+    5. He waits, with the line in his hand, looking at the water.
+    6. He hauls hand over hand, leaning back. The net comes up closed, heavy and dripping.
+    7. He swings it over the side and shakes the fish into the crate. The crate is empty on the way out and fills with each haul.
+    8. He throws again, or sits down and takes the oars.
+  - **What polished means here. Check every one, on every try:**
+    - His hands really hold the net and the line, as they now hold the oars. The line runs from his hand to the net the whole time.
+    - His feet stay planted. They do not slide or sink into the floor.
+    - The net has real folds and weight (the cloth solver in `tools/kit/people/new/xpbd.c` is there). It never goes through him, the child,
+      the boat or the oars.
+    - No jumps. Each part starts in the pose where the last one ended, and so does going from rowing to standing and back.
+    - The boat rocks a little with his weight. The child sits low, keeps clear and watches the net. It does not fish.
+    - No two boats near each other throw at the same moment.
+    - It reads from Adam's usual height (about 150 m): the circle of the net opening and the ring on the water can be seen.
+  - **Time.** About 60 seconds of fishing gives two throws at normal speed. At faster game speeds he never moves faster than still looks
+    natural: play fewer throws, and end cleanly. A boat never leaves with its net in the water. On pause everything stops, the net in the
+    air too.
+  - The night anchovy boats do the same by their lamp for now (Claude's pick; name it in the handoff).
+  - **Drawing only.** The catch, the trips and every rule stay as they are.
+  - **How** (a suggestion): make the movement beforehand and let the graphics card play it, not the processor, as Adam's processor is old. Keep more
+    moments for the throw than for the wait. Only boats near the camera play it in full; far off, a light version. Count the memory it takes.
+  - **Look at it as a film, not as single pictures.** For each try, film it from close, from 40 m and from his usual height, lay the throw out
+    moment by moment in rows, write down the worst fault, and mend that first.
+  - **If it is still not polished after five tries:** leave H1 as it is, with the oars at rest, as the default. Put the net behind the switch
+    Test tools "Net throwing", off, and give Adam the clip to judge. If it passes, the same switch is on by default. Flags `--net` / `--nonet`.
+  - *Done when* every point above passes, there is a clip `docs/progress/plots-checks-cliffs/H2-net.mp4` with rows of pictures beside it, and
+    the late save with its boats out fishing is within the speed rule above, old and new taking turns.
+
+## Part S: the old switches go (added 24 Dec, during the run)
+Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
+
+- [ ] **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+  plan's)
+  - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
+    v1.355, so 126 are left.
+  - **When:** the last job before Z1. Not while F3 is moving code: the two touch the same files. If F3 stops part done, S1 goes on with the
+    code as it then is. Group H only after D2.
+  - **How:** follow "For the session that takes them out" at the end of the report: where to look, and what to change with each group. The new
+    way stays exactly as it is now. Only the switch, the old way behind it, its button, start flag, data line and help text go.
+  - **The report was read at v1.346.** Look at each switch again before it goes. If something added since needs it, leave it in and say why in
+    the handoff.
+  - **One group, one version**, each committed alone, so that each can be rolled back and the job can be paused after any group. Order (Claude's
+    pick, least risk first): K, J, I, E, B, D, G, C, F, A, H.
+  - **After each group:** the full rule tests; the scripted game with the same coin, goods, families and levels as before to the last number;
+    the A5 picture check, with **the same pictures as before the group**; Test tools opens and every button left in it works; and a search finds
+    none of the names that went, except in old notes. Where a test compares old with new, keep the half that tests the new way.
+  - If a group does not give the same game after two tries, put it back and go on to the next one.
+  - Adam's yes to group C also answers three older questions, as the report says: the new shape of the piazza, lanes that meet a piazza at its
+    corners, and no lanes over cliffs all stay for good.
+  - Time a whole-town redraw and a frame before the first group and after the last, old and new taking turns. The report expects no difference
+    he would notice.
+  - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
+  - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
 
 ## Part Z: finish
 
@@ -337,18 +450,26 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes last before Z1, and never while F3 is moving code. The rest stand alone: **if one is stuck, go on.**
+- **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
+  `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
+  corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
+  chunk `[paused: where it is, branch]` here, so that the next session can carry on from it.
+- Claude's picks for the end: leave enough time for Z1 so that the handoff is written by 5 pm, and if every box is ticked or marked sooner,
+  stop then.
 - If usage is running out, stop at the last finished version and write a short handoff. The next session goes on from the first unticked box.
-- Do not start F3 unless there is time to finish at least one piece and its checks.
+- F3 may be started late too, by the same rule: on its own branch, and only pieces that are finished and checked go to `godot-v1`.
 
 ## Honest limits (Claude, 23 Dec)
 - Parts A to C are well understood. Most of their fixes were already tried once in a copy.
 - B4 is new. It will probably need a second round after Adam has seen it.
 - Cliffs: about 60 to 70% of photo 1 from the usual height, less close up. Curved quay: about 70% on the first go.
 - F3 is large. Finishing one or two pieces is a good result.
+- H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
+  round after Adam has watched it.
 
 ## Not in this run
-Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts, boat sizes, the parked
-review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches.
+Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crew in H1 and H2 is the exception), boat sizes, the parked
+review of how houses are varied (roofs, windows, floor heights), shore waves and spray, live carrying of more goods, taking out old switches other than groups A to K (S1).

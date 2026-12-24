@@ -1179,6 +1179,185 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.365 · Breakwaters from a quay: rocks to the sea, and five small mends
+- **Five faults that a second look at v1.364 found, mended** (chunk G5):
+  - On a breakwall that starts from a quay, the boulders could lie on the harbour side and the upright wall towards the open sea. Now the boulders lie to the sea and the upright side to
+    the quay. Picture: `docs/progress/plots-checks-cliffs/g5-breakwater-rocks-side.jpg`.
+  - It could not start within about 5 m of a quay's first point. Now it may start anywhere along the quay's edge, but not run close along it.
+  - The words beside the mouse said that people and carts can go out on it when no lane touches the quay it starts from. Now they say: draw a lane to the quay (`quay_alone` in
+    `godot/data/breakwall.json`).
+  - Whether a quay with a breakwall on it could be taken away was a matter of luck. Now the quay stays if the wall would then begin out in the water, and may go if the wall stands on the shore
+    without it.
+  - **A click on a quay could open the card of a breakwall beside it**, and "Take it away" then took the wrong thing. Now the click counts for what it falls on.
+- A new quay's paving also keeps off the slope of a breakwall.
+- Checked: all rule tests, the 12 stories, the scripted game with the same words, `tests/qa/breakwater.gd` (56 checks) and `tests/qa/quays.gd` (45) with the real mouse, 296 odd quays and 24
+  breakwalls in the late save.
+
+## v1.364 · The breakwater's land end comes down to the ground
+- **A breakwall no longer ends in a step at the land** (Adam, on v1.339). It meets the lane, the open ground or the quay at that place's own height and slopes gently to its own height, 1.5 m over the sea. People, mules and carts can go out to its end, and their height follows the slope.
+- The slope is 0.13 to 0.185, the gentlest that fits (a cart takes 0.2). It stays level in the bends. If a lane or piazza is close behind the land end, the slope runs on to it (up to 12 m); if not, it ends on the ground, with a way over the grass to a lane up to 16 m off.
+- **A breakwall can now start from a quay:** click on the quay's paving, or within 3 m of it, and it starts at the quay's edge, level with it. It may not run on over a quay.
+- **The game says who can go out on it** while you draw, after building and on the wall's card, and why not if not: no lane near, only steps lead to the quay, land too steep for a cart, or the wall too short for a slope.
+- New: `godot/scripts/breakwall_way.gd` (the rules). The walking height (`PlotField.walk_y`) and the lane network (`_hh_lanes`) know the slope. When a lane is drawn or taken away later, the slope follows.
+- To tune: the `land` block in `godot/data/breakwall.json` (slopes, reach, words); What the wall does for the sea and its price are as they were.
+- Checked: `godot/tests/qa/breakwater.gd` plays it with the real mouse (49 checks, 0 failed): one wall from the shore, one from a quay, a person and a cart to the end of both, saving and loading, taking away. All 94 rule tests, the 12 stories, the quay check (45) and the redraw check on the late save passed. Picture: `docs/progress/plots-checks-cliffs/g5-breakwater-land-end.jpg`.
+- Falls short: nobody walks out there by themselves yet. A cart reaches a wall on a quay only if the quay has a way without steps. Below a cliff there is no slope, and the game says so.
+
+## v1.363 · The breakwater's rocks close round its outer end
+- **The rocks go all the way round the outer end of a breakwall** (Adam, on v1.339). They left a hole at one corner of the end, where the dressed wall and the water showed through. The rows of boulders now follow the outline of the end round both corners and run back a little along the harbour side.
+- **A second fault, found on the way and mended:** a breakwall with a corner could shoot a long brown beam out over the sea. The plain sheet behind its stones folded back on itself on the inner side of the bend. It was there in v1.339 too.
+- Where the boulders lie is now worked out apart from the drawing (`BreakwallStone.boulders`), so a rule test can look at it. The end of the sheet in `godot/scripts/stone_wall.gd` is limited too, for every wall that uses it.
+- To tune, in `godot/data/breakwall_look.json`: `head_back` (1.8 m: how far the rocks run back along the harbour side) and `head_close` (0.62: how close they lie round the end; smaller is closer).
+- Checked: `godot/tests/breakwall_test.gd` lays 288 walls (many angles, with corners, either side out): the widest gap round the end stays under 12 cm, no rock on the paving, none where boats go. Seven views in the PC renderer in a new town at Porto Vecchio. Picture: `docs/progress/plots-checks-cliffs/g4-breakwater-head.jpg`.
+- Falls short: from straight above, small chinks of water still show between the rocks along the sea side. What the wall does for the sea, its price and its keep-off distance are as they were.
+
+## v1.362 · Boats keep out of each other's way
+- **Boats pass through each other much less (E3).** In the late save (three towns, 10 fishing boats, 4 route boats, an outpost boat, a trading
+  ship) two hulls overlapped 20 times a day; now 4 times. The longest lasted 11 seconds and now 1.9; the deepest was 4.4 m and now 1.3 m.
+- **How:** before they sail, the boats' ways for the day are laid out one after the other. Each boat tries keeping 4 m, 8 m or more to the
+  right of its course (or a little to the left), and leaving a little later or being home a little sooner. It takes the first way that meets
+  nobody. Boats that still meet somebody look again, up to four rounds. Lying at a berth counts too.
+- **Not changed:** the catch, loads, prices and trips. A fishing boat may wait before it leaves and be home sooner, but the hours it fishes, by
+  which the catch is counted, are as they were. The same town always gets the same ways. If a berth or a route changes during the day, a boat
+  takes its new way only when it is not at sea on the old one.
+- **Files:** `scripts/sea_traffic.gd` (the rules), `scripts/boat_ways.gd` (the town's boats), `data/sea_traffic.json` (all numbers;
+  `"on": false` switches it off). The start flag `--oldways` starts the game as before, for comparing; there is no button.
+- **Checked:** all rule tests, `tests/sea_traffic_test.gd` (new) among them; the scripted game, the same to the last number; the picture check
+  on the late save. `tests/qa/meetings.gd` (new) sails whole days without pictures and counts every overlap. With two founding boats as well:
+  29 a day before, 3 after.
+- **Speed:** a whole-town redraw is the same (508 against 510 ms, old and new taking turns). Moving all boats takes about 0.1 ms more a frame.
+  Laying out the ways takes about half a second to a second in the cloud, once after a load; later changes are spread over many frames.
+- **Falls short:** the 4 that are left are all at Porto Vecchio's crowded berths, where a boat backs out close past another. Boats rounding the
+  headland at Cala weave a little near the shore. Counted by the numbers and looked at in pictures, not watched as a film.
+- **Also mended:** after "New game" the last loads people had carried (v1.360) stayed in the game's memory, unseen. `tests/qa/new_game.gd` found
+  it: 0 things left over now.
+- Pictures: `docs/progress/plots-checks-cliffs/E3-boats-in-the-harbour.jpg` (the same moments before and now), and as a map
+  `E3-boats-meeting-before-after.jpg`.
+
+## v1.361 · The piazza's grass and its lowest level
+Two more faults of raised and lowered piazzas, found while the well was looked at again with a real mouse (chunk G3).
+
+- **"Enlarge the piazza" left the hill lying over the new paving.** Up to 16 m² of grass, with a gap at the wall, until you next changed the
+  level. Now the hill is cut away at once.
+- **The sea came up through a piazza lowered by the shore.** Wave crests there reach 1.0 to 1.3 m, and a piazza could go down to 0.26 m. The
+  Lower button now stops at 1.3 m over the sea and says why. A piazza whose ground is lower than that on average may still go down to that
+  average. Number: `above_sea` in `data/levelling.json` (0 = as before).
+- **The well again:** a new town's first well, a second well, a drawn piazzetta, a stall, a piazza made bigger twice (283, 415, 572 m²),
+  raised, lowered, saved and loaded, all with real clicks. The well's foot is always 2 cm under the top of the paving, and people walk within
+  3 cm of it. (In v1.339 it was 1.5 m down in the paving after three presses of Raise, and 3.5 m up in the air at the lowest level.)
+- **Checked:** `tests/qa/piazza_clicks.gd` (new, real mouse): 63 looks, 0 wrong; the same check in v1.339 finds 14 wrong.
+  `tests/qa/piazza_level.gd` on the late save: 126 looks, 0 wrong. All rule tests, the scripted game and the picture check on the late save.
+- **Falls short:** a very long flight of steps, from a piazzetta high on a steep slope, can come down across another piazza below it. In a few
+  spots wave crests reach 1.5 m, so a rare splash is still possible.
+- Picture: `docs/progress/plots-checks-cliffs/g3-piazza-bigger-and-lowest.jpg`.
+
+## v1.360 · People carry what they carry, in their hands
+- **People on foot now show what they carry (E2)**: a bucket for water (empty on the way to the well, full on the way home), one to three
+  crates of fish, sacks and poles on the shoulder, baskets of what has been picked so far. Twenty-five loads in all, small versions of the
+  models the carts and boats use. Empty hands mean that the rules give that person nothing to carry.
+- **The people themselves are the same.** Only the arms bend round a load. 60 people with empty hands, near and far, gave the same picture to
+  the last dot with and without this change.
+- Who carries what is a rule (`Movers.carries` in `movers.gd`, and the live fish carriers). The drawing is `scripts/hand_loads.gd`, with the
+  arms in `kit/people/holds.res` and `shaders/people.gdshader`.
+- **To tune or switch off:** `data/hand_loads.json`. `"on": false` gives empty hands again; `near_m` (45) is how far off the real models are
+  drawn, beyond it one simple shape; each good has its place, size and number of pieces.
+- Mended beside it: after a new game the last people out no longer stay standing about.
+- **Checked:** a whole day of the late save, saved and loaded in the middle: in 8,331 looks the hands never differed from the rules. The cards
+  of 3,441 live carriers said the same as their hands. 93 rule tests, `tests/hand_loads_test.gd` among them (67 checks).
+- **Speed:** at the well at its busiest about 10 more draw calls in 4,500, and no difference in frame time beyond the noise (cloud machine,
+  not Adam's PC). The people's own share of the work grew by about 0.2 to 0.35 thousandths of a second a frame.
+- **Falls short:** from the usual height (150 m) the loads can hardly be seen; from 60 m they are small darkish shapes. Three crates of fish
+  hide much of the woman who carries them.
+- Pictures: `docs/progress/plots-checks-cliffs/e2-before-after.jpg`, `e2-two-sides.jpg`, `e2-walk.jpg`.
+
+## v1.359 · The tests moved out of the game's biggest file (F2)
+Part F, step 2 (F2). **You see nothing new.** This only makes the code easier and safer to work on.
+
+- **The biggest file of the game was half tests.** `scripts/main.gd` had 18,380 lines; the tests and picture-taking in it are now in 14 files of their own in `tests/play/`, by subject. What is
+  left in `main.gd` is 4,830 lines, all of it the game.
+- **Moving only.** A script did the move and a second one compared: all 457 pieces, and the 2,000 lines that read the start flags, are the same word for word.
+- **Every start flag stays as it was.** They are loaded only when the game is started with a flag, so a normal game does not even read them.
+- Where to find and add tests: `tests/README.md`.
+- **Checked:** 92 of 92 rule tests; 12 of 12 stories of the Plots tool; the scripted game, your way and the old way, ends with the same coin, goods, families, levels and houses as before, to
+  the last number; the scripts that click quays and half-drawn things pass. All 198 start flags are being run in the old and the new version side by side in the background; the handoff says
+  how that ended.
+- **Also in here, left over from the steps (G1):** the number behind the treads is in data now (`tread_every` in `data/movers.json`).
+
+## v1.358 · People walk on a piazza's steps, up and down (G1)
+Part G, step 1 (G1), your note on v1.339: people drop at a piazza's steps and walk through the stairs.
+
+- **The cause was what you suspected:** the height people walk at knew lanes, quays, ramps and piazzas, but not the flights of steps between them. So everybody on a flight stood on the
+  ground under it.
+- **Now** people go down and up tread by tread: from a raised piazza to the shore, from a piazza on to a quay, on a quay's own steps, and where a lane is steps. The camera that follows
+  somebody goes with them. Mules and carts use the same heights.
+- **The first step** of a flight now starts right at the paving's edge. It stood up to a metre out from it, with a gap in between.
+- **Measured in your late save:** 13 ways go over the flight by the slipway. The height people walk at and the step that is drawn differ by 0.00 m; before, people were up to 1.0 m
+  under the steps.
+- **Quicker, not slower:** working out the height of one spot takes about half the time it did.
+- **Feet stand on the paving.** They were 5 cm sunk into lanes and piazzas.
+- **To tune it:** `tread_every` in `data/movers.json`: more makes the steps feel more like a ramp.
+- **Falls short:** walkers use their usual walk on steps, so a foot can hover or sink a few centimetres at the edge of a step; a mule tilts as one stiff piece.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g1-piazza-steps.jpg`. New checks: `tests/steps_test.gd` and `tests/qa/steps.gd`.
+
+## v1.357 · Quays straight or curved, and a little out over the water
+Part D step 3 and Part G step 6 (D3, G6): your request to draw quays straight or curved, and a little out into the water.
+
+**How to draw a curved quay**
+1. Build menu, Harbour, Quay.
+2. Click along the water's edge. The line bends smoothly through your clicks. **Enter** or a **right-click** builds it.
+3. The buttons **Curved** and **Straight** above the tool bar, or the key **V**, choose how the next stretch runs. You can mix both in one quay.
+4. For a sharp corner in a curve, just turn sharply: a bend of about 60° or more stays a corner.
+5. **Out over the water:** click at the shore, then out on the water (up to 10 m from the land), along, and back to the shore. The game fills it with stone.
+6. If the game says no lane or piazza touches it yet, draw a lane to its edge. Steps appear if they are needed.
+
+**What follows the curve:** stone, edge blocks, bollards, paving, steps and foam. Small boats nose in all along it. A big boat needs a stretch that is nearly straight. Piers,
+ramps and dockhouses can stand on a curve too. The price per metre has not changed.
+
+- **Also mended:** the panel's button said "0 coin back" where part of the price comes back, and a quay's panel could take away a pier that starts from it.
+- **Quicker:** building a quay in your late save took 7.5 s of work here, now 2 to 3 s. (Times from the cloud, not your PC.)
+- **What still falls short:** steps from a lane that meets the quay at a slant fan out unevenly. The wide ramp and the lane curving round the houses in the target picture are not part of
+  this.
+- **Checked** with real clicks on your late save at Porto Vecchio: a curved quay with boats, a pier and a dockhouse, saved and loaded.
+- Pictures: `docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg` and `d3-quay-beside-target.jpg`. Numbers: `data/quay.json`, blocks `curve` and `out_about`.
+
+## v1.356 · The well goes up and down with its piazza
+Part G, step 3 (G3). You thought the well gets buried when a piazza is raised. **You were right.**
+
+- **What was wrong:** a well kept the height it was placed at. One press of "Raise the piazza" put it 0.5 m down in the paving, three presses 1.5 m, and you could
+  no longer see it. Lowering left it in the air. A shrine on the piazza did the same. Stalls were right.
+- **Also wrong:** a new well on a slope stood off its own paving from the start, by 0.7 to 1.4 m in three spots I tried.
+- Only the look was wrong. The walk to water was right at every level.
+- **Now** the well always stands on its piazza, and whatever stands on the paving goes up and down with it.
+- **Checked** in your late save: every level from the lowest to the highest in both towns, a save and a load, and three new wells on slopes. Before, 26 of 135 looks were
+  wrong; now none. The check is `tests/qa/piazza_level.gd`; the rule has its own lines in `tests/levelling_test.gd`.
+- Picture, before and after three presses: `docs/progress/plots-checks-cliffs/g3-well-on-raised-piazza.jpg`. Number: `data/levelling.json` `stands_within`.
+
+## v1.355 · No pot plants on piazzas
+Part G, step 2 (G2), your note on v1.339: pot plants on the piazza are clutter.
+
+- **Gone:** the pots round the piazza's edge, on its steps and round its well. In your late save that is 25 pots.
+- **Left alone:** pots against house walls, on sills and balconies, and at shop fronts. They still take the colour of the town's clay.
+- The three rules are out of `scripts/dressing.gd` and `data/dressing.json`, not switched off. Only the clay colour is left there.
+- **The button "Pots by rule" is gone from Test tools**, as it had nothing left to do.
+- Picture, before and after: `docs/progress/plots-checks-cliffs/g2-no-pots.jpg`.
+
+## v1.354 · The scripted game plays your way
+Part C, step 1 (C1). The scripted game now plays the way you play, and it found two faults, both mended.
+
+- **Mended: pausing no longer starts the wait for the next family again.** Every pause set it back to nothing. Whoever paused every few minutes, to draw plots,
+  got hardly any families.
+- **Mended: a shape that carries on a row from its last house follows the lane round a bend.** Before, its edge went straight across, and where the lane bent away
+  the game said "No houses fit here".
+- **Mended: the "Freeze log" button in Test tools shows on or off again.** It did switch, but its words never changed.
+- **`tools/run/fresh_start.sh` plays a whole game of about 100 days your way**: every plot is drawn with the Plots tool, ticked, and approved with the hammer,
+  with real clicks and keys. Two runs give the same coin, goods, families and levels to the last number. It takes 4 to 7 minutes.
+- **It fails when your way is broken.** Tried on purpose: a hammer, a tick, a button, a click or a planner that does nothing, and an approved house that moves. Each
+  time it stops and says at which step and why.
+- In that game: 14 shapes with 63 clicks, 59 houses, and every goal of the plan reached in 104 days.
+- The old way is kept for now and then: `tools/run/fresh_start.sh --old`. From v1.351 it no longer sold salted fish to the trading ship in time, because stone and
+  tiles filled the ship. The script now stops selling those two at the end of the game.
+- `--drawtest` starts the stories (now 12). The old draw test, about 1,100 lines, is gone from `main.gd`.
+
 ## v1.353 · One walking map
 First step of Part F (F1). Nothing looks different; walks are no longer worked out from old facts.
 

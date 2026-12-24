@@ -184,6 +184,8 @@ func _paint_wear() -> void:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
+		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
+			_stamp_poly(s.land, 0.8, 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
@@ -453,7 +455,7 @@ func _scatter() -> void:
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
 	_isle_kept = {}
-	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else []])
+	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
 	count = 0
 	for isle in sums:
 		var mine := []

@@ -150,7 +150,7 @@ static func _on_deck(b: Dictionary, h: Dictionary, W: Dictionary, taken: Array) 
 					return sp
 			t -= float(cfg.big.step)
 	else:                                                     # nose in, from the shore out: the shallow part
-		var every := float(cfg.gozzo.every)
+		var every := float(cfg.gozzo.every) if not L.has("bend") else 1.0   # (D3: along a curve as close as they fit: sterns draw together in a bay)
 		var keep := float(L.get("keep", cfg.gozzo.shore_keep))  # (a quay has no shallow end to keep off)
 		var n := int(floor((float(L.len) - float(b.bm) * 0.5 - keep) / every))
 		for k in n + 1:
@@ -178,6 +178,13 @@ static func _deck_place(b: Dictionary, h: Dictionary, side: float, t: float, W: 
 	var ln := float(b.ln)
 	var bm := float(b.bm)
 	var id := {"how": "deck", "host": str(h.id), "side": side, "t": t}
+	if L.has("bend"):                                         # D3: a curved edge: gozzi square to it where they lie, big boats along it where it is straight enough
+		var by := Quay.beside(L, t, ln) if is_big(b) else Quay.spot(L, t)
+		foot = by[0]
+		d = by[1]
+		p = by[2]
+		if is_big(b) and float(by[3]) > float(Quay.cfg.berths.straight):
+			return {}
 	if is_big(b):
 		if t + ln * 0.5 > float(L.walk):
 			half = maxf(half, float(L.get("head_w", Piers.cfg.head_width)) * 0.5)
@@ -190,8 +197,11 @@ static func _deck_place(b: Dictionary, h: Dictionary, side: float, t: float, W: 
 		for go in [d * (float(L.len) - t + ln * 0.5 + 3.0), p * (float(cfg.gozzo.astern) + 7.0)]:   # straight ahead if nothing lies there, else sideways off the deck
 			var lane := strip(at, at + go, bm + 0.5, ln if (go as Vector2).dot(d) < 0.1 else bm)
 			if not _hits(lane, W.solids) and not _on_places(lane, taken, false) and _wet(at, at + go, float(b.need), W):
+				var ends := [p * half + d * (ln * 0.46), p * half - d * (ln * 0.46)]
+				if L.has("bend"):
+					ends = [(Quay.spot(L, t + ln * 0.46)[0] as Vector2) - foot, (Quay.spot(L, t - ln * 0.46)[0] as Vector2) - foot]
 				return {"how": "deck", "at": at, "yaw": atan2(d.x, d.y), "poly": hull(at, d, ln, bm), "lane": lane, "way": [at + go], "land": _land(L, foot, p, half), "along": 0.0 if L.has("quay") else t, "id": id,
-					"tie": [[Vector3(0, 0, ln * 0.40), p * half + d * (ln * 0.46)], [Vector3(0, 0, -ln * 0.40), p * half - d * (ln * 0.46)]], "foot": foot}
+					"tie": [[Vector3(0, 0, ln * 0.40), ends[0]], [Vector3(0, 0, -ln * 0.40), ends[1]]], "foot": foot}
 		return {}
 	if t + bm * 0.5 + 0.1 > float(L.walk):                    # beside the wider head
 		half = maxf(half, float(L.get("head_w", Piers.cfg.head_width)) * 0.5)
@@ -248,9 +258,10 @@ static func _ways_out(out: Dictionary, W: Dictionary) -> void:
 			var from: Vector2 = sp.way[sp.way.size() - 1]
 			for h2 in W.hosts:
 				if str(h2.id) == str(sp.id.host):
-					var d: Vector2 = h2.line.get("out", h2.line.dir)   # (off a quay: straight out)
+					var d: Vector2 = h2.line.dir                        # (off a quay: straight out from where it lies)
 					var rest := float(h2.line.len) + 7.0 - (from - (h2.line.at as Vector2)).dot(d)
 					if h2.line.has("quay"):
+						d = ((sp.at as Vector2) - sp.foot).normalized()
 						rest = float(cfg.gozzo.astern)
 					var others := out.values().filter(func(o): return o.key != sp.key)
 					for more in [rest, rest * 0.6]:
