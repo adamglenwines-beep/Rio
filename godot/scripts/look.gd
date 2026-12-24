@@ -69,6 +69,35 @@ static func shade_step() -> Dictionary:
 	return st[clampi(shade, 0, st.size() - 1)]
 
 
+## S1: the same, for a sun this high (hgt: 0 at 6 am and 6 pm, 1 at noon), with every number filled in. A step with
+## "low_sun" eases into the step it names when the sun is low, so mornings, evenings and nights stay as that step has them.
+static func shade_at(hgt: float) -> Dictionary:
+	var sh := _shade_full(shade_step())
+	if not sh.has("low_sun"):
+		return sh
+	var low := _shade_full(cfg.s1.steps[int(sh.low_sun.step)])
+	var t := smoothstep(float(sh.low_sun.from), float(sh.low_sun.to), hgt)
+	var out := {}
+	for k in ["ambient", "fill", "bounce", "sun", "blur", "colour", "strength", "reach", "power", "in_sun"]:
+		out[k] = lerpf(float(low[k]), float(sh[k]), t)
+	for k in ["shade_colour", "sun_colour"]:
+		out[k] = (low[k] as Color).lerp(sh[k], t)
+	return out
+
+
+static func _shade_full(st: Dictionary) -> Dictionary:
+	var c: Dictionary = st.get("corners", {})
+	var sc: Array = st.get("shade_colour", [0.66, 0.64, 0.80])
+	var su: Array = st.get("sun_colour", [1.0, 1.0, 1.0])
+	var out := {"ambient": st.ambient, "fill": st.fill, "bounce": st.get("bounce", st.fill), "sun": st.sun, "blur": st.blur,
+		"colour": st.get("colour", 1.22), "strength": c.get("strength", 2.2), "reach": c.get("reach", 1.2), "power": c.get("power", 1.5),
+		"in_sun": c.get("in_sun", cfg.get("s1", {}).get("edges", {}).get("light_affect", 0.0)),
+		"shade_colour": Color(sc[0], sc[1], sc[2]), "sun_colour": Color(su[0], su[1], su[2])}
+	if st.has("low_sun"):
+		out["low_sun"] = st.low_sun
+	return out
+
+
 ## H1 (stone and quay run): the bare stone walls of Level 1 houses. Numbers in data/level1_look.json.
 static var level1 := {}
 

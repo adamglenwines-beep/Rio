@@ -137,8 +137,8 @@
   "patch_edge": 0.06
  },
  "s1": {
-  "about": "S1: darker shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). Shade steps: 0 as now, 1 darker, 2 darkest; each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun, and sets the shadow blur. Night and lamps are not touched. edges: 'soft dark edges in corners' (SSAO's light_affect, PC renderer only), its own switch as it may slow his card. Switch: Test tools 'Shade' (three steps) and 'Soft dark edges'; flags --shade=0/1/2, --noedges.",
-  "step": 3,
+  "about": "S1: darker shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). Shade steps: 0 as now, 1 darker, 2 darkest, 3 softer (v1.282), 4 deeper, less blue (D8, the one in use); each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun, and sets the shadow blur. Night and lamps are not touched. edges: 'soft dark edges in corners' (SSAO's light_affect, PC renderer only), its own switch as it may slow his card. Switch: Test tools 'Shade' (it goes round all of them) and 'Soft dark edges'; flags --shade=0 to 4, --noedges.",
+  "step": 4,
   "steps": [
    {
     "name": "as now",
@@ -169,6 +169,20 @@
     "sun": 1.02,
     "blur": 1.2,
     "shade_colour": [0.70, 0.72, 0.78]
+   },
+   {
+    "name": "deeper, less blue",
+    "about": "Adam, 25 Dec: 'shot 6' of the light mock-up (darker, less blue shade), its darkening taken back about an eighth of the way to the gentler version (measured on the shaded piazza) and its colours kept. ambient, fill, sun and blur as in the other steps; bounce: the warm light off the paving on its own (missing = fill). sun_colour: laid over the sun's own colour. corners: the soft dark in corners (SSAO): strength, reach in metres, power (how sharply it falls off), in_sun (how much of it shows in sunlight). colour: how strong all colours are (1.22 in the other steps). low_sun: when the sun is low the light goes back to the step numbered here, so mornings, evenings and nights stay as they were: all that step below 'from', all this one above 'to' (the sine of the sun's height: 0 at 6 am and 6 pm, 1 at noon).",
+    "ambient": 0.586,
+    "fill": 0.362,
+    "bounce": 0.85,
+    "sun": 1.081,
+    "blur": 1.2,
+    "shade_colour": [0.70, 0.68, 0.71],
+    "sun_colour": [1.0, 0.985, 0.96],
+    "corners": {"strength": 4.42, "reach": 1.0, "power": 1.79, "in_sun": 0.396},
+    "colour": 1.12,
+    "low_sun": {"step": 3, "from": 0.35, "to": 0.75}
    }
   ],
   "edges": {
