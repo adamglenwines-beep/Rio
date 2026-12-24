@@ -321,3 +321,39 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   a pale flour sack was given the plain sack's cloth (`PropKit._mat`).
 - Setting one instance's place, colour and custom numbers takes about 0.6 microseconds here; working out where somebody on a lane is
   (`Movers.where`) 5, and placing his load 4. So the number of people counts, not the number of numbers handed over.
+
+## Reduced copies of a mesh made by hand (found 23 Dec 2026, the solid cliffs)
+- `ImporterMesh.generate_lods()` measures how the faces are lit as well as their shape. Rock made of flat slabs with sharp edges
+  hardly got any copies from it: the first one was 0.5 to 0.7 m "off", so it came in only beyond 250 m.
+- `SurfaceTool.generate_lod(error, 3)` measures the shape alone and keeps the mesh's outline, so pieces side by side still meet. The
+  error counts in shares of the mesh's longest side: give metres divided by that side. Leaving out points that change the rock by less
+  than 5 cm took away six triangles out of ten with no change to be seen from 16 m.
+- Such copies go into `ArrayMesh.add_surface_from_arrays(..., lods)` as {error in metres: triangles}. Godot takes a copy when its error is
+  smaller than a dot of the screen divided by `lod_bias`. See `tools/pack_cliffs.gd`.
+- A copy is only a list of triangles over the mesh's points, so it may use quite other points than the first one: a bush can be hundreds
+  of small leaves close by, fewer and bigger ones further off, and a few plain lumps far away, all in one mesh with one drawing order
+  (`scripts/cliff_bush.gd`).
+- A static var that holds a function (`SeaLanes._h`) makes a headless run end with an error (134) on closing. Empty it before `quit()`.
+
+## Pictures in the cloud: a display can go on holding a lock (found 23 Dec 2026)
+- `xvfb-run` can leave its Xvfb running when the game ends with an error on closing. Started as `flock <file> xvfb-run ...`, that Xvfb goes on
+  holding the lock (once for 14 minutes). Start it as `flock -o <file> ...`: then only flock itself holds it.
+
+## A picture that is moved along at every repeat shows a dotted line there (found 23 Dec 2026)
+- Where a shader shifts each repeat of a tile (`uv.y + fract(floor(uv.x) * 0.618)`), a card works out the wrong size of the picture right on
+  the seam, also with `textureGrad`. Cure: let the tile be one flat colour in its last few columns, and let the shader put that colour there
+  itself within a dot and a half of the seam (the cliffs' shader did so until 24 Dec 2026).
+
+## A rock's own fine shape in a picture instead of in triangles (found 24 Dec 2026, the solid cliffs)
+- One picture that says which way the fine rock looks, straight in the world's own directions (not in the skin's, "object space"), needs no
+  tangents and hides the triangles: in the shader `NORMAL = (VIEW_MATRIX * vec4(picture * 2 - 1, 0)).xyz`. The skin is cut into charts laid side by
+  side on one picture of 3072 dots, about 9 cm a dot for 44,000 m2 of rock. It works only for things that never turn or get stretched.
+- Import settings that suit it: `compress/mode=2`, `high_quality=true` (BPTC) for pictures of directions; `high_quality=false` for colours (four times
+  quicker to import, half the video memory); `mipmaps/generate=true`; `detect_3d/compress_to=0`, or the editor changes the settings again by itself.
+- `render_mode specular_disabled` does not stop the sky being mirrored: with a low `ROUGHNESS` it also needs `SPECULAR = 0.0`.
+
+## Pictures packed for the card (BPTC) are slow in the cloud only (found 24 Dec 2026, the solid cliffs)
+- A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
+  every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
+  (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
+- So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.

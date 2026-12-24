@@ -203,7 +203,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
 ## Part D: the look
 
-- [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+- [x] v1.366 **D1 · Cliffs of solid rock** (Adam's photos)
   - **APPROVED by Adam, 24 Dec, 6:26 pm: "Cliffs approved, great work", put them in the game.** He saw try 4 in
     `cliffs-try4-before-after.jpg` (commit `112b860`). No more tries at the look: keep it as it is in that picture, and mend only plain faults.
     Finish the checks and **publish it next**, as a version of its own, on by default, on all four islands.
@@ -238,7 +238,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     midday and in the evening, and write down plainly what still falls short. *Done when* a fresh look at the pictures no longer says
     "pile of boulders".
 
-- [ ] **D2 · Bolder terrace walls, same ground**
+- [x] v1.367 **D2 · Bolder terrace walls, same ground**
   - **Not approved yet. Adam, 24 Dec, 6:26 pm: he needs to play it himself to judge it.** He saw try 3 in `d2-terrace-walls.jpg` (commit
     `8bd93d0`). Finish the checks and publish it as a version of its own, **not together with the cliffs**, so that either can be rolled back
     alone. No more tries at the look before he has played it.

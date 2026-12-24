@@ -231,8 +231,13 @@ A **Manor Lords-style hybrid**:
   or more stays a corner. The edge may stand up to 10 m out from the land, in water up to 6 m deep: what lies between is filled with stone and paved. Boats, piers, ramps, dockhouses,
   foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
-- **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
+- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
+  about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
+  Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
+  (v1.366, approved by Adam on 24 Dec 2026) **The cliffs are one solid mass, not a heap of boulders**: big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad smooth
+  faces beside rougher ones; warm grey with streaks that run down it; bushes in the cracks and over the top edge; broken rock only at the foot. Where rock ends it goes over into grass, soil and stones.
+  Looks only, on all four islands; `tools/cliffs/` makes them.
 - **The poorest houses on Capraia are bare honey stone** (v1.322 to v1.324): close-laid stones with filled joints, big corner stones, and a foot, chimney and roof edge that get better
   with wealth. Other islands keep their own stone colour. Looks only.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
@@ -509,7 +514,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   A lane that runs beside the paving, no more than 1 m higher or lower, always has its own step on to it (v1.336), so
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
-  harbour side, flat paving on top. The game finds the harbour side itself: the calmer water.
+  harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
+- **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
+  out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
