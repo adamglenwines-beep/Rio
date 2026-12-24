@@ -7,3 +7,4 @@
 - tests 97/97 pass, fresh start pass
 - 13:15 speed: planting +-0, trees and rocks less, grass a square half; still to come: n2 pictures (f3 f4 f5 good for d4-floating, bank0 for hatch), new2 count, frame timing (bank_views --time)
 - 14:25 count new2.log = 0 off everywhere. Queued: n2 (d4/bank_ab.gd: bank0 at 4 hours, f3 f4 f5, then old/new shader taking turns "BANK AB"), speed.sh (now in units of a fixed loop), newb/oldb counts with lanes along cliffs. Then: make d4-floating.jpg (f3|f4|f5 out_o2 vs out_n2) and d4-hatch.jpg, commit, report.
+- 16:40 final code committed; final checks running: tests2.out, fresh2.log, new4/new4b counts, then StructuredOutput

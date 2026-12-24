@@ -10,9 +10,10 @@ All timings below are from the cloud machine, which has no graphics card. They s
 1. **Your crossing at Porto Vecchio.** Draw the two lanes of your purple-line picture and a plot shape round them, and tick it. The backs of the rows
    stand on one line and the corner is one house. ([your picture beside the game](../docs/progress/plots-checks-cliffs/b4-adams-ground.jpg))
 2. **Undo in the Plots tool.** Approve a few houses, let families move in, press Ctrl+Z: nobody loses their home. Then raise more, undo, redo.
-3. **A curved quay.** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. The buttons
-   Curved and Straight, or V, choose how the next stretch runs. A sharp turn stays a corner. To go out over the water, click at the shore, out on the
-   water (10 m at most), along, and back to the shore. ([before and after](../docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg))
+3. **A quay, curved, and nearly anywhere (v1.379).** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. The buttons
+   Curved and Straight, or V, choose how the next stretch runs. A sharp turn stays a corner. Your first click may be anywhere near the shore, up on the beach or out on the water: it goes to the
+   nearest place that will do. To go out over the water, click at the shore, out on the water (16 m at most now), along, and back to the shore.
+   ([curved, before and after](../docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg), [further back and further out](../docs/progress/plots-checks-cliffs/g7-quays.jpg))
 1. **The terrace walls (v1.367). You wanted to judge these by playing.** Stand above Cala, where the terraces are: once close by (about 25 m), once from about 150 m, at midday and again in the evening (Test tools has the hour).
    ([before beside now](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg), [beside the new cliffs](../docs/progress/plots-checks-cliffs/d2-with-the-new-cliffs.jpg)). Question 1 below: do they stay?
 4. **The west cliff** and the coast by Cala, wide and close (v1.366, you approved it from the picture). ([before beside now](../docs/progress/plots-checks-cliffs/cliffs-try4-before-after.jpg))
@@ -58,10 +59,11 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.373 | S1, group K | start words that did nothing are gone | none |
 | v1.374 | S1, group J | fourteen rules that could only be switched off in a data file: the rules stay, the off-switches went | none |
 | v1.375 | A10 | starting a breakwall no longer stops the game with an error | none |
-| v1.376 | D6 | the long strip of roof tiles across the town is gone; no roof reaches further than 1.2 m past its house | none; `corner_reach` in `godot/data/roofs.json` |
-| v1.377 | D7 | honey stone under houses of every level, and on their outside stairs | none |
-| v1.378 | D8 | your deeper, less blue shade by day | Test tools, "Shade": "softer (v1.282)" is the way back |
-| v1.379 | G7 | a quay can be drawn at 215 of 222 places along the shores (it was 124): up on the beach, further out, in deeper water | none; the limits are in `godot/data/quay.json` |
+| v1.376 | D6, A10 again | the long strip of roof tiles across the town is gone; no roof reaches further than 1.2 m past its house | none; `corner_reach` in `godot/data/roofs.json` |
+| v1.377 | D8 | your deeper, less blue shade by day | Test tools, "Shade": "softer (v1.282)" is the way back |
+| v1.378 | D7 | honey stone under houses of every level, and on their outside stairs ([before beside now](../docs/progress/plots-checks-cliffs/d7-honey-stone.jpg)) | none; numbers in `godot/data/level1_look.json` |
+| v1.379 | G7 | a quay can be drawn at 215 of 222 places along the shores (it was 124): up on the beach, further out, in deeper water ([before beside now](../docs/progress/plots-checks-cliffs/g7-quays.jpg)) | none; the limits are in `godot/data/quay.json` |
+| v1.380 | S1, group I | old haze, "no colour grade", "no soft dark edges" and the darker steps of shade are gone; the Shade button keeps its two steps | none |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 

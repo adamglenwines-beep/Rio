@@ -28,3 +28,6 @@ sheet.py dir out.jpg from fps t0 t1 step cols width. Must be named extras.py, ne
   net_day.gd counts "oars laid in for nothing": 0 everywhere (slow, night + ramp, fast).
 - Net clears the night boat's lamp by 2.03 m (net_test). 97 rule tests pass after the merges. Day check: 0 faults, 12 throws, same landed fish.
 - Films in out/: net-close, net-side, net-40m, net-150m (.mp4), rows-*.jpg.
+- 24 Dec ~17:15: final commit dd972ed6 on wt-net, on top of v1.379. Timing: pictures 727/787/944 ms with nets, 775/778/977 without (near, 40 m, usual; software renderer);
+  script +0.46 ms a frame with nine boats all throwing. Mended last: a gap in the landing disc on a bent swell (net_under.gdshader, `spread`).
+- Not done: the night film with the lamp lit (queue); command: LIMIT=3500 ./shoot.sh N_lit 12 --view=side --night --from=9.5 --to=15.5

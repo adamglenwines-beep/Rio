@@ -1179,6 +1179,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.380 · Old switches out: light and shade (S1, group I)
+- **Nothing new to see: old switches out, group I, light and shade** (chunk S1 of the plan, 3 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The day's light can no longer be set back to the old haze, no colour grade, no soft dark edges, or the darker steps of shade that were tried and dropped. Two steps of shade stay under Test tools, "Shade": "deeper, less blue" of v1.377, which is on, and "softer (v1.282)", the way back you asked for. Their numbers are unchanged.
+- 80 lines went, 14 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- "Smoothest" under Picture in the menu still leaves the soft dark edges out.
+- **Checked at this step:** all 100 rule tests; the scripted game with all nine remaining groups out together, with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.379 · Quays can be drawn in many more places
 **A quay can be drawn in far more places: further back on the land, further out, and over deeper water.** (Chunk G7 of
 `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "Loosen restrictions around where a quay can be drawn, including further away from shore, and a
