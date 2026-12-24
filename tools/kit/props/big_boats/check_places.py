@@ -17,7 +17,7 @@ for n in HULLS:
             u = ((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d; v = ((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d
             if u >= -1e-6 and v >= -1e-6 and u+v <= 1+1e-6: o.append((k, float(u*t[0][1]+v*t[1][1]+(1-u-v)*t[2][1])))
         return o
-    spots = [('load %d' % i, p[0], p[1], p[2], .27, 1.0) for i, p in enumerate(r['load'])]+[('rope man', *r['rope_man']['stands'], .22, 1.8), ('helmsman\'s feet', -.35, r['helmsman']['deck'], r['helmsman']['seat'][2], .16, .6)]
+    spots = [('load %d' % i, p[0], p[1], p[2], .23 if n == 'tartana' else .30, 1.0) for i, p in enumerate(r['load'])]+[('rope man', *r['rope_man']['stands'], .22, 1.8), ('helmsman\'s feet', -.35, r['helmsman']['deck'], r['helmsman']['seat'][2], .16, .6)]
     for name, x, y, z, half, tall in spots:
         dk = [h for k, h in hits(x, z) if k == 'deck']; off = abs(max(dk)-y) if dk else 9.; inn = set()
         for a in np.linspace(-half, half, 5):
