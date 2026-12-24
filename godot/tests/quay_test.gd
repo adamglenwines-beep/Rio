@@ -345,6 +345,24 @@ func _fewer_limits(W: Dictionary) -> void:
 	var on := Quay.plan([Vector2(-9, 0), Vector2(18, -1)], 1.2, by)
 	ok(on.why == "" and absf((on.pts[0] as Vector2).x) < 0.3, "drawn on from the middle of a quay it begins at that quay's side (%s) %s" % [str(on.pts[0]), str(on.why)])
 	ok(Geometry2D.intersect_polygons(PackedVector2Array(on.poly), Geometry2D.offset_polygon(old, -0.15)[0]).is_empty(), "and does not lie over it")
+	# and square out from its front, then along: either way round, and out and back to it
+	for e: Array in [[Vector2(-15, 4), Vector2(-15, -10), Vector2(3, -10)], [Vector2(-15, 4), Vector2(-15, -10), Vector2(-32, -10)], [Vector2(-22, 4), Vector2(-22, -9), Vector2(-8, -9), Vector2(-8, 4)]]:
+		for corners: Array in [range(1, e.size() - 1), []]:
+			var out := Quay.plan(e, 1.2, by, corners)
+			ok(out.why == "", "from the middle of a quay straight out and along %s: %s" % [str(e), str(out.why)])
+			if out.why != "":
+				continue
+			ok(absf((out.pts[0] as Vector2).y + 2.0) < 0.3, "it begins at that quay's front (%s)" % str(out.pts[0]))
+			ok(Geometry2D.intersect_polygons(PackedVector2Array(out.poly), Geometry2D.offset_polygon(old, -0.15)[0]).is_empty(), "and does not lie over it")
+			ok(float(out.area) > 60.0 and _between_them(out.poly, old), "with paving all the way from its front to that quay (%.0f m2)" % float(out.area))
+
+
+## Is there paving on both sides of the seam between a new quay and one that stands, along most of it?
+func _between_them(poly: Array, old: PackedVector2Array) -> bool:
+	var beside := 0.0
+	for k in 120:
+		beside += 0.25 * int(Quay.away(poly, Vector2(-30.0 + k * 0.25, -2.15)) == 0.0 and Geometry2D.is_point_in_polygon(Vector2(-29.9 + k * 0.245, -1.9), old))
+	return beside > 6.0
 
 
 ## G7: a few hundred edges drawn at random on crooked shores: whatever is not refused is one whole piece of paving with the edge along it,

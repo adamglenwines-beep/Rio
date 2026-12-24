@@ -187,6 +187,9 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 			askew = {}
 		else:
 			for i in [0, pts.size() - 1]:                           # nothing beyond its ends
+				if askew.has(i) and str(W.stop.call((pts[i] as Vector2) + (askew[i] as Vector2) * 0.6)) == "quay":
+					askew.erase(i)                                       # (G7: it sets out from the side of a quay that stands: that quay is where it ends)
+					continue
 				bars.append([pts[i], (pts[i] as Vector2) + (askew.get(i, (pts[maxi(i, 1) - 1] as Vector2).direction_to(pts[maxi(i, 1)]).orthogonal() * side) as Vector2) * 25.0])
 	var wedge := [0, 0]                                         # D3: a quay stands right beside this end, but its side runs off at an angle: so many steps of 5 degrees to it
 	if straight_in == Vector2.ZERO:
