@@ -20,8 +20,9 @@ void vertex() {
 	Wall w = wall_at(MODEL_MATRIX, INSTANCE_CUSTOM, COLOR.a, u);
 	vec3 foot = w.top + vec3(0.0, -w.high, 0.0) + w.out_dir * (w.high * w.lean);
 	float d = length((VIEW_MATRIX * vec4(foot, 1.0)).xyz);
-	float z = VERTEX.z * mix(1.0, far_wide, clamp(d / far_m, 0.0, 1.0));
-	z += VERTEX.z > 0.01 ? start * w.thick : 0.0;
+	float z = VERTEX.z * mix(1.0, far_wide, clamp(d / far_m, 0.0, 1.0) * step(0.99, w.thick));      // (not beside something built: there it is drawn shorter, and stays so)
+	z += VERTEX.z > 0.01 ? start : 0.0;
+	z *= z > 0.0 ? w.thick : 1.0;
 	float rise = mix(COLOR.r, COLOR.g, u * 0.5 + 0.5) - 0.5;
 	vec3 p = foot + w.out_dir * z + vec3(0.0, 0.03 + rise * max(z, 0.0), 0.0);
 	p = mix(vec3(0.0, -60.0, 0.0), p, w.drawn);

@@ -27,6 +27,8 @@ static var _lines_kept := {}           # D2: see _lines_of
 static var _walled := {}               # D2: see walled
 var _plan = null                       # D2: a dictionary while only the walled squares are wanted, nothing is drawn then
 var _grid := []
+var _hidden_for := 0                   # D2: the town as it was at the last rehide
+var _built := 0
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
 
@@ -140,9 +142,14 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 			mmi.visibility_range_end = float(TerraceLook.cfg.shade.range_m)
 		mmi.visibility_range_end_margin = float(cfg.range_margin)
 		add_child(mmi)
-		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at, "feet": many[key].feet})
+		var area := Rect2(many[key].at[0], Vector2.ZERO)
+		for p in many[key].at:
+			area = area.expand(p)
+		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at, "feet": many[key].feet, "area": area.grow(4.0)})
 	if _new and not _flights.is_empty():
 		_stairs()
+	_walled.erase("%s %d %s" % [origin, n, Island.natural])    # (worked out afresh when the scene is built again)
+	_built += 1
 	visible = on
 	rehide()
 	ms = Time.get_ticks_msec() - t0
@@ -151,7 +158,7 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 
 ## The terrace lines of this island. D2: asked for twice, by the ground's tiles (walled, below) and by the walls, and worked out once.
 func _lines_of(parts: PackedVector3Array, n: int, half: float) -> Array:
-	var key := "%s %d" % [origin, n]
+	var key := "%s %d %s" % [origin, n, Island.natural]
 	if _lines_kept.has(key):
 		var kept: Array = _lines_kept[key]
 		_lines_kept.erase(key)
@@ -224,7 +231,7 @@ func _lines_of(parts: PackedVector3Array, n: int, half: float) -> Array:
 ## D2, third try: the squares of ground (number in the 1 m grid) where a wall will really be drawn. Only there the ground's own steep faces
 ## look like masonry; elsewhere, where a step is too short or too low for a wall, they are hill. (A patch of painted wall lay there.)
 static func walled(parts: PackedVector3Array, n: int, half: float, at: Vector2) -> Dictionary:
-	var key := "%s %d" % [at, n]
+	var key := "%s %d %s" % [at, n, Island.natural]
 	if not _walled.has(key):
 		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
 		var t := TerraceWalls.new()
@@ -666,27 +673,78 @@ func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst:
 		count.vines += 1
 
 
-## Hide the pieces that stand where the town now is (called after every re-plan).
+## Hide the pieces that stand where the town now is (called after every re-plan; nothing is done when nothing was built since the last time).
 func rehide() -> void:
 	var limit := float(cfg.hide_wear)
+	var stands := _stands()
+	var key := hash([cover._wear if cover != null else null, stands, _batches.size(), _built])
+	if key == _hidden_for:
+		return
+	_hidden_for = key
 	for sn in _stair_nodes:
 		if is_instance_valid(sn[0]):
-			sn[0].visible = cover == null or cover.wear_at(sn[1]) <= limit
+			sn[0].visible = cover == null or (cover.wear_at(sn[1]) <= limit and not _on_one(stands, sn[1]))
+	var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
+	var S: Dictionary = TerraceLook.cfg.get("shade", {})
 	for bt in _batches:
 		var mm: MultiMesh = bt.mm
 		var feet: PackedVector2Array = bt.get("feet", PackedVector2Array())
+		var here := []                                          # D2: the placed buildings that reach into this batch's square of ground
+		if not feet.is_empty():
+			for st in stands:
+				if (st[0] as Rect2).intersects(bt.area):
+					here.append(st)
+		var is_shade: bool = _new and mm.mesh == TerraceLook.shade()
 		for i in bt.xf.size():
 			var built := cover != null and cover.wear_at(bt.at[i]) > limit
-			var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else bt.xf[i]
-			if not built and cover != null and not feet.is_empty():
+			var xf: Transform3D = bt.xf[i]
+			if not built and not here.is_empty():
+				var along := Vector2(xf.basis.x.x, xf.basis.x.z) if mm.use_custom_data else Vector2.ZERO
+				for p in [bt.at[i], bt.at[i] - along, bt.at[i] + along, feet[i * 3], feet[i * 3 + 1], feet[i * 3 + 2]]:
+					built = built or _on_one(here, p)
+			if built:
+				xf = gone
+			elif cover != null and not feet.is_empty():
 				for k in 3:                                     # D2: a lane, a yard or a house right at its foot: the stones keep back
 					if cover.wear_at(feet[i * 3 + k]) > limit:
 						if mm.use_custom_data:
 							xf.basis.z *= float(TerraceLook.cfg.wall.beside)
 						else:                                       # (a rock is left out)
-							xf = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
+							xf = gone
 						break
+				if is_shade and xf.basis.z.length() > 0.9:     # and the shade ends before the next thing built, however wide it is elsewhere
+					var way := Vector2(xf.basis.z.x, xf.basis.z.z)
+					var wide := float(S.out) + float(S.start)
+					for d in [0.5, 1.0, 1.5]:
+						var q: Vector2 = feet[i * 3 + 2] + way * d
+						if cover.wear_at(q) > limit or _on_one(here, q):
+							xf.basis.z *= clampf((d - 0.2) / wide, 0.1, 0.9)
+							break
 			mm.set_instance_transform(i, xf)
+
+
+## D2: the outlines of the placed buildings, a little wider than they are, each with the rectangle it lies in. (The trodden ground, `cover`,
+## knows houses, yards, lanes, quays and piazzas, not these: walls ran through a mill or a lighthouse put on a terrace.)
+func _stands() -> Array:
+	var out := []
+	if not _new or cover == null or cover.field == null:
+		return out
+	for s in cover.field.services:
+		var poly := PackedVector2Array(PlotField.service_shape(s, 0.3))
+		if poly.size() < 3:
+			continue
+		var r := Rect2(poly[0], Vector2.ZERO)
+		for p in poly:
+			r = r.expand(p)
+		out.append([r, poly])
+	return out
+
+
+func _on_one(stands: Array, p: Vector2) -> bool:
+	for st in stands:
+		if (st[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, st[1]):
+			return true
+	return false
 
 
 ## C1: the flights of steps up the terrace walls. D2, third try: as such walls have them: single long flat stones, one above the other
