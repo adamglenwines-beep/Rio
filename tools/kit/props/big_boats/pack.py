@@ -44,7 +44,7 @@ def mesh(name):
         D = pickle.load(open(low, 'rb')); import boats
         for q in boats.build(name):                          # a corner moved a little since the sheet was painted: the same picture still fits
             if q.name in D and D[q.name]['V'].shape == (len(q.V), 3): D[q.name]['V'] = np.asarray(q.V, np.float32)
-         os.makedirs(HERE+'data', exist_ok=True); skins = ['hull', 'strake'] if 'hull' in D else ['planks']; groups = [skins]+[[k] for k in D if k not in skins]; P, N, U, F = [], [], [], []
+        os.makedirs(HERE+'data', exist_ok=True); skins = ['hull', 'strake'] if 'hull' in D else ['planks']; groups = [skins]+[[k] for k in D if k not in skins]; P, N, U, F = [], [], [], []
         for g in groups:
             o = 0; Vs, Ts = [], []
             for k in g: Vs.append(D[k]['V'].astype(float)); Ts.append(D[k]['T']+o); o += len(D[k]['V'])
