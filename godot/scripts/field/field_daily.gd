@@ -322,7 +322,7 @@ func records_day() -> void:
 func sites_day() -> String:
 	var said := ""
 	for s in services:
-		if not s.has("site"):
+		if not Founding.is_site(s):
 			continue
 		var from := int(s.site.get("from", 0))
 		var fb := Towns.book(from)
@@ -357,6 +357,149 @@ func sites_day() -> String:
 			var w := Founding.wants(s.site)
 			said = "Carriers took %d stone and %d coin to the new town's site; it still wants %d stone and %d coin." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
 	return said
+
+
+## W1: the stone and wood the houses of a town wait for: those approved to move up that are not paid yet, and the homes of the families
+## that will come before the next day ends. A quay, pier or breakwall still being built leaves this much in store.
+func houses_want(tid: int) -> Dictionary:
+	var out := {"stone": 0, "wood": 0}
+	for id in Upgrades.ready:
+		if int(house_town.get(id, 0)) != tid or not Upgrades.may(str(id), int(Upgrades.ready[id].level)) or BuildingWorks.has(str(id)):
+			continue
+		var level := int(Upgrades.ready[id].level)
+		var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, level), tid)
+		out.stone += int(cost.get("stone", 0))
+		out.wood += int(cost.get("wood", 0)) + int(fleet_cost(str(house_fn.get(str(id), "home")), level).get("wood", 0))
+	var n := 0
+	var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)
+	if wait > 0.0:
+		n = mini(int(Play.room_by.get(tid, 0)), ceili(float(Coin.cfg.rent.every_seconds) / float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) / wait))
+	for k in n:
+		var cost := Towns.trim(Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + k), tid)
+		out.stone += int(cost.get("stone", 0))
+		out.wood += int(cost.get("wood", 0))
+	return out
+
+
+## W1: what a town can spare for its harbour sites.
+func site_spare(tid: int) -> Dictionary:
+	var b := Towns.book(tid)
+	return HarbourSite.spare(b.stock, houses_want(tid), Limits.of(b).reserves)
+
+
+## W1: goods go from a town's store into a site.
+func _into_site(s: Dictionary, good: String, n: int) -> void:
+	if n <= 0:
+		return
+	var b := Towns.book(int(s.get("town", 0)))
+	if good == "stone":
+		Origins.pour(Origins.spend(b, n), Origins.heap(s.site))   # (it keeps the island it came from)
+	b.stock[good] = int(b.stock.get(good, 0)) - n
+	Records.note(int(b.id), good, "building", n)
+	s.site[good] = int(s.site.get(good, 0)) + n
+
+
+## W1: a quay, pier or breakwall is begun with too little stone or wood in store: its coin is paid, what the town can spare goes in at
+## once, the rest is carried there day by day. Returns what to say.
+func begin_site(placed: Dictionary) -> String:
+	var b := Towns.book(int(placed.town))
+	var coin := int(placed.site.price.coin)
+	b.purse = int(b.purse) - coin
+	if coin > 0:
+		Records.note(int(b.id), "coin", "building", coin)
+	services.append(placed)
+	var left := site_spare(int(placed.town))
+	for o in services:                                         # one begun before it is served first
+		if o != placed and HarbourSite.is_one(o) and int(o.get("town", 0)) == int(placed.town):
+			var w := HarbourSite.wants(o.site)
+			for g in w:
+				left[g] = maxi(0, int(left[g]) - int(w[g]))
+	var want := HarbourSite.wants(placed.site)
+	for g in want:
+		_into_site(placed, g, mini(int(want[g]), int(left[g])))
+	_save_services()
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	refresh(false)
+	var name := str(Households.cfg.services[placed.kind].name)
+	var got := {}
+	for g in HarbourSite.GOODS:
+		got[g] = int(placed.site.get(g, 0))
+	return str(HarbourSite.cfg.words.begun) % [name, HarbourSite.words(got), HarbourSite.words(HarbourSite.wants(placed.site)), str(b.name) if str(b.name) != "" else "the town"]
+
+
+## W1: the day's loads to every town's harbour sites, out of its own store, within what its carriers have left. refresh() asks for it once
+## the families' day is done (_sites_due), so that the houses have paid for theirs. What is finished is a quay, pier or breakwall from now on.
+func harbour_sites_day() -> void:
+	var grew := false
+	for tid in Towns.ids():
+		var mine := services.filter(func(s): return HarbourSite.is_one(s) and int(s.get("town", 0)) == tid)
+		if mine.is_empty():
+			continue
+		var b := Towns.book(tid)
+		var tally := carry_tally(tid)
+		var keep := 0.0                                          # the houses going up have their carrying first (those a cart can reach use the carts)
+		for st in sites:
+			keep += float(Carrying.cfg.site_work) if int(house_town.get(st.id, 0)) == tid else 0.0
+		keep = maxf(0.0, keep - Carrying.site_by_cart(tally))
+		var ends := {}
+		for s in mine:
+			ends[s.site] = s
+		var carry := func(site: Dictionary, good: String, n: int) -> int:
+			if tally.is_empty():                                   # carrying is free
+				return n
+			var hard := _site_effort(mine.filter(func(s): return is_same(s.site, site))[0])
+			var time := float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) - keep
+			n = mini(n, floori(time / (Carrying.weight(good) * Carrying.factor(hard)) + 0.001))
+			return Carrying.move(tally, n, good, hard) if n > 0 else 0
+		var steps := mine.map(func(s): return HarbourSite.step(s.site))
+		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry)
+		for i in mine.size():
+			var s: Dictionary = mine[i]
+			for g in loads[i]:
+				_into_site(s, g, int(loads[i][g]))
+			grew = grew or HarbourSite.step(s.site) != steps[i]
+			if HarbourSite.done(s.site):
+				_site_done(s)
+	if grew:
+		sync_pads()
+		_lane_heights()
+	_save_services()
+
+
+## How hard the way from a town's store to a site is (Track.effort_of), along the lanes where they lead there.
+func _site_effort(s: Dictionary) -> float:
+	var p := track_way(works_spot(int(s.get("town", 0))), site_foot(s))
+	var ys := PackedFloat32Array()
+	for q in p:
+		ys.append(maxf(0.0, height(q.x, q.y)))
+	return Track.effort_of(p, ys)
+
+
+## Where the carriers bring its materials: dry ground by its beginning.
+func site_foot(s: Dictionary) -> Vector2:
+	var at := harbour_sites().spots(s, 1)
+	return at[0] if not at.is_empty() else HarbourSiteView.start(s)[0]
+
+
+## W1: it has everything: from now on it is what it was to be, as if it had been built today.
+func _site_done(s: Dictionary) -> void:
+	s["paid"] = (s.site.price as Dictionary).duplicate()
+	s.erase("site")
+	if str(s.kind) == "quay":
+		quays().forget()
+	sync_pads()
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	var b := Towns.book(int(s.get("town", 0)))
+	var said := str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
+	if str(s.kind) == "quay" and not quays().joined(s):
+		said += " " + str(Quay.cfg.words.no_way)
+	if str(s.kind) == "breakwall":
+		for e in breakwalls().all():
+			if e[0] == s:
+				said += " " + breakwalls().words(e[1])
+	_sites_said += (" " if _sites_said != "" else "") + said
 
 
 ## J4: every town's name by id, for the route lines.
@@ -1024,7 +1167,14 @@ func _play_tick(delta: float) -> void:
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
 		records_day()                                           # P1: every town writes the day down
 		var keep_note := note                                   # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
+		_sites_due = services.any(HarbourSite.is_one)           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+		_sites_said = ""
 		refresh(false)
+		if _sites_said != "":                                    # one is finished: it works from now on
+			keep_note = _sites_said
+			refresh(false)
+			if game_ui:
+				game_ui.toast(keep_note)
 		note = keep_note
 		_households_panel()
 		_status()
@@ -1395,13 +1545,13 @@ func calm_blocked(q: Vector2, extra := []) -> bool:
 		return true
 	var sig := ""
 	for s in services:
-		if str(s.kind) == "breakwall" and s.has("pts"):
+		if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):   # (W1: one still being built calms nothing)
 			sig += str(s.pts)
 	if sig != _walls_for:
 		_walls_for = sig
 		_walls = []
 		for s in services:
-			if str(s.kind) == "breakwall" and s.has("pts"):
+			if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):
 				_walls.append_array(Breakwall.shapes(s.pts, 0.5))
 	for poly in _walls + extra:
 		if Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)):

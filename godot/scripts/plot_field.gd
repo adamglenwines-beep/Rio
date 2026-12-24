@@ -228,6 +228,9 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
 			_level_floors()
 			_floors()
+		if _sites_due:                                          # W1: the houses have had theirs
+			_sites_due = false
+			harbour_sites_day()
 	else:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
@@ -351,8 +354,23 @@ var _standing := []                         # the houses that stand (plots nobod
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
 func _walk_marks() -> int:
-	return hash([plots.lines, plots.paths, plots.half_w, services, Levelling.pads, hill, well_looks, _standing_no, Play.on,
+	return hash([plots.lines, plots.paths, plots.half_w, services_still(), Levelling.pads, hill, well_looks, _standing_no, Play.on,
 		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.cfg.get("effort", {})])
+
+
+## The placed things as they matter for the walking map and the drawing: what comes to a quay, pier or breakwall still being built changes
+## neither (W1), only how much of it stands does.
+func services_still() -> Array:
+	if not services.any(HarbourSite.is_one):
+		return services
+	return services.map(func(s): return s if not HarbourSite.is_one(s) else [s.kind, s.at, s.get("land")])
+
+
+var _harbour_sites: HarbourSiteView
+func harbour_sites() -> HarbourSiteView:
+	if _harbour_sites == null:
+		_harbour_sites = HarbourSiteView.new(self)
+	return _harbour_sites
 
 
 func _stand(list: Array) -> void:
@@ -465,7 +483,7 @@ func ramp_joins() -> Dictionary:
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
 				_joins[s.at] = ramp_join_at(s.at, s.dir)
-			if str(s.kind) == "quay" and s.has("poly") and Quay.on():   # Q2: and a quay's way to a lane that runs close by
+			if str(s.kind) == "quay" and s.has("poly") and Quay.on() and not s.has("site"):   # Q2: and a quay's way to a lane that runs close by
 				var qw := quays().lane_way(s)
 				if not qw.is_empty():
 					_joins[qw.at] = qw.r
@@ -1161,7 +1179,11 @@ func sync_pads() -> void:
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)):
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
-		if str(s.kind) == "quay" and s.has("poly"):
+		if str(s.kind) == "quay" and s.has("poly") and HarbourSite.is_one(s):   # W1: only where its paving is laid
+			var laid := HarbourSiteView.part(s)
+			if not laid.is_empty():
+				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
+		elif str(s.kind) == "quay" and s.has("poly"):
 			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
 	Levelling.pads_new()
 
@@ -1336,7 +1358,7 @@ func _set_piazza_fronts() -> void:
 			var e1: Vector2 = (E.at as Vector2) + eo * float(piazza_model(s).clear)
 			plots.keep_out.append(PackedVector2Array([e0 - es, e0 + es, e1 + es, e1 - es]))
 	for s in services:                                        # plots are fitted round every placed building, not laid and then set aside
-		if not Towns.has_piazza(str(s.kind)) and not s.has("site"):
+		if not Towns.has_piazza(str(s.kind)) and not Founding.is_site(s):   # (W1: nor on what is still being built)
 			plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
 
 
@@ -2479,7 +2501,19 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		return false
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
 	if Play.on:
-		if gone.has("site"):                                    # what was carried there goes back to the town that sent it
+		if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
+			var sb := Towns.book(gt)
+			var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
+			Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
+			for g in HarbourSite.GOODS:
+				sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
+				if int(sback[g]) > 0:
+					Records.note(int(sb.id), g, "back", int(sback[g]))
+			sb.purse = int(sb.purse) + int(sback.coin)
+			if int(sback.coin) > 0:
+				Records.note(int(sb.id), "coin", "back", int(sback.coin))
+			note = "Gave the %s up: %s came back." % [str(Households.cfg.services[gone.kind].name), Piers.price(sback) if Piers.price(sback) != "free" else "nothing"]
+		elif gone.has("site"):                                  # what was carried there goes back to the town that sent it
 			var fb := Towns.book(int(gone.site.get("from", 0)))
 			fb.purse = int(fb.purse) + int(gone.site.coin)
 			Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
@@ -3574,6 +3608,9 @@ func _back_words(s: Dictionary) -> String:
 	var share := float(Coin.cfg.refund_share)
 	var back := {"coin": int(floor(Coin.cost(s.kind) * share))}
 	match str(s.kind):
+		"quay" when HarbourSite.is_one(s): back = HarbourSite.back(s.site, share)   # W1
+		"pier" when HarbourSite.is_one(s): back = HarbourSite.back(s.site, share)
+		"breakwall" when HarbourSite.is_one(s): back = HarbourSite.back(s.site, share)
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)

@@ -213,7 +213,7 @@ func _solid_things() -> Array:
 	var out := []
 	Breakwall.ready()
 	for s in f.services:
-		if s.has("site"):
+		if Founding.is_site(s):                                   # (W1: no boat lies where a quay, pier or breakwall is being built)
 			continue
 		match str(s.kind):
 			"dock", "pier":

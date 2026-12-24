@@ -1269,6 +1269,13 @@ func services_changed() -> void:
 		var s: Dictionary = services[si]
 		var plain: bool = not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) in ["breakwall", "quay"] or C.services[s.kind].has("harbour"))
 		var key := ""
+		var begun := HarbourSite.is_one(s)                      # W1: one still being built is drawn again only when more of it stands
+		if begun:
+			key = "begun|%s|%d|%s" % [all, si, harbour_sites().key(s)]
+			if was.has(key) and is_instance_valid(was[key][0]):
+				_svc_kept[key] = was[key]
+				keep[was[key][0]] = true
+				continue
 		if plain:
 			var left := int(stocks.get(si, 0))
 			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
@@ -1281,7 +1288,7 @@ func services_changed() -> void:
 		var root := _draw_service(s, si, own)
 		keep[root] = true
 		mb.merge(own)
-		if plain:
+		if plain or begun:
 			_svc_kept[key] = [root, own]
 	for c in services_node.get_children():
 		if not keep.has(c):
@@ -1335,6 +1342,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	services_node.add_child(root)
 	if S.has("smoke"):                  # smoke and fire glow, shown on days it burns (kiln_smoke.gd)
 		root.add_child(KilnSmoke.make(str(S.smoke)))
+	if HarbourSite.is_one(s):                              # W1: a quay, pier or breakwall still being built
+		harbour_sites().draw(root, s)
+		return root
 	if s.has("site"):                                      # a town being founded (T2)
 		_draw_town_site(root, s)
 		return root
@@ -3709,10 +3719,10 @@ func _f2_begin() -> void:
 		set_meta("f2_svc", svs)
 	var places := []                                          # where each placed thing stands and how big (not its day's state)
 	for sv in services:
-		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site") if not HarbourSite.is_one(sv) else HarbourSite.step(sv.site) + 2, sv.get("house", null), sv.get("pts", null), sv.get("off", null),
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
-		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
+		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
 
 
