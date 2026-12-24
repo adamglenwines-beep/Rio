@@ -194,7 +194,7 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		else:                                                 # on their way out or in: towards the moment he rests at
 			var m := Rowing.moment(parts.at, rowing.rest)
 			tip = _tips[int(m.x)].lerp(_tips[(int(m.x) + 1) % _tips.size()], m.y)
-		var t := boat.global_transform
+		var t := boat.transform
 		var most := float(O.dip)
 		for side in 2:
 			var p := t * Vector3(tip.x if side == 0 else -tip.x, tip.y, tip.z)
