@@ -18,12 +18,15 @@ extends RefCounted
 
 static var cfg := {}
 
+const BLOCK := 8
+
 var boats: Array = []
 var free := Callable()                 # (Vector2) -> may a boat be here?
 var chosen := {}                       # key -> {"out": [side, late], "back": [side, late]}
 var ways := {}                         # "key|side" -> the course that far to the right of its middle
 var met := {}                          # whom the way last tried meets, and for how many looks
 var looks := 0                         # how many ways were tried (for the test)
+var _legs := {}                        # legs worked out already
 var _tracks: Array = []
 var _n := 0
 var _jobs: Array = []                  # [boat's number, leg], in order
@@ -104,7 +107,9 @@ func _one() -> void:
 	var c := 0.0
 	var way := way_of(b, side)
 	if side == 0.0 or way != (b.way as PackedVector2Array):     # (no water to that side: the same as the middle)
-		c = _meets(i, leg, way, late, INF if _best.is_empty() else float(_best[2]))
+		var c2: Dictionary = (chosen.get(b.key, {}) as Dictionary).duplicate()
+		c2[leg] = [side, late]
+		c = _meets(i, leg, _track(b, c2), INF if _best.is_empty() else float(_best[2]))
 		if _best.is_empty() or c < float(_best[2]) - 0.01:
 			_best = [side, late, c, met]
 	if c > 0.2 and _try < ss.size() * ls.size():
@@ -238,6 +243,9 @@ static func spot(way: PackedVector2Array, cum: PackedFloat32Array, s: float) -> 
 
 ## A boat's leg, look by look: [the number of its first look, where it is, half its length as a line along its hull].
 func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> Array:
+	var key := "%s|%s|%.3f|%d" % [b.key, leg, late, hash(way)]
+	if _legs.has(key):
+		return _legs[key]
 	var from := float(b[leg][0]) + (0.0 if leg == "back" and bool(b.get("trims", false)) else late)
 	var to := float(b[leg][1]) + late
 	if bool(b.get("trims", false)):                            # it waits before it leaves, or is home sooner: the other end of the leg stays
@@ -262,13 +270,16 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 		var at := spot(way, cum, s)
 		var d := spot(way, cum, minf(s + turn, total)) - spot(way, cum, maxf(s - turn, 0.0))
 		var yaw := atan2(d.x, d.y) + (PI if leg == "back" else 0.0)
-		if b.has("home_yaw") and s < lead + 9.0:                 # as it lies until it is clear of its berth, then it turns
-			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s))
-		if b.has("far_yaw") and total - s < lead_far + 9.0:
-			yaw = lerp_angle(float(b.far_yaw), yaw, smoothstep(lead_far, lead_far + 9.0, total - s))
+		var s0 := s if turn < 2.0 else at.distance_to(way[0])     # (measured as the drawing does: BoatRoutes.at, Mooring.heading)
+		var s1 := total - s if turn < 2.0 else at.distance_to(way[-1])
+		if b.has("home_yaw") and s0 < lead + 9.0:                # as it lies until it is clear of its berth, then it turns
+			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s0))
+		if b.has("far_yaw") and s1 < lead_far + 9.0:
+			yaw = lerp_angle(float(b.far_yaw), yaw, smoothstep(lead_far, lead_far + 9.0, s1))
 		ats.append(at)
 		dirs.append(Vector2(sin(yaw), cos(yaw)) * half)
-	return [i0, ats, dirs]
+	_legs[key] = [i0, ats, dirs]
+	return _legs[key]
 
 
 ## Where a boat is through the whole day, with the ways chosen for it so far.
@@ -304,58 +315,83 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 				ats[j] = l[1][i]
 				dirs[j] = l[2][i]
 				there[j] = 1
-	var box := Rect2(ats[0], Vector2.ZERO)
-	for i in _n:
-		if there[i] == 1:
-			box = box.expand(ats[i]) if box.size != Vector2.ZERO or ats[0] == ats[i] or there[0] == 1 else Rect2(ats[i], Vector2.ZERO)
-	return {"at": ats, "dir": dirs, "there": there, "box": box}
+	var box := Rect2(b.home, Vector2.ZERO)
+	for q in way:
+		box = box.expand(q)
+	box = box.grow(20.0)                                       # (it may keep that far to the side)
+	var parts: Array[Rect2] = []                               # the water it needs in each eight looks
+	for i in range(0, _n, BLOCK):
+		var q := Rect2(ats[i], Vector2.ZERO)
+		for j in range(i + 1, mini(i + BLOCK, _n - 1) + 1):
+			if ats[j] != ats[j - 1]:
+				q = q.expand(ats[j])
+		parts.append(q)
+	return {"at": ats, "dir": dirs, "there": there, "box": box, "parts": parts}
 
 
-## For how many looks this way would meet the boats already placed (0 = it meets nobody).
-func _meets(me: int, leg: String, way: PackedVector2Array, late: float, most := INF) -> float:
+## The looks that hang on this leg: from the middle of its rest before to the middle of its rest after.
+func _half(b: Dictionary, leg: String) -> Vector2i:
+	if (b.get("back", []) as Array).size() != 2:
+		return Vector2i(0, _n - 1)
+	var o0 := float(b.out[0])
+	var b1 := float(b.back[1])
+	var noon := (float(b.out[1]) + float(b.back[0])) * 0.5
+	var night := (b1 + o0 + 1.0) * 0.5
+	return Vector2i(int((night - 1.0) * _n), int(noon * _n)) if leg == "out" else Vector2i(int(noon * _n), int(night * _n))
+
+
+## For how many looks a boat with this day would meet the boats already placed, in the part of the day that hangs on this leg (0 = it
+## meets nobody). Two boats that both lie still are not asked about: that is the harbour master's work.
+func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 	var b: Dictionary = boats[me]
-	var l := _leg(b, leg, way, late)
-	var ats: PackedVector2Array = l[1]
-	var dirs: PackedVector2Array = l[2]
-	if ats.size() < 2:
-		return 0.0
-	var box := Rect2(ats[0], Vector2.ZERO)
-	for p in ats:
-		box = box.expand(p)
-	var i0: int = l[0]
+	var r := _half(b, leg)
+	var ats: PackedVector2Array = mine.at
+	var dirs: PackedVector2Array = mine.dir
+	var here: PackedByteArray = mine.there
+	var mp: Array[Rect2] = mine.parts
 	var sum := 0.0
+	var room := float(cfg.room)
 	met = {}
 	for o in boats.size():
 		if o == me or _tracks[o] == null:
 			continue
 		var T: Dictionary = _tracks[o]
-		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + float(cfg.room)
-		if not box.grow(far).intersects(T.box, true):
+		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + room
+		if not (mine.box as Rect2).grow(far).intersects(T.box, true):
 			continue
-		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + float(cfg.room)
+		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + room
+		var far2 := far * far
 		var oa: PackedVector2Array = T.at
 		var od: PackedVector2Array = T.dir
 		var th: PackedByteArray = T.there
-		for i in ats.size() - 1:
-			var j := (i0 + i) % _n
+		var tp: Array[Rect2] = T.parts
+		var i := r.x - 1
+		while i < r.y - 1:
+			i += 1
+			var j := posmod(i, _n)
+			if j % BLOCK == 0 or i == r.x:
+				var k := j / BLOCK
+				if not mp[k].grow(far).intersects(tp[k], true):   # nowhere near each other in these looks
+					i += mini(BLOCK - j % BLOCK, _n - j) - 1
+					continue
 			var j2 := (j + 1) % _n
-			if th[j] == 0 or th[j2] == 0:
+			var p0 := ats[j] - oa[j]
+			var p1 := ats[j2] - oa[j2]
+			if absf(p0.x) > 60.0 or absf(p0.y) > 60.0 or Geometry2D.get_closest_point_to_segment(Vector2.ZERO, p0, p1).length_squared() > far2:
 				continue
-			var p0 := ats[i] - oa[j]
-			var p1 := ats[i + 1] - oa[j2]
-			if Geometry2D.get_closest_point_to_segment(Vector2.ZERO, p0, p1).length_squared() > far * far:
+			if (ats[j] == ats[j2] and oa[j] == oa[j2]) or th[j] == 0 or th[j2] == 0 or here[j] == 0 or here[j2] == 0:
 				continue
 			for q in 4:                                          # between two looks both sail straight on
 				var t := (q + 0.5) * 0.25
 				var pp := p0.lerp(p1, t)
-				if pp.length_squared() > far * far:
+				if pp.length_squared() > far2:
 					continue
-				var da := dirs[i].lerp(dirs[i + 1], t)
+				var da := dirs[j].lerp(dirs[j2], t)
 				var db := od[j].lerp(od[j2], t)
 				var e := Geometry2D.get_closest_points_between_segments(pp - da, pp + da, -db, db)
 				var gap := e[0].distance_to(e[1])
 				if gap < near:
-					var x := 0.25 * (1.0 if gap < near - float(cfg.room) else 0.05)
+					var x := 0.25 * (1.0 if gap < near - room else 0.05)
 					sum += x
 					if sum > most:                                # another way is better already
 						return sum
