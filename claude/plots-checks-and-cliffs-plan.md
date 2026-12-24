@@ -203,7 +203,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
 ## Part D: the look
 
-- [ ] **D1 · Cliffs of solid rock** (Adam's photos)
+- [x] v1.366 **D1 · Cliffs of solid rock** (Adam's photos)
   - **APPROVED by Adam, 24 Dec, 6:26 pm: "Cliffs approved, great work", put them in the game.** He saw try 4 in
     `cliffs-try4-before-after.jpg` (commit `112b860`). No more tries at the look: keep it as it is in that picture, and mend only plain faults.
     Finish the checks and **publish it next**, as a version of its own, on by default, on all four islands.
