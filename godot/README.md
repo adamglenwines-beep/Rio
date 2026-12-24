@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.359 · The tests moved out of the game's biggest file (F2)
+Part F, step 2 (F2). **You see nothing new.** This only makes the code easier and safer to work on.
+
+- **The biggest file of the game was half tests.** `scripts/main.gd` had 18,380 lines; the tests and picture-taking in it are now in 14 files of their own in `tests/play/`, by subject. What is
+  left in `main.gd` is 4,830 lines, all of it the game.
+- **Moving only.** A script did the move and a second one compared: all 457 pieces, and the 2,000 lines that read the start flags, are the same word for word.
+- **Every start flag stays as it was.** They are loaded only when the game is started with a flag, so a normal game does not even read them.
+- Where to find and add tests: `tests/README.md`.
+- **Checked:** 92 of 92 rule tests; 12 of 12 stories of the Plots tool; the scripted game, your way and the old way, ends with the same coin, goods, families, levels and houses as before, to
+  the last number; the scripts that click quays and half-drawn things pass. All 198 start flags are being run in the old and the new version side by side in the background; the handoff says
+  how that ended.
+- **Also in here, left over from the steps (G1):** the number behind the treads is in data now (`tread_every` in `data/movers.json`).
+
 ## v1.358 · People walk on a piazza's steps, up and down (G1)
 Part G, step 1 (G1), your note on v1.339: people drop at a piazza's steps and walk through the stairs.
 

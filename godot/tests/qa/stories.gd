@@ -125,7 +125,7 @@ func _until_homes(n: int) -> void:
 
 func _tool(id: String) -> void:
 	if f.tool != id:
-		await m._wl_tool(id)
+		await m.play("play_test")._wl_tool(id)
 	if f.tool != id:
 		fails.append("the button '%s' did not answer (the tool is '%s')" % [id, f.tool])
 
@@ -153,15 +153,15 @@ func _middle(spots: Array) -> Vector2:
 func _draw(spots: Array, dist := 70.0) -> Array:
 	await _tool("zone")
 	if not PlotDraw.drawing.is_empty() or PlotDraw.picked >= 0:
-		await m._in_key(KEY_ESCAPE)
-	await m._in_look(_middle(spots), dist)
+		await m.play("play_test")._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_look(_middle(spots), dist)
 	var before := PlotDraw.zones.keys()
 	for q in spots:
 		var had: int = PlotDraw.drawing.size()
-		await m._in_click(m._in_at(q))
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(q))
 		if PlotDraw.drawing.size() != had + 1:
 			fails.append("a click at %s did not add a point" % str(q))
-	await m._in_key(KEY_ENTER)
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(4)
 	_heard()
 	return PlotDraw.zones.keys().filter(func(z): return not before.has(z))
@@ -189,7 +189,7 @@ func _heard() -> void:
 
 ## Ctrl + a key.
 func _ctrl(code: Key) -> void:
-	await m._pd_keyc(code, true)
+	await m.play("drawn_plots")._pd_keyc(code, true)
 	await _frames(4)
 	_heard()
 
@@ -197,7 +197,7 @@ func _ctrl(code: Key) -> void:
 ## One of the tool's round buttons, by a real click.
 func _round(name: String) -> void:
 	await _frames(2)
-	if not await m._in_press(name):
+	if not await m.play("play_test")._in_press(name):
 		fails.append("the round button %s is not on the screen" % name)
 	await _frames(4)
 	_heard()
@@ -206,14 +206,14 @@ func _round(name: String) -> void:
 ## The Roads tool: a lane by clicks, then Enter.
 func _road(pts: Array, at: Vector2, dist := 90.0) -> int:
 	await _tool("draw")
-	await m._in_look(at, dist)
+	await m.play("play_test")._in_look(at, dist)
 	var n0: int = f.plots.paths.size()
 	for q in pts:
-		await m._in_click(m._in_at(q))
-	await m._in_key(KEY_ENTER)
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(q))
+	await m.play("play_test")._in_key(KEY_ENTER)
 	await _frames(6)
 	f.finish_steps()
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	await _frames(3)
 	if f.plots.paths.size() != n0 + 1:
 		fails.append("the lane was not drawn (%s)" % str(f.note))
@@ -221,18 +221,18 @@ func _road(pts: Array, at: Vector2, dist := 90.0) -> int:
 
 
 func _build(kind: String, at: Vector2) -> void:
-	await m._in_look(at, 60.0)
-	var why: String = await m._in_build(kind)
+	await m.play("play_test")._in_look(at, 60.0)
+	var why: String = await m.play("play_test")._in_build(kind)
 	if why != "":
 		fails.append("the Build menu: " + why)
 		return
 	var n0: int = f.services.size()
-	await m._in_click(m._in_at(at))
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(at))
 	await _frames(4)
 	f.finish_steps()
 	if f.services.size() != n0 + 1:
 		fails.append("the %s was not placed (%s)" % [kind, str(f.note)])
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 
 ## A picture of what the story ends with, from above at a slant over `place`, at eleven: after it was judged the clock goes on until the
@@ -544,8 +544,8 @@ func _story_7() -> void:
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path("story-7")))
 	await _tool("zone")
-	await m._in_look(place, 80.0)
-	await m._in_click(m._in_at(Vector2(72, 33)))
+	await m.play("play_test")._in_look(place, 80.0)
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(Vector2(72, 33)))
 	check(PlotDraw.picked >= 0, "a click does not pick the shape after a load")
 	await _round("Zone_bin_all")
 	check(PlotDraw.zones.is_empty(), "the bin left the shape after a load")
@@ -694,22 +694,22 @@ func _story_11() -> void:
 	await _town([SHORE, [Vector2(93, -42), Vector2(84, -34), Vector2(75, -26), Vector2(66, -18)]])
 	await _tool("zone")
 	var near := _beside(1, 16, 1.0, 2.2)                        # 2.2 m from the edge of the lane, seen from close by
-	await m._in_look(near, 22.0)
+	await m.play("play_test")._in_look(near, 22.0)
 	for on in [true, false]:
 		if not on:
-			await m._in_key(KEY_X)
-		await m._in_click(m._in_at(near))
+			await m.play("play_test")._in_key(KEY_X)
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(near))
 		var ring := str(PlotDraw.drawing[-1].ring) if not PlotDraw.drawing.is_empty() else "no point"
 		check(ring.begins_with("l1") if on else ring == "", "catching %s: a point 2.2 m from the lane is on '%s'" % ["on" if on else "off", ring])
-		await m._in_key(KEY_ESCAPE)
-	await m._in_key(KEY_X)
+		await m.play("play_test")._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_X)
 	await _tool("zone")
-	await m._in_look(Vector2(72, -46), 70.0)                      # each next point just where the buttons stood, or have just come
+	await m.play("play_test")._in_look(Vector2(72, -46), 70.0)                      # each next point just where the buttons stood, or have just come
 	var c: Vector2 = m.get_viewport().get_visible_rect().size * 0.5
 	var spots := [c, c + Vector2(-109, -100), c + Vector2(-230, 40)]
 	for k in 5:
 		var at: Vector2 = spots[k] if k < 3 else f._zd_spot_shown
-		await m._in_click(at)
+		await m.play("play_test")._in_click(at)
 		if PlotDraw.drawing.size() != k + 1:
 			fails.append("click %d of the shape, where the round buttons are, did not add a point (%d points)" % [k + 1, PlotDraw.drawing.size()])
 			break
@@ -718,7 +718,7 @@ func _story_11() -> void:
 	await _round("Zone_tick")
 	check(PlotDraw.drawing.is_empty() and PlotDraw.zones.size() > n0, "the tick did not finish the shape")
 	await _ctrl(KEY_Z)
-	await m._in_key(KEY_ESCAPE)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	PlotDraw.reset()
 	f.replan_plots()
 	await _draw([Vector2(93.4, -33), Vector2(79, -22), Vector2(61, -26), Vector2(53, -42), Vector2(61, -58), Vector2(79.8, -62.3), Vector2(92.8, -50.9)], 85.0)
