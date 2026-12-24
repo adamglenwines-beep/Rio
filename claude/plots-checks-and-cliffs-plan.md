@@ -644,6 +644,13 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
     7. Questions as tick boxes, with a picture beside each. He answers them in chat, so number them and keep them short.
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
+## For the next run, not this one (do not start it now; it is not in the order below)
+- [ ] **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
+  Pause stops time; 1x is today's normal speed; 5x and 10x run the whole game that much faster, with people, boats, carts and the rules
+  keeping step (the same town after the same number of days at any speed). First check what speed controls the code already has and build
+  on them. The menu button "Families arrive: slow, fast or paused" is a different thing (arrivals and rent only): leave it unless Adam says
+  otherwise. His PC is slow (GTX 1050 Ti), so measure what 10x really reaches there and say so plainly if it falls short.
+
 ## The order, and what to do if time runs out
 A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, T1, T2, T3, T4, Z1.
 
