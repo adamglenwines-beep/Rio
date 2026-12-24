@@ -21,6 +21,10 @@ func run(m_) -> void:
 	for i in 10:
 		await m.get_tree().process_frame
 	Growth.speed = QA.arg("qaspeed", "slow")
+	if QA.has("qamid"):                                         # a save made at so many seconds after dawn by --qasaveat, loaded: where the boats are now
+		_where("after loading")
+		m.get_tree().quit()
+		return
 	if QA.has("qanight"):
 		await _anchovies()
 	if QA.has("qaramp"):
@@ -52,6 +56,11 @@ func run(m_) -> void:
 		var now := Coin.clock
 		_look(now, day, absf(now - last), start >= 0)
 		last = now
+		if start >= 0 and QA.arg("qasaveat") != "" and now >= float(QA.arg("qasaveat")):   # --qasaveat=150: saved as "fishmid" in the middle of the morning
+			f.save_game("fishmid")
+			_where("as saved")
+			m.get_tree().quit()
+			return
 		if not pause_at.is_empty() and now > 100.0:             # on pause nothing moves
 			pause_at = {}
 			var sp := Growth.speed
@@ -138,6 +147,10 @@ func _ramp() -> void:
 		if why == "":
 			break
 	await _settle()
+
+
+func _where(what: String) -> void:
+	print("Fishing day: %s, %.2f s after dawn: %s" % [what, Coin.clock, ", ".join(_boats().map(func(b): return "%s (%.1f, %.1f) %s" % [b.get_meta("place", b.name), b.position.x, b.position.z, ("crewed" if b.get_meta("crew").man.visible else "empty") if b.has_meta("crew") else "-"]))])
 
 
 var _n_faults := 0

@@ -132,6 +132,9 @@ func hours(b: Node3D, base: Dictionary, late := 0.0, sooner := 0.0) -> Dictionar
 	var D: Dictionary = b.get_meta("trip") if b.has_meta("trip") else _of(b)   # (look() keeps it up to date)
 	if D.is_empty():
 		return {}
+	var had: Array = b.get_meta("trip_hours", [])               # (asked every frame: made again only when something in it changed)
+	if had.size() == 5 and is_same(had[0], D) and had[1] == late and had[2] == sooner and had[3] == day_s():
+		return had[4]
 	var S := FishTrips.sail(D, day_s(), base)
 	S.out_from += late
 	S.out_to += late
@@ -139,6 +142,7 @@ func hours(b: Node3D, base: Dictionary, late := 0.0, sooner := 0.0) -> Dictionar
 	S.back_to += sooner
 	S["way"] = D.way
 	S["spot"] = D.spot
+	b.set_meta("trip_hours", [D, late, sooner, day_s(), S])
 	return S
 
 
