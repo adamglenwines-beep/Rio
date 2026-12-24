@@ -551,7 +551,8 @@ func _stairs() -> void:
 	var S: Dictionary = LaneStone.cfg.stairs
 	var P: Dictionary = TerraceLook.cfg.steps
 	var tread := float(P.tread)
-	var col := (TerraceLook.wall_stone(isle) * float(TerraceLook.cfg.wall.steps_light)).linear_to_srgb()      # D2: the wall's own stone (it was a paler grey, blue in the shade)
+	var K: Array = TerraceLook.cfg.wall.steps_tint
+	var col := (TerraceLook.wall_stone(isle) * Color(K[0], K[1], K[2])).linear_to_srgb()      # D2: the wall's own stone (it was a paler grey, blue in the shade)
 	_stair_nodes = []
 	for f in _flights:
 		var holder := Node3D.new()
