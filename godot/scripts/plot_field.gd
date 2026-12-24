@@ -15760,7 +15760,7 @@ func _ui() -> void:
 		Upgrades.auto = not Upgrades.auto
 		up_btn.text = " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off")
 		refresh(false))
-	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Local materials on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
+	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Stone origins on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
 		Lime.on = not Lime.on
 		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
 		repaint()
