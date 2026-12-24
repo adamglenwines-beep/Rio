@@ -12,6 +12,7 @@ var trips: Array = []
 var _mm := {}                          # kind -> MultiMeshInstance3D
 var build_ms := 0
 var loads: CartLoads = null            # v1.339: what the carts carry, seen in them
+var hands: HandLoads = null            # E2: and what the people carry, in their hands
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
 
@@ -67,10 +68,15 @@ func _ready() -> void:
 			looks[kind] = m
 			looks[kind + "_far"] = m
 			looks[kind + "_shade"] = m
+		hands = HandLoads.new()
+		hands.name = "HandLoads"
+		hands.wait = false
+		add_child(hands)
 	for kind in walkers:
 		_mm[kind] = []
 		for f in walkers[kind].frames.size():
-			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], looks.get(kind, look)))
+			var mat: Material = looks.get(kind, look)
+			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], mat if hands == null else hands.dressed(mat, kind, f)))
 			var mi: MultiMeshInstance3D = _mm[kind][-1]
 			if walkers[kind].has("far"):                       # P1: in full only for the eye; its shadow comes from the light one
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -348,6 +354,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 ## or not the other people are switched on. [{"kind": people / child / mule / cart, "w": as Movers.where gives, "aside",
 ## "look", "tall", "who", "step"}]
 var guests: Array = []
+var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
@@ -356,7 +363,7 @@ func _process(_delta: float) -> void:
 		return
 	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
 		_build()
-	if trips.is_empty() and guests.is_empty():
+	if trips.is_empty() and guests.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
@@ -364,6 +371,8 @@ func _process(_delta: float) -> void:
 	_out = {"people": 0, "mule": 0, "cart": 0}
 	if loads != null:
 		loads.clear()
+	if hands != null:
+		hands.clear()
 	var room_c := int(Movers.cfg.per_trip.cart)
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3.ZERO
@@ -396,7 +405,12 @@ func _process(_delta: float) -> void:
 			f = mo[0]
 			look = Color(t.look, mo[1])
 		var spot := Vector3(at.x, float(w.y) + up, at.y)
-		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		var far := spot.distance_squared_to(eye) > near_sq
+		if hands != null and t.kind == "people":                 # E2: what it has with it, and its arms round it
+			var has := Movers.carries(t, w, now)
+			if not has.is_empty():
+				look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(has[0]), int(has[1]), spot.distance_squared_to(eye) > hands.near_sq)
+		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart" and loads != null and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
 	for g in guests:                                         # RC3: the live carriers
@@ -425,11 +439,17 @@ func _process(_delta: float) -> void:
 			f = mo[0]
 			look = Color(g.look, mo[1])
 		var spot := Vector3(at.x, float(w.y) + up, at.y)
-		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		var far := spot.distance_squared_to(eye) > near_sq
+		if hands != null and str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
+			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq)
+		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart" and loads != null:
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
 	if loads != null:
 		loads.done()
+	if hands != null:
+		hands.done()
+	_some = not put.is_empty()
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]

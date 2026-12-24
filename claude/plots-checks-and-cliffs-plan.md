@@ -254,7 +254,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 Each on its own. Skip one after two tries.
 
 - [x] v1.348 **E1 · A half-drawn breakwall goes away** when he picks another tool.
-- [ ] **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
+- [x] v1.360 **E2 · People who carry have something in their hands.** They can look empty-handed now. Use the goods models the carts and boats
   use (`cart_loads.json`, `cargo.json`), small, held in front or on a shoulder. **Do not remake or recolour the people.** Far off, one
   simple shape is enough.
 - [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
