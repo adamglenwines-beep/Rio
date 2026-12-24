@@ -18,8 +18,6 @@ static func ready() -> void:
 	on = bool(cfg.get("on", true))
 	night_looks_only = bool(cfg.get("night_looks_only", {}).get("on", false))
 	var ua := OS.get_cmdline_user_args()
-	if "--realcarry" in ua:
-		on = true
 	if "--norealcarry" in ua:
 		on = false
 	if "--nightlooks" in ua:
