@@ -27,6 +27,10 @@ for p in P:                                                 # planking under the
 print(name, 'TRIANGLES', sum(len(f)-2 for p in P for f in p.F))
 bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', scale=True, margin_method='FRACTION', margin=.0018, shape_method='CONCAVE', merge_overlap=True); bpy.ops.object.mode_set(mode='OBJECT')
+KEEP = 'cover' not in chans                                 # only some of the pictures again: every piece keeps its place on the sheet
+old = pickle.load(open(F+'low.pkl', 'rb')) if KEEP else {}
+for o in obs if KEEP else []:
+    m = o.data; m.calc_loop_triangles(); T = np.empty(len(m.loop_triangles)*3, np.int32); m.loop_triangles.foreach_get('loops', T); u = np.zeros((len(m.loops), 2), np.float32); assert old[o.name]['uv'].reshape(-1, 2).shape[0] == len(T), o.name+' has other corners now: bake everything'; u[T] = old[o.name]['uv'].reshape(-1, 2); m.uv_layers['UV'].data.foreach_set('uv', u.ravel())
 out = {}
 for o in obs:
     m = o.data; m.calc_loop_triangles(); V = np.empty(len(m.vertices)*3, np.float32); m.vertices.foreach_get('co', V); u = np.empty(len(m.loops)*2, np.float32); m.uv_layers['UV'].data.foreach_get('uv', u); T = np.empty(len(m.loop_triangles)*3, np.int32); m.loop_triangles.foreach_get('loops', T); vi = np.empty(len(m.loops), np.int32); m.loops.foreach_get('vertex_index', vi)

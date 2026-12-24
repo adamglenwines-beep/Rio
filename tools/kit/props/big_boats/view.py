@@ -54,6 +54,9 @@ def sheetmat(f, tint, name):
 
 def baked(name, x, D=None, f=None, col=None):
     D = D or pickle.load(open(WORK+name+'_low.pkl', 'rb')); f = f or WORK+name+'_'; M = [sheetmat(f, c, name+str(i)) for i, c in enumerate(col or COL[name])]; e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e)
+    if name != 'gozzo':
+        for q in boats.build(name):                          # the corners as they are now (see pack.py)
+            if q.name in D and len(q.V) == len(D[q.name]['V']): D[q.name]['V'] = np.asarray(q.V)
     for n, p in D.items():
         if n == 'oar': continue
         m = bpy.data.meshes.new(n); m.from_pydata([tuple(map(float, v)) for v in p['V']], [], np.asarray(p['T']).tolist()); m.update(); l = m.uv_layers.new(name='UV'); l.data.foreach_set('uv', np.asarray(p['uv'], np.float32).ravel()); m.polygons.foreach_set('use_smooth', [True]*len(m.polygons)); m.set_sharp_from_angle(angle=.7)
@@ -87,7 +90,7 @@ def shot(path, loc, tgt, lens):
 
 
 # view: (from, at, lens) as parts of the boat's length
-VIEWS = {'nets': ((.02, .52, .22), (0, .28, .05), 45), 'side': ((1.30, -.45, .36), (0, -.09, .07), 40), 'above': ((.0, -.08, 1.9), (0, -.08, 0), 45), 'aloft': ((.9, -.9, 1.2), (0, -.08, .12), 40), 'bow': ((.55, -.95, .36), (0, -.25, .07), 40), 'aft': ((-.38, .74, .34), (0, .12, .06), 40), 'deck': ((.30, .42, .42), (0, -.05, .05), 35), 'foredeck': ((.20, -.52, .28), (0, -.27, .06), 40), 'aftdeck': ((.22, .52, .28), (0, .26, .06), 40), 'under': ((.8, .75, -.10), (0, 0, 0), 40)}
+VIEWS = {'helm': ((-.22, .72, .30), (0, .40, .08), 45), 'half': ((.75, -.62, .42), (0, -.02, .10), 45), 'nets': ((.02, .52, .22), (0, .28, .05), 45), 'side': ((1.30, -.45, .36), (0, -.09, .07), 40), 'above': ((.0, -.08, 1.9), (0, -.08, 0), 45), 'aloft': ((.9, -.9, 1.2), (0, -.08, .12), 40), 'bow': ((.55, -.95, .36), (0, -.25, .07), 40), 'aft': ((-.38, .74, .34), (0, .12, .06), 40), 'deck': ((.30, .42, .42), (0, -.05, .05), 35), 'foredeck': ((.20, -.52, .28), (0, -.27, .06), 40), 'aftdeck': ((.22, .52, .28), (0, .26, .06), 40), 'under': ((.8, .75, -.10), (0, 0, 0), 40)}
 if __name__ == '__main__':
     how, names, views = sys.argv[1], sys.argv[2].split(','), sys.argv[3].split(','); sm = int(sys.argv[4]) if len(sys.argv) > 4 else 16; w, h = (int(v) for v in (sys.argv[5] if len(sys.argv) > 5 else '900x600').split('x')); os.makedirs(WORK+'v', exist_ok=True)
     import cv2

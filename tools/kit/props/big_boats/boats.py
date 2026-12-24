@@ -75,7 +75,7 @@ def build(name):
     q.grid(G, arc([g[1] for g in G]), [0, ww], 5, lambda p: Z); mirror(q)
     # ---- the deck, arched; planks run fore and aft; one half's paint serves both
     q = Pt('deck', 'deck', 1.); fr = [0, .25, .5, .75, 1.] if big else [0, .34, .67, 1.]
-    q.grid([[(max(0., x-ww*.9)*f, s*L2, h.deck_z(s, max(0., x-ww*.9)*f)) for f in fr] for s, x in zip(sd, xe)], np.array(sd)*L2, [[max(0., x-ww*.9)*f for f in fr] for x in xe], 60, lambda p: Z); mirror(q)
+    q.grid([[(max(.004, x-ww*.9)*f, s*L2, h.deck_z(s, max(.004, x-ww*.9)*f)) for f in fr] for s, x in zip(sd, xe)], np.array(sd)*L2, [[max(.004, x-ww*.9)*f for f in fr] for x in xe], 60, lambda p: Z); mirror(q)
     # ---- cap rail
     sg = stations(28, -.9975, .9975, .75); q = Pt('rail', 'rail', 1., 1); G = []; ro_, ri, th = (.075, .165, .055) if big else (.045, .115, .040)
     for s in sg:
