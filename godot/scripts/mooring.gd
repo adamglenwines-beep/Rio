@@ -468,6 +468,11 @@ func _in_way(key: String, from: Vector2, plan: Dictionary) -> bool:
 	for k in _grounds:
 		if k != key and (_beside(_grounds[k], plan.spot) or _beside(w, _grounds[k][-1])):
 			return true
+	for r in Routes.list:                                      # nor in that of a boat that carries goods
+		var pa := spot("route:%d" % int(r.id))
+		var pb := spot("visit:%d" % int(r.id))
+		if not pa.is_empty() and not pb.is_empty() and _beside(course(int(r.id), pa, pb), plan.spot):
+			return true
 	return false
 
 
