@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.383 · The lamps by the doors light the ground at night (U3)
+**The lamps beside house doors light the ground at night.** (Chunk U3 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec.)
+
+- Before, the lamp by a door only glowed: the ground under it stayed as dark as the rest. Now each one throws a warm pool of light on the step, the lane and the
+  wall around it, from dusk to dawn, as the lime kiln's fire does.
+- The light is made together with the house, so a house you build later has its own at once, and it goes when the house goes. A house still being built has none.
+- **Where to look:** any lane with houses, after 7 in the evening, close up and from 40 m. From his usual height the lanes show as a row of small warm spots.
+- Real lights cost the graphics card something, so they throw no shadows of their own, and one that is more than about 190 to 250 m from the camera fades out (the
+  lamp itself goes on glowing).
+- Numbers (colour, strength, reach): `godot/data/door_lamps.json`. To play without: `--nodoorlights`.
+- **Mended with it:** the cliffs of the three other islands glowed a little at night, as if lit from inside (an old fault, since v1.125: an extra light meant for the
+  day stayed on at night). They now go dark with everything else. By day nothing changes.
+- Picture, before and now: `docs/progress/plots-checks-cliffs/u3-door-lamps.jpg`.
+
 ## v1.382 · No tree stands where a boat is drawn up on the beach (U2)
 **No tree stands where a boat is drawn up on the beach.** (Chunk U2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: a palm grew up through a beached boat.)
 

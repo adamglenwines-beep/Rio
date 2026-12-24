@@ -627,6 +627,8 @@ what is seen and what is counted are the same thing. Off = v1.297.
 - **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
+- **Light at night (v1.383):** the lamp beside a house door lights the wall and the paving round it from dusk to dawn, and the lime kiln's fire does the same. Lit windows only glow. The rock of every
+  island goes dark with the rest.
 - **Loads:** child 1, adult 3, mule 12, cart 36; gozzo 24, tartana 72, leudo 144 on every kind of trip. Stone takes 2 spaces.
 - **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
   town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave

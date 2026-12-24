@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.382 · No tree stands where a boat is drawn up on the beach (U2)"
+const VERSION := "v1.383 · The lamps by the doors light the ground at night (U3)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2933,7 +2933,7 @@ func _rock_look() -> void:
 	if field_mat != null:
 		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 		TerraceLook.ground_look(field_mat)
-		field_mat.set_shader_parameter("rock_fill_other", float(rock_cfg.get("fill_other_islands", 0.0)) if Island.dress_others else 0.0)   # V3
+		_rock_fill(_fill_day)                                # V3
 	if crag_mat != null:
 		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 	if terrace_mat != null:
@@ -3826,6 +3826,17 @@ func _environment() -> void:
 	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
+## The rock of the islands other than the home one has a little light of its own, so that a cliff in shade is not a dark hole (V3; data/ground.json,
+## rock.fill_other_islands): by day only. At night it glowed (seen in the pictures of U3, 25 Dec 2026).
+var _fill_day := 1.0
+func _rock_fill(day: float) -> void:
+	_fill_day = day
+	var v := (float(rock_cfg.get("fill_other_islands", 0.0)) if Island.dress_others else 0.0) * day
+	if field_mat != null:
+		field_mat.set_shader_parameter("rock_fill_other", v)
+	Cliffs.fill_other(v)
+
+
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
 func _apply_time() -> void:
 	if base.is_empty() or sun == null:
@@ -3885,6 +3896,8 @@ func _apply_time() -> void:
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
+	if absf(day - _fill_day) > 0.001:
+		_rock_fill(day)
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
@@ -3910,6 +3923,8 @@ func _apply_time() -> void:
 	for l in lamp_lights:
 		l.visible = lamps > 0.01
 		l.light_energy = float(l.get_meta("energy")) * lamps
+	if is_inside_tree():
+		DoorLamps.light(get_tree(), lamps)                    # U3
 	if time_label:
 		var hh := int(time_h) % 24
 		var mm := int((time_h - floor(time_h)) * 60.0)

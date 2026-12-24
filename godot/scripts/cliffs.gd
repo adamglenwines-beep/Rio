@@ -281,6 +281,13 @@ static func daylight(day: float, low: float) -> void:
 				_light(m)
 
 
+## The light of its own that the rock of the islands other than the home one has (main.gd _rock_fill: by day only).
+static func fill_other(v: float) -> void:
+	for m in mats.values():
+		if m != null:
+			m.set_shader_parameter("rock_fill_other", v)
+
+
 static func _light(m: ShaderMaterial) -> void:
 	var L: Dictionary = S().look
 	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day * (1.0 - float(L.low_less) * _low))
