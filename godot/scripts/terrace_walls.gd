@@ -699,9 +699,10 @@ func rehide() -> void:
 			var built := cover != null and cover.wear_at(bt.at[i]) > limit
 			var xf: Transform3D = bt.xf[i]
 			if not built and not here.is_empty():
-				built = _on_one(here, bt.at[i]) or _on_one(here, feet[i * 3 + 2])      # (a stretch that only reaches into its side runs up against it)
-				if not mm.use_custom_data:
-					built = built or _on_one(here, feet[i * 3]) or _on_one(here, feet[i * 3 + 1])
+				if mm.use_custom_data:                          # (a stretch that only reaches into its side runs up against it)
+					built = _on_one(here, bt.at[i], 2)
+				else:
+					built = _on_one(here, bt.at[i]) or _on_one(here, feet[i * 3]) or _on_one(here, feet[i * 3 + 1]) or _on_one(here, feet[i * 3 + 2])
 			if built:
 				xf = gone
 			elif cover != null and not feet.is_empty():
@@ -716,14 +717,17 @@ func rehide() -> void:
 					var way := Vector2(xf.basis.z.x, xf.basis.z.z)
 					var wide := float(S.out) + float(S.start)
 					for d in [0.5, 1.0, 1.5]:
-						var q: Vector2 = feet[i * 3 + 2] + way * d
-						if cover.wear_at(q) > limit or _on_one(here, q):
+						var met := false
+						for k in 3:
+							var q: Vector2 = feet[i * 3 + k] + way * d
+							met = met or cover.wear_at(q) > limit or _on_one(here, q)
+						if met:
 							xf.basis.z *= clampf((d - 0.2) / wide, 0.1, 0.9)
 							break
 			mm.set_instance_transform(i, xf)
 
 
-## D2: the outlines of the placed buildings, a little wider than they are, each with the rectangle it lies in. (The trodden ground, `cover`,
+## D2: the outlines of the placed buildings: [the rectangle it lies in, a little wider than it is, its inner part]. (The trodden ground, `cover`,
 ## knows houses, yards, lanes, quays and piazzas, not these: walls ran through a mill or a lighthouse put on a terrace.)
 func _stands() -> Array:
 	var out := []
@@ -736,13 +740,16 @@ func _stands() -> Array:
 		var r := Rect2(poly[0], Vector2.ZERO)
 		for p in poly:
 			r = r.expand(p)
-		out.append([r, poly])
+		var inner := PackedVector2Array(PlotField.service_shape(s, 0.0))
+		for k in inner.size():
+			inner[k] = r.get_center().lerp(inner[k], 0.8)
+		out.append([r, poly, inner])
 	return out
 
 
-func _on_one(stands: Array, p: Vector2) -> bool:
+func _on_one(stands: Array, p: Vector2, which := 1) -> bool:
 	for st in stands:
-		if (st[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, st[1]):
+		if (st[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, st[which]):
 			return true
 	return false
 

@@ -12,6 +12,7 @@ uniform sampler2D nrm_tex : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float tex_mean = 0.3;        // average brightness of the picture
 uniform float detail = 0.6;          // how strongly the picture shows
 uniform float bump = 0.8;
+uniform float bump_to = 55.0;        // from this many metres off it is left out (it cannot be seen there)
 uniform float stone_vary = 0.2;      // each stone up to this much lighter or darker
 uniform float warm_vary = 0.05;      // and warmer or cooler
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -98,7 +99,7 @@ void vertex() {
 	vec2 there = vec2(p.x + p.z, p.x - p.z) * 0.7 + vec2(p.y * 1.7, -p.y * 0.6);
 	v_old = smoothstep(0.35, 0.68, textureLod(noise_tex, there / (patch_m * 4.0), 2.0).r);
 	v_moss = smoothstep(0.52, 0.7, textureLod(noise_tex, there / patch_m * 0.9 + 0.37, 1.0).r) * (top_row ? 0.55 : 0.4) * mix(1.0, 0.6, r2);
-	v_near = 1.0 - calm;
+	v_near = 1.0 - smoothstep(bump_to * 0.4, bump_to, length((VIEW_MATRIX * vec4(w.top, 1.0)).xyz));
 	v_along = (VIEW_MATRIX * vec4(w.along, 0.0)).xyz;
 	v_up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	NORMAL = (VIEW_MATRIX * vec4(n, 0.0)).xyz;

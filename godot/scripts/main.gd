@@ -6707,6 +6707,8 @@ func _apply_time() -> void:
 	moon.visible = night > 0.01
 	fill.light_energy = base.fill * day
 	bounce.light_energy = base.bounce * day
+	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
+		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
 	if not lighting_full:                                # S1: darker shade by day (data/look.json s1)
 		var sh := Look.shade_step()
 		sun.light_energy *= lerpf(1.0, float(sh.sun), day)
