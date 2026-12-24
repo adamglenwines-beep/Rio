@@ -663,6 +663,21 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
     one away gives back the usual share of what was actually put in.
   - Check: start each of the three with too little, and see it fill up over the days and then work.
 
+## Part R: the Logistics button (added 24 Dec, during the run)
+
+- [ ] **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
+  bottom, logistics ... just 1 button for now, click on this button then steps and can change those stairs to a ramp", "so cart
+  can go up it").
+  - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
+  - A new **Logistics** button in the bottom tool bar. Inside it, one button for now: steps to ramp. Pick it, click a flight of
+    public steps (quay steps, a stepped lane), and that flight becomes a ramp. Not a house's doorstep or the stair to its own door.
+  - Carts must really go up it: routes, carrying and the cart messages treat the ramp as open to carts, although it is far steeper
+    than `cart_grade` 0.2 (quay steps rise 0.19 m in 0.34 m, about 1 m in 2 m). That is what he is asking for.
+  - Claude's picks, for him to change: the ramp takes the same space as the steps; clicking a ramp with the tool turns it back into
+    steps; no cost for now; it is kept in the saved game.
+  - *Done when* the flights in his picture can be turned into ramps and back, a cart takes such a ramp where the steps stopped it,
+    a rule test shows that, and there are before and after pictures by day.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -698,7 +713,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
