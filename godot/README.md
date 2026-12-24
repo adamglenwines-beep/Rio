@@ -1179,6 +1179,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.357 · Quays straight or curved, and a little out over the water
+Part D step 3 and Part G step 6 (D3, G6): your request to draw quays straight or curved, and a little out into the water.
+
+**How to draw a curved quay**
+1. Build menu, Harbour, Quay.
+2. Click along the water's edge. The line bends smoothly through your clicks. **Enter** or a **right-click** builds it.
+3. The buttons **Curved** and **Straight** above the tool bar, or the key **V**, choose how the next stretch runs. You can mix both in one quay.
+4. For a sharp corner in a curve, just turn sharply: a bend of about 60° or more stays a corner.
+5. **Out over the water:** click at the shore, then out on the water (up to 10 m from the land), along, and back to the shore. The game fills it with stone.
+6. If the game says no lane or piazza touches it yet, draw a lane to its edge. Steps appear if they are needed.
+
+**What follows the curve:** stone, edge blocks, bollards, paving, steps and foam. Small boats nose in all along it. A big boat needs a stretch that is nearly straight. Piers,
+ramps and dockhouses can stand on a curve too. The price per metre has not changed.
+
+- **Also mended:** the panel's button said "0 coin back" where part of the price comes back, and a quay's panel could take away a pier that starts from it.
+- **Quicker:** building a quay in your late save took 7.5 s of work here, now 2 to 3 s. (Times from the cloud, not your PC.)
+- **What still falls short:** steps from a lane that meets the quay at a slant fan out unevenly. The wide ramp and the lane curving round the houses in the target picture are not part of
+  this.
+- **Checked** with real clicks on your late save at Porto Vecchio: a curved quay with boats, a pier and a dockhouse, saved and loaded.
+- Pictures: `docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg` and `d3-quay-beside-target.jpg`. Numbers: `data/quay.json`, blocks `curve` and `out_about`.
+
 ## v1.356 · The well goes up and down with its piazza
 Part G, step 3 (G3). You thought the well gets buried when a piazza is raised. **You were right.**
 

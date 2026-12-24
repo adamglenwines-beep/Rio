@@ -1,6 +1,7 @@
 extends SceneTree
 ## Q3 (stone and quay run): boats at a quay by the harbour master's rules, on made-up water that is shallow at one end of the quay
 ## and deep at the other: gozzi nose in, a tartana and a leudo alongside, each only where the water is deep enough.
+## D3: the same on curved edges, round a cape and in a bay: gozzi square to the edge, a big boat only where it is straight enough.
 ##   godot --headless --path . -s tests/quay_berth_test.gd
 
 var fails := 0
@@ -93,5 +94,53 @@ func _init() -> void:
 	# the harbour's front
 	var fr: Array = QuayTool.front(poly, pts)
 	ok(Geometry2D.is_point_in_polygon(fr[0], ring) and (fr[1] as Vector2).is_equal_approx(Vector2(0, -1)), "goods come and go behind its longest run")
+	for r: float in [34.0, 13.0, -34.0, -14.0]:
+		_curved(r)
 	print("Quay berth tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## D3: a quay whose edge is part of a circle: r > 0 round a cape (the land inside it), r < 0 in a bay (the land outside it).
+func _curved(r: float) -> void:
+	var side := signf(r)
+	var R := absf(r)
+	var name := "%s of %.0f m" % ["a cape" if side > 0.0 else "a bay", R]
+	var clicks := []
+	for k in 4:
+		clicks.append(Vector2(R, 0).rotated((k - 1.5) * minf(10.0 / R, 0.62)))
+	var E := Quay.line(clicks, [true, true, true])
+	ok(E.turns.is_empty(), "%s: one curve" % name)
+	var outline: Array = E.pts.duplicate()
+	for i in range(E.pts.size() - 1, -1, -1):                  # 8 m deep
+		outline.append((E.pts[i] as Vector2) * (R - 8.0 * side) / R)
+	var ring := PackedVector2Array(outline)
+	var depth := func(p: Vector2) -> float:
+		return -1.2 if Geometry2D.is_point_in_polygon(p, ring) or (p.length() - R) * side < -0.05 else 4.0
+	var solids := Quay.parts(outline).map(func(q): return HarbourMaster.solid(q))
+	var runs := Quay.runs(outline, E.pts, 3.0, E.turns)
+	ok(runs.size() == 1 and (runs[0].out as Vector2).dot(Vector2(side, 0)) > 0.99, "%s: one run, its sea on the right side" % name)
+	var W := {"hosts": [{"id": "quay@t:0", "town": 0, "line": runs[0], "sides": [runs[0].side]}], "ramps": [], "solids": solids, "depth": depth, "beach": func(_t): return [], "buoys": func(_t, _b): return []}
+	var many := [boat("t", "tartana")]
+	for i in 12:
+		many.append(boat("g%d" % i, "gozzo"))
+	var out := HarbourMaster.allot(many, W)
+	ok(HarbourMaster.clashes(out).is_empty(), "%s: no two boats overlap" % name)
+	ok(out.size() >= 4, "%s: boats lie at it (%d)" % [name, out.size()])
+	var stray: float = Quay.beside(runs[0], float(runs[0].len) * 0.5, Mooring._boat("t", "tartana", 0, Vector2.ZERO, Vector2.ZERO).ln)[3]
+	ok(out.has("t") == (stray <= float(Quay.cfg.berths.straight)), "%s: over a tartana's length it strays %.2f m from straight: %s" % [name, stray, "it lies there" if out.has("t") else "it does not"])
+	for k in out:
+		var sp: Dictionary = out[k]
+		ok(not solids.any(func(o): return Plots._overlap(sp.poly, o.p)), "%s: %s does not touch the quay" % [name, k])
+		var foot: Vector2 = sp.foot
+		var off := (sp.at as Vector2).distance_to(foot)
+		var sea := foot.normalized() * side
+		var head := Vector2(sin(sp.yaw), cos(sp.yaw))
+		ok(Geometry2D.is_point_in_polygon(sp.land, ring), "%s: %s: its catch comes up on the quay" % [name, k])
+		if k.begins_with("g"):
+			ok(absf(foot.length() - R) < 0.1 and head.dot(-sea) > cos(deg_to_rad(float(HarbourMaster.cfg.gozzo.turn) + 1.0)) and ((sp.at as Vector2) - foot).normalized().dot(sea) > 0.998, "%s: %s lies nose in, square to the edge" % [name, k])
+		else:
+			ok(absf(head.dot(sea)) < 0.05 and off < float(Mooring._boat(k, "tartana", 0, Vector2.ZERO, Vector2.ZERO).bm) * 0.5 + 1.5, "%s: %s lies along it, close in (%.1f m)" % [name, k, off])
+			for t in sp.tie:
+				ok(absf((foot + (t[1] as Vector2)).length() - R) < 0.15, "%s: its ropes are made fast at the edge" % name)
+		for w in sp.get("way", []):
+			ok(float(depth.call(w)) > 0.0, "%s: %s sets off over water" % [name, k])

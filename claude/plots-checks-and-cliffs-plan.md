@@ -239,7 +239,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - Paler stone, a heavier top row, more depth, and shade at the foot that still shows in the evening.
   - **No change to the vines, the soil, the height of the steps, or which ground is terraced.**
 
-- [ ] **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
+- [x] v1.357 **D3 · Curved quay edges** (`scripts/quay.gd`, `quay_stone.gd`, `quay_tool.gd`, `data/quay.json`)
   - **Added 23 Dec: Adam wants to choose straight or curved while he draws, and to draw a little out into the water (G6).** Build D3 with those
     controls from the start, so that the quay is not made twice. G6 is then a check of what is left.
   - He clicks points as now. Gentle bends become one smooth curve. A sharp corner stays a corner (Claude's pick: from about 60°).
@@ -315,7 +315,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   mules and carts can walk and drive along it. Its walking height and the lane network need to know about that slope (the same care as G1),
   and carts need a gentle enough grade.
 
-- [ ] **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
+- [x] v1.357 **G6 · Quays can be drawn curved as well as straight, and a little out into the water.** Goes with D3.
   - Today a quay is drawn in straight runs. Adam wants the choice of straight or curved **while drawing**, the way road drawing works in city
     builders such as Manor Lords: look at how such games let the player bend a road while placing it, pick the controls that fit this game
     best, and build it. No need to ask first.

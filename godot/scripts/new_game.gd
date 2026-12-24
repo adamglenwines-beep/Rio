@@ -58,7 +58,7 @@ const FIELD := [
 	"_floors_base", "_works_done", "_night_trade", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
-	"_shore_pads", "_joins", "_joins_for", "_runs", "_lanes_joins", "_stairs_kept", "_shut_for", "_shut_word", "_cot_sig", "_carry",
+	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_stairs_kept", "_shut_for", "_shut_word", "_cot_sig", "_carry",
 	"_carry_age", "_recut_memo", "_haul_spot_memo", "_way_cache", "_land_effort", "_land_ways",
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
 	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_at", "_live_sig",
