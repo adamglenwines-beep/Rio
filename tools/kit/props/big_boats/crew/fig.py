@@ -45,7 +45,7 @@ class Fig(Poser):
         sg=1 if sd=='l' else -1;fw=M@np.array([sg*(.10+knee),-1,0.]);s.limb('thigh_'+sd,'calf_'+sd,'foot_'+sd,ank,fw+np.array([0,0,.35]),(0,-1,0))
         s.Q['foot_'+sd]=M@F;s.Q['ball_'+sd]=M@axr([1,0,0],R(-toe));return ank
     def hand(s,sd,c,ax,open_=0.,r=.016,pole=None,mina=52.,roll=0.,elbow=(.62,.55,-.75)):
-        """close (open_=0) the hand round a cord or a bundle of net at c; ax = along it, to the thumb's side"""
+        """close (open_=0; 1 = open, 2 = flat) the hand round a cord or a bundle of net at c; ax = along it, to the thumb's side"""
         J=s.J;sg=1 if sd=='l' else -1;c=np.asarray(c,float);ax=unit(ax);cl='clavicle_'+sd;ua='upperarm_'+sd
         # the shoulder goes with a long reach
         s.Q[cl]=s.C.copy();pc=s.pos();v0=s.C@(J[ua]-J[cl]);v1=c-pc[cl];L=np.linalg.norm(J['lowerarm_'+sd]-J[ua])+np.linalg.norm(J['hand_'+sd]-J['lowerarm_'+sd])+.09
@@ -65,7 +65,7 @@ class Fig(Poser):
             H=s.Q['hand_'+sd];d=H@unit(J['middle_01_'+sd]-J['hand_'+sd]);u=H@unit(J['index_01_'+sd]-J['pinky_01_'+sd]);n0=np.cross(d,u);th=s.pos();n0*=np.sign((H@(J['thumb_02_'+sd]-J['index_01_'+sd]))@n0) or 1;a=unit(np.cross(d,n0));o=min(1.,open_)
             for j,x in enumerate(('index','middle','ring','pinky')):
                 t=0
-                for k,cu in enumerate((12+3*j,16,10)): t+=cu;b=f'{x}_0{k+1}_{sd}';q=axr(a,R(t))@axr(n0,R((1.5-j)*4)*(-sg))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
+                for k,cu in enumerate((12+3*j,16,10)): t+=cu*(1-min(1.,max(0.,open_-1.))*1.15);b=f'{x}_0{k+1}_{sd}';q=axr(a,R(t))@axr(n0,R((1.5-j)*4)*(-sg))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
             for k in(1,2,3): b=f'thumb_0{k}_{sd}';q=axr(a,R(6*k))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
     def snap(s): return {b:s.Q[b].copy() for b in BN},s.off.copy()
 class Hand:
@@ -80,7 +80,7 @@ class Hand:
             else: W.append((O+C@p,C@a));Cc.append((p,a))
         t=[k[0] for k in s.K];mk=lambda L,i:PC(t,np.array([x[i] for x in L]),axis=0);s.w=(mk(W,0),mk(W,1));s.c=(mk(Cc,0),mk(Cc,1));s.m=PC(t,[1. if k[1]=='w' else 0. for k in s.K]);s.o=PC(t,[k[4] for k in s.K]);s.chest=chest;s.t0,s.t1=t[0],t[-1]
     def __call__(s,t,C,O):
-        t=np.clip(t,s.t0,s.t1);m=float(s.m(t));p=m*s.w[0](t)+(1-m)*(O+C@s.c[0](t));a=unit(m*unit(s.w[1](t))+(1-m)*(C@unit(s.c[1](t))));return p,a,float(np.clip(s.o(t),0,1))
+        t=np.clip(t,s.t0,s.t1);m=float(s.m(t));p=m*s.w[0](t)+(1-m)*(O+C@s.c[0](t));a=unit(m*unit(s.w[1](t))+(1-m)*(C@unit(s.c[1](t))));return p,a,float(np.clip(s.o(t),0,2))
 class Bare:
     """the light model without cloth, for quick films"""
     def __init__(s,B):
