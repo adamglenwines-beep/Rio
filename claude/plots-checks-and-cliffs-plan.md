@@ -457,6 +457,37 @@ Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 s
   - Bring the report up to date: what went, in which version, and what is left. Shorten `TUNING.md` and `CLAUDE.md` where they name what went.
   - *Done when* every group is out or put back with a reason. Part done is fine: the groups that are left wait for the next run.
 
+## Part P: on foot from the boat (added 24 Dec, during the run)
+Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you think of this path? and the behaviour". Claude's answer was that the
+crew leaves the pier by its side and wades across the bay. Adam: "bingo! well done / They should also be able to get out next to the pier or dock or
+quay or anything else in the game in this sort of category that i missed", then "Anything we approve, you could also add to the code roadmap repo run".
+
+- [ ] **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
+  - Picture: `docs/mockups/boat-to-shore/1-now-red-wanted-green-MAIN.jpg`. **Red, roughly the way they go now:** off the side of the pier, through the
+    sea past the boat on the ramp, up the steps, over the piazza, to the store house. **Green, what is wanted:** along the pier to the shore, then the road.
+  - **Cause, read in the code at v1.371 and seen in his clip, not tested:** the walking map (`_hh_lanes`) holds the lanes, piazzas, boat ramps' ways, quays'
+    ways and breakwalls, but **no piers and no docks**. A spot on a pier hooks on to the easiest lane within `max_off_lane` (30 m, `households.json`) in a
+    straight line (`Households._hooks_work`), and nothing asks what lies between. `track_way` also falls back to a straight line when no way is found.
+  - **What to build**
+    1. **Piers and docks are part of the walking map**, as breakwalls already are: along the deck from the berth to the foot on the shore, round the
+       dockhouse and its goods, over branches (a pier that starts from another pier) and bends. The foot joins the nearest lane, piazza or quay by the beach.
+    2. **The same rule for every place where a boat can stop:** pier, dock, dockhouse, quay, breakwall if a boat may lie there, boat ramp, boatyard slip, beach, and
+       a mooring buoy or anchor (they come ashore on the beach). Go through what `HarbourMaster` and `moorings()` can give, and write the list in the handoff.
+       Crews step out **beside their own boat** on to the deck, quay or ramp, and get back in there. On a ramp they use the ramp, not the sea off the boat's end.
+    3. **Nobody crosses deep water, anywhere, on any trip.** That includes the straight cut to a lane and the straight-line fallback. Up to the knee
+       (about 0.4 m, Claude's pick) at a beach is fine. The same goes for water carriers, sellers, porters, shoppers, gatherers and mules, who use the same ways.
+    4. Where the way from a pier's foot crosses a lane's low wall, leave a small gap in the wall, as for ramps and quays (Claude's pick).
+    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start: that is being worked on with
+       Adam in another chat.**
+  - **The hours:** a berth's trip already counts the length of the deck plus the walk from the pier's foot (`_live_park`), so times should change little. The
+    drawn walk and the counted walk must be the same way. Nothing may be cut off from a drop-off that it reaches today: if a place has no dry way at all,
+    keep it working and name it in the handoff.
+  - **When:** after S1, or between two of its groups, and before T3, whose crews need it. Never while a group is half out. It does not wait for T1 or T2.
+  - **Not in this job:** boats that slide up the beach by themselves. Adam has raised it; how it should look is still being talked over with him.
+  - *Done when* a count over a whole day on the late save, all four islands, finds nobody in water deeper than the limit and nobody walking through a deck's rail or the
+    dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
+    of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
+
 ## Part T: the tartana and the leudo (added 24 Dec, during the run)
 Adam, 24 Dec, 9:55 pm: "optimise the leudo and tartana boats in the game. Objective is to maximise visuals and performance", then "add to end of
 run". He also asked which animations should go with them. The movements below are **Claude's picks**, told to him in chat and not answered yet.
@@ -550,9 +581,9 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, T1, T2, T3, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, T1, T2, T3, Z1.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. The rest stand alone: **if one is stuck, go on.**
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T3 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; T1 and T2 may go on beside it. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
   `TZ=Australia/Sydney date` before each new chunk. **A chunk may be started at any time, even late, as long as pausing it cannot lose or
   corrupt work** (Adam, 24 Dec). So: work on a side branch, push it often, and put nothing half done on `godot-v1` or `main`. Mark a paused
@@ -569,6 +600,7 @@ A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done
 - F3 is large. Finishing one or two pieces is a good result.
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
   and another round after Adam has watched it. All three may not fit before the time limit; finishing T1 alone is a good result.
+- P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
 
