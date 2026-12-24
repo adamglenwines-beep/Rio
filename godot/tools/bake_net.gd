@@ -174,10 +174,10 @@ func _drops(H: Dictionary) -> ArrayMesh:
 	for s in H.splash:                                           # each lead goes in with a little crown
 		var p := Vector3(s[0], 0.0, s[1])
 		var out := (p - mid).normalized()
-		for k in 7:
-			var up := rng.randf_range(0.7, 2.1)
+		for k in 10:
+			var up := rng.randf_range(0.9, 3.0)
 			var way := out * rng.randf_range(-0.5, 0.9) + Vector3(rng.randf_range(-0.4, 0.4), up, rng.randf_range(-0.4, 0.4))
-			put.call(p + Vector3(rng.randf_range(-0.09, 0.09), 0, rng.randf_range(-0.09, 0.09)), way, float(s[2]) + rng.randf_range(0.0, 0.10), 2.0 * up / 9.8, rng.randf_range(0.012, 0.038))
+			put.call(p + Vector3(rng.randf_range(-0.09, 0.09), 0, rng.randf_range(-0.09, 0.09)), way, float(s[2]) + rng.randf_range(0.0, 0.10), 2.0 * up / 9.8, rng.randf_range(0.007, 0.023))
 	var n := v.size() / 4
 	for d in H.drops:
 		put.call(Vector3(d[0], d[1], d[2]), Vector3(d[3], d[4], d[5]), d[6], d[7], rng.randf_range(0.005, 0.010))

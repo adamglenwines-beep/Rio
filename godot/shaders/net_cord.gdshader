@@ -37,14 +37,17 @@ void fragment() {
 		discard;
 	}
 	float w = wet.y;
-	ROUGHNESS = mix(0.95, 0.45, w);
-	SPECULAR = mix(0.15, 0.5, w);
+	ROUGHNESS = mix(0.95, 0.6, w);
+	SPECULAR = mix(0.15, 0.3, w);
 	NORMAL = FRONT_FACING || kind > 0.5 ? NORMAL : -NORMAL;
 	if (kind < 0.5) {
 		float px = length(fwidth(at_)) * 0.7;
 		float c = cords(UV, open_, mix(1.0, far_cover / 0.3, smoothstep(0.02, 0.09, px)));
+		float a = UV.x * TAU;                              // it does not open quite evenly: here and there the cords lie closer, in lines from the horn
+		float pleat = 0.5 + 0.2 * sin(a * 9.0 + 0.7) + 0.17 * sin(a * 23.0 + UV.y * 0.12) + 0.13 * sin(a * 41.0 - UV.y * 0.2);
+		c *= mix(1.0, 0.62 + 0.76 * pleat, smoothstep(0.3, 0.7, open_));
 		float shut = smoothstep(0.42, 0.16, open_);
-		ALBEDO = tan_ * mix(1.0, 0.52, w) * mix(1.0, 0.45 + 0.55 * c, shut);
+		ALBEDO = tan_ * mix(1.0, 0.68, w) * mix(1.0, 0.45 + 0.55 * c, shut);
 		ALPHA = clamp(mix(c, 1.0, shut), 0.0, 1.0);
 	} else if (kind < 1.5) {
 		float bead = step(0.35, abs(fract(UV.y / 0.055) - 0.5) * 2.0);

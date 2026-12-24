@@ -50,7 +50,7 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		vec3 eye = normalize(a);
 		vec3 side = cross(along, eye);
 		side = length(side) > 1e-7 ? normalize(side) : vec3(1.0, 0.0, 0.0);
-		float px = -a.z / (proj[1][1] * screen.y * 0.5);
+		float px = -a.z / (abs(proj[1][1]) * screen.y * 0.5);
 		float half_ = max(kind_ < 1.5 ? lead_half : line_half, px * least_px);
 		pos = a + side * uv.x * half_ - eye * half_;
 		nor = normalize(-eye + side * uv.x * 0.8);

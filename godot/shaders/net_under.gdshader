@@ -11,6 +11,11 @@ uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
 uniform float through = 0.85;
 uniform float murk = 1.25;                    // how fast it fades with the metres of water over it
 uniform float seen = 260.0;
+varying vec3 eye_;                            // the eye, in the boat's frame
+
+float half_beam(float z) {                    // how wide the boat is at its rail
+	return 1.08 * sqrt(max(1.0 - pow(abs(z) / 3.0, 2.4), 0.0));
+}
 
 void vertex() {
 	vec3 pos;
@@ -24,13 +29,14 @@ void vertex() {
 	open_ = o;
 	depth_ = d;
 	at_ = q;
+	eye_ = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	VERTEX = pos;
 	NORMAL = nor;
 	vec4 v = PROJECTION_MATRIX * vec4(pos, 1.0);
 	float far = length(pos);
 	vec3 up = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float slant = max(dot(-pos / far, up), 0.22);
-	float forward = max(depth_, 0.0) / slant + 0.35;                 // as if it lay just on the water
+	float forward = max(depth_, 0.0) / slant + 0.35 + 0.2 * smoothstep(1.6, 2.6, at_.x);                 // as if it lay just on the water
 	vec4 near = PROJECTION_MATRIX * vec4(pos * (1.0 - min(forward / far, 0.6)), 1.0);
 	POSITION = v;
 	POSITION.z = near.z / near.w * v.w;
@@ -43,10 +49,21 @@ void fragment() {
 	if (depth_ < 0.0 || kind > 2.5) {
 		discard;
 	}
+	if (eye_.x < at_.x) {                     // looking over the boat, or through it: not where its side is in the way
+		float x = 1.0;
+		vec3 q = at_;
+		for (int i = 0; i < 3; i++) {
+			q = mix(eye_, at_, clamp((x - eye_.x) / (at_.x - eye_.x), 0.0, 1.0));
+			x = half_beam(q.z);
+		}
+		if (x > 0.1 && eye_.x < x && q.y < 0.52 + 0.02 * q.z * q.z) {
+			discard;
+		}
+	}
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	float water_ = depth_ / max(dot(VIEW, up), 0.25);
-	float c = kind < 0.5 ? max(cords(UV, open_, 1.7), smoothstep(0.42, 0.16, open_)) : 1.0;
-	ALBEDO = tan_ * mix(vec3(0.8, 0.95, 0.95), vec3(0.10, 0.42, 0.55), clamp(water_ * 1.2, 0.0, 1.0));
+	float c = kind < 0.5 ? max(cords(UV, open_, 2.6), smoothstep(0.42, 0.16, open_)) : 1.0;
+	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.34, 0.66, 0.86), clamp(water_ * 0.9, 0.0, 1.0));
 	ROUGHNESS = 1.0;
 	ALPHA = c * through * exp(-water_ * murk) * smoothstep(0.0, 0.04, depth_);
 }
