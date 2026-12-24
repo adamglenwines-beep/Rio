@@ -152,13 +152,17 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	_boulders(root, line, half, height, side, joined, tint)
 
 
-## The boulders: rows along the sea side and round the outer end, the biggest lowest, down to the sea bed.
-static func _boulders(root: Node3D, line: PackedVector2Array, half: float, height: Callable, side: float, joined: Array, tint: Color) -> void:
+## Where each boulder lies: rows along the sea side and round the outer end, the biggest lowest, down to the sea bed. line = the middle
+## line of the paved top; joined[1] = another wall goes on from its outer end. Rules only: [{"p", "y" (its middle), "size", "tall", "yaw",
+## "tip", "kind", "shade", "warm", "head" (true = round the outer end)}].
+## G4: the pile follows the outer end's own outline, at the same distance from the stones as along the sea side: round both its corners and
+## a little way back along the harbour side (head_back). Before, it came in on the harbour side and left that corner bare.
+static func boulders(line: PackedVector2Array, half: float, height: Callable, side: float, joined: Array, kinds := 8) -> Array:
+	ready()
+	var out := []
 	var R: Dictionary = cfg.rock
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([line[1].snapped(Vector2(0.01, 0.01)), "boulders"])
-	var ms := rock_meshes()
-	var by := {}
 	var rows: Array = (cfg.boulders as Array).duplicate()
 	var last: Array = rows[-1]
 	var y := float(last[1]) - float(cfg.deep)
@@ -167,61 +171,91 @@ static func _boulders(root: Node3D, line: PackedVector2Array, half: float, heigh
 		y -= float(cfg.deep)
 	var end := line[line.size() - 1]
 	var dir := (end - line[line.size() - 2]).normalized()
-	for row in rows:
+	var sea := -Vector2(dir.y, -dir.x) * side                    # square to the last run, towards the open sea
+	var top_out := float(cfg.top_out)
+	for ri in rows.size():
+		var row: Array = rows[ri]
 		var off := float(row[0])
 		var path := beside(line, -off * side)
-		if not joined[1]:                                        # round the outer end, from the sea side to the harbour side
-			path[path.size() - 1] = end - Vector2(dir.y, -dir.x) * off * side
-			for k in range(1, 9):
-				var a := PI * k / 8.0
-				var out := half * 0.35 + off * 0.62                    # how far past the paved end the pile stands
-				var q := end - Vector2(dir.y, -dir.x) * side * cos(a) * (off if a < PI * 0.5 else maxf(off, half - 0.15)) + dir * sin(a) * out
-				path.append(q)
+		var from_head := INF                                     # how far along its row the outer end begins
+		if not joined[1]:
+			path[path.size() - 1] = end + sea * off
+			from_head = 0.0
+			for i in range(1, path.size()):
+				from_head += path[i].distance_to(path[i - 1])
+			var r := off - top_out                                 # as far from the stones as along the sea side
+			for k in range(1, 7):
+				path.append(end + sea * top_out + sea.rotated(sea.angle_to(dir) * k / 6.0) * r)
+			for k in 7:
+				path.append(end - sea * half + dir.rotated(dir.angle_to(-sea) * k / 6.0) * r * (1.0 - 0.3 * k / 6.0))   # (a little closer in where the boats pass)
+			path.append(path[path.size() - 1] - dir * float(cfg.head_back) * minf(1.0, (ri + 1) / 3.0))   # (the top row the shortest: the pile runs out along the wall)
 		var s := 0.0
+		var gone := 0.0
 		for i in path.size() - 1:
 			var L := path[i].distance_to(path[i + 1])
 			while s < L:
 				var p := path[i].lerp(path[i + 1], s / maxf(L, 0.001))
-				s += float(row[4] if row.size() > 4 else cfg.every) * rng.randf_range(0.8, 1.2)
-				p += Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * float(cfg.jog)
+				var head := gone + s > from_head - 0.3
 				var size := rng.randf_range(float(row[2]), float(row[3]))
-				var tall := size * rng.randf_range(float(cfg.tall[0]), float(cfg.tall[1]))
-				var yaw := rng.randf() * TAU
-				var tip := Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35))
-				var kind := rng.randi() % ms.size()
-				var v := 1.0 + rng.randf_range(-1.0, 1.0) * float(R.vary)
-				var warm := rng.randf_range(-0.04, 0.04)
-				var g := float(height.call(p))
-				var cy := float(row[1])
-				if cy + tall * 0.5 < g - 0.1:                         # under the sea bed
-					continue
-				if g > 0.0:                                            # at the shore they lie on the ground
-					cy = maxf(cy, minf(g + 0.1, 1.0))
-				# no boulder over the paving or on the harbour side, nor out where boats go
-				var near := Geometry2D.get_closest_point_to_segment(p, line[0], line[1])
-				var seg := 0
-				for q in range(1, line.size() - 1):
-					var c := Geometry2D.get_closest_point_to_segment(p, line[q], line[q + 1])
-					if c.distance_to(p) < near.distance_to(p):
-						near = c
-						seg = q
-				var dist := p.distance_to(near)
-				var past := (p - end).dot(dir) > 0.05
-				if not past:
-					var t := (line[seg + 1] - line[seg]).normalized()
-					if (p - near).dot(Vector2(t.y, -t.x)) * side > 0.0 or (cy > -0.2 and dist < float(cfg.top_out) + size * 0.2):
-						continue
-				if dist + size * 0.5 > float(cfg.out_most) and not past:
-					p = near + (p - near) / maxf(dist, 0.01) * maxf(0.0, float(cfg.out_most) - size * 0.5)
-				var mesh: Mesh = ms[kind]
-				var bb := mesh.get_aabb()
-				var wide := maxf(bb.size.x, bb.size.z)
-				var b := (Basis(Vector3.RIGHT, tip.x) * Basis(Vector3.BACK, tip.y) * Basis(Vector3.UP, yaw)).scaled_local(Vector3(size / wide, tall / maxf(bb.size.y, 0.01), size / wide))
-				if not by.has(kind):
-					by[kind] = []
-				var col := Color(v * (1.0 + warm), v, v * (1.0 - warm)).lerp(tint * (v / maxf(0.05, tint.get_luminance())), float(R.town))
-				by[kind].append([Transform3D(b, Vector3(p.x, cy, p.y) - b * bb.get_center()), col])
+				var next := float(row[4] if row.size() > 4 else cfg.every) * rng.randf_range(0.8, 1.2)
+				s += minf(next, size * float(cfg.head_close)) if head else next   # (round the end each touches the next)
+				p += Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * float(cfg.jog) * (0.5 if head else 1.0)
+				var B := {"p": p, "y": float(row[1]), "size": size, "tall": size * rng.randf_range(float(cfg.tall[0]), float(cfg.tall[1])), "yaw": rng.randf() * TAU,
+					"tip": Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), "kind": rng.randi() % kinds,
+					"shade": 1.0 + rng.randf_range(-1.0, 1.0) * float(R.vary), "warm": rng.randf_range(-0.04, 0.04), "head": head}
+				if _keep(B, line, half, height, side, end, dir, sea):
+					out.append(B)
 			s -= L
+			gone += L
+	return out
+
+
+## May this boulder lie there? Not under the sea bed, over the paving, on the harbour side, nor out where boats go. (It may be moved a little.)
+static func _keep(B: Dictionary, line: PackedVector2Array, half: float, height: Callable, side: float, end: Vector2, dir: Vector2, sea: Vector2) -> bool:
+	var p: Vector2 = B.p
+	var g := float(height.call(p))
+	if float(B.y) + float(B.tall) * 0.5 < g - 0.1:
+		return false
+	if g > 0.0:                                                # at the shore they lie on the ground
+		B.y = maxf(B.y, minf(g + 0.1, 1.0))
+	var clear := float(B.size) * 0.2                            # how far its middle stays off the paving's edge
+	if B.head:
+		var out := (p - end).dot(dir)
+		var wide := (p - end).dot(sea)
+		return float(B.y) < -0.2 or out > clear or wide > float(cfg.top_out) + clear or wide < -half - clear
+	var near := line[0]
+	var seg := 0
+	var best := INF
+	for q in line.size() - 1:
+		var c := Geometry2D.get_closest_point_to_segment(p, line[q], line[q + 1])
+		if c.distance_to(p) < best - 0.001:
+			best = c.distance_to(p)
+			near = c
+			seg = q
+	var t := (line[seg + 1] - line[seg]).normalized()
+	if seg < line.size() - 2 and near.distance_to(line[seg + 1]) < 0.001:   # off the corner of a bend: neither run alone says which side that is
+		t = (t + (line[seg + 2] - line[seg + 1]).normalized()).normalized()
+	if (p - near).dot(Vector2(t.y, -t.x)) * side > 0.0 or (float(B.y) > -0.2 and best < float(cfg.top_out) + clear):
+		return false
+	if best + float(B.size) * 0.5 > float(cfg.out_most):
+		B.p = near + (p - near) / maxf(best, 0.01) * maxf(0.0, float(cfg.out_most) - float(B.size) * 0.5)
+	return true
+
+
+static func _boulders(root: Node3D, line: PackedVector2Array, half: float, height: Callable, side: float, joined: Array, tint: Color) -> void:
+	var R: Dictionary = cfg.rock
+	var ms := rock_meshes()
+	var by := {}
+	for B in boulders(line, half, height, side, joined, ms.size()):
+		var mesh: Mesh = ms[B.kind]
+		var bb := mesh.get_aabb()
+		var wide := maxf(bb.size.x, bb.size.z)
+		var b := (Basis(Vector3.RIGHT, B.tip.x) * Basis(Vector3.BACK, B.tip.y) * Basis(Vector3.UP, B.yaw)).scaled_local(Vector3(B.size / wide, B.tall / maxf(bb.size.y, 0.01), B.size / wide))
+		if not by.has(B.kind):
+			by[B.kind] = []
+		var v: float = B.shade
+		var col := Color(v * (1.0 + B.warm), v, v * (1.0 - B.warm)).lerp(tint * (v / maxf(0.05, tint.get_luminance())), float(R.town))
+		by[B.kind].append([Transform3D(b, Vector3(B.p.x, B.y, B.p.y) - b * bb.get_center()), col])
 	for kind in by:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
