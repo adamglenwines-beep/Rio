@@ -52,7 +52,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **F3, v1.371:** the daily rules (families, work, goods, coin, day by day) moved out of plot_field.gd into scripts/field/field_daily.gd, third of four pieces. Moved, not rewritten. 96 rule tests, the scripted game with the same words, the picture check.
 - **F3, v1.372:** the drawing of lanes, walls, piazzas, yards and building sites moved to `scripts/field/field_drawing.gd`, the last of four pieces. `plot_field.gd` has gone from 18,134 lines to 5,140. Moving only; all tests, the scripted game and the picture check as before. F3 is done.
 - **S1, v1.373:** group K of the old switches is out: 19 start words that asked for what is long on by itself. Same game, same pictures (first of eleven groups).
-- Where it is: S1's groups go out one by one, each checked alone; D4 (floating plants, the hatch) and D5 (log pile) next; H2 (the net), T1 (new big boats), P1 (crews on foot) in work on side branches. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **S1, v1.374:** group J of the old switches is out: fourteen rules that could be switched off only in a data file. Same game, same pictures (second of eleven groups).
+- Where it is: D6 (the long strip of roof tiles) at once, then D4 with D5; S1's groups I and E in their checks; H2, T1, P1 and W1 in work on side branches. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
