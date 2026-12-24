@@ -299,6 +299,18 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
     with an eave and one without, passes; and there are pictures of his house before and after.
 
+- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+  houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
+  - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
+    Level 1 house in the stone he likes).
+  - Read in the code (Claude): `_kit_bases` in `scripts/field/field_drawing.gd` uses the Level 1 stone (`Look.level1_base`, no band)
+    only when `house_bare(h)`, which is Level 1. Higher levels get the old rubble, tinted a little, and the band.
+  - Claude's reading of his words: the base takes the Level 1 stone at every level (everything that is part of the base: corner
+    stones, vents, any door in it), so moving up a level does not change it. Painted walls stay painted. Door and window surrounds
+    stay as they are. Each island keeps its own Level 1 colour (honey on Capraia).
+  - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
+    and there are before and after pictures of one.
+
 ## Part E: faults left over from the stone and quay run
 Each on its own. Skip one after two tries.
 
@@ -686,7 +698,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
   and if it costs over about 5% of a frame, make it cheaper (only lamps near the camera, or a painted pool of light).
 
 ## The order, and what to do if time runs out
-A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
+A1 to A9, B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), E1 to E4, F1 to F4, G1 to G6, H1, H2, S1, P1, P2, W1, T1, T2, T3, T4, Z1.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **The run can go until 5 pm on Friday 25 December 2026, Sydney time (06:00 UTC on 25 December).** Adam, 24 Dec. Check the clock with
