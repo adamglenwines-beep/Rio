@@ -355,10 +355,12 @@ def finish(I, raw, folder):
         p, q = ip.reshape(-1, 3)[k].astype(float), inn.reshape(-1, 3)[k].astype(float)
         q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-9
         r = solid.look(I.G, I.M, I.P, L[0], L[1], L[2], p, q, float(A['reach']), D, np.array(C['shade']['steps'], float))
+        # the great pieces differ a little in grey
+        tone = float(A['pieces']) * I.M.p[np.maximum(solid.many(I.G, I.M, I.P, p - q * 0.2, False)[1], 0), 9]
         st = solid.stains(I.G, I.M, p, ir[:, :, 0].ravel()[k].astype(np.int64))
         nn = r[:, :3] / (np.linalg.norm(r[:, :3], axis=1, keepdims=True) + 1e-9)
         imn.reshape(-1, 3)[k] = nn
-        imm.reshape(-1, 4)[k] = np.stack([0.5 + 0.28 * st[:, 0], 0.5 + 0.28 * st[:, 1] + 0.12 * r[:, 5], r[:, 3] * r[:, 4], np.ones(len(k))], 1)
+        imm.reshape(-1, 4)[k] = np.stack([0.5 + 0.28 * st[:, 0] + tone, 0.5 + 0.28 * st[:, 1] + 0.12 * r[:, 5], r[:, 3] * r[:, 4], np.ones(len(k))], 1)
     atlas.save(imn, imm, os.path.join(folder, I.name), float(A['blur']))
     out = []
     for (pos, n, uv, _, _, reg), lists in zip(pieces, copies):

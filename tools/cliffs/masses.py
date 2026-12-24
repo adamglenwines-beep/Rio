@@ -117,16 +117,16 @@ class Masses:
         while e[-1] < u.max():
             if broad:
                 e.append(e[-1] + r.uniform(*M['broad']))
-                broad = r.random() < 0.35 + 0.4 * calm
+                broad = r.random() < M['many'] + 0.3 * calm
             else:
-                for _ in range(r.integers(1, 4)):
+                for _ in range(r.integers(1, 3)):
                     e.append(e[-1] + r.uniform(*M['narrow']) * (1.0 + 0.8 * calm))
                 broad = True
         e = np.array(e)
         turn = r.normal(0, np.radians(M['turned']))                  # the whole buttress turned a little about the upright
         beside = []                                                  # the faces of the slab before this one
         saw = (1.0 if r.random() < 0.5 else -1.0)
-        off = r.normal(0, M['off'][0])
+        off = M['off'][0] * (r.uniform(0.4, 1.2) if r.random() < 0.5 else -r.uniform(0.4, 1.2))
         up = 1.0 if r.random() < 0.5 else -1.0
         mean = n.mean(0)
         s.out[a] = mean / np.linalg.norm(mean)

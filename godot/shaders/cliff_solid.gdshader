@@ -33,7 +33,8 @@ uniform vec3 rust = vec3(0.42, 0.27, 0.15);
 uniform float cream_by = 0.55;
 uniform float rust_by = 0.35;
 uniform float streaks = 1.0;                           // light and dark: by the streaks down the face
-uniform float stone = 1.0;                             // and by the stone's own picture
+uniform float stone = 1.0;                             // and by the stone's own picture, close by and far off
+uniform float stone_far = 0.5;
 uniform float hue = 0.5;                               // how much of the picture's own colour stays
 uniform float bump = 1.0;                              // how rough the stone is
 uniform vec2 beds_from = vec2(0.45, 0.75);             // where the rock is as broken as this, the steep beds show
@@ -106,6 +107,7 @@ void stone_look(sampler2D tc, sampler2D tn, vec2 q, vec2 qx, vec2 qy, vec3 s, ve
 
 void fragment() {
 	vec3 g = normalize(wn);
+	float far = smoothstep(far_from, far_to, length(CAMERA_POSITION_WORLD - wp));
 	vec3 n = normalize(texture(face_n, UV).rgb * 2.0 - 1.0);
 	vec3 know = texture(face_m, UV).rgb;
 	// ---- the stone's pictures: from the front, from the side or from above, whichever the place looks to
@@ -156,7 +158,7 @@ void fragment() {
 	vec3 c = mix(dark, pale, k);
 	c = mix(c, cream * (0.7 + 0.5 * k), cream_by * smoothstep(0.56, 0.8, know.g));
 	c = mix(c, rust * (0.6 + 0.8 * k), rust_by * smoothstep(0.7, 0.82, texture(noise_tex, vec2(q.x * 0.043 + 0.7, q.y * 0.012)).r * 0.75 + know.g * 0.4));
-	c *= own * mix(1.0, clamp(grey, 0.2, 1.8), stone);
+	c *= own * mix(1.0, clamp(grey, 0.2, 1.8), mix(stone, stone_far, far));
 	float open = know.b;
 	float air = smoothstep(0.02, 0.62, open);
 	c *= mix(mix(crack, vec3(1.0), 0.3), vec3(1.0), mix(1.0, air, shade));
@@ -166,7 +168,7 @@ void fragment() {
 		float gn = textureGrad(noise_tex, a * k2 + vec2(0.2, 0.0), ax * k2, ay * k2).r;
 		float tuft = textureGrad(noise_tex, a * 1.3, ax * 1.3, ay * 1.3).r;
 		float fine = textureGrad(noise_tex, a * 5.1, ax * 5.1, ay * 5.1).r;
-		float gp = smoothstep(0.1, 0.35, (0.62 - open) * 1.3 + max(nn.y - 0.45, 0.0) * 0.5 + (tuft - 0.5) * 1.3 + (gn - 0.56) * 2.2) * smoothstep(3.0, 9.0, wp.y) * green_by;
+		float gp = smoothstep(0.16, 0.3, (0.62 - open) * 1.3 + max(nn.y - 0.45, 0.0) * 0.5 + (tuft - 0.5) * 1.3 + (gn - 0.56) * 2.2) * smoothstep(3.0, 9.0, wp.y) * green_by;
 		c = mix(c, green * (0.3 + 1.1 * tuft + 0.8 * fine) * (0.35 + 0.65 * air), gp);
 	}
 	vec2 wx = dFdx(wp.xz);
@@ -209,7 +211,7 @@ void fragment() {
 	ROUGHNESS = soft * (1.0 - gr);
 	SPECULAR = 0.0;                                      // without this the sky is mirrored in it (ROUGHNESS is low, for another reason): blue, and like satin
 	// its own light by day comes mostly from the open side, so that a face in shade still has a light and a dark side, and clefts are deep
-	float side = smoothstep(-0.75, 0.85, dot(nn, vec3(-0.30, 0.55, 0.78)));
+	float side = smoothstep(-0.55, 0.95, dot(nn, vec3(-0.30, 0.55, 0.78)));
 	EMISSION = c * own_light * mix(1.0 - form, 1.0 + form, side) * mix(1.0 - form, 1.0, air) * (1.0 - gr);
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;

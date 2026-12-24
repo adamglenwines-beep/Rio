@@ -196,8 +196,8 @@ static func _blocks() -> Array:
 		_kmat = ShaderMaterial.new()
 		_kmat.shader = load("res://shaders/cliff_stone.gdshader")
 		_kmat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		_kmat.set_shader_parameter("rock_tex", load("res://textures/rock_face_03_c.jpg"))
-		_kmat.set_shader_parameter("rock_nrm", load("res://textures/rock_face_03_n.jpg"))
+		_kmat.set_shader_parameter("rock_tex", load("res://textures/cliff_smooth_c.webp"))
+		_kmat.set_shader_parameter("rock_nrm", load("res://textures/cliff_smooth_n.webp"))
 		_kmat.set_shader_parameter("greys", Vector2(S().block.greys[0], S().block.greys[1]))
 		_kmat.set_shader_parameter("faces", float(S().block.faces))
 		_kmat.set_shader_parameter("picture_m", float(S().block.picture))
@@ -205,7 +205,7 @@ static func _blocks() -> Array:
 		var L: Dictionary = S().look
 		for k in ["pale", "dark", "band", "band_at"]:
 			_kmat.set_shader_parameter(k, Vector3(L[k][0], L[k][1], L[k][2]))
-		for k in ["grain", "grain_bump", "soft", "sky_less"]:
+		for k in ["soft", "sky_less"]:
 			_kmat.set_shader_parameter(k, float(L[k]))
 		_light(_kmat)
 	return _block

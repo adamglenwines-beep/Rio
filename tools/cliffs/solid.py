@@ -181,40 +181,52 @@ def inside(G, M, P, a, x, y, z, fine):
             if f > best:
                 best, who, face_of = f, j, face
     f = best
-    if fine and f > -2.5 and f < 3.0:
-        f = cracks(G, M, P, a, who, f, x, y, z, u0, t0)
+    if f > -3.0 and f < 4.0:
+        f = cracks(G, M, P, a, who, f, x, y, z, u0, t0, fine)
     return f, who
 
 
 @njit(cache=True)
-def cracks(G, M, P, a, who, f, x, y, z, u, t):
-    """Long cracks along the beds that open and fade out again, one lip a little higher than the other, and joints across between two of them."""
+def cracks(G, M, P, a, who, f, x, y, z, u, t, fine):
+    """Long cracks along the beds that open and fade out again, one lip a little higher than the other; every few a great cleft that runs
+    nearly the whole height; and joints across between two of them. Not fine: only the great ones, wide enough for the skin's points."""
     C, J = P.crack, P.joint
     rough = M.p[who, 10]
     # the cracks of a buttress lie at uneven distances
     every = C[0]
     s = u / every
     s += 0.35 * noise(G.nk, 1, u / (every * 2.7), a * 3.1, 0.0, True)
-    wob = C[1] * noise(G.nk, 0, x / 3.1, y / 3.1, z / 3.1, False) + C[2] * noise(G.nk, 3, x / 0.7, y / 0.7, z / 0.7, False)
+    wob = C[1] * noise(G.nk, 0, x / 3.1, y / 3.1, z / 3.1, False)
+    if fine:
+        wob += C[2] * noise(G.nk, 3, x / 0.7, y / 0.7, z / 0.7, False)
     f0 = f
     k = math.floor(s)
-    for i in range(-1, 2):
+    for i in range(-3, 4):
         kk = k + i
+        great = rnd(kk, a, 13) < C[9]
+        if not (great or (fine and -2 < i < 2)):
+            continue
         r = rnd(kk, a, 11)
         d = (s - (kk + 0.5 + 0.7 * (r - 0.5))) * every + wob + 0.05 * (rnd(kk, a, 5) - 0.5) * t
-        some = noise(G.nk, 3, kk * 5.37 + a * 1.9, t / C[3], 0.5, True) + C[4] + (rough - 0.4) * C[5]
+        some = noise(G.nk, 3, kk * 5.37 + a * 1.9, t / C[3], 0.5, True)
+        some = 0.75 + 0.45 * some if great else some + C[4] + (rough - 0.4) * C[5]
         if some <= 0.0:
             continue
         g = min(some, 1.0)
         # one lip stands out, falling away to nothing further off
         way = 1.0 if rnd(kk, a, 7) > 0.5 else -1.0
         if d * way > 0.0:
-            f += C[6] * g * (0.4 + rnd(kk, a, 9)) * max(1.0 - d * way / (0.55 * every), 0.0)
-        wide = C[7] * g * (0.35 + 1.3 * r * r)
-        deep = C[8] * g * (0.4 + rnd(kk, a, 3))
-        f = min(f, max((abs(d) - wide) * 0.8, f0 - deep))
+            f += (C[12] if great else C[6]) * g * (0.4 + rnd(kk, a, 9)) * max(1.0 - d * way / ((2.6 if great else 0.7) * every), 0.0)      # (a flat slope, no ridge)
+        wide = (C[10] if great else C[7]) * g * (0.35 + 1.3 * r * r)
+        deep = (C[11] if great else C[8]) * g * (0.4 + rnd(kk, a, 3))
+        if not fine:
+            wide += 0.25
+        # it narrows inward
+        f = min(f, max((abs(d) - wide * max(1.0 - 0.6 * max(f0, 0.0) / deep, 0.2)) * 0.8, f0 - deep))
+    if not fine:
+        return f
     # joints across
-    c = math.floor(s + 0.0)
+    c = math.floor(s)
     jt = (t + 0.25 * u * (rnd(c, a, 21) - 0.5) + 1.7 * wob) / (J[0] * (0.5 + 1.2 * rnd(c, a, 23)))
     m = math.floor(jt)
     for i in range(-1, 2):

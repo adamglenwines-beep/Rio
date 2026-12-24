@@ -57,7 +57,12 @@ def charts(pos, tri, nt, area, reg, fr, least):
         go = of.copy()
         go[u[:, 0]] = of[u[:, 1]]
         kind = go[part]
-    m = kind[a] == kind[b]
+    # what would be folded over in its chart gets one of its own
+    own = fr[kind // 6]
+    ax = np.stack([own[:, 0:3], own[:, 3:6], own[:, 6:9]], 1)[np.arange(len(tri)), kind % 6 // 2]
+    bad = (nt * ax).sum(1) * (1 - 2 * (kind % 2)) < 0.06
+    kind = np.where(bad, reg * 6 + np.abs(d).argmax(1) * 2 + (np.take_along_axis(d, np.abs(d).argmax(1)[:, None], 1)[:, 0] < 0), kind)
+    m = (kind[a] == kind[b]) & (bad[a] == bad[b])
     many, part = connected_components(coo_matrix((np.ones(m.sum()), (a[m], b[m])), shape=(len(tri), len(tri))), False)
     of = np.zeros(many, int)
     of[part] = kind
