@@ -60,7 +60,7 @@ func _to(t: float) -> void:
 func _all() -> void:
 	var file := _out.trim_suffix("-old") + "/views.json"
 	var old := not GozzoNew.on()
-	if old:
+	if FileAccess.file_exists(file):
 		_views = JSON.parse_string(FileAccess.get_file_as_string(file))
 	var trip := func(k: String) -> Dictionary: return _boat(k).get_meta("trip")
 	f.fishing_day().look()
@@ -103,10 +103,6 @@ func _all() -> void:
 		await _to(t2)
 		await _take("night-side", k, 60.0, -24.0, 9.0)
 		await _take("night-40m", k, 120.0, -35.0, 40.0)
-	if not old:
-		DirAccess.make_dir_recursive_absolute(_out)
-		var w := FileAccess.open(file, FileAccess.WRITE)
-		w.store_string(JSON.stringify(_views))
 
 
 ## The second of the day, on its way out, at which a boat of before H1 is nearest to this place.
@@ -144,6 +140,8 @@ func _take(name: String, key: String, yaw: float, pitch: float, dist: float) -> 
 			at = Vector3(V.boat[0], 0.0, V.boat[1])
 	else:
 		_views[name] = {"boat": [at.x, at.z], "turn": turn, "t": clock}
+		DirAccess.make_dir_recursive_absolute(_out)
+		FileAccess.open(_out + "/views.json", FileAccess.WRITE).store_string(JSON.stringify(_views))
 	QA.look(m, Vector3(at.x, 0.4, at.z), turn + yaw, pitch, dist, 45.0)
 	var t0 := Time.get_ticks_msec()
 	if DisplayServer.get_name() != "headless":                  # (without a window: only where and when)
