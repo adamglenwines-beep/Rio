@@ -27,7 +27,7 @@ for k in range(NL-2): th(N+k,N+k+2,DL*1.7,2,1e-5)
 rg=np.random.default_rng(3);pm=rg.permutation(len(E));E=i32(np.array(E)[pm]);L=f32(np.array(L)[pm]);K=i32(np.array(K)[pm]);C=f32(np.array(C)[pm])
 w=np.ones(NT);w[(NR-1)*NS:N]=.22;w[(NR-2)*NS:(NR-1)*NS]=.6;w[N:]=1.;w=f32(w)
 air=np.full(NT,.10);air[(NR-1)*NS:N]=.02;air[N:]=.05;air=f32(air)
-sink=np.repeat(np.linspace(.42,.68,NR),NS);sink=f32(np.r_[sink,np.full(NL,.06)]);tag=i32(np.r_[np.arange(N),np.full(NL,-1)])
+sink=np.repeat(np.linspace(.42,.68,NR),NS);sink=f32(np.r_[sink,np.full(NL,.06)]);HEAVY=sink*2.6;tag=i32(np.r_[np.arange(N),np.full(NL,-1)])
 # --- him, as something the net does not go through (his hands and wrists are left out)
 W=b_W=None;BB=Bare(getattr(bd,'man')());hw=BB.W[:,[i for i,n in enumerate(BN) if any(k in n for k in('hand','index','middle','ring','pinky','thumb'))]].sum(1);body=hw<.05
 XB=P['X'].astype(float) if 'dressed' not in OPT else np.load(shop.S+'dressed.npz')['X'].astype(float);Tn=P['T']
@@ -65,7 +65,7 @@ pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.12
 class Sim:
     def __init__(s): s.out=np.zeros(NT,np.int32)
     def run(s,X,V,f,f1,T0,T1,ps,cap,sub=40,selfd=.021,wd=11.):
-        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),.016,SD,DIM,LO,CELL,.021,NR,NS,f32(BAG),f32(cap),sub,1/FPS,air if f/FPS<GRAB[1]+.3 or f/FPS>C0-.5 else f32(np.r_[np.full(N,.8),air[N:]]),selfd,tag,.55,sink,wd,s.out)
+        _l.sim(NT,X,V,w,f32(T0),f32(T1),f32(ps),len(E),E,L,C,K,int(body.sum()),f32(XB[f][body]),f32(XB[f1][body]),f32(nrm(XB[f1])[body]),.016,SD,DIM,LO,CELL,.021,NR,NS,f32(BAG),f32(cap),sub,1/FPS,air if f/FPS<HAUL0-1 or f/FPS>C0-.5 else f32(np.r_[np.full(N,.8 if f/FPS>GRAB[1]+.3 else 1.8),air[N:]]),selfd,tag,.55,sink if f/FPS<HAUL0-1 else HEAVY,wd,s.out)
 BAG=np.zeros(NR)                                      # how wide the fish hold it open, row by row
 SHAPE=np.exp(-((np.arange(NR)-22.5)/2.9)**2)*(np.arange(NR)<NR-1)
 FISHED=jerks()[0]+.35,jerks()[-1]+.45                      # from when until when they fall out

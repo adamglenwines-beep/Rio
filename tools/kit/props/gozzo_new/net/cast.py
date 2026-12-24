@@ -11,7 +11,7 @@ WOUND,REL,LAND=B0+5.45,B0+6.05,B0+7.20                       # wound up, the net
 HAUL0,PULL,NP=B0+11.0,.82,8                                  # the hauling: from when, seconds a pull, how many pulls
 JERK,NJ=.50,3                                                # shaking the fish out: seconds a jerk, how many
 LIFT=HAUL0+PULL*NP                                           # both hands on the net itself
-SHAKE=LIFT+4.55;GRAB=[LIFT+1.27,LIFT+2.07,LIFT+2.87]        # when his right hand takes the net at the rail, three times
+SHAKE=LIFT+4.55;GRAB=[LIFT+1.20,LIFT+1.95,LIFT+2.70]        # when his right hand takes the net at the rail, three times
 def jerks(): return [SHAKE+i*JERK for i in range(NJ)]
 def at(b,K): return [(b+k[0],)+tuple(k[1:]) for k in K]
 def loop(K,fill): return K
@@ -58,7 +58,7 @@ def body_keys():
     put(L+.35,hip=(.12,.53,.640),yaw=76,lean=20,tilt=27,tw=-20,side=0,sside=0,look=(1.35,.5,.1))                 # over the rail: the left hand takes the top of the net
     put(L+.90,hip=(-.02,.53,.665),yaw=80,lean=-3,tilt=10,tw=4,look=(1.2,.6,.2))
     for g in GRAB:                                                                                              # the right hand a fold lower, and again, and again
-        put(g,hip=(.115,.54,.650),yaw=80,lean=15,tilt=21,tw=20,sside=0,look=(1.25,.6,.1));put(g+.42,hip=(-.035,.53,.67),yaw=80,lean=-5,tilt=8,tw=0,look=(1.2,.6,.25))
+        put(g,hip=(.115,.54,.650),yaw=80,lean=15,tilt=21,tw=20,sside=0,look=(1.25,.6,.1));put(g+(.42 if g<GRAB[2] else .74),hip=(-.035,.53,.67),yaw=80,lean=-5,tilt=8,tw=0,look=(1.2,.6,.25))
     put(L+3.55,hip=(-.06,.53,.695),yaw=84,lean=-9,tilt=0,tw=6,side=-2,sside=-2,look=(1.0,.65,.7))                 # up and over
     put(L+3.90,hip=(-.03,.55,.695),yaw=104,lean=-6,tilt=3,tw=16,look=(.7,.95,.5))
     put(L+4.35,hip=(.06,.62,.690),yaw=128,lean=8,tilt=14,tw=16,side=0,sside=0,look=(.3,1.25,-.1))
@@ -72,8 +72,8 @@ def body_keys():
     put(C0,**G0)
     # DOWN: lays the net where it was, turns back by his left, sits
     c=C0
-    put(c+.85,hip=(.01,.44,.560),yaw=14,lean=55,tilt=30,tw=0,side=0,sside=0,look=(.02,-.55,-.1))
-    put(c+1.15,hip=(.01,.445,.560),yaw=14,lean=51,tilt=30,tw=0,look=(.02,-.55,-.1))
+    put(c+.85,hip=(.01,.458,.562),yaw=14,lean=55,tilt=30,tw=0,side=0,sside=0,look=(.02,-.55,-.1))
+    put(c+1.15,hip=(.01,.460,.562),yaw=14,lean=51,tilt=30,tw=0,look=(.02,-.55,-.1))
     put(c+1.85,hip=(.02,.52,.71),yaw=48,lean=8,tilt=11,tw=10,look=(1.2,.6,.1))
     put(c+2.65,hip=(.02,.52,.71),yaw=135,lean=6,tilt=9,tw=14,side=0,sside=0,look=(.4,2.2,.2))
     put(c+3.15,hip=(.01,.38,.67),yaw=176,lean=18,tilt=16,tw=0,look=(0,1.8,-.1))
@@ -93,7 +93,7 @@ def feet():
     Rs=[(.40,.80,(.15,.58),176,.05),(1.38,1.80,(.05,.40),96,.06),(2.12,2.58,(-.25,.36),14,.07),
         (c+1.75,c+2.25,(.07,.40),104,.07),(c+2.45,c+2.85,(.15,.58),176,.07),(c+4.05,c+4.45,r0[0],173,.05)]
     Lh=[(0,0),(B0+5.3,0),(B0+5.45,16),(B0+5.62,14),(B0+5.80,0),(END,0)]                    # wound up, the left heel lifts; thrown, the right one
-    Rh=[(0,0),(.85,0),(B0+5.55,0),(B0+5.80,10),(B0+6.05,34),(B0+6.42,42),(B0+6.80,6),(B0+6.95,0),(H,0),(H+.35,10),(H+.8,0),(H+1.0,0),(H+1.27,8),(H+1.62,0),(H+1.8,0),(H+2.07,8),(H+2.42,0),(H+2.6,0),(H+2.87,8),(H+3.2,0),(H+4.2,0),(H+4.45,12),(H+6.2,12),(H+6.45,0),(END,0)]
+    Rh=[(0,0),(.85,0),(B0+5.55,0),(B0+5.80,10),(B0+6.05,34),(B0+6.42,42),(B0+6.80,6),(B0+6.95,0),(H,0),(H+.35,10),(H+.8,0),(H+1.0,0),(H+1.20,8),(H+1.55,0),(H+1.68,0),(H+1.95,8),(H+2.30,0),(H+2.43,0),(H+2.70,8),(H+3.15,0),(H+4.2,0),(H+4.45,12),(H+6.2,12),(H+6.45,0),(END,0)]
     Lt=[(0,24),(.12,22),(.5,0),(c+3.85,0),(c+4.3,24),(END,24)];Rt=[(0,24),(.42,22),(.8,0),(c+4.05,0),(c+4.45,24),(END,24)]
     # the right foot turns on its ball as he throws
     Rs+=[(B0+5.62,B0+6.2,(-.25,.36),46,0.),(B0+6.42,B0+6.95,(-.07,.37),62,.05),(H+3.75,H+4.20,(-.10,.46),88,.06),(H+6.55,H+7.0,(-.25,.36),14,.06)]
@@ -135,7 +135,7 @@ def hand_keys():
     Rr+=[(H+.22,'c',(-.12,-.21,-.42),(.7,-.7,-.1),0.),(H+.46,'c',(-.10,-.24,-.38),(.8,-.4,-.3),0.),(H+.62,'c',(-.10,-.28,-.32),(.7,-.4,-.6),.7)]
     for i,g in enumerate(GRAB):
         z=.025*i;L+=[(g,'w',(.54,.36,.98+z),du,0.),(g+.45,'w',(.50,.40,1.02+z),du,0.)]
-        Rr+=[(g-.10,'w',(.77,.42,.77),dr,.6),(g+.03,'w',(.77,.39,.74),dr,0.),(g+.42,'w',(.55,.50,1.06+z),dv,0.)]+([(g+.52,'w',(.56,.52,1.04+z),dv,.5)] if i<2 else [])
+        Rr+=[(g-.10,'w',(.77,.42,.77),dr,.6),(g+.03,'w',(.77,.39,.74),dr,0.),(g+(.42 if i<2 else .72),'w',(.55,.50,1.06+z),dv,0.)]+([(g+.52,'w',(.56,.52,1.04+z),dv,.5)] if i<2 else [])
     L+=[(H+3.55,'w',(.44,.50,1.17),du,0.),(H+3.90,'w',(.36,.72,1.24),du,0.)];Rr+=[(H+3.55,'w',(.60,.62,1.13),dv,0.),(H+3.90,'w',(.50,.88,1.18),dv,0.)]
     P0,P1=np.array([.22,1.00,1.17]),np.array([.31,1.07,1.06])
     for i,t in enumerate(jerks()):
