@@ -102,7 +102,12 @@ func _means() -> void:
 		for k in 3:
 			var is_now: float = sum[k] / 4096.0
 			ok(absf(is_now - nums[k]) < 0.12 * is_now + 0.004, "%s number %d: %.4f, the picture's %.4f" % [who, k, nums[k], is_now])
-	ok(n == 8, "eight averages (%d)" % n)
+	ok(n == 9, "nine averages (%d)" % n)
+	ok('load("res://textures/cliff_smooth_c.webp")' in FileAccess.get_file_as_string("res://scripts/cliffs.gd"), "the blocks by the cliffs still use the picture whose average is written down")
+	var asks := RegEx.create_from_string("textureLod\\([^;]*, 20\\.0\\)")
+	for f in DirAccess.get_files_at("res://shaders"):          # nobody asks a picture for its average any more (packed, that one dot is up to 14% off)
+		if f.ends_with(".gdshader") or (f.ends_with(".gdshaderinc") and f != "picture_means.gdshaderinc"):
+			ok(asks.search(FileAccess.get_file_as_string("res://shaders/" + f)) == null, f + " reads no average from a picture's smallest copy")
 
 
 func _same(a, b) -> bool:

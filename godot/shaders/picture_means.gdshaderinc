@@ -12,4 +12,5 @@ const vec3 MEAN_ROCK_FACE = vec3(0.2232, 0.1441, 0.0844);      // textures/rock_
 const vec3 MEAN_STONE_A = vec3(0.3613, 0.2918, 0.2051);        // textures/stone_wall_c.jpg    (W2's three stones, data/look.json w2 stones)
 const vec3 MEAN_STONE_B = vec3(0.3564, 0.2874, 0.2016);        // textures/wall_stone_c.jpg
 const vec3 MEAN_STONE_C = vec3(0.1746, 0.1356, 0.1119);        // textures/stone_wall_04_c.jpg
+const vec3 MEAN_ROCK_BLOCK = vec3(0.5089, 0.4452, 0.3763);     // textures/cliff_smooth_c.webp (the broken blocks by the cliffs, cliff_stone.gdshader)
 #endif

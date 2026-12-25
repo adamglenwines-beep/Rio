@@ -20,6 +20,13 @@
    "compress/high_quality": true,
    "mipmaps/generate": true
   },
+  "roof_bumps": {
+   "about": "V1, second try (25 Dec 2026): the bumps of roofs with rows of tiles or slates. Packed as 'bumps' they keep their full strength in the smaller copies: from 40 m on the rows stood out dark and sparkled more than before V1. Packed the finest way (BC7) and not marked as bumps, they go flat with distance as they always did. Same memory. A few roofs only, because it is slow in the cloud.",
+   "compress/mode": 2,
+   "compress/high_quality": true,
+   "compress/normal_map": 0,
+   "mipmaps/generate": true
+  },
   "plain": {
    "about": "Smaller copies for far off, but NOT packed: pictures of numbers, not of looks, where packing's small blocks would show (heights, waves, noise, stone numbers).",
    "compress/mode": 1,
@@ -53,6 +60,10 @@
   ["textures/paving/*_m.png", "plain"],
   ["textures/*_h.jpg", "plain"],
   ["kit/props/wells/tex/*_h.jpg", "plain"],
+  ["kit/props/dockhouse/dockhouse_DockRoof_n.jpg", "roof_bumps"],
+  ["kit/props/dockhouse/dockhouse_DockSlate_n.jpg", "roof_bumps"],
+  ["kit/props/buildings/tex/BldCoppo_n.jpg", "roof_bumps"],
+  ["kit/props/buildings/tex/BldSlate_n.jpg", "roof_bumps"],
   ["*_n.jpg", "bumps"],
   ["*_n.webp", "bumps"],
   ["*_normal.jpg", "bumps"],
