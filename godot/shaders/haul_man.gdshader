@@ -16,6 +16,12 @@ instance uniform vec3 pick : instance_index(3) = vec3(0.0);
 instance uniform vec4 ground : instance_index(4) = vec4(0.0);                // the real ground less that one: x + y * z; what the hands hold: z higher, w farther inland
 instance uniform vec4 boat : instance_index(5) = vec4(0.0);                  // the real boat less that one: x + y * z higher; w = he is in it (1) or on the ground (0)
 
+// They set off with the fish: from how he stood at the boat (rows) into the walk (rows2), so that nobody jumps (BeachHaulShow.walk).
+instance uniform vec4 rows2 : instance_index(6) = vec4(0.0);
+instance uniform vec4 part2 : instance_index(7) = vec4(0.0, 1.0, 0.0, 0.0);
+instance uniform vec4 stood : instance_index(8) = vec4(1.0, 0.0, 0.0, 0.0);  // which way he faced (cos, sin) and where he stood (x, z) in the boat's own directions
+instance uniform vec2 goes : instance_index(9) = vec2(0.0);                  // how far he is in the walk (0 to 1), and the height he walks at
+
 vec3 turned(float row, int p) {
 	return texelFetch(turns, texel(row, p), 0).xyz * 2.0 - 1.0;
 }
@@ -29,8 +35,18 @@ void vertex() {
 	vec2 on_land = vec2(mix(g, ground.z, held), ground.w * held);
 	vec2 in_boat = vec2(boat.x + boat.y * v.z, -boat.y * (v.y - 0.45));
 	v.yz += mix(on_land, in_boat, boat.w);
+	vec3 n = turned(rows.x, p) * part.x + turned(rows.y, p) * part.y + turned(rows.z, p) * part.z + turned(rows.w, p) * part.w;
+	if (goes.x > 0.0) {
+		v = vec3((v.x - stood.z) * stood.x - (v.z - stood.w) * stood.y, v.y - goes.y, (v.x - stood.z) * stood.y + (v.z - stood.w) * stood.x);
+		n = vec3(n.x * stood.x - n.z * stood.y, n.y, n.x * stood.y + n.z * stood.x);
+		vec3 v2 = texelFetch(places, texel(rows2.x, p), 0).xyz * part2.x + texelFetch(places, texel(rows2.y, p), 0).xyz * part2.y
+			+ texelFetch(places, texel(rows2.z, p), 0).xyz * part2.z + texelFetch(places, texel(rows2.w, p), 0).xyz * part2.w;
+		vec3 n2 = turned(rows2.x, p) * part2.x + turned(rows2.y, p) * part2.y + turned(rows2.z, p) * part2.z + turned(rows2.w, p) * part2.w;
+		v = mix(v, v2, goes.x);
+		n = mix(n, n2, goes.x);
+	}
 	VERTEX = v;
-	NORMAL = normalize(turned(rows.x, p) * part.x + turned(rows.y, p) * part.y + turned(rows.z, p) * part.z + turned(rows.w, p) * part.w);
+	NORMAL = normalize(n);
 }
 
 void fragment() {

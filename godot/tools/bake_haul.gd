@@ -25,7 +25,7 @@ func _initialize() -> void:
 			clips[n] = {"row": int(c.row), "count": int(c.count), "seconds": float(c.seconds), "starts": float(c.starts), "where": where, "low": PackedFloat32Array(c.low), "hands": hands}
 		var mesh := _man(H.man_mesh)
 		mesh.custom_aabb = AABB(Vector3(-3, -3, -9), Vector3(6, 6, 18))
-		out[who] = {"mesh": mesh, "places": _texture(H.man, Image.FORMAT_RGBAH), "turns": _texture(H.man_n, Image.FORMAT_RGBA8), "points": int(H.man.n), "clips": clips}
+		out[who] = {"mesh": mesh, "places": _texture(H.man, Image.FORMAT_RGBAH), "turns": _texture(H.man_n, Image.FORMAT_RGBA8), "points": int(H.man.n), "clips": clips, "stride": float(H.stride)}
 		out["slope"] = float(H.slope)
 		out["ring"] = Vector3(H.ring[0], H.ring[1], H.ring[2])
 		out["made_for"] = {"over": float(H.over), "hold": float(H.hold), "heave": float(H.heave)}

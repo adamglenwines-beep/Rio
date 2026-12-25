@@ -20,6 +20,7 @@ var ahead := 0.0                       # how much farther out than its course ha
 var there := true                       # is the boat where the day has it (or still on its way up, because it came late)
 var walks := false                     # its two people are on their way through the town already (LiveView): not drawn here too
 var goes := -1                         # the frame in which LiveView took them over: the walkers are drawn one frame later (MoversView), so until then they stay here
+var walking := {}                      # "man", "boy" -> true while MoversView has him drawn here on his way through the town (walk())
 var _d := INF                          # where its middle is now, metres out from where it rests
 var _who := {}                         # "man", "boy" -> MeshInstance3D
 var _log: MultiMeshInstance3D
@@ -201,7 +202,8 @@ func _seat(crew: GozzoNew, real: float) -> void:
 
 func _stop(crew: GozzoNew) -> void:
 	for who in _who:
-		_who[who].visible = false
+		if not walking.has(who):
+			_who[who].visible = false
 	for r: MeshInstance3D in _ropes:
 		r.visible = false
 	if crew != null:
@@ -248,7 +250,10 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 		mi.set_instance_shader_parameter("pick", GozzoNew.clothes(place if who == "man" else place + 1))
 		_who[who] = mi
 	mi.visible = true
+	mi.set_instance_shader_parameter("goes", Vector2.ZERO)
 	var C: Dictionary = parts[who].clips[c.clip]
+	if str(c.clip).begins_with("end") and who == "man":         # he stays bent over the fish, his hands in the boat, until he goes: then he straightens up with it
+		c.t = minf(float(c.t), float(C.seconds) - float(BeachHaul.cfg.times.dips))
 	var m := moment(C, float(c.t))
 	mi.set_instance_shader_parameter("rows", m[0])
 	mi.set_instance_shader_parameter("part", m[1])
@@ -302,6 +307,45 @@ func leaves_from(boy: bool) -> Vector2:
 	var W: PackedVector2Array = parts["boy" if boy else "man"].clips[clip].where
 	var p := W[W.size() - 1]
 	return at + p.x * Vector2(cos(yaw), -sin(yaw)) - dir * p.y
+
+
+## One of the two on his way through the town, at `where` (standing upright, looking along his way), `steps` rounds of his walk on: from how he stood at the boat (k = 0)
+## into the walk (k = 1). load: has he a crate in his arms. Gives the place between his two fists at the boat, for the crate that he lifts out of it (only while k < 1).
+func walk(who: String, where: Transform3D, steps: float, still: bool, load_: bool, k: float, clothes: Color) -> Vector3:
+	walking[who] = true
+	var boy := who == "boy"
+	var fists := Vector3.ZERO
+	var c := {"clip": "stand" if load_ or not boy else "rest", "t": 0.0, "d": 0.0, "back": 0.0, "aboard": 0.0}
+	if k < 1.0 or _who.get(who) == null:
+		c = BeachHaul.piece(P, {"part": "end", "t": BeachHaul.cfg.times.end, "heave": P.heaves, "d": 0.0, "moves": false, "tau": 99.0}, boy, side, float(parts[who].clips["in"].starts), false)
+		_figure(who, c, null)
+		var E: Dictionary = parts[who].clips[c.clip]
+		var H: PackedVector3Array = E.hands
+		var i := clampi(roundi(float(c.t) / float(E.seconds) * (int(E.count) - 1)), 0, int(E.count) - 1) * 2
+		fists = _who[who].transform * ((H[i] + H[i + 1]) * 0.5)
+		fists.y += high(Vector2(fists.x, fists.z)) - float(parts.slope) * ((H[i] + H[i + 1]) * 0.5).z
+		var from := leaves_from(boy)
+		var stood: Vector3 = _who[who].transform.affine_inverse() * Vector3(from.x, 0.0, from.y)
+		var f := leaves_facing(boy)
+		var turned := atan2(f.x, f.y) - yaw
+		_who[who].set_instance_shader_parameter("stood", Vector4(cos(turned), sin(turned), stood.x, stood.z))
+	var mi: MeshInstance3D = _who[who]
+	var W: Dictionary = parts[who].clips[("carry" if not still else "stand") if load_ or not boy else ("stroll" if not still else "rest")]
+	var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
+	mi.set_instance_shader_parameter("rows2", m[0])
+	mi.set_instance_shader_parameter("part2", m[1])
+	mi.set_instance_shader_parameter("goes", Vector2(maxf(k, 0.001), where.origin.y))
+	mi.set_instance_shader_parameter("pick", Vector3(clothes.r, clothes.g, clothes.b))
+	mi.transform = where
+	mi.visible = true
+	return fists
+
+
+## He is drawn with everybody else again, or has arrived.
+func walked(who: String) -> void:
+	walking.erase(who)
+	if is_instance_valid(_who.get(who)):
+		_who[who].visible = false
 
 
 ## Which way he faces there (data/beach_haul.json faces).
