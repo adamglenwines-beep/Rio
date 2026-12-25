@@ -17,7 +17,7 @@ NEAR = 0.14        # metres: small things this near to each other are wrapped up
 CLOSE = 0.09       # metres: small things that stick out of the walls and roofs less than this are left out
 GRID = 0.04        # metres: how finely a wrapping is made,
 MOST = 120         # and coarser step by step (up to three times) until it has at most this many triangles
-ONTO = 0.3         # metres: small things that stick out of a wall or roof no more than this (tiles, shutters) are wrapped up with it
+ONTO = 0.15        # metres: small things that stick out of a wall or roof no more than this (tiles, shutters) are wrapped up with it
 POLE = 3.5         # metres: a thing this high and thin (a flag pole) is wrapped up alone
 SLACK = 1.06       # a wall or roof is replaced by its wrapping when, seen from several sides, that covers at most this much more
 SLACK_ON = 1.08    # the same for a wall or roof together with the small things on it
@@ -63,12 +63,14 @@ def shadow(P, T, view, lo, size, px):
     return np.array(im)
 
 
-def cover(P, T, views=VIEWS[::5], px=0.05):
+def cover(P, T, views=VIEWS[::5], px=0.05, fill=False):
+    """How much a shape covers, seen from several sides. fill: with its holes, as a wall's open windows."""
     s = 0
     for v in views:
         q = flat(P, v)
         lo = q.min(0) - px * 2
-        s += shadow(P, T, v, lo, tuple(int(x) for x in np.ceil(np.ptp(q, axis=0) / px) + 5), px).sum()
+        im = shadow(P, T, v, lo, tuple(int(x) for x in np.ceil(np.ptp(q, axis=0) / px) + 5), px)
+        s += (ndimage.binary_fill_holes(im) if fill else im).sum()
     return s
 
 
@@ -146,7 +148,7 @@ def simple(n, leaves=()):
             continue
         walls.append(np.r_[Q.min(0), Q.max(0)])
         W = wrap(Q)
-        if W is not None and (len(T) <= 4 or cover(*W) <= SLACK * cover(P, T)):      # (a flat sheet is its own wrapping)
+        if W is not None and (len(T) <= 4 or cover(*W) <= SLACK * cover(P, T, fill=True)):      # (a flat sheet is its own wrapping)
             solids.append([Q, []])
         elif W is not None:
             m = np.full(len(P), -1); m[use] = np.arange(len(use))

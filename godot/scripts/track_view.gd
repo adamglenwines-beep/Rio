@@ -677,11 +677,12 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 		var X: Dictionary = Track.cfg.clear
 		var m := ShaderMaterial.new()
 		m.shader = load({"solid": "res://shaders/arrows.gdshader", "behind": "res://shaders/arrows_behind.gdshader", "marks": "res://shaders/arrows_behind_marks.gdshader",
-			"mask": "res://shaders/in_use_mask.gdshader", "line": "res://shaders/in_use_line.gdshader"}[what])
-		m.render_priority = {"mask": 1, "line": 2, "behind": 3, "marks": 4, "solid": 5}[what]
-		if what in ["mask", "line"]:
-			m.set_shader_parameter("nearer", float(X.in_use.nearer))
-			if what == "line":
+			"mask": "res://shaders/in_use_mask.gdshader", "line": "res://shaders/in_use_line.gdshader"}[what.trim_suffix("_house")])
+		m.render_priority = {"mask": 1, "line": 2, "behind": 3, "marks": 4, "solid": 5}[what.trim_suffix("_house")]
+		if what.trim_suffix("_house") in ["mask", "line"]:
+			var near: Array = X.in_use.nearer_house if what.ends_with("_house") else X.in_use.nearer
+			m.set_shader_parameter("nearer", float(near[1 if what.begins_with("line") else 0]))
+			if what.begins_with("line"):
 				m.set_shader_parameter("line", float(X.in_use.line))
 				m.set_shader_parameter("share", float(X.in_use.share))
 				m.set_shader_parameter("ground", float(X.in_use.ground))
@@ -1040,6 +1041,7 @@ func _white_line(root: Node3D) -> Array:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		shapes.append([mesh, Transform3D.IDENTITY, null])
 	var tiles := _near_roofs(root)
+	var kind := "" if root.has_meta("svc_at") else "_house"
 	var stands := root.global_transform if root.is_inside_tree() else root.transform
 	for q in shapes:
 		var mm := MultiMesh.new()
@@ -1050,10 +1052,10 @@ func _white_line(root: Node3D) -> Array:
 			mm.set_instance_transform(i, Transform3D.IDENTITY)
 		var line := MultiMeshInstance3D.new()
 		line.multimesh = mm
-		line.material_override = _arrow_mat("line")
+		line.material_override = _arrow_mat("line" + kind)
 		var mask := MeshInstance3D.new()
 		mask.mesh = q[0]
-		mask.material_override = _arrow_mat("mask")
+		mask.material_override = _arrow_mat("mask" + kind)
 		for gi: GeometryInstance3D in [mask, line]:
 			gi.name = "InUse"
 			gi.set_meta("round", root.get_instance_id())

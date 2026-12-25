@@ -336,7 +336,7 @@ func _mends() -> void:
 	ok(view2._kept == now, "another house's tiles change nothing here")
 	view2.free()
 	root.free()
-	ok(float(X.in_use.nearer) > 0.0 and not (X.in_use.leave as Array).has("RoofTilesNear"), "no part that is seen is kept out of the mask")
+	ok(float(X.in_use.nearer[0]) >= float(X.in_use.nearer[1]) and float(X.in_use.nearer_house[0]) >= float(X.in_use.nearer_house[1]) and not (X.in_use.leave as Array).has("RoofTilesNear"), "no part that is seen is kept out of the mask")
 	# fish starts at the boat, but only when the boat lies somewhere else than in the house
 	var trip := PackedVector2Array([Vector2(10, 0), Vector2(30, 0)])
 	ok(Track.from_boat(trip, Vector2(14, -8)) and not Track.from_boat(trip, Vector2(10, 0)) and not Track.from_boat(PackedVector2Array(), Vector2(3, 3)), "a fishing house without a mooring keeps its own trip, from outside its wall")
