@@ -32,7 +32,7 @@ uniform float lap_amount = 0.55;
 
 // Waves, surf and the sea bed (v1.40, data/water.json -> waves).
 uniform float waves_on = 0.0;
-uniform sampler2D bed_tex : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D bed_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float bed_amount = 0.6;       // how much of the pebbled sea bed shows at the very edge
 uniform float bed_reach = 4.0;        // metres out where it is lost in the water colour
 uniform float bed_tile = 3.0;         // metres one copy of the pebble picture covers
