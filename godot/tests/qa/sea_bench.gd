@@ -62,6 +62,13 @@ func _ready() -> void:
 	sea.setup(water, 0.0)
 	valley_sea = sea
 	add_child(sea)
+	_sea_rocks_draw()                                       # V12b: K1's rocks, and two gozzi afloat over Cala's floor, to measure by (one is 5.6 m long)
+	for b in [[88.0, 73.0, 60.0], [70.0, 86.0, 20.0]]:
+		var g := GozzoNew.make("Afloat", {})
+		add_child(g)
+		g.position = Vector3(b[0], 0.0, b[1])
+		g.rotation.y = deg_to_rad(b[2])
+		sea.add_float(g, 2.8, 0.95)
 	_shore_bake()
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))

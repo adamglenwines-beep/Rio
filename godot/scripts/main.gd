@@ -2396,14 +2396,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		else:
 			m.set_shader_parameter(key, float(fv))
 	SeaMend.numbers(m, wcfg)                                 # V12
-	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
-		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
-		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
-		m.set_shader_parameter("sea2_hgt", load("res://kit/sea/cala_floor_h.png"))
-		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
-		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
-		for key in ["bright", "sun", "keep"]:
-			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
+	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
 	m.set_shader_parameter("ripple_short_tex", load("res://textures/ripple_short_n.png"))
 	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
@@ -2673,10 +2666,11 @@ func _stone_switched(what: String) -> void:
 		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
-	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
+				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
