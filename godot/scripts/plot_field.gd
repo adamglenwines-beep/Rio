@@ -21,6 +21,7 @@ static func on_maps(p: Vector2) -> bool:
 
 var _click_pos := Vector2.ZERO
 var _planned := []                           # every plot of the plan, untouched (v1.34)
+var _ray := []                              # R1: the line of sight through the pointer: [from, which way]
 var _grow_t := 0.0
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var blocked := 0                             # how many plots are left empty for that reason
@@ -210,6 +211,7 @@ func _walks_ahead() -> void:
 func _refresh_rest(t0: int, t1: int) -> void:
 	var _fz := Time.get_ticks_usec()
 	_lane_heights()
+	ramps().tidy()                                            # R1: a ramp that no longer fits is steps again
 	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
 	_fz = FreezeLog.part("houses", _fz)
@@ -356,7 +358,7 @@ var _standing_no := 0                       # goes up whenever they are not the 
 
 func _walk_marks() -> int:
 	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no, Play.on,
-		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Households.cfg.get("effort", {})])
+		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {})])
 
 
 ## The placed things as they matter for the walking map and the drawing: what comes to a quay, pier or breakwall still being built changes
@@ -420,6 +422,9 @@ func _hh_lanes() -> Array:
 		if hill and li < lane_ys.size():
 			ys = Array(lane_ys[li])
 		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
+		var made := ramps().lane_ramp(li)                        # R1: the pieces of it that are a ramp: a cart takes them however steep they are
+		if not made.is_empty():
+			lanes[-1]["ramp"] = made
 	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane
 		var J := ramp_joins()
 		for at in J:
@@ -431,13 +436,29 @@ func _hh_lanes() -> Array:
 			pts.append((e.at as Vector2) + (e["in"] as Vector2) * (1.0 if str(e.kind) == "piazza" else plots.half_w))
 			ys.append(float(e.y))
 			lanes.append({"pts": pts, "ys": ys, "closed": false, "cart": false})
+			if J[at].has("was"):                                    # R1
+				lanes[-1]["ramp"] = _all_ramp(pts.size())
+			elif int(J[at].steps) > 0:
+				lanes[-1]["steps"] = true
 		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
 			for q in quays().standing():
 				for w in quays().ways(q):
 					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
+					if str(w.kind) == "slope":                         # R1: ... and it is entered at its head or its foot only
+						lanes[-1]["ramp"] = _all_ramp((w.pts as Array).size())
+						lanes[-1]["only_ends"] = true
+					elif str(w.kind) in ["steps", "stairs"]:
+						lanes[-1]["steps"] = true
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 		lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
 	return lanes
+
+
+static func _all_ramp(n: int) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(maxi(0, n - 1))
+	out.fill(1)
+	return out
 
 
 ## What opens a lane's edge: the stone ways of ramps and quays, (G5) the slopes of breakwalls and (P1) the ways from piers' feet.
@@ -478,7 +499,7 @@ func ramp_joins() -> Dictionary:
 		_joins_quick = 0
 		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys)])
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys), Ramps.version])
 	var quick := hash([sig, _standing_no])
 	if quick == _joins_quick:
 		return _joins
@@ -500,9 +521,9 @@ func ramp_joins() -> Dictionary:
 		_joins_kept[key] = [_joins, _runs]
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
-				_joins[s.at] = ramp_join_at(s.at, s.dir)
+				_joins[s.at] = ramps().boat_way(s.at, ramp_join_at(s.at, s.dir))   # (R1: as the player made it)
 			if str(s.kind) == "quay" and s.has("poly") and Quay.on() and not s.has("site"):   # Q2: and a quay's way to a lane that runs close by
-				var qw := quays().lane_way(s)
+				var qw := ramps().quay_way(s, quays().lane_way(s))      # R1
 				if not qw.is_empty():
 					_joins[qw.at] = qw.r
 	return _joins
@@ -618,9 +639,14 @@ func stand_y(p: Vector2) -> float:
 
 
 ## W1: the flights of steps a levelled piazza has (_draw_pad draws them, walk_y walks on them): [[the foot, its height, the top, the way
-## down, how many steps], ...].
-var _stairs_kept := {}
+## down, how many steps], ...]. R1: those the player made into ramps are not among them.
 func pad_stairs(s: Dictionary) -> Array:
+	return ramps().stairs_left(s, pad_flights_all(s))
+
+
+## The same with every flight it would have.
+var _stairs_kept := {}
+func pad_flights_all(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and hill):
 		return []
 	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at)])
@@ -2884,11 +2910,8 @@ func walk_y(p: Vector2) -> float:
 	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
 
 
-## The same without the breakwalls, whose slopes are worked out from it.
-func stand_height(p: Vector2) -> float:
-	walk_steps = false
-	if not hill:
-		return 0.0
+## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
+func paved_y(p: Vector2) -> float:
 	var y := _ground_y(p)
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
@@ -2897,7 +2920,15 @@ func stand_height(p: Vector2) -> float:
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
 		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
-	y = quays().steps_y(p, y)
+	return y
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
+	walk_steps = false
+	if not hill:
+		return 0.0
+	var y := quays().steps_y(p, paved_y(p))
 	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
 		_walk_look()
 	for F in _walk_flights:
@@ -2940,7 +2971,7 @@ func _on_lane_y(li: int, i: int, p: Vector2) -> float:
 	var long := maxf(way.length(), 0.01)
 	var t := clampf((p - pts[i]).dot(way) / (long * long), 0.0, 1.0)
 	var up := ys[i + 1] - ys[i]
-	if absf(up) / long > STEP_GRADE and not bool(L.get("cart", false)):
+	if absf(up) / long > STEP_GRADE and not bool(L.get("cart", false)) and not ramps().is_ramp(li, i):
 		walk_steps = true
 		var n := maxi(1, ceili(absf(up) / float(LaneStone.cfg.stairs.rise))) if StoneRun.on("stone") else 1
 		t = (minf(floorf(t * n), n - 1) + 0.5) / n
@@ -2974,8 +3005,15 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var ys := PackedFloat32Array()
 	var on := PackedByteArray()
 	var any := false
+	var step := func(q: Vector2) -> float:                     # X2: with the steps at the houses' doors
+		var y := walk_y(q)
+		var up := door_steps.height(q)
+		if up > y:
+			walk_steps = true
+			return up
+		return y
 	for q in path:
-		ys.append(walk_y(q))
+		ys.append(step.call(q))
 		on.append(1 if walk_steps else 0)
 		any = any or walk_steps
 	var out := {"ys": _strides(ys), "treads": []}
@@ -2990,7 +3028,7 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 			var n := ceili((cum[i + 1] - cum[i]) / every)
 			for k in range(1, n):
 				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
-				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
+				hs.append(step.call(path[i].lerp(path[i + 1], float(k) / n)))
 	out.treads = [at, _strides(hs)]
 	return out
 
@@ -3068,6 +3106,7 @@ func _process(delta: float) -> void:
 		_play_tick(delta)
 		boat_ways().look()                                     # E3
 		_sail_boats()
+		_show_catch(delta)
 		_sail_trade_ships()
 		_sail_route_boats()
 		_sail_voyages()
@@ -3351,6 +3390,7 @@ func _drop_cottages(s: Dictionary) -> void:
 # ---------------------------------------------------------------- mouse and keys
 
 func _ground_under(pos: Vector2) -> bool:
+	_ray = [cam.project_ray_origin(pos), cam.project_ray_normal(pos)]   # R1: (steps stand over the ground)
 	var g = cam.call("ground_under", pos)          # the camera knows the shape of the ground
 	if g == null:
 		_hover_ok = false
@@ -3494,6 +3534,10 @@ func _click() -> void:
 		return
 	if tool == "edit":                                        # plan G1
 		edit_click(_hover)
+		return
+	if tool == "logistics":                                   # R1
+		if ramps().on:
+			ramps().click()
 		return
 	if tool == "suggest":                                     # P1: a plain click asks for that whole side
 		ask_click(_hover)
@@ -3968,6 +4012,7 @@ func set_tool(t: String) -> void:
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
 	tool = t
+	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()

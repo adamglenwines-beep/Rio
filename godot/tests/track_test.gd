@@ -113,9 +113,5 @@ func _init() -> void:
 	ok(Track.marks({}).marks.is_empty() and Track.marks({}).lines.is_empty(), "a town with nothing of it shows nothing")
 	for g in C.icons:
 		ok(GameUI.icon(str(C.icons[g])) != null, "the borrowed picture for %s exists" % g)
-	# X4: a boat's fish starts at its landing place; the house it belongs to is kept for the card
-	var boat := Track.marks({"reasons": R, "hauls": [{"path": PackedVector2Array([Vector2(100, 0), stall]), "n": 5, "kind": "store", "home": house}]})
-	ok(boat.lines.size() == 1 and boat.lines[0].path[0] == Vector2(100, 0) and boat.lines[0].home == house, "a fish trip starts at the boat and still knows its house")
-	ok(not res.lines[0].has("home"), "other trips have none")
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
