@@ -1,5 +1,5 @@
 {
- "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. The flag named in `start`, if there is one, starts it with it on. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
+ "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
  "switches": {
   "weave": {
    "on": true,
@@ -43,13 +43,6 @@
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
   },
-  "net": {
-   "on": true,
-   "off": "--nonet",
-   "start": "--net",
-   "button": "Net throwing",
-   "tip": "H2: the man in a fishing gozzo stands up at the fishing place, throws his round net and hauls it in. Off: he sits and rests on his oars"
-  },
   "stairs": {
    "on": true,
    "off": "--oldstairs",
@@ -85,6 +78,12 @@
    "off": "--nowakes",
    "button": "Wakes",
    "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+  },
+  "rooms": {
+   "on": true,
+   "off": "--oldwindows",
+   "button": "Windows at night: rooms inside",
+   "tip": "V11: at night windows light up and go dark at their own times, and behind the glass of a lit one there is a room: kitchen, bedroom, parlour, dining room, fishing room or osteria. Off = v1.404: every window glows alike all night"
   }
  }
 }

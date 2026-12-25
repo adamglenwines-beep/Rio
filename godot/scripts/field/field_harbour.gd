@@ -2437,18 +2437,6 @@ func _sail_trade_ships() -> void:
 			_trade_ships.erase(tid)
 
 
-## H2: is there open, deep water here for a round net of this radius: no rock, no breakwall or pier? Asked when a boat comes to its place.
-func net_room(p: Vector2, wide: float) -> bool:
-	for r in SeaRocks.all:
-		if absf(float(r.p.x) - p.x) < 9.0 and (r.p as Vector2).distance_to(p) < wide + float(r.s) * 0.6 and not SeaRocks.cleared.has(int(r.id)):
-			return false
-	for i in 9:
-		var q := p + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)
-		if height(q.x, q.y) > -float(NetThrow.cfg.boat.deep) or in_sea_block(q):
-			return false
-	return true
-
-
 ## T1 (Test tools "New big boats"): every tartana and leudo is drawn again, wherever it is.
 func redraw_big_boats() -> void:
 	for d: Dictionary in [_route_boats, _outpost_boats, _voyage_boats, _trade_ships]:
@@ -2469,9 +2457,6 @@ func _sail_boats() -> void:
 	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
 	_sailed_at = secs
 	var S0 := S
-	if not NetShow.open.is_valid():                           # H2: where a round net can be thrown
-		NetThrow.ready()
-		NetShow.open = net_room
 	var own := FishingDay.on()                                 # H1: each boat its own hours, home when its fish lands
 	fishing_day().look()
 	for boat in boats_node.get_children():
@@ -2495,14 +2480,7 @@ func _sail_boats() -> void:
 			ph = phase + 1.0
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
 			var rp := BoatRoutes.ramp(ph if own else phase, S)
-			var late: bool = boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			if late and ph > float(S.back_from):
-				boat.set_meta("late", true)
-			if float(rp.u) < 1.0 and not late:
-				if boat.has_meta("late"):                          # H2: it had to wait for its net: hauled up now, in a second or so, not put there
-					rp.u = maxf(float(rp.u), float(boat.get_meta("ramp_u", 0.0)) - real * float(NetThrow.cfg.boat.hauled))
-					if float(rp.u) <= 0.0:
-						boat.remove_meta("late")
+			if float(rp.u) < 1.0:
 				_pose_ramp_boat(boat, float(rp.u))
 				if boat.has_meta("crew"):
 					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 or own else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
@@ -2518,23 +2496,12 @@ func _sail_boats() -> void:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
 		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
-		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
-			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
-			var crew: GozzoNew = boat.get_meta("crew")
-			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
-			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
-			if S.has("gather"):
-				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
-			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
-				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
-			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
-			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
-				t = crew.net.place(t, st, real)
+			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail("turn" if bool(w.get("turning", false)) else str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
