@@ -89,7 +89,13 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			ashore[who] = listed[who]
 	var drawn := {}
 	for who in ["man", "boy"]:
-		var at_it := H._who.has(who) and (H._who[who] as Node3D).visible
+		var at_it: bool = H._who.has(who) and (H._who[who] as Node3D).visible and not H.walking.has(who)
+		if H.walking.has(who):                                  # (drawn by the boat's own figure, already on his way)
+			if (H._who[who] as Node3D).visible:
+				var p3: Vector3 = (H._who[who] as Node3D).position
+				ashore[who] = Vector2(p3.x, p3.z)
+			else:
+				_bad(now, k, "%s walks and is not drawn" % who)
 		var in_it := crew != null and (crew.manned() if who == "man" else crew.child.visible)
 		var many := int(at_it) + int(in_it) + int(ashore.has(who))
 		drawn[who] = "at" if at_it else ("in" if in_it else ("ashore" if ashore.has(who) else ""))
@@ -104,6 +110,8 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			e["change %s %s" % [W[who], who]] = "%.1f s, %s to %s (boat's own %s to %s)" % [now, q.snapped(Vector2.ONE * 0.1), p.snapped(Vector2.ONE * 0.1), _own(H, q), _own(H, p)]
 		if W.has(who) and str(W[who]) == "at" and drawn[who] == "" :
 			e["%s gone at" % who] = now
+		if drawn[who] == "ashore" and W.get(who, "x") == "" and now - float(e.get("%s gone at" % who, -99.0)) < 3.0:
+			_bad(now, k, "%s was not drawn for %.2f s before he set off" % [who, now - float(e["%s gone at" % who])])
 		if drawn[who] == "ashore" and W.get(who, "") == "" :
 			e["%s walks at" % who] = now
 			e["%s walks from" % who] = _own(H, ashore[who])
@@ -113,6 +121,11 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			var o := _own_v(H, ashore[who])
 			if absf(o.x) < 0.9 - 0.3 * maxf(0.0, absf(o.y) - 1.5) and absf(o.y) < 3.4 and d < 0.05:
 				_bad(now, k, "%s walks through his own boat at %s" % [who, o.snapped(Vector2.ONE * 0.1)])
+	if ashore.size() == 2 and (ashore.man as Vector2).distance_to(H.at) < 7.0 and d < 0.05:
+		var apart: float = (ashore.man as Vector2).distance_to(ashore.boy)
+		e["nearest two m"] = minf(float(e.get("nearest two m", 99.0)), apart)
+		if apart < 0.35:
+			_bad(now, k, "man and child in one another, %.2f m apart" % apart)
 	if land and W.has("at"):
 		var moved: float = at.distance_to(W.at)
 		if drawn.man == "at" and drawn.boy == "at":
