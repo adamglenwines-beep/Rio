@@ -3,21 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cstj6ua3bvajs"
-path.bptc="res://.godot/imported/BldCoppo_n.jpg-5cc9443a0bf802bec121f0ff0bd2f519.bptc.ctex"
+path="res://.godot/imported/BldCoppo_n.jpg-5cc9443a0bf802bec121f0ff0bd2f519.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://kit/props/buildings/tex/BldCoppo_n.jpg"
-dest_files=["res://.godot/imported/BldCoppo_n.jpg-5cc9443a0bf802bec121f0ff0bd2f519.bptc.ctex"]
+dest_files=["res://.godot/imported/BldCoppo_n.jpg-5cc9443a0bf802bec121f0ff0bd2f519.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=1
+compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
