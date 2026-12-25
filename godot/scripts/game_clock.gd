@@ -64,11 +64,6 @@ static func next() -> Dictionary:
 	return {"seconds": to - (k - 1.0) * st, "day_ends": ends}
 
 
-## V3 (25 Dec 2026): the end of a day goes on, a part in each frame: the clock stands at the moment it began again, as every rule should see the same hour.
-static func stand() -> void:
-	Coin.clock = _at
-
-
 ## The rules have had their turn: the clock goes on to where people and boats are drawn. It never passes the end of a day before the rules do.
 static func done() -> void:
 	Coin.clock = minf(_at + owed, maxf(0.0, day() - 0.01))
