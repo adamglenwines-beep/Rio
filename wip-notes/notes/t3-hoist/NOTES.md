@@ -1,3 +1,7 @@
+# T3-hoist, ROUTINE HELPER (25 Dec 20:10 UTC): READ THIS FIRST
+Done: farfull (t1.out, all passed), day in numbers and save mid-lift (out/r_nums.log), scripted game old = new (out/fresh_old.log), films (out/v_*), sheet+clip committed c5c1d6e3, readme.md.
+Timing done (out/r_tim.log): within noise. Handed in.
+
 # T3-hoist, NOTES OF THE FOURTH HELPER (25 Dec, 19:35 UTC): READ THIS PART FIRST; the older parts are for looking things up
 **Building is done; what is left is the routine of CHECKS.md, and Adam's first look.** Old way: --nohoist.
 ## New

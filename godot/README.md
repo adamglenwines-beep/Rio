@@ -1179,6 +1179,54 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.412 · Deleting a lane beside a ramp is safe
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`, mended after its second judge.)
+
+- **Deleting a lane that ends at a ramp is safe now.** In v1.405 and v1.408 it could give script errors (played from Godot with F5, the game stops at one), and now and then the ramp vanished with a false reason. Now the ramp simply stays, and the piazza's wall beside it stays with it. Played at fourteen places, with saving and loading: right every time.
+- **People use the ramp.** From a lane led to a ramp's foot they walk up the ramp instead of stepping over the piazza's wall beside it.
+- No mound of earth comes up through a ramp's paving any more. A place where that would happen refuses a ramp and says why.
+- What falls short: at one almost level place of 42 people still step 0.29 m off the piazza's edge beside the ramp. The ramp stands out from the wall as a solid block, more so on a high piazza.
+- Test: `tests/qa/ramps_lanes_away.gd`.
+
+## v1.411 · Less painting where it cannot be seen
+(Chunk V2 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+**Less painting where it cannot be seen (V2).** You should see no difference; there is nothing new to click or read.
+
+- **What you may notice first:** one stop less when something is seen for the first time, for example when you zoom out over a town or first look at another one. Godot made its drawing programs ahead for a different edge smoothing from the one your "Picture" setting uses, so it made each of them again in the middle of a picture. In the cloud that was 155 of them at the first pictures of a late game, now none.
+- **The soft dark in corners and under eaves** is as before up to 150 m, fades out from there, and is no longer worked out from about 200 m, over a hill from up to about 250 m. A low view with houses in front keeps it. From 300 m a picture took 17 % less time in the cloud; from 40 to 200 m and in a low view there was no change.
+- **The first time that shade goes off** in a session, Godot also makes 40 quicker variants beside the game. Nothing waits for them, but in the cloud, which has no graphics card, that one picture took about 0.7 seconds longer.
+- **The light the sky throws on the town** is worked out about once a second instead of four times, while no sky is in the picture and the sun is high (8 am to 4 pm, or deep night).
+- **To compare with the old way:** start the game with the word `--allpainting` (it does not bring the double drawing programs back). Numbers are in `data/less_painting.json`.
+- **Falls short:** at your usual height (100 to 150 m) it saves next to nothing in the cloud. Your PC has not been timed. A better painting order was built and is off (no proven gain). Ground, sea and paving were each tried without the holes cut in them; no gain that could be told from chance, so they stay as they were.
+- Pictures: `docs/progress/plots-checks-cliffs/v2-zoom.jpg`, `v2-low.jpg` (old beside new), `v2-difference.jpg` (the difference, twenty times stronger).
+
+## v1.410 · Sun shadows that follow the zoom
+(Chunk V4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+**Sun shadows that follow the zoom (V4).**
+
+- **What you see:** zoomed out to 100 to 150 m, houses, trees, rocks and boats now have shadows, by sun and by moon, up to the top of the picture. Until now they ended 110 m from the camera.
+- The shadows reach further as the camera goes up and shrink back as it comes down. Up to 30 m the lights keep the old settings.
+- **Late in the day** (from about half past four) the hill's own shadow lies over the main town from high up too, as it already did from closer. The orange glowing roofs seen from 150 m are now dusky.
+- **Switch:** Test tools, "Sun shadows follow the zoom". Start word for the old way: `--oldshadows`.
+- To pay for it, from high up the game draws one shadow map instead of four, thin parts of houses (shutters, gutters, pipes) throw no shadow, and each wall throws its shadow with one plain unseen sheet.
+- **Falls short:** from about 250 m the frame costs more than before (the old way drew almost no shadows from there). A nearly level view from high up keeps the four maps and saves less.
+- Code: `scripts/sun_reach.gd`, numbers `data/sun_shadows.json`, test `tests/sun_reach_test.gd`; pictures and times `tests/qa/sun_shadows.gd`.
+- Pictures: `docs/progress/plots-checks-cliffs/v4-from-150m.jpg`, `v4-zoom.jpg`, `v4-close-low-night.jpg`, `v4-zoom.mp4`.
+
+## v1.409 · Windows at night: rooms inside
+(Chunk V11 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+In the evening, close to a house, a lit window now shows a room behind the glass (kitchen, bedroom, parlour, dining room, nets for a fishing family, the osteria), and the room shifts as you move sideways.
+It throws warm light on its own sill and sides, on the shutters and flowers beside it and, from the ground floor, on the paving in front.
+The lamps come on window by window from about half past five, and families go to bed at different hours. At two in the morning only a window here and there is lit.
+Some windows are never lit, fishing families are up before the sun, and a house where nobody lives stays dark. (Before, every window glowed alike all night.)
+By day the panes are as dark as before.
+Switch: Test tools, "Windows at night: rooms inside" (start word for the old way: `--oldwindows`). Numbers: `data/window_lights.json`.
+Falls short: from far off (120 m) the town at night is darker than before, with fewer and dimmer windows.
+The light round a window only shows up to about 60 m from the camera. Beside a door lamp the lamp is far brighter than the window.
+
 ## v1.408 · A finished ramp stays where it is when a lane reaches its foot
 (Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`, mended after its judge.)
 

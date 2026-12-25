@@ -1,3 +1,27 @@
+# TRY 3 (25 Dec 20:22 UTC), READ THIS FIRST: built and committed, NOT YET LOOKED AT beside his picture. The parts below are older
+The judge's list for try 3 (lanes in sun, left plaster, grass, stones like gems, 6 % redraw, yard pebbles, sheet with a 17:30 column) is in the brief. What was done:
+1. **The foot knows where the sun falls** (shaders/soft_foot.gdshader): no longer unshaded. EMISSION = the darkening in the shade (m), light() takes m - m_sun off where the sun comes through (ATTENUATION of the directional light at LIGHT_VERTEX = the
+   place itself). Checked in the lab (lab.sh NAME, 20 s, on this machine): works, negative DIFFUSE_LIGHT is fine. Remember that these numbers are linear: 0.5 looks only 25 % darker.
+   data/soft_foot.json shade.sunny = [wall, ground, strip over the paving stones, its width m, darkest]: 1.2, 2.6, 0.5, 0.16, 0.24. Raise ground (or lower "darkest") if 'stone foot, sun' in lane2 is under 30 %, his 45.
+2. On the wall in the lowest 9 to 17 cm close by, in the shade, the stain gives its colour only (only_colour): the left plaster should now be about the game's own 50 %. The ground there still adds joint soil; if the sum stays over 55, lower near[3] (0.5).
+3. Joints: soil darker and browner (ground.joint), reaches further out. Noise along the wall smoother (it made upright stripes).
+4. Grass in lanes: blades only, thinner, 2 to 4 together, over half near an end of a wall (plants.ends), light 1.9 -> 1.35, less yellow.
+5. Loose stones: one level top with one normal, low sides, smaller, 80 % gather at free corners, up to 1.1 m from them; yards: in the inner corners and within 0.35 m of the walls; pebbles in the yard's picture share 0.2 in the middle.
+   In a2 (first set of numbers) they looked like thin LEAVES: high is now 0.22 to 0.40 (was 0.14 to 0.26); not seen yet. Also too few at the corner: look at slope2, count about 25 like his.
+6. Cheaper: _earth_foot takes the spots _part has just found (part.spots) and asks nothing anew; strip cut every 1.05 m at painted houses (Foot.cut). Look at slope views whether the strip breaks where the ground is rounded; if so cut = 0.6.
+   pr1 (clocks, GitHub): whole redraw 527 -> 558 with the clocks in it (5.9 %); feet alone 12.9 -> 47.1. Still about 5 to 8 ms too much. Ideas not done yet, best first:
+   a) weeds 3.1 ms: every plant calls spot(p) (now 2 to 4 a clump): ask once for a clump, or take the height from S by lerp as the stones do; find the nearest S by going along us, not by scanning all;
+   b) stones 5.8 ms: fewer tries (chips.per_m earth 4.5 -> 3.4, yard 7 -> 5.5) and throw the dice before the heavy lines;
+   c) look round 2.8, wall data (p1 prep) 2.7 (_wall is worked out twice a house: hand it on to _earth_foot), spots 5.9, ground heights 4.3.
+   Tools: bash prof.sh NAME (puts clocks in, sends to GitHub, 2 min, puts the files back), then python3 profs.py NAME.log. The commit's old/new turns: CHECKS.md point 4 (ab9).
+Runs under way at 20:22, sent before the last change of the stones' height (all else as committed but for point 6):
+   b1 = lane2, slope2, yard2 at 11.5 (log b1.out, folder b1); b2 = lb, ld, la, se (the judge's other views, by opc.sh). a1 and a2 have the FIRST numbers (sun far too weak): do not judge by them.
+**b2 has been looked at (20:32):** the shader is right in the real game: in se (slope, sun) the soil is clearly darker at the wall and fades softly; in ld a soft shade under the step in the sun; in la the wall's foot in shade is still dark (look at it beside
+   judge2/j2/la old); no grass glows in the lanes any more. Still off: the loose stones there are only about 6 and thin as leaves (the new height is not in b2); one yellow tuft on the slope (bottom left of se: "grass" on earth, plants.dry / light.earth 1.3: make paler);
+   lb and ld are walls mostly of doors: little can show there. **b1 (lane2, the one that counts) had not come back: if b1/ is missing, start it again:** ./pc.sh c1 --how=new --hours=11.5 --samples=4 --only=lane2,slope2,yard2
+Next: joins.sh b1 ; beside.sh OUT b1 11.5 lane2 yard2 slope2 ; tune ; then a last set: lane2, yard2, slope2, back40 at 11.5 AND 17.5, night 20.5 (does the moon make the join too dark? light() counts any directional light brighter than 0.1 to 0.8),
+   town100 (no line), a frame by --frames (the foot now asks for the sun's shadow: a little dearer; check under 5 %); soft_foot_test; the sheet with a third column at 17.5; CHECKS.md: its commands still hold, add the 17.5 column.
+
 # FOR THE THIRD HELPER (25 Dec 17:05 UTC): the building is done. ONE LOOK IS LEFT
 v10/y1 (slope2 and slope at 11.5, commit 2ccbc910) was still running on GitHub: https://github.com/adamglenwines-beep/rio/actions , log y1.out. If it is lost: $D/pc.sh y1 --how=new --hours=11.5 --samples=4 --only=slope2,slope
 Look: the loose stones must be thin flat slabs lying in the ground, not little boxes with a black front (in x1 they still were a bit boxy). Too many sunk = raise "* 0.1, at.y" in soft_foot.gd (chips) a little; too thick = data chips.high.

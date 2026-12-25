@@ -32,10 +32,25 @@ Mistakes to avoid: shell commands stop after 120 s unless the tool's timeout is 
 - NEW: SunReach.sheet(): each wall of a KitHouse has one unseen sheet (layer 8, SHADOWS_ONLY, one shared mesh) that throws its shadow over 60 m; the wall's parts (layer 4) throw none then. data sheet.*; way "parts" in the picture script = without sheets.
   Runs k1 (new, parts, old: pictures and counts) and k2 (times).
 - k1 done: sheets halve the calls again (9:00: 100 m 1729 -> 934, 150 m 1766 -> 975, 250 m 2603 -> 1338), picture the same (at most 0.38 % of the dots differ by over 16 of 255; s12.jpg). k2 done: 100 m -2.0 %, 150 m +3.3 %, 250 m +40 % (software renderer).
-  Why 250 m is dear here: not measured; most likely filling the 4096 map with the ground, which a processor does slowly and a graphics card fast. The new frame at 250 m is no dearer than at 100 m.
+  (The guess that stood here, that filling the map with the ground is what costs, was WRONG: see fourth helper.) The new frame at 250 m is no dearer than at 100 m.
 - First sheets made: v4-from-150m.jpg, v4-zoom.jpg (scratch only). Building is DONE; what is left is CHECKS.md.
 
 ## Third helper (routine after try 1)
 - All checks v4t1 (v4/t1.out): tests 116/116, stories 12/12, scripted game PASS (words c7ca3a93 as the other current chunks), picture check PASS, playtimes 0 errors, CLEAN START FAIL: left over sun_reach _sheet (not mended; fix: KEPT list in tests/qa/new_game.gd or clear in scripts/new_game.gd).
 - Times v4/tm-{9,17.5}-{1,2,3}.log; pictures v4/day, v4/noonnight, v4/z9; sheets committed 71006aae; readme v4/readme.md. Redraw time: v4/redraw_time.log (second run; first stopped as silent, needs QUIET=1500).
 - Redraw time: far.sh runs of stone.gd --time hang headless (await frame_post_draw); measured here with v4/rt.sh -> v4/rt.log. Third helper done, handed in.
+
+## Fourth helper (try 2, mending what the judge found)
+- shadow_casters.gd.uid committed.
+- Low and nearly level (under 16 degrees down) the reach is now at least 240 m (data far.least/flat/steep; fades out to 26 degrees, so his usual tilts are as before). m3: 3438 calls against 3657 at 45 m, so no dearer. Hardly visible (lo.jpg).
+- Why far out is dear in the cloud (m3, 250 m, 9:00): map of 2048, 3072 or 4096 dots a side: 1588, 1611, 1586 ms, empty 1117 ms. So NOT the size of the map or filling it. Taking things out: 1338 -> 722 calls 1524 ms, 467 calls 1200 ms: a jump
+  somewhere between, i.e. a limit of the software renderer on how much it takes at once; not proved further.
+- What the calls were (m3.log "J who"): a chimney is 3 calls each (159), roofs 2 (106) and their far tiles 1 (53), props one for every colour. So: SunReach.twin/box/prop: one unseen one-piece twin throws the shadow from over 60 m (layer SHEET,
+  the thing itself WALL); far roof tiles are THIN; props under 1 m throw none over 160 m (layer SMALL). The twins are INTERNAL children: get_children() passes them by, find_children() does not (guards in cart_loads, house_plants, in_use_shape, track_view).
+  Things whose material moves them or has holes (boats, sails, people) keep their own.
+- Runs m4 (9:00) and m5 (17:30): new, parts (= no sheets and no twins), old: pictures, counts, times.
+- Results (m4, m5): shadow draw calls 9:00 at 61/100/150/250 m: 593/640/666/806 (before this try 874/934/975/1338; old way 4235/2238/401/12); 17:30 at 100/150/250 m: 583/586/532 (old 2669/1694/19). Pictures with and without twins: 0.08 to 0.43 % of the dots
+  differ by over 16 at 100 to 250 m (9:00), 0.00 % at 17:30; at 61 m 1.0 %, which is grass still being made in the first picture (d61.png). Times old/new: 100 m -1.6 % and -20 %, 150 m +2.8 % and -5 %, 250 m +52 % and +35 %, 160 m nearly level +9 % (was +41 %).
+- Whole-town redraw, old/new in turns here (rt.log): old 374 379 387 400, new 399 400 383 392 ms: +2 %. Making the twins of all 57 kinds of model: 0.3 to 0.5 s once, at the first load.
+- The cloud's cost at 250 m (m6): 2000 draws of a single tiny triangle +41 ms, a million tiny triangles +114 ms, the town +550 ms: so it is not the number of draws nor of triangles by themselves. m8 = the same with triangles large enough to be painted, spread over the whole map.
+- All 116 rule tests passed (logs/v4b.log), clean start 0 left over (ng2.log; without --qasave), door_steps 0 failed.

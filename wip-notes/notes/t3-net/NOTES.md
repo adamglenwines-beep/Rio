@@ -1,3 +1,55 @@
+# T3-net notes. SEVENTH HELPER (try 2; 25 Dec, 20:55 UTC on). READ THIS FIRST.
+- Bag with tuna mended (they stand steep in it; data fish.tuna 0.92, bag.tuna_tall), fish and meshes swing with it over the rail (uniform `hang`; tar_bag side = cross(down, along)), the last of it is dragged over the rail. Bench pictures bG.jpg, bG2.jpg: good.
+- Rule test 90 checks, 0 failed. new_game.gd KEPT has the three new names. fishing_day.gd --qafaster=95:fast,400:slow (runs in t3-net/fd/). Morning run day12.log: begins 76.5 and 78.2, in at 142.4 and 133.3, 1 and 14 degrees off, drift 4.0 and 3.9, fastest 1.62 m/s (the way home).
+  Late camera day12l.log: 2 men and 2 children from 105 s on.
+- Tried and thrown away: boat 83.1,-59.9:0 sailing on side-on for 3 to 12 s after its curve, so that the curve ends where there is room: all five ends are blocked. It still turns 120 degrees on the spot, but the net waits until it lies.
+- h1 = pictures in the whole game (fg.sh h1).
+
+# T3-net notes. SIXTH HELPER (still try 2; 25 Dec, 20:15 to 20:50 UTC). READ THIS FIRST. The fifth helper's part below still holds for faults 2 to 6 (his plan for fault 1 is built now, as follows).
+## Fault 1, the bag: BUILT and in the game; looked at on the bench only
+- Net's file (net.c held(), tarsim.py neck() + pouch(), pack.py, bake_tar_net.gd; all again: net/go.sh, 1 minute): haul 9 rounds (clock.hauls), END 53.685, LAST 60.085; after END the middle of the net follows the two men's hands
+  (data tar_net.json "bag".neck, seconds after END); meta net.bag = [neck in the after man's hands, in the fore man's, middle of the bag] for each moment (8 a second).
+- shaders/tar_bag.gdshader (the mesh pouch), scripts/tar_catch.gd (_make_bag, shape(), _bag()), shaders/tar_fish.gdshader (fish lie inside it from second `bag.from` on, dotted while under water; run out at its bottom at fish.spill 57.95 to 58.8 = END + 4.25 .. 5.1).
+- Drops also run off the bag (_drop). Fault 7 (seconds in code): gone except FALL 0.55 and the tuna's places. Fault 6: heap turned and sized by own_boat in tar_fish.gdshader; 
+- crew/ways.py Way.heave = clips haul_tiller (after man, begins at END + 1.125, 9.583 s) and haul_rope (fore man, begins at END, 9.458 s): from the last pull to the neck, heave, carry in, pour, throw, walk back. boats.WAYS has them INSTEAD of net_tiller and net_rope;
+  TarNet.WAYS and data when.ways too. Bare figures: t3-net/wl.jpg (looks right; hands reach within 10 cm, miss.py prints it).
+## NEXT STEPS, in this order
+0. DONE after the notes above were written: both clips dressed, moments.py, baked into crew.res (16.7 MB, was 14.2), rule test 85 checks 0 failed, `own` wired in sailing_boat.gd, commit 9ea513d2. Bench with the men's new movement: t3-net/bagD.jpg (15 pictures, seconds 53 to 63) and out/bagD:
+   the bag hangs from both men's hands, goes over the rail, is carried in, they walk back. SEEN AND NOT MENDED: (a) the tuna stick out of the bag on both sides (men-000 to 006): make the bag bigger with tuna (data bag.tuna .31 -> ~.40, tall) or the tuna steeper and nearer to its middle
+   (tar_fish.gdshader in_bag, kind > 0.5), or draw only one or two in it; (b) the pour onto the deck and the empty bag on the net are hidden behind the men in that view: look with `fish` and `deck` at 57 to 61 s.
+1. If data bag.neck changes, both clips must be dressed again (crew/: `$S/boats/run.sh dress.py haul_tiller tartana` and haul_rope, 3 to 6 min side by side; moments.py; bake_big_crew.gd). The size of the bag may change freely.
+2. Rule test: new checks still to write: fish inside the bag, bag outside the hull, hands at the neck.
+3. Bench: `RES=960x600 ./b.sh NAME bag,men 1.4 52 66` (rows: judge1/sheet.py, CROP=0.3,0.25,0.8,0.75). Look at: is the bag seen all the time (bagD.jpg = after the last change), do the fists hold the neck, does the tuna stick out, does the empty bag fall on the net.
+4. sailing_boat.gd / tar_show.gd rest(): the bag must be away when the net lies on deck between two casts (it fades 1 to 3 s after LAST); after a cut (faster game) nothing special is done for it.
+5. two.sh (morning + late camera), judge1/fdm.gd (0 faults wanted), tests/qa/new_game.gd KEPT list (add _bag_mesh, _bag_look, _fps of tar_catch as its neighbours stand there: my sed found no place), pictures in the whole game (fg.sh) for faults 4 and 5 as well, then CHECKS.md (numbers changed: END 53.7, LAST 60.1; drops, 1,008 triangles for the bag), readme.md (children: always aboard).
+
+# T3-net notes. FIFTH HELPER (try 2 of 3 after the judge; 25 Dec, 20:05 UTC on), handed over in the middle. READ THIS FIRST, the parts below only when needed.
+- NEXT STEP: the bag (1), then 6 (heap) and 7, then pictures of 4 and 5, then fdm.gd, then CHECKS.md and readme.md. Last morning run after home_in: day10.log (empty = it was killed for memory, run two.sh again).
+## Judge's faults: what is done (committed on wt-sails), numbered as the judge has them
+2 children: DONE. sailing_boat.gd _crew() makes the people also while the net is worked. Proof late7.log (judge1/late.gd --look=100): 2 of 2 children from 105 s on. Still: correct readme.md (it says "after a load"), add a line to a test.
+3 faster in the middle of a cast: DONE in the rules (tar_net.gd go(): `cut`, `cut_from`): a piece is left out so that the net is in when the boat has to leave; tar_show.gd fades the net over (look.fades), men blend, poles run over. Rule test yes.
+  STILL: run judge1/fdm.gd (fishing_day with a change of speed at 95 s; must show 0 faults, was 178 looks) and make it a word of tests/qa/fishing_day.gd (--qafaster=95). Look once at a picture of the cut.
+4 from 40 m and 150 m: DONE in code, NOT LOOKED AT: floats at least 3.6 dots (cork_size[1]) and paler, a dark patch of net under water (look.patch), poles and lines a least width (look.least x metres to the eye; the bench must set TarShow.far itself). Gulls: there is no gull in the game to borrow.
+5 turning on the spot: DONE for a boat with room: _come_round() = a curve while it still sails, side-on when it is there (rule test: 35 to 155 degrees; late save boat 83.1,-59.9:1 is 2 degrees off as its net goes over).
+  Boat 83.1,-59.9:0 (120 degrees) finds no room at the curve's end, turns on the spot as before, but the net waits for it (_to_turn()) where there is time. Idea: try the curve with its end moved (begin it later or sooner by 3 to 6 s) before giving up.
+  data boat.home_in (12 s) was added after the last morning run (before: 3.38 m/s on the way home, now it should be under about 2.6): run two.sh again and see that both are home in time.
+6 two boats alike: DONE for wait and pace (when.waits, when.differ, TarNet.own). NOT DONE: each its own turn and size of the fish heap: an instance uniform in tar_fish.gdshader that turns CUSTOM0.xz (and the yaw) about data fish.heap by own*TAU and sizes 0.92 to 1.08.
+7 numbers in code (49.8, 50.6 s, the tuna's places in tar_catch.gd, 0.55 FALL, 0.24.. ) NOT DONE: do it with the bag.
+## 1, THE BIG ONE, NOT BEGUN: the bag. The plan (thought through, nothing tried yet)
+- Times: haul only 9 rounds instead of 10 (tarsim.py END=HAUL+9*NROUND; out(): the last 0.72 m is the bag), then e = seconds after END: fore man grabs the neck at the rail e 0 to .9, after man e 1.1 to 1.75, both heave 1.75 to 2.75 (neck 1.5,.92 -> 1.2,1.28), carry between
+  them inboard to neck (.15,1.2,-1.85) by 3.9, its bottom opens at 4.1 and the fish pour out down to the heap (-.36,-2.13) until 5.1 (as real cod ends: the knot at the bottom is opened), the empty bag is thrown on the net's heap at (.55,.95,-1.75) and let go at 5.9 = LAST.
+  Whole length then ~ +0.65 s; boat 1 has 56.5 s, needs 55.7 at pace 1.12: just enough. rule test's man() joins, when.ways and when.home change with it.
+- The way of the neck: keys [e, x, y, z] once in data/tar_net.json ("bag"), read by tarsim.py/net.c AND by the men's movement.
+- net.c: the middle columns (s < .9) follow the neck from END on, limp down to the heap behind it; let go at 5.9.
+- The pouch: its own mesh (24 x 16) and shader (meshes as in tar_net.gdshader, darker): upper edge drawn together to two necks A, B (each man's hands; until END = mean of net columns 34 and 38), below a sagging pear round C. C = a weight on a 0.4 m string from the middle of A and B,
+  worked out in tarsim.py with the hull and the rail in its way (it is dragged up the side and rolls over the rail), stored in tar_net.res beside `ends`. Size by the fish in it (radius .16 empty wet, .25 for 48 fish, .33 x .42 with tuna); limp afterwards. Deck limits: hatch x +-.55, z -1.65 to -.45, top .816.
+- The fish lie inside it (tar_fish.gdshader in_bag: inside radius minus half a fish; tuna slanting 50 degrees, 0.9 m), and are drawn on the water where the eye sees them while still under it (the same lines as in tar_net.gdshader's vertex(), with `water`), faint by dots left out: no growing in the air.
+- The men: crew/ways.py two new ways "haul_tiller" and "haul_rope" that take the place of from_net + net_tiller / net_rope: begin in the pose of the clip "net" at its start (Net.body reach: hip .02,.68,.80 lean 38 tilt 18 sside -4 tw -17 yaw -4; joins row clips.net.rows[1]), hands on the neck's keys
+  (+-.16 m along the boat, two fists 6 cm apart), one step inboard and a turn towards each other, then on with the steps of net_tiller / net_rope. dress.py each 2 to 6 min, moments.py, bake (see the third helper's part).
+- A cheaper way if the men's clip fails: keep the clips, end the haul with the bag against the inside of the rail in their hands, let the pouch slide down inside between them and open there; the fish slide to the heap.
+- Then look: ./b.sh bag close,men,bag 8 47 60 (bench; rows with judge1/sheet.py), once in the whole game (fg.sh).
+## Commands: rule test 85 checks, 0 failed (rt.log); two.sh = the morning and the late camera, 4 min, no window; CHECKS.md is NOT up to date (80 -> 85 checks; begins 76.5 and 78.2; in at 142.4 and 133.5).
+
 # T3-net notes. ROUTINE HELPER (25 Dec, 18:00 UTC on): read first
 - Done: farfull t1.out all green; scripted game old/new same words; fishing_day old/new same; tar_net_day runs; crew.res old clips unchanged; CPU timing (tcpu.out); sheet docs/progress/plots-checks-cliffs/t3-tartana-net.jpg (sheetfinal.py); readme.md.
 - Fault found: after a load in the middle of a cast, helmsman and children missing until the net is in (kids.out; sailing_boat.gd _crew returns before building them when _works, and the children are built with the helmsman).

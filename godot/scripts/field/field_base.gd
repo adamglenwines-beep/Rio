@@ -12,6 +12,7 @@ var reload := Callable()                    # supplied by main.gd: rebuild the s
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var lane_tilt := {}                         # R2: a lane that comes up to a ramp's foot on sloping ground lies aslant there: its number -> metres up for each metre towards its normal, at each sample
+var lanes_behind := false                   # R2 (try 3): a lane was drawn or deleted and the redraw has not laid the lanes anew yet: what is known of them does not belong to the list of them
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
 var door_steps := DoorStepsView.new()        # X1, X2: the ways up to the doors, and who walks on them
@@ -192,6 +193,7 @@ var _f2_no := 0                          # rebuilds so far
 
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
 
+@abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func walk_facts() -> Dictionary
 @abstract func walk_map(on: Households = null) -> Households

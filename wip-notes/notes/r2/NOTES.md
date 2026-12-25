@@ -27,3 +27,21 @@ State: built, tested, pictured. What is left is in CHECKS.md.
 ## Second judge (25 Dec, 19:30), on 9100a385: not passed, one big fault
 - Deleting the lane near a ramp: SCRIPT ERROR in RampTool._past_lane line 428 (plots.paths is already shorter, nearest_sample still has the old lanes): 6 of 12 fresh towns, two of them lost the ramp with a false "the water is in the way". Repeat: judge2/del.gd, judge2/del2.gd (places 81.1,-60.6 and 40.6,-114.9), logs d1, d3. Not in the late save (dell.gd).
 - Else good: judge2/many.gd, 81 ramps with a lane: same steps 81, one flight 81. judge2/pads.gd, pads2.gd: late save, up and down, save and load: good.
+
+## Try 3 (26 Dec): the second judge's faults mended
+- `f.lanes_behind` (field_base.gd): true in PlotField.refresh from its start until _generate_near has laid the lanes; on_ground() then gives `_as_they_stood()` (the ramps already worked out; after a load, from the numbers in their marks). `_past_lane` asks plots.lines, not plots.paths.
+- Why two ramps vanished: the lane that met the steps had moved a corner of the piazza's edge to itself (PiazzaShape.meet); deleted, the edge moved. The mark now keeps "came_in" ([where it crosses, way out], "came_no" its order, "pad" the piazza) and `with_came_in` puts it back among the piazza's entries while the ramp stands (PlotField.piazza_ents, _shape_piazzas).
+- lanes_sig has the lane's number and end too (a new lane that got a deleted lane's number was drawn on to that corner). "ends" of deleted lanes are dropped in tidy().
+- If a ramp yet does not fit where it was but would on the other side: words "lost_again".
+- Walking: lanes with "led" (RampTool.is_led) and a ramp's own foot step on to a piazza only where it is at most open.kerb_over (0.15 m) higher or lower (Households._open_grounds, _join_far).
+- Mound: RampGround._earth, last test in _finish, every open.look_every (0.3 m) over the whole width with what is paved up to the wall, to the very foot.
+- Speed: Ramps.box(r), asked first in stand_height.
+- Tests: tests/qa/ramps_lanes_away.gd (new; counts script errors with a Logger). Scripts: r2/t3/ (mound.gd, cmp.gd, why.gd, tm.gd, shot.gd + pic.sh).
+- Tried and dropped: only keeping people off at _join_far (they came over the wall by the gates of _open_grounds); working out the shape from the marks alone during a redraw (not needed, the old ones are there).
+- Last commit of try 3: e2115a0f. Run on it: all 112 rule tests, ramps_ground 159/0, ramps 123/0, ramps_lanes_away 184/0, new_game PASS, fresh_start PASS (c7ca3a93..., houses 74c248fb..., as before), judge2/many.gd seed 77 (42 of 42), pads.gd, dell.gd, turns2.log, pictures r2/t3a (his, slope) and r2/t2/t3late (as the sheets: not remade).
+- On c611ab78 or before: t2/lanes.gd seed 99 (28 of 28), late.gd, many.gd seed 1234 (44 of 44), t3/cmp.gd. (turns.sh ends with rc 1 by itself; every run in it is rc 0.)
+- Not run by me: stories, redraw_check, playtimes.
+
+## Routine after try 3 (Sonnet, 25 Dec ~20:25-20:50), on e2115a0f; handed in
+- farfull r2t3 (t3.out) all pass except clean start FAIL "1 left over" (twice: r2t3, r2t3b): Field _moorings, only its stopwatch (ms, ms_parts). With those stripped from new_game.gd's text (t4/ng2.gd, scratch only): "0 left over: PASS". The test itself not changed.
+- g1 159/0, h1 123/0, away 184/0; turns t4/turns.log (6 rounds); pictures t4a/b/c; sheet r2-ramps-on-ground.jpg remade and committed (776c2662); late sheet left (t2/t3late same geometry). readme.md updated.

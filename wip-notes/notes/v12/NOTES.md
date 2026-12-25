@@ -18,3 +18,6 @@
 - sheets, CHECKS.md, readme.md done (speed lines @TIMES@/@SPEED@ to fill in); waiting for nt1 (open) and nt2 (open sea without land): which piece costs the 5%
 - nt1/nt2: open +2.3%, opc +2.8%; reading ALL pieces the old way costs the same as the new (bA), so the difference is not the drawing code; last check pt1/pt2: bZ = all pieces and the settings block too = the true old text
 - pt1: bZ (old text word for word, given out as a 'less' shader) costs MORE than the new sea: the clock favours the look called old. qt1 = same (new) and bZ (old text) handled alike: the fair pair
+- qt1/pt2: handled alike, new is 0.1 to 2% CHEAPER than the old text; the look 'old' itself comes out 4 to 5% too quick in that clock (cause not found). Last: time3.sh 4 A / B = whole old game against whole new game -> time_A.log, time_B.log; then fill @TIMES@ (CHECKS.md) and @SPEED@ (readme.md), hand in
+- DONE try 2: timing filled in (whole game: no extra cost). Next: the routine helper (all rule tests, fresh_start, redraw_check) and the judge.
+- routine (try 2) done: farfull all pass (t2.out); time_A/B.log again (builder's in builder-time_*.log); pictures out/r4a r4b r4d; sheets v12-repairs (now 5 rows), v12-waterfront (new), v12-glints, -moving.jpg/.mp4 committed; readme.md.
