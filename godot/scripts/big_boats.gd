@@ -268,7 +268,7 @@ static func set_sail(boat: Node3D, w: Dictionary) -> void:
 static func tick(seconds: float) -> void:
 	_clock += seconds
 	for id in _rig:
-		(_rig[id].mat as ShaderMaterial).set_shader_parameter("clock", _clock)
+		(_rig[id].mat as ShaderMaterial).set_shader_parameter(&"clock", _clock)
 
 
 ## Which way the wind blows, as a direction on the ground (x, z): the way the biggest wave runs (data/water.json, rolling, the preset in use).

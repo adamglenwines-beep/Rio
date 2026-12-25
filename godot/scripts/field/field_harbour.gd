@@ -2420,7 +2420,7 @@ func _sea_clock(delta: float) -> void:
 ## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
 func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
 	var b := SailingBoat.of(node, key)
-	if b == null or b.rests(t.origin, doing == "", _sea_planes):   # (most boats of a town at any moment: nothing to do)
+	if b == null or b.rests(t.origin, doing == "", _sea_planes) or b.waits(t.origin, _sea_game, _sea_real, _sea_eye):   # (most boats of a town at any moment: nothing to do)
 		return
 	var W := {"tied": doing == "", "lying": doing == "fishing"}
 	if doing == "out" or doing == "back":
@@ -2432,7 +2432,7 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 		var gone := (phase - from) * day
 		W["since"] = b.marks.x + gone
 		W["until"] = b.marks.y - gone
-	var lean := b.go(t, W, _sea_game, _sea_real, _sea_fast, _sea_eye, _sea_planes)
+	var lean := b.work(t, W, _sea_fast, _sea_eye)
 	if lean != b.leaned and lean_boat.is_valid():
 		b.leaned = lean
 		lean_boat.call(node, lean)

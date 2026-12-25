@@ -84,6 +84,7 @@ func _process(delta: float) -> void:
 		n += 1
 		if (_turn + n) % (3 if near else 9) == 0:              # (what is drawn is at the stern in every frame all the same: _draw, and the shader's first piece)
 			_follow(w, w.late)
+			w.laid = true
 			w.late = 0.0
 		if w.node == null and _clock - float(w.moved) > float(cfg.life):
 			_drop(id)
@@ -120,7 +121,7 @@ func _find() -> void:
 		var h := Vector2(base.basis.z.x, base.basis.z.z).normalized()
 		var at := Vector2(base.origin.x, base.origin.z)
 		var reach := float(Sea.hull_reach[int(f.hull)])
-		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0, "late": 0.0,
+		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0, "late": 0.0, "laid": true, "grid": Vector4.ZERO,
 			"trail": bare(at - h * reach), "mi": null, "mat": null}
 
 
@@ -188,13 +189,18 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 		at = Vector2(base.origin.x, base.origin.z)
 		head = Vector2(base.basis.z.x, base.basis.z.z).normalized()
 	w.mi.position = Vector3(at.x, sea.rest_y, at.y)
-	m.set_shader_parameter("roll_time", Sea.now())
-	m.set_shader_parameter("grid", Vector4(sea.position.x, sea.position.z, sea._zoom, sea.rest_y))
-	m.set_shader_parameter("boat", Vector4(at.x, at.y, head.x, head.y))
-	m.set_shader_parameter("strong", w.strong)
-	m.set_shader_parameter("now", _clock)
-	m.set_shader_parameter("run", float(w.run))
-	m.set_shader_parameter("trail", w.trail)
+	m.set_shader_parameter(&"roll_time", Sea.now())
+	m.set_shader_parameter(&"boat", Vector4(at.x, at.y, head.x, head.y))
+	var g := Vector4(sea.position.x, sea.position.z, sea._zoom, sea.rest_y)
+	if g != w.grid:                                           # (only while the camera moves)
+		w.grid = g
+		m.set_shader_parameter(&"grid", g)
+	if w.laid:                                                # T2, 25 Dec: the trail and what goes with it only when it was laid anew, one frame in three
+		w.laid = false
+		m.set_shader_parameter(&"strong", w.strong)
+		m.set_shader_parameter(&"now", _clock)
+		m.set_shader_parameter(&"run", float(w.run))
+		m.set_shader_parameter(&"trail", w.trail)
 
 
 func _look_numbers(w: Dictionary) -> void:

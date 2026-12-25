@@ -88,28 +88,29 @@ func rests(at: Vector3, tied: bool, planes: Array) -> bool:
 	return false
 
 
-## One frame. t: where the boat is, as moved, before the sea lifts it. W: Sailing.stand(). game, real, fast: Sailing.go(). eye, planes: the
-## camera's place and the sides of its picture. Gives back how far the boat leans, in radians for the sea (Sea.set_float_lean).
-func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, eye: Vector3, planes: Array) -> float:
-	var out := false
-	if not all:
-		for p: Plane in planes:
-			if p.distance_to(t.origin) > MARGIN:
-				out = true
-				break
-	if out:
-		if rule.seen:
-			rule.away()
-		return deg_to_rad(-rule.lean)
-	var first := not rule.seen
-	var far := t.origin.distance_to(eye)
+## And from further off (sailing.often) one frame in three is enough: what flutters goes on by itself on the graphics card. The time that goes by
+## is kept for work(). T2, 25 Dec: asked before anything else about the boat's way is worked out.
+func waits(at: Vector3, game: float, real: float, eye: Vector3) -> bool:
 	_wait += 1
 	_wait_real += real
 	_wait_game += game
-	if _wait < 3 and not first and not all and far > float(Sailing.cfg().often):   # from further off one frame in three is enough: what flutters goes on by itself on the graphics card
+	return _wait < 3 and rule.seen and not all and at.distance_to(eye) > float(Sailing.cfg().often)
+
+
+## One frame, all in one (the game asks rests() and waits() itself, and only then works out where in its leg the boat is: field_harbour.gd _under_sail).
+func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, eye: Vector3, planes: Array) -> float:
+	if rests(t.origin, bool(W.get("tied", false)), planes) or waits(t.origin, game, real, eye):
 		return deg_to_rad(-rule.lean)
-	real = _wait_real
-	game = _wait_game
+	return work(t, W, fast, eye)
+
+
+## t: where the boat is, as moved, before the sea lifts it. W: Sailing.stand(). fast: Sailing.go(). eye: the camera's place. Gives back how far
+## the boat leans, in radians for the sea (Sea.set_float_lean).
+func work(t: Transform3D, W: Dictionary, fast: float, eye: Vector3) -> float:
+	var first := not rule.seen
+	var far := t.origin.distance_to(eye)
+	var real := _wait_real
+	var game := _wait_game
 	_wait = 0
 	_wait_real = 0.0
 	_wait_game = 0.0
@@ -195,22 +196,22 @@ func _show(far: float) -> void:
 	var least := 0.02 if still else 0.0004
 	if absf(a.x - _sail.x) + absf(a.y - _sail.y) + absf(a.z - _sail.z) + absf(a.w - _sail.w) > least:
 		_sail = a
-		rig.set_instance_shader_parameter("sail", a)
+		rig.set_instance_shader_parameter(&"sail", a)
 	if absf(b.x - _trim.x) + absf(b.y - _trim.y) + absf(b.z - _trim.z) > least:
 		_trim = b
-		rig.set_instance_shader_parameter("trim", b)
+		rig.set_instance_shader_parameter(&"trim", b)
 	if absf(_run - _rope) > 0.002:
 		_rope = _run
-		rig.set_instance_shader_parameter("pulled", fposmod(_run, 2.0))
+		rig.set_instance_shader_parameter(&"pulled", fposmod(_run, 2.0))
 	if absf(r.tiller - _tiller) > 0.05 or (r.tiller == 0.0 and _tiller != 0.0):
 		_tiller = r.tiller
-		var m = hull.get_instance_shader_parameter("moves")
+		var m = hull.get_instance_shader_parameter(&"moves")
 		var v: Vector4 = m if m is Vector4 else Vector4.ZERO     # (T3's own numbers for hatch, nets and poles stay)
 		v.x = deg_to_rad(_tiller)
-		hull.set_instance_shader_parameter("moves", v)
+		hull.set_instance_shader_parameter(&"moves", v)
 	var state := "berth" if r.open <= 0.0 and r.yard <= 0.0 else "sea"
-	if str(boat.get_meta("sail_state", "")) != state:
-		boat.set_meta("sail_state", state)
+	if str(boat.get_meta(&"sail_state", "")) != state:
+		boat.set_meta(&"sail_state", state)
 
 
 ## The same sail and the same men in a boat that was drawn again while it was out.

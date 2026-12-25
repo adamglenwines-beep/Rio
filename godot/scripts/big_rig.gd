@@ -231,7 +231,7 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 		for p in R.shrouds[side]:
 			var q := v3(p)
 			var up := (v3(R.shrouds.head) - q).normalized()
-			_rope(at(v3(R.shrouds.head)), at(q + up * 0.30, 7), T[0], 0.0, 6)
+			_rope(at(v3(R.shrouds.head)), at(q + up * 0.30, 7), T[0], 0.0, 4)
 			_block(q + up * 0.22, up, T[0] * 1.9, T[0] * 5.5)
 			_block(q + up * 0.02, up, T[0] * 1.7, T[0] * 4.5)
 			_rope(at(q), at(q + up * 0.22), T[2] * 1.6, 0.0, 1, 0, 0)
