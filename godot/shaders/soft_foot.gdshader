@@ -47,20 +47,20 @@ void fragment() {
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
 		col = mix(pc, mix(stone, moss, smoothstep(0.48, 0.60, b) * 0.7), st) * mix(0.86, 1.08, c);
 		al *= k.z;
-		ln = 1.0 - smoothstep(0.0, k.y * mix(0.6, 1.8, b), h);
+		ln = 1.0 - smoothstep(0.0, k.y * mix(0.5, 2.0, c), h);
 	} else {
 		float edge = mix(0.3, 1.0, rough);
 		float f = (edge - UV.y) / edge + (c - 0.5) * 0.7;
 		al = smoothstep(-0.05, 0.15, f) * 0.35 + smoothstep(0.0, 0.7, f) * 0.65;
 		al *= smoothstep(1.0, 0.8, UV.y);
-		col = mix(soil, soil * vec3(0.9, 1.16, 0.85), smoothstep(0.5, 0.62, b)) * mix(0.85, 1.1, c);
+		col = mix(soil, soil * vec3(0.9, 1.08, 0.85), smoothstep(0.5, 0.62, b)) * mix(0.85, 1.1, c);
 		al *= k.w;
-		ln = 1.0 - smoothstep(0.0, k.y * mix(0.9, 2.6, b), UV.y * UV2.y);
+		ln = 1.0 - smoothstep(0.0, k.y * mix(0.6, 2.8, c), UV.y * UV2.y);
 	}
 	al *= mix(0.65, 1.0, much) * some;
 	al = clamp(al, 0.0, 1.0);
 	float d = 1.0 - smoothstep(far.x, far.y, length(VERTEX));
 	vec3 m = mix(vec3(1.0), col, al * d);
-	m *= mix(vec3(1.0), line_col, ln * 0.85 * some * d);
+	m *= mix(vec3(1.0), line_col, ln * mix(0.35, 1.0, smoothstep(0.3, 0.6, b)) * some * d);
 	ALBEDO = m;
 }

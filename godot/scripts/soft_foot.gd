@@ -37,6 +37,7 @@ static func material() -> ShaderMaterial:
 		ready()
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/soft_foot.gdshader")
+		_mat.render_priority = 1                              # over the bare houses' strip of dirt, which would hide it
 		_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 		var v := func(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 		_mat.set_shader_parameter("plaster", v.call(cfg.wall.plaster))
@@ -184,11 +185,14 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 	var plinth := bool(info.get("plinth", false))
 	var cnt: int = (h.local as Array).size()
 	var walls := []
+	var ends := []                                               # what lies at each end of each wall: at an outward corner the soil goes round only over the same ground
 	for i in cnt:
-		walls.append(f._wall(h, i))
+		var w: Dictionary = f._wall(h, i)
+		walls.append(w)
+		ends.append([] if w.len < 0.5 or w.face == "party" else [spot(_beside(w, 0.0)), spot(_beside(w, float(w.len)))])
 	for i in cnt:
 		var w: Dictionary = walls[i]
-		if w.len < 0.5 or w.face == "party":
+		if (ends[i] as Array).is_empty():
 			continue
 		var o: Vector2 = w.out
 		var gaps := []
@@ -203,12 +207,12 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 		var S := []                                               # along the wall: [place, height, how much, metres along]
 		for k in n + 1:
 			var u := float(w.len) * k / n
-			var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u, 0.05, float(w.len) - 0.05) + o * 0.2
-			var s := spot(at)
+			var at := _beside(w, u)
+			var s: Array = ends[i][0] if k == 0 else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
 			if s[0] != "":
 				much = amount(s[0], i == 0 and w.face == "lane", str(h.wealth), int(s[2])) * past_doors(u, gaps)
-				if much > 0.0 and f.door_steps.on_steps(at, 0.05):
+				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
 			S.append([s[0], float(s[1]), much, u])
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
@@ -239,9 +243,26 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				out.uv.append(Vector2(s[3], y - gy))
 				out.uv2.append(Vector2(1.0, y - fy))
 				out.c.append(Color(s[2], stone, 0.0))
-		# and out over the ground
-		var flat: int = (out.v as PackedVector3Array).size()
+		# and out over the ground: how much soil at each place along the wall
+		var soil := PackedFloat32Array()
 		for s: Array in S:
+			soil.append(s[2])
+		for k in n:                                              # none where one kind of ground stops at a step up to another
+			if not _goes_on(S[k], S[k + 1], float(w.len) / n):
+				soil[k] = 0.0
+				soil[k + 1] = 0.0
+		var before := (i + cnt - 1) % cnt
+		var after := (i + 1) % cnt
+		var turns := false                                       # does it go on round the outward corner at this wall's far end?
+		if not (ends[before] as Array).is_empty() and (walls[before].out as Vector2).dot(w.dir) < -0.2 and not _goes_on(ends[before][1], ends[i][0], 0.4):
+			soil[0] = 0.0
+		if not (ends[after] as Array).is_empty() and o.dot(walls[after].dir) < -0.2:
+			turns = _goes_on(ends[i][1], ends[after][0], 0.4)
+			if not turns:
+				soil[n] = 0.0
+		var flat: int = (out.v as PackedVector3Array).size()
+		for k in n + 1:
+			var s: Array = [S[k][0], S[k][1], soil[k], S[k][3]]
 			var wide := float(cfg.ground.wide.get(s[0], 0.3))
 			var c := (w.p as Vector2) + (w.dir as Vector2) * float(s[3]) + o * maxf(0.0, float(off.call(s[1])) - 0.05)
 			var e := c + o * wide
@@ -256,22 +277,21 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			for r in tall - 1:
 				var j := i0 + r
 				out.i.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
-			if a[0] != "" and b[0] != "":
+			if a[0] != "" and b[0] != "" and (soil[k] > 0.0 or soil[k + 1] > 0.0):
 				var j := flat + k * 2
 				out.i.append_array(PackedInt32Array([j, j + 2, j + 3, j, j + 3, j + 1]))
 		# round an outward corner the soil goes on
-		var w2: Dictionary = walls[(i + 1) % cnt]
-		var last: Array = S[n]
-		if w2.len >= 0.5 and w2.face != "party" and o.dot(w2.dir) < -0.2 and last[2] > 0.0 and last[0] != "":
+		if turns and soil[n] > 0.0:
+			var last: Array = [S[n][0], S[n][1], soil[n], S[n][3]]
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var at: Vector2 = w.q
-			var o2: Vector2 = w2.out
+			var o2: Vector2 = walls[after].out
 			var j: int = (out.v as PackedVector3Array).size()
 			_point(out, at, last, 0.0, wd, last[1])
 			for e: Vector2 in [at + o * wd, at + (o + o2).normalized() * wd, at + o2 * wd]:
 				_point(out, e, last, 1.0, wd, _out_y(e, last) if last[0] in ["earth", "paved"] else float(last[1]))
 			out.i.append_array(PackedInt32Array([j, j + 1, j + 2, j, j + 2, j + 3]))
-		# weeds and grass in the corner, where the bare houses' strip does not come
+		# weeds and grass in the corner
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([(w.p as Vector2).snapped(Vector2(0.01, 0.01)), "soft foot"])
 		var tries := int(ceil(float(w.len) * 1.0))
@@ -287,17 +307,29 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				var weed := rng.randf() < float(P.weeds)
 				var du := rng.randf_range(-0.22, 0.22)
 				var away := lerpf(float(P.out[0]), float(P.out[1]), rng.randf())
-				var Z: Array = P.size_yard if s[0] == "yard" else P.size_paved
+				var Z: Array = P.size_yard if s[0] in ["yard", "earth"] else P.size_paved
 				var size := lerpf(float(Z[0]), float(Z[1]), pow(rng.randf(), 1.6))
 				var turn := rng.randf() * TAU
 				if dice >= want:
 					continue
 				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u + du, 0.05, float(w.len) - 0.05) + o * (maxf(0.0, off.call(s[1]) - 0.03) + away)
 				var g := spot(p)
-				if g[0] == "" or f.door_steps.on_steps(p, 0.1):
+				if g[0] == "" or is_finite(f.door_steps.height(p)):
 					continue
 				foot.plants_at["weed" if weed else "tuft"].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, float(g[1]) - 0.015, p.y)))
 	return out
+
+
+## The spot on the ground a hand from a wall, `u` metres along it.
+static func _beside(w: Dictionary, u: float) -> Vector2:
+	return (w.p as Vector2) + (w.dir as Vector2) * clampf(u, 0.05, float(w.len) - 0.05) + (w.out as Vector2) * 0.2
+
+
+## Does the soil go on from one spot to the next, `far` metres on? Not over a step: another kind of ground higher or lower, or a jump in one.
+static func _goes_on(a: Array, b: Array, far: float) -> bool:
+	if a[0] == "" or b[0] == "":
+		return false
+	return absf(float(a[1]) - float(b[1])) <= (0.8 * far if a[0] == b[0] else 0.06)
 
 
 ## The ground's height at the strip's outer edge: that of the same kind of ground there, or the wall's own spot's.

@@ -9,8 +9,8 @@ var failed := 0
 
 class Steps:
 	var at := Vector2.INF
-	func on_steps(p: Vector2, r: float) -> bool:
-		return p.distance_to(at) < 0.8 + r
+	func height(p: Vector2) -> float:
+		return 5.1 if p.distance_to(at) < 0.8 else -INF
 
 
 class Plan:
@@ -118,6 +118,17 @@ func _init() -> void:
 	ok("none in the doorway", door == 0.0)
 	ok("none against the neighbour's wall", party == 0)
 	ok("the soil lies on the paving, not over it", hang < 0.03)
+	# the soil goes on over the same ground, not over a step or on to other ground higher up
+	ok("it goes on over the same level ground", Soft._goes_on(["paved", 5.0, 3], ["paved", 5.02, 3], 0.7))
+	ok("it goes on up a slope", Soft._goes_on(["earth", 5.0, 0], ["earth", 5.3, 0], 0.7))
+	ok("it stops at a step", not Soft._goes_on(["earth", 5.0, 0], ["earth", 5.7, 0], 0.7))
+	ok("it stops where a landing begins", not Soft._goes_on(["paved", 5.0, 3], ["earth", 5.15, 0], 0.7))
+	ok("it stops where nothing may lie", not Soft._goes_on(["", 5.0, 0], ["", 5.0, 0], 0.7))
+	var corner := 0.0
+	for i in a.v.size():
+		if a.uv2[i].x < 0.5 and absf(a.v[i].x) < 0.01 and a.v[i].z < 0.01:
+			corner = maxf(corner, a.c[i].r)
+	ok("no cut edge of soil at a corner with other ground round it", corner == 0.0)
 	for kind in foot.plants_at:
 		for p: Transform3D in foot.plants_at[kind]:
 			ok("no plant in a house, none at the door", s.spot(Vector2(p.origin.x, p.origin.z))[0] != "" and not (p.origin.z < 0.0 and absf(p.origin.x - 3.0) < 0.6))
