@@ -409,32 +409,7 @@ func _guests(items: Array) -> Array:
 			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
 			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
 		out[-1].merge(own, true)
-		if own.has("crew") and not bool(it.trip[2]) and float(it.w.get("walked", INF)) < float(BeachHaul.cfg.get("times", {}).get("joins", 0.0)):
-			_from_the_boat(out[-1])
 	return out
-
-
-## P2 (26 Dec 2026): the two who pulled their boat up set off from where they stood beside it, and come to the middle of their way within a few steps.
-func _from_the_boat(g: Dictionary) -> void:
-	for b in field.boats_node.get_children():
-		if not b.has_meta("haul") or str(b.get_meta("house", "")) != str(g.crew) or b.is_queued_for_deletion():
-			continue
-		var H: BeachHaulShow = b.get_meta("haul")
-		if not H.walks:                                          # (from now on they are drawn here, not at the boat)
-			H.walks = true
-			H.goes = Engine.get_process_frames()
-		var k := smoothstep(0.0, float(BeachHaul.cfg.times.joins), float(g.w.walked))
-		var from := H.leaves_from(g.kind == "child")
-		var at: Vector2 = from.lerp(g.w.at, k)
-		var w: Dictionary = (g.w as Dictionary).duplicate()
-		w.y = float(w.y) + H.high(at) - H.high(g.w.at)
-		w.at = at
-		var turns := smoothstep(0.0, float(BeachHaul.cfg.times.turns), float(g.w.walked))   # and he turns to his way as he takes his first steps, not at once
-		var faces := H.leaves_facing(g.kind == "child")
-		w.dir = faces.rotated(faces.angle_to(g.w.dir) * turns)
-		g.w = w
-		g.aside = float(g.aside) * k
-		return
 
 
 ## H1: a fishing house's own people. The man and the child who carry its fish are the two of its boat, in the same clothes. While that boat
