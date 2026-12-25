@@ -22,6 +22,7 @@ var cells_made := 0
 var _solid := {}                         # houses' outlines
 var _paved := {}                         # the paving beside lanes: [outline, heights of its corners, box]
 var _ways := {}                          # 2 m squares with a lane in or beside them
+var _ways_of := 0                          # the lanes they were worked out for
 var _yards := {}                         # yards cut into the hill: [outline, height]
 var _quays := {}                         # quays: their outlines (nothing lies there)
 var _piazzas := []
@@ -199,9 +200,11 @@ func _look_round(piazzas: Array) -> void:
 	_paved = {}
 	_yards = {}
 	_quays = {}
-	_ways = {}
 	_piazzas = piazzas
-	for l in f.plots.lines:                                   # (within 2 m and more of a lane's middle: its paving does not reach further)
+	var lanes := hash((f.plots.lines as Array).map(func(l) -> int: return hash(l.pts)))      # (26 Dec: the squares lanes run through are kept while the lanes stay)
+	if lanes != _ways_of:
+		_ways = {}
+	for l in (f.plots.lines if lanes != _ways_of else []):    # (within 2 m and more of a lane's middle: its paving does not reach further)
 		var last := Vector2i(1 << 20, 0)
 		for p: Vector2 in l.pts:
 			var q := Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))
@@ -210,6 +213,7 @@ func _look_round(piazzas: Array) -> void:
 				for ix in 3:
 					for iz in 3:
 						_ways[Vector2i(q.x + ix - 1, q.y + iz - 1)] = true
+	_ways_of = lanes
 	for h in f.plots.houses:
 		var q := PackedVector2Array(h.poly)
 		_note(_solid, q, q)
@@ -584,7 +588,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
 			if not Per.has(s[0]) or maxf(soil[k], soil[k + 1]) <= 0.02 or dice > float(Per[s[0]]) / Per_most * maxf(float(s[4]), 0.7 if u < 0.6 or u > float(w.len) - 0.6 else 0.0):
 				continue
-			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
+			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[s[0]][0]), float(Ch.high[s[0]][1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
 			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
 			var out := (size * 0.5 + 0.06 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
@@ -604,6 +608,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var c0: Array = Ch.colours[0]
 			var c1: Array = Ch.colours[1]
 			var dark: float = float(shape[4]) * float(shape[4])
+			var bright: float = Ch.light[s[0]]
 			var up := Vector3.UP                                     # it lies as the ground slopes there
 			if s[0] != "yard":
 				var away: float = (float(A[5]) - float(A[1])) / maxf((A[0] as Vector2).distance_to(A[4]), 0.1)
@@ -611,7 +616,7 @@ func _part(h: Dictionary) -> Dictionary:
 				up = Vector3(-o.x * away - dir.x * along, 1.0, -o.y * away - dir.y * along).normalized()
 			var lies := Basis(Quaternion(Vector3.UP, up))
 			small.chip.append([Transform3D(lies * Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
-				Vector3(at.x, y + size * float(shape[1]) * 0.1, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
+				Vector3(at.x, y + size * float(shape[1]) * 0.1, at.y)), Color(lerpf(c0[0], c1[0], dark) * bright, lerpf(c0[1], c1[1], dark) * bright, lerpf(c0[2], c1[2], dark) * bright)])
 	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "small": small}
 
 
@@ -773,7 +778,8 @@ func _put(k: Vector2i, parts: Array) -> Node3D:
 	var node := Node3D.new()
 	node.name = "Soft_%d_%d" % [k.x, k.y]
 	root.add_child(node)
-	var A := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "c": PackedColorArray(), "i": PackedInt32Array()}
+	var A := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "c": PackedColorArray()}
+	var all_i := PackedInt32Array()
 	var foot := LaneStone.Foot.new(f._ground_y)
 	var small := {}                                           # kind -> 32 m square -> [place and size, colour]
 	for e: Array in parts:
@@ -795,7 +801,7 @@ func _put(k: Vector2i, parts: Array) -> Node3D:
 		A.uv2.append_array(o.uv2)
 		A.c.append_array(o.c)
 		for i: int in o.i:
-			A.i.append(n + i)
+			all_i.append(n + i)
 	var sw := StoneWall.new(7)
 	foot.commit(node, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
 	sw.commit(node)
@@ -810,7 +816,7 @@ func _put(k: Vector2i, parts: Array) -> Node3D:
 	arr[Mesh.ARRAY_TEX_UV] = A.uv
 	arr[Mesh.ARRAY_TEX_UV2] = A.uv2
 	arr[Mesh.ARRAY_COLOR] = A.c
-	arr[Mesh.ARRAY_INDEX] = A.i
+	arr[Mesh.ARRAY_INDEX] = all_i
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mi := MeshInstance3D.new()
@@ -835,7 +841,7 @@ static func shapes() -> Dictionary:
 			_shapes[kind] = []
 			for i in 3:
 				rng.seed = hash([kind, i])
-				_shapes[kind].append(_stone_shape(rng) if kind == "chip" else (_leaves(rng, 11, 0.17, 0.0045, 0.75) if kind == "grass" else _leaves(rng, 13, 0.11, 0.011, 1.7)))
+				_shapes[kind].append(_stone_shape(rng) if kind == "chip" else (_leaves(rng, 12, 0.19, 0.0075, 0.75) if kind == "grass" else _leaves(rng, 13, 0.11, 0.011, 1.7)))
 	return _shapes
 
 
@@ -894,8 +900,8 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 				N = -N
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
-				nr.append(N)
-				c.append(Color(t[3], t[3], t[3]) * (0.75 if q.y < 0.0 else 1.0))
+				nr.append((N + Vector3.UP * 0.9).normalized())      # (its sides lean to the sky, as a worn stone's do: they were black facets)
+				c.append(Color(t[3], t[3], t[3]) * (0.85 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)
 

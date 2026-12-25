@@ -38,9 +38,10 @@ void fragment() {
 	vec4 s = texture(stones_tex, uv);
 	float lies = step(s.a, mix(share.x, share.y, near) * mix(0.6, 1.3, a));
 	float on = smoothstep(0.40, 0.54, s.b) * lies;
-	col *= 1.0 - 0.32 * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;          // the soft dark round it (faint: small pebbles seen from further off were dark pits)
+	float clear = 1.0 - smoothstep(0.004, 0.012, length(fwidth(wp.xz)));         // (metres a dot of the picture covers: from further off the ring round a small pebble was all one saw of it, a dark pit)
+	col *= 1.0 - mix(0.22, 0.6, clear) * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;      // the soft dark round it
 	float id = fract(s.a * 37.7);
-	col = mix(col, pebble * mix(0.7, 1.35, id) * mix(vec3(1.0), vec3(0.88, 0.95, 1.06), step(0.7, fract(s.a * 91.3))), on);
+	col = mix(col, pebble * mix(0.85, 1.5, id) * mix(vec3(1.0), vec3(0.88, 0.95, 1.06), step(0.7, fract(s.a * 91.3))), on);
 	up = mix(lift.x, lift.y, pow(clamp(1.0 - d / 0.8, 0.0, 1.0), 1.5));
 	ALBEDO = col * up;
 	vec2 lean = (s.rg - 0.5) * 2.0 * on * bump;
