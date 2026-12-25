@@ -28,19 +28,19 @@ static func nearest(height: float, down: float, fov: float) -> float:
 static func corner_share(dist: float, near: float) -> float:
 	ready()
 	var C: Dictionary = cfg.corner
-	return maxf(1.0 - smoothstep(float(C.dist.from), float(C.dist.to), dist), 1.0 - smoothstep(float(C.near.from), float(C.near.to), near)) if on else 1.0
+	return maxf(1.0 - smoothstep(float(C.dist.from), float(C.dist.to), dist), 1.0 - smoothstep(float(C.near.from), float(C.near.to), near)) if on and C.on else 1.0
 
 
 ## When a thing is painted: 0 first (main.gd gives it to the materials as render_priority).
 static func order(what: String) -> int:
 	ready()
-	return int(cfg.order[what]) if on else 0
+	return int(cfg.order[what]) if on and cfg.order.on else 0
 
 
 ## How far the hour moves before the sky's light is worked out anew while no sky is in the picture. 0 = every time, as before: when the sun is low, too.
 static func sky_step(hour: float) -> float:
 	ready()
-	return float(cfg.sky.every_hours) if on and absf(sin((hour - 6.0) / 12.0 * PI)) > float(cfg.sky.high_sun) else 0.0
+	return float(cfg.sky.every_hours) if on and cfg.sky.on and absf(sin((hour - 6.0) / 12.0 * PI)) > float(cfg.sky.high_sun) else 0.0
 
 
 ## Is there sky in a picture that looks down this far (both in radians)?

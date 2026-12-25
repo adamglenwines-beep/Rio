@@ -25,6 +25,8 @@ func near(dist: float, tilt: float) -> float:
 func _init() -> void:
 	LessPainting.ready()
 	ok(LessPainting.on, "it is on when the game opens")
+	for k: String in ["corner", "order", "sky"]:                  # (one of them may be put off in the data; its sums are checked all the same)
+		LessPainting.cfg[k].on = true
 	# the sum: the lower edge of the picture meets the ground (less the roofs) where geometry says it does
 	var h := 150.0 * sin(deg_to_rad(34.0)) - float(LessPainting.cfg.corner.roofs)
 	ok(is_equal_approx(near(150.0, 34.0), h / sin(deg_to_rad(56.5)) * cos(deg_to_rad(22.5))), "the nearest roofs from 150 m at 34 degrees (%.1f)" % near(150.0, 34.0))
@@ -62,6 +64,13 @@ func _init() -> void:
 		ok(LessPainting.sky_step(hour) > 0.015 and LessPainting.sky_step(hour) <= 0.1, "at %.0f it waits longer than one step of the sun, and never long" % hour)
 	for hour: float in [5.0, 6.0, 7.5, 16.5, 17.5, 18.0, 19.0]:
 		ok(LessPainting.sky_step(hour) == 0.0, "at %.1f the colours change fast: every time" % hour)
+	# each of the three can be put off alone ("on": false in the data)
+	for off: String in ["corner", "order", "sky"]:
+		LessPainting.cfg[off].on = false
+		ok((share(1500.0, 34.0) == 1.0) == (off == "corner"), "%s off: the soft dark" % off)
+		ok((LessPainting.order("sea") == 0) == (off == "order"), "%s off: the order" % off)
+		ok((LessPainting.sky_step(12.0) == 0.0) == (off == "sky"), "%s off: the sky" % off)
+		LessPainting.cfg[off].on = true
 	LessPainting.on = false
 	ok(LessPainting.order("sea") == 0 and LessPainting.sky_step(12.0) == 0.0, "--allpainting: any order, the sky every time")
 	ok(share(1500.0, 34.0) == 1.0, "--allpainting: the old way, always all of it")
