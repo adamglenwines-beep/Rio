@@ -33,7 +33,6 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	OpenGround.walled = {}
-	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
