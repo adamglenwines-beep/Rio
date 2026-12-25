@@ -2520,6 +2520,9 @@ func _sail_boats() -> void:
 		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
+		var tar: TarNet = _tar_net(boat)                        # T3-net
+		if str(w.state) == "moored" and tar != null and tar.behind():
+			w["state"] = "back"
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
@@ -2535,14 +2538,75 @@ func _sail_boats() -> void:
 			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
+		if tar != null:
+			t = _tar_works(tar, t, w, S, ph, real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+		if boat.has_meta(&"sailing"):
+			var sb: SailingBoat = boat.get_meta(&"sailing")
+			if sb.net != null:
+				sb.fish(not sb.rests(t.origin, str(w.state) == "moored", _sea_planes))
 		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## T3-net: the net of a fishing tartana (scripts/tar_net.gd), or null. One that was put away (the switch) lets go of its boat at once.
+func _tar_net(boat: Node3D) -> TarNet:
+	if not boat.has_meta(&"sailing") or str(boat.get_meta(&"big_boat")) != "tartana":
+		return null
+	var sb: SailingBoat = boat.get_meta(&"sailing")
+	if not TarNet.on() or not FishingDay.on():
+		if sb.net != null:
+			sb.net.stop()
+			sb.fish(true)
+			sb.net = null
+		return null
+	if sb.net == null:
+		TarNet.ready()
+		TarNet.room = tar_room
+		sb.net = TarNet.new()
+	return sb.net
+
+
+## T3-net: one frame of its work: where the boat is drawn. Seconds as they really go by: the day's, over the speed of the game.
+func _tar_works(net: TarNet, t: Transform3D, w: Dictionary, S: Dictionary, ph: float, real: float) -> Transform3D:
+	var day := FishingDay.day_s() / _sea_fast
+	var until := float(S.back_from) - minf(float(S.get("turn", 0.0)), 0.4 * (float(S.back_from) - float(S.out_to)))
+	var there := str(w.state) == "fishing" and not bool(w.get("turning", false))
+	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real)
+
+
+## T3-net: may a tartana lie here with this yaw, its net out to port, and drift so many metres to starboard: deep water without rocks, piers and breakwalls,
+## no other boat there and none that fishes there? Asked when it comes to its ground.
+func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
+	var B: Dictionary = TarNet.cfg.boat
+	var port := Vector2(cos(yaw), -sin(yaw))
+	var bow := Vector2(sin(yaw), cos(yaw))
+	var out := float(B.clear)
+	var beam := float(B.beam) + drift
+	for r in SeaRocks.all:
+		var d: Vector2 = (r.p as Vector2) - p
+		if absf(d.x) < 24.0 and absf(d.y) < 24.0 and not SeaRocks.cleared.has(int(r.id)):
+			var q := Vector2(d.dot(port), d.dot(bow))
+			if q.distance_to(q.clamp(Vector2(-beam, -out), Vector2(out, out))) < float(r.s) * 0.6:
+				return false
+	for x in [out, out * 0.5, 0.0, -beam]:
+		for z in [-out, -out * 0.5, 0.0, out * 0.5, out]:
+			var q: Vector2 = p + port * x + bow * z
+			if height(q.x, q.y) > -float(B.deep) or in_sea_block(q):
+				return false
+	for o in boats_node.get_children():
+		if o.is_queued_for_deletion() or not bool(o.get_meta("sails", false)):
+			continue
+		var at := Vector2(o.position.x, o.position.z)
+		var mine: bool = at.distance_to(p) < 6.0 and o.has_meta(&"sailing")   # (itself)
+		if not mine and (at.distance_to(p) < float(B.apart) or (boat_hours(o, fish_hours()).get("spot", at) as Vector2).distance_to(p) < float(B.apart)):
+			return false
+	return true
 
 
 ## T2: the new tartane and leudi under sail (scripts/sailing.gd says how, sailing_boat.gd draws it). Once a frame, before the boats are moved:

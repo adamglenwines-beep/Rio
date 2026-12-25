@@ -13,6 +13,22 @@ static var C := {}                       # the clock
 var at := NONE
 var pace := 1.0
 var _quiet := 1.0                        # how fast the quiet part runs
+# where the boat lies while it works (place())
+static var room := Callable()            # field_harbour.gd tar_room(where, yaw, drift) -> bool: is there room for the net there
+var may := false                         # is there a net on this trip at all (asked once, when it comes to its ground)
+var _lies := false
+var _late := false                       # its net was not in when the boat had to leave
+var _rest := Vector3.ZERO                # x, z, yaw as it came
+var _aim := 0.0                          # how far it turns to lie side-on, radians
+var _aimed := 0.0
+var _most := 0.0                         # metres it may drift
+var _drifted := 0.0
+var _since := 0.0
+var _down := Vector2.ZERO                # which way the wind pushes it
+var _off := Vector2.ZERO                 # how far it is from where the day's clock has it
+var _turn := 0.0
+var _at := Vector2.INF
+var _yaw := 0.0                          # as last drawn
 
 
 static func ready() -> void:
@@ -47,6 +63,15 @@ static func plan(left: float) -> Array:
 	return []
 
 
+## Seconds it still needs, from now to its end.
+func remains() -> float:
+	if at <= NONE:
+		return 0.0
+	var B := float(C.back) - float(C.drift)
+	var q := clampf((float(C.back) - at) / B, 0.0, 1.0)
+	return (float(C.last) - at - q * B) / pace + q * B / _quiet
+
+
 ## One frame. left: seconds until the boat turns for home; real: seconds gone by (0 on pause); may: is there room and water for it.
 func go(left: float, real: float, may := true) -> void:
 	if at <= NONE:
@@ -59,9 +84,105 @@ func go(left: float, real: float, may := true) -> void:
 		_quiet = (float(C.back) - float(C.drift)) / float(P[1])
 		at = -TO_NET - float(cfg.when.first) * pace
 		return
+	if left < remains() - 0.5:                               # the game was made faster meanwhile: a little quicker, and no waiting with tight lines
+		pace = maxf(pace, float(cfg.when.fastest))
+		_quiet = maxf(_quiet, float(cfg.boat.hurry))
 	at += real * (_quiet if at >= float(C.drift) and at < float(C.back) else pace)
 	if at >= float(C.last):
 		at = NONE
+
+
+## The boat's yaw when it lies side-on to a wind that blows towards `wind`, its port side (the net's) to the wind.
+static func side_on(wind: Vector2) -> float:
+	return atan2(wind.y, -wind.x)
+
+
+## Where the boat is drawn, and one frame of its work. t: where the day's clock has it; fishing: is it lying at its ground; left: real seconds until it turns
+## for home, gone: since it came there; real: seconds of this frame (0 on pause). It turns side-on to the wind, the wind pushes it slowly sideways while the
+## net is out, and afterwards it comes back to its course by degrees: no jump. Seen for the first time in the middle of it (a load), it goes on from there.
+func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float) -> Transform3D:
+	var B: Dictionary = cfg.boat
+	var p := Vector2(t.origin.x, t.origin.z)
+	var yaw := atan2(t.basis.z.x, t.basis.z.z)
+	var fresh := _at == Vector2.INF or _at.distance_to(p) > 25.0
+	_at = p
+	if fresh:
+		stop()
+	if fishing and not _lies:
+		_lies = true
+		_come(p, yaw, left + (gone if fresh else 0.0), fresh)
+		if may and fresh and gone > 0.5:                          # as far as it would be by now
+			var n := mini(int(gone * 4.0), 400)
+			for i in n:
+				_work(left + gone * (1.0 - float(i) / n), gone / n)
+	_late = not fishing and (busy() or _late and (_off.length() > 0.3 or absf(_turn) > 0.1))
+	if fishing and may or busy():
+		_work(left if fishing else 0.0, real)
+		var a := TAU * _since / float(B.sway_seconds)
+		_yaw = _rest.z + _aimed + deg_to_rad(float(B.sway)) * sin(a) * smoothstep(0.0, 4.0, _since)
+		_off = Vector2(_rest.x, _rest.y) + _down * _drifted - p
+		_turn = angle_difference(yaw, _yaw)
+	else:
+		_lies = _lies and fishing
+		if _off != Vector2.ZERO or _turn != 0.0:
+			_off = _off.move_toward(Vector2.ZERO, maxf(float(B.catch_up), _off.length() / 6.0) * real)
+			_turn = move_toward(angle_difference(yaw, _yaw), 0.0, deg_to_rad(float(B.aim)) * real)
+			if real <= 0.0:
+				_turn = angle_difference(yaw, _yaw)
+		_yaw = yaw + _turn
+	if _off == Vector2.ZERO and _turn == 0.0:
+		return t
+	return Transform3D(Basis(Vector3.UP, _turn) * t.basis, t.origin + Vector3(_off.x, 0.0, _off.y))
+
+
+## It comes to its ground: which way it will lie, whether there is time and room, and how far it may drift.
+func _come(p: Vector2, yaw: float, left: float, fresh: bool) -> void:
+	var B: Dictionary = cfg.boat
+	_rest = Vector3(p.x, p.y, yaw) if fresh else Vector3(p.x + _off.x, p.y + _off.y, _yaw)
+	_aimed = 0.0
+	_drifted = 0.0
+	_since = 0.0
+	_down = Wind.way().normalized()
+	_aim = angle_difference(yaw, side_on(_down))
+	_aim = signf(_aim) * maxf(0.0, absf(_aim) - deg_to_rad(float(B.near)))
+	may = not plan(left).is_empty()
+	if not may or not room.is_valid():
+		return
+	may = false
+	for share in [1.0, 0.5, 0.0]:
+		if bool(room.call(p, yaw + _aim, float(B.most) * share)):
+			may = true
+			_most = float(B.most) * share
+			return
+
+
+func _work(left: float, real: float) -> void:
+	var B: Dictionary = cfg.boat
+	go(left, real, may and _since <= 0.0)
+	_since += real
+	_aimed = move_toward(_aimed, _aim, deg_to_rad(float(B.aim)) * smoothstep(-0.3, 1.2, _since) * smoothstep(-2.0, 12.0, rad_to_deg(absf(_aim - _aimed))) * real)
+	if busy() and at > 0.0:
+		_drifted = move_toward(_drifted, _most, float(B.drift) * smoothstep(0.0, float(C.drift), at) * smoothstep(0.0, 0.8, _most - _drifted) * real)
+
+
+## Is it still waiting for its net, or behind its course because it did?
+func behind() -> bool:
+	return _late and (busy() or _off.length() > 0.3 or absf(_turn) > 0.1)
+
+
+## Nothing in the water, and where the day's clock has it.
+func stop() -> void:
+	at = NONE
+	may = false
+	_lies = false
+	_off = Vector2.ZERO
+	_turn = 0.0
+
+
+## The same work in a boat that was drawn again.
+func take_over(was: TarNet) -> void:
+	for k in ["at", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
+		set(k, was.get(k))
 
 
 ## What man k does (0 the after one, 1 the fore one) at `t`: [clip of crew.res, seconds into it]. The net the clip hauls is the net of the file: tarsim.py out().

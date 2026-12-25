@@ -13,6 +13,7 @@ uniform vec2 cork_size = vec2(0.1, 1.1);
 uniform float cord_wide = 0.1;
 uniform float meshes = 4.0;
 uniform float deep = 0.55;
+instance uniform vec3 water = vec3(0.0);         // how the water lies in the boat's own frame: height, and its slope to port and to the bow (tar_show.gd ride)
 instance uniform float moment = 0.0;             // which moment it is (seconds x 8)
 varying float under;
 varying float ball;
@@ -47,10 +48,11 @@ void vertex() {
 		w.y += p.y < 0.2 ? 0.05 : 0.0;
 	}
 	under = 0.0;
-	if (w.y < 0.05 && CAMERA_POSITION_WORLD.y > 0.3) {
-		under = 0.05 - w.y;
-		w.y = 0.05 - under * 0.72;
-		w = CAMERA_POSITION_WORLD + (w - CAMERA_POSITION_WORLD) * ((CAMERA_POSITION_WORLD.y - 0.07) / (CAMERA_POSITION_WORLD.y - w.y));
+	float top = (MODEL_MATRIX * vec4(p.x, water.x + water.y * p.x + water.z * p.z, p.z, 1.0)).y + 0.05;
+	if (w.y < top && CAMERA_POSITION_WORLD.y > top + 0.25) {
+		under = top - w.y;
+		w.y = top - under * 0.72;
+		w = CAMERA_POSITION_WORLD + (w - CAMERA_POSITION_WORLD) * ((CAMERA_POSITION_WORLD.y - top - 0.02) / (CAMERA_POSITION_WORLD.y - w.y));
 	}
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * n, 0.0)).xyz);

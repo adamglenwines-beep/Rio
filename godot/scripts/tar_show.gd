@@ -116,3 +116,16 @@ func show(t: float) -> void:
 		if pulls:
 			var X: Transform3D = men[k].transform
 			_between(ropes[k], X * Vector3(L[0][0], L[0][1], L[0][2]), X * Vector3(L[1][0], L[1][1], L[1][2]), 0.018)
+
+
+## Once the sea has lifted the boats: how the water lies where the net is, in the boat's own frame (the net is drawn on it, tar_net.gdshader).
+func ride(sea: Sea) -> void:
+	var t := boat.transform
+	var back := t.affine_inverse()
+	var h := []
+	for d: Vector2 in [Vector2(1.5, 0), Vector2(7.0, 0), Vector2(4.2, 4.0), Vector2(4.2, -4.0)]:
+		var g := t * Vector3(d.x, 0.0, d.y)
+		h.append((back * Vector3(g.x, sea.height_at(Vector2(g.x, g.z)), g.z)).y)
+	var w := Vector3(0.0, (h[1] - h[0]) / 5.5, (h[2] - h[3]) / 8.0)
+	w.x = (h[0] + h[1] + h[2] + h[3]) / 4.0 - w.y * 4.225
+	net.set_instance_shader_parameter(&"water", w)
