@@ -105,9 +105,11 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			_bad(now, k, "%s is nowhere, the boat %.2f m out" % [who, d])
 		if W.has(who) and str(W[who]) == "ashore" and drawn[who] == "at" or W.has(who) and str(W[who]) == "at" and drawn[who] == "ashore":
 			var p: Vector2 = ashore.get(who, W.get("shore_" + who, at))
-			var q := _stands(H, who)
+			var q: Vector2 = W.get("stood_" + who, _stands(H, who))   # (where he stood at the boat, one look before)
 			e["step at the change m"] = maxf(e["step at the change m"], p.distance_to(q))
 			e["change %s %s" % [W[who], who]] = "%.1f s, %s to %s (boat's own %s to %s)" % [now, q.snapped(Vector2.ONE * 0.1), p.snapped(Vector2.ONE * 0.1), _own(H, q), _own(H, p)]
+		if drawn[who] == "at":
+			drawn["stood_" + who] = _stands(H, who)
 		if W.has(who) and str(W[who]) == "at" and drawn[who] == "" :
 			e["%s gone at" % who] = now
 		if drawn[who] == "ashore" and W.get(who, "x") == "" and now - float(e.get("%s gone at" % who, -99.0)) < 3.0:
@@ -165,7 +167,7 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 					e["boat when"] = "%.1f s, %.1f m out, %s" % [now, d, str(c.get_meta("place", c.name))]
 				if gap2 < 0.1:
 					_bad(now, k, "%.2f m from %s, %.1f m out" % [gap2, str(c.get_meta("place", c.name)), d])
-	was[k] = {"at": at, "y": b.position.y, "yaw": b.rotation.y, "listed": listed, "man": drawn.man, "boy": drawn.boy, "shore_man": ashore.get("man", at), "shore_boy": ashore.get("boy", at)}
+	was[k] = {"at": at, "y": b.position.y, "yaw": b.rotation.y, "listed": listed, "man": drawn.man, "boy": drawn.boy, "stood_man": drawn.get("stood_man", at), "stood_boy": drawn.get("stood_boy", at), "shore_man": ashore.get("man", at), "shore_boy": ashore.get("boy", at)}
 
 
 ## How far a point is outside the boat's hull (below 0: inside it): 6.6 m long, half its width 1.06 in the middle, to a point at both ends.
@@ -233,6 +235,9 @@ func _beside() -> void:
 				if not q.is_empty():
 					best = q
 	sp.merge(best, true)
+	for b in M.boats():                                        # (where its crew steps out, as Mooring has it)
+		if str(b.key) == "fish:91.7,-44.6:0":
+			sp["land"] = f.feet().step_out(sp, b)
 	M.version += 1
 	print("Haul day: the boat lies at %s now" % sp.at)
 	f._boats_sig = ""
