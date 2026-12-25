@@ -1,6 +1,5 @@
 AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/v3d-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/v3d-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v3/rk2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/rloop.sh' '/tmp/claude-0/s/327723596098/scratchpad/v3/rk2.out' '6' '--slot=fresh')
