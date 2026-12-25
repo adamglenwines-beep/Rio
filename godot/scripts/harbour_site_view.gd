@@ -175,8 +175,8 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		mark.visibility_range_end = float(HarbourSite.cfg.look.mark_far)
 		mark.render_priority = 3
 		mark.outline_render_priority = 2
-		mark.font_size = 64
-		mark.outline_size = 12
+		mark.font_size = 32                                      # (about as large as it is shown: a larger one shown small looks ragged)
+		mark.outline_size = 9
 		mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
 		var mid := HarbourSiteView.middle(s)
 		mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
