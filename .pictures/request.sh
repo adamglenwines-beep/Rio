@@ -1,5 +1,5 @@
-AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=2400
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/r2/judge1/late.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-driver' 'vulkan' '--rendering-method' 'forward_plus' '--resolution' '1280x800' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/judge1/shots.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/r2/judge1/late' '--qasave=late' '--part=late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/q17.5b.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/both4.sh' 'q17.5b' '17.5' '--samples=4' '--zoom=z,66,2,-66,-34,-35,165,170,175,180,185,190,195,199,202,205,210,220,250,320')
