@@ -2286,8 +2286,8 @@ func _draw_house_feet() -> void:
 
 
 ## The strip of dirt, loose stones and plants along those walls of one house that stand on open earth, into `foot`.
-## without: walls known to have no open earth before them. spots (V10, 26 Dec, try 3): for each wall what lies along it, as the soft foot has just found it.
-func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, without := [], spots := {}) -> void:
+## part (V10, 26 Dec, try 3): a painted house: what the soft foot has just found along its walls (walls, spots, outs), so that nothing is asked anew.
+func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, part := {}) -> void:
 	Look.level1_ready()
 	var G: Dictionary = Look.level1.grass
 	var B: Dictionary = plots.cfg.hill.base
@@ -2297,24 +2297,21 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 	var bare := house_bare(h)
 	var pitch := 0.6
 	for i in (h.local as Array).size():
-		var w := _wall(h, i)
+		var w: Dictionary = part.walls[i] if part.has("walls") else _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
 			continue
-		if i in without or (not bare and w.face == "lane" and i == 0):   # V10: a front stands on its lane's paving
-			if bare:
-				for k in maxi(1, ceili(float(w.len) / pitch)) + 1:
-					rng.randf()
+		if not bare and ((w.face == "lane" and i == 0) or not part.spots.has(i)):   # V10: a front stands on its lane's paving; others may have no open earth before them
 			continue
 		var gaps := []                                       # along the wall: where a door is, and its step
 		if i < (info.get("walls", []) as Array).size():
 			for bay in info.walls[i].bays:
 				if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
 					gaps.append(float(bay.u))
-		if spots.has(i):                                     # V10: a painted house: along the same spots as its soft foot
-			var S: Array = spots[i]
+		if not bare:                                         # V10: a painted house: along the same spots as its soft foot
+			var S: Array = part.spots[i]
+			var outs: Array = part.outs[i]
 			var line := PackedVector2Array()
-			var o: Vector2 = w.out
-			var leans: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+			var given := []
 			for k in S.size():
 				var s: Array = S[k]
 				var u := float(s[3])
@@ -2325,12 +2322,13 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 						var L: PackedInt32Array = _lane_looks[ns[0]]
 						ok = L.is_empty() or L[mini(ns[1], L.size() - 1)] <= 0
 				if ok:
-					line.append((w.p as Vector2) + (w.dir as Vector2) * u + o * minf(float(B.batter_max), leans * maxf(0.0, float(h.floor_y) - float(s[1]))))
+					line.append(outs[k][0])
+					given.append(outs[k])
 				if (not ok or k == S.size() - 1) and not line.is_empty():
 					if line.size() > 1:
-						var t := (line[1] - line[0]).normalized()
-						foot.along(line, 1.0 if Vector2(t.y, -t.x).dot(o) > 0.0 else -1.0)
+						foot.along(line, 1.0, given)
 					line = PackedVector2Array()
+					given = []
 			continue
 		var n := maxi(1, ceili(float(w.len) / pitch))
 		var run := PackedVector2Array()

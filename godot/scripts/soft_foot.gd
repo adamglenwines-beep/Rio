@@ -330,8 +330,8 @@ static func _earth_y(p: Vector2) -> float:
 
 ## Everything along a painted house's walls: the mesh's points and triangles, and the plants and loose stones.
 func _part(h: Dictionary) -> Dictionary:
-	var no_earth := []
-	var spots := {}
+	var spots := {}                                              # try 3: walls with open earth before them: the places along them, and the ground across the strip at each, for the thin strip of earth
+	var strips := {}
 	var small := {"grass": [], "leafy": [], "chip": []}          # what stands and lies there: [place and size, colour]
 	var Ch: Dictionary = cfg.chips
 	var V := PackedVector3Array()                                 # (plain typed arrays: a third of the time of ones inside a dictionary)
@@ -393,10 +393,7 @@ func _part(h: Dictionary) -> Dictionary:
 				S.append([s[0], float(s[1]), much, u, much])
 			else:
 				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
-		if S.all(func(s: Array) -> bool: return s[0] != "earth"):
-			no_earth.append(i)
-		else:                                                    # (try 3: the thin strip of earth uses these spots, and asks nothing anew)
-			spots[i] = S
+		var earthy := S.any(func(s: Array) -> bool: return s[0] == "earth")
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
 				S[k][1] = S[k - 1][1]
@@ -478,11 +475,11 @@ func _part(h: Dictionary) -> Dictionary:
 			var mid := c + o * wide * MID
 			var ey := y
 			var my := y
+			if s[0] == "earth" and (soil[k] > 0.0 or earthy):     # (the thin strip of earth lies here too)
+				ey = _out_y(e, s)
+				my = _out_y(mid, s)
 			if soil[k] > 0.0:                                    # (a yard and a piazza are level)
-				if s[0] == "earth":
-					ey = _out_y(e, s)
-					my = _out_y(mid, s)
-				elif s[0] == "paved":
+				if s[0] == "paved":
 					ey = _out_y(e, s)
 					my = lerpf(y, ey, MID)
 			V.append_array(PackedVector3Array([Vector3(c.x, y + 0.012, c.y), Vector3(mid.x, my + 0.012, mid.y), Vector3(e.x, ey + 0.012, e.y)]))
@@ -504,6 +501,9 @@ func _part(h: Dictionary) -> Dictionary:
 			if a[0] != "" and b[0] != "" and (soil[k] > 0.0 or soil[k + 1] > 0.0):
 				var j := flat + k * 3
 				I.append_array(PackedInt32Array([j, j + 3, j + 4, j, j + 4, j + 1, j + 1, j + 4, j + 5, j + 1, j + 5, j + 2]))
+		if earthy:
+			spots[i] = S
+			strips[i] = outs
 		# round an outward corner the soil goes on
 		if turns and soil[n] > 0.0:
 			var last: Array = [S[n][0], S[n][1], soil[n], S[n][3]]
@@ -539,10 +539,11 @@ func _part(h: Dictionary) -> Dictionary:
 			if ends_at < P_ends and float(w.len) > 1.5:
 				u = P_near + pow(rng.randf(), 2.0) * 0.5
 				u = u if ends_at < P_ends * 0.5 else float(w.len) - u
-			var s: Array = S[0]
-			for x: Array in S:
-				if absf(float(x[3]) - u) < absf(float(s[3]) - u):
-					s = x
+			var k := 0
+			while k < n - 1 and us[k + 1] < u:
+				k += 1
+			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
+			var same: bool = S[k][0] == S[k + 1][0] and absf(float(S[k][1]) - float(S[k + 1][1])) < 0.5
 			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[4]) * float(w.len) / tries
 			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + P_door):
 				want = 0.0
@@ -560,14 +561,23 @@ func _part(h: Dictionary) -> Dictionary:
 				var turn := rng.randf() * TAU
 				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-0.35, 0.35), 0.0, 1.0)
 				var light := rng.randf_range(0.8, 1.2) * float(P.light[place])
-				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u + du, 0.05, float(w.len) - 0.05) + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
-				var g := spot(p)
-				if g[0] == "" or is_finite(f.door_steps.height(p)):
+				var v := clampf(u + du, 0.05, float(w.len) - 0.05)
+				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
+				var g := 0.0
+				if same and v >= us[k] and v <= us[k + 1]:       # (try 3: between two spots on the same ground its height is known)
+					var x := (v - us[k]) / maxf(us[k + 1] - us[k], 0.01)
+					g = lerpf(lerpf(outs[k][1], outs[k + 1][1], x), lerpf(outs[k][3], outs[k + 1][3], x), clampf((away + 0.02) / (float(WIDE.get(place, 0.3)) * MID), 0.0, 1.0))
+				else:
+					var there := spot(p)
+					if there[0] == "":
+						continue
+					g = there[1]
+				if is_finite(f.door_steps.height(p)):
 					continue
 				var G: Array = P.green
 				var D: Array = P.dry
 				var tone := Color(lerpf(G[0], D[0], dry) * light, lerpf(G[1], D[1], dry) * light, lerpf(G[2], D[2], dry) * light)
-				small["leafy" if leafy else "grass"].append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, float(g[1]) - 0.01, p.y)), tone])
+				small["leafy" if leafy else "grass"].append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, g - 0.01, p.y)), tone])
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
 		var Per: Dictionary = Ch.per_m
 		var Per_most := 0.0                                      # (26 Dec: a wall with only paving before it is not looked at at all)
@@ -596,7 +606,8 @@ func _part(h: Dictionary) -> Dictionary:
 		var bright := 1.0
 		var Size: Array
 		var High: Array
-		for t in int(ceil(long * Per_most)):
+		var free: bool = inner or corner[0] or corner[1]          # (try 3: most lie at the corners, few along a wall between two neighbours)
+		for t in int(ceil(long * Per_most * (1.0 if free else float(Ch.between)))):
 			var u := rng.randf() * long
 			var near := rng.randf()
 			near *= near
@@ -653,7 +664,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var lies := Basis(Quaternion(Vector3.UP, up))
 			small.chip.append([Transform3D(lies * Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
 				Vector3(at.x, y + size * float(shape[1]) * 0.1, at.y)), Color(lerpf(c0[0], c1[0], dark) * bright, lerpf(c0[1], c1[1], dark) * bright, lerpf(c0[2], c1[2], dark) * bright)])
-	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "spots": spots, "small": small}
+	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "walls": walls, "spots": spots, "outs": strips, "small": small}
 
 
 ## How far out a wall's face lies at height y: leaning out below the floor on its base, a low stone foot above it, then plaster.
@@ -780,9 +791,10 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			var part := {} if bare else _part(h)
 			if not bare:                                     # (a thinner strip, and in place of its stones and weeds those of _part)
 				foot.light = float(cfg.ground.strip)
-				foot.cut = 1.05
 				foot.per_m = {"loose_per_m": 0.0, "weeds_per_m": 0.0, "tufts_per_m": float(cfg.plants.pale_per_m), "twos": float(cfg.plants.pale_twos)}
-			f._earth_foot(foot, h, _solid, piazzas, part.get("no_earth", []), part.get("spots", {}))
+			f._earth_foot(foot, h, _solid, piazzas, part)
+			for only in ["walls", "spots", "outs"]:          # (nobody else needs them)
+				part.erase(only)
 			made += 1
 			was = [key, hash([part, foot.mb.surf, foot.stones, foot.plants_at]), part, foot]
 		still[id] = was
