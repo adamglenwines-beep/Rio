@@ -31,6 +31,7 @@ def mend(X,arms,rmax=.056,up=.11,who='man'):
         # how much each point of the shirt belongs to the end of this sleeve: all of it at the end, none a hand's length up
         d=np.linalg.norm(V[:,None]-R[None],axis=2).min(1);w=np.clip(1-d/up,0,1);w=w*w*(3-2*w);u=np.clip((V[:,0]*sx-.145)/.03,0,1);w*=u*u*(3-2*u);ix=np.where(w>0)[0]
         a=A[:,0][:,None];b=A[:,1][:,None];ax=b-a;ln=np.linalg.norm(ax,axis=2,keepdims=True);ax=ax/ln
+        ho,hg=at['hands'];HR=np.asarray(hg['V'],float);top=min([q for q in loops(hg['F']) if len(q)>10],key=lambda q:abs(HR[q][:,0].mean()-sx*.2)+abs(HR[q][:,2].mean()-1.31));tp=ho+np.array(top);q_=X[:,tp];m_=a+ax*((q_-a)*ax).sum(2,keepdims=True);X[:,tp]=m_+(q_-m_)*.62-ax*.055       # the skin of his arm begins only just inside the sleeve: it goes on a little further up, so that no gap shows when the sleeve slides back
         def draw(P,w_):                                 # nearer to the arm: what is further off than its own thickness comes in by most of the rest
             t=((P-a)*ax).sum(2,keepdims=True);q=P-a-ax*t;r=np.linalg.norm(q,axis=2,keepdims=True);r2=np.where(r>rmax,rmax+(r-rmax)*.22,r);r2=r+(r2-r)*w_[None,:,None];most[side]=max(most.get(side,0),round(float((r-r2).max()),3));return a+ax*t+q/np.maximum(r,1e-6)*r2
         X[:,so+ix]=draw(X[:,so+ix],w[ix]);co,cg=at[cuff];n=len(cg['V']);X[:,co:co+n]=draw(X[:,co:co+n],np.ones(n))
