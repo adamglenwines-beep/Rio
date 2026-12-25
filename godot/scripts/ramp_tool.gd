@@ -275,6 +275,8 @@ var _ground := []                           # the ramps that stand there, as Ram
 var _ground_for := 0                        # what they were worked out for
 var _finding := false
 var _tidied := 0
+var _homes := 0                             # the houses that stand, as a number
+var _homes_for := -1
 func on_ground(s := {}) -> Array:
 	if not Ramps.made.any(func(m): return str(m.of) == "pad" and not m.has("steps")):
 		_ground = []
@@ -304,7 +306,10 @@ func on_ground(s := {}) -> Array:
 
 
 func _ground_key() -> int:
-	return hash([Ramps.version, f._lane_ys_key, f._standing_no, f.services.size(), Levelling.pads])
+	if f._standing_no != _homes_for:                           # (a redraw makes the list of houses anew, mostly the same ones: only another house counts)
+		_homes_for = f._standing_no
+		_homes = hash(f._standing.map(func(h): return [h.get("poly"), h.get("m"), h.get("kind")]))
+	return hash([Ramps.version, f._lane_ys_key, _homes, f.services.size(), Levelling.pads])
 
 
 ## What the drawing of anything beside them hangs on: a number that changes with the shape of any of them (0 = there is none).
