@@ -23,7 +23,7 @@ const KEPT := {
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
-		"big_boats _clock", "sailing_boat clock", "Wakes: _clock"],
+		"big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
 }
