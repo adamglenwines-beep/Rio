@@ -294,7 +294,7 @@ static func _backs(r: Dictionary, W: Dictionary) -> String:
 	var shut := n0                                               # (try 2: where the wall comes near again further on, what lies between is a deep three-cornered pit: paved over too)
 	for i in range(n0, gap.size()):
 		var most: float = Array(gap.slice(shut, i + 1)).max()
-		if gap[i] <= float(G.fill) or gap[i] <= float(G.fill_neck) and most > gap[i] + float(G.fill):
+		if gap[i] <= float(G.fill) or gap[i] <= float(G.fill_neck) and (most > gap[i] + float(G.fill) or i > n0 and shut == i and gap[i] <= gap[i - 1]):
 			if most <= float(G.fill_pit):
 				shut = i + 1
 	for i in gap.size():
