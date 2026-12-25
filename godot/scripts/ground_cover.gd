@@ -140,8 +140,6 @@ func give_way() -> bool:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			outlines.append(Towns.piazza(s.at))
-	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
-		outlines.append(Ramps.shape(r, 0.0, 0.5))
 	for o in outlines:
 		if _is_new(o, was):
 			new.append([_box(o), PackedVector2Array(o)])
@@ -271,9 +269,6 @@ func _paint_wear() -> void:
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
-	Ramps.ready()
-	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
-		_stamp_poly(Array(Ramps.outer(r, 1.3, 0.6)), float(Ramps.cfg.open.worn), 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
