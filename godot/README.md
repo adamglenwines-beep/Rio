@@ -1179,21 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.402 · Real hill plants in place of the spiky clumps
-(Chunk X3 of `claude/plots-checks-and-cliffs-plan.md`.)
-
-- **The spiky clumps on the hills are gone.** Rounded green bushes, rock rose with white flowers, yellow spurge and broom, straw-coloured tufts and a pale agave here and there grow in their place;
-  also mastic, myrtle, rosemary, everlasting, thyme and small weeds. The same kinds grow together. They cast shadows, stand still, and are in the same places every time a game is loaded.
-- **Fewer than before:** on the late game 4,840 plants on the main island (7,491 before), 2,929 on Giannutri (4,207), 5,060 on Palmaria (7,262), 4,080 on Gorgona (5,883). None grows on a lane, in a yard or
-  inside one of the boulders at the ends of terrace walls. Grass blades, stones, trees and vines are as they were.
-- **Switch it off:** Test tools, "Real hill plants"; or start the game with `--oldplants`.
-- **What falls short:** from your usual height they are small dark dots, and you do not see which plant is which; the broom is rare. They do not sway yet (the wind for plants, V7, is parked).
-- **Speed (in the cloud, not your PC):** a frame takes 4.5% less to 2.7% more, depending on the place; finding all places anew when the town grows is about a fifth quicker than in v1.395.
-- The leaves are one picture of our own, `textures/hill_leaves.webp`, drawn by `tools/textures/hill_leaves.py`. Numbers: `data/hill_plants.json`. Code: `scripts/hill_plants.gd`, `scripts/ground_cover.gd`,
-  `shaders/hill_plant.gdshader`. Checks: `tests/hill_plants_test.gd`, `tests/qa/hill_plants.gd`.
-- **Also mended: two small faults in v1.401's goods arrows.** The long white smear on the striped canopy beside the tavern is gone (a small white corner is left where the pergola touches it), and so is a white line three times too thick on the roof where a workshop meets its neighbour.
-- Pictures: `docs/progress/plots-checks-cliffs/x3-hill-plants.jpg` (old beside new), `x3-hill-plants-close.jpg`, `x3-hill-plants-islands.jpg`.
-
 ## v1.401 · Clearer goods arrows
 (Chunk X4 of `claude/plots-checks-and-cliffs-plan.md`.)
 
