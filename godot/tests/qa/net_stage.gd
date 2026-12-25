@@ -54,8 +54,11 @@ func _go() -> void:
 	cam.fov = 45.0
 	root.add_child(cam)
 	cam.current = true
+	if _arg("cam", "") != "":                                 # --cam=yaw,pitch,distance,x: an eye of one's own (after net.gd's own views)
+		var c := _arg("cam", "").split(",")
+		views = {"cam": [float(c[0]), float(c[1]), float(c[2]), float(c[3])]}
 	var out := _arg("out", "/tmp/net_stage")
-	var names := _arg("view", "close").split(",")
+	var names := _arg("view", "close" if _arg("cam", "") == "" else "cam").split(",")
 	for n in names:
 		DirAccess.make_dir_recursive_absolute(out + "/" + n)
 	var t := float(_arg("from", "0"))

@@ -176,16 +176,16 @@ func _film(out: String) -> void:
 		elif t >= 0.0:                                          # this second of it, whatever the day's clock says
 			var was: float = g.net.throw.t
 			g.net.throw.thrown = int(_arg("thrown", "0")) + (1 if t >= float(g.net.throw.times.lay) else 0)
-			g.net.throw.t = minf(t, float(g.net.throw.times.end) - 0.001)
-			g.rowing.out = 0.0
+			var end := float(g.net.throw.times.end)
+			g.net.throw.t = t if t < end else -1.0
+			g.rowing.out = clampf((t - end) / float(Rowing.cfg.oars.seconds), 0.0, 1.0)     # and after it he puts the oars out again
 			if was >= 0.0 and t > was and t - was < 0.5:
 				g.net._splash(was, t)
 				NetShow._clock += (1.0 / fps) if NetShow._ticked != Engine.get_process_frames() else 0.0
 			g.net._draw()
 			g._show()
 		elif lead > 0.0:
-			g.rowing.lay = true
-			g.rowing.go("fishing", 0.0, 50.0, 1.0 / fps)
+			g.rowing.out = clampf(-t / float(Rowing.cfg.oars.seconds), 0.0, 1.0)
 			g._show()
 		var yaw := rad_to_deg(b.transform.basis.get_euler().y)
 		if real_:                                              # the eye goes round after the boat, slowly
