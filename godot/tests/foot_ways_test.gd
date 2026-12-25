@@ -153,6 +153,8 @@ func _init() -> void:
 		var w := walk(way)
 		ok(w[0] <= float(FootWays.cfg.deepest) + 0.02, "%s (%s): nobody wades: %.2f m deep" % [b.key, sp.how, w[0]])
 		ok(w[1] == "", "%s (%s): through %s" % [b.key, sp.how, w[1]])
+		if sp.how in ["ramp", "beach"]:
+			ok(through(PackedVector2Array([out + (way[1] - out).limit_length(0.05)]) + way.slice(1), [hull]) == 0, "%s (%s): not across their own boat" % [b.key, sp.how])
 		var back_way := walk(f.track_way(store, out))
 		ok(back_way[0] <= float(FootWays.cfg.deepest) + 0.02 and back_way[1] == "", "%s (%s): nor on the way back to the boat" % [b.key, sp.how])
 		ok(way[0].distance_to(out) < 0.05 and w[2] < 220.0, "%s (%s): from there to the store house, %.0f m" % [b.key, sp.how, w[2]])

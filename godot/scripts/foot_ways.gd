@@ -284,20 +284,35 @@ func _over_side(a: Vector2, b: Vector2) -> bool:
 	return false
 
 
-## The straight way over open ground between two places by the sea, where that is easier than by the lanes: a crew on the beach and a store house
-## beside it. way = the way by the lanes.
+## The way over open ground between two places by the sea, where that is easier than by the lanes: a crew on the beach and a store house
+## beside it, straight or round what stands between; so a crew goes up the ramp its boat lies on and not across the boat to some lane's end.
+## way = the way by the lanes.
 func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Array:
 	var S: Dictionary = cfg.short
 	var d := a.distance_to(b)
 	if PlotField.land != "island" or d > float(S.most) or Island.coast(a.x, a.y) > float(S.coast) or Island.coast(b.x, b.y) > float(S.coast):
 		return way
-	if d * float(cfg.round.metre) >= Track.effort_of(way, heights(way)) or not _straight(a, b, func(p: Vector2) -> bool: return _on_deck(p) or f.plots.enclosed_at(p)):
+	var hh := f.households
+	var by_lanes := maxf(Track.effort_of(way, heights(way)), Households.over(hh.tree_from(a, hh.y_of(a))[0], hh.own_hooks(hh.hooks(b, hh.y_of(b)), b)))   # (as they chose it: every metre off the lanes counts double there too)
+	if d * float(cfg.round.metre) >= by_lanes or _on_deck(a) and not _on_ramp(a):
 		return way
-	var box := Rect2(a, Vector2.ZERO).expand(b)
-	for h in f.plots.houses:
-		if _box(PackedVector2Array(h.poly)).intersects(box) and not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), PackedVector2Array(h.poly)).is_empty():
-			return way
-	return PackedVector2Array([a, b])
+	var walls := _walls_in(Rect2(a, Vector2.ZERO).expand(b).grow(float(cfg.round.beyond)), a, b)
+	for G: OpenGround in hh._grounds:                             # (a raised piazza has a wall: they go round it)
+		if G.outline.size() > 2:
+			walls.append([_box(G.outline, float(cfg.walls.keep)), G.outline])
+	var keep := float(cfg.walls.keep)
+	var blocked := func(p: Vector2) -> bool: return _in_walls(p, walls, keep) or f.plots.enclosed_at(p) or (_on_deck(p) and not _on_ramp(p))
+	if blocked.call(a) or blocked.call(b):
+		return way
+	var r := over_ground(a, [[b, _ground(b), 0.0]], d + float(cfg.round.beyond), blocked)
+	return r.pts if not r.is_empty() and float(r.effort) < by_lanes else way
+
+
+func _on_ramp(p: Vector2) -> bool:
+	for s in f.services:
+		if str(s.kind) == "slipway" and (s.at as Vector2).distance_to(p) < 7.0:
+			return true
+	return false
 
 
 func _at_joint(x: Vector2) -> bool:
