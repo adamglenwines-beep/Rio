@@ -71,7 +71,15 @@ func _point_uses_here() -> void:
 	if _pointed != get_instance_id() or Households.level_at.is_null():   # after a load the old field is gone: point at this one (v1.330: known by its number, as asking a rule whose field is gone is an error itself)
 		_pointed = get_instance_id()
 		Uses.piazza_touch = _touches_piazza                    # A4: named functions, never "func(...): ..." here: a nameless one that another script keeps can crash the game as it closes (claude/engine-facts.md)
-		Households.level_at = stand_y                          # W1: the height somebody at a spot stands at
+		Households.level_at = feet().stand                     # W1: the height somebody at a spot stands at (P1: on a deck, its planks)
+		Households.deck_at = feet().deck_at
+		Households.dry = feet().dry                            # P1: nobody wades to a lane
+		Households.round_it = feet().round
+		Households.clear = feet().clear
+		Households.beside = feet().beside
+		Households.steepest = feet().steepest
+		Households.no_way = feet().note
+		Movers.across = feet().across
 
 
 func _touches_piazza(h: Dictionary) -> bool:
@@ -697,7 +705,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
 		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = w if w.size() >= 2 else PackedVector2Array([a, b])
+		_land_ways[key] = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	return _land_ways[key]
 
 
@@ -1377,10 +1385,7 @@ func live_plan(tid: int) -> Dictionary:
 			at_of[house_id(h)] = h.m
 	var eff := func(a: Vector2, b: Vector2) -> float:
 		var p := track_way(a, b)
-		var ys := PackedFloat32Array()
-		for q in p:
-			ys.append(maxf(0.0, height(q.x, q.y)))
-		return Track.effort_of(p, ys)
+		return Track.effort_of(p, feet().heights(p))             # P1: over a deck at the height of its planks
 	var stalls: Array = w.get("stalls", [])
 	var fish_stalls := []
 	for st in stalls:

@@ -261,6 +261,7 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		for i in range(o.size() - 2, -1, -1):
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
+	field.feet().narrow(path, out)                             # P1: and on the planks
 	return out
 
 
