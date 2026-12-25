@@ -508,12 +508,13 @@ func promised_places(tid: int) -> Array:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			at_of[house_id(h)] = h.m
-	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
-			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			out.append({"at": at_of[id], "cost": cost})
+	for id in Upgrades.waiting:                                 # W1: those that were to move up and could not be paid yet
+		if int(house_town.get(id, 0)) == tid and at_of.has(id):
+			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in services:
-		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
+		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
+			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
+		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
 
@@ -679,6 +680,9 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			else:
 				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
 			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
+		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
+			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid)
 	Routes.ready()
@@ -1344,6 +1348,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Play.on and Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
 		body.text += "\nBelongs to %s." % str(Towns.book(int(s.get("town", 0))).name)
+	if HarbourSite.is_one(s):                                  # W1: a quay, pier or breakwall still being built: how far it is, and nothing else
+		_fill_site_popup(s, body)
+		return
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
@@ -1869,6 +1876,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 				if parts[i] != null:
 					(parts[i] as Control).visible = well_tab == i
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+	picker.visible = true
+
+
+## W1: the card of a quay, pier or breakwall still being built.
+func _fill_site_popup(s: Dictionary, body: Label) -> void:
+	var b := Towns.book(int(s.get("town", 0)))
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	picker_box.add_child(body)
+	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
+		remove_service(s.at, s)
+		close_picker()))
+	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	picker.visible = true
 
 

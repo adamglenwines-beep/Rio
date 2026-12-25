@@ -527,6 +527,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
+- **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
+  Houses, their upgrades and what the player lets the town keep come first; the rest is carried there by the town's carriers, up to 20 of each material a day for all its sites together, the first begun
+  first. It goes up in tenths from its land end, inside stakes and a rope, and does nothing until it is whole; but nothing else may be laid over it and boats keep off it. Taking it away gives half of what was
+  put in back. With enough in store it is built at once. A house whose upgrade could not be paid keeps its stone and wood in the store until it can, unless it lacks lime, tiles or coin as
+  well; one the player clicked then moves up by itself. `harbour_site.gd`, `data/harbour_site.json`.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
