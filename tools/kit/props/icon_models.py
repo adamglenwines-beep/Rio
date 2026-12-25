@@ -853,3 +853,47 @@ def bread():
     for x in (-0.11, -0.03, 0.05):
         box("crumb", (x - 0.012, -0.11, 0.0), (x + 0.012, 0.11, 0.012), m=TR((0, 0, 0.145), (0, 0.0, 0.35)))
     sphere("crust", 0.07, m=TR((0.17, -0.09, 0.04), scale=(1.1, 1.0, 0.65)))
+
+
+def grape_bunch():
+    """A bunch of dark grapes lying down, its stalk and two leaves at the top (v1.404: the map's round icon for vines)."""
+    rng = random.Random(7)
+    skins = [flat("i_grape%d" % k, c, rough=0.32) for k, c in enumerate(((0.38, 0.17, 0.44), (0.46, 0.22, 0.52), (0.30, 0.12, 0.36)))]
+    rows = ((0.50, 4), (0.34, 5), (0.18, 5), (0.02, 4), (-0.14, 3), (-0.29, 2), (-0.42, 1))
+    for y, n in rows:
+        for layer, (z, less, r) in enumerate(((0.10, 0, 0.115), (0.24, 1, 0.115), (0.35, 3, 0.105))):
+            k = n - less
+            for i in range(max(k, 0)):
+                x = (i - (k - 1) / 2.0) * 0.185 + rng.uniform(-0.02, 0.02)
+                sphere(skins[rng.randrange(3)], r * rng.uniform(0.94, 1.06), m=TR((x, y + 0.05 * layer + rng.uniform(-0.02, 0.02), z)), segs=16)
+    cyl("timber", 0.028, 0.34, m=TR((0.02, 0.60, 0.26), (-78, 0, -14)))
+    vine = flat("i_vine", (0.40, 0.55, 0.20), rough=0.6)
+    vine2 = flat("i_vine2", (0.50, 0.64, 0.27), rough=0.6)
+    for (x, y, turn, mat) in ((-0.30, 0.66, 28, vine), (0.34, 0.70, -30, vine2)):       # a leaf: five blunt lobes round one point
+        for a, l in ((-78, 0.15), (-40, 0.20), (0, 0.24), (40, 0.20), (78, 0.15)):
+            r = math.radians(turn + a)
+            sphere(mat, 0.13, m=TR((x - math.sin(r) * l * 0.8, y + math.cos(r) * l * 0.8, 0.34), (0, 0, turn + a), scale=(0.72, 1.25, 0.12)), segs=14)
+
+
+def olive_twig():
+    """An olive twig lying down: narrow grey-green leaves in pairs, four green olives and two ripe dark ones (v1.404: the map's round icon)."""
+    top = flat("i_oleaf", (0.40, 0.50, 0.28), rough=0.5)
+    pale = flat("i_oleaf2", (0.60, 0.67, 0.48), rough=0.5)
+    green = flat("i_ogreen", (0.56, 0.62, 0.16), rough=0.28)
+    dark = flat("i_odark", (0.22, 0.12, 0.22), rough=0.24)
+    bend = lambda t: (t, 0.16 * t * t - 0.04)                                           # the twig's gentle curve
+    for k in range(9):
+        a, b = bend(-0.78 + k * 0.17), bend(-0.78 + (k + 1) * 0.17)
+        cyl("timber", 0.026 - 0.0014 * k, 0.19, m=TR((a[0], a[1], 0.16), (0, 90, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))))
+    for k, t in enumerate((-0.56, -0.26, 0.04, 0.34, 0.60)):
+        x, y = bend(t)
+        for side in (-1, 1):
+            turn = 38 * side + 6 * (k % 2)
+            r = math.radians(turn)
+            l = 0.25 - 0.014 * k
+            sphere(top if (k + (side > 0)) % 3 else pale, 0.25, m=TR((x + math.cos(r) * l, y + math.sin(r) * l, 0.20 + 0.02 * (k % 2)), (10 * side, -6, turn), scale=(1.12 - 0.05 * k, 0.25, 0.09)), segs=18)
+    x, y = bend(0.76)
+    sphere(top, 0.22, m=TR((x + 0.16, y + 0.06, 0.20), (0, 0, 16), scale=(1.05, 0.26, 0.09)), segs=18)
+    for x, y, z, turn, mat in ((-0.42, -0.30, 0.15, 70, green), (-0.20, -0.36, 0.16, 105, dark), (0.06, -0.27, 0.15, 80, green),
+                               (0.22, 0.34, 0.16, 70, green), (0.00, 0.36, 0.16, 110, dark), (-0.36, 0.36, 0.15, 95, green)):
+        sphere(mat, 0.115, m=TR((x, y, z), (0, 0, turn), scale=(1.32, 1.0, 1.0)), segs=20)
