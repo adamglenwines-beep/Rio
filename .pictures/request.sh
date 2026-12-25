@@ -1,7 +1,5 @@
 AT='/home/user/wt/boats'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
-LIMIT=1500
+LIMIT=3600
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/boats/fin/tests'
-export J='2'
+CMD=('bash' 'tools/run/redraw_check.sh' 'late')
