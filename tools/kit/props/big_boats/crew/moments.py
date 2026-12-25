@@ -1,7 +1,7 @@
 """The game's file: the dressed takes (dress.py) -> out/crew.bin, then godot -s res://tools/bake_big_crew.gd -- --from=<that file>.
 Closes the loops, joins the ways to them, keeps the moments that clips.py names, and packs the place of every point at every moment (half floats) with the
 way it faces (two bytes). Everything in Godot's axes (y up), each movement in its own station (moves.py)."""
-import os,sys,json,pickle
+import sys,json,pickle
 from clips import *
 import boats
 from scipy.ndimage import gaussian_filter1d as g1
@@ -93,21 +93,6 @@ X,Z=load('tiller','tartana');tk=dress.tiller_take();A=np.linspace(-25,25,9);firs
 for k in(0,1,2):
     for a in A: f=[i for i,(x,y) in enumerate(tk) if y==k and abs(x-a)<1e-6];put(X[f].mean(0));hh.append([gd(Z['H'][f[0]][0]),gd(Z['H'][f[0]][1])])
 head['steer']=dict(first=first,angles=A.tolist(),looks=3,hands=hh)
-# ---- T3-net: the four ways to the net and back (ways.py), each in the frame of the tiller's or the rope's station; it begins and ends on the very moments of the movements there
-def ways():
-    B=head['boats']['tartana'];C=B['clips'];o={}
-    n0=B['net']['at'];there=dict(rope=P[C['rest']['rows'][1]],tiller=P[first+9*0+4]);NET=P[C['net_rest']['rows'][1]];Rz=np.array([[0.,-1,0],[1,0,0],[0,0,1]])
-    for w in boats.WAYS:
-        m=boats.mover(w,'tartana');X,Z=load(w,'tartana');a,b=w.split('_');Y=X.copy();N=9
-        def key(k): return there[k] if k!='net' else NET@Rz.T+np.array([n0[0],-(n0[2]+(.5 if 'rope' in w else -.5)),n0[1]])-m.o      # (the net's station faces port)
-        da,db=key(a)-Y[0],key(b)-Y[-1]
-        for k in range(N): Y[k]+=da*sm(1-k/N);Y[-1-k]+=db*sm(1-k/N)
-        print('way %-10s closes by %.1f and %.1f cm (clothes), hands %.2f and %.2f'%((w,)+tuple(100*np.linalg.norm(d,axis=1).max() for d in(da,db))+tuple(100*np.linalg.norm(d[NM=='hands'],axis=1).max() for d in(da,db))))
-        F=len(Y)-1;st=[[False,False]+[bool(q[2]==0 and q[3]==0) for q in(m.feet(h)(i/FPS) for h in 'lr')] for i in range(F+1)]
-        f=pick(Y,int(F/3.4),False,Y[0],Y[-1],st);r=[put(Y[i]) for i in f]
-        o[w]=dict(rows=[r[0]]+r+[r[-1]],at=[-.15]+[round(float(i)/FPS,5) for i in f]+[round(F/FPS+.15,5)],length=F/FPS,loop=False)
-    B['ways']=o
-if all(os.path.exists(shop.O+w+'_tartana.npz') for w in boats.WAYS): ways()
 for boat in BOATS: g=boats.tiller(boat);head['boats'][boat]['tiller']=dict(at=list(g['origin']),yaw=0.,hand_out=g['out'],high=g['tiller'],seat=[g['seat_x'],g['seat'],g['out']-.02],axis=gd(u1(np.array(g['axis']))))
 # ---- the villagers' picture has a curled scrap of the shirt's dark band under each arm, seen only when an arm goes up: those few triangles read a clean piece of
 #      the shirt's side instead (its height in the picture goes with the height on his body, the band's upper edge at 1.27 m falls where it should)
