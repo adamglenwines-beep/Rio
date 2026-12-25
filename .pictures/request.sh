@@ -1,11 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3000
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v2/pav2.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--gpu-profile' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/less_painting.gd' '--places=/tmp/claude-0/s/327723596098/scratchpad/v2/m2/paving2.json' '--out=/tmp/claude-0/s/327723596098/scratchpad/v2/pav2' '--samples=0' '--rounds=8' '--frames=3')
-export T='3000'
-export QUIET='600'
-export VK_ADD_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_INSTANCE_LAYERS='VK_LAYER_dots'
-export DOTS='/tmp/dots.csv'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v12/judge1/porto/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12/judge1/porto' '--only=po60-8,po100-8,po150-8,po60-12,po100-12,po150-12,po60-17,po100-17,po150-17,polow-8,polow-12,polow-17' '--takes=new:|old:' '--view=po60-8,92,-74,180,-48,60,8' '--view=po100-8,92,-74,180,-48,100,8' '--view=po150-8,92,-74,180,-48,150,8' '--view=po60-12,92,-74,180,-48,60,12' '--view=po100-12,92,-74,180,-48,100,12' '--view=po150-12,92,-74,180,-48,150,12' '--view=po60-17,92,-74,180,-48,60,17' '--view=po100-17,92,-74,180,-48,100,17' '--view=po150-17,92,-74,180,-48,150,17' '--view=polow-8,92,-74,150,-10,45,8' '--view=polow-12,92,-74,150,-10,45,12' '--view=polow-17,92,-74,150,-10,45,17')
+export QUIET='900'
