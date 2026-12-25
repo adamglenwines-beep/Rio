@@ -194,9 +194,9 @@ def gear(name, h, lay, R, at, q, iron, big):
         for y in (-.36, .36): tube(ro_ := Pt('coverrope%d' % (y > 0), 'rope', .6, 0, 2), [c+[x, y*2*l*.72, tp+z] for x, z in ((-w-.05, -.16), (-w-.03, .01), (-w*.5, .040), (0, .062), (w*.5, .040), (w+.03, .01), (w+.05, -.16))], .016, 111, 4, Y, (0, 0))
     else:
         n = 4; bw = (2*w-.02)/n
-        # (board against board: through a slit of a centimetre the black hold showed as rows of dots from 30 m on)
-        for i in range(n): cv.box(c+[-w+.01+bw*(i+.5), 0, tp+.012], (Y, -X, Z), (l+.015, bw/2, .018), 106+i*1.3, .985, ('d',))
-        for y in (-.62, .62): cv.box(c+[0, y*l, tp+.045], (X, Y, Z), (w-.02, .045, .016), 112+y, .97, ('d',))
+        # (board against board and flush: a slit or a groove thinner than a dot shows as rows of dots from 30 m on; the seams are on the picture)
+        for i in range(n): cv.box(c+[-w+.01+bw*(i+.5), 0, tp+.012], (Y, -X, Z), (l+.015, bw/2, .018), 106+i*1.3, 1., ('d',))
+        for y in (-.62, .62): cv.box(c+[0, y*l, tp+.032], (X, Y, Z), (w-.02, .045, .016), 112+y, .80, ('d',))
     # ---- windlass between two cheeks, with some turns of the anchor's rope
     W = lay['windlass']; wz = W['z']; ww = W['w']/2; rw = .125 if big else .085; hz = .46 if big else .36; m = at(0, wz); wl = Pt('windlass', 'spar', .85)
     for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], (Z, Y, X), (hz*.68, .13 if big else .10, .055 if big else .04), 120+sg, .97, ('b',))
@@ -275,7 +275,7 @@ def gear(name, h, lay, R, at, q, iron, big):
         # the two long poles for the net, lashed along the port rail
         pf, pa = (np.array([p[0], -p[2], p[1]]) for p in (R['poles']['fore'], R['poles']['aft'])); po = Pt('poles', 'spar', .6, 0, 4); r = R['poles']['thick']
         # thick end against thin end and touching all along: a sliver of dark between them became a row of dashes from far off
-        rr = r*np.array([1., .95, .85, .72, .55]); gap = (rr+rr[::-1])*.95
+        rr = r*np.array([1., .95, .85, .72, .55]); gap = (rr+rr[::-1])*.86
         for i in range(2):
             o = [np.array([-i*g, 0, r]) for g in gap]
             m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+o[0]+[0, -.06-.1*i, 0], (pf*3+pa)/4*.5+(pf+m)/4+o[1], m+o[2], (pf+pa*3)/4*.5+(pa+m)/4+o[3], pa+o[4]+[0, .06-.12*i, 0]], list(rr[::1 if i == 0 else -1]), 180+i, 6, Z, (1, 1))

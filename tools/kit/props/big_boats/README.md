@@ -10,7 +10,7 @@ all from one painted sheet for each boat. The hull with everything that is fixed
 | tartana, half built | 9.8 m | | | | 2,544 | 1024 |
 
 Far off Godot draws lighter versions, made when the resource is baked: first the small gear goes (ropes, corks, cleats: everything `SMALL_GONE` or thinner), then the rest is thinned.
-The tartana has 4,380 triangles from 7 cm a dot of the screen and 2,190 from 11 cm; the leudo 4,261 from 7 cm and 2,099 from 21 cm. Versions under a third of the boat are thrown away: the mast and the deck were gone in them.
+The tartana has 5,726 triangles from 3.5 cm, 4,380 from 7 cm a dot of the screen and 2,190 from 11 cm; the leudo 6,125 from 3.5 cm, 4,261 from 7 cm and 2,099 from 21 cm. Versions under a third of the boat are thrown away: the mast and the deck were gone in them.
 The pictures are about 3.5 MB a boat (the half-built one 0.9 MB), the mesh 0.2 MB.
 
 **Import settings** of all nine sheets as the gozzo's (`compress/mode=2`, `mipmaps/generate=true`, `_n` with `compress/normal_map=1`): without the smaller copies plank seams, hatches and net
@@ -37,8 +37,10 @@ A small move of a shape needs no new sheet: `pack.py --mesh` takes the new corne
 
 What keeps the sheets clean from far off (24 Dec):
 - `pack.py` fills the empty ground of a sheet with the colours round about (`filled`), so that the smaller copies do not mix a strange colour into the edges.
-- **No slits:** the tartana's hatch boards lie board against board and the two poles touch all along. Through slits of 1 to 3 cm the dark behind showed as rows of dots and dashes from 30 m on,
-  and the smaller copies of a picture cannot cure what is shape. On Adam's scaled picture (FSR) such dots are sharpened as well: judge them in the PC renderer.
+- **No slits or grooves thinner than a dot:** the tartana's hatch boards lie flush, board against board (the seams are on the picture), its two battens are low, and the two poles lie close together.
+  Through slits of a centimetre the dark behind showed as rows of dots from 30 m on, and the smaller copies of a picture cannot cure what is shape. The game draws at 0.77 of the size and sharpens (Quality), which makes
+  such dots harder: judge them in the PC renderer only.
+- **Finest cords go first** (`FINE` in `pack.py`, `FINE_GONE` in `bake_big_boats.gd`): net corks and their line, lashings, the ropes over the leudo's hatch, from 3.5 cm a dot (about 40 m off).
 - `_m` (where there is paint) is as large as the colours and saved without loss; at half the size a pale ring stood round every chip.
 - The leudo has one broad plank down the middle of the deck (`deck(king=True)`): a tarred seam there lay on the edge of the sheet and showed as a dashed line. The tartana's deck keeps its middle seam.
 - The leudo's green paint is worn by `bmats.rubbed()`: at the edges, by the fenders, shrouds, sheets and the after cleats, and in a few poor stretches; whole elsewhere. The places are in `all()` (`rb`): move them when hull.py moves those things.
