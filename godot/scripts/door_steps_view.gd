@@ -722,4 +722,6 @@ static func iron() -> ShaderMaterial:
 			_iron.set_shader_parameter(k, Color(c[0], c[1], c[2]))
 		for k in ["metal", "shine"]:
 			_iron.set_shader_parameter(k, float(DoorSteps.cfg.rail[k]))
+		var sh: Array = DoorSteps.cfg.rail.in_shade
+		_iron.set_shader_parameter("in_shade", Vector3(sh[0], sh[1], sh[2]))
 	return _iron

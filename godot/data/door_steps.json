@@ -23,7 +23,8 @@
   "rust": [0.47, 0.285, 0.17],
   "metal": 0.05,
   "shine": 0.12,
-  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). metal and shine = how much of the sky the bare iron mirrors: at 0.35 and 0.5 it looked navy blue in the shade. Only these rails: balconies keep the kit's black."
+  "in_shade": [2.0, 1.68, 1.36],
+  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). metal and shine = how much of the sky the bare iron mirrors: at 0.35 and 0.5 it looked navy blue in the shade. in_shade = how much lighter and warmer the iron is where only the sky lights it, so that it is a grey there too. Only these rails: balconies keep the kit's black."
  },
  "stairs": {
   "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this; and where nothing else fits, all of it is tried once more as narrow as this.",

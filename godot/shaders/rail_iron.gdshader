@@ -7,6 +7,7 @@ uniform vec3 rust : source_color = vec3(0.47, 0.285, 0.17);
 uniform vec3 pale : source_color = vec3(0.46, 0.465, 0.44);
 uniform float metal = 0.05;                // (both of these mirror the blue sky: with more of them the rail looked navy in the shade)
 uniform float shine = 0.12;
+uniform vec3 in_shade = vec3(2.0, 1.68, 1.36);   // the iron is so much lighter and warmer where only the blue sky lights it, so that it stays a grey there; in the sun it is as given
 varying vec3 wp;
 
 float h3(vec3 p) {
@@ -33,8 +34,13 @@ void fragment() {
 	float p = smoothstep(0.55, 0.85, vn(wp * 8.0 + 31.0) * 0.7 + fine * 0.3) * (1.0 - r);
 	vec3 c = mix(iron, pale, p * 0.55);
 	c = mix(c, rust * mix(0.75, 1.2, fine), r * 0.85);
-	ALBEDO = c * mix(0.85, 1.12, fine);
+	ALBEDO = c * mix(0.85, 1.12, fine) * in_shade;
 	METALLIC = mix(metal, 0.05, r);
 	SPECULAR = shine;
 	ROUGHNESS = mix(0.62, 0.92, max(r, p * 0.7));
+}
+
+// The sun and the lamps light the iron's own colour (in_shade taken out again); the sky's light, which does not come through here, the lighter one.
+void light() {
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI / in_shade;
 }
