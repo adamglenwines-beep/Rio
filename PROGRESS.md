@@ -67,7 +67,10 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **S1, v1.386:** group D of the old switches is out: boats and harbour. Same game, same pictures (6th of eleven groups).
 - **S1, v1.387:** group G of the old switches is out: the sea's first looks. Same game, same pictures (7th of eleven groups).
 - **S1, v1.388:** group C of the old switches is out: lanes, piazzas and where houses go. Same game, same pictures (8th of eleven groups).
-- Where it is: the last groups of S1 (F, A, H); X1 and X2 (Adam's approved stairs and low step) are being built; W1, P1, R1, H2 and T1 are being mended on side branches. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **S1, v1.389:** group F of the old switches is out: houses, yards, roofs and piazza stone. Same game, same pictures (9th of eleven groups).
+- **S1, v1.390:** group A of the old switches is out: people, the poorest houses and mooring. Same game, same pictures (10th of eleven groups).
+- **S1, v1.391:** group H of the old switches is out: ground, hills and plants. Same game, same pictures (the last of eleven groups).
+- Where it is: U1 (the speed buttons). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

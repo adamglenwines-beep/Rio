@@ -4,11 +4,8 @@ extends RefCounted
 ## S1 shade. Numbers in data/look.json; the ground, the bushes, the shade and the stone walls each have their own switch.
 
 static var cfg := {}
-static var g1_on := false
 static var b1_on := false
 static var shade := 0                    # the step of cfg.s1.steps in use
-static var w1_on := false
-static var w2_on := false
 
 
 static func ready() -> void:
@@ -20,9 +17,6 @@ static func ready() -> void:
 	if cfg == null:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
-	g1_on = bool(cfg.get("g1", {}).get("on", false))
-	if "--oldground" in ua:
-		g1_on = false
 	b1_on = bool(cfg.get("b1", {}).get("on", false))
 	if "--nobushes" in ua:
 		b1_on = false
@@ -30,12 +24,6 @@ static func ready() -> void:
 	for a in ua:
 		if a.begins_with("--shade="):
 			shade = int(a.trim_prefix("--shade="))
-	w1_on = bool(cfg.get("w1", {}).get("on", false))
-	w2_on = bool(cfg.get("w2", {}).get("on", false))
-	if "--nostonebumps" in ua:
-		w1_on = false
-	if "--nostonemix" in ua:
-		w2_on = false
 
 
 ## G1: the ground's colours on a field material (and anything copied from it).
@@ -45,7 +33,7 @@ static func ground(m: ShaderMaterial, day := 1.0) -> void:
 		return
 	var g: Dictionary = cfg.g1
 	var o: Dictionary = cfg.g1.old
-	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day) if g1_on else 0.0
+	var t := lerpf(1.0 - float(g.get("dusk_keep", 0.0)), 1.0, day)
 	for k in ["grass", "dry", "earth", "scrub", "soil", "green", "rock_a", "rock_b", "sand", "packed"]:
 		var c: Array = g[k]
 		var c0: Array = o[k]
@@ -133,7 +121,6 @@ static func level1_site(node: Node, origin: String, seed: int, base_y: float, to
 	wm.set_shader_parameter("top_y", top_y + 50.0)              # no roof over it yet, so no shade under one
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	wm.set_shader_parameter("bare", 1.0)
 	level1_wall(wm, {"seed": seed, "bare_tint": level1_tint(origin, Origins.tint(origin, 1.0) * float(Lime.cfg.bare_shade))})
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
@@ -245,7 +232,6 @@ static func level1_base(km: Dictionary, origin: String, which: int, stairs := fa
 	wm.shader = load("res://shaders/plaster.gdshader")
 	for k in [["detail_tex", "plaster_detail.jpg"], ["noise_tex", "noise.png"]]:
 		wm.set_shader_parameter(k[0], load("res://textures/" + k[1]))
-	wm.set_shader_parameter("bare", 1.0)
 	level1_wall(wm, {"seed": 0, "bare_tint": t})
 	wm.set_shader_parameter("bare_tint", t)
 	wm.set_shader_parameter("built_inst", 1.0)

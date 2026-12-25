@@ -22,6 +22,7 @@ static func on_maps(p: Vector2) -> bool:
 var _click_pos := Vector2.ZERO
 var _planned := []                           # every plot of the plan, untouched (v1.34)
 var _grow_t := 0.0
+var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var blocked := 0                             # how many plots are left empty for that reason
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
 var _own_maps := {}                          # F1: town id -> walking effort from its well to every lane point
@@ -3392,6 +3393,10 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
+			KEY_SPACE:
+				if Play.on:                                           # U1
+					pause_or_go()
+					get_viewport().set_input_as_handled()
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:

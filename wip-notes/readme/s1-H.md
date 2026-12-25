@@ -1,0 +1,7 @@
+- **Nothing new to see: old switches out, group H, ground, hills and plants** (chunk S1 of the plan, 11 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fifteen earlier looks of the ground can no longer be brought back: painted ground and rock, the paler grass, beach without pebbles, flat or ruler-straight terrace walls, bare other islands, no trees or stick-and-blob trees, lemons that nobody walks to, islands far off drawn as an old chart, and hidden resource marks.
+- 414 lines went, 88 came in.
+- The even terraces stay on the valley test ground, which never had natural ones. The switches for low plants and cliff ledges stay; they were not on this list.
+- The paler ground colours stay in the numbers file: today's ground still eases towards them at dusk.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left. Eight pictures of ground, hills, pines and the other islands on the PC renderer are the same to the dot, but for 13 dots off by a hair.
+- **This was the last of the eleven groups.** What stayed, and why, is in `docs/reports/old-switches.md`.

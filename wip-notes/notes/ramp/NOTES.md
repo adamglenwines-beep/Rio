@@ -8,3 +8,4 @@
 - [25 Dec 00:25] mending the doubter's five findings: committed; waiting for scratch ramp/mend/g1.sh (clicks, bollards, count); then measure.gd (window), the scripted game, rule tests
 - [25 Dec] mend/: g2.sh (scripted game, all tests), g3.sh (speed), meas.sh (doubter's measure.gd, window, late save) queued; then done
 - probe on the late save: nobody sinks; left: g2.sh (scripted game) and meas.sh, both in the queue
+- done: scripted game old way line for line the same as v1.375 without R1; Adam's way (window) not run after the mend: queue

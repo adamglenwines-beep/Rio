@@ -1179,6 +1179,35 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.391 · Old switches out: ground, hills and plants (S1, group H)
+- **Nothing new to see: old switches out, group H, ground, hills and plants** (chunk S1 of the plan, 11 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fifteen earlier looks of the ground can no longer be brought back: painted ground and rock, the paler grass, beach without pebbles, flat or ruler-straight terrace walls, bare other islands, no trees or stick-and-blob trees, lemons that nobody walks to, islands far off drawn as an old chart, and hidden resource marks.
+- 414 lines went, 88 came in.
+- The even terraces stay on the valley test ground, which never had natural ones. The switches for low plants and cliff ledges stay; they were not on this list.
+- The paler ground colours stay in the numbers file: today's ground still eases towards them at dusk.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left. Eight pictures of ground, hills, pines and the other islands on the PC renderer are the same to the dot, but for 13 dots off by a hair.
+- **This was the last of the eleven groups.** What stayed, and why, is in `docs/reports/old-switches.md`.
+
+## v1.390 · Old switches out: people, the poorest houses and mooring (S1, group A)
+- **Nothing new to see: old switches out, group A, people, poorest houses and mooring** (chunk S1 of the plan, 10 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Seven earlier looks can no longer be brought back: people as blocks, the first people, the first mule and cart, the poorest houses before the honey stone, their two older wall switches, and boats lying where they liked.
+- 1.5 MB of models and pictures only the old looks used went too, with the tool that made them.
+- 687 lines went, 116 came in.
+- The older way boats lie stays on the valley test ground, which has no harbour master.
+- One picture was first taken out and then put back: the valley's terrace walls still wear it.
+- Found on the way: some house corners and window sides are dark in the sun, in v1.364 too. The bumps on plaster are worked out wrongly there. It was left as it is; taking three lines out of the plaster shader mends it, if Adam wants that.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.389 · Old switches out: houses, yards, roofs and piazza stone (S1, group F)
+- **Nothing new to see: old switches out, group F, houses, yards, roofs and piazza stone** (chunk S1 of the plan, 9 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nineteen earlier looks of houses, yards, roofs and piazza stone can no longer be brought back: 13 buttons and their start words.
+- 764 lines went, 214 came in.
+- The painted roofs stay for houses far away, and the plain osteria front stays for a house with no wall towards the paving.
+- "Local materials" no longer has a switch of its own. It follows "Stone origins", which stays.
+- With no switch between them, two empty holders for the old drawn stone went out of the scene as well. Nothing seen hung on them.
+- A second pair of eyes found two more slips, both mended: the tool that makes the stone pieces under hillside houses had lost three of its sizes, and the help text of the Lime button named a button that is gone.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.388 · Old switches out: lanes, piazzas and where houses go (S1, group C)
 - **Nothing new to see: old switches out, group C, lanes, piazzas and where houses go** (chunk S1 of the plan, 8 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - Eighteen old rules for lanes, piazzas and where houses go can no longer be brought back. Four buttons and fourteen start words.

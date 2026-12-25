@@ -72,6 +72,9 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.386 | S1, group D | the harbour and the boats as they were before v1.181 can no longer be brought back | none |
 | v1.387 | S1, group G | the sea's first looks can no longer be brought back; today's sea is the same dot for dot | none |
 | v1.388 | S1, group C | old rules for lanes, piazzas and where houses go can no longer be brought back | none |
+| v1.389 | S1, group F | nineteen earlier looks of houses, yards, roofs and piazza stone can no longer be brought back | none |
+| v1.390 | S1, group A | people as blocks, the first mule and cart, older poor houses and older moorings can no longer be brought back | none |
+| v1.391 | S1, group H | earlier looks of ground, hills and plants can no longer be brought back. That was the last of the eleven groups; [the report](../docs/reports/old-switches.md) says what went, what stayed and why | none |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 

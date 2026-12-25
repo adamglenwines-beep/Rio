@@ -10,3 +10,9 @@ MEMORY OF A RUN HERE (PC renderer, 1600x900, slot fresh, VmHWM): see the end of 
 
 ## 24 Dec 22:50 UTC, from the lead
 The builder was cut off by a usage limit at about 17:48 and the machine was restarted. Everything it had is committed on wt-v (last commit 8f96710c). Read these notes and the commits first and go on from there; do not start from nothing.
+
+## 25 Dec 03:05 UTC, from the lead
+Going on now. godot-v1 has moved on to v1.391 (old switches taken out: some shaders are shorter there); do NOT merge it in, the lead does that. New since your notes: ENV.md's last part (a small own scene in the PC renderer needs only about 1.5 GB and
+gets a seat at once; the whole game in the PC renderer needs 8.9 GB and waits long: so take all the pictures you still need in ONE such run). What is left is the list "To do" above: look at run 2 (if its pictures are gone, take them again in one run), sheets, readme.md, commit, hand in.
+
+## 25 Dec 03:20: six.sh pc = the one last picture run (now against old, pictures AND shaders of the old checkout), out in v1/six, places6.json; six.sh gl = quick try. After it: sheets.py, readme.md, commit.

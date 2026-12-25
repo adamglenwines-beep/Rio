@@ -515,7 +515,7 @@ func _start_site(h: Dictionary, key: String, t := 0.0) -> Dictionary:
 	root.name = "Site"
 	sites_node.add_child(root)
 	var parts := _kit_site(root, poly, mid, y0, top, h)       # F4: the Blender-made site pieces
-	if StoneRun.on("level1") and house_bare(h) and not h.has("cottage"):   # H1: the wall going up is the wall it will have
+	if house_bare(h) and not h.has("cottage"):   # H1: the wall going up is the wall it will have
 		Look.level1_site(parts[1], look_stone(h), int(h.get("seed", 0)), float(h.get("floor_y", y0)), y0 + top)
 	var site := {"id": house_id(h), "key": key, "t": t, "top": top, "root": root, "walls": parts[1], "poles": parts[2], "rafters": parts[3],
 		"courses": parts[4], "lifts": parts[5], "wall_tops": parts[6], "y0": y0}
@@ -663,7 +663,7 @@ func _build_sites(delta: float) -> void:
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
 				_carry[tid] = site_carry_speed(tid)
 		var carry := float(_carry[tid])
-		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
+		s.t = float(s.t) + delta * GameClock.times() * carry
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
@@ -1874,8 +1874,8 @@ func _draw_bases() -> void:
 ## H2: the stone of the base under each house. When that changes the bases are drawn again. (D7: houses of every level stand on the
 ## stone of the Level 1 walls, so a house that is plastered at Level 2 keeps its base.)
 func _bases_key() -> int:
-	var out := [StoneRun.on("level1")]
-	if out[0] and hill:
+	var out := []
+	if hill:
 		for h in plots.houses:
 			if not h.has("cottage"):
 				out.append([h.m, look_stone(h), int(h.get("seed", 0))])
@@ -1946,7 +1946,7 @@ func _kit_bases() -> void:
 		var fy: float = h.floor_y
 		var plain_base := false                              # H2: the wall's own stone carries on down, with no pale band
 		var kmh := km
-		if StoneRun.on("level1") and look_stone(h) != "":       # D7: under houses of every level (H2: only the bare ones)
+		if look_stone(h) != "":                                 # D7: under houses of every level (H2: only the bare ones)
 			var LH := Look.level1_house(int(h.get("seed", 0)))
 			own[0] = Color(LH.r, fy, LH.k)
 			of_stone[0] = "L1-%s-%d" % [look_stone(h), LH.which]
@@ -2123,7 +2123,7 @@ func _draw_house_feet() -> void:
 	for sv in services:
 		if Towns.has_piazza(str(sv.kind)) and not sv.has("site"):
 			piazzas.append(sv.at)
-	if hill and show_houses and StoneRun.on("level1"):
+	if hill and show_houses:
 		for h in plots.houses:
 			if house_nodes.has(h.key) and not h.has("cottage") and house_bare(h):
 				bare.append(h)
@@ -2473,7 +2473,7 @@ func _draw_steps() -> void:
 			if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
 				continue
 			of_stone[0] = ""
-			if StoneRun.on("level1") and look_stone(h) != "":
+			if look_stone(h) != "":
 				var LH := Look.level1_house(int(h.get("seed", 0)))
 				of_stone[0] = "/L1s-%s-%d" % [look_stone(h), LH.which]
 				own[0] = Color(LH.r, h.floor_y, LH.k)
@@ -2978,13 +2978,8 @@ func _sync_houses() -> void:
 		if Households.on:                                      # winemaker looked like no change, and the house kept its old colour
 			h.key += " w:%s" % str(h.wealth)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
-		if Look.w1_on or Look.w2_on:                             # W1, W2: drawn again when the stone walls are switched
-			h.key += "W%d%d" % [int(Look.w1_on), int(Look.w2_on)]
-		if StoneRun.on("level1"):
-			if house_bare(h):                                    # H1
-				h.key += "L"
-			if look_stone(h) != "" and _on_a_base(h):            # D7: drawn again when so much of its base comes to show that its foot goes
-				h.key += "B"
+		if look_stone(h) != "" and _on_a_base(h):                # D7: drawn again when so much of its base comes to show that its foot goes
+			h.key += "B"
 		if Play.on:
 			h.key += " t:%s" % str(h.use)
 			if Origins.on:                                    # M2: rebuilt when its stone or roof shows differently
@@ -3077,11 +3072,9 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 		if house_roof(h) == "slate" and mats.has("roof_slate"):
 			spec["mat_roof"] = "roof_slate"
 		if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
-			spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
-			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
-				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
-				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
-		elif StoneRun.on("level1"):                          # D7: painted walls on the same stone, with no grey band between
+			spec["bare_tint"] = Look.level1_tint(ls, Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade))   # H1: the wall's own colour, apart from the quarry's stone
+			Look.level1_spec(spec, _base_most(h) if hill else 0.0)
+		else:                                                # D7: painted walls on the same stone, with no grey band between
 			spec["foot_stone"] = ls
 			if _on_a_base(h):
 				spec["plinth"] = false

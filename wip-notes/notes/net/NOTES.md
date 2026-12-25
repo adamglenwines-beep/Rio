@@ -52,3 +52,6 @@ Films A, B, C and T of try 2 held the one big place of this machine for two hour
 ~1.5 GB, starts in seconds, runs beside the others; the gozzo, its crew and the net made by the game's scripts, on the sea of `tests/qa/wakes_bench.gd` or `sailing_sea.gd` in /home/user/wt/sails, which has the
 game's own water colours), 640x360 at 12 pictures a second, only the seconds in question. Then ONE film in the whole game per try, at most ten minutes: one throw close by with the camera low, the same throw
 from 40 m, and four seconds of two neighbours. The judge: look at the films that are there (out/, f/) before asking for one of your own, and film only what they do not show.
+- 25 Dec ~03:00: films and rows for the handover in out2/ (made with f/A.list, B.list, C.list; frames f/B, f/C). mk.sh dir fps name = mp4. Skipping (--draw=) is hardly quicker than drawing on the PC renderer: film from the start.
+- Closed net under water fades 2.6 times sooner than the open one (net_under.gdshader `dim`), else it stands there like a pale stick.
+- Timing (f/T.log, software renderer, 4 turns each): near 560/545 ms, 40 m 620/623, usual 737/792 with/without nets = no difference to be seen; script +0.29 ms (boats moved) +0.37 ms (on the water) a frame with all boats throwing.
