@@ -107,6 +107,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
+	lanes_behind = replan or _planned.is_empty()              # R2 (try 3): until the lanes are laid anew below, the ramps are taken as they stood
 	sync_pads()
 	_fn = FreezeLog.fine("pads", _fn)
 	_route_obs = null
@@ -127,6 +128,8 @@ func refresh(replan := true, by_parts := false) -> void:
 		_ask_lines()
 		_fn = FreezeLog.fine("before planning", _fn)
 		_generate_near()                                       # F4: only the island that was touched, when that is known
+		lanes_behind = false                                   # R2 (try 3)
+		_walk_frame = -1                                       # (and who asked where one walks in between asks again)
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
 		_fn = FreezeLog.fine("planning", _fn)
@@ -525,6 +528,8 @@ func _hh_lanes() -> Array:
 		var cut := ramps().under_ramps(li)                       # R2: what of it lies under a ramp to open ground
 		if not cut.is_empty():
 			lanes[-1]["cut"] = cut
+		if ramps().is_led(li):                                   # R2 (try 3)
+			lanes[-1]["led"] = true
 	for r in ramps().on_ground():                             # R2: a ramp from a piazza down to the ground: entered at its head or its foot only
 		lanes.append({"pts": r.pts, "ys": r.ys, "closed": false, "cart": false, "ramp": _all_ramp((r.pts as Array).size()), "only_ends": true, "ground": true, "shape": Ramps.walled(r)})
 	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane
@@ -1423,6 +1428,14 @@ func entrance_lead(p: Vector2, cart: bool) -> Dictionary:
 	return {}
 
 
+## Where the lanes come in to a piazza (PiazzaShape.entries), without those that were only led to the foot of a ramp there (R2).
+func piazza_ents(s: Dictionary) -> Array:
+	var C: Dictionary = Towns.cfg.natural_piazza
+	var came := piazza_lanes()
+	var ents := PiazzaShape.entries(s.piazza_base, came, float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0)))   # v1.165
+	return ents if Ramps.made.is_empty() else ents.filter(func(e): return not ramps().for_a_ramp(e, came))
+
+
 func _shape_piazzas() -> void:
 	if not hill:
 		plots.joins = {}
@@ -1454,10 +1467,9 @@ func _shape_piazzas() -> void:
 			Towns.set_shape(s.at, opoly)
 			continue
 		var base: PackedVector2Array = s.piazza_base
-		var came := piazza_lanes()
-		var ents := PiazzaShape.entries(base, came, float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0)))   # v1.165
+		var ents := piazza_ents(s)
 		if not Ramps.made.is_empty():
-			ents = ents.filter(func(e): return not ramps().for_a_ramp(e, came))   # R2: a lane that ends at a ramp's foot
+			ents = ramps().with_came_in(s, ents)                   # R2 (try 3)
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
 		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
 			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
@@ -3125,9 +3137,11 @@ func stand_height(p: Vector2) -> float:
 	var y := quays().steps_y(p, paved_y(p))
 	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
 		_walk_look()
-	for r in _walk_ramps:                                      # R2: on one its own height (a lane may lie under it), behind its head no lower than that
-		if (r.top as Vector2).distance_squared_to(p) < 625.0:
-			y = Ramps.y_at(r, p) if Ramps.on(r, p) else maxf(y, Ramps.y_at(r, p))
+	for W in _walk_ramps:                                      # R2: on one its own height (a lane may lie under it), behind its head no lower than that
+		if (W[0] as Rect2).has_point(p):                           # (try 3: a plain box first, so that everybody else is asked one short question)
+			var r: Dictionary = W[1]
+			var up := Ramps.y_at(r, p)
+			y = up if up > y or up > -INF and Ramps.on(r, p) else y
 	for F in _walk_flights:
 		var on := p - (F[0] as Vector2)
 		var d := on.dot(F[1])
@@ -3182,7 +3196,7 @@ func _on_lane_y(li: int, i: int, p: Vector2) -> float:
 ## [[the top, the way down, how long, half its width, the paving's height, a tread, a rise], ...], and the docks, piers and boat ramps.
 var _walk_flights := []
 var _walk_docks := []
-var _walk_ramps := []                       # R2: the ramps from piazzas to open ground
+var _walk_ramps := []                       # R2: the ramps from piazzas to open ground: [[the box round all it says a height for, the ramp], ...]
 var _walk_frame := -1                       # the frame they were gathered in, and how many things stood then
 var _walk_n := -1
 func _walk_look() -> void:
@@ -3191,7 +3205,7 @@ func _walk_look() -> void:
 	_walk_flights = []
 	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"]).map(func(s):
 		return s if str(s.kind) == "slipway" else {"kind": s.kind, "at": s.at, "dir": s.get("dir", Vector2(1, 0)), "_line": Piers.line_of(s, dock_length() - Piers.head())})
-	_walk_ramps = ramps().on_ground()
+	_walk_ramps = ramps().on_ground().map(func(r): return [Ramps.box(r), r])
 	var C: Dictionary = Levelling.cfg
 	for s in services:
 		if s.has("pad_y"):

@@ -385,6 +385,18 @@ static func y_at(r: Dictionary, p: Vector2) -> float:
 	return lerpf(float(r.y), j.y, clampf(past / j.x, 0.0, 1.0)) if j.x > 0.01 else float(r.y)
 
 
+## R2 (try 3): a box from above round every spot y_at knows a height for: the ramp, and what lies behind its head.
+static func box(r: Dictionary) -> Rect2:
+	var past := float(r.get("reach", cfg.reach.pad))
+	for j: Vector2 in r.get("sill", PackedVector2Array()):
+		past = maxf(past, j.x)
+	var p := shape(r)
+	var out := Rect2(p[0], Vector2.ZERO)
+	for q in p:
+		out = out.expand(q)
+	return out.grow(past + 0.15)
+
+
 ## Is a spot on the ramp itself, and not behind its head?
 static func on(r: Dictionary, p: Vector2) -> bool:
 	var d := p - (r.o as Vector2)

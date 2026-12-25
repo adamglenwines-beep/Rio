@@ -402,7 +402,7 @@ func _join_far(lanes: Array) -> void:
 					own = true                                      # (or not joined at all yet: that is seen to above)
 					break
 				var up := absf(_y[i] - G.y)
-				if up <= low and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
+				if up <= (low if not lanes[li].get("led", false) else float(Ramps.cfg.open.kerb_over)) and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
 					pick = [up, i]
 			if not own and not pick.is_empty():
 				best["lane %d" % li] = pick
