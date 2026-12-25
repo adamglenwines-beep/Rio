@@ -1,6 +1,6 @@
-AT='/home/user/wt/net'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-net'
-LIMIT=3600
+AT='/home/user/wt/sails'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+LIMIT=4800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('env' 'LOGS=/tmp/claude-0/s/327723596098/scratchpad/net/l' 'J=2' 'timeout' '2700' 'bash' '/home/user/wt/net/tools/run/tests.sh')
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4800' '/tmp/claude-0/s/327723596098/scratchpad/t2/judge1/l-hoist150.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t2/judge1/live.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t2/judge1/l-hoist150' '--do=hoist150')
+export QUIET='1500'

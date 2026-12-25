@@ -450,8 +450,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
-- **Drawing keeps to its share of a picture (V3, v1.400).** A change draws again only the island it stands on, and long work goes on over several pictures (`scripts/pace.gd`, `town_marks.gd`;
-  `data/play.json` "spread"). Whatever a drawing depends on must be in its key, or it stays old. No rule waits for a drawing. `--wholetown` draws all anew each time, for comparing.
 - **The freeze log (v1.216).** A measuring tool, not a rule: the PC build writes a line for every slow frame and one
   a minute to a file in the user folder (Test tools opens it). `data/freeze_log.json`.
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
