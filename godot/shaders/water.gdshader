@@ -234,6 +234,8 @@ uniform float beds_edge = 0.02;               // how soft their edges are, as a 
 uniform float beds_soft = 0.1;                // the floor looks this much softer for each metre of water over it
 uniform float beds_deep = 0.4;                // over dark stone the water itself is darker too, for no light comes back up from there
 uniform float beds_rag = 3.0;                  // where the floor drops steeply, the pale water ends raggedly (metres up and down, times the slope)
+uniform vec2 beds_pale = vec2(0.42, 0.6);      // how light the floor must be for no such darkening, and the curve down to black
+uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
 uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
 uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, a few moments of it on top of each other (tools/sea/caustics.py)
 uniform float net_tile = 8.0;                 // metres one copy covers
@@ -751,7 +753,7 @@ void fragment() {
 			sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cc.a);
 			float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
 			float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
-			dark = (1.0 - smoothstep(0.03, 0.34, dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit)) * cc.a;
+			dark = (1.0 - pow(clamp(dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit / beds_pale.x, 0.0, 1.0), beds_pale.y)) * cc.a;
 			fl = mix(fl, cc.rgb * lit * beds_bright, cc.a);
 #endif
 			fdep = max(fdep - s_hit * cc.a, 0.05);
@@ -831,7 +833,7 @@ void fragment() {
 		body = body3;
 	}
 #ifndef OLD_FLOOR
-	body *= 1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep));
+	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up);
 #endif
 	col = fl * trans + body * (1.0 - trans);
 	col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);

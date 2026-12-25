@@ -63,6 +63,7 @@ for ang, half in SR['open']:
     along = (XX - SR['at'][0]) * math.cos(a) + (ZZ - SR['at'][1]) * math.sin(a)
     across = np.abs(-(XX - SR['at'][0]) * math.sin(a) + (ZZ - SR['at'][1]) * math.cos(a))
     way_d = np.where(along > 0, across - max(half, C['clear_way']), np.hypot(along, across) - C['clear_way'])
+way_d -= np.clip(1.0 + wob, 0.25, 4) * C['wander'] * 0.6         # (its edge goes in and out too, but only away from the way)
 free = np.minimum(lane_d + np.maximum(wob, -0.6) * C['wander'], way_d)       # the lane's edge wanders, K1's way is kept whole
 
 # ---- the beds: how far inside one (metres, over 0 = in it)
@@ -102,7 +103,7 @@ tint = [1.0]; filmy = [0.0]; warm = [0.0]
 used = np.zeros((PX, PX), bool)                               # the ground a stone stands on
 
 
-def stone(cx, cz, dia, high, spare=0.35):
+def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
     """one boulder: a block cut by a few slanting faces, its corners rounded; it stands only if its foot does not cover too much of others"""
     r = dia * 0.5
     i, j = int((cz - Z0) / CELL), int((cx - X0) / CELL)
@@ -121,10 +122,10 @@ def stone(cx, cz, dia, high, spare=0.35):
     base = rng.uniform(0, 6.28)
     for m in range(n):                                        # the sides: each a slanting plane, some steep, some lying
         t = base + 6.2832 * (m + rng.uniform(-0.3, 0.3)) / n
-        lean = 1.0 + 3.2 * rng.random() ** 1.6
+        lean = 0.9 + 2.6 * rng.random() ** 1.4
         faces.append((rng.uniform(0.86, 1.05) - (u * math.cos(t) + v * math.sin(t))) * lean)
     t = rng.uniform(0, 6.28)
-    faces.append(rng.uniform(0.82, 1.0) + (u * math.cos(t) + v * math.sin(t)) * rng.uniform(0.05, 0.35))     # the top, a little tilted
+    faces.append(rng.uniform(0.82, 1.0) + (u * math.cos(t) + v * math.sin(t)) * rng.uniform(0.15, 0.6))      # the top, tilted: a sunlit side and a dark one
     t = rng.uniform(0, 6.28)
     faces.append(rng.uniform(0.9, 1.1) + (u * math.cos(t) + v * math.sin(t)) * rng.uniform(0.4, 0.8))        # and a slanting cut across it
     s = 11.0
@@ -135,14 +136,14 @@ def stone(cx, cz, dia, high, spare=0.35):
         return False
     if (used[a0:a1, b0:b1] & on).sum() > spare * on.sum():
         return False
-    h = min(dia * high, float((foot[on]).min()) - KEEP, HMAX - 0.05)
+    h = min(dia * high, (float((foot[on]).min()) - KEEP) * 0.92, HMAX - 0.05)      # (0.92: the grain on it goes a little higher)
     if h < 0.05 or (dia > 1.0 and h < dia * 0.12) or room <= 0:
         return False
     f = f * h
-    f = f * (1 + 0.06 * grain[a0:a1, b0:b1])
+    f = f * (1 + 0.05 * grain[a0:a1, b0:b1] / max(dia, 1.0))
     top = on & (f > H[a0:a1, b0:b1])
     H[a0:a1, b0:b1] = np.where(top, f, H[a0:a1, b0:b1])
-    tint.append(rng.uniform(0.72, 1.28) * (0.8 if dia < 0.9 else 1.0)); filmy.append(rng.uniform(0.15, 1.0)); warm.append(rng.uniform(-1, 1))
+    tint.append((rng.uniform(0.72, 1.28) if pale == 1.0 else pale * rng.uniform(0.92, 1.08)) * (0.72 if dia < 0.9 else 1.0)); filmy.append(rng.uniform(0.15, 1.0)); warm.append(rng.uniform(-1, 1))
     which[a0:a1, b0:b1][top] = len(tint) - 1
     used[a0:a1, b0:b1] |= on & (f > 0.35 * h)
     return True
@@ -150,7 +151,7 @@ def stone(cx, cz, dia, high, spare=0.35):
 
 grain = noise(0.35, 41) * 0.7 + noise(0.16, 42) * 0.5
 count = []
-got = sum(stone(x, z, d, h, 0.6) for x, z, d, h in C['boulders'])
+got = sum(stone(x, z, d, h, 0.6, C['pale']) for x, z, d, h in C['boulders'])
 count.append('boulders %d of %d' % (got, len(C['boulders'])))
 area = float(inbed.sum()) * CELL * CELL
 ii, jj = np.nonzero(bed > 0.2)
@@ -178,23 +179,25 @@ sand_l = 1 + C['drift'] * (noise(9, 51) * 0.5 + noise(2.6, 52) * 0.35 + noise(0.
 speck = noise(0.17, 55)                                       # shell grit and small pebbles, few, in drifts
 sand_l -= 0.22 * step(2.1, 2.7, speck) * step(-0.2, 1.2, noise(4, 56))
 col = np.array(C['sand'], np.float32) * sand_l[..., None]
-weed_c = np.array(C['weed'], np.float32) * (1 + 0.45 * noise(0.2, 61) + 0.35 * noise(0.6, 62))[..., None].clip(0.3, 2.2)
+weed_c = np.array(C['weed'], np.float32) * (1 + 0.55 * noise(0.2, 61) + 0.45 * noise(0.6, 62))[..., None].clip(0.25, 2.6)
 # the ground of a bed: weed and small dark stones, thinning out raggedly at its edge
 tuft = noise(0.9, 63) * 0.55 + noise(0.3, 64) * 0.45
-under = step(-0.5, 0.5, bed + tuft * 0.8) * (free > 0) * step(0.9, 1.5, depth)
+under = step(-0.9, 0.7, bed + tuft * 0.9) * (free > 0) * step(0.9, 1.5, depth)
 col = col * (1 - under[..., None]) + weed_c * under[..., None]
 picture = np.asarray(Image.open(G + 'textures/rock_pebble.png').convert('L')).astype(np.float32) / 255
 n = picture.shape[0]
 a = 0.61                                                      # the stone's grain, turned, so that it lies along no line of the picture
 u, v = XX * math.cos(a) - ZZ * math.sin(a), XX * math.sin(a) + ZZ * math.cos(a)
 gr = picture[((v / 3.3) * n).astype(int) % n, ((u / 3.3) * n).astype(int) % n]
-gr = (gr - gr.mean()) * 1.5
+gr = (gr - gr.mean()) * 1.7 + 0.16 * noise(0.22, 67) + 0.12 * noise(0.45, 68)
 T, Fi, W = np.array(tint, np.float32)[which], np.array(filmy, np.float32)[which], np.array(warm, np.float32)[which]
 gz, gx = np.gradient(ndimage.gaussian_filter(H, 0.06 / CELL), CELL)
 up = 1 / np.sqrt(1 + gx * gx + gz * gz)                       # 1 = lies level, 0 = stands upright
 st = np.array(C['stone'], np.float32) * (np.stack([1 + 0.07 * W, 1 + 0 * W, 1 - 0.07 * W], -1)) * (T * (1 + gr + 0.10 * noise(0.5, 65)))[..., None]
-fi = np.clip(Fi * step(0.45, 0.95, up) * step(-0.8, 1.0, noise(0.6, 66) + 0.6 * T), 0, 1) * 0.75
+fi = np.clip(Fi * step(0.45, 0.95, up) * step(-0.6, 1.4, noise(0.5, 66) * 0.7 + noise(0.2, 69) * 0.6), 0, 1) * 0.8
 st = st * (1 - fi[..., None]) + np.array(C['film'], np.float32) * (T * (1 + 0.8 * gr))[..., None] * fi[..., None]
+foot = np.clip(flare * 12, 0, 1) * (which == 0)                 # K1's rocks below the water: pale, no dark ring round them
+st = st * (1 - 0.8 * foot[..., None]) + col * (0.8 * foot)[..., None]
 st *= (0.62 + 0.38 * step(0.2, 0.9, up))[..., None]          # sides see less of the sky
 cover = np.clip(np.maximum((which > 0) * 1.0, np.clip(flare * 12, 0, 1)), 0, 1)
 cover = ndimage.gaussian_filter(cover.astype(np.float32), 0.035 / CELL)
@@ -212,7 +215,7 @@ H = np.where(wet, H, 0)
 
 # ---- light: from when until when the sun reaches each spot (half as fine), bent down at the water's surface
 half = PX // 2
-h2 = H.reshape(half, 2, half, 2).max(axis=(1, 3))
+h2 = np.where((flare > 0.02) & (which == 0), 0, H).reshape(half, 2, half, 2).max(axis=(1, 3))
 c2 = CELL * 2
 TILT = math.radians(float(C['sun_tilt']))
 STEPS = 25
@@ -243,6 +246,8 @@ for s in range(STEPS - 1, -1, -1):
 first[none] = 0.5; last[none] = 0.5
 first = ndimage.gaussian_filter(first, 0.6); last = ndimage.gaussian_filter(last, 0.6)
 hz2, hx2 = np.gradient(ndimage.gaussian_filter(H, 0.07 / CELL).reshape(half, 2, half, 2).mean(axis=(1, 3)), c2)
+calm = 1 - 0.65 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(axis=(1, 3))     # (nor a shaded side)
+hx2 *= calm; hz2 *= calm
 sl = lambda g: np.clip(0.5 + g / 5.0, 0, 1)                   # slopes up to 2.5 up for 1 along
 
 Image.fromarray((np.dstack([np.clip(col, 0, 1), alpha]) * 255 + 0.5).astype(np.uint8), 'RGBA').save(G + 'kit/sea/cala_beds_c.png')

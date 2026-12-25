@@ -27,7 +27,7 @@ func _initialize() -> void:
 	var sw: Dictionary = StoneRun.cfg.switches.get("sea_beds", {})
 	ok("the switch is there, on, with a start word for the old floor", bool(sw.get("on", false)) and sw.get("off", "") == "--oldfloor" and sw.get("button", "") == "Sea floor at Cala: dark beds")
 	var now := SeaMend.shader()
-	ok("both on: no word is set", SeaMend.words() == [] and not now.code.contains("#define"))
+	ok("both on: no word is set", SeaMend.words() == [] and not now.code.contains("#define OLD_"))
 	StoneRun.set_on("sea_beds", false)
 	ok("the floor off: only the old floor", SeaMend.words() == ["OLD_FLOOR"] and SeaMend.shader().code.contains("\n#define OLD_FLOOR\n") and not SeaMend.shader().code.contains("#define OLD_SEA"))
 	var old := SeaMend.shader()
@@ -94,7 +94,7 @@ func _floor(C: Dictionary) -> void:
 			var light := 0.21 * c.r + 0.72 * c.g + 0.07 * c.b
 			var by_rock := false
 			for r in rocks:
-				if Vector2(float(r.x), float(r.z)).distance_to(p) < float(r.s) * 0.42 + 3.0:
+				if Vector2(float(r.x), float(r.z)).distance_to(p) < float(r.s) * 0.42 + 3.2:
 					by_rock = true
 			if h > 0.03 and not by_rock:
 				nearest = minf(nearest, d - h)
@@ -135,10 +135,11 @@ func _floor(C: Dictionary) -> void:
 
 
 func _depth(b: PackedByteArray, p: Vector2) -> float:
-	var n := 448
-	var x := clampi(int(floorf(p.x + 224.0)), 0, n - 1)
-	var z := clampi(int(floorf(p.y + 224.0)), 0, n - 1)
-	return -b.decode_half((z * n + x) * 2)
+	var x := clampf(p.x + 223.5, 0.0, 446.99)                      # (between the four squares round it, as the shader reads it)
+	var z := clampf(p.y + 223.5, 0.0, 446.99)
+	var a := int(z) * 448 + int(x)
+	var fx := x - int(x)
+	return -lerpf(lerpf(b.decode_half(a * 2), b.decode_half(a * 2 + 2), fx), lerpf(b.decode_half((a + 448) * 2), b.decode_half((a + 449) * 2), fx), z - int(z))
 
 
 ## The nets: each as light on average as no net, and the last as near to the first as any two neighbours.

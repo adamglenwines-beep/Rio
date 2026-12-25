@@ -42,7 +42,7 @@ func _ready() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		add_child(mi)
-	for b in [[70, -96, 16, 16, 10], [95, -87, 7, 6, 7], [108, 60, 6, 9, 6]]:       # blocks that throw shade on the sea
+	for b in [[70, -96, 16, 16, 10], [95, -87, 7, 6, 7], [108, 60, 6, 9, 6]].slice(0, 2 if pics_only_cala() else 3):       # blocks that throw shade on the sea
 		var bi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(b[2], b[3], b[4])
@@ -79,6 +79,11 @@ func _ready() -> void:
 	print("SEA bench ready after %d s" % (Time.get_ticks_msec() / 1000))
 	pics = load("res://tests/qa/sea_repairs.gd").new()      # (kept, or it stops at its first wait)
 	pics.run(self)
+
+
+## V12b: --noblock leaves out the block at Cala, which stands on one of the dark beds.
+func pics_only_cala() -> bool:
+	return OS.get_cmdline_user_args().has("--noblock")
 
 
 func _process(_d: float) -> void:
