@@ -4,8 +4,8 @@ how the boat rocks, where the child looks, the fish, the drops and the splashes.
 import shop,sys,json,pickle,numpy as np
 from cast import *
 S=shop.S;G=np.array([[1,0,0],[0,0,1],[0,-1,0.]]);unit1=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
-P=pickle.load(open(S+'poses.pkl','rb'));Z=np.load(S+'net.npz');D=np.load(S+'dressed.npz');NX=Z['X'].astype(float);NR,NS,NL=int(Z['NR']),int(Z['NS']),int(Z['NL']);N=NR*NS;rr=Z['rr'];X=D['X'].astype(float);T=D['T'];U=D['U'].astype(float)
-nf=len(NX);F0,F1=int(round(B0*FPS)),int(round(C0*FPS));HH=P['H']
+P=pickle.load(open(S+'poses.pkl','rb'));Z=np.load(S+'net.npz');D=np.load(S+'dressed.npz');NX=Z['X'].astype(float);NR,NS,NL=int(Z['NR']),int(Z['NS']),int(Z['NL']);N=NR*NS;rr=Z['rr'];XA=D['X'].astype(float);T=D['T'];U=D['U'].astype(float)
+nf=len(NX);X=XA[:nf].copy();XO=XA[nf-1:].copy();assert len(XO)==NO+1;F0,F1=int(round(B0*FPS)),int(round(C0*FPS));HH=P['H']
 sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1))
 from scipy.ndimage import gaussian_filter1d as g1
 for a,b in((0,F0),(F0,F1),(F1,nf-1)): X[a:b+1]=g1(X[a:b+1],.7,axis=0,mode='nearest')          # the cloth's small shivers
@@ -22,6 +22,7 @@ print('joins of the man: end of a throw to its beginning %.3f m,'%join(X,F1,stan
 d=stand-e
 for k in range(1,16): X[F1+k]=after[k]+d*sm(1-k/16)
 print('sitting down %.3f m, standing up %.3f m'%(join(X,nf-1,sit,16,True),join(X,0,sit,16,False)))
+XO[:]=g1(XO,.7,axis=0,mode='nearest');rest=np.load(S+'g/row.npz')['X'][39].astype(float);print('oars: sitting %.3f m, at the oars %.3f m'%(join(XO,0,sit,14,False),join(XO,NO,rest,14,True)))
 # ---- which moments
 def hermite(t,k):
     """how much each of the four moments round t counts; k: their times"""
@@ -61,6 +62,16 @@ for a,b in SEG:
         if not bad: break
         ks=sorted(set(ks+bad))
     keep.append(ks);print('  part %d: %d moments of %d'%(len(keep),len(ks),b-a+1),flush=True)
+def err_o(f,ks): a=np.abs(np.tensordot(hermite(f,ks),XO[ks],1)-XO[f]).max(1);return max(a[hv].max()/.012,np.percentile(a,98)/.025)
+ko=sorted(set(list(range(0,NO,6))+[NO]))
+while True:                                                          # putting the oars out
+    bad=[]
+    for i in range(len(ko)-1):
+        q=[ko[max(0,i-1)],ko[i],ko[i+1],ko[min(len(ko)-1,i+2)]];es=[err_o(f,q) for f in range(ko[i]+1,ko[i+1])]
+        if es and max(es)>1: bad.append((ko[i]+ko[i+1])//2)
+    if not bad: break
+    ko=sorted(set(ko+bad))
+print('  the oars: %d moments of %d'%(len(ko),NO+1))
 KS=keep[0][:-1]+keep[1]+keep[2]                                     # the end of a throw and the beginning of the next stand for the same pose, both are kept
 kt=np.array(KS)/FPS;parts=[0,len(keep[0])-1,len(keep[0])-1+len(keep[1]),len(KS)]
 print('moments',len(KS))
@@ -154,10 +165,10 @@ def snorm(V):
     return unit1(n)
 def tex(A,fill=0.):                                                 # rows of points, one block a moment, four half floats
     W=2048;m,n,c=A.shape;B=np.full((m,n,4),fill,np.float32);B[:,:,:c]=A;B=B.reshape(-1,4);h=-(-len(B)//W);O=np.zeros((h*W,4),np.float32);O[:len(B)]=B;return dict(w=W,h=h,n=n,data=add(O.astype(np.float16),'<f2'))
-MX=X[KS]@G.T;head['man']=tex(MX);nn=np.array([snorm(X[f]) for f in KS])@G.T;W=2048;B=np.zeros((-(-nn.shape[0]*nn.shape[1]//W)*W,4),np.uint8);B[:nn.shape[0]*nn.shape[1],:3]=np.round(nn.reshape(-1,3)*127+128).clip(0,255);head['man_n']=dict(w=W,h=len(B)//W,n=nn.shape[1],data=add(B,'u1'))
+XM=np.concatenate([X[KS],XO[ko]]);MX=XM@G.T;head['man']=tex(MX);nn=np.array([snorm(x) for x in XM])@G.T;W=2048;B=np.zeros((-(-nn.shape[0]*nn.shape[1]//W)*W,4),np.uint8);B[:nn.shape[0]*nn.shape[1],:3]=np.round(nn.reshape(-1,3)*127+128).clip(0,255);head['man_n']=dict(w=W,h=len(B)//W,n=nn.shape[1],data=add(B,'u1'))
 A=np.concatenate([np.concatenate([Q[KS].reshape(len(KS),N,3)@G.T,op[KS].reshape(len(KS),N,1)],2),np.concatenate([NX[KS][:,N:]@G.T,np.ones((len(KS),NL,1))],2),np.concatenate([fish[KS]@G.T,np.ones((len(KS),NFISH*2,1))],2)],1);head['net']=tex(A)
 key_=np.c_[T.reshape(-1),np.round(U.reshape(-1,2)*16384)].astype(np.int64);_,first,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[first];uv=U.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1]
 ref=int(round((B0+.1)*FPS));head['man_mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],c],'<f4'),v=add((X[ref]@G.T)[c],'<f4'),n=add((snorm(X[ref])@G.T)[c],'<f4'))
-head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist(),parts=parts,when=dict(up=B0,gathered=B0+3.9,release=REL,land=touch,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END),landed=[round(t,3) for t in landed],first=[float(touched[0]),float(-touched[1])],roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
+head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist()+[END+k/FPS for k in ko],parts=parts+[len(KS)+len(ko)],oars=[[np.round(np.asarray(s_).reshape(3,3)@G.T,4).ravel().tolist() for s_ in o_] for o_ in P['oars']],when=dict(up=B0,gathered=B0+3.9,release=REL,land=touch,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END,out=END+OARS),landed=[round(t,3) for t in landed],first=[float(touched[0]),float(-touched[1])],roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
   splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],wide=float(rad_.mean()),pulls=pulls_,drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
 h=json.dumps(head).encode();open(S+'net.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('net.bin %.1f MB: him %.1f, his normals %.1f, the net %.1f'%(size/1e6,head['man']['data'][1]/1e6,head['man_n']['data'][1]/1e6,head['net']['data'][1]/1e6))

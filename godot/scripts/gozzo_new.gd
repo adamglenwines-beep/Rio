@@ -206,10 +206,13 @@ func take_over(was: GozzoNew) -> void:
 ## The man's mesh for the moment he is in, and how far on he is to the next.
 func _show() -> void:
 	var throws := net != null and net.throw.busy()            # H2: then he is drawn by NetShow, and the oars lie in the boat
-	if man.visible != (rowing.aboard and not throws) or child.visible != rowing.aboard:
-		man.visible = rowing.aboard and not throws
-		child.visible = rowing.aboard
-		laid.visible = not man.visible
+	var going := net != null and rowing.aboard and not throws and rowing.out > 0.0 and rowing.out < 1.0     # the oars on their way in or out: his own movement, made beforehand
+	var sits := rowing.aboard and not throws and not going
+	man.visible = sits
+	child.visible = rowing.aboard
+	laid.visible = not sits and not going
+	if net != null:
+		net.put(rowing.out if going else -1.0, _dip)
 	if not man.visible:
 		return
 	var i := -1
@@ -269,9 +272,9 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		net.ride(sea)
 	var O: Dictionary = Rowing.cfg.oars
 	var d := Vector2.ZERO
-	if man.visible and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):
+	if manned() and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):
 		var tip := _tips[0]
-		if _shown >= 0:
+		if _shown >= 0 and man.visible:
 			tip = _tips[_shown].lerp(_tips[(_shown + 1) % _tips.size()], _on)
 		else:                                                 # on their way out or in: towards the moment he rests at
 			var m := Rowing.moment(parts.at, rowing.rest)
@@ -280,7 +283,9 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		var most := float(O.dip)
 		for side in 2:
 			var p := t * Vector3(tip.x if side == 0 else -tip.x, tip.y, tip.z)
-			d[side] = clampf(sea.height_at(Vector2(p.x, p.z)) + tip.y - p.y, -most, most) * (1.0 if _shown >= 0 else _on)
+			d[side] = clampf(sea.height_at(Vector2(p.x, p.z)) + tip.y - p.y, -most, most) * (1.0 if _shown >= 0 and man.visible else smoothstep(0.75, 1.0, rowing.out) if net != null else _on)
 	if d != _dip:
 		_dip = d
 		man.set_instance_shader_parameter("dip", d)
+		if net != null and rowing.out < 1.0:
+			net.put(rowing.out if net.oars.visible else -1.0, d)

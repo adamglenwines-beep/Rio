@@ -17,6 +17,16 @@ static void side(float*x,int*out){if(fabsf(x[1])>2.f)return;float h=hx(x[2]);
 static int plank_(float*x,const float*p,const float m){if(fabsf(x[0])>1.05f)return 0;float a=x[1]-(-.07f-m),b=(.20f+m)-x[1],c=x[2]-(.37f-m),d=(.41f+m)-x[2];if(a<=0||b<=0||c<=0||d<=0)return 0;
  if(p[2]>=.41f+m-1e-4f)x[2]+=d;else if(p[1]<=-.07f-m+1e-4f)x[1]-=a;else if(p[1]>=.20f+m-1e-4f)x[1]+=b;else if(p[2]<=.37f-m+1e-4f)x[2]-=c;else if(d<a&&d<b)x[2]+=d;else if(a<b)x[1]-=a;else x[1]+=b;return 1;}
 static int plank(float*x,const float*p){return plank_(x,p,.020f);}
+// a contact stops what comes, it does not throw it back: nearly all of the push is taken into the old place too
+#define KEEP .92f
+static float railY=.40f;void set_rail(float y){railY=y;}
+// what crosses the rail lies on it: no thread or piece of line goes through the wood. a, b: its two ends
+static void over_rail(float*a,float*b,float*pa,float*pb,float wa,float wb,int line){
+ if(fabsf(a[1])>2.f||fabsf(b[1])>2.f)return;float lo=a[0]<b[0]?a[0]:b[0],hi=a[0]<b[0]?b[0]:a[0];if(lo>1.12f||hi<.90f||(a[2]>RAIL+.03f&&b[2]>RAIL+.03f)||(a[2]<.0f&&b[2]<.0f))return;
+ for(int k=0;k<6;k++){float u=.0833f+.1667f*k,x=a[0]*(1-u)+b[0]*u,z=a[2]*(1-u)+b[2]*u,h=hx(z),d=RAIL+.016f-z,o=h+.010f-x;if(d<=0||o<=0||x<h-.070f)continue;       // in the wood
+  float w=(1-u)*(1-u)+u*u;if(o<.022f&&o<d){float s=o/w*.7f;a[0]+=s*(1-u)*wa;b[0]+=s*u*wb;pa[0]+=s*(1-u)*wa*KEEP;pb[0]+=s*u*wb*KEEP;continue;}                          // just under its skin: out again
+  float s=d/w*.6f;a[2]+=s*(1-u)*wa;b[2]+=s*u*wb;pa[2]+=s*(1-u)*wa*KEEP;pb[2]+=s*u*wb*KEEP;
+  if(line){float g=(railY-(a[1]*(1-u)+b[1]*u))*.10f;a[1]+=g*wa;b[1]+=g*wb;pa[1]+=g*wa*KEEP;pb[1]+=g*wb*KEEP;}}}
 static const float*SD;static int sx,sy,sz;static float ox,oy,oz,sc;
 static float sdf(const float*p,float*g){float x=(p[0]-ox)/sc,y=(p[1]-oy)/sc,z=(p[2]-oz)/sc;int i=floorf(x),j=floorf(y),k=floorf(z);if(i<0||j<0||k<0||i>=sx-1||j>=sy-1||k>=sz-1)return 9;x-=i;y-=j;z-=k;
 #define A(a,b,c) SD[((i+a)*sy+(j+b))*sz+(k+c)]
@@ -39,7 +49,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
   memcpy(P,X,n*12);
   for(int i=0;i<n;i++){float*v=Vel+3*i;float sp=sqrtf(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
    if(X[3*i+2]<0&&X[3*i]>.9f){float k=1-expf(-waterdrag*h);v[0]-=v[0]*k;v[1]-=v[1]*k;v[2]+=(-sinkv[i]-v[2])*k;}
-   else{v[2]-=9.8f*h;float k=1/(1+air[i]*sp*h);for(int c=0;c<3;c++)v[c]*=k*(1-.25f*h);}
+   else{v[2]-=9.8f*h;float k=1/(1+air[i]*sp*h);for(int c=0;c<3;c++)v[c]*=k*(1-(tag[i]>=0&&X[3*i]<1.12f&&X[3*i+2]<1.5f?2.2f:.25f)*h);}
    sp=sqrtf(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);if(sp>14)for(int c=0;c<3;c++)v[c]*=14/sp;
    for(int c=0;c<3;c++)X[3*i+c]+=v[c]*h;}
   for(int i=0;i<n;i++)if(ps[i]>0){float a=ps[i]>=1?1:1-powf(1-ps[i],h*60);for(int k=0;k<3;k++){float t=T0[3*i+k]+(T1[3*i+k]-T0[3*i+k])*u;X[3*i+k]+=(t-X[3*i+k])*a;}}
@@ -59,13 +69,15 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
     for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++)for(int j=g.head[hs(cx+x,cy+y,cz+z)];j>=0;j=g.next[j]){float a=X[3*i]-B[3*j],b=X[3*i+1]-B[3*j+1],c=X[3*i+2]-B[3*j+2],r=a*a+b*b+c*c;if(r<bd){bd=r;bi=j;}}near_[i]=bi;}
    int j=near_[i];if(nb&&j>=0){const float*N=BN+3*j;float dd=(X[3*i]-B[3*j])*N[0]+(X[3*i+1]-B[3*j+1])*N[1]+(X[3*i+2]-B[3*j+2])*N[2];
     if(dd<bthick&&dd>-.07f){float pu=bthick-dd;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k]-(B1[3*j+k]-B0[3*j+k])/sub;md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}}
-   float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++)X[3*i+k]+=N[k]*pu;float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}
-   if(plank(X+3*i,P+3*i)){for(int k=0;k<2;k++)X[3*i+k]-=(X[3*i+k]-P[3*i+k])*.35f;}
-   if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.85f;(void)x0;}else if(X[3*i]>=1.4f)out[i]=1;}
+   float N[3],d=sdf(X+3*i,N);if(d<sthick){float pu=sthick-d;for(int k=0;k<3;k++){X[3*i+k]+=N[k]*pu;P[3*i+k]+=N[k]*pu*KEEP;}float m[3],md=0;for(int k=0;k<3;k++){m[k]=X[3*i+k]-P[3*i+k];md+=m[k]*N[k];}for(int k=0;k<3;k++)X[3*i+k]-=(m[k]-md*N[k])*fric;}
+   {float o[3]={X[3*i],X[3*i+1],X[3*i+2]};if(plank(X+3*i,P+3*i)){for(int k=0;k<3;k++)P[3*i+k]+=(X[3*i+k]-o[k])*KEEP;for(int k=0;k<2;k++)X[3*i+k]-=(X[3*i+k]-P[3*i+k])*.35f;}}
+   if(X[3*i]>.3f&&X[3*i]<1.4f){float z0=X[3*i+2],x0=X[3*i];side(X+3*i,out+i);if(X[3*i+2]>z0)P[3*i+2]+=(X[3*i+2]-z0)*KEEP;P[3*i]+=(X[3*i]-x0)*KEEP;if(X[3*i+2]>z0)X[3*i+1]-=(X[3*i+1]-P[3*i+1])*.85f;}else if(X[3*i]>=1.4f)out[i]=1;}
   // the threads between the knots go round the edges of the seat too
   for(int e=0;e<ne;e++)if(kind[e]==1){int a=E[2*e],b=E[2*e+1];float za=X[3*a+2],zb=X[3*b+2];if((za>.47f&&zb>.47f)||(za<.31f&&zb<.31f)||fabsf(X[3*a])>1.2f)continue;float ya=X[3*a+1],yb=X[3*b+1];if((ya>.24f&&yb>.24f)||(ya<-.11f&&yb<-.11f))continue;
    for(int k=1;k<4;k++){float u=k*.25f,q[3],r[3],o[3];for(int c=0;c<3;c++){o[c]=q[c]=X[3*a+c]*(1-u)+X[3*b+c]*u;r[c]=P[3*a+c]*(1-u)+P[3*b+c]*u;}
-    if(plank_(q,r,.012f)){float s=1/((1-u)*(1-u)+u*u);float wa=ps[a]>=1?0:1,wb=ps[b]>=1?0:1;for(int c=0;c<3;c++){float g=(q[c]-o[c])*s*.8f;X[3*a+c]+=g*(1-u)*wa;X[3*b+c]+=g*u*wb;}}}}
+    if(plank_(q,r,.012f)){float s=1/((1-u)*(1-u)+u*u);float wa=ps[a]>=1?0:1,wb=ps[b]>=1?0:1;for(int c=0;c<3;c++){float g=(q[c]-o[c])*s*.8f;X[3*a+c]+=g*(1-u)*wa;X[3*b+c]+=g*u*wb;P[3*a+c]+=g*(1-u)*wa*KEEP;P[3*b+c]+=g*u*wb*KEEP;}}}}
+  for(int i=0;i<n;i++)if(tag[i]>=0&&sinkv[i]<.05f&&X[3*i]>1.2f&&X[3*i+2]<-.012f){float g=(-.012f-X[3*i+2])*.25f;X[3*i+2]+=g;P[3*i+2]+=g*KEEP;}          // lies on the water
+  for(int e=0;e<ne;e++)if(kind[e]<2){int a=E[2*e],b=E[2*e+1];over_rail(X+3*a,X+3*b,P+3*a,P+3*b,ps[a]>=1?0:1,ps[b]>=1?0:1,tag[a]<0&&tag[b]<0);}
   for(int i=0;i<3*n;i++)Vel[i]=(X[i]-P[i])/h;
  }
  free(g.head);free(g.next);free(s.head);free(s.next);free(B);free(P);free(near_);

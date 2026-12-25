@@ -15,6 +15,7 @@ func _initialize() -> void:
 	var out := {"neck": Vector3(head.neck_at[0], head.neck_at[1], head.neck_at[2])}
 	for k in ["boat", "fish", "child"]:
 		out[k] = _meshes(k, head[k])[0]
+	out["oar"] = _pair(_meshes("oar", head.oar)[0])
 	var H := _open(from + "net.bin")
 	out["man"] = _man(H.man_mesh)
 	out["places"] = _texture(H.man, Image.FORMAT_RGBAH)
@@ -36,6 +37,10 @@ func _initialize() -> void:
 	for v in H.look:
 		look.append(Vector2(deg_to_rad(v[0]), deg_to_rad(v[1])))
 	out["look"] = look
+	var oars := []                                               # where his oars are at each of 24 moments a second: handle's end, way, breadth; +x side and -x side
+	for o in H.oars:
+		oars.append(o.map(func(s): return [Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), Vector3(s[6], s[7], s[8])]))
+	out["oars"] = oars
 	out["middle"] = Vector2(H.middle[0], H.middle[1])
 	out["wide"] = float(H.wide)
 	out["pulls"] = H.pulls
@@ -52,6 +57,29 @@ func _open(path: String) -> Dictionary:
 	var n := file.get_32()
 	base = 4 + n
 	return JSON.parse_string(file.get_buffer(n).get_string_from_utf8())
+
+
+## The two oars in one mesh, each in its own space (along +x from the handle's end); UV2.y: 0 the one over +x, 1 the other (shaders/oar_go.gdshader).
+func _pair(one: ArrayMesh) -> ArrayMesh:
+	var A := one.surface_get_arrays(0)
+	var n: int = A[Mesh.ARRAY_VERTEX].size()
+	var B := []
+	B.resize(Mesh.ARRAY_MAX)
+	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+		B[k] = A[k].duplicate()
+		B[k].append_array(A[k])
+	var idx: PackedInt32Array = B[Mesh.ARRAY_INDEX]
+	for i in range(idx.size() / 2, idx.size()):
+		idx[i] += n
+	B[Mesh.ARRAY_INDEX] = idx
+	var side := PackedVector2Array()
+	for i in 2 * n:
+		side.append(Vector2(0.0, 0.0 if i < n else 1.0))
+	B[Mesh.ARRAY_TEX_UV2] = side
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
+	m.custom_aabb = AABB(Vector3(-4.2, -0.6, -3.0), Vector3(8.4, 2.2, 6.0))
+	return m
 
 
 func _texture(h: Dictionary, format: int) -> ImageTexture:

@@ -12,6 +12,7 @@ static var _net_look: ShaderMaterial
 static var _drop_look: ShaderMaterial
 static var _fish_look: ShaderMaterial
 static var _child_look: ShaderMaterial
+static var _oar_look: ShaderMaterial
 static var _rings: Array = []          # [where in the world, when, metres wide, how strong]
 static var _clock := 0.0               # real seconds, standing still while the game is paused
 static var _ticked := -1
@@ -24,8 +25,12 @@ var net: MeshInstance3D
 var drops: MeshInstance3D
 var fish: MeshInstance3D
 var child: MeshInstance3D
+var oars: MeshInstance3D               # his two oars while they are on their way in or out
+var _out := -1.0                       # how far they are out (0 to 1); -1: they are not on their way
 var _boat: Node3D
 var _full := -1.0
+var _was_out := -1.0
+var _up := false                       # is he on his feet with the net
 var _pose := -2.0                      # the moment drawn
 var _rest := Transform3D()             # where the boat lies while it fishes
 var _off := Vector2.ZERO               # how far it is drawn from where the day's clock has it, and how much turned
@@ -83,6 +88,12 @@ static func ready() -> void:
 	_child_look.set_shader_parameter("colour", load("res://kit/props/gozzo/child_c.webp"))
 	_child_look.set_shader_parameter("bumps", load("res://kit/props/gozzo/child_n.webp"))
 	_child_look.set_shader_parameter("neck", parts.neck)
+	_oar_look = ShaderMaterial.new()
+	_oar_look.shader = load("res://shaders/oar_go.gdshader")
+	_oar_look.set_shader_parameter("colour", load("res://kit/props/gozzo/gozzo_c.webp"))
+	_oar_look.set_shader_parameter("bumps", load("res://kit/props/gozzo/gozzo_n.webp"))
+	_oar_look.set_shader_parameter("wood", float(Rowing.cfg.look.wood))
+	(parts.oar as ArrayMesh).surface_set_material(0, _oar_look)
 	(parts.boat as ArrayMesh).surface_set_material(0, GozzoNew.paint())
 	(parts.boat as ArrayMesh).set_meta("hull_skin", GozzoNew.parts.skin)   # the sea is kept out of it as out of the other
 	(parts.man as ArrayMesh).surface_set_material(0, _man_look)
@@ -109,14 +120,17 @@ static func rig(boat: Node3D, crew: GozzoNew, place: int) -> NetShow:
 	s.net = GozzoNew._mesh(boat, "Net", parts.net, 1.0)
 	s.drops = GozzoNew._mesh(boat, "Drops", parts.drops, 1.0)
 	s.fish = GozzoNew._mesh(boat, "Fish", parts.fish, sooner)
+	s.oars = GozzoNew._mesh(boat, "OarsGo", parts.oar, sooner)
 	s.child = crew.child
 	s.child.mesh = parts.child
-	for mi: MeshInstance3D in [s.man, s.net, s.drops, s.fish]:
+	for mi: MeshInstance3D in [s.man, s.net, s.drops, s.fish, s.oars]:
 		mi.set_meta("not_hull", true)
 	for mi: MeshInstance3D in [s.net, s.drops]:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	s.man.visible = false
 	s.drops.visible = false
+	s.oars.visible = false
+	s.oars.visibility_range_end = float(Rowing.cfg.look.crew_seen)
 	s.fish.visible = false
 	s.man.visibility_range_end = float(Rowing.cfg.look.crew_seen)
 	s.drops.visibility_range_end = float(L.near)
@@ -216,7 +230,10 @@ static func moment(t: float) -> Array:
 	var P: PackedInt32Array = parts.parts
 	var a := 0
 	var z := P[1]
-	if t >= float(parts.times.lay):
+	if t >= float(parts.times.end):
+		a = P[3]
+		z = P[4] - 1
+	elif t >= float(parts.times.lay):
 		a = P[2]
 		z = P[3] - 1
 	elif t >= float(parts.times.up):
@@ -261,16 +278,47 @@ static func _curve(a: PackedFloat32Array, t: float) -> float:
 	return lerpf(a[int(x)], a[int(x) + 1], x - int(x))
 
 
+## The oars are on their way: 0 = laid in, 1 = out and he is ready to row; -1 = they are not. dip: GozzoNew.dip.
+func put(out: float, dip := Vector2.ZERO) -> void:
+	if out != _out:
+		_out = out
+		_draw()
+	if _out >= 0.0:
+		oars.set_instance_shader_parameter("dip", dip)
+
+
+## He lays the oars in or puts them out: he and they as they are at that moment (the net lies where it is).
+func _handle() -> void:
+	oars.visible = _out >= 0.0
+	if _out < 0.0:
+		return
+	var W: Dictionary = parts.times
+	var m := moment(lerpf(float(W.end), float(W.out), _out))
+	man.set_instance_shader_parameter("rows", m[0])
+	man.set_instance_shader_parameter("part", m[1])
+	var O: Array = parts.oars
+	var x := _out * (O.size() - 1)
+	var i := mini(int(x), O.size() - 2)
+	for s in 2:
+		for k in 3:
+			var v: Vector3 = (O[i][s][k] as Vector3).lerp(O[i + 1][s][k], x - i)
+			oars.set_instance_shader_parameter(["from_", "way_", "broad_"][k] + ("a" if s == 0 else "b"), v if k == 0 else v.normalized())
+
+
 func _draw() -> void:
 	var t := throw.t
 	var up := t >= 0.0
-	if man.visible != up:
-		man.visible = up
+	_handle()
+	if man.visible != (up or _out >= 0.0):
+		man.visible = up or _out >= 0.0
+	if _up != up:
+		_up = up
 		net.visibility_range_end = float(NetThrow.cfg.look.seen) if up else float(NetThrow.cfg.look.rests)
-	if maxf(t, 0.0) != _pose:
+	if maxf(t, 0.0) != _pose or _was_out != _out:
+		_was_out = _out
 		_pose = maxf(t, 0.0)
 		var m := moment(_pose)
-		for mi: MeshInstance3D in ([man, net] if up else [net]):
+		for mi: MeshInstance3D in ([man, net] if up else [net] if _out >= 0.0 else [man, net]):
 			mi.set_instance_shader_parameter("rows", m[0])
 			mi.set_instance_shader_parameter("part", m[1])
 		var T: Dictionary = parts.times

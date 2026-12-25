@@ -12,7 +12,7 @@ q=[]
 for k,g in gz.items():
     if k in('net','fish'): continue
     V,T,uv=(g['V'],g['T'],g['uv']) if k!='crate' else other(g['V'],g['T'],g['uv']);q.append((V,T,uv,g['trim'],.7))
-static('boat',q)
+static('boat',q);static('oar',[(OV,OT,OU,0,.7)])
 g=gz['fish'];V,T,uv=other(g['V'],g['T'],g['uv']);par=np.arange(len(V))
 def find(i):
     while par[i]!=i: i=par[i]
