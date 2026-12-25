@@ -138,7 +138,7 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 			return _pull(maxf(0.0, _d - real * float(BeachHaul.cfg.simple.catches_up)), crew, real, move)
 		var after := (ph - b1) * day_s
 		_put(0.0, move)
-		_winch(1.0, 0.0)
+		_winch(1.0, 1.0)                                         # (the rope is slack while it lies there: they walk over it)
 		if crew != null:
 			crew.sail("moored", afloat(), yaw, afloat(), real)
 		if have > 0.0 and after >= 0.0 and after < float(BeachHaul.cfg.times.lingers) and not (walks and Engine.get_process_frames() > goes):
@@ -241,7 +241,15 @@ func _draw(a: Dictionary, morning: bool, crew: GozzoNew) -> void:
 			on_ = 1.0 - smoothstep(0.0, 0.5, float(a.t))
 		elif str(a.part) in ["come", "over"]:
 			on_ = smoothstep(float(takes[0]), float(takes[1]), float(a.tau))
-		_winch(on_, 1.0 - on_ if morning or str(a.part) != "over" else 1.0 - 0.75 * smoothstep(float(takes[1]), float(BeachHaul.cfg.times.over) + float(P.there), float(a.tau)))
+		var loose := 1.0 - on_
+		match str(a.part):
+			"over":                                                # home: it comes up off the stones as he walks to the winch
+				loose = 1.0 - 0.75 * smoothstep(float(takes[1]), float(BeachHaul.cfg.times.over) + float(P.there), float(a.tau))
+			"end":                                                 # the boat lies: he lets it go slack
+				loose = smoothstep(0.1, 0.9, float(a.t) + float(P.after))
+			"hold":                                                # morning: and tight again before they push
+				loose = 1.0 - smoothstep(0.3, float(BeachHaul.cfg.times.hold) - 0.3, float(a.t))
+		_winch(on_, loose)
 		return
 	var K: Dictionary = BeachHaul.cfg.rope
 	var held := 0.0

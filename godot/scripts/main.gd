@@ -2638,6 +2638,8 @@ func _stone_switched(what: String) -> void:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		if what == "beach_haul":                                  # P2: and their courses begin elsewhere
 			field.moorings().refresh()
+			field._land_ways.clear()                                 # (the crew's way round the bow)
+			field.services_changed()                                 # and a ramp has its winch, or its old capstan
 		field._boats_sig = ""
 		field._draw_boats()
 	if what == "hill" and field:

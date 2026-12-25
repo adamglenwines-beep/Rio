@@ -109,8 +109,7 @@ static func _ready() -> void:
 	d.commit(out)
 	var r := SurfaceTool.new()
 	r.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 9:                                                # the rope already on the drum
-		_round(r, -0.13 + i * 0.029, -0.13 + (i + 1) * 0.029, 0.13 + 0.010 * (i % 2))
+	_coils(r, -0.15, 0.15, 0.118, 0.016, 10)                   # the rope already on the drum
 	r.set_material((BeachHaulShow._cord as PrimitiveMesh).material)
 	r.commit(out)
 	var k := SurfaceTool.new()
@@ -140,3 +139,21 @@ static func _round(st: SurfaceTool, x0: float, x1: float, r: float, up := 0.0) -
 	m.radial_segments = 12
 	m.rings = 1
 	st.append_from(m, 0, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3((x0 + x1) * 0.5, up, 0.0)))
+
+
+## Rope wound round the drum: n turns side by side from x0 to x1, each a round ridge of half-thickness `thick` on a drum of radius r.
+static func _coils(st: SurfaceTool, x0: float, x1: float, r: float, thick: float, n: int) -> void:
+	var rows := []                                             # x, radius, and the way the surface looks (along x, outwards)
+	for i in n:
+		for k in 4:
+			var a := lerpf(0.12, 0.88, k / 3.0) * PI
+			rows.append([lerpf(x0, x1, (i + 0.5) / n) - cos(a) * (x1 - x0) * 0.5 / n, r + sin(a) * thick, Vector2(-cos(a), sin(a))])
+	for i in rows.size() - 1:
+		for j in 14:
+			var q := []
+			for c in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
+				var w: Array = rows[c[0]]
+				var t: float = c[1] * TAU / 14.0
+				st.set_normal(Vector3(w[2].x, w[2].y * cos(t), w[2].y * sin(t)))
+				st.set_uv(Vector2(c[1] / 14.0, float(c[0]) / rows.size()))
+				st.add_vertex(Vector3(w[0], float(w[1]) * cos(t), float(w[1]) * sin(t)))
