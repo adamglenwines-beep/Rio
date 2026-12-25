@@ -1,6 +1,7 @@
 AT='/home/user/wt/v3'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=4020
+LIMIT=6000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/pfresh.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/prun.sh' '--qasave=fresh' 'vulkan')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/jrun.sh' '--qasave=fresh' 'a b c' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1')
+export OLD='beside/godot'
 export QUIET='2400'
