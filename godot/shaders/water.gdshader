@@ -44,6 +44,7 @@ uniform vec4 rings[24];
 uniform float ring_size[24];
 uniform vec4 ring_shape[24];           // the net does not land quite round: metres more or less as it goes round twice (cos, sin) and three times
 uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
+uniform vec4 ring_box = vec4(0.0);      // all of them lie inside this (x, z, x, z): the rest of the sea need not ask
 uniform float ring_speed = 0.62;
 uniform float ring_wave = 0.46;
 
@@ -904,7 +905,7 @@ void fragment() {
 	}
 	}
 
-	if (ring_count > 0) {                           // H2: where a thrown net meets the water, and where he pulls it out
+	if (ring_count > 0 && all(greaterThan(uv, ring_box.xy)) && all(lessThan(uv, ring_box.zw))) {                           // H2: where a thrown net meets the water, and where he pulls it out
 		vec3 rg = net_rings(uv, texture(noise_tex, uv * 0.83 + vec2(t * 0.02, -t * 0.03)).g);
 		slope += rg.xy;
 		col *= 1.0 + 0.9 * clamp(rg.x + rg.y, -0.45, 0.45);

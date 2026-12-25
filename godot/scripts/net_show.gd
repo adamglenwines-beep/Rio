@@ -9,6 +9,7 @@ extends RefCounted
 static var parts := {}
 static var _man_look: ShaderMaterial
 static var _net_look: ShaderMaterial
+static var _net_dry: ShaderMaterial    # the same without its picture under water, while none of it is in the water
 static var _drop_look: ShaderMaterial
 static var _fish_look: ShaderMaterial
 static var _child_look: ShaderMaterial
@@ -41,7 +42,7 @@ var _fishing := false
 var may := true                        # there is room for his net at one side of the boat or another
 var _aim := 0.0                        # how far the boat turns so that he throws over open water, and how far it has
 var _aimed := 0.0
-var _held := false                     # it is behind its course (it waited for the net, or the day runs faster than it can make up)
+var _held := false                     # it waited for the net and is behind its course
 var _since := 0.0
 var _water := Vector3.ZERO
 var _rocks := false
@@ -77,6 +78,7 @@ static func ready() -> void:
 	_net_look.set_shader_parameter("lead_colour", _colour(L.lead))
 	under.set_shader_parameter("murk", float(L.depth))
 	under.set_shader_parameter("seen", float(L.near))
+	_net_dry = _net_look.duplicate()
 	_net_look.next_pass = under
 	_drop_look = ShaderMaterial.new()
 	_drop_look.shader = load("res://shaders/net_drops.gdshader")
@@ -107,6 +109,7 @@ static func ready() -> void:
 ## A new game, or a load: no ring of the old town's nets stays on the water.
 static func reset() -> void:
 	_rings = []
+	NetThrow.all = []
 
 
 static func _colour(a: Array) -> Color:
@@ -229,13 +232,19 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 	wide.resize(24)
 	first.resize(24)
 	shape.resize(24)
+	var low := Vector2.INF
+	var high := -Vector2.INF
 	for i in n:
 		var r: Array = list[i]
+		var reach := Vector2.ONE * (float(r[2]) * 1.5 + 1.0 + 0.92 * (_clock - float(r[1])))   # (net_rings: `reach`)
+		low = low.min((r[0] as Vector2) - reach)
+		high = high.max((r[0] as Vector2) + reach)
 		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(lasts * 0.7, lasts, _clock - r[1])))
 		wide[i] = r[2]
 		first[i] = r[4]
 		shape[i] = r[5]
 	sea.mat.set_shader_parameter("ring_count", n)
+	sea.mat.set_shader_parameter("ring_box", Vector4(low.x, low.y, high.x, high.y) if n > 0 else Vector4.ZERO)
 	sea.mat.set_shader_parameter("rings", at)
 	sea.mat.set_shader_parameter("ring_size", wide)
 	sea.mat.set_shader_parameter("ring_first", first)
@@ -344,6 +353,9 @@ func _draw() -> void:
 		var soaked := 0.45 if throw.thrown > 0 else 0.0
 		if t > float(T.land):
 			soaked = lerpf(1.0, 0.45, smoothstep(float(T.lift) + 3.0, float(T.end), t))
+		var sea := up and t > float(T.release) and t < float(T.shake)
+		if sea == (net.material_override != null):
+			net.material_override = null if sea else _net_dry
 		net.set_instance_shader_parameter("wet", Vector2(follow, soaked))
 		var splash := up and (t > float(T.release) and t < float(T.land) + 1.6 or t > float(T.lift) - 1.5 and t < float(T.lay))
 		drops.visible = splash
@@ -409,6 +421,7 @@ func place(t: Transform3D, state: String, seconds: float) -> Transform3D:
 	if fresh:
 		if throw.busy():
 			throw.ashore()
+			_draw()
 		_off = Vector2.ZERO
 		_turn = 0.0
 	if state == "fishing" or throw.busy() and not fresh:
@@ -441,7 +454,7 @@ func place(t: Transform3D, state: String, seconds: float) -> Transform3D:
 			_turn = move_toward(now, 0.0, deg_to_rad(float(B.turn)) * seconds)
 		t.basis = Basis(Vector3.UP, _turn) * t.basis
 		t.origin += Vector3(_off.x, 0.0, _off.y)
-	_held = _off.length() > 0.15 or absf(_turn) > 0.1          # (so that it comes to its mooring, however fast the day runs, and is not put there)
+	_held = _held and (_off.length() > 0.15 or absf(_turn) > 0.1)          # (so that it comes to its mooring, however fast the day runs, and is not put there)
 	_drawn = Vector3(at.x + _off.x, at.y + _off.y, yaw + _turn)
 	return t
 

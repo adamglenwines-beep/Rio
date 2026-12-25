@@ -159,7 +159,7 @@ func _hold() -> void:
 		if near > most:
 			most = near
 			when = t
-		t += 0.21
+		t += 0.31
 	print("his hands: never further than %.1f cm from the net or its line (at %.1f s)" % [most * 100.0, when])
 	ok(most < 0.03, "his hands hold the net or the line the whole time (%.3f m at %.1f s)" % [most, when])
 

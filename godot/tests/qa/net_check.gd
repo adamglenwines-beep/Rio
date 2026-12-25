@@ -269,6 +269,10 @@ func _drawn_again(day: float) -> void:
 	var all := f.boats_node.get_children().filter(func(x): return not x.is_queued_for_deletion() and x.has_meta("crew"))
 	ok(all.all(func(x): return x.get_meta("crew").net == null and x.get_node_or_null("Net") == null), "switched off in the middle of a throw: no net in any boat")
 	ok(all.all(func(x): return x.get_meta("crew").man.visible == x.get_meta("crew").rowing.aboard and not x.get_meta("crew").rowing.lay), "one man in each boat that is out, and none keeps his oars in")
+	for x in all:
+		var xg: GozzoNew = x.get_meta("crew")
+		if xg.man.visible != xg.rowing.aboard or xg.rowing.lay:
+			print("Net check:   %s: the man seen %s, aboard %s, his oars kept in %s, out %.2f" % [_key(x), xg.man.visible, xg.rowing.aboard, xg.rowing.lay, xg.rowing.out])
 	ok(int((m.valley_sea.mat as ShaderMaterial).get_meta("rings", 0)) == 0, "and no ring is left standing on the water")
 	var off := 0.0
 	for x in all:

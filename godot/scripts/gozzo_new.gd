@@ -156,7 +156,7 @@ static func clothes(place: int) -> Vector3:
 ## the game is paused. Gives back how far ahead of its place it is drawn (Rowing.surge).
 func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float, left := INF) -> float:
 	if state == "moored":
-		if rowing.aboard:
+		if rowing.aboard or manned():                          # (drawn again in the very frame in which it came home: the one before has sent him ashore)
 			rowing.ashore()
 			_last = Vector2.INF
 			if net != null:
@@ -183,6 +183,8 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 			_show()
 			return rowing.surge()
 		rowing.lay = net.throw.comes(left, _stay) if state == "out" else net.throw.lay
+	else:
+		rowing.lay = false                                      # (the switch was turned off in the middle of a throw)
 	rowing.go(state, went, at.distance_to(home), seconds)
 	_show()
 	return rowing.surge()
@@ -194,8 +196,6 @@ func take_over(was: GozzoNew) -> void:
 	rowing = was.rowing
 	rowing.oars_seconds = mine.oars_seconds                   # (H2: the net may have been switched on or off)
 	rowing.oars_within = mine.oars_within
-	if net == null:
-		rowing.lay = false
 	_last = was._last
 	_yaw = was._yaw
 	_day = was._day
