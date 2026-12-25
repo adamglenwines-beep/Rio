@@ -8,6 +8,7 @@ extends "res://tests/qa/freezes.gd"
 var checks := 0
 var failed := 0
 var laid := {}                     # island -> the lane drawn there
+var built := {}                    # the quays, piers and breakwaters put up here: "quay" and the island's number -> where
 var put := {}                      # island -> [what was placed there, where]
 
 
@@ -97,6 +98,33 @@ func _changes(isle: int) -> Array:
 			f.plots.remove_path(f.plots.paths.size() - 1)
 			f.refresh()
 		laid[isle] = false])
+	if tid >= 0 and QA.arg("coast") != "no":                  # the harbour (second try)
+		out.append(["a quay is built", func():
+			var P := _free_quay(isle)
+			if not P.is_empty() and f.quays().build(P) == "":
+				built["quay%d" % isle] = f.services[-1].at])
+		out.append(["a pier is built", func():
+			var P := _free_pier(isle)
+			if not P.is_empty() and f.place_pier(P) == "":
+				built["pier%d" % isle] = f.services[-1].at])
+		out.append(["a breakwater is built", func():
+			var L := _free_wall(isle)
+			if not L.is_empty():
+				f.set_tool("place")
+				f.place_kind = "breakwall"
+				f.wall_pts = L
+				if f.wall_finish() and f.wall_pts.is_empty():
+					built["breakwater%d" % isle] = f.services[-1].at
+				f.set_tool("select")])
+		out.append(["a building by the full harbour", func(): _put(isle)])
+		for kind in ["quay", "pier", "breakwater"]:
+			out.append(["the %s is taken away" % kind, func():
+				var at = built.get("%s%d" % [kind, isle])
+				if at != null:
+					f.remove_service(at)
+					built.erase("%s%d" % [kind, isle])
+				else:
+					print("Marks: (no %s stood there)" % kind)])
 	out.append(["a day passes", func():
 		Growth.speed = "slow"
 		Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.001
@@ -143,10 +171,29 @@ func _lane_on(isle: int) -> Array:
 	return []
 
 
+## Where a boat lies hangs on where it lay before (the town's book: HarbourMaster.allot keeps a boat where it is). So the places can only be given out afresh
+## from the same book: the one as it was just before the harbour master last gave them out.
+var book_was := {}                 # the towns' berths a frame ago
+var book_from := {}                # and before the last giving out
+var book_v := -1
+
+func _note_book() -> void:
+	var hm = f.moorings()
+	if hm.version != book_v:
+		book_v = hm.version
+		book_from = book_was
+	book_was = {}
+	for tid in Towns.ids():
+		var bk := Towns.book(tid)
+		book_was[tid] = [(bk.get("berths", {}) as Dictionary).duplicate(true), str(bk.get("berths_for", ""))]
+
+
 func _done() -> void:
 	var quiet := 0
 	for i in 3000:
+		_note_book()
 		await m.get_tree().process_frame
+		_note_book()
 		quiet = quiet + 1 if f._steps.is_empty() and f._day_parts.is_empty() else 0
 		if quiet >= 4:
 			return
@@ -156,8 +203,12 @@ func _done() -> void:
 func _look(what: String, acts: Array, apart := 0) -> void:
 	for i in acts.size():
 		if i > 0:
-			await _frames(apart)
+			for k in apart:
+				await _frames(1)
+				_note_book()
+		_note_book()
 		await (acts[i] as Callable).call()
+		_note_book()
 	await _done()
 	var a := _words()
 	f._f2_checking = true                                      # all of it once more, from nothing, in one go
@@ -165,6 +216,20 @@ func _look(what: String, acts: Array, apart := 0) -> void:
 	f._boats_sig = ""
 	f._feet_sig = 0
 	f._works_sig = ""
+	var hm = f.moorings()                                      # the harbour: courses, beaches, buoys, boats' days and ways on to breakwaters found again
+	SeaLanes._paths = {}
+	hm._known = {}
+	hm._ground_sig = ""
+	hm._sig = ""
+	hm._next = []
+	hm._grounds = {}
+	hm._grounds_v = -1
+	for tid in book_from:
+		if Towns.ids().has(tid):
+			Towns.book(tid)["berths"] = (book_from[tid][0] as Dictionary).duplicate(true)
+			Towns.book(tid)["berths_for"] = book_from[tid][1]
+	f.breakwalls()._kept = {}
+	f.breakwalls()._for = 0
 	PlotField.spread = false
 	f.refresh(false)
 	f.finish_steps()
@@ -179,5 +244,17 @@ func _look(what: String, acts: Array, apart := 0) -> void:
 
 
 func _words() -> Dictionary:
-	return Words.words(f)
+	var out := Words.words(f)
+	var hm = f.moorings()
+	out["boats' places"] = hash(var_to_str(hm.spots))
+	out["boats' days"] = _sum(f.boats_node.get_children().filter(func(b): return not b.is_queued_for_deletion()).map(func(b): return var_to_str([b.get_meta("house", ""), b.get_meta("spot", null), b.get_meta("way", null), b.get_meta("sails", null)]))) if f.boats_node != null else 0
+	out["ways on to breakwaters"] = hash(var_to_str(f.breakwalls().all().map(func(e): return e[1])))
+	return out
+
+
+static func _sum(list: Array) -> int:
+	var n := list.size()
+	for x in list:
+		n = (n + hash(x)) & 0xffffffffffff
+	return n
 
