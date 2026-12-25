@@ -76,6 +76,8 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.390 | S1, group A | people as blocks, the first mule and cart, older poor houses and older moorings can no longer be brought back | none |
 | v1.391 | S1, group H | earlier looks of ground, hills and plants can no longer be brought back. That was the last of the eleven groups; [the report](../docs/reports/old-switches.md) says what went, what stayed and why | none |
 | v1.392 | U1 | **pause, 1x, 5x and 10x on the screen**, beside the clock; Space stops the game and sets it going again. The town is the same after the same days at any speed ([the buttons](../docs/progress/plots-checks-cliffs/u1-speed-buttons.jpg)) | none; the speeds are in `godot/data/play.json` |
+| v1.393 | W1 | **a quay, pier or breakwall can be begun before the stone is there**: stakes and a rope mark it, and what the town can spare is carried there each day until it stands ([begun short](../docs/progress/plots-checks-cliffs/w1-started-short.jpg)) | a town short of stone can keep one waiting a long time, because houses come first; it grows in ten steps |
+| v1.394 | P1 | **boats' crews step out on to the pier, dock, quay or ramp they are tied up beside, and nobody wades through the sea.** Piers and docks are part of the walking map. Counted over a day of the late town: 16 people in deep water and 71 through a railing before, none now ([where they walk](../docs/progress/plots-checks-cliffs/p1-from-the-boat.jpg)) | a new game goes a little differently from the day its first dock stands; a boat at a pier may still sail while its crew carries |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 
@@ -100,6 +102,7 @@ All timings below are from the cloud machine, which has no graphics card. They s
   only if the quay has a way without steps. Seen from straight above, small chinks of water show between a breakwater's rocks.
 - **Piazzas:** large ones look a little bare without the pots, and a piazza cut deep into the hill has a smooth brown patch in its high wall.
 - **A quay, pier or breakwall begun short (v1.393):** a town that is short of stone can keep one waiting a long time, because houses come first. It goes up in ten steps, not smoothly. From 110 m the rope is a thin dashed line; the words over it do the work.
+- **Nobody wades (v1.394), what is left:** the wood store at (102, -6) in your late town stands in 0.6 m of water, so its last steps are waded and carts no longer go there. A boat at a pier may sail while its crew is still carrying (T3). On a beach a crew can step through the end of its own boat (P2). A new game goes a little differently from the day its first dock stands, because the dry way along the dock is longer: in the scripted game from day 28; it is not harder in general (first food for 32 of 38 families instead of 29).
 - **House corners and window sides are dark in the sun.** That is an old fault, seen while the old switches went. Three lines in the plaster would light them; it changes how every house looks, so it is question QCORNERS.
 
 - **"Errors (329)" in Godot's debugger** were not errors but Godot's advice about coding style (391 lines for a late save here). They are switched off now, so whatever that list still shows is a real
@@ -179,6 +182,8 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - Picking the same tool again also drops what is half drawn. No message says so.
 - E4: nothing changed. One house walks 140.1 m of 140 to water, round two stalls. You could move a stall, build a cistern, or allow 141 m.
 - Order: your six points on v1.339 (Part G) went out before the inside work of Part F.
+
+- **Where a crew steps out (P1):** at a pier, dock or quay on to the deck beside the boat; on a ramp up the ramp and round its building; on a beach beside the hull; from a mooring buoy at the water's edge near where they are going (the rowing ashore is not drawn).
 
 ## How to switch off or go back
 - What has a switch is named in the last column of the table above. Test tools are in the Menu; a start word such as `--oldgozzo` goes in Godot under Project, Project Settings, Editor, "Main Run Args".

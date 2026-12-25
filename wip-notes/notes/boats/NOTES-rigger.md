@@ -28,3 +28,5 @@ Three faults of the judge's second look, in bcfa91f5 and the commit after it; ju
 - Stone cargo: shaders/rough_stone.gdshader with the quay's picture, numbers in data/rough_stone.json, put on by PropKit._paint for prop stone_block (so carts and carriers have it too); each block on a deck has its own `own` (size, picture).
 - Mooring lines: shaders/rope.gdshader is now a strip that turns to the eye, same rule as the rig's ropes; mesh in Mooring._rope (12 triangles instead of 40); `line.fades` in data/mooring.json. All boats' lines, gozzi too.
 - rig/preview/preview.py leaves the shader's light() out.
+- Second commit acec89df: lines at the bow go from the bitt round the front of the stem (`BigBoats.round_stem(boat, x)`; under the bowsprit when they lead to starboard) and no longer through the planks; stone calmer (`strong`, `bright`).
+- All seen in the whole game at the end: m3/pc2 (sails, 8 headings) and m3/pc (stone, mooring lines), sheets S5, S8, S9.jpg, before/after cmp.jpg.

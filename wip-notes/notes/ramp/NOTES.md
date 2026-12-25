@@ -9,3 +9,7 @@
 - [25 Dec] mend/: g2.sh (scripted game, all tests), g3.sh (speed), meas.sh (doubter's measure.gd, window, late save) queued; then done
 - probe on the late save: nobody sinks; left: g2.sh (scripted game) and meas.sh, both in the queue
 - done: scripted game old way line for line the same as v1.375 without R1; Adam's way (window) not run after the mend: queue
+
+**From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
+`$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
+`HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.

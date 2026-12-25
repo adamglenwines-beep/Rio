@@ -23,3 +23,7 @@ P1 notes (helper on wt-foot, /home/user/wt/foot)
 Day 28 is the day the scripted town builds its FIRST DOCK ("day 28: Porto Vecchio builds a dock (60 coin) at (85.87926, -73.0135)"). Up to then every number of every day is the same as before P1 (compare
 $S/logs/d1-fresh.log with foot/m/fresh.log). From then on its crews land along the dock and not straight through the water: first food 32 of 38 families instead of 29, second food 8 of 12 instead of 10, needs 78 %
 instead of 77 %, rent 55 instead of 57. So it is what P1 is meant to do, and play is not harder in general; the ten days at the end come from what the script then builds in another order.
+
+## 25 Dec 05:25 UTC, from the lead: P1 passed its second doubting look
+Left for P2 (it works on exactly this place): a beach crew can walk through the end of its own boat when the lane lies behind the boat (foot_ways.gd step_out(), case "beach": choose the side from the first point of the way they will
+walk, or add one spot beside the stern when the straight line crosses the hull): Giannutri boat at (604.8,142.3); boats at (92.1,-68.6), (88,-69) in made-up towns. For X4: dock foot to the salting house at (78,-70) goes up through the piazza (effort 83 instead of 38).

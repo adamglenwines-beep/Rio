@@ -1,4 +1,4 @@
-MEMORY OF A RUN HERE (PC renderer, 1600x900, slot fresh, VmHWM): see the end of these notes; packing takes only about 0.4 to 0.8 GB off, a run of slot fresh now takes about 9 GB either way (seat of 5600 is too small for it!).
+MEMORY OF A RUN HERE (PC renderer, 1600x900, slot fresh, most it took): now 9.1 to 9.2 GB; with the pictures of before about 0.45 GB more. Seats stay at 8900.
 # V1 notes (24 Dec, 17:00 UTC)
 - Commits on wt-v: f30f54e9 mipmaps, 47f70e4f packing + picture_means.gdshaderinc. After it (not committed yet): the pebbles under water get no extra blur (water.gdshader pgx), engine-facts.
 - wt/v: data/pictures.json (list), tools/textures/set_imports.py (writes .import), tests/pictures_test.gd, tests/qa/pictures.gd (one run, several texture sets swapped in), tools/textures/compare_sets.py (numbers).
@@ -18,3 +18,8 @@ gets a seat at once; the whole game in the PC renderer needs 8.9 GB and waits lo
 ## 25 Dec 03:20: six.sh pc = the one last picture run (now against old, pictures AND shaders of the old checkout), out in v1/six, places6.json; six.sh gl = quick try. After it: sheets.py, readme.md, commit.
 - 25 Dec 04:00: the first six.sh run was stopped: QA.snap's quick way does not apply at the game's own picture size (0.77), so it took 60 whole frames a place; pictures.gd waits by itself now (_settle). Running again. redraw.sh (headless, redraw old/new) waits in the queue: redraw.out. Rough readme.md and sheets.py are written.
 - 25 Dec 04:35: FOUND by run six (now against the true old shaders): bed_mean was handed to the water shader as a Color, which arrives as 0 in a plain vec3, so shallow pebbles were far too bright. Mended in main.gd + test, committed. Pictures of v1/six with sea in them (dock, piazza, low, stone, above150) are OUT OF DATE for "now"; land, cliff, church, store, sky are fine. Next: seven.sh = the sea places again (out v1/seven), then sheets.py (takes pictures from seven where there, else six).
+- 05:10: sheets and readme.md done, committed. Left: tests3.out (all tests once more), redraw.out, hand in.
+
+**From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
+`$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
+`HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.

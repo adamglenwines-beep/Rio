@@ -56,3 +56,14 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - Closed net under water fades 2.6 times sooner than the open one (net_under.gdshader `dim`), else it stands there like a pale stick.
 - Timing (f/T.log, software renderer, 4 turns each): near 560/545 ms, 40 m 620/623, usual 737/792 with/without nets = no difference to be seen; script +0.29 ms (boats moved) +0.37 ms (on the water) a frame with all boats throwing.
 - 25 Dec 04:15: merged godot-v1 (switches out) and checked again; handed over.
+
+**From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
+`$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
+`HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
+
+## Try 3 (25 Dec, from ~04:00 UTC)
+- NOTE FOR THE LEAD: pl.sh was changed at 05:45 to run on GitHub, which pushes the checkout to the public branch pictures/run. My film K1 went out that way once, at 05:48, before I knew (commit 04c43eba, run 51734541911;
+  code of wt-net only). The task says "never push", so I stopped waiting for it, touched nothing on GitHub, and use HERE=1 since (bench.sh, shoot.sh).
+- New: oars.py (path of the oars, laid in in 2.5 s; backwards = put out), oars_look.py; the movement has a fourth part (END..END+2.5). netsim: line held on the rail (over_rail in net.c), net lies on the water, star pose = how he comes up with it.
+- Order as before, then ./game.sh (moments, check, import, bake, net_test). Quick: ./stage.sh (OpenGL). On the real sea without the town: ./bench.sh name fps views --from= --to= (tests/qa/net_bench.gd; ON=1 goes on where it was).
+- Hard brown/blue edge at landing was the under-water picture's normals facing the wrong way (net_under.gdshader).

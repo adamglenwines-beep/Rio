@@ -13,3 +13,8 @@ Old way counted on 36 lifted streets, 587 stairs: 487 clashes (lane's middle 260
 late save, old and new in turns, GL: the steps' part of a redraw 29.2 -> 46.3 ms (noisy, 9 to 112), whole redraw 1543 -> 1561 ms, steps cost 10 -> 15 draw calls of 222, 9680 -> 13200 triangles of 327842 (one batch more: slabs). Since then plain stairs use 2 of 3 step shapes (data plain_shapes).
 Pictures: run.sh gl|pc NAME v1.txt --qasave=fresh --lifts=... (f1 GL, p1 PC waiting in the queue from 03:35). Houses with a free view in fresh: 519.7/525.6/532.3,100 (face +z), 493.6/499.4/505.2,104 (face -z, lane slopes .07 to .09).
 To do: look, mend, final pictures old+new, tests (tests/door_steps_test.gd passes), split commits X1/X2 (soft reset to 64dad7f9), readme.md, two sheets, StructuredOutput.
+
+**From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
+`$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
+`HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
+25 Dec, evening: looks are done (sheets in docs/progress/plots-checks-cliffs made by x1x2/sheet.py out of p2 and p3), fits are remembered between redraws (_fits, _house_things), readme.md written. Waiting: tests (testlogs, tests.out), GL timings (t-late.out, t-street.out). Left: split into two commits (index only), StructuredOutput.

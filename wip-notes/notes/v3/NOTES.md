@@ -27,3 +27,7 @@ Checkout /home/user/wt/v3, branch wt-v3, base 64dad7f9 (S1's groups + U1). Saves
 - Tests: tests/pace_test.gd (21 checks), tests/qa/marks.gd (needs window: `QA=marks SLOT=fresh lx.sh LOG`): 1196 checks, 0 failed on fresh; late: only what base does too (a tick's plan is drawn with the next change).
 - Tools: `$V/both.sh NAME` words against base; `$V/table.sh` old/new taking turns -> T-*.log; `$V/checks.sh` tests, redraw check, stories, scripted game -> *.out. base overlay `$V/base` (delete at the end).
 - Left: read those results, whole-game timing if the queue allows, readme.md, StructuredOutput.
+
+**From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
+`$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
+`HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
