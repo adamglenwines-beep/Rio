@@ -77,7 +77,7 @@ vec3 net_rings(vec2 p, float rough_) {
 			float edge = l - r0 + (n3.y - 0.5) * 0.16 + (n2.y - 0.5) * 0.10;
 			float w = max(0.055 + 0.075 * age, 0.6 * px);      // never thinner than a pixel can show: the ring still reads from far
 			float band = exp(-edge * edge / (w * w)) * smoothstep(0.0, 0.06, age);
-			float gaps = smoothstep(0.22, 0.62, n3.x * 0.65 + n2.y * 0.45);
+			float gaps = smoothstep(0.28, 0.64, n3.x * 0.65 + n2.y * 0.45);
 			float white = smoothstep(0.30, 0.78, band * (0.1 + lumps * 1.5) * gaps * exp(-age * 1.15) * 1.6);
 			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * (0.4 + 0.6 * gaps) * 0.34 * exp(-age * 0.95);
 			sum.z = max(sum.z, rings[i].w * max(white * 0.92, trace));

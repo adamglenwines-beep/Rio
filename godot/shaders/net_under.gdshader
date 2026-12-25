@@ -68,7 +68,8 @@ void fragment() {
 	if (kind < 0.5) {                          // it does not lie flat like a plate: the folds that ran through it in the air still show, and the small waves over it break its light
 		float a = UV.x * TAU;
 		float r = UV.y / (net_rows - 1.0);
-		float pleat = 0.5 + 0.22 * sin(a * 7.0 + 0.7 + r * 1.3) + 0.16 * sin(a * 17.0 + r * 2.0) + 0.14 * sin(a * 29.0 - r * 3.0);
+		float b = a + 0.16 * sin(r * 7.0 + a * 2.0) + 0.10 * sin(r * 13.0 - a * 3.0);
+		float pleat = 0.5 + smoothstep(0.15, 0.75, r) * (0.6 + 0.4 * sin(a * 3.0 + r * 8.0)) * (0.17 * sin(b * 7.0 + 0.7) + 0.15 * sin(b * 17.0 + 1.9) + 0.13 * sin(b * 29.0));     // uneven, never as far as the middle: else it is a parasol
 		float broken = sin(at_.x * 5.1 + at_.z * 2.3 + water_ * 9.0) * sin(at_.z * 6.7 - at_.x * 1.9 - water_ * 7.0);
 		c *= mix(1.0, clamp(0.50 + 0.72 * pleat + 0.16 * broken - 0.30 * smoothstep(0.80, 1.0, r) * (1.0 - pleat), 0.1, 1.15), smoothstep(0.3, 0.6, open_));
 	}
