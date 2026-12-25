@@ -14,7 +14,7 @@ const KEPT := {
 		"prop_kit lamp_glow", "game: mats", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
-		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm"],              # (D2: the garden walls' materials; the terraces used to ask for them at the start)
+		"stone_wall _mortar", "stone_wall _capm"],              # (D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],

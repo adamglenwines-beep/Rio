@@ -77,15 +77,6 @@ words in chunk D1.
 - **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
   C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
   hour, leave it and say why in `claude/engine-facts.md`.
-- **Carry on by yourself after a usage limit resets: a trial** (Adam, 25 Dec, 8:37 pm: "Yeah, give it a try and we'll see if it works"). On 25 Dec the five-hour limit stopped this run at 4:47 am and it
-  went on only at about 9:43 am, probably hours after the reset. Set this up now, beside the chunks in hand:
-  - Book a message to **this same chat** with the session's own scheduling tool (`send_later`, if it is there), saying: "Carry on with claude/plots-checks-and-cliffs-plan.md from where you stopped."
-    If you can see when the five-hour limit resets, book it for about 5 minutes after that. If you cannot, say so and do not guess one time: keep three booked, about 2, 4 and 6 hours ahead, because one
-    that comes while the limit is still on may be lost. After each chunk, cancel the old ones and book them afresh, so that they never pile up.
-  - **Try it once first:** book one for a few minutes ahead and see that it arrives. Tell Adam in the run's chat in one or two plain sentences whether it did. That shows only that messages arrive; whether one
-    starts the run again after a real limit is known after the next one. Then write in `PROGRESS.md` when the run stopped, when it went on, and what started it, and tell him.
-  - If a message comes while work is going on, change nothing and go on. When every box is ticked or marked, cancel what is still booked.
-  - It is for the five-hour limit only. At the weekly limit, wait. Never buy or switch on extra usage. If there is no such tool, or it does not work, tell Adam and drop this.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
@@ -966,7 +957,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
 - Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
   timed taking turns.
 
-- [x] v1.396 **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
   - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
     Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
   - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail
@@ -977,7 +968,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - Which way the stairs go down, their length and the pots on them stay as now.
   - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
   - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
-- [x] v1.397 **X2 · The low step at a door faces the lane**
+- [ ] **X2 · The low step at a door faces the lane**
   - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
     honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
     Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.

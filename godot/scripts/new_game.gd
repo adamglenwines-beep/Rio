@@ -28,7 +28,6 @@ static func forget() -> void:
 	LiveFish.reset()                                          # L2
 	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
-	DoorSteps.reset()                                         # X1X2: the steps each house was given
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
@@ -97,8 +96,6 @@ static func strip(f: PlotField) -> void:
 	f._breakwalls = null
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f._ramps = null                                           # R1
-	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
-	f.door_steps.forget()
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level
