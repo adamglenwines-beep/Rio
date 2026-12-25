@@ -1,5 +1,6 @@
-AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=2400
+AT='/home/user/wt/v3'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=6000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/pics4.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-driver' 'vulkan' '--rendering-method' 'forward_plus' '--resolution' '1280x800' '--' '--play' '--qa=/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/pics4.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/tf.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'J ' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=fresh' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/T.gd')
+export QUIET='2400'
