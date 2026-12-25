@@ -68,7 +68,6 @@ func boats() -> Array:
 	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
-	var ramps := PlotField.ramps_on and bool(PlotField.harbour_cfg().slipway.get("ramp_boats", true))
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
 		if h.kind == "annex" or not bs.has(hid):
@@ -77,7 +76,7 @@ func boats() -> Array:
 		var drop := _drop(hid, h)
 		for k in int(bs[hid]):
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
-			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and ramps and not f.night_house(h)))
+			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
 		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
@@ -110,7 +109,7 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 
 ## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
 func refresh() -> bool:
-	if not HarbourMaster.on() or PlotField.land != "island":
+	if PlotField.land != "island":
 		return false
 	var list := boats()
 	var g := _ground()
@@ -135,6 +134,9 @@ func refresh() -> bool:
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
 	spots = HarbourMaster.allot(list, W, kept)
+	for b in list:                                            # P1: where its people step out and get back in, beside their own boat
+		if spots.has(b.key):
+			spots[b.key]["land"] = f.feet().step_out(spots[b.key], b)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
 		var mine := {}
@@ -186,7 +188,7 @@ static func _on_land(h: Dictionary) -> bool:
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
@@ -221,7 +223,7 @@ func _solid_things() -> Array:
 	var out := []
 	Breakwall.ready()
 	for s in f.services:
-		if s.has("site"):
+		if Founding.is_site(s):                                   # (W1: no boat lies where a quay, pier or breakwall is being built)
 			continue
 		match str(s.kind):
 			"dock", "pier":
@@ -321,7 +323,7 @@ func beach(tid: int) -> Array:
 func _free_beach(at: Vector2, d: Vector2) -> bool:
 	var k := float(HarbourMaster.cfg.beach.keep_off)
 	for q in HarbourMaster.hull(at, d, 7.1, 2.2, k, k) + [at, at + d * 2.0, at - d * 2.0]:
-		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or not is_nan(f.court_at(q)) or PlotField.valley_parts(q.x, q.y).y > 0.5:
+		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or PlotField.valley_parts(q.x, q.y).y > 0.5:
 			return false
 	for tid in Towns.ids():
 		if Towns.on_piazza(Towns.book(tid).at, at, 4.5):
