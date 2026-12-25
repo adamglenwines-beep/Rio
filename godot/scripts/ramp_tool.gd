@@ -274,6 +274,7 @@ func _slope_from(head: Vector2) -> Dictionary:
 var _ground := []                           # the ramps that stand there, as Ramps.find gives them, "mark" = what is kept of each, "pad" = its piazza's spot
 var _ground_for := 0                        # what they were worked out for
 var _finding := false
+var _tidied := 0
 func on_ground(s := {}) -> Array:
 	if not Ramps.made.any(func(m): return str(m.of) == "pad" and not m.has("steps")):
 		_ground = []
@@ -451,6 +452,9 @@ func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 	for q in f.springs():
 		if (q as Vector2).distance_to(top) < far:
 			solid.append([ring.call(q, float(C.door)), "spring"])
+	for q in SeaRocks.standing() if SeaRocks.on else []:
+		if (q.p as Vector2).distance_to(top) < far:
+			solid.append([ring.call(q.p, float(q.s) * 0.45), "rock"])
 	for y in f.yards:
 		if near.call(y.poly):
 			solid.append([PackedVector2Array(y.poly), "yard"])
@@ -653,7 +657,11 @@ func tidy() -> void:
 		return
 	var lost := ""
 	var some := false
-	_ground_for = 0                                            # R2: (worked out anew, with all that stands there now)
+	if Ramps.made.any(func(m): return str(m.of) == "pad"):     # R2: something has been built, moved or approved: they are looked at anew
+		var now := hash([f.services.map(func(s): return [s.kind, s.at, s.has("site"), s.get("dir"), s.get("face"), s.get("turn"), s.get("level"), s.get("poly"), s.get("pts")]), Play.fixed.keys(), f.yards.size(), SeaRocks.cleared.size()])
+		if now != _tidied:
+			_tidied = now
+			_ground_for = 0
 	for m in Ramps.made.duplicate():
 		var why := _state(m)
 		if why == "ok":

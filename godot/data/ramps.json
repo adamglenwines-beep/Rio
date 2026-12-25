@@ -48,6 +48,6 @@
   "lost_way": "A ramp is gone: there is no way down to the quay at that place any more.",
   "building": "a building is", "steps": "other steps are", "level": "the way in from the lane is", "stairs": "other steps are", "way": "another way is", "pier": "a pier is",
   "slip": "a boat ramp is", "dockhouse": "the dockhouse door is", "breakwall": "the way on to the breakwater is", "quay": "the way to the next quay is", "slope": "another ramp is", "bollard": "a mooring bollard is", "piazza": "a piazza is",
-  "door": "a house door is", "front": "the place where goods come ashore is", "sea": "a mooring is", "lane": "a lane is", "ground": "higher ground is", "water": "the water is", "slants": "sloping ground is", "paving": "a quay is", "spring": "a spring is", "yard": "a yard is"
+  "door": "a house door is", "front": "the place where goods come ashore is", "sea": "a mooring is", "lane": "a lane is", "ground": "higher ground is", "water": "the water is", "slants": "sloping ground is", "paving": "a quay is", "spring": "a spring is", "yard": "a yard is", "rock": "a rock is"
  }
 }
