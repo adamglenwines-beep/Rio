@@ -2332,10 +2332,6 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
-		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
-			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
-			if not door_steps.on_steps(q, 0.3):
-				p = q
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
@@ -2467,15 +2463,9 @@ func _draw_life() -> void:
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
-## X1, X2 (25 Dec 2026): scripts/door_steps_view.gd draws them now; what follows here is the old way, for the switches in Test tools.
 func _draw_steps() -> void:
 	for c in step_kit.get_children():
 		c.queue_free()
-	door_steps.clear()
-	if hill and show_houses and DoorSteps.on():             # X1, X2: a rail on some of the stairs, low steps that face the lane
-		door_steps.draw(self, step_kit)
-		return
-	door_steps._cellars_back(self)
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var SP: Dictionary = Kit.pieces.get("steps", {})
@@ -2490,8 +2480,6 @@ func _draw_steps() -> void:
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
-			if DoorStepsView.keep:
-				door_steps.old_pieces.append([node, many[key][-1]])
 			if of_stone[0] != "":
 				if not customs.has(key):
 					customs[key] = []
