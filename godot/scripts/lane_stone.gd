@@ -174,6 +174,8 @@ class Foot:
 		var out := func(i: int) -> Vector2:
 			var t := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
 			return Vector2(t.y, -t.x) * face
+		var across := [0.02, wide * 0.45, wide]
+		var here := PackedFloat32Array()                      # V10 (25 Dec 2026): the ground's heights across the strip here and at the next cut, each asked for once
 		for i in line.size() - 1:
 			var l := line[i].distance_to(line[i + 1])
 			var cuts := maxi(1, ceili(l / 0.6))
@@ -184,13 +186,19 @@ class Foot:
 				var b := line[i].lerp(line[i + 1], float(c + 1) / cuts)
 				var oa := o0.lerp(o1, float(c) / cuts)
 				var ob := o0.lerp(o1, float(c + 1) / cuts)
+				if here.is_empty():
+					for w: float in across:
+						here.append(float(ground.call(a + oa * w)))
+				var next := PackedFloat32Array()
+				for w: float in across:
+					next.append(float(ground.call(b + ob * w)))
+				var was := here
+				here = next
 				for h in 2:
-					var w0 := 0.02 if h == 0 else wide * 0.45
-					var w1 := wide * 0.45 if h == 0 else wide
+					var w0: float = across[h]
+					var w1: float = across[h + 1]
 					var q := [a + oa * w0, b + ob * w0, b + ob * w1, a + oa * w1]
-					var g := PackedFloat32Array()
-					for p: Vector2 in q:
-						g.append(float(ground.call(p)))
+					var g := PackedFloat32Array([was[h], next[h], next[h + 1], was[h + 1]])
 					if maxf(maxf(g[0], g[1]), maxf(g[2], g[3])) - minf(minf(g[0], g[1]), minf(g[2], g[3])) > 0.7:   # over a step in the ground: none
 						continue
 					if minf(minf(g[0], g[1]), minf(g[2], g[3])) < 0.25:   # nor where the waves reach
