@@ -2,7 +2,9 @@ shader_type spatial;
 // Calm stylised harbour water: turquoise by the quay, deeper blue further out,
 // slow drifting ripples that catch the sun.
 
-uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+// V1, second try (25 Dec 2026): read along the slant (anisotropic). With plain smaller copies the sea towards the horizon was blurred as much sideways as in
+// depth: its fine ripples and small white caps ran together into long smooth streaks.
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float shore_z = 14.0;
 uniform vec3 shallow : source_color = vec3(0.06, 0.27, 0.33);
 uniform float ripple = 1.0;
@@ -131,6 +133,7 @@ uniform sampler2D floor_weed_tex : source_color, repeat_enable, filter_linear_mi
 uniform float sand_tile = 4.0;                // metres one copy of each picture covers
 uniform float rock_tile = 5.0;
 uniform float weed_tile = 3.0;
+uniform float pebble_crisp = 0.5;             // V1: from which smaller copy the pebbles are read (1 = the one that fits the dots of the screen, 0.5 = twice as fine)
 uniform float pebble_depth = 1.6;             // pebbles give way to sand by this depth
 uniform float refract_index = 1.33;           // how much light bends at the surface (1 = not at all)
 uniform float ripple_shift = 0.05;            // how far the ripples shift the floor, per metre of depth
@@ -498,25 +501,25 @@ void fragment() {
 			vec3 sg = texture(floor_sand_tex, fq / sand_tile, fb).rgb;
 			vec2 pq = fq / bed_tile;
 			float gap = 1.0;
-			vec2 pgx = dFdx(pq);                                        // V1: no more blur with depth here: the pebbles' picture had no smaller copies
-			vec2 pgy = dFdy(pq);                                        // until V1, so they were always seen sharp, and they stay so
+			// V1: no blur with depth here, for the pebbles' picture had no smaller copies until V1 and was always read at full size. Now it has them, against
+			// the sparkle, but read twice as fine as fits (pebble_crisp): at 1.0 single stones ran together into streaks from about 40 m on.
+			vec2 pgx = dFdx(pq) * pebble_crisp;
+			vec2 pgy = dFdy(pq) * pebble_crisp;
 			if (close_on > 0.5) {
 				// parallax under water: step down the bent line of sight through the layer of pebbles until it meets one
 				float pk = 1.0 - smoothstep(peb_fade.x, peb_fade.y, max(length(dFdx(fq)), length(dFdy(fq))));
 				if (pk > 0.0) {
 					vec2 dstep = ray_m * peb_depth * pk / bed_tile / 12.0;
-					vec2 hgx = dFdx(pq);
-					vec2 hgy = dFdy(pq);
 					vec2 pp = pq;
 					float ray = 0.0;
-					float hd = 1.0 - textureGrad(peb_hgt, pp, hgx, hgy).r;
+					float hd = 1.0 - textureGrad(peb_hgt, pp, pgx, pgy).r;
 					for (int i = 0; i < 12; i++) {
 						if (ray >= hd) {
 							break;
 						}
 						pp += dstep;
 						ray += 1.0 / 12.0;
-						hd = 1.0 - textureGrad(peb_hgt, pp, hgx, hgy).r;
+						hd = 1.0 - textureGrad(peb_hgt, pp, pgx, pgy).r;
 					}
 					pq = pp;
 					gap = mix(1.0, mix(peb_gap_dark, 1.0, smoothstep(0.15, 0.6, 1.0 - hd)), pk);

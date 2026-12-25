@@ -385,6 +385,8 @@
    0.2115,
    0.1716
   ],
+  "_pebble_crisp": "V1, second try (25 Dec 2026): how sharp the pebbles under the water stay with distance. 1 = as sharp as the dots of the screen can show without any sparkle (from 40 m on single stones then run together into soft streaks), 0.5 = twice as fine, 0 = always the full picture, as before V1 (every stone, but it sparkles when the view moves).",
+  "pebble_crisp": 0.5,
   "sand_tile": 4.0,
   "rock_tile": 5.0,
   "weed_tile": 3.0,
