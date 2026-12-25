@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.395 · Logistics: steps into ramps for carts
+**A Logistics button, with one tool: steps into a ramp for carts.** (Chunk R1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
+
+- **How:** the bottom tool bar has a new button, Logistics, with "Steps into a ramp". Point at a flight of public steps (from a quay, from a piazza down to a quay, or a stepped lane) and click:
+  it becomes a stone ramp. Click the ramp to have the steps back. It costs nothing.
+- **How steep:** 1 in 5 where there is room, which is what a cart takes anywhere. Where there is less room it may be as steep as 1 in 4: a cart takes that on these ramps only. Steeper than that the
+  game says "No room for a ramp here" and why.
+- **On a quay** a ramp may turn and run along the wall, so that it keeps off the middle of the paving. A stepped lane keeps its line and its slope and gets cross-ribs in place of the steps.
+- Carts, mules and people use it at once. It is kept in a saved game.
+- Numbers and words: `data/ramps.json`. Rules: `scripts/ramps.gd`; tool: `scripts/ramp_tool.gd`; stones: `scripts/ramp_stone.gd`.
+- Pictures, before and now: `docs/progress/plots-checks-cliffs/r1-ramps.jpg`. Test: `tests/ramps_test.gd`.
+- On a quay with a ramp, people and carts leave by its ways; nobody drops off its edge beside the ramp's head any more.
+- Known and left: a small trench beside a ramp from a lane; where the steps are kept, a quay lying askew to its piazza still has an open wedge at their head.
+
 ## v1.394 · Crews step out on to the pier, and nobody wades through the sea
 **Crews step out on to the pier, dock, quay or ramp their boat is tied up beside, and nobody walks through the sea.** (Chunk P1 of `claude/plots-checks-and-cliffs-plan.md`; found by Adam in a
 clip of Porto Vecchio on v1.368.)

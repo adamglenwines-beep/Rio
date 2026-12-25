@@ -27,6 +27,7 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
+var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
 		return not Engine.has_meta("nonightboats")
@@ -1048,6 +1049,13 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		var lip: Array = at_s.call(from if rise < 0.0 else to)   # the edge of the paving above the top step
 		var t := (line[n - 1] - line[n - 2]).normalized() * (1.0 if rise < 0.0 else -1.0)
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
+	if r.has("was"):                                           # R1: the player had its steps away: cross-ribs for hooves and wheels
+		var cs := RampStone.ribs(0.0 if r.has("slope") else float(C.start) + 0.4, cum[n - 1], func(d2: float) -> Array:
+			var c: Array = at_s.call(d2)
+			var i := clampi(cum.bsearch(d2), 1, n - 1)
+			return c + [lerpf(ys[i - 1], ys[i], clampf((d2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05])
+		for k in cs.size() - 1:
+			RampStone.rib(sw, cs[k], hw - 0.3, tint, 300 + k)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
 		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
@@ -1364,6 +1372,12 @@ func quays() -> QuayTool:
 	if _quays == null:
 		_quays = QuayTool.new(self)
 	return _quays
+
+
+func ramps() -> RampTool:                                       # R1
+	if _ramps == null:
+		_ramps = RampTool.new(self)
+	return _ramps
 
 
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
