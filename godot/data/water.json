@@ -379,6 +379,16 @@
   "floor_sand_tex": "Ground081_c.jpg",
   "floor_rock_tex": "rock_pebble.png",
   "floor_weed_tex": "Ground063_c.jpg",
+  "_bed_mean": "V1 (24 Dec 2026): what the picture of pebbles (textures/pebbles_c.jpg) is divided by, so that floor_sand gives the colour. Until V1 the picture had no smaller copies, and the shader read the one dot in its middle instead of its average (0.233, 0.196, 0.156). The sea was tuned with that dot, so it stays.",
+  "bed_mean": [
+   0.2224,
+   0.2115,
+   0.1716
+  ],
+  "_pebble_crisp": "V1, second try (25 Dec 2026): how sharp the pebbles under the water stay with distance. 1 = as sharp as the dots of the screen can show without any sparkle (from 40 m on single stones then run together into soft streaks), 0.4 = two and a half times as fine, 0 = always the full picture, as before V1 (every stone, but it sparkles when the view moves).",
+  "pebble_crisp": 0.4,
+  "_far_crisp": "V1, second try (25 Dec 2026): how sharp the ripples of the sea stay towards the horizon, where they are seen at a slant. 1 = as before V1 or nearly, 0 = blurred sideways as much as in depth (long smooth streaks).",
+  "far_crisp": 1.0,
   "sand_tile": 4.0,
   "rock_tile": 5.0,
   "weed_tile": 3.0,
