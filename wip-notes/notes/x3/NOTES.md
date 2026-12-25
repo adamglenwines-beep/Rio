@@ -8,3 +8,4 @@
 - Out on GitHub since 09:14: n1 (new), o1 (old), t1 (timing).
 - 10:20 thinned the straw tufts (drifts), rosemary dusty with a top from above. Final places are VIEWS in qa. Runs n3 o3 t3 done or out, n4 t4 = the final state.
 - 10:40 found: plant shadows seen from 64 m up cost +25% at 120 m (cloud); mended with far.shadow_up 36. Final runs out: p4, t5, n5. Then final_sheet.py o3 n5, answer.
+- 11:35 finished: final timing t6, sheet done, CHECKS.md and README-x3.md written.

@@ -17,3 +17,5 @@ To mend: (1) track_view.gd:707 `more.values().max()` is null when no way of at l
 - Outline from simple shapes: scripts/in_use_shape.gd + kit/outlines.res (tools/bake_outlines.gd dump -> tools/kit/outlines.py -> pack; 8 min). track_view._soft_rise (ramp), _long_enough (short trips), number_spread.step (follows the camera), track.aside faster.
 - t2/hl.sh SCRIPT LOG = headless late save here (all.gd = times+triangles+heights of all goods; houses.gd/.py = silhouettes); t2/pp.sh TAG LOOKS HOURS good:name,x,z,yaw,pitch,dist... = pictures on GitHub.
 - Left: look at p1/p2 pictures, all rule tests, numbers check (judge1/j3.gd, facts), sheets (final.py), readme.md.
+- 10:55: all mended and committed; 106 rule tests pass; timings t2/ft.log; numbers t2/j2c.out. Only left: final pictures p4, p4b, p5, film -> final.py -> x4-arrows.jpg/.mp4, commit, answer. Way's hooks: Track.no_hooks.
+- 11:10: DONE, final commit 4b2a8dab; pictures and film renewed.
