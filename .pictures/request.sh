@@ -1,5 +1,5 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=2400
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/fd/o80.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/fishing_day.gd' '--faults=0' '--qafaster=80:fast,120:slow' '--notarnet')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge1/out/qload.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--qa=res://tests/qa/hoist.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge1/out/qload' '--plan=deck:-2:30:4,close:30:62:6' '--place=quay' '--way=on' '--goods=oil:10,cloth:10,bread:20')

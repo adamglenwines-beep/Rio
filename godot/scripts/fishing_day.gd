@@ -10,7 +10,7 @@ var _lands := {}                       # house -> the second of the day its fish
 var _lands_for := -1
 var _looked := []
 var _waiting := false                  # a boat at sea keeps its old hours until it is home
-var _crews := {}                       # house -> [one for each family that sails, in the order of its boats: {"man", "child": their clothes, "leave", "home"}, ..]
+var _crews := {}                       # house -> {"man", "child": their clothes, "leave", "home"}: its first boat with a crew
 
 
 func _init(field: PlotField) -> void:
@@ -48,12 +48,9 @@ func look() -> void:
 			continue
 		var D := _of(b)
 		var hid := str(b.get_meta("house", ""))
-		if b.has_meta("crew") and not D.is_empty() and (TarNet.on() or not _crews.has(hid)):
+		if b.has_meta("crew") and not _crews.has(hid) and not D.is_empty():
 			var place := int(b.get_meta("crew").place)
-			(_crews.get_or_add(hid, []) as Array).append({"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
-		elif str(b.get_meta("big_boat", "")) == "tartana" and TarNet.on() and not D.is_empty():   # T3-net: two families aboard
-			for p in SailingBoat.families(BoatWays.key_of(b)):
-				(_crews.get_or_add(hid, []) as Array).append({"man": p.man, "child": p.child, "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
+			_crews[hid] = {"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)}
 
 
 ## The second of the day at an hour of the island's clock.
@@ -245,10 +242,7 @@ func catch_hours(b: Node3D) -> Dictionary:
 
 ## The man and child of a house's boat, or {}: {"man", "child": their clothes, "leave", "home": the seconds they are out}.
 func crew(hid: String) -> Dictionary:
-	var all: Array = _crews.get(hid.get_slice("#", 0).get_slice("/", 0), [])
-	if all.is_empty():
-		return {}
-	return all[int(hid.get_slice("#", 0).get_slice("/", 1)) % all.size() if hid.contains("/") else 0]   # T3-net: each family has its own boat, or its own half of a tartana's crew
+	return _crews.get(hid.get_slice("#", 0).get_slice("/", 0), {})
 
 
 ## Who walks ashore for this house from `a` to `b` (seconds of the day)? "crew": the two of the boat (what they carry is their own fish);
