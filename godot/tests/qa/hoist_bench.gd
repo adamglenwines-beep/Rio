@@ -78,6 +78,10 @@ func _go() -> void:
 	w.add_child(deck)
 	var b := PropKit.add(w, "leudo", Vector3.ZERO, 0.0, "Afloat")
 	var s := HoistShow.of(b, arg("key", "bench"))
+	if OS.get_cmdline_user_args().has("--loads"):               # every kind of load on its board, slung as it stands on a pier: --loads: DIR/loads-0 and -1
+		await _loads(w, s, cam, out)
+		quit()
+		return
 	var cargo := {}
 	for g in arg("goods", "wine:20,salt:20").split(","):
 		cargo[g.get_slice(":", 0)] = int(g.get_slice(":", 1))
@@ -108,3 +112,34 @@ func _go() -> void:
 		t += 1.0 / fps
 	print("Hoist bench: %d pictures of each view; %d off, %d on, over after %.1f of %.1f s" % [n, s.plan.off, s.plan.on, s.plan.whole, stay])
 	quit()
+
+
+## Every kind of load on its board in one row, on the bench's deck, seen from two sides.
+func _loads(w: Node3D, s: HoistShow, cam: Camera3D, out: String) -> void:
+	var i := 0
+	var seen := {}
+	Cargo.ready()
+	for g in Cargo.cfg.goods:
+		var G: Array = Hoist.groups({g: 5}, 1)
+		if seen.has(str(G[0].prop) + str(G[0].variant)):
+			continue
+		seen[str(G[0].prop) + str(G[0].variant)] = 1
+		var e: Dictionary = s._group(G[0], 0)
+		(e.node as Node3D).top_level = true
+		(e.node as Node3D).global_position = Vector3((i % 7) * 1.7 - 5.0, 20.0 - floorf(i / 7.0) * 1.9, floorf(i / 7.0) * 1.2)
+		print("Hoist bench: %d %s, %s" % [i, g, G[0].prop])
+		i += 1
+	await process_frame
+	for v in 2:
+		var at := Vector3(0.2, 19.4, 0.6)
+		var dir := Basis(Vector3.UP, deg_to_rad([12.0, 70.0][v])) * Basis(Vector3.RIGHT, deg_to_rad([-18.0, -30.0][v]))
+		if v == 1:
+			for n in s.boat.get_children():
+				if str(n.name).begins_with("Load_") or str(n.name).begins_with("@"):
+					n.rotation.y = deg_to_rad(65.0)
+			dir = Basis(Vector3.UP, deg_to_rad(0.0)) * Basis(Vector3.RIGHT, deg_to_rad(-35.0))
+		cam.transform = Transform3D(dir, at + dir.z * 13.5)
+		for q in 3:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%s/loads-%d.jpg" % [out, v], 0.92)

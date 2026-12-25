@@ -9,6 +9,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## Films, in a small new town with a dock (one leudo comes in, is unloaded and leaves), one picture a frame, --fixed-fps says how many a second:
 ##   far.sh ... godot --path godot --rendering-method forward_plus ... --fixed-fps 12 -- --play --qa=res://tests/qa/hoist.gd --out=DIR
 ##   [--plan=close:-8:12:1,40m:0:63:12 ...] view (close, deck, pier, walk, low, 40m, 150m) : from : to (seconds since it was tied up) : a picture every so many frames
+##   [--place=pier|dock|quay] [--way=off|on]: at a pier, off the dock's end (as the trading ship), at a quay; it is unloaded, or loaded in the morning
 ##   [--goods=wine:20,salt:20] [--stay=63] [--hour=10]
 var m
 var f
@@ -59,6 +60,25 @@ func _films(out: String) -> void:
 		await m.get_tree().process_frame
 	DirAccess.make_dir_recursive_absolute(out)
 	var sp: Dictionary = B._spots["qa:leudo"]
+	var where := QA.arg("place", "pier")                       # --place=dock: off the dock's end, as the trading ship lies; quay: at a quay
+	if where == "dock":
+		var o := d0
+		var q: Vector2 = f.sea_end_of(dock, float(Hoist.cfg.ship_off))
+		sp = {"at": q, "yaw": atan2(-o.y, o.x), "how": "deck", "id": sp.get("id", {}), "way": [q + Vector2(-o.y, o.x) * 24.0]}
+		print("QA hoist: at the dock's end the water is %.1f m deep" % -PlotField.height(q.x, q.y))
+	elif where == "quay":
+		for i in 3:                                             # (the deeper the better, but it is the look that counts)
+			var P: Dictionary = f.quays().look([Vector2(103, -38), Vector2(110.5, -37), Vector2(110.5, -21 + i * 2), Vector2(104, -21 + i * 2)])
+			var why: String = f.quays().build(P)
+			print("QA hoist: quay: %s" % ("built" if why == "" else why))
+			if why == "":
+				break
+		f.finish_steps()
+		for s in f.services:
+			s.erase("site")
+		f.refresh()
+		sp = {"at": Vector2(114.45, -29.5), "yaw": 0.0, "how": "deck", "id": sp.get("id", {}), "way": [Vector2(114.45, -5.5)]}
+		print("QA hoist: at the quay the water is %.1f m deep" % -PlotField.height(114.45, -29.5))
 	var c: PackedVector2Array = hm._leg(sp, B._sea)
 	var metres := BoatRoutes.length(c)
 	var whole := metres / 3.2
@@ -68,7 +88,9 @@ func _films(out: String) -> void:
 	var node: Node3D = PropKit.add(f, "leudo", Vector3(sp.at.x, 0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat")
 	node.name = "QA_leudo"
 	node.set_meta(&"crew_key", "qa:leudo")
-	hm.tie(node, sp)
+	if where == "pier":
+		hm.tie(node, sp)
+	var on := QA.arg("way", "off") == "on"                     # --way=on: it lies there from before the start (at home in the morning) and is loaded, then leaves
 	f.float_boat.call(node)
 	var cargo := {}
 	for g in QA.arg("goods", "wine:20,salt:20").split(","):
@@ -93,22 +115,23 @@ func _films(out: String) -> void:
 			f._sea_clock(dt)
 			f._sea_real = dt
 			f._sea_game = dt
-			var doing := "back" if t < 0.0 else ("" if t < stay else "out")   # (comes from the open sea to its berth, and goes back there)
+			var doing := "back" if t < 0.0 and not on else ("" if t < stay else "out")   # (comes from the open sea to its berth, and goes back there)
 			var gone := clampf((t + whole) / whole if t < 0.0 else (t - stay) / whole, 0.0, 1.0)
 			var tf := berth
 			if doing != "":
-				var w := SeaLanes.along(c, 1.0 - smoothstep(0.0, 1.0, gone) if t < 0.0 else smoothstep(0.0, 1.0, gone))
+				var w := SeaLanes.along(c, 1.0 - smoothstep(0.0, 1.0, gone) if doing == "back" else smoothstep(0.0, 1.0, gone))
 				var head: Vector2 = hm.heading(c, w.at, (w.heading as Vector2) * (-1.0 if t < 0.0 else 1.0), doing, sp, sp)
 				tf = Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(w.at.x, 0, w.at.y))
-			node.get_node("MooringLine").visible = doing == ""
+			if node.has_node("MooringLine"):
+				node.get_node("MooringLine").visible = doing == ""
 			f.move_boat.call(node, tf)
 			SailingBoat.all = true
 			HoistShow.all = true
-			HoistShow.of(node, "qa:leudo").stow("off", cargo if t < stay else {})
+			HoistShow.of(node, "qa:leudo").stow("on" if on else "off", cargo if t < stay or on else {})
 			if f._sails(node, tf, doing == ""):
 				f._under_sail(node, "qa:leudo", tf, doing, (t if t < stay else t - stay) / day, -whole / day if t < stay else 0.0, 0.0 if t < stay else whole / day, c, 0.12, lane, lane)
 			if doing == "":
-				f._berthed(node, "qa:leudo", tf, t, stay, sp.how == "deck", true)
+				f._berthed(node, "qa:leudo", tf, t, stay, sp.how == "deck", not on)
 			else:
 				f._berthed(node, "qa:leudo", tf, INF, 0.0, false, false, f._sea_leg(t - stay if t >= stay else INF, -t if t < 0.0 else INF, sp))
 			SailingBoat.all = false
@@ -134,7 +157,7 @@ func _films(out: String) -> void:
 func _look(v: String, h: HoistShow, berth: Transform3D, _stay: float) -> void:
 	var side: float = h.place.get("side", 1.0)
 	var V: Array = {"close": [128.0, -14.0, 13.0, Vector3(3.0 * side, 2.2, 2.0)], "deck": [150.0, -30.0, 9.0, Vector3(0.3 * side, 2.0, 2.6)], "pier": [60.0, -14.0, 8.0, Vector3(4.6 * side, 2.0, 2.6)],
-		"walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
+		"tiller": [55.0, -22.0, 8.0, Vector3(0.0, 1.8, -5.6)], "walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
 	QA.look(m, berth * (V[3] as Vector3), rad_to_deg(berth.basis.get_euler().y) + float(V[0]) * side, V[1], V[2], 45.0)
 
 
@@ -296,7 +319,9 @@ func _where(h: HoistShow, s: SailingBoat) -> Array:
 	var out := []
 	var inv := h.boat.global_transform.affine_inverse()
 	for x in [h.mate, h.guide, h.hand, h.helm, h.sitter] + ([s.helmsman, s.hand] if s != null else []):
-		if x != null and x.visible:
+		if x != null and x.visible and s != null and x == s.helmsman and h.sits_at != Vector3.INF:
+			out.append(h.sits_at)                                # (he sits down or gets up: his node is not where he is)
+		elif x != null and x.visible:
 			out.append(inv * x.global_position)
 	if not h.walker.is_empty():
 		out.append(inv * (h.walker.at as Vector3))

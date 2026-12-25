@@ -41,6 +41,8 @@ var _sits := false
 var walk := {}                                             # Hoist.walks at this berth; empty = nobody goes ashore
 var walker := {}                                           # where he is on his way in this frame: {"at", "dir", "metres"}; empty = he does not walk now
 var _came := false
+var sits_at := Vector3.INF                                 # where he is, in the boat's frame, while he gets up from the tiller or sits down (for the checks)
+var _moved := false                                        # the man at the tiller has been taken from his place there
 var _out_way := false                                      # he went back aboard: he has the way over the deck still before him when the boat leaves
 var _next := {}                                            # the berth the boat comes to: {"at", "side"}: looked at once, just before it is there
 
@@ -296,7 +298,7 @@ func _group(g: Dictionary, k: int) -> Dictionary:
 	var over: Array = g.get("over", [float(g.box[1]) * 0.93, float(g.box[0]) * 0.80, float(g.box[2]) * 0.60])
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
-			var p := [Vector3(x * B[0] * 0.46, 0.0, z * B[1] * 0.40), Vector3(x * (float(g.box[0]) + 0.015), up + float(over[0]), z * (float(g.box[2]) * 0.72 + 0.01)), Vector3(x * float(over[1]), up + float(g.box[1]) + 0.02, z * float(over[2])), Vector3(0, high, 0)]
+			var p := [Vector3(x * B[0] * 0.46, 0.0, z * B[1] * 0.40), Vector3(x * (float(g.box[0]) + 0.015), up + float(over[0]), z * (float(over[3] if over.size() > 3 else g.box[2] * 0.72) + 0.01)), Vector3(x * float(over[1]), up + float(g.box[1]) + 0.02, z * float(over[2])), Vector3(0, high, 0)]
 			for i in 3:
 				var w: Vector3 = (p[i + 1] as Vector3) - p[i]
 				for q in [[0, -1.0], [0, 1.0], [1, -1.0], [1, -1.0], [0, 1.0], [1, 1.0]]:
@@ -489,16 +491,19 @@ func _all_right() -> void:
 ## The man at the tiller on his way over the deck: back from the pier when the boat has just left it, and to where the plank will be when it is all but there.
 func _over_deck(more: Dictionary, eye: Vector3) -> void:
 	walker = {}
+	sits_at = Vector3.INF
 	if more.is_empty() or float(more.fast) > float(Hoist.cfg.fast):
 		_out_way = false
+		_at_tiller(-1.0, Vector2.ZERO)
 		return
 	var v := float(Hoist.cfg.walk.speed) / (float(more.fast) if float(more.fast) > 0.5 else maxf(1.0, _pace))   # (a second of the game's day is short in a fast game)
 	var way: PackedVector3Array
 	var d := 0.0
+	var sit := float(Hoist.cfg.walk.sits) * float(Hoist.cfg.walk.speed)      # (his sitting down, counted as metres of his way)
 	if _out_way and not place.is_empty():
 		way = Hoist.deck_way(place.side)
 		d = Hoist.metres(way) - float(more.gone) * v
-		if d <= 0.0:
+		if d <= -sit:
 			_out_way = false
 	if not _out_way and float(more.left) * v < 12.0 and more.feet != null and off.size() + put_on.size() > 0:   # (an empty boat has no hoist: nobody goes ashore)
 		var N: Transform3D = more.next
@@ -512,10 +517,54 @@ func _over_deck(more: Dictionary, eye: Vector3) -> void:
 	var at_helm := way.is_empty() or d <= 0.0
 	if b != null and b.helmsman != null:
 		b.helmsman.visible = at_helm and b.rule.aboard
+	if way.is_empty() or d > 0.0 or d <= -sit or b == null or b.helmsman == null:
+		_at_tiller(-1.0, Vector2.ZERO)
+	else:                                                     # he turns round and sits down; or gets up and turns to where he goes
+		var first := Vector2(way[1].x - way[0].x, way[1].z - way[0].z).normalized()
+		_at_tiller(-d / sit, -first if _out_way else first)
 	if not at_helm:
 		var S := Hoist.along(way, d)
 		var back: bool = _out_way
 		_walks(boat.global_transform * (S.at as Vector3), boat.global_basis * Vector3(S.dir.x, 0, S.dir.y) * (-1.0 if back else 1.0), -d if back else d)
+
+
+## The man at the tiller between standing and sitting: u = 0 he stands where his walk ends, facing `faces` (in the boat's frame), 1 he sits with the tiller
+## in his hand; below 0: he sits there as sailing_boat.gd has him. He sits down as the tartana's man does, whose seat is put where this one's is.
+func _at_tiller(u: float, faces: Vector2) -> void:
+	var b: SailingBoat = boat.get_meta(&"sailing") if boat.has_meta(&"sailing") else null
+	if b == null or b.helmsman == null:
+		return
+	var him := b.helmsman
+	var home := CrewPlay.station(kind, "tiller")
+	if u < 0.0:
+		if _moved:
+			_moved = false
+			him.transform = home
+			CrewPlay.steer(him, b.rule.tiller, SailingBoat.clock + b._own * 19.0)
+		return
+	_moved = true
+	var c: Dictionary = CrewPlay.crew().boats.tartana.clips.sit_down
+	var turns := float(Hoist.cfg.walk.turns)
+	var m := CrewPlay.moment(c, float(c.length) * smoothstep(-0.12, 1.12, u))
+	var edge: Array = CrewPlay.crew().boats.tartana.hatch_edge
+	var seat: Array = CrewPlay.crew().boats[kind].tiller.seat
+	var mine := Transform3D(Basis.IDENTITY, Vector3(seat[0] - edge[0] + 0.2, 0.0, seat[2] - edge[2]))
+	var stands := Vector3(0.054, 0.0, -0.36)                 # (where the middle of him is as that movement begins)
+	var turn := Basis(Vector3.UP, atan2(faces.x, faces.y) * (1.0 - smoothstep(0.0, turns, u)))
+	him.transform = home * mine * Transform3D(turn, stands - turn * stands)
+	sits_at = him.transform * stands
+	var s: Dictionary = CrewPlay.crew().steer                 # at the end into the pose he steers in
+	var k := smoothstep(0.80, 1.0, u)
+	var n: int = s.angles.size()
+	var a := clampf(inverse_lerp(float(s.angles[0]), float(s.angles[-1]), b.rule.tiller), 0.0, 1.0) * (n - 1)
+	var i := mini(int(a), n - 2)
+	if k <= 0.0:
+		CrewPlay.set_moment(him, m[0], m[1])
+	else:
+		var two := CrewPlay._two(m[0], m[1])
+		# (the places of the one pose are counted from another spot than those of the other: his node goes from there to here with them)
+		him.transform = him.transform.interpolate_with(home, k)
+		CrewPlay.set_moment(him, Vector4(two[0], two[1], int(s.first) + i, int(s.first) + i + 1), Vector4(two[2] * (1.0 - k), two[3] * (1.0 - k), (1.0 - a + i) * k, (a - i) * k))
 
 
 func _walks(at: Vector3, dir: Vector3, metres: float) -> void:

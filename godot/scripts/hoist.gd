@@ -64,7 +64,7 @@ static func groups(cargo: Dictionary, most := 4) -> Array:
 		for i in int(share.get(g, 0)):
 			var C: Dictionary = Cargo.cfg.goods.get(g, Cargo.cfg.default)
 			var P: Dictionary = cfg.goods.get(str(C.prop), cfg.goods.crate)
-			out.append({"good": g, "over": P.get("over", [float(P.box[1]) * 0.93, float(P.box[0]) * 0.8, float(P.box[2]) * 0.6]), "prop": str(C.prop), "variant": str(C.get("variant", "")), "colours": C.get("colours", {}), "scale": float(P.scale), "places": P.places, "box": P.box})
+			out.append({"good": g, "over": P.get("over", [float(P.box[1]) * 0.93, float(P.box[0]) * 0.8, float(P.box[2]) * 0.6]), "prop": str(C.prop), "variant": str(P.get("variant", C.get("variant", ""))), "colours": C.get("colours", {}), "scale": float(P.scale), "places": P.places, "box": P.box})
 	return out
 
 
