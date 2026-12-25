@@ -10,7 +10,7 @@ var _lands := {}                       # house -> the second of the day its fish
 var _lands_for := -1
 var _looked := []
 var _waiting := false                  # a boat at sea keeps its old hours until it is home
-var _crews := {}                       # house -> {"man", "child": their clothes, "leave", "home"}: its first boat with a crew
+var _crews := {}                       # house -> [one for each family that sails, in the order of its boats: {"man", "child": their clothes, "leave", "home"}, ..]
 
 
 func _init(field: PlotField) -> void:
@@ -27,7 +27,7 @@ func look() -> void:
 		_crews = {}
 		return
 	var n := f.boats_node.get_child_count()                      # only when the boats were drawn again, the day has a new plan, or a boat at sea waits for its new hours
-	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
+	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, NetThrow.on(), n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
 	if when == _looked and not _waiting:
 		return
 	_looked = when
@@ -48,9 +48,12 @@ func look() -> void:
 			continue
 		var D := _of(b)
 		var hid := str(b.get_meta("house", ""))
-		if b.has_meta("crew") and not _crews.has(hid) and not D.is_empty():
+		if b.has_meta("crew") and not D.is_empty() and (TarNet.on() or not _crews.has(hid)):
 			var place := int(b.get_meta("crew").place)
-			_crews[hid] = {"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)}
+			(_crews.get_or_add(hid, []) as Array).append({"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
+		elif str(b.get_meta("big_boat", "")) == "tartana" and TarNet.on() and not D.is_empty():   # T3-net: two families aboard
+			for p in SailingBoat.families(BoatWays.key_of(b)):
+				(_crews.get_or_add(hid, []) as Array).append({"man": p.man, "child": p.child, "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
 
 
 ## The second of the day at an hour of the island's clock.
@@ -69,7 +72,7 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on])
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on()])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
@@ -211,7 +214,7 @@ func waits(b: Node3D) -> Array:
 			continue
 		if float(D.start) - float(D.there) - float(w) - spare >= float(FishTrips.cfg().fish_least) and float(D.start) - float(D.there) - float(w) >= float(FishTrips.cfg().wait_least):
 			out.append(snappedf(float(w) / day_s(), 0.0001))
-		if float(D.leave) >= float(w) and float(D.start) - float(D.there) + float(w) <= float(FishTrips.cfg().fish) * 1.25:
+		if float(D.leave) >= float(w) and float(D.start) - float(D.there) + float(w) <= (NetThrow.fish() if NetThrow.on() else float(FishTrips.cfg().fish)) * 1.25:
 			out.append(snappedf(-float(w) / day_s(), 0.0001))
 	return out
 
@@ -242,7 +245,10 @@ func catch_hours(b: Node3D) -> Dictionary:
 
 ## The man and child of a house's boat, or {}: {"man", "child": their clothes, "leave", "home": the seconds they are out}.
 func crew(hid: String) -> Dictionary:
-	return _crews.get(hid.get_slice("#", 0).get_slice("/", 0), {})
+	var all: Array = _crews.get(hid.get_slice("#", 0).get_slice("/", 0), [])
+	if all.is_empty():
+		return {}
+	return all[int(hid.get_slice("#", 0).get_slice("/", 1)) % all.size() if hid.contains("/") else 0]   # T3-net: each family has its own boat, or its own half of a tartana's crew
 
 
 ## Who walks ashore for this house from `a` to `b` (seconds of the day)? "crew": the two of the boat (what they carry is their own fish);

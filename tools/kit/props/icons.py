@@ -409,6 +409,19 @@ def b_tiles():
     imp("props/goods/roof_tile_stack.glb", keep="Fill2")
 
 
+# v1.404: the round map icons of vines, clay and olives (data/map_layers.json), blank until then
+def b_grapes():
+    IM.grape_bunch()
+
+
+def b_clay():
+    imp("props/goods/clay_heap.glb", keep="Fill2")
+
+
+def b_olives():
+    IM.olive_twig()
+
+
 def _stall():
     imp("props/market/stall_canopy.glb")
 
@@ -586,6 +599,12 @@ ICONS = {
              "godot/kit/props/goods/lime_bin.glb (Fill2)", {}),
     "tiles": ("A", b_tiles, 40, 26, "A stack of curved clay roof tiles",
               "godot/kit/props/goods/roof_tile_stack.glb (Fill2)", {}),
+    # v1.404: round icons on the map
+    "grapes": ("A", b_grapes, 0, 62, "A bunch of dark grapes with two vine leaves", "new model: icon_models.grape_bunch()", {"roll": -12}),
+    "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
+             "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
+    "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",
+               {"roll": -24}),
     # G9 additions
     "anchovy_stall": ("B", b_anchovy_stall, -35, 24, "A market stall seen from the left: trays of silver anchovies on salt and heaped on the table, a lampara in front",
                       "godot/kit/props/market/stall_canopy.glb, buildings/display_anchovies.glb, buildings/lampara.glb", {}),
