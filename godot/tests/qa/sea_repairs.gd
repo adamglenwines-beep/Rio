@@ -3,6 +3,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## V12 (25 Dec 2026): the repairs of the sea, from the places the plan names, by day, in the evening and at night.
 ## --out=<dir>  --only=a,b (views)  --takes="name:number=value,number=value|name2:..." : the same view again with other numbers in the sea's shader
 ## (new and old = the switch "Sea: repairs" on and off; without --takes one picture as the game starts). --view=name,x,z,yaw,pitch,dist[,hour] : one more view.
+## --row=N : N pictures one after another, the sea moving (start Godot with --fixed-fps 12).
 ## The sea's clock is set to the same moment for every picture, so old and new show the same waves. --samples=4 : the corner shade as his card draws it.
 
 const VIEWS := [
@@ -59,6 +60,10 @@ func run(m) -> void:
 			Sea._clock = float(QA.arg("clock", "30"))
 			await QA.snap(m, "%s/%s%s.jpg" % [out, v[0], "" if tk[0] == "now" else "-" + tk[0]], 6)
 			print("SEA picture %s %s after %d s" % [v[0], tk[0], Time.get_ticks_msec() / 1000])      # (a run that says nothing for five minutes is stopped)
+			for n in int(QA.arg("row", "0")):
+				Engine.time_scale = 1.0
+				await QA.snap(m, "%s/%s-%s-%02d.jpg" % [out, v[0], tk[0], n], 1)
+				Engine.time_scale = 0.0
 			for p in was:
 				mat.set_shader_parameter(p, was[p])
 	print("SEA done, %d pictures" % (views.size() * takes.size()))

@@ -316,8 +316,10 @@ vec2 glint_place(vec2 p, float size, mat2 dots, float r, float t) {
 	vec2 id = floor(p / size);
 	vec4 h = hash_four(id + vec2(size * 17.0, 3.0));
 	vec2 d = dots * (p - (id + 0.22 + 0.56 * h.xy) * size);
-	float wide = r * (0.45 + 0.55 * h.z + 1.6 * pow(h.w, 6.0));      // many small ones, a few big
-	float cover = clamp((wide - length(d)) * 0.8 + 0.5, 0.0, 1.0) * min(1.0, wide);
+	float wide = r * (0.45 + 0.55 * h.z + 1.1 * pow(h.w, 6.0));      // many small ones, a few big
+	float l = length(d);
+	float strong = 0.06 + 0.94 * pow(fract(h.x * 7.3 + h.w), 3.0);       // most of them faint, a few dazzling
+	float cover = (smoothstep(wide + 0.7, wide * 0.4, l) + 0.018 * smoothstep(wide * 3.0 + 1.0, 0.0, l)) * min(1.0, wide) * strong;      // a soft edge, and a breath of light round it
 	if (cover <= 0.0) {
 		return vec2(0.0, 1.0);
 	}
@@ -880,7 +882,7 @@ void fragment() {
 #ifdef OLD_SEA
 	col = mix(col, sea3_foam * mix(0.80, 1.0, fm.y), foam);
 #else
-	col = mix(col, mend_foam * mix(0.80, 1.0, fm.y), foam);
+	col = mix(col, mend_foam * mix(0.90, 1.0, fm.y), foam);
 #endif
 	} else {
 	// and on the sharpest crests of the open sea
