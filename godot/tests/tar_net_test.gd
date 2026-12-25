@@ -56,5 +56,74 @@ func _init() -> void:
 					var x: float = w[1] if w[0] == "net" else was[1]
 					ok("man %d at %.2f s: %s to %s where a round begins (%.2f)" % [k, t, was[0], w[0], x], minf(x, 2.25 - x) < 0.04)
 			was = w
+	_boat()
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
+
+
+## Where the boat lies: side-on, its port side to the wind; a slow drift down the wind; no jump at either end; in time; the same after a load.
+func _boat() -> void:
+	var W := Wind.way().normalized()
+	var y := TarNet.side_on(W)
+	ok("side-on: its port side looks to where the wind comes from", Vector2(cos(y), -sin(y)).distance_to(-W) < 0.001)
+	var B: Dictionary = TarNet.cfg.boat
+	TarNet.room = func(_p, _y, _d) -> bool: return true
+	var all := {}
+	for from in [0.0, 34.0]:                                    # seen from its arrival on, and first seen in the middle (a load)
+		var N := TarNet.new()
+		var t := Transform3D(Basis(Vector3.UP, y + 2.4), Vector3(100, 0, 50))
+		var was := t
+		var step := 0.0
+		var spin := 0.0
+		var far := 0.0
+		var s: float = from
+		var tight := INF
+		while s < 110.0:
+			var out := N.place(t, s < 68.0, 68.0 - s, s, 0.05)
+			if s > from:
+				step = maxf(step, was.origin.distance_to(out.origin))
+				spin = maxf(spin, rad_to_deg(was.basis.z.angle_to(out.basis.z)))
+			far = maxf(far, out.origin.distance_to(t.origin))
+			if N.at > float(TarNet.C.drift) and N.at < float(TarNet.C.back):
+				tight = minf(tight, rad_to_deg(absf(angle_difference(atan2(out.basis.z.x, out.basis.z.z), y))))
+			if absf(s - 50.0) < 0.02:
+				all[from] = [N.at, out.origin]
+			if s >= 68.0 and s < 68.05:
+				ok("from %d s: the net is in when it turns for home" % from, not N.busy())
+			was = out
+			s += 0.05
+		ok("from %d s: it never moves faster than a slow boat (%.2f m/s)" % [from, step / 0.05], step / 0.05 < 0.8)
+		ok("from %d s: it turns no faster than it may (%.1f degrees a second)" % [from, spin / 0.05], spin / 0.05 < float(B.aim) + 2.5)
+		ok("from %d s: the wind takes it no further than it may (%.1f m)" % [from, far], far <= float(B.most) + 0.05 and far > 1.0)
+		ok("from %d s: with tight lines it lies side-on (%.0f degrees off)" % [from, tight], from > 0.0 or tight < float(B.near) + float(B.sway) + 0.5)
+		ok("from %d s: afterwards it is on its course again" % from, was.origin.distance_to(t.origin) < 0.01 and rad_to_deg(was.basis.z.angle_to(t.basis.z)) < 0.01 and not N.behind())
+	ok("loaded in the middle it is at the same work (%.1f and %.1f s)" % [all[0.0][0], all[34.0][0]], absf(all[0.0][0] - all[34.0][0]) < 0.6)
+	ok("and in the same place (%.2f m)" % (all[0.0][1] as Vector3).distance_to(all[34.0][1]), (all[0.0][1] as Vector3).distance_to(all[34.0][1]) < 0.5)
+	TarNet.room = func(_p, _y, d: float) -> bool: return d < 1.0
+	var N := TarNet.new()
+	var t := Transform3D(Basis(Vector3.UP, y), Vector3(100, 0, 50))
+	for i in 1200:
+		N.place(t, true, 68.0 - i * 0.05, i * 0.05, 0.05)
+		if i == 700:
+			ok("little room: a net, but no drift", N.busy() and N._drifted == 0.0)
+	TarNet.room = func(_p, _y, _d) -> bool: return false
+	N = TarNet.new()
+	ok("no room: no net, and it lies as the day has it", N.place(t, true, 68.0, 0.0, 0.05) == t and not N.busy())
+	TarNet.room = func(_p, _y, _d) -> bool: return true
+	N = TarNet.new()
+	var s := 0.0
+	while s < 30.0:
+		N.place(t, true, 68.0 - s, s, 0.05)
+		s += 0.05
+	var i := 0
+	while N.busy() and i < 2000:                                # the game is made five times faster: the boat waits for its net
+		s += 0.25
+		N.place(t, s < 68.0, (68.0 - s) / 5.0, s, 0.05)
+		if s > 70.0 and i % 200 == 0:
+			ok("made faster: it waits until the net is in", N.behind())
+		i += 1
+	ok("made faster: the net is in %.0f real seconds later" % (i * 0.05), i * 0.05 < 34.0)
+	for k in 400:
+		N.place(t, false, 0.0, 0.0, 0.05)
+	ok("and then it is where it should be", not N.behind() and N._off == Vector2.ZERO)
+	TarNet.room = Callable()
