@@ -79,6 +79,17 @@ def mesh(name):
     j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, int((c != 4).sum()), len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
 
 
+def lifted(name, a):
+    """the shade of thin things that touch each other (the hatch boards' hidden sides, the groove between the poles) is not let go black: from afar it bled into rows of dark dots"""
+    from PIL import Image, ImageDraw
+    D = pickle.load(open(WORK+name+'_low.pkl', 'rb')); n = a.shape[0]; a = a.copy()
+    for k, least in (('cover', 185), ('poles', 150)) if name == 'tartana' else ():
+        i = Image.new('L', (n, n)); d = ImageDraw.Draw(i)
+        for t in D[k]['uv']: q = [(float(u*n), float((1-v)*n)) for u, v in t]; d.polygon(q, fill=255); d.line(q+q[:1], fill=255, width=6)
+        on = np.asarray(i) > 0; a[on] = np.maximum(a[on], least)
+    return a
+
+
 def filled(a, ok):
     """the empty ground takes the colours round about: smaller and smaller copies of the picture must not mix strange ones into the edges"""
     a = a.astype(np.float32).reshape(*a.shape[:2], -1); S = [(a*ok[..., None], ok.astype(np.float32))]
@@ -93,7 +104,7 @@ def pictures(name):
     im = lambda c, n=None: (lambda i: i if n is None else i.resize((n, n), Image.LANCZOS))(Image.open(WORK+name+'_'+c+'.png')); os.makedirs(OUT, exist_ok=True); g = lambda c, n=None: np.asarray(im(c, n).convert('L')); tot = 0
     R = im('albedo').size[0]; ok = np.asarray(im('cover').convert('L').point(lambda v: 255*(v > 200)).filter(ImageFilter.MaxFilter(21))) > 0; F = lambda x: filled(x, ok).clip(0, 255).round().astype(np.uint8)      # (bake.py has spread the edges 10 points)
     # where there is paint is kept as sharp as the colours and without loss: at half the size a pale ring stood round every bare spot. The shade is soft anyway: few steps
-    m = F(np.dstack([g('mask'), np.asarray(im('ao').convert('L').resize((R//2, R//2), Image.LANCZOS).resize((R, R), Image.BILINEAR))])).astype(int); m = np.dstack([m[..., 0]//32*255//7, (m[..., 1]+4)//8*8, m[..., 0]*0]).clip(0, 255).astype(np.uint8)
+    m = F(np.dstack([g('mask'), lifted(name, np.asarray(im('ao').convert('L').resize((R//2, R//2), Image.LANCZOS).resize((R, R), Image.BILINEAR)))])).astype(int); m = np.dstack([m[..., 0]//32*255//7, (m[..., 1]+4)//8*8, m[..., 0]*0]).clip(0, 255).astype(np.uint8)
     # written beside it and swapped in: an import under way must never read half a picture
     for f, a, q in (('_c', F(np.dstack([np.asarray(im('albedo').convert('RGB')), g('rough')])), dict(quality=88)), ('_n', F(np.asarray(im('normal').convert('RGB'))), dict(quality=86)), ('_m', m, dict(lossless=True, quality=80))): p = OUT+name+f+'.webp'; Image.fromarray(a).save(p+'~', 'WEBP', method=6, exact=True, **q); os.replace(p+'~', p); tot += os.path.getsize(p)
     print(name, 'pictures %.2f MB' % (tot/1e6))

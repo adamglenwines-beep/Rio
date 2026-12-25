@@ -196,7 +196,7 @@ def gear(name, h, lay, R, at, q, iron, big, far=False):
         n = 4; bw = (2*w-.02)/n
         # (board against board and flush: a slit or a groove thinner than a dot shows as rows of dots from 30 m on; the seams are on the picture)
         for i in range(n): cv.box(c+[-w+.01+bw*(i+.5), 0, tp+.012], (Y, -X, Z), (l+.015, bw/2, .018), 106+i*1.3, 1., ('d',))
-        for y in (-.62, .62): cv.box(c+[0, y*l, tp+.032], (X, Y, Z), (w-.02, .045, .016), 112+y, .80, ('d',))
+        for y in (-.62, .62): cv.box(c+[0, y*l, tp+.029], (X, Y, Z), (w-.02, .052, .012), 112+y, .45, ('d',))        # low, with sloping sides that take the sun: upright ones were rows of blue dots at 25 m
     # ---- windlass between two cheeks, with some turns of the anchor's rope
     W = lay['windlass']; wz = W['z']; ww = W['w']/2; rw = .125 if big else .085; hz = .46 if big else .36; m = at(0, wz); wl = Pt('windlass', 'spar', .85)
     for sg in (1, -1): b = at(sg*ww, wz); wl.box(b+[0, 0, hz*.62], (Z, Y, X), (hz*.68, .13 if big else .10, .055 if big else .04), 120+sg, .97, ('b',))
@@ -275,7 +275,7 @@ def gear(name, h, lay, R, at, q, iron, big, far=False):
         # the two long poles for the net: straight spars, thick end against thin end and touching all along. Their ends are lashed to the rail (places: R['poles']); amidships, where
         # the rail bulges out from under them, they lie on two crutches
         pf, pa = (np.array([p[0], -p[2], p[1]]) for p in (R['poles']['fore'], R['poles']['aft'])); po = Pt('poles', 'spar', .6, 0, 4); r = R['poles']['thick']
-        rr = r*np.array([1., .62]); gap = rr.sum()*.875; ends = []
+        rr = r*np.array([1., .62]); gap = rr.sum()*.79; ends = []
         for i in range(2):                                   # forward the inner one lies on its place, aft the outer one
             a, b = pf+[gap*(1-i), -.06-.10*i, r], pa+[-gap*i, .06-.12*i, r]; ra, rb = rr[::1 if i == 0 else -1]; tube(po, [a, b], [ra, rb], 180+i, 6, Z, (1, 1)); ends.append((a, b, ra, rb))
         mid = lambda zz: (lambda t: (pf*(1-t)+pa*t)+[gap*(.5-t), 0, 0])((pf[1]+zz)/(pf[1]-pa[1]))

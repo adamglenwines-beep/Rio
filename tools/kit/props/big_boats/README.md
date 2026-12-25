@@ -10,7 +10,7 @@ all from one painted sheet for each boat. The hull with everything that is fixed
 | tartana, half built | 9.8 m | | | | 2,544 | 1024 |
 
 Far off Godot draws lighter versions, made when the resource is baked: first the small gear goes (ropes, corks, cleats: everything `SMALL_GONE` or thinner), then the rest is thinned.
-The tartana has 6,448 triangles from 1.8 cm (only the two poles change, below), 5,698 from 3.5 cm, 4,288 from 7 cm a dot of the screen and 2,144 from 11 cm; the leudo 6,125 from 3.5 cm, 4,261 from 7 cm and 2,099 from 21 cm. Versions under a third of the boat are thrown away: the mast and the deck were gone in them.
+The tartana has 6,448 triangles from 1 cm (only the two poles change, below), 5,698 from 3.5 cm, 4,288 from 7 cm a dot of the screen and 2,144 from 11 cm; the leudo 6,125 from 3.5 cm, 4,261 from 7 cm and 2,099 from 21 cm. Versions under a third of the boat are thrown away: the mast and the deck were gone in them.
 The pictures are about 3.5 MB a boat (the half-built one 0.9 MB), the mesh 0.2 MB.
 
 **Import settings** of all nine sheets as the gozzo's (`compress/mode=2`, `mipmaps/generate=true`, `_n` with `compress/normal_map=1`): without the smaller copies plank seams, hatches and net
@@ -41,8 +41,9 @@ What keeps the sheets clean from far off (24 Dec):
   Through slits of a centimetre the dark behind showed as rows of dots from 30 m on, and the smaller copies of a picture cannot cure what is shape. The game draws at 0.77 of the size and sharpens (Quality), which makes
   such dots harder: judge them in the PC renderer only.
 - **Finest cords go first** (`FINE` in `pack.py`, `FINE_GONE` in `bake_big_boats.gd`): net corks and their line, lashings, the ropes over the leudo's hatch, from 3.5 cm a dot (about 40 m off).
-- **The two poles are one flat bar from about 20 m on** (`BAR_GONE` 1.8 cm a dot in `bake_big_boats.gd`): the groove between them broke up into dark beads. The bar is the piece `polebar`, which only
+- **The two poles are one flat bar from about 15 m on** (`BAR_GONE` 1 cm a dot in `bake_big_boats.gd`): the groove between them broke up into dark beads. The bar is the piece `polebar`, which only
   `boats.build(name, True)` makes; `bake.py` never sees it, `pack.py` gives it the first pole's paint (`bar`) and sorts it out of the near mesh (`CLASS`: 3 near only, 4 far only).
+- The tartana's hatch battens are low with sloping sides, and `lifted` in `pack.py` keeps the shade between the hatch boards and between the poles from going black: both bled into rows of dots.
 - `_m` (where there is paint) is as large as the colours and saved without loss; at half the size a pale ring stood round every chip.
 - The leudo has one broad plank down the middle of the deck (`deck(king=True)`): a tarred seam there lay on the edge of the sheet and showed as a dashed line. The tartana's deck keeps its middle seam.
 - The leudo's green paint is worn by `bmats.rubbed()`: at the edges, by the fenders, shrouds, sheets and the after cleats, and in a few poor stretches; whole elsewhere. The places are in `all()` (`rb`): move them when hull.py moves those things.
