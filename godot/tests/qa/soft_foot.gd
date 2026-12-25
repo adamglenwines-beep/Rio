@@ -131,6 +131,7 @@ func _time(m, f) -> void:
 		for how in ["old", "new"]:
 			StoneRun.set_on("softfoot", how == "new")
 			f._feet_sig = 0
+			f.plots._near_kept.clear()                        # (as when the whole town is drawn: every spot's nearest lane is looked for anew)
 			_clock(t, how + " from nothing", func(): f._draw_house_feet())
 			var h: Dictionary = f.plots.houses.filter(func(x): return not x.has("cottage"))[r]
 			var was = h.key

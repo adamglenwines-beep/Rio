@@ -20,7 +20,8 @@ var made := 0                            # houses worked out afresh the last tim
 var cells_made := 0
 # where things lie, by 4 m squares
 var _solid := {}                         # houses' outlines
-var _paved := {}                         # the paving beside lanes: [outline, heights of its corners]
+var _paved := {}                         # the paving beside lanes: [outline, heights of its corners, box]
+var _ways := {}                          # 2 m squares with a lane in or beside them
 var _yards := {}                         # yards cut into the hill: [outline, height]
 var _piazzas := []
 
@@ -129,13 +130,26 @@ func _look_round(piazzas: Array) -> void:
 	_solid = {}
 	_paved = {}
 	_yards = {}
+	_ways = {}
 	_piazzas = piazzas
+	for l in f.plots.lines:                                   # (within 2 m and more of a lane's middle: its paving does not reach further)
+		var last := Vector2i(1 << 20, 0)
+		for p: Vector2 in l.pts:
+			var q := Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))
+			if q != last:
+				last = q
+				for ix in 3:
+					for iz in 3:
+						_ways[Vector2i(q.x + ix - 1, q.y + iz - 1)] = true
 	for h in f.plots.houses:
 		var q := PackedVector2Array(h.poly)
 		_note(_solid, q, q)
 	for w in f.plots.wedges:
 		var q := PackedVector2Array(w)
-		_note(_paved, q, [q, [NAN]])                          # (the heights of its corners: asked for when somebody needs them)
+		var box := Rect2(q[0], Vector2.ZERO)
+		for p in q:
+			box = box.expand(p)
+		_note(_paved, q, [q, [NAN], box.grow(0.03)])                          # (the heights of its corners: asked for when somebody needs them)
 	for yd in f.yards:
 		var q := PackedVector2Array(yd.poly)
 		_note(_yards, q, [q, float(yd.y)])
@@ -144,6 +158,8 @@ func _look_round(piazzas: Array) -> void:
 ## The paving beside a lane at a spot, as it is drawn: two flat triangles. NAN: none here.
 func _paving_y(p: Vector2) -> float:
 	for e: Array in _paved.get(_sq(p), []):
+		if not (e[2] as Rect2).has_point(p):
+			continue
 		var w: PackedVector2Array = e[0]
 		if not Geometry2D.is_point_in_polygon(p, w) and not Geometry2D.is_point_in_polygon(p + (w[0] - p).normalized() * 0.02, w):
 			continue
@@ -174,7 +190,17 @@ func _inside(p: Vector2) -> bool:
 	return false
 
 
-## The surface at a spot beside a wall: [what it is, its height, the lane's look]. "" = nothing may lie here.
+## The look (1 to 5) of the lane nearest to a spot; 0: none near.
+func _look_at(p: Vector2) -> int:
+	var ns: Array = f.plots.nearest_sample(p)
+	if int(ns[0]) >= 0 and f._lane_looks.has(ns[0]):
+		var L: PackedInt32Array = f._lane_looks[ns[0]]
+		if not L.is_empty():
+			return L[mini(int(ns[1]), L.size() - 1)]
+	return 0
+
+
+## The surface at a spot beside a wall: [what it is, its height, -1 where the lane's look tells how much dirt there is]. "" = nothing may lie here.
 func spot(p: Vector2) -> Array:
 	if _inside(p):
 		return ["", 0.0, 0]
@@ -184,15 +210,10 @@ func spot(p: Vector2) -> Array:
 	for z: Vector2 in _piazzas:
 		if p.distance_squared_to(z) < 1600.0 and p.distance_to(z) <= Towns.rim(z, (p - z).angle()) + 0.1:
 			return ["piazza", PlotField.height(p.x, p.y) + 0.065, 0]
-	var ns: Array = f.plots.nearest_sample(p)
-	var look := 0
-	if int(ns[0]) >= 0 and f._lane_looks.has(ns[0]):
-		var L: PackedInt32Array = f._lane_looks[ns[0]]
-		if not L.is_empty():
-			look = L[mini(int(ns[1]), L.size() - 1)]
 	var y := _paving_y(p)
 	if is_finite(y):
-		return ["paved", y + 0.036, look]
+		return ["paved", y + 0.036, -1]
+	var ns: Array = f.plots.nearest_sample(p) if _ways.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))) else [-1, 0, 99.0]   # (which lane is nearest costs more than all the rest)
 	if int(ns[0]) >= 0 and int(ns[0]) < f.lane_ys.size() and float(ns[2]) < f.plots.half_w + 0.6:
 		var pts: PackedVector2Array = f.plots.lines[ns[0]].pts
 		var ys = f.lane_ys[ns[0]]
@@ -204,7 +225,7 @@ func spot(p: Vector2) -> Array:
 			if t >= 0.0 and t <= 1.0 and absf((p - pts[k]).cross(ab.normalized())) <= f.plots.half_w + 0.02:
 				if absf(float(ys[k + 1]) - float(ys[k])) / maxf(ab.length(), 0.01) > PlotField.STEP_GRADE:
 					return ["", 0.0, 0]                                # a lane of steps: each of them is its own stone
-				return ["paved", lerpf(float(ys[k]), float(ys[k + 1]), t) + 0.036, look]
+				return ["paved", lerpf(float(ys[k]), float(ys[k + 1]), t) + 0.036, -1]
 	var gy := _earth_y(p)
 	return ["" if gy < 0.25 else "earth", gy, 0]
 
@@ -260,6 +281,7 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "shop"])
 		var us := places(float(w.len), step, gaps)
 		var n := us.size() - 1
+		var look := -1                                            # of the lane before this wall: asked for once
 		var S := []                                               # along the wall: [place, height, how much on the wall, metres along, how much on the ground]
 		for k in n + 1:
 			var u := us[k]
@@ -267,7 +289,9 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var s: Array = ends[i][0] if k == 0 else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
 			if s[0] != "":
-				much = _much(s[0], i == 0 and w.face == "lane", wealth, int(s[2]))
+				if int(s[2]) < 0 and look < 0:
+					look = _look_at(at)
+				much = _much(s[0], i == 0 and w.face == "lane", wealth, look if int(s[2]) < 0 else 0)
 				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
 			if gaps.is_empty() or much == 0.0:

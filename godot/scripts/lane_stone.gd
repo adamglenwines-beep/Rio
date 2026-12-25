@@ -174,6 +174,8 @@ class Foot:
 		var out := func(i: int) -> Vector2:
 			var t := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
 			return Vector2(t.y, -t.x) * face
+		var mv := PackedVector3Array()
+		var mt := PackedVector2Array()
 		var across := [0.02, wide * 0.45, wide]
 		var here := PackedFloat32Array()                      # V10 (25 Dec 2026): the ground's heights across the strip here and at the next cut, each asked for once
 		for i in line.size() - 1:
@@ -206,8 +208,27 @@ class Foot:
 					any = true
 					var u0 := s + l * c / cuts
 					var u1 := s + l * (c + 1) / cuts
-					mb.quad("foot", Vector3(q[0].x, g[0] + 0.035, q[0].y), Vector3(q[1].x, g[1] + 0.035, q[1].y), Vector3(q[2].x, g[2] + 0.03, q[2].y), Vector3(q[3].x, g[3] + 0.03, q[3].y),
-						Vector3.UP, Color.WHITE, [Vector2(u0, w0 / wide), Vector2(u1, w0 / wide), Vector2(u1, w1 / wide), Vector2(u0, w1 / wide)])
+					var A := Vector3(q[0].x, g[0] + 0.035, q[0].y)
+					var B := Vector3(q[1].x, g[1] + 0.035, q[1].y)
+					var C := Vector3(q[2].x, g[2] + 0.03, q[2].y)
+					var D := Vector3(q[3].x, g[3] + 0.03, q[3].y)
+					var ta := Vector2(u0, w0 / wide)
+					var tb := Vector2(u1, w0 / wide)
+					var tc := Vector2(u1, w1 / wide)
+					var td := Vector2(u0, w1 / wide)
+					# (V10: MeshBuilder.quad's two triangles, front up, put in at once)
+					if (B - A).cross(C - A).y > 0.0:
+						mv.append_array(PackedVector3Array([A, C, B]))
+						mt.append_array(PackedVector2Array([ta, tc, tb]))
+					else:
+						mv.append_array(PackedVector3Array([A, B, C]))
+						mt.append_array(PackedVector2Array([ta, tb, tc]))
+					if (C - A).cross(D - A).y > 0.0:
+						mv.append_array(PackedVector3Array([A, D, C]))
+						mt.append_array(PackedVector2Array([ta, td, tc]))
+					else:
+						mv.append_array(PackedVector3Array([A, C, D]))
+						mt.append_array(PackedVector2Array([ta, tc, td]))
 			for kind in [["loose_per_m", ""], ["weeds_per_m", "weed"], ["tufts_per_m", "tuft"]]:
 				var want := l * float(F[kind[0]])
 				for n in int(want) + (1 if rng.randf() < want - int(want) else 0):
@@ -222,6 +243,18 @@ class Foot:
 					else:
 						plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.35)), at - Vector3(0, 0.02, 0)))
 			s += l
+		if not mv.is_empty():
+			var mine := mb._s("foot")
+			var up := PackedVector3Array()
+			up.resize(mv.size())
+			up.fill(Vector3.UP)
+			var white := PackedColorArray()
+			white.resize(mv.size())
+			white.fill(Color.WHITE)
+			mine.v.append_array(mv)
+			mine.uv.append_array(mt)
+			mine.n.append_array(up)
+			mine.c.append_array(white)
 
 	func commit(parent: Node3D, sw: StoneWall, tint: Color, off := Vector3.ZERO) -> void:
 		var n := 0
