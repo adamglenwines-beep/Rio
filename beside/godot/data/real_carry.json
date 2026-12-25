@@ -1,0 +1,135 @@
+{
+ "about": "Real carrying run (claude/real-carrying-plan.md, Adam 21 Dec 2026). One switch: Test tools 'Real carrying', --norealcarry. ON by default. Off = exactly as v1.297. This file is the one place for the walking speed and the day: RealCarry.apply() puts them into coin.json's day, time.json's speeds (New time, switched on with it) and movers.json's drawn speeds, so what is seen and what is counted agree.",
+ "on": true,
+ "speed": {
+  "about": "RC1: metres a real second at the normal game speed (x1), by day and by night. Adults and children alike (Adam). Mule and cart keep their old ratio to a person (Claude's pick: 1.5 and 1.75).",
+  "person": 1.4,
+  "mule": 2.1,
+  "cart": 2.45
+ },
+ "day": {
+  "about": "RC1: the day on screen is 12 minutes at x1: 9 minutes of daylight (dawn 06:00 to dusk 18:00, 45 s an hour) and 3 of night (15 s an hour). Claude's pick: 24 even clock hours with the night running three times faster. The other way would be even hours with dawn 04:30 and dusk 22:30. RC6: the wait for the next family (play.json arrivals.seconds) grows with seconds, so that as many arrive for each sunrise whatever the day's length; the first families (first_families) come at the plain pace.",
+  "seconds": 720.0,
+  "dawn_hour": 6.0,
+  "dusk_hour": 18.0,
+  "night_from": 0.75
+ },
+ "seasons": {
+  "about": "RC1: a sunrise is a week; four sunrises a month, and a month is a season (Adam). The top bar names the season. Nothing else changes with it yet.",
+  "per_season": 4,
+  "names": [
+   "Spring",
+   "Summer",
+   "Autumn",
+   "Winter"
+  ],
+  "words": "%s, week %d"
+ },
+ "night_looks_only": {
+  "about": "RC1: on = work goes on round the clock and only the light changes (after Manor Lords). Off by default. Test tools 'Night: looks only'.",
+  "on": false
+ },
+ "fish": {
+  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_boats). Fish spoils at spoil_hour, spoil_days after it was landed; it carries only the day it was landed, and each place is looked at once a day. Shoppers set out at dawn for yesterday's fish. others_from_hour: families the daily sum already feeds with another food leave the stall's fish to those with nothing else until this hour (Claude's pick; it was 18:00 in live_fish.json, which is dusk now).",
+  "spoil_hour": 22.0,
+  "spoil_days": 1,
+  "anchovy_boats": {
+   "about": "RC1: the anchovy boats' share of the day (trades.json night_boats) with Real carrying on: they leave halfway through the night (0.75 + 0.125) and are home a little after dawn; the lamp is lit while they are out.",
+   "from": 0.875,
+   "span": 0.16,
+   "lit_from": 0.88,
+   "lit_to": 0.02
+  },
+  "others_from_hour": 12.0
+ },
+ "loads": {
+  "about": "RC2 (Adam): what one trip carries. child 1, adult 3, mule 12, cart 36 (were 3, 8, 20 and no child). Stone takes 2 spaces (live_fish.json space), so a child can never carry stone.",
+  "child": 1,
+  "person": 3,
+  "mule": 12,
+  "cart": 36
+ },
+ "boats": {
+  "about": "RC2 (Adam): one table for every kind of boat trip: routes (routes.json), founding voyages (boats.json) and outposts (outposts.json). They were 8, 20, 40 (routes, founding) and 6, 12, 24 (outposts). Claude's reading: stone takes 2 spaces in boats too (not yet: see PROGRESS).",
+  "gozzo": 24,
+  "tartana": 72,
+  "leudo": 144
+ },
+ "carriers": {
+  "about": "RC2 (Adam): every family is 2 adults and 2 children. On the boat leg the fisher and one child carry (Claude's pick: his two-family example has one child each). ONE RULE for who goes, on every leg (family, porters, mules, carts; LiveFish._who): of the free carriers, the one who would leave fullest (its load over its room) goes first; equally full, the bigger load. A carrier leaves part full only when nothing more is coming and no lighter carrier of that leg could take it full. 'Coming' = fish waiting at a landing for this place, on the road to it, or on a boat due within coming_soon_h hours (Claude's pick, so yesterday's fish does not wait in the store for boats still at sea). Safety: from last_call_h hours before dusk anyone may leave part full, so nothing waits past dusk. A mule goes only on a leg it is given to (locked to the fishing house or the store house); with one there, the family or the porters do not carry that leg.",
+  "boat_leg": [
+   "person",
+   "child"
+  ],
+  "coming_soon_h": 1.0,
+  "last_call_h": 0.75
+ },
+ "live_foods": {
+  "about": "Fish only in this run (Adam, 21 Dec): the foods carried live, a crate at a time, by carriers you can see. Every other food (lemons, shellfish, bread, anchovies, tuna, salted fish) stays on the daily sum, exactly as in v1.297: a family the sum fed another food is fed, and is never called hungry for want of fish. Add a food here to carry it live by the same rules (the new time already knows how).",
+  "foods": [
+   "fish"
+  ]
+ },
+ "card": {
+  "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
+  "click_px": 26,
+  "who": {
+   "fisher": "A fisher",
+   "child": "A child of the fishing family",
+   "boat_mule": "The fishing family's mule",
+   "store_mule": "A mule of the store house",
+   "porter": "A porter",
+   "cart": "A town cart",
+   "shopper": "Out shopping",
+   "town_mule": "A mule of the town"
+  },
+  "holding": "Carrying {n} of {room} ({good})",
+  "empty": "Empty hands",
+  "empty_cart": "Empty",
+  "from": "From: {place}",
+  "to": "To: {place}",
+  "landing": "the boat",
+  "home": "home",
+  "back": "On the way back",
+  "market": "To buy food for the family"
+ },
+ "others": {
+  "about": "RC1, RC3: the hours of everyone who is not a live fish carrier (movers.json has the old ones, set for a dusk at 18:12): water morning and afternoon, the sellers at their stalls from dawn (shoppers come early for yesterday's fish), the store runs of the goods still on the daily sum. home_by: each of these trips sets out early enough to be home by this hour, so the lanes are empty in the small hours; a way too long for the daylight is walked into the night at the same pace, never faster.",
+  "water_hours": [
+   [
+    6.4,
+    8.2
+   ],
+   [
+    14.8,
+    16.4
+   ]
+  ],
+  "seller_out": 6.1,
+  "seller_back": 17.5,
+  "carry_hours": [
+   7.5,
+   15.0
+  ],
+  "home_by": 18.5
+ },
+ "others_night": {
+  "about": "'Night: looks only': the same for a town that works round the clock (hours past 24 are after midnight; the day runs 6 to 30).",
+  "water_hours": [
+   [
+    6.4,
+    14.0
+   ],
+   [
+    18.0,
+    27.0
+   ]
+  ],
+  "seller_out": 6.1,
+  "seller_back": 29.0,
+  "carry_hours": [
+   7.0,
+   28.0
+  ]
+ }
+}
