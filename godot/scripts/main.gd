@@ -3660,11 +3660,12 @@ func _apply_time() -> void:
 		fill.light_energy *= lerpf(1.0, sh.fill, day)
 		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
 		sun.shadow_blur = lerpf(1.4, sh.blur, day)
-		env.ssao_intensity = lerpf(2.2, sh.strength, day)
+		corner_full = lerpf(2.2, sh.strength, day)
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
 		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
 	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
+	_corner_shade()
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
@@ -3727,6 +3728,22 @@ func _apply_time() -> void:
 	_palette_sky()
 
 
+## V2 (25 Dec 2026): the soft dark in corners fades out as the camera goes up, and is not worked out at all once it cannot be seen
+## (scripts/less_painting.gd). corner_full: its strength at this hour, for a camera close by.
+var corner_full := 2.2
+func _corner_shade() -> void:
+	if env == null or lighting_full:
+		return
+	env.ssao_intensity = corner_full
+	if cam == null or not full_renderer:
+		return
+	var at: Vector3 = cam.global_position
+	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
+	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
+	env.ssao_intensity = corner_full * share
+	env.ssao_enabled = share > 0.0 and Quality.corners()
+
+
 func _rebuild() -> void:
 	if field and Play.on and SaveGame.pending.is_empty():     # issue 12: a rebuild keeps the families' levels
 		SaveGame.keep_for_reload(field)
@@ -3753,6 +3770,7 @@ func _process(delta: float) -> void:
 		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
+	_corner_shade()
 	_far_islands()
 	_floor_light()
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
