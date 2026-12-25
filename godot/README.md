@@ -1179,6 +1179,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.401 · Clearer goods arrows
+(Chunk X4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+Show a good on the map (right-click fish, or the food picture, on the top bar) and look at the piazza.
+
+- **Fish starts at the boat**, where it really lands, and no longer at the fisherman's house.
+- **Trips that share a lane are one line.** Goods going both ways lie side by side; one way alone keeps to the middle. A round dot marks where a trip starts, a small head where the goods arrive, both outside the buildings.
+- **The lines lie on the ground**, on stairs, piers and paving, and go up a wall as a ramp. Where a house stands in front they show through faintly. A trip between two neighbours is a short arrow.
+- **The numbers no longer cover each other.** One that would is moved up. They follow the camera at once; only when two carriers pass each other do their numbers change places, in a quarter of a second or less.
+- Under the words "Showing fish on the map" there is now a small key: **The carry is: easy, long, hard** (green, yellow, red, as before).
+- A store house, workshop or tavern in use has one clean white line round it, in place of white patches on its roof. In a row of houses the line also runs where the house touches its neighbours.
+
+Nothing about the trips themselves changed: the same loads, hours and amounts. To see the old look: Menu, Test tools, "Clearer goods arrows", or start the game with `--oldarrows`.
+
+The white line goes round a simple shape of each building, kept in `godot/kit/outlines.res`. A new or changed building model works without it, but its line is then drawn round every tile and costs more. To make the shapes anew (about ten minutes): `godot --headless --path godot -s res://tools/bake_outlines.gd -- dump <folder>`, then `python3 tools/kit/outlines.py <folder>`, then the first line again with `pack` for `dump`.
+
+What falls short: a line can only show the way people walk. In the small second town wood and fuel still go straight through a row of houses, and goods for the store above Porto Vecchio's back row go all the way round by the piazza. From very far away the numbers stand in tall stacks.
+
 ## v1.400 · Shorter freezes after a change
 (Chunk V3 of `claude/plots-checks-and-cliffs-plan.md`.)
 
