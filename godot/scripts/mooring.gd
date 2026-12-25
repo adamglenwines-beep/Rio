@@ -566,7 +566,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 		out = sp.beach.dir
 		lead[0] = at + out * BeachHaul.launch(sp.beach)
 		if BeachHaul.on():                                      # P2: it backs off straight, and only then turns
-			lead.append(lead[0] + out * float(BeachHaul.cfg.glide.astern))
+			lead.append(lead[0] + out * BeachHaul.backs(sp))
 	else:
 		for q in sp.way:
 			lead.append(q)
@@ -712,7 +712,7 @@ func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 func _lead(sp: Dictionary) -> PackedVector2Array:
 	var c := PackedVector2Array([sp.at])
 	if sp.how == "beach":
-		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (BeachHaul.launch(sp.beach) + (float(BeachHaul.cfg.glide.astern) if BeachHaul.on() else 4.0)))
+		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (BeachHaul.launch(sp.beach) + (BeachHaul.backs(sp) if BeachHaul.on() else 4.0)))
 	for q in sp.way:
 		c.append(q)
 	return c

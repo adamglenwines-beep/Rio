@@ -1580,7 +1580,9 @@ func _haul_boat(boat: Node3D, at: Vector2, dir: Vector2, high: Callable, land: V
 		if way.size() == 2 or way.is_empty() and boat.has_meta("spot"):   # (a bend in it, so that BoatRoutes.at lets it back off before it turns)
 			var far: Vector2 = way[1] if way.size() == 2 else boat.get_meta("spot")
 			boat.set_meta("way", PackedVector2Array([out, out.lerp(far, 0.5), far]))
-		boat.set_meta("first", float(BeachHaul.cfg.glide.astern))
+		way = boat.get_meta("way", way)
+		var straight := way.size() > 2 and absf((way[1] - way[0]).normalized().dot(dir) - 1.0) < 0.001   # (its course says how far it backs off before it turns)
+		boat.set_meta("first", way[0].distance_to(way[1]) if straight else float(BeachHaul.cfg.glide.astern))
 	boat.set_meta("t0", Transform3D(Basis(Vector3.UP, H.yaw), Vector3(out.x, 0.0, out.y)))
 	H._put(0.0, _haul_move)
 

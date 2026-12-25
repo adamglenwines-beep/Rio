@@ -44,7 +44,7 @@ func run(m) -> void:
 			var worst := [99.0]
 			for i in 801:
 				var ph := 0.1 + 0.3 * i / 400.0 if i <= 400 else 0.5 + 0.3 * (i - 401) / 400.0
-				var g := BoatRoutes.at(ph, D.home, yaw, way[-1], T, 0.0, way, float(BeachHaul.cfg.glide.astern) if BeachHaul.on() else 0.0)
+				var g := BoatRoutes.at(ph, D.home, yaw, way[-1], T, 0.0, way, BeachHaul.backs(sp) if BeachHaul.on() else 0.0)
 				if (g.at as Vector2).distance_to(at) < 45.0:
 					worst = _rock(g.at, g.yaw, worst, at)
 			for i in 40:                                            # and on the land and the last metres

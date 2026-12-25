@@ -18,6 +18,13 @@ static func on() -> bool:
 	return StoneRun.on("beach_haul") and StoneRun.on("gozzo")
 
 
+## Metres that a boat with this place on a beach (HarbourMaster) backs off, straight, before it turns.
+static func backs(sp: Dictionary) -> float:
+	ready()
+	var a := float(sp.get("astern", -1.0))
+	return a if a > 0.0 else float(cfg.glide.astern)
+
+
 ## How far out from its place on the beach a boat's course on the water begins (Mooring): where it floats free, and room to come in with some way on.
 static func launch(beach: Dictionary, height := Callable()) -> float:
 	if not on():
