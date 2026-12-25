@@ -84,3 +84,14 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - 25 Dec, try 4 done: merged v1.400 (66ed0414), 111 rule tests ok, net_day late 1x: 0 faults, 13 throws, 5x: none. Films and rows: out4/ (pack.sh, final.sh; frames f/R1..R4, R6, R8). Timing f/T4.log.
 - The film script stopped the game with "Aborted" as it closed: a nameless function on RenderingServer.frame_pre_draw (net.gd, night films); it has a name now.
 - In a .list film the night line must come last: it leaves the game's clock at night.
+
+## Try 5 (25 Dec, from ~11:00 UTC)
+- Judge's faults on try 4 and what was done: (1) laid-in oars lie further out (oars.py LAID x .67) and the net now bumps into them (net.c set_oar/over_oar); he heaves it over and in with a higher lift (cast.py H+3.5, H+3.94);
+  (2, 4) shaking and gathering more upright, hands further from his face; the child sits 6 cm further out and 4 cm further aft (shop.BOY); (3) oars pass 24 cm from the child, who leans back; (5) open hand curls (fig.py);
+  (6) the net is laid down from two hands, weights hang under it; (7) disc(): dome, edge waves, sails; mesh doubles unevenly (net_cord.gdshaderinc mesh_of/cords); under water it goes blue sooner; no spokes from far off;
+  (8) sleeves.py draws short sleeves and cuffs to the arm, for him and for the child, and carries the skin of the arm up under the sleeve. The sitting mesh of the rowing man (sit.npy) must NOT be mended: net_test compares it.
+- Commands: go5.sh [bare] (poses, netsim, checks), chk.py (oar, head, speed), near5.py (him and net to the leaning child), rh.py (right hand and line), remend.py (sleeves again without dress.py), game.sh, final5.sh, pack5.sh -> out5/.
+- 25 Dec 13:40: try 5 done, merged v1.401, 112 rule tests ok. Films and rows: out5/ (R1..R3, R6 on the open sea; R4 town, neighbours, night made one step earlier, before the open hand was curled a little more). Timing f/T4.log. rehand.py: only the fingers changed -> no dress.py needed.
+- What is left: single 1/48 s looks with his right fist up to 4 cm from the line while it runs through his hand; open right hand still a bit spread at 28.4-28.5 and 29.2-29.4 s; no throw at "fast" and "fastest" (14 s and 7 s of fishing).
+
+## LEAD, 25 Dec 13:55 UTC: **Adam has seen try 5 and says: "run with the net switched on - try 5 is a pass".** His word counts above the judge's: "Net throwing" is ON by default (--nonet turns it off). Whoever works on the last check: put it back on, keep the other mends, say so in README-section.md.

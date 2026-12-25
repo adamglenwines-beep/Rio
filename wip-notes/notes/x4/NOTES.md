@@ -27,3 +27,9 @@ To mend: the white line paints a whole roof slope with white stripes on workshop
 - Near roof tiles are now in mask AND line (only ~3,000 triangles a house); line's foot laid on the level ground (in_use_line.gdshader `ground`) instead of share 0.006; TrackView._roofs_came remakes a line when near tiles arrive; field_daily._live_marks: `home` only when landing > 1 m from the house. t3/pp.sh TAG LOOKS HOURS good:name,... looks new (nearer .25), b (.12), c (.06).
 - Tavern: leaves are shrunk and wrapped apart, small things grouped by side of the house (outlines.py LEAVES, STAND); in_use.nearer 0.06 chosen. Bake: t3/out (dump, outlines.py out sheet.png, pack).
 - 12:30: b1/b2 pictures: roofs clean from 8 sides. New small fault: 1 px dashes at shutters/eave of tavern with nearer .06 -> v1 run compares m<mask><line> cm.
+- 13:05: cause of the dashes: slits in the simple shape at open windows; walls now filled (outlines.py fill), nearer [mask, line] for buildings [.16,.06], nearer_house [.12,.12]. Final runs e1 (tavern, stores, night), e2 (houses), e4 (old/new for the sheet). Then: final.py -> sheet, README text readme.md, all tests, answer. t3/tests.log: 106 pass (before this), fr.log: frame old = new, ft.log: first showing.
+- 13:00: DONE, try 3. Final commit 625ec055; 106 tests pass (t3/tests2.log), fresh start same words, sheet renewed.
+
+## Judge 3 (25 Dec, 13:50 UTC): scripts, logs, pictures in x4/judge3
+Workshop roofs clean from 8 sides; tests 106 pass; numbers 0 of 120 places. Two small things left (z3.jpg: old, new, new with ground = 0): white strip about three times too thick on the roof between two houses in a row
+((88,-13.6), yaw 202, 28 m) and white smears on the stall's canopy at the tavern (yaw 10 and 280 at 45 m, yaw 55 at 33 m). Cause of the first and most of the second: in_use_line.gdshader's `ground` pull works on every corner, not only on those at the foot.

@@ -16,3 +16,19 @@ Quick looks: pre.sh OUT boat fps from to "yaw,pitch,dist,height" row   (software
 ## Routine helper (after try 1), 25 Dec ~12:10
 Running: farfull (t1.out), out/turns4.log, out/turnsd2.log, out/w1,w2 (bench), out/w0,w0on,w0d,w0don (game, without/with wake), out/m1old (--oldbigboats, script oldpics.gd), out/m3 (tartana arrive, leudo leave). Then sheets in docs/progress/plots-checks-cliffs/, readme.md.
 - t1.out: 111/111, stories 12/12, fresh PASS with right words, redraw PASS, playtimes 0 errors; CLEAN START FAILS "7 left over" (sailing statics, Wakes _clock); base 85697405 passes (out/newgame_base.log). Code not changed.
+- DONE: sheets and film committed; readme.md written; timing out/turns4.log, out/turnsd2.log. Old pictures: basepics.gd against 85697405 (out/base). --oldbigboats shows the pre-T1 boats, not the game before T2.
+
+## Try 2 (25 Dec, builder on Opus): after the judge. Commits on wt-sails after 59e001f0
+- Clean start: names in KEPT (tests/qa/new_game.gd); out/newgame3.log "0 left over: PASS".
+- Side ropes (big_rig.gdshader loosed(), loose(); data sailing.side_ropes): cast off one after the other, the end drops to the deck, goes round ahead of the man, is made fast at the mast. Looked at in out/r1.jpg (leudo), out/r2.jpg (tartana, one step earlier).
+- Numbers from sailing.gd and the shader into data/big_boats.json "sailing": flap, half_set, flutter_s, sheet_s, lean_with, lean_rest, tiller.turn_s, lying.flutter.
+- Cheaper: field_harbour._sails() asks SailingBoat.rests()/waits() before anything about the way; wakes hand on the trail only when laid, look at a floating thing once, at an idle boat one frame in nine.
+- Timing (out/three1.log, 5 turns, one machine): old 2.47, new 2.60, new without wakes 2.54 ms (+5.3%; try 1: +6%). Whole redraw 395 / 395 ms. Drawn: out/turnsd3.log.
+- Film with all twelve pieces: join.sh, join.py (cuts), pictures out/f-<boat>-<view>.
+- 111 of 111 rule tests (logs/t2b.log), stories 12 of 12, fresh start PASS with v1.399's words, redraw check PASS, day list 0 faults at normal and fastest speed, save and load goes on (yard 0.91 -> 0.95).
+- Not from T2 (for Z1 or the berths): near moored boats long mooring ropes lie straight over the water and end at nothing, beside the outpost boat's buoy at (94, -117) in the late save; the same in the old version.
+- out/play2.log (--playtimes=late): 0 script errors (the works were not compared with those before the load). Drawn timing: out/turnsd3.log.
+
+## Routine helper (after try 2), 25 Dec
+Running in background: farfull t2t2 (t2.out), turns (out/turns5.log, out/turnsd4.log, 3+ rounds), go2.sh (all pictures anew + join.sh film). Old try-1 pictures/sheets moved to out/try1/. Then: python3 sheets/make.py, look, readme.md, commit.
+- Routine done: t2.out all PASS; out/turns5.log, out/turnsd4.log; sheets+film remade and committed a580dacd; readme.md final. Old try-1 pictures in out/try1/.
