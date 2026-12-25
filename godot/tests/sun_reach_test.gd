@@ -65,6 +65,31 @@ func _init() -> void:
 		last = q
 	ok(same, "no flicker when he trembles about one height")
 	ok(SunReach.plan(120.0, 0.7, F, 60.0).reach > p1.reach, "from a hilltop the shadows reach down to the town by the sea")
+	# the sheets that throw a wall's shadow for its parts from high up
+	var wall := Node3D.new()
+	var made := {}
+	for w in [["window", Vector3(2.4, 2.95, 0.4), -0.2], ["balcony", Vector3(2.4, 2.95, 1.2), 0.5], ["trim", Vector3(2.4, 0.3, 0.1), 0.0]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		mi.mesh.size = w[1]
+		mi.position = Vector3(1.2, 1.5, w[2])
+		SunReach.sort_part(mi)
+		wall.add_child(mi)
+		made[w[0]] = mi
+	SunReach.sheet(wall, 7.2, 9.2)
+	var sh: MeshInstance3D = wall.get_node("ShadeSheet")
+	var box: AABB = sh.transform * sh.mesh.get_aabb()
+	ok(is_equal_approx(box.size.x, 7.2) and is_equal_approx(box.size.y, 9.2) and box.position.z < 0.0 and box.position.z > -0.45, "the sheet is as large as the wall and lies inside it")
+	ok(sh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "nobody sees the sheet")
+	for d in [10.0, 30.0, 50.0, 61.0, 100.0, 250.0]:
+		var c := SunReach.casters(SunReach.plan(d, 0.6, F))
+		var high: bool = d > 60.0
+		ok((c & sh.layers != 0) == high and (c & made.window.layers != 0) == not high, "at %.0f m either the sheet or the wall's parts throw the shadow, never both" % d)
+		ok(c & made.balcony.layers != 0, "a balcony throws its own at %.0f m" % d)
+		ok((c & made.trim.layers != 0) == not high, "thin parts only close by, %.0f m" % d)
+		ok(c & 1 != 0, "all else always does, %.0f m" % d)
+	ok(SunReach.casters(old) & sh.layers == 0 and SunReach.casters(old) & made.window.layers != 0, "the old way knows no sheets")
+	wall.free()
 	StoneRun.set_on("shadows", false)
 	ok(not SunReach.on(), "the switch")
 	print("%d checks, %d failed" % [n, bad])

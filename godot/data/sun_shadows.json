@@ -37,6 +37,12 @@
   "under": 0.75,
   "from": 60.0
  },
+ "sheet": {
+  "about": "Every wall of a house has an unseen sheet of its own size, 'behind' metres behind its face. Once the camera is over 'from' metres from the spot it looks at, the sheets throw the shadows and the windows, doors, corners and plaster of the walls throw none: the same outline for a small part of the work. What sticks out more than 'out' metres (a balcony) goes on throwing its own.",
+  "from": 60.0,
+  "behind": 0.12,
+  "out": 0.4
+ },
  "edge": {
   "about": "How soft and how firmly placed a shadow is once the rule for further off holds. soft: how wide its soft edge is in one map or in the first ring, as a share of what the hour asks for close by (1 = as many dots as close by; the dots are larger). lift_sun, lift_moon: how far a shadow is moved off its wall so that a wall does not shade itself, as a share of what it was at 110 m.",
   "soft": 0.7,

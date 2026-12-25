@@ -48,7 +48,7 @@ static func close_plan() -> Dictionary:
 	ready()
 	var base := float(cfg.close.reach)
 	var R: Array = cfg.close.rings
-	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8, "no_thin": false}
+	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8, "no_thin": false, "sheets": false}
 
 
 ## What the lights should do: {"reach": metres, "rings": [three shares of the reach] (empty = one map for all), "one": bool, "soft": share of the soft
@@ -70,7 +70,7 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	var reach := stepped(s.y, before if once else 0.0) if one else maxf(stepped(lerpf(base, maxf(s.y, base), part), 0.0 if once else before), base)
 	var less := minf(base / reach, 1.0)                        # the engine lifts by the length of the whole map: longer map, smaller number
 	var out := {"reach": reach, "rings": [], "one": one, "soft": lerpf(1.0, float(cfg.edge.soft), part), "fade": lerpf(0.8, float(cfg.far.fade), part),
-		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less, "no_thin": dist > float(cfg.thin.from)}
+		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less, "no_thin": dist > float(cfg.thin.from), "sheets": dist > float(cfg.sheet.from)}
 	if one:
 		return out
 	var first := clampf(near * float(cfg.near.spare), float(R[0]), reach * 0.6)
@@ -95,6 +95,36 @@ static func sort_part(part: MeshInstance3D) -> void:
 		part.layers = THIN
 
 
+const WALL := 4                                            # parts of a wall that has a sheet
+const SHEET := 8                                           # the sheets
+static var _sheet: ArrayMesh = null
+
+## One wall of a house is built (KitHouse): its windows, doors, corners and plaster are some thirty jobs for a shadow whose outline is a plain
+## rectangle. So the wall gets a sheet of that size just behind its face, seen by nobody, which throws the shadow in their place once he is high up
+## (data/sun_shadows.json sheet). What sticks out of the wall (a balcony) goes on throwing its own. All sheets are one shape, so they are drawn in one go.
+static func sheet(wall: Node3D, length: float, high: float) -> void:
+	ready()
+	for part in wall.get_children():
+		if part is MeshInstance3D and part.mesh != null and part.layers != THIN:
+			if (part.transform * part.mesh.get_aabb()).end.z < float(cfg.sheet.out):
+				part.layers = WALL
+	if _sheet == null:                                     # one metre by one, seen from both sides
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3(1, 1, 0), Vector3.UP])
+		a[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+		a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0])
+		_sheet = ArrayMesh.new()
+		_sheet.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var s := MeshInstance3D.new()
+	s.name = "ShadeSheet"
+	s.mesh = _sheet
+	s.layers = SHEET
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	s.transform = Transform3D(Basis.from_scale(Vector3(length, high, 1.0)), Vector3(0, 0, -float(cfg.sheet.behind)))
+	wall.add_child(s)
+
+
 ## Hand a plan to one light. blur and lift: what the hour and the light ask for close by.
 static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: float) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.one else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -104,6 +134,11 @@ static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: fl
 		light.directional_shadow_split_1 = p.rings[0]
 		light.directional_shadow_split_2 = p.rings[1]
 		light.directional_shadow_split_3 = p.rings[2]
-	light.shadow_caster_mask = 0xFFFFFFFF & ~THIN if p.no_thin else 0xFFFFFFFF
+	light.shadow_caster_mask = casters(p)
 	light.shadow_blur = blur * float(p.soft)
 	light.shadow_bias = lift
+
+
+## Which layers throw a shadow: close by everything but the sheets, higher up no thin parts, and then the sheets in place of the walls' parts.
+static func casters(p: Dictionary) -> int:
+	return 0xFFFFFFFF & ~((THIN if p.no_thin else 0) | (WALL if p.sheets else SHEET))

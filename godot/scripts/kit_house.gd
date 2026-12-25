@@ -250,6 +250,9 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 					if part != null:
 						part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	for w in info.walls:
+		SunReach.sheet(w.node, w.length, hgt)              # V4 (26 Dec 2026): one sheet throws the wall's shadow once he is high up
+
 	# gutters under the eaves and drainpipes down the corners (kit.json -> rules.fixings.drain)
 	var D: Dictionary = Kit.rules.get("fixings", {}).get("drain", {})
 	if not D.is_empty() and spec.get("drains", true):

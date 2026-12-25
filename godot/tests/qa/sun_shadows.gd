@@ -38,7 +38,7 @@ func run(m) -> void:
 
 
 ## old, new, or a try: one (one map at every tilt), four (four rings always), thin (as new, thin parts and all),
-## wide (as new, one step of the reach further).
+## parts (as new, every part of a wall for itself), wide (as new, one step of the reach further).
 func _way(way: String) -> void:
 	var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sun_shadows.json"))
 	StoneRun.set_on("shadows", way != "old")
@@ -50,6 +50,8 @@ func _way(way: String) -> void:
 		fresh.one_map.over = 0.0
 	if way.contains("thin"):
 		fresh.thin.from = 1.0e6
+	if way.contains("parts"):                                 # as new, the walls' own parts and no sheets
+		fresh.sheet.from = 1.0e6
 	if way.contains("wide"):                                  # one step of the reach further, the camera where it is
 		fresh.far.spare *= float(fresh.step.size)
 		fresh.far.most *= float(fresh.step.size)
