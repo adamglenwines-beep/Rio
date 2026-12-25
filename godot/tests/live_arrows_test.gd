@@ -140,5 +140,86 @@ func _init() -> void:
 	var rd: Array = Track.cfg.colours.very_slow
 	ok(g[1] > g[0] and g[1] > g[2] and y[0] > 0.8 and y[1] > 0.7 and y[2] < 0.4 and rd[0] > rd[1] * 2.0, "green quick, yellow slow, red very slow")
 	ok(str(Track.icon_of("fish")) == "fish" and str(Track.icon_of("salted_fish")) == "salted_fish", "fish and salted fish have their own pictures")
+	_net()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## X4 (25 Dec 2026): ways that nearly match become one line.
+func _net() -> void:
+	var C: Dictionary = Track.cfg.clear.net
+	var near := float(C.near)
+	var goods := func(N: Dictionary, x: float, along := Vector2(1, 0)) -> Array:   # the goods on every stretch across this x, that way
+		return (N.links as Dictionary).keys().filter(func(k): return (N.at[k.x].x - x) * (N.at[k.y].x - x) < 0.0 and (N.at[k.y] - N.at[k.x]).dot(along) > 0.0).map(func(k): return int(N.links[k].n))
+	# two trips along one lane, 1.2 m apart: one stretch that carries both
+	var one := {"path": PackedVector2Array([Vector2(0, 0), Vector2(40, 0)]), "n": 9, "effort": 40.0}
+	var two := {"path": PackedVector2Array([Vector2(-6, 14), Vector2(6, 1.2), Vector2(30, 1.2), Vector2(38, 12)]), "n": 4, "effort": 80.0}
+	var N := Track.net([one, two], C)
+	ok(goods.call(N, 18.0) == [13], "two trips along one lane become one stretch with the goods of both (%s)" % str(goods.call(N, 18.0)))
+	ok(goods.call(N, 2.0).size() == 2 and goods.call(N, 36.1).size() == 2, "and lie apart before they meet and after they part (%s, %s)" % [str(goods.call(N, 2.0)), str(goods.call(N, 36.1))])
+	ok((N.ways as Array).size() == 2, "both trips are still there")
+	var mid: Array = (N.links as Dictionary).keys().filter(func(k): return (N.at[k.x].x - 18.0) * (N.at[k.y].x - 18.0) < 0.0)
+	ok(absf(float(N.links[mid[0]].effort) - (9 * 40.0 + 4 * 80.0) / 13.0) < 0.01, "a shared stretch takes the average of its trips, by how much each carries")
+	for w in N.ways:                                          # where each trip starts and ends it stays
+		var t: Dictionary = [one, two][w.trip]
+		ok(N.at[w.i[0]].distance_to(t.path[0]) < 0.01 and N.at[w.i[-1]].distance_to(t.path[-1]) < 0.01, "a trip still starts and ends at its own places")
+	# the same with more trips than fingers: still one line
+	var many := []
+	for i in 6:
+		many.append({"path": PackedVector2Array([Vector2(0, 0.25 * i), Vector2(40, 0.25 * (5 - i))]), "n": 2, "effort": 40.0})
+	N = Track.net(many, C)
+	ok(goods.call(N, 20.1) == [12], "six trips that nearly match are one line (%s)" % str(goods.call(N, 20.1)))
+	# further apart than `near`: two lines
+	N = Track.net([one, {"path": PackedVector2Array([Vector2(0, near + 0.4), Vector2(40, near + 0.4)]), "n": 4, "effort": 40.0}], C)
+	ok(goods.call(N, 20.1).size() == 2, "two ways %.1f m apart stay two lines" % (near + 0.4))
+	# two directions on one lane: the same points, so that they lie side by side; one alone keeps to the middle
+	var back: PackedVector2Array = two.path.duplicate()
+	back.reverse()
+	N = Track.net([one, {"path": back, "n": 4, "effort": 80.0}], C)
+	ok(goods.call(N, 18.0) == [9] and goods.call(N, 18.0, Vector2(-1, 0)) == [4], "two directions on one lane are two stretches, each with its own goods")
+	var side := Track.aside(N.links, int(Track.cfg.clear.aside_times))
+	var both := true
+	var alone := true
+	var softly := true
+	for k: Vector2i in N.links:
+		var x: float = (N.at[k.x].x + N.at[k.y].x) * 0.5
+		if (N.links as Dictionary).has(Vector2i(k.y, k.x)) and x > 14.0 and x < 24.0:
+			both = both and float(side[k]) > 0.95
+		if N.at[k.x].y > 9.0:
+			alone = alone and float(side[k]) < 0.05
+		for l: Vector2i in N.links:
+			if l.x == k.y and l.y != k.x and (N.at[k.y] - N.at[k.x]).normalized().dot((N.at[l.y] - N.at[l.x]).normalized()) > 0.9:
+				softly = softly and absf(float(side[k]) - float(side[l])) < 0.45
+	ok(both, "where goods go both ways each lies to its own side")
+	ok(alone, "one way alone keeps to the middle")
+	ok(softly, "and there is no jump from the one to the other")
+	# a crossing does not join, straight or slanting
+	for cross in [PackedVector2Array([Vector2(20, -15), Vector2(20, 15)]), PackedVector2Array([Vector2(8, -15), Vector2(32, 15)])]:
+		N = Track.net([one, {"path": cross, "n": 4, "effort": 30.0}], C)
+		var straight := true
+		for q in N.at:
+			straight = straight and (absf(q.y) < 0.05 or absf((q - cross[0]).cross((cross[1] - cross[0]).normalized())) < 0.05)
+		ok(straight and N.links.values().all(func(l): return int(l.n) != 13), "a way that only crosses keeps to itself, and neither bends (%s)" % str(cross))
+	# no step longer than two points' distance anywhere, and no stretch back and forth
+	N = Track.net([one, two] + many, C)
+	var longest := 0.0
+	var folds := 0
+	for w in N.ways:
+		for i in w.i.size() - 1:
+			longest = maxf(longest, N.at[w.i[i]].distance_to(N.at[w.i[i + 1]]))
+			folds += 1 if i > 0 and w.i[i - 1] == w.i[i + 1] else 0
+	ok(longest < float(C.step) * 2.6 and folds == 0, "no gaps and no folds in a line (longest step %.2f m, %d folds)" % [longest, folds])
+	# exactly the same way for two goods
+	N = Track.net([one, one.duplicate()], C)
+	ok(goods.call(N, 20.1) == [18] and N.ways.size() == 2, "two goods on exactly the same way: one line, both counted")
+	var again := Track.net([one, two] + many, C)
+	ok(str(Track.net([one, two] + many, C).at) == str(again.at), "the same trips always give the same lines")
+	var kept := str(two.path)
+	Track.net([two, one], C)
+	ok(str(two.path) == kept, "the trips' own ways are not touched: people walk by them")
+	ok(Track.net([], C).ways.is_empty(), "no trips, no lines")
+	ok(Track.line_width(1) >= float(Track.cfg.clear.width.min) and Track.line_width(500) == float(Track.cfg.clear.width.max) and Track.line_width(30) > Track.line_width(3), "more goods, a wider line, within bounds")
+	var K: Dictionary = Track.cfg.clear.key
+	ok("%s: %s, %s, %s" % [K.text, K.quick, K.slow, K.very_slow] == "The carry is: easy, long, hard", "the words of the key")
+	for sh in ["arrows", "arrows_behind", "arrows_behind_marks", "in_use_mask", "in_use_line"]:
+		ok(ResourceLoader.exists("res://shaders/%s.gdshader" % sh), "the shader %s is there" % sh)

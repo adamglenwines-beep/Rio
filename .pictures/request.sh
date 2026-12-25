@@ -1,5 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1200
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/logs/r1a-hand.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--audio-driver' 'Dummy' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ramps.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x4/look3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/look3' '--until=9.5' '--looks=old,new' '--goods=fish,food' '--hours=10' '--view=p30,73,-68,200,-50,30' '--view=p60,76,-66,200,-45,60' '--view=p120,80,-60,200,-45,120' '--view=door,88,-70,200,-45,16' '--view=low,88,-74,215,-14,28')

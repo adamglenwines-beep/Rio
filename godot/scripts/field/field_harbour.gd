@@ -27,7 +27,6 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
-var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
 		return not Engine.has_meta("nonightboats")
@@ -1049,13 +1048,6 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		var lip: Array = at_s.call(from if rise < 0.0 else to)   # the edge of the paving above the top step
 		var t := (line[n - 1] - line[n - 2]).normalized() * (1.0 if rise < 0.0 else -1.0)
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
-	if r.has("was"):                                           # R1: the player had its steps away: cross-ribs for hooves and wheels
-		var cs := RampStone.ribs(0.0 if r.has("slope") else float(C.start) + 0.4, cum[n - 1], func(d2: float) -> Array:
-			var c: Array = at_s.call(d2)
-			var i := clampi(cum.bsearch(d2), 1, n - 1)
-			return c + [lerpf(ys[i - 1], ys[i], clampf((d2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05])
-		for k in cs.size() - 1:
-			RampStone.rib(sw, cs[k], hw - 0.3, tint, 300 + k)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
 		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
@@ -1276,9 +1268,7 @@ func shore_point(from: Vector2):
 ## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
-	var _fn := FreezeLog.now()
 	_draw_trade_props()
-	FreezeLog.fine("  trade props", _fn)
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
@@ -1376,12 +1366,6 @@ func quays() -> QuayTool:
 	return _quays
 
 
-func ramps() -> RampTool:                                       # R1
-	if _ramps == null:
-		_ramps = RampTool.new(self)
-	return _ramps
-
-
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
 func quays_changed() -> void:
 	sync_pads()
@@ -1401,59 +1385,12 @@ func night_house(h: Dictionary) -> bool:
 
 
 ## M1: the fishing families' boats, each at the place the harbour master gave it, and its day at sea from there.
-## V3 (25 Dec 2026): what the boats' step needs, a little at a time and out of sight: first what the harbour master asks about beaches and buoys, then
-## each boat's day (its way to the fishing grounds, tried in up to ten directions). _draw_boats then only puts the boats where they belong.
-## The game's rules may ask the harbour master in the meantime: he then does the rest at once.
-func _harbour_ahead() -> void:
-	var me := pace.begin("harbour")
-	var hm := moorings()
-	hm.days = {}
-	hm.days_v = -1
-	if not await hm.ahead(pace, me):
-		return
-	var _fn := FreezeLog.now()
-	hm.refresh()
-	FreezeLog.fine("  the harbour master", _fn)
-	if _boats_now() == _boats_sig:
-		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var pick := 0
-	var for_v := hm.version
-	hm._grounds = {}
-	hm._grounds_v = for_v
-	var made := {}
-	for h in plots.houses:                                   # (in the very order in which they are drawn: a boat keeps off the grounds of those before it)
-		if h.kind == "annex" or not boats.has(house_id(h)):
-			continue
-		for k in int(boats[house_id(h)]):
-			var key := "fish:%s:%d" % [house_id(h), k]
-			var sp := hm.spot(key)
-			if sp.is_empty():
-				continue
-			pick += 1
-			if sp.how == "ramp":
-				continue
-			if pace.over() and await pace.gone("harbour", me):
-				return
-			if hm.version != for_v:                              # the harbour changed while it was waiting: _draw_boats finds the days itself
-				return
-			made[[key, pick]] = hm.day_of(key, pick)
-	hm.days = made
-	hm.days_v = for_v
-
-
-func _boats_now() -> String:
-	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
-
-
 func _draw_boats_moored() -> void:
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
 	var hm := moorings()
-	var _fn := FreezeLog.now()
 	hm.refresh()
-	FreezeLog.fine("  the harbour master", _fn)
-	var sig := _boats_now()
+	var sig := "%s%s%s%d" % [str(boats), str(kinds_shown), str(show_houses or view == "boxes"), hm.version]
 	if sig == _boats_sig:
 		return
 	_boats_sig = sig
