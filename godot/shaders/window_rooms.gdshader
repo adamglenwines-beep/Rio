@@ -61,7 +61,7 @@ void vertex() {
 vec3 bright(vec3 c) {
 	vec3 q = min(c, vec3(0.95));
 	c = (q / 0.8) / (1.0 - q);
-	return c / (1.0 + 0.11 * max(c.r, max(c.g, c.b)));
+	return c / (1.0 + 0.30 * max(c.r, max(c.g, c.b)));
 }
 
 vec4 pic(vec4 r, vec2 uv, float room, float lod) {
