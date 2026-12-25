@@ -8,6 +8,9 @@ var level_log: Array = []                    # G8: each town level reached, in w
 var upgrades_today := {}                     # G7: town id -> families moved up since the last rent day
 var left_note := ""
 var _cam_t := 0.0
+var _count_t := 0.0                        # U1: real seconds since the countdown to the next family was last written
+var _tick_frame := -1                       # U1: the frame in which the clock last went on, and whether a test runs it on by itself
+var _tick_whole := false
 var _stock_fed := {}                          # town id -> families fed today from the settlers' own food (T2)
 static var _pointed := 0
 var _haul_spot_memo := {}
@@ -29,7 +32,7 @@ var _works_eff := {}
 var _works_eff_sig := ""
 var _works_men := {}
 var _works_men_n := -1
-var _works_men_at := 0
+var _works_men_t := 0.0                     # seconds of the game since they were counted
 
 
 ## W2: the ids of the houses that draw from this cistern (as the household rules last found them).
@@ -68,7 +71,15 @@ func _point_uses_here() -> void:
 	if _pointed != get_instance_id() or Households.level_at.is_null():   # after a load the old field is gone: point at this one (v1.330: known by its number, as asking a rule whose field is gone is an error itself)
 		_pointed = get_instance_id()
 		Uses.piazza_touch = _touches_piazza                    # A4: named functions, never "func(...): ..." here: a nameless one that another script keeps can crash the game as it closes (claude/engine-facts.md)
-		Households.level_at = stand_y                          # W1: the height somebody at a spot stands at
+		Households.level_at = feet().stand                     # W1: the height somebody at a spot stands at (P1: on a deck, its planks)
+		Households.deck_at = feet().deck_at
+		Households.dry = feet().dry                            # P1: nobody wades to a lane
+		Households.round_it = feet().round
+		Households.clear = feet().clear
+		Households.beside = feet().beside
+		Households.steepest = feet().steepest
+		Households.no_way = feet().note
+		Movers.across = feet().across
 
 
 func _touches_piazza(h: Dictionary) -> bool:
@@ -120,8 +131,6 @@ func _cart_way(a: Vector2, b: Vector2) -> bool:
 func _osteria_looks() -> Dictionary:
 	ShopFronts.ready()
 	var out := {}
-	if not ShopFronts.on:
-		return out
 	var by_id := {}
 	for h in plots.houses:
 		if h.kind != "annex" and str(h.get("use", "home")) == "osteria_house":
@@ -324,7 +333,7 @@ func records_day() -> void:
 func sites_day() -> String:
 	var said := ""
 	for s in services:
-		if not s.has("site"):
+		if not Founding.is_site(s):
 			continue
 		var from := int(s.site.get("from", 0))
 		var fb := Towns.book(from)
@@ -359,6 +368,168 @@ func sites_day() -> String:
 			var w := Founding.wants(s.site)
 			said = "Carriers took %d stone and %d coin to the new town's site; it still wants %d stone and %d coin." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
 	return said
+
+
+## W1: the houses of a town that were to move up and could not be paid (Upgrades.waiting). (Never by asking Upgrades.may again: that counts the
+## house as ready once more.)
+func _waiting_in(tid: int) -> Array:
+	return Upgrades.waiting.keys().filter(func(id): return int(house_town.get(id, 0)) == tid and not BuildingWorks.has(str(id)))
+
+
+## W1: is a quay, pier or breakwall of this town still being built?
+func has_site(tid: int) -> bool:
+	return services.any(func(s): return HarbourSite.is_one(s) and int(s.get("town", 0)) == tid)
+
+
+## W1: before the families' day in a town with a harbour site: what its houses wait for was kept back, so those the player has clicked
+## move up today if all of it is there now. (In a town without one a click that could not be paid is used up, as ever.)
+func _clicked_before() -> void:
+	for tid in Towns.ids():
+		var mine := _waiting_in(tid).filter(func(id): return not bool(Upgrades.waiting[id].auto))
+		if mine.is_empty():
+			continue
+		if has_site(tid):
+			for id in mine:
+				Upgrades.waiting[id]["kept"] = true
+		var b := Towns.book(tid)
+		for id in Upgrades.payable(mine.filter(func(i): return bool(Upgrades.waiting[i].get("kept", false))), b.stock, int(b.purse)):
+			Upgrades.approve(str(id))
+
+
+## W1: the stone and wood the houses of a town wait for: those that were to move up and lack nothing else, and the homes of the families that
+## will come before the next day ends. A quay, pier or breakwall still being built leaves this much in store.
+func houses_want(tid: int) -> Dictionary:
+	var book := Towns.book(tid)
+	var out := Upgrades.holds(_waiting_in(tid), book.stock, int(book.purse))
+	var n := 0
+	var wait := arrival_wait(tid)                                # (in seconds of the game, at any speed and also while it is paused)
+	if wait > 0.0:
+		n = mini(int(Play.room_by.get(tid, 0)), ceili(float(Coin.cfg.rent.every_seconds) / wait))
+	for k in n:
+		var cost := Towns.trim(Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + k), tid)
+		out.stone += int(cost.get("stone", 0))
+		out.wood += int(cost.get("wood", 0))
+	return out
+
+
+## W1: what a town can spare for its harbour sites.
+func site_spare(tid: int) -> Dictionary:
+	var b := Towns.book(tid)
+	return HarbourSite.spare(b.stock, houses_want(tid), Limits.of(b).reserves)
+
+
+## W1: goods go from a town's store into a site.
+func _into_site(s: Dictionary, good: String, n: int) -> void:
+	if n <= 0:
+		return
+	var b := Towns.book(int(s.get("town", 0)))
+	if good == "stone":
+		Origins.pour(Origins.spend(b, n), Origins.heap(s.site))   # (it keeps the island it came from)
+	b.stock[good] = int(b.stock.get(good, 0)) - n
+	Records.note(int(b.id), good, "building", n)
+	s.site[good] = int(s.site.get(good, 0)) + n
+
+
+## W1: a quay, pier or breakwall is begun with too little stone or wood in store: its coin is paid, what the town can spare goes in at
+## once, the rest is carried there day by day. Returns what to say.
+func begin_site(placed: Dictionary) -> String:
+	var b := Towns.book(int(placed.town))
+	var coin := int(placed.site.price.coin)
+	b.purse = int(b.purse) - coin
+	if coin > 0:
+		Records.note(int(b.id), "coin", "building", coin)
+	services.append(placed)
+	var left := site_spare(int(placed.town))
+	for o in services:                                         # one begun before it is served first
+		if o != placed and HarbourSite.is_one(o) and int(o.get("town", 0)) == int(placed.town):
+			var w := HarbourSite.wants(o.site)
+			for g in w:
+				left[g] = maxi(0, int(left[g]) - int(w[g]))
+	var want := HarbourSite.wants(placed.site)
+	for g in want:
+		_into_site(placed, g, mini(int(want[g]), int(left[g])))
+	_save_services()
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	refresh(false)
+	var name := str(Households.cfg.services[placed.kind].name)
+	var got := {}
+	for g in HarbourSite.GOODS:
+		got[g] = int(placed.site.get(g, 0))
+	return str(HarbourSite.cfg.words.begun) % [name, HarbourSite.words(got), HarbourSite.words(HarbourSite.wants(placed.site)), str(b.name) if str(b.name) != "" else "the town"]
+
+
+## W1: the day's loads to every town's harbour sites, out of its own store, within what its carriers have left. refresh() asks for it once
+## the families' day is done (_sites_due), so that the houses have paid for theirs. What is finished is a quay, pier or breakwall from now on.
+func harbour_sites_day() -> void:
+	var grew := false
+	for tid in Towns.ids():
+		var mine := services.filter(func(s): return HarbourSite.is_one(s) and int(s.get("town", 0)) == tid)
+		if mine.is_empty():
+			continue
+		var b := Towns.book(tid)
+		var tally := carry_tally(tid)
+		var keep := 0.0                                          # the houses going up have their carrying first (those a cart can reach use the carts)
+		for st in sites:
+			keep += float(Carrying.cfg.site_work) if int(house_town.get(st.id, 0)) == tid else 0.0
+		keep = maxf(0.0, keep - Carrying.site_by_cart(tally))
+		var ends := {}
+		for s in mine:
+			ends[s.site] = s
+		var carry := func(site: Dictionary, good: String, n: int) -> int:
+			if tally.is_empty():                                   # carrying is free
+				return n
+			var hard := _site_effort(mine.filter(func(s): return is_same(s.site, site))[0])
+			var time := float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) - keep
+			n = mini(n, floori(time / (Carrying.weight(good) * Carrying.factor(hard)) + 0.001))
+			return Carrying.move(tally, n, good, hard) if n > 0 else 0
+		var steps := mine.map(func(s): return HarbourSite.step(s.site))
+		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(func(s): return str(Households.cfg.services[s.kind].name)),
+			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
+		for i in mine.size():
+			var s: Dictionary = mine[i]
+			for g in loads[i]:
+				_into_site(s, g, int(loads[i][g]))
+			grew = grew or HarbourSite.step(s.site) != steps[i]
+			if HarbourSite.done(s.site):
+				_site_done(s)
+	if grew:
+		sync_pads()
+		_lane_heights()
+	_save_services()
+
+
+## How hard the way from a town's store to a site is (Track.effort_of), along the lanes where they lead there.
+func _site_effort(s: Dictionary) -> float:
+	var p := track_way(works_spot(int(s.get("town", 0))), site_foot(s))
+	var ys := PackedFloat32Array()
+	for q in p:
+		ys.append(maxf(0.0, height(q.x, q.y)))
+	return Track.effort_of(p, ys)
+
+
+## Where the carriers bring its materials: dry ground by its beginning.
+func site_foot(s: Dictionary) -> Vector2:
+	var at := harbour_sites().spots(s, 1)
+	return at[0] if not at.is_empty() else HarbourSiteView.start(s)[0]
+
+
+## W1: it has everything: from now on it is what it was to be, as if it had been built today.
+func _site_done(s: Dictionary) -> void:
+	s["paid"] = (s.site.price as Dictionary).duplicate()
+	s.erase("site")
+	if str(s.kind) == "quay":
+		quays().forget()
+	sync_pads()                                               # (boats kept off it already)
+	var b := Towns.book(int(s.get("town", 0)))
+	var said := str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
+	if str(s.kind) == "quay" and not quays().joined(s):
+		said += " " + str(Quay.cfg.words.no_way)
+	if str(s.kind) == "breakwall":
+		for e in breakwalls().all():
+			if e[0] == s:
+				said += " " + breakwalls().words(e[1])
+	_sites_said += (" " if _sites_said != "" else "") + said
 
 
 ## J4: every town's name by id, for the route lines.
@@ -440,10 +611,12 @@ func approve_all_upgrades(tid: int) -> int:
 	if ids.is_empty():
 		return 0
 	upgrade_short.erase(tid)
+	var was := {}
 	for id in ids:
+		was[id] = households.house_level_of(str(id))
 		Upgrades.approve(str(id))
 	refresh(false)
-	return ids.size() - ready_houses(tid).size()
+	return ids.filter(func(id): return BuildingWorks.has(str(id)) or households.house_level_of(str(id)) > int(was[id])).size()   # (W1: one that could not be paid was counted too)
 
 
 ## M6: the ids of a town's houses that are ready to move up.
@@ -532,14 +705,14 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
 		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = w if w.size() >= 2 else PackedVector2Array([a, b])
+		_land_ways[key] = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	return _land_ways[key]
 
 
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
-	var dh = _dockhouse_of(tid) if dockhouse_fixed() else null
+	var dh = _dockhouse_of(tid)
 	if dh != null and str(dh.get("on", "")) == "quay":         # Q3: on its quay, behind it
 		var qy := quays().at(dh.at, 0.6)
 		return (qy.at as Vector2) if not qy.is_empty() else (dh.at as Vector2)
@@ -575,7 +748,7 @@ func land_effort_between(a: int, b: int) -> float:
 ## N2 (v1.210): true when the two spots are on one island and no way by land joins them (a cliff
 ## stands between, as between Gorgona's two plains). Worked out once for each pair of spots.
 func no_land_way(a: Vector2, b: Vector2) -> bool:
-	if cliff_rule_off or not hill or not bool(plots.cfg.lane.get("cliff", {}).get("on", false)) or Island.which(a.x, a.y) != Island.which(b.x, b.y):
+	if not hill or Island.which(a.x, a.y) != Island.which(b.x, b.y):
 		return false
 	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_effort.has(key):
@@ -814,7 +987,7 @@ func _households_turn() -> void:
 				_works_done[str(wid)] = true
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
-	Upgrades.end()
+	Upgrades.end(SaveGame.pending.is_empty())
 	T3["needs (step)"] = Time.get_ticks_usec() - _t3
 	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
@@ -864,8 +1037,8 @@ func _households_turn() -> void:
 		var own: Dictionary = plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
 		var id := house_id(own)
 		if hh.house_wealth.has(id):
-			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
-			if bool(Households.cfg.shows.get("wealth_on", true)) and int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
+			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]   # M5
+			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
 	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_draw_ready_marks()                                      # M6
@@ -959,12 +1132,41 @@ func _well_looks() -> Dictionary:
 
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
+## U1: the clock goes on by the speed chosen; the rules go by it in equal steps (GameClock), the same ones at any speed.
 func _play_tick(delta: float) -> void:
-	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
-	works_tick(delta * speed / float(Coin.cfg.rent.every_seconds))   # U1: the builders work by the game's clock
-	if not (Coin.clock + delta * speed >= float(Coin.cfg.rent.every_seconds)):
+	var frame := Engine.get_process_frames()
+	_tick_whole = delta > 0.25 or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
+	_tick_frame = frame
+	GameClock.go(delta, _tick_whole)
+	while not _rules_wait():
+		var st := GameClock.next()
+		if st.is_empty():
+			break
+		_rules_step(float(st.seconds), bool(st.day_ends))
+	GameClock.done()
+	_tick_whole = false
+	_cam_t += delta
+	if _cam_t > 0.4:
+		_cam_t = 0.0
+		_follow_camera()
+	_count_t += delta
+	if _count_t >= 1.0:                                       # the countdown to the next family, once a second
+		_count_t = 0.0
+		if not GameClock.paused() and Towns.ids().any(func(tid): return float(Towns.book(tid).grow_t) > 0.0):
+			_households_panel()
+
+
+## U1: is the town still being drawn after its last change (v1.278: over several frames)? Then the rules wait with their next step, at every speed.
+func _rules_wait() -> bool:
+	return spread and _frames_up > 5 and not _steps.is_empty() and not _tick_whole
+
+
+## One step of the game's clock: `seconds` of the day have gone by since the last one; at its last moment the day ends.
+func _rules_step(seconds: float, day_ends: bool) -> void:
+	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
+	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
-	if Coin.day_due(delta * speed):                           # rent day (v1.60): every town does its own sums (F1)
+	else:                                                     # rent day (v1.60): every town does its own sums (F1)
 		FreezeLog.cause("end of day")
 		for tid in Towns.ids():
 			var b := Towns.book(tid)
@@ -1026,33 +1228,35 @@ func _play_tick(delta: float) -> void:
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
 		records_day()                                           # P1: every town writes the day down
 		var keep_note := note                                   # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
+		_sites_due = services.any(HarbourSite.is_one)           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+		_sites_said = ""
 		refresh(false)
+		if _sites_said != "":                                    # one is finished: it works from now on
+			keep_note = _sites_said
+			refresh(false)
+			if game_ui:
+				game_ui.toast(keep_note)
 		note = keep_note
 		_households_panel()
 		_status()
-	_cam_t += delta
-	if _cam_t > 0.4:
-		_cam_t = 0.0
-		_follow_camera()
 	var coming := {}                                          # each town has its own arrival clock (F1)
-	var second := false
 	for tid in Towns.ids():
-		if speed <= 0.0:                                         # C1 (v1.354): paused: the wait for the next family stands still. (It began again: who paused every few minutes, to draw plots, got no families at all.)
-			break
 		var b := Towns.book(tid)
-		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
+		var wait := arrival_wait(tid)
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
 			b.grow_t = 0.0
 			continue
-		second = second or int(float(b.grow_t) + delta) != int(float(b.grow_t))
-		b.grow_t = float(b.grow_t) + delta
+		b.grow_t = float(b.grow_t) + seconds
 		if float(b.grow_t) >= wait:
 			b.grow_t = 0.0
 			coming[tid] = 1
 	if not coming.is_empty():
 		arrive(coming)
-	elif second:
-		_households_panel()                                    # the countdown, once a second
+
+
+## Seconds of the game between two families in this town (0 = nobody comes). G6: approval sets the pace; G8: perks.
+func arrival_wait(tid: int) -> float:
+	return Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), "slow") * Towns.effect("arrival_wait_factor", tid)
 
 
 ## Families arrive now: {town id: how many} (the clock, or a scripted game).
@@ -1181,10 +1385,7 @@ func live_plan(tid: int) -> Dictionary:
 			at_of[house_id(h)] = h.m
 	var eff := func(a: Vector2, b: Vector2) -> float:
 		var p := track_way(a, b)
-		var ys := PackedFloat32Array()
-		for q in p:
-			ys.append(maxf(0.0, height(q.x, q.y)))
-		return Track.effort_of(p, ys)
+		return Track.effort_of(p, feet().heights(p))             # P1: over a deck at the height of its planks
 	var stalls: Array = w.get("stalls", [])
 	var fish_stalls := []
 	for st in stalls:
@@ -1217,7 +1418,7 @@ func live_plan(tid: int) -> Dictionary:
 	var H := harbour_cfg()
 	var set_aside := int(w.get("goods", {}).get("fish", {}).get("set_aside", 0))
 	var first := true
-	if HarbourMaster.on() and land == "island":
+	if land == "island":
 		moorings().refresh()
 	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
@@ -1397,13 +1598,13 @@ func calm_blocked(q: Vector2, extra := []) -> bool:
 		return true
 	var sig := ""
 	for s in services:
-		if str(s.kind) == "breakwall" and s.has("pts"):
+		if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):   # (W1: one still being built calms nothing)
 			sig += str(s.pts)
 	if sig != _walls_for:
 		_walls_for = sig
 		_walls = []
 		for s in services:
-			if str(s.kind) == "breakwall" and s.has("pts"):
+			if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):
 				_walls.append_array(Breakwall.shapes(s.pts, 0.5))
 	for poly in _walls + extra:
 		if Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)):
@@ -1459,7 +1660,14 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 		if (T.stuck as Dictionary).has("land:" + str(L.house)):
 			F.idle.append({"at": L.at, "reason": "no_way", "n": n, "soft": false})
 	var keep := []
+	var land_of := {}                                         # X4: where each fishing house's boat lands
+	if StoneRun.on("arrows"):
+		for L in T.plan.get("landings", []):
+			land_of[str(L.house)] = L.at
 	for h in F.hauls:                                         # the arrows stay; the day's trips are drawn from the live plan
+		if land_of.has(str(h.get("id", ""))):                   # X4: the fish sets out from the boat, not from the fisherman's house
+			h["home"] = h.path[0]
+			h.path = track_way(land_of[str(h.id)], h.path[-1])
 		keep.append(h)
 	F.hauls = keep
 
@@ -1468,7 +1676,7 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 ## from what the day's sum made (Gather has the rules).
 func gatherers(tid: int) -> Array:
 	var out := []
-	if not Gather.on() or land != "island":
+	if land != "island":
 		return out
 	var work: Dictionary = trade_by.get(tid, {})
 	var res := Island.resources()
@@ -1566,10 +1774,10 @@ func _live_tick(new_day: bool) -> void:
 			LiveFish.new_day(T, Records.today, lp)
 			FreezeLog.part("live fish: the new day", _ln)
 		elif sig != _live_sig:
-			if spread and _frames_up > 5 and not _steps.is_empty():   # v1.278: after the town has been drawn
+			if _rules_wait():                                 # v1.278: after the town has been drawn. (U1: and their hours wait with it, so that all after the change goes by the new plan)
 				wait_sig = true
-			else:
-				LiveFish.set_plan(T, live_plan(tid))
+				continue
+			LiveFish.set_plan(T, live_plan(tid))
 		var _la := Time.get_ticks_usec()
 		LiveFish.advance(T, live_hour())
 		FreezeLog.part("live fish: the hours", _la)
@@ -1609,11 +1817,11 @@ func _works_carry(days: float) -> void:
 	if sig != _works_eff_sig:
 		_works_eff_sig = sig
 		_works_eff = {}
-	# v1.273: who can carry is counted twice a second of real time, or when the services change, not on every frame
-	var now_ms := Time.get_ticks_msec()
-	if _works_men.is_empty() or _works_men_n != services.size() or now_ms - _works_men_at > 500:
+	# v1.273: who can carry is counted now and then, or when the services change, not at every step (U1: by the game's clock, not by real time)
+	_works_men_t += days * GameClock.day()
+	if _works_men.is_empty() or _works_men_n != services.size() or _works_men_t >= float(GameClock.cfg().get("count_carriers", 4.0)) - 0.001:
 		_works_men_n = services.size()
-		_works_men_at = now_ms
+		_works_men_t = 0.0
 		_works_men = {}
 	var carriers := _works_men
 	for tid in (Towns.ids() if _works_men.is_empty() else []):
@@ -1689,6 +1897,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		if fam.has("house_families"):                          # overnight 1: the whole house is ready
 			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
 		return false
+	Upgrades.waiting.erase(hid)                               # W1: asked now; it goes back on the list below if it cannot be paid
 	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
 	var fn := str(house_fn.get(str(fam.house), "home"))
 	var unmet := PackedStringArray()                           # F3: a fishing house's boats
@@ -1710,6 +1919,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	coin += int(fc.get("coin", 0))
 	if coin > int(b.purse):
 		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
+		_upgrade_waits(hid, level, cost, coin, tid)
 		return false
 	var up_parts := Origins.spend(b, int(cost.get("stone", 0))) if Play.can_pay_goods(cost, b.stock) else {}   # M1
 	if Play.pay_goods(cost, b.stock):
@@ -1723,7 +1933,18 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		fleet_upgraded(tid, fn, level)
 		return _works_start(hid, level, tid, cost, coin)
 	upgrade_short[tid] = "A house is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	_upgrade_waits(hid, level, cost, coin, tid)
 	return false
+
+
+## W1: the town could not pay for this house now. Where a harbour site is being built what it needs is kept back for it (Upgrades.holds), and
+## a house the player clicked moves up by itself when all of it is there: he is told so.
+func _upgrade_waits(hid: String, level: int, cost: Dictionary, coin: int, tid: int) -> void:
+	var kept := has_site(tid)
+	Upgrades.wait_for(hid, level, cost, coin, kept)
+	if kept and not Upgrades.auto:
+		HarbourSite.ready()
+		upgrade_short[tid] = str(upgrade_short.get(tid, "")) + " " + str(HarbourSite.cfg.words.by_itself)
 
 
 ## A family leaves a town whose approval has stayed very low (G6): one with no job first, the

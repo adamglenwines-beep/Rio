@@ -6,7 +6,7 @@ extends RefCounted
 ## The player's paths are lists of clicked points. generate() turns them into:
 ##   lines    each path's smoothed centre line, a point every half metre
 ##   houses   rectangular house plots lining both sides of every lane
-##   yards    the ground enclosed by lanes (closed blocks), as rows of half-metre cells
+##   blocks   how many pieces of ground the lanes enclose (enclosed_at says whether a spot lies in one)
 ##   wedges   the small gaps between neighbouring houses along a lane
 ##
 ## How a house plot is found: walk along the edge of a lane; at each spot try a house of a
@@ -32,7 +32,7 @@ var houses := []
 var zone_only := false          # plot drawing D2: plots only inside drawn zones (the switch "Draw plots"); with no zone, no new plot at all
 var zones := []                  # D2: [{"poly": PackedVector2Array, "holes": [PackedVector2Array], "face": {} / {"lane": i, "side": s} / {"front": i} / {"line": front positions}}]
 var plan_isle := -1              # F4 (speed plan): plan only this island's piazza fronts, wedges and pockets (-1 = all); isle_of says which island a spot is on
-var yards_on := true             # D2: off for a planning run whose back yards are not used (a zone being filled, a quick re-plan): about half a second saved
+var yards_on := true             # D2: off for a planning run that need not know what the lanes enclose (a zone being filled, a quick re-plan)
 var zone_slack := 0.3            # D2: how far a plot's corner may stand outside its zone (a front drawn on a lane edge)
 var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
 var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
@@ -43,7 +43,6 @@ var fill_for := {}               # A9 (v1.346): ids of planned houses. When ther
 var strips := []                 # A7 (v1.344): the ones of these that were laid out with the houses (gaps between neighbours, tips, paved leftovers); the rest are aprons before the fronts, which every plan makes afresh
 var _strips_put := []            # A7: the ones the stored plots brought with them
 var _strips_seen := {}
-var yard_rows := []              # each: [x0, x1, z0, z1]
 var blocks := 0                  # how many separate enclosed blocks
 var half_w := 1.5
 var _next_id := 1
@@ -90,13 +89,8 @@ var _buckets := {}               # Vector2i (4 m squares) -> PackedInt32Array of
 var _tips := []                  # the paved tip in front of each wedge house's nose (gap filling leaves these alone)
 var _lane_polys := []            # the lanes as short overlapping outlines: [Rect2, PackedVector2Array]
 var ground := Callable()         # (Vector2) -> height of the land there; not set on flat ground. Supplied by whoever knows the land (v1.27)
-static var slope_on := true      # steepness rules (v1.27) on or off; kept while the scene is switched
 var too_steep := 0               # how many spots along lanes were left empty for being too steep
 var inland_spots := 0            # v1.168: how many spots were judged by the inland (steeper) limits
-static var inland_off := false   # v1.168: flag --noinland: every plot by the shore's limits, as before
-static var back_paving := false  # A4 (v1.188): true (flag --backpaving) = as v1.179 to v1.187: a back wall with a lane behind it is paved out to that lane
-static var apron_reach := true  # R7 (v1.179): paving from a house front runs out to its lane's edge; off (flag --shortapron) = a fixed fill.apron
-static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
 
 
@@ -131,7 +125,7 @@ func clear() -> void:
 	paths.clear()
 	_save()
 	var new := Plots.new()
-	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "fill_for", "wedges", "strips", "_strips_put", "_strips_seen", "yard_rows", "blocks", "_next_id", "_shifts", "_wins",
+	for n in ["fronts", "keep_out", "joins", "lines", "houses", "zones", "fixed", "fill_for", "wedges", "strips", "_strips_put", "_strips_seen", "blocks", "_next_id", "_shifts", "_wins",
 			"_rs_box", "_rs_shift", "_ox", "_oz", "_nx", "_nz", "_lane", "_lane_on", "_mark", "_buckets", "_tips", "_lane_polys", "_boxes",
 			"_line_polys", "_line_cells", "_length", "_length_n", "_near_kept", "_enclosed", "_enclosed_of", "_laid", "too_steep", "inland_spots"]:
 		set(n, new.get(n))
@@ -475,7 +469,6 @@ func generate() -> void:
 	_strips_put = []
 	_strips_seen = {}
 	_tips.clear()
-	yard_rows = []
 	blocks = 0
 	var step: float = cfg.lane.sample_step
 	for pi0 in paths.size():
@@ -511,12 +504,12 @@ func generate() -> void:
 		_front_strips(int(face.get("front", -1)))
 	if planning and face.has("line"):
 		_free_front(face.line)
-	if planning and fill_on and cfg.has("fill"):
+	if planning and cfg.has("fill"):
 		PlotRows.lay(self)                                    # Part B (v1.347): small gaps, ground that narrows, one line for the backs
 	_pave_gaps()
-	if planning and fill_on and cfg.has("fill"):
+	if planning and cfg.has("fill"):
 		_stretch_backs()
-	if (planning or not fill_for.is_empty()) and fill_on and cfg.has("fill"):
+	if (planning or not fill_for.is_empty()) and cfg.has("fill"):
 		_fill_pockets()
 	for h in houses:                                          # (notes for the rows only: not to be kept with the plots)
 		h.erase("own")
@@ -1006,7 +999,7 @@ func _strip(pi: int, side: float) -> void:
 		# steepness (v1.27): steeper land gets narrower, shallower houses; a lane that climbs along
 		# the front keeps the front short; land that is too steep gets no house at all
 		var steep := 0.0
-		if ground.is_valid() and slope_on and cfg.has("slope"):
+		if ground.is_valid() and cfg.has("slope"):
 			var S: Dictionary = cfg.slope
 			var out_v: Vector2 = away.call(s)
 			var c := a + out_v * 4.0
@@ -1016,7 +1009,7 @@ func _strip(pi: int, side: float) -> void:
 			var lim_too := float(S.too_steep)                       # Adam, 14 Dec (v1.168): the shore keeps these; inland may be steeper
 			var lim_steep := float(S.steep)
 			var IL: Dictionary = S.get("inland", {})
-			if not IL.is_empty() and not inland_off and float(ground.call(a)) > float(IL.get("from_height", 6.0)):
+			if not IL.is_empty() and float(ground.call(a)) > float(IL.get("from_height", 6.0)):
 				lim_too = float(IL.get("too_steep", lim_too))
 				lim_steep = float(IL.get("steep", lim_steep))
 				inland_spots += 1
@@ -1382,7 +1375,7 @@ func _faces() -> void:
 			# A4 (v1.188, Adam): the wall opposite the front is the back. A lane drawn behind it later never makes
 			# it a front: no paving, no second door. Only a plot planned to run through from lane to lane
 			# (kind "through") has a front on both lanes. Side walls are as before.
-			var is_back := e >= 2 and e <= cnt - 2 and str(h.kind) != "through" and not back_paving
+			var is_back := e >= 2 and e <= cnt - 2 and str(h.kind) != "through"
 			if hits >= 2:
 				faces.append("party")
 			elif lanes >= 2 and is_back:
@@ -1391,7 +1384,7 @@ func _faces() -> void:
 				faces.append("side")
 			elif lanes >= 2:
 				faces.append("lane")
-				if fill_on and cfg.has("fill"):
+				if cfg.has("fill"):
 					_apron(p, q, out, i)
 				if e != 2 and not wedge:
 					walls[e] = {"door": false}                 # a second front, but one door is enough
@@ -1399,7 +1392,7 @@ func _faces() -> void:
 				faces.append("back" if (e == 2 and cnt == 4) else "side")
 		if wedge:
 			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
-		if fill_on and cfg.has("fill") and not h.has("cottage"):
+		if cfg.has("fill") and not h.has("cottage"):
 			_apron(poly[0], poly[1], n, i)
 		if h.kind == "annex":
 			walls[0] = {"door": false}                           # an added piece is entered from its house
@@ -1505,27 +1498,6 @@ func _yards() -> void:
 		if int(cells[b]) * _cell * _cell >= 6.0:
 			blocks += 1
 	_mark = mark
-	# rows of enclosed cells, grown by one cell so the paving tucks under the lane's edge
-	for iz in _nz:
-		var near := []
-		for jz in range(maxi(0, iz - 1), mini(_nz, iz + 2)):
-			for r in range(first[jz], first[jz + 1]):
-				if held[r] == 1:
-					near.append(Vector2i(maxi(0, r_from[r] - 1), mini(_nx, r_to[r] + 1)))
-		if near.is_empty():
-			continue
-		near.sort()
-		var start: int = near[0].x
-		var end: int = near[0].y
-		for k in range(1, near.size() + 1):
-			if k < near.size() and near[k].x <= end:
-				end = maxi(end, near[k].y)
-				continue
-			var r0 := ws(Vector2(_ox + start * _cell, _oz + iz * _cell))    # a row lies on one island
-			yard_rows.append([r0.x, r0.x + (end - start) * _cell, r0.y, r0.y + _cell])
-			if k < near.size():
-				start = near[k].x
-				end = near[k].y
 
 
 static func _boss(b: PackedInt32Array, i: int) -> int:
@@ -1882,7 +1854,7 @@ func _stretch_backs() -> void:
 ## is cut away, so the two surfaces never flicker against each other.
 func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 	var depth: float = cfg.fill.apron
-	var reach: float = float(cfg.fill.get("apron_max", 0.0)) if apron_reach else 0.0
+	var reach: float = float(cfg.fill.get("apron_max", 4.0))
 	if reach > depth:
 		# R7: out from the wall until the lane is met, so a front the lane bends away from has no bare ground
 		# before it; a spot with no lane within `apron_max` keeps the plain apron
@@ -2395,7 +2367,7 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 		kind = "annex"
 		if lane_len <= 0.3 and PlotRows.stays_open(self, c):
 			return                                                # B4, B5 (Adam): what touches no lane and no house can take in stays open ground
-	var at_backs := back_len > 0.3 and not back_paving         # A4 (Adam): the ground behind a house is never paved, whatever lane is drawn there
+	var at_backs := back_len > 0.3         # A4 (Adam): the ground behind a house is never paved, whatever lane is drawn there
 	if kind == "":
 		if lane_len > 0.3 and not at_backs:
 			_pave(poly)

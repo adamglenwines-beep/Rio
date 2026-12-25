@@ -188,5 +188,102 @@
  "head_gap": 0.35,
  "outline_grow": 0.35,
  "zoom_ref_m": 60.0,
- "zoom_most": 2.2
+ "zoom_most": 2.2,
+ "clear": {
+  "about": "X4 (25 Dec 2026, Adam's approved picture 3-goods-arrows-MAIN.jpg): the clearer arrows; switched by data/stone_run.json 'arrows' (start word --oldarrows). Everything here is for a camera near_m metres away or nearer; from further off every size grows with the distance, at most `most` times. net = how ways become one line (scripts/track.gd, net): a point every `step` metres; a way within `near` metres of another and running along it (`along`: 1 = exactly the same way, 0 = across it) joins it; `stay` = how much further away the line it is on may be before it goes over to another; it must run beside it for `together` metres or it only crosses, and a gap of `apart` metres or less does not take it off; `merge` = over how many metres it bends towards the line it joins; `least` = a shorter trip is not drawn; ease_times and ease_most = how often, and at most how many metres, the points are moved to make soft bends. sea = the same for ways by sea. aside_times = how softly two lines part to lie side by side. width = metres: base + per x the square root of the goods, from min to max; rim = the pale edge; gap = from the middle of the lane to the inner edge of each line where two lie side by side. lift = metres over the ground or paving; edge_m, edge_up = a head or a dot this near to the edge of a quay's paving lies up on the paving, if that is no more than edge_up metres higher; nearer = metres nearer to the eye it is drawn, so that stones and steps do not poke through it. behind = how strong it shows where a house stands in front (0 to 1), behind_marks and behind_heads the same for the small marks and the heads. head = length and half-width of the head where goods arrive, rim, heads_near = heads of one way closer than this are one. dot = the round spot where a trip starts (radius, rim). marks = the small dark arrows along a line: every so many metres, long, wide (a share of the line), thick; thin = from this many times bigger on every other one is left out. in_use = the white line round a building in use: line = its width as a share of the screen's height, nearer = metres nearer to the eye it is drawn, share = and this share of the distance. numbers = the numbers never cover each other (scripts/number_spread.gd): apart = clear space between two (pixels on a screen 900 high), soft = from how far off (pixels, 900 high) one begins to make room for another, stubborn = how much lower (in numbers' heights) one must stand before the two change places, glide = how fast a number moves up or down at most (pixels a second, 900 high), quick = and this many times what it still has to go, when that is more. key = the words beside the banner: the text and the word for each colour; bar = the coloured bar's size and font = the letters' size, on a screen 900 high.",
+  "near_m": 38.0,
+  "most": 2.4,
+  "net": {
+   "step": 0.8,
+   "near": 1.7,
+   "along": 0.75,
+   "stay": 0.4,
+   "together": 3.0,
+   "apart": 3.0,
+   "merge": 3.0,
+   "least": 1.0,
+   "ease_times": 8,
+   "ease_most": 0.7
+  },
+  "sea": {
+   "step": 4.0,
+   "near": 3.5,
+   "along": 0.9,
+   "stay": 1.0,
+   "together": 30.0,
+   "apart": 12.0,
+   "merge": 16.0,
+   "least": 5.0,
+   "ease_times": 4,
+   "ease_most": 2.0
+  },
+  "aside_times": 5,
+  "width": {
+   "base": 0.26,
+   "per": 0.05,
+   "min": 0.3,
+   "max": 0.55,
+   "gap": 0.16,
+   "rim": 0.1
+  },
+  "lift": 0.12,
+  "edge_m": 0.7,
+  "edge_up": 1.2,
+  "nearer": 0.7,
+  "behind": 0.42,
+  "behind_marks": 0.4,
+  "behind_heads": 0.55,
+  "rim": [
+   1.0,
+   0.99,
+   0.93,
+   0.95
+  ],
+  "mark": [
+   0.05,
+   0.12,
+   0.04,
+   0.85
+  ],
+  "head": {
+   "long": 0.9,
+   "wide": 0.52,
+   "rim": 0.13,
+   "heads_near": 2.2
+  },
+  "dot": {
+   "radius": 0.28,
+   "rim": 0.14
+  },
+  "marks": {
+   "every": 2.4,
+   "long": 0.44,
+   "thick": 0.18,
+   "wide": 0.42,
+   "thin": 1.5
+  },
+  "in_use": {
+   "line": 0.0036,
+   "nearer": 0.25,
+   "share": 0.006
+  },
+  "numbers": {
+   "apart": 3.0,
+   "soft": 26.0,
+   "stubborn": 0.6,
+   "glide": 380.0,
+   "quick": 5.0
+  },
+  "key": {
+   "text": "The carry is",
+   "quick": "easy",
+   "slow": "long",
+   "very_slow": "hard",
+   "bar": [
+    26,
+    8
+   ],
+   "font": 16
+  }
+ }
 }
