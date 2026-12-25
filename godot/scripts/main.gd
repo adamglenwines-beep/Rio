@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.397 · The low step at a door faces the lane"
+const VERSION := "v1.398 · Pictures ready for the graphics card"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2343,8 +2343,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
-		elif fv is Array and fv.size() == 3:
-			m.set_shader_parameter(key, Color(fv[0], fv[1], fv[2]))
+		elif fv is Array and fv.size() == 3:                 # (V1: bed_mean is a number to divide by, no colour: as a Color it would arrive as 0)
+			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean" else Color(fv[0], fv[1], fv[2]))
 		elif key == "floor_steps":
 			m.set_shader_parameter(key, int(fv))
 		else:

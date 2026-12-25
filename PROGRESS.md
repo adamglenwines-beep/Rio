@@ -77,7 +77,10 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **R1, v1.395:** Logistics button (key J): a click on public steps makes them a ramp carts can use, a click on the ramp gives the steps back. The third doubter found walkers dropping off the ramp's head; mended, with a check by hand (123) and a rule test (489).
 - **X1, v1.396:** outside stairs: about half have worn slabs, a solid stone side and an aged iron rail, the others stay plain; they keep clear of lanes, doors, windows and pipes; passers-by walk round them. The judge passed it in its second round.
 - **X2, v1.397:** a door 5 to 62 cm over its lane has one to three rows of worn stone that face the lane, no pots on them; counted on two grown test towns and both saves: none runs into anything (one of 163 by 5 cm in a third).
-- Where it is: v1.396 and v1.397 are out (X1, X2). V1, V3, T1, H2, X3 and X4 are in work. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **Carrying on by itself after a usage limit (Adam's trial, 25 Dec):** a test message booked with `send_later` for 10:01 UTC arrived at 10:01:30. The limit of 24 Dec: stopped 17:48 UTC, reset 18:50, work went on at 22:41, started by a
+  scheduled message booked earlier (nearly four hours late). Since then an hourly check-in runs besides, and a message is booked for a few minutes after each reset (the next: 25 Dec 13:47 UTC). What a real limit does with them: still to be seen.
+- **V1, v1.398:** every picture used in 3D has smaller copies for far off and nearly all are packed for the card: about half the room there. In the cloud, without a card, a frame is 5 to 10% dearer; what a card makes of it only Adam's PC can say. The judge passed it in the second round.
+- Where it is: v1.398 is out (V1). V3 is with its second judge, T1's check is in, H2, X3 and X4 are in work. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
