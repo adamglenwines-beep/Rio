@@ -3005,15 +3005,8 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var ys := PackedFloat32Array()
 	var on := PackedByteArray()
 	var any := false
-	var step := func(q: Vector2) -> float:                     # X2: with the steps at the houses' doors
-		var y := walk_y(q)
-		var up := door_steps.height(q)
-		if up > y:
-			walk_steps = true
-			return up
-		return y
 	for q in path:
-		ys.append(step.call(q))
+		ys.append(walk_y(q))
 		on.append(1 if walk_steps else 0)
 		any = any or walk_steps
 	var out := {"ys": _strides(ys), "treads": []}
@@ -3028,7 +3021,7 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 			var n := ceili((cum[i + 1] - cum[i]) / every)
 			for k in range(1, n):
 				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
-				hs.append(step.call(path[i].lerp(path[i + 1], float(k) / n)))
+				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
 	out.treads = [at, _strides(hs)]
 	return out
 
@@ -3106,7 +3099,6 @@ func _process(delta: float) -> void:
 		_play_tick(delta)
 		boat_ways().look()                                     # E3
 		_sail_boats()
-		_show_catch(delta)
 		_sail_trade_ships()
 		_sail_route_boats()
 		_sail_voyages()

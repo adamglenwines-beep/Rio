@@ -1179,46 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.398 · Pictures ready for the graphics card
-**Pictures ready for the graphics card.** (Chunk V1 of `claude/plots-checks-and-cliffs-plan.md`.)
-
-- **What you see first: stone that no longer breaks up into grains.** Look at the fountain on a piazza, the stone foot of the houses along the shore, or the stone edge and
-  cross of the church, and move the view slowly: they used to sparkle, now they stay quiet and you see the blocks. Plaster, brick, painted wood and paving look as they did,
-  and the colours of land, rock and sea are the same. The sea keeps its small ripples and white caps out to the horizon.
-- **Why:** 69 pictures had no smaller copies of themselves for when they are far away. Now every picture used in the 3D scene has them.
-- **The pictures take less room on the graphics card:** in a small town about 300 MB instead of about 650 MB (worked out for a card like yours, which holds 4 GB). That is room
-  for the looks that come next. In the cloud, on a machine without a card, a frame takes 5 to 10% longer, because
-  the processor has to unpack them; a graphics card does that by itself. Whether it is quicker on your PC shows only there.
-- **The first time you open the project after this version, Godot makes about 230 pictures ready again.** That takes some minutes, once. Let it finish before you press F5.
-- There is no switch: this is how the pictures are stored. If a wall or a ground looks worse to you, say which one; each picture can be left out by itself (one line in
-  `godot/data/pictures.json`).
-- **What falls short:** roof tiles, shutters and leaves still sparkle a little from far off, because those are shapes, not pictures; so does the far sea, as before. Pebbles
-  under shallow water are a little softer from 40 m than they were (about four fifths of the fine detail), and sparkle less. The joints of rubble walls and of the piazza's
-  paving are a touch darker and crisper. Pictures that hold numbers (heights, waves, foam) and the bumps of tiled roofs are not packed, because packing would show there.
-- For whoever adds a picture: run `python3 tools/textures/set_imports.py`, then open the project once. `tests/pictures_test.gd` says when one was forgotten.
-- Pictures, before and now: `docs/progress/plots-checks-cliffs/v1-close.jpg`, `v1-from-above.jpg`, `v1-sea.jpg`.
-
-## v1.397 · The low step at a door faces the lane
-**The low step faces the lane.** (Chunk X2 of `claude/plots-checks-and-cliffs-plan.md`; the look Adam picked from pictures.)
-
-- A door that is only a little higher than its lane (5 to 62 cm), on whatever floor, now has one to three rows of worn honey stone that face the lane and go round both ends. The old smooth slab beside the door is gone.
-- No pots stand on these steps. A door level with its lane looks as it did.
-- People go up the step to the door; whoever passes goes round it. In a narrow lane the rows are shallower, so that the lane stays open.
-- **To compare:** Test tools, "Low step at doors" (or start with `--oldlowstep`). Pictures: `docs/progress/plots-checks-cliffs/x2-low-step.jpg`.
-
-## v1.396 · Outside stairs with an aged iron rail, in a mix
-**Outside stairs with a rail, in a mix.** (Chunk X1 of `claude/plots-checks-and-cliffs-plan.md`; the look Adam picked from pictures.) For houses that stand higher than their lane.
-
-- **About half** of the houses with outside stairs now have worn stone slabs on a solid stone side, with an iron rail: grey, a little rusty, on the open side and round the landing. The others keep the plain stairs. A door more than
-  1.7 m up always has a rail, one under 80 cm never.
-- **They keep clear** of the middle of the lane, other doors, windows, drainpipes and the neighbours' steps: they go down the other way, get a shorter landing or are made narrower where the usual stairs do not fit.
-- **An extra door on an upper floor** is only made where its stairs have room; else the wall keeps its window. (Such stairs used to shut an alley.)
-- **What a house was given stays** when a neighbour builds beside it, and after a save and a load.
-- **Everybody who only passes**, mules and carts too, walks round the steps and not through them.
-- **Where to look:** high stairs are rare in a real town, because most houses stand level with their lane. Look on steep lanes, where two lanes meet at a point, and at doors on an upper floor.
-- **To compare:** Test tools, "Stairs with a rail" (or start with `--oldstairs`). Pictures: `docs/progress/plots-checks-cliffs/x1-stairs.jpg`. Numbers: `data/door_steps.json`; rules: `scripts/door_steps.gd`; drawing: `scripts/door_steps_view.gd`.
-- **Falls short:** on pale stone in full sun the plain stairs hardly stand out from the wall, and from the usual height the rail is only a fine line. In a very narrow lane with high stairs on both sides somebody may still walk through a step.
-
 ## v1.395 · Logistics: steps into ramps for carts
 **A Logistics button, with one tool: steps into a ramp for carts.** (Chunk R1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
 
