@@ -243,12 +243,7 @@ func waits() -> bool:
 
 
 ## The way of a wall along these corners (one that stands, or one being drawn). before = the walls that stand already, as all() gives them.
-## A10: with the pointer still on the corner clicked last, the last run has no length, and a wall of one such run no way.
-func of(corners: PackedVector2Array, before: Array) -> Dictionary:
-	var pts := PackedVector2Array()
-	for q in corners:
-		if pts.is_empty() or q.distance_to(pts[-1]) > 0.02:
-			pts.append(q)
+func of(pts: PackedVector2Array, before: Array) -> Dictionary:
 	if pts.size() < 2 or not PlotField.hill:
 		return {}
 	var C := cfg()
@@ -315,7 +310,7 @@ func _walked(w: Dictionary, half: float, out: float, blocked: Callable) -> void:
 	var even := BreakwallStone.beside(line, mid)
 	var pts := []
 	var ys := []
-	var last := maxf(long - float(C.stop), minf(long, 0.6))      # (A10: a wall just begun has two spots at least)
+	var last := long - float(C.stop)
 	var s := 0.0
 	while s < last + 0.01:                                      # (its corners are rounded off by a point every metre or so: nobody falls in)
 		pts.append(at(even, s * _length(even) / long))
