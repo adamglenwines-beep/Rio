@@ -1044,6 +1044,7 @@ func _households_turn() -> void:
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]   # M5
 			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
+	window_facts_all()                                       # V11: somebody has moved in or gone
 	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_fn = FreezeLog.fine("after needs", _fn)
 	_draw_ready_marks()                                      # M6

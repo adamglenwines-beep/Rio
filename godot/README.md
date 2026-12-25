@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.409 · Windows at night: rooms inside
+(Chunk V11 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+In the evening, close to a house, a lit window now shows a room behind the glass (kitchen, bedroom, parlour, dining room, nets for a fishing family, the osteria), and the room shifts as you move sideways.
+It throws warm light on its own sill and sides, on the shutters and flowers beside it and, from the ground floor, on the paving in front.
+The lamps come on window by window from about half past five, and families go to bed at different hours. At two in the morning only a window here and there is lit.
+Some windows are never lit, fishing families are up before the sun, and a house where nobody lives stays dark. (Before, every window glowed alike all night.)
+By day the panes are as dark as before.
+Switch: Test tools, "Windows at night: rooms inside" (start word for the old way: `--oldwindows`). Numbers: `data/window_lights.json`.
+Falls short: from far off (120 m) the town at night is darker than before, with fewer and dimmer windows.
+The light round a window only shows up to about 60 m from the camera. Beside a door lamp the lamp is far brighter than the window.
+
 ## v1.408 · A finished ramp stays where it is when a lane reaches its foot
 (Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`, mended after its judge.)
 

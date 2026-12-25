@@ -91,6 +91,12 @@
    "off": "--nowakes",
    "button": "Wakes",
    "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+  },
+  "rooms": {
+   "on": true,
+   "off": "--oldwindows",
+   "button": "Windows at night: rooms inside",
+   "tip": "V11: at night windows light up and go dark at their own times, and behind the glass of a lit one there is a room: kitchen, bedroom, parlour, dining room, fishing room or osteria. Off = v1.404: every window glows alike all night"
   }
  }
 }
