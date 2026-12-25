@@ -100,13 +100,20 @@ def ring(A):
     for k in range(1,20): A[F1+k]+=j*sm(1-k/20)
 ring(roll);ring(pitch);print('the boat rocks up to %.1f degrees sideways, %.1f lengthways'%(np.abs(roll).max(),np.abs(pitch).max()))
 # ---- where the child looks: from his own head (kit: he sits turned to the bow)
-hd=np.array([-.17,1.50,.86]);mid=NX[:,:N].mean(1);lk=[]
+E_=jerks()[-1]+JERK;hd=np.array([-.17,1.50,.86]);mid=NX[:,:N].mean(1);lk=[]
 for f in range(nf):
     t=f/FPS;hs=(HH[f]['l'][0]+HH[f]['r'][0])/2;q=hs if t<REL else mid[f]*[1,1,0]+[0,0,max(0,mid[f][2])] if t<LAND+1.5 else np.array([2.2,.6,0.]) if t<LIFT-1.5 else mid[f];
     if t>C0: q=hs
+    if E_+.35<t<E_+2.1: q=np.array([.27,1.22,-.1])                  # at the fish that have just fallen
     if t<1.2 or t>END-.8: q=np.array([0,.3,.9])
-    d=q-hd;lk.append([np.clip(np.degrees(np.arctan2(d[0],-d[1])),-20,78),np.clip(np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1]))),-30,30)])
+    d=q-hd;lk.append([np.clip(np.degrees(np.arctan2(d[0],-d[1])),-20,78),np.clip(np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1]))),-42,30)])
 lk=np.array(lk);lk=g1(lk,3.5,axis=0,mode='nearest')
+# how he leans: (degrees forward, degrees to the water's side). Back when the net, the man's hand or an oar comes near, forward to see it fly, and over the crate
+le=curve([(0,(0,0)),(1.2,(2,0)),(4.,(2,0)),(B0+2.,(3,1)),(B0+4.2,(1,0)),(WOUND-.55,(-9,-6)),(WOUND+.10,(-12,-8)),(REL+.20,(-7,-4)),(LAND-.2,(6,4)),(LAND+1.6,(8,5)),(HAUL0-.8,(4,3)),
+  *[(HAUL0+PULL*i,(4+(i%2)*1.5,3+(i%3))) for i in range(0,NP,2)],(LIFT+.6,(8,5)),(LIFT+2.2,(4,2)),(LIFT+3.3,(-9,-6)),(jerks()[0]+.2,(-12,-7)),(jerks()[1],(-10,-6)),(E_,(-7,-3)),(E_+.60,(9,6)),(E_+1.9,(11,8)),(E_+2.9,(3,2)),(C0+1.4,(3,1)),(C0+3.,(1,0)),(END,(0,0)),
+  (END+.25,(0,0)),(END+.75,(-10,-6)),(END+1.45,(-9,-6)),(END+2.1,(-1,0)),(END+OARS,(0,0))]);lean=[]
+for f in range(nf+NO): t=f/FPS;v=np.array(le(t),float);w=float(np.clip(min(t,END-t,2)/2,0,1));v[0]+=w*1.1*np.sin(t*.93);v[1]+=w*.8*np.sin(t*.61+1.);lean.append([round(float(x_),2) for x_ in v])
+for f in range(nf): lk[f][1]=np.clip(lk[f][1]+.6*lean[f][0],-42,34)                                          # his head stays more level than his back
 # ---- fish: in the bottom of the bag while he hauls, then into the crate
 rg=np.random.default_rng(5);NFISH=20;fish=np.zeros((nf,NFISH*2,3));SHK=jerks()[0];GONE=np.array([.27,1.25,-5.]);landed=[];turns_=[0]*6+[1]*8+[2]*6
 for k in range(NFISH):
@@ -133,7 +140,7 @@ for j in range(NS):
     for f in range(int(REL*FPS),int((LAND+.6)*FPS)):
         a,b=Q[f,-1,j,2],Q[f+1,-1,j,2]
         if a>0>=b: u=a/(a-b);p=Q[f,-1,j]*(1-u)+Q[f+1,-1,j]*u;spl.append([p[0],p[1],(f+u)/FPS]);break
-spl=np.array(spl);print('leads meet the water between %.2f and %.2f s (%d of %d)'%(spl[:,2].min(),spl[:,2].max(),len(spl),NS));cen=spl[:,:2].mean(0);rad_=np.linalg.norm(spl[:,:2]-cen,axis=1);q=spl[:,:2]-cen;A_=np.linalg.lstsq(np.c_[q/np.linalg.norm(q,axis=1)[:,None],np.ones(len(q))],spl[:,2],rcond=None)[0];touched=-A_[:2]*2*min(1.,(spl[:,2].max()-spl[:,2].min())/(2*np.linalg.norm(A_[:2])+1e-9));touch=float(np.percentile(spl[:,2],3));print('it touches first at',touched.round(3));print('ring: middle',cen.round(2),'radius %.2f to %.2f'%(rad_.min(),rad_.max()))
+spl=np.array(spl);print('leads meet the water between %.2f and %.2f s (%d of %d)'%(spl[:,2].min(),spl[:,2].max(),len(spl),NS));cen=spl[:,:2].mean(0);rad_=np.linalg.norm(spl[:,:2]-cen,axis=1);a_=np.arctan2(-(spl[:,1]-cen[1]),spl[:,0]-cen[0]);fit=np.linalg.lstsq(np.stack([np.ones(len(a_)),np.cos(2*a_),np.sin(2*a_),np.cos(3*a_),np.sin(3*a_)],1),rad_,rcond=None)[0];print('the edge on the water: %.2f to %.2f m from its middle, round but for'%(rad_.min(),rad_.max()),fit[1:].round(2));q=spl[:,:2]-cen;A_=np.linalg.lstsq(np.c_[q/np.linalg.norm(q,axis=1)[:,None],np.ones(len(q))],spl[:,2],rcond=None)[0];touched=-A_[:2]*2*min(1.,(spl[:,2].max()-spl[:,2].min())/(2*np.linalg.norm(A_[:2])+1e-9));touch=float(np.percentile(spl[:,2],3));print('it touches first at',touched.round(3));print('ring: middle',cen.round(2),'radius %.2f to %.2f'%(rad_.min(),rad_.max()))
 drops=[];rate=np.interp(np.arange(nf)/FPS,[0,LIFT-1.6,LIFT-.4,LIFT+2.8,LIFT+4.2,SHK+1.6,SHK+3.4,END],[0,0,60,85,45,30,0,0])/FPS;acc=0.
 for f in range(nf-1):
     acc+=rate[f]
@@ -177,5 +184,5 @@ A=np.concatenate([np.concatenate([Q[KS].reshape(len(KS),N,3)@G.T,op[KS].reshape(
 key_=np.c_[T.reshape(-1),np.round(U.reshape(-1,2)*16384)].astype(np.int64);_,first,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True);c=T.reshape(-1)[first];uv=U.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1]
 ref=int(round((B0+.1)*FPS));head['man_mesh']=dict(index=add(inv.reshape(-1,3)[:,::-1].ravel(),'<i4'),uv=add(uv,'<f4'),pt=add(np.c_[TAG[c],c],'<f4'),v=add((X[ref]@G.T)[c],'<f4'),n=add((snorm(X[ref])@G.T)[c],'<f4'))
 head.update(NR=NR,NS=NS,NL=NL,rr=rr.tolist(),fish=NFISH,times=kt.tolist()+[END+k/FPS for k in ko],parts=parts+[len(KS)+len(ko)],oars=[[np.round(np.asarray(s_).reshape(3,3)@G.T,4).ravel().tolist() for s_ in o_] for o_ in P['oars']],when=dict(up=B0,gathered=B0+3.9,release=REL,land=touch,sunk=LAND+2.4,haul=HAUL0,lift=LIFT,shake=SHK,lay=F1/FPS,end=END,out=END+OARS),landed=[round(t,3) for t in landed],first=[float(touched[0]),float(-touched[1])],roll=[round(float(v),3) for v in roll[::2]],pitch=[round(float(v),3) for v in pitch[::2]],look=[[round(float(a),1),round(float(b),1)] for a,b in lk[::2]],fps=FPS/2,
-  splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],wide=float(rad_.mean()),pulls=pulls_,drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
+  splash=[[round(float(p[0]),3),round(float(-p[1]),3),round(float(p[2]),3)] for p in spl],middle=[float(cen[0]),float(-cen[1])],wide=float(fit[0]),shape=[float(v) for v in fit[1:]],lean=lean,pulls=pulls_,drops=[[round(float(v),3) for v in (d[0],d[2],-d[1],d[3],d[5],-d[4],d[6],d[7],d[8])] for d in drops],report=rep)
 h=json.dumps(head).encode();open(S+'net.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('net.bin %.1f MB: him %.1f, his normals %.1f, the net %.1f'%(size/1e6,head['man']['data'][1]/1e6,head['man_n']['data'][1]/1e6,head['net']['data'][1]/1e6))

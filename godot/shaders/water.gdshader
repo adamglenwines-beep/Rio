@@ -40,6 +40,7 @@ uniform float surf_period = 3.4;
 uniform int ring_count = 0;
 uniform vec4 rings[24];
 uniform float ring_size[24];
+uniform vec4 ring_shape[24];           // the net does not land quite round: metres more or less as it goes round twice (cos, sin) and three times
 uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
 uniform float ring_speed = 0.62;
 uniform float ring_wave = 0.46;
@@ -56,6 +57,8 @@ vec3 net_rings(vec2 p, float rough_) {
 			continue;
 		}
 		vec2 dir = d / max(l, 0.001);
+		vec2 twice = vec2(dir.x * dir.x - dir.y * dir.y, 2.0 * dir.x * dir.y);
+		r0 += dot(ring_shape[i], vec4(twice, dir.x * twice.x - dir.y * twice.y, dir.y * twice.x + dir.x * twice.y));
 		age = max(age - 0.5 * (length(ring_first[i]) - dot(dir, ring_first[i])), 0.0);      // it runs round from there
 		float wide = 0.24 + 0.13 * age;
 		float dies = rings[i].w * exp(-age * 0.42) * smoothstep(0.0, 0.12, age);
@@ -68,11 +71,13 @@ vec3 net_rings(vec2 p, float rough_) {
 			vec2 n2 = texture(noise_tex, p * 1.9 + rings[i].xy).rg;
 			vec2 n3 = texture(noise_tex, p * 0.71 + rings[i].yx).gb;
 			float lumps = clamp(n2.x * 0.75 + n3.x * 0.6 - 0.15, 0.0, 1.0);
-			float edge = l - r0 - 0.07 * age + (n3.y - 0.5) * 0.30 + (n2.y - 0.5) * 0.14;
-			float w = 0.10 + 0.13 * age;
+			// on the net's own edge, thin and broken; only the ripples run outward
+			float edge = l - r0 + (n3.y - 0.5) * 0.16 + (n2.y - 0.5) * 0.10;
+			float w = 0.055 + 0.075 * age;
 			float band = exp(-edge * edge / (w * w)) * smoothstep(0.0, 0.06, age);
-			float white = smoothstep(0.34, 0.80, band * (0.1 + lumps * 1.5) * exp(-age * 1.25) * 1.25);
-			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * 0.42 * exp(-age * 0.55);
+			float gaps = smoothstep(0.22, 0.62, n3.x * 0.65 + n2.y * 0.45);
+			float white = smoothstep(0.30, 0.78, band * (0.1 + lumps * 1.5) * gaps * exp(-age * 1.15) * 1.6);
+			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * (0.4 + 0.6 * gaps) * 0.36 * exp(-age * 0.55);
 			sum.z = max(sum.z, rings[i].w * max(white * 0.92, trace));
 		}
 		sum.xy += dir * s * dies * 0.55;

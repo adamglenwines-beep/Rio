@@ -177,17 +177,21 @@ func _splash(from: float, to: float) -> void:
 	var W: Dictionary = NetThrow.cfg.water
 	var land := float(parts.times.land)
 	if from < land and to >= land:
-		_ring(parts.middle, float(parts.wide), float(W.strong), parts.first)
+		_ring(parts.middle, float(parts.wide), float(W.strong), parts.first, parts.shape)
 	for p in parts.pulls:
 		if from < float(p[0]) and to >= float(p[0]):
 			_ring(Vector2(p[1], p[2]), 0.05, float(W.pull))
 
 
 ## first: which way the net's edge touched the water first (the boat's metres), as long as the seconds until it was in all round.
-func _ring(where: Vector2, wide: float, strong: float, first := Vector2.ZERO) -> void:
+## shape: how much wider or narrower than round it is (water.gdshader ring_shape), in the boat's frame.
+func _ring(where: Vector2, wide: float, strong: float, first := Vector2.ZERO, shape := Vector4.ZERO) -> void:
 	var p := _boat.transform * Vector3(where.x, 0.0, where.y)
 	var way := _boat.transform.basis * Vector3(first.x, 0.0, first.y)
-	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2(way.x, way.z)])
+	var a := atan2(-_boat.transform.basis.x.z, _boat.transform.basis.x.x)
+	var two := Vector2(shape.x, shape.y).rotated(-2.0 * a)
+	var three := Vector2(shape.z, shape.w).rotated(-3.0 * a)
+	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2(way.x, way.z), Vector4(two.x, two.y, three.x, three.y)])
 
 
 ## The rings, handed to the sea once a frame: the nearest to the eye if there are more than it can hold.
@@ -210,18 +214,22 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 	var at := PackedVector4Array()
 	var wide := PackedFloat32Array()
 	var first := PackedVector2Array()
+	var shape := PackedVector4Array()
 	at.resize(24)
 	wide.resize(24)
 	first.resize(24)
+	shape.resize(24)
 	for i in n:
 		var r: Array = list[i]
 		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(lasts * 0.7, lasts, _clock - r[1])))
 		wide[i] = r[2]
 		first[i] = r[4]
+		shape[i] = r[5]
 	sea.mat.set_shader_parameter("ring_count", n)
 	sea.mat.set_shader_parameter("rings", at)
 	sea.mat.set_shader_parameter("ring_size", wide)
 	sea.mat.set_shader_parameter("ring_first", first)
+	sea.mat.set_shader_parameter("ring_shape", shape)
 
 
 ## The four moments round t and how much each counts: a smooth curve through them that never leaves its own part of the movement.
@@ -334,6 +342,9 @@ func _draw() -> void:
 		var c: PackedVector2Array = parts.look
 		var x := clampf(_pose * float(parts.fps), 0.0, c.size() - 1.001)
 		child.set_instance_shader_parameter("look", c[int(x)].lerp(c[int(x) + 1], x - int(x)) * float(NetThrow.cfg.look.child) * (1.0 if up else 0.0))
+		var over: PackedVector2Array = parts.lean                # and how he leans: back from the net and the oars, over to the crate when the fish fall
+		x = clampf((lerpf(float(T.end), float(T.out), _out) if _out >= 0.0 and not up else _pose) * float(parts.fps), 0.0, over.size() - 1.001)
+		child.set_instance_shader_parameter("lean", over[int(x)].lerp(over[int(x) + 1], x - int(x)) * float(NetThrow.cfg.look.lean) * (1.0 if up or _out >= 0.0 else 0.0))
 	var F: Array = NetThrow.cfg.boat.fill
 	var full := float(F[mini(throw.thrown, F.size() - 1)])
 	if up and t < float(parts.times.lay):

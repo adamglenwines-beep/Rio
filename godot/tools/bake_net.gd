@@ -37,6 +37,11 @@ func _initialize() -> void:
 	for v in H.look:
 		look.append(Vector2(deg_to_rad(v[0]), deg_to_rad(v[1])))
 	out["look"] = look
+	var lean := PackedVector2Array()
+	for v in H.lean:
+		lean.append(Vector2(deg_to_rad(v[0]), deg_to_rad(v[1])))
+	out["lean"] = lean
+	out["shape"] = Vector4(H.shape[0], H.shape[1], H.shape[2], H.shape[3])
 	var oars := []                                               # where his oars are at each of 24 moments a second: handle's end, way, breadth; +x side and -x side
 	for o in H.oars:
 		oars.append(o.map(func(s): return [Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), Vector3(s[6], s[7], s[8])]))
