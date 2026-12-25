@@ -1,5 +1,6 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=900
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/u1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '-s' 'res://tests/qa/hoist_bench.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/u1' '--view=up,walk' '--fps=1.5' '--from=0.33' '--to=13' '--way=on' '--when=morning' '--stay=72')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v10/g3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v10/own2.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v10/g3' '--samples=4' '--how=new' '--hours=11.5' '--only=back40,town100')
+export QUIET='1500'
