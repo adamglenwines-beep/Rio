@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.404 · Resource icons when you zoom out"
+const VERSION := "v1.405 · A ramp may end on open ground or a path"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -949,7 +949,9 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.albedo_color = c
 		return m
 	if not mats.has("kit_glass"):
-		mats["kit_glass"] = WindowRooms.material()               # V11: rooms behind the glass, lit and dark at their own times
+		var g: StandardMaterial3D = solid.call(Color(0.07, 0.08, 0.09), 0.08, 0.3)
+		g.metallic_specular = 0.8
+		mats["kit_glass"] = g
 		mats["kit_sill"] = solid.call(Color(0.74, 0.72, 0.67), 0.85)
 		mats["kit_frame"] = solid.call(Color(0.86, 0.84, 0.79), 0.6)
 		mats["kit_interior"] = solid.call(Color(0.04, 0.035, 0.03), 1.0)
@@ -2627,13 +2629,11 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
-	if what == "rooms":                                        # V11
-		WindowRooms.switched()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
+	if what in ["gozzo", "net", "tarnet"] and field:                     # H1, H2: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		field._boats_sig = ""
@@ -3073,8 +3073,6 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 		wm.set_shader_parameter("ground_h", House.GF - 0.1)
 	var km := _kit_mats(spec, wm)
 	var root := KitHouse.build(spec, mats, wm, km)
-	if not plot_mode:                                          # V11 (the town's own houses are told by plot_field.gd who lives there)
-		WindowRooms.dress(root, {"seed": int(spec.get("seed", 1)), "use": "osteria_house" if spec.get("shop", false) else "home", "wealth": str(spec.get("wealth", "middle")), "families": 1, "lived": true})
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
@@ -3751,7 +3749,11 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
+	if mats.has("kit_glass"):
+		var kg: StandardMaterial3D = mats["kit_glass"]
+		kg.emission_enabled = true
+		kg.emission = Color(1.0, 0.70, 0.36)
+		kg.emission_energy_multiplier = 1.0 * lamps
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:

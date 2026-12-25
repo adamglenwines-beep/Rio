@@ -24,6 +24,11 @@ var play: RefCounted                   # what he is doing (CrewPlay)
 var leg := []                          # the leg it is on, and when on it the sail may go up and must be in (plot_field keeps them here)
 var marks := Vector2.ZERO
 var leaned := 0.0
+var net: TarNet                         # T3-net: a fishing tartana's net: its hours, and what draws it (field_harbour.gd _tar_works)
+var _net_show: TarShow
+var children := []                      # T3-net: the two children of the two families aboard a fishing tartana
+var _fishes := false                    # whose boat it is: a fishing house's
+var _works := false                     # the two men are at the net now (TarShow draws them)
 var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
 var _wait := 0                          # frames, seconds and seconds of the game's day it has let go by (far from the eye)
@@ -49,6 +54,7 @@ static func of(node: Node3D, key: String) -> SailingBoat:
 	var b := SailingBoat.new()
 	b.boat = node
 	b._who = hash(key)
+	b._fishes = key.begins_with("fish:") and str(node.get_meta("big_boat")) == "tartana"
 	b._own = float(posmod(b._who, 997)) / 997.0
 	b.rule = Sailing.new(str(node.get_meta("big_boat")), b._own)
 	b.hull = node.get_node("Boat/Hull")
@@ -127,7 +133,9 @@ func work(t: Transform3D, W: Dictionary, fast: float, eye: Vector3) -> float:
 
 ## The men: aboard while the boat is not tied up, each at his work. A faster game does not make them faster.
 func _crew(real: float, first: bool, far: float) -> void:
-	if not rule.aboard:
+	for c: MeshInstance3D in children:                          # T3-net: they come and go with the men
+		c.visible = rule.aboard and TarNet.on()
+	if not rule.aboard or _works:
 		if helmsman != null and helmsman.visible:
 			helmsman.visible = false
 			hand.visible = false
@@ -184,6 +192,63 @@ func _board(seen: float) -> void:
 		m.transform = CrewPlay.station(rule.kind, e[1])
 		boat.add_child(m)
 	play = CrewPlay.new(rule.kind, _own * 6.0)
+	if not _fishes or not TarNet.on():
+		return
+	GozzoNew.ready()                                            # T3-net: the gozzo's sitting child, once on the hatch and once on the stern bench
+	TarNet.ready()
+	for i in 2:
+		var S: Array = TarNet.cfg.children.seats[i]
+		var c := GozzoNew._mesh(boat, "Child%d" % i, GozzoNew.parts.child, L)
+		c.set_meta("not_hull", true)
+		c.visibility_range_end = seen
+		c.set_instance_shader_parameter("pick", _clothes(_who + 2 + i))
+		var turn := Basis(Vector3.UP, deg_to_rad(float(S[3])))
+		c.transform = Transform3D(turn, Vector3(S[0], S[1], S[2]) - turn * Vector3(TarNet.cfg.children.sits[0], TarNet.cfg.children.sits[1], TarNet.cfg.children.sits[2]))
+		c.visible = rule.aboard
+		children.append(c)
+
+
+## T3-net: the two families of a fishing tartana, [{"man", "child": their clothes}, ..]: the man at the tiller with one child, the man at the ropes with the other.
+static func families(key: String) -> Array:
+	var who := hash(key)
+	return [{"man": _clothes(who), "child": _clothes(who + 2)}, {"man": _clothes(who + 1), "child": _clothes(who + 3)}]
+
+
+## T3-net: one frame of its net, after the boat has been moved. seen: is it in the picture.
+func fish(seen: bool) -> void:
+	var up := net != null and net.busy() and TarNet.on()
+	if up and not seen and _net_show == null:
+		return
+	if up and _net_show == null:
+		if not _read():
+			return
+		_net_show = TarShow.new(boat, [_clothes(_who), _clothes(_who + 1)])
+	if up != _works:
+		_works = up
+		var m = hull.get_instance_shader_parameter(&"moves")       # the net and the poles painted on the deck are in use
+		var v: Vector4 = m if m is Vector4 else Vector4.ZERO
+		v.z = 1.0 if up else 0.0
+		v.w = v.z
+		hull.set_instance_shader_parameter(&"moves", v)
+		if up and helmsman != null:
+			helmsman.visible = false
+			hand.visible = false
+		if not up:
+			_net_show.show(TarNet.NONE)
+			if helmsman != null and rule.aboard:                       # back to tiller and ropes
+				helmsman.visible = true
+				hand.visible = true
+				play = CrewPlay.new(rule.kind, _own * 6.0)
+				_doing = play.doing
+				play.show(hand)
+	if up and seen:
+		_net_show.show(net.at)
+
+
+## T3-net: once the sea has lifted the boats: how the water lies where the net is.
+func ride(sea: Sea) -> void:
+	if _works and _net_show != null:
+		_net_show.ride(sea)
 
 
 static func _clothes(who: int) -> Vector3:
@@ -220,6 +285,9 @@ func _show(far: float) -> void:
 
 ## The same sail and the same men in a boat that was drawn again while it was out.
 func take_over(was: SailingBoat) -> void:
+	if was.net != null:                                        # T3-net
+		net = TarNet.new()
+		net.take_over(was.net)
 	rule.take_over(was.rule)
 	_own = was._own
 	_who = was._who
@@ -240,4 +308,4 @@ func take_over(was: SailingBoat) -> void:
 
 ## Somebody aboard? For the checks.
 func men() -> int:
-	return int(helmsman != null and helmsman.visible) + int(hand != null and hand.visible)
+	return 2 if _works else int(helmsman != null and helmsman.visible) + int(hand != null and hand.visible)

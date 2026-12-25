@@ -811,7 +811,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [ ] **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
+- [x] v1.405 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
   its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
   - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
     foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
@@ -907,7 +907,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
     itself as it is. **2** a yard: the flat plain sand becomes earth and fine gravel, in sun and in shade, with more pebbles along the walls and one or two weeds in the corners. **3** a stone base
     on a slope: pale grass tufts singly or in twos, small flat loose stones, darker soil at the wall. **4** the seafront from his usual height: hardly more than the soft shade.
   - So it is for plastered walls, honey-stone bases and the bare ground of yards alike. Nothing in front of doors, on steps or on quays.
-  - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade, and he has seen it.
+  - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade. Show it to him, but do not wait for his answer (see "Show Adam the first try").
 - [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it). Up to **three** tries.
   - **Start it now, beside the jobs in hand** (Adam, 26 Dec, 2:33 am: "yes, please, if V11 can be added safely"). Its brief put it in V10's working copy (`wt/walls`), so it was waiting for V10: give
     it one of its own, from the newest `godot-v1`. It meets V2 only in `_apply_time()` in `main.gd`, in other lines.
