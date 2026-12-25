@@ -2,14 +2,14 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## R2: pictures of a raised piazza's steps down to open ground, and of the ramps they become: a small town of its own for each place. Each is looked
 ## at from above (25 m), from the side and from close by at its foot, first with its steps ("before": as in the game before R2), then as a ramp ("after").
-##   godot --headless --path godot -- --play --qa=res://tests/qa/ramps_ground_shot.gd --numbers     (what comes of each; no pictures)
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/ramps_ground_shot.gd --numbers     (what comes of each; no pictures)
 ##   ... --rendering-method forward_plus --rendering-driver vulkan --resolution 1440x900 -- --play --qa=res://tests/qa/ramps_ground_shot.gd
 ##       --out=<dir> [--only=his,slope] [--views=above,side] [--hour=11.5] [--late=1: a lane drawn to the foot afterwards]
 const PLACES := {                         # name: the well's spot, the lanes (points), a quay (corners)
 	"his": {"well": [66, -66], "lanes": [[68.9, -79.7, 62, -82.3, 54, -83, 44, -80]]},                # as in Adam's picture: a lane that comes in at a slant
 	"bare": {"well": [66, -66], "lanes": []},
 	"slope": {"well": [45, -126], "lanes": []},
-	"lane": {"well": [54, -117], "lanes": [], "straight": 14.0},                                      # a lane that goes straight on from the steps
+	"lane": {"well": [45, -117], "lanes": [], "straight": 16.0},                                      # a lane that goes straight on from the steps
 	"down": {"well": [36, -81], "lanes": []},
 	"quay": {"well": [66, -66], "lanes": [], "quay": [50, -90, 62, -88, 78, -80]}}
 const VIEWS := {"above": [62, 25, 0.0], "side": [16, 17, 0.0], "foot": [24, 8, 40.0]}               # pitch, distance, turned so much towards its foot
@@ -22,6 +22,14 @@ func run(main) -> void:
 	f = m.field
 	m.get_viewport().disable_3d = true
 	f.set_tool("select")
+	if QA.arg("wells") != "":                                   # --wells=54,-117;45,-126 [--straight=14]: other places, for the numbers
+		for w in QA.arg("wells").split(";"):
+			var P := {"well": [float(w.split(",")[0]), float(w.split(",")[1])], "lanes": []}
+			if QA.arg("straight") != "":
+				P["straight"] = float(QA.arg("straight"))
+			await _place("at " + w, P)
+		m.get_tree().quit()
+		return
 	for name: String in PLACES:
 		if QA.arg("only") != "" and not name in QA.arg("only").split(","):
 			continue
