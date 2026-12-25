@@ -738,7 +738,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
-- [ ] **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
+- [x] v1.407 **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
   - Adam, 24 Dec, 10:46 pm: "The sail is good, and we said a sail for trade routes, but its base model is now considerably worse than its counterpart".
     Claude described the fix below; Adam, 10:52 pm: "approved, add this to the repo runlist at the end please". Points marked (Claude's pick) were not
     in that description.
@@ -811,7 +811,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [x] v1.405 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
+- [x] v1.405, v1.408, v1.412, v1.414 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
   its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
   - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
     foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
@@ -879,12 +879,12 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   shared by land, stone, sky, cliffs and sea, and averages worked out from it may shift: look before and after. Then pack what is only seen in 3D for the card
   (`compress/mode=2`; normal maps as normal maps): 53 of 350 are now. Compare smooth plaster close up, and leave out what gets worse. The rule in
   `claude/engine-facts.md` against packing was for the browser download, which is gone: change it.
-- [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
+- [x] v1.411 **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
 - [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
-- [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
+- [x] v1.410 **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
 - [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind (T2's; V7 is parked), the same patch across all of them. Gentle; none at night.
 - [-] PARKED **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep
@@ -908,7 +908,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
     on a slope: pale grass tufts singly or in twos, small flat loose stones, darker soil at the wall. **4** the seafront from his usual height: hardly more than the soft shade.
   - So it is for plastered walls, honey-stone bases and the bare ground of yards alike. Nothing in front of doors, on steps or on quays.
   - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade. Show it to him, but do not wait for his answer (see "Show Adam the first try").
-- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it). Up to **three** tries.
+- [x] v1.409 **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it). Up to **three** tries.
   - **Start it now, beside the jobs in hand** (Adam, 26 Dec, 2:33 am: "yes, please, if V11 can be added safely"). Its brief put it in V10's working copy (`wt/walls`), so it was waiting for V10: give
     it one of its own, from the newest `godot-v1`. It meets V2 only in `_apply_time()` in `main.gd`, in other lines.
   1. First, windows light and go dark at their own times: some never lit, families to bed at different hours, a few warm shades. Seeded from the house.
@@ -918,7 +918,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
      armchairs and hanging electric lamps may be too modern for the game's time: replace them if so.
   3. By day the glass stays dark, with only a hint of the room close up. Nothing drawn beyond the distance where it can be seen.
   4. The soft glow the mock-up has on sills and paving is part of what he liked. It goes with U3's lamps: do not light the same ground twice.
-- [ ] **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
+- [x] v1.413 **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
   1. The cream flecks go: `sea3.sparkle` makes them, they are added to EMISSION, and they shine even in shade. In their place small round glints, only where the sun falls.
   2. Darker sand under the shallows: they look yellow at Cala and milky at Porto Vecchio. Target: `docs/reference/cala-sea-target.jpg`.
      Here only the shared sand and Porto Vecchio; Cala's sand gets its final colour in V12b, together with the stones and the net.
