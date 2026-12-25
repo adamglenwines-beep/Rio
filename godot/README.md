@@ -1179,36 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.401 · Clearer goods arrows
-(Chunk X4 of `claude/plots-checks-and-cliffs-plan.md`.)
-
-Show a good on the map (right-click fish, or the food picture, on the top bar) and look at the piazza.
-
-- **Fish starts at the boat**, where it really lands, and no longer at the fisherman's house.
-- **Trips that share a lane are one line.** Goods going both ways lie side by side; one way alone keeps to the middle. A round dot marks where a trip starts, a small head where the goods arrive, both outside the buildings.
-- **The lines lie on the ground**, on stairs, piers and paving, and go up a wall as a ramp. Where a house stands in front they show through faintly. A trip between two neighbours is a short arrow.
-- **The numbers no longer cover each other.** One that would is moved up. They follow the camera at once; only when two carriers pass each other do their numbers change places, in a quarter of a second or less.
-- Under the words "Showing fish on the map" there is now a small key: **The carry is: easy, long, hard** (green, yellow, red, as before).
-- A store house, workshop or tavern in use has one clean white line round it, in place of white patches on its roof. In a row of houses the line also runs where the house touches its neighbours.
-
-Nothing about the trips themselves changed: the same loads, hours and amounts. To see the old look: Menu, Test tools, "Clearer goods arrows", or start the game with `--oldarrows`.
-
-The white line goes round a simple shape of each building, kept in `godot/kit/outlines.res`. A new or changed building model works without it, but its line is then drawn round every tile and costs more. To make the shapes anew (about ten minutes): `godot --headless --path godot -s res://tools/bake_outlines.gd -- dump <folder>`, then `python3 tools/kit/outlines.py <folder>`, then the first line again with `pack` for `dump`.
-
-What falls short: a line can only show the way people walk. In the small second town wood and fuel still go straight through a row of houses, and goods for the store above Porto Vecchio's back row go all the way round by the piazza. From very far away the numbers stand in tall stacks.
-
-## v1.400 · Shorter freezes after a change
-(Chunk V3 of `claude/plots-checks-and-cliffs-plan.md`.)
-
-- **The short stops are much shorter.** After a change the game used to stand still while it worked out and drew all the towns again. The biggest ones are gone: finishing a lane, building a quay, a pier or a breakwater, and any building in a town with a full harbour stopped our test machine for 1.4 to 3.5 seconds; now for 0.1 to 0.2 (up to 0.4 in a very full harbour or with the clock at its fastest).
-- The game knows on which island something changed and draws only that one again. Long pieces of work stop when their share of a picture is used up and go on in the next. So a new lane or quay is there within about half a second while the picture keeps moving, and a few things follow a second or two later: the boats look for their new places, and the wild plants are sown again. Bushes and trees that stand in a new lane go in the same picture as the lane appears.
-- **The end of a day** no longer jerks: rent, trades, boats and the autosave are done one after the other over about a dozen pictures. A click or a key in the middle of it finishes the day first. The autosave is written to disk beside the game.
-- **No rule, price or hour has changed, and the finished picture is the same.** Two small things went with it: a lane on one island no longer leaves a bush of the neighbour town standing in it, and boats keep the berths written in a save when it is loaded.
-- Longest single stop in the cloud, old and new taking turns, middle of ten (thousandths of a second; 59 houses): a lane 1421 to 93, a quay 2648 to 176, a pier 2290 to 150, a breakwater 3435 to 180, a quay taken away 3582 to 185, a building placed 845 to 69, a building beside a full harbour 1572 to 108, the end of a day 201 to 44, a shape ticked 274 to 132, a piazza raised 292 to 178, a trade changed 120 to 60, a house bigger 90 to 58, a family arriving 75 to 54. Your PC will show other numbers.
-- **What falls short:** the houses of a ticked shape or along a new lane are still planned in one go. In an old town whose plots were suggested along the lanes that is 0.8 s for a shape (1.2 before), 0.5 for a lane (2.0) and 0.6 for raising the piazza (1.0).
-- To compare, start the game with `--wholetown`: every town is drawn whole again after each change. In `data/play.json`, "spread", `frame_ms` says how much of each picture the work may take; in `data/trees.json`, `clear_at_once` how close to a new lane a tree goes at once.
-- For checking: `tests/pace_test.gd`, and in `tests/qa/`: `marks.gd` (every kind of change on every island, the harbour too, against a town drawn afresh), `coast_pieces.gd`, `freezes.gd` (the timing).
-
 ## v1.399 · A new tartana and leudo
 (Chunk T1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
 
