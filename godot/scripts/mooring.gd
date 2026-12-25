@@ -677,12 +677,20 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
 			if BigBoats.is_new(boat):                              # T1: from one of its own bitts, on the side it is tied to
-				a = BigBoats.bitt(boat, a.z > 0.0, (inv * Vector3(q.x, 0.0, q.y)).x)
+				var side := (inv * Vector3(q.x, 0.0, q.y)).x
+				var bow := a.z > 0.0
+				a = BigBoats.bitt(boat, bow, side)
+				if bow:                                            # (not through the planks: round the stem)
+					var stem := BigBoats.round_stem(boat, side)
+					_rope(st, a * k, inv, stem, k, true)
+					a = stem
 			_rope(st, a * k, inv, Vector3(q.x, y + up, q.y), k)
 	else:
 		var a := Vector3(0, 0.9 if sp.kind == "gozzo" else 1.6, size_of(sp.kind).x * 0.46)
 		if BigBoats.is_new(boat):
-			a = BigBoats.bitt(boat, true, 0.0)
+			var stem := BigBoats.round_stem(boat, 0.0)
+			_rope(st, BigBoats.bitt(boat, true, 0.0) * k, inv, stem, k, true)
+			a = stem
 		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
@@ -698,20 +706,22 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 
 ## One rope from a on the boat to `tied` in the world. It hangs on the boat, but its far end stays where it is tied while the boat rides
 ## the swell (H1): each corner knows how far along the rope it is, and shaders/rope.gdshader does the rest.
-func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float) -> void:
-	var b := (inv * tied) * k
+## aboard: both ends are on the boat, and `tied` is a place on it.
+func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float, aboard := false) -> void:
+	var b := (tied if aboard else inv * tied) * k
 	var LC: Dictionary = HarbourMaster.cfg.line
-	var n := 6
+	var sag := 0.0 if aboard else float(LC.sag)
+	var n := 1 if aboard else 6
 	var row := []                                               # the middle of the rope and the way it runs there; the shader makes a strip of it that turns to the eye
 	for i in n + 1:
 		var u := float(i) / n
-		row.append([a.lerp(b, u) - Vector3.UP * float(LC.sag) * k * 4.0 * u * (1.0 - u), (b - a - Vector3.UP * float(LC.sag) * k * 4.0 * (1.0 - 2.0 * u)).normalized(), u])
+		row.append([a.lerp(b, u) - Vector3.UP * sag * k * 4.0 * u * (1.0 - u), (b - a - Vector3.UP * sag * k * 4.0 * (1.0 - 2.0 * u)).normalized(), u])
 	for i in n:
 		for e in [[0, -1.0], [1, -1.0], [0, 1.0], [1, -1.0], [1, 1.0], [0, 1.0]]:
 			var v: Array = row[i + int(e[0])]
 			st.set_normal(v[1])
 			st.set_uv(Vector2(float(e[1]), float(v[2]) * a.distance_to(b) / k))
-			st.set_custom(0, Color(b.x, b.y, b.z, float(v[2])))
+			st.set_custom(0, Color(b.x, b.y, b.z, 0.0 if aboard else float(v[2])))
 			st.set_custom(1, Color(tied.x, tied.y, tied.z))
 			st.add_vertex(v[0])
 

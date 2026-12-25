@@ -230,6 +230,18 @@ static func bitt(boat: Node3D, bow: bool, x: float) -> Vector3:
 	return Vector3(-absf(p.x) if x < 0.0 else absf(p.x), p.y, p.z)
 
 
+## Where that rope leaves the boat at the bow: round the front of the stem, under the bowsprit when it leads to starboard (x < 0), where that lies.
+static func round_stem(boat: Node3D, x: float) -> Vector3:
+	var b: Dictionary = numbers()[boat.get_meta("big_boat")]
+	var s: Array = b.sail.fast.stem
+	var y := float(s[0]) - 0.1
+	if x < -0.01:
+		var from := BigRig.v3(b.rig.bowsprit[0])
+		var to := BigRig.v3(b.rig.bowsprit[1])
+		y = minf(y, lerpf(from.y, to.y, (float(s[1]) - from.z) / (to.z - from.z)) - float(b.rig.bowsprit_thick[0]) - 0.05)
+	return Vector3((-1.0 if x < -0.01 else 1.0) * float(s[2]) * 0.8, y, float(s[1]) + float(s[3]) * 0.7)
+
+
 ## The rig of a boat made here, or null (an old one).
 static func rig_of(boat: Node3D) -> MeshInstance3D:
 	return boat.get_node_or_null("Boat/Rig") if boat.has_meta("big_boat") else null

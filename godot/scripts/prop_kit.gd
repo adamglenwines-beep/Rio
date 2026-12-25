@@ -124,7 +124,7 @@ static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial:
 		w.set_shader_parameter("col", m.albedo_color)
 		w.set_shader_parameter("stone_c", load(R.colour))
 		w.set_shader_parameter("stone_n", load(R.bumps))
-		for k in ["tile", "deep", "uneven", "worn", "bright", "differ"]:
+		for k in ["tile", "deep", "uneven", "worn", "strong", "bright", "differ"]:
 			w.set_shader_parameter(k, float(R[k]))
 		_mats[key] = w
 	return _mats[key]

@@ -9,6 +9,8 @@ uniform float deep = 1.6;                                   // how strong the bu
 uniform float uneven = 0.05;                                // metres the faces go in and out
 uniform vec3 half_size = vec3(0.565, 0.29, 0.36);           // the block's own half sizes, its middle at half its height
 uniform float worn = 0.35;                                  // how much paler the edges are
+uniform float strong = 0.55;                                // how much of the picture's light and dark shows
+uniform vec3 mean = vec3(0.569, 0.518, 0.465);                 // the picture, averaged
 uniform float bright = 1.75;                                // the picture is darker than white: made up for here
 uniform float differ = 0.22;                                // how much smaller some blocks are than others, along and up
 instance uniform float own = 0.0;                           // 0 to 1: which of all blocks this is
@@ -36,6 +38,7 @@ void fragment() {
 	vec2 qx = v_at.zy / tile, qy = v_at.xz / tile + 0.37, qz = v_at.xy / tile + 0.71;
 	vec3 c = texture(stone_c, qx).rgb * w.x + texture(stone_c, qy).rgb * w.y + texture(stone_c, qz).rgb * w.z;
 	vec2 bx = texture(stone_n, qx).rg * 2.0 - 1.0, by = texture(stone_n, qy).rg * 2.0 - 1.0, bz = texture(stone_n, qz).rg * 2.0 - 1.0;
+	c = mix(mean, c, strong);
 	vec3 bump = vec3(0.0, -bx.y, bx.x) * w.x + vec3(by.x, 0.0, -by.y) * w.y + vec3(bz.x, -bz.y, 0.0) * w.z;
 	float grey = dot(c, vec3(0.333));
 	vec3 soft = normalize(v_way);
