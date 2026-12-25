@@ -529,7 +529,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
     a test shows that no crew is ashore while its boat is at sea; and the late save with all its boats out is within the speed rule above,
     old and new taking turns.
 
-- [x] v1.406 **H2 · He throws the net and hauls it in, polished** (needs H1)
+- [ ] **H2 · He throws the net and hauls it in, polished** (needs H1)
   - **Adam wants a polished version, not a first go.** Take the time it needs. Up to **five** tries for this one.
   - **The net** (Claude's pick): the round throwing net of this coast, with lead weights round its edge. A record from Ameglia, near La
     Spezia, tells how it is used (https://sigecweb.beniculturali.it/sigec/item/print/ICCD5537527): gathered neatly over the left arm, the
@@ -738,7 +738,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
-- [x] v1.407 **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
+- [ ] **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
   - Adam, 24 Dec, 10:46 pm: "The sail is good, and we said a sail for trade routes, but its base model is now considerably worse than its counterpart".
     Claude described the fix below; Adam, 10:52 pm: "approved, add this to the repo runlist at the end please". Points marked (Claude's pick) were not
     in that description.
@@ -811,7 +811,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [x] v1.405, v1.408 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
+- [x] v1.405 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
   its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
   - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
     foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
