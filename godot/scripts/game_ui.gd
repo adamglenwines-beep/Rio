@@ -858,7 +858,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -888,6 +888,18 @@ func _fill_strip() -> void:
 			_button(strip_box, "Change plots", "Back to changing the plots by hand.", func():
 				field.set_tool("edit")
 				update()).name = "Suggest_back"
+		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
+			var R: Dictionary = RampTool.words()
+			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func(): field.ramps().pick(not field.ramps().on))
+			rb.name = "Logistics_ramp"
+			rb.icon = load("res://ui/tools/ramp.svg")
+			rb.expand_icon = true
+			rb.add_theme_constant_override("icon_max_width", 26)
+			rb.custom_minimum_size = Vector2(190, 0)
+			style_button(rb, field.ramps().on)
+			_key_hint(["Esc"], "Done", func():
+				field.set_tool("select")
+				update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or taken away.", func():
 				field.zd_undo()

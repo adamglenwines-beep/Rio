@@ -43,6 +43,24 @@
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
   },
+  "stairs": {
+   "on": true,
+   "off": "--oldstairs",
+   "button": "Stairs with a rail",
+   "tip": "X1: about half of the outside stairs up to house doors have worn slabs on a solid stone side and an iron rail, grey and a little rusty; the others stay plain. Off = the old way: all plain"
+  },
+  "lowstep": {
+   "on": true,
+   "off": "--oldlowstep",
+   "button": "Low step at doors",
+   "tip": "X2: a door a little higher than its lane (5 to 62 cm) has one to three rows of worn stone that face the lane, with no pots on them. Off = the old way: a block with steps along the wall"
+  },
+  "big_boats": {
+   "on": true,
+   "off": "--oldbigboats",
+   "button": "New big boats",
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
+   },
   "arrows": {
    "on": true,
    "off": "--oldarrows",
