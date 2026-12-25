@@ -221,30 +221,11 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 	var d: Vector2 = s.dir
 	var poly := hull(s.at, d, float(b.ln), float(b.bm), 0.2, float(cfg.beach.side_keep))
 	var lane := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * float(cfg.beach.front), float(b.bm) + 0.4, 0.0)
-	var astern := -1.0
-	if false and BeachHaul.on() and s.has("slope"):                     # P2: all the way that it is pushed, floats and backs off, with room to turn there, by its whole hull
-		var depth: Callable = W.depth
-		var a := BeachHaul.launch(s, func(p: Vector2) -> float: return -float(depth.call(p)))
-		var swings := float(BeachHaul.cfg.glide.swings)
-		var high: Array = W.solids.filter(func(o): return float(o.get("top", 0.0)) > -float(BeachHaul.cfg.glide.under))
-		for more in [BeachHaul.cfg.glide.astern] + (BeachHaul.cfg.glide.less as Array):   # it backs off as far as it does everywhere, or a little less or more where something lies beside that place
-			var turn := a + float(more)
-			var round_ := []                                      # the round its whole hull sweeps there
-			for k in 12:
-				round_.append((s.at as Vector2) + d * turn + Vector2.from_angle(k * TAU / 12.0) * swings)
-			var out := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (turn + swings), float(b.bm) + 0.4, 0.0)
-			if high.any(func(o): return (o.c as Vector2).distance_to((s.at as Vector2) + d * turn) <= float(o.r) + swings and Plots._overlap(round_, o.p)) or _hits(out, W.solids) or not _wet((s.at as Vector2) + d * a, (s.at as Vector2) + d * (turn + swings), float(cfg.beach.keel), W):   # (farther out Mooring finds the course round what is there)
-				continue
-			astern = float(more)
-			lane = out
-			break
-		if astern < 0.0:
-			return {}
 	var far := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (float(cfg.beach.front) + float(cfg.beach.way_out)), float(b.bm) + 0.4, 0.0)   # no buoys straight ahead
 	if _hits(poly, W.solids) or _on_places(poly, taken, true) or _hits(lane, W.solids) or _on_places(far, taken, true):   # (v1.330: nor across another's way out: two beached boats sailed into each other)
 		return {}
 	return {"how": "beach", "at": s.at, "yaw": atan2(d.x, d.y), "poly": hull(s.at, d, float(b.ln), float(b.bm)), "lane": far, "way": [], "land": s.at, "along": 0.0,
-		"beach": s, "astern": astern, "id": {"how": "beach", "at": s.at}}
+		"beach": s, "id": {"how": "beach", "at": s.at}}
 
 
 static func swing() -> Vector2:
