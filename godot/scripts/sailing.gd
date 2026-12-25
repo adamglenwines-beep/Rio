@@ -124,7 +124,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 		var way := at - _at
 		astern = way.dot(Vector2(sin(yaw), cos(yaw))) < -0.3 * way.length()
 		var now := -rad_to_deg(angle_difference(_yaw, yaw)) / game   # (yaw grows to port)
-		_turn = lerpf(_turn, now, 1.0 - exp(-real / 0.35))
+		_turn = lerpf(_turn, now, 1.0 - exp(-real / float(C.tiller.turn_s)))
 	elif at_once:
 		_turn = 0.0
 	_at = at
@@ -157,7 +157,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	if lying:
 		want = maxf(want, float(L.sheet))
 	want = lerpf(float(BigBoats.numbers().states.berth.sheet), want, smoothstep(0.2, 0.9, open))
-	sheet = want if at_once else move_toward(sheet, want, real / 3.0)
+	sheet = want if at_once else move_toward(sheet, want, real / float(C.sheet_s))
 	# how full
 	var sw: Array = BigBoats.numbers()[kind].sail.swing
 	var a := deg_to_rad((lerpf(float(sw[0]), float(sw[1]), sheet) + lerpf(float(sw[2]), float(sw[3]), sheet)) * 0.5)
@@ -175,16 +175,16 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	var loose := maxf(1.0 - smoothstep(float(C.shake[0]), float(C.shake[1]), off), 1.0 - there)
 	want = lerpf(float(C.edge) * gust, float(C.slack), loose)
 	if lying:
-		want = maxf(want, 0.35)
-	want = maxf(want, 0.45 * (1.0 - smoothstep(0.7, 1.0, open))) * smoothstep(0.02, 0.3, open)
-	flutter = want if at_once else move_toward(flutter, want, real / 0.8)
+		want = maxf(want, float(L.flutter))
+	want = maxf(want, float(C.half_set) * (1.0 - smoothstep(0.7, 1.0, open))) * smoothstep(0.02, 0.3, open)
+	flutter = want if at_once else move_toward(flutter, want, real / float(C.flutter_s))
 	# the boat answers
-	want = 0.0 if tied else float(C.lean.get(kind, C.lean.tartana)) * full * side * pow(absf(across), 0.7) * gust * smoothstep(0.3, 1.0, open)
+	want = 0.0 if tied else float(C.lean.get(kind, C.lean.tartana)) * full * side * pow(absf(across), float(C.lean_with)) * gust * smoothstep(0.3, 1.0, open)
 	if at_once:
 		lean = want
 	else:
 		lean = move_toward(lean, lerpf(lean, want, 1.0 - exp(-real / float(C.lean_s))), real * float(C.lean_rate))
-		lean = move_toward(lean, want, real * 0.3)            # (and it does come to rest)
+		lean = move_toward(lean, want, real * float(C.lean_rest))            # (and it does come to rest)
 	# he steers
 	var T: Dictionary = C.tiller
 	want = 0.0

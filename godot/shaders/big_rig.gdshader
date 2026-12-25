@@ -19,6 +19,12 @@ instance uniform vec4 trim = vec4(1.0, 0.4, 0.0, 0.0);      // x: how high the y
 
 instance uniform float pulled = 0.0;                        // T2: metres of the halyard's fall that have run down through the hands of the man at the ropes
 
+uniform vec3 flog = vec3(9.0, 14.5, 11.0);                 // T2, 25 Dec: how quickly a slack sail flaps (big sail: its two beats; jib), and how much
+uniform float flog_wild = 1.0;                              // wilder it flaps when it hangs quite slack (data/big_boats.json, sailing.flap)
+uniform vec2 cast_off = vec2(0.36, 0.6);                    // T2, 25 Dec: how far the sail is set when the side ropes on its side are cast off, and when they are fast at the mast (sailing.side_ropes)
+uniform vec3 brought = vec3(1.15, 0.7, 0.35);              // where they are made fast on the mast: metres above the deck; how far ahead of the mast their ends go round, clear of the man; how far a loose one bows out
+uniform vec3 mast_foot;                                     // the middle of the mast on the deck
+uniform float mast_round;                                   // its radius there
 uniform float clock = 0.0;                                  // seconds; stands still while the game is paused (BigBoats.tick)
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic, repeat_enable;   // alpha: how bleached the canvas is
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -124,12 +130,12 @@ vec3 big_sail(float s, float t, vec3 h, vec3 along, vec3 down, vec3 side) {
 	float deep = belly.x * 27.0 * wf * wp * wc + belly.y * 4.0 * wf * wc + belly.z * 4.0 * wp * wc;
 	set += out_ * deep * sail.z * sail.y;
 	set -= vec3(0.0, belly.w * 4.0 * wf * wc * t, 0.0);
-	float wild = sail.w * (1.0 + sail.w);                     // T2: hanging slack the whole canvas flogs, not only its edge
+	float wild = sail.w * (1.0 + flog_wild * sail.w);                     // T2: hanging slack the whole canvas flogs, not only its edge
 	if (sail.w > 0.0) {                                       // it shakes from the free edges inwards
 		float near = pow(t, mix(1.5, 0.9, sail.w)) * s + 0.35 * pow(s, 6.0) * wc;
 		float run = clock + trim.w * 40.0;
 		float d = wc * clew_at.y * shake.y;
-		set += out_ * wild * shake.x * near * (sin(d * 1.0 - run * 9.0 + s * 5.0) * 0.65 + sin(d * 1.9 - run * 14.5 - s * 9.0) * 0.35);
+		set += out_ * wild * shake.x * near * (sin(d * 1.0 - run * flog.x + s * 5.0) * 0.65 + sin(d * 1.9 - run * flog.y - s * 9.0) * 0.35);
 	}
 	vec2 r = rolled(s, t, roll, 0.55 + 0.45 * sqrt(s), 0.0);
 	vec3 up = on_yard(mix(laced.x, laced.y, s + uneven(s)), h, along, down) + down * (r.x - 0.012) + side * r.y;
@@ -147,7 +153,7 @@ vec3 jib(float s, float t) {
 	out_ *= out_.x < 0.0 ? -1.0 : 1.0;
 	set += out_ * jib_belly * sail.y * sail.z * (27.0 * wc * wh * wk * 0.8 + 4.0 * wc * wh * 0.45 + 4.0 * wc * wk * 0.6);
 	if (sail.w > 0.0) {
-		set += out_ * sail.w * (1.0 + sail.w) * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * 11.0 + s * 7.0);
+		set += out_ * sail.w * (1.0 + flog_wild * sail.w) * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * flog.z + s * 7.0);
 	}
 	vec3 along = normalize(jib_down - jib_tack);
 	vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));
@@ -157,9 +163,27 @@ vec3 jib(float s, float t) {
 	return mix(rolled_up, set, o) + out_ * o * (1.0 - o) * 0.4 * sin(s * 20.0 + t * 3.0) * t;
 }
 
+// T2, 25 Dec: how far the side rope with its foot at p is on its way from the rail (0) to the mast (1): only the one on the sail's side, and only
+// when the canvas is about to come over.
+float loose(vec3 p) {
+	return smoothstep(0.15, 0.7, sail.y * sign(p.x)) * smoothstep(cast_off.x, cast_off.y, sail.x);
+}
+
+// And where its foot is then. It drops from the rail on to the deck, goes round ahead of the man at the ropes and up to the mast, where it is
+// made fast. (It used to go straight across the deck, cut off in the air and through the man.)
+vec3 loosed(vec3 p) {
+	float a = loose(p);
+	vec3 fast = mast_foot + normalize(mast_way) * (brought.x + p.z * 0.12);     // (one a little above the other)
+	fast.x += sign(p.x) * (mast_round + 0.02);
+	vec3 round_ = vec3(p.x * 0.8, 0.0, mast_foot.z + brought.y * 2.0);           // (a bend: it comes half as far)
+	vec3 at = mix(mix(p, round_, a), mix(round_, fast, a), a);
+	at.y = mix(mix(p.y, mast_foot.y + 0.05, smoothstep(0.0, 0.22, a)), fast.y, smoothstep(0.7, 1.0, a));
+	return at;
+}
+
 // Where a rope is made fast. p.w: 0 a fixed place; 1 on the yard (how far along, metres below, metres to port); 2 the big sail's free corner;
 // 3 a fixed place on the side the sail lies on; 4 the jib's free corner; 5 on the canvas (s, t); 6 so far below a place on the canvas (s, t, metres);
-// 7 the foot of a shroud: the one on the sail's side is cast off and brought in to the mast; 8 the point the yard hangs at; 9 a fixed place on the other side
+// 7 the foot of a shroud: the one on the sail's side is cast off and brought in to the mast (`loosed`); 8 the point the yard hangs at; 9 a fixed place on the other side
 vec3 place(vec4 p, vec3 h, vec3 along, vec3 down, vec3 side) {
 	int k = int(p.w + 0.5);
 	if (k == 1) return on_yard(p.x, h, along, down) + down * p.y + side * p.z;
@@ -169,10 +193,7 @@ vec3 place(vec4 p, vec3 h, vec3 along, vec3 down, vec3 side) {
 	if (k == 4) return jib(0.0, 1.0);
 	if (k == 5) return big_sail(p.x, p.y, h, along, down, side) + side * p.z;
 	if (k == 6) return big_sail(p.x, p.y, h, along, down, side) - vec3(0.0, abs(p.z), 0.0) + side * (p.z > 0.0 ? 0.03 : -0.03);
-	if (k == 7) {
-		float lee = smoothstep(0.15, 0.7, sail.y * sign(p.x)) * smoothstep(0.1, 0.6, sail.x);
-		return mix(p.xyz, vec3(p.x * 0.12, p.y + 0.1, p.z * 0.5 + hangs.z * 0.3), lee);
-	}
+	if (k == 7) return loosed(p.xyz);
 	if (k == 8) return h + along * p.x + down * p.y;
 	return p.xyz;
 }
@@ -236,8 +257,14 @@ void vertex() {
 		vec3 b = place(CUSTOM1, h, along, down, side);
 		float u = UV2.x;
 		float len = distance(a, b);
-		vec3 mid = mix(a, b, u) - vec3(0.0, CUSTOM2.y * 4.0 * u * (1.0 - u), 0.0);
-		vec3 way = normalize(b - a - vec3(0.0, CUSTOM2.y * 4.0 * (1.0 - 2.0 * u), 0.0));
+		vec3 bow = vec3(0.0, -CUSTOM2.y, 0.0);
+		if (CUSTOM1.w > 6.5 && CUSTOM1.w < 7.5) {                // T2: a side rope that was cast off is slack until it is fast again, and lies beside the mast then, not in it
+			float gone = loose(CUSTOM1.xyz);
+			bow = vec3(sign(CUSTOM1.x) * brought.z, 0.0, brought.z * 0.6) * sin(gone * PI);
+			a.x += sign(CUSTOM1.x) * mast_round * gone;
+		}
+		vec3 mid = mix(a, b, u) + bow * 4.0 * u * (1.0 - u);
+		vec3 way = normalize(b - a + bow * 4.0 * (1.0 - 2.0 * u));
 		vec3 to_eye = flat_eye ? look : normalize(eye - mid);
 		vec3 across = normalize(cross(way, to_eye) + vec3(0.00001));
 		float thick = CUSTOM2.x;

@@ -912,7 +912,7 @@
 		],
 		"nearer": 0.05
 	},
-	"about_sailing": "T2: how a tartana or leudo sails (rules: scripts/sailing.gd, drawn by scripts/sailing_boat.gd; nothing in the game's rules asks these). Seconds are real ones, degrees unless said otherwise. hoist = seconds in which the yard goes up and the sail opens after leaving, and in which it is gathered in before the berth; at the faster game speeds that is shortened, to hoist_least as long as the trip leaves room for it; share = the most of its time under way it may take for each of the two; if that is less than hoist_part, the sail opens only part of the way. often = metres from the eye beyond which a boat's sail and men are worked out one frame in three only (what flutters goes on by itself). clear = metres a boat is past the lane out of its berth before the yard goes up, and before its berth when the sail is in. up = which part of the hoist (0 to 1) the yard, the big sail and the jib take; down = the same counted back from the moment all is in (1 = it begins, 0 = done). luff = degrees off the wind's eye: under the first the sail hangs slack, over the second it is full; shake = under the first it shakes as hard as it can, over the second only its edge moves, by `edge`; slack = how hard it shakes when it hangs slack. sheet = degrees off the wind at which the sheet is hauled right in, and let right out. over = seconds the sail takes from one side to the other; dead = it goes over only when the wind is so much on the other side (0 to 1), so that it does not go to and fro; fill, spill = seconds in which it fills and empties. breath = how much of its fullness comes and goes with the gusts of wind.json. lean = how far the boat leans away from the wind with a full sail, in degrees; lean_s = how slowly it answers (seconds), lean_rate = the most in a second. tiller: for_turn = degrees of tiller for a turn of one degree in a second; most = hard over; rate = the most in a second (faster looks jerked); steady = the little he steers all the time, and every how many seconds. lying = a fishing tartana at its fishing ground (until T3): the sail stays up with the sheet let go: sheet, full. crew: seen = metres from the eye beyond which the men are not drawn; sit_after = seconds with nothing to do after which the second man of a tartana sits down on the hatch; begin = seconds he needs to take hold before the yard moves; far = metres from the eye beyond which a sail no longer flutters or breathes; lighter = how soon the men's lighter versions come.",
+	"about_sailing": "T2: how a tartana or leudo sails (rules: scripts/sailing.gd, drawn by scripts/sailing_boat.gd; nothing in the game's rules asks these). Seconds are real ones, degrees unless said otherwise. hoist = seconds in which the yard goes up and the sail opens after leaving, and in which it is gathered in before the berth; at the faster game speeds that is shortened, to hoist_least as long as the trip leaves room for it; share = the most of its time under way it may take for each of the two; if that is less than hoist_part, the sail opens only part of the way. often = metres from the eye beyond which a boat's sail and men are worked out one frame in three only (what flutters goes on by itself). clear = metres a boat is past the lane out of its berth before the yard goes up, and before its berth when the sail is in. up = which part of the hoist (0 to 1) the yard, the big sail and the jib take; down = the same counted back from the moment all is in (1 = it begins, 0 = done). luff = degrees off the wind's eye: under the first the sail hangs slack, over the second it is full; shake = under the first it shakes as hard as it can, over the second only its edge moves, by `edge`; slack = how hard it shakes when it hangs slack, half_set = when it is only half set; flutter_s = seconds in which it goes from still to shaking as hard as it can. flap = how a slack sail flaps: beats = how quick its two beats are (higher = quicker), jib = the jib's, wild = how much further it flaps when it hangs quite slack (0 = no further). side_ropes = the ropes from the masthead to the rail on the sail's side, which are cast off to make room for it: when = how far the sail is set when they are cast off, and when they are fast at the mast; fast = metres above the deck there; round = metres ahead of the mast their ends go round, clear of the man; bow = metres a loose one bows out. sheet = degrees off the wind at which the sheet is hauled right in, and let right out; sheet_s = seconds from the one to the other. over = seconds the sail takes from one side to the other; dead = it goes over only when the wind is so much on the other side (0 to 1), so that it does not go to and fro; fill, spill = seconds in which it fills and empties. breath = how much of its fullness comes and goes with the gusts of wind.json. lean = how far the boat leans away from the wind with a full sail, in degrees; lean_s = how slowly it answers (seconds), lean_rate = the most in a second, lean_rest = the least, so that it comes to rest; lean_with = how it grows with the wind from the side (1 = evenly, less = it leans early). tiller: for_turn = degrees of tiller for a turn of one degree in a second; turn_s = seconds over which the boat's turning is evened out; most = hard over; rate = the most in a second (faster looks jerked); steady = the little he steers all the time, and every how many seconds. lying = a fishing tartana at its fishing ground (until T3): the sail stays up with the sheet let go: sheet, full, and how much it flutters at the least. crew: seen = metres from the eye beyond which the men are not drawn; sit_after = seconds with nothing to do after which the second man of a tartana sits down on the hatch; begin = seconds he needs to take hold before the yard moves; far = metres from the eye beyond which a sail no longer flutters or breathes; lighter = how soon the men's lighter versions come.",
 	"sailing": {
 		"hoist": 10.0,
 		"hoist_least": 3.0,
@@ -958,10 +958,15 @@
 		],
 		"edge": 0.12,
 		"slack": 0.85,
+		"half_set": 0.45,
+		"flutter_s": 0.8,
+		"flap": {"beats": [9.0, 14.5], "jib": 11.0, "wild": 1.0},
+		"side_ropes": {"when": [0.36, 0.6], "fast": 1.15, "round": 0.7, "bow": 0.35},
 		"sheet": [
 			45.0,
 			160.0
 		],
+		"sheet_s": 3.0,
 		"over": 2.4,
 		"dead": 0.1,
 		"fill": 1.5,
@@ -973,8 +978,11 @@
 		},
 		"lean_s": 1.5,
 		"lean_rate": 4.0,
+		"lean_rest": 0.3,
+		"lean_with": 0.7,
 		"tiller": {
 			"for_turn": 1.4,
+			"turn_s": 0.35,
 			"most": 25.0,
 			"rate": 24.0,
 			"steady": [
@@ -984,7 +992,8 @@
 		},
 		"lying": {
 			"sheet": 0.85,
-			"full": 0.4
+			"full": 0.4,
+			"flutter": 0.35
 		},
 		"crew": {
 			"seen": 300.0,
