@@ -3105,6 +3105,7 @@ func _process(delta: float) -> void:
 	if Play.on:
 		_play_tick(delta)
 		boat_ways().look()                                     # E3
+		_sea_clock(delta)                                      # T2
 		_sail_boats()
 		_show_catch(delta)
 		_sail_trade_ships()
