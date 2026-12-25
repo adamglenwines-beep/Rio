@@ -13,7 +13,8 @@ func _frames(n: int) -> void:
 		await m.get_tree().process_frame
 
 
-func _mouse(at: Vector2) -> void:
+func _mouse(at_: Vector2) -> void:
+	var at: Vector2 = m.get_viewport().get_screen_transform() * at_      # (in a window that is not 1600 wide the screen is drawn smaller or bigger)
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
@@ -62,16 +63,24 @@ func run(main) -> void:
 	var at := func(id: String) -> Vector2: return (G.speed_btns[id] as Control).get_global_rect().get_center()
 	# are they all on the screen, and does nothing lie over them or over each other?
 	var size: Vector2 = m.get_viewport().get_visible_rect().size
-	var row: Control = (G.speed_btns["slow"] as Control).get_parent().get_parent()
-	var before := Rect2()
-	for c in row.get_children():
-		if not (c is Control) or not (c as Control).visible:
-			continue
-		var r: Rect2 = (c as Control).get_global_rect()
-		if r.end.x > size.x + 0.5 or (before.size != Vector2.ZERO and r.intersects(before.grow(-0.5))):
+	for row in [(G.speed_btns["slow"] as Control).get_parent().get_parent(), G.menu_btn.get_parent()]:       # the clock's plate, and the bar
+		var before := Rect2()
+		for c in row.get_children():
+			if not (c is Control) or not (c as Control).visible:
+				continue
+			var r: Rect2 = (c as Control).get_global_rect()
+			if r.end.x > size.x + 0.5 or (before.size != Vector2.ZERO and r.intersects(before.grow(-0.5))):
+				faults += 1
+				print("SPEEDBUTTONS %s lies over its neighbour or off the screen: %s" % [c.name, r])
+			before = r
+		print("SPEEDBUTTONS the last thing in %s ends at %.0f of %.0f" % [row.get_parent().name, before.end.x, size.x])
+	for what in [G.menu, G.map_panel]:                         # what drops from the top right opens under the plate
+		what.visible = true
+		await _frames(2)
+		if (what as Control).get_global_rect().intersects(G.clock_plate.get_global_rect()):
 			faults += 1
-			print("SPEEDBUTTONS %s lies over its neighbour or off the screen: %s" % [c.name, r])
-		before = r
+			print("SPEEDBUTTONS %s lies over the clock: %s, %s" % [what.name, (what as Control).get_global_rect(), G.clock_plate.get_global_rect()])
+		what.visible = false
 	for step in [["fast", "a click on 5x"], ["fastest", "a click on 10x"], ["slow", "a click on 1x"], ["fast", "a click on 5x again"]]:
 		await _mouse(at.call(step[0]))
 		await _want(step[1], step[0])

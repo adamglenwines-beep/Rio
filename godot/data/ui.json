@@ -203,11 +203,11 @@
   }
  },
  "speed": {
-  "about": "U1 (25 Dec 2026): the buttons for the speed of the game in the top bar, right of the clock. order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at the speed it had; paused: the word under the bar while the game stands still.",
+  "about": "U1 (25 Dec 2026): the buttons for the speed of the game, right of the clock on a small plate that hangs from the top bar's right end (plate = its height in screen points). order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at the speed it had; paused: the word under the bar while the game stands still.",
   "order": ["paused", "slow", "fast", "fastest"],
   "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
   "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
-  "width": 38,
+  "plate": 38, "width": 38,
   "gap": 2,
   "key": "Space",
   "paused": "Paused (Space goes on)"

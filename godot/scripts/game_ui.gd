@@ -198,13 +198,14 @@ func _top_bar() -> void:
 	bar.add_child(row)
 	TownBar.ready()
 	_bar_row(row)                                           # plan T1 (v1.201): pictures with numbers, the name plate in the middle
+	_clock_plate()
 	# overnight 5: the Map layers panel drops from the top right, like the menu
 	MapLayers.ready()
 	map_panel = PanelContainer.new()
 	map_panel.name = "MapLayers"
 	map_panel.anchor_left = 1.0
 	map_panel.anchor_right = 1.0
-	map_panel.offset_top = float(cfg.sizes.bar_height) + 6
+	map_panel.offset_top = under_clock() + 6
 	map_panel.offset_right = -12
 	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	map_panel.add_theme_stylebox_override("panel", panel_style())
@@ -256,7 +257,7 @@ func _top_bar() -> void:
 	menu.name = "Menu"
 	menu.anchor_left = 1.0
 	menu.anchor_right = 1.0
-	menu.offset_top = float(cfg.sizes.bar_height) + 6
+	menu.offset_top = under_clock() + 6
 	menu.offset_right = -12
 	menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	menu.add_theme_stylebox_override("panel", panel_style())
@@ -1087,6 +1088,8 @@ func _place_popup() -> void:
 			var right: Vector3 = field.cam.global_transform.basis.x
 			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
+	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
+		top = under_clock() + 6.0
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
 
@@ -1325,10 +1328,6 @@ func _bar_row(row: HBoxContainer) -> void:
 	row.add_child(right)
 	for id in TownBar.cfg.right:
 		_bar_item(right, str(id))
-	clock_lbl = style_label(Label.new(), "quiet")
-	clock_lbl.name = "Clock"
-	row.add_child(clock_lbl)
-	_speed_row(row)
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
 		menu.visible = not menu.visible
 		if menu.visible:
@@ -1340,6 +1339,40 @@ func _bar_row(row: HBoxContainer) -> void:
 			_track_fill())
 	map_btn.name = "MapLayersButton"
 	_bar_style(map_btn)
+
+
+## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
+## full, and four buttons more pushed Menu and Map off the screen.
+var clock_plate: PanelContainer
+func _clock_plate() -> void:
+	clock_plate = PanelContainer.new()
+	clock_plate.name = "ClockPlate"
+	clock_plate.anchor_left = 1.0
+	clock_plate.anchor_right = 1.0
+	clock_plate.offset_top = float(cfg.sizes.bar_height)
+	clock_plate.offset_right = -12
+	clock_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	clock_plate.custom_minimum_size = Vector2(0, float(cfg.speed.plate))
+	var sb := panel_style()
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 4
+	sb.content_margin_right = 6
+	clock_plate.add_theme_stylebox_override("panel", sb)
+	add_child(clock_plate)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	clock_plate.add_child(row)
+	clock_lbl = style_label(Label.new(), "quiet")
+	clock_lbl.name = "Clock"
+	row.add_child(clock_lbl)
+	_speed_row(row)
+
+
+## How far down the clock's plate reaches: what drops from the top right opens under it.
+static func under_clock() -> float:
+	return float(cfg.sizes.bar_height) + float(cfg.speed.plate)
 
 
 ## U1: the speed of the game: pause, 1x, 5x, 10x. The one in use is lit.
