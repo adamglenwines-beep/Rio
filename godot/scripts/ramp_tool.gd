@@ -581,7 +581,7 @@ func _by_ramp(m: Dictionary, q: Vector2, more: float) -> bool:
 func lane_feet() -> Array:
 	var out := []
 	for m in Ramps.made:
-		if str(m.of) == "pad" and m.has("low") and not m.has("steps"):
+		if str(m.of) == "pad" and m.has("low"):                  # (steps again: a lane that was led there stays as it lies)
 			out.append([m.toe, m.along, float(m.low) - float(Ramps.cfg.open.over)])
 	return out
 

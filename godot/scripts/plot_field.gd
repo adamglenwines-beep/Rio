@@ -3039,11 +3039,25 @@ func _lane_heights() -> void:
 					if e.distance_to(F[0]) > float(Ramps.cfg.open.led):
 						continue
 					var ys: PackedFloat32Array = (lane_ys[li] as PackedFloat32Array).duplicate()
-					var up := absf(float(F[2]) - ys[ys.size() - 1 if at_end else 0])
-					var blend := mini(maxi(12, ceili(up / float(Ramps.cfg.open.led_grade) * 3.0)), ys.size() - 1)   # (its points lie half a metre apart; steepest in the middle, one and a half times)
-					for k in blend + 1:
-						var idx := (ys.size() - 1 - k) if at_end else k
-						ys[idx] = lerpf(float(F[2]), ys[idx], smoothstep(0.0, 1.0, float(k) / blend))
+					var n := ys.size()
+					var own := ys.duplicate()
+					var y := float(F[2])
+					var most := float(Ramps.cfg.open.led_grade)
+					for k in n:                                            # from the foot on no steeper than a cart takes (or than it is by itself), until it is back at its own height
+						var idx := (n - 1 - k) if at_end else k
+						if k > 0:
+							var was := idx + 1 if at_end else idx - 1
+							var d := pts[idx].distance_to(pts[was])
+							var by := absf(own[idx] - own[was])
+							by = most * d if by <= most * d else by + float(Ramps.cfg.open.led_more) * d
+							y = clampf(own[idx], y - by, y + by)
+						ys[idx] = y
+						if k > 0 and is_equal_approx(y, own[idx]):
+							break
+					for turn in 2:                                         # (rounded off where it comes back to it)
+						var sharp := ys.duplicate()
+						for i in range(1, n - 1):
+							ys[i] = sharp[i - 1] * 0.25 + sharp[i] * 0.5 + sharp[i + 1] * 0.25 if absf(sharp[i] - own[i]) + absf(sharp[i - 1] - own[i - 1]) + absf(sharp[i + 1] - own[i + 1]) > 0.001 else sharp[i]
 					lane_ys[li] = ys
 
 
@@ -4001,9 +4015,22 @@ var _route_obs = null                       # what a lane may not cross, worked 
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_paving(_route_round(pts, closed), closed), closed), closed)
+	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_route_round(pts, closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
+
+
+## R2 (try 2): nor over a ramp down to open ground: where it would still run over one, that stretch is bad. (Its end at the ramp's foot is not.)
+func _no_ramp(r: Dictionary, closed: bool) -> Dictionary:
+	if not Play.on or (r.pts as Array).size() < 2:
+		return r
+	for g in ramps().on_ground():
+		var S := Ramps.shape(g)
+		var bad := Array(Plots.smooth(r.pts, closed, 0.5)).filter(func(q): return Geometry2D.is_point_in_polygon(q, S))
+		if bad.size() > 1:
+			(r.bad as Array).append([bad[0], bad[-1]])
+			r["ramp"] = true
+	return r
 
 
 ## N2 (v1.210): a lane cannot be drawn over a cliff. Ground steeper than plots.json lane.round.max_grade
@@ -4086,6 +4113,8 @@ func _route_why(r: Dictionary) -> String:
 		return str(r.cart)
 	if bool(r.get("cliff", false)):                            # N2
 		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
+	if bool(r.get("ramp", false)):                             # R2
+		return str(RampTool.words().no_lane)
 	if bool(r.get("paving", false)):
 		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
 	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
@@ -4122,11 +4151,24 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			lanes.append(thin)
 		_route_shapes = shapes.duplicate()
 		var free := lanes.duplicate()
-		for r in ramps().on_ground():                             # R2 (try 2): nor over a ramp; but up to its foot, also where that is near a wall
+		var on_ground := ramps().on_ground()
+		if not on_ground.is_empty():                               # (what of a lane lies under a ramp or close beside it opens no way there)
+			free = []
+			for L: PackedVector2Array in lanes:
+				var bit := PackedVector2Array()
+				for q in L:
+					if on_ground.any(func(r): return (r.top as Vector2).distance_to(q) < 25.0 and Quay.away(Ramps.shape(r), q) < plots.half_w + float(R.get("gap", 0.6)) + 0.1):
+						free.append(bit)
+						bit = PackedVector2Array()
+					else:
+						bit.append(q)
+				free.append(bit)
+		for r in on_ground:                             # R2 (try 2): nor over a ramp; but up to its foot, also where that is near a wall
 			shapes.append(Ramps.shape(r))
 			var mid := (r.f as Vector2) * float(r.wide) * 0.5
-			var tip: Vector2 = r.tip
-			free.append(PackedVector2Array([Ramps._line(r, float(r.s2) + 2.0 * float(Ramps.cfg.open.look)) - mid, tip, tip + mid + (r.f as Vector2) * (plots.half_w + float(R.get("gap", 0.6)) + 0.5)]))
+			var gap := plots.half_w + float(R.get("gap", 0.6)) + 0.1
+			var at := Ramps._line(r, float(r.s2) + gap + 0.1) - mid        # (a round spot of open ground that just takes in its foot, and out from there to the side that is open)
+			free.append(PackedVector2Array([at + (r.e as Vector2) * 0.5, at, at + mid + (r.f as Vector2) * (gap + 0.5)]))
 		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), free, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
 		_route_lanes = lanes
 	var ok_at := Callable()
