@@ -55,7 +55,7 @@ const FIELD := [
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
-	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
+	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_built",
 	"_works_done", "_night_trade", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
@@ -64,7 +64,7 @@ const FIELD := [
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
 	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
-	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
+	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_looks", "_f2_uphill_keep",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
 	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig",
 	"_pier_sig", "_cart_shade_for", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
@@ -92,7 +92,6 @@ static func strip(f: PlotField) -> void:
 	f._ways = null                                              # E3: the ways its boats kept to
 	f._fishing = null                                           # H1: their hours at sea
 	f.quays().drop()
-	f.marks.forget()                                          # V3: what each island was last drawn from
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
 	f.feet().forget()                                          # P1: the ways over the old piers

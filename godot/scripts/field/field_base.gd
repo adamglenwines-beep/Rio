@@ -97,11 +97,6 @@ var _hover_ok := false
 ## time, so the picture keeps moving. A new refresh takes the place of what is still waiting.
 static var spread := false                # main.gd turns it on for play; scripted tests draw everything at once
 var _steps := []                          # what is waiting: [what to do, the freeze log's name for it]
-var after_parts: Array = []               # after_refresh in pieces, set by main.gd
-const Pace := preload("res://scripts/pace.gd")
-var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
-var _step_runs := false
-var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
 ## RC5: the card of a carrier: who it is, "carrying 1 of 1", from where and to where. It stays beside the carrier as it
@@ -258,8 +253,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
 @abstract func services_changed() -> void
-@abstract func finish_rules() -> void
-@abstract func rules_due() -> bool
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
