@@ -7,6 +7,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   [--plan=tartana:leave:close:1,leudo:turn:150m:4] what to film: boat, part (leave, turn, arrive), view (close, deck, rope, 150m), a picture every
 ##   so many frames; also as plan.txt in the folder of the pictures. [--hour=13]
 ##   Pictures: <kind>-<part>-<view>-<number>.jpg
+## --late=9.1,12.6,17.6,21.5 with --qasave=late and --more: the late save runs to those hours; every tartana and leudo then at sea is taken from close by and
+##   from 150 m (at most --most=3 of them each time):  <hour>-<n>-<kind>-close.jpg, -150m.jpg
 ## --list: a whole day of a late save, no pictures: every tartana and leudo at every moment, and what is wrong; what it costs:
 ##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/sailing.gd --list [--qaspeed=fast]
 ##   --more: the save's sea routes sail with a leudo and a tartana instead, a trading ship calls and a founding boat is at sea
@@ -30,6 +32,8 @@ func run(main) -> void:
 		await _at_load()
 	elif QA.has("list"):
 		await _list()
+	elif QA.has("late"):
+		await _late(QA.arg("out", "/tmp/sailing"))
 	else:
 		QA.prep(m, float(QA.arg("hour", "13")))
 		await _films(QA.arg("out", "/tmp/sailing"))
@@ -84,6 +88,8 @@ func _films(out: String) -> void:
 			f.float_boat.call(nodes[kind])
 		for k in nodes:
 			nodes[k].visible = k == kind
+			if k != kind:
+				f.move_boat.call(nodes[k], Transform3D(Basis.IDENTITY, Vector3(3000, 0, 3000)))   # (its hole in the sea goes with it)
 		var node: Node3D = nodes[kind]
 		var span: Array = {"leave": [-marks.x - 1.0, -marks.x + 12.0], "turn": [corner - 3.0, corner + 6.0], "arrive": [marks.y - 11.0, marks.y + 1.0]}[part]
 		var lead := 4.0                                         # (seconds without pictures, so that what goes on from frame to frame is under way)
@@ -171,6 +177,43 @@ func _look(v: String, kind: String, part: String, t: Transform3D, fixed: float) 
 			pitch = -40.0
 			dist = 150.0
 	QA.look(m, Vector3(t.origin.x, up, t.origin.z), yaw + turn, pitch, dist, 45.0)
+
+
+func _late(out: String) -> void:
+	DirAccess.make_dir_recursive_absolute(out)
+	QA.prep(m, f.live_hour())
+	m.get_viewport().disable_3d = true
+	Growth.speed = "slow"
+	for i in 5:
+		await m.get_tree().process_frame
+	if QA.has("more"):
+		_more()
+	for h in QA.arg("late").split(","):
+		var last: float = f.live_hour()
+		for i in 60000:
+			await m.get_tree().process_frame
+			SailingBoat.all = true
+			var now: float = f.live_hour()
+			if now >= float(h) and (last < float(h) or last > now):
+				break
+			last = now
+		var speed := Growth.speed
+		Growth.speed = "paused"
+		m._set_time(fposmod(f.live_hour(), 24.0))
+		var n := 0
+		for e in _boats():
+			var s: SailingBoat = e[1].get_meta("sailing") if e[1].has_meta("sailing") else null
+			if s == null or not s.rule.aboard or n >= int(QA.arg("most", "3")):
+				continue
+			var t: Transform3D = e[1].transform
+			var yaw := rad_to_deg(t.basis.get_euler().y)
+			print("QA sailing: late %s, %d %s %s at (%.0f, %.0f): %s, men %d" % [h, n, e[0], s.rule.kind, t.origin.x, t.origin.z, s.rule.says(), s.men()])
+			for v in [["close", yaw + 60.0, -16.0, 30.0], ["150m", 20.0, -42.0, 150.0]]:
+				QA.look(m, Vector3(t.origin.x, 3.0, t.origin.z), v[1], v[2], v[3], 45.0)
+				await QA.snap(m, "%s/%s-%d-%s-%s.jpg" % [out, h.replace(".", "_"), n, s.rule.kind, v[0]])
+			n += 1
+		m.get_viewport().disable_3d = true
+		Growth.speed = speed
 
 
 # ---- a whole day in numbers

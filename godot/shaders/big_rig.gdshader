@@ -124,11 +124,12 @@ vec3 big_sail(float s, float t, vec3 h, vec3 along, vec3 down, vec3 side) {
 	float deep = belly.x * 27.0 * wf * wp * wc + belly.y * 4.0 * wf * wc + belly.z * 4.0 * wp * wc;
 	set += out_ * deep * sail.z * sail.y;
 	set -= vec3(0.0, belly.w * 4.0 * wf * wc * t, 0.0);
+	float wild = sail.w * (1.0 + sail.w);                     // T2: hanging slack the whole canvas flogs, not only its edge
 	if (sail.w > 0.0) {                                       // it shakes from the free edges inwards
-		float near = pow(t, 1.5) * s + 0.35 * pow(s, 6.0) * wc;
+		float near = pow(t, mix(1.5, 0.9, sail.w)) * s + 0.35 * pow(s, 6.0) * wc;
 		float run = clock + trim.w * 40.0;
 		float d = wc * clew_at.y * shake.y;
-		set += out_ * sail.w * shake.x * near * (sin(d * 1.0 - run * 9.0 + s * 5.0) * 0.65 + sin(d * 1.9 - run * 14.5 - s * 9.0) * 0.35);
+		set += out_ * wild * shake.x * near * (sin(d * 1.0 - run * 9.0 + s * 5.0) * 0.65 + sin(d * 1.9 - run * 14.5 - s * 9.0) * 0.35);
 	}
 	vec2 r = rolled(s, t, roll, 0.55 + 0.45 * sqrt(s), 0.0);
 	vec3 up = on_yard(mix(laced.x, laced.y, s + uneven(s)), h, along, down) + down * (r.x - 0.012) + side * r.y;
@@ -146,7 +147,7 @@ vec3 jib(float s, float t) {
 	out_ *= out_.x < 0.0 ? -1.0 : 1.0;
 	set += out_ * jib_belly * sail.y * sail.z * (27.0 * wc * wh * wk * 0.8 + 4.0 * wc * wh * 0.45 + 4.0 * wc * wk * 0.6);
 	if (sail.w > 0.0) {
-		set += out_ * sail.w * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * 11.0 + s * 7.0);
+		set += out_ * sail.w * (1.0 + sail.w) * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * 11.0 + s * 7.0);
 	}
 	vec3 along = normalize(jib_down - jib_tack);
 	vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));

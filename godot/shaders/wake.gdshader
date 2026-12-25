@@ -173,7 +173,7 @@ void fragment() {
 	float px = max(length(dFdx(at)), length(dFdy(at)));
 	vec3 n1 = texture(noise_tex, at * 0.11 + vec2(0.0, now * 0.004)).rgb;
 	vec3 n2 = texture(noise_tex, at * 0.37 + vec2(0.31, now * 0.007)).rgb;
-	float ragged = (n1.r - 0.5) * 1.1 + (n2.g - 0.5) * 0.7;           // metres its edges wander
+	float ragged = (n1.r - 0.5) * 2.4 + (n2.g - 0.5) * 1.6;           // metres its edges wander
 	float amt = 0.0;
 	float soft = 0.0;                                                 // bubbles under the surface: a pale tint
 	if (UV.y < 1.0) {
@@ -181,7 +181,7 @@ void fragment() {
 		int k = clamp(kind, 0, 5);
 		float row = clamp((0.05 - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(k) * 16.0;
 		float skin = textureLod(hull_tex, vec2(((1.0 - 2.0 * UV.y) * 0.5 + 0.5) * 63.0 / 64.0 + 0.5 / 64.0, row / 96.0), 0.0).r;
-		float e = side - skin + ragged * 0.12;
+		float e = side - skin + ragged * 0.06;
 		float w0 = mix(0.35, 0.95, UV.y);
 		float stem = smoothstep(0.42, 0.05, UV.y) * force;             // white at the bow only when it goes fast
 		amt = max(sides * (1.0 - smoothstep(0.1, w0, e)) * smoothstep(0.02, 0.2, UV.y), bow * stem * (1.0 - smoothstep(0.1, 0.30 + 0.45 * UV.y * 2.0, e)));
@@ -193,19 +193,21 @@ void fragment() {
 	float born = smoothstep(0.35, 1.0, UV.y);                          // the arms leave the hull where it is widest
 	float line = mix(beam + 0.25, wide.x * 0.80, born) * (UV.y < 1.0 ? 1.0 : half_w / wide.x);
 	float thick = mix(0.30, 0.62, old);
-	float arm = exp(-pow((side + ragged * 0.35 - line) / thick, 2.0)) * born;
+	// (the two arms wander and come and go: two clean lines side by side look like the hem of a ribbon)
+	vec3 n3 = texture(noise_tex, vec2(along * 0.075, across * 0.21) + n1.rg * 0.10).rgb;
+	float torn = smoothstep(0.38, 0.62, n3.r * 0.65 + n2.b * 0.35);
+	float arm = exp(-pow((side + ragged * mix(0.2, 0.75, old) - line) / thick, 2.0)) * born * mix(1.0, mix(0.35, 1.15, torn), smoothstep(0.0, 0.25, old));
 	float back = smoothstep(0.92, 1.06, UV.y);
 	float band = mix(beam * 0.42, half_w * 0.62, sqrt(old));
 	float mid = exp(-pow((side + ragged * 0.3) / band, 2.0)) * back;
 	float inside = (1.0 - smoothstep(0.35, 1.0, (side + ragged * 0.9) / half_w)) * back;
 	amt = max(amt, max(middle * mid * pow(left, 1.5), arms * arm * pow(left, 1.1)));
 	amt = max(amt, lace * inside * left);
-	soft = max(soft, (0.75 * mid + 0.3 * inside + 0.35 * arm) * pow(left, 1.8));
+	soft = max(soft, (0.8 * mid + 0.25 * inside + 0.12 * arm) * pow(left, 1.8));
 	float hem = 1.0 - smoothstep(0.7, 1.0, abs(UV.x));
 	amt = clamp(amt * mix(0.72, 1.2, n1.g) * force * hem * show, 0.0, most);
 	// the pale water lies in torn patches along the course, never as an even pane (that is what one sees of it from 150 m)
-	vec3 n3 = texture(noise_tex, vec2(along * 0.075, across * 0.21) + n1.rg * 0.10).rgb;
-	soft *= force * hem * show * mix(0.12, 1.5, smoothstep(0.36, 0.66, n3.r * 0.65 + n2.b * 0.35));
+	soft *= force * hem * show * mix(0.08, 1.5, torn);
 	// foam that wears from thick white through lace to nothing, as all the sea's foam does
 	vec2 f = texture(foam_age_tex, vec2(along, across) / tile + (n1.gb - 0.5) * 0.12).rg;
 	float farf = smoothstep(0.14, 0.8, px);
