@@ -207,9 +207,6 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			wkm = km.duplicate()
 			wkm["Plaster"] = blank_mat
 		Kit.place_all(wn, res.placements, wkm)
-		for pl in res.placements:
-			if str(pl.piece) == "walllamp":                    # U3: it lights the ground at night
-				DoorLamps.hang(wn, Vector3(pl.u, pl.v, pl.get("out", 0.0)))
 		info.walls.append({"node": wn, "faces": face, "length": run.length, "bays": res.bays, "stretch": res.stretch,
 			"balconies": res.balconies, "dir": dir, "normal": nrm, "origin": Vector3(a.x, 0, a.y),
 			"ground_pots": run.get("ground_pots", true)})
@@ -309,7 +306,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			House._roof(m, spec, spec.w, spec.d, hgt)
 		else:
 			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s)
-	var tiled := not RoofTiles.cfg.is_empty() and rmat_s == "roof"      # (the first test town is built before their numbers are read, and keeps painted roofs)
+	var tiled := RoofTiles.on and rmat_s == "roof"
 	if tiled:
 		RoofTiles.far = RoofTiles.Sink.new()
 	draw_roof.call(mb)

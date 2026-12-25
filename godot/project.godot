@@ -45,6 +45,10 @@ textures/default_filters/anisotropic_filtering_level=3
 
 [shader_globals]
 
+roof_shade={
+"type": "float",
+"value": 1.0
+}
 roof_shade_k={
 "type": "vec4",
 "value": Vector4(0.22, 0.6, 0.8, 0.28)
@@ -55,6 +59,10 @@ roof_shade_col={
 }
 
 
+wall_paint={
+"type": "float",
+"value": 1.0
+}
 wall_broken={
 "type": "float",
 "value": 1.0
