@@ -1660,14 +1660,7 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 		if (T.stuck as Dictionary).has("land:" + str(L.house)):
 			F.idle.append({"at": L.at, "reason": "no_way", "n": n, "soft": false})
 	var keep := []
-	var land_of := {}                                         # X4: where each fishing house's boat lands
-	if StoneRun.on("arrows"):
-		for L in T.plan.get("landings", []):
-			land_of[str(L.house)] = L.at
 	for h in F.hauls:                                         # the arrows stay; the day's trips are drawn from the live plan
-		if land_of.has(str(h.get("id", ""))):                   # X4: the fish sets out from the boat, not from the fisherman's house
-			h["home"] = h.path[0]
-			h.path = track_way(land_of[str(h.id)], h.path[-1])
 		keep.append(h)
 	F.hauls = keep
 
