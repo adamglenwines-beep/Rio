@@ -2,7 +2,7 @@ class_name HoistShow
 extends RefCounted
 ## T3-hoist (27 Dec 2026): draws a leudo's load on its boards, the hoist at a pier, and the men aboard the boats that carry goods while these lie tied
 ## up. scripts/hoist.gd says where everything is at any moment; here it is only put there. One for each such boat, kept on it as the meta "hoist";
-## field_harbour.gd calls berth() or sea() once a frame. A boat out of the picture costs a look at where it is. The man at the tiller and the one at
+## field_harbour.gd asks for berth() or sea() once a frame, and Late (below) does it once the sea has lifted and tipped the boat. A boat out of the picture costs a look at where it is. The man at the tiller and the one at
 ## the rope under sail are sailing_boat.gd's; the third man of a leudo is drawn from here, at sea too. They belong to no family of the town.
 
 const CrewPlay := preload("res://kit/props/bigboats/crew_play.gd")
@@ -63,6 +63,24 @@ var _side := 0.0                                           # the side the hoist'
 var _side_t := 0.0
 
 static var crews := []                                     # the men under way on foot, for MoversView, which draws them and empties this
+
+
+## T3-hoist (28 Dec 2026): the sea lifts and tips the boats after the town has put them in their places (main.gd: its process_priority is 1). Blocks, ropes,
+## loads, the plank and the men on deck go where the boat then is, so they are drawn after that, and before MoversView draws those who walk.
+class Late extends Node:
+	const TURN := 2
+	var asked: Array[Callable] = []
+
+	func _init() -> void:
+		name = "HoistLate"
+		process_priority = TURN
+
+	func _process(_delta: float) -> void:
+		var now := asked
+		asked = []
+		for c in now:
+			if c.is_valid():                                      # (a boat taken away in this frame takes its show with it)
+				c.call()
 
 
 static func of(node: Node3D, key: String) -> HoistShow:
@@ -336,7 +354,7 @@ func _group(g: Dictionary, k: int) -> Dictionary:
 	var r := MeshInstance3D.new()
 	r.mesh = _made("ring")
 	r.position.y = high
-	r.visibility_range_end = 60.0
+	r.visibility_range_end = float(Hoist.cfg.ring_seen)
 	n.add_child(r)
 	var out := {"g": g, "node": n, "ring": r, "legs": legs, "high": high, "is": "", "k": k}
 	_aboard(out)
@@ -378,16 +396,16 @@ func _leave(n: Node3D) -> void:
 	boat.remove_child(n)
 	to.add_child(n)
 	n.global_transform = t
-	n.set_meta(&"left", SailingBoat.clock)
 	n.add_to_group(&"hoist_left")
 
 
-## Looked at now and then: what stands on the piers and may go.
+## Looked at now and then: what stands on the piers and may go. It stays as long as somebody may be looking at it; at the latest the next load that comes
+## down on the same spot takes its place (_make_plan).
 static func tidy(tree: SceneTree, planes: Array, dark: bool) -> void:
 	for n: Node3D in tree.get_nodes_in_group(&"hoist_left"):
-		var out := planes.is_empty() or dark or SailingBoat.clock - float(n.get_meta(&"left")) > float(Hoist.cfg.left)
+		var out := planes.is_empty() or dark
 		for p: Plane in planes:
-			out = out or p.distance_to(n.global_position) > 3.0
+			out = out or p.distance_to(n.global_position) > float(Hoist.cfg.left)
 		if out:
 			n.queue_free()
 
@@ -421,9 +439,20 @@ func _look_round(base: Transform3D, n: int, feet) -> void:
 						place = {"edge": side * x, "side": side, "shift": s, "n": m, "y": float(PlotField.harbour_cfg().deck_above_water)}
 					break
 			break
-	if place.is_empty():
-		return
-	# the plank: beside the shrouds, further aft if the loads reach there, where there is deck under it and under his way to the loads
+	# a short pier: fewer loads, if there is room for the plank then; without one nobody could get to the pier, so there is no hoist here
+	while not place.is_empty() and not _plank_fits(deck):
+		var m := int(place.n) - 1
+		var s := Hoist.fit(m, place.edge, deck) if m > 0 else INF
+		if s == INF:
+			place = {}
+		else:
+			place.n = m
+			place.shift = s
+
+
+## Where the plank lies: beside the shrouds, further aft if the loads reach there, where there is deck under it and under his way to the loads.
+func _plank_fits(deck: Callable) -> bool:
+	var C := Hoist.cfg
 	var P: Dictionary = C.walk.plank
 	var side: float = place.side
 	var low := INF
@@ -432,13 +461,14 @@ func _look_round(base: Transform3D, n: int, feet) -> void:
 	var z := minf(float(P.z), low - float(P.clear))
 	var way := float(C["in"]) + float(C.behind) + float(C.walk.off)
 	for i in 5:
-		var ok := z > float(P.z) - 1.4
+		var ok := z > float(P.z) - float(P.aft)
 		for q in [[float(P.out), z - 0.2], [float(P.out), z + 0.2], [way, z], [way + 0.2, (z + low) * 0.5]]:
 			ok = ok and deck.call(Vector2(place.edge + side * float(q[0]), float(q[1])))
 		if ok:
 			place["plank"] = z
-			break
+			return true
 		z -= 0.3
+	return false
 
 
 ## Is it in the picture, and near enough? planes, eye: the camera's.
@@ -474,7 +504,7 @@ func sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more := {})
 			if m != null:
 				m.visible = false
 	if plank != null and plank.visible:                        # it is drawn in as the boat goes
-		_push_plank(1.0 - float(more.get("gone", INF)) / maxf(1.0, _pace) / float(Hoist.cfg.walk.pushed))
+		_push_plank(1.0 - float(more.get("gone", INF)) / maxf(1.0, _pace) / float(Hoist.cfg.walk.pushed), base)
 	if kind != "leudo":
 		return
 	var now := crew and sees(base.origin, planes, eye)
@@ -517,8 +547,8 @@ func _rigged(side: float, eye: Vector3) -> void:
 	for k in _rig:
 		(_rig[k] as Node3D).visible = near and k in ["fall", "strop", "block", "hook"]
 	if near:
-		var b := Vector3(float(Hoist.cfg.block[0]) * _side, Hoist.cfg.block[1], Hoist.cfg.block[2])
-		_hangs(boat.global_transform * b, boat.global_transform * (b - Vector3(0, float(Hoist.cfg.stowed), 0)), boat.global_transform)
+		var b := boat.global_transform * Vector3(float(Hoist.cfg.block[0]) * _side, Hoist.cfg.block[1], Hoist.cfg.block[2])
+		_hangs(b, b + Vector3.DOWN * float(Hoist.cfg.stowed), boat.global_transform)   # (the hook hangs straight down, however the boat leans)
 
 
 ## Nobody looks: what is aboard is what the rules say.
@@ -550,7 +580,7 @@ func _over_deck(more: Dictionary, eye: Vector3) -> void:
 		d = Hoist.metres(way) - float(more.gone) * v
 		if d <= -sit:
 			_out_way = false
-	if not _out_way and float(more.left) * v < 12.0 and more.feet != null and off.size() + put_on.size() > 0:   # (an empty boat has no hoist: nobody goes ashore)
+	if not _out_way and float(more.left) * v < float(Hoist.cfg.walk.before) and more.feet != null and off.size() + put_on.size() > 0:   # (an empty boat has no hoist: nobody goes ashore)
 		var N: Transform3D = more.next
 		if _next.is_empty() or _next.at != N.origin:
 			_look_round(N, 1, more.feet)
@@ -570,7 +600,7 @@ func _over_deck(more: Dictionary, eye: Vector3) -> void:
 	if not at_helm:
 		var S := Hoist.along(way, d)
 		var back: bool = _out_way
-		_walks(boat.global_transform * (S.at as Vector3), boat.global_basis * Vector3(S.dir.x, 0, S.dir.y) * (-1.0 if back else 1.0), -d if back else d)
+		_walks(boat.global_transform * (S.at as Vector3), boat.global_basis * Vector3(S.dir.x, 0, S.dir.y) * (-1.0 if back else 1.0), -d if back else d, 0, S.at)
 
 
 ## The man at the tiller between standing and sitting: u = 0 he stands where his walk ends, facing `faces` (in the boat's frame), 1 he sits with the tiller
@@ -617,13 +647,14 @@ func _sit_at_tiller(him: MeshInstance3D, u: float, faces: Vector2, tiller: float
 		CrewPlay.set_moment(him, Vector4(two[0], two[1], int(s.first) + i, int(s.first) + i + 1), Vector4(two[2] * (1.0 - k), two[3] * (1.0 - k), (1.0 - a + i) * k, (a - i) * k))
 
 
-func _walks(at: Vector3, dir: Vector3, metres: float, which := 0) -> void:
+## deck: his spot in the boat's own frame while he is aboard (for the checks).
+func _walks(at: Vector3, dir: Vector3, metres: float, which := 0, deck = null) -> void:
 	var c := SailingBoat._clothes(who + which)
 	var d := Vector2(dir.x, dir.z).normalized()
 	if which == 0:
-		walker = {"at": at, "dir": d, "metres": metres}
+		walker = {"at": at, "dir": d, "metres": metres, "deck": deck}
 	else:
-		below.append({"at": at, "dir": d})
+		below.append({"at": at, "dir": d, "deck": deck})
 	crews.append({"kind": "people", "who": "man", "aside": 0.0, "tall": 1.0, "step": own, "look": Color(c.x, c.y, c.z, 0.0), "n": 0,
 		"w": {"at": Vector2(at.x, at.z), "y": at.y, "dir": d, "still": false, "walked": metres, "back": false}})
 
@@ -662,9 +693,9 @@ func _to_and_fro(since: float, base: Transform3D, fast: float) -> void:
 	_walks(base * (S.at as Vector3), base.basis * Vector3(S.dir.x, 0, S.dir.y) * (1.0 if in_ else -1.0), long * u)
 	guide.visible = false
 	if not _rig.is_empty() and _rig.line.visible:              # he has the hand line with him: it comes down to him at first, and he lets it go at last
-		var ends := walker.at + Vector3(walker.dir.x * 0.25, float(Hoist.cfg.walk.hand), walker.dir.y * 0.25) as Vector3
+		var ends := walker.at + Vector3(walker.dir.x * float(Hoist.cfg.walk.fore), float(Hoist.cfg.walk.hand), walker.dir.y * float(Hoist.cfg.walk.fore)) as Vector3
 		var held := smoothstep(0.0, float(Hoist.cfg.walk.lets_go), (since - e[0] - (float(e[1]) - 5.0 if _up else 0.0)) if in_ else float(e[1]) - since)
-		_lay(_rig.line, _rig.hook.global_position, (_rig.hook.global_position as Vector3).lerp(ends, held), 0.35 * held)
+		_lay(_rig.line, _rig.hook.global_position, (_rig.hook.global_position as Vector3).lerp(ends, held), float(Hoist.cfg.slack[0]) * held)
 		for k in ["line2", "line3", "coil"]:
 			_rig[k].visible = false
 
@@ -677,16 +708,26 @@ func _first_and_last() -> Array:
 
 
 ## The plank between the boat's deck and the pier while it is pushed out or drawn in: part 1 = it lies there, 0 = it is all aboard.
-func _push_plank(part: float) -> void:
+## It slides along the line on which it lies in the end. base: the boat as it lies or goes, without the swell.
+func _push_plank(part: float, base: Transform3D) -> void:
 	if part <= 0.0:
 		plank.visible = false
 		_open_rope(Vector3.INF)
 		return
+	if not place.has("plank"):
+		plank.visible = false
+		return
+	_lay_plank(base, 1.0 - smoothstep(0.0, 1.0, part))
+
+
+## Puts the plank with its inner end on the boat's deck and its outer one on the pier; back: this part of its length it is drawn in.
+func _lay_plank(base: Transform3D, back: float) -> void:
 	var P: Dictionary = Hoist.cfg.walk.plank
-	var side: float = place.get("side", 1.0)
-	var long: float = absf(float(place.get("edge", 4.0))) + float(P.out) - float(P["in"])
-	var a := Vector3((float(P["in"]) - long * (1.0 - smoothstep(0.0, 1.0, part))) * side, float(P.in_y) + 0.03, place.get("plank", P.z))
-	plank.global_transform = boat.global_transform * Transform3D(Basis(Vector3(0, 0, -side), Vector3.UP, Vector3(side * long, 0, 0)), a)
+	var a := boat.global_transform * Vector3(float(P["in"]) * place.side, float(P.in_y), place.plank)
+	var b := base * Vector3(place.edge + place.side * float(P.out), place.y, place.plank)
+	var z := b - a
+	var x := Vector3.UP.cross(z).normalized()
+	plank.global_transform = Transform3D(Basis(x, z.cross(x).normalized(), z), a - z * back)
 
 
 ## The plank from deck to pier: it lies there as long as the boat is tied up. since: seconds since that.
@@ -705,14 +746,9 @@ func _plank(base: Transform3D, eye: Vector3, since: float) -> void:
 		_open_rope(Vector3.INF)
 		return
 	if _came and since < float(Hoist.cfg.walk.pushed):
-		_push_plank(maxf(0.01, since / float(Hoist.cfg.walk.pushed)))
+		_push_plank(maxf(0.01, since / float(Hoist.cfg.walk.pushed)), base)
 		return
-	var P: Dictionary = Hoist.cfg.walk.plank
-	var a := boat.global_transform * Vector3(float(P["in"]) * place.side, float(P.in_y), place.plank)
-	var b := base * Vector3(place.edge + place.side * float(P.out), place.y, place.plank)
-	var z := b - a
-	var x := Vector3.UP.cross(z).normalized()
-	plank.global_transform = Transform3D(Basis(x, z.cross(x).normalized(), z), a)
+	_lay_plank(base, 0.0)
 	if _rope_for != _plan_for:
 		_rope_for = _plan_for
 		_open_rope(base * Vector3(place.edge, place.y, place.plank))
@@ -789,6 +825,7 @@ func _who_goes() -> void:
 	_ways = []
 	var v := float(Hoist.cfg.walk.speed)
 	if place.is_empty() or walk.is_empty():
+		_helm()
 		_ways.append({"who": 0, "way": Hoist.up_way(kind, "tiller"), "sits": float(Hoist.cfg.walk.sits)})
 	if kind == "leudo":
 		var way := Hoist.up_way(kind, "sit")
@@ -825,7 +862,7 @@ func _up_and_down(u: float, back: bool) -> void:
 		him[e.who].visible = false
 		if d > 0.0:
 			var S := Hoist.along(e.way, d)
-			_walks(boat.global_transform * (S.at as Vector3), boat.global_basis * Vector3(S.dir.x, 0, S.dir.y) * (-1.0 if back else 1.0), -d if back else d, e.who)
+			_walks(boat.global_transform * (S.at as Vector3), boat.global_basis * Vector3(S.dir.x, 0, S.dir.y) * (-1.0 if back else 1.0), -d if back else d, e.who, S.at)
 	if not walk.is_empty():
 		last = maxf(last, float(Hoist.cfg.up.opens))
 	_open(minf(u, last + float(Hoist.cfg.up.after) + float(Hoist.cfg.up.opens) - u) / float(Hoist.cfg.up.opens))
@@ -882,7 +919,7 @@ static func _mouth(D: Dictionary) -> Node3D:
 		m.mesh = _parts[key]
 		m.position = hinge
 		m.set_meta(&"not_hull", true)
-		m.visibility_range_end = 140.0
+		m.visibility_range_end = float(Hoist.cfg.mouth.seen)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if what == "dark" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		out.add_child(m)
 	var long: float = H[3] - H[2]
@@ -902,6 +939,12 @@ func _man(m: MeshInstance3D) -> MeshInstance3D:
 	m.visibility_range_end = float(Hoist.cfg.seen)
 	boat.add_child(m)
 	return m
+
+
+func _helm() -> void:
+	if helm == null:
+		helm = _man(CrewPlay.man(SailingBoat._clothes(who)))
+		helm.transform = CrewPlay.station(kind, "tiller")
 
 
 func _mate() -> void:
@@ -979,7 +1022,7 @@ func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool,
 		_bed = down
 	else:                                                     # (they work until the boat sails)
 		_bed = -INF
-	if up < INF and not hurry and up < 30.0:
+	if up < _all_up + float(Hoist.cfg.up.stand) and not hurry:
 		_sitting = false
 		_hand_sits = false
 	if W.part >= 0:
@@ -1029,7 +1072,11 @@ func _make_plan(base: Transform3D, stay: float, feet, opens: float) -> void:
 		var on := mini(put_on.size(), maxi(1, int(place.n) / 2)) if not off.is_empty() and not put_on.is_empty() else mini(put_on.size(), int(place.n))
 		P = Hoist.plan(stay, mini(off.size(), int(place.n) - on), on, opens)
 	plan = P
-	if place.has("plank") and not P.parts.is_empty():
+	for n: Node3D in boat.get_tree().get_nodes_in_group(&"hoist_left"):   # (what still stands from the boat before, where the new loads come down)
+		for j in int(P.row):
+			if n.global_position.distance_to(base * _landing(j)) < float(Hoist.cfg.apart):
+				n.queue_free()
+	if not P.parts.is_empty():
 		var m := []
 		for j in _first_and_last():
 			m.append(Hoist.metres(_pier_way(j, Transform3D.IDENTITY)))
@@ -1095,7 +1142,7 @@ func _ready_rig() -> void:
 		for k in ["block", "hook", "coil"]:
 			var m := MeshInstance3D.new()
 			m.mesh = _made("coil_mesh" if k == "coil" else k)
-			m.visibility_range_end = 90.0
+			m.visibility_range_end = float(Hoist.cfg.rigged)
 			m.set_meta(&"not_hull", true)
 			boat.add_child(m)
 			_rig[k] = m
@@ -1116,7 +1163,7 @@ func _lift(W: Dictionary, base: Transform3D) -> void:
 	var u: float = W.u
 	var lift: bool = W.phase == "lift"
 	var more: bool = plan.parts.size() > W.part + 1             # the other half of the trading ship's work comes after this one
-	# everything in the frame of the boat as it lies; the boat itself rides a little on the swell
+	# everything in the frame of the boat as it lies; ride: how the swell has lifted and tipped the boat itself
 	var ride := base.affine_inverse() * boat.global_transform
 	var block := ride * Vector3(float(C.block[0]) * _side, C.block[1], C.block[2])
 	var from := ride * _over(k)
@@ -1131,9 +1178,7 @@ func _lift(W: Dictionary, base: Transform3D) -> void:
 		ring = R.ring
 	else:
 		var spot := from if W.phase == "before" else next
-		var rope := lerpf(float(C.stowed), block.distance_to(spot), Hoist.hook_down(W.phase, u))
-		var d := spot - block
-		ring = block + d.normalized() * rope
+		ring = (block + Vector3.DOWN * float(C.stowed)).lerp(spot, Hoist.hook_down(W.phase, u))
 	var sw := Hoist.swing(u, M, fposmod(own + k * 0.37, 1.0)) if lift else [0.0, 0.0, 0.0, 0.0]
 	ring.z += sw[0]
 	# the load on it
@@ -1151,7 +1196,9 @@ func _lift(W: Dictionary, base: Transform3D) -> void:
 			var turn := lerp_angle(_askew(k), _askew(int(Q.row) + k + 5), smoothstep(0.0, 1.0, (u - a) / (d - a))) + deg_to_rad(sw[3])
 			var tilt := Basis(Vector3.RIGHT, deg_to_rad(sw[1])) * Basis(Vector3.BACK, deg_to_rad(sw[2]))
 			_ring(e, up + 0.02)
-			var hang := Transform3D(tilt * Basis(Vector3.UP, turn), ring)
+			# it leans with the boat as long as it stands there or the mate has hold of it, then it hangs straight down
+			var lean := ride.basis.orthonormalized().slerp(Basis.IDENTITY, smoothstep(a + 0.3, float(M.high) + 0.4, u))
+			var hang := Transform3D(lean * tilt * Basis(Vector3.UP, turn), ring)
 			_put(node, base, hang * Transform3D(Basis.IDENTITY, Vector3(0, -up - 0.02, 0)))
 		else:
 			_ring(e, lerpf(up + 0.02, e.high, smoothstep(d + 0.55, d + 1.1, u)))
@@ -1164,7 +1211,7 @@ func _lift(W: Dictionary, base: Transform3D) -> void:
 		var T := Hoist.mate(M, walks)
 		D = Hoist.doing(T, u)
 		if D.clip == "steer":
-			D.t = HoistMan.steered(clampf(from.y + Hoist.HI - Hoist.LO - ring.y, 0.0, Hoist.HI - Hoist.LO))
+			D.t = HoistMan.steered(clampf(_over(k).y + Hoist.HI - Hoist.LO - (ride.affine_inverse() * ring).y, 0.0, Hoist.HI - Hoist.LO))   # (as he sees it, on the leaning deck)
 		mate.transform = Hoist.mate_place(k)
 		if walks:
 			var w: float = T[-2][0]
@@ -1250,19 +1297,19 @@ func _lines(D: Dictionary, base: Transform3D, ring: Vector3) -> void:
 	var out := right                                          # the hand nearer to the load, and the other
 	var in_ := right
 	var free := 0.0                                           # 1 = the line does not go through his hands
-	var slack := 0.35
+	var slack := float(Hoist.cfg.slack[0])
 	match str(D.clip):
 		"to_pull":
 			var u: float = D.t / Hoist.LONG.to_pull
 			out = right.lerp(left, smoothstep(0.55, 0.95, u))
-			slack = lerpf(0.35, 0.05, u)
+			slack = lerpf(slack, Hoist.cfg.slack[1], u)
 		"pull", "take":
 			if (h[0] as Vector3).z >= (h[1] as Vector3).z:
 				out = left
 			else:
 				out = right
 				in_ = left
-			slack = 0.05
+			slack = float(Hoist.cfg.slack[1])
 			free = smoothstep(0.25, 0.6, D.t / Hoist.LONG.take) if D.clip == "take" else 0.0
 		"steer", "off":
 			free = 1.0
@@ -1272,7 +1319,7 @@ func _lines(D: Dictionary, base: Transform3D, ring: Vector3) -> void:
 	in_ = in_.lerp(hook, free)
 	_lay(_rig.line, hook, out, slack * clampf(hook.distance_to(out) / 4.0, 0.0, 1.0))
 	_lay(_rig.line2, out, in_)
-	_lay(_rig.line3, in_, coil, 0.10)
+	_lay(_rig.line3, in_, coil, float(Hoist.cfg.slack[2]))
 	_rig.coil.global_transform = Transform3D(g.basis.scaled(Vector3(1, 0.55, 1)), coil - Vector3(0, 0.02, 0))
 	_rig.coil.visible = true
 
@@ -1307,9 +1354,7 @@ func _rest(W: Dictionary, base: Transform3D, eye: Vector3) -> void:
 		if W.part >= 0:
 			mate_at = W.k
 	else:
-		if helm == null:
-			helm = _man(CrewPlay.man(SailingBoat._clothes(who)))
-			helm.transform = CrewPlay.station(kind, "tiller")
+		_helm()
 		CrewPlay.steer(helm, 0.0, t)
 	if guide != null:
 		guide.visible = pier

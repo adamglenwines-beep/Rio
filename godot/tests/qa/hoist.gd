@@ -5,6 +5,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   numbers: how many men are aboard or beside each boat at every moment (tartana 2, leudo and trading ship 3; nobody at a berth by night), who comes or
 ##   goes out of nothing, how the lifts go, and what it costs. No window needed:
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/hoist.gd --count --more [--qaspeed=slow] [--say]
+##   The eye stays beside one boat (--near=route:1), since the sea only tips boats near the picture, and Probe looks at every frame when all is in its place:
+##   does the block hang under the mast's head, are the walkers' feet on the deck, does a load keep clear of hatch and rail.
 ##   --turned: route 1 the other way round, so that it is loaded at a pier in the morning.
 ##   --saveat=0.4 (part of the day; --tomorrow: of the next one): saved there as "hoistmid" and everything that hangs, stands or walks written down; then --qasave=hoistmid --at: the same after loading
 ## Films, in a small new town with a dock (one leudo comes in, is unloaded and leaves), one picture a frame, --fixed-fps says how many a second:
@@ -140,8 +142,7 @@ func _films(out: String) -> void:
 				f._berthed(node, "qa:leudo", tf, t, stay, sp.how == "deck", not on)
 			else:
 				f._berthed(node, "qa:leudo", tf, INF, 0.0, false, false, f._sea_leg(t - stay if t >= stay else INF, -t if t < 0.0 else INF, sp))
-			SailingBoat.all = false
-			HoistShow.all = false
+			SailingBoat.all = false                                # (HoistShow.all stays: its show is drawn later in this frame, when the sea has moved the boat)
 			var h := HoistShow.of(node, "qa:leudo")
 			if t - dt < 0.0 and t >= 0.0:
 				print("QA hoist: place %s, walk %s, plan %s" % [str(h.place), str(h.walk), str(h.plan)])
@@ -303,6 +304,14 @@ func _count() -> void:
 	for r in Routes.list:
 		if not Routes.is_land(r):
 			print("QA hoist: route %d, %s, %s; berths %s, %s" % [int(r.id), r.boat, r.good, f.moorings().spot("route:%d" % int(r.id)).get("how", "-"), f.moorings().spot("visit:%d" % int(r.id)).get("how", "-")])
+	m.get_node("UI").visible = false
+	f.get_node("PlotUI").visible = false
+	if m.sea_map:
+		m.sea_map.visible = false
+	var probe := Probe.new()
+	probe.q = self
+	probe.process_priority = 60
+	m.add_child(probe)
 	var day := float(Coin.cfg.rent.every_seconds)
 	var from: int = Records.today
 	var t0 := Coin.clock
@@ -322,6 +331,8 @@ func _count() -> void:
 			for r in Routes.list:
 				r.last = 45 if int(r.id) % 2 == 1 else 20
 		for e in _boats():
+			if e[0] == QA.arg("near", "route:1"):                    # (the sea tips only boats near the picture)
+				QA.look(m, e[1].global_position, 120.0, -28.0, 40.0, 45.0)
 			var b: Node3D = e[1]
 			if not b.has_meta(&"hoist"):
 				_fault(bad, e[0], "no crew at all", ph)
@@ -386,6 +397,11 @@ func _count() -> void:
 			print("QA hoist: town %d %s at %s, %.1f m, n %s, dir %s%s" % [int(sv.get("town", 0)), sv.kind, str(sv.at), f.dock_reach(sv) if sv.kind != "dockhouse" else 0.0, str(sv.get("n", "-")), str(sv.get("dir", "-")), " (being built)" if sv.has("site") else ""])
 	for k in hist:
 		print("QA hoist:   %s in %d frames" % [k, hist[k]])
+	for k in probe.seen:
+		var a: Array = probe.seen[k]
+		a.sort()
+		print("QA hoist: PLACES %s: %d frames; least %.2f, middle %.2f, most %.2f" % [k, a.size(), a[0], a[a.size() / 2], a[-1]])
+	bad.merge(probe.bad)
 	print("QA hoist: %d kinds of fault" % bad.size())
 	for k in bad:
 		print("QA hoist: FAULT %s, first at %.3f, %d frames" % [k, bad[k][0], bad[k][1]])
@@ -420,3 +436,67 @@ func _where(h: HoistShow, s: SailingBoat) -> Array:
 	for w in ([h.walker] if not h.walker.is_empty() else []) + h.below:
 		out.append(inv * (w.at as Vector3))
 	return out
+
+
+## Looks last in every frame, when the sea has moved the boats and everything is drawn: is each thing where the leaning boat is?
+class Probe extends Node:
+	const FINE := 0.05
+	var q
+	var bad := {}
+	var seen := {}
+
+	func note(k: String, v: float) -> void:
+		if not seen.has(k):
+			seen[k] = []
+		seen[k].append(v)
+
+	func _process(_delta: float) -> void:
+		for e in q._boats():
+			var b: Node3D = e[1]
+			if not b.has_meta(&"hoist"):
+				continue
+			var h: HoistShow = b.get_meta(&"hoist")
+			var T := b.global_transform
+			var tip := rad_to_deg(T.basis.y.angle_to(Vector3.UP))
+			if tip < 0.01:
+				continue
+			var ph: float = q.f.day_phase()
+			var where := "at sea" if h._done == -2 else "at a berth"
+			note("the boat leans, degrees, " + where, tip)
+			if h._rig.has("block") and h._rig.block.visible:
+				var B := Hoist.v3(Hoist.cfg.block)
+				var off := (T * Vector3(B.x * h._side, B.y, B.z)).distance_to(h._rig.block.global_position)
+				note("the block from its place under the mast's head, metres, " + where, off)
+				if off > FINE:
+					q._fault(bad, e[0], "the block is not under the mast's head, " + where, ph)
+			for c in ([h.walker] if not h.walker.is_empty() else []) + h.below:
+				if c.get("deck") != null:
+					var off := (T * (c.deck as Vector3)).distance_to(c.at)
+					note("a walker from his spot on the deck, metres", off)
+					if off > FINE:
+						q._fault(bad, e[0], "a man walks beside the deck", ph)
+			if not HoistShow.crews.is_empty():
+				q._fault(bad, e[0], "those who walk were not drawn in this frame", ph)
+			if h.plank != null and h.plank.visible and h.place.has("plank") and h.walk.size() > 0 and h._last > 2.0 and h._done != -2:
+				var P: Dictionary = Hoist.cfg.walk.plank
+				var off := h.plank.global_position.distance_to(T * Vector3(float(P["in"]) * h.place.side, P.in_y, h.place.plank))
+				note("the plank's inner end from its spot on deck, metres", off)
+				if off > FINE:
+					q._fault(bad, e[0], "the plank does not rest on deck", ph)
+			for g in h.off + h.put_on:
+				if g.is != "hangs":
+					continue
+				var L := T.affine_inverse() * (g.node as Node3D).global_transform
+				var low := INF
+				var wide := 0.0
+				for x: float in [-0.5, 0.5]:
+					for z: float in [-0.5, 0.5]:
+						var p := L * Vector3(x * float(Hoist.cfg.board[0]), 0.0, z * float(Hoist.cfg.board[1]))
+						low = minf(low, p.y)
+						wide = maxf(wide, absf(p.x))
+				if absf(L.origin.x) < 1.1:
+					note("a hanging load over the hatch, metres", low - float(Hoist.cfg.hatch))
+					if low < float(Hoist.cfg.hatch) - FINE:
+						q._fault(bad, e[0], "a load sinks into the hatch", ph)
+				elif wide > 2.0 and absf(L.origin.x) < 3.2:
+					note("a load over the boat's side, metres above the hatch's height", low - float(Hoist.cfg.hatch))

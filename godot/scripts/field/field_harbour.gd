@@ -647,7 +647,7 @@ func _berthed(node: Node3D, key: String, t: Transform3D, since := INF, stay := 0
 	var h := HoistShow.of(node, key)
 	if since == INF:
 		var b: SailingBoat = node.get_meta(&"sailing") if node.has_meta(&"sailing") else null
-		h.sea(t, b != null and b.rule.aboard, _sea_planes, _sea_eye, more)
+		_hoist_late().asked.append(h.sea.bind(t, b != null and b.rule.aboard, _sea_planes, _sea_eye, more))
 		return
 	# all in seconds since the day began: the men come up at its beginning and go below when it is too dark to work; home in the dark they make fast and go below
 	var whole := float(Coin.cfg.rent.every_seconds)
@@ -666,7 +666,16 @@ func _berthed(node: Node3D, key: String, t: Transform3D, since := INF, stay := 0
 	if since < 0.0:                                            # (a load stands ready before dawn: the men sleep)
 		now.up = clock - whole
 		now.down = -INF
-	h.berth(t, since, stay, _sea_fast, clock < bed, _sea_planes, _sea_eye, feet() if pier else null, came, now)
+	_hoist_late().asked.append(h.berth.bind(t, since, stay, _sea_fast, clock < bed, _sea_planes, _sea_eye, feet() if pier else null, came, now))
+
+
+## T3-hoist (28 Dec 2026): what draws the crews and hoists of this frame when the sea has lifted and tipped the boats (HoistShow.Late).
+var _late: HoistShow.Late = null
+func _hoist_late() -> HoistShow.Late:
+	if not is_instance_valid(_late):
+		_late = HoistShow.Late.new()
+		add_child(_late)
+	return _late
 
 
 ## How many seconds after the day's beginning it is this hour of the day (the turning round of Coin.hour, for the light part of the day).

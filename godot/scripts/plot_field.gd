@@ -63,6 +63,7 @@ func _ready() -> void:
 	movers = MoversView.new()                                  # follow-on D
 	movers.name = "Movers"
 	movers.field = self
+	movers.process_priority = 3                                # T3-hoist: after the sea and HoistShow.Late, so that a man on deck is drawn where the deck is now
 	add_child(movers)
 	live_view = LiveView.new()                                 # L5: live fish loads on the move
 	live_view.name = "LiveLoads"

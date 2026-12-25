@@ -61,11 +61,11 @@
  "seen": 300.0,
  "margin": 20.0,
  "lighter": 0.6,
- "about_walk": "How the man from the tiller gets to his place on the pier and back. deck: his way from the tiller to the plank, in the boat's frame, for a pier to port (to starboard the same on the other side). plank: z = how far aft it lies (metres from the boat's middle), in, in_y = where its inner end rests on deck, out = how far it reaches in over the pier, wide, thick; clear: this far from the nearest load. speed: metres a second. off: he passes this far behind his place, so that he does not brush the loads. hand: the height at which he carries the hoist's hand line. sits: seconds in which he turns round at the tiller and sits down (or gets up), and turns: the part of them in which he turns. pushed: seconds in which the plank is pushed out over the pier, or drawn in. lets_go: seconds in which the hoist's hand line comes down to him, or goes up to the hook when he has let go of it.",
- "walk": {"deck": [[-0.17, 1.17, -6.32], [0.0, 1.14, -5.8], [0.95, 1.08, -5.55], [1.5, 1.0, -4.9], [1.5, 1.02, -3.9], [1.1, 1.1, -2.7], [1.05, 1.11, -1.95]], "speed": 1.45, "sits": 2.2, "pushed": 0.9, "lets_go": 1.4, "turns": 0.45, "off": 0.22, "hand": 0.95,
-  "plank": {"z": -1.95, "in": 1.05, "in_y": 1.085, "out": 0.45, "wide": 0.44, "thick": 0.05, "clear": 0.95, "seen": 140.0}},
- "about_up": "The way up from below deck, in the boat's own frame [x, y, z], from the foot of the ladder to each man's post: tiller, rope, sit (the leudo's third man beside the hatch), hatch (on the hatch, for the mate; its last spot is wherever he stands), plank (to where the plank lies, for the man who goes ashore; then on over the plank). For hatch and plank x is for the port side. gap: seconds from one man to the next; opens: seconds in which the way out is opened, and shut again; after: how long it stays open after the last man has begun to climb. In the evening the same backwards.",
- "up": {"gap": 1.5, "opens": 0.5, "after": 1.5,
+ "about_walk": "before: he gets up from the tiller when the boat is so many metres of walking from its berth. hand, fore: how high and how far before him he carries the hand line. plank.aft: the plank may lie so much further aft than z; where it fits nowhere there is no hoist. How the man from the tiller gets to his place on the pier and back. deck: his way from the tiller to the plank, in the boat's frame, for a pier to port (to starboard the same on the other side). plank: z = how far aft it lies (metres from the boat's middle), in, in_y = where its inner end rests on deck, out = how far it reaches in over the pier, wide, thick; clear: this far from the nearest load. speed: metres a second. off: he passes this far behind his place, so that he does not brush the loads. hand: the height at which he carries the hoist's hand line. sits: seconds in which he turns round at the tiller and sits down (or gets up), and turns: the part of them in which he turns. pushed: seconds in which the plank is pushed out over the pier, or drawn in. lets_go: seconds in which the hoist's hand line comes down to him, or goes up to the hook when he has let go of it.",
+ "walk": {"deck": [[-0.17, 1.17, -6.32], [0.0, 1.14, -5.8], [0.95, 1.08, -5.55], [1.5, 1.0, -4.9], [1.5, 1.02, -3.9], [1.1, 1.1, -2.7], [1.05, 1.11, -1.95]], "speed": 1.45, "sits": 2.2, "pushed": 0.9, "lets_go": 1.4, "turns": 0.45, "off": 0.22, "hand": 0.95, "fore": 0.25, "before": 12.0,
+  "plank": {"z": -1.95, "in": 1.05, "in_y": 1.085, "out": 0.45, "wide": 0.44, "thick": 0.05, "clear": 0.95, "aft": 1.4, "seen": 140.0}},
+ "about_up": "stand: so many seconds after the last man is at his place nobody sits down yet. The way up from below deck, in the boat's own frame [x, y, z], from the foot of the ladder to each man's post: tiller, rope, sit (the leudo's third man beside the hatch), hatch (on the hatch, for the mate; its last spot is wherever he stands), plank (to where the plank lies, for the man who goes ashore; then on over the plank). For hatch and plank x is for the port side. gap: seconds from one man to the next; opens: seconds in which the way out is opened, and shut again; after: how long it stays open after the last man has begun to climb. In the evening the same backwards.",
+ "up": {"gap": 1.5, "opens": 0.5, "after": 1.5, "stand": 15.0,
   "leudo": {
    "tiller": [[0.0, 0.05, -4.55], [0.0, 1.13, -5.32], [-0.17, 1.15, -6.32]],
    "plank": [[0.0, 0.05, -4.55], [0.0, 1.13, -5.32], [0.95, 1.05, -5.50], [1.5, 0.93, -4.9], [1.5, 0.94, -3.9], [1.1, 1.08, -2.7], [1.05, 1.11, -1.95]],
@@ -75,8 +75,8 @@
   "tartana": {
    "tiller": [[0.0, -0.92, -1.20], [0.0, 0.85, -1.50], [-0.3, 0.46, -1.95], [-0.55, 0.62, -2.6], [-0.3, 0.50, -3.2], [-0.17, 0.54, -3.63]],
    "rope": [[0.0, -0.92, -1.50], [0.0, 0.85, -1.18], [0.1, 0.85, -0.6], [0.4, 0.44, -0.2], [0.46, 0.437, 0.45]]}},
- "about_mouth": "The opening they come out of: on the leudo the slide and the two doors of the little cabin before the tiller, on the tartana the after part of the hatch's cover. hole: the dark opening on top [half its width, height, from z, to z]; lid: how far the lid is pushed forward and how thick it is; doors: the dark opening in the after face [half its width, from height, to height, z], and how far its two leaves swing out, in degrees.",
- "mouth": {
+ "about_mouth": "seen: from further off than this many metres it is not drawn. The opening they come out of: on the leudo the slide and the two doors of the little cabin before the tiller, on the tartana the after part of the hatch's cover. hole: the dark opening on top [half its width, height, from z, to z]; lid: how far the lid is pushed forward and how thick it is; doors: the dark opening in the after face [half its width, from height, to height, z], and how far its two leaves swing out, in degrees.",
+ "mouth": {"seen": 140.0,
   "leudo": {"hole": [0.42, 1.90, -5.0, -4.42], "lid": [0.60, 0.035], "doors": [0.42, 1.15, 1.90, -5.02, 115.0]},
   "tartana": {"hole": [0.29, 0.858, -1.64, -1.08], "lid": [0.58, 0.035]}},
  "about_seat": "How the man at the tiller sits down there: the movement is that of the tartana's man at his hatch, whose seat is put where this one's is: over: metres that seat lies further to port than its edge; stands: where the middle of him is as it begins [x, z].",
@@ -84,12 +84,15 @@
  "about_looks": "Colours (red, green, blue, 0 to 1) of the hoist's own things: boards and plank, ironwork, the block, the coil of the hand line, and the dark below deck. coil: where the coil lies beside the man on the pier [to his left, before him]. rigged: the hoist's block and empty hook stay under the mast's head as long as the eye is nearer than this many metres; turns: seconds in which the block is brought over to the side of the next pier.",
  "looks": {"wood": [0.40, 0.29, 0.19], "iron": [0.10, 0.09, 0.085], "elm": [0.27, 0.18, 0.11], "coil": [0.50, 0.42, 0.29], "dark": [0.012, 0.010, 0.008]},
  "coil": [-0.55, -0.22],
+ "about_slack": "How far the hand line hangs down in its middle, metres: held loosely, while he pulls, and from his hands to the coil. ring_seen: the iron ring of a load is drawn to this many metres.",
+ "slack": [0.35, 0.05, 0.10],
+ "ring_seen": 60.0,
  "rigged": 110.0,
  "turns": 2.5,
  "about_ship": "The trading ship at its berth: how many groups it brings and takes when it does both, and when it does only one of the two. ship_off: with the hoist it lies this far off the end of the dock (metres from its middle line to the deck's edge) instead of out in the water (trade_post.json lie_off), where the water is ship_deep metres deep along its keel and no dockhouse stands at that end.",
  "ship_off": 3.95,
  "ship_deep": 1.9,
  "ship": [2, 3],
- "about_left": "What was put down on a pier is fetched when nobody looks: once its boat has gone, and it is out of the picture or it is dark, or at the latest after this many seconds.",
- "left": 90.0
+ "about_left": "What was put down on a pier is fetched when nobody looks: once its boat has gone, and it is this many metres outside the picture or it is dark. If one keeps looking it stays; the next load that comes down on the same spot takes its place.",
+ "left": 3.0
 }
