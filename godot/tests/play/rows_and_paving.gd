@@ -157,35 +157,21 @@ func _block_test() -> void:
 		pts.append(c + Vector2(cos(ang) * 13.0, sin(ang) * 10.0))
 	game.field.plots.add_path(pts, true)
 	var only := OS.get_cmdline_user_args().has("--blockonly")       # for pictures: leave it standing
-	var ok := true
-	var was := PlotField.block_paving
-	var modes := [was] if only else [true, false]
-	for paved in modes:
-		PlotField.block_paving = paved
-		game.field.refresh()
-		var rows := 0
-		if game.field.rows_mi.mesh != null:
-			for si in game.field.rows_mi.mesh.get_surface_count():
-				rows += game.field.rows_mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX].size()
-		var cut_in := 0
-		var seen := 0
-		for dz in range(-8, 9, 2):
-			for dx in range(-11, 12, 2):
-				var q := c + Vector2(dx, dz)
-				if game.field.plots.enclosed_at(q):
-					seen += 1
-					if game.field.cut_at(q) or not is_nan(game.field.court_at(q)):
-						cut_in += 1
-		print("Block test: inside-block paving %s: %d closed block(s); %d spots looked at inside, %d of them levelled or with the hill cut away; %d levelled courtyard(s); %d corners of cobble paving drawn in all" % [
-			"ON (as before)" if paved else "off", game.field.plots.blocks, seen, cut_in, game.field.courts, rows])
-		if paved:
-			ok = ok and (only or (game.field.plots.blocks >= 1 and seen > 0))
-		else:
-			ok = ok and game.field.courts == 0 and game.field.court_draw.size() == 0 and seen > 0
+	game.field.refresh()
+	var cut_in := 0
+	var seen := 0
+	for dz in range(-8, 9, 2):
+		for dx in range(-11, 12, 2):
+			var q := c + Vector2(dx, dz)
+			if game.field.plots.enclosed_at(q):
+				seen += 1
+				if game.field.cut_at(q):
+					cut_in += 1
+	print("Block test: %d closed block(s); %d spots looked at inside, %d of them with the hill cut away" % [game.field.plots.blocks, seen, cut_in])
+	var ok: bool = game.field.plots.blocks >= 1 and seen > 0 and cut_in == 0
 	if only:
 		print("Block test: the block is centred on %s, ground %.1f m" % [str(c), game.field.height(c.x, c.y)])
 		return
-	PlotField.block_paving = was
 	print("Block test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
 
@@ -213,7 +199,7 @@ func _back_paved(row: Array, reach: float, was := {}, keep := {}) -> Array:
 						if was.has(at.snapped(Vector2(0.01, 0.01))):
 							break                                   # it was paved before the lane was drawn: not this lane's doing
 						paved += 1
-						if OS.get_cmdline_user_args().has("--backlanedebug") and not Plots.back_paving:
+						if OS.get_cmdline_user_args().has("--backlanedebug"):
 							print("BL paved: house %s kind %s f=%.2f t=%.2f at %s" % [str(h.get("pid", "-")), str(h.kind), f, t, str(at.snapped(Vector2(0.1, 0.1)))])
 						break
 				t += 0.3
@@ -221,7 +207,7 @@ func _back_paved(row: Array, reach: float, was := {}, keep := {}) -> Array:
 
 
 ## A4: find a row of built houses with open ground behind, draw a lane close behind their backs, and count
-## the paving at the backs: with the old rule (Plots.back_paving) and with the new one. Fronts stay as they were.
+## the paving at the backs: there is none that the lane brought. Fronts stay as they were.
 func _backlane_test(only: bool) -> void:
 	if Engine.has_meta("bl_done"):
 		return
@@ -289,31 +275,24 @@ func _backlane_test(only: bool) -> void:
 	var was := {}
 	_back_paved(row, 6.0, {}, was)                          # what was paved behind them already
 	game.field.plots.add_path(pts, false)
-	var flag_was := Plots.back_paving
-	var res := {}
-	var fronts := {}
-	for old in [true, false]:
-		Plots.back_paving = old
-		game.field.refresh()
-		res[old] = _back_paved(row, 6.0, was)
-		fronts[old] = _apron_gaps()
-		for wa in OS.get_cmdline_user_args():
-			if wa.begins_with("--backlaneshot="):
-				var c3: Vector2 = (m0 + m1) * 0.5
-				await _click_world(Vector3(c3.x, game.field.height(c3.x, c3.y) + 1.0, c3.y))
-				for i in 8:
-					await game.get_tree().process_frame
-				game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--backlaneshot=").replace(".png", "_old.png" if old else "_new.png"))
-	Plots.back_paving = flag_was
 	game.field.refresh()
+	var res := _back_paved(row, 6.0, was)
+	var fronts := _apron_gaps()
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--backlaneshot="):
+			var c3: Vector2 = (m0 + m1) * 0.5
+			await _click_world(Vector3(c3.x, game.field.height(c3.x, c3.y) + 1.0, c3.y))
+			for i in 8:
+				await game.get_tree().process_frame
+			game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--backlaneshot="))
 	print("Back lane test: the row is round (%.0f, %.0f), height %.1f" % [((m0 + m1) * 0.5).x, ((m0 + m1) * 0.5).y, game.field.height(((m0 + m1) * 0.5).x, ((m0 + m1) * 0.5).y)])
 	var same := true
 	for h in P.houses:
 		if h.has("pid") and polys.has(str(h.pid)):
 			same = same and PackedVector2Array(h.poly) == (polys[str(h.pid)] as PackedVector2Array)
-	var ok: bool = (int(res[true][1]) > 0 or behind > 1.3) and int(res[false][1]) == 0 and int(fronts[false].bare) <= int(before_f.bare) and same
-	print("Back lane test: %s: a lane drawn %.1f m behind a row of %d built houses; by the old rule %d of %d spots behind their backs were paved; now %d of %d; bare spots before house fronts: %d before the lane, %d after (of %d); every built house kept its outline: %s" %
-		["PASS" if ok else "FAIL", behind, row.size(), int(res[true][1]), int(res[true][0]), int(res[false][1]), int(res[false][0]), int(before_f.bare), int(fronts[false].bare), int(fronts[false].spots), "yes" if same else "NO"])
+	var ok: bool = int(res[0]) > 0 and int(res[1]) == 0 and int(fronts.bare) <= int(before_f.bare) and same
+	print("Back lane test: %s: a lane drawn %.1f m behind a row of %d built houses; %d of %d spots behind their backs are paved; bare spots before house fronts: %d before the lane, %d after (of %d); every built house kept its outline: %s" %
+		["PASS" if ok else "FAIL", behind, row.size(), int(res[1]), int(res[0]), int(before_f.bare), int(fronts.bare), int(fronts.spots), "yes" if same else "NO"])
 	if not only:
 		game.get_tree().quit()
 
@@ -374,7 +353,6 @@ func _apron_gaps() -> Dictionary:
 
 func _apron_test() -> void:
 	var only := OS.get_cmdline_user_args().has("--aprononly")       # for pictures
-	var was := Plots.apron_reach
 	# a lane with a tight bend beside the first town, on the driest ground near it: fronts are straight, so on
 	# the outside of the bend the lane swings away from them
 	var well = null
@@ -436,18 +414,12 @@ func _apron_test() -> void:
 		game.field.refresh(false)
 		print("Apron test: %d houses stand along its left side; the lane is then moved up to 2.6 m away from them" % put)
 		print("Apron test: a lane with two tight bends is laid at %s (ground %.1f m)" % [str(c), game.field.height(c.x, c.y)])
-	var got := {}
-	for on in ([was] if only else [false, true]):
-		Plots.apron_reach = on
-		game.field.refresh()
-		var g := _apron_gaps()
-		got[on] = g
-		print("Apron test: paving %s: %d house fronts; %d spots looked at between a front and its lane, %d bare; the widest gap is %.1f m at %s (ground %.1f m)" % [
-			"to the lane's edge" if on else "a fixed 1.4 m (as before)", g.fronts, g.spots, g.bare, g.worst, str(g.at), game.field.height(g.at.x, g.at.y)])
+	game.field.refresh()
+	var g := _apron_gaps()
+	print("Apron test: %d house fronts; %d spots looked at between a front and its lane, %d bare; the widest gap is %.1f m at %s (ground %.1f m)" % [g.fronts, g.spots, g.bare, g.worst, str(g.at), game.field.height(g.at.x, g.at.y)])
 	if only:
 		return
-	Plots.apron_reach = was
-	var ok: bool = int(got[true].bare) == 0 and int(got[true].spots) > 0
+	var ok: bool = int(g.bare) == 0 and int(g.spots) > 0
 	print("Apron test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
 
@@ -547,17 +519,11 @@ func _face_test() -> void:
 			"towards" if door.dot(to_lane) > 0.98 else ("along" if absf(door.dot(to_lane)) < 0.05 else "NOT towards"), door.dot(to_lane), rad_to_deg(asin(clampf(square, 0.0, 1.0))), nearest, "ok" if good else "WRONG"])
 		ok = ok and good
 	game.field.place_turn = 0
-	# away from any lane: as before, square to the map
+	# away from any lane: square to the map
 	var far: Vector2 = c + nrm * 14.0
 	var fs: Vector2 = game.field.place_spot("store_house", far)
 	print("Face test: 14 m from the lane the store house is %s" % ("left where the mouse is, square to the map" if fs.distance_to(far) < 0.01 and is_nan(game.field.place_face) else "MOVED"))
 	ok = ok and fs.distance_to(far) < 0.01 and is_nan(game.field.place_face)
-	# with the rule off: no facing
-	PlotField.face_on = false
-	game.field.place_spot("chapel", c + u * 30.0 + nrm * 5.0)
-	print("Face test: with the rule off (--noface) a chapel by the lane gets %s" % ("no facing" if is_nan(game.field.place_face) else "A FACING"))
-	ok = ok and is_nan(game.field.place_face)
-	PlotField.face_on = true
 	if OS.get_cmdline_user_args().has("--faceonly"):                    # for pictures
 		for sv in made:
 			print("Face test: %s at %s y %.1f" % [str(sv.kind), str(sv.at), float(sv.y)])
@@ -758,12 +724,6 @@ func _paving_test() -> void:
 	var kept: bool = game.field.plots.paths.size() == paths0 + 1
 	print("Paving test: a path that ends at the piazza's edge: %s (%d red)%s" % ["kept" if kept else "REFUSED", (seen2.bad as Array).size(), "" if kept else "; the game says: " + game.field.note])
 	ok = ok and kept
-	# 3. with the rule off a path across is kept (old saves keep theirs: lanes already there are never looked at)
-	PlotField.paving_on = false
-	var seen3: Dictionary = game.field.route_round([a, b])
-	PlotField.paving_on = true
-	print("Paving test: with the rule off the same path has %d red" % (seen3.bad as Array).size())
-	ok = ok and not bool(seen3.get("paving", false))
 	print("Paving test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
 
@@ -866,7 +826,7 @@ func _fixed_test() -> void:
 		return
 	var base := _fixed_sum()
 	var row := _fixed_row()
-	if (base.is_empty() and Play.fix_on) or row.is_empty():
+	if base.is_empty() or row.is_empty():
 		print("Fixed test: FAIL no built row to test on")
 		game.get_tree().quit()
 		return
