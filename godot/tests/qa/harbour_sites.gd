@@ -275,7 +275,7 @@ func _grows() -> void:
 		var at: Array = f.harbour_sites().spots(s, 2)
 		check(at.size() == 2 and at.all(func(q): return PlotField.height(q.x, q.y) > 0.2), "there is dry ground for its heaps: %s" % str(at))
 		if say:
-			print("  %s: triangles %s, rope and tint %s, heaps at %s" % [kind, str(built), str(ropes), str(at)])
+			print("  %s: triangles %s, rope %s, heaps at %s" % [kind, str(built), str(ropes), str(at)])
 
 
 ## Nothing can be placed so that the finished quay would lie over it: wherever the game would let one stand by its shore, it is off its outline.

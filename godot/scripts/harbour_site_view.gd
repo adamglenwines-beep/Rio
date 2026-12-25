@@ -170,7 +170,11 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		mark.name = "Mark"
 		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		mark.no_depth_test = true
+		mark.fixed_size = true                                     # (as large from far off as from near by: that it was begun is to be seen from anywhere)
 		mark.pixel_size = float(HarbourSite.cfg.look.mark_size)
+		mark.visibility_range_end = float(HarbourSite.cfg.look.mark_far)
+		mark.render_priority = 3
+		mark.outline_render_priority = 2
 		mark.font_size = 64
 		mark.outline_size = 12
 		mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
@@ -231,7 +235,7 @@ static func corners(ring: PackedVector2Array, reach: float, turn: float, apart: 
 	return out
 
 
-## The founding site's stakes, with a thicker, paler rope, round the part that is still to come, and that part's ground faintly tinted. Out in
+## The founding site's stakes, with a thicker, paler rope, round the part that is still to come. Out in
 ## the water each stake stands on a thin pole. None stands against a lane's wall.
 func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
 	var ring := HarbourSiteView.outline(s)
@@ -277,22 +281,15 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
 					pole.scale = Vector3(float(L.pole), maxf(0.2, ya + 0.4 - bed), float(L.pole))
 		if not a_in and not b_in and a.distance_to(b) > 0.1:      # (the last stretch of rope before what stands is let go)
 			_rope(ropes, Vector3(a.x, ya + 0.76 * big, a.y), Vector3(b.x, yb + 0.76 * big, b.y))
-	_tint(ropes, s, p, ring)
 	if ropes.surf.is_empty():
 		return
 	var rope := StandardMaterial3D.new()
 	rope.vertex_color_use_as_albedo = true
 	rope.vertex_color_is_srgb = true
 	rope.roughness = 1.0
-	var tint := StandardMaterial3D.new()
-	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tint.albedo_color = Color(L.tint[0], L.tint[1], L.tint[2], L.tint[3])
-	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tint.render_priority = 1
 	var mi := MeshInstance3D.new()
 	mi.name = "Marked"
-	mi.mesh = ropes.commit({"rope": rope, "tint": tint})
+	mi.mesh = ropes.commit({"rope": rope})
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 
@@ -311,22 +308,3 @@ func _rope(mb: MeshBuilder, a: Vector3, b: Vector3) -> void:
 		for e in [[side, up, 1.0], [side, -up, -1.0], [-side, up, 1.0], [-side, -up, -1.0]]:
 			mb.quad("rope", was + e[0], q + e[0], q + e[1], was + e[1], (e[0] + e[1]).normalized(), col)
 		was = q
-
-
-## The ground (and water) that is still to be built on, as a thin sheet lying over it.
-func _tint(mb: MeshBuilder, s: Dictionary, p: Dictionary, ring: PackedVector2Array) -> void:
-	var L: Dictionary = HarbourSite.cfg.look
-	var box := Rect2(ring[0], Vector2.ZERO)
-	for q in ring:
-		box = box.expand(q)
-	var step := maxf(1.0, sqrt(box.get_area() / 500.0))
-	var lift := func(q: Vector2) -> Vector3: return Vector3(q.x, maxf(PlotField.height(q.x, q.y), 0.0) + float(L.tint_up), q.y)
-	for i in ceili(box.size.x / step):
-		for j in ceili(box.size.y / step):
-			var o := box.position + Vector2(i, j) * step
-			if _built(s, p, o + Vector2(step, step) * 0.5):
-				continue
-			for q in Geometry2D.intersect_polygons(PackedVector2Array([o, o + Vector2(step, 0), o + Vector2(step, step), o + Vector2(0, step)]), ring):
-				var T := Geometry2D.triangulate_polygon(q)
-				for k in range(0, T.size(), 3):
-					mb.tri("tint", lift.call(q[T[k]]), lift.call(q[T[k + 1]]), lift.call(q[T[k + 2]]), Vector3.UP)
