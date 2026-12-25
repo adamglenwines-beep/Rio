@@ -13,7 +13,6 @@ var after_refresh := Callable()             # supplied by main.gd: called when t
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
-var door_steps := DoorStepsView.new()        # X1, X2: the ways up to the doors, and who walks on them
 var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
