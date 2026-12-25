@@ -379,6 +379,12 @@
   "floor_sand_tex": "Ground081_c.jpg",
   "floor_rock_tex": "rock_pebble.png",
   "floor_weed_tex": "Ground063_c.jpg",
+  "_bed_mean": "V1 (24 Dec 2026): what the picture of pebbles (textures/pebbles_c.jpg) is divided by, so that floor_sand gives the colour. Until V1 the picture had no smaller copies, and the shader read the one dot in its middle instead of its average (0.233, 0.196, 0.156). The sea was tuned with that dot, so it stays.",
+  "bed_mean": [
+   0.2224,
+   0.2115,
+   0.1716
+  ],
   "sand_tile": 4.0,
   "rock_tile": 5.0,
   "weed_tile": 3.0,

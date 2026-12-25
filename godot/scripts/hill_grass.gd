@@ -38,7 +38,7 @@ func _ready() -> void:
 func take_colours() -> void:
 	var G: Dictionary = cfg.grass
 	mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	for k in ["scrub_tex", "dry_tex", "g_grass", "g_dry", "g_earth", "g_scrub", "g_patch", "own_hue"]:
+	for k in ["g_grass", "g_dry", "g_earth", "g_scrub", "g_patch", "own_hue"]:
 		mat.set_shader_parameter(k, ground_mat.get_shader_parameter(k))
 	for m: ShaderMaterial in [mat, ground_mat]:
 		ground_look(m, true)
