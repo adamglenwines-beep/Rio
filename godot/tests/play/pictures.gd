@@ -196,7 +196,7 @@ func _t2_shots(dir: String) -> void:
 	for fr in 20:
 		await game.get_tree().process_frame
 	var tr := _t2_trees()
-	print("T2: %d trees, %d standing, by kind %s (new trees %s)" % [tr.count if tr else -1, tr.shown if tr else -1, str(tr.by_kind) if tr else "", "on" if IslandTrees.new_used() else "off"])
+	print("T2: %d trees, %d standing, by kind %s" % [tr.count if tr else -1, tr.shown if tr else -1, str(tr.by_kind) if tr else ""])
 	var views := []
 	var lem: Array = Island.resources("lemons")
 	if not lem.is_empty():
@@ -208,18 +208,17 @@ func _t2_shots(dir: String) -> void:
 	var tb: Dictionary = Towns.book(int(Towns.ids()[0]))
 	views.append({"name": "town-high", "at": tb.at, "dist": 170.0, "pitch": -45.0})
 	views.append({"name": "town-mid", "at": tb.at, "dist": 80.0, "pitch": -30.0})
-	var tag := "new" if IslandTrees.new_used() else "old"
 	for v in views:
 		var q: Vector2 = v.at
 		game.cam.set_view({"target": Vector3(q.x, game.field.height(q.x, q.y), q.y), "yaw": 210.0, "pitch": v.pitch, "dist": v.dist, "fov": 50.0})
 		for fr in 8:
 			await game.get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		game.get_viewport().get_texture().get_image().save_png(dir + "%s-%s.png" % [v.name, tag])
+		game.get_viewport().get_texture().get_image().save_png(dir + "%s.png" % v.name)
 		var f0 := Time.get_ticks_usec()
 		for i in 8:
 			await RenderingServer.frame_post_draw
-		print("T2: frame time in %s (%s): %.1f ms" % [v.name, tag, (Time.get_ticks_usec() - f0) / 8000.0])
+		print("T2: frame time in %s: %.1f ms" % [v.name, (Time.get_ticks_usec() - f0) / 8000.0])
 	if SaveGame.save(game.field, "t2test"):
 		Engine.set_meta("pd_before", true)
 		game.field.load_game("t2test")
