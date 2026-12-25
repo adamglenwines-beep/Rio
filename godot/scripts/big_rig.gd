@@ -339,6 +339,8 @@ static func paint(D: Dictionary, L: Dictionary) -> ShaderMaterial:
 		"yard_bend": float(S.bend), "yard_round": float(R.mast_thick[1]) + float(R.yard_thick), "mast_way": (v3(R.mast_head) - v3(R.mast_foot)).normalized(),
 		"drop": float(S.drop), "laced": Vector2(S.laced[0], S.laced[1]), "clew_at": Vector2(q / float(R.yard_length), (fore + along * q).distance_to(clew)),
 		"swing": v4.call(S.swing), "belly": v4.call(S.belly), "roll": v4.call(S.roll + [S.ties]), "shake": Vector2(S.shake[0], S.shake[1])}
+	if S.has("roll_shape"):                                   # T4, 25 Dec: the sailing gozzo's roll is a full one, thickest in its middle
+		set.roll_shape = v4.call(S.roll_shape)
 	if R.has("bowsprit"):
 		set.merge({
 			"jib_tack": v3(R.bowsprit[1]) + Vector3(0, float(R.bowsprit_thick[1]), 0), "jib_head": v3(R.bowsprit[1]).lerp(v3(R.mast_head), float(S.jib.head)),
