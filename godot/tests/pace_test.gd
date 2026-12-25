@@ -22,11 +22,76 @@ func ok(c: bool, what: String) -> void:
 
 func _init() -> void:
 	_pieces()
+	_sea()
 	_marks()
 	_plans()
 	_saves()
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
+
+
+# ---------------------------------------------------------------- the harbour (second try)
+
+const L := preload("res://scripts/sea_lanes.gd")
+const B := preload("res://scripts/boat_routes.gd")
+const M := preload("res://scripts/mooring.gd")
+var got: Variant = null
+
+func _sea_of(x: float, z: float) -> float:                    # 5 m deep, with a wall of land in it
+	return 6.0 if absf(x) < 8.0 and z > -60.0 and z < 40.0 else -5.0
+
+
+func _deep(p: Vector2) -> bool:
+	return _sea_of(p.x, p.y) < -1.0
+
+
+func _find(pace, a: Vector2, b: Vector2) -> void:
+	var me: int = pace.begin("sea")
+	got = await L.ahead(a, b, func() -> bool: return pace.over() and await pace.gone("sea", me))
+
+
+func _day(pace, S: Dictionary) -> void:
+	var me: int = pace.begin("day")
+	got = await B.plan_slowly(Vector2(-12, 0), Vector2(1, 0), _deep, S, 1, L.path, func() -> bool: return pace.over() and await pace.gone("day", me), L.ahead)
+
+
+func _sea() -> void:
+	L.ready()
+	L.setup(_sea_of, Rect2(-100, -100, 200, 200))
+	var a := Vector2(-60, 0)
+	var b := Vector2(60, 0)
+	var whole := L.path(a, b)
+	L._paths = {}
+	var pace = Pace.new()
+	got = null
+	pace.share(Time.get_ticks_usec() + 100, _find.bind(pace, a, b))
+	ok(got == null and L._paths.is_empty(), "a course round the land is looked for a little at a time")
+	var shares := 1
+	while got == null and shares < 2000:
+		pace.share(Time.get_ticks_usec() + 100)
+		shares += 1
+	ok(got == true and L._paths.size() == 1 and L.path(a, b) == whole, "and is the same as found in one go (%d shares)" % shares)
+	L._paths = {}
+	got = null
+	pace.share(Time.get_ticks_usec() + 100, _find.bind(pace, a, b))
+	L.set_blocks([[Vector2(-30, -100), Vector2(-20, -100), Vector2(-20, 60), Vector2(-30, 60)]])   # a pier in the way, built meanwhile
+	for i in 2000:
+		if got == null:
+			pace.share(Time.get_ticks_usec() + 100)
+	ok(got == false and L._paths.is_empty(), "when a pier is built meanwhile it is given up, not kept")
+	ok(L.path(a, b) != whole, "and found anew round the pier")
+	L.set_blocks([])
+	var S: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trades.json")).boats.sail
+	var at_once: Dictionary = B.plan(Vector2(-12, 0), Vector2(1, 0), _deep, S, 1, L.path)
+	got = null
+	L._paths = {}
+	pace.share(Time.get_ticks_usec() + 50, _day.bind(pace, S))
+	for i in 4000:
+		if got == null:
+			pace.share(Time.get_ticks_usec() + 50)
+	ok(got == at_once, "a boat's day is the same piece by piece")
+	var box := M.boxed(PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(0, 4)]))
+	ok(M.within([box], Vector2(1, 1)) and not M.within([box], Vector2(3, 3)) and not M.within([box], Vector2(9, 1)), "in an outline, in its box only, outside both")
 
 
 # ---------------------------------------------------------------- pieces
