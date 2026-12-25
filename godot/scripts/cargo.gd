@@ -16,7 +16,7 @@ static func ready() -> void:
 ## at all shows at least one piece; never more than the boat has places.
 static func count(model: String, units: int) -> int:
 	ready()
-	if not bool(cfg.on) or units <= 0 or not cfg.boats.has(model):
+	if units <= 0 or not cfg.boats.has(model):
 		return 0
 	var B: Dictionary = cfg.boats[model]
 	var n := (B.places as Array).size()
