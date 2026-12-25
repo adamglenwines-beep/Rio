@@ -764,7 +764,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## Part U: added late on 24 Dec (part of this run since 25 Dec, after Z1)
-- [ ] **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
+- [x] v1.392 **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
   Pause stops time; 1x is today's normal speed; 5x and 10x run the whole game that much faster, with people, boats, carts and the rules
   keeping step (the same town after the same number of days at any speed).
   **Build on what is there** (Claude, read in the code at v1.372): the menu button "Families arrive: slow / fast / fastest / paused"

@@ -10,7 +10,6 @@ var panel_extra := Callable()               # supplied by main.gd: (box) adds it
 var status: Label
 var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var grow_btn: Button
-var speed_btn: Button
 var hh_panel: Label
 var anywhere_btn: Button
 var jump_to := Callable()                    # supplied by main.gd: (Vector2) moves the camera there
@@ -974,7 +973,7 @@ func _close_second() -> void:
 
 ## Coin, rent and the goal, for the panel (v1.60).
 func coin_lines() -> String:
-	return Coin.panel(shown_fams(), float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)))
+	return Coin.panel(shown_fams(), GameClock.times())
 
 
 ## The words on the Place button: what it places and, in the game, what that costs.
@@ -1131,11 +1130,29 @@ func shown_approval() -> Dictionary:
 	return approval_by.get(Towns.active if Towns.on else 0, {"score": 50, "parts": []})
 
 
+## U1: how fast the game goes: "paused", "slow" (1x), "fast" (5x) or "fastest" (10x). From the buttons in the top bar.
+var _speed_was := "slow"                   # the speed the game had before it was stopped
+func set_speed(id: String) -> void:
+	if GameClock.paused() and id != "paused":
+		_speed_was = id
+	elif not GameClock.paused():
+		_speed_was = Growth.speed
+	Growth.speed = id
+	_households_panel()
+	if game_ui:
+		game_ui.update()
+
+
+## U1: the pause button, or its key: the game stops, or goes on at the speed it had.
+func pause_or_go() -> void:
+	set_speed(_speed_was if GameClock.paused() else "paused")
+
+
 ## What the game says about arrivals, for the panel.
 func arrivals_line() -> String:
 	var n := Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var wealth := float(shown().get("wealth", 0.0))
-	var wait := Approval.arrival_seconds(n, float(shown_approval().score), Growth.speed) * Towns.effect("arrival_wait_factor")
+	var wait := Approval.arrival_seconds(n, float(shown_approval().score), "slow") * Towns.effect("arrival_wait_factor")   # seconds of the game
 	var t := ""
 	if shown_waiting() > 0:
 		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
@@ -1146,9 +1163,11 @@ func arrivals_line() -> String:
 	elif home_short.has(Towns.active if Towns.on else 0):
 		t = "Nobody can be housed: %s. Quarry families cut stone and woodcutters cut wood each rent day." % str(home_short[Towns.active if Towns.on else 0])
 	elif wait <= 0.0:
-		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
+		t = "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
+	elif GameClock.paused():
+		t = "The game is paused: nobody comes until it goes on. (%d place%s free)" % [shown_room(), "" if shown_room() == 1 else "s"]
 	else:
-		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - float(Towns.book().grow_t)))), shown_room(), "" if shown_room() == 1 else "s"]
+		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - float(Towns.book().grow_t)) / GameClock.times())), shown_room(), "" if shown_room() == 1 else "s"]
 		if n >= int(Play.cfg.arrivals.first_families):
 			t += "\nThey come %s: approval %d%%." % [pace_word(Approval.rate(n, float(shown_approval().score))), int(shown_approval().score)]
 	return t
@@ -2762,11 +2781,6 @@ func _ui() -> void:
 		Towns.look = (Towns.look + 1) % 6
 		mat_btn.text = look_text.call()
 		services_changed())
-	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
-		var order: Array = (Growth.cfg.speed_order as Array).filter(func(x): return RealCarry.on or str(x) != "fastest")   # x10 came with the long day
-		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
-		speed_btn.text = " Families arrive: %s " % Growth.speed
-		_households_panel())
 	more_btn = _button(box, " Test tools + " if Play.on else " Test tools - ", "The switches and ready-made layouts used for testing the look of the town. Folded away while the game rules are on.", func():
 		more_box.visible = not more_box.visible
 		more_btn.text = " Test tools - " if more_box.visible else " Test tools + ")
