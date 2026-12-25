@@ -1,0 +1,18 @@
+shader_type spatial;
+// MOCK-UP: the building a few pixels bigger, only where the building itself is not: one clean line round its shape
+render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+stencil_mode read, compare_not_equal, 1;
+uniform float px = 3.6;
+instance uniform vec3 mid = vec3(0.0);
+void vertex() {
+	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec4 c = PROJECTION_MATRIX * v;
+	vec4 m = PROJECTION_MATRIX * VIEW_MATRIX * vec4(mid, 1.0);
+	vec2 n = (c.xy / c.w - m.xy / m.w) * VIEWPORT_SIZE;       // straight out from the building's middle, as seen
+	n = n / max(length(n), 0.001);
+	vec4 near = PROJECTION_MATRIX * vec4(v.xyz * (1.0 - 0.15 / max(length(v.xyz), 2.0)), 1.0);
+	c.xy += n * px * 2.0 / VIEWPORT_SIZE * c.w;
+	c.z = near.z / near.w * c.w;
+	POSITION = c;
+}
+void fragment() { ALBEDO = vec3(1.0, 0.99, 0.93); ALPHA = 0.95; }

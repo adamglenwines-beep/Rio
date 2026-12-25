@@ -139,12 +139,5 @@ func _init() -> void:
 	pl.fixed = P.fixed_list()
 	pl.generate()
 	ok(pl.wedges.all(func(w): return str(w) != str(over)), "stored paving that a new lane covers is not laid")
-	# off: as before v1.173
-	P.reset()
-	P.fix_on = false
-	P.approved.append(side[1].c)
-	ok(P.fix_plots(plan) == 0 and P.fixed.is_empty(), "with storing off nothing is stored")
-	P.fix_on = true
-	P.reset()
 	print("Stored plot tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

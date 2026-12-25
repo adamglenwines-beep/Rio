@@ -1,6 +1,5 @@
 {
  "about": "K4 (depth run): cargo shown on the decks of the working boats (founding, route and outpost boats, the trading ship). For show only: no rule reads it. scripts/cargo.gd works out the pieces (rules, no drawing); plot_field.gd places them as children of the boat. `goods` maps a good to a prop of the kit (data/kit_props.json, kit_goods.json): prop, variant, scale and `colours` (kit slot -> [r, g, b], to repaint the piece). `boats` is keyed by the boat's MODEL: `hold` is the load that fills every place; `places` are deck spots in the boat's own frame, metres, [x, y, z, yaw degrees], filled in this order (measured with a downward ray on each model, 12 Dec 2026). A boat with any load shows at least one piece.",
- "on": true,
  "default": {
   "prop": "crate",
   "variant": "Closed",

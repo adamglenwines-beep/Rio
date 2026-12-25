@@ -5,11 +5,11 @@ extends "res://scripts/field/field_base.gd"
 
 var _boats_sig := ""
 var dry_boat := Callable()                   # R9: supplied by main.gd: (node, 0..1) how far out of the water a boat on a ramp is
-static var ramps_on := true                  # R9 (v1.181): boats use the boat ramps, and a ramp is solid with a landing; off = flag --noramps
 var move_boat := Callable()                  # supplied by main.gd: (node, transform) moves a boat that rides the sea (C1)
 ## ---- J5: outposts (rules in outposts.gd, numbers in data/outposts.json) ----
 var _outpost_boats := {}                # the camp's place as text -> the boat's node
 var courses_mi: MeshInstance3D = null
+var _courses_sig := ""
 ## ---- J3: founding by boat (rules in voyages.gd, numbers in data/boats.json) ----
 var boat_plan := {}                     # what the dock's panel is set to: {"boat", "cargo", "settlers"}
 var _voyage_boats := {}                 # voyage id -> the boat's node
@@ -253,7 +253,7 @@ func _sail_outposts() -> void:
 		if ab.is_empty() or int(s.outpost.workers) <= 0:
 			continue
 		var key := str(s.at)
-		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
+		var pa := moorings().spot("outpost:" + str(s.at)) if land == "island" else {}   # M1: its berth at home
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
 		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var w := Outposts.at(course[0], ab[1], phase, course)
@@ -296,7 +296,7 @@ func _sail_outposts() -> void:
 ## the first time a course is asked for: every island's square plus a margin.
 func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	SeaLanes.ready()
-	if not bool(SeaLanes.cfg.on) or land != "island" or flag("--nosealanes"):
+	if land != "island":
 		return PackedVector2Array([a, b])
 	if not SeaLanes._h.is_valid():
 		var r := Rect2()
@@ -513,7 +513,7 @@ func voyages_day() -> String:
 		if Boatyard.on:                                          # S3: the boat stays with the town it landed at
 			Boatyard.add(boat_book(int(s.town)), str(v.boat))
 		var free := jobless_homes(int(v.from)).size()
-		if s.has("site"):
+		if Founding.is_site(s):
 			var got := Voyages.unload(v, s.site, Founding.wants(s.site), nb)
 			if Founding.done(s.site):
 				s.erase("site")
@@ -633,7 +633,7 @@ func shore_dist(h: Dictionary) -> float:
 		return _shore[id]
 	var d := INF
 	if land == "valley" or land == "island":
-		var pk := hash([Levelling.pads, Levelling.on, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
+		var pk := hash([Levelling.pads, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
 		if pk != _shore_pads:
 			_shore_pads = pk
 			_shore_at = {}
@@ -669,7 +669,7 @@ func _near_with_landing(h: Dictionary) -> Dictionary:
 		return out
 	var ok := false
 	for s in services:
-		if str(s.kind) in ["dock", "slipway", "pier"] and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
+		if str(s.kind) in ["dock", "slipway", "pier"] and not s.has("site") and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
 			ok = true
 	out["landing"] = ok
 	return out
@@ -721,16 +721,19 @@ static func dock_length() -> float:
 func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 	Breakwall.ready()
 	root.position = Vector3.ZERO
-	if StoneRun.on("stone") and StoneWall.on and (s.pts as Array).size() > 1:   # S4: in stone and boulders
+	if StoneRun.on("stone") and (s.pts as Array).size() > 1:   # S4: in stone and boulders
 		var line := PackedVector2Array(s.pts)
 		var joined := [false, false]
 		for o in services:
-			if str(o.kind) == "breakwall" and o.has("pts") and o != s:
+			if str(o.kind) == "breakwall" and o.has("pts") and o != s and not o.has("site"):   # (W1: s may be the part that stands of one still being built)
 				for e in 2:
 					var at: Vector2 = line[0] if e == 0 else line[line.size() - 1]
 					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
 						joined[e] = true
-		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
+		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts") and not o.has("site")).map(func(o): return o.pts)
+		if s.has("whole"):
+			others.append(s.pts)
+			joined[1] = false
 		var way := {}                                             # G5: its slope down to the land
 		for e in breakwalls().all():
 			if e[0] == s:
@@ -744,7 +747,7 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 			var laid := Node3D.new()
 			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
-			var side := float(way.side) if not way.is_empty() else wall_side(line)
+			var side := float(way.side) if not way.is_empty() else wall_side(PackedVector2Array(s.get("whole", s.pts)))   # (W1: one still being built has its harbour on the side the whole one has)
 			BreakwallStone.ready()
 			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
 				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}), way, func(p: Vector2) -> bool: return not quays().at(p, 0.5).is_empty() or plots.lane_at(p) != 0)
@@ -797,7 +800,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 				sh.scale = Vector3(1.0, maxf(0.1, top.y - bed), 1.0)
 				if bed < -0.05:
 					sh.add_to_group("sea_pile")                 # the foam round pier legs (scripts/sea_wash.gd)
-	if what == "boatyard" and (Households.cfg.services[s.kind].get("props", []) as Array).size() > 0 and not flag("--boatyardbox"):   # Z2/Z3: the placeholder models, the ramp and rails by code
+	if what == "boatyard":                                    # Z2/Z3: the placeholder models, the ramp and rails by code
 		var SB: Dictionary = Households.cfg.services[s.kind]
 		var lv := 2 if flag("--boatyard2") else int(s.get("level", 1))
 		for pr in SB.props:
@@ -810,34 +813,6 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			PropKit.add(root, str(pr.prop), lp, float(pr.get("yaw", 0)), v)
 		_draw_slip(root, s, SB.slip)
 		return
-	if what == "boatyard":                                    # S3: PLACEHOLDER in code: a dark box on the shore and a plain ramp into the sea
-		Boatyard.ready()
-		var BX: Dictionary = Boatyard.cfg.box
-		var box := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(float(BX.size[0]), float(BX.size[1]), float(BX.size[2]))
-		box.mesh = bm
-		var bmat := StandardMaterial3D.new()
-		bmat.albedo_color = Color(BX.colour[0], BX.colour[1], BX.colour[2])
-		bmat.roughness = 1.0
-		box.material_override = bmat
-		box.name = "PLACEHOLDER_BoatyardBox"
-		var w0: Vector3 = root.transform * Vector3(0, 0, -float(BX.back))
-		box.position = Vector3(0, maxf(height(w0.x, w0.z), 0.3) + float(BX.size[1]) * 0.5 - 0.3, -float(BX.back))
-		root.add_child(box)
-		var ramp := MeshInstance3D.new()
-		var rm2 := BoxMesh.new()
-		rm2.size = Vector3(float(BX.ramp[0]), float(BX.ramp[1]), float(BX.ramp[2]))
-		ramp.mesh = rm2
-		var rmat := StandardMaterial3D.new()
-		rmat.albedo_color = Color(BX.ramp_colour[0], BX.ramp_colour[1], BX.ramp_colour[2])
-		rmat.roughness = 1.0
-		ramp.material_override = rmat
-		ramp.name = "PLACEHOLDER_BoatyardRamp"
-		ramp.position = Vector3(0, 0.05, float(BX.ramp[2]) * 0.5 - 1.5)
-		ramp.rotation.x = 0.13                                  # down into the sea
-		root.add_child(ramp)
-		return
 	var joined := func(zc: float) -> bool:                    # plan H1: does a pier leave this 2.4 m of walkway? Then no rail there
 		var w: Vector3 = root.transform * Vector3(0, 0, zc)
 		for o in services:
@@ -846,6 +821,20 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		return false
 	if what == "pier":                                        # plan H1: a drawn pier: walkway pieces along its line, then the head
 		Piers.ready()
+		if s.has("laid"):                                       # W1: the part that stands of one still being built: pile by pile, plank by plank
+			if str(s.get("from", "shore")) == "shore" and quays().at(s.at, 0.8).is_empty():
+				PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
+			for e in HarbourSiteView.laying(s).slice(0, int(s.laid)):
+				var at_z := Vector3(0, deck, Piers.unit() * int(e[0]))
+				var last := int(e[0]) == int(s.get("n", 1))
+				var vb: String = ["A", "B", "C"][(int(e[0]) + int(absf(s.at.x) * 3.0)) % 3]
+				if str(e[1]) == "piles":
+					shafts.call(at_z, PropKit.pieces[H.dock.head[0]].get("piles", []) if last else PropKit.pieces.dock_walk_2400.variants[vb].get("piles", []))
+				elif last:
+					PropKit.add(root, H.dock.head[0], at_z, 0.0, H.dock.head[1])
+				else:
+					PropKit.add(root, "dock_walk_2400", at_z, 0.0, vb)
+			return
 		var zp := 0.0
 		if str(s.get("from", "shore")) == "shore" and quays().at(s.at, 0.8).is_empty():   # (a quay's own edge carries it)
 			PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
@@ -890,19 +879,15 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
 		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
-		if ramps_on and StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
+		if StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
 			_warm_setts(slip)
-		if ramps_on and StoneRun.on("stone") and StoneWall.on and hill:   # W2
+		if StoneRun.on("stone") and hill:   # W2
 			_ramp_new(root, s, deck)
-		elif ramps_on:
+		else:
 			_ramp_stone(root, deck)
 		if land == "island" and hill:                             # R1: the sea washes up it
 			var SI: Dictionary = PropKit.pieces.get("slipway", {})
 			RampWash.add(root, deck, tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
-		if bool(H.slipway.boat) or not ramps_on:
-			var boat := PropKit.add(root, "gozzo", Vector3(0, deck - 3.0 * tan(deg_to_rad(16.7)) + 0.05, 3.0), 0.0, "Beached")
-			if boat:
-				boat.rotation_degrees.x = 16.7
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
 
@@ -1180,58 +1165,56 @@ func _ramp_stone(root: Node3D, deck: float) -> void:
 		mb.quad("rubble", Vector3(x0, g0, z0) + out * l0, Vector3(x1, g1, z1) + out * l1, Vector3(x1, t1 - bh, z1) + out * 0.03, Vector3(x0, t0 - bh, z0) + out * 0.03, out)
 		mb.quad("stone", Vector3(x0, t0 - bh, z0) + out * 0.05, Vector3(x1, t1 - bh, z1) + out * 0.05, Vector3(x1, t1, z1) + out * 0.05, Vector3(x0, t0, z0) + out * 0.05, out, band)
 		mb.quad("stone", Vector3(x0, t0, z0), Vector3(x1, t1, z1), Vector3(x1, t1, z1) + out * 0.05, Vector3(x0, t0, z0) + out * 0.05, Vector3.UP, band)
-	if bool(SL.get("solid", true)):
-		var hw := float(SL.get("solid_half", 1.75))
-		var top := func(z: float) -> float: return deck - z * slope - 0.04
-		var z := 0.0
-		while z < length - 0.001:
-			var z2 := minf(z + 0.5, length)
-			for sd: float in [1.0, -1.0]:
-				wall.call(sd * hw, z, sd * hw, z2, top.call(z), top.call(z2), Vector3(sd, 0, 0))
-			z = z2
-		wall.call(-hw, length, hw, length, top.call(length), top.call(length), Vector3(0, 0, 1))
-	if bool(SL.get("landing", true)):
-		var lh := float(SL.get("landing_half", 2.5))
-		var most := float(SL.get("landing_max", 8.0))
-		var back := 0.0
-		var met := false
-		while back < most:                                      # back from the ramp's top until the ground comes up to it
-			var low := minf(ground.call(0.0, -back - 0.5), minf(ground.call(-lh, -back - 0.5), ground.call(lh, -back - 0.5)))
-			if low >= deck - 0.12:
-				met = true
+	var hw := float(SL.get("solid_half", 1.75))
+	var top := func(z: float) -> float: return deck - z * slope - 0.04
+	var z := 0.0
+	while z < length - 0.001:
+		var z2 := minf(z + 0.5, length)
+		for sd: float in [1.0, -1.0]:
+			wall.call(sd * hw, z, sd * hw, z2, top.call(z), top.call(z2), Vector3(sd, 0, 0))
+		z = z2
+	wall.call(-hw, length, hw, length, top.call(length), top.call(length), Vector3(0, 0, 1))
+	var lh := float(SL.get("landing_half", 2.5))
+	var most := float(SL.get("landing_max", 8.0))
+	var back := 0.0
+	var met := false
+	while back < most:                                      # back from the ramp's top until the ground comes up to it
+		var low := minf(ground.call(0.0, -back - 0.5), minf(ground.call(-lh, -back - 0.5), ground.call(lh, -back - 0.5)))
+		if low >= deck - 0.12:
+			met = true
+			break
+		back += 0.5
+	back = maxf(back, 0.5)
+	var y := deck - 0.03
+	mb.quad("cobble", Vector3(-lh, y, -back), Vector3(lh, y, -back), Vector3(lh, y, 0.6), Vector3(-lh, y, 0.6), Vector3.UP)
+	var zb := -back
+	while zb < 0.6 - 0.001:
+		var zb2 := minf(zb + 0.5, 0.6)
+		for sd: float in [1.0, -1.0]:
+			wall.call(sd * lh, zb, sd * lh, zb2, y, y, Vector3(sd, 0, 0))
+		zb = zb2
+	for sd: float in [1.0, -1.0]:                           # the landing's seaward face either side of the ramp
+		wall.call(sd * float(SL.get("solid_half", 1.75)), 0.6, sd * lh, 0.6, y, y, Vector3(0, 0, 1))
+	if met:
+		wall.call(-lh, -back, lh, -back, y, y, Vector3(0, 0, -1))
+	else:                                                   # the ground was not met: steps down off the back
+		var rise := float(SL.get("step_rise", 0.2))
+		var tread := float(SL.get("step_tread", 0.35))
+		var sy := y
+		var sz := -back
+		for i in 40:
+			var g: float = ground.call(0.0, sz - tread)
+			if sy - rise <= g:
 				break
-			back += 0.5
-		back = maxf(back, 0.5)
-		var y := deck - 0.03
-		mb.quad("cobble", Vector3(-lh, y, -back), Vector3(lh, y, -back), Vector3(lh, y, 0.6), Vector3(-lh, y, 0.6), Vector3.UP)
-		var zb := -back
-		while zb < 0.6 - 0.001:
-			var zb2 := minf(zb + 0.5, 0.6)
+			sy -= rise
+			mb.quad("stone", Vector3(-lh, sy, sz - tread), Vector3(lh, sy, sz - tread), Vector3(lh, sy, sz), Vector3(-lh, sy, sz), Vector3.UP, band)
+			mb.quad("stone", Vector3(-lh, sy, sz), Vector3(lh, sy, sz), Vector3(lh, sy + rise, sz), Vector3(-lh, sy + rise, sz), Vector3(0, 0, -1), band.darkened(0.12))
 			for sd: float in [1.0, -1.0]:
-				wall.call(sd * lh, zb, sd * lh, zb2, y, y, Vector3(sd, 0, 0))
-			zb = zb2
-		for sd: float in [1.0, -1.0]:                           # the landing's seaward face either side of the ramp
-			wall.call(sd * float(SL.get("solid_half", 1.75)), 0.6, sd * lh, 0.6, y, y, Vector3(0, 0, 1))
-		if met:
-			wall.call(-lh, -back, lh, -back, y, y, Vector3(0, 0, -1))
-		else:                                                   # the ground was not met: steps down off the back
-			var rise := float(SL.get("step_rise", 0.2))
-			var tread := float(SL.get("step_tread", 0.35))
-			var sy := y
-			var sz := -back
-			for i in 40:
-				var g: float = ground.call(0.0, sz - tread)
-				if sy - rise <= g:
-					break
-				sy -= rise
-				mb.quad("stone", Vector3(-lh, sy, sz - tread), Vector3(lh, sy, sz - tread), Vector3(lh, sy, sz), Vector3(-lh, sy, sz), Vector3.UP, band)
-				mb.quad("stone", Vector3(-lh, sy, sz), Vector3(lh, sy, sz), Vector3(lh, sy + rise, sz), Vector3(-lh, sy + rise, sz), Vector3(0, 0, -1), band.darkened(0.12))
-				for sd: float in [1.0, -1.0]:
-					wall.call(sd * lh, sz - tread, sd * lh, sz, sy, sy, Vector3(sd, 0, 0))
-				sz -= tread
-			wall.call(-lh, sz, lh, sz, sy, sy, Vector3(0, 0, -1))
-		root.set_meta("landing_back", back)
-		root.set_meta("landing_met", met)
+				wall.call(sd * lh, sz - tread, sd * lh, sz, sy, sy, Vector3(sd, 0, 0))
+			sz -= tread
+		wall.call(-lh, sz, lh, sz, sy, sy, Vector3(0, 0, -1))
+	root.set_meta("landing_back", back)
+	root.set_meta("landing_met", met)
 	var mi := MeshInstance3D.new()
 	mi.name = "RampStone"
 	var rm := mats.duplicate()
@@ -1286,7 +1269,7 @@ func shore_point(from: Vector2):
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
 	_draw_trade_props()
-	if HarbourMaster.on() and land == "island":                # M1: the harbour master says where each lies
+	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
@@ -1303,20 +1286,19 @@ func _draw_boats() -> void:
 	var taken := []
 	var ramp_used := {}                                        # R9: one ramp holds one boat
 	var HS: Dictionary = harbour_cfg().slipway
-	if ramps_on and bool(HS.get("ramp_boats", true)):           # boats moored off the shore keep clear of every ramp's foot and the water off it
-		for s in services:
-			if str(s.kind) == "slipway" and not s.has("site"):
-				var rd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
-				var along := 2.0
-				while along <= float((HS.launch as Array)[-1]) + 4.0:
-					taken.append((s.at as Vector2) + rd * along)
-					along += 3.0
+	for s in services:                                          # boats moored off the shore keep clear of every ramp's foot and the water off it
+		if str(s.kind) == "slipway" and not s.has("site"):
+			var rd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var along := 2.0
+			while along <= float((HS.launch as Array)[-1]) + 4.0:
+				taken.append((s.at as Vector2) + rd * along)
+				along += 3.0
 	for h in plots.houses:
 		if h.kind == "annex" or not boats.has(house_id(h)):
 			continue
 		var on_ramp := false
 		var night := night_house(h)   # F4: an anchovy family's lampara gozzo
-		if ramps_on and bool(HS.get("ramp_boats", true)) and not night:   # R9: the nearest free ramp within landing reach is this boat's home
+		if not night:   # R9: the nearest free ramp within landing reach is this boat's home
 			var best := -1
 			var bd := float(harbour_cfg().landing_within)
 			for si in services.size():
@@ -1583,7 +1565,7 @@ func _draw_moored(delta: float) -> void:
 		if str(s.kind) in ["dock", "boatyard"] and not s.has("site"):
 			docks.append([s.kind, s.at, s.get("dir", Vector2.ZERO), int(s.get("town", 0))])
 	var sig := str(list) + str(docks) + str(boat_load.get("cargo", {}))
-	var by_master := HarbourMaster.on() and land == "island"
+	var by_master := land == "island"
 	if by_master:                                              # M1
 		sig += str(Routes.list.size()) + str(moorings().version)
 	if sig == _moored_sig:
@@ -1593,6 +1575,8 @@ func _draw_moored(delta: float) -> void:
 		if moorings().refresh():
 			_draw_boats()
 			_moored_sig = str(list) + str(docks) + str(boat_load.get("cargo", {})) + str(Routes.list.size()) + str(moorings().version)
+		if trees != null:                                          # U2: no tree grows where a boat is drawn up
+			trees.boats_moved()
 	if moored_node == null:
 		moored_node = Node3D.new()
 		moored_node.name = "MooredBoats"
@@ -1756,7 +1740,7 @@ func _draw_found_hints() -> void:
 func in_sea_block(p: Vector2) -> bool:
 	var sig := ""
 	for s in services:
-		if str(s.kind) in ["breakwall", "pier", "quay"] and not s.has("site"):
+		if str(s.kind) in ["breakwall", "pier", "quay"]:
 			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
@@ -1802,11 +1786,6 @@ static func is_landing(s: Dictionary) -> bool:
 	return not s.has("site") and (str(s.kind) == "dock" or (str(s.kind) == "pier" and str(s.get("from", "shore")) == "shore") or (str(s.kind) == "quay" and s.has("poly") and StoneRun.on("quay")))
 
 
-## H3: is the dockhouse the harbour's fixed point (harbour.json dockhouse.on_pier; Test tools)?
-static func dockhouse_fixed() -> bool:
-	return bool(harbour_cfg().dockhouse.get("on_pier", true))
-
-
 ## H3: a town's dockhouse (the one of the highest level), or null.
 func _dockhouse_of(tid: int):
 	var best = null
@@ -1819,7 +1798,7 @@ func _dockhouse_of(tid: int):
 ## H3: where a town's boats stand off, `extra` metres clear: beyond its dockhouse (the harbour's fixed point)
 ## when it has one, else beyond the far end of this dock or pier.
 func sea_end_of(dock: Dictionary, extra: float) -> Vector2:
-	var dh = _dockhouse_of(int(dock.get("town", 0))) if dockhouse_fixed() else null
+	var dh = _dockhouse_of(int(dock.get("town", 0)))
 	if dh != null and dh.has("dir"):
 		return (dh.at as Vector2) + (dh.dir as Vector2).normalized() * (float(dockhouse_size(int(dh.get("level", 1)))[1]) + extra)
 	return (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(dock) + extra)
@@ -1878,11 +1857,13 @@ func _dockhouse_why(h: Dictionary) -> String:
 			return str(Z.words.land)
 	var dock_walk := dock_length() - Piers.head()
 	for o in services:
-		if o.has("site") or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+		if Founding.is_site(o) or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		var theirs := service_shapes(o, 0.2) if str(o.kind) != "quay" else service_shapes(o)
 		if str(o.kind) in ["dock", "pier"]:
 			theirs = Piers.shapes(Piers.line_of(o, dock_walk))
+		elif HarbourSite.is_one(o) and str(o.kind) == "breakwall":
+			theirs = Breakwall.shapes(o.pts)
 		for b in theirs:
 			if Plots._overlap(rect, b):
 				return str(Z.words.into) % str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind))
@@ -2082,7 +2063,7 @@ func _sail_route_boats() -> void:
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
 		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
-		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
+		if land == "island":               # M1: one after the other, not on top of each other
 			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
@@ -2091,7 +2072,7 @@ func _sail_route_boats() -> void:
 		var pa := {}
 		var pb := {}
 		var course: PackedVector2Array
-		if HarbourMaster.on() and land == "island":               # M1: from its own berth to its berth at the other end
+		if land == "island":               # M1: from its own berth to its berth at the other end
 			pa = moorings().spot("route:%d" % int(r.id))
 			pb = moorings().spot("visit:%d" % int(r.id))
 		if not pa.is_empty() and not pb.is_empty():
@@ -2300,8 +2281,6 @@ func _sail_trade_ships() -> void:
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
 func _sail_boats() -> void:
 	var S := fish_hours()
-	if not bool(S.on) or flag("--nosail"):
-		return
 	var phase := day_phase()
 	var secs := Coin.clock
 	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
@@ -2384,6 +2363,10 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		out["how"] = str(j.how)
 		out.town = int(parent.get("town", 0))
 	else:
+		var busy := site_busy(first)                         # W1
+		if busy != "":
+			out.why = busy
+			return out
 		var snap := shore_snap(first)
 		if not snap.ok:
 			out.why = str(Z.words.start)
@@ -2416,13 +2399,15 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		d0 += 1.2
 	var mine := Piers.shapes(L, 0.0, 0.5)
 	for o in services:
-		if o.has("site"):
+		if Founding.is_site(o):                                  # (W1: over a quay, pier or breakwall still being built nothing may be laid either)
 			continue
 		var theirs := []
 		var words := str(Z.words.building) % str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind))
 		if str(o.kind) in ["dock", "pier"]:
 			theirs = Piers.shapes(Piers.line_of(o, dock_walk), float(Z.gap) if o != parent else 0.0)
 			words = str(Z.words.pier) % str(o.kind)
+		elif HarbourSite.is_one(o):
+			theirs = Quay.parts(o.poly) if str(o.kind) == "quay" else Breakwall.shapes(o.pts, float(Z.gap))
 		elif Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		else:
@@ -2432,7 +2417,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 				if Plots._overlap(a, b):
 					out.why = words
 					return out
-	if bool(Z.steer) and land == "island" and bool(SeaLanes.cfg.get("on", true)) and SeaLanes.is_set():   # boats must still get out
+	if land == "island" and SeaLanes.is_set():   # boats must still get out
 		var ways := []                                           # every course sailed today, and every dock's own way to the open sea
 		for c in boat_courses():
 			var pts := PackedVector2Array(c)
@@ -2465,9 +2450,10 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 	if Play.on:
 		var b := Towns.book(int(out.town))
 		var whose := "the town" if str(b.name) == "" else str(b.name)
-		if int(out.cost.wood) > int(b.stock.get("wood", 0)):
+		out["short"] = HarbourSite.short_words(out.cost, b.stock, whose)   # W1: only stone or wood is short: it may be begun
+		if int(out.cost.wood) > int(b.stock.get("wood", 0)) and not HarbourSite.on():
 			out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
-		elif int(out.cost.stone) > int(b.stock.get("stone", 0)):
+		elif int(out.cost.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
 			out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
 		elif int(out.cost.coin) > int(b.purse):
 			out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
@@ -2480,6 +2466,13 @@ func place_pier(plan: Dictionary) -> String:
 		return str(plan.why)
 	var tid := int(plan.town)
 	var placed := {"kind": "pier", "at": plan.at, "y": 0.0, "dir": plan.dir, "n": int(plan.n), "from": str(plan.from), "town": tid, "level": 1}
+	if Play.on and str(plan.get("short", "")) != "":           # W1: marked out now, and finished as the materials come
+		placed["site"] = HarbourSite.begin(plan.cost)
+		var said := begin_site(placed)
+		note = said
+		if game_ui:
+			game_ui.toast(said)
+		return ""
 	if Play.on:
 		var b := Towns.book(tid)
 		var c: Dictionary = plan.cost
@@ -2538,7 +2531,7 @@ func _pier_block_polys() -> Array:
 	var polys := []
 	Breakwall.ready()                                         # v1.277: a save with a breakwall asks this before anything else has read its numbers
 	for s in services:
-		if str(s.kind) == "pier" and not s.has("site"):
+		if str(s.kind) == "pier":                                 # (W1: boats keep off one that is still being built too)
 			polys.append_array(Piers.shapes(Piers.line_of(s, 0.0), float(Piers.cfg.course_keep)))
 		if str(s.kind) == "breakwall" and s.has("pts"):        # L4: boats sail round a breakwall
 			polys.append_array(Breakwall.shapes(s.pts, float(Breakwall.cfg.keep)))
@@ -2558,7 +2551,7 @@ func _sea_ways() -> Array:
 		if cp.size() >= 2:
 			ways.append([cp[0], cp[cp.size() - 1]])
 	for s in services:
-		if s.has("site"):
+		if Founding.is_site(s):                                   # (W1: the way to one still being built is kept open too)
 			continue
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
@@ -2579,10 +2572,9 @@ func _sea_ways() -> Array:
 func _sync_pier_blocks() -> void:
 	Piers.ready()
 	var sig := ""
-	if bool(Piers.cfg.steer):
-		for s in services:
-			if str(s.kind) == "pier" and not s.has("site"):
-				sig += "%s,%s,%d;" % [str(s.at), str(s.get("dir", Vector2.ZERO)), int(s.get("n", 1))]
+	for s in services:
+		if str(s.kind) == "pier":
+			sig += "%s,%s,%d;" % [str(s.at), str(s.get("dir", Vector2.ZERO)), int(s.get("n", 1))]
 	for s in services:                                        # L4: breakwalls block the way too
 		if str(s.kind) == "breakwall" and s.has("pts"):
 			sig += "w%s;" % str(s.pts)
@@ -2665,12 +2657,61 @@ func _depth_shade_show() -> void:
 
 
 ## Give up the first click and start the pier again. False when none was begun.
+## W1: what is still being built at a spot, in words ("" = nothing): nothing can start from it yet.
+func site_busy(p: Vector2) -> String:
+	HarbourSite.ready()
+	var s := harbour_site_at(p, float(HarbourSite.cfg.near))
+	return "" if s.is_empty() else str(HarbourSite.cfg.words.busy) % str(Households.cfg.services[s.kind].name)
+
+
+## W1: why a new building may not stand here because of a quay, pier or breakwall still being built ("" = it may): its own ground (`own`), or
+## what a dock, ramp or boatyard stretches out towards the sea (`dir`), would lie over it. The spot may be free; it is not once that is finished.
+func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
+	HarbourSite.ready()
+	var mine := [own]
+	if kind == "dock":
+		mine = Piers.shapes(Piers.line_of({"kind": "dock", "at": at, "dir": dir}, dock_length() - Piers.head()), 0.3)
+	elif (HarbourSite.cfg.reach as Dictionary).has(kind) and dir != Vector2.ZERO:
+		var R: Array = HarbourSite.cfg.reach[kind]
+		var d := dir.normalized()
+		var side := d.orthogonal() * float(R[2])
+		mine = [[at - d * float(R[0]) - side, at - d * float(R[0]) + side, at + d * float(R[1]) + side, at + d * float(R[1]) - side]]
+	for s in services:
+		if not HarbourSite.is_one(s):
+			continue
+		var ring := HarbourSiteView.outline(s)
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ring).is_empty():
+				return str(HarbourSite.cfg.words.under) % str(Households.cfg.services[s.kind].name)
+	return ""
+
+
+## W1: the quay, pier or breakwall still being built that a spot is on (or within `near` metres of), or {}.
+func harbour_site_at(p: Vector2, near := 0.0) -> Dictionary:
+	for s in services:
+		if not HarbourSite.is_one(s):
+			continue
+		match str(s.kind):
+			"quay":
+				if Quay.away(s.poly, p) <= near:
+					return s
+			"breakwall":
+				if Breakwall.dist(s.pts, p) <= float(Breakwall.cfg.width) * 0.5 + near:
+					return s
+			"pier":
+				if Piers.dist(Piers.line_of(s, 0.0), p) <= near:
+					return s
+	return {}
+
+
 ## L4 (v1.221): may a breakwall start here (on the shore, or at the end of a wall already there)? Returns the
 ## spot it starts at (snapped to the wall's end), or null.
 func wall_start(at: Vector2):
 	Breakwall.ready()
+	if site_busy(at) != "":                              # W1: nothing starts from what is still being built
+		return null
 	for s in services:
-		if str(s.kind) == "breakwall" and s.has("pts"):
+		if str(s.kind) == "breakwall" and s.has("pts") and not s.has("site"):
 			for e in [s.pts[0], s.pts[-1]]:
 				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
 					return e
@@ -2694,7 +2735,10 @@ func wall_check(pts: Array) -> String:
 	Breakwall.ready()
 	var others := []
 	for o in services:
-		if o.has("site") or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+		if HarbourSite.is_one(o) and str(o.kind) != "pier":       # W1: nor over what is still being built
+			others.append_array(Quay.parts(o.poly) if str(o.kind) == "quay" else Breakwall.shapes(o.pts, 0.5))
+			continue
+		if Founding.is_site(o) or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		if str(o.kind) in ["dock", "pier"]:
 			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
@@ -2718,11 +2762,19 @@ func wall_check(pts: Array) -> String:
 		var tid := owner_town(pts[0], true)
 		var b := Towns.book(tid)
 		var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
-		if need > int(b.stock.get("stone", 0)):
+		if need > int(b.stock.get("stone", 0)) and not HarbourSite.on():
 			return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
 	if wall_shuts(pts):
 		return str(Breakwall.cfg.words.shut)
 	return ""
+
+
+## W1: what is short of stone for a wall along these corners, in words, when that is all that is missing ("" = nothing is).
+func wall_short(pts: Array) -> String:
+	if not Play.on or pts.size() < 2:
+		return ""
+	var b := Towns.book(owner_town(pts[0], true))
+	return HarbourSite.short_words(Breakwall.cost(Breakwall.length(pts)), b.stock, str(b.name) if str(b.name) != "" else "the town")
 
 
 ## L4: would this wall shut a harbour in? Every dock's, pier's and boat ramp's way to the open sea, and every
@@ -2742,7 +2794,7 @@ func sea_shut_by(shapes: Array) -> bool:
 		if cp.size() >= 2:
 			ways.append([cp[0], cp[cp.size() - 1]])
 	for s in services:
-		if s.has("site"):
+		if Founding.is_site(s):                                   # (W1: the way to one still being built is kept open too)
 			continue
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
@@ -2785,7 +2837,7 @@ func _wall_click() -> void:
 	if wall_pts.is_empty():
 		var st = wall_start(_hover)
 		if st == null:
-			note = str(Breakwall.cfg.words.start)
+			note = site_busy(_hover) if site_busy(_hover) != "" else str(Breakwall.cfg.words.start)
 			if game_ui:
 				game_ui.toast(note)
 		else:
@@ -2803,7 +2855,7 @@ func _wall_click() -> void:
 			wall_pts.append(_hover)
 			wall_why = wall_check(wall_pts)
 			_wall_tint_make()
-			note = str(Breakwall.cfg.words.preview) % [Breakwall.length(wall_pts), int(Breakwall.cost(Breakwall.length(wall_pts)).stone), wall_why if wall_why != "" else str(Breakwall.cfg.words.next)]
+			note = str(Breakwall.cfg.words.preview) % [Breakwall.length(wall_pts), int(Breakwall.cost(Breakwall.length(wall_pts)).stone), wall_why if wall_why != "" else (wall_short(wall_pts) if wall_short(wall_pts) != "" else str(Breakwall.cfg.words.next))]
 		wall_ms = Time.get_ticks_msec() - t0
 	_draw_preview()
 	_status()
@@ -2828,6 +2880,15 @@ func wall_finish() -> bool:
 	var len := Breakwall.length(wall_pts)
 	var c := Breakwall.cost(len)
 	var placed := {"kind": "breakwall", "at": wall_pts[0], "y": 0.0, "pts": wall_pts.duplicate(), "town": tid, "level": 1}
+	if Play.on and wall_short(wall_pts) != "":                 # W1: marked out now, and finished as the stone comes
+		placed["site"] = HarbourSite.begin(c)
+		placed["land"] = breakwalls().outline(breakwalls().of(PackedVector2Array(wall_pts), breakwalls().all()))   # (the slope up to it is kept free from the start)
+		wall_pts = []
+		wall_tint = []
+		note = begin_site(placed)
+		if game_ui:
+			game_ui.toast(note)
+		return true
 	if Play.on:
 		var b := Towns.book(tid)
 		if Origins.on:
@@ -2921,8 +2982,11 @@ func _wall_preview(mb: MeshBuilder) -> void:
 		pts.append(_hover)
 	var lift := float(Breakwall.cfg.above_water) + 0.15
 	var good := wall_why == ""
+	var few := good and wall_short(wall_pts) != ""             # W1: it may be begun, not finished at once
 	for k in range(pts.size() - 1):
 		var col := Color(1, 1, 1, 0.9) if (good and k < wall_pts.size() - 1) or (k == pts.size() - 2 and not _hover_ok) else Color(1, 1, 1, 0.55)
+		if few and k < wall_pts.size() - 1:
+			col = HarbourSite.colour()
 		if not good and k < wall_pts.size() - 1:
 			col = Color(0.95, 0.2, 0.12, 0.9)
 		for sh in Breakwall.shapes([pts[k], pts[k + 1]]):
@@ -2987,7 +3051,7 @@ func _pier_click() -> void:
 		var why := place_pier(pier_plan(pier_pts[0], _hover))
 		pier_pts = []
 		pier_keep = true
-		note = why if why != "" else "Built a pier."
+		note = why if why != "" else ("Built a pier." if not services[-1].has("site") else note)   # (W1: marked out: place_pier has said so)
 		if why != "" and game_ui:
 			game_ui.toast(why)
 	_draw_preview()
@@ -3006,7 +3070,10 @@ func _pier_preview(mb: MeshBuilder) -> void:
 		var plan := pier_plan(pier_pts[0], _hover)
 		if plan.has("at"):
 			var good := str(plan.why) == ""
+			var few := str(plan.get("short", "")) if good else ""      # W1: it may be begun, not finished at once
 			var col := Color(1, 1, 1, 0.9) if good else Color(0.95, 0.2, 0.12, 0.9)
+			if few != "":
+				col = HarbourSite.colour()
 			var lift := float(harbour_cfg().deck_above_water) + 0.15
 			for sh in Piers.shapes({"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}):
 				for k in 4:
@@ -3023,9 +3090,9 @@ func _pier_preview(mb: MeshBuilder) -> void:
 			elif end_deep >= Routes.depth_need("tartana"):
 				who = "a tartana"
 			var deep_words := (" The water at its end is %s m deep: %s can lie there." % [Routes._m(maxf(0.0, end_deep)), who]) if berths_on and land == "island" else ""
-			if good and HarbourMaster.on() and land == "island":  # M1: how many boats could tie up to it
+			if good and land == "island":  # M1: how many boats could tie up to it
 				deep_words += " " + moorings().room_words({"id": "new", "town": Towns.active, "line": {"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}, "sides": [1.0, -1.0]})
-			note = ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
+			note = ("Pier: %.1f m (%s). %s%s" % [float(plan.len), Piers.price(plan.cost), few, deep_words]) if few != "" else ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
 		else:
 			note = str(plan.why)
 	if game_ui and game_ui.strip_hint:
@@ -3107,23 +3174,14 @@ func fleet_dropped(tid: int, function: String, from: int, to: int) -> Dictionary
 ## of the town that no route or outpost boat holds and is deep enough for a gozzo (the catch is carried along the deck).
 func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken: Dictionary) -> Dictionary:
 	var H := harbour_cfg()
-	if HarbourMaster.on() and land == "island":                # M1: where the harbour master put it; the catch comes ashore there
+	if land == "island":                # M1: where the harbour master put it; the catch comes ashore there
 		var sp := moorings().spot("fish:%s:0" % hid)
 		if not sp.is_empty():
 			var o := {"kind": {"deck": "berth", "buoy": "buoy"}.get(sp.how, sp.how), "at": sp.land, "row": 0.0, "eff": INF}
 			if drop != null:
-				if sp.how == "deck":
-					var foot: Vector2 = sp.foot
-					for h in moorings().hosts():
-						if str(h.id) == str(sp.id.host):
-							foot = h.line.at if not h.line.has("quay") else sp.land
-					o.eff = float(sp.along) + eff.call(foot, drop)
-				elif sp.how == "buoy":
-					o.at = home
-					o.eff = eff.call(home, drop)
+				o.eff = eff.call(sp.land, drop)                       # P1: the way they are seen to walk: from beside their boat, along the deck
+				if sp.how == "buoy":                                  # rowed to the beach first
 					o.row = float(LiveFish.cfg.parking.row_h)
-				else:
-					o.eff = eff.call(sp.land, drop)
 			o["calm"] = calm_at(sp.at)
 			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
 			var one := LiveFish.pick_parking([o])

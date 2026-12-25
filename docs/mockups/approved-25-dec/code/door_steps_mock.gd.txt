@@ -1,0 +1,301 @@
+class_name DoorStepsMock
+extends RefCounted
+## MOCK-UP ONLY (25 Dec 2026, private copy): the stairs and the low step at house doors. mode 0 = the game now, 1 = the same shape in the
+## house's own honey stone, 2 = built again: low doors get steps that face the lane, high doors a proper stair along the wall.
+static var mode := -1
+static var lift := []
+static var kinds := []          # for the pictures: [where, 1 or 2], else by the house's own seed
+static var iron_look := 2            # 0 = the kit's black, 1 = a little lighter, 2 = lighter, weathered and a little rusted
+static var _iron_mats := {}
+
+static func iron_mat() -> ShaderMaterial:
+	if not _iron_mats.has(iron_look):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/rail_iron_mock.gdshader")
+		m.set_shader_parameter("aged", 1.0 if iron_look == 2 else 0.0)
+		_iron_mats[iron_look] = m
+	return _iron_mats[iron_look]
+
+
+## Adam, 25 Dec: a mix. 1 = the shape of today in honey stone, no rail; 2 = the new stairs with an iron rail. A high stair always has one.
+static func kind_of(h: Dictionary, drop: float) -> int:
+	for k in kinds:
+		if (h.m as Vector2).distance_to(k[0]) < 2.5:
+			return int(k[1])
+	return 2 if drop > 1.7 or hash([int(h.seed), 77]) % 2 == 0 else 1
+
+static func which() -> int:
+	if mode < 0:
+		mode = 0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--stepmock="):
+				mode = int(a.trim_prefix("--stepmock="))
+	return mode
+
+static func slab_at(sw: StoneWall, rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, out: Vector3, size: Vector3, tint: Color) -> void:
+	var yaw := deg_to_rad(rng.randf_range(-0.5, 0.5))
+	var b := Basis(along.rotated(up, yaw) * size.x, up * size.y, out.rotated(up, yaw) * size.z)
+	if b.determinant() < 0.0:
+		b = Basis(-b.x, b.y, b.z)
+	(sw._xf[0] as Array).append(Transform3D(b, at))
+	(sw._col[0] as Array).append((tint * rng.randf_range(0.95, 1.07)).lerp(Color(tint.r, tint.r * 0.93, tint.r * 0.82), rng.randf() * 0.3))
+	(sw._cus[0] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))
+	sw.count += 1
+
+
+## a straight row of slabs from a to b, faces towards out, tops at y
+static func row(sw: StoneWall, rng: RandomNumberGenerator, a: Vector2, b: Vector2, y: float, out: Vector2, tint: Color, depth: float, hgt: float, lens: Array) -> void:
+	var L := a.distance_to(b)
+	var tan := (b - a) / L
+	var s := 0.0
+	while s < L - 0.01:
+		var l := rng.randf_range(float(lens[0]), float(lens[1]))
+		if s + l > L - float(lens[0]) * 0.6:
+			l = L - s
+		var c := a + tan * (s + l * 0.5) - out * (depth * 0.5 - rng.randf_range(-0.012, 0.012))
+		slab_at(sw, rng, Vector3(c.x, y - hgt * 0.5 + rng.randf_range(-0.005, 0.005), c.y), Vector3(tan.x, 0, tan.y), Vector3.UP, Vector3(out.x, 0, out.y), Vector3(l - 0.008, hgt, depth), tint)
+		s += l
+
+
+static func draw(F) -> void:
+	for c in F.step_kit.get_children():
+		c.queue_free()
+	var mb := MeshBuilder.new()
+	var rails := MeshBuilder.new()
+	var T: Dictionary = F.plots.cfg.hill.steps
+	var gh: float = Kit.dim("ground_h")
+	var uh: float = Kit.dim("upper_h")
+	F._kit_km()
+	var sw := StoneWall.new(4711)
+	Look.level1_ready()
+	var L = Look.level1
+	var n_low := 0
+	var n_high := 0
+	for h in F.plots.houses:
+		if not F.house_nodes.has(h.key) or not (F.house_nodes[h.key] as Node).has_meta("info"):
+			continue
+		var info: Dictionary = F.house_nodes[h.key].get_meta("info")
+		var stone: String = F.look_stone(h)
+		var LH: Dictionary = Look.level1_house(int(h.seed))
+		var km: Dictionary = Look.level1_base(F._kit_km(), stone, LH.which)
+		var wall: ShaderMaterial = km.Rubble
+		wall.set_shader_parameter("built_inst", 0.0)
+		wall.set_shader_parameter("built_r", LH.r)
+		wall.set_shader_parameter("base_y", float(h.floor_y))
+		var t: Color = Look.level1_tint(stone, Origins.tint(stone, 1.0) * float(Lime.cfg.bare_shade))
+		var own := Color(float(L.mean[0]) * t.r, float(L.mean[1]) * t.g, float(L.mean[2]) * t.b)
+		var P: Array = L.trims.pale_col
+		var tint := Color(0.94, 0.80, 0.585) * Color(t.r / 1.1, t.g / 1.04, t.b / 0.93)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var any := false
+		var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+			for tri in [[a, b, c], [a, c, d]]:
+				var q: Array = tri
+				if ((q[1] - q[0]) as Vector3).cross(q[2] - q[0]).dot(n) > 0.0:
+					q = [q[0], q[2], q[1]]
+				for p in q:
+					st.set_normal(n)
+					st.set_color(Color(1, 1, 1, 1))
+					st.set_uv(Vector2.ZERO)
+					st.set_uv2(Vector2.ZERO)
+					st.add_vertex(p)
+		for i in mini((info.walls as Array).size(), (h.local as Array).size()):
+			var w = F._wall(h, i)
+			for rr in lift:
+				if (h.m as Vector2).distance_to(rr[0]) < 2.5:
+					any = true
+					var p0: Vector2 = (w.p as Vector2) - (w.out as Vector2) * 0.004
+					var p1: Vector2 = p0 + (w.dir as Vector2) * float(w.len)
+					quad.call(F._v3(p0, float(h.floor_y) - float(rr[1]) - 0.8), F._v3(p1, float(h.floor_y) - float(rr[1]) - 0.8), F._v3(p1, float(h.floor_y) + 0.01), F._v3(p0, float(h.floor_y) + 0.01), Vector3(w.out.x, 0, w.out.y))
+			for bay in info.walls[i].bays:
+				var upf: int = bay.get("door_floor", 0)
+				if not (bay.ground in ["door", "archdoor"]) and upf == 0:
+					continue
+				var fy: float = float(h.floor_y) + (gh + uh * (upf - 1) if upf > 0 else 0.0)
+				var out: Vector2 = w.out
+				var dir: Vector2 = w.dir
+				var at: Vector2 = (w.p as Vector2) + dir * float(bay.u)
+				var o3 := Vector3(out.x, 0, out.y)
+				var d3 := Vector3(dir.x, 0, dir.y)
+				var deep: float = T.depth
+				var ly: float = F._pave_y(at + out * (deep + 0.3))
+				var drop: float = fy - ly
+				var key := hash([int(h.seed), i, int(bay.i)])
+				var rng := RandomNumberGenerator.new()
+				rng.seed = key
+				if drop < -0.12:
+					continue
+				if drop < (0.05 if mode == 4 else float(T.from)) and upf == 0:
+					HousePlants.doorstep(info.walls[i].node, bay, HousePlants.band(h.wealth, F.house_bare(h)), int(h.seed), F.pot_slots(h.m))
+				var low := drop <= 0.62 and upf == 0
+				var piece := func(node: String, p: Vector2, top: float) -> void:
+					var mesh := Kit.mesh("steps", node)
+					var pm := MeshInstance3D.new()
+					pm.mesh = mesh
+					for si in mesh.get_surface_count():
+						var rub := mesh.surface_get_material(si).resource_name == "Rubble"
+						pm.set_surface_override_material(si, (F._kit_km().Rubble if rub else F._kit_km().Stone) if mode == 0 else (wall if rub else km.Stone))
+					pm.transform = Transform3D(Basis(Vector3.UP.cross(o3), Vector3.UP, o3), F._v3(p, top))
+					F.step_kit.add_child(pm)
+				if mode <= 1 and drop < float(T.from):
+					piece.call("Threshold", at, fy)
+					continue
+				if mode >= 2 and low:
+					n_low += 1
+					var n := maxi(1, ceili(maxf(drop, 0.03) / 0.185))
+					var rise := maxf(drop, 0.03) / n
+					for k in n:
+						var top := fy - k * rise + (0.012 if k == 0 else 0.0)
+						var front := 0.44 + 0.32 * k
+						var hw := 0.74 + 0.15 * k
+						var foot := INF
+						for u in [-hw, 0.0, hw]:
+							foot = minf(foot, F._pave_y(at + dir * u + out * (front + 0.05)))
+						var hgt := maxf(top - foot + 0.10, 0.14) if k == n - 1 else rise + 0.12
+						var a2 := at - dir * hw + out * front
+						var b2 := at + dir * hw + out * front
+						var lens := [0.62, 0.95] if k == 0 else [0.42, 0.78]
+						row(sw, rng, a2, b2, top, out, tint, 0.44 if k == 0 else 0.40, hgt, lens)
+						if k > 0:                                        # the step goes round both ends, back to the wall
+							for sd: float in [-1.0, 1.0]:
+								var s0 := at + dir * (sd * hw)
+								row(sw, rng, s0 + out * 0.02, s0 + out * (front - 0.39), top, dir * sd, tint, 0.24, hgt, [0.3, 0.55])
+					if drop > 0.05 and mode != 4:                         # (Adam, 25 Dec: no pots here for now)
+						HousePlants._put(F.step_kit, "doorstep", "doorstep_pots", "Pair", F._v3(at + out * 0.02, ly), HousePlants.colours(int(h.seed)).merged(F.pot_slots(h.m), true), rad_to_deg(atan2(out.x, out.y)))
+					continue
+				if drop < float(T.from):
+					sw.row(at - dir * 0.66 + out * 0.5, at + dir * 0.66 + out * 0.5, fy + 0.015, out, tint, 0.5, 0.12, [1.4, 1.6], [0.0, 0.0], key, 0.0)
+					continue
+				n_high += 1
+				any = true
+				var lw: float = T.landing
+				var tr: float = T.tread
+				var best := []
+				var bsgn := 1.0
+				for sgn: float in [1.0, -1.0]:                            # (the way down is chosen as today)
+					var flight := []
+					var top := fy
+					var ok := false
+					for sidx in int(T.max_steps):
+						top -= drop / ceilf(drop / float(T.riser)) if sidx == 0 else float(T.riser)
+						var sp := at + dir * (sgn * (lw * 0.5 + tr * (sidx + 0.5)))
+						var g: float = F._pave_y(sp + out * (deep + 0.3))
+						if top <= g + 0.03:
+							ok = true
+							break
+						flight.append([sp, top, g])
+					if ok and (best.is_empty() or flight.size() < (best[0] as Array).size()):
+						best = [flight]
+						bsgn = sgn
+				var parts := [[at, fy, ly, lw]]
+				if not best.is_empty():
+					for s in best[0]:
+						parts.append([s[0], s[1], s[2], tr])
+				if mode <= 1 or (mode == 4 and kind_of(h, drop) == 1):
+					for k in parts.size():
+						piece.call("Landing" if k == 0 else ["StepA", "StepB", "StepC"][k % 3], parts[k][0], parts[k][1])
+					continue
+				if parts.size() >= 4:                                     # pots up the steps, on the wall side, as today
+					var last0: Array = parts[-1]
+					var down := dir * bsgn
+					HousePlants._put(F.step_kit, "doorstep", "step_pots", "Row3" if parts.size() < 6 else "Row5Mixed", F._v3((last0[0] as Vector2) + down * (tr * 0.5) + out * 0.2, float(last0[2])), HousePlants.colours(int(h.seed)).merged(F.pot_slots(h.m), true), rad_to_deg(atan2(-down.x, -down.y)))
+				var slab := 0.085
+				for k in parts.size():
+					var p: Vector2 = parts[k][0]
+					var top: float = parts[k][1]
+					var g: float = parts[k][2]
+					var wd: float = parts[k][3]
+					var y1 := top - slab * 0.75
+					var y0 := g - 0.5
+					var a := p - dir * wd * 0.5
+					var b := p + dir * wd * 0.5
+					var od := deep - 0.02
+					# the stonework underneath: the outer face, and the riser that shows at the lower end (both ends of the landing)
+					quad.call(F._v3(a + out * od, y0), F._v3(b + out * od, y0), F._v3(b + out * od, y1), F._v3(a + out * od, y1), o3)
+					for e: float in [-1.0, 1.0]:
+						if k > 0 and e != bsgn:
+							continue
+						var c := p + dir * (e * wd * 0.5)
+						quad.call(F._v3(c + out * 0.02, y0), F._v3(c + out * od, y0), F._v3(c + out * od, y1), F._v3(c + out * 0.02, y1), d3 * e)
+					# the worn slabs on top, a little proud of the wall
+					var nb := 2 if k == 0 or rng.randf() < 0.45 else 1
+					var split := rng.randf_range(0.4, 0.6)
+					for j in nb:
+						var z0 := 0.03 if j == 0 else 0.03 + (deep + 0.02) * split
+						var z1 := (deep + 0.05 if mode != 3 or drop <= 0.8 else deep - 0.12) if j == nb - 1 else 0.03 + (deep + 0.02) * split
+						var lead := 0.035 if k > 0 else 0.0
+						var c3: Vector3 = F._v3(p + dir * (bsgn * lead * 0.5) + out * (z0 + z1) * 0.5, top - slab * 0.5 + rng.randf_range(-0.004, 0.004))
+						slab_at(sw, rng, c3, d3, Vector3.UP, o3, Vector3(wd + lead + (0.05 if k == 0 else 0.03), slab, z1 - z0 - 0.006), tint)
+				if mode == 3 and drop > 0.8:                              # a low stone wall on the open side, capped
+					var ph := 0.50
+					var tk := 0.19
+					var zo := deep + 0.005
+					var zi := zo - tk
+					var lp: Array = parts[-1]
+					var pts := [[at - dir * (bsgn * lw * 0.5), fy], [at + dir * (bsgn * lw * 0.5), fy], [(lp[0] as Vector2) + dir * (bsgn * tr * 0.5), float(lp[1])]]
+					for s in 2:
+						var a: Vector2 = pts[s][0]
+						var b: Vector2 = pts[s + 1][0]
+						var ya := float(pts[s][1]) + ph
+						var yb := float(pts[s + 1][1]) + ph
+						quad.call(F._v3(a + out * zo, ya - ph - 0.3), F._v3(b + out * zo, yb - ph - 0.3), F._v3(b + out * zo, yb), F._v3(a + out * zo, ya), o3)
+						quad.call(F._v3(a + out * zi, ya - ph - 0.3), F._v3(b + out * zi, yb - ph - 0.3), F._v3(b + out * zi, yb), F._v3(a + out * zi, ya), -o3)
+						if s == 1:
+							quad.call(F._v3(b + out * zi, yb - ph - 0.5), F._v3(b + out * zo, yb - ph - 0.5), F._v3(b + out * zo, yb), F._v3(b + out * zi, yb), d3 * bsgn)
+						var A: Vector3 = F._v3(a + out * (zo - tk * 0.5), ya)
+						var B: Vector3 = F._v3(b + out * (zo - tk * 0.5) + dir * bsgn * (0.03 if s == 1 else 0.0), yb)
+						var way := (B - A).normalized()
+						var upw := o3.cross(way)
+						if upw.y < 0.0:
+							upw = -upw
+						var m := maxi(1, roundi(A.distance_to(B) / 0.5))
+						for j in m:
+							slab_at(sw, rng, A.lerp(B, (j + 0.5) / m) + upw * 0.035, way, upw, o3, Vector3(A.distance_to(B) / m - 0.008, 0.085, tk + 0.07), tint)
+					var e0 := at - dir * (bsgn * lw * 0.5)                 # and across the closed end of the landing
+					var e1 := e0 + dir * (bsgn * tk)
+					quad.call(F._v3(e0 + out * 0.02, fy - 0.3), F._v3(e0 + out * zo, fy - 0.3), F._v3(e0 + out * zo, fy + ph), F._v3(e0 + out * 0.02, fy + ph), -d3 * bsgn)
+					quad.call(F._v3(e1 + out * 0.02, fy - 0.1), F._v3(e1 + out * zi, fy - 0.1), F._v3(e1 + out * zi, fy + ph), F._v3(e1 + out * 0.02, fy + ph), d3 * bsgn)
+					slab_at(sw, rng, F._v3((e0 + e1) * 0.5 + out * (zi * 0.5 + 0.01), fy + ph + 0.035), o3, Vector3.UP, d3, Vector3(zi, 0.085, tk + 0.07), tint)
+				if mode in [2, 4] and drop > (1.0 if mode == 2 else 0.8):                              # a plain iron rail on the open side
+					var iron := Color(1, 1, 1)
+					var bar := func(p0: Vector3, p1: Vector3, thick: float) -> void:
+						var way := p1 - p0
+						var len := way.length()
+						way /= maxf(len, 0.001)
+						var x := way.cross(Vector3.UP if absf(way.y) < 0.9 else d3).normalized()
+						(mb if iron_look == 0 else rails).box("kit_iron" if iron_look == 0 else "iron", (p0 + p1) * 0.5, Vector3(thick, thick, len), Basis(x, way.cross(x), way), iron)
+					var line := [[at - dir * (bsgn * (lw * 0.5 - 0.04)), fy]]
+					line.append([at + dir * (bsgn * (lw * 0.5 - 0.02)), fy])
+					var lastp: Array = parts[-1]
+					if parts.size() > 1:
+						line.append([(lastp[0] as Vector2) + dir * (bsgn * tr * 0.3), lastp[1]])
+					var zz := deep - 0.06
+					for s in line.size() - 1:
+						var q0: Vector3 = F._v3((line[s][0] as Vector2) + out * zz, float(line[s][1]))
+						var q1: Vector3 = F._v3((line[s + 1][0] as Vector2) + out * zz, float(line[s + 1][1]))
+						bar.call(q0 + Vector3(0, 0.88, 0), q1 + Vector3(0, 0.88, 0), 0.036)
+						bar.call(q0 + Vector3(0, 0.12, 0), q1 + Vector3(0, 0.12, 0), 0.02)
+						var m := maxi(2, int(q0.distance_to(q1) / 0.15))
+						for j in m + 1:
+							var q := q0.lerp(q1, float(j) / m)
+							bar.call(q + Vector3(0, -0.05, 0), q + Vector3(0, 0.88, 0), 0.03 if j == 0 or j == m else 0.014)
+					var e0: Vector3 = F._v3((line[0][0] as Vector2) + out * zz, fy)      # and across the closed end of the landing
+					var e1: Vector3 = F._v3((line[0][0] as Vector2) + out * 0.10, fy)
+					bar.call(e0 + Vector3(0, 0.88, 0), e1 + Vector3(0, 0.88, 0), 0.036)
+					bar.call(e0 + Vector3(0, 0.12, 0), e1 + Vector3(0, 0.12, 0), 0.02)
+					for j in 6:
+						var q := e0.lerp(e1, float(j) / 5.0)
+						bar.call(q, q + Vector3(0, 0.88, 0), 0.014)
+		if any:
+			var mi := MeshInstance3D.new()
+			mi.mesh = st.commit()
+			mi.material_override = wall
+			F.step_kit.add_child(mi)
+	sw.commit(F.step_kit)
+	F.steps_mi.mesh = mb.commit(F.mats)
+	if iron_look > 0:
+		var rm := MeshInstance3D.new()
+		rm.mesh = rails.commit({"iron": iron_mat()})
+		F.step_kit.add_child(rm)
+	print("MOCK steps: mode %d, %d low doors, %d high doors" % [mode, n_low, n_high])
