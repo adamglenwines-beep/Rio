@@ -68,9 +68,11 @@
   "bedroom": [20, 40, 15, 25]
  },
  "look": {
-  "about": "strength = how bright a lit room is; far_strength = the same for the flat colour far off; spread = how much windows differ in brightness; warm = how much they differ in warmth; by wealth, `lamp` = how bright the lamps are; day_hint = how much of the room is seen by day, and only nearer than day_m metres; room_m = up to here the whole room is painted, from flat_m on one flat colour (between them the one passes into the other)",
-  "strength": 0.55,
-  "far_strength": 1.0,
+  "about": "strength = how bright a lit room is; further = how many times as bright from 45 m as from 10 m, so that the lights still carry; far_strength = the same for the flat colour far off; candle = the colour of candle and oil light, laid over the rooms; spread = how much windows differ in brightness; warm = how much they differ in warmth; by wealth, `lamp` = how bright the lamps are; day_hint = how much of the room is seen by day, and only nearer than day_m metres; room_m = up to here the whole room is painted, from flat_m on one flat colour (between them the one passes into the other)",
+  "strength": 0.58,
+  "further": 1.9,
+  "far_strength": 1.45,
+  "candle": [1.06, 0.88, 0.62],
   "spread": 0.35,
   "warm": 0.5,
   "lamp": {"poor": 0.80, "middle": 0.95, "rich": 1.08},

@@ -26,8 +26,9 @@ static func material() -> ShaderMaterial:
 	mat.set_shader_parameter("abt", abt)
 	mat.set_shader_parameter("far_col", far)
 	var L: Dictionary = WindowLights.cfg.look
-	for k in ["strength", "far_strength", "spread", "warm", "day_hint", "day_m", "room_m", "flat_m"]:
+	for k in ["strength", "further", "far_strength", "spread", "warm", "day_hint", "day_m", "room_m", "flat_m"]:
 		mat.set_shader_parameter(k, float(L[k]))
+	mat.set_shader_parameter("candle", Vector3(L.candle[0], L.candle[1], L.candle[2]))
 	mat.set_shader_parameter("soft", float(WindowLights.cfg.soft_hours.value))
 	mat.set_shader_parameter("rooms_on", StoneRun.on("rooms"))
 	return mat

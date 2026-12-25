@@ -15,7 +15,9 @@ uniform float lamps = 0.0;       // the old way (rooms_on = false): every window
 uniform float day = 1.0;
 uniform float soft = 0.2;
 uniform float strength = 1.0;
+uniform float further = 1.9;
 uniform float far_strength = 1.0;
+uniform vec3 candle = vec3(1.0);
 uniform float spread = 0.35;
 uniform float warm = 0.5;
 uniform float day_hint = 0.05;
@@ -171,7 +173,7 @@ void fragment() {
 			}
 			// by day only a hint of the room, and only close up
 			float hint = day * day_hint * (1.0 - smoothstep(day_m * 0.5, day_m, far));
-			room_c = mix(flat_c, c * strength, nearby);
+			room_c = mix(flat_c, c * candle * strength * mix(1.0, further, smoothstep(10.0, 45.0, far)), nearby);
 			EMISSION = room_c * tone * power * (1.0 + 0.035 * sin(TIME * 7.3 + seed * 40.0) * sin(TIME * 3.1 + seed * 17.0)) + c * hint * (1.0 - light);
 		} else {
 			EMISSION = flat_c * tone * power;
