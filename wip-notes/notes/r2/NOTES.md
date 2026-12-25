@@ -20,3 +20,10 @@ State: built, tested, pictured. What is left is in CHECKS.md.
 - Last commit a780dd20. Ramps.walled(r) = the ramp less its last stones (lane_in + 0.1 m): used for the obstacles of a lane being drawn, so a lane may turn sharply back from the foot.
 - lanes.gd stops after 170 s, so the NUMBER of ramps differs from run to run (22 to 28 for one seed); only compare within one TOTAL.
 - What was run on which commit: timing old/new (turns.log), wc pictures, R1's test first time: 5bb03843. new_game (pass): c4ed222f. First new_game run: 1 left over, _moorings, whose stopwatch AND a checksum differed; passed on the next run; not looked into further. fresh_start: between 5bb03843 and c4ed222f. All 112 rule tests, qa/ramps.gd, qa/ramps_ground.gd (159), late.gd: a780dd20.
+- Routine after try 2 (Sonnet, 25 Dec ~18:00-19:00): r2t2 all checks pass (112 tests, 12 stories, scripted game c7ca3a93 as before, redraw, clean start twice, playtimes), qa/ramps_ground 159/0, qa/ramps 123/0, turns in t2/turnsF.log.
+  ramps_ground_shot.gd mended (_entry_at gone), committed. r2-ramp-lane-and-back.jpg shrunk to 446 KB; r2-ramps-on-ground.jpg remade with t2/sheet2.py. readme.md rewritten.
+- committed; handed in.
+
+## Second judge (25 Dec, 19:30), on 9100a385: not passed, one big fault
+- Deleting the lane near a ramp: SCRIPT ERROR in RampTool._past_lane line 428 (plots.paths is already shorter, nearest_sample still has the old lanes): 6 of 12 fresh towns, two of them lost the ramp with a false "the water is in the way". Repeat: judge2/del.gd, judge2/del2.gd (places 81.1,-60.6 and 40.6,-114.9), logs d1, d3. Not in the late save (dell.gd).
+- Else good: judge2/many.gd, 81 ramps with a lane: same steps 81, one flight 81. judge2/pads.gd, pads2.gd: late save, up and down, save and load: good.

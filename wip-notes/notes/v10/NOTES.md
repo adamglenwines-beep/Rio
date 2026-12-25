@@ -21,7 +21,10 @@ Left: night 20.5 not seen in try 2; low view and 150 m seen in s3 and fine; quay
 - Beside his picture (x1) three things were still off, mended after 2ccbc910: small dark pits in the yard's shade (the dark ring round pebbles too small to be drawn), the lane's stain a smooth fall instead of ragged patches, and more dark than
   needed right at the join (stain and soil are now up to 45 % less in the last 14 cm, close by only). Loose stones in yards bigger, more blades of grass in lanes.
 - Time: laying the feet: earth strip of the bare houses 22 ms (there before V10 as well), loose stones 20, putting meshes up 13, looking at spots 9. Walls with only paving before them are no longer looked at for loose stones, fewer tries a metre.
-- Running: v1 (pictures of that), ab5 (old commit 2c55ba29 against the new one in turns).
+- STATE at 18:35 UTC: finished, looked at beside his picture (v4 = lane2, lane, yard2, slope2, slope; v3 = front, town100, low; v2 = 17.5): good. Next: the routine (CHECKS.md). v5 (side, lane40, back40, last commit) may still come back.
+- Time, old commit against new in turns (ab5, ab6, ab7): +6.6 %, +6.4 %, +6.1 % for a whole-town redraw from nothing. After ab7 the thin strip of earth at painted houses is looked at half as often (about 4 ms of 75 less): not timed yet
+  (ab8 got no machine on GitHub). turns.sh needs QUIET=900 in front of far.sh, else it is stopped as silent.
+- If it must be cheaper still: clocks by prof_in.py (puts them in; git checkout both files afterwards): earth strip 20, spots 9, loose stones 8, ground heights 6. step 1.3 in soft_foot.json saves only about 2.5 ms and was not kept.
 
 # V10, TRY 2 (26 Dec): toward Adam's target picture. READ THIS FIRST (the first try's notes are below)
 Plan's chunk V10 + his picture /home/user/Rio/docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg. His rows = our views lane2, yard2, slope2, back40, hour 11.5.
@@ -70,3 +73,8 @@ ground beyond the strip's width (their height goes on in a straight line there).
 - Faults found in pictures and mended: cut edges at corners with a step in the ground; strips not reaching round a leaning base; a tinted pane hanging in a gate (dirt was only worked out every 0.8 m: now also at both edges of each opening); soil under rounded ground (a middle row of points); dirt floating off a sloping corner; a cut end where a neighbour turns away.
 - Cost: old commit against new, GitHub, six turns each: from nothing 668.7 -> 693.9 ms (+3.8%). Was +6 to 7% before: nearest_sample (plots.gd) fetches a lane's points once (67 -> 39 ms for 5967 spots, same answers); LaneStone.Foot.along asks each height once and builds its mesh at once (same picture, same hash).
 - marks.gd on light.gd ends with rc 134 (abort on closing) before V10 too (tried twice each); on the whole game it says 69 differences in services_node before V10 too.
+
+## Routine helper (Sonnet), 25 Dec 19:10 UTC
+Done: farfull v10t2 (logs/v10t2-*; rule tests 110/111: pictures_test fails on textures/paving/yard_stones.png compress/high_quality; clean start new_game.gd FAIL: soft_foot statics and Field: soft_foot left over), ab8 (+6.2%),
+time.log, marks11 (2010/0), pictures fin1-4 + quay, sheets committed, readme.md. Running: fr2b (frame timing). Nothing in code changed.
+fr2b done: lane 1431->1451, low 2510->2535, town100 2104->2100 ms. Routine finished; commit a83774bb. Open: the two failed checks and redraw +6.2% (for the lead).

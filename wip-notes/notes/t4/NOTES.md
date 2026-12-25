@@ -28,3 +28,6 @@ All else good. Own pictures: judge1/a, b, c (look.gd, go.sh), scene close-ups ju
 
 ## Routine after try 2 done (helper on Sonnet, 25 Dec 18:15 UTC)
 farfull t4t2 all good (115/115, stories 12/12, fresh start same words as v1.403, redraw PASS, clean start 0, playtimes 0 errors); timing tm3; pictures h1 h2 h3; sheets via sheets2.py committed; readme.md unchanged. Nothing left of the routine.
+
+## Judge, round 2 (25 Dec 18:35 UTC)
+Own pictures in t4/judge2 (r.jpg roll, s1-s3.jpg close, a1/a2.jpg sea, c1/c2.jpg 8:00 berths). Rolled canvas in view 93% of the old, lowest direction 78%. Pass; small things left: set sail looks planky from the lee, crates small, boats on the beach hover (older than T4).

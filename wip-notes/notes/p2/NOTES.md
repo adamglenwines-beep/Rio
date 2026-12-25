@@ -136,3 +136,7 @@ Do not read again: what follows is what the reading gave. grep for the named fun
 - Switch off in one sitting left the course 2 to 3.5 m too far out: Mooring._places_sig now knows the switch, main.gd refreshes. Check with p2/switch.log (tests/qa/haul_switch.gd): "off" must say launch = home.
 - Runs started and not read by me: p2/tests.log (all rule tests), p2/newgame.log (new_game.gd), p2/f/th (beach home in the town).
 - LEFT: read those; timing; night; the full films and sheets (CHECKS.md).
+
+# ROUTINE (Sonnet, after try 1) done
+Sheets committed (p2-haul.jpg, P2-haul.mp4; made by p2/make.py from p2/f/{bh1,bh2,bm1,bm2,rh1,rh2,rm1,rm2,oh,om}). Checks in p2/t1.out and p2/r/*.log; timing p2/time.gd, p2/r/rtime.log and ftime.log. readme: p2/readme.md.
+OPEN: tests/qa/haul_switch.gd says "NOT the same again": after off then on, meta "home" stays at the off value (9.0 / 5.0 m, should be 12.2 / 9.5); launch is right. Not mended.

@@ -1,3 +1,8 @@
+# T3-net notes. ROUTINE HELPER (25 Dec, 18:00 UTC on): read first
+- Done: farfull t1.out all green; scripted game old/new same words; fishing_day old/new same; tar_net_day runs; crew.res old clips unchanged; CPU timing (tcpu.out); sheet docs/progress/plots-checks-cliffs/t3-tartana-net.jpg (sheetfinal.py); readme.md.
+- Fault found: after a load in the middle of a cast, helmsman and children missing until the net is in (kids.out; sailing_boat.gd _crew returns before building them when _works, and the children are built with the helmsman).
+- Waiting: tvk.out (vulkan timing, fixed camera direction; tvk_boatframe.out is the first, unfair one), films f_close/f_men (fg2.sh), f_150, then T3-tartana-net.mp4 and commit.
+
 # T3-net notes. FOURTH HELPER (25 Dec, 17:40 to 18:25 UTC): READY FOR THE ROUTINE HELPER (CHECKS.md). Read this part first.
 - Done: fish in the bag, falling on the deck, jumping, going into the crates (scripts/tar_catch.gd, shaders/tar_fish.gdshader; data/tar_net.json "fish", "sort"); water off the net and rings ("wet"; H2's net_drops.gdshader and
   NetShow.ring_at/tick); as many fish and tuna as the live catch of that boat (field_harbour.gd _show_catch -> SailingBoat.catch); no full crate before the net is in (TarNet.in_crates, sorted, now); crates 7 and 9 of a full
@@ -93,3 +98,5 @@ moments (wings' ends, at 32 s, as they come back to the men; wanted < 4: begin e
 - the net under water is drawn on a plain sea at y = 0.05; on the game's waves use Sea.height like NetShow.ride(), else it dips in and out. Sea colour in the shader (`sea`) is a guess.
 - corks: seven-sided balls; close by they could be flat discs. The bench's fore view: V-shaped rather than U-shaped curve in the quiet part (net.c open_ makes the middle open faster).
 - the heap lies where the men stand (x .62): look at their feet from the deck view.
+
+# Routine finished 25 Dec 19:35: sheet and film committed; readme.md written. CHECKS.md point 10: tests/qa/tar_net.gd's --film= clashes with the game's own --film flag (tests/play/flags.gd:1942); films were made with a copy using --tfilm= (t3-net/tar_film.gd).

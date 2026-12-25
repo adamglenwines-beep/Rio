@@ -13,3 +13,8 @@
 - 26 Dec (try 2, mending): judge's fault = pale patch in low views at 17:00; trying rough .8/.7, no clear_sky, fresnel from the waves' true slope (temporary uniform mend_true)
 - clear_sky taken out (it made the patch), rough = above/slant .6/.8 + rough_far; now choosing rough_far (runs i1,i2,i3), timing it
 - the clear sky is back as an even sheen by the angle of view only (mend.sky, sky_most; no big waves in it), else low views at noon went green; k1,k2 = how strong, kt = timing
+- committed: rough .6/.8/.3, sky .6 (looked at: portolow, po60, ea, caopp, cl7, calalow: no patch). Final pictures r2a (noon), r2b (evening, night); timing kt
+- timing: runs' results were lost by far.sh twice though they had succeeded (gh api .../artifacts of the run); open +4.8% with everything out still +3.4%: the rest lies outside light/glints/sky/mirror (rock, grass?)
+- sheets, CHECKS.md, readme.md done (speed lines @TIMES@/@SPEED@ to fill in); waiting for nt1 (open) and nt2 (open sea without land): which piece costs the 5%
+- nt1/nt2: open +2.3%, opc +2.8%; reading ALL pieces the old way costs the same as the new (bA), so the difference is not the drawing code; last check pt1/pt2: bZ = all pieces and the settings block too = the true old text
+- pt1: bZ (old text word for word, given out as a 'less' shader) costs MORE than the new sea: the clock favours the look called old. qt1 = same (new) and bZ (old text) handled alike: the fair pair

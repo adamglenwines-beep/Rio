@@ -1,3 +1,74 @@
+# T3-hoist, NOTES OF THE FOURTH HELPER (25 Dec, 19:35 UTC): READ THIS PART FIRST; the older parts are for looking things up
+**Building is done; what is left is the routine of CHECKS.md, and Adam's first look.** Old way: --nohoist.
+## New
+- Tiles and pots: data/cargo.json names no variant for them, so ONE pot and ONE tile were drawn (the old way and the tartana still do that: a stray fault, tell the lead; one word "variant": "Fill2" there would mend it, look at the sizes).
+  hoist.json goods have a "variant" of their own now, and "over" for lemons, linen, pots, tiles. Every load on one picture: hb.sh NAME side 1 0 0 --loads (out/l1.jpg): the ropes lie on all of them.
+- The man at the tiller turns round and sits down, or gets up (HoistShow._at_tiller; hoist.json walk.sits 2.2 s, turns): the tartana man's own sit_down movement, brought to this seat, and blended into the steering pose.
+- Films (tests/qa/hoist.gd): --way=on (loading in the morning), --place=dock|quay, view helm (rides with the boat), --cost (what one boat costs). SEEN and good: loading at the pier (out/n2.jpg), the trading ship's place at the dock's end, a quay (out/n3.jpg), getting up (out/n1.jpg).
+- Men and lifts from 6.3 to 18.4 h (it was 5.9 to 19.8): at 18.9 it is black night, so nobody should be at work.
+- A pier may be 5.5 m from the boat's middle line (was 5.2: the small town's pier is 5.1).
+- tests/qa/new_game.gd: "0 left over: PASS". tests/hoist_test.gd: 7393 checks, 0 failed.
+- A whole day at normal speed counted again after all this (out/c7.log): 0 kinds of fault. A fault mended: taking a boat away while its plank lay out gave a script error (_hook_in).
+- One leudo in the picture (software renderer, against NO load and NO men at all, so old against new is less): close +15%, 40 m +7%, 150 m nothing; processor 0.15 ms during the lifts, 0.015 at rest, 0.004 out of the picture (out/cost.log).
+## Left
+See CHECKS.md. Things to know: the pier's rail rope is not unhooked for the hand line (it passes over it); a route's evening arrival after dark: they go below after 6 s.
+
+--------------------------------------------------------------------------------
+# T3-hoist, NOTES OF THE THIRD HELPER (25 Dec, 19:20 UTC): READ THIS PART FIRST; the rest is for looking things up
+**It runs in the whole game** (small town films out/g1.jpg, out/g2.jpg; late save counted for a day at 1x and 5x: always 3 men on a leudo and the trading ship, 2 on a tartana, nobody at a berth by night, nobody appears out of nothing).
+## New since the part below
+- The man from the tiller WALKS: over the deck, over a plank (gangway, drawn by HoistShow._plank) to his place on the pier, and back before the boat goes. Rules Hoist.wanted / walks / deck_way / along; numbers hoist.json "walk";
+  drawn by the town's own walkers (HoistShow.crews, read and emptied by movers_view.gd each frame). In the first and last seconds of a leg he is on deck (HoistShow._over_deck; field_harbour.gd _sea_leg gives the seconds).
+- The rope of the pier's rail is unhooked where the plank crosses it (HoistShow._open_rope; group "dock_rail").
+- THE REAL DAY IS 720 s, NOT 210 (real_carry.gd sets it): morning 72 s = 4 lifts on, far berth 216 s = 4 off and then rest, trading ship 144 s. "day" in hoist.json is now in HOURS (5.9 to 19.8).
+- 5x game: a berth's show runs on the game's seconds divided by the speed (_pace), so lifts are as slow as in life, only fewer (2 at the far pier). 10x: none, a load is simply over. A change of speed in the middle: no more lifts at that berth, loads go over when they would.
+- Boards there was no time for (5x) stay aboard until nobody looks (stays, _all_right()): WRITTEN LAST, parse check only plus one headless day.
+- Trading ship: with the hoist it lies at the end of the dock (3.95 m, plot_field.gd trade_ship_way) if there is no dockhouse there and the water is 1.9 m deep; else 9 m off as before, no hoist. Not seen in a picture yet.
+- Save in the middle of a lift and load: the same lift, the same loads, the same places (--saveat, --at).
+- tests/hoist_test.gd: 7393 checks, 0 failed. tests/qa/hoist.gd: --count, --saveat/--at, films (see its first lines). hoist_bench.gd still works for close looks at one leudo.
+- Leudi only tie up at piers in 3.5 m of water: the late save has none, so --count --more lengthens the piers (--joints=14); without --nodockhouse the trading ship stays 9 m off.
+## Left, in this order
+1. Slings that stand up like a square frame round goods narrower than their "box" (tiles, pots: out/g2.jpg walk-002; perhaps lemons, linen): give them "over" in hoist.json as the sacks have (shoulder height, half width, half depth at the top). Sacks: mended, look once (hb.sh ... --goods=salt:40).
+2. Pictures never taken: loading at the home pier in the whole game (stow "on"; films only do "off"; bench is good, out/b2.jpg), trading ship at the dock's end, a quay, dusk/dawn (loads on the pier in the dark), his standing up from the tiller (sits -> stands in one frame), the third man sitting at sea.
+3. tests/qa/new_game.gd: names added to KEPT, run not finished (it needs more than 4 minutes: L=900, in the background).
+4. A route's evening arrival is after dark (22:20): they go below after 6 s.
+5. The scripted game (must give the same words), tests at once, timing old/new, CHECKS.md's list, README of tools/kit/props/big_boats/crew (a line on hoist.py), README text for the version, film T3-leudo-hoist.mp4 and t3-leudo-hoist.jpg.
+6. The pier man's hand line crosses the rail's rope while he pulls; loads clear the rail's posts (about 1 m high) narrowly: look close once.
+
+--------------------------------------------------------------------------------
+# T3-hoist, NOTES OF THE SECOND HELPER (25 Dec evening): READ THIS PART ONLY; the older part below is for looking things up
+**The hoist works on a bench** (one leudo, a pier, no town): out/a_sheet.jpg = one lift from two sides. It is wired into the game too, but NEVER YET RUN there. The new files are short: read them, not the big ones.
+## What there is (branch wt-plants)
+- godot/data/hoist.json: every number, with about lines. godot/scripts/hoist.gd = rules of the show (class Hoist; all from the time alone): groups(cargo) (a load = up to 4 boards on the hatch, one kind each, each = one lift),
+  fits(stay), plan(stay, off, on), at(plan, t) (which lift, how far; loading = unloading backwards), ring(u, ...) (rope from block to ring always straight; its length = the rope man's hauling, the way across = the pier man's line),
+  marks, swing, tracks mate/guide/hand, mate_place/mate_walks, row/fit (where the row of loads fits on the pier). godot/tests/hoist_test.gd: 4741 checks, 0 failed (add -- --say for clearances).
+- godot/scripts/hoist_man.gd (plays the men by the show's clock), godot/scripts/hoist_show.gd (class HoistShow, one per boat, meta "hoist": stow(which, cargo), berth(...) tied up, sea(...) under way with the leudo's third man,
+  tidy() = what was left on piers goes when nobody looks), godot/shaders/hoist_rope.gdshader (ropes, slings; ring rises by instance uniform).
+- Glue in scripts/field/field_harbour.gd (search T3-hoist): _show_cargo (a leudo's load goes to HoistShow.stow), _berthed(node, key, t, since, stay, pier) called for voyages, routes, trading ship, outposts, the founding boat while it is
+  loaded (_draw_moored); tidy in _show_catch. Switch "hoist" in data/stone_run.json (button "Leudo's hoist, crews", old way --nohoist); main.gd _stone_switched redraws the boats.
+- Bench: godot/tests/qa/hoist_bench.gd; $S/t3-hoist/hb.sh NAME views fps from to [--goods=wine:20,salt:20 --way=off|on --side=port|starboard --stay=63 --key=x], views side,close,deck,pier,low,40m,150m; 11 pictures of 2 views took under a minute here (HERE=1).
+## One lift (14.2 s; 4 lifts + 2.6 + 2.4 s = 61.8 of the 63 s at the far berth; 21 s in the morning = 1 lift, the other boards already stand aboard)
+mate hooks on 0 to 2; rope man hauls 2 to 4 (1.72 m); pier man draws it across 3.2 to 8.9 while it is lowered 4.7 to 10.6; he takes it (last 1.0 m), steers it down, unhooks, steps back, one step to his left; empty hook home 11.6 to 14.
+Mate goes round to the after boards after lift 2. Fast game (over 1.5x), beyond 300 m or by night: no lift is shown, a board simply changes place when its lift would end; a lift is only taken up at the beginning of a movement.
+## What I saw on the sheet: good and natural already; sacks and barrels read well, sling and rope right, nobody hit. NOT looked at yet, or doubtful:
+1. Close pictures of: hands on ring/rope, sling ropes over the load (corners through barrels?), hand line and its coil (thin; is it seen?), block and strop beside the rolled sail (does the fall go through the yard when the load is aboard?), the mate's
+   half circle, loading (--way=on), starboard, all goods (stone, wood, tiles, pottery, clothing, fish, lemons, coin; scales in data), mate standing among 4 boards at sea, the sitting third man against the after boards.
+2. **People who pop:** when the boat ties up the helmsman vanishes from the tiller and the man on the pier appears in the same moment (10 m off); the block and rope appear at once when the show begins; the same at leaving. Ideas: let him walk (P1's crew
+   stepping out, scripts/foot_ways.gd step_out + the town's walkers), or change over only when out of the picture and otherwise after the sail is down.
+   While SailingBoat.rule.aboard is still true at a berth (sail coming down) both sets of men could be drawn for a moment: check in _berthed (perhaps start `since` after it).
+3. In the game: (a) does it run at all: small town first (tests/qa/big_boats.gd _harbour() has a berth "qa:leudo"), then the late save by --qasave=late; does that save have leudo routes and a trade post? else set one up in the qa script; (b) the pier's rope rails: does the board clear
+   them (it is 0.75 m and more over the deck until it is 0.66 m in)?; (c) quays: FootWays._on_deck knows them, but on a quay with a slope or another height place.y is fixed at 1.2 (harbour.json); (d) walkers on a 2.4 m pier pass right by; (e) trading ship: its
+   distance from the dock's end is trade_post.json ship.sail.lie_off: if the edge is not 2.9 to 5.2 m from its middle line there is no hoist (HoistShow._look_round) and both loads would... check _stand: import boards then stay aboard and export boards stay hidden.
+   (f) the loads that wait at dawn use tomorrow's r.waiting, which may change at 7:00; (g) unloading at a buoy or beach: old way, empty at once.
+4. Founding boat: crew only; its load appears as the player clicks it (no hoist). Outposts: crew only (they load in the dark).
+5. tests/qa/new_game.gd KEPT list: add "hoist cfg", "HoistMan: data", "HoistMan: stuff", "HoistShow: _files", "_held", "_parts" in the way its neighbours are named (run it and copy the names it prints).
+6. A rule test/QA count over a whole day of the late save: tartana 2, leudo 3, ship 3 under sail and by day at a berth, 0 by night at a berth (HoistShow.men() + SailingBoat.men()); check that sea() + SailingBoat give exactly 3, berth() exactly 3 / 2.
+7. The scripted game must give the same words as before (tools/run/fresh_start.sh), saving mid-lift and loading must show the same picture, pause must stand still.
+8. Timing old/new in turns; CHECKS.md for the routine helper; line on hoist.py in tools/kit/props/big_boats/crew/README.md; films T3-leudo-hoist.mp4, t3-leudo-hoist.jpg; README text.
+## Order I would go: hb.sh close looks and mend (one round), then the small town with a film, then the pops (2), then counts, then CHECKS.md.
+## Size: read this part, hoist.json, hoist_show.gd from "tied up" on; that is enough (I came to 270,000 tokens because reading the old code took 130,000).
+
+--------------------------------------------------------------------------------
 # LATEST: his clothes, moments.py guide and the bake are DONE: godot/kit/props/bigboats/hoist_man.res (3.2 MB) is in the checkout and committed. Kept moments: a closed hand is at most 0.8 cm off (pull), a standing foot 0.7.
 # NEXT: a small player for him (scripts/hoist_man.gd: as kit/props/bigboats/crew_play.gd, own static data and material from hoist_man.res; CrewPlay.moment(clip, at) gives rows and weights and can be used as it is;
 #   head: get_meta("crew").boats.hand = {clips, ring, low, step, line}); then the plan below from point 4 on. Not yet seen dressed in Godot: look at that first, on a bench.

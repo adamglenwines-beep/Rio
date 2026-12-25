@@ -47,3 +47,6 @@ Shipped state = way order0. turnsfin2: read the order0 rows as 'new'. Pictures: 
 - GitHub started two of six runs late or not at all at 17:40 (many runs waiting).
 
 ## Routine after try 2 (Sonnet, from 18:26): farfull v2t2 -> t2.out (older copy t2-before-try2.out); pictures v2/fin4 (run.sh, m2/sheet.json); timing v2/turns4.log (turns4.json, samples 0, 6 rounds; table.py); stop count m2/hD.log
+FOUND 18:50 routine: HEAD data/quality.json has smooth msaa 0 (was 2): test file quality0.json came back from a far run and was committed in cf52e1ec. NOT FIXED by me (no code/data). hD measured with 0; hE (running) with the 2 of 2c55ba29.
+18:58: far.sh gave up on fin4 and turns4 ('no run in ten minutes') but they still run on GitHub: fetch with cd wt/light; python3 $S/c3/pictures.py --fetch 51829025890 --scratch $S --log $S/v2/turns4.log (fin4: 51829023352)
+19:20 routine done. t2.out all passed; turns4 (table.py turns4.log), fin4 = fin3 within each run, hE confirms 0 with 2 samples. MUST FIX before publishing: godot/data/quality.json back to 2c55ba29 (git checkout 2c55ba29 -- godot/data/quality.json), then rerun nothing but a start check.
