@@ -14,6 +14,6 @@
  },
  "look": {
   "about": "Drawing. cord = the net's own colour, undyed or tanned; line = the hand line's; lead = the weights'. far_cover = how much of the open net's circle is covered by its cords when they are too fine to see (more = plainer from far off). depth = how fast it fades as it sinks (more = sooner). seen = metres from the eye beyond which the net is not drawn; near = metres within which the drops, the net under water and the fish are drawn too; rests = metres within which the net lying in the boat is drawn. child = how much the child turns his head after the net (0 = not at all).",
-  "cord": [0.62, 0.53, 0.40], "line": [0.74, 0.65, 0.47], "lead": [0.17, 0.17, 0.18], "far_cover": 0.42, "depth": 0.5, "seen": 420.0, "near": 260.0, "rests": 130.0, "child": 1.0
+  "cord": [0.62, 0.53, 0.40], "line": [0.74, 0.65, 0.47], "lead": [0.17, 0.17, 0.18], "far_cover": 0.42, "depth": 0.95, "seen": 420.0, "near": 260.0, "rests": 130.0, "child": 1.0
  }
 }

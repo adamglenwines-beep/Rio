@@ -65,7 +65,8 @@ void fragment() {
 	float water_ = max(depth_, 0.0) / max(dot(VIEW, up), 0.25);
 	float c = kind < 0.5 ? max(cords(UV, open_, 1.0), smoothstep(0.42, 0.16, open_)) : 1.0;
 	float dim = mix(2.6, 1.0, smoothstep(0.2, 0.5, open_));     // the closed net, hanging deep, is lost sooner than the open one, which lies just under the top
-	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.42, 0.72, 0.90), clamp(water_ * 0.7 * dim, 0.0, 1.0)) * (1.0 - 0.3 * clamp(water_ * dim, 0.0, 1.0));
+	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.42, 0.72, 0.90), clamp((water_ - 0.05) * 0.7 * dim, 0.0, 1.0)) * (1.0 - 0.3 * clamp(water_ * dim, 0.0, 1.0));
+	NORMAL = FRONT_FACING || kind > 0.5 ? NORMAL : -NORMAL;     // lit as the part above is
 	ROUGHNESS = 1.0;
-	ALPHA = c * through * exp(-water_ * murk * dim) * (spread ? smoothstep(-0.3, -0.12, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));
+	ALPHA = c * through * exp(-water_ * murk * dim) * (spread ? smoothstep(-0.3, -0.1, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));
 }

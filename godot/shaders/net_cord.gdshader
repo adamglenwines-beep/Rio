@@ -50,7 +50,8 @@ void fragment() {
 		float out_ = clamp((open_ - 0.02) / 0.13, 0.0, 1.0);     // drawn together, this says how far out of the bundle the cord lies: deep between the folds it is dark
 		ALBEDO = tan_ * mix(1.0, 0.66, w) * mix(1.0, (0.26 + 0.80 * out_ * out_) * (0.80 + 0.20 * c), shut);
 		NORMAL = normalize(NORMAL + VIEW * 0.45 * shut);
-		ALPHA = clamp(mix(c, 1.0, shut), 0.0, 1.0);
+		// the open net coming down on the water: from a hand above it on, the picture of it in the water (net_under.gdshader) takes over little by little
+		ALPHA = clamp(mix(c, 1.0, shut), 0.0, 1.0) * (1.0 - smoothstep(-0.14, 0.02, depth_) * smoothstep(0.35, 0.5, open_) * wet.x);
 	} else if (kind < 1.5) {
 		float bead = step(0.45, abs(fract(UV.y / 0.098) - 0.5) * 2.0);
 		ALBEDO = mix(tan_ * 0.7, lead_colour, bead * 0.85);

@@ -1,6 +1,6 @@
 shader_type spatial;
 // H2: the two oars while he lays them in or puts them out: rigid, each at the place and the way it has at that moment (NetShow.oars; the movement:
-// tools/kit/props/gozzo_new/net/oars.py). VERTEX is the oar's own shape, along +x from the end of its handle; UV2.y: 0 the one over +x, 1 the other.
+// tools/kit/props/gozzo_new/net/oars.py). VERTEX is the oar's own shape, along +x from the end of its handle, the blade broad along z; UV2.y: 0 the one over +x, 1 the other.
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
 uniform float wood = 0.86;
@@ -16,8 +16,8 @@ void vertex() {
 	bool b = UV2.y > 0.5;
 	mat3 turn;
 	turn[0] = b ? way_b : way_a;
-	turn[1] = b ? broad_b : broad_a;
-	turn[2] = cross(turn[0], turn[1]);
+	turn[2] = b ? -broad_b : -broad_a;                       // (the blade is broad along the shape's own z)
+	turn[1] = cross(turn[2], turn[0]);
 	VERTEX = (b ? from_b : from_a) + turn * VERTEX;
 	NORMAL = turn * NORMAL;
 	VERTEX.y += dipped(VERTEX);
