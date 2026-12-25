@@ -1,3 +1,10 @@
+# JUDGE, round 2 (25 Dec 23:55 UTC): NOT PASSED. Read first
+Morning is mended (seen in the late save, the game's own boat). One big fault: everything of the hoist that is placed in the world (block, hook, ropes, hanging load, plank's inner end, walkers on deck) is worked out
+from the boat LYING FLAT: move_boat() sets it flat, _berthed() reads boat.global_transform, and only then the sea (process_priority 1) lifts and tips it. Block 0.9 m from its place in the middle, 2.3 m at worst; a load sinks
+through the closed hatch; men walk up to 1.2 m over the deck. Proof: judge2/proof.jpg; count: judge2/off.sh (off.gd, log off.log). It needs the camera near the boat: out of the picture the sea does not tip it, so tests/qa/hoist.gd --count cannot see it.
+Small: a pier place without room for the plank gives a script error every frame in the morning (judge2/bench_short.gd, short.log).
+
+# ROUTINE HELPER 2 DONE (25 Dec 23:30 UTC): timing out/r_tim4.log (old men 0, new men 6; all differences under 3%). Handed in.
 # T3-hoist, ROUTINE HELPER 2 (25 Dec 22:30 UTC): READ FIRST
 Done on 2759461e: farfull all pass (out/t2.out), scripted game old = new (out/fresh_old2.log c7ca3a93, houses 74c248fb), sheet and clip anew (mk2.py, clip2.py) committed 9bdbc5a2, readme.md.
 Running: timing tim2.sh on GitHub (out/r_tim3.log when back, ~40 min from 22:22). r_tim2 was cancelled (tim2.gd was not sent).

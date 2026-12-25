@@ -1,7 +1,12 @@
+# ROUTINE DONE (Sonnet helper, 25 Dec ~23:45 UTC). Sheets committed c67e8233. Tests 111/111, frame fr8 <=1.4 %, redraw ab12 +4.6 % (medians) / +5.0 % (means).
+Clean start fails on this branch only on harbour timing fields (ms, ms_parts); with godot-v1's filter it passes (newgame_v1.log). README text: readme.md.
+
 # LAST STATE OF V10, 25 Dec 22:08 UTC: finished (third try, third helper). Everything below is history
 Looked at beside his picture and good: lane2 11.5 and 17.5 (h1), yard2 11.5, 17.5, night (g2, g4), ya, yb (f2), back40, town100 (g3), lane at night (g4), slope2 11.5 and 17.5 (g2, before the last change of the loose stones).
 Joins, all together: lane 53, 42, 32 % (his 49, 48, 45); slope 30, 35 (19, 33); seafront 11, 9, 25 (18, 14, 26). Redraw +5.2 % (ab11).
-i1 = slope2 with the last loose stones (less regular, no black sides, nearer the corner). g5 = a frame (--frames): not back yet; else start it again: ./o2.sh g5 --frames ; grep "QA frame" g5.log
+**22:58:** the last loose stones were seen in g5/slope2 and g5/slope: good shape and colour, but at the corner still far fewer than in his picture. g5 has ALL views of the last commit at 11.5 (the game's own smoothing, not 4 samples).
+Frame, g5, on THIS busy machine: lane 1226 -> 1381 ms (+12.7 %, spread 7 %), low +3.3 %, 100 m +3.5 %. fr7 = the same on GitHub (lane, slope2): grep 'QA frame' fr7.log. If the lane is really over 5 %: the foot's light() (it asks for the sun's shadow) is the new part since the judge measured +1.4 %.
+i1 (stopped) = slope2 with the last loose stones (less regular, no black sides, nearer the corner). g5 = a frame (--frames): not back yet; else start it again: ./o2.sh g5 --frames ; grep "QA frame" g5.log
 Runs on GitHub sometimes give up after ten minutes of silence ("GitHub started no run") and then run here with 9 GB, one after the other.
 
 # NEWEST, THIRD HELPER OF TRY 3, 25 Dec 21:13 UTC (above everything below)

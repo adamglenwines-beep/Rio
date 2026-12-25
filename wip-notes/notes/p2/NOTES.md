@@ -1,3 +1,9 @@
+# LEAD'S WORD for try 3 (26 Dec, 23:45) - read first
+1. The scripted game's word may stay changed. It changes because a beach boat no longer gets a place where its hull would cross a rock; the plan asks for that ("no hull through a rock"), and with --nohaul the old word c7ca3a93 comes back (I ran both). Do NOT build a second set of places and courses for the rules only: a boat drawn elsewhere than where the rules think it lies would be worse. But find and tell in one line what the second cause is (the judge: with only the refusal taken out the word is 1789fc6f), and if it is a needless one (a longer lead that changes the day's hours, a fishing ground that moved), put it right.
+2. What counts for this last try, in this order: man never through the child on the ramp (nor through anybody else); nobody appears out of nothing beside the boat in the morning (they walk the last metres down); then the 6 s of drifting backwards (he pushes off or backs with an oar); the few numbers into data. Water in the stern on a ramp is older: leave it.
+3. Time: 15 to 20 s is asked of Adam now (question 3 in the chat); keep it unless you hear otherwise.
+4. The newest version is v1.416 on origin/godot-v1; I join. field_harbour.gd now also has the tartana's net.
+
 # P2: they pull the gozzo up the beach (branch wt-haul, checkout /home/user/wt/haul, from fc83d453)
 The first helper spent its conversation on reading (26 Dec); it measured, made the plan below and wrote the rules (scripts/beach_haul.gd, data/beach_haul.json, tests/beach_haul_test.gd). **No movement and no drawing yet.** S = the scratchpad.
 Do not read again: what follows is what the reading gave. grep for the named function when you change it.
@@ -230,3 +236,5 @@ Plan:
 - FILMS asked for with town.sh: tw (first code), tmd (beach morning, --hour=9), F_bh, F_rh, F_rm (final). Frame times: tframe.log.
 - STATE at commit after "the film script says how far it is": everything of the judge's list is built and counted. Waiting only for: films G_bh, G_rh, G_rm, tmd (p2/f), newgame.log, tframe.log, fdayoldramp.log (p2/t4). When the four films are there: $S/net/venv/bin/python $S/p2/make.py (already set to them; old version make_try1.py), look at the sheet, commit it. CHECKS.md is new.
 - LAST WORDS: films G_rh, G_rm good to use; G_bi and G_bn asked for (CHECKS.md 4), then make.py. tests2: 118 / 0. Nothing left to build.
+
+# ROUTINE after try 2 (Sonnet, 25 Dec 23:10 UTC): DONE. farfull p2t2 all passed; films G_bo/G_bom/G_ro/G_rom (before) and G_bi/G_bn/G_rh/G_rm (now), U_* stills at 130 m; make.py makes sheet and clip (committed 236c2e94). Base run of the scripted game at fc83d453 (p2/basewt) never started (GitHub queue, then memory).

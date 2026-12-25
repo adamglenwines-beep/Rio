@@ -56,3 +56,4 @@ greener than the target (blue 113 against 135); single big boulders do not stand
 
 # Routine helper (Sonnet, try 1), started 22:44
 - running: farfull v12bt1 (v12b/t1.out), pictures out/p1 p2, bench/s1, film bench/k1; timing run 51856492056 already going (v12b/time_1.log)
+- done: farfull v12bt1 all pass; sheets committed b425f22f; timing 1 = run 51856492056 (3 old, 2 new; log v12b/time_1.saved). Running: one more round (v12b/time2.txt, time_2.log, ~35 min)
