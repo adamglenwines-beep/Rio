@@ -223,6 +223,24 @@ func _drawn() -> void:
 		SailingBoat.all = false
 		s.go(Transform3D.IDENTITY, {"tied": false}, DT, DT, 1.0, Vector3.ZERO, away)
 		ok(not s.rule.seen, "%s: out of the picture it is let be" % id)
+		ok(s.rests(Vector3.ZERO, false, away), "%s: and nothing is worked out for it" % id)
+		ok(not s.rests(Vector3.ZERO, false, []), "%s: back in the picture it is" % id)
+		# far from the eye one frame in three is worked out, and no time gets lost; close by every one
+		for e: float in [400.0, 10.0]:
+			var one := SailingBoat.of(PropKit.add(holder, id, Vector3.ZERO, 0.0, "Afloat"), "far")
+			var worked := 0
+			var last := ""
+			for i in 91:
+				one.go(Transform3D(Basis(Vector3.UP, 1.9), Vector3(i * 0.1, 0, 0)), {"tied": false, "since": i * DT, "until": INF}, DT, DT, 1.0, Vector3(0, e, 0), [])
+				if str(one.rule.says()) != last:
+					last = str(one.rule.says())
+					worked += 1
+			ok(worked <= 32 if e > 100.0 else worked > 60, "%s: seen from %d m it is worked out %d times in 91 frames" % [id, e, worked])
+			ok(absf(one.rule.yard - Sailing.stand({"since": 90 * DT}).yard) < 0.06, "%s: and its yard is where it should be (%.2f)" % [id, one.rule.yard])
+			for i in 400:
+				one.go(Transform3D(Basis(Vector3.UP, 1.9), Vector3(9, 0, 0)), {"tied": true}, DT, DT, 1.0, Vector3(0, e, 0), [])
+			ok(one.rests(Vector3(9, 0, 0), true, []) and one.rule.lean == 0.0 and one.rule.open == 0.0, "%s: tied up with all put away it asks for nothing" % id)
+			ok(not one.rests(Vector3(9, 0, 0), false, []), "%s: until it leaves" % id)
 		SailingBoat.all = true
 	ok(SailingBoat.of(PropKit.add(holder, "gozzo", Vector3.ZERO, 0.0), "test") == null and SailingBoat.of(PropKit.add(holder, "gozzo_vela", Vector3.ZERO, 0.0, "Sailing"), "test") == null, "other boats are left as they are")
 	StoneRun.set_on("big_boats", false)
