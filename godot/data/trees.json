@@ -6,6 +6,8 @@
  "near_web": 60.0,
  "range": 700.0,
  "clear": 2.4,
+ "clear_at_once": 1.9,
+ "about_clear_at_once": "V3 (25 Dec 2026): metres. A tree this close to the edge of a new lane goes in the very picture in which the lane appears; the rest of the clearing up (clear) follows a moment later. A little less than clear, so that no tree goes and comes back.",
  "hide_wear": 0.3,
  "min_height": 2.5,
  "max_slope": 0.5,
