@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.403 · The big boats sail, with a wake behind them"
+const VERSION := "v1.401 · Clearer goods arrows"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -790,7 +790,7 @@ func _churches(wall_shader: Shader) -> void:
 
 func _harbour() -> void:
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water_mat = water
 	_water_numbers(water)
@@ -1485,9 +1485,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
-	field.lean_boat = func(boat: Node3D, lean: float) -> void:      # T2: a boat under sail leans away from the wind
-		if valley_sea:
-			valley_sea.set_float_lean(boat, lean)
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1598,7 +1595,7 @@ func _valley_ground(mat: Material) -> void:
 	_valley_boulders()
 	# the sea, at height 0
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -1690,7 +1687,7 @@ func _island_ground(mat: Material) -> void:
 	_sea_rocks_draw()                                     # K1
 	_island_marks()
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -1701,7 +1698,6 @@ func _island_ground(mat: Material) -> void:
 	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
-	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
 		if Island.isles.size() > 1:
@@ -2354,6 +2350,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	SeaMend.numbers(m, wcfg)                                 # V12
 	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
 		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
 		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
@@ -2494,6 +2491,9 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
+	if sky_mat:                                             # V12: the clear sky the water mirrors
+		valley_water.set_shader_parameter("sky_low", sky_mat.get_shader_parameter("hor_col"))
+		valley_water.set_shader_parameter("sky_top", sky_mat.get_shader_parameter("top_col"))
 	if not depth_ready:
 		return
 	if valley_sea == null:
@@ -2592,8 +2592,6 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
-	if what == "sail_gozzo" and field:                         # T4: every sailing gozzo is drawn again
-		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
@@ -2606,8 +2604,6 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
-	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
-		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2
 		if terrace_walls != null:
 			terrace_walls.again()
@@ -2627,6 +2623,10 @@ func _stone_switched(what: String) -> void:
 		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
+	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
+		for w in [water_mat, valley_water]:
+			if w:
+				(w as ShaderMaterial).shader = SeaMend.shader()
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()

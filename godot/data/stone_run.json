@@ -59,31 +59,19 @@
    "on": true,
    "off": "--oldbigboats",
    "button": "New big boats",
-   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). They sail (T2): sail up and down, leaning, two men aboard. Off = the old models, with goods painted on their decks"
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
    },
-  "sail_gozzo": {
-   "on": true,
-   "off": "--oldsailgozzo",
-   "button": "New sailing gozzo",
-   "tip": "T4: the gozzo with a sail (routes, founding trips, outposts) has the new gozzo's hull, a real mast and rudder, and colours like the fishing boats. Off = v1.403: the old hull, all white and blue"
-  },
-  "plants": {
-   "on": true,
-   "off": "--oldplants",
-   "button": "Real hill plants",
-   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
-  },
   "arrows": {
    "on": true,
    "off": "--oldarrows",
    "button": "Clearer goods arrows",
    "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
   },
-  "wakes": {
+  "sea_mend": {
    "on": true,
-   "off": "--nowakes",
-   "button": "Wakes",
-   "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+   "off": "--oldsea",
+   "button": "Sea: repairs",
+   "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
   }
  }
 }
