@@ -19,7 +19,8 @@ static var tw := PackedFloat32Array()     # how terraced, 0 to 1
 static var sd := PackedFloat32Array()     # metres to the coast, + on land, - at sea
 
 static var sea := {}                      # data/sea.json
-static var isles: Array = []              # every island in the sea, the home island first: {name, cfg, at, half, cell, n, h, tw, sd, stand_in, shift: [Vector2, Vector2]}
+static var isles: Array = []              # every island in the sea, the home island first: {name, cfg, at, half, cell, n, h, tw, sd, stand_in, decoration, shift: [Vector2, Vector2]}
+static var dress_others := true           # V3: the other islands get cliff rocks, shore boulders and terrace wall pieces too (sea.json -> decoration); --bareislands
 static var only_home := false             # --oneisland: the home island alone, as before J1
 static var _packs := [{}, {}]             # where the islands' squares sit in the shared ground maps (see pack)
 
@@ -38,6 +39,7 @@ static func ready(name := "capraia") -> bool:
 	sd = home.sd
 	n = home.n
 	home["at"] = Vector2.ZERO
+	home["decoration"] = true
 	isles = [home]
 	_packs = [{}, {}]
 	var path := "res://data/sea.json"
@@ -51,6 +53,7 @@ static func ready(name := "capraia") -> bool:
 				if s.is_empty():
 					continue
 				s["at"] = Vector2(e.at[0], e.at[1])
+				s["decoration"] = bool(e.get("decoration", false)) and dress_others
 				isles.append(s)
 	for i in isles.size():
 		isles[i]["shift"] = [_shift(i, 0), _shift(i, 1)]
@@ -187,11 +190,14 @@ static func parts(x: float, z: float) -> Vector3:
 ## wave says so; and where the terraces fade out their edge wanders and tapers, so runs end
 ## raggedly. Everything that reads the ground (the mesh, the wall pieces, the rules) reads
 ## these grids, so all get the same answer. Returns [height grid, terrace grid].
+static var natural := true
 static var NT := {}
 static var natural_ms := 0
 static func _bake_natural(hh: PackedFloat32Array, tt: PackedFloat32Array, m: int, cl: float, hw: float, phase: float) -> Array:
 	if NT.is_empty():
 		NT = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json")).terraces_natural
+	if not natural or not bool(NT.on):
+		return [hh, tt]
 	var t0 := Time.get_ticks_msec()
 	var h2 := hh.duplicate()
 	var t2 := tt.duplicate()

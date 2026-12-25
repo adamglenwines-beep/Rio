@@ -181,6 +181,28 @@ static func rent(fams: Array) -> int:
 	return sum
 
 
+## Time passes (seconds, already multiplied by the game speed). Returns the rent collected if
+## a rent day fell in it, otherwise -1.
+static func tick(seconds: float, fams: Array) -> int:
+	ready()
+	clock += seconds
+	if clock < float(cfg.rent.every_seconds):
+		return -1
+	clock = 0.0
+	return rent_day(fams)
+
+
+## Has a rent day come? Time passes for the whole island (F1): the game then calls rent_day
+## for each town with that town's families.
+static func day_due(seconds: float) -> bool:
+	ready()
+	clock += seconds
+	if clock < float(cfg.rent.every_seconds):
+		return false
+	clock = 0.0
+	return true
+
+
 ## One rent day in one town: rent comes in from its families, upkeep goes out for its
 ## buildings (book.kept); the purse never goes below nothing.
 static func rent_day(fams: Array, tid := -1) -> int:
