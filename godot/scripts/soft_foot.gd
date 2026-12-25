@@ -7,6 +7,8 @@ extends RefCounted
 ## Each house's foot is kept until the house or something close by changes, and houses are put together by squares of ground, so a house that goes
 ## up a level costs that one house and its square. (Used by preload, without a class_name, as TownMarks is.)
 
+const MID := 0.45                         # the strip on the ground has a point here too, as a share of its width: open ground is rounded
+
 static var cfg := {}
 static var _mat: ShaderMaterial = null
 
@@ -312,9 +314,9 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				soil[n] = 0.0
 		var flat: int = (out.v as PackedVector3Array).size()
 		# where the neighbour's house begins and turns away there is a corner too, made by two houses: it fades out there
-		if (ends[before] as Array).is_empty() and not _inside((w.p as Vector2) - (w.dir as Vector2) * 0.3 - o * 0.2):
+		if (ends[before] as Array).is_empty() and not _inside((w.p as Vector2) - (w.dir as Vector2) * 1.0 - o * 0.15):
 			soil[0] = 0.0
-		if (ends[after] as Array).is_empty() and not _inside((w.q as Vector2) + (w.dir as Vector2) * 0.3 - o * 0.2):
+		if (ends[after] as Array).is_empty() and not _inside((w.q as Vector2) + (w.dir as Vector2) * 1.0 - o * 0.15):
 			soil[n] = 0.0
 		for k in n + 1:
 			var s: Array = [S[k][0], S[k][1], soil[k], S[k][3]]
@@ -323,8 +325,10 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			if k == 0 or k == n:
 				c += (w.dir as Vector2) * float(shift.call(k, s[1]))
 			var e := c + o * wide
+			var ey := _out_y(e, s) if soil[k] > 0.0 and s[0] in ["earth", "paved"] else float(s[1])   # (a yard and a piazza are level)
 			_point(out, c, s, 0.0, wide, s[1])
-			_point(out, e, s, 1.0, wide, _out_y(e, s) if soil[k] > 0.0 and s[0] in ["earth", "paved"] else float(s[1]))   # (a yard and a piazza are level)
+			_point(out, c + o * wide * MID, s, MID, wide, _out_y(c + o * wide * MID, s) if soil[k] > 0.0 and s[0] == "earth" else lerpf(s[1], ey, MID))
+			_point(out, e, s, 1.0, wide, ey)
 		for k in n:
 			var a: Array = S[k]
 			var b: Array = S[k + 1]
@@ -335,8 +339,8 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				var j := i0 + r
 				out.i.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
 			if a[0] != "" and b[0] != "" and (soil[k] > 0.0 or soil[k + 1] > 0.0):
-				var j := flat + k * 2
-				out.i.append_array(PackedInt32Array([j, j + 2, j + 3, j, j + 3, j + 1]))
+				var j := flat + k * 3
+				out.i.append_array(PackedInt32Array([j, j + 3, j + 4, j, j + 4, j + 1, j + 1, j + 4, j + 5, j + 1, j + 5, j + 2]))
 		# round an outward corner the soil goes on
 		if turns and soil[n] > 0.0:
 			var last: Array = [S[n][0], S[n][1], soil[n], S[n][3]]
@@ -347,9 +351,12 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var o2: Vector2 = walls[after].out
 			var j: int = (out.v as PackedVector3Array).size()
 			_point(out, at, last, 0.0, wd, y)
-			for e: Array in [[at + o * wd, last], [at + (o + o2).normalized() * wd, last], [at + o2 * wd, next]]:
-				_point(out, e[0], last, 1.0, wd, _out_y(e[0], e[1]) if last[0] in ["earth", "paved"] else y)
-			out.i.append_array(PackedInt32Array([j, j + 1, j + 2, j, j + 2, j + 3]))
+			for e: Array in [[o, last], [(o + o2).normalized(), last], [o2, next]]:
+				var far: Vector2 = at + (e[0] as Vector2) * wd
+				var fy2 := _out_y(far, e[1]) if last[0] in ["earth", "paved"] else y
+				_point(out, at + (e[0] as Vector2) * wd * MID, last, MID, wd, _out_y(at + (e[0] as Vector2) * wd * MID, e[1]) if last[0] == "earth" else lerpf(y, fy2, MID))
+				_point(out, far, last, 1.0, wd, fy2)
+			out.i.append_array(PackedInt32Array([j, j + 1, j + 3, j, j + 3, j + 5, j + 1, j + 2, j + 4, j + 1, j + 4, j + 3, j + 3, j + 4, j + 6, j + 3, j + 6, j + 5]))
 		# weeds and grass in the corner
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([(w.p as Vector2).snapped(Vector2(0.01, 0.01)), "soft foot"])

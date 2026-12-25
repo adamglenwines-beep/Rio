@@ -21,7 +21,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float d = length(v);
-	VERTEX = v * (1.0 - clamp(0.02 + d * 0.0016, 0.0, 0.16) / max(d, 0.5));      // a little nearer to the camera than what it lies on
+	VERTEX = v * (1.0 - clamp(0.03 + d * 0.0024, 0.0, 0.2) / max(d, 0.5));      // a little nearer to the camera than what it lies on
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }
 
