@@ -56,8 +56,6 @@ var _stone_kms := {}
 ## H2: a thin, uneven line of dirt, weeds and tufts where a Level 1 house stands on open ground. Never before a door, nor on
 ## paving, steps or a piazza. Laid again only when a house or a lane's surface changes.
 var house_feet: Node3D
-const SoftFoot := preload("res://scripts/soft_foot.gd")
-var soft_foot := SoftFoot.new()          # V10: dirt and weeds at the foot of painted houses
 var _feet_sig := 0
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
 var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
@@ -68,7 +66,6 @@ var _cart_shade_for := ""
 ## old save's) are not looked at.
 var _lane_looks := {}                        # R7: lane -> the surface look of each of its pieces, as last drawn
 var _lane_mats := {}
-var _lane_mats_of := {}                      # V3: the same, island by island
 var zd_line_mi: MeshInstance3D
 var zd_fill_mat: StandardMaterial3D
 var zd_line_mat: StandardMaterial3D
@@ -77,10 +74,6 @@ var _zd_fill_ver := -1
 var _zd_prev_key := ""
 var _zd_prev_pieces := []
 var _zd_spot_at := -1                                          # which of the eight places round the shape
-const TownMarks := preload("res://scripts/town_marks.gd")
-var marks := TownMarks.new(self)         # V3: what each island's part of the picture is drawn from
-var _f2_doing := ""                      # V3: the step being drawn just now
-var _uphill_of := {}                     # V3: island -> what _uphill() found there: {"yards", "cells", "walls"}
 var _f2_skipped := {}                    # step -> times skipped
 var _f2_ran := {}                        # step -> times drawn
 var _f2_uphill_keep := {}                # house id -> {"buried", "doors"} as _uphill left them
@@ -1214,11 +1207,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 	var W: Dictionary = StoneWall.cfg.wear
 	var em := float(W.edge_m)
 	var skm := 0.0 if padded else float(W.skirt_m)          # a levelled piazza ends at its kerb
-	var seen := {}                                            # V3: each point is asked for by up to four squares
 	var wp := func(k: int, j: int) -> Array:                # a point of the floor, and [how near the edge, how far across the strip]
-		var nr := j * segs + k % segs
-		if seen.has(nr):
-			return seen[nr]
 		var a := TAU * (k % segs) / segs
 		var rr := Towns.rim(at, a) if not Towns.shape_of(at).is_empty() else r_out
 		var r := lerpf(r_in, maxf(r_in, rr - em), float(mini(j, rings)) / rings)
@@ -1234,8 +1223,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			uv = Vector2(1.0, 1.0)
 		var p := at + Vector2(cos(a), sin(a)) * r
 		var lift := 0.0 if j == 0 else (0.02 if j == rings + 3 else 0.065)
-		seen[nr] = [Vector3(p.x, (height(p.x, p.y) if hill else 0.0) + lift, p.y) - root.position, uv]
-		return seen[nr]
+		return [Vector3(p.x, (height(p.x, p.y) if hill else 0.0) + lift, p.y) - root.position, uv]
 	for j in rings + (3 if skm > 0.0 else 2):
 		for k in segs:
 			var q1: Array = wp.call(k, j + 1)
@@ -1267,12 +1255,8 @@ func pot_slots(at: Vector2) -> Dictionary:
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	var me := pace.begin("buildings")
 	if StoneRun.on("stone") and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
-		var since := pace.drops()
-		await _draw_lanes()
-		if pace.lost("buildings", me, since):                 # V3: the town has changed again while the lanes waited
-			return
+		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
 	well_looks = _well_looks()
@@ -1283,9 +1267,8 @@ func services_changed() -> void:
 		stocks[int(st.service)] = int(st.stock)
 	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version]))   # (R1: a piazza's stairs may have become a ramp)
 	var was := _svc_kept
-	var now := {}
+	_svc_kept = {}
 	var keep := {}
-	var fresh := []                                          # V3: the new ones wait out of sight until all are made
 	for si in services.size():
 		var s: Dictionary = services[si]
 		var plain: bool = not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) in ["breakwall", "quay"] or C.services[s.kind].has("harbour"))
@@ -1294,7 +1277,7 @@ func services_changed() -> void:
 		if begun:
 			key = "begun|%s|%d|%s" % [all, si, harbour_sites().key(s)]
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
-				now[key] = was[key]
+				_svc_kept[key] = was[key]
 				keep[was[key][0]] = true
 				harbour_sites().say(was[key][0], s)                # (how far it is changes each day)
 				continue
@@ -1302,37 +1285,16 @@ func services_changed() -> void:
 			var left := int(stocks.get(si, 0))
 			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
-				now[key] = was[key]
+				_svc_kept[key] = was[key]
 				keep[was[key][0]] = true
 				mb.merge(was[key][1])
 				continue
-		elif not s.has("site") and Towns.has_piazza(str(s.kind)) and not s.has("house"):   # V3: a well and its paving too, until something on its island moves, grows or is built
-			var M: Dictionary = marks.by.get(isle_at(s.at), {})
-			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
-				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), Play.on, show_houses, Households.cfg.services.hash(),
-				services.map(func(q: Dictionary): return q.get("poly", 0))])]
-			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
-				now[key] = was[key]
-				keep[was[key][0]] = true
-				continue
 		var own := MeshBuilder.new()
-		var _fn := FreezeLog.now()
 		var root := _draw_service(s, si, own)
-		FreezeLog.fine("  drawn: " + str(s.kind), _fn)
 		keep[root] = true
 		mb.merge(own)
-		if key != "":
-			now[key] = [root, own]
-		if root.visible:
-			fresh.append(root)
-			root.visible = false
-		if pace.over() and await pace.gone("buildings", me):
-			for r in fresh:
-				r.queue_free()
-			return
-	for r in fresh:
-		r.visible = true
-	_svc_kept = now
+		if plain or begun:
+			_svc_kept[key] = [root, own]
 	for c in services_node.get_children():
 		if not keep.has(c):
 			c.queue_free()
@@ -1366,9 +1328,7 @@ func services_changed() -> void:
 		mats["hut_roof"] = hr
 	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var _fn2 := FreezeLog.now()
 	_draw_reach()
-	FreezeLog.fine("  the reach view", _fn2)
 	_status()
 
 
@@ -1596,55 +1556,90 @@ func _g3(p: Vector2, dy := 0.0) -> Vector3:
 ## by a retaining wall. Where there is no room, or the cut would be too high, the hill runs up
 ## to the wall and the floors below the ground get no windows there. Numbers: plots.json -> hill.
 func _uphill() -> void:
-	var me := pace.begin("uphill")
-	for h in plots.houses:                                    # (a house planned anew has neither yet)
-		if not h.has("buried"):
-			h["buried"] = {}
-			h["doors"] = {}
+	yards = []
 	var mr := maps_rect()
-	var kept := {}
-	var new_isles := []
-	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.look])
-		if _uphill_of.has(isle) and marks.same("uphill", isle, key):
-			kept[isle] = _uphill_of[isle]
-			continue
-		var K := {"yards": [], "cells": PackedInt32Array(), "walls": {}, "key": key}
-		kept[isle] = K
-		new_isles.append(isle)
-		if not hill:
-			continue
-		for h in marks.by[isle].houses:
-			if h.has("cottage"):                                  # v1.217: its whole yard is its own (base, earth and walls)
-				K.cells.append_array(_cut_cells(h.poly))
-			else:
-				_uphill_house(h, marks.by[isle].houses, K)
-			if pace.over() and await pace.gone("uphill", me):
-				return
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	cut = PackedByteArray()
 	cut.resize(cells_x * cells_z)
-	yards = []
-	for isle in kept:
-		yards.append_array(kept[isle].yards)
-		for c in kept[isle].cells:
-			cut[c] = 255
-	dug = cut.duplicate()
+	dug = PackedByteArray()
+	dug.resize(cells_x * cells_z)
+	for h in plots.houses:
+		h["buried"] = {}
+		h["doors"] = {}
 	if hill:
-		for isle in new_isles:
-			for h in marks.by[isle].houses:
-				kept[isle].walls[_uphill_id(h)] = [{}, {}] if h.has("cottage") else _burial(h)
-				if pace.over() and await pace.gone("uphill", me):
-					return
-	for isle in marks.by:
-		for h in marks.by[isle].houses:
-			var w: Array = kept[isle].walls.get(_uphill_id(h), [{}, {}])
-			h["buried"] = (w[0] as Dictionary).duplicate(true)
-			h["doors"] = (w[1] as Dictionary).duplicate(true)
-	_uphill_of = kept
-	for isle in new_isles:
-		marks.done("uphill", isle, kept[isle].key)
+		var H: Dictionary = plots.cfg.hill
+		for hi in plots.houses.size():
+			var h: Dictionary = plots.houses[hi]
+			if h.has("cottage"):                                  # v1.217: its whole yard is its own (base, earth and walls)
+				_cut_out(h.poly)
+				continue
+			var near := []
+			for j in plots.houses.size():
+				if j != hi and (plots.houses[j].c as Vector2).distance_to(h.c) < 30.0:
+					near.append(plots.houses[j])
+			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+			var n: Vector2 = -(h.back as Vector2)
+			var local: Array = h.local
+			var cnt := local.size()
+			var fy: float = h.floor_y
+			for i in cnt:
+				if not (h.faces[i] in ["side", "back"]):
+					continue
+				var p: Vector2 = (h.m as Vector2) + ax * local[i].x + n * local[i].y
+				var q: Vector2 = (h.m as Vector2) + ax * local[(i + 1) % cnt].x + n * local[(i + 1) % cnt].y
+				var length := p.distance_to(q)
+				if length < 1.0:
+					continue
+				var dir := (q - p) / length
+				var out := Vector2(-dir.y, dir.x)
+				if out.dot((p + q) * 0.5 - (h.c as Vector2)) < 0.0:
+					out = -out
+				# how far the hill stands above the floor along this wall, and over which part of it
+				var steps := maxi(2, int(ceil(length)))
+				var s0 := -1.0
+				var s1 := -1.0
+				var dig_max := -1e9
+				for k in steps + 1:
+					var sd := length * k / steps
+					var at := p + dir * sd + out * 0.4
+					var dig := _ground_y(at) - fy
+					dig_max = maxf(dig_max, dig)
+					if dig > float(H.dig_min) * 0.5:
+						if s0 < 0.0:
+							s0 = sd
+						s1 = sd
+				if dig_max < float(H.dig_min):
+					continue
+				# room for a yard: how far out from the wall the ground is free of lanes and houses
+				var free := 0.0
+				var d := 0.6
+				var blocked := s1 - s0 < 1.5
+				while not blocked and d <= float(H.yard_depth) + 0.45:
+					var m := maxi(2, int(ceil(s1 - s0)))
+					for k in m + 1:
+						var pt := p + dir * lerpf(s0 + 0.3, s1 - 0.3, float(k) / m) + out * d
+						if plots.lane_at(pt) != 0:
+							blocked = true
+						for o in near:
+							if Plots._inside(o.poly, pt):
+								blocked = true
+								break
+						if blocked:
+							break
+					if not blocked:
+						free = d
+					d += 0.4
+				var depth := minf(float(H.yard_depth), free - 0.3)
+				var cut_h := -1e9
+				if depth >= float(H.yard_min):
+					for k in steps + 1:
+						var at2 := p + dir * lerpf(s0, s1, float(k) / steps) + out * depth
+						cut_h = maxf(cut_h, _ground_y(at2) - fy)
+				if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
+					yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
+					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
+	_burial()
 	_cut_pads()
 	if mats.has("field"):
 		var img := Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut)
@@ -1653,176 +1648,85 @@ func _uphill() -> void:
 		maps_to_shader(mats["field"])
 
 
-func _uphill_id(h: Dictionary) -> String:
-	return house_id(h) + "|" + str(h.get("kind", "")) + "|" + str(h.c)
-
-
-## The yards one house has cut into the hill behind and beside it (K.yards, and the squares of ground they take: K.cells).
-func _uphill_house(h: Dictionary, all: Array, K: Dictionary) -> void:
-	var H: Dictionary = plots.cfg.hill
-	var near := []
-	for o in all:
-		if not is_same(o, h) and (o.c as Vector2).distance_to(h.c) < 30.0:
-			near.append(o)
-	var ax := Vector2(cos(h.yaw), -sin(h.yaw))
-	var n: Vector2 = -(h.back as Vector2)
-	var local: Array = h.local
-	var cnt := local.size()
-	var fy: float = h.floor_y
-	for i in cnt:
-		if not (h.faces[i] in ["side", "back"]):
-			continue
-		var p: Vector2 = (h.m as Vector2) + ax * local[i].x + n * local[i].y
-		var q: Vector2 = (h.m as Vector2) + ax * local[(i + 1) % cnt].x + n * local[(i + 1) % cnt].y
-		var length := p.distance_to(q)
-		if length < 1.0:
-			continue
-		var dir := (q - p) / length
-		var out := Vector2(-dir.y, dir.x)
-		if out.dot((p + q) * 0.5 - (h.c as Vector2)) < 0.0:
-			out = -out
-		# how far the hill stands above the floor along this wall, and over which part of it
-		var steps := maxi(2, int(ceil(length)))
-		var s0 := -1.0
-		var s1 := -1.0
-		var dig_max := -1e9
-		for k in steps + 1:
-			var sd := length * k / steps
-			var at := p + dir * sd + out * 0.4
-			var dig := _ground_y(at) - fy
-			dig_max = maxf(dig_max, dig)
-			if dig > float(H.dig_min) * 0.5:
-				if s0 < 0.0:
-					s0 = sd
-				s1 = sd
-		if dig_max < float(H.dig_min):
-			continue
-		# room for a yard: how far out from the wall the ground is free of lanes and houses
-		var free := 0.0
-		var d := 0.6
-		var blocked := s1 - s0 < 1.5
-		while not blocked and d <= float(H.yard_depth) + 0.45:
-			var m := maxi(2, int(ceil(s1 - s0)))
-			for k in m + 1:
-				var pt := p + dir * lerpf(s0 + 0.3, s1 - 0.3, float(k) / m) + out * d
-				if plots.lane_at(pt) != 0:
-					blocked = true
-				for o in near:
-					if Plots._inside(o.poly, pt):
-						blocked = true
-						break
-				if blocked:
-					break
-			if not blocked:
-				free = d
-			d += 0.4
-		var depth := minf(float(H.yard_depth), free - 0.3)
-		var cut_h := -1e9
-		if depth >= float(H.yard_min):
-			for k in steps + 1:
-				var at2 := p + dir * lerpf(s0, s1, float(k) / steps) + out * depth
-				cut_h = maxf(cut_h, _ground_y(at2) - fy)
-		if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
-			K.yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
-			K.cells.append_array(_cut_cells([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth]))
-
-
 ## Which parts of which walls are below the ground or the lane outside them (v1.26), and where
 ## the doors on second lanes go. Measured a metre at a time along every wall that is not shared:
 ## a floor whose foot is more than bury_from below what is outside gets no openings there.
 ## A wall on a second lane keeps its door only if the lane is within door_reach of the floor
 ## near one end of it; the door then goes at that end.
-## V3: of one house, as [for each such wall its stretches, for each such wall its door].
-func _burial(h: Dictionary) -> Array:
-	var buried := {}
-	var doors := {}
+func _burial() -> void:
+	if not hill:
+		return
 	var H: Dictionary = plots.cfg.hill
 	var gh: float = Kit.dim("ground_h")
 	var uh: float = Kit.dim("upper_h")
-	var fy: float = h.floor_y
-	for i in (h.local as Array).size():
-		var w := _wall(h, i)
-		if w.face == "party" or w.len < 1.0:
+	for h in plots.houses:
+		if h.has("cottage"):
 			continue
-		var steps := maxi(1, int(round(float(w.len))))
-		var segs := []
-		for k in steps:
-			var u0 := float(w.len) * k / steps
-			var u1 := float(w.len) * (k + 1) / steps
-			var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((u0 + u1) * 0.5) + (w.out as Vector2) * 0.45
-			var dig := _foot_y(at, w.face, fy) - fy
-			var under := 0
-			for f in int(h.floors) - 1:
-				if dig > (0.0 if f == 0 else gh + uh * (f - 1)) + float(H.bury_from):
-					under = f + 1
-			if under > 0:
-				if not segs.is_empty() and int(segs[-1][2]) == under and absf(float(segs[-1][1]) - u0) < 0.01:
-					segs[-1][1] = u1
-				else:
-					segs.append([u0, u1, under])
-		if not segs.is_empty():
-			buried[i] = segs
-		if i != 0 and w.face == "lane" and h.kind != "wedge":
-			var best := ""
-			var best_d: float = H.door_reach
-			for end in ["first", "last"]:
-				var u := minf(1.3, float(w.len) * 0.5)
-				var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * (u if end == "first" else float(w.len) - u) + (w.out as Vector2) * 0.9
-				var d := absf(_pave_y(at2) - fy)
-				if d < best_d:
-					best_d = d
-					best = end
-			# v1.43: no door at floor level, but the lane meets an upper floor: the door goes there
-			# anywhere along the wall, a metre at a time, clear of the corners
-			var up := 0
-			var up_u := 0.0
-			var UD: Dictionary = H.get("upper_door", {})
-			if best == "" and not UD.is_empty() and Kit.has("door_2400_upper") and w.len >= 2.4:
-				best_d = 99.0
-				for f in range(1, int(h.floors)):
-					var lvl := fy + gh + uh * (f - 1)
-					var u := 1.0
-					while u <= float(w.len) - 1.0:
-						var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
-						var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
-						if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d and _steps_have_room(h, w, u, over, UD):
-							best_d = absf(over)
-							up = f
-							up_u = u
-						u += 0.5
-			doors[i] = best if best != "" else ("none" if up == 0 else "u%.2f@%d" % [up_u, up])
-			if up > 0:
-				var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
-				_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
-	return [buried, doors]
+		var fy: float = h.floor_y
+		for i in (h.local as Array).size():
+			var w := _wall(h, i)
+			if w.face == "party" or w.len < 1.0:
+				continue
+			var steps := maxi(1, int(round(float(w.len))))
+			var segs := []
+			for k in steps:
+				var u0 := float(w.len) * k / steps
+				var u1 := float(w.len) * (k + 1) / steps
+				var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((u0 + u1) * 0.5) + (w.out as Vector2) * 0.45
+				var dig := _foot_y(at, w.face, fy) - fy
+				var under := 0
+				for f in int(h.floors) - 1:
+					if dig > (0.0 if f == 0 else gh + uh * (f - 1)) + float(H.bury_from):
+						under = f + 1
+				if under > 0:
+					if not segs.is_empty() and int(segs[-1][2]) == under and absf(float(segs[-1][1]) - u0) < 0.01:
+						segs[-1][1] = u1
+					else:
+						segs.append([u0, u1, under])
+			if not segs.is_empty():
+				h.buried[i] = segs
+			if i != 0 and w.face == "lane" and h.kind != "wedge":
+				var best := ""
+				var best_d: float = H.door_reach
+				for end in ["first", "last"]:
+					var u := minf(1.3, float(w.len) * 0.5)
+					var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * (u if end == "first" else float(w.len) - u) + (w.out as Vector2) * 0.9
+					var d := absf(_pave_y(at2) - fy)
+					if d < best_d:
+						best_d = d
+						best = end
+				# v1.43: no door at floor level, but the lane meets an upper floor: the door goes there
+				# anywhere along the wall, a metre at a time, clear of the corners
+				var up := 0
+				var up_u := 0.0
+				var UD: Dictionary = H.get("upper_door", {})
+				if best == "" and not UD.is_empty() and Kit.has("door_2400_upper") and w.len >= 2.4:
+					best_d = 99.0
+					for f in range(1, int(h.floors)):
+						var lvl := fy + gh + uh * (f - 1)
+						var u := 1.0
+						while u <= float(w.len) - 1.0:
+							var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
+							var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
+							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d:
+								best_d = absf(over)
+								up = f
+								up_u = u
+							u += 0.5
+				h.doors[i] = best if best != "" else ("none" if up == 0 else "u%.2f@%d" % [up_u, up])
+				if up > 0:
+					var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
+					_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
 
 
-## X1X2 (25 Dec 2026): could the steps to a door on an upper floor stand here, u metres along the wall? Not where the middle of the lane runs close
-## along the wall (they would shut the lane), nor behind a piece added to the house itself. over = the lane's height over that floor.
-func _steps_have_room(h: Dictionary, w: Dictionary, u: float, over: float, UD: Dictionary) -> bool:
-	var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
-	for x in plots.houses:
-		if str(x.get("kind", "")) == "annex" and x.has("owner") and plots.houses[int(x.owner)].key == h.key and Geometry2D.is_point_in_polygon(at + (w.out as Vector2) * 0.4, PackedVector2Array(x.poly)):
-			return false
-	if over > -float(UD.level):
-		return true
-	var need := float(UD.room_low if over >= -float(UD.low) else UD.room_stairs)
-	door_steps.f = self
-	for e: float in [-0.65, 0.0, 0.65]:
-		if door_steps.lane_away(at + (w.dir as Vector2) * e) < need:
-			return false
-	return true
-
-
-## The squares of ground a four-sided piece takes: dug out, so the hill is not drawn there.
-func _cut_cells(poly: Array) -> PackedInt32Array:
-	var out := PackedInt32Array()
+## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
+func _cut_out(poly: Array) -> void:
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var m0 := map_spot(poly[0])
 	if is_inf(m0.x):
-		return out
+		return
 	var sh: Vector2 = m0 - poly[0]                         # the whole piece is on one island
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
@@ -1832,8 +1736,8 @@ func _cut_cells(poly: Array) -> PackedInt32Array:
 	for iz in range(maxi(0, int((lo.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((hi.y - mr.position.y) / CUT_CELL) + 1)):
 		for ix in range(maxi(0, int((lo.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((hi.x - mr.position.x) / CUT_CELL) + 1)):
 			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh):
-				out.append(iz * cells_x + ix)
-	return out
+				cut[iz * cells_x + ix] = 255
+				dug[iz * cells_x + ix] = 255
 
 
 ## Has a back yard been dug out at this spot?
@@ -1851,12 +1755,14 @@ func cut_at(p: Vector2) -> bool:
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
 ## the back and both ends, standing a little above the hill it holds.
 ## S2: the walls round the yards cut into the hill, in the same separate stones and flat caps as the lanes' walls.
-func _stone_yards(H: Dictionary, mine: Array) -> void:
-	var standing := {}
+func _stone_yards(H: Dictionary) -> void:
+	var isles := {}
 	for yd in yards:
-		standing[isle_name(yd.poly[0])] = true
-	lane_stone.only_yards(standing)
-	var isles := {isle_name(mine[0].poly[0]): mine}
+		var nm := isle_name(yd.poly[0])
+		if not isles.has(nm):
+			isles[nm] = []
+		isles[nm].append(yd)
+	lane_stone.only_yards(isles)
 	for nm in isles:
 		var works := []                                        # [line, bottoms, tops, face, with caps]
 		for yd in isles[nm]:
@@ -1901,16 +1807,17 @@ func _stone_yards(H: Dictionary, mine: Array) -> void:
 		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(works[0][0][0]), float(H.wall_thick) + 0.12)
 
 
-func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
-	if not hill or mine.is_empty():
+func _draw_backyards(mb: MeshBuilder) -> void:
+	if not hill or yards.is_empty():
+		lane_stone.only_yards({})                              # A3 (v1.342): the last yard is gone, so its garden walls go too
 		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
 	var cap := Color(0.74, 0.71, 0.65)
 	var stone: bool = StoneRun.on("stone")
 	if stone:
-		_stone_yards(H, mine)
-	for yd in mine:
+		_stone_yards(H)
+	for yd in yards:
 		var q: Array = yd.poly
 		var y: float = yd.y
 		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
@@ -1972,21 +1879,11 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 
 
 func _draw_bases() -> void:
-	var me := pace.begin("bases")
-	var sig := _bases_key()
-	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		var M: Dictionary = marks.by[isle]
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
-		if marks.same("bases", isle, key):
-			continue
-		var piece := Node3D.new()
-		if hill and show_houses and not await _kit_bases(piece, M.houses, me):
-			piece.free()
-			return
-		TownMarks.hang(base_kit, isle, piece)
-		marks.done("bases", isle, key)
-	marks.sweep("bases", base_kit)
-	_bases_sig = sig
+	_bases_sig = _bases_key()
+	for c in base_kit.get_children():
+		c.queue_free()
+	if hill and show_houses:
+		_kit_bases()
 
 
 ## H2: the stone of the base under each house. When that changes the bases are drawn again. (D7: houses of every level stand on the
@@ -2034,11 +1931,10 @@ func _kit_km() -> Dictionary:
 	return {"Rubble": mats.get("rubble", flat_mat), "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
 
 
-## (V3: of these houses, on `into`. False: not wanted any more.)
-func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
+func _kit_bases() -> void:
 	Kit.ready()
 	if not Kit.has("base_2400"):
-		return true
+		return
 	var B: Dictionary = plots.cfg.hill.base
 	var P: Dictionary = Kit.pieces["base_2400"]
 	var pw: float = P.width
@@ -2058,9 +1954,7 @@ func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
 			if not customs.has(key):
 				customs[key] = []
 			customs[key].append(own[0])
-	for h in houses:
-		if pace.over() and await pace.gone("bases", me):
-			return false
+	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: it brings its own base
 			continue
 		of_stone[0] = look_stone(h)
@@ -2133,7 +2027,7 @@ func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
 					var ctrb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ub + set_in
 					var vyb: float = fy - float(B.back_vent_below)
 					var offb: float = top_out + minf(float(B.batter_max), lean * (fy - vyb))
-					Kit.add(into, "base_vent", "Vent", Transform3D(basis_b, _v3(ctrb + (w.out as Vector2) * offb, vyb)), kmh)
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis_b, _v3(ctrb + (w.out as Vector2) * offb, vyb)), kmh)
 					last_u = ub
 				continue
 			# openings in a base that faces a lane: one cellar door where it is tall enough,
@@ -2148,7 +2042,7 @@ func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
 				var gy: float = maxf(feet[k], feet[k + 1])
 				if not door_done and hh >= float(B.door_from) and u > 1.0 and u < float(w.len) - 1.0:
 					var off: float = top_out + minf(float(B.batter_max), lean * (fy - gy))
-					Kit.add(into, "base_door", "Door", Transform3D(basis, _v3(ctr + (w.out as Vector2) * off, gy)), kmh)
+					Kit.add(base_kit, "base_door", "Door", Transform3D(basis, _v3(ctr + (w.out as Vector2) * off, gy)), kmh)
 					door_done = true
 					_dbg.append("cellar %.0f,%.1f,%.0f,%.0f" % [ctr.x, gy + 1.0, ctr.y, rad_to_deg(atan2(w.out.x, w.out.y))])
 					k += 3
@@ -2156,7 +2050,7 @@ func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
 				if hh >= float(B.vent_from) and hh < float(B.door_from) and u > 0.8 and u < float(w.len) - 0.8 and rng.randf() < float(B.vent_chance):
 					var vy: float = gy + hh * 0.5 + 0.05
 					var offv: float = top_out + minf(float(B.batter_max), lean * (fy - vy))
-					Kit.add(into, "base_vent", "Vent", Transform3D(basis, _v3(ctr + (w.out as Vector2) * offv, vy)), kmh)
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis, _v3(ctr + (w.out as Vector2) * offv, vy)), kmh)
 					k += 3
 					continue
 				k += 1
@@ -2178,8 +2072,7 @@ func _kit_bases(into: Node3D, houses: Array, me: int) -> bool:
 				var plus := Vector2(x3.x, x3.z).dot(body) > 0.0
 				var node := ("LaneQuoin" if w.face == "lane" else "Quoin") + ("A" if plus else "B")
 				put.call("base_quoins", node, Transform3D(Basis(x3, Vector3.UP, out3), _v3(pair[1] - ((a.out as Vector2) + b.out) * (top_out + 0.002) * (1.0 if plain_base else 0.0), fy - 0.004)))
-	_kit_batches(many, km, into, customs)
-	return true
+	_kit_batches(many, km, base_kit, customs)
 
 
 func _stone_km(km: Dictionary, origin: String) -> Dictionary:
@@ -2239,90 +2132,66 @@ func _kit_batches(many: Dictionary, km_all: Dictionary, parent: Node3D, customs 
 		parent.add_child(mmi)
 
 
-## H2: dirt, loose stones, weeds and grass where bare stone houses stand on open earth. V10: and at every painted house, with dirt on the wall and
-## a line of soil on whatever lies before it (scripts/soft_foot.gd); on open earth a house that is plastered keeps the strip it had.
 func _draw_house_feet() -> void:
-	var me := pace.begin("feet")
-	var soft: bool = hill and show_houses and SoftFoot.on()
-	var list := []                                            # the houses that get one: the bare ones, and V10 the painted ones
+	var bare := []
 	var piazzas := []
 	for sv in services:
 		if Towns.has_piazza(str(sv.kind)) and not sv.has("site"):
 			piazzas.append(sv.at)
 	if hill and show_houses:
 		for h in plots.houses:
-			if house_nodes.has(h.key) and not h.has("cottage") and (soft or house_bare(h)):
-				list.append(h)
-	var from := hash([_lane_looks, piazzas])
-	if soft:                                                  # V10: these lie on the paving and in the yards too
-		from = hash([from, plots.wedges, lane_ys, yards, Levelling.pads, plots.houses.map(func(h): return h.poly)])
-	var sig := hash([list.map(func(h): return h.key), from, soft])
+			if house_nodes.has(h.key) and not h.has("cottage") and house_bare(h):
+				bare.append(h)
+	var sig := hash([bare.map(func(h): return h.key), _lane_looks, piazzas])
 	if house_feet != null and sig == _feet_sig:
 		return
-	if not soft or house_feet == null or _feet_sig == 0 or not soft_foot.lies():
-		if house_feet != null:
-			house_feet.queue_free()
-		house_feet = Node3D.new()
-		house_feet.name = "HouseFeet"
-		add_child(house_feet)
-		soft_foot.forget()
-	if soft:
-		_feet_sig = -1                                        # (begun, not done: if it is cut off, the next drawing goes on with what there is)
-		soft_foot.f = self
-		if not await soft_foot.draw(house_feet, list, piazzas, hash([piazzas, Levelling.pads]), me):
-			return
-	elif not list.is_empty():
-		var solid := _beside_lanes(false)
-		var foot := LaneStone.Foot.new(_ground_y)
-		for h in list:
-			_earth_foot(foot, h, solid, piazzas)
-		var sw := StoneWall.new(7)
-		foot.commit(house_feet, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
-		sw.commit(house_feet)
 	_feet_sig = sig
-
-
-## The strip of dirt, loose stones and plants along those walls of one house that stand on open earth, into `foot`.
-## without: walls known to have no open earth before them.
-func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, without := []) -> void:
+	if house_feet != null:
+		house_feet.queue_free()
+	house_feet = Node3D.new()
+	house_feet.name = "HouseFeet"
+	add_child(house_feet)
+	if bare.is_empty():
+		return
 	Look.level1_ready()
 	var G: Dictionary = Look.level1.grass
 	var B: Dictionary = plots.cfg.hill.base
-	var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([int(h.seed), "grass"])
-	var bare := house_bare(h)
-	for i in (h.local as Array).size():
-		var w := _wall(h, i)
-		if w.len < 1.0 or w.face == "party":
-			continue
-		if i in without or (not bare and w.face == "lane" and i == 0):   # V10: a front stands on its lane's paving
-			for k in maxi(1, ceili(float(w.len) / 0.6)) + 1:
-				rng.randf()
-			continue
-		var gaps := []                                       # along the wall: where a door is, and its step
-		if i < (info.get("walls", []) as Array).size():
-			for bay in info.walls[i].bays:
-				if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
-					gaps.append(float(bay.u))
-		var n := maxi(1, ceili(float(w.len) / 0.6))
-		var run := PackedVector2Array()
-		for k in n + 1:
-			var u := float(w.len) * k / n
-			var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
-			var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
-			var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
-			at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
-			var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
-			for g: float in gaps:
-				ok = ok and absf(u - g) > float(G.door)
-			if ok:
-				run.append(at)
-			if (not ok or k == n) and not run.is_empty():
-				if run.size() > 1:
-					var t := (run[1] - run[0]).normalized()
-					foot.along(run, 1.0 if Vector2(t.y, -t.x).dot(w.out) > 0.0 else -1.0)
-				run = PackedVector2Array()
+	var solid := _beside_lanes(false)
+	var foot := LaneStone.Foot.new(func(p: Vector2) -> float: return _ground_y(p))
+	for h in bare:
+		var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([int(h.seed), "grass"])
+		for i in (h.local as Array).size():
+			var w := _wall(h, i)
+			if w.len < 1.0 or w.face == "party":
+				continue
+			var gaps := []                                       # along the wall: where a door is, and its step
+			if i < (info.get("walls", []) as Array).size():
+				for bay in info.walls[i].bays:
+					if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
+						gaps.append(float(bay.u))
+			var n := maxi(1, ceili(float(w.len) / 0.6))
+			var run := PackedVector2Array()
+			for k in n + 1:
+				var u := float(w.len) * k / n
+				var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
+				var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
+				var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+				at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
+				var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
+				for g: float in gaps:
+					ok = ok and absf(u - g) > float(G.door)
+				if ok:
+					run.append(at)
+				if (not ok or k == n) and not run.is_empty():
+					if run.size() > 1:
+						var t := (run[1] - run[0]).normalized()
+						foot.along(run, 1.0 if Vector2(t.y, -t.x).dot(w.out) > 0.0 else -1.0)
+					run = PackedVector2Array()
+	var sw := StoneWall.new(7)
+	foot.commit(house_feet, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
+	sw.commit(house_feet)
 
 
 ## Whether the ground here is open earth: no paved lane or apron, no other house, no piazza and no dug yard.
@@ -2463,10 +2332,6 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
-		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
-			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
-			if not door_steps.on_steps(q, 0.3):
-				p = q
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
@@ -2525,12 +2390,10 @@ func _draw_works() -> void:
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
 ## height and drawn. Walls that look onto a lane or a neighbour get nothing.
 func _draw_life() -> void:
-	var me := pace.begin("life")
-	life_mi.mesh = null
+	for c in life_props.get_children():
+		c.queue_free()
+	var mb := MeshBuilder.new()
 	life_count = 0
-	var of_isle := {}                                         # V3: island -> its things
-	for isle in marks.by:
-		of_isle[isle] = []
 	if show_houses:
 		var stretches := []
 		for h in plots.houses:
@@ -2546,23 +2409,8 @@ func _draw_life() -> void:
 		var level_ok := Callable()
 		if hill:
 			level_ok = func(p: Vector2) -> bool: return cut_at(p)
-		var _fn := FreezeLog.now()
 		var things := YardLife.plan(plots, stretches, level_ok)
-		_fn = FreezeLog.fine("  yard things planned", _fn)
 		life_count = things.size()
-		for t in things:
-			var isle := isle_at(t.at)
-			if of_isle.has(isle):
-				of_isle[isle].append(t)
-	for isle in of_isle:
-		if pace.over() and await pace.gone("life", me):
-			return
-		var M: Dictionary = marks.by[isle]                       # (what is planned is asked itself: which of two equally good spots gets the well can hang on another island's yards)
-		var key := hash([of_isle[isle], M.places, _f2_sig.look, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
-		if marks.same("life", isle, key):
-			continue
-		var mb := MeshBuilder.new()
-		var into := Node3D.new()
 		var rng := RandomNumberGenerator.new()
 		var y_at := func(p: Vector2) -> float:
 			if not hill:
@@ -2577,10 +2425,7 @@ func _draw_life() -> void:
 						fy = yd.y
 				return fy + 0.02
 			return _ground_y(p) + 0.03
-		for t in of_isle[isle]:
-			if pace.over() and await pace.gone("life", me):
-				into.free()
-				return
+		for t in things:
 			rng.seed = int(t.seed)
 			var at: Vector2 = t.at
 			var dir: Vector2 = t.dir
@@ -2606,33 +2451,21 @@ func _draw_life() -> void:
 				var deep := size.x if absf(float(t.turn)) > 45.0 else size.z
 				var c := at if t.kind == "well" else at + out * (0.15 + deep * 0.5)
 				if YardLife.cfg.things.get(t.kind, {}).get("pivot", "") == "wall":      # plant groups (v1.46): made to stand against a wall, facing out
-					HousePlants._put(into, "yard", t.prop, t.variant, _v3(at + out * 0.04, y), HousePlants.colours(int(t.seed)), rad_to_deg(atan2(out.x, out.y)))
+					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(at + out * 0.04, y), HousePlants.colours(int(t.seed)), rad_to_deg(atan2(out.x, out.y)))
 				elif String(t.prop).begins_with("pot_") or String(t.prop).begins_with("urn_") or String(t.prop).begins_with("bowl_"):
-					HousePlants._put(into, "yard", t.prop, t.variant, _v3(c, y), HousePlants.colours(int(t.seed)), rng.randf() * 360.0)
+					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(c, y), HousePlants.colours(int(t.seed)), rng.randf() * 360.0)
 				else:
-					PropKit.add(into, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
+					PropKit.add(life_props, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
 			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [t.kind, at.x, y + 1.0, at.y, rad_to_deg(atan2(out.x, out.y))])
-		var mi := MeshInstance3D.new()
-		mi.mesh = mb.commit(mats)
-		TownMarks.hang(life_mi, isle, mi)
-		TownMarks.hang(life_props, isle, into)
-		marks.done("life", isle, key)
-	marks.sweep("life", life_mi)
-	marks.sweep("life", life_props)
+	life_mi.mesh = mb.commit(mats)
 
 
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
-## X1, X2 (25 Dec 2026): scripts/door_steps_view.gd draws them now; what follows here is the old way, for the switches in Test tools.
 func _draw_steps() -> void:
 	for c in step_kit.get_children():
 		c.queue_free()
-	door_steps.clear()
-	if hill and show_houses and DoorSteps.on():             # X1, X2: a rail on some of the stairs, low steps that face the lane
-		door_steps.draw(self, step_kit)
-		return
-	door_steps._cellars_back(self)
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var SP: Dictionary = Kit.pieces.get("steps", {})
@@ -2647,8 +2480,6 @@ func _draw_steps() -> void:
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
-			if DoorStepsView.keep:
-				door_steps.old_pieces.append([node, many[key][-1]])
 			if of_stone[0] != "":
 				if not customs.has(key):
 					customs[key] = []
@@ -2728,7 +2559,10 @@ func _draw_steps() -> void:
 
 
 func _draw_lanes() -> void:
-	var me := pace.begin("lanes")
+	var mb := MeshBuilder.new()
+	var hw := plots.half_w
+	var pale := Color(0.80, 0.76, 0.69)
+	var tread_col := Color(0.76, 0.73, 0.67)
 	var LS: Dictionary = Play.cfg.get("lane_surface", {})      # follow-on C: dirt first, paving as the houses along a lane rise
 	var surf_on: bool = Play.on
 	var by_lane := {}                                          # lane -> [[front middle, house level], ...]
@@ -2738,12 +2572,22 @@ func _draw_lanes() -> void:
 				if not by_lane.has(int(h.path)):
 					by_lane[int(h.path)] = []
 				by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
+	var lane_mats := {}
+	_lane_looks = {}
 	var stone: bool = StoneRun.on("stone")      # S2: edges and walls in separate stones, floors in worn cobbles
 	LaneStone.ready()
-	var J := {}
+	var beside := _beside_lanes() if stone else {}
 	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
-		J = ramp_joins()
+		var J := ramp_joins()
 		_lanes_joins = _lanes_open()
+		for sv in services:                                     # G5: nor where the slope of a breakwall does
+			if not (sv.get("land", []) as Array).is_empty():
+				_note_beside(beside, PackedVector2Array(sv.land))
+		for q in feet().gaps():                                 # P1: nor where the way from a pier's foot does
+			_note_beside(beside, q)
+		for k in J:
+			if not J[k].is_empty() and str(J[k].kind) == "lane":
+				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
 	if stone:
 		LaneStone.ready()
 		if lane_stone.root.get_parent() == null:
@@ -2751,55 +2595,7 @@ func _draw_lanes() -> void:
 		lane_stone.laid = 0
 		lane_stone.keep_only(plots.lines.size())
 	lane_stone.root.visible = stone
-	lanes_mi.mesh = null
-	for pi in _lane_looks.keys():
-		if not surf_on or pi >= plots.lines.size():
-			_lane_looks.erase(pi)
-	for isle_no in marks.by:                                  # V3: island by island, and only where something changed
-		if pace.over() and await pace.gone("lanes", me):
-			return
-		var M: Dictionary = marks.by[isle_no]
-		var key := hash([M.ways, M.places, _f2_sig.look, surf_on, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
-			_lanes_joins, stone, Ramps.version])
-		if marks.same("lanes", isle_no, key):
-			continue
-		var piece := await _lanes_of(isle_no, me, by_lane, J)
-		if piece == null:
-			return
-		TownMarks.hang(lanes_mi, isle_no, piece)
-		marks.done("lanes", isle_no, key)
-	marks.sweep("lanes", lanes_mi)
-	_lane_mats = {}
-	for isle_no in marks.by:
-		_lane_mats.merge(_lane_mats_of.get(isle_no, {}))
-	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
-
-
-## One island's lanes (null: not wanted any more).
-func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> MeshInstance3D:
-	var mb := MeshBuilder.new()
-	var hw := plots.half_w
-	var pale := Color(0.80, 0.76, 0.69)
-	var tread_col := Color(0.76, 0.73, 0.67)
-	var LS: Dictionary = Play.cfg.get("lane_surface", {})
-	var surf_on: bool = Play.on
-	var stone: bool = StoneRun.on("stone")
-	var lane_mats := {}
-	var looks := {}
-	var M: Dictionary = marks.by[isle_no]
-	var beside := {}
-	if stone:
-		beside = _beside_lanes(true, M)
-		for sv in services:                                     # G5: nor where the slope of a breakwall does
-			if not (sv.get("land", []) as Array).is_empty() and isle_at(sv.at) == isle_no:
-				_note_beside(beside, PackedVector2Array(sv.land))
-		for q: PackedVector2Array in feet().gaps():             # P1: nor where the way from a pier's foot does
-			if isle_at(q[0]) == isle_no:
-				_note_beside(beside, q)
-		for k in J:
-			if not J[k].is_empty() and str(J[k].kind) == "lane":
-				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
-	for pi: int in M.lanes:
+	for pi in plots.lines.size():
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
 		var ln: Dictionary = plots.lines[pi]
@@ -2814,8 +2610,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
 		var made := ramps().lane_ramp(pi)                        # R1: which of its pieces the player made a ramp of
 		for i in pts.size() - 1:
-			if i % 8 == 7 and pace.over() and await pace.gone("lanes", me):
-				return null
 			var a := pts[i]
 			var b := pts[i + 1]
 			var na := nrm[i]
@@ -2878,7 +2672,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			prev_end = yb
 			if surf_on and i == pts.size() - 2:
 				lk[i + 1] = lk[i]
-				looks[pi] = lk                             # (a packed array is copied into the list, so it goes in when full)
+				_lane_looks[pi] = lk                             # (a packed array is copied into the list, so it goes in when full)
 			for side: float in [1.0, -1.0]:
 				var o0 := a + na * (side * hw)
 				var o1 := b + nb * (side * hw)
@@ -2932,16 +2726,12 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				_lane_runs(E, others)
 				E.erase("low")
 			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y))
-	for pi in M.lanes:
-		_lane_looks.erase(pi)
-	_lane_looks.merge(looks)
-	_lane_mats_of[isle_no] = lane_mats
+	_lane_mats = lane_mats
 	var lm := mats.duplicate()
 	for k in lane_mats:
 		lm["lane_%d" % k] = lane_mats[k]
-	var mi := MeshInstance3D.new()
-	mi.mesh = mb.commit(lm)
-	return mi
+	lanes_mi.mesh = mb.commit(lm)
+	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
 
 
 ## R1: the cross-ribs of a lane's pieces from .. to - 1, as LaneStone.lane lays them.
@@ -3017,9 +2807,9 @@ func _hangs(w: Array, built: Dictionary) -> bool:
 
 
 ## S2: the paving and houses that lie beside lanes, by 4 m squares, for _paved_beside.
-func _beside_lanes(paving := true, of := {}) -> Dictionary:   # (V3: `of`: one island's, from marks.by)
+func _beside_lanes(paving := true) -> Dictionary:
 	var out := {}
-	for list in [of.get("wedges", plots.wedges) if paving else [], of.get("houses", plots.houses).map(func(h): return h.poly)]:
+	for list in [plots.wedges if paving else [], plots.houses.map(func(h): return h.poly)]:
 		for w in list:
 			var box := Rect2(w[0], Vector2.ZERO)
 			for p in w:
@@ -3054,7 +2844,22 @@ func _paved_beside(grid: Dictionary, p: Vector2) -> bool:
 
 
 func _draw_yards() -> void:
-	var me := pace.begin("yards")
+	var mb := MeshBuilder.new()
+	# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
+	# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
+	var built := _beside_lanes(false) if StoneRun.on("stone") and hill else {}
+	for w in plots.wedges:
+		if not built.is_empty() and _hangs(w, built):
+			continue
+		var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)
+		var wm := "cobble_warm"
+		if ns[0] >= 0 and _lane_looks.has(ns[0]):
+			var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
+			if look > 0:
+				wm = "lane_%d" % look
+		mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
+		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
+			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 	if not mats.has("yard_earth"):
 		var em := StandardMaterial3D.new()
 		var gj = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
@@ -3062,52 +2867,12 @@ func _draw_yards() -> void:
 		em.albedo_color = Color(wc[0], wc[1], wc[2]).darkened(0.12)
 		em.roughness = 1.0
 		mats["yard_earth"] = em
-	yards_mi.mesh = null
-	if not hill or yards.is_empty():
-		lane_stone.only_yards({})                              # A3 (v1.342): the last yard is gone, so its garden walls go too
-	var yards_of := {}
-	for yd in yards:
-		yards_of.get_or_add(isle_at(yd.poly[0]), []).append(yd)
-	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		if pace.over() and await pace.gone("yards", me):
-			return
-		var M: Dictionary = marks.by[isle]
-		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone")])
-		if marks.same("yards", isle, key):
-			continue
-		var _fn := FreezeLog.now()
-		var mb := MeshBuilder.new()
-		# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
-		# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
-		var built := _beside_lanes(false, M) if StoneRun.on("stone") and hill else {}
-		for w in M.wedges:
-			if pace.over() and await pace.gone("yards", me):
-				return
-			if not built.is_empty() and _hangs(w, built):
-				continue
-			var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)
-			var wm := "cobble_warm"
-			if ns[0] >= 0 and _lane_looks.has(ns[0]):
-				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
-				if look > 0:
-					wm = "lane_%d" % look
-			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
-			if (w[2] as Vector2).distance_to(w[3]) > 0.001:
-				mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
-		_fn = FreezeLog.fine("  paving", _fn)
-		_draw_backyards(mb, mine)
-		_fn = FreezeLog.fine("  back yards", _fn)
-		var ym := mats.duplicate()
-		for k in _lane_mats:
-			ym["lane_%d" % k] = _lane_mats[k]
-		var mi := MeshInstance3D.new()
-		mi.mesh = mb.commit(ym)
-		TownMarks.hang(yards_mi, isle, mi)
-		marks.done("yards", isle, key)
-		_fn = FreezeLog.fine("  yards put in", _fn)
-	marks.sweep("yards", yards_mi)
-	await _draw_bases()
+	_draw_backyards(mb)
+	var ym := mats.duplicate()
+	for k in _lane_mats:
+		ym["lane_%d" % k] = _lane_mats[k]
+	yards_mi.mesh = mb.commit(ym)
+	_draw_bases()
 
 
 ## The plots as flat coloured slabs (shown when the houses are switched off).
@@ -3135,11 +2900,6 @@ func whole_outline(h: Dictionary, annexes: Array = []) -> Array:
 
 
 func _draw_plots() -> void:
-	if show_houses and not Pace.old:                          # V3: nobody sees the slabs under the houses, so they are not made
-		plots_mi.mesh = null
-		plots_mi.visible = false
-		services_node.visible = view != "boxes"
-		return
 	var mb := MeshBuilder.new()
 	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
 	if view == "boxes":
@@ -4015,7 +3775,6 @@ func _f2_begin() -> void:
 	for sv in services:
 		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
-	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
@@ -4043,7 +3802,6 @@ func _f2_skip(step: String, key: String) -> bool:
 		_f2_this.append(step)
 		return true
 	_f2_keys[step] = key
-	_f2_doing = step                                          # (V3: forgotten again if the step is cut off in the middle)
 	_f2_ran[step] = int(_f2_ran.get(step, 0)) + 1
 	return false
 
@@ -4213,7 +3971,6 @@ func _f2_check() -> void:
 		return
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	_f2_checking = true
-	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()
 	_draw_lanes()
 	_draw_yards()
@@ -4223,7 +3980,6 @@ func _f2_check() -> void:
 		after_refresh.call()
 	var b := _f2_outputs()
 	_f2_checking = false
-	pace.whole(till)
 	for k in a:
 		if str(a[k]) != str(b.get(k, "")):
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
