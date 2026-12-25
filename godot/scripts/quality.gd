@@ -51,4 +51,12 @@ static func apply(vp: Viewport, env: Environment) -> void:
 	vp.scaling_3d_scale = s
 	vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X}.get(int(L.msaa), Viewport.MSAA_4X)
 	if env != null:
-		env.ssao_enabled = bool(L.contact_shade)
+		env.ssao_enabled = corners()
+
+
+## Is the soft dark in corners drawn at this level? (V2: main.gd _corner_shade puts it off from high up as well.)
+static func corners() -> bool:
+	if not can():
+		return true
+	ready()
+	return bool(cfg.levels[level].contact_shade)
