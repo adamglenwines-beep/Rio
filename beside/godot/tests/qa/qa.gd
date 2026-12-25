@@ -50,28 +50,8 @@ static func look(m, at: Vector3, yaw: float, pitch: float, dist: float, fov := 4
 	m.cam.set_view({"target": at, "yaw": yaw, "pitch": pitch, "dist": dist, "fov": fov})
 
 
-## One picture. A still picture is finished after one whole frame (measured 24 Dec 2026: fourteen frames alike, bit for bit), except for what is made
-## a few a frame once the camera has moved (roofs and grass close by) and for the sky's light after a change of hour. Those frames go without a picture,
-## or with a small one, and only the last two are whole: some 6 seconds a picture in the cloud, where fourteen whole frames took 30.
-## frames: 1 or 2 are taken as they are (films); 3 and more mean: until it stands still.
-static var _snap_hour := -1.0                                  # the hour of the last picture; -1 = none yet
-
 static func snap(m, path: String, frames := 14) -> Image:
 	RoofTiles.pump(-1.0)
-	var vp: Viewport = m.get_viewport()
-	if frames > 2 and not vp.disable_3d and vp.scaling_3d_scale == 1.0 and RenderingServer.get_current_rendering_method() == "forward_plus":
-		vp.disable_3d = true
-		for i in maxi(frames, 12) if _snap_hour >= 0.0 else 60:
-			await m.get_tree().process_frame
-		RoofTiles.pump(-1.0)
-		vp.disable_3d = false
-		if not is_equal_approx(_snap_hour, float(m.time_h)):
-			vp.scaling_3d_scale = 0.25
-			for i in 10:
-				await m.get_tree().process_frame
-			vp.scaling_3d_scale = 1.0
-		_snap_hour = float(m.time_h)
-		frames = 2
 	for i in frames:
 		await m.get_tree().process_frame
 	await RenderingServer.frame_post_draw

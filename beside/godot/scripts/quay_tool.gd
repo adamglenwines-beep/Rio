@@ -282,7 +282,7 @@ func words(P: Dictionary) -> String:
 	var c := Quay.cost(float(P.area))
 	if float(P.area) <= 0.0:
 		return why
-	if why == "":                         # Q3: how many boats would find room
+	if why == "" and HarbourMaster.on():                         # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
 
@@ -1024,9 +1024,6 @@ func things(s: Dictionary) -> Array:
 			var roped := rng.randf() < float(C.roped)
 			var turn := rng.randf_range(0.0, 360.0)
 			if not Geometry2D.is_point_in_polygon(p, poly) or not free.call(p, -0.9):
-				continue
-			var before: Vector2 = (by[0] as Vector2) + (by[2] as Vector2) * 1.5
-			if PlotField.height(before.x, before.y) >= 0.0:           # G7: this part of the edge stands on dry land: nothing ties up there
 				continue
 			var ring := []
 			for e in 6:

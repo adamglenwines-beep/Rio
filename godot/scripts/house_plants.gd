@@ -65,7 +65,7 @@ static func _retire(wall: Node3D, meshes: Array, near: Vector3, reach: Vector3) 
 
 ## H3: which row of `wealth` a house uses: a poor bare stone house has a row of its own, with fewer plants.
 static func band(wealth: String, bare: bool) -> String:
-	return "poor_level1" if bare and wealth == "poor" and cfg.wealth.has("poor_level1") else wealth
+	return "poor_level1" if bare and wealth == "poor" and StoneRun.on("level1") and cfg.wealth.has("poor_level1") else wealth
 
 
 static func dress(info: Dictionary, spec: Dictionary) -> void:

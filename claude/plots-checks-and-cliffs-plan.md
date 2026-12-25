@@ -141,7 +141,7 @@ words in chunk D1.
     and of the shape, or let a click there fall through to the ground.
   - Plus takes an added piece away for good. Minus should bring it back.
   - The message after plus counts only the part of the shape he picked. Say which part, or count the whole shape.
-- [x] v1.375, v1.376 **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
+- [ ] v1.375 so far **A10 · Starting to draw a breakwall stops the game with an error** (Adam, 24 Dec, 11:46 pm, with a picture of the
   debugger; he approved the fix 25 Dec, 12:05 am). Small: do it at once, at the next commit of whatever is in hand.
   - What he saw: "Out of bounds get index '0' (on base: 'Array')" at `var foot: Vector2 = pts[0]`, `_walked` in
     `scripts/breakwall_way.gd`, with `long` = 0.0 and `pts` empty.
@@ -297,7 +297,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     Take the `woodcutter` entry out of `props`, and nothing else: a trade without an entry gets nothing.
   - **Only that pile.** The logs at the wood store, at the woodcutters' camp, on carts and in yards behind houses stay. So do the things in front of other trades' houses.
   - *Done when* a woodcutter's house, old save and new, has no logs at its front, and the wood store still has its own.
-- [x] v1.376 **D6 · A long strip of roof tiles sticks out from a house and runs across the town** (Adam, 24 Dec, 11:31 pm: "see this weird
+- [ ] **D6 · A long strip of roof tiles sticks out from a house and runs across the town** (Adam, 24 Dec, 11:31 pm: "see this weird
   line of tiles?"). Small: do it as soon as the chunk in hand is done. Porto Vecchio, v1.372: by day it starts at a roof right of the
   lime kiln; at night it is a thin black line in the air with a broken line under it on the grass.
   - Pictures: `docs/mockups/roof-strip/1-line-and-shadow-at-night.png`, `2-from-another-side.png`, `3-the-roof-it-comes-from-by-day.jpg`.
@@ -308,7 +308,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
     with an eave and one without, passes; and there are pictures of his house before and after.
 
-- [x] v1.378 **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
   houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
   - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
     Level 1 house in the stone he likes).
@@ -324,7 +324,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a painted house on a slope has the same base as a Level 1 house beside it, with no grey rubble and no grey band,
     and there are before and after pictures of one.
 
-- [x] v1.377 **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
+- [ ] **D8 · Deeper, less blue shade by day** (Adam, 25 Dec, 12:11 am: 'Go with the "shot 6, darker and less blue shade" lighting pass (2 of 4) for
   both angles, but dial back just a fraction of the shadow darkening, around 10–15% toward the "gentler" pass, without bringing back the
   blue tint.'). Small, and already written and tried: do it between any two chunks.
   - Pictures: `docs/mockups/light-pass/`, seafront and piazza, `-before` and `-after`, at 10:30 am, taken from v1.374 with the change in.
@@ -413,7 +413,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
 
-- [x] v1.379 **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
   quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
   is done.
   - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
@@ -507,7 +507,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
 ## Part S: the old switches go (added 24 Dec, during the run)
 Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
 
-- [ ] v1.373, v1.374, v1.380 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+- [ ] v1.373, v1.374 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
