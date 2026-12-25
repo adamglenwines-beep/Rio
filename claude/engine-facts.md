@@ -342,10 +342,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   beyond the noise). Only BC7 (`high_quality=true`) does. Godot packs BC1/BC3/BC5 in well under a second a picture.
 - A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
 - Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
-  smaller copies, and suddenly smeared them. Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
+  smaller copies, and suddenly smeared them. And without that blur they are still softer than before from about 40 m on (see below). Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
 - **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
   nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
-- A picture of bumps packed as one keeps its strength in the smaller copies, where a plain one goes flat: slate seen from 45 m looks a little rougher than before.
+- **A picture of bumps packed as one (BC5) keeps its full strength in the smaller copies, where a plain one goes flat.** With rows that repeat (tiles, slates) that shows:
+  the dockhouse's roof seen from 40 m had dark rows and changed 21 levels of 255 instead of 13 when the camera moved 5 cm. Those four pictures (`roof_bumps`
+  in `godot/data/pictures.json`) are not packed for that reason. On rubble walls and paving the joints are a touch darker; left so, it reads as stone.
+- **A picture that is asked for at a low slant (the sea towards the horizon) is blurred as much sideways as in depth by its smaller copies**, and what is compared with a number
+  afterwards (`smoothstep(0.66, 0.86, noise)`: white caps, glints) hardly reaches it any more. Three ways, measured on the open sea (25 Dec 2026, cloud, old and new taking
+  turns): reading along the slant (`filter_linear_mipmap_anisotropic`) for all of the sea's reads of noise.png: looks right, a frame +27%; a bias worked out once for each dot
+  from the slant (`NOISE` in `water.gdshader`): looks right, no dearer; reads that decide a yes or no at full size (`textureLod(.., 0.0)`).
+- `textureGrad` with the gradients times 0.4 reads a picture from a finer copy: pebbles under the water stay single stones from 40 m (80% of the detail they had without
+  smaller copies, less sparkle). Anisotropic filtering did not help there (measured by the judge).
 - `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
 - **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
   (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once

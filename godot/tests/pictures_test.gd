@@ -69,6 +69,11 @@ func _bumps(cfg: Dictionary) -> void:
 	ok((water.floor.bed_mean as Array).size() == 3, "water.json has the pebbles' light")
 	ok('Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean"' in FileAccess.get_file_as_string("res://scripts/main.gd"), "the pebbles' light reaches the sea as numbers (as a Color it arrives as 0, and the shallows shone, 25 Dec 2026)")
 	_means()
+	var sea := FileAccess.get_file_as_string("res://shaders/water.gdshader")
+	for k in ["far_crisp", "pebble_crisp"]:                    # (second try, 25 Dec 2026: the far sea went flat and the pebbles ran together)
+		ok(float(water.floor.get(k, -1.0)) >= 0.0 and float(water.floor.get(k, -1.0)) <= 1.0, "water.json floor.%s is between 0 and 1" % k)
+		ok(sea.count(k) >= 2, "the sea uses " + k)
+	ok(sea.count("NOISE(") > 20, "the sea reads noise.png by the slant (NOISE), so that it does not go flat towards the horizon")
 	ok("bed_mean" in FileAccess.get_file_as_string("res://shaders/water.gdshader") and not "textureLod(bed_tex" in FileAccess.get_file_as_string("res://shaders/water.gdshader"), "the sea uses that number")
 
 
