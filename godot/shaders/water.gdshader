@@ -53,7 +53,7 @@ uniform int boat_count = 0;
 uniform vec4 boats[32];
 uniform vec4 boat_tilt[32];
 uniform sampler2D hull_tex : repeat_disable, filter_linear;
-uniform float hull_reach[6];
+uniform float hull_reach[8];
 uniform float hull_low = -0.6;
 uniform float hull_high = 0.9;
 uniform float hull_inset = 0.015;
@@ -359,7 +359,7 @@ void fragment() {
 	}
 	for (int i = 0; i < boat_count; i++) {
 		vec2 dv = wpos.xz - boats[i].xy;
-		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
+		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 7);
 		float hl = hull_reach[kind] + 1.0;
 		if (dot(dv, dv) > hl * hl) {
 			continue;                         // v1.273: nowhere near this boat
@@ -377,7 +377,7 @@ void fragment() {
 		}
 		float row = clamp((q.y - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(kind) * 16.0;
 		float along = (q.z / hull_reach[kind] * 0.5 + 0.5) * 63.0 + 0.5;
-		if (abs(q.x) < textureLod(hull_tex, vec2(along / 64.0, row / 96.0), 0.0).r - hull_inset) {
+		if (abs(q.x) < textureLod(hull_tex, vec2(along / 64.0, row / 128.0), 0.0).r - hull_inset) {
 			discard;
 		}
 	}

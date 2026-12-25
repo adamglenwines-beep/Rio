@@ -169,16 +169,18 @@ func _init() -> void:
 	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed, false).ok, "a shrine on top of the fountain is refused")
 	ok(H.place_check("shrine", Vector2(16, 10), sp, placed, false).ok, "a shrine a few metres off is fine, and needs no spring")
 
-	# 12. the town in a few numbers, and what G3 hangs on them
+	# 12. the town in a few numbers, and what G3 hangs on them (each family its own level: the rule before the ladder)
+	H.cfg.ladder.on = false
 	hh = H.new()
 	town = {"lanes": [lane(0, 400)], "houses": [house("a", 10, 4.0, 0.0, 2), house("b", 390)],
 		"services": [svc("fountain", 12), svc("shrine", 14), svc("wood_store", 16), svc("market_stall", 18)]}
 	r = hh.step(town)
 	var sm: Dictionary = H.summary(r)
 	ok(sm.families == 3 and sm.houses == 2, "summary counts three families in two houses")
-	ok(sm.house_level["a"] == 2 and sm.house_level["b"] == 1, "house a moved up, house b did not")
-	ok(is_equal_approx(sm.house_wealth["a"], 0.75) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families: %s" % str(sm.house_wealth))
-	ok(sm.bands.prosperous == 1 and sm.bands.getting_by == 1 and sm.bands.poor == 1, "one family has all it asks at level 1, the one above it is getting by (level 2 wants more), one is poor: %s" % str(sm.bands))
+	ok(sm.house_level["a"] == 2 and sm.house_level["b"] == 1, "house a's families moved up, house b's did not")
+	ok(is_equal_approx(sm.house_wealth["a"], 0.5) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families")
+	ok(sm.bands.getting_by == 2 and sm.bands.poor == 1, "two families getting by (level 2 wants more), one poor")
+	H.cfg.ladder.on = true
 	ok(H.family_floors(1) == 1 and H.family_floors(2) == 2, "one family floor at level 1, two at level 2")
 	ok(H.family_arrives(2, 0.0), "the first few families come whatever the town is like")
 	ok(not H.family_arrives(50, 0.2) and H.family_arrives(50, 0.6), "later ones come only when needs are being met")
@@ -290,6 +292,7 @@ func _init() -> void:
 	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": true, "left": 0}).contains("sold out"), "in reach but sold out")
 	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": false}).contains("no seller"), "in reach but no seller")
 	# overnight 1: the ladder. One house, upgraded from 1 to 3: families 3, 2, 1, one payment a step
+	ok(H.ladder(), "the ladder rule is on")
 	var hl = H.new()
 	var full := {}
 	for need in ["food", "food2", "cloth", "food3", "clothing", "osteria"]:

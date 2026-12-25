@@ -12,13 +12,23 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/cargo.json"))
 
 
+## A boat's hold and its places on deck. T1: the new tartana and leudo have decks of their own (data/big_boats.json: rig.load, and `load_size`
+## for how big the goods are drawn on it); how much fills the hold is the same.
+static func boat(model: String) -> Dictionary:
+	var B: Dictionary = cfg.boats[model]
+	if BigBoats.has(model):
+		var N: Dictionary = BigBoats.numbers()[model]
+		return {"hold": B.hold, "places": N.rig.load, "size": float(N.get("load_size", 1.0))}
+	return B
+
+
 ## How many of a boat's deck places a load fills: in step with how full the hold is; any load
 ## at all shows at least one piece; never more than the boat has places.
 static func count(model: String, units: int) -> int:
 	ready()
 	if not bool(cfg.on) or units <= 0 or not cfg.boats.has(model):
 		return 0
-	var B: Dictionary = cfg.boats[model]
+	var B := boat(model)
 	var n := (B.places as Array).size()
 	return clampi(int(ceil(float(n) * float(units) / maxf(1.0, float(B.hold)))), 1, n)
 
@@ -54,14 +64,15 @@ static func pieces(model: String, cargo: Dictionary) -> Array:
 		share[best] = int(share[best]) + 1
 		given += 1
 	var out := []
-	var places: Array = cfg.boats[model].places
+	var on := boat(model)
+	var places: Array = on.places
 	var k := 0
 	for g in goods:
 		var G: Dictionary = cfg.goods.get(g, cfg.default)
 		for i in int(share[g]):
 			var p: Array = places[k]
 			k += 1
-			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)), "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]), "colours": G.get("colours", {})})
+			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)) * float(on.get("size", 1.0)), "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]), "colours": G.get("colours", {})})
 	return out
 
 
