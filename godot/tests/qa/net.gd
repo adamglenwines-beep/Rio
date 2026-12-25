@@ -284,16 +284,26 @@ func _cost() -> void:
 				for k in 4:
 					await m.get_tree().process_frame
 				var fr := []
+				var w := _work()
 				for k in int(QA.arg("frames", "9")):
 					Coin.clock += 0.02
 					var t0 := Time.get_ticks_usec()
 					await RenderingServer.frame_post_draw
 					await m.get_tree().process_frame
 					fr.append((Time.get_ticks_usec() - t0) / 1000.0)
+				w = (_work() - w) * 1000.0 / fr.size()
 				fr.sort()
 				var key := "%s %s" % [v[0], "net" if new else "no net"]
 				(t.get_or_add(key, []) as Array).append(fr[fr.size() / 2])
-				print("QA frame %d, %s: %.0f ms, %d rings on the water" % [turn, key, fr[fr.size() / 2], int((m.valley_sea.mat as ShaderMaterial).get_meta("rings", 0))])
+				(t.get_or_add("painting threads, " + key, []) as Array).append(w.x)
+				var eye: Vector3 = m.get_viewport().get_camera_3d().global_position
+				var busy := []                                 # each boat: the moment of its throw, how far from the eye, D: its drops are drawn
+				for x in bs:
+					var g: GozzoNew = x.get_meta("crew")
+					if g.net != null and g.rowing.aboard:
+						var far: float = eye.distance_to(g.net.drops.global_position)
+						busy.append("%.1f at %.0f m%s" % [g.net.throw.t, far, " D" if g.net.drops.is_visible_in_tree() and far < g.net.drops.visibility_range_end else ""])
+				print("QA frame %d, %s: %.0f ms, the painting threads %.0f, the others %.0f; %d rings; %s; %s" % [turn, key, fr[fr.size() / 2], w.x, w.y, int((m.valley_sea.mat as ShaderMaterial).get_meta("rings", 0)), _count(), ", ".join(busy)])
 				if turn == 0:
 					print("QA count %s: %s; %d boats out, %d throwing; memory %.0f MB, of the graphics card %.0f MB (%.0f MB textures)" % [key, _count(), bs.filter(func(x): return x.get_meta("crew").rowing.aboard).size(), bs.filter(func(x): return x.get_meta("crew").behind_or_busy()).size(),
 						Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
