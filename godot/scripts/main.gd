@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.403 · The big boats sail, with a wake behind them"
+const VERSION := "v1.404 · Resource icons when you zoom out"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -949,9 +949,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.albedo_color = c
 		return m
 	if not mats.has("kit_glass"):
-		var g: StandardMaterial3D = solid.call(Color(0.07, 0.08, 0.09), 0.08, 0.3)
-		g.metallic_specular = 0.8
-		mats["kit_glass"] = g
+		mats["kit_glass"] = WindowRooms.material()               # V11: rooms behind the glass, lit and dark at their own times
 		mats["kit_sill"] = solid.call(Color(0.74, 0.72, 0.67), 0.85)
 		mats["kit_frame"] = solid.call(Color(0.86, 0.84, 0.79), 0.6)
 		mats["kit_interior"] = solid.call(Color(0.04, 0.035, 0.03), 1.0)
@@ -2178,6 +2176,7 @@ func _island_marks() -> void:
 		lbl.set_meta("isle", str(Island.isles[r_isle].name))
 		lbl.set_meta("layer", "springs" if r.kind == "spring" else "resources")   # overnight 5: Map layers
 		root.add_child(lbl)
+		map_signs.append(lbl)
 		_map_icon(root, r, Vector3(at.x, y + float(M.height), at.y), col, str(Island.isles[r_isle].name))
 		if float(r.radius) > 0.0 and r.kind != "woods" and r.kind != "vines":      # a thin ring on the ground (or the water) round the place
 			var segs2 := 48
@@ -2225,23 +2224,17 @@ func _island_marks() -> void:
 		if cam == null:
 			return
 		var from := cam.global_position
-		MapLayers.ready()
-		var far := smoothstep(float(MapLayers.cfg.icons_from), float(MapLayers.cfg.icons_full), float(cam.dist))   # overnight 5: icons when zoomed out
+		var signs := MapLayers.signs_at(float(cam.cur_dist)) > 0.01   # v1.404: gone when the round icons are well in (_map_fade)
 		for cn in chart_labels:                                 # v1.282: the "not yet charted" signs follow the clean view
 			if is_instance_valid(chart_labels[cn]):
 				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources")
 		for c in root.get_children():
 			if c is MeshInstance3D and c.has_meta("layer"):
 				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
-			if c is Sprite3D:
-				var sp := c as Sprite3D
-				sp.visible = far > 0.01 and MapLayers.shown(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
-				sp.modulate.a = far
-				continue
 			var l := c as Label3D
 			if l == null:
 				continue
-			if not MapLayers.shown(str(l.get_meta("layer", "resources"))) or far > 0.99:
+			if not signs or not MapLayers.shown(str(l.get_meta("layer", "resources"))):
 				l.visible = false
 				continue
 			var seen := true
@@ -2255,36 +2248,78 @@ func _island_marks() -> void:
 	look.call_deferred()
 
 
-## Overnight 5: a resource spot's round map icon, seen when zoomed out (Map layers).
-var map_icons: Array = []
-func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void:
+## v1.404: the round icons come in and the word signs go as the camera draws back, frame by frame and so without steps (data/map_layers.json).
+## The icons go by the ticks in the Map layers panel alone, not by the tool in hand (Adam, 26 Dec 2026).
+var map_signs: Array = []
+var _faded := []                     # all that decides it, as it was when they were last set
+func _map_fade() -> void:
+	if cam == null or map_icons.is_empty():
+		return
+	var far := MapLayers.icons_at(float(cam.cur_dist))
+	var signs := MapLayers.signs_at(float(cam.cur_dist))
+	var size := MapLayers.icon_size(float(cam.cur_dist))
+	var now := [far, signs, size, MapLayers.version, Chart.version]
+	if now == _faded:
+		return
+	_faded = now
+	for sp: Sprite3D in map_icons:
+		sp.visible = far > 0.004 and MapLayers.ticked(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
+		if sp.visible:
+			sp.modulate.a = far
+			sp.scale = Vector3.ONE * size
+	for l: Label3D in map_signs:
+		l.transparency = 1.0 - signs
+
+
+## The picture of a kind of spot as a round icon with a rim in the spot's colour; made once for each kind.
+static var _discs := {}
+static func map_disc(kind: String, col: Color) -> Texture2D:
+	if _discs.has(kind):
+		return _discs[kind]
 	MapLayers.ready()
-	var sp := Sprite3D.new()
-	var file := str((MapLayers.cfg.icon_files as Dictionary).get(str(r.kind), ""))
+	var n := int(MapLayers.cfg.disc_px)
+	var file := str((MapLayers.cfg.icon_files as Dictionary).get(kind, ""))
 	var src: Image = null
 	if file != "" and ResourceLoader.exists(file):
 		src = (load(file) as Texture2D).get_image()
 		if src.is_compressed():
 			src.decompress()
+		src.clear_mipmaps()
 		src.convert(Image.FORMAT_RGBA8)
-		src.resize(64, 64, Image.INTERPOLATE_BILINEAR)
-	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)   # round: the icon in a disc with a dark rim (no icon: the spot's colour)
-	for yy in 64:
-		for xx in 64:
-			var d := Vector2(xx - 31.5, yy - 31.5).length()
-			var c := Color(0, 0, 0, 0)
-			if d < 28.0:
-				c = Color(0.93, 0.89, 0.8, 1.0).lerp(Color(col.r, col.g, col.b, 1.0), 0.35)
+		src.resize(n, n, Image.INTERPOLATE_CUBIC)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var ground := Color(0.93, 0.89, 0.8).lerp(Color(col.r, col.g, col.b), 0.35)
+	var rim := col.darkened(0.45)
+	var half := (n - 1) * 0.5
+	for yy in n:
+		for xx in n:
+			var d := Vector2(xx - half, yy - half).length() * 64.0 / n            # as on a disc 64 across
+			if d > 32.0:
+				continue
+			var c := rim
+			if d < 28.5:
+				c = ground
 				if src != null:
-					var ic := src.get_pixel(int(clampf(32 + (xx - 32) * 1.25, 0, 63)), int(clampf(32 + (yy - 32) * 1.25, 0, 63)))
-					c = c.lerp(Color(ic.r, ic.g, ic.b, 1.0), ic.a)
-			elif d < 31.5:
-				c = col.darkened(0.45)
+					var ic := src.get_pixel(clampi(roundi(half + (xx - half) * 1.25), 0, n - 1), clampi(roundi(half + (yy - half) * 1.25), 0, n - 1))
+					c = c.lerp(Color(ic.r, ic.g, ic.b), ic.a)
+				c = c.lerp(rim, smoothstep(27.5, 28.5, d))
+			c.a = 1.0 - smoothstep(31.0, 32.0, d)
 			img.set_pixel(xx, yy, c)
-	sp.texture = ImageTexture.create_from_image(img)
+	img.fix_alpha_edges()
+	img.generate_mipmaps()
+	_discs[kind] = ImageTexture.create_from_image(img)
+	return _discs[kind]
+
+
+## Overnight 5: a resource spot's round map icon, seen when zoomed out (Map layers).
+var map_icons: Array = []
+func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void:
+	var sp := Sprite3D.new()
+	sp.texture = map_disc(str(r.kind), col)
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.pixel_size = float(MapLayers.cfg.icon_px) * 64.0 / float(MapLayers.cfg.disc_px)
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.fixed_size = true
-	sp.pixel_size = float(MapLayers.cfg.icon_px)
 	sp.no_depth_test = true
 	sp.render_priority = 5
 	sp.position = at + Vector3(0, 4.0, 0)
@@ -2305,7 +2340,7 @@ func map_icon_under(pos: Vector2) -> String:
 	if cam == null:
 		return ""
 	var best := ""
-	var bd := float(MapLayers.cfg.get("hover_px", 26))
+	var bd := float(MapLayers.cfg.get("hover_px", 26)) * MapLayers.icon_size(float(cam.cur_dist))
 	for sp in map_icons:
 		if not is_instance_valid(sp) or not (sp as Sprite3D).visible or (sp as Sprite3D).modulate.a < 0.3:
 			continue
@@ -2592,8 +2627,8 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
-	if what == "sail_gozzo" and field:                         # T4: every sailing gozzo is drawn again
-		field.redraw_big_boats()
+	if what == "rooms":                                        # V11
+		WindowRooms.switched()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
@@ -3038,6 +3073,8 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 		wm.set_shader_parameter("ground_h", House.GF - 0.1)
 	var km := _kit_mats(spec, wm)
 	var root := KitHouse.build(spec, mats, wm, km)
+	if not plot_mode:                                          # V11 (the town's own houses are told by plot_field.gd who lives there)
+		WindowRooms.dress(root, {"seed": int(spec.get("seed", 1)), "use": "osteria_house" if spec.get("shop", false) else "home", "wealth": str(spec.get("wealth", "middle")), "families": 1, "lived": true})
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
@@ -3714,11 +3751,7 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	if mats.has("kit_glass"):
-		var kg: StandardMaterial3D = mats["kit_glass"]
-		kg.emission_enabled = true
-		kg.emission = Color(1.0, 0.70, 0.36)
-		kg.emission_energy_multiplier = 1.0 * lamps
+	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:
@@ -3763,6 +3796,7 @@ func _process(delta: float) -> void:
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_far_islands()
 	_floor_light()
+	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
 		if absf(sea_map_shift - shift) > 0.5:

@@ -19,9 +19,6 @@ static func boat(model: String) -> Dictionary:
 	if BigBoats.has(model):
 		var N: Dictionary = BigBoats.numbers()[model]
 		return {"hold": B.hold, "places": N.rig.load, "size": float(N.get("load_size", 1.0))}
-	if SailGozzo.has(model):                                  # T4: on the new gozzo's floor
-		var G: Dictionary = SailGozzo.numbers()
-		return {"hold": B.hold, "places": G.load, "size": float(G.load_size), "turn": G.load_turn}
 	return B
 
 
@@ -75,8 +72,7 @@ static func pieces(model: String, cargo: Dictionary) -> Array:
 		for i in int(share[g]):
 			var p: Array = places[k]
 			k += 1
-			var fit: Array = (on.get("turn", {}) as Dictionary).get(g, (on.get("turn", {}) as Dictionary).get(str(G.prop), [0.0, 1.0]))       # T4: a long thing lies across a small boat
-			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)) * float(on.get("size", 1.0)) * float(fit[1]), "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]) + float(fit[0]), "colours": G.get("colours", {})})
+			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)) * float(on.get("size", 1.0)), "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]), "colours": G.get("colours", {})})
 	return out
 
 
