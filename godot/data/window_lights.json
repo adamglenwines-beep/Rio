@@ -56,7 +56,7 @@
   "out": 6.4
  },
  "soft_hours": {
-  "about": "how long a lamp takes to come up or go down, in hours of the game (one hour is 3.75 seconds at normal speed)",
+  "about": "how long a lamp takes to come up or go down, in hours of the game (one hour is 3.75 seconds at normal speed); at most 0.25",
   "value": 0.22
  },
  "curtains": {

@@ -70,7 +70,10 @@ static func plan(house: Dictionary, window: Dictionary) -> Dictionary:
 	if pick([s, at, "never"]) < float(cfg.never.get(wealth, 0.3)) and not main:
 		return out
 	var R: Dictionary = cfg.rooms[what]
-	var bed := bedtime(house, floor)
+	var beds: Dictionary = window.get("beds", {})                  # (worked out once for all windows of a floor, when the house is told as a whole)
+	if not beds.has(floor):
+		beds[floor] = bedtime(house, floor)
+	var bed: float = beds[floor]
 	var loose := float(R.loose)
 	out.on = lerpf(float(cfg.dusk.from), float(cfg.dusk.to), pick([s, at, "on"]))
 	if float(R.first) > 0.0:

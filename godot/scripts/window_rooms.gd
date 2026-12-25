@@ -11,7 +11,9 @@ extends RefCounted
 const GLOW := "window_glow"                # the group of these lights
 static var mat: ShaderMaterial = null
 static var _glass := {}                    # mesh -> which of its surfaces is the glass (-1 = none)
-static var _due := {}                      # quarter of an hour (0 to 95) -> the lights that are lit or put out in it, so that the others need not be asked
+static var _kinds := {}                    # mesh -> what kind of opening it is (_kind below)
+static var _due := {}                      # quarter of an hour (0 to 95) -> the lights whose lamp begins to come up or go down in it, so that the others need not be asked
+static var _proto := {}                    # what all of these lights have in common, read once from the data
 static var _quarter := -1                  # the quarter the lights were last looked at in
 static var _now := 12.0                    # the hour
 
@@ -74,8 +76,8 @@ static func _glow() -> void:
 		for l in tree.get_nodes_in_group(GLOW) if tree != null else []:
 			_shine(l)
 	else:
-		for i in steps + 1:                                   # (the quarter before once more: what was changing in it is finished now)
-			var L: Array = _due.get((_quarter + i) % 96, [])
+		for i in steps + 2:                                   # (from the quarter before on: what began in it may still be changing)
+			var L: Array = _due.get((_quarter + 95 + i) % 96, [])
 			for k in range(L.size() - 1, -1, -1):
 				if is_instance_valid(L[k]):
 					_shine(L[k])
@@ -92,35 +94,35 @@ static func _shine(l: OmniLight3D) -> void:
 
 ## The light in front of one window. p: its plan; near_lamp: metres to the nearest lamp beside a door on this wall.
 static func _hang(mi: MeshInstance3D, kind: String, floor: int, p: Dictionary, near_lamp: float) -> void:
-	var G: Dictionary = WindowLights.cfg.glow
-	var b := mi.mesh.get_aabb()
+	if _proto.is_empty():
+		var G: Dictionary = WindowLights.cfg.glow
+		_proto = {"colour": Color(G.colour[0], G.colour[1], G.colour[2]), "range": float(G.range), "out": float(G.out), "attenuation": float(G.attenuation),
+			"specular": float(G.specular), "from": float(G.fade.from), "over": float(G.fade.over), "energy": float(G.energy), "curtain": G.curtain, "front": float(G.front),
+			"ground_range": float(G.ground_range), "lamp_near": float(G.lamp_near), "lamp_far": float(G.lamp_far), "height": G.height}
+	var P := _proto
 	var l := OmniLight3D.new()
-	l.name = "WindowGlow"
-	# (the pane's middle: a window's is about 1.75 m over the floor, a glass door's on a balcony a little lower)
-	l.position = mi.position + Vector3(0.0, float(G.height.get(kind, G.height.window)), b.end.z + float(G.out))
-	l.light_color = Color(G.colour[0], G.colour[1], G.colour[2])
-	l.omni_range = float(G.range)
+	l.position = mi.position + Vector3(0.0, P.height[kind], P.out)
+	l.light_color = P.colour
+	l.omni_range = P.range
 	if floor == 0:                                            # the paving: less of it the nearer a door's lamp is, which lights the same ground (U3)
-		l.omni_range = lerpf(float(G.range), float(G.ground_range), smoothstep(float(G.lamp_near), float(G.lamp_far), near_lamp))
-	l.omni_attenuation = float(G.attenuation)
-	l.light_specular = float(G.specular)
-	l.shadow_enabled = false
+		l.omni_range = lerpf(P.range, P.ground_range, smoothstep(P.lamp_near, P.lamp_far, near_lamp))
+	l.omni_attenuation = P.attenuation
+	l.light_specular = P.specular
 	l.distance_fade_enabled = true
-	l.distance_fade_begin = float(G.fade.from)
-	l.distance_fade_length = float(G.fade.over)
+	l.distance_fade_begin = P.from
+	l.distance_fade_length = P.over
 	l.set_meta("hours", Vector4(p.on, p.off, p.up, p.out))
-	l.set_meta("power", float(G.energy) * float(p.lamp) * float(G.curtain[int(p.curtain)]) * (float(G.front) if kind == "shop" else 1.0))
+	l.set_meta("power", P.energy * p.lamp * P.curtain[p.curtain] * (P.front if kind == "shop" else 1.0))
 	l.add_to_group(GLOW)
+	_shine(l)
 	mi.get_parent().add_child(l)
 	mi.set_meta("glow", l)
-	var soft := float(WindowLights.cfg.soft_hours.value)
 	for t: float in [p.on, p.off, p.up, p.out]:
 		if t < 90.0:
-			for q in range(int(t * 4.0), int((t + soft) * 4.0) + 1):
-				if not _due.has(q % 96):
-					_due[q % 96] = []
-				_due[q % 96].append(l)
-	_shine(l)
+			var q := int(t * 4.0) % 96
+			if not _due.has(q):
+				_due[q] = []
+			_due[q].append(l)
 
 
 static func _surface(m: Mesh) -> int:
@@ -145,17 +147,25 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 	var order: Array = WindowLights.cfg.rooms.order
 	var walls: Array = house.get_meta("info").walls
 	var panes := []                                           # [piece, wall, floor, kind, behind closed shutters]
+	var lamps := []                                           # for each wall: where along it the lamps beside doors hang
 	for wi in walls.size():
+		var at := []
+		lamps.append(at)
 		for c in (walls[wi].node as Node3D).get_children():
-			if not c is MeshInstance3D or _surface((c as MeshInstance3D).mesh) < 0:
-				continue
 			var mi := c as MeshInstance3D
+			if mi == null:
+				if c is OmniLight3D and not c.is_in_group(GLOW):
+					at.append((c as Node3D).position.x)
+				continue
+			if _surface(mi.mesh) < 0:
+				continue
 			var floor := 0 if mi.position.y < gh * 0.5 else 1 + int(round((mi.position.y - gh) / uh))
 			panes.append([mi, wi, floor, _kind(mi.mesh), _shut(walls[wi], mi.position.x, floor)])
 	var main := _main(panes)
+	var beds := {}                                            # floor -> the hour its family goes to bed
 	for i in panes.size():
 		var mi: MeshInstance3D = panes[i][0]
-		var p := WindowLights.plan(facts, {"wall": panes[i][1], "floor": panes[i][2], "u": mi.position.x, "kind": panes[i][3], "main": i == main})
+		var p := WindowLights.plan(facts, {"wall": panes[i][1], "floor": panes[i][2], "u": mi.position.x, "kind": panes[i][3], "main": i == main, "beds": beds})
 		mi.set_instance_shader_parameter("evening", Vector4(p.on, p.off, p.up, p.out))
 		mi.set_instance_shader_parameter("inside", Vector4(order.find(p.room), p.curtain, p.seed, p.lamp))
 		if mi.has_meta("glow"):                               # (another family: its lamps have other hours)
@@ -163,9 +173,8 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 			mi.remove_meta("glow")
 		if p.on < 90.0 and not panes[i][4] and panes[i][3] != "door":      # (over a door the lamp beside it does this)
 			var near := 99.0
-			for c in mi.get_parent().get_children():
-				if c.is_in_group(DoorLamps.GROUP):
-					near = minf(near, absf((c as Node3D).position.x - mi.position.x))
+			for x: float in lamps[panes[i][1]]:
+				near = minf(near, absf(x - mi.position.x))
 			_hang(mi, panes[i][3], panes[i][2], p, near)
 
 
@@ -193,8 +202,9 @@ static func _shut(wall: Dictionary, u: float, floor: int) -> bool:
 
 ## What a piece is: window, balcony, shop or door (over a door there is only a small pane).
 static func _kind(m: Mesh) -> String:
-	var b := m.resource_path.get_file()
-	for k in ["window", "balcony", "shop"]:
-		if b.begins_with(k):
-			return k
-	return "door"
+	if not _kinds.has(m):
+		_kinds[m] = "door"
+		for k in ["window", "balcony", "shop"]:
+			if m.resource_path.get_file().begins_with(k):
+				_kinds[m] = k
+	return _kinds[m]
