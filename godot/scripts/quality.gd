@@ -52,3 +52,4 @@ static func apply(vp: Viewport, env: Environment) -> void:
 	vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X}.get(int(L.msaa), Viewport.MSAA_4X)
 	if env != null:
 		env.ssao_enabled = bool(L.contact_shade)
+		preload("res://scripts/soft_foot.gd").corners(env.ssao_enabled)      # V10: without it the foot of the walls makes its own shade close by too
