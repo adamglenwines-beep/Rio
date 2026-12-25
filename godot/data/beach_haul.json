@@ -13,8 +13,8 @@
   "keel": 0.42, "half": 2.0, "run_up": 0.12, "dry": 0.25
  },
  "child": {
-  "about": "He pushes at the bow while the stern is in deep water, and at the stern from the heave on at which the water there is no deeper than knee. behind = metres from the boat's middle to where he then stands.",
-  "knee": 0.35, "behind": 3.7
+  "about": "He pushes at the bow while the stern is in deep water, and at the stern from the heave on at which the water there is no deeper than knee. behind = metres from the boat's middle to where he then stands, beside the stern.",
+  "knee": 0.35, "behind": 2.5
  },
  "rollers": {
   "about": "The round logs the boat goes up on: how many, metres between them as they lie waiting, thick = half their thickness, and how far above the water's edge the lowest lies (metres along the beach).",

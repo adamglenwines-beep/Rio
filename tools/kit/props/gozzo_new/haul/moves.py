@@ -26,7 +26,7 @@ class Step3:
         p,y,sl=s.a[0].copy(),s.a[1],s.a[2];air=0.;pit=0.
         for a,b,q,yy,h,sq in s.st:
             if t<=a: break
-            u=ramp(t,a,b);v=np.clip((t-a)/(b-a),0,1);q=np.array(q,float);n=p+(q-p)*u
+            v=np.clip((t-a)/(b-a),0,1);u=v*v*(3-2*v) if h<.1 else ramp(t,a,b);q=np.array(q,float);n=p+(q-p)*u
             if v<1: hi=max(p[2],q[2])+h;air=1.;w=np.sin(np.pi*v)**.8;n[2]=max(p[2]+(q[2]-p[2])*u,0*w-9)+w*(hi-(p[2]+(q[2]-p[2])*.5));pit=16*np.sin(2*np.pi*v)
             p=n;y=y+(yy-y)*u;sl=sl+(sq-sl)*u
         return p,y,sl,pit,air
@@ -179,7 +179,7 @@ def walk(st,B,t0,t1,pts,yaws,k,first,look=None,hz=.87,ends=None,wide=.095,stride
     for i in range(1,n+2):
         u=min(1.,i/n);p=W(u);y=float(yw(u));fw=rz(y)@np.array([(1 if q=='l' else -1)*wide*k,0,0]);at=p+fw[:2]
         if ends and i>=n: at=np.array(ends[q][:2])
-        a=t0+(i-1)*d;st[q].append((a,min(t1,a+d*1.12),(at[0],at[1],ground(at[1])),y,.06*k,SL))
+        a=t0+(i-1)*d;st[q].append((a,min(t1,a+d*1.2),(at[0],at[1],ground(at[1])),y,.06*k,SL))
         if i<=n:
             for e,z in((-.5,.0),(0.,-.025)):
                 v=max(0.,(i-.5+e)/n);h=W(v);yy=float(yw(v));f=rz(yy)@np.array([0,-3,0]);B.put(t0+(i+e)*d,hip=(h[0],h[1],ground(h[1])+(hz+z)*k),yaw=yy,lean=5+6*fast,tilt=7,side=0.,sside=0.,tw=(6 if q=='l' else -6)*(1 if e<0 else 0),look=look or (h[0]+f[0],h[1]+f[1],ground(h[1])+.95*k))
