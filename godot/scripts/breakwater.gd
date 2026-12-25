@@ -62,23 +62,13 @@ static func _run(mb: MeshBuilder, rng: RandomNumberGenerator, a: Vector3, b: Vec
 		mb.rock("rock", c, Vector3(sz * rng.randf_range(0.8, 1.3), sz * rng.randf_range(0.55, 0.9), sz * rng.randf_range(0.8, 1.2)),
 			ROCKS[rng.randi() % ROCKS.size()], rng, WATER_Y, rb)
 		if off > 4.2 and rng.randf() < 0.55:
-			_foam(mb, rng, Vector3(c.x, WATER_Y + 0.025, c.z) - inner * rng.randf_range(0.3, 1.2), rng.randf_range(0.9, 1.9))
+			_same_dice(rng)
 
 
-static func _foam(mb: MeshBuilder, rng: RandomNumberGenerator, c: Vector3, rad: float) -> void:
-	var segs := 9
-	var prev := Vector3.ZERO
-	var first := Vector3.ZERO
-	for k in segs + 1:
-		var a := TAU * k / segs
-		var q := c + Vector3(cos(a), 0, sin(a)) * rad * rng.randf_range(0.55, 1.1)
-		if k == 0:
-			first = q
-		elif k == segs:
-			q = first
-		if k > 0:
-			mb.tri("foam", c, prev, q, UP, Color(1, 1, 1, 0.0 if false else 1.0))
-		prev = q
+## The twelve throws of the dice a hand-laid patch of foam once took here (the sea draws its own foam): with them the rocks stay where they were.
+static func _same_dice(rng: RandomNumberGenerator) -> void:
+	for i in 12:
+		rng.randf()
 
 
 static func _head(mb: MeshBuilder, rng: RandomNumberGenerator, c: Vector3) -> void:
@@ -134,7 +124,7 @@ static func build(mb: MeshBuilder, rng: RandomNumberGenerator, start: Vector3, c
 		mb.rock("rock", c, Vector3(sz * rng.randf_range(0.8, 1.3), sz * rng.randf_range(0.55, 0.9), sz), ROCKS[rng.randi() % ROCKS.size()], rng, WATER_Y,
 			Basis(UP, rng.randf() * TAU))
 		if off > 3.6 and rng.randf() < 0.5:
-			_foam(mb, rng, Vector3(c.x, WATER_Y + 0.025, c.z) + dir * rng.randf_range(0.3, 1.0), rng.randf_range(0.9, 1.8))
+			_same_dice(rng)
 	var d1: Vector3 = (corner - start).normalized()
 	var inner1: Vector3 = d1.cross(UP)
 	for k in 26:

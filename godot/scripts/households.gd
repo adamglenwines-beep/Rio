@@ -60,7 +60,6 @@ var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
 var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
-var _inner := PackedInt32Array()       # R1: the points of ramps between their head and their foot: nobody steps on or off there (_pz -2)
 var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
 var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
 
@@ -150,7 +149,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 ## What a walking map is known by: all it is made from.
 static func map_key(lanes: Array, piazzas: Array) -> int:
 	ready()
-	return hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
+	return hash([lanes, piazzas, cfg.effort, StoneRun.on("walk")])
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
@@ -158,22 +157,19 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
-	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
+	_piazzas = piazzas
 	var lkey := hash([lanes, cfg.effort])                        # v1.278: every town starts from the same lanes: those are joined up once
 	if graph_keep and not _lanes_only.is_empty() and int(_lanes_only[0]) == lkey:
 		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
 		_y = (_lanes_only[2] as PackedFloat32Array).duplicate()
 		_nb = _copied(_lanes_only[3])
-		_inner = _lanes_only[4]
 	else:
 		_join_lanes(lanes)
 		if graph_keep:
-			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner]
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb)]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
-	for i in _inner:                                           # R1
-		_pz[i] = -2
 	_grounds = []
 	if StoneRun.on("walk"):                                    # W1: open ground, walked round what stands on it
 		_open_grounds(lanes)
@@ -255,7 +251,7 @@ func _open_grounds(lanes: Array) -> void:
 				var far := INF
 				if i < i1 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
-				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
+				if far <= float(O.reach):
 					run.append([i, far])
 					continue
 				if run.is_empty():
@@ -271,7 +267,7 @@ func _open_grounds(lanes: Array) -> void:
 						gates.append([near[r][0], at if near[r][1] <= 0.0 else G.onto(at)])
 						last = at
 				run = []
-			if (L.pts as Array).size() > 1 and not L.has("only_ends"):   # the lane itself may not run on through a stall: the way round is on the paving
+			if (L.pts as Array).size() > 1:                        # the lane itself may not run on through a stall: the way round is on the paving
 				for i in range(i0, i1 - 1):
 					if box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(O.level) and G.has(_p[i]) and not G.sees(_p[i], _p[i + 1], G.inside(_p[i]), G.inside(_p[i + 1])):
 						_unlink(i, i + 1)
@@ -419,12 +415,7 @@ static func _copied(nb: Array) -> Array:
 ## Every lane's points, joined to the next ones and to other lanes where they meet.
 func _join_lanes(lanes: Array) -> void:
 	var lane_of := PackedInt32Array()
-	var ends := {}                                             # R1: the head and the foot of each ramp the player made
-	var steps := {}                                            # R1: the lanes that are a flight of steps
-	_inner = PackedInt32Array()
 	for li in lanes.size():
-		if lanes[li].has("steps"):
-			steps[li] = true
 		var L: Dictionary = lanes[li]
 		var pts: Array = Array(L.pts)
 		var ys: Array = Array(L.get("ys", []))
@@ -444,15 +435,7 @@ func _join_lanes(lanes: Array) -> void:
 			var s0 := maxf(0.0, mid - span * 0.5)
 			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
 			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
-			if L.has("ramp"):                                        # R1: a cart takes a ramp made for it as it is, and the lane before it for its own slope
-				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
 			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
-		if L.has("only_ends"):
-			for i in range(1, pts.size() - 1):
-				_inner.append(first + i)
-				ends[first + i] = -1
-			ends[first] = 1
-			ends[first + pts.size() - 1] = 1
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
@@ -469,16 +452,7 @@ func _join_lanes(lanes: Array) -> void:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
-						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > 0.35):
-							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
-						var g := -1.0
-						if not steps.is_empty() and (steps.has(lane_of[i]) or steps.has(lane_of[j])) and absf(_y[i] - _y[j]) > 0.3:
-							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))   # R1: beside a flight of steps down to a quay: carts went from the lane at its head to its foot
-						_link(i, j, g)
-
-
-static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
-static var open_piazzas := true        # R3: off (flag --nopiazzaopen) = as before v1.175: a piazza joins nothing
+						_link(i, j, -1.0)
 
 
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
@@ -604,7 +578,7 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 		var away := at.distance_to(_p[i])
 		if away > most:
 			continue
-		if walk and _pz[i] != -1:                                  # (on paving, or R1: on a ramp between its head and its foot)
+		if walk and _pz[i] >= 0:
 			continue
 		var e := away * (1.0 if _pz.size() > i and mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb   # (as effort())
 		var net := _net[i] if _net.size() > i else 0
@@ -622,12 +596,6 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
 	var out: Array = best.values()
-	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
-		var one := []
-		for v in best.values():
-			if one.is_empty() or v[1] < one[1]:
-				one = v
-		out = [one]
 	out.append_array(open)
 	return out
 
