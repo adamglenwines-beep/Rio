@@ -30,7 +30,7 @@ const OLD_TOWN := ["--annextest", "--aprontest", "--arrowshots", "--b5test", "--
 	"--f1test", "--f2test", "--f3test", "--f4night", "--f4test", "--facetest", "--fixedtest", "--floatcheck", "--foodpicktest", "--foundclick", "--freezetest",
 	"--gathertest", "--ghosttest", "--gorgonatest", "--gozzotest", "--hilllane", "--housecard", "--hullshow", "--isleclick", "--k1test", "--l2check",
 	"--l3test", "--l4test", "--l5test", "--l6test", "--laddertest", "--landroadtest", "--layersclick", "--layertest", "--leveltest", "--markettest",
-	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--oldroutetest", "--ostest", "--osteria", "--p1test", "--pavingtest",
+	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--ostest", "--osteria", "--p1test", "--pavingtest",
 	"--piazzaall", "--piazzaplots", "--piazzashots", "--piazzettatest", "--pierrules", "--piertest", "--plotdump", "--plotedittest", "--propcheck",
 	"--pzleveltest", "--pzmarkettest", "--ramptest", "--roundtest", "--savetest", "--secondwellonly", "--secondwelltest", "--slopetest", "--smallstabletest",
 	"--smokeburn", "--smokecheck", "--storeclick", "--switchtest", "--tartanashow", "--trackfacts", "--tracktest", "--u1test", "--u2test", "--w1test",

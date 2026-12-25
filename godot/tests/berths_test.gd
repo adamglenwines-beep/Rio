@@ -73,17 +73,16 @@ func _init() -> void:
 	var t4: Array = R.day(books, {0: {"fish": 1, "lemons": 1}, 1: {}}, {}, opts)
 	ok(t4.size() == 1, "an outpost's boat holds one berth all day: one route boat sails, one waits")
 	R.berths_taken = {}
-	# depth in a running game: a new leudo route at a harbour gone shallow stops; an old route does not
+	# depth in a running game: a leudo route at a harbour gone shallow stops; a gozzo's goes on
 	R.reset()
 	R.berths = {0: [4.0], 1: [4.0]}
 	R.add(0, 1, "fish", "leudo", docks)
-	var old := {"id": 99, "from": 0, "to": 1, "good": "lemons", "boat": "leudo", "days": 0, "waiting": 0, "last": 0, "every": 2}   # as saved before v1.199
-	R.list.append(old)
+	R.add(0, 1, "lemons", "gozzo", docks)
 	R.berths = {0: [1.0, 1.0], 1: [4.0, 4.0]}
 	R.day(books, {0: {"fish": 3, "lemons": 3}, 1: {}}, {}, opts)
 	var t5: Array = R.day(books, {0: {"fish": 3, "lemons": 3}, 1: {}}, {}, opts)
 	ok(bool(R.list[0].get("no_depth", false)) and int(R.list[0].get("berth_town", -1)) == 0, "a leudo route set up now stops at a harbour too shallow for it")
-	ok(t5.size() == 1 and str(t5[0].good) == "lemons" and not bool(old.get("no_depth", false)), "a route from an old save still sails: its dock counts as deep enough")
+	ok(t5.size() == 1 and str(t5[0].good) == "lemons" and not bool(R.list[1].get("no_depth", false)), "a gozzo needs less water: its route still sails")
 	R.berths = {}
 	R.reset()
 	print("%d checks, %d failed" % [n, bad])

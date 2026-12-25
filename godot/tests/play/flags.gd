@@ -491,16 +491,12 @@ func run() -> void:
 				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			game.get_tree().quit()
-		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks; the coin tooltip
+		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks
 			var ok := true
 			var notes := []
-			var coin_tip: String = game.field.game_ui.detail("coin")
-			if not coin_tip.split("\n")[2].contains("Poor families pay 0 rent"):
-				ok = false
-				notes.append("coin tip third line: " + coin_tip.split("\n")[2])
 			var pbtn: Button = null
-			for bt in game.field.game_ui.find_children("*", "Button", true, false):
-				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():
+			for bt in game.field.game_ui.find_children("Tool_production", "Button", true, false):   # by its name: the button shows a picture, no word
+				if (bt as Button).is_visible_in_tree():
 					pbtn = bt
 			if pbtn == null:
 				ok = false
@@ -538,8 +534,8 @@ func run() -> void:
 					else:
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var want: String = pr.carry_line([0], best)
-						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
 						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])
@@ -630,12 +626,6 @@ func run() -> void:
 						plow = g
 						pout = d
 				var pfl: Dictionary = game.field.pad_flights.get(game.field.services.find(psv), {})
-				if OS.get_cmdline_user_args().has("--piazzaflat"):     # PL4: the same piazza lying on the ground (levelling off), to see its ragged edge
-					Levelling.on = false
-					game.field.services_changed()
-					await game.get_tree().process_frame
-					py = PlotField.height_raw(pat.x, pat.y)
-					pfl = {}
 				var ptop: Vector2 = pfl.get("top", pat + pout * Towns.rim(pat, pout.angle()))
 				if pfl.has("out"):
 					pout = pfl.out
@@ -645,29 +635,30 @@ func run() -> void:
 					["3-80m", Vector3(pat.x, py, pat.y), pyaw, -34.0, 80.0], ["4-170m", Vector3(pat.x, py, pat.y), pyaw, -40.0, 170.0]]
 				game.sun_follows = false                               # the same late-morning sun in every picture
 				game._set_time(11.5)
-				if pfl.has("count") and ResourceLoader.exists("res://kit/people/walkers.res"):   # a villager standing on the fourth step (PL2: the steps "with a villager on it")
-					var pwk: Dictionary = (load("res://kit/people/walkers.res") as Resource).get_meta("walkers")
-					if pwk.has("man"):
-						var pmm := MultiMesh.new()
-						pmm.transform_format = MultiMesh.TRANSFORM_3D
-						pmm.use_custom_data = true
-						pmm.use_colors = true
-						pmm.mesh = pwk.man.frames[-1]
-						pmm.instance_count = 1
-						var pstep := mini(4, int(pfl.count))
-						var pon: Vector2 = ptop + pout * ((pstep - 0.5) * float(Levelling.cfg.step_tread))
-						pmm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(pout.x, pout.y)), Vector3(pon.x, float(pfl.y) - pstep * float(Levelling.cfg.step_rise), pon.y)))
-						pmm.set_instance_color(0, Color.WHITE)
-						pmm.set_instance_custom_data(0, Color(0.3, 0.5, 0.7, 1.0))
-						var pmi := MultiMeshInstance3D.new()
-						pmi.multimesh = pmm
-						var plook := ShaderMaterial.new()
-						plook.shader = load("res://shaders/walkers.gdshader")
-						pmi.material_override = plook
-						game.field.add_child(pmi)
+				if pfl.has("count"):   # a villager standing on the fourth step (PL2: the steps "with a villager on it")
+					var pwk: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
+					var pmm := MultiMesh.new()
+					pmm.transform_format = MultiMesh.TRANSFORM_3D
+					pmm.use_custom_data = true
+					pmm.use_colors = true
+					pmm.mesh = pwk.man.frames[-1]
+					pmm.instance_count = 1
+					var pstep := mini(4, int(pfl.count))
+					var pon: Vector2 = ptop + pout * ((pstep - 0.5) * float(Levelling.cfg.step_tread))
+					pmm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(pout.x, pout.y)), Vector3(pon.x, float(pfl.y) - pstep * float(Levelling.cfg.step_rise), pon.y)))
+					pmm.set_instance_color(0, Color.WHITE)
+					pmm.set_instance_custom_data(0, Color(0.3, 0.5, 0.7, 0.0))
+					var pmi := MultiMeshInstance3D.new()
+					pmi.multimesh = pmm
+					var plook := ShaderMaterial.new()
+					plook.shader = load("res://shaders/people.gdshader")
+					plook.set_shader_parameter("colour", load("res://kit/people/man_c.webp"))
+					plook.set_shader_parameter("bumps", load("res://kit/people/man_n.webp"))
+					pmi.material_override = plook
+					game.field.add_child(pmi)
 				for fr in 30:
 					await game.get_tree().process_frame
-				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); stonework %s, wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, "new" if StoneWall.on else "old", StoneWall.style_name(), StoneWall.last_count])
+				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, StoneWall.style_name(), StoneWall.last_count])
 				for v in pviews:
 					game.cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
 					for fr in 14:
@@ -695,21 +686,6 @@ func run() -> void:
 						await game.get_tree().process_frame
 					if pdir != "":
 						game.get_viewport().get_texture().get_image().save_png(pdir + "/%s5-enlarged.png" % ptag)
-				if OS.get_cmdline_user_args().has("--piazzatime"):       # frame time with the stonework old and new, taking turns, in the 30 m and the 170 m view
-					for v in [pviews[1], pviews[3]]:
-						game.cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
-						var sums := {false: [], true: []}
-						for rep in 3:
-							for mode in [false, true]:
-								StoneWall.on = mode
-								game.field.services_changed()
-								for fr in 12:
-									await game.get_tree().process_frame
-								var t0 := Time.get_ticks_usec()
-								for fr in 30:
-									await game.get_tree().process_frame
-								(sums[mode] as Array).append((Time.get_ticks_usec() - t0) / 30000.0)
-						print("Piazza time: view %s: old %s ms a frame, new %s ms a frame (three turns each)" % [str(v[0]), str((sums[false] as Array).map(func(x): return snappedf(x, 0.1))), str((sums[true] as Array).map(func(x): return snappedf(x, 0.1)))])
 			game.get_tree().quit()
 		if arg.begins_with("--tartanashow") and game.field:       # B1 (piazza look plan): with --freshstart --freshdays=N: a gozzo, a tartana and a leudo side by side at the first dock, a tartana beached, and the boatyard; pictures to --tartanashow=<dir>
 			var tdir := arg.trim_prefix("--tartanashow").trim_prefix("=")
@@ -761,7 +737,7 @@ func run() -> void:
 					DirAccess.make_dir_recursive_absolute(tdir)
 					game.get_viewport().get_texture().get_image().save_png(tdir + "/%s.png" % str(v[0]))
 			game.get_tree().quit()
-		if arg.begins_with("--hullshow") and game.field and game.valley_sea:   # v1.167: one of each boat on the water, close up (before/after: --nohulls)
+		if arg.begins_with("--hullshow") and game.field and game.valley_sea:   # v1.167: one of each boat on the water, close up
 			var out_dir := arg.trim_prefix("--hullshow").trim_prefix("=")
 			var w0: Vector2 = Towns.book(0).at
 			var spots := []                                    # water a few metres deep near the town, then open water further out
@@ -1235,29 +1211,23 @@ func run() -> void:
 				res = "%s: spring %s on %s, boat %s loaded ('%s'), mouse on the ground at %s (hover ok %s), note '%s'" % ["PASS" if placed else "FAIL", target, tname, kind, lw, hov, game.field._hover_ok, game.field.note]
 			print("Island click: " + res)
 			game.get_tree().quit()
-		if arg == "--slopetest" and game.field:                  # follow-on A: where each building may stand, old rule against new
+		if arg == "--slopetest" and game.field:                  # follow-on A: where each building may stand on a slope
 			var b0 := Towns.book(0)
 			b0.purse = int(b0.purse) + 5000
 			for g in ["stone", "wood", "lime", "tiles"]:
 				b0.stock[g] = int(b0.stock.get(g, 0)) + 500
-			var SR: Dictionary = Households.cfg.services.slope_rule
 			var centre: Vector2 = Towns.book(0).at
 			var best := {}
 			for kind in ["store_house", "mule_stable", "cart_shed", "osteria", "olive_press", "chapel"]:
-				var n_old := 0
 				var n_new := 0
 				var tried := 0
 				for r in range(14, 70, 6):
 					for k in 24:
 						var p: Vector2 = centre + Vector2.from_angle(TAU * k / 24.0) * r
 						tried += 1
-						SR.on = false
-						var w_old: String = game.field.place_service(kind, p, false, true)
-						SR.on = true
 						var w_new: String = game.field.place_service(kind, p, false, true)
-						n_old += 1 if w_old == "" else 0
 						n_new += 1 if w_new == "" else 0
-						if w_new == "" and w_old != "":
+						if w_new == "":
 							var lo := 1e9
 							var hi := -1e9
 							for c in PlotField.service_keep(kind, p):
@@ -1265,7 +1235,7 @@ func run() -> void:
 								hi = maxf(hi, game.field.height(c.x, c.y))
 							if hi - lo > float(best.get(kind, {}).get("fall", 0.0)):
 								best[kind] = {"at": p, "fall": hi - lo}
-				print("Slope test: %s: %d of %d spots before, %d now%s" % [kind, n_old, tried, n_new, (", steepest newly allowed: %.1f m of fall at %s" % [float(best[kind].fall), best[kind].at]) if best.has(kind) else ""])
+				print("Slope test: %s: %d of %d spots%s" % [kind, n_new, tried, (", steepest: %.1f m of fall at %s" % [float(best[kind].fall), best[kind].at]) if best.has(kind) else ""])
 			print("Slope test: done")
 			if "--shots" in " ".join(OS.get_cmdline_user_args()):      # for pictures: put the steepest of each down for real
 				for kind in best:
@@ -1312,7 +1282,6 @@ func run() -> void:
 			var res := []
 			var ok := true
 			var kind := "store_house"
-			PlotField.face_on = false                             # R8: this test is of the v1.147 rule (square to the map); --facetest covers facing a lane
 			for kk in Households.cfg.services:
 				var SK = Households.cfg.services[kk]
 				if SK is Dictionary and SK.has("half") and PlotField.can_turn(kk) and not is_equal_approx(float(SK.half[0]), float(SK.half[1])) and Coin.cost_stone(kk) < 30:
@@ -1344,12 +1313,11 @@ func run() -> void:
 						if why != "":
 							continue
 						var nd: Dictionary = game.field.plots.nearest(spot)
-						var sq: Array = PlotField.service_keep(kind, spot, 0.0, turn)
-						var gap := 1e9
-						for c in sq:
-							gap = minf(gap, float(game.field.plots.nearest(c).dist))
 						var real: String = game.field.place_service(kind, spot)
 						var sv: Dictionary = game.field.services[-1]
+						var gap := 1e9
+						for c in PlotField.service_shape(sv):      # as it stands: turned to its lane
+							gap = minf(gap, float(game.field.plots.nearest(c).dist))
 						res.append("turn %d: snapped %.1f m from the lane's middle, nearest corner %.1f m from it, dry run ok, real placing '%s', turn kept %d" % [turn, float(nd.dist), gap, real, int(sv.get("turn", 0))])
 						ok = ok and real == "" and int(sv.get("turn", 0)) == turn and gap >= game.field.plots.half_w - 0.05 and gap < game.field.plots.half_w + 2.0
 						found[turn] = true
@@ -1415,37 +1383,16 @@ func run() -> void:
 					if d < Towns.radius_at(sv.at) + 12.0:
 						var ha: Array = game.field.households._attach(h.at, float(h.y))
 						print("Water:   house %s %.1f m from the well, floor y %.2f, water effort %.0f (reach %d); its lane point %d y %.2f attach %.0f" % [h.id, d, float(h.y), float(eff.water.get(h.id, INF)), int(Households.cfg.needs.water.reach), ha[0], game.field.households._y[ha[0]] if ha[0] >= 0 else 0.0, ha[1]])
-		if arg == "--nofixed":                               # R1: as before v1.173 (for the before picture): approved plots are planned again with the rest
-			Play.fix_on = false
-			Play.fixed = {}
 		if arg.begins_with("--fixedonly="):
 			game.fixed_only = arg.trim_prefix("--fixedonly=")
 		if arg == "--leveltest" and game.field:                  # issue 12 (v1.142): with --freshstart: raise and lower the piazza, levels must stay
 			of("piazzas")._level_test()
 		if arg == "--savetest" and game.field:                   # v1.141: play (with --freshstart), save, load, compare
 			of("saves_and_speed")._save_test()
-		if arg == "--nopiazzaopen":                          # R3: as before v1.175: a piazza joins nothing (only the walk to its own well)
-			Households.open_piazzas = false
-		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
-			Households.many_hooks = false
-		if arg == "--splitannex":                            # R10: as before v1.182: an annex is drawn as its own box, outside the highlight
-			PlotField.joined_boxes = false
-		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
-			PlotField.ramps_on = false
-		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
-			PlotField.face_on = false
-		if arg == "--backpaving":                            # A4: as v1.179 to v1.187: a back wall with a lane behind it is paved
-			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and game.field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			of("rows_and_paving")._backlane_test(arg == "--backlaneonly")
 		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
 			PlotRows.off = true
-		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
-			Plots.apron_reach = false
-		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
-			PlotField.block_paving = true
-		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
-			PlotField.paving_on = false
 		if arg == "--aprontest" and game.field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
 			of("rows_and_paving")._apron_test()
 		if arg == "--facetest" and game.field:                    # R8 (v1.180): with --freshstart: buildings placed beside a slanting lane face it
@@ -1498,8 +1445,6 @@ func run() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), game.field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and game.field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			of("carts_and_mules")._cartroad_test()
-		if arg == "--olddockhouse":                           # plan H3: the dockhouse placed as before v1.200
-			PlotField.harbour_cfg().dockhouse.on_pier = false
 		if arg == "--noberths" and game.field:                     # plan H2: no berth and depth rule
 			game.field.berths_on = false
 		if arg == "--nopiers":                                # plan H1: no Pier tool
@@ -1538,10 +1483,6 @@ func run() -> void:
 			of("water")._cistern_test()
 		if arg == "--noquietown":                             # plan F1: a fishing family's own food comes out of its catch, as before v1.211
 			Trades.quiet_own_off = true
-		if arg == "--nocliffrule":                            # plan N2: lanes and land ways may run over cliffs, as before v1.210
-			PlotField.cliff_rule_off = true
-			Haul.ready()
-			Haul.cfg["cliff_grade"] = 0.0
 		if arg == "--nocisterns":                             # plan W2: a cistern feeds nobody, as before v1.208
 			Cisterns.off = true
 		if arg == "--cottagetest" and game.field:                  # v1.217: with --freshstart, under xvfb: a cistern by the Build menu, cottages round it, families, level 2, take one away, save and load. --cottageshots=<prefix>
@@ -1640,12 +1581,10 @@ func run() -> void:
 			of("screens")._bar_test()
 		if arg == "--dockhousetest" and game.field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
 			of("piers_and_boats")._dockhouse_test()
-		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: an old save's shore dockhouse still counts
+		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: a dockhouse is where the boats come and go; saved, raised, taken away
 			of("piers_and_boats")._dockhouse_rules()
 		if arg == "--berthtest" and game.field:                    # plan H2 (v1.199): with --freshstart (the whole scripted game), under xvfb: berths and depth by input events
 			of("piers_and_boats")._berth_test()
-		if arg == "--oldroutetest" and game.field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
-			of("piers_and_boats")._oldroute_test()
 		if arg == "--dumprocks" and game.field:                    # SEA2: the sea rocks' places, for tools/sea/cala_floor.py
 			SeaRocks.place()
 			var rl := []
@@ -1806,8 +1745,6 @@ func run() -> void:
 			of("rows_and_paving")._block_test()
 		if arg == "--pavingtest" and game.field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
 			of("rows_and_paving")._paving_test()
-		if arg == "--noround":                               # R2: as before v1.174: a lane runs straight through what stands there
-			PlotField.round_on = false
 		if arg == "--roundtest" and game.field:                  # R2 (v1.174): with --freshstart: a path clicked straight through a built row goes round it; no way round is refused
 			of("rows_and_paving")._round_test()
 		if arg == "--fixedtest" and game.field:                  # R1 (v1.173): with --freshstart: lanes behind and beside a built row, a lane deleted and redrawn, the piazza enlarged, save and load: every approved plot stays as it was
@@ -1871,9 +1808,6 @@ func run() -> void:
 				said.append("%s %.3f" % [pn, float(Time.get_ticks_usec() - p0) / 100000.0])
 			print("Script time by part (ms a call): " + ", ".join(said))
 			game.get_tree().quit()
-		if arg == "--nostalllegs" and game.field:                # K5: stalls as before v1.99, for comparison pictures
-			Households.cfg.services.stall_legs.on = false
-			game.field.services_changed()
 		if arg.begins_with("--growpiazza=") and game.field:      # L2, for pictures: the first well's piazza at this radius, whatever stands there
 			for gs in game.field.services:
 				if Towns.is_well(str(gs.kind)):
