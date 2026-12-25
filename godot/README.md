@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.397 · The low step at a door faces the lane
+**The low step faces the lane.** (Chunk X2 of `claude/plots-checks-and-cliffs-plan.md`; the look Adam picked from pictures.)
+
+- A door that is only a little higher than its lane (5 to 62 cm), on whatever floor, now has one to three rows of worn honey stone that face the lane and go round both ends. The old smooth slab beside the door is gone.
+- No pots stand on these steps. A door level with its lane looks as it did.
+- People go up the step to the door; whoever passes goes round it. In a narrow lane the rows are shallower, so that the lane stays open.
+- **To compare:** Test tools, "Low step at doors" (or start with `--oldlowstep`). Pictures: `docs/progress/plots-checks-cliffs/x2-low-step.jpg`.
+
 ## v1.396 · Outside stairs with an aged iron rail, in a mix
 **Outside stairs with a rail, in a mix.** (Chunk X1 of `claude/plots-checks-and-cliffs-plan.md`; the look Adam picked from pictures.) For houses that stand higher than their lane.
 

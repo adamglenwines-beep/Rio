@@ -76,6 +76,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **C3, no version (tools only):** a trial of picture runs on GitHub's free machines: worth it. The same 15 pictures of the late town come back in 7.5 minutes instead of 33 with the queue here, they look the same, and three or six runs at once do not slow each other down. Used from now on (docs/reports/pictures-on-github.md; how: claude/engine-facts.md).
 - **R1, v1.395:** Logistics button (key J): a click on public steps makes them a ramp carts can use, a click on the ramp gives the steps back. The third doubter found walkers dropping off the ramp's head; mended, with a check by hand (123) and a rule test (489).
 - **X1, v1.396:** outside stairs: about half have worn slabs, a solid stone side and an aged iron rail, the others stay plain; they keep clear of lanes, doors, windows and pipes; passers-by walk round them. The judge passed it in its second round.
+- **X2, v1.397:** a door 5 to 62 cm over its lane has one to three rows of worn stone that face the lane, no pots on them; counted on two grown test towns and both saves: none runs into anything (one of 163 by 5 cm in a third).
 - Where it is: v1.396 and v1.397 are out (X1, X2). V1, V3, T1, H2, X3 and X4 are in work. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)

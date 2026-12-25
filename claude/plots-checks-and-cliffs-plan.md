@@ -968,7 +968,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - Which way the stairs go down, their length and the pots on them stay as now.
   - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
   - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
-- [ ] **X2 · The low step at a door faces the lane**
+- [x] v1.397 **X2 · The low step at a door faces the lane**
   - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
     honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
     Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.
