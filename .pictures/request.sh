@@ -1,5 +1,5 @@
 AT='/home/user/wt/sails'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=1500
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/r1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '480x300' '-s' 'res://tests/qa/sailing_bench.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/t2/out/r1' '--boat=leudo' '--view=deck,hands' '--fps=8' '--from=19.8' '--to=22.8')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/prof3.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '2' 'PROF' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--nomovers' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t2/prof.gd')
