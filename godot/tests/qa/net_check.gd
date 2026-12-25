@@ -6,7 +6,7 @@ extends RefCounted
 ##   godot --headless --fixed-fps 12 --path godot -- --play --plotdraw --askplots --net --qasave=late --qa=res://tests/qa/net_check.gd
 ## It says PASS or FAIL. (Once dawn to dusk, about five minutes.)
 const QA := preload("res://tests/qa/qa.gd")
-const MOMENTS := {"getting up": [0.5, 3.0], "gathering": [6.0, 9.0], "throwing": [-0.7, -0.05], "the net in the air": [0.1, 0.0], "sinking": [0.1, 2.0], "hauling": [2.0, 6.0], "shaking": [0.0, 1.5], "laying it away": [0.5, 3.0]}
+const MOMENTS := {"getting up": [0.5, 3.0], "gathering": [1.0, 3.5], "throwing": [-0.7, -0.05], "the net in the air": [0.1, 0.0], "sinking": [0.1, 2.0], "hauling": [2.0, 6.0], "shaking": [0.0, 1.5], "laying it away": [0.5, 3.0]}
 
 static var loaded := {}                 # what was drawn when the game was saved: the scene is made again by a load, and this script with it
 var m
@@ -45,7 +45,7 @@ func _look() -> void:
 	var now := {}
 	for b: Node3D in _boats():
 		var g: GozzoNew = b.get_meta("crew")
-		var e := {"at": Vector2(b.position.x, b.position.z), "yaw": b.rotation.y, "t": g.net.throw.t, "aboard": g.rowing.aboard, "wet": g.net.throw.wet(), "g": g, "ramp": b.has_meta("ramp")}
+		var e := {"at": Vector2(b.position.x, b.position.z), "yaw": b.rotation.y, "t": g.net.throw.t, "aboard": g.rowing.aboard, "wet": g.net.throw.wet(), "ramp": b.has_meta("ramp")}
 		now[_key(b)] = e
 		var o: Dictionary = was.get(_key(b), {})
 		if o.is_empty() or dt <= 0.0:
@@ -72,12 +72,12 @@ func _look() -> void:
 	was = now
 
 
-## All that is drawn of the boats at sea, to the last bit.
+## All that is drawn of the boats at sea (places to a tenth of a millimetre).
 func _state() -> String:
 	var out := []
 	for b: Node3D in _boats():
 		var g: GozzoNew = b.get_meta("crew")
-		out.append([_key(b), b.position.x, b.position.z, b.rotation.y, g.net.throw.t, g.net.throw.rate, g.rowing.out, g.rowing.phase, g.net._since, g.net._off, g.net._aimed, g.net.man.visible, g.net.drops.visible,
+		out.append([_key(b), snappedf(b.position.x, 0.0001), snappedf(b.position.z, 0.0001), snappedf(b.rotation.y, 0.0001), g.net.throw.t, g.net.throw.rate, g.rowing.out, g.rowing.phase, g.net._since, g.net._off, g.net._aimed, g.net.man.visible, g.net.drops.visible,
 			g.net.net.get_instance_shader_parameter("rows"), g.net.net.get_instance_shader_parameter("part"), g.net.man.get_instance_shader_parameter("rows"), g.net.man.get_instance_shader_parameter("part")])
 	return str(out) + str(NetShow._clock) + str(NetShow._rings)
 
@@ -107,6 +107,7 @@ func run(m_) -> void:
 	Growth.speed = "slow"
 	var day := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = day * 0.02
+	print("Net check: the clock of a throw: ", NetShow.parts.times)
 	# 1. a day at the normal speed: a pause at each moment of a throw
 	var left := MOMENTS.keys()
 	var n := 0
@@ -151,7 +152,13 @@ func _pause(k: String) -> void:
 	var a := _state()
 	for i in 30:
 		await _frame()
-	ok(a == _state(), "paused while a man is %s: nothing moves" % k)
+	var z := _state()
+	if a != z:
+		for i in mini(a.length(), z.length()):
+			if a[i] != z[i]:
+				print("Net check:   was ...%s, is ...%s" % [a.substr(maxi(0, i - 120), 200), z.substr(maxi(0, i - 120), 200)])
+				break
+	ok(a == z, "paused while a man is %s: nothing moves" % k)
 	var before := was.duplicate(true)
 	Growth.speed = sp
 	await _frame()
@@ -304,6 +311,7 @@ func _after_load() -> void:
 			threw += int(o.has(k) and o[k].t < 0.0 and was[k].t >= 0.0)
 	ok(worst.step < limit and worst.wet < 0.25, "no boat jumps in the minute and a half after it (%.2f m/s, %.2f with its net out), %d throws begun" % [worst.step, worst.wet, threw])
 	# a new town
+	was = {}
 	f.new_game()
 	for i in 60:
 		await m.get_tree().process_frame

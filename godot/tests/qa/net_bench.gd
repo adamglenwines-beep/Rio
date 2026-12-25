@@ -10,6 +10,7 @@ var sea: Sea
 
 
 func _initialize() -> void:
+	StoneRun.set_on("net", true)                                # (off when the game starts)
 	_go.call_deferred()
 
 

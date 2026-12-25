@@ -12,6 +12,7 @@ func _arg(k: String, d: String) -> String:
 
 
 func _initialize() -> void:
+	StoneRun.set_on("net", true)                                # (off when the game starts)
 	_go.call_deferred()
 
 

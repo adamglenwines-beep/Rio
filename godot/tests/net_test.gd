@@ -21,6 +21,7 @@ func _init() -> void:
 	T = NetShow.parts.times
 	_moments()
 	_hands()
+	_hold()
 	_oars()
 	_lamp()
 	_minute()
@@ -117,6 +118,50 @@ func _hands() -> void:
 							near = minf(near, (q as Vector3).distance_to(sit[i]))
 			most = maxf(most, near)
 		ok(most < 0.004, "at %.0f s he sits as the rowing man does (%.1f mm)" % [t, most * 1000.0])
+
+
+## His hands on the net and the line, from when he takes it up until he has laid it down. A hand = the points of his skin round an oar's handle at the moment he
+## has them out. (How near each closed hand is, to the millimetre and 48 times a second: tools/kit/props/gozzo_new/net/check.py.)
+func _hold() -> void:
+	var P := NetShow.parts
+	var im := _img(P.places)
+	var nt := _img(P.net_places)
+	var O: Array = P.oars
+	var hands := [[], []]
+	for p in int(P.man_points):
+		var q := _place(im, P.man_points, p, float(T.out))
+		for s in 2:
+			var h: Vector3 = O[O.size() - 1][s][0]
+			var d := (O[O.size() - 1][s][1] as Vector3).normalized()
+			if q.distance_to(Geometry3D.get_closest_point_to_segment(q, h, h + d * 0.22)) < 0.06:
+				(hands[s] as Array).append(p)
+	ok(hands[0].size() > 60 and hands[1].size() > 60, "both his hands are found (%d and %d points)" % [hands[0].size(), hands[1].size()])
+	var n := int(P.NR) * int(P.NS)
+	var most := 0.0
+	var when := 0.0
+	var t := float(T.up)
+	while t < float(T.lay):
+		var line := []                                          # the hand line, and near him the net itself
+		for p in int(P.NL):
+			line.append(_place(nt, P.net_points, n + p, t))
+		var near := INF
+		var cords := []
+		if t < float(T.release) or t > float(T.lift):
+			for p in range(0, n, 2):
+				cords.append(_place(nt, P.net_points, p, t))
+		for s in 2:
+			for i in range(0, hands[s].size(), 6):
+				var q := _place(im, P.man_points, hands[s][i], t)
+				for k in line.size() - 1:
+					near = minf(near, q.distance_to(Geometry3D.get_closest_point_to_segment(q, line[k], line[k + 1])))
+				for c in cords:
+					near = minf(near, q.distance_to(c))
+		if near > most:
+			most = near
+			when = t
+		t += 0.21
+	print("his hands: never further than %.1f cm from the net or its line (at %.1f s)" % [most * 100.0, when])
+	ok(most < 0.03, "his hands hold the net or the line the whole time (%.3f m at %.1f s)" % [most, when])
 
 
 ## H2: he lays the oars in and puts them out: they end as the laid-in oars lie and begin as he holds them when rowing, turn slowly, keep above the rail.

@@ -2464,7 +2464,14 @@ func _sail_boats() -> void:
 			ph = phase + 1.0
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
 			var rp := BoatRoutes.ramp(ph if own else phase, S)
-			if float(rp.u) < 1.0 and not (boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()):
+			var late: bool = boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
+			if late and ph > float(S.back_from):
+				boat.set_meta("late", true)
+			if float(rp.u) < 1.0 and not late:
+				if boat.has_meta("late"):                          # H2: it had to wait for its net: hauled up now, in a second or so, not put there
+					rp.u = maxf(float(rp.u), float(boat.get_meta("ramp_u", 0.0)) - real * float(NetThrow.cfg.boat.hauled))
+					if float(rp.u) <= 0.0:
+						boat.remove_meta("late")
 				_pose_ramp_boat(boat, float(rp.u))
 				if boat.has_meta("crew"):
 					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 or own else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
