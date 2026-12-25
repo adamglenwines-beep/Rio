@@ -933,6 +933,13 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
+	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
+		var node := Node3D.new()
+		node.name = "GroundRamp"
+		node.position = -off
+		root.add_child(node)
+		RampStone.draw(node, r, ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at)))),
+			_floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": at}))
 
 
 ## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
@@ -952,6 +959,9 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
 	var half := float(C.step_width) * 0.5 - 0.1
 	var opens := []                                             # W2: where a ramp's way comes in
+	var mouths := []
+	for r in ramps().on_ground(s):
+		mouths.append(RampStone.mouth(r))
 	var J := ramp_joins()
 	for k in J:
 		if not J[k].is_empty() and str(J[k].kind) == "piazza" and (J[k].end.of as Vector2).distance_to(at) < 0.5:
@@ -959,6 +969,9 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
 		for o: Vector2 in opens:
 			if p.distance_to(o) < float(RampJoin.cfg().half) - 0.05:
+				return true
+		for q: PackedVector2Array in mouths:                       # R2: nor where a ramp's paving meets the piazza's
+			if Geometry2D.is_point_in_polygon(p, q):
 				return true
 		for fl in flights:
 			if p.distance_to(fl[0]) < half:
@@ -1308,7 +1321,7 @@ func services_changed() -> void:
 			var M: Dictionary = marks.by.get(isle_at(s.at), {})
 			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
 				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), Play.on, show_houses, Households.cfg.services.hash(),
-				services.map(func(q: Dictionary): return q.get("poly", 0))])]
+				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key()])]
 			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -2773,6 +2786,9 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
+		for r in ramps().on_ground():                            # R2: nor where a ramp comes down on open ground
+			if isle_at(r.top) == isle_no:
+				_note_beside(beside, Ramps.shape(r, 0.0, 0.6))
 	for pi: int in M.lanes:
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
@@ -3262,23 +3278,8 @@ func _sync_houses() -> void:
 		var spec := house_spec(h, key, avoid)
 		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
 		house_nodes[key] = build_house.call(spec)
-		window_facts(h, key)
 		_house_stage(h, key)
 	_stage_new = false
-
-
-## V11 (26 Dec 2026): tell a house's windows who lives behind them: the room, the lamps' hours, or nobody (then they stay dark). Costs nothing when
-## it is as it was.
-func window_facts(h: Dictionary, key: String) -> void:
-	var own: Dictionary = plots.houses[h.owner] if str(h.get("kind", "")) == "annex" and h.has("owner") else h
-	var n := (fam_by_house.get(house_id(own), []) as Array).size()
-	WindowRooms.dress(house_nodes[key], {"seed": int(h.seed), "use": str(h.get("use", "home")), "wealth": str(h.get("wealth", "middle")), "families": maxi(1, n), "lived": n > 0 or not Play.on})
-
-
-func window_facts_all() -> void:
-	for h in plots.houses:
-		if house_nodes.has(h.key) and not h.has("cottage"):
-			window_facts(h, h.key)
 
 
 ## A3 (v1.342): the scaffold of a house that is gone goes with it (before, it stood on by itself until its time was up).
@@ -4090,7 +4091,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards))]
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key())]   # (R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
