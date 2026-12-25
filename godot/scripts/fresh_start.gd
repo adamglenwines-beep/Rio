@@ -30,7 +30,7 @@ const OLD_TOWN := ["--annextest", "--aprontest", "--arrowshots", "--b5test", "--
 	"--f1test", "--f2test", "--f3test", "--f4night", "--f4test", "--facetest", "--fixedtest", "--floatcheck", "--foodpicktest", "--foundclick", "--freezetest",
 	"--gathertest", "--ghosttest", "--gorgonatest", "--gozzotest", "--hilllane", "--housecard", "--hullshow", "--isleclick", "--k1test", "--l2check",
 	"--l3test", "--l4test", "--l5test", "--l6test", "--laddertest", "--landroadtest", "--layersclick", "--layertest", "--leveltest", "--markettest",
-	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--ostest", "--osteria", "--p1test", "--pavingtest",
+	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--oldroutetest", "--ostest", "--osteria", "--p1test", "--pavingtest",
 	"--piazzaall", "--piazzaplots", "--piazzashots", "--piazzettatest", "--pierrules", "--piertest", "--plotdump", "--plotedittest", "--propcheck",
 	"--pzleveltest", "--pzmarkettest", "--ramptest", "--roundtest", "--savetest", "--secondwellonly", "--secondwelltest", "--slopetest", "--smallstabletest",
 	"--smokeburn", "--smokecheck", "--storeclick", "--switchtest", "--tartanashow", "--trackfacts", "--tracktest", "--u1test", "--u2test", "--w1test",
@@ -487,11 +487,11 @@ func _do(s: Dictionary) -> String:
 			for side in [1.0, -1.0]:
 				var first: Vector2 = (dk.at as Vector2) + dd * float(s.get("along", 8.4))
 				var plan: Dictionary = field.pier_plan(first, first + pp * float(side) * (1.2 + Piers.length(int(s.get("units", 3)))))
-				if str(plan.why) == "" and str(plan.get("short", "")) == "":   # (W1: it waits until it can pay for all of it, as before)
+				if str(plan.why) == "":
 					field.place_pier(plan)
 					_say("%s builds a pier from its dock's side, %.1f m (%s); now: %s" % [str(b.name), float(plan.len), Piers.price(plan.cost), field.berth_words(tid)])
 					return ""
-				why_p = str(plan.why) if str(plan.why) != "" else str(plan.short)
+				why_p = str(plan.why)
 			return why_p
 		"route":
 			if not bool(s.get("land", false)):
@@ -1066,10 +1066,10 @@ func _report(ms: int, plan_done: bool) -> bool:
 				if int(e.day) <= int(_limit_days[g]) + 1 or not e.goods.has(g):
 					continue
 				var made_in := int(e.goods[g].by.get("made", 0)) + int(e.goods[g].by.get("outpost", 0))
-				var before := int(e.goods[g].start) - int(e.goods[g].used) - int(e.goods[g].out) - int(e.goods[g].lost)   # (25 Dec 2026: what was built with or sent off that day made room first)
-				if made_in > 0 and before + made_in > lim:
+				if int(e.goods[g].start) >= lim and made_in > 0:
 					broke += 1
-					print("Fresh start: limit of %d on %s broken on day %d: %s" % [lim, g, int(e.day), JSON.stringify(e.goods[g])])
+				if int(e.goods[g].start) + made_in > maxi(lim, int(e.goods[g].start)):
+					broke += 1
 				held += 1 if made_in == 0 else 0
 			print("Fresh start: limit of %d on %s from day %d: %d days checked, nothing made on %d of them, the limit broken on %d" % [lim, g, int(_limit_days[g]), Records.days[home].size() - int(_limit_days[g]) - 1, held, broke])
 			ok = ok and broke == 0
