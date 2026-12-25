@@ -103,11 +103,7 @@ static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: D
 		var u0 := FishTrips.gone(t0, float(S.get("gather", 0.0)))   # H1: how much of its way is behind it
 		var p := along(way, u0)
 		var yaw := float(p.yaw) + (PI if st == "back" else 0.0)
-		var turned := smoothstep(first, first + 9.0, u0 * length(way))
-		if turned > 0.0 and turned < 1.0:                       # P2: where the course leads straight away from how it lies, always round by the same side
-			var then: float = along(way, minf(1.0, (first + 9.0) / maxf(0.1, length(way)))).yaw + (PI if st == "back" else 0.0)
-			yaw = home_yaw + (angle_difference(home_yaw, then) + angle_difference(then, yaw)) * turned
-		elif first > 0.0:                                        # M1: it backs off its berth (or is warped out sideways) and only then turns
+		if first > 0.0:                                          # M1: it backs off its berth (or is warped out sideways) and only then turns
 			yaw = lerp_angle(home_yaw, yaw, smoothstep(first, first + 9.0, u0 * length(way)))
 		else:                                                     # E3: off a beach or a ramp it turns as it goes, too
 			yaw = lerp_angle(home_yaw, yaw, smoothstep(0.0, 9.0, u0 * length(way)))
