@@ -65,7 +65,7 @@ func _go() -> void:
 	var k := 0
 	while t <= float(_arg("to", "35")):
 		var end := float(NetShow.parts.times.end)                # before 0 and after the end: the oars on their way in and out
-		var oars := float(Rowing.cfg.oars.seconds)
+		var oars := float(NetThrow.cfg.trip.oars_seconds)
 		g.net.throw.t = t if t >= 0.0 and t < end else -1.0
 		g.rowing.out = clampf(-t / oars if t < 0.0 else (t - end) / oars, 0.0, 1.0)
 		g.net.throw.thrown = 1 if t >= float(NetShow.parts.times.lay) else 0

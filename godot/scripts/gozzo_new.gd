@@ -190,7 +190,12 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 
 ## The same crew in a boat that was drawn again while it was out.
 func take_over(was: GozzoNew) -> void:
+	var mine := rowing
 	rowing = was.rowing
+	rowing.oars_seconds = mine.oars_seconds                   # (H2: the net may have been switched on or off)
+	rowing.oars_within = mine.oars_within
+	if net == null:
+		rowing.lay = false
 	_last = was._last
 	_yaw = was._yaw
 	_day = was._day

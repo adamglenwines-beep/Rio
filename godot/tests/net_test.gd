@@ -122,7 +122,7 @@ func _hands() -> void:
 ## H2: he lays the oars in and puts them out: they end as the laid-in oars lie and begin as he holds them when rowing, turn slowly, keep above the rail.
 func _oars() -> void:
 	var O: Array = NetShow.parts.oars
-	ok(absf((O.size() - 1) / 24.0 - float(T.out) + float(T.end)) < 0.001 and absf(float(T.out) - float(T.end) - float(Rowing.cfg.oars.seconds)) < 0.001, "the oars take as long as the movement was made for (gozzo.json oars.seconds)")
+	ok(absf((O.size() - 1) / 24.0 - float(T.out) + float(T.end)) < 0.001 and absf(float(T.out) - float(T.end) - float(NetThrow.cfg.trip.oars_seconds)) < 0.001, "the oars take as long as the movement was made for (gozzo.json oars.seconds)")
 	var im := _img(NetShow.parts.places)
 	var n := int(NetShow.parts.man_points)
 	var fast := 0.0
@@ -153,7 +153,7 @@ func _fish(place: int, seconds: float, speed_at := -1.0, speed := 1.0) -> Dictio
 	var n := NetThrow.new(place, T)
 	var left := seconds
 	var out := 0.0                                            # the oars: 0 = laid in, as they are when he comes to his place (NetThrow.comes)
-	var oars := float(Rowing.cfg.oars.seconds)
+	var oars := float(NetThrow.cfg.trip.oars_seconds)
 	var over := 0.0
 	var fast := 0.0
 	var was := -1.0
@@ -222,7 +222,7 @@ func _neighbours() -> void:
 		for b in boats:
 			var n: NetThrow = b.n
 			n.go(k < 60 * 95, 95.0 - k / 60.0, b.out <= 0.0, 1.0 / 60.0)
-			b.out = clampf(b.out + (-1.0 if n.lay else 1.0) / 60.0 / float(Rowing.cfg.oars.seconds), 0.0, 1.0)
+			b.out = clampf(b.out + (-1.0 if n.lay else 1.0) / 60.0 / float(NetThrow.cfg.trip.oars_seconds), 0.0, 1.0)
 			if b.was < float(T.release) and n.t >= float(T.release) and b.was >= 0.0:
 				when.append(k / 60.0)
 			b.was = n.t

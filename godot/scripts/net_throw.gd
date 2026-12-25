@@ -92,8 +92,13 @@ func _throw() -> float:
 
 
 func _oars() -> float:
-	Rowing.ready()
-	return float(Rowing.cfg.oars.seconds)
+	return float(cfg.trip.oars_seconds)
+
+
+## Seconds a boat fishes, enough for two throws (without the net: gozzo.json trip.fish).
+static func fish() -> float:
+	ready()
+	return float(cfg.trip.fish)
 
 
 ## fishing: is the boat at its fishing place. left: real seconds until it has to leave (as the game's clock runs now; INF = no telling).

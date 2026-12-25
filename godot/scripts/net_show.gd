@@ -103,6 +103,11 @@ static func ready() -> void:
 	(parts.child as ArrayMesh).surface_set_material(0, _child_look)
 
 
+## A new game, or a load: no ring of the old town's nets stays on the water.
+static func reset() -> void:
+	_rings = []
+
+
 static func _colour(a: Array) -> Color:
 	return Color(a[0], a[1], a[2])
 
@@ -115,6 +120,8 @@ static func rig(boat: Node3D, crew: GozzoNew, place: int) -> NetShow:
 	var sooner := float(Rowing.cfg.look.lighter.crew)
 	s._boat = boat
 	s.throw = NetThrow.new(place, parts.times)
+	crew.rowing.oars_seconds = float(NetThrow.cfg.trip.oars_seconds)
+	crew.rowing.oars_within = float(NetThrow.cfg.trip.oars_within)
 	(boat.get_node("Hull") as MeshInstance3D).mesh = parts.boat
 	s.man = GozzoNew._mesh(boat, "NetMan", parts.man, sooner)
 	s.net = GozzoNew._mesh(boat, "Net", parts.net, 1.0)
@@ -198,6 +205,8 @@ func _ring(where: Vector2, wide: float, strong: float, first := Vector2.ZERO, sh
 static func feed(sea: Sea, eye: Vector3) -> void:
 	if _fed == Engine.get_process_frames() or sea.mat == null:
 		return
+	if not NetThrow.on():                                      # the switch was turned off: no ring stays behind on the water
+		_rings.clear()
 	_fed = Engine.get_process_frames()
 	var lasts := float(NetThrow.cfg.water.lasts) if not NetThrow.cfg.is_empty() else 0.0
 	_rings = _rings.filter(func(r): return _clock - r[1] < lasts)

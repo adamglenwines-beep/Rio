@@ -123,7 +123,7 @@ func _go() -> void:
 		DirAccess.make_dir_recursive_absolute(out + "/" + v)
 	var fps := float(_arg("fps", "24"))
 	var end := float(NetShow.parts.times.end)
-	var oars := float(Rowing.cfg.oars.seconds)
+	var oars := float(NetThrow.cfg.trip.oars_seconds)
 	var th: NetThrow = g.net.throw
 	Sea._clock = 200.0
 	g.rowing.out = 1.0

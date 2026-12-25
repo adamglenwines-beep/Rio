@@ -15,6 +15,8 @@ var rest := 0.0                        # the moment of the stroke he rests at: u
 var metres := 3.3                      # this man's way with one stroke
 var first := 0.0                       # the share of a stroke he waits before the first pull; also where he is if first seen under way
 var _wait := 0.0
+var oars_seconds := 1.6                # how long putting the oars out or laying them in takes, but no longer than the boat needs for so many metres
+var oars_within := 4.0                 # (H2: with a net in the boat other numbers, NetShow.rig)
 
 
 static func ready() -> void:
@@ -29,6 +31,8 @@ func _init(place: int, rest_at := 0.0) -> void:
 	rest = rest_at
 	phase = rest
 	first = rng.randf()
+	oars_seconds = float(cfg.oars.seconds)
+	oars_within = float(cfg.oars.within)
 	metres = float(cfg.stroke.metres) * (1.0 + float(cfg.stroke.differ) * (2.0 * rng.randf() - 1.0))
 
 
@@ -55,7 +59,7 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	var S: Dictionary = cfg.stroke
-	var step := maxf(seconds / float(cfg.oars.seconds), absf(went) / float(cfg.oars.within))   # (at the faster game speeds he has less time for it)
+	var step := maxf(seconds / oars_seconds, absf(went) / oars_within)   # (at the faster game speeds he has less time for it)
 	if near:                                                  # between its neighbours: the oars laid in
 		if out < 1.0 or _settled(seconds):
 			out = maxf(0.0, out - step)
