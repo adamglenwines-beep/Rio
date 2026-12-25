@@ -720,8 +720,10 @@ func _households_turn() -> void:
 		return
 	var _t3 := Time.get_ticks_usec()
 	var T3 := {}
+	var _fn := FreezeLog.now()
 	var town := households_town()
 	T3["town data"] = Time.get_ticks_usec() - _t3
+	_fn = FreezeLog.fine("town data", _fn)
 	trade = {}
 	trade_by = {}
 	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
@@ -806,6 +808,7 @@ func _households_turn() -> void:
 				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 		households.pay_upgrade = _pay_upgrade
 	T3["before needs"] = Time.get_ticks_usec() - _t3
+	_fn = FreezeLog.fine("trades of the towns", _fn)
 	if Play.on and BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
 			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
@@ -817,6 +820,7 @@ func _households_turn() -> void:
 	var fams := households.step(town)
 	Upgrades.end()
 	T3["needs (step)"] = Time.get_ticks_usec() - _t3
+	_fn = FreezeLog.fine("families' needs", _fn)
 	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
 	fams_by = {}
@@ -869,6 +873,7 @@ func _households_turn() -> void:
 			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
 	T3["after needs"] = Time.get_ticks_usec() - _t3
+	_fn = FreezeLog.fine("after needs", _fn)
 	_draw_ready_marks()                                      # M6
 	if flag("--wealthdemo"):                                # M5, for pictures: poor, middle, rich, house after house
 		var wi := 0
@@ -878,6 +883,7 @@ func _households_turn() -> void:
 				wi += 1
 	_households_panel()
 	T3["panel"] = Time.get_ticks_usec() - _t3
+	_fn = FreezeLog.fine("panel", _fn)
 	if OS.get_cmdline_user_args().has("--f3time"):
 		var o := PackedStringArray()
 		for k in T3:
@@ -996,6 +1002,7 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		live_tick(false)                                      # L2: the live fish's hours move on
 	else:                                                     # rent day (v1.60): every town does its own sums (F1)
 		FreezeLog.cause("end of day")
+		var _fn := FreezeLog.now()
 		for tid in Towns.ids():
 			var b := Towns.book(tid)
 			b.kept = []
@@ -1017,12 +1024,16 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 			for k in going:
 				if family_leaves(tid):
 					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
+		_fn = FreezeLog.fine("rent day sums", _fn)
 		live_tick(true)                                       # L2: a new day for the live fish
+		_fn = FreezeLog.now()
 		if bool(Play.cfg.get("autosave", true)):                # v1.141: the game is saved every rent day
 			var _fa := Time.get_ticks_usec()
 			SaveGame.save(self, "auto")
 			FreezeLog.part("autosave", _fa)
+		_fn = FreezeLog.fine("autosave", _fn)
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+		_fn = FreezeLog.fine("routes of the day", _fn)
 		if route_said != "" or ship_note != "":
 			FreezeLog.cause("a ship or route's news")
 		if route_said != "" and ship_note == "":
@@ -1030,17 +1041,22 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		var ab := Towns.book()
 		note = "Rent day%s: %d coin came in, %d went on upkeep." % [(" in " + str(ab.name)) if Towns.ids().size() > 1 else "", int(ab.last_rent), int(ab.last_upkeep)]
 		var told := sites_day()
+		_fn = FreezeLog.fine("building sites of the day", _fn)
 		if ship_note != "":
 			told = ship_note
 			ship_note = ""
 			refresh(false)
+		_fn = FreezeLog.now()
 		var landed := voyages_day()                               # J3: boats that land today
+		_fn = FreezeLog.fine("voyages of the day", _fn)
 		if landed != "":
 			told = landed
 		var charted := charts_day()                               # X3: exploring boats reach an island
 		if charted != "" and told == "":
 			told = charted
+		_fn = FreezeLog.fine("charts of the day", _fn)
 		var camps := outposts_day()                               # J5: the outposts' boats come home
+		_fn = FreezeLog.fine("outposts of the day", _fn)
 		if camps != "" and told == "":
 			told = camps
 		if left_note != "":
@@ -1054,7 +1070,9 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		for ktid in Towns.ids():                                # issue 19: what is left keeps until it spoils
 			if trade_by.has(ktid):
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
+		_fn = FreezeLog.fine("what is left keeps", _fn)
 		records_day()                                           # P1: every town writes the day down
+		_fn = FreezeLog.fine("records", _fn)
 		var keep_note := note                                   # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
 		refresh(false)
 		note = keep_note
@@ -1563,7 +1581,9 @@ func live_tick(new_day: bool) -> void:
 	if not Play.on or not LiveFish.on():
 		return
 	var _lf := Time.get_ticks_usec()                          # L6: a named part of the freeze log
+	var _fn := FreezeLog.now()
 	_live_tick(new_day)
+	FreezeLog.fine("live fish", _fn)
 	FreezeLog.part("live fish", _lf)
 
 
@@ -1585,7 +1605,9 @@ func _live_tick(new_day: bool) -> void:
 					if NewTime.foods().has(str(g)) and int(shp[g]) > 0:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
+			var _fn := FreezeLog.now()
 			var lp := live_plan(tid)
+			FreezeLog.fine("  live plan", _fn)
 			FreezeLog.part("live fish: the day's plan", _lp)
 			var _ln := Time.get_ticks_usec()
 			LiveFish.new_day(T, Records.today, lp)

@@ -458,6 +458,7 @@ func path_bit(index: int) -> int:
 # ---------------------------------------------------------------- everything from the paths
 
 func generate() -> void:
+	var _fn := FreezeLog.now()
 	too_steep = 0
 	inland_spots = 0
 	lines.clear()
@@ -483,8 +484,11 @@ func generate() -> void:
 				pts.push_back(joins[pi0][-1])
 		lines.append(_line(smooth(pts, closed, step), closed))
 		lines[-1]["cart"] = bool(p.get("cart", false))          # carts plan D1
+	_fn = FreezeLog.fine("plan: lanes", _fn)
 	_raster()
+	_fn = FreezeLog.fine("plan: raster", _fn)
 	_put_fixed()
+	_fn = FreezeLog.fine("plan: stored plots", _fn)
 	var planning := not (zone_only and zones.is_empty()) and fill_for.is_empty()   # D2: with the switch on and no zone being planned, only the stored plots
 	if planning:
 		_wedge_houses()
@@ -506,6 +510,7 @@ func generate() -> void:
 		_free_front(face.line)
 	if planning and cfg.has("fill"):
 		PlotRows.lay(self)                                    # Part B (v1.347): small gaps, ground that narrows, one line for the backs
+	_fn = FreezeLog.fine("plan: rows", _fn)
 	_pave_gaps()
 	if planning and cfg.has("fill"):
 		_stretch_backs()
@@ -515,9 +520,12 @@ func generate() -> void:
 		h.erase("own")
 		h.erase("lined")
 	strips = wedges.duplicate()
+	_fn = FreezeLog.fine("plan: backs and pockets", _fn)
 	_faces()
+	_fn = FreezeLog.fine("plan: faces", _fn)
 	if yards_on:
 		_yards()
+	_fn = FreezeLog.fine("plan: yards", _fn)
 	# a house on open-ended land that turns out to stand inside a closed block is an edge house
 	for h in houses:
 		if h.kind == "strip" and not h.has("pid") and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):

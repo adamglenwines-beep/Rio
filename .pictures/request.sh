@@ -1,6 +1,5 @@
 AT='/home/user/wt/v3'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=4020
+LIMIT=5040
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4000' '/tmp/claude-0/s/327723596098/scratchpad/v3/pics/pfresh.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/pics/prun.sh' '--qasave=fresh' 'vulkan')
-export QUIET='2400'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '5000' '/tmp/claude-0/s/327723596098/scratchpad/v3/t3-late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'Freezes:' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/freezes.gd' '--qasave=late' '--rounds=2' '--withsave')
