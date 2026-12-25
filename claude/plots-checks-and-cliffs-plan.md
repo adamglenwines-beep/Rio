@@ -5,7 +5,8 @@ box is ticked or marked. **A box with a dash, `[-]`, is parked: pass over it.** 
 Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed no game code). Fetch first and build on the newest
 `godot-v1`.
 
-**Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
+**Adam is back and looks in often (25 Dec, 6:19 pm).** Show him first tries (see "Show Adam the first try" under the rules), but never stop and wait for him:
+go on with something else. He still wants as much of this done as possible.
 
 **There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
 Go straight on from one chunk to the next, through Parts V and X, until every box in this file is ticked or marked.
@@ -64,6 +65,18 @@ words in chunk D1.
 - Before the first change, write the starting commit in `PROGRESS.md` as the **rollback point**.
 - **Three real tries a chunk.** Then keep the part that works, mark the line `[part: why]` or `[skipped: why]`, and go on to the next
   chunk that does not need it.
+- **Show Adam the first try** (Adam, 25 Dec, 6:19 pm: "Yes"). For every chunk he judges by eye (looks, boats, people, sea: H2, P2, T1 to T4, V4, V5, V10 to V14, X1 to X4), as soon
+  as the first try works and **before** a second round of mending: put one sheet of pictures (old beside new, his usual height and close; a row of moments or a short clip for a
+  movement) in the run's own chat, with two plain sentences on what is not right yet and one question: good as it is, or what should change? Then go on with other work.
+  - **His answer counts above a judge's.** If he says it is good, mend only what is broken and publish. If he has not answered when the chunk's turn comes round again, go on with
+    the judges as before. Never hold a finished version back for his answer.
+  - A chunk that is past its first round already: show him where it stands now. Rules, speed and tools do not need this.
+- **The model follows the kind of work** (same message). Helpers that run tests and checks, take pictures, measure and time, lay out sheets, or write README texts and notes run on
+  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. If a Sonnet helper's result looks
+  wrong, have it done again on Opus. Leave helpers that are running now as they are.
+- **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
+  C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
+  hour, leave it and say why in `claude/engine-facts.md`.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
@@ -209,6 +222,27 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
     push that changes only `.md` files or pictures runs nothing. No game build, nothing published.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
     needs to add it by hand, and mark this `[part]`.
+
+- [x] (tools only) **C3 · A trial: picture runs on GitHub's free machines** (tools only; added 25 Dec, 4:05 pm. Adam: "Yes please. Let's do a trial run of
+  that."). **Start it before any chunk that has not been started yet, beside those in hand.** It is small, and it must not hold them up.
+  - Why: the whole game in the PC renderer takes about 9 GB, so only one run fits on this machine at a time, and helpers have noted waits of 10 to 40
+    minutes. GitHub's standard Linux machine has 4 cores and 16 GB, costs nothing for a public repo, and a free account may have 20 going at once.
+    C2's tests run there already: v1.392's run began 2 seconds after it was made and had Godot, the game and the import ready 30 seconds later,
+    as Godot and the import were kept from earlier runs.
+  - Make one workflow of its own (`.github/workflows/pictures.yml`; leave `tests.yml` alone). It takes a commit, a picture script from `godot/tests/qa/` with
+    its words, and a time limit. It draws in the PC renderer (Forward+) without a graphics card, the way it is done here. If this session may not start a
+    workflow by hand, let a push to a branch named `pictures/...` start it, and delete that branch afterwards.
+  - The pictures come back as files of the run (an artifact), kept a few days. A run's log could be fetched from a cloud session on 25 Dec; try a
+    small file first. **Pictures never go into `godot-v1` by themselves**: the repo is about 2.7 GB already. The machine gets the right to read, no more.
+  - His late save is not in the repo. Begin with a town the scripts make. If the late save is wanted there, look inside it first for anything personal
+    (names, folders of his PC), because the repo and its runs are public. For the same reason nothing from `Rio-reference` goes there.
+  - Measure on one commit with the same views, here and there: (1) minutes from asking until the pictures are in hand, split into waiting, setting up and
+    drawing; (2) whether the pictures are alike enough to judge a look by; (3) the most memory used; (4) the same with three different runs at once.
+  - If the pictures are alike and come sooner than here with the queue counted in, use it from then on for still pictures, old beside new, and long scripted
+    games, and write how in `claude/engine-facts.md`. If not, take the workflow out again and say why.
+  - Not for speed. No timing from there is ever called his PC's.
+  - Three tries, then mark it `[skipped: why]` and go on.
+  - *Done when* `docs/reports/pictures-on-github.md` says in its first line, in plain words for Adam, whether it is worth it, with the numbers below.
 
 ## Part D: the look
 
@@ -535,7 +569,7 @@ Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you thi
 crew leaves the pier by its side and wades across the bay. Adam: "bingo! well done / They should also be able to get out next to the pier or dock or
 quay or anything else in the game in this sort of category that i missed", then "Anything we approve, you could also add to the code roadmap repo run".
 
-- [ ] **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
+- [x] v1.394 **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
   - Picture: `docs/mockups/boat-to-shore/1-now-red-wanted-green-MAIN.jpg`. **Red, roughly the way they go now:** off the side of the pier, through the
     sea past the boat on the ramp, up the steps, over the piazza, to the store house. **Green, what is wanted:** along the pier to the shore, then the road.
   - **Cause, read in the code at v1.371 and seen in his clip, not tested:** the walking map (`_hh_lanes`) holds the lanes, piazzas, boat ramps' ways, quays'
@@ -707,7 +741,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
 For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
 
 ## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
-- [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
+- [x] v1.393 **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
   11:16 pm). His words: "if dont have enough materials to build big harbour items, eg quay/pier, can commit and have materials
   delivered as available (just like manor lords does castles, but in this case teh quay)".
   - Today all three take the whole price at once and refuse when short (`check` in `scripts/quay_tool.gd`; the pier and breakwater
@@ -721,7 +755,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
 
 ## Part R: the Logistics button (added 24 Dec, during the run)
 
-- [ ] **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
+- [x] v1.395 **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
   bottom, logistics ... just 1 button for now, click on this button then steps and can change those stairs to a ramp", "so cart
   can go up it").
   - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
@@ -972,7 +1006,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on

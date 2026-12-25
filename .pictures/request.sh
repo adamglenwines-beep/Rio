@@ -1,5 +1,6 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
-LIMIT=2400
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x4/t2/p4.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/x4/t2/pairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/t2/p4' '--looks=old,new' '--hours=10' '--pair=fish:door,88,-70,200,-45,16' '--pair=food:p30,73,-68,200,-50,30' '--pair=fish:p30,73,-68,200,-50,30' '--pair=fish:p60,76,-66,200,-45,60' '--pair=fish:p120,80,-60,200,-45,120')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/x3/out/t6.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hill_plants.gd' '--time=4' '--view=12m,62,35,-10,-14,12' '--view=40m,68,8,-8,-22,40' '--view=120m,75,-15,28,-38,120' '--view=60m,68,8,-8,-22,60')
+export QUIET='900'

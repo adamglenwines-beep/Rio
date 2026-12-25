@@ -22,6 +22,9 @@ On 15 December you said: "We have a lot of toggles now. I think a lot of them ca
 
 **What is left to answer:** groups L to Q, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
 
+**Speed: the same.** Timed on 25 December on one quiet machine without a graphics card, v1.372 (before the first group) and v1.391 (after the last) in turns, six times each, your late town: a redraw of the whole
+town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both times. (Six other chunks went out in between, D4 to D8, G7, U2 and U3 among them, so the two numbers hold them too.) Those are not your PC's times.
+
 **What you gained:** less code to search through, and fewer places where an old way breaks a new one. The Test tools panel is shorter: 46 of the 124 switches it had are gone.
 
 | Group | What it is | Switches | Lines | What you could no longer compare |
