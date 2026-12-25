@@ -71,7 +71,7 @@ void fragment() {
 		float b = a + 0.16 * sin(r * 7.0 + a * 2.0) + 0.10 * sin(r * 13.0 - a * 3.0);
 		float pleat = 0.5 + smoothstep(0.15, 0.75, r) * (0.6 + 0.4 * sin(a * 3.0 + r * 8.0)) * (0.17 * sin(b * 7.0 + 0.7) + 0.15 * sin(b * 17.0 + 1.9) + 0.13 * sin(b * 29.0));     // uneven, never as far as the middle: else it is a parasol
 		float broken = sin(at_.x * 5.1 + at_.z * 2.3 + water_ * 9.0) * sin(at_.z * 6.7 - at_.x * 1.9 - water_ * 7.0);
-		c *= mix(1.0, clamp(0.50 + 0.72 * pleat + 0.16 * broken - 0.30 * smoothstep(0.80, 1.0, r) * (1.0 - pleat), 0.1, 1.15), smoothstep(0.3, 0.6, open_));
+		c *= mix(1.0, clamp(0.50 + 0.72 * pleat + 0.16 * broken - 0.30 * smoothstep(0.80, 1.0, r) * (1.0 - pleat), 0.1, 1.15), smoothstep(0.3, 0.6, open_)) * (1.0 - 0.28 * smoothstep(0.02, 0.08, px) * smoothstep(0.35, 0.7, open_));
 	}
 	float dim = mix(2.6, 1.0, smoothstep(0.2, 0.5, open_));     // the closed net, hanging deep, is lost sooner than the open one, which lies just under the top
 	ALBEDO = tan_ * mix(vec3(0.88, 1.0, 0.97), vec3(0.26, 0.74, 0.98), clamp((water_ - 0.02) * 2.4 * dim, 0.0, 1.0)) * (1.0 - 0.45 * clamp(water_ * 1.5 * dim, 0.0, 1.0)) * mix(1.0, 0.66, wet.y);     // wet at once, and darker and bluer as it goes down
