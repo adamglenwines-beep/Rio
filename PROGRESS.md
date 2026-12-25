@@ -81,7 +81,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
   scheduled message booked earlier (nearly four hours late). Since then an hourly check-in runs besides, and a message is booked for a few minutes after each reset (the next: 25 Dec 13:47 UTC). What a real limit does with them: still to be seen.
 - **V1, v1.398:** every picture used in 3D has smaller copies for far off and nearly all are packed for the card: about half the room there. In the cloud, without a card, a frame is 5 to 10% dearer; what a card makes of it only Adam's PC can say. The judge passed it in the second round.
 - **T1, v1.399:** T1 done (v1.399): the new tartana and leudo, built like the approved gozzo; 109 rule tests, 12 stories, scripted town the same day by day
-- Where it is: V3 (shorter freezes), X3, X4, H2 and T2 are being made and judged on side branches; then P2, T3, T4, Z1 and Part V. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **V3, v1.400:** V3 done (v1.400): a change draws only its own island, and long work goes on over several pictures; 110 rule tests, 12 stories, scripted town the same day by day, 4020 comparisons with a town drawn afresh
+- Where it is: X3, X4, H2 and T2 are being made and judged on side branches; then P2, T3, T4, Z1 and the rest of Part V. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

@@ -5,7 +5,6 @@ extends "res://scripts/field/field_base.gd"
 
 var _boats_sig := ""
 var dry_boat := Callable()                   # R9: supplied by main.gd: (node, 0..1) how far out of the water a boat on a ramp is
-var lean_boat := Callable()                  # T2: supplied by main.gd: (node, radians) how far a boat leans under sail, on top of riding the waves
 var move_boat := Callable()                  # supplied by main.gd: (node, transform) moves a boat that rides the sea (C1)
 ## ---- J5: outposts (rules in outposts.gd, numbers in data/outposts.json) ----
 var _outpost_boats := {}                # the camp's place as text -> the boat's node
@@ -282,13 +281,12 @@ func _sail_outposts() -> void:
 		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		_show_cargo(node, model, oload)
+		BigBoats.stand(node, "berth" if str(w.state) in ["home", "camp"] else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
 		else:
 			node.transform = t
-		var hours: Array = Outposts.cfg.sail.out if str(w.state) == "out" else Outposts.cfg.sail.home
-		_under_sail(node, "outpost:" + key, t, str(w.state) if str(w.state) in ["out", "back"] else "", phase, hours[0], hours[1], course, 0.0, 0.0 if pa.is_empty() else _lane(course), 0.0)   # T2
 	for key in _outpost_boats.keys():
 		if not live.has(key):
 			if is_instance_valid(_outpost_boats[key]):
@@ -316,20 +314,27 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 ## K2: every course a boat is sailing or will sail today: [[a, ..., b], ...] (routes, founding
 ## boats at sea, outposts). For the "Show boat courses" switch and for the scripted games.
 func boat_courses() -> Array:
+	return boat_ends().map(func(e: Array): return e[2] if e.size() > 2 else sea_path(e[0], e[1]))
+
+
+## V3 (25 Dec 2026): where those courses begin and end, without looking for the courses themselves: [from, to] and, for a boat on a founding trip, the
+## course it has. (Whether a harbour is shut in hangs only on this; a click that built a pier looked for every course round the island first.)
+func boat_ends() -> Array:
 	var out := []
 	for v in Voyages.list:
-		out.append(v.get("path", PackedVector2Array([v.a, v.b])))
+		var p := PackedVector2Array(v.get("path", [v.a, v.b]))
+		out.append([p[0], p[-1], p] if p.size() > 0 else [v.a, v.b])
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
 		if da != null and db != null and not Routes.is_land(r):
 			var off := 5.0 + 3.0 * (int(r.id) % 3)
-			out.append(sea_path(sea_end_of(da, off), sea_end_of(db, off)))
+			out.append([sea_end_of(da, off), sea_end_of(db, off)])
 	for s in services:
 		if s.has("outpost"):
 			var ab := outpost_ends(s)
 			if not ab.is_empty():
-				out.append(sea_path(ab[0], ab[1]))
+				out.append([ab[0], ab[1]])
 	return out
 
 
@@ -569,9 +574,6 @@ func _sail_voyages() -> void:
 			move_boat.call(node, t)
 		else:
 			node.transform = t
-		var days := maxf(1.0, float(v.total))                    # T2: (it sails evenly, day and night)
-		var gone := float(int(v.total) - int(v.days))
-		_under_sail(node, "voyage:%d" % id, t, "out", phase, -gone, days - gone, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b]), 0.001, 0.0, 0.0)
 	for id in _voyage_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_voyage_boats[id]):
@@ -1282,7 +1284,9 @@ func shore_point(from: Vector2):
 ## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
+	var _fn := FreezeLog.now()
 	_draw_trade_props()
+	FreezeLog.fine("  trade props", _fn)
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
@@ -1405,12 +1409,107 @@ func night_house(h: Dictionary) -> bool:
 
 
 ## M1: the fishing families' boats, each at the place the harbour master gave it, and its day at sea from there.
+## V3 (25 Dec 2026): what the boats' step needs, a little at a time and out of sight: first what the harbour master asks about beaches and buoys, then
+## each boat's day (its way to the fishing grounds, tried in up to ten directions). _draw_boats then only puts the boats where they belong.
+## The game's rules may ask the harbour master in the meantime: he then does the rest at once.
+func _harbour_ahead() -> void:
+	var me := pace.begin("harbour")
+	var hm := moorings()
+	hm.days = {}
+	hm.days_v = -1
+	var breathe := func() -> bool: return pace.over() and await pace.gone("harbour", me)
+	if not await hm.ahead(breathe) or not await hm.places_ahead(breathe) or not hm.known():
+		return
+	var _fn := FreezeLog.now()
+	hm.refresh()
+	FreezeLog.fine("  the harbour master", _fn)
+	if _boats_now() == _boats_sig:
+		return
+	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
+	var pick := 0
+	var for_v := hm.version
+	hm._grounds = {}
+	hm._grounds_v = for_v
+	var made := {}
+	for h in plots.houses:                                   # (in the very order in which they are drawn: a boat keeps off the grounds of those before it)
+		if h.kind == "annex" or not boats.has(house_id(h)):
+			continue
+		for k in int(boats[house_id(h)]):
+			var key := "fish:%s:%d" % [house_id(h), k]
+			var sp := hm.spot(key)
+			if sp.is_empty():
+				continue
+			pick += 1
+			if sp.how == "ramp":
+				continue
+			if await breathe.call():
+				return
+			var day: Dictionary = await hm.day_slowly(key, pick, breathe)
+			if day.is_empty() or hm.version != for_v:            # the harbour changed while it was waiting: _draw_boats finds the days itself
+				return
+			made[[key, pick]] = day
+	hm.days = made
+	hm.days_v = for_v
+
+
+## The step of a redraw that puts the boats in their places. (V3: alone too, when only a route or a boat has come: _draw_moored)
+func _boats_step() -> void:
+	if land == "island":
+		var since := pace.drops()
+		for k in 6:                                               # (a boat or a route that came while he was at it: he looks once more. Not for ever: then the rest is done at once)
+			await _harbour_ahead()
+			if since != pace.drops():
+				return
+			if not moorings().changed() and (moorings().days_v == moorings().version or _boats_now() == _boats_sig):
+				break
+	_draw_boats()
+	for c in _aside:                                          # (one that stays where it was after all)
+		if is_instance_valid(c):
+			c.visible = true
+	_aside = []
+
+
+## V3 (25 Dec 2026): a quay, a pier or a breakwater has come where a boat lay. Until the harbour master has found it another place, which takes him a
+## moment, it is out of the picture: no hull sticks through the paving.
+var _aside := []
+
+func _boats_aside() -> void:
+	if land != "island" or not _step_runs or Pace.old:
+		return
+	var decks := []
+	for s in services:
+		if s.has("site"):
+			continue
+		match str(s.kind):
+			"quay":
+				if s.has("poly"):
+					decks.append(Mooring.boxed(PackedVector2Array(s.poly)))
+			"dock", "pier":
+				for q in Piers.shapes(Piers.line_of(s, PlotField.dock_length() - Piers.head()), 0.0):
+					decks.append(Mooring.boxed(PackedVector2Array(q)))
+			"breakwall":
+				if s.has("pts"):
+					for q in Breakwall.shapes(s.pts, 0.0):
+						decks.append(Mooring.boxed(PackedVector2Array(q)))
+	for from in [boats_node, moored_node]:
+		for c in from.get_children() if from != null else []:
+			if c is Node3D and c.visible and Mooring.within(decks, Vector2(c.position.x, c.position.z)):
+				c.visible = false
+				_aside.append(c)
+
+
+func _boats_now() -> String:
+	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
+
+
 func _draw_boats_moored() -> void:
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
 	var hm := moorings()
+	var _fn := FreezeLog.now()
 	hm.refresh()
-	var sig := "%s%s%s%d" % [str(boats), str(kinds_shown), str(show_houses or view == "boxes"), hm.version]
+	FreezeLog.fine("  the harbour master", _fn)
+	var sig := _boats_now()
 	if sig == _boats_sig:
 		return
 	_boats_sig = sig
@@ -1421,6 +1520,8 @@ func _draw_boats_moored() -> void:
 		return
 	var B: Dictionary = Trades.cfg.boats
 	var HS: Dictionary = harbour_cfg().slipway
+	if hm.days_v != hm.version:                                # V3: no day found out ahead: from the first boat on, as after a load
+		hm._grounds = {}
 	var pick := 0
 	for h in plots.houses:
 		var hid := house_id(h)
@@ -1590,6 +1691,10 @@ func _draw_moored(delta: float) -> void:
 		sig += str(Routes.list.size()) + str(moorings().version)
 	if sig == _moored_sig:
 		return
+	if by_master and spread and _frames_up > 5 and not Pace.old and moorings().changed():   # V3: the places are given out a little in each picture
+		if _steps.is_empty():
+			_steps = [[_boats_step, "buildings", "boats"]]
+		return
 	_moored_sig = sig
 	if by_master:
 		if moorings().refresh():
@@ -1758,17 +1863,19 @@ func _draw_found_hints() -> void:
 
 
 func in_sea_block(p: Vector2) -> bool:
+	return Mooring.within(sea_blocks(), p)
+
+
+## V3 (25 Dec 2026): those outlines with the box round each, for whoever asks about many spots at once: [[box, outline], ...].
+func sea_blocks() -> Array:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "pier", "quay"]:
 			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
-		_blocks = _pier_block_polys()
-	for poly in _blocks:
-		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(poly)):
-			return true
-	return false
+		_blocks = _pier_block_polys().map(func(poly): return Mooring.boxed(PackedVector2Array(poly)))
+	return _blocks
 
 
 ## L4: a way by sea from a to b round land, piers and breakwalls (SeaLanes), or empty.
@@ -2135,24 +2242,11 @@ func _sail_route_boats() -> void:
 				left -= seg
 		live[int(r.id)] = true
 		var lies := ""
-		var lies_known := not pa.is_empty() and not pb.is_empty()
 		if not pa.is_empty() and not pb.is_empty():               # it backs off its berth and noses into the other one
 			var h2 := moorings().heading(course, at, head, st, pa, pb)
 			head = h2
 			lies = "a" if st == "moored" else ("b" if st == "fishing" else "")
 		var sails := "Afloat" if lies != "" else "Sailing"
-		var one = _route_boats.get(int(r.id))
-		if one != null and is_instance_valid(one) and BigBoats.is_new(one):   # T2: one and the same boat at sea and at both its berths: only the ropes change
-			var tied = null if lies == "" else (pa if lies == "a" else pb).at
-			if one.has_meta("tied_at") and one.get_meta("tied_at") != [tied]:
-				var line: Node = one.get_node_or_null("MooringLine")
-				if line != null:
-					one.remove_child(line)
-					line.queue_free()
-				if lies != "":
-					moorings().tie(one, pa if lies == "a" else pb)
-			one.set_meta("tied_at", [tied])
-			one.set_meta("sails_set", sails)
 		if _route_boats.has(int(r.id)) and is_instance_valid(_route_boats[int(r.id)]) and str(_route_boats[int(r.id)].get_meta("sails_set", sails)) != sails:
 			_route_boats[int(r.id)].queue_free()                    # sails furled at a berth, set at sea
 			_route_boats.erase(int(r.id))
@@ -2177,10 +2271,6 @@ func _sail_route_boats() -> void:
 			move_boat.call(node, tf)
 		else:
 			node.transform = tf
-		if st == "back":                                          # T2
-			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
-		else:
-			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 	for id in _route_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_route_boats[id]):
@@ -2303,15 +2393,12 @@ func _sail_trade_ships() -> void:
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
 			sload[g] = 10
 		_show_cargo(node, "leudo", sload)
+		BigBoats.stand(node, "berth" if str(w.state) == "docked" else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
 		else:
 			node.transform = t
-		if str(w.state) == "in":                                  # T2: from the open sea, its sail set
-			_under_sail(node, "ship:%d" % tid, t, "out", phase, S.in_from, S.in_to, way, 0.0, -1.0, 0.0)
-		else:
-			_under_sail(node, "ship:%d" % tid, t, "back" if str(w.state) == "out" else "", phase, S.out_from, S.out_to, way, 0.0, -1.0, 0.0)
 	for tid in _trade_ships.keys():
 		if not live.has(tid):
 			if is_instance_valid(_trade_ships[tid]):
@@ -2384,65 +2471,11 @@ func _sail_boats() -> void:
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail("turn" if bool(w.get("turning", false)) else str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
+		BigBoats.stand(boat, "sea" if str(w.state) in ["out", "back"] else "berth")   # T1: a tartana sails out and home
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
-		if BigBoats.is_new(boat):                               # T2: a tartana sails out and home
-			var back := str(w.state) == "back"
-			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
-				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
-
-
-## T2: the new tartane and leudi under sail (scripts/sailing.gd says how, sailing_boat.gd draws it). Once a frame, before the boats are moved:
-## how long this frame is for a sail and for the men (nothing while the game is paused), and what the camera sees.
-var _sea_real := 0.0
-var _sea_game := 0.0
-var _sea_fast := 1.0
-var _sea_secs := -1.0
-var _sea_eye := Vector3.ZERO
-var _sea_planes := []
-func _sea_clock(delta: float) -> void:
-	_sea_real = 0.0 if Coin.clock == _sea_secs else delta
-	_sea_secs = Coin.clock
-	_sea_fast = maxf(0.01, float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)))
-	_sea_game = _sea_real * _sea_fast
-	SailingBoat.clock += _sea_real
-	BigBoats.tick(_sea_real)
-	var cam := get_viewport().get_camera_3d()
-	_sea_planes = cam.get_frustum() if cam else []
-	if cam:
-		_sea_eye = cam.global_position
-
-
-## A new tartana or leudo and what it is doing. t: where it is; doing: "" tied up, "out" or "back" along its course (on its way back from the
-## course's end to its beginning), "fishing" lying at its ground; phase: now, from .. to: when that leg begins and ends, in parts of the day;
-## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
-func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
-	var b := SailingBoat.of(node, key)
-	if b == null or b.rests(t.origin, doing == "", _sea_planes):   # (most boats of a town at any moment: nothing to do)
-		return
-	var W := {"tied": doing == "", "lying": doing == "fishing"}
-	if doing == "out" or doing == "back":
-		var day := float(Coin.cfg.rent.every_seconds)
-		var asks := [from, to, course, gather, first, last, doing]
-		if b.leg != asks:                                        # (the two marks of a leg are looked for once)
-			b.leg = asks
-			b.marks = Sailing.leg(0.0, (to - from) * day, BoatRoutes.length(course), gather, first if doing == "out" else last, last if doing == "out" else first)
-		var gone := (phase - from) * day
-		W["since"] = b.marks.x + gone
-		W["until"] = b.marks.y - gone
-	var lean := b.go(t, W, _sea_game, _sea_real, _sea_fast, _sea_eye, _sea_planes)
-	if lean != b.leaned and lean_boat.is_valid():
-		b.leaned = lean
-		lean_boat.call(node, lean)
-
-
-## How long the lane out of a berth is: the first piece of a course (or the last), as Mooring.heading has it.
-static func _lane(course: PackedVector2Array, at_end := false) -> float:
-	if course.size() < 3:
-		return 0.0
-	return course[-1].distance_to(course[-2]) if at_end else course[0].distance_to(course[1])
 
 
 ## T1: the catch aboard each fishing tartana as crates of fish on its deck, as it goes up while the boat fishes; none once it has landed. The
@@ -2562,10 +2595,8 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 					return out
 	if land == "island" and SeaLanes.is_set():   # boats must still get out
 		var ways := []                                           # every course sailed today, and every dock's own way to the open sea
-		for c in boat_courses():
-			var pts := PackedVector2Array(c)
-			if pts.size() >= 2:
-				ways.append([pts[0], pts[pts.size() - 1]])
+		for e in boat_ends():
+			ways.append([e[0], e[1]])
 		for s in services:
 			if str(s.kind) == "dock" and not s.has("site"):
 				var dl := Piers.line_of(s, dock_walk)
@@ -2689,10 +2720,8 @@ func _pier_block_polys() -> Array:
 func _sea_ways() -> Array:
 	var Z: Dictionary = Piers.cfg
 	var ways := []
-	for c in boat_courses():
-		var cp := PackedVector2Array(c)
-		if cp.size() >= 2:
-			ways.append([cp[0], cp[cp.size() - 1]])
+	for e in boat_ends():
+		ways.append([e[0], e[1]])
 	for s in services:
 		if Founding.is_site(s):                                   # (W1: the way to one still being built is kept open too)
 			continue
@@ -2714,6 +2743,7 @@ func _sea_ways() -> Array:
 ## Tell the sea lanes where the piers are, when they have changed.
 func _sync_pier_blocks() -> void:
 	Piers.ready()
+	var _fn := FreezeLog.now()
 	var sig := ""
 	for s in services:
 		if str(s.kind) == "pier":
@@ -2731,10 +2761,13 @@ func _sync_pier_blocks() -> void:
 	if sig == _pier_sig or not SeaLanes.is_set():
 		return
 	_pier_sig = sig
+	_fn = FreezeLog.fine(" sea: rocks in the way", _fn)
 	SeaLanes.set_blocks(_pier_block_polys() if sig != "" else [])
+	_fn = FreezeLog.fine(" sea: blocks", _fn)
 	if SeaRocks.on and not SeaRocks.ignore and SeaRocks.sig() != "":
 		SeaRocks.open_ways(_sea_ways(), func() -> void: SeaLanes.set_blocks(_pier_block_polys()))
 		_pier_sig = base_sig + SeaRocks.sig()                  # rocks taken away for the way out: their new count
+		FreezeLog.fine(" sea: ways open", _fn)
 
 
 ## H2: while the Pier tool is picked the water round the town in hand is shaded by depth band, so the player
@@ -2932,10 +2965,8 @@ func sea_shut_by(shapes: Array) -> bool:
 		return false
 	var Z: Dictionary = Piers.cfg
 	var ways := []
-	for c in boat_courses():
-		var cp := PackedVector2Array(c)
-		if cp.size() >= 2:
-			ways.append([cp[0], cp[cp.size() - 1]])
+	for e in boat_ends():
+		ways.append([e[0], e[1]])
 	for s in services:
 		if Founding.is_site(s):                                   # (W1: the way to one still being built is kept open too)
 			continue
@@ -2952,6 +2983,7 @@ func sea_shut_by(shapes: Array) -> bool:
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
 	_sync_pier_blocks()
+	var _fn := FreezeLog.now()
 	var before := SeaLanes.kept()                                # D3: put back below; finding every course again took half a second
 	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
 	SeaLanes.set_blocks(_pier_block_polys())
@@ -2967,6 +2999,7 @@ func sea_shut_by(shapes: Array) -> bool:
 			shut = true
 	SeaRocks.ignore = false
 	SeaLanes.put_back(before)
+	FreezeLog.fine(" sea: shut in?", _fn)
 	return shut
 
 
