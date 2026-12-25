@@ -81,6 +81,9 @@ func _same(what: String) -> void:
 	var lanes := f._hh_lanes()
 	var pz := Households.piazzas_of(f._hh_services())
 	var key := int((load("res://scripts/households.gd") as GDScript).call("map_key", lanes, pz))
+	if f.has_method("feet") and "solid_key" in f.call("feet"):   # P1: the houses and buildings by the sea are part of what it is known by
+		f.call("feet").look_walls()
+		key = hash([key, f.call("feet").solid_key])
 	var keep := Households.graph_keep
 	Households.graph_keep = false
 	var fresh := Households.new()
