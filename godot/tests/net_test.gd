@@ -21,6 +21,7 @@ func _init() -> void:
 	T = NetShow.parts.times
 	_moments()
 	_hands()
+	_oars()
 	_lamp()
 	_minute()
 	_faster()
@@ -51,7 +52,7 @@ func _moments() -> void:
 	for i in at.size() - 1:
 		ok(at[i] < at[i + 1] + 0.0001, "the moments are in order (%d)" % i)
 	for k in 700:
-		var t := k * 0.05
+		var t := k * 0.06
 		var m := NetShow.moment(t)
 		var w: Vector4 = m[1]
 		ok(absf(w.x + w.y + w.z + w.w - 1.0) < 0.0001, "the four moments count for one whole at %.2f s" % t)
@@ -118,13 +119,41 @@ func _hands() -> void:
 		ok(most < 0.004, "at %.0f s he sits as the rowing man does (%.1f mm)" % [t, most * 1000.0])
 
 
+## H2: he lays the oars in and puts them out: they end as the laid-in oars lie and begin as he holds them when rowing, turn slowly, keep above the rail.
+func _oars() -> void:
+	var O: Array = NetShow.parts.oars
+	ok(absf((O.size() - 1) / 24.0 - float(T.out) + float(T.end)) < 0.001 and absf(float(T.out) - float(T.end) - float(Rowing.cfg.oars.seconds)) < 0.001, "the oars take as long as the movement was made for (gozzo.json oars.seconds)")
+	var im := _img(NetShow.parts.places)
+	var n := int(NetShow.parts.man_points)
+	var fast := 0.0
+	var low := INF
+	for s in 2:
+		for i in O.size():
+			var d: Vector3 = O[i][s][1]
+			ok(absf(d.length() - 1.0) < 0.001 and absf(d.dot(O[i][s][2])) < 0.001, "an oar stays an oar")
+			if i > 0:
+				fast = maxf(fast, rad_to_deg(d.angle_to(O[i - 1][s][1])) * 24.0)
+			for k in 77:                                          # where it passes over the rail
+				var p: Vector3 = O[i][s][0] + d * (k * 0.05)
+				var beam := 1.08 * sqrt(maxf(1.0 - pow(absf(p.z) / 3.05, 2.4), 0.0))
+				if absf(absf(p.x) - beam) < 0.03 and absf(p.z) < 2.6:
+					low = minf(low, p.y - 0.535 - 0.02 * p.z * p.z)
+	print("oars: turn at most %.0f degrees a second; %.3f m over the rail at least" % [fast, low])
+	ok(fast < 130.0, "the oars swing no faster than a man swings them (%.0f degrees a second)" % fast)
+	ok(low > 0.0, "and pass over the rail, not through it (%.3f)" % low)
+	var most := 0.0
+	for p in range(0, n, 7):
+		most = maxf(most, _place(im, n, p, float(T.end)).distance_to(_place(im, n, p, float(T.end) - 0.0001)))
+	ok(most < 0.004, "from the net to the oars: no jump (%.1f mm)" % (most * 1000.0))
+
+
 ## One boat's time at its fishing place. Gives back how many throws, how fast it ran at most, whether the net was in when it had to go.
 func _fish(place: int, seconds: float, speed_at := -1.0, speed := 1.0) -> Dictionary:
 	NetThrow.all.clear()
 	var n := NetThrow.new(place, T)
 	var left := seconds
-	var out := 0.0                                            # the oars: 0 = laid in
-	out = 1.0
+	var out := 0.0                                            # the oars: 0 = laid in, as they are when he comes to his place (NetThrow.comes)
+	var oars := float(Rowing.cfg.oars.seconds)
 	var over := 0.0
 	var fast := 0.0
 	var was := -1.0
@@ -136,7 +165,7 @@ func _fish(place: int, seconds: float, speed_at := -1.0, speed := 1.0) -> Dictio
 		var k := speed if speed_at >= 0.0 and time > speed_at else 1.0
 		left -= dt * k
 		n.go(left > 0.0, maxf(left, 0.0) / k, out <= 0.0, dt)
-		out = clampf(out + (-dt if n.lay else dt) / 1.6, 0.0, 1.0)
+		out = clampf(out + (-dt if n.lay else dt) / oars, 0.0, 1.0)
 		if n.t >= 0.0 and was >= 0.0 and n.t > was:
 			fast = maxf(fast, (n.t - was) / dt) if n.t < float(T.sunk) or was > float(T.haul) else fast
 			if n.t - was > 0.2:
@@ -193,7 +222,7 @@ func _neighbours() -> void:
 		for b in boats:
 			var n: NetThrow = b.n
 			n.go(k < 60 * 95, 95.0 - k / 60.0, b.out <= 0.0, 1.0 / 60.0)
-			b.out = clampf(b.out + (-1.0 if n.lay else 1.0) / 60.0 / 1.6, 0.0, 1.0)
+			b.out = clampf(b.out + (-1.0 if n.lay else 1.0) / 60.0 / float(Rowing.cfg.oars.seconds), 0.0, 1.0)
 			if b.was < float(T.release) and n.t >= float(T.release) and b.was >= 0.0:
 				when.append(k / 60.0)
 			b.was = n.t

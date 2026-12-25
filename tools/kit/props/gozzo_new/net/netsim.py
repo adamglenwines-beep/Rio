@@ -55,7 +55,7 @@ def waist(anchor,f,row,lay=0.,r=.024,drop=(0,)):
     return np.array(ix),np.array(pt)
 class Hold:
     def __init__(s,t0,t1,anchor,row,lay=0.,near=None,soft=8): s.a=FR(t0);s.b=FR(t1);s.an=anchor;s.row=row;s.lay=lay;s.near=near;s.soft=soft
-REL_=REL;H=LIFT;b=B0;c0=C0;R1=9;R2=22
+REL_=REL;H=LIFT;b=B0;c0=C0;R1=11;R2=22
 HOLDS=[Hold(-9,b+5.4,'l',0,.0),Hold(-9,b+5.4,'l',R1,.012)]
 E_=jerks()[-1]+JERK
 def holds(part):
@@ -65,8 +65,8 @@ def holds(part):
             Hold(b+1.62,b+2.18,'r',None,near=(13,17)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
             Hold(b+2.74,b+3.22,'r',None,near=(3,6)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.80,REL+.03,'r',NR-2,near=None,soft=11),
-            Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,R1),soft=5),Hold(GRAB[0]+.48,99,'l',None,.010,near='prev'),
-            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',None,near=(9,17),soft=5),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=5),Hold(E_+.10,99,'l',None,.0,near='prev'),Hold(E_+.58,99,'r',None,near=(20,R2),soft=6)]
+            Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,8),soft=8),Hold(GRAB[0]+.48,E_+1.35,'l',None,.010,near='prev'),
+            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',R1,soft=8),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=8),Hold(E_+.10,E_+1.05,'l',None,.0,near='prev'),Hold(E_+.58,99,'r',R2,soft=9)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([.56,.27]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[gz.inx(.33/3.3,.02)-.05,.33,.02]
@@ -203,7 +203,7 @@ def flight(g,X,V,T1,ps,cap,st):
     BAG[:]=0
     if t>=HAUL0-.9:                                   # narrow where it is pulled, wide low down where the fish are, drawn in again by the leads
         left=1-.95*smooth01((t-FISHED[0])/(FISHED[1]-FISHED[0]));cap=np.linspace(.022,.062,NR)+.115*SHAPE*left;cap[-3:]=.085;BAG[:]=.125*SHAPE*left
-        if t>jerks()[-1]+JERK: cap=cap+(np.linspace(.05,.13,NR)-cap)*smooth01((t-jerks()[-1]-JERK)/1.2)
+        if t>jerks()[-1]+JERK: BAG[:]=0;cap=cap+(np.linspace(.05,.13,NR)-cap)*smooth01((t-jerks()[-1]-JERK)/1.2)
     return T1,ps,cap,X,V
 if __name__=='__main__':
     S=Sim();fb,fc,fe=FR(B0),FR(C0),NF-1
