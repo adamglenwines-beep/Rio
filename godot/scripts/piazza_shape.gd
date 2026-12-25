@@ -149,8 +149,8 @@ static func entries(poly: PackedVector2Array, lanes: Array, merge: float, reach 
 					best = hit
 			if best != Vector2.INF:
 				out.append({"p": best, "out": -head, "lane": li, "end": end})
-	for li in lanes.size():
-		var L: PackedVector2Array = lanes[li]
+	for pts in lanes:
+		var L: PackedVector2Array = pts
 		for i in L.size() - 1:
 			var a: Vector2 = L[i]
 			var b: Vector2 = L[i + 1]
@@ -165,7 +165,7 @@ static func entries(poly: PackedVector2Array, lanes: Array, merge: float, reach 
 				for e in out:
 					near = near or (e.p as Vector2).distance_to(hit) < merge
 				if not near:
-					out.append({"p": hit, "out": dir, "by": li})
+					out.append({"p": hit, "out": dir})
 	return out
 
 
