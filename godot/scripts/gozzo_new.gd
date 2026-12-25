@@ -98,23 +98,13 @@ static func make(variant: String, colours: Dictionary) -> Node3D:
 		hull.set_instance_shader_parameter(k, Vector3(lin.r, lin.g, lin.b))
 	_mesh(hull, "OarsIn", parts.oars_in, float(L.lighter.crew)).set_meta("not_hull", true)
 	if variant == "Beached":                                 # as the old one lay: heeled a little, on the same rollers
-		ashore(root, hull)
+		var was: Node3D = (load("res://kit/props/boat/gozzo.glb") as PackedScene).instantiate()
+		hull.transform = (was.get_node("Beached/Beached_boat") as Node3D).transform
+		var rollers := was.get_node("Beached/Beached_rollers")
+		rollers.owner = null
+		rollers.reparent(root, false)
+		was.free()
 	return root
-
-
-## Hauled out: `boat` (a child of root) heeled a little, and the two rollers under it. (T4: the sailing gozzo lies the same way.)
-static func ashore(root: Node3D, boat_: Node3D) -> void:
-	var was: Node3D = (load("res://kit/props/boat/gozzo.glb") as PackedScene).instantiate()
-	boat_.transform = (was.get_node("Beached/Beached_boat") as Node3D).transform
-	var rollers := was.get_node("Beached/Beached_rollers")
-	rollers.owner = null
-	rollers.reparent(root, false)
-	was.free()
-
-
-## The one material of every new gozzo's hull (T4: the sailing ones wear it too).
-static func paint() -> ShaderMaterial:
-	return _paint
 
 
 ## The crew of a fishing boat: not aboard yet. place: whose boat it is, as a number; it picks their clothes and his way of rowing.
