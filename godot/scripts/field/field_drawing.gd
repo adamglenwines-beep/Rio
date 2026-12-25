@@ -2315,21 +2315,15 @@ func _draw_bases() -> void:
 	bases_mi.mesh = mb.commit(mats)
 
 
-## H2: the stone of the base under each house. When that changes the bases are drawn again. (D7: houses of every level stand on the
-## stone of the Level 1 walls, so a house that is plastered at Level 2 keeps its base.)
+## H2: which houses stand on a base of their own wall's stone. When that changes (a house is plastered at Level 2, say) the
+## bases are drawn again.
 func _bases_key() -> int:
 	var out := [StoneRun.on("level1")]
 	if out[0] and hill:
 		for h in plots.houses:
-			if not h.has("cottage"):
+			if not h.has("cottage") and house_bare(h):
 				out.append([h.m, look_stone(h), int(h.get("seed", 0))])
 	return hash(out)
-
-
-## D7: does so much of the base under a house show that no foot of stones runs round its walls? (The base itself goes up to the floor.)
-func _on_a_base(h: Dictionary) -> bool:
-	Look.level1_ready()
-	return hill and _base_most(h) >= float(Look.level1.foot.up_to)
 
 
 ## H2: how much of the base under a house shows, at the most, on its open walls.
@@ -2391,7 +2385,7 @@ func _kit_bases() -> void:
 		var fy: float = h.floor_y
 		var plain_base := false                              # H2: the wall's own stone carries on down, with no pale band
 		var kmh := km
-		if StoneRun.on("level1") and look_stone(h) != "":       # D7: under houses of every level (H2: only the bare ones)
+		if StoneRun.on("level1") and house_bare(h):
 			var LH := Look.level1_house(int(h.get("seed", 0)))
 			own[0] = Color(LH.r, fy, LH.k)
 			of_stone[0] = "L1-%s-%d" % [look_stone(h), LH.which]
@@ -2506,8 +2500,8 @@ func _kit_bases() -> void:
 
 
 func _stone_km(km: Dictionary, origin: String) -> Dictionary:
-	if not _stone_kms.has(origin) and origin.begins_with("L1"):   # H2: "L1-<stone>-<which wall>" is a base; D7: "L1s-..." the outside stairs
-		_stone_kms[origin] = Look.level1_base(km, origin.get_slice("-", 1), int(origin.get_slice("-", 2)), origin.begins_with("L1s-"))
+	if not _stone_kms.has(origin) and origin.begins_with("L1-"):   # H2: "L1-<stone>-<which wall>"
+		_stone_kms[origin] = Look.level1_base(km, origin.get_slice("-", 1), int(origin.get_slice("-", 2)))
 	if not _stone_kms.has(origin):
 		var t := Origins.tint(origin, float(Origins.cfg.looks.base_mix))
 		var out := km.duplicate()
@@ -2903,28 +2897,16 @@ func _draw_steps() -> void:
 		var use_kit: bool = kit_bases and Kit.has("steps")
 		var SP: Dictionary = Kit.pieces.get("steps", {})
 		var many := {}
-		var customs := {}
-		var of_stone := [""]                                       # D7: the Level 1 stone of the house being drawn, as its base has it, and that house's own numbers
-		var own := [Color()]
 		var gh: float = Kit.dim("ground_h")
 		var uh: float = Kit.dim("upper_h")
 		var put := func(node: String, at2: Vector2, top: float, out3: Vector3) -> void:
-			var key := "steps/" + node + str(of_stone[0])
+			var key := "steps/" + node
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
-			if of_stone[0] != "":
-				if not customs.has(key):
-					customs[key] = []
-				customs[key].append(own[0])
 		for h in plots.houses:
 			if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
 				continue
-			of_stone[0] = ""
-			if use_kit and StoneRun.on("level1") and look_stone(h) != "":
-				var LH := Look.level1_house(int(h.get("seed", 0)))
-				of_stone[0] = "/L1s-%s-%d" % [look_stone(h), LH.which]
-				own[0] = Color(LH.r, h.floor_y, LH.k)
 			var info: Dictionary = house_nodes[h.key].get_meta("info")
 			var fy0: float = h.floor_y
 			for i in mini((info.walls as Array).size(), (h.local as Array).size()):
@@ -3001,7 +2983,7 @@ func _draw_steps() -> void:
 						else:
 							mb.box("stone", _v3(sp2 + out * (deep * 0.5 + 0.05), (top2 + g2) * 0.5 - 0.16), Vector3(float(T.tread), top2 - g2 + 0.3, deep), basis, col.darkened(0.04 * (shade % 3)))
 		if use_kit:
-			_kit_batches(many, _kit_km(), step_kit, customs)
+			_kit_batches(many, _kit_km(), step_kit)
 	steps_mi.mesh = mb.commit(mats)
 
 
@@ -3053,7 +3035,6 @@ func _draw_lanes() -> void:
 		var stairs := []                                        # S3: the lane's steps, for LaneStone
 		var was_step := false
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
-		var made := ramps().lane_ramp(pi)                        # R1: which of its pieces the player made a ramp of
 		for i in pts.size() - 1:
 			var a := pts[i]
 			var b := pts[i + 1]
@@ -3063,14 +3044,6 @@ func _draw_lanes() -> void:
 			var ya: float = ys[i]
 			var yb: float = ys[i + 1]
 			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE and not bool(plots.lines[pi].get("cart", false))   # carts plan D1: a cart road is never built as steps
-			var on_ramp := i < made.size() and made[i] == 1
-			if on_ramp:
-				stepped = false
-				if stone and (i == 0 or made[i - 1] == 0):          # its cross-ribs
-					var to := i
-					while to < made.size() and made[to] == 1:
-						to += 1
-					stairs.append_array(_lane_ribs(pts, nrm, ys, i, to))
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
@@ -3131,7 +3104,7 @@ func _draw_lanes() -> void:
 						if not _paved_beside(beside, c + n * 0.3):
 							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
 								kd = 2
-							elif not stepped and (look >= int(LS.get("kerb_from", 3)) or on_ramp):
+							elif not stepped and look >= int(LS.get("kerb_from", 3)):
 								kd = 1
 							elif stepped:
 								kd = 3
@@ -3177,18 +3150,6 @@ func _draw_lanes() -> void:
 		lm["lane_%d" % k] = lane_mats[k]
 	lanes_mi.mesh = mb.commit(lm)
 	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
-
-
-## R1: the cross-ribs of a lane's pieces from .. to - 1, as LaneStone.lane lays them.
-static func _lane_ribs(pts: PackedVector2Array, nrm: PackedVector2Array, ys: PackedFloat32Array, from: int, to: int) -> Array:
-	var cum := PackedFloat32Array([0.0])
-	for k in range(from, to):
-		cum.append(cum[-1] + pts[k].distance_to(pts[k + 1]))
-	return RampStone.ribs(0.0, cum[-1], func(d: float) -> Array:
-		var i := clampi(cum.bsearch(d), 1, cum.size() - 1)
-		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
-		var k := from + i - 1
-		return [pts[k].lerp(pts[k + 1], u), nrm[k].lerp(nrm[k + 1], u).normalized(), lerpf(ys[k], ys[k + 1], u) + 0.05])
 
 
 ## S2: one side of a lane, to be filled piece by piece (LaneStone.lane).
@@ -3481,11 +3442,8 @@ func _sync_houses() -> void:
 			h.key += "R"
 		if Look.w1_on or Look.w2_on:                             # W1, W2: drawn again when the stone walls are switched
 			h.key += "W%d%d" % [int(Look.w1_on), int(Look.w2_on)]
-		if StoneRun.on("level1"):
-			if house_bare(h):                                    # H1
-				h.key += "L"
-			if look_stone(h) != "" and _on_a_base(h):            # D7: drawn again when so much of its base comes to show that its foot goes
-				h.key += "B"
+		if StoneRun.on("level1") and house_bare(h):              # H1
+			h.key += "L"
 		if Play.on:
 			h.key += " t:%s%s" % [str(h.use), " c" if Play.colours else ""]
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
@@ -3582,10 +3540,6 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 			if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
 				spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
 				Look.level1_spec(spec, _base_most(h) if hill else 0.0)
-		elif StoneRun.on("level1"):                          # D7: painted walls on the same stone, with no grey band between
-			spec["foot_stone"] = ls
-			if _on_a_base(h):
-				spec["plinth"] = false
 	if Uses.cfg.uses[h.use].ground == "workshop":
 		var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 		var w0: Dictionary = ww.get(0, {})
@@ -3737,8 +3691,6 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
-	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
-		ramps().preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -4301,7 +4253,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(lanes_plain), str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on) + str(Ramps.version)]
+	return "%s|%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(lanes_plain), str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
 
 
 func _f2_key_yards() -> String:
@@ -4320,7 +4272,7 @@ func _f2_key_buildings() -> String:
 	var levels := []
 	for tid in Towns.ids():
 		levels.append([tid, Towns.book(tid).get("level", 0)])
-	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(KilnSmoke.on()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels)) + str(Ramps.version)]
+	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(KilnSmoke.on()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels))]
 
 
 func _f2_key_ground() -> String:
