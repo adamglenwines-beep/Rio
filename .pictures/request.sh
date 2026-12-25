@@ -1,5 +1,7 @@
 AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=2700
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/v2/m2/hD.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/m2/both.sh' '-' '--towns=523,115')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/v2t2-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/v2t2-stories-out.log'
+export T='1500'
