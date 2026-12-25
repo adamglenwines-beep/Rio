@@ -2577,6 +2577,7 @@ func _tar_works(net: TarNet, t: Transform3D, w: Dictionary, S: Dictionary, ph: f
 	var day := FishingDay.day_s() / _sea_fast
 	var until := float(S.back_from) - minf(float(S.get("turn", 0.0)), 0.4 * (float(S.back_from) - float(S.out_to)))
 	var there := str(w.state) == "fishing" and not bool(w.get("turning", false))
+	net.soon = str(w.state) == "out" and (float(S.out_to) - ph) * day < float(TarNet.cfg.when.up)
 	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real)
 
 

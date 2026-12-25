@@ -15,10 +15,12 @@ static var _stick: CylinderMesh
 var boat: Node3D
 var net: MeshInstance3D
 var men := []                            # [after, fore]
+var stands := []                         # for each man: [at the rail, where he belongs]
 var poles := []
 var lines := []                          # from the poles' ends to the wings
 var ropes := []                          # through the men's hands while they run the poles out and in
 var _rig := {}
+var _from := [null, null]                # the pose each man had at tiller or ropes as he left: [rows, part]
 
 
 static func ready() -> void:
@@ -62,9 +64,12 @@ func _init(node: Node3D, who: Array) -> void:
 	_add(net)
 	for k in 2:
 		var m := CrewPlay.man(who[k])
-		m.transform = CrewPlay.station("tartana", "net") * Transform3D(Basis.IDENTITY, Vector3(APART if k == 0 else -APART, 0, 0))
-		if absf(m.transform.origin.z - float(file.men[k])) > 0.1:                # (which way along the boat the station's x runs)
-			m.transform = CrewPlay.station("tartana", "net") * Transform3D(Basis.IDENTITY, Vector3(-APART if k == 0 else APART, 0, 0))
+		var at := CrewPlay.station("tartana", "net") * Transform3D(Basis.IDENTITY, Vector3(APART if k == 0 else -APART, 0, 0))
+		if absf(at.origin.z - float(file.men[k])) > 0.1:                         # (which way along the boat the station's x runs)
+			at = CrewPlay.station("tartana", "net") * Transform3D(Basis.IDENTITY, Vector3(-APART if k == 0 else APART, 0, 0))
+		stands.append([at, CrewPlay.station("tartana", ["tiller", "rope"][k])])
+		m.transform = at
+		m.custom_aabb = AABB(Vector3(-2.2, -0.6, -3.6), Vector3(4.4, 3.2, 7.4))   # he walks 3 m away from where he belongs
 		men.append(m)
 		_add(m)
 		for e in [[poles, _wood], [lines, _rope], [ropes, _rope]]:
@@ -89,6 +94,43 @@ static func _between(s: MeshInstance3D, a: Vector3, b: Vector3, r: float) -> voi
 	s.transform = Transform3D(Basis(x * r, d, x.cross(y) * r), (a + b) * 0.5)
 
 
+## Between two casts: only the net, lying on the deck, `after` a haul or before one.
+func rest(on: bool, after: bool) -> void:
+	for m: MeshInstance3D in men + poles + lines + ropes:
+		m.visible = false
+	net.visible = on
+	if on:
+		net.set_instance_shader_parameter(&"moment", float(file.clock.last) * float(file.fps) if after else 0.0)
+
+
+## The pose the men have at tiller and ropes as they leave them (SailingBoat's own two figures).
+func leave(helmsman: MeshInstance3D, hand: MeshInstance3D) -> void:
+	for k in 2:
+		var m: MeshInstance3D = [helmsman, hand][k]
+		var r = m.get_instance_shader_parameter(&"rows") if m != null and m.visible else null
+		_from[k] = CrewPlay._two(r, m.get_instance_shader_parameter(&"part")) if r is Vector4 else null
+
+
+## Man k at `t`: where he is and what he does.
+func _man(k: int, t: float) -> void:
+	var w := TarNet.man(k, t)
+	var B: Dictionary = CrewPlay.crew().boats.tartana
+	var walks: bool = B.get("ways", {}).has(w[0])
+	var his: Transform3D = stands[k][1 if walks or w[0] == "tiller" or w[0] == "rope" else 0]
+	if (men[k] as MeshInstance3D).transform != his:
+		men[k].transform = his
+	if w[0] == "tiller":
+		CrewPlay.steer(men[k], 0.0, 0.0, 0.0)
+		return
+	var M := CrewPlay.moment(B.ways[w[0]] if walks else B.clips["rest" if w[0] == "rope" else w[0]], float(w[1]))
+	if w[0] == TarNet.WAYS[k][0] and _from[k] != null and float(w[1]) < CrewPlay.BLEND:      # out of what he was doing
+		var b := CrewPlay._two(M[0], M[1])
+		var a: Array = _from[k]
+		var u := 1.0 - smoothstep(0.0, 1.0, float(w[1]) / CrewPlay.BLEND)
+		M = [Vector4(a[0], a[1], b[0], b[1]), Vector4(a[2] * u, a[3] * u, b[2] * (1.0 - u), b[3] * (1.0 - u))]
+	CrewPlay.set_moment(men[k], M[0], M[1])
+
+
 ## The boat as it is at `t` of the movement (TarNet.at).
 func show(t: float) -> void:
 	var up := t > TarNet.NONE
@@ -99,16 +141,13 @@ func show(t: float) -> void:
 	var f := clampf(t, 0.0, float(file.clock.last)) * float(file.fps)
 	net.set_instance_shader_parameter(&"moment", f)
 	var i := clampi(int(f), 0, int(file.moments) - 2)
-	var clips: Dictionary = CrewPlay.crew().boats.tartana.clips
 	var L: Array = CrewPlay.crew().boats.tartana.net.line
 	for k in 2:
 		var P := TarNet.pole(k, t, _rig.poles)
 		_between(poles[k], P[0], P[1], float(_rig.poles.thick))
 		var e: Vector3 = (file.ends[i * 2 + k] as Vector3).lerp(file.ends[i * 2 + 2 + k], clampf(f - i, 0.0, 1.0))
 		_between(lines[k], P[1], e, 0.014)
-		var w := TarNet.man(k, t)
-		var M := CrewPlay.moment(clips[w[0]], float(w[1]))
-		CrewPlay.set_moment(men[k], M[0], M[1])
+		_man(k, t)
 		var u := t - (float(file.clock.late) if k == 0 else 0.0)
 		var c: Dictionary = file.clock                          # the thin rope through his hands
 		var pulls: bool = (u > float(c.out) - 0.3 and u < float(c.drift) + 0.3) or (u > float(c.back) - 0.3 and u < float(c.haul) - 0.3)

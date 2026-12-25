@@ -6,6 +6,7 @@ extends RefCounted
 
 const NONE := -100.0
 const TO_NET := 1.5                      # seconds of the clips to_net and from_net
+const WAYS := [["tiller_net", "net_tiller"], ["rope_net", "net_rope"]]   # the clips in which each man walks there and back (tools/kit/props/big_boats/crew/ways.py)
 
 static var cfg := {}
 static var C := {}                       # the clock
@@ -15,6 +16,8 @@ var pace := 1.0
 var _quiet := 1.0                        # how fast the quiet part runs
 # where the boat lies while it works (place())
 static var room := Callable()            # field_harbour.gd tar_room(where, yaw, drift) -> bool: is there room for the net there
+var soon := false                        # it will be at its ground in a few seconds: the man at the ropes gets up (field_harbour.gd _tar_works)
+var hauled := false                      # its net lies as it falls at the end of a haul (else as it lies before a cast)
 var may := false                         # is there a net on this trip at all (asked once, when it comes to its ground)
 var _lies := false
 var _late := false                       # its net was not in when the boat had to leave
@@ -41,7 +44,13 @@ static func on() -> bool:
 	return StoneRun.on("tarnet")
 
 
+## Is the net in work? (The boat waits for it.)
 func busy() -> bool:
+	return at > NONE and at < float(C.last)
+
+
+## Are the two men away from tiller and ropes: on their way to the net, at it, or going back?
+func away() -> bool:
 	return at > NONE
 
 
@@ -65,7 +74,7 @@ static func plan(left: float) -> Array:
 
 ## Seconds it still needs, from now to its end.
 func remains() -> float:
-	if at <= NONE:
+	if not busy():
 		return 0.0
 	var B := float(C.back) - float(C.drift)
 	var q := clampf((float(C.back) - at) / B, 0.0, 1.0)
@@ -82,14 +91,18 @@ func go(left: float, real: float, may := true) -> void:
 			return
 		pace = P[0]
 		_quiet = (float(C.back) - float(C.drift)) / float(P[1])
-		at = -TO_NET - float(cfg.when.first) * pace
+		at = -TO_NET - float(cfg.when.first)
+		hauled = false
+		return
+	if not busy():
 		return
 	if left < remains() - 0.5:                               # the game was made faster meanwhile: a little quicker, and no waiting with tight lines
 		pace = maxf(pace, float(cfg.when.fastest))
 		_quiet = maxf(_quiet, float(cfg.boat.hurry))
 	at += real * (_quiet if at >= float(C.drift) and at < float(C.back) else pace)
-	if at >= float(C.last):
-		at = NONE
+	if at >= float(C.last):                                    # the net is in; the men still have to walk back (place())
+		at = float(C.last)
+		hauled = true
 
 
 ## The boat's yaw when it lies side-on to a wind that blows towards `wind`, its port side (the net's) to the wind.
@@ -108,6 +121,10 @@ func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float)
 	_at = p
 	if fresh:
 		stop()
+	if at >= float(C.last):
+		at += real
+		if at >= float(C.last) + float(cfg.when.home):
+			at = NONE
 	if fishing and not _lies:
 		_lies = true
 		_come(p, yaw, left + (gone if fresh else 0.0), fresh)
@@ -181,17 +198,20 @@ func stop() -> void:
 
 ## The same work in a boat that was drawn again.
 func take_over(was: TarNet) -> void:
-	for k in ["at", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
+	for k in ["at", "hauled", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
 		set(k, was.get(k))
 
 
 ## What man k does (0 the after one, 1 the fore one) at `t`: [clip of crew.res, seconds into it]. The net the clip hauls is the net of the file: tarsim.py out().
+## Before and after it he walks: from the tiller (0) or the ropes (1) to the rail and back; "tiller", "rope" = he is there again.
 static func man(k: int, t: float) -> Array:
 	var u := t - (float(C.late) if k == 0 else 0.0)
 	var r := float(C.round)
 	var pay := float(C.rounds) * r / float(C.pays)
 	if u < -TO_NET:
-		return ["net_rest", fposmod(u, 5.0)]
+		var e := t + TO_NET + float(cfg.when.first)
+		var w := float(cfg.when.ways[k][0])
+		return [WAYS[k][0], maxf(e, 0.0)] if e < w else ["net_rest", fposmod(e - w, 5.0)]
 	if u < 0.0:
 		return ["to_net", u + TO_NET]
 	if u < pay:
@@ -214,7 +234,8 @@ static func man(k: int, t: float) -> Array:
 		return ["net", fposmod(u - float(C.haul), r)]
 	if u < float(C.end) + TO_NET:
 		return ["from_net", u - float(C.end)]
-	return ["net_rest", fposmod(u - float(C.end) - TO_NET, 5.0)]
+	var g := u - float(C.end) - TO_NET
+	return [WAYS[k][1], g] if g < float(cfg.when.ways[k][1]) else [["tiller", "rope"][k], 0.0]
 
 
 ## How far pole k (0 aft, 1 fore) is out, 0 to 1; the same sum as tarsim.py slid().
