@@ -56,6 +56,10 @@ func run(m_) -> void:
 			if QA.has("qapause"):
 				pause_at = {"t": 100.0}
 		var now := Coin.clock
+		if start >= 0:
+			for part: String in QA.arg("qafaster").split(",", false):   # --qafaster=95:fast,180:slow : the player changes the speed at those seconds of the day (T3-net; --fixed-fps 30)
+				if now > float(part.get_slice(":", 0)):
+					Growth.speed = part.get_slice(":", 1)
 		_look(now, day, absf(now - last), start >= 0)
 		last = now
 		if start >= 0 and QA.arg("qasaveat") != "" and now >= float(QA.arg("qasaveat")):   # --qasaveat=150: saved as "fishmid" in the middle of the morning

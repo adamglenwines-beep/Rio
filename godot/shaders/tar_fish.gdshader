@@ -12,6 +12,7 @@ uniform vec2 heap = vec2(-0.36, -2.13);                 // the middle of the hea
 varying float under;
 uniform float jump = 0.24;
 uniform float tires = 7.0;
+uniform float falls = 0.55;                              // seconds from the bag to the deck
 varying float kind;
 
 float rnd(float a) {
@@ -35,11 +36,10 @@ void vertex() {
 	if (!here) {
 		VERTEX = vec3(0.0, -0.4, -2.0);           // all its corners in one place under the deck
 	} else {
-		const float FALL = 0.55;
-		float alive = exp(-max(s - FALL, 0.0) / tires);
-		float t = s - FALL;
+		float alive = exp(-max(s - falls, 0.0) / tires);
+		float t = s - falls;
 		float up = 0.0;
-		float busy = s < FALL ? 1.0 : 0.0;       // 1 = in the air or beating with its tail
+		float busy = s < falls ? 1.0 : 0.0;       // 1 = in the air or beating with its tail
 		float turn = 0.0;
 		if (t > 0.0) {
 			float each = 0.55 + 0.5 * rnd(own);
@@ -67,8 +67,8 @@ void vertex() {
 		float dive = turn * 0.4;
 		vec3 at = lies + vec3(0.0, up, 0.0);
 		mat3 leans = mat3(1.0);
-		if (s < FALL) {                            // in the bag, then through the air
-			float w = clamp(s / FALL, 0.0, 1.0);
+		if (s < falls) {                            // in the bag, then through the air
+			float w = clamp(s / falls, 0.0, 1.0);
 			float a = rnd(own + 1.0) * TAU;
 			float tall_ = rnd(own + 2.0) * 1.25 - 1.0;                      // the fish lie one on the other from its bottom up, inside the meshes
 			float r = sqrt(max(1.0 - tall_ * tall_, 0.0)) * sqrt(rnd(own + 3.0));
@@ -91,7 +91,7 @@ void vertex() {
 			* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(dive), sin(dive)), vec3(0.0, -sin(dive), cos(dive)))
 			* mat3(vec3(cos(roll), sin(roll), 0.0), vec3(-sin(roll), cos(roll), 0.0), vec3(0.0, 0.0, 1.0));
 		VERTEX = at + R * p;
-		if (s >= FALL) {
+		if (s >= falls) {
 			VERTEX.y = max(VERTEX.y, lies.y - 0.03 * size);
 		} else {
 			float top = water.x + water.y * VERTEX.x + water.z * VERTEX.z + 0.05;

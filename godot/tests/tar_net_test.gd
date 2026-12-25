@@ -220,6 +220,27 @@ func _fish() -> void:
 			var b := im.get_pixel(k, r)
 			fast = maxf(fast, Vector3(b.r - a.r, b.g - a.g, b.b - a.b).length() * float(file.fps))
 	ok("no knot of the net moves faster than 4 m a second (%.1f)" % fast, fast < 4.0)
+	# try 2 (26 Dec): the bag with the fish in it
+	var G: Dictionary = TarNet.cfg.bag
+	var quick := 0.0
+	var wood := 0
+	var apart := 0.0
+	var high := 0.0
+	for i in 400:
+		var tb := lerpf(float(G.from), float(TarNet.C.end) + float(G.lets_go), i / 400.0)
+		var m := TarCatch.bag(tb)
+		quick = maxf(quick, m.distance_to(TarCatch.bag(tb + 0.05)) / 0.05)
+		if m.y < 0.6 and m.x < 1.6 and tb < float(TarNet.C.end) + 2.0:
+			wood += 1
+		if tb > float(TarNet.C.end) + 1.9:
+			apart = maxf(apart, absf(TarCatch._bag(tb, 0).distance_to(TarCatch._bag(tb, 1)) - 2.0 * float(G.apart)))
+			high = maxf(high, m.y)
+	ok("the bag comes up outside the hull (%d moments in the planks), no faster than 3 m a second (%.1f)" % [wood, quick], wood == 0 and quick < 3.0)
+	ok("from the rail on the two men have its neck between them (%.2f m off), and it goes over the rail (%.2f m)" % [apart, high], apart < 0.03 and high > 0.85)
+	var big := TarCatch.shape(float(G.from) + 5.0, 1.0, true)
+	ok("a tuna fits into it (%.2f x %.2f m)" % [2.0 * big.x, 2.0 * big.y], float(TarNet.cfg.fish.tuna) < 2.0 * big.y and big.x < 0.4)
+	ok("full when it comes aboard, slack and gone after the pour", TarCatch.shape(float(TarNet.C.end), 1.0, false).x > 0.2 and TarCatch.shape(float(TarNet.C.last), 1.0, false).x < 0.1 and TarCatch.shape(float(TarNet.C.last) + 4.0, 1.0, false).w >= 1.0)
+	ok("the fish run out while its bottom is open", float(TarNet.cfg.fish.spill[0]) >= float(TarNet.C.end) + float(G.opens) - 0.05 and float(TarNet.cfg.fish.spill[1]) <= float(TarNet.C.end) + float(G.lets_go))
 	var places: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/big_boats.json")).tartana.rig.load
 	var inway := 0
 	for i in places.size():

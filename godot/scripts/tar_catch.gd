@@ -31,6 +31,7 @@ static func ready(file: Dictionary) -> void:
 	_fish_look.shader = load("res://shaders/tar_fish.gdshader")
 	_fish_look.set_shader_parameter("jump", float(F.jump))
 	_fish_look.set_shader_parameter("tires", float(F.tires))
+	_fish_look.set_shader_parameter("falls", float(F.falls))
 	_drop_look = ShaderMaterial.new()
 	_drop_look.shader = load("res://shaders/net_drops.gdshader")
 	_fish_mesh = _make_fish(F)
@@ -138,11 +139,12 @@ static func _make_fish(F: Dictionary) -> ArrayMesh:
 		var when := lerpf(float(F.spill[0]), float(F.spill[1]), minf(1.0, (float(i) + rng.randf()) / most))
 		if tuna:
 			var nr := i - most
-			x = float(F.heap[0]) + [0.02, -0.22, 0.10][nr % 3]
-			z = float(F.heap[1]) + [-0.10, 0.16, -0.36][nr % 3]
-			size = float(F.tuna) * [1.0, 0.86, 0.78][nr % 3]
-			y = deck(x, z) + [0.17, 0.13, 0.12][nr % 3]
-			yaw = [1.05, 0.55, 1.75][nr % 3]
+			var lies: Array = F.tuna_at[nr % (F.tuna_at as Array).size()]
+			x = float(F.heap[0]) + float(lies[0])
+			z = float(F.heap[1]) + float(lies[1])
+			y = deck(x, z) + float(lies[2])
+			yaw = deg_to_rad(float(lies[3]))
+			size = float(F.tuna) * float(lies[4])
 			own += 2.0
 			when = lerpf(float(F.spill[0]), float(F.spill[1]), 0.45 + 0.25 * nr)
 		var stout := 1.12 if tuna else 1.0
