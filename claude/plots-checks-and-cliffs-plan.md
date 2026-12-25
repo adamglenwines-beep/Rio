@@ -847,7 +847,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
-- [ ] **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
+- [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
 - [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
