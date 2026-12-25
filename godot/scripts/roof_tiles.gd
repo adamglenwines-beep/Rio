@@ -2,15 +2,13 @@ class_name RoofTiles
 extends RefCounted
 ## R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
 ## (branch test/cala-roofs, roof_test.gd mode 2 "ridged"), plus the flat painted roof (mode 1) used far off and
-## while the near one is still being built. Numbers in data/roofs.json. Switch: Test tools "Tiled roofs",
-## flag --notiledroofs. Off = the roof exactly as before.
+## while the near one is still being built. Numbers in data/roofs.json.
 ##
 ## How it is used: a house builder sets `near` and/or `far` to a fresh Sink before drawing its roof; every
 ## clay slope and ridge then goes there instead of into the old roof mesh (see House._roof_face and
 ## KitHouse.roof_polygon). The near (ridged) roof is costly, so it is built a few a frame (`pump`).
 
 static var cfg := {}
-static var on := false
 static var W := 0.34
 static var L := 0.50
 static var COVER := 0.80
@@ -79,7 +77,6 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
-	pale_on = bool(cfg.get("pale", {}).get("on", false)) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))
@@ -90,13 +87,9 @@ static func ready() -> void:
 	margin = float(cfg.get("margin", margin))
 	per_frame_ms = float(cfg.get("per_frame_ms", per_frame_ms))
 	var ua := OS.get_cmdline_user_args()
-	on = bool(cfg.get("on", false))
-	if "--notiledroofs" in ua:
-		on = false
 	for a in ua:
 		if a.begins_with("--roofswap="):             # R2: pictures with the swap at another distance
 			far_from = float(a.trim_prefix("--roofswap="))
-			cfg["swap"] = true
 	_ks = PackedFloat64Array()
 	var m := 6
 	for i in m + 1:
@@ -149,16 +142,13 @@ static func material(k: int) -> ShaderMaterial:
 
 ## The five clay colours from a palette's three roof colours: the mock-up's five, moved by how far the palette's
 ## average is from the default palette's average (so the default palette gives exactly the mock-up's five).
-static var pale_on := false
-## RC1: the five clay colours in use (paler ones when Roof colour is set to paler).
+## RC1: the five clay colours in use (the paler ones).
 static func five() -> Array:
-	return cfg.get("colours_pale", cfg.get("colours", [])) if pale_on else cfg.get("colours", [])
+	return cfg.get("colours_pale", [])
 
 
-## RC1: any clay colour made paler and softer the same way, when the switch is on (the spring hut's tiles).
+## RC1: any clay colour made paler and softer the same way (the spring hut's tiles).
 static func pale_of(c: Color) -> Color:
-	if not pale_on:
-		return c
 	var P: Dictionary = cfg.get("pale", {})
 	return Color.from_hsv(c.h, c.s * float(P.get("less_colour", 0.86)), minf(1.0, c.v + float(P.get("lighter", 0.045))))
 
@@ -169,7 +159,7 @@ static func pale_of(c: Color) -> Color:
 static func set_islands() -> void:
 	var B: Dictionary = cfg.get("by_island", {})
 	var list: Array = []
-	if bool(B.get("on", false)) and not OS.get_cmdline_user_args().has("--oneroof"):
+	if not B.is_empty():
 		for S in Island.isles:
 			var g := float(B.get("grey", {}).get(str(S.name), 0.0)) * float(B.get("amount", 0.75))
 			var hf: Vector2 = S.half if S.half is Vector2 else Vector2(float(S.half), float(S.half))
@@ -427,21 +417,20 @@ static func slate(mb: MeshBuilder) -> void:
 			d.paint.c = cs
 
 
-## Hang a finished roof on its house. With R2 the near one shows only close up, the far one only far off.
+## Hang a finished roof on its house. The near one shows only close up, the far one only far off.
 static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "RoofTilesNear" if k == 2 else "RoofTilesFar"
 	mi.mesh = s.mesh(material(k))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-	if bool(cfg.get("swap", false)):
-		# v1.278: no waiting margin on either. With one, a house first seen from just about far_from away showed neither
-		# roof (each waited for the camera to go well past the line). The two overlap by half a metre instead, and the
-		# far one shows from close up too until the near one is there (pump).
-		if k == 2:
-			mi.visibility_range_end = far_from + 0.5
-			var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
-			if f:
-				f.visibility_range_begin = far_from
+	# v1.278: no waiting margin on either. With one, a house first seen from just about far_from away showed neither
+	# roof (each waited for the camera to go well past the line). The two overlap by half a metre instead, and the
+	# far one shows from close up too until the near one is there (pump).
+	if k == 2:
+		mi.visibility_range_end = far_from + 0.5
+		var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
+		if f:
+			f.visibility_range_begin = far_from
 	root.add_child(mi)
 	return mi
 
@@ -480,10 +469,6 @@ static func pump(ms := -2.0) -> void:
 		far = oldfar
 		bend(s, job[2])
 		attach(root, s, 2)
-		if not bool(cfg.get("swap", false)):            # R1: no far view yet: the flat roof only fills in until this is ready
-			var f := (root as Node).get_node_or_null("RoofTilesFar")
-			if f:
-				f.visible = false
 		built += 1
 		build_ms += (Time.get_ticks_usec() - t1) / 1000.0
 		if budget >= 0.0 and (Time.get_ticks_usec() - t0) / 1000.0 > budget:
@@ -504,9 +489,6 @@ static func model_tint(src: StandardMaterial3D, col: Color) -> Color:
 	var mean := Color(1, 1, 1)
 	if src.albedo_texture:
 		var p := src.albedo_texture.resource_path
-		var known: Array = cfg.get("models", {}).get("clay", {}).get(p.get_file(), [])   # V1: written down, so that packing the picture for the card changes no roof
-		if not _tex_mean.has(p) and known.size() == 3:
-			_tex_mean[p] = Color(known[0], known[1], known[2])
 		if not _tex_mean.has(p):
 			var img := src.albedo_texture.get_image()
 			if img:
