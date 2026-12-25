@@ -115,6 +115,10 @@ func _film(out: String) -> void:
 		b.set_meta("night", true)
 		f._rig_lampara(b)
 		m._set_time(21.5)
+		RenderingServer.frame_pre_draw.connect(func() -> void:   # (the day's clock stands at the boat's own fishing hours here, and the field puts the lamp out again)
+			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
+				if b.has_node(nm):
+					b.get_node(nm).visible = true)
 	var g: GozzoNew = b.get_meta("crew")
 	var F := LiveFish.fishing_hours()
 	print("QA net: %s; a boat fishes for %.0f s of real time at the slow speed; the day %s" % [b.name, (_phase(float(F.to)) - _phase(float(F.from))) * float(Coin.cfg.rent.every_seconds), str(F)])
@@ -167,10 +171,6 @@ func _film(out: String) -> void:
 			f._sail_boats()
 		else:
 			go.call(0)
-		if night:                                              # (the day's clock stands at the boat's own fishing hours here)
-			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
-				if b.has_node(nm):
-					b.get_node(nm).visible = true
 		if real_:
 			pass
 		elif t >= 0.0:                                          # this second of it, whatever the day's clock says
