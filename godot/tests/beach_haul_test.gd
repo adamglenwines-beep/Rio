@@ -65,6 +65,7 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 		ok(not back, name + ": never slips back")
 		ok(jump < 0.07, "%s: no jump (%.3f m in a sixtieth)" % [name, jump])
 		ok(rolled < 0.0001, name + ": a log goes no more than half as far as the boat")
+	_whole(name, P, ramp)
 	var p := BeachHaul.pose(G, 0.0)
 	ok(float(p.dry) == 1.0 and float(p.pitch) > 0.05, name + ": at rest it is dry, its bow up")
 	ok(absf(float(BeachHaul.pose(G, 16.0).y)) < 0.001, name + ": far out it floats")
@@ -78,3 +79,45 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 		for k in [-2.0, -1.0, 0.0, 1.0, 2.0]:
 			ok(float(q.y) - tan(float(q.pitch)) * k - 0.42 > BeachHaul.high(G, d + k) - 0.03, "%s: its keel is not in the ground at %.2f" % [name, d])
 		last = q
+
+
+## The whole time on land with the last and first metres on the water, and which piece of the movement shows each of the two.
+func _whole(name: String, P: Dictionary, ramp: bool) -> void:
+	var X := BeachHaul.afloat(P)
+	for morning in [false, true]:
+		for have: float in [BeachHaul.whole(P), BeachHaul.whole(P) * 0.7]:
+			var g := 4.0
+			var t := 0.0 if morning else -g
+			var end := have + (g if morning else 0.0)
+			var was := BeachHaul.whole_at(P, t, have, g, morning)
+			ok(absf(float(was.d) - (0.0 if morning else X)) < 0.01, "%s: it begins where its course has it (%.2f)" % [name, float(was.d)])
+			var last := [{}, {}]
+			var jump := 0.0
+			var gaps := 0
+			var sat := [0, 0]
+			while t < end:
+				t = minf(t + 1.0 / 60.0, end)
+				var a := BeachHaul.whole_at(P, t, have, g, morning)
+				jump = maxf(jump, absf(float(a.d) - float(was.d)))
+				was = a
+				if t < 0.0 or t > have:
+					continue
+				for w in 2:
+					var c := BeachHaul.piece(P, a, w == 1, 1, -3.4 if w == 1 else -3.0, morning)
+					var l: Dictionary = last[w]
+					if c.is_empty():
+						sat[w] += 1
+						gaps += int(not l.is_empty())                   # he does not sit down again half way
+					elif not l.is_empty() and c.clip == l.clip and c.d == l.d:
+						gaps += int(float(c.t) < float(l.t) - 0.0001 or float(c.t) > float(l.t) + 0.06)
+					last[w] = c
+			ok(absf(float(was.d) - (X if morning else 0.0)) < 0.01, "%s: it ends where its course goes on (%.2f)" % [name, float(was.d)])
+			ok(jump < 0.09, "%s: no jump (%.3f m in a sixtieth)" % [name, jump])
+			ok(gaps == 0, "%s: their movement runs on without a break (%d)" % [name, gaps])
+			ok(morning and sat == [0, 0] or not morning and sat[0] > 0, name + ": in the morning they are there from the first moment; coming home they sit until they get up")
+			var z: Dictionary = last[0]
+			ok(str(z.clip) == ("out" if morning else "endR"), name + ": it ends with the right piece")
+	var n := int(P.heaves)
+	var went := n - int(P.astern) >= int(BeachHaul.cfg.child.least) and not ramp
+	var c1 := BeachHaul.piece(P, {"part": "end", "t": 0.1, "heave": n, "tau": 0.0}, true, -1, -3.4)
+	ok(str(c1.clip) == ("leavesL" if went else "endL"), name + ": the child ends where he pushed")

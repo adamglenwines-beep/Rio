@@ -12,6 +12,19 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/beach_haul.json"))
 
 
+## Is it done this way (Test tools, "Pull the boats up"; off with --nohaul: the boat glides, as in v1.405)?
+static func on() -> bool:
+	return StoneRun.on("beach_haul") and StoneRun.on("gozzo")
+
+
+## How far out from its place on the beach a boat's course on the water begins (Mooring): where it floats free, and room to come in with some way on.
+static func launch(beach: Dictionary) -> float:
+	if not on():
+		return float(beach.launch)
+	ready()
+	return maxf(float(beach.launch), afloat(plan(ground(beach.at, beach.dir, func(p: Vector2) -> float: return PlotField.height(p.x, p.y)))))
+
+
 ## The heights along the way: at = where the boat rests, dir = out to sea, height = (Vector2) -> metres over the sea. Each is the middle of three, so that
 ## one stone does not make the boat jump.
 static func ground(at: Vector2, dir: Vector2, height: Callable, from := -8.0, to := 18.0, step := 0.5) -> Dictionary:
@@ -101,6 +114,91 @@ static func gone(u: float, ramp := false) -> float:
 	var S: Array = cfg.heave.winch if ramp else cfg.heave.pull
 	var v := clampf((u - float(S[0])) / (float(S[1]) - float(S[0])), 0.0, 1.0)
 	return smoothstep(0.0, 1.0, v) if ramp else 1.0 - pow(1.0 - v * v * (3.0 - 2.0 * v), 1.6)
+
+
+# ------------------------------------------------------------------ the whole time on land, with the last and first metres on the water
+
+## How far out the boat's place on the water lies, where its course begins and ends (metres from where it rests).
+static func afloat(P: Dictionary) -> float:
+	return float(P.touch) + float(cfg.glide.metres)
+
+
+## Seconds from there until they walk off with the fish; the morning takes as long (FishTrips makes room for it).
+static func whole(P: Dictionary) -> float:
+	return maxf(seconds(P) + float(cfg.glide.home), seconds(P, true) + float(cfg.glide.out))
+
+
+## Where the boat's middle is, `t` seconds after its time on land began: coming home that is at its place on the water, the bow touches a little later;
+## in the morning when they come to the boat. have = the seconds there are (whole(), or less on a short day: then all of it goes that much faster).
+## gather = in the last seconds of its course the boat slows down, and in the first of the morning's it gathers way: it goes on
+## meanwhile, so that it never stops on the water and starts again. (t below 0 coming home, and past `have` in the morning: how far it is by then.)
+## Gives at()'s dictionary with "tau" = seconds since the bow touched (morning: since they came to the boat).
+static func whole_at(P: Dictionary, t: float, have: float, gather: float, morning := false) -> Dictionary:
+	ready()
+	var need := whole(P)
+	t *= need / maxf(0.001, have)
+	gather *= need / maxf(0.001, have)
+	var land := seconds(P, morning)
+	var X := float(cfg.glide.metres)
+	if morning:
+		var a := at(P, minf(t, land), true)
+		a["tau"] = t
+		if t > land:
+			a.d = float(P.touch) + _way(t - land, need - land, gather, X, 0.0)
+			a.moves = true
+			a.t = t - land + float(cfg.times.aboard)
+		return a
+	var glide := need - land
+	if t < glide:
+		return {"part": "come", "t": 0.0, "heave": 0, "d": afloat(P) - (X - _way(glide - t, glide, gather, X, float(cfg.glide.touches))), "moves": true, "tau": t - glide}
+	var b := at(P, t - glide)
+	b["tau"] = t - glide
+	return b
+
+
+## Metres gone after `t` seconds, starting at v0 metres a second: faster and faster for `T` seconds, then slower for `g`, when it has gone X.
+static func _way(t: float, T: float, g: float, X: float, v0: float) -> float:
+	var w := (X - T * v0 * 0.5) / ((g + T) * 0.5)
+	if w < v0:
+		v0 = X / (T + g * 0.5)
+		w = v0
+	if t < T:
+		return v0 * t + (w - v0) * t * t / (2.0 * T)
+	var r := minf(t - T, g)
+	return (v0 + w) * 0.5 * T + w * r - w * r * r / (2.0 * maxf(0.001, g))
+
+
+## Which piece of the movement (kit/props/gozzo/haul.res) shows one of the two, for whole_at()'s `a`: {"clip", "t" = seconds into it, "d" = where the boat's middle
+## was when the piece began, "back" = metres he stands farther back along the boat than the piece was made for, "aboard" = 1 while he is still in the boat (or
+## in it again) .. 0 on the ground}. {} = he sits in the boat. starts = the second (since the bow touched) at which he gets up. side = +1 / -1: over which side they go.
+static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: float, morning := false) -> Dictionary:
+	var one := _one(P)
+	var n := int(P.heaves)
+	var L := float(cfg.heave.metres)
+	var end := "R" if side > 0 else "L"
+	var B: Array = cfg.child.aboard if boy else cfg.man.aboard
+	if morning:
+		match str(a.part):
+			"hold":
+				return {"clip": "dawn" + end, "t": a.t, "d": 0.0, "back": 0.0, "aboard": 0.0}
+			"heave":
+				return {"clip": "push", "t": a.t, "d": float(a.heave) * L, "back": 0.0, "aboard": 0.0}
+		return {"clip": "out", "t": a.t, "d": float(P.touch), "back": 0.0, "aboard": smoothstep(float(B[2]), float(B[3]), float(a.t))}
+	var k := int(P.astern) if boy and not P.ramp and n - int(P.astern) >= int(cfg.child.least) else n + 1
+	match str(a.part):
+		"come", "over":
+			if float(a.tau) < starts:
+				return {}
+			return {"clip": "in", "t": float(a.tau) - starts, "d": float(P.touch), "back": 0.0, "aboard": 1.0 - smoothstep(float(B[0]), float(B[1]), float(a.tau))}
+		"heave":
+			var i := int(a.heave)
+			var from := float(P.touch) - i * L
+			if i < k:
+				return {"clip": "loop", "t": a.t, "d": from, "back": 0.0, "aboard": 0.0}
+			if i < k + 2:
+				return {"clip": "astern", "t": float(a.t) + (i - k) * one, "d": float(P.touch) - k * L, "back": 0.0, "aboard": 0.0}
+			return {"clip": "loop", "t": a.t, "d": from, "back": float(cfg.child.astern_by), "aboard": 0.0}
+	return {"clip": ("leaves" if k < n else "end") + end, "t": a.t, "d": 0.0, "back": 0.0, "aboard": 0.0}
 
 
 ## Where the logs lie while the boat's middle is at `d`: under the keel a log goes half as far as the boat does. "at" = metres on the line, "turned" = radians.
