@@ -3,6 +3,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## V1 (24 Dec 2026): the same town, the same places, with the pictures (textures) of two or more checkouts, one after the other in ONE run: the
 ## finished pictures of another checkout (its .godot/imported) are put into the very same textures. So nothing else can differ, and one start is enough.
 ##   --qasave=<slot>  --out=<dir>  --places=<json file>  --sets=now,old=/path/to/other/godot,...      (now = this checkout)
+##   --shaders: that checkout's shaders too, where they differ
 ##   places: [{"name","x","z","up","yaw","pitch","dist","hour","step","time"}]; step: a second picture with the camera a hand's breadth (5 cm) aside,
 ##   to see how much a dot changes (flicker); time: whole frames are timed there, the sets taking turns (--rounds=3 --frames=6).
 ## Prints what the pictures take on the card, by set and by kind. tools/textures/compare_sets.py makes the numbers from what this writes.
@@ -23,6 +24,10 @@ func run(m) -> void:
 			await m.get_tree().process_frame
 	m.get_viewport().disable_3d = false
 	Engine.time_scale = 0.0
+	var hg = m.get_tree().root.find_child("HillGrass", true, false)
+	if hg and QA.has("shaders"):                                  # (until V1 the grass read the ground's pictures itself)
+		for k in ["scrub_tex", "dry_tex"]:
+			hg.mat.set_shader_parameter(k, hg.ground_mat.get_shader_parameter(k))
 	var now := ""
 	for s in sets:
 		if s[0] != now:
@@ -41,6 +46,9 @@ func run(m) -> void:
 		weigh(s[0])
 	var rounds := int(QA.arg("rounds", "0"))
 	for r in rounds:
+		if most().to_int() > int(QA.arg("mostmb", "11000")) * 1024:
+			print("QA: no more rounds, the run has taken %s" % most())
+			break
 		for s in sets:
 			if s[0] != now:
 				swap(s[1])
@@ -72,12 +80,9 @@ func _go(m, p: Dictionary, aside := 0.0) -> void:
 
 
 static func most() -> String:
-	var f := FileAccess.open("/proc/self/status", FileAccess.READ)      # (Linux only)
-	while f and not f.eof_reached():
-		var l := f.get_line()
-		if l.begins_with("VmHWM"):
-			return l.trim_prefix("VmHWM:").strip_edges()
-	return "?"
+	var o := []
+	OS.execute("grep", ["VmHWM", "/proc/%d/status" % OS.get_process_id()], o)      # (Linux only)
+	return str(o[0]).trim_prefix("VmHWM:").strip_edges() if o and str(o[0]) != "" else "?"
 
 
 ## Every picture in use (outside ui/) is filled again from the other checkout; "" = this one.
@@ -94,6 +99,39 @@ static func swap(root: String) -> void:
 			continue
 		n += 1
 	print("QA: %d pictures from %s" % [n, root if root != "" else "this checkout"])
+	if QA.has("shaders"):
+		shaders(root)
+
+
+## --shaders: the drawing rules (shaders) of the other checkout as well, so that a set is the whole of what was seen there. Only those that differ; each
+## is built once more, which takes memory in the cloud, so --rounds stop when the run has taken more than --mostmb. A checkout without shaders/ keeps this one's.
+static var _own := {}                                          # path -> its text here, with everything it includes
+static func shaders(root: String) -> void:
+	var n := []
+	for f in DirAccess.get_files_at("res://shaders"):
+		var p := "res://shaders/" + f
+		if not f.ends_with(".gdshader") or not ResourceLoader.has_cached(p):
+			continue
+		if not _own.has(p):
+			_own[p] = whole(p, "res://")
+		var t: String = _own[p] if root == "" or not FileAccess.file_exists(root + "/shaders/" + f) else whole(p, root + "/")
+		var sh := load(p) as Shader
+		if t != str(sh.get_meta("text", _own[p])):
+			sh.code = t
+			sh.set_meta("text", t)
+			n.append(f)
+	print("QA: other shaders: %s" % ", ".join(n))
+
+
+## A shader's text with what it includes written out, all from one checkout.
+static func whole(p: String, base: String) -> String:
+	var out := []
+	for l in FileAccess.get_file_as_string(p.replace("res://", base)).split("\n"):
+		if l.strip_edges().begins_with("#include"):
+			out.append(whole(l.get_slice("\"", 1), base))
+		else:
+			out.append(l)
+	return "\n".join(out)
 
 
 static func made(p: String, root: String) -> String:
