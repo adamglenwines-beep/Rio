@@ -60,8 +60,6 @@ var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
 var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
-var _inner := PackedInt32Array()       # R1: the points of ramps between their head and their foot: nobody steps on or off there (_pz -2)
-var _tips := PackedInt32Array()        # R1: their heads and feet: stepped on to only from about their own height (_pz -3), never from the quay below a head
 var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
 var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
 
@@ -182,19 +180,13 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
 		_y = (_lanes_only[2] as PackedFloat32Array).duplicate()
 		_nb = _copied(_lanes_only[3])
-		_inner = _lanes_only[4]
-		_tips = _lanes_only[5]
 	else:
 		_join_lanes(lanes)
 		if graph_keep:
-			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner, _tips]
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb)]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
-	for i in _inner:                                           # R1
-		_pz[i] = -2
-	for i in _tips:
-		_pz[i] = -3
 	_grounds = []
 	if StoneRun.on("walk"):                                    # W1: open ground, walked round what stands on it
 		_open_grounds(lanes)
@@ -279,7 +271,7 @@ func _open_grounds(lanes: Array) -> void:
 				var far := INF
 				if i < i1 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
-				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
+				if far <= float(O.reach):
 					run.append([i, far])
 					continue
 				if run.is_empty():
@@ -295,7 +287,7 @@ func _open_grounds(lanes: Array) -> void:
 						gates.append([near[r][0], at if near[r][1] <= 0.0 else G.onto(at)])
 						last = at
 				run = []
-			if (L.pts as Array).size() > 1 and not L.has("only_ends"):   # the lane itself may not run on through a stall: the way round is on the paving
+			if (L.pts as Array).size() > 1:                        # the lane itself may not run on through a stall: the way round is on the paving
 				for i in range(i0, i1 - 1):
 					if box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(O.level) and G.has(_p[i]) and not G.sees(_p[i], _p[i + 1], G.inside(_p[i]), G.inside(_p[i + 1])):
 						_unlink(i, i + 1)
@@ -446,13 +438,7 @@ static func _copied(nb: Array) -> Array:
 func _join_lanes(lanes: Array) -> void:
 	var lane_of := PackedInt32Array()
 	var apart := PackedByteArray()                              # P1: a pier's deck is joined to another way only where they share a spot, never over its side
-	var ends := {}                                             # R1: the head and the foot of each ramp the player made
-	var steps := {}                                            # R1: the lanes that are a flight of steps
-	_inner = PackedInt32Array()
-	_tips = PackedInt32Array()
 	for li in lanes.size():
-		if lanes[li].has("steps"):
-			steps[li] = true
 		var L: Dictionary = lanes[li]
 		var pts: Array = Array(L.pts)
 		var ys: Array = Array(L.get("ys", []))
@@ -473,21 +459,11 @@ func _join_lanes(lanes: Array) -> void:
 			var s0 := maxf(0.0, mid - span * 0.5)
 			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
 			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
-			if L.has("ramp"):                                        # R1: a cart takes a ramp made for it as it is, and the lane before it for its own slope
-				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
 			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
-		if L.has("only_ends"):
-			for i in range(1, pts.size() - 1):
-				_inner.append(first + i)
-				ends[first + i] = -1
-			ends[first] = 1
-			ends[first + pts.size() - 1] = 1
-			_tips.append_array([first, first + pts.size() - 1])
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
 	var join := float(cfg.effort.join)
-	var tip := float(cfg.effort.ramp_ends)
 	var buckets := {}
 	for i in _p.size():
 		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
@@ -500,12 +476,7 @@ func _join_lanes(lanes: Array) -> void:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= (join if apart[i] + apart[j] == 0 else 0.05):
-						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > tip):
-							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
-						var g := -1.0
-						if not steps.is_empty() and (steps.has(lane_of[i]) or steps.has(lane_of[j])) and absf(_y[i] - _y[j]) > 0.3:
-							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))   # R1: beside a flight of steps down to a quay: carts went from the lane at its head to its foot
-						_link(i, j, g)
+						_link(i, j, -1.0)
 
 
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
@@ -629,15 +600,13 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			_open_hooks(at, y, k, open)
 	var pier0: int = _kept.pier[0]                             # P1: the ways of piers are one more way on, and take no lane's place
 	var pier1: int = _kept.pier[1]
-	var tip := float(cfg.effort.ramp_ends)
 	for i in _points_near(at, most):
 		var away := at.distance_to(_p[i])
 		if away > most:
 			continue
-		var k := _pz[i] if _pz.size() > i else -1
-		if (k >= 0 and walk) or k == -2 or (k == -3 and absf(y - _y[i]) > tip):   # (on paving, or R1: on a ramp between its head and its foot, or at one of them from far below or above it)
+		if walk and _pz[i] >= 0:
 			continue
-		var e := away * (1.0 if mine.has(k) else off) + absf(y - _y[i]) * climb   # (as effort())
+		var e := away * (1.0 if _pz.size() > i and mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb   # (as effort())
 		var net := _net[i] if _net.size() > i else 0
 		if i >= pier0 and i < pier1:
 			net = -1 - net
@@ -654,10 +623,6 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if d <= most and (not best.has(net) or e < float(best[net][1])) and (_steps_on(at, y, k) or (open.is_empty() and not best.has(net))):
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
-	if walk and not mine.is_empty() and not _tips.is_empty():  # R1: on a quay that has a ramp one goes on by its ways, not over its edge to the lane well above it
-		for net in best.keys():
-			if net >= 0 and absf(y - _y[best[net][0]]) > tip and mine.keys().any(func(k): return Array((_grounds[k] as OpenGround).gates).any(func(g): return _pz[g] == -3 and _net[g] == net)):
-				best.erase(net)
 	if dry.is_valid():                                         # P1: not through the sea: the next best place of that network, or the way round
 		open = _dry_open(at, y, open)
 		for net in best.keys():                                  # (somebody who stands on a deck, or at its foot, goes along it, where it leads to the lanes at all)
@@ -707,10 +672,9 @@ func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: fl
 	var from: Vector2 = beside.call(at)                         # (a building that stands in the water: they wade to the dry spot beside it, and go on from there)
 	var pre := PackedVector2Array([from] if from != at else [])
 	var more := from.distance_to(at) * off
-	var tip := float(cfg.effort.ramp_ends)                      # (R1: as in hooks())
 	var list := []
 	for i in _points_near(from, most):
-		if (_net[i] if _net.size() > i else 0) != (net if net >= 0 else -1 - net) or (net < 0) != (i >= int(_kept.pier[0]) and i < int(_kept.pier[1])) or (_pz[i] >= 0 and not _grounds.is_empty()) or _pz[i] == -2 or (_pz[i] == -3 and absf(y - _y[i]) > tip) or from.distance_to(_p[i]) > most:
+		if (_net[i] if _net.size() > i else 0) != (net if net >= 0 else -1 - net) or (net < 0) != (i >= int(_kept.pier[0]) and i < int(_kept.pier[1])) or (_pz[i] >= 0 and not _grounds.is_empty()) or from.distance_to(_p[i]) > most:
 			continue
 		list.append([more + from.distance_to(_p[i]) * (1.0 if mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb, i])
 	list.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])

@@ -1066,10 +1066,10 @@ func _report(ms: int, plan_done: bool) -> bool:
 				if int(e.day) <= int(_limit_days[g]) + 1 or not e.goods.has(g):
 					continue
 				var made_in := int(e.goods[g].by.get("made", 0)) + int(e.goods[g].by.get("outpost", 0))
-				var before := int(e.goods[g].start) - int(e.goods[g].used) - int(e.goods[g].out) - int(e.goods[g].lost)   # (25 Dec 2026: what was built with or sent off that day made room first)
-				if made_in > 0 and before + made_in > lim:
+				if int(e.goods[g].start) >= lim and made_in > 0:
 					broke += 1
-					print("Fresh start: limit of %d on %s broken on day %d: %s" % [lim, g, int(e.day), JSON.stringify(e.goods[g])])
+				if int(e.goods[g].start) + made_in > maxi(lim, int(e.goods[g].start)):
+					broke += 1
 				held += 1 if made_in == 0 else 0
 			print("Fresh start: limit of %d on %s from day %d: %d days checked, nothing made on %d of them, the limit broken on %d" % [lim, g, int(_limit_days[g]), Records.days[home].size() - int(_limit_days[g]) - 1, held, broke])
 			ok = ok and broke == 0
