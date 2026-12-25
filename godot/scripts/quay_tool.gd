@@ -1049,9 +1049,6 @@ func ground(s: Dictionary) -> Dictionary:
 	for w in ways(s):
 		if str(w.kind) == "slope":                               # R1: people go round a ramp, or over it from its head to its foot
 			blocks.append(Ramps.shape(w))
-	for r in f.ramps().on_ground():                            # R2: one whose foot comes down beside the paving or on it
-		if Array(Ramps.shape(r)).any(func(q): return Quay.away(s.poly, q) < 0.3):
-			blocks.append(Ramps.shape(r))
 	var spots := PackedVector2Array()
 	for o in f.services:
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
