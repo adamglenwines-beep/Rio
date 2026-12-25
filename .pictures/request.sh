@@ -1,6 +1,7 @@
 AT='/home/user/wt/boats'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
-LIMIT=1500
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/t4new.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/logs/t4b.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t4b'
+export J='6'
