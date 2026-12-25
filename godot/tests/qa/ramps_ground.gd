@@ -108,7 +108,7 @@ func _click() -> void:
 
 func _stands() -> String:
 	var r := _ramp()
-	return str([var_to_str(Ramps.made.map(func(k): return [k.of, k.at, k["in"], k.get("foot"), k.get("turn"), k.get("slant"), k.get("clear"), k.get("entry")])), _flights(), r.get("pts"), r.get("ys"), r.get("met")])
+	return str([var_to_str(Ramps.made.map(func(k): return [k.of, k.at, k["in"], k.get("foot"), k.get("turn"), k.get("slant"), k.get("clear"), k.get("ends")])), _flights(), r.get("pts"), r.get("ys"), r.get("met")])
 
 
 func _cart(a: Vector2, b: Vector2) -> bool:

@@ -31,7 +31,7 @@ static func to_save() -> Array:
 	return made.map(func(m):
 		var out := {}
 		for k in m:
-			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else m[k]
+			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else (m[k].map(func(p): return [p.x, p.y]) if m[k] is Array else m[k])
 		return out)
 
 
@@ -40,7 +40,10 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		var m := {}
 		for k in e:
-			m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
+			if e[k] is Array and str(k) == "ends":                    # (R2: a list of spots)
+				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
+			else:
+				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
 		made.append(m)
 
 

@@ -295,7 +295,7 @@ func on_ground(s := {}) -> Array:
 			var st := _pinned(p, m) if not p.is_empty() else []
 			if st.is_empty():
 				continue
-			var r := of_pad(p, st, m if m.has("turn") else {}, out)
+			var r := of_pad(p, st, m, out)
 			if r.has("o"):
 				r["mark"] = m
 				out.append(r)
@@ -386,7 +386,20 @@ func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Diction
 	var t0 := Time.get_ticks_usec()
 	var W := open_world(s, st, others)
 	var t1 := Time.get_ticks_usec()
-	var r := RampGround.find([st[2], st[3], y + 0.05], W, how)
+	var T := [st[2], st[3], y + 0.05]
+	var r := {}
+	if how.has("long"):                                        # try 2: one that stands, or stood there before, as it was made
+		r = RampGround.stand(T, W, how)
+		if how.has("steps") and (not r.has("o") or r.met.is_empty()):   # (the steps again since then: the old ramp only where something still leads to its foot)
+			r = {}
+			how = {}
+	if r.is_empty():
+		var ys: Array = f.lane_ys                                  # (the lanes at their own height, not as they come up to a ramp's foot: raised and lowered again it is the same ramp)
+		f.lane_ys = f.lane_ys_own if f.lane_ys_own.size() == ys.size() else ys
+		r = RampGround.find(T, W, how)
+		f.lane_ys = ys
+		if r.has("o"):
+			r["anew"] = true
 	if RampGround.tell:
 		print("    the land looked at in %.1f ms, the ramp found in %.1f ms" % [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 	if not r.has("o"):
@@ -528,14 +541,57 @@ func under_ramps(li: int) -> PackedByteArray:
 	return out
 
 
-## Is a lane's end that heads for a piazza (one of PiazzaShape.entries) only there for the ramp, whose foot it comes to? Then it is not drawn on to
-## the piazza's edge under the ramp, and moves neither the edge nor the steps. lanes = as entries() was given them.
+## Does a lane come to a piazza only because it was led to a ramp's foot there? Then it makes no way in: it is not drawn on to the piazza's edge under
+## the ramp, and moves neither the edge nor the steps, also after the ramp is steps again. e = one of PiazzaShape.entries, lanes as entries() was
+## given them. (Try 2, 25 Dec: a lane that led from the foot along the piazza, less than 6 m from it, brought a second flight of steps.)
 func for_a_ramp(e: Dictionary, lanes: Array) -> bool:
-	if not e.has("lane"):
+	var li := int(e.get("lane", e.get("by", -1)))
+	if li < 0:
 		return false
-	var pts: PackedVector2Array = lanes[int(e.lane)]
-	var q := pts[0 if int(e.end) == 0 else pts.size() - 1]
-	return Ramps.made.any(func(m): return str(m.of) == "pad" and m.has("foot") and not m.has("entry") and minf(q.distance_to(m.foot), Geometry2D.get_closest_point_to_segment(q, m.at, m.foot).distance_to(q)) < float(Ramps.cfg.open.lane_end))
+	var pts: PackedVector2Array = lanes[li]
+	for m in Ramps.made:
+		if str(m.of) != "pad" or not m.has("foot"):
+			continue
+		if e.has("lane"):                                        # its end heads for the piazza
+			if _led_here(m, pts[0 if int(e.end) == 0 else pts.size() - 1]):
+				return true
+		elif (_led_here(m, pts[0]) or _led_here(m, pts[pts.size() - 1])) and Geometry2D.get_closest_point_to_segment(e.p, m.at, m.foot).distance_to(e.p) < float(Ramps.cfg.open.beside_lane):
+			return true
+	return false
+
+
+## Has a lane's end been led to that ramp (or to the steps it has become again) since it was made? The lanes that were there before are the piazza's.
+func _led_here(m: Dictionary, q: Vector2) -> bool:
+	return _by_ramp(m, q, 0.0) and not (m.get("ends", []) as Array).any(func(p): return (p as Vector2).distance_to(q) < 0.5)
+
+
+func _by_ramp(m: Dictionary, q: Vector2, more: float) -> bool:
+	var far := float(Ramps.cfg.open.lane_end) + more
+	return Geometry2D.get_closest_point_to_segment(q, m.at, m.foot).distance_to(q) < far or m.has("down") and (m.down as Vector2).distance_to(q) < far
+
+
+## The lanes that end at a ramp's foot take its height there, over their last metres (called by PlotField._lane_heights): [[the middle of its foot,
+## the way out, the height of a lane there], ...].
+func lane_feet() -> Array:
+	var out := []
+	for m in Ramps.made:
+		if str(m.of) == "pad" and m.has("low") and not m.has("steps"):
+			out.append([m.toe, m.along, float(m.low) - float(Ramps.cfg.open.over)])
+	return out
+
+
+## No other steps come down on to a ramp that stands: what a piazza's flight must keep off, [[from, to], ...].
+func ramp_lines() -> Array:
+	return Ramps.made.filter(func(m): return str(m.of) == "pad" and m.has("toe") and not m.has("steps")).map(func(m): return [m.at, m.toe])
+
+
+## Is there a ramp on open ground where something is to be built? "" or what the player is told.
+func in_way(shape: Array) -> String:
+	if not Ramps.made.is_empty():
+		for r in on_ground():
+			if RampGround._touch(PackedVector2Array(shape), Ramps.shape(r), 0.0):
+				return str(words().stands)
+	return ""
 
 
 ## Where a lane that is being drawn is led to when the pointer is near the foot of a ramp: {"point", "name", "words"} or {}.
@@ -559,36 +615,50 @@ func _of_head(head: Vector2) -> Array:
 
 func _offer_pad(head: Vector2) -> Dictionary:
 	var S := _of_head(head)
-	return {"why": str(words().no)} if S.is_empty() else of_pad(S[0], S[1], {}, on_ground())
+	if S.is_empty():
+		return {"why": str(words().no)}
+	var was: Array = Ramps.made.filter(func(m): return str(m.of) == "pad" and m.has("steps") and (m.at as Vector2).distance_to(head) < 0.1)
+	return of_pad(S[0], S[1], {} if was.is_empty() else was[0], on_ground())
 
 
-## A mark for the ramp r of a piazza's flight, as it is kept.
+## A mark for the ramp r of a piazza's flight, as it is kept: all it takes to make the very same one again (RampGround.stand).
 func _keep(m: Dictionary, r: Dictionary) -> void:
 	m["at"] = r.was.head
 	m["in"] = r.was["in"]
 	m["foot"] = r.tip
-	m["turn"] = int(r.turn)
-	m["slant"] = float(r.slant)
-	m["clear"] = float(r.clear)
+	m["along"] = r.e
+	m["toe"] = Ramps._line(r, r.s2) - (r.f as Vector2) * float(r.wide) * 0.5
+	RampGround.keep(m, r)
 
 
-## The ramp has gone again, and the steps are to stand where they stood: where the piazza would have them anyway nothing need be kept; else (lanes have
-## come since that would move them) the mark keeps their place.
-func _to_steps(m: Dictionary) -> void:
+## The ends of the lanes that are near a ramp when it is made: those are the piazza's, as before; what comes later was led to the ramp.
+func _ends_near(m: Dictionary) -> Array:
+	var out := []
+	for L: PackedVector2Array in f.piazza_lanes():
+		for q: Vector2 in [L[0], L[L.size() - 1]]:
+			if _by_ramp(m, q, 3.0):
+				out.append(q)
+	return out
+
+
+## The ramp has gone again, and the steps are to stand where they stood: where the piazza would have them anyway nothing need be kept; else (a lane was
+## led to its foot since) the mark keeps their place, and the ramp's, so that the lane still belongs to that. -> does that lane end off the steps now?
+func _to_steps(m: Dictionary) -> bool:
 	Ramps.drop(m)
 	var s := _pad_of(m)
-	if s.is_empty() or _pinned(s, m).is_empty():
-		return
-	var lanes: Array = f.piazza_lanes()
-	Ramps.made.append(m)                                       # (asked with the mark in its place: which lanes' ends are here for the ramp only)
-	var drawn_here := lanes.any(func(L: PackedVector2Array): return for_a_ramp({"lane": 0, "end": 0}, [L]) or for_a_ramp({"lane": 0, "end": 1}, [L]))
-	Ramps.made.pop_back()
+	var st := _pinned(s, m) if not s.is_empty() else []
 	_pins_for = 0
-	if drawn_here or not f.pad_flights_all(s).any(func(st): return (st[2] as Vector2).distance_to(m.at) < 0.3 and (st[3] as Vector2).dot(m["in"]) > 0.999):
-		var kept := {"of": "pad", "at": m.at, "in": m["in"], "steps": true}
-		if not m.has("entry"):
-			kept["foot"] = _pinned(s, m)[0]
-		Ramps.add(kept)
+	if st.is_empty():
+		return false
+	var lanes: Array = f.piazza_lanes()
+	var led := lanes.any(func(L: PackedVector2Array): return _led_here(m, L[0]) or _led_here(m, L[L.size() - 1]))
+	if not led and f.pad_flights_all(s).any(func(o): return (o[2] as Vector2).distance_to(m.at) < 0.01 and (o[3] as Vector2).dot(m["in"]) > 0.9999):
+		return false
+	var kept := m.duplicate()
+	kept["steps"] = true
+	kept["down"] = st[0]
+	Ramps.add(kept)
+	return led and not lanes.any(func(L: PackedVector2Array): return Array(L).any(func(p): return (p as Vector2).distance_to(st[0]) < float(Households.cfg.effort.join)))
 
 
 ## ---- in a lane
@@ -657,9 +727,13 @@ func too_steep(li: int, from: int, to: int) -> String:
 ## ---- the ramps that stand
 
 ## After the town changed: a ramp whose place is gone, or where it no longer fits, is forgotten, and the game says so.
+var _again := false                         # one has been worked out anew
+var _orphan := false                        # ... and carts no longer get to its foot
 func tidy() -> void:
 	if Ramps.made.is_empty():
 		return
+	_again = false
+	_orphan = false
 	var lost := ""
 	var some := false
 	if Ramps.made.any(func(m): return str(m.of) == "pad"):     # R2: something has been built, moved or approved: they are looked at anew
@@ -680,6 +754,10 @@ func tidy() -> void:
 			lost = str(words()["lost_way" if why == "no way" else "lost_low"]) if why in ["no way", "low"] else (str(words().lost) % why).strip_edges()
 	if some:
 		_offers = {}
+	if _again:                                                 # (the lanes come up to its foot where that is now)
+		f._lane_heights()
+	if _orphan and lost == "":
+		lost = str(words().moved)
 	if lost != "":
 		f.note = lost
 		if f.game_ui:
@@ -699,17 +777,25 @@ func _state(m: Dictionary) -> String:
 				return "ok"
 			for r in on_ground():
 				if is_same(r.mark, m):
-					_keep(m, r)
+					var cart: bool = r.met.get("cart", false)
+					if r.has("anew"):                                      # (its piazza stands at another height or has another edge)
+						_keep(m, r)
+						Ramps.version += 1
+						_again = true
+						_orphan = _orphan or bool(m.get("cart", false)) and not cart
+					m["cart"] = cart
 					return "ok"
 			for q in f.quays().standing():                           # a quay has been built where it came down: a ramp on that, if there is room
 				for w in f.quays().ways(q):
 					if str(w.kind) == "stairs" and (w.head as Vector2).distance_to(m.at) < 0.3 and _offer_quay(q, w).has("o"):
-						for k in ["in", "foot", "turn", "slant", "clear", "entry"]:
-							m.erase(k)
+						for k in m.keys():
+							if not k in ["of", "at"]:
+								m.erase(k)
 						m["of"] = "quay"
 						Ramps.version += 1
 						return "ok"
-			return str(_offer_pad(m.at).get("why", words().no))
+			var st := _pinned(s, m)
+			return str(of_pad(s, st, m, on_ground()).get("why", words().no))
 		"lane":
 			var L := _lane_of(m)
 			return "gone" if L.is_empty() else ("ok" if L[2] == "" else L[2])
@@ -924,12 +1010,13 @@ func click() -> void:
 		t = str(words().house) if f.house_under(f._click_pos) != null else str(words().none)
 	elif F.has("ramp"):
 		var marks := _marks_of(F)
+		var off := false
 		for m in marks:
 			if str(m.of) == "pad":
-				_to_steps(m)
+				off = _to_steps(m) or off
 			else:
 				Ramps.drop(m)
-		t = str(words().undone) if not marks.is_empty() else say(F)
+		t = str(words()["undone_off" if off else "undone"]) if not marks.is_empty() else say(F)
 	else:
 		var r := offer(F)
 		if r.has("why"):
@@ -940,15 +1027,16 @@ func click() -> void:
 				m["a"] = F.a
 				m["b"] = F.b
 			if r.has("ground"):                                        # R2
-				for old in Ramps.made.filter(func(x): return str(x.of) == "pad" and (x.at as Vector2).distance_to(F.at) < 0.3):
-					Ramps.made.erase(old)                                    # (its steps were kept in their place)
 				m["of"] = "pad"
 				_keep(m, r)
-				if _entry_at(F.at):
-					m["entry"] = true
+				m["cart"] = r.met.get("cart", false)
+				m["ends"] = _ends_near(m)
+				for old in Ramps.made.filter(func(x): return str(x.of) == "pad" and (x.at as Vector2).distance_to(F.at) < 0.3):
+					m["ends"] = old.get("ends", [])                          # (its steps were kept in their place, and the lanes that were there at first)
+					Ramps.made.erase(old)
 			Ramps.add(m)
 			t = str(words()["made_lane" if r.has("unmet") else ("made_alone" if _alone(r) else "made")])
-	if not F.is_empty() and t in [str(words().undone), str(words().made), str(words().made_alone), str(words().made_lane)]:
+	if not F.is_empty() and t in [str(words().undone), str(words().undone_off), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
 		f.refresh(false)
@@ -957,12 +1045,6 @@ func click() -> void:
 	_shown = "?"                                               # (the strip goes on saying what is under the pointer)
 	f._draw_preview()
 	f._status()
-
-
-## R2: do a piazza's steps stand there because a lane arrives there?
-func _entry_at(head: Vector2) -> bool:
-	var S := _of_head(head)
-	return not S.is_empty() and S[0].get("lane_entries", []).any(func(e): return Vector2(float(e[0]), float(e[1])).distance_to(head) < 2.5)
 
 
 ## What the player marked for a flight that is a ramp now. A lane's steps may have grown or shrunk since: every mark whose pieces of the lane

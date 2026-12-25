@@ -751,8 +751,9 @@ var _stairs_kept := {}
 func pad_flights_all(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and hill):
 		return []
+	var lines: Array = ramps().ramp_lines()
 	var pins: Array = ramps().pins(s)                          # R2: flights the player made into ramps stay in their place, whatever lanes come beside them
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var C: Dictionary = Levelling.cfg
@@ -791,7 +792,10 @@ func pad_flights_all(s: Dictionary) -> Array:
 	tops = tops.filter(func(t): return not _ramp_takes(at, t[0], t[1]) and not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin)))
 	var out := []
 	for t in tops + pins:
-		out.append(flight_down(y, t[0], t[1]))
+		var st := flight_down(y, t[0], t[1])
+		if not pins.has(t) and lines.any(func(L): return Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[0].distance_to(Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[1]) < float(Ramps.cfg.open.off_steps)):
+			continue                                               # R2 (try 2): not down on to a ramp
+		out.append(st)
 	if _stairs_kept.size() > 60:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
@@ -2356,6 +2360,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 					base = {"y": hi, "low": lo}
 			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
 				return "The ground is too steep there for a %s: it needs a flatter spot." % S0.name
+	if on_deck.is_empty() and ramps().in_way(own) != "":      # R2 (try 2): a ramp that stands gave way without a word
+		return ramps().in_way(own)
 	var sq: Array = (as_placed.call(at, float(Households.cfg.services.clear)) if on_deck.is_empty() else own)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or Plots._overlap(h.poly, sq):
@@ -2951,8 +2957,10 @@ static func forget_heights() -> void:
 ## the height of the highest ground under it (so it never sinks into the hill; on the low side
 ## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
 var _lane_ys_key := 0
+var lane_ys_own := []                       # R2: the same as they would be without the ramps they come up to
 func _lane_heights() -> void:
-	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w])      # v1.274: only again when a lane or a levelled piazza changes
+	var feet_ := ramps().lane_feet()                          # R2
+	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_])      # v1.274: only again when a lane or a levelled piazza changes
 	if key == _lane_ys_key and lane_ys.size() == plots.lines.size() and not _f2_checking:
 		return
 	_lane_ys_key = key
@@ -3012,6 +3020,24 @@ func _lane_heights() -> void:
 					f = f * f * (3.0 - 2.0 * f)
 					ys[idx] = lerpf(ys[idx], want, f)
 				lane_ys[li] = ys
+	lane_ys_own = lane_ys
+	if hill and not feet_.is_empty():                         # R2 (try 2): a lane that ends at a ramp's foot comes up to it, not the ramp to the lane
+		lane_ys = lane_ys.duplicate()
+		for li in plots.lines.size():
+			var pts: PackedVector2Array = plots.lines[li].pts
+			if plots.lines[li].closed or pts.size() < 3:
+				continue
+			for at_end in [false, true]:
+				var e := pts[pts.size() - 1] if at_end else pts[0]
+				for F in feet_:
+					if e.distance_to(F[0]) > float(Ramps.cfg.open.led) or absf(float(F[2]) - float(lane_ys[li][-1 if at_end else 0])) > float(Ramps.cfg.open.join_up):
+						continue
+					var ys: PackedFloat32Array = (lane_ys[li] as PackedFloat32Array).duplicate()
+					var blend := mini(12, ys.size() - 1)
+					for k in blend + 1:
+						var idx := (ys.size() - 1 - k) if at_end else k
+						ys[idx] = lerpf(float(F[2]), ys[idx], smoothstep(0.0, 1.0, float(k) / blend))
+					lane_ys[li] = ys
 
 
 ## The lane surface height near a spot (the ground height if no lane is near).
@@ -4087,9 +4113,15 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			if (ln.pts as PackedVector2Array).size() > 0 and thin[-1] != ln.pts[-1]:
 				thin.append(ln.pts[-1])
 			lanes.append(thin)
-		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), lanes, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
+		_route_shapes = shapes.duplicate()
+		var free := lanes.duplicate()
+		for r in ramps().on_ground():                             # R2 (try 2): nor over a ramp; but up to its foot, also where that is near a wall
+			shapes.append(Ramps.shape(r))
+			var mid := (r.f as Vector2) * float(r.wide) * 0.5
+			var tip: Vector2 = r.tip
+			free.append(PackedVector2Array([Ramps._line(r, float(r.s2) + 2.0 * float(Ramps.cfg.open.look)) - mid, tip, tip + mid + (r.f as Vector2) * (plots.half_w + float(R.get("gap", 0.6)) + 0.5)]))
+		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), free, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
 		_route_lanes = lanes
-		_route_shapes = shapes
 	var ok_at := Callable()
 	if hill:
 		var low := float(R.get("min_height", 0.0))
