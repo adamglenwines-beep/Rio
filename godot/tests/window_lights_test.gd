@@ -69,6 +69,16 @@ func _init() -> void:
 	# two families in a house keep their own hours
 	var two := {"seed": 77, "use": "home", "wealth": "middle", "families": 2, "lived": true}
 	ok(absf(WindowLights.bedtime(two, 0) - WindowLights.bedtime(two, 1)) > 0.001 and WindowLights.bedtime(two, 0) == WindowLights.bedtime(two, 2), "two families go to bed at different hours")
+	# the window that is lit in every home is one that can be seen: [piece, wall, floor, kind, behind closed shutters]
+	ok(WindowRooms._main([[null, 0, 0, "door", false], [null, 0, 0, "window", true], [null, 0, 1, "window", false], [null, 1, 0, "window", false]]) == 3, "the first open window on the ground floor")
+	ok(WindowRooms._main([[null, 0, 0, "window", true], [null, 0, 1, "window", true], [null, 0, 1, "balcony", false]]) == 2, "none open there: the first open one higher up")
+	ok(WindowRooms._main([[null, 0, 0, "door", false], [null, 0, 0, "window", true]]) == 1 and WindowRooms._main([]) == -1, "all closed: simply the first one")
+	var bay := {"bays": [{"u": 0.9, "ground": "window", "shut0": "CC", "upper": ["window", "door"], "shut1": "OC", "shut2": "CC"}]}
+	ok(WindowRooms._shut(bay, 0.9, 0) and not WindowRooms._shut(bay, 0.9, 1) and not WindowRooms._shut(bay, 0.9, 2) and not WindowRooms._shut(bay, 2.7, 0), "only a window with both shutters closed is shut")
+	for i in 40:
+		var up := WindowLights.plan({"seed": i * 31, "use": "home", "wealth": "poor", "families": 1, "lived": true}, {"wall": 0, "floor": 1, "u": 0.9, "kind": "window", "main": true})
+		ok(up.room != "bedroom" and WindowLights.lit(up, 19.5) > 0.5, "a family that lives upstairs has its light on in the evening")
+	ok(float(WindowLights.cfg.soft_hours.value) <= 0.25, "a lamp comes up within a quarter of an hour (the lights in front of windows count on it)")
 	# the shader knows where the pictures lie
 	var code := FileAccess.get_file_as_string("res://shaders/window_rooms.gdshader")
 	ok(code.contains("abt[%d]" % (WindowLights.cfg.rooms.order as Array).size()), "the shader has as many rooms as the list")
