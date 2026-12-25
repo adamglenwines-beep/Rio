@@ -1,5 +1,6 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
-LIMIT=1200
+AT='/home/user/wt/v3'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=3600
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/x4/det1.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--until=6.5' '--detours')
+CMD=('bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/v3/redraw.log'

@@ -338,13 +338,16 @@ func _hangs(p: Vector2, here: Vector4) -> bool:
 
 
 ## After a change to the town: which trees still stand, and how high the ground is under them.
-func rehide() -> void:
+func rehide(pace = null) -> void:                            # (`pace`: V3, some trees in each picture)
+	var me: int = pace.begin("trees") if pace != null else 0
 	_late_palms()
 	var t0 := Time.get_ticks_msec()
 	_read_boats()
-	shown = 0
+	var n := 0
 	for b in _batches:
 		for i in b.at.size():
+			if pace != null and pace.over() and await pace.gone("trees", me):
+				return
 			var p: Vector2 = b.at[i]
 			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
 			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
@@ -354,11 +357,12 @@ func rehide() -> void:
 				y = here.x
 				no = _hangs(p, here)
 			if not no:
-				shown += 1
+				n += 1
 				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
 				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
 			for mm in b.mms:
 				(mm as MultiMesh).set_instance_transform(i, xf)
+	shown = n
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Trees standing: %d of %d, %d ms" % [shown, count, Time.get_ticks_msec() - t0])
 

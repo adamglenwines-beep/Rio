@@ -179,7 +179,7 @@ static func standing() -> Array:
 ## Where rocks would be in the way of something built in the sea or beside it: [shapes nothing may come up through, shapes of the
 ## water where boats lie]. Also what the cliffs' low rock at the water makes room for (D1, Cliffs.keep_clear).
 static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
-	if Founding.is_site(s):                                   # (W1: a rock goes when a quay, pier or breakwall is begun in its place)
+	if s.has("site"):
 		return [[], []]
 	match str(s.kind):
 		"dock", "pier":
