@@ -1,5 +1,7 @@
-AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=2400
+AT='/home/user/wt/arrows'
+DATA=''
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/rc.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/x4/t2/tests2.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/x4/t2/tests'
+export J='4'

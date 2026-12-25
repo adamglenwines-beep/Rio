@@ -1,0 +1,240 @@
+class_name PlantsMock
+extends RefCounted
+## MOCK-UP ONLY (25 Dec 2026, private copy): real plants of the Ligurian hills in place of the simple shapes.
+static var fewer := true          # Adam, 25 Dec: yes, but fewer plants
+static var tris := {}
+
+class B:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var u2 := PackedVector2Array()
+	func vert(p: Vector3, nn: Vector3, col: Color, t: Vector2, e: Vector2) -> void:
+		v.append(p); n.append(nn.normalized()); c.append(col); uv.append(t); u2.append(e)
+	## a leaf picture standing on `foot`, `way` up its middle, `side` across; hw, h in metres; dark at the foot
+	func card(foot: Vector3, way: Vector3, side: Vector3, hw: float, h: float, cell: Vector2i, heart: Vector3, lo: float, hi: float, flip := false) -> void:
+		var u0 := cell.x * 0.25 + 0.003
+		var u1 := u0 + 0.244
+		if flip:
+			var t := u0
+			u0 = u1
+			u1 = t
+		var v0 := cell.y * 0.25 + 0.003
+		var v1 := v0 + 0.244
+		var q := [[foot - side * hw, Vector2(u0, v1), lo, 0.0], [foot + side * hw, Vector2(u1, v1), lo, 0.0], [foot + side * hw + way * h, Vector2(u1, v0), hi, 1.0], [foot - side * hw + way * h, Vector2(u0, v0), hi, 1.0]]
+		for k in [0, 1, 2, 0, 2, 3]:
+			var p: Vector3 = q[k][0]
+			vert(p, (p - heart) * 1.4 + Vector3.UP * 0.55, Color(q[k][2], q[k][2], q[k][2]), q[k][1], Vector2(q[k][3], 0))
+	## a rosette lying on a surface that faces `out`
+	func flat(at: Vector3, out: Vector3, r: float, cell: Vector2i, turn: float, heart: Vector3, light: float) -> void:
+		var a := out.cross(Vector3.UP if absf(out.y) < 0.95 else Vector3.RIGHT).normalized().rotated(out, turn)
+		card(at - a.cross(out) * r, a.cross(out), a, r, r * 2.0, cell, heart, light, light)
+	func core(r: float, h: float, col: Color) -> void:
+		for s in 6:
+			var a0 := TAU * s / 6.0
+			var a1 := TAU * (s + 1) / 6.0
+			for p in [Vector3(cos(a0) * r, -0.05, sin(a0) * r), Vector3(cos(a1) * r, -0.05, sin(a1) * r), Vector3(0, h, 0)]:
+				vert(p, p + Vector3.UP * 0.3, col, Vector2.ZERO, Vector2(0, 1))
+	func mesh() -> ArrayMesh:
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = u2
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		return m
+
+
+static func shrub(rng: RandomNumberGenerator, side: Vector2i, top: Vector2i, r: float, h: float, sides: int, tops: int, upright := 0.0, dark := Color(0.05, 0.075, 0.035)) -> ArrayMesh:
+	var b := B.new()
+	var heart := Vector3(0, h * 0.25, 0)
+	b.core(r * 0.42, h * 0.5, dark)
+	for i in sides:
+		var a := TAU * (i + rng.randf() * 0.7) / sides
+		var o := Vector3(cos(a), 0, sin(a))
+		var inner := i % 3 == 0
+		var lean := deg_to_rad(rng.randf_range(12, 26) if inner else lerpf(rng.randf_range(36, 60), rng.randf_range(16, 34), upright))
+		var way := (o * sin(lean) + Vector3.UP * cos(lean)).normalized()
+		var sd := Vector3(-o.z, 0, o.x).rotated(way, rng.randf_range(-0.5, 0.5))
+		var ln := h * (1.05 if inner else 0.92) * rng.randf_range(0.85, 1.12)
+		b.card(o * r * (0.08 if inner else 0.26) + Vector3(0, -0.05, 0), way, sd, ln * 0.52, ln, side, heart, 0.42, rng.randf_range(0.95, 1.15), rng.randf() < 0.5)
+	for i in tops:
+		var phi := asin(clampf(1.0 - (i + 0.5) / tops * 0.88, 0.0, 1.0))
+		var a := i * 2.39996 + rng.randf() * 0.4
+		var o := Vector3(cos(a) * cos(phi), sin(phi), sin(a) * cos(phi))
+		var at := Vector3(o.x * r * 0.86, o.y * h * 0.86, o.z * r * 0.86) * rng.randf_range(0.9, 1.06)
+		b.flat(at, (o + Vector3(rng.randf_range(-0.25, 0.25), 0.15, rng.randf_range(-0.25, 0.25))).normalized(), r * rng.randf_range(0.36, 0.48), top, rng.randf() * TAU, heart, lerpf(0.72, 1.18, o.y))
+	return b.mesh()
+
+
+## a tuft: cards standing crosswise
+static func tuft(rng: RandomNumberGenerator, cells: Array, hw: float, h: float, n: int, lean := 0.16, lo := 0.62) -> ArrayMesh:
+	var b := B.new()
+	for i in n:
+		var a := PI * (i + rng.randf() * 0.5) / n
+		var sd := Vector3(cos(a), 0, sin(a))
+		var o := Vector3(-sd.z, 0, sd.x) * (1.0 if i % 2 == 0 else -1.0)
+		var k := rng.randf_range(0.82, 1.12)
+		b.card(o * hw * 0.22 + Vector3(0, -0.03, 0), (Vector3.UP + o * lean).normalized(), sd, hw * k, h * k, cells[i % cells.size()], Vector3(0, -h * 0.4, 0), lo, 1.08, rng.randf() < 0.5)
+	return b.mesh()
+
+
+static func mat_plant(rng: RandomNumberGenerator, cell: Vector2i, r: float, n: int) -> ArrayMesh:
+	var b := B.new()
+	for i in n:
+		var a := TAU * i / n + rng.randf()
+		var o := Vector3(cos(a), 0, sin(a)) * r * (0.0 if i == 0 else 0.55)
+		b.flat(o + Vector3(0, 0.05 + (0.07 if i == 0 else 0.0), 0), (Vector3.UP * 2.0 + o).normalized(), r * rng.randf_range(0.6, 0.85), cell, a, Vector3(0, -0.3, 0), rng.randf_range(0.85, 1.1))
+	return b.mesh()
+
+
+## an agave: thick hollow leaves, pale at the edge, a dark thorn at the end
+static func agave(rng: RandomNumberGenerator) -> ArrayMesh:
+	var b := B.new()
+	var n := 26
+	for i in n:
+		var f := float(i) / n
+		var a := i * 2.39996
+		var o := Vector3(cos(a), 0, sin(a))
+		var sd := Vector3(-o.z, 0, o.x)
+		var rise := deg_to_rad(lerpf(14, 80, pow(f, 0.8)))
+		var ln := lerpf(0.98, 0.58, f) * rng.randf_range(0.9, 1.08)
+		var wd := lerpf(0.105, 0.06, f)
+		var col := Color(0.30, 0.41, 0.36) * rng.randf_range(0.85, 1.12) * lerpf(0.85, 1.12, f)
+		var rows := []
+		var p := o * 0.06 + Vector3(0, 0.03 + f * 0.10, 0)
+		var segs := 5
+		for s in segs + 1:
+			var t := float(s) / segs
+			var ang := rise + (0.55 - 0.9 * f) * t * t * -0.9 + 0.12 * t
+			var way := o * cos(ang) + Vector3.UP * sin(ang)
+			var up := way.cross(sd).normalized()
+			if up.y < 0.0:
+				up = -up
+			var w := wd * (0.75 + 0.9 * t) * (1.0 - pow(t, 3.2)) + 0.002
+			rows.append([p - sd * w + up * w * 0.55, p, p + sd * w + up * w * 0.55, up, t])
+			p += way * ln / segs
+		for s in segs:
+			var A: Array = rows[s]
+			var C: Array = rows[s + 1]
+			for h in 2:
+				var c0 := [1.22, 0.86] if h == 0 else [0.86, 1.22]
+				var tone := func(t: float, k: float) -> Color: return (col * k * lerpf(0.55, 1.05, minf(1.0, t * 2.2))).lerp(Color(0.16, 0.10, 0.07), smoothstep(0.93, 1.0, t))
+				var bend := sd * (0.45 if h == 0 else -0.45)
+				for q in [[A[h], A[4], c0[0], A[3]], [A[h + 1], A[4], c0[1], A[3]], [C[h + 1], C[4], c0[1], C[3]], [A[h], A[4], c0[0], A[3]], [C[h + 1], C[4], c0[1], C[3]], [C[h], C[4], c0[0], C[3]]]:
+					b.vert(q[0], (q[3] as Vector3) + bend, tone.call(q[1], q[2]), Vector2.ZERO, Vector2(0, 1))
+	return b.mesh()
+
+
+static func switch(m, mode: int) -> void:
+	if mode == 0:
+		return
+	var cover = m.get_node("GroundCover")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var bush := []
+	var scrub := []
+	var weed := []
+	var tuf := []
+	for k in 2:
+		bush.append(shrub(rng, Vector2i(2, 0), Vector2i(0, 0), 0.62, 0.62, 15, 15))              # lentisk
+		bush.append(shrub(rng, Vector2i(3, 0), Vector2i(1, 0), 0.52, 0.78, 14, 12, 0.6))         # myrtle
+		bush.append(shrub(rng, Vector2i(3, 1), Vector2i(0, 0), 0.60, 0.60, 14, 3, 0.2))          # tree spurge
+		bush.append(shrub(rng, Vector2i(0, 1), Vector2i(1, 0), 0.50, 0.55, 14, 3, 0.4))          # cistus
+		bush.append(shrub(rng, Vector2i(1, 1), Vector2i(2, 1), 0.42, 0.62, 14, 0, 0.8, Color(0.07, 0.10, 0.06)))   # rosemary
+		bush.append(shrub(rng, Vector2i(0, 2), Vector2i(0, 2), 0.40, 0.95, 11, 0, 0.9, Color(0.05, 0.08, 0.03)))   # broom
+		bush.append(agave(rng))
+		scrub.append(shrub(rng, Vector2i(1, 1), Vector2i(2, 1), 0.36, 0.48, 11, 0, 0.7, Color(0.07, 0.10, 0.06)))
+		scrub.append(shrub(rng, Vector2i(1, 3), Vector2i(1, 3), 0.34, 0.42, 11, 0, 0.6, Color(0.14, 0.15, 0.09)))
+		scrub.append(mat_plant(rng, Vector2i(3, 3), 0.42, 5))
+		scrub.append(shrub(rng, Vector2i(0, 1), Vector2i(1, 0), 0.38, 0.40, 11, 2, 0.4))
+	weed = [mat_plant(rng, Vector2i(0, 3), 0.20, 3), tuft(rng, [Vector2i(2, 2)], 0.24, 0.34, 4), mat_plant(rng, Vector2i(3, 3), 0.24, 3), tuft(rng, [Vector2i(3, 2), Vector2i(2, 2)], 0.26, 0.40, 4), tuft(rng, [Vector2i(1, 3)], 0.20, 0.30, 4)]
+	tuf = [tuft(rng, [Vector2i(1, 2)], 0.30, 0.50, 5), tuft(rng, [Vector2i(3, 2), Vector2i(1, 2)], 0.30, 0.46, 5), tuft(rng, [Vector2i(1, 2), Vector2i(2, 2)], 0.27, 0.42, 4)]
+	for l in [["bush", bush], ["scrub", scrub], ["weed", weed], ["tuft", tuf]]:
+		var a := 0
+		for x: ArrayMesh in l[1]:
+			a += x.surface_get_array_len(0) / 3
+		var o := 0
+		var was: Array = cover._meshes[l[0] + "_new"] if cover._meshes.has(l[0] + "_new") else cover._meshes[l[0]]
+		for x: ArrayMesh in was:
+			o += (x.surface_get_array_index_len(0) if x.surface_get_array_index_len(0) > 0 else x.surface_get_array_len(0)) / 3
+		print("TRIS %s: today %d, new %d on average" % [l[0], o / was.size(), a / (l[1] as Array).size()])
+	cover._meshes["bush_new"] = bush
+	cover._meshes["scrub_new"] = scrub
+	cover._meshes["weed"] = weed
+	cover._meshes["tuft"] = tuf
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/hill_leaves_mock.gdshader")
+	sm.set_shader_parameter("tex", load("res://textures/hill_leaves_mock.png"))
+	cover._mat = sm
+	for isle in cover._cands:
+		if fewer:                                             # near half of the bushes go: they are bigger than the old ones
+			var was2: int = (cover._cands[isle][1] as Array).size()
+			cover._cands[isle][1] = (cover._cands[isle][1] as Array).filter(func(q): return q[2] != "bush" or hash([q[0], 91]) % 100 >= 45)
+			print("PLANTS isle ", isle, ": was ", was2, ", kept ", (cover._cands[isle][1] as Array).size())
+		for cnd in cover._cands[isle][1]:
+			var p: Vector2 = cnd[0]
+			var r := RandomNumberGenerator.new()
+			r.seed = hash(p)
+			var lum := r.randf_range(0.86, 1.12)
+			if cnd[2] == "stone":
+				continue
+			cnd[4] = Color(lum, lum * r.randf_range(0.97, 1.03), lum * 0.96)
+			if cnd[2] == "bush":                              # the same kinds grow together, with others between
+				var drift: float = cover._noise_at(p.x * 0.013 + 0.3, p.y * 0.013 + 0.6) * 9.0
+				var mix := [0, 1, 4, 0, 2, 1, 3, 0, 5, 1, 4, 3]
+				var kind: int = mix[int(drift * 1.4) % 12] if r.randf() < 0.55 else mix[r.randi_range(0, 11)]
+				if r.randf() < 0.05:
+					kind = 6
+				cnd[7] = kind + 7 * r.randi_range(0, 1)
+				cnd[3] = clampf(cnd[3], 0.8, 1.9)
+			elif cnd[2] == "scrub":
+				cnd[7] = r.randi_range(0, 7)
+			elif cnd[2] == "weed":
+				cnd[7] = r.randi_range(0, 4)
+			else:
+				cnd[7] = r.randi_range(0, 2)
+				cnd[4] = Color(lum * 0.84, lum * 0.87, lum * 0.98)
+		var more := []                                    # company for the bushes: smaller plants and grass gathered round their feet
+		for cnd in cover._cands[isle][1]:
+			if cnd[2] != "bush":
+				continue
+			var r := RandomNumberGenerator.new()
+			r.seed = hash([cnd[0], 5])
+			for k in (r.randi_range(0, 2) if fewer else r.randi_range(2, 5)):
+				var a := r.randf() * TAU
+				var q: Vector2 = cnd[0] + Vector2(cos(a), sin(a)) * float(cnd[3]) * r.randf_range(0.45, 1.25)
+				if not PlotField.on_maps(q):
+					continue
+				var what: String = ["scrub", "tuft", "tuft", "weed", "scrub", "bush"][r.randi_range(0, 5)]
+				var lum := r.randf_range(0.86, 1.12)
+				more.append([q, PlotField.height(q.x, q.y), what, r.randf_range(0.8, 1.5) if what != "bush" else r.randf_range(0.6, 1.1), (Color(lum * 0.84, lum * 0.87, lum * 0.98) if what == "tuft" else Color(lum, lum, lum * 0.96)), r.randf() * TAU, r.randf_range(0.8, 1.15), (int(cnd[7]) % 6 if what == "bush" else r.randi_range(0, 7 if what == "scrub" else 2)), r.randf()])
+		print("PLANTS isle ", isle, ": today ", (cover._cands[isle][1] as Array).size(), ", added ", more.size())
+		(cover._cands[isle][1] as Array).append_array(more)
+	cover._isle_kept = {}
+	for c in cover._holder.get_children():               # the old plants go (they stood among the new ones in the first pictures)
+		cover._holder.remove_child(c)
+		c.queue_free()
+	cover.replant()
+	for mi in cover._holder.get_children():
+		if mi is MultiMeshInstance3D and ((mi as MultiMeshInstance3D).multimesh.mesh in bush or (mi as MultiMeshInstance3D).multimesh.mesh in scrub):
+			(mi as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## where the hill is thickest with bushes, near the town
+static func thick(m) -> void:
+	var cover = m.get_node("GroundCover")
+	var cells := {}
+	for isle in cover._cands:
+		for cnd in cover._cands[isle][1]:
+			if cnd[2] in ["bush", "scrub"]:
+				var p: Vector2 = cnd[0]
+				if absf(p.x - 75) < 60 and absf(p.y + 25) < 70:
+					var k := Vector2i(floori(p.x / 8.0), floori(p.y / 8.0))
+					cells[k] = int(cells.get(k, 0)) + 1
+	var ks := cells.keys()
+	ks.sort_custom(func(a, b): return cells[a] > cells[b])
+	for k in ks.slice(0, 14):
+		var x: float = (k.x + 0.5) * 8.0
+		var z: float = (k.y + 0.5) * 8.0
+		print("THICK %d at %.0f,%.0f y %.1f  E %.1f W %.1f N %.1f S %.1f" % [cells[k], x, z, m.field.height(x, z), m.field.height(x + 8, z), m.field.height(x - 8, z), m.field.height(x, z - 8), m.field.height(x, z + 8)])
