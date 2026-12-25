@@ -242,9 +242,6 @@ A **Manor Lords-style hybrid**:
 - **The tartana and the leudo (T1, 25 Dec 2026; hulls, paint and deck gear approved by Adam from their pictures: keep them).** Built like the gozzo, real planks and worn paint. Tartana: blue with
   pale trim, one tan lateen sail, a jib on a bowsprit, nets and poles on deck. Leudo: pale with green trim, red inside, a mast that leans forward, one pale sail, a bare deck that shows only the
   goods really aboard. At a berth the yard is down and the sail rolled on it; hauled out, a boat leans with the beach on rollers and props. Numbers and colours: `data/big_boats.json`.
-- **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
-  aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
-  of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
   about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
@@ -413,12 +410,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
   `tools/island/cart_road_map.py`.
-- **What grows on the hills (X3, 25 Dec 2026, Adam's approved mock-up).** Low plants of the Ligurian coast instead of spiky clumps: mastic, myrtle, rock rose, rosemary, spurge, broom, everlasting,
-  thyme, straw tufts, now and then an agave. Few and in groups, with bare slope between; never on lanes, houses, plots, cliffs or boulders. They cast shadows and, for now, stand still. Numbers: `data/hill_plants.json`.
-- **Showing a good on the map (X4, v1.401).** A trip's line starts where the goods really start (fish: at the boat's landing
-  place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
-  lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
-  other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
   the stalls first, then building materials and houses going up, then everything else. The player cannot
   change it. A family's own hands and locked mules are outside the order.
@@ -461,7 +452,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   approved plot and curved edges are left out on purpose.
 - **Drawing keeps to its share of a picture (V3, v1.400).** A change draws again only the island it stands on, and long work goes on over several pictures (`scripts/pace.gd`, `town_marks.gd`;
   `data/play.json` "spread"). Whatever a drawing depends on must be in its key, or it stays old. No rule waits for a drawing. `--wholetown` draws all anew each time, for comparing.
-- **Nothing is painted that cannot be seen (V2, 26 Dec 2026).** The soft dark in corners fades out from 150 m and is no longer worked out from about 200 m; the sky's light on the town is made anew once a second while no sky shows. The game tells Godot the edge smoothing it really uses, so drawing programs are ready before they are needed. Numbers in `godot/data/less_painting.json`; `--allpainting` is the old way.
 - **The freeze log (v1.216).** A measuring tool, not a rule: the PC build writes a line for every slow frame and one
   a minute to a file in the user folder (Test tools opens it). `data/freeze_log.json`.
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
@@ -480,9 +470,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   own, to the anchovy stall at dawn.
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
-- **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
-  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
-- **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
   gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
@@ -547,8 +534,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
   than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). Where the quay lies askew to the piazza or lane the ramp comes from, its paving is carried on over the wedge of bare ground between them. A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
   says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
-  **R2 (26 Dec 2026):** a piazza's flight may also come down on open ground, a slope or a lane: straight on, along the piazza's wall, or at a slant to the lane at its foot. The foot lies on the ground as it slopes. People use
-  it at once, carts as soon as a lane or a quay reaches its foot (the game says which). It follows the piazza when that is raised or lowered, and goes with it.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
@@ -838,17 +823,6 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
-- **The sea's repairs (V12, Dec 2026):** small round glints only where the sun or the moon really falls, darker sand under the shallows, broken rock instead of dark blobs on the
-  sea floor, an even blue seen low, no pale patches or grey smears. Numbers `godot/data/water.json` (`mend`).
-- **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
-  landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
-  sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
-  out of it. The other bays have the net, weaker; their floors follow in V14.
-- **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
-  none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
-- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
-  families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
-  Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
 - **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
   "A little less chaotic", not a grid: widths stay different.
   - The last house of a row takes in the scrap beside it, and small gaps in a row close.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.412 · Deleting a lane beside a ramp is safe"
+const VERSION := "v1.400 · Shorter freezes after a change"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -276,7 +276,6 @@ var crag_xf := []                        # [MultiMesh, transforms, places] per s
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
-var bed_mat: ShaderMaterial              # V2: a copy of it for the flat sea bed far out, only while the painting order is on (data/less_painting.json); else null
 var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
@@ -791,7 +790,7 @@ func _churches(wall_shader: Shader) -> void:
 
 func _harbour() -> void:
 	var water := ShaderMaterial.new()
-	water.shader = SeaMend.shader()                        # V12
+	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water_mat = water
 	_water_numbers(water)
@@ -950,7 +949,9 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.albedo_color = c
 		return m
 	if not mats.has("kit_glass"):
-		mats["kit_glass"] = WindowRooms.material()               # V11: rooms behind the glass, lit and dark at their own times
+		var g: StandardMaterial3D = solid.call(Color(0.07, 0.08, 0.09), 0.08, 0.3)
+		g.metallic_specular = 0.8
+		mats["kit_glass"] = g
 		mats["kit_sill"] = solid.call(Color(0.74, 0.72, 0.67), 0.85)
 		mats["kit_frame"] = solid.call(Color(0.86, 0.84, 0.79), 0.6)
 		mats["kit_interior"] = solid.call(Color(0.04, 0.035, 0.03), 1.0)
@@ -1257,7 +1258,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	Kit.ready()
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shaders/field.gdshader")
-	fm.render_priority = LessPainting.order("ground")           # V2: painted after what stands on it, if the painting order is on (it is off in the data)
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
 	# ground textures (data/ground.json)
@@ -1485,9 +1485,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
-	field.lean_boat = func(boat: Node3D, lean: float) -> void:      # T2: a boat under sail leans away from the wind
-		if valley_sea:
-			valley_sea.set_float_lean(boat, lean)
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1598,7 +1595,7 @@ func _valley_ground(mat: Material) -> void:
 	_valley_boulders()
 	# the sea, at height 0
 	var water := ShaderMaterial.new()
-	water.shader = SeaMend.shader()                        # V12
+	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -1681,21 +1678,17 @@ func _island_ground(mat: Material) -> void:
 	# one flat sea bed under everything, out to the horizon
 	var bed := MeshBuilder.new()
 	var s := 1400.0 if Island.isles.size() <= 1 else float(Island.sea.get("sea_bed_half", 2200.0))
-	if LessPainting.order("sea_bed") > 0:                       # V2: painted last, so that hardly any of it is. Off in the data: then it is the ground's own material
-		bed_mat = mat.duplicate()
-		bed_mat.render_priority = LessPainting.order("sea_bed")
 	bed.quad("field", Vector3(-s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, -s), Vector3(-s, -bed_depth - 0.05, -s), Vector3.UP)
 	var bi := MeshInstance3D.new()
-	bi.mesh = bed.commit({"field": bed_mat if bed_mat != null else mat})
+	bi.mesh = bed.commit({"field": mat})
 	bi.name = "IslandSeaBed"
 	add_child(bi)
 	_island_boulders()
 	_sea_rocks_draw()                                     # K1
 	_island_marks()
 	var water := ShaderMaterial.new()
-	water.shader = SeaMend.shader()                        # V12
+	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	water.render_priority = LessPainting.order("sea")           # V2: painted after the land that hides it, if the painting order is on (it is off in the data)
 	valley_water = water
 	_water_numbers(water)
 	var sea := Sea.new()
@@ -1705,7 +1698,6 @@ func _island_ground(mat: Material) -> void:
 	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
-	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
 		if Island.isles.size() > 1:
@@ -2182,7 +2174,6 @@ func _island_marks() -> void:
 		lbl.set_meta("isle", str(Island.isles[r_isle].name))
 		lbl.set_meta("layer", "springs" if r.kind == "spring" else "resources")   # overnight 5: Map layers
 		root.add_child(lbl)
-		map_signs.append(lbl)
 		_map_icon(root, r, Vector3(at.x, y + float(M.height), at.y), col, str(Island.isles[r_isle].name))
 		if float(r.radius) > 0.0 and r.kind != "woods" and r.kind != "vines":      # a thin ring on the ground (or the water) round the place
 			var segs2 := 48
@@ -2230,17 +2221,23 @@ func _island_marks() -> void:
 		if cam == null:
 			return
 		var from := cam.global_position
-		var signs := MapLayers.signs_at(float(cam.cur_dist)) > 0.01   # v1.404: gone when the round icons are well in (_map_fade)
+		MapLayers.ready()
+		var far := smoothstep(float(MapLayers.cfg.icons_from), float(MapLayers.cfg.icons_full), float(cam.dist))   # overnight 5: icons when zoomed out
 		for cn in chart_labels:                                 # v1.282: the "not yet charted" signs follow the clean view
 			if is_instance_valid(chart_labels[cn]):
 				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources")
 		for c in root.get_children():
 			if c is MeshInstance3D and c.has_meta("layer"):
 				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
+			if c is Sprite3D:
+				var sp := c as Sprite3D
+				sp.visible = far > 0.01 and MapLayers.shown(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
+				sp.modulate.a = far
+				continue
 			var l := c as Label3D
 			if l == null:
 				continue
-			if not signs or not MapLayers.shown(str(l.get_meta("layer", "resources"))):
+			if not MapLayers.shown(str(l.get_meta("layer", "resources"))) or far > 0.99:
 				l.visible = false
 				continue
 			var seen := true
@@ -2254,78 +2251,36 @@ func _island_marks() -> void:
 	look.call_deferred()
 
 
-## v1.404: the round icons come in and the word signs go as the camera draws back, frame by frame and so without steps (data/map_layers.json).
-## The icons go by the ticks in the Map layers panel alone, not by the tool in hand (Adam, 26 Dec 2026).
-var map_signs: Array = []
-var _faded := []                     # all that decides it, as it was when they were last set
-func _map_fade() -> void:
-	if cam == null or map_icons.is_empty():
-		return
-	var far := MapLayers.icons_at(float(cam.cur_dist))
-	var signs := MapLayers.signs_at(float(cam.cur_dist))
-	var size := MapLayers.icon_size(float(cam.cur_dist))
-	var now := [far, signs, size, MapLayers.version, Chart.version]
-	if now == _faded:
-		return
-	_faded = now
-	for sp: Sprite3D in map_icons:
-		sp.visible = far > 0.004 and MapLayers.ticked(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
-		if sp.visible:
-			sp.modulate.a = far
-			sp.scale = Vector3.ONE * size
-	for l: Label3D in map_signs:
-		l.transparency = 1.0 - signs
-
-
-## The picture of a kind of spot as a round icon with a rim in the spot's colour; made once for each kind.
-static var _discs := {}
-static func map_disc(kind: String, col: Color) -> Texture2D:
-	if _discs.has(kind):
-		return _discs[kind]
+## Overnight 5: a resource spot's round map icon, seen when zoomed out (Map layers).
+var map_icons: Array = []
+func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void:
 	MapLayers.ready()
-	var n := int(MapLayers.cfg.disc_px)
-	var file := str((MapLayers.cfg.icon_files as Dictionary).get(kind, ""))
+	var sp := Sprite3D.new()
+	var file := str((MapLayers.cfg.icon_files as Dictionary).get(str(r.kind), ""))
 	var src: Image = null
 	if file != "" and ResourceLoader.exists(file):
 		src = (load(file) as Texture2D).get_image()
 		if src.is_compressed():
 			src.decompress()
-		src.clear_mipmaps()
 		src.convert(Image.FORMAT_RGBA8)
-		src.resize(n, n, Image.INTERPOLATE_CUBIC)
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var ground := Color(0.93, 0.89, 0.8).lerp(Color(col.r, col.g, col.b), 0.35)
-	var rim := col.darkened(0.45)
-	var half := (n - 1) * 0.5
-	for yy in n:
-		for xx in n:
-			var d := Vector2(xx - half, yy - half).length() * 64.0 / n            # as on a disc 64 across
-			if d > 32.0:
-				continue
-			var c := rim
-			if d < 28.5:
-				c = ground
+		src.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)   # round: the icon in a disc with a dark rim (no icon: the spot's colour)
+	for yy in 64:
+		for xx in 64:
+			var d := Vector2(xx - 31.5, yy - 31.5).length()
+			var c := Color(0, 0, 0, 0)
+			if d < 28.0:
+				c = Color(0.93, 0.89, 0.8, 1.0).lerp(Color(col.r, col.g, col.b, 1.0), 0.35)
 				if src != null:
-					var ic := src.get_pixel(clampi(roundi(half + (xx - half) * 1.25), 0, n - 1), clampi(roundi(half + (yy - half) * 1.25), 0, n - 1))
-					c = c.lerp(Color(ic.r, ic.g, ic.b), ic.a)
-				c = c.lerp(rim, smoothstep(27.5, 28.5, d))
-			c.a = 1.0 - smoothstep(31.0, 32.0, d)
+					var ic := src.get_pixel(int(clampf(32 + (xx - 32) * 1.25, 0, 63)), int(clampf(32 + (yy - 32) * 1.25, 0, 63)))
+					c = c.lerp(Color(ic.r, ic.g, ic.b, 1.0), ic.a)
+			elif d < 31.5:
+				c = col.darkened(0.45)
 			img.set_pixel(xx, yy, c)
-	img.fix_alpha_edges()
-	img.generate_mipmaps()
-	_discs[kind] = ImageTexture.create_from_image(img)
-	return _discs[kind]
-
-
-## Overnight 5: a resource spot's round map icon, seen when zoomed out (Map layers).
-var map_icons: Array = []
-func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void:
-	var sp := Sprite3D.new()
-	sp.texture = map_disc(str(r.kind), col)
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	sp.pixel_size = float(MapLayers.cfg.icon_px) * 64.0 / float(MapLayers.cfg.disc_px)
+	sp.texture = ImageTexture.create_from_image(img)
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.fixed_size = true
+	sp.pixel_size = float(MapLayers.cfg.icon_px)
 	sp.no_depth_test = true
 	sp.render_priority = 5
 	sp.position = at + Vector3(0, 4.0, 0)
@@ -2346,7 +2301,7 @@ func map_icon_under(pos: Vector2) -> String:
 	if cam == null:
 		return ""
 	var best := ""
-	var bd := float(MapLayers.cfg.get("hover_px", 26)) * MapLayers.icon_size(float(cam.cur_dist))
+	var bd := float(MapLayers.cfg.get("hover_px", 26))
 	for sp in map_icons:
 		if not is_instance_valid(sp) or not (sp as Sprite3D).visible or (sp as Sprite3D).modulate.a < 0.3:
 			continue
@@ -2395,8 +2350,14 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
-	SeaMend.numbers(m, wcfg)                                 # V12
-	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
+	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
+		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
+		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
+		m.set_shader_parameter("sea2_hgt", load("res://kit/sea/cala_floor_h.png"))
+		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
+		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
+		for key in ["bright", "sun", "keep"]:
+			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
 	m.set_shader_parameter("ripple_short_tex", load("res://textures/ripple_short_n.png"))
 	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
@@ -2529,8 +2490,6 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
-	if sky_due.has("hor_col"):                              # V12: the clear sky the water mirrors at a slant (the hour's own colours: V2 paints the sky itself less often)
-		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, float((wcfg.get("mend", {}) as Dictionary).get("sky_high", 0.45))))
 	if not depth_ready:
 		return
 	if valley_sea == null:
@@ -2629,15 +2588,11 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
-	if what == "sail_gozzo" and field:                         # T4: every sailing gozzo is drawn again
-		field.redraw_big_boats()
-	if what == "rooms":                                        # V11
-		WindowRooms.switched()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what in ["gozzo", "net"] and field:                     # H1, H2: the fishing boats are drawn again
+	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		field._boats_sig = ""
@@ -2645,8 +2600,6 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
-	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
-		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2
 		if terrace_walls != null:
 			terrace_walls.again()
@@ -2664,13 +2617,11 @@ func _stone_switched(what: String) -> void:
 		if field.movers:
 			field.movers.dirty = true
 		field.live_view._sig_ways = ""
+	if what == "softfoot" and field:                           # V10: only what lies at the foot of the walls
+		field._draw_house_feet()
+		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
-		for w in [water_mat, valley_water]:
-			if w:
-				(w as ShaderMaterial).shader = SeaMend.shader()
-				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
@@ -3082,8 +3033,6 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 		wm.set_shader_parameter("ground_h", House.GF - 0.1)
 	var km := _kit_mats(spec, wm)
 	var root := KitHouse.build(spec, mats, wm, km)
-	if not plot_mode:                                          # V11 (the town's own houses are told by plot_field.gd who lives there)
-		WindowRooms.dress(root, {"seed": int(spec.get("seed", 1)), "use": "osteria_house" if spec.get("shop", false) else "home", "wealth": str(spec.get("wealth", "middle")), "families": 1, "lived": true})
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
@@ -3666,8 +3615,7 @@ func _environment() -> void:
 	moon.shadow_enabled = true
 	moon.shadow_blur = 2.0
 	moon.directional_shadow_max_distance = 110.0
-	for l: DirectionalLight3D in [sun, fill, bounce, moon]:
-		l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY          # V2: the sky is told where the sun stands by _sky_paint
+	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
@@ -3683,26 +3631,6 @@ func _rock_fill(day: float) -> void:
 	if field_mat != null:
 		field_mat.set_shader_parameter("rock_fill_other", v)
 	Cliffs.fill_other(v)
-
-
-## V4 (25 Dec 2026): the shadows of sun and moon reach as far as he sees (scripts/sun_reach.gd, data/sun_shadows.json). Asked every frame; the
-## lights are only told when the answer has changed.
-var _sun_blur := 1.4                                       # how soft a shadow's edge is at this hour (_apply_time)
-var _reach := {}
-var _reach_told := []
-func _shadow_reach() -> void:
-	if sun == null or cam == null or not ("cur_dist" in cam):
-		return
-	var plan := SunReach.close_plan()
-	if SunReach.on():
-		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
-	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, _sun_blur]
-	if tell == _reach_told:
-		return
-	_reach_told = tell
-	SunReach.give(sun, plan, _sun_blur, 0.04 * plan.lift_sun)
-	SunReach.give(moon, plan, 2.0, 0.1 * plan.lift_moon)
 
 
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
@@ -3734,31 +3662,25 @@ func _apply_time() -> void:
 		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
 		fill.light_energy *= lerpf(1.0, sh.fill, day)
 		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
-		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
-		corner_full = lerpf(2.2, sh.strength, day)
+		sun.shadow_blur = lerpf(1.4, sh.blur, day)
+		env.ssao_intensity = lerpf(2.2, sh.strength, day)
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
 		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
 	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
-	_corner_shade()
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
 	var warm: float = 1.0 - smoothstep(0.25, 0.75, hgt)       # how golden the light is
-	sky_due = {
-		"top_col": top.lerp(Color(0.30, 0.34, 0.62), low * 0.5),
-		"hor_col": hor,
-		"glow_col": Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.62, 0.34), low) * day,
-		"cloud_lit": Color(0.10, 0.12, 0.18).lerp(Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.84, 0.68), warm * 0.8), day),
-		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
-		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
-		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
-		"night": night,
-		"cloud_offset": Vector2(time_h * 0.012, time_h * 0.004)}
-	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
-	var dc := disc.light_color.srgb_to_linear()
-	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
-	sky_due["light_col"] = Vector3(dc.r, dc.g, dc.b)
+	sky_mat.set_shader_parameter("top_col", top.lerp(Color(0.30, 0.34, 0.62), low * 0.5))
+	sky_mat.set_shader_parameter("hor_col", hor)
+	sky_mat.set_shader_parameter("glow_col", Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.62, 0.34), low) * day)
+	sky_mat.set_shader_parameter("cloud_lit", Color(0.10, 0.12, 0.18).lerp(Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.84, 0.68), warm * 0.8), day))
+	sky_mat.set_shader_parameter("cloud_shade", Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day))
+	sky_mat.set_shader_parameter("hill_col", Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day))
+	sky_mat.set_shader_parameter("ground_col", Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day))
+	sky_mat.set_shader_parameter("night", night)
+	sky_mat.set_shader_parameter("cloud_offset", Vector2(time_h * 0.012, time_h * 0.004))
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
@@ -3774,8 +3696,6 @@ func _apply_time() -> void:
 		_rock_fill(day)
 	if field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
-		if bed_mat != null:
-			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
 	if not lighting_full:                                # S1
@@ -3789,7 +3709,11 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
+	if mats.has("kit_glass"):
+		var kg: StandardMaterial3D = mats["kit_glass"]
+		kg.emission_enabled = true
+		kg.emission = Color(1.0, 0.70, 0.36)
+		kg.emission_energy_multiplier = 1.0 * lamps
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:
@@ -3804,47 +3728,6 @@ func _apply_time() -> void:
 	if time_slider and not is_equal_approx(time_slider.value, time_h):
 		time_slider.set_value_no_signal(time_h)
 	_palette_sky()
-	_sky_new = true
-	_sky_paint()
-
-
-## V2 (25 Dec 2026): each change of the sky's numbers makes Godot draw the sky's light picture (what the sky throws on the town and the sea) anew, over
-## eight frames; as the hour moves four times a second it was at it most of the time. While no sky is in the picture and the sun is high, it now waits until the hour has moved a
-## little further (data/less_painting.json sky). As soon as the camera looks up far enough to see the sky, it is brought up to date at once.
-var sky_due := {}
-var _sky_new := false                 # there are newer numbers than the sky has
-var _sky_at := -100.0                 # the hour it was last given its numbers at
-func _sky_paint() -> void:
-	if not _sky_new:
-		return
-	var moved := absf(time_h - _sky_at)
-	if moved > 0.0 and moved < LessPainting.sky_step(time_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
-		return
-	_sky_new = false
-	_sky_at = time_h
-	for k in sky_due:
-		sky_mat.set_shader_parameter(k, sky_due[k])
-
-
-## Is there any sky in the picture?
-func _sky_seen() -> bool:
-	return cam == null or not cam.is_inside_tree() or LessPainting.sky_in(-cam.global_rotation.x, deg_to_rad(cam.fov))
-
-
-## V2 (25 Dec 2026): the soft dark in corners fades out as the camera goes up, and is not worked out at all once it cannot be seen
-## (scripts/less_painting.gd). corner_full: its strength at this hour, for a camera close by.
-var corner_full := 2.2
-func _corner_shade() -> void:
-	if env == null or lighting_full:
-		return
-	env.ssao_intensity = corner_full
-	if cam == null or not full_renderer:
-		return
-	var at: Vector3 = cam.global_position
-	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
-	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
-	env.ssao_intensity = corner_full * share
-	env.ssao_enabled = share > 0.0 and Quality.corners()
 
 
 func _rebuild() -> void:
@@ -3873,12 +3756,8 @@ func _process(delta: float) -> void:
 		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
-	_shadow_reach()                                      # V4
-	_corner_shade()
-	_sky_paint()
 	_far_islands()
 	_floor_light()
-	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
 		if absf(sea_map_shift - shift) > 0.5:
@@ -4547,10 +4426,13 @@ func _stone_tone(c: Color) -> Color:
 
 func _palette_sky() -> void:
 	var p := Palette.cur()
-	if p.has("sky") and not sky_due.is_empty():
-		var day := 1.0 - float(sky_due.night)
-		sky_due.top_col = (sky_due.top_col as Color).lerp(Palette.col(p.sky[0]), day)
-		sky_due.hor_col = (sky_due.hor_col as Color).lerp(Palette.col(p.sky[1]), day * 0.8)
+	if p.has("sky") and sky_mat:
+		var day := float(sky_mat.get_shader_parameter("night"))
+		day = 1.0 - day
+		var top: Color = sky_mat.get_shader_parameter("top_col")
+		var hor: Color = sky_mat.get_shader_parameter("hor_col")
+		sky_mat.set_shader_parameter("top_col", top.lerp(Palette.col(p.sky[0]), day))
+		sky_mat.set_shader_parameter("hor_col", hor.lerp(Palette.col(p.sky[1]), day * 0.8))
 	if p.has("haze"):
 		env.fog_density *= float(p.haze)
 
