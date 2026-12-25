@@ -3,6 +3,10 @@
 - Rule test 90 checks, 0 failed. new_game.gd KEPT has the three new names. fishing_day.gd --qafaster=95:fast,400:slow (runs in t3-net/fd/). Morning run day12.log: begins 76.5 and 78.2, in at 142.4 and 133.3, 1 and 14 degrees off, drift 4.0 and 3.9, fastest 1.62 m/s (the way home).
   Late camera day12l.log: 2 men and 2 children from 105 s on.
 - Tried and thrown away: boat 83.1,-59.9:0 sailing on side-on for 3 to 12 s after its curve, so that the curve ends where there is room: all five ends are blocked. It still turns 120 degrees on the spot, but the net waits until it lies.
+- A piece left out when the game is made faster: seen on the bench (cut.jpg, bench word --cut=24:44): soft. Tartane 0 faults at 80, 95, 110 and 130 s (fd/k*.log), the rest the same as with --notarnet (gozzi of H2: up to 4,000 faults when it runs fast or fastest: an older fault, tell the lead).
+  Mended for it: the way back on to its course runs as much faster as the game does.
+- All rule tests: 118 passed. The clean start (new_game.gd): _tar_boat is let go of after use.
+- READY for the routine helper: CHECKS.md points 0, 2 (old again), 3, 6 and 12 (times), 9 and 10 (sheet and films anew).
 - h1 = pictures in the whole game (fg.sh h1).
 
 # T3-net notes. SIXTH HELPER (still try 2; 25 Dec, 20:15 to 20:50 UTC). READ THIS FIRST. The fifth helper's part below still holds for faults 2 to 6 (his plan for fault 1 is built now, as follows).
@@ -152,3 +156,4 @@ moments (wings' ends, at 32 s, as they come back to the men; wanted < 4: begin e
 - the heap lies where the men stand (x .62): look at their feet from the deck view.
 
 # Routine finished 25 Dec 19:35: sheet and film committed; readme.md written. CHECKS.md point 10: tests/qa/tar_net.gd's --film= clashes with the game's own --film flag (tests/play/flags.gd:1942); films were made with a copy using --tfilm= (t3-net/tar_film.gd).
+- 26 Dec routine helper (Sonnet) after try 2: farfull t3-nett2 all passed (t2.out), runs in logs/t3r, pictures out/{set,bag,walk2,old}, sheet committed; films out/f_*, timing logs/t3r/tvk.log pending.

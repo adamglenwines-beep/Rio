@@ -1,3 +1,33 @@
+# NEWEST, THIRD HELPER OF TRY 3, 25 Dec 21:13 UTC (above everything below)
+- Looked at d1, d3, d4: lane2 with lift 0.2 = 51 / 40 / 25 % (his 49 / 48 / 45); seafront 11, 9, 23 (18, 14, 26). Good. Lane grass in the sun was still pale lime, yard corner had no weeds and its pebbles lay evenly.
+- Done and committed: yards: a clump of weeds in the corners (plants.yard_nook), larger pebbles in heaps along the walls in the yard's shader (yard.heap); lane grass smaller, duller; joint moss less green;
+  cheaper: bare houses' strip looked at every 0.9 m (bare_step), nothing asked at doors, heights of its stones and weeds read off the strip; soft foot step 1.2. On this machine feet 65 -> 56 ms, whole redraw +33 -> +23 ms (3 %). 290 checks, 0 failed.
+- Under way since 21:12: ab11 (timing in turns), e1 (lane2, lb; also -s6 = more dark in the sun), e2 (yard2, ya), e3 (slope2, se). d2 (slope2, se before these changes) had not come back.
+
+# NEWEST, 25 Dec 21:12 UTC: d1 (lane2) and d3 (yard2) are back and were looked at; d2 (slope2, se) and d4 (la, lb, back40) were still running: LOOK AT THEM FIRST
+- d1: the light given back works: with lift 0.45 left plaster 41 % (his 49), past the door 32 (48), and the green stain and a grass tuft now show in the left corner as in his picture. So a little less is right: **lift 0.2 is committed** (seen as d1/lane2-11.5-l2.jpg: measure it).
+- Stone foot in the sun fell to 23 % (was 32 in b1): the light given back also leaks into the sun, where the shadow is half. With sunny 1.2, 4.5, 0.9, 0.2 (s5) 28 %. Committed: that, and darkest 0.22. NOT seen together with lift 0.2. If still under 35: in soft_foot.gdshader
+  let light() take the lift away fully, by working m_sun out from m BEFORE the lift (it is) and dividing by the real share of sun; or give the lift only where dot(across, sun) says shade; or raise sunny[1] to 6.
+- yard2 (d3): earth and pebbles show again; still hardly a weed or loose stone in that corner (his has a clump of leafy weeds there). plants.ends near 0.12 to 0.6 m from the corner should put one there: look why not in this yard (dice; gaps).
+- **ab10: still +6.2 %** (six turns each: old 466 to 487, middle 476; new 498 to 512, middle 506 ms: 30 ms more). The savings in the feet are real (51 -> 45 ms on this machine) but the limit is NOT reached: about 6 ms more must go, or say so plainly. Best next: fewer spots (step 1.3), the bare houses' strip (16 ms on this machine).
+
+# TRY 3, SECOND HELPER (25 Dec 20:56 UTC). READ THIS FIRST; the part "TRY 3" below it still holds for why and where
+**Looked at: b1** (lane2, slope2, yard2; /tmp/claude-0/s/327723596098/scratchpad/v10/b1, the state BEFORE my changes) beside his picture: lane's sunny stone foot 32 % (his 45, was 22), left plaster 63 % (his 49; the game's own corner dark alone 53), past the door 52 (48),
+slope 34 and 36 (19, 33). Still off there: no green and hardly any grass in the lane's left corner (all blue-black by the game's own dark); loose stones too few (they lay UNDER the thin strip of earth, which floats 3 cm over the ground);
+tufts at the slope's corner lime-yellow; yard too smooth and without a weed.
+**Changed since, committed, NOT YET SEEN:** shade.lift [0.45, 0.16] (in the shade right at the join light is given back, as the game's dark is too much and too blue there; off when Look has contact_shade off), shade.near[3] 0.5 -> 0.2, sunny ground 2.6 -> 3.3
+(on earth only 0.75 of it) and strip 0.65; loose stones on earth lie 3 cm up; stones 6 to 17 cm; walls without a free corner get only 0.35 of them (chips.between); lane grass 1.4 a metre and hardly any dry; weeds in yards 0.9 a metre; yard pebbles share 0.32.
+**Runs that show it, sent 20:52** (folders d1 to d4 in v10, logs d1.out ...; script own2.gd = game's views + the judge's views + --tune; started by o2.sh NAME args):
+  d1 lane2, also with other numbers: -l2 / -l9 (lift 0.2 / 0.9), -l7w (0.7, 30 cm wide), -s5 (sunny 1.2, 4.5, 0.9, 0.2); d2 slope2 and se, also -s2, -s1 (sunny ground 2.0 / 1.2); d3 yard2, ya; d4 la, lb, back40.
+  Files: lane2-11.5-new.jpg = the committed numbers, lane2-11.5-l9.jpg = that variant. Join of a variant: python3 join.py "l9=d1/lane2-11.5-l9.jpg,final/lane2-11.5-old.jpg,lane2"
+  Aim: left plaster about 50, never over 55; stone foot in sun 35 to 45; slope 19 to 33. Pick the best variant, put its numbers in data/soft_foot.json (lift, sunny), look once more, done.
+  GitHub's machines were busy: a picture run took 30 minutes. When GitHub starts nothing within ten minutes pl.sh runs it HERE (9 GB): kill that one if others need the room.
+**Time:** the painted houses' strip of earth, plants, corners, places and the town's squares are cheaper now; the feet come out the same dot for dot (same.gd prints a number for it: "QA same hash"). Old commit against new in turns: ab9 (halfway) 726 -> 769 ms, +5.9 %.
+  **ab10** (all savings, sent 20:55; grep "QA AB" ab10.log) says how it stands. Good: 5 % or less. If still over: what is left, on this machine (about 1.5 times GitHub's): spots 8.5 ms, stones 6.7, ground heights 6.5, ends of walls 4, look round 3.5,
+  weeds 3.3, putting meshes up 5. The BARE houses' strips cost 16 ms of it (29 houses, there before V10 as well): _foot_open and the heights in LaneStone.Foot.along. bash profl.sh NAME = clocks on this machine, 1 1/2 minutes, puts the files back.
+**Left:** look at d1 to d4 and tune; 17.5 and 20.5 (night: does the moon make the join too dark?), town100 (no line), a frame (--frames, the foot now asks for the sun's shadow); soft_foot_test (284 checks passed now; the number follows the stones); sheet with a third
+column at 17:30; CHECKS.md (its commands hold); README-section.md. Then hand in: this is the last try, so what cannot be reached is said plainly.
+
 # TRY 3 (25 Dec 20:22 UTC), READ THIS FIRST: built and committed, NOT YET LOOKED AT beside his picture. The parts below are older
 The judge's list for try 3 (lanes in sun, left plaster, grass, stones like gems, 6 % redraw, yard pebbles, sheet with a 17:30 column) is in the brief. What was done:
 1. **The foot knows where the sun falls** (shaders/soft_foot.gdshader): no longer unshaded. EMISSION = the darkening in the shade (m), light() takes m - m_sun off where the sun comes through (ATTENUATION of the directional light at LIGHT_VERTEX = the

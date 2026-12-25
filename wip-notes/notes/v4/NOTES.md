@@ -54,3 +54,11 @@ Mistakes to avoid: shell commands stop after 120 s unless the tool's timeout is 
 - Whole-town redraw, old/new in turns here (rt.log): old 374 379 387 400, new 399 400 383 392 ms: +2 %. Making the twins of all 57 kinds of model: 0.3 to 0.5 s once, at the first load.
 - The cloud's cost at 250 m (m6): 2000 draws of a single tiny triangle +41 ms, a million tiny triangles +114 ms, the town +550 ms: so it is not the number of draws nor of triangles by themselves. m8 = the same with triangles large enough to be painted, spread over the whole map.
 - All 116 rule tests passed (logs/v4b.log), clean start 0 left over (ng2.log; without --qasave), door_steps 0 failed.
+- m8: triangles large enough to be painted, spread over the whole map: 600 thousand +90 ms, 500 thousand in 100 draws +50 ms; the town +500 ms. So size of the map, number of draws and number of triangles are all ruled out as the cause ALONE; the
+  cause of the cloud's jump at 250 m is still not known (left to look at: the shaders of trees, terrace walls and terrain in the shadow pass). Only a timing on his card settles whether it matters.
+- godot-v1 (v1.412, V4 published there as v1.410) merged into wt-steps; what is new against it: 13 files, 153 lines. After the merge: logs/v4c.log (all tests), ng3.log (clean start), m9 (pictures 9:00 and 22:00, new and old).
+- m9 (merged code, run here): 58/62/100/150 m at 9:00: 2534/600/643/669 shadow calls; low 45 m 3407 (old 3620); at 22:00 the same sort of numbers. Tests after the merge 121/121, clean start PASS.
+
+## Fifth helper (routine after try 2, Sonnet), started 21:19 UTC
+- Under way: farfull v4t2 (t2.out); runs day, noonnight, z9, tm-{9,17.5}-{1,2,3} (go.sh; earlier ones moved to try1/). Next: zoomdiff z9, mk.py for sheets (add view f), clip of zoom, readme.md, commit sheets.
+- Fifth helper DONE: all checks pass (t2.out), times tm-*.log, pictures day/noonnight/z9, sheets+clip committed, readme.md updated. Nothing left of the routine.

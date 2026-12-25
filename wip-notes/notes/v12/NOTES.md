@@ -21,3 +21,8 @@
 - qt1/pt2: handled alike, new is 0.1 to 2% CHEAPER than the old text; the look 'old' itself comes out 4 to 5% too quick in that clock (cause not found). Last: time3.sh 4 A / B = whole old game against whole new game -> time_A.log, time_B.log; then fill @TIMES@ (CHECKS.md) and @SPEED@ (readme.md), hand in
 - DONE try 2: timing filled in (whole game: no extra cost). Next: the routine helper (all rule tests, fresh_start, redraw_check) and the judge.
 - routine (try 2) done: farfull all pass (t2.out); time_A/B.log again (builder's in builder-time_*.log); pictures out/r4a r4b r4d; sheets v12-repairs (now 5 rows), v12-waterfront (new), v12-glints, -moving.jpg/.mp4 committed; readme.md.
+
+## Judge, round 2 (26 Dec): passed, with small faults. Pictures and scripts in v12/judge2 (jp.sh old+new, jn.sh new only)
+- The pale patch is gone. New small fault: a few near glints (within about 50 m, low, towards the noon sun) have a glow that is cut straight at the edge of their grid square (judge2/z5.jpg).
+  Cause: in glint_place the glow reaches wide * 3 + 1 dots, more than the square has room for. Fade it out before the square's edge.
+- Merging into godot-v1: only data/stone_run.json conflicts (both sides added a switch); water.gdshader merges by itself with the net's rings.

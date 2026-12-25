@@ -222,3 +222,11 @@ Plan:
   7. Film of the beach morning by day (--hour=9), ramp film with the winch -> P2-haul.mp4, p2-haul.jpg (make.py); README_P2.txt says "rope" for the ramp: now the winch. Then CHECKS.md (all tests, timing old/new, dry_feet, new_game.gd: names added for ramp_winch).
   8. --beside: 27 looks "walks through his own boat" on later walks (same kind of fault as 1? then the same mend).
   Gentle beach 20 s: left as it is, to be told to Adam.
+
+# TRY 2, EIGHTH HELPER (25 Dec, from 20:50 UTC): THIS PART COUNTS OVER ALL "LEFT" LISTS ABOVE
+- DONE and counted (logs p2/t4): on a ramp the two step out on the winch's side and take the way round the bow (FootWays.step_out, past_bow; PlotField.track_way; foot_ways.json ashore.past_bow); man goes round the crank's end and round the child, not through the winch (BeachHaul.winch_way, winch.there_by / back_by);
+  rope slack on the stones while the boat lies there; coils on the drum; switch draws the ramps again (services_changed key holds BeachHaul.on()). haul_day: plain 0, ramp 0, ramp fast 0, --beside 0 (the 27 were the script's: it left the crew's landing in the middle of the boat). haul_switch --qaramp same again. haul_rocks 0 over a rock.
+  fishing_day: 0 faults with, without, with ramp; hash 190442064 in all. dry_feet PASS. All rule tests: 1 failed (foot_ways_test, a point 1 cm inside the hull's box), mended, that test 308/0. Redraw 11 rounds: tredraw.log, old and new within 1%.
+- FILMS asked for with town.sh: tw (first code), tmd (beach morning, --hour=9), F_bh, F_rh, F_rm (final). Frame times: tframe.log.
+- STATE at commit after "the film script says how far it is": everything of the judge's list is built and counted. Waiting only for: films G_bh, G_rh, G_rm, tmd (p2/f), newgame.log, tframe.log, fdayoldramp.log (p2/t4). When the four films are there: $S/net/venv/bin/python $S/p2/make.py (already set to them; old version make_try1.py), look at the sheet, commit it. CHECKS.md is new.
+- LAST WORDS: films G_rh, G_rm good to use; G_bi and G_bn asked for (CHECKS.md 4), then make.py. tests2: 118 / 0. Nothing left to build.
