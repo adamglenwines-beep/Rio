@@ -83,7 +83,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **T1, v1.399:** T1 done (v1.399): the new tartana and leudo, built like the approved gozzo; 109 rule tests, 12 stories, scripted town the same day by day
 - **V3, v1.400:** V3 done (v1.400): a change draws only its own island, and long work goes on over several pictures; 110 rule tests, 12 stories, scripted town the same day by day, 4020 comparisons with a town drawn afresh
 - **X4, v1.401:** X4 is out as v1.401: the lines of a good shown on the map start where the goods really start, share a lane as one line, and their numbers no longer cover each other. Try 5 of the net is being filmed; Adam saw tries 1 to 4 side by side at 12:54 UTC.
-- Where it is: H2 (net, try 5), X3 (hill plants), T2 (sailing), V2, V10. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **X3, v1.402:** X3 is out as v1.402: rounded bushes, rock rose, spurge, broom and dry tufts in place of the spiky clumps, about a third fewer than before; 112 rule tests, 12 stories, scripted town the same, picture check 0 faults. Two small faults of X4's goods arrows mended with it. Adam asked for ramps that end on open ground (R2, 14:22 UTC): being built.
+- **T2, v1.403:** T2 is out as v1.403: tartana and leudo hoist and gather their sails, lean, turn through the wind, two men aboard, a short wake; 114 rule tests, 12 stories, scripted town the same, clean start 0 left over, picture check 0 faults. Hill plants cast no shadow further than 45 m (cheaper from 100 m up).
+- Where it is: H2 (the net, on by default: Adam passed it 25 Dec) next; V2, V10, V12 and R2 are being built. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
