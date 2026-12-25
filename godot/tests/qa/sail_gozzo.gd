@@ -154,6 +154,7 @@ func _time() -> void:
 	var sea := Vector2(620.0, 190.0)
 	for turn in int(QA.arg("turns", "4")):
 		for new in [true, false]:
+			print("T4 turn %d, %s" % [turn, "new" if new else "old"])
 			_switch(new)
 			var put := []
 			for k in 10:
