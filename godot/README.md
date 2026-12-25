@@ -1179,6 +1179,29 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.408 · A finished ramp stays where it is when a lane reaches its foot
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`, mended after its judge.)
+
+- **A finished ramp stays just where it is.** In v1.405 a lane drawn to a ramp's foot could shift the ramp, make it jump or vanish, or add a second flight of steps beside it. Now the lane comes up to the ramp, and a second click gives back the very same steps. Tried with 28 ramps and lanes at many angles: right every time.
+- **Nothing can be built or drawn over a ramp**, and the game says why. Raise or lower the piazza and the ramp follows on the same side; if its foot then lies off its lane, the game says so.
+- The small deep pit between a ramp and the wall of a narrow piazza is paved over.
+- What falls short: on a steep hillside the lane itself may be too steep for carts, so they go another way, and the game does not say that this is why. On a high piazza the ramp stands out from the wall as a solid block.
+- Picture: `docs/progress/plots-checks-cliffs/r2-ramp-lane-and-back.jpg` (steps, ramp, a lane led to it, steps again).
+
+## v1.407 · The sailing gozzo gets the new gozzo's hull
+(Chunk T4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **The sailing gozzo is the same boat as the rowing gozzo now, with a mast.** The boats that sail your trade routes, carry founders to a new town and serve outposts have the new gozzo's hull: worn paint, real planks, seats, ribs and wooden pins for the oars. The old one was a plainer boat, always white and blue.
+- It has a mast that goes through the forward seat and is held there with an iron band, a long yard, a rudder hung on iron at the stern, a tiller over the after deck, and two oars laid along the sides. The sail has the shape it had; it is canvas sewn from strips now, with patches, and when the boat ties up it is rolled up along the yard as thick as it was, tied every half metre or so, and lies partly over the yard, so that you see pale cloth from every side.
+- **Every boat has its own colours**, from the same list as the fishing boats: yellow, red, blue, green and white. It keeps them with the sail up, tied up and at the other end of its route.
+- Goods stand on the floor boards between the seats, clear of the mast, the oars and the tiller: barrels upright, firewood in stacks across the boat.
+- The ropes stay a thin line from far away instead of flickering.
+- It is lighter to draw: 7,687 triangles in three parts, where the old one had about 28,000 in ten.
+- Nothing about routes, loads, speed, berths or prices has changed, and the tartana is still 13.1 m long. Nobody sits in the boat yet, and the sail is simply up at sea and rolled up at a berth.
+- Test tools: "New sailing gozzo" (on). Off, or `--oldsailgozzo`, gives the old boat.
+- What falls short: from the usual height the boat is a few dots and its colours can hardly be told apart; crates and barrels are a little smaller than on the old boat; on a beach it stands upright with its stern clear of the ground, as before.
+- Pictures: `docs/progress/plots-checks-cliffs/t4-sailing-gozzo.jpg` (before and now), `t4-side-by-side.jpg` (beside the rowing one), `t4-colours.jpg`.
+
 ## v1.406 · He throws the net
 (Chunk H2 of `claude/plots-checks-and-cliffs-plan.md`. Adam saw try 5 and said "run with the net switched on - try 5 is a pass", so it is on when the game starts.)
 
