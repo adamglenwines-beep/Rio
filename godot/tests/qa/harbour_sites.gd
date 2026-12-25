@@ -450,6 +450,12 @@ func _day(stone: int, wood: int) -> void:
 func _days_go_by(n: int) -> void:
 	for d in n:
 		await _day([4, 0, 5][d % 3], [0, 0, 3][d % 3])
+		f.finish_steps()
+		for s in f.services.filter(HarbourSite.is_one):
+			var its: Array = f.services_node.get_children().filter(func(c): return not c.is_queued_for_deletion() and c.get_meta("svc_at", Vector2.INF) == s.at and c.get_node_or_null("Mark") != null)
+			check(its.size() == 1 and its[0].get_node("Mark").text.ends_with(" %d%%" % floori(HarbourSite.share(s.site) * 100.0)), "what stands over the %s says how far it is today" % s.kind)
+			if str(s.site.why) == "first":
+				check(str(s.site.why_who) != "" and HarbourSite.card(s.site, "x", "y").contains("went to the %s begun before it" % s.site.why_who), "the card names what had it: '%s'" % s.site.why_who)
 		if d == 1 and _one("pier").has("site"):
 			var s := _one("pier")
 			check(str(s.site.why) in ["no_stock", "houses", "first"] and HarbourSite.card(s.site, "pier", "Cala").contains("Nothing came yesterday"), "a day without stone and wood: nothing comes, and it says why ('%s')" % str(s.site.why))
