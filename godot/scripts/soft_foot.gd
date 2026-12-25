@@ -604,7 +604,7 @@ func _part(h: Dictionary) -> Dictionary:
 				up = Vector3(-o.x * away - dir.x * along, 1.0, -o.y * away - dir.y * along).normalized()
 			var lies := Basis(Quaternion(Vector3.UP, up))
 			small.chip.append([Transform3D(lies * Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
-				Vector3(at.x, y + size * float(shape[1]) * 0.28, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
+				Vector3(at.x, y + size * float(shape[1]) * 0.1, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
 	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "small": small}
 
 
