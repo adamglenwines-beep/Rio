@@ -106,7 +106,7 @@ static func shape(t: float, share: float, tuna: bool) -> Vector4:
 	var out := smoothstep(float(G.opens) + 0.1, float(G.empty) + 0.1, e)                 # the fish are out: it hangs limp
 	var wide := lerpf(full, float(G.small), out)
 	var is_full := clampf((wide - float(G.small)) / (float(G.fish) - float(G.small)), 0.0, 1.0)
-	var high := lerpf(float(G.small) * 4.0, wide * float(G.tall), sqrt(is_full))
+	var high := lerpf(float(G.small) * 4.0, wide * float(G.tuna_tall if tuna else G.tall), sqrt(is_full))
 	var open := smoothstep(float(G.opens) - 0.05, float(G.opens) + 0.35, e) * (1.0 - smoothstep(float(G.lets_go) - 0.3, float(G.lets_go) + 0.2, e))
 	var hides := maxf(1.0 - smoothstep(0.0, 3.0, t - float(G.from)), smoothstep(0.0, 2.0, t - float(TarNet.C.last) - 1.0))
 	return Vector4(wide, high, open, hides)
@@ -324,6 +324,7 @@ func show(t: float, units: int, tuna: int, crates: float, work: bool) -> void:
 		if t < float(F.spill[1]) + 1.0:
 			var full := shape(minf(t, float(F.spill[0])), minf(units * share, 1.0), big > 0)
 			fish.set_instance_shader_parameter(&"bag", bag(t))
+			fish.set_instance_shader_parameter(&"hang", (bag(t) - (_bag(t, 0) + _bag(t, 1)) * 0.5 + Vector3(0, -0.001, 0)).normalized())
 			fish.set_instance_shader_parameter(&"full", Vector2(full.x, full.y))
 	var S := shape(t, minf(units * float(F.each) / float(F.most), 1.0), big > 0)
 	var held := t > float(TarNet.cfg.bag.from) and S.w < 1.0

@@ -25,8 +25,9 @@ void vertex() {
 	float v = UV.y;
 	vec3 middle = (a + b) * 0.5;
 	vec3 along = normalize(vec3(b.x - a.x, 0.0, b.z - a.z) + vec3(0.0, 0.0, 1e-4));
-	vec3 out_ = cos(turn) * along + sin(turn) * vec3(-along.z, 0.0, along.x);
 	vec3 down = normalize(c - middle + vec3(0.0, -1e-3, 0.0));
+	vec3 side = normalize(cross(down, along));                                            // round it, also while it swings aslant over the rail
+	vec3 out_ = cos(turn) * cross(side, down) + sin(turn) * side;
 	float slack = 1.0 - smoothstep(0.10, 0.18, shape.x);                                  // empty: it hangs in folds
 	float fold = 1.0 + (0.05 + 0.45 * slack) * sin(turn * 5.0 + 2.0 * v) + 0.06 * sin(turn * 11.0 + 5.0 * v);
 	float lat = PI * (0.14 + 0.86 * v);
@@ -37,6 +38,7 @@ void vertex() {
 		float planks = half_wide(p.y, p.z);
 		if (p.x > planks - 0.04) {
 			p.x = max(p.x, planks + 0.03);
+			p.y = mix(p.y, max(p.y, 0.92), smoothstep(planks + 0.12, planks - 0.10, c.x));    // most of it is over the rail: the rest is dragged over after it
 		} else {
 			vec2 d = (p.xz - heap) / vec2(0.62, 1.05);
 			float floor_ = 0.47 + 0.34 * max(0.0, 1.0 - 0.75 * dot(d, d));

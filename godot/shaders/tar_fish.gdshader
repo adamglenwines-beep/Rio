@@ -5,6 +5,7 @@ render_mode cull_disabled;
 instance uniform vec4 now = vec4(-1.0, 0.0, 0.0, 0.0);   // the second; the first and the last of them that lie there (the rest are in the crates, or were never caught); how many tuna
 instance uniform vec3 bag = vec3(0.6, 1.0, -1.5);       // where the middle of the bag is
 instance uniform vec2 full = vec2(0.24, 0.30);          // half its width and its height
+instance uniform vec3 hang = vec3(0.0, -1.0, 0.0);      // which way the bag hangs from its neck (it swings aslant as it is heaved over the rail)
 instance uniform vec3 water = vec3(0.0);                // how the sea lies round the boat (as in tar_net.gdshader)
 instance uniform float own_boat = 0.5;                  // this boat's own number: its heap is turned and as big as its own
 uniform vec2 heap = vec2(-0.36, -2.13);                 // the middle of the heap
@@ -65,20 +66,28 @@ void vertex() {
 		float yaw = CUSTOM1.y + turn * 0.6;
 		float dive = turn * 0.4;
 		vec3 at = lies + vec3(0.0, up, 0.0);
+		mat3 leans = mat3(1.0);
 		if (s < FALL) {                            // in the bag, then through the air
 			float w = clamp(s / FALL, 0.0, 1.0);
 			float a = rnd(own + 1.0) * TAU;
-			float tall_ = rnd(own + 2.0) * 1.7 - 1.0;                      // the fish lie one on the other from its bottom up, inside the meshes
+			float tall_ = rnd(own + 2.0) * 1.25 - 1.0;                      // the fish lie one on the other from its bottom up, inside the meshes
 			float r = sqrt(max(1.0 - tall_ * tall_, 0.0)) * sqrt(rnd(own + 3.0));
-			vec3 in_bag = vec3(cos(a) * r, tall_, sin(a) * r) * max(vec3(full.x, full.y, full.x) - (kind > 0.5 ? 0.45 : 0.30) * size, vec3(0.03));
+			vec3 in_bag = vec3(cos(a) * r, tall_, sin(a) * r) * max(vec3(full.x, full.y, full.x) - 0.30 * size, vec3(0.03));
+			if (kind > 0.5) {                          // a tuna is as long as the bag is tall: they stand steep in it, side by side
+				a = (nr + 0.17) * TAU / 3.0;
+				in_bag = vec3(cos(a) * full.x * 0.22, (0.03 * nr - 0.10) * full.y, sin(a) * full.x * 0.22);
+			}
 			in_bag = mix(in_bag, vec3(0.0, -full.y, 0.0), smoothstep(-0.35, 0.0, s));      // out at the bottom
-			in_bag += bag;
+			vec3 up_ = normalize(mix(-hang, vec3(0.0, 1.0, 0.0), w));
+			vec3 fore = normalize(vec3(0.0, 0.0, 1.0) - up_ * up_.z);
+			leans = mat3(cross(up_, fore), up_, fore);
+			in_bag = bag + leans * in_bag;
 			at = mix(in_bag, lies, w);
 			at.y = mix(in_bag.y, lies.y, w * w);
-			dive = mix((kind > 0.5 ? 0.95 : 1.2 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
+			dive = mix((kind > 0.5 ? 1.22 : 1.2 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
 			roll += (1.0 - w) * 2.0 * (rnd(own + 6.0) - 0.5) + 0.25 * sin(now.x * 9.0 + own * 60.0) * (1.0 - w);
 		}
-		mat3 R = mat3(vec3(cos(yaw), 0.0, -sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(sin(yaw), 0.0, cos(yaw)))
+		mat3 R = leans * mat3(vec3(cos(yaw), 0.0, -sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(sin(yaw), 0.0, cos(yaw)))
 			* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(dive), sin(dive)), vec3(0.0, -sin(dive), cos(dive)))
 			* mat3(vec3(cos(roll), sin(roll), 0.0), vec3(-sin(roll), cos(roll), 0.0), vec3(0.0, 0.0, 1.0));
 		VERTEX = at + R * p;
