@@ -110,7 +110,7 @@ func _time(m, view: String, rounds: int) -> void:
 	print("SEA time %s, ms:%s" % [view, line])
 
 
-## The new sea's shader with one part left out, or several ("light+glints").
+## The new sea's shader with one part left out, or several ("light+glints"); "same" = nothing left out: new against the old text (bZ), both handled alike.
 func _without(parts: String) -> Shader:
 	var code: String = (load(SeaMend.FILE) as Shader).code
 	for part in parts.split("+"):
@@ -141,7 +141,7 @@ func _without(parts: String) -> Shader:
 					code = code.trim_suffix("#ifndef ") + "#ifdef NOWHERE" + bits[i]
 				else:
 					code += "OLD_SEA" + bits[i]
-		if code == was:
+		if code == was and part != "same":
 			print("SEA time WRONG: nothing was left out for ", part)
 	var s := Shader.new()
 	s.code = code
