@@ -323,7 +323,7 @@ func spot(p: Vector2) -> Array:
 ## The open ground as it is drawn.
 static func _earth_y(p: Vector2) -> float:
 	var g := DrawnGround.at(p)
-	return maxf(g.x + g.z, PlotField.height(p.x, p.y) if not Levelling.pads.is_empty() else -INF)
+	return maxf(g.x + g.z, PlotField.height(p.x, p.y)) if Levelling.near(p) else g.x + g.z      # (try 3: only close to a levelled piazza or quay is it another height)
 
 
 # ---------------------------------------------------------------- one house
