@@ -663,7 +663,7 @@ func _build_sites(delta: float) -> void:
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
 				_carry[tid] = site_carry_speed(tid)
 		var carry := float(_carry[tid])
-		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
+		s.t = float(s.t) + delta * GameClock.times() * carry
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):

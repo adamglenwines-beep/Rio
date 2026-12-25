@@ -623,7 +623,11 @@ set of rules: it puts its numbers into the clock, the new time (which it switche
 what is seen and what is counted are the same thing. Off = v1.297.
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
-  (the wait grew with the day), the first four at the old quick pace. Speeds x1, x4, x10.
+  (the wait grew with the day), the first four at the old quick pace.
+- **Speeds: pause, 1x, 5x, 10x** (U1, 25 Dec 2026; they were x1, x4, x10): four buttons on a small plate beside the clock, under the right end of the
+  top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
+  (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
+  slower; nothing is skipped.
 - **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.

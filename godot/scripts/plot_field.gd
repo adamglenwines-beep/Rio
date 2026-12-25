@@ -3393,6 +3393,10 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
+			KEY_SPACE:
+				if Play.on:                                           # U1
+					pause_or_go()
+					get_viewport().set_input_as_handled()
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
