@@ -159,6 +159,7 @@ class Foot:
 	var any := false
 	var stones := []                    # [place, size]
 	var plants_at := {"weed": [], "tuft": []}
+	var cut := 0.6                      # V10 (26 Dec 2026): the strip is cut at least every so many metres
 	const MID := 0.45                   # V10: the strip given by SoftFoot has a point here too (SoftFoot.MID)
 	var light := 1.0                    # V10 (26 Dec 2026): how much of the dirt lies here (painted houses: less)
 	var per_m := {}                     # V10: own numbers in place of loose_per_m, weeds_per_m, tufts_per_m; twos = the share of plants that stand in twos
@@ -183,46 +184,56 @@ class Foot:
 		if not given.is_empty():                              # V10 (26 Dec 2026, try 3): a painted house: the soft foot has just worked out the ground along this wall
 			_along_given(line, given, rng)
 			return
-		var across := [0.02, wide * 0.45, wide]
-		var here := PackedFloat32Array()                      # V10 (25 Dec 2026): the ground's heights across the strip here and at the next cut, each asked for once
+		var w1 := wide * 0.45
+		var from := 0                                         # V10 (26 Dec 2026, try 3): the ground across the strip at every cut, each asked for once: place at the wall, middle, edge; their heights
+		var p0 := PackedVector2Array()
+		var p1 := PackedVector2Array()
+		var p2 := PackedVector2Array()
+		var g := PackedFloat32Array()
 		for i in line.size() - 1:
 			var l := line[i].distance_to(line[i + 1])
-			var cuts := maxi(1, ceili(l / 0.6))
+			var cuts := maxi(1, ceili(l / cut))
 			var o0: Vector2 = out.call(i)
 			var o1: Vector2 = out.call(i + 1)
-			for c in cuts:
+			for c in range(1 if i > 0 else 0, cuts + 1):
 				var a := line[i].lerp(line[i + 1], float(c) / cuts)
-				var b := line[i].lerp(line[i + 1], float(c + 1) / cuts)
-				var oa := o0.lerp(o1, float(c) / cuts)
-				var ob := o0.lerp(o1, float(c + 1) / cuts)
-				if here.is_empty():
-					for w: float in across:
-						here.append(float(ground.call(a + oa * w)))
-				var next := PackedFloat32Array()
-				for w: float in across:
-					next.append(float(ground.call(b + ob * w)))
-				var was := here
-				here = next
+				var o := o0.lerp(o1, float(c) / cuts)
+				var q0 := a + o * 0.02
+				var q1 := a + o * w1
+				var q2 := a + o * wide
+				p0.append(q0)
+				p1.append(q1)
+				p2.append(q2)
+				g.append(float(ground.call(q0)))
+				g.append(float(ground.call(q1)))
+				g.append(float(ground.call(q2)))
+			for c in cuts:
+				var k := from + c
+				var u0 := s + l * c / cuts
+				var u1 := s + l * (c + 1) / cuts
 				for h in 2:
-					var w0: float = across[h]
-					var w1: float = across[h + 1]
-					var q := [a + oa * w0, b + ob * w0, b + ob * w1, a + oa * w1]
-					var g := PackedFloat32Array([was[h], next[h], next[h + 1], was[h + 1]])
-					if maxf(maxf(g[0], g[1]), maxf(g[2], g[3])) - minf(minf(g[0], g[1]), minf(g[2], g[3])) > 0.7:   # over a step in the ground: none
-						continue
-					if minf(minf(g[0], g[1]), minf(g[2], g[3])) < 0.25:   # nor where the waves reach
+					var g0 := g[k * 3 + h]
+					var g1 := g[k * 3 + 3 + h]
+					var g2 := g[k * 3 + 4 + h]
+					var g3 := g[k * 3 + 1 + h]
+					var low := minf(minf(g0, g1), minf(g2, g3))
+					if low < 0.25 or maxf(maxf(g0, g1), maxf(g2, g3)) - low > 0.7:   # where the waves reach, or over a step in the ground: none
 						continue
 					any = true
-					var u0 := s + l * c / cuts
-					var u1 := s + l * (c + 1) / cuts
-					var A := Vector3(q[0].x, g[0] + 0.035, q[0].y)
-					var B := Vector3(q[1].x, g[1] + 0.035, q[1].y)
-					var C := Vector3(q[2].x, g[2] + 0.03, q[2].y)
-					var D := Vector3(q[3].x, g[3] + 0.03, q[3].y)
-					var ta := Vector2(u0, w0 / wide)
-					var tb := Vector2(u1, w0 / wide)
-					var tc := Vector2(u1, w1 / wide)
-					var td := Vector2(u0, w1 / wide)
+					var a0 := p0[k] if h == 0 else p1[k]
+					var b0 := p0[k + 1] if h == 0 else p1[k + 1]
+					var b1 := p1[k + 1] if h == 0 else p2[k + 1]
+					var a1 := p1[k] if h == 0 else p2[k]
+					var A := Vector3(a0.x, g0 + 0.035, a0.y)
+					var B := Vector3(b0.x, g1 + 0.035, b0.y)
+					var C := Vector3(b1.x, g2 + 0.03, b1.y)
+					var D := Vector3(a1.x, g3 + 0.03, a1.y)
+					var v0 := 0.02 / wide if h == 0 else 0.45
+					var v1 := 0.45 if h == 0 else 1.0
+					var ta := Vector2(u0, v0)
+					var tb := Vector2(u1, v0)
+					var tc := Vector2(u1, v1)
+					var td := Vector2(u0, v1)
 					# (V10: MeshBuilder.quad's two triangles, front up, put in at once)
 					if (B - A).cross(C - A).y > 0.0:
 						mv.append_array(PackedVector3Array([A, C, B]))
@@ -241,8 +252,17 @@ class Foot:
 				for n in int(want) + (1 if rng.randf() < want - int(want) else 0):
 					var f := rng.randf()
 					var near := rng.randf()
-					var p := line[i].lerp(line[i + 1], f) + o0.lerp(o1, f) * lerpf(float(F.out[0]), float(F.out[1]), near * near)
-					var at := Vector3(p.x, float(ground.call(p)), p.y)
+					var off := lerpf(float(F.out[0]), float(F.out[1]), near * near)
+					var p := line[i].lerp(line[i + 1], f) + o0.lerp(o1, f) * off
+					var y := 0.0
+					if off <= wide:                              # (it lies on the strip: its height is known)
+						var k := from + mini(int(f * cuts), cuts - 1)
+						var x := f * cuts - float(k - from)
+						var m := lerpf(g[k * 3 + 1], g[k * 3 + 4], x)
+						y = lerpf(lerpf(g[k * 3], g[k * 3 + 3], x), m, off / w1) if off < w1 else lerpf(m, lerpf(g[k * 3 + 2], g[k * 3 + 5], x), (off - w1) / (wide - w1))
+					else:
+						y = float(ground.call(p))
+					var at := Vector3(p.x, y, p.y)
 					if at.y < 0.25:
 						continue
 					if kind[1] == "":
@@ -251,6 +271,7 @@ class Foot:
 						plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.35)), at - Vector3(0, 0.02, 0)))
 						if per_m.has("twos") and rng.randf() < float(per_m.twos):       # V10: a smaller one beside it
 							plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.8)), at + Vector3(rng.randf_range(-0.13, 0.13), -0.02, rng.randf_range(-0.13, 0.13))))
+			from += cuts
 			s += l
 		if not mv.is_empty():
 			var mine := mb._s("foot")

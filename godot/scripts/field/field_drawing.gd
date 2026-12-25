@@ -2295,7 +2295,8 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(h.seed), "grass"])
 	var bare := house_bare(h)
-	var pitch := 0.6
+	var pitch := float(SoftFoot.cfg.bare_step) if bare and SoftFoot.on() else 0.6      # (V10, try 3: as far apart as at painted houses nearly, that makes up for part of their work)
+	foot.cut = pitch + 0.01
 	for i in (h.local as Array).size():
 		var w: Dictionary = part.walls[i] if part.has("walls") else _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
@@ -2335,13 +2336,15 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 		for k in n + 1:
 			var u := float(w.len) * k / n
 			var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
-			var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
-			var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
-			at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
-			var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
-			ok = ok and not (SoftFoot.on() and soft_foot.on_quay(at + (w.out as Vector2) * 0.4))      # V10: nothing on a quay
+			var ok := rng.randf() > float(G.gaps)
 			for g: float in gaps:
 				ok = ok and absf(u - g) > float(G.door)
+			if ok:                                           # (V10, 26 Dec, try 3: nothing is asked of the ground where nothing lies anyway)
+				var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
+				var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+				at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
+				ok = _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
+				ok = ok and not (SoftFoot.on() and soft_foot.on_quay(at + (w.out as Vector2) * 0.4))      # V10: nothing on a quay
 			if ok:
 				run.append(at)
 			if (not ok or k == n) and not run.is_empty():

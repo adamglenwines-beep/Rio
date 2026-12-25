@@ -103,7 +103,7 @@ void fragment() {
 			al = smoothstep(0.0, 0.55, f) * smoothstep(1.0, 0.75, UV.y) * k.w;                 // (washed into the joints it reaches further out than over the stones)
 			al_sun = al * max(mix(0.16, 1.0, in_joint), strip * sunny.z * 2.0);
 			al *= max(mix(0.16, 1.0, in_joint), strip * sunny.z);
-			col = mix(joint_soil, joint_soil * vec3(0.85, 1.12, 0.7), smoothstep(0.48, 0.6, b)) * mix(0.9, 1.08, c);
+			col = mix(joint_soil, joint_soil * vec3(0.88, 1.04, 0.75), smoothstep(0.48, 0.6, b)) * mix(0.9, 1.08, c);
 		}
 	}
 	al = clamp(al * mix(0.65, 1.0, much), 0.0, 1.0);

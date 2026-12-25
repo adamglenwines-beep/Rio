@@ -104,7 +104,7 @@ static func yard_material() -> ShaderMaterial:
 		_yard_mat.set_shader_parameter("share", Vector2(Y.share[0], Y.share[1]))
 		_yard_mat.set_shader_parameter("reach", Vector2(Y.reach[0], Y.reach[1]))
 		_yard_mat.set_shader_parameter("lift", Vector2(Y.lift[0], Y.lift[1]))
-		for k in ["punch", "bump", "edge_dark"]:
+		for k in ["punch", "bump", "edge_dark", "heap"]:
 			_yard_mat.set_shader_parameter(k, float(Y[k]))
 	return _yard_mat
 
@@ -358,6 +358,7 @@ func _part(h: Dictionary) -> Dictionary:
 	var P_most := float((P.clumps_per_m as Dictionary).values().max())
 	var P_door := float(P.door)
 	var P_out: Array = P.out
+	var P_nook := float(P.yard_nook)
 	var P_ends := float(P.ends[0])
 	var P_near := float(P.ends[1])
 	var WIDE: Dictionary = cfg.ground.wide
@@ -544,16 +545,21 @@ func _part(h: Dictionary) -> Dictionary:
 		var rng := RandomNumberGenerator.new()
 		var its_seed := hash([p0.snapped(Vector2(0.01, 0.01)), "soft foot"])
 		var tries := int(ceil(float(w.len) * 1.0))
-		for t in tries:
+		var nooks := 2 if S[0][0] == "yard" and S[n][0] == "yard" and float(w.len) > 1.5 else 0      # (Adam's picture: one or two weeds in the corners of a yard)
+		for t in tries + nooks:
 			rng.seed = its_seed + t * 7919                       # (each spot its own: one that stays empty costs nothing more, and moves none of the others)
 			var u := rng.randf() * float(w.len)
 			var dice := rng.randf()
-			if dice >= P_most * float(w.len) / tries:
+			var nook := t >= tries
+			if dice >= (P_nook if nook else P_most * float(w.len) / tries):
 				continue
 			var ends_at := rng.randf()                           # (try 3: some stand near an end of the wall, by the downpipe or in the corner)
 			if ends_at < P_ends and float(w.len) > 1.5:
 				u = P_near + pow(rng.randf(), 2.0) * 0.5
 				u = u if ends_at < P_ends * 0.5 else float(w.len) - u
+			if nook:
+				u = P_near + ends_at * 0.35
+				u = u if t == tries else float(w.len) - u
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
 				k += 1
@@ -562,15 +568,17 @@ func _part(h: Dictionary) -> Dictionary:
 			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[4]) * float(w.len) / tries
 			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + P_door):
 				want = 0.0
+			elif nook and s[0] == "yard":
+				want = P_nook
 			if dice >= want:
 				continue
 			var Many: Array = P.clump[s[0]]
-			var many := rng.randi_range(int(Many[0]), int(Many[1]))
+			var many := rng.randi_range(int(Many[0]), int(Many[1])) + (2 if nook else 0)
 			for m in many:
 				var place: String = s[0]
 				var leafy := rng.randf() < float(P.leafy[place])
-				var du := rng.randf_range(-0.16, 0.16)
-				var away := lerpf(P_out[0], P_out[1], rng.randf())
+				var du := rng.randf_range(-0.16, 0.16) * (2.0 if nook else 1.0)
+				var away := lerpf(P_out[0], P_out[1], rng.randf()) * (2.6 if nook else 1.0)
 				var Z: Array = P.size[place]
 				var size := lerpf(float(Z[0]), float(Z[1]), pow(rng.randf(), 1.6))
 				var turn := rng.randf() * TAU
