@@ -360,11 +360,33 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 		var word := _lane(r, W.lanes[i], W.edge)
 		if word != "":
 			return word
+	if _earth(r, W):
+		return "ground"
 	r["met"] = _met(r, W)
 	r["old"] = W.old
 	if not need.is_empty() and not (r.met.get("lanes", []) as Array).any(func(i): return need.has(i)):
 		return "unmet"
 	return ""
+
+
+## Does the land come up through its paving anywhere? Looked at closely, over its whole width with what is paved up to the piazza's wall, and to its
+## very foot. (Try 3: a mound 0.6 m high stood in the corner by the wall, between the places that were looked at. This comes last, because it takes longest.)
+static func _earth(r: Dictionary, W: Dictionary) -> bool:
+	var G: Dictionary = Ramps.cfg.open
+	var fine := float(G.look_every)
+	var n := ceili((float(r.s2) - float(r.s1)) / fine)
+	for i in n + 1:
+		var s := lerpf(r.s1, r.s2, float(i) / n)
+		var bk := Ramps.back_at(r, s)
+		var most := float(G.buried) if s < float(r.s2) - 0.3 else float(G.uneven)
+		var m := ceili(bk / fine)
+		for j in m + 1:
+			var b := minf(bk * j / m, bk - 0.12)
+			var p := Ramps._line(r, s) - (r.f as Vector2) * b
+			var up := Ramps.surface(r, s, b) + most
+			if float(W.raw.call(p)) > up and float(W.land.call(p)) > up:   # (the bare ground first: that is quickly asked)
+				return true
+	return false
 
 
 static func _touch(a: PackedVector2Array, b: PackedVector2Array, far: float) -> bool:

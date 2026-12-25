@@ -3281,23 +3281,8 @@ func _sync_houses() -> void:
 		var spec := house_spec(h, key, avoid)
 		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
 		house_nodes[key] = build_house.call(spec)
-		window_facts(h, key)
 		_house_stage(h, key)
 	_stage_new = false
-
-
-## V11 (26 Dec 2026): tell a house's windows who lives behind them: the room, the lamps' hours, or nobody (then they stay dark). Costs nothing when
-## it is as it was.
-func window_facts(h: Dictionary, key: String) -> void:
-	var own: Dictionary = plots.houses[h.owner] if str(h.get("kind", "")) == "annex" and h.has("owner") else h
-	var n := (fam_by_house.get(house_id(own), []) as Array).size()
-	WindowRooms.dress(house_nodes[key], {"seed": int(h.seed), "use": str(h.get("use", "home")), "wealth": str(h.get("wealth", "middle")), "families": maxi(1, n), "lived": n > 0 or not Play.on})
-
-
-func window_facts_all() -> void:
-	for h in plots.houses:
-		if house_nodes.has(h.key) and not h.has("cottage"):
-			window_facts(h, h.key)
 
 
 ## A3 (v1.342): the scaffold of a house that is gone goes with it (before, it stood on by itself until its time was up).
