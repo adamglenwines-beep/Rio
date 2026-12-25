@@ -1432,10 +1432,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): await cover.replant(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace)]
+				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1456,7 +1456,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.append(func(): await trees.rehide(field.pace))
+		field.after_parts.append(func(): trees.rehide())
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
@@ -2606,6 +2606,12 @@ func _stone_switched(what: String) -> void:
 			(_crag_args[1] as GroundCover).replant()             # D4: without the rock the ground stands, and the plants on it
 			if field.trees != null:
 				field.trees.rehide()
+	if what in ["stairs", "lowstep"] and field:                # X1, X2: only the steps at the doors are drawn again, with the goods that stand beside them, and people find their way over them
+		field._draw_steps()
+		field._draw_trade_props()
+		if field.movers:
+			field.movers.dirty = true
+		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
 	if what == "walk" and field:                               # W1: the ways are found again
@@ -2897,11 +2903,10 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 
 ## Hide crags that stand where the town is built (after every re-plan).
-func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
+func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
 	for cl in cliffs:                                          # C2
-		if not await cl.follow(field_mat, pace):              # V3: broken off: the town has changed again
-			return
+		cl.follow(field_mat)
 	if crag_holder != null:
 		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
