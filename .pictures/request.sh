@@ -1,7 +1,5 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1500
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/x4o-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-x4o'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x4/judge3/c.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/x4/judge3/p.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/judge3/c' '--looks=old,new' '--hours=10' '--until=9.5' '--views=p30:fish:76:-1:-66:200:-45:30,p60:fish:76:-1:-66:200:-45:60,p120:fish:76:-1:-66:200:-45:120,q60:fish:80:-1:-60:20:-35:60,low:fish:92:-1:-82:300:-9:40,low2:fish:92:-1:-72:120:-8:40,far:fish:80:-1:-50:240:-35:150,tb:fish:532:-1:118:200:-45:70,n30:fish:88:-1:-50:110:-40:30,p30:food:76:-1:-66:200:-45:30,p60:food:76:-1:-66:200:-45:60,p120:food:76:-1:-66:200:-45:120,q60:food:80:-1:-60:20:-35:60,low:food:92:-1:-82:300:-9:40,low2:food:92:-1:-72:120:-8:40,far:food:80:-1:-50:240:-35:150,tb:food:532:-1:118:200:-45:70,n30:food:88:-1:-50:110:-40:30')

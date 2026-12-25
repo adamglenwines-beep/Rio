@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.400 · Shorter freezes after a change"
+const VERSION := "v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1377,7 +1377,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(cover)
 	hill_grass = HillGrass.new()                               # L1: dry grass near the camera
 	hill_grass.cover = cover
-	field.give_way = cover.give_way                          # V3
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
@@ -1433,10 +1432,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace), func(): await cover.plant()]   # (V3: the plants last: they take longest)
+				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1457,7 +1456,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.insert(field.after_parts.size() - 1, func(): await trees.rehide(field.pace))
+		field.after_parts.append(func(): trees.rehide())
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
@@ -2344,8 +2343,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
-		elif fv is Array and fv.size() == 3:                 # (V1: bed_mean is a number to divide by, no colour: as a Color it would arrive as 0)
-			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean" else Color(fv[0], fv[1], fv[2]))
+		elif fv is Array and fv.size() == 3:
+			m.set_shader_parameter(key, Color(fv[0], fv[1], fv[2]))
 		elif key == "floor_steps":
 			m.set_shader_parameter(key, int(fv))
 		else:
@@ -2588,10 +2587,6 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
-	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
-		field.redraw_big_boats()
-		field.services_changed()                               # and the one on the stocks at the boatyard
-		field.refresh()
 	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
@@ -2611,12 +2606,6 @@ func _stone_switched(what: String) -> void:
 			(_crag_args[1] as GroundCover).replant()             # D4: without the rock the ground stands, and the plants on it
 			if field.trees != null:
 				field.trees.rehide()
-	if what in ["stairs", "lowstep"] and field:                # X1, X2: only the steps at the doors are drawn again, with the goods that stand beside them, and people find their way over them
-		field._draw_steps()
-		field._draw_trade_props()
-		if field.movers:
-			field.movers.dirty = true
-		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
 	if what == "walk" and field:                               # W1: the ways are found again
@@ -2908,11 +2897,10 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 
 ## Hide crags that stand where the town is built (after every re-plan).
-func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
+func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
 	for cl in cliffs:                                          # C2
-		if not await cl.follow(field_mat, pace):              # V3: broken off: the town has changed again
-			return
+		cl.follow(field_mat)
 	if crag_holder != null:
 		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
@@ -4335,8 +4323,6 @@ var _pal_n := 0
 ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
 ## a gozzo's 2.6 x 0.9 m.
 func _hull_half(boat: Node3D) -> Vector2:
-	if boat.has_meta("hull_half"):                             # T1: measured on the planking alone (big_boats.gd)
-		return boat.get_meta("hull_half")
 	var box := AABB()
 	var any := false
 	var todo: Array = [boat]
