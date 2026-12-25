@@ -14,7 +14,7 @@ static var _drop_look: ShaderMaterial
 static var _fish_look: ShaderMaterial
 static var _child_look: ShaderMaterial
 static var _oar_look: ShaderMaterial
-static var _rings: Array = []          # [where in the world, when, metres wide, how strong]
+static var _rings: Array = []          # [where in the world, when, metres wide, how strong, where it began, its shape, how long it lasts]
 static var _clock := 0.0               # real seconds, standing still while the game is paused
 static var _ticked := -1
 static var _fed := -1
@@ -202,7 +202,7 @@ func _ring(where: Vector2, wide: float, strong: float, first := Vector2.ZERO, sh
 	var a := atan2(-_boat.transform.basis.x.z, _boat.transform.basis.x.x)
 	var two := Vector2(shape.x, shape.y).rotated(-2.0 * a)
 	var three := Vector2(shape.z, shape.w).rotated(-3.0 * a)
-	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2(way.x, way.z), Vector4(two.x, two.y, three.x, three.y)])
+	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2(way.x, way.z), Vector4(two.x, two.y, three.x, three.y), float(NetThrow.cfg.water.lasts if wide > 1.0 else NetThrow.cfg.water.pull_lasts)])
 
 
 ## The rings, handed to the sea once a frame: the nearest to the eye if there are more than it can hold.
@@ -212,11 +212,13 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 	if not NetThrow.on():                                      # the switch was turned off: no ring stays behind on the water
 		_rings.clear()
 	_fed = Engine.get_process_frames()
-	var lasts := float(NetThrow.cfg.water.lasts) if not NetThrow.cfg.is_empty() else 0.0
-	_rings = _rings.filter(func(r): return _clock - r[1] < lasts)
+	var e := Vector2(eye.x, eye.z)
 	var list := _rings
+	if not _rings.is_empty():                                  # the small ones, where he pulls, only from close by and not so long: every ring is asked for by every bit of sea in the box
+		var W: Dictionary = NetThrow.cfg.water
+		_rings = _rings.filter(func(r): return _clock - r[1] < float(r[6]))
+		list = _rings.filter(func(r): return Vector3(r[0].x, 0.0, r[0].y).distance_squared_to(eye) < (pow(float(W.pull_seen), 2.0) if float(r[2]) < 1.0 else pow(float(NetThrow.cfg.look.seen), 2.0)))
 	if list.size() > 24:
-		var e := Vector2(eye.x, eye.z)
 		list = list.duplicate()
 		list.sort_custom(func(a, b): return e.distance_squared_to(a[0]) < e.distance_squared_to(b[0]))
 		list = list.slice(0, 24)
@@ -239,7 +241,7 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 		var reach := Vector2.ONE * (float(r[2]) * 1.5 + 1.0 + 0.92 * (_clock - float(r[1])))   # (net_rings: `reach`)
 		low = low.min((r[0] as Vector2) - reach)
 		high = high.max((r[0] as Vector2) + reach)
-		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(lasts * 0.7, lasts, _clock - r[1])))
+		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(r[6] * 0.7, r[6], _clock - r[1])))
 		wide[i] = r[2]
 		first[i] = r[4]
 		shape[i] = r[5]

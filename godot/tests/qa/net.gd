@@ -290,7 +290,7 @@ func _cost() -> void:
 				fr.sort()
 				var key := "%s %s" % [v[0], "net" if new else "no net"]
 				(t.get_or_add(key, []) as Array).append(fr[fr.size() / 2])
-				print("QA frame %d, %s: %.0f ms" % [turn, key, fr[fr.size() / 2]])
+				print("QA frame %d, %s: %.0f ms, %d rings on the water" % [turn, key, fr[fr.size() / 2], int((m.valley_sea.mat as ShaderMaterial).get_meta("rings", 0))])
 				if turn == 0:
 					print("QA count %s: %s; %d boats out, %d throwing; memory %.0f MB, of the graphics card %.0f MB (%.0f MB textures)" % [key, _count(), bs.filter(func(x): return x.get_meta("crew").rowing.aboard).size(), bs.filter(func(x): return x.get_meta("crew").behind_or_busy()).size(),
 						Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
