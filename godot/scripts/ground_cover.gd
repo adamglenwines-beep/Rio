@@ -355,6 +355,12 @@ func _bushes(mid: Vector2) -> void:
 			if y < float(B.min_height):
 				why.low += 1
 				continue
+			# (X3: how bushy the drift is here is asked before how steep the ground is: it is quicker, and most tries end here. The same bushes.)
+			var patch := _noise_at(p.x * 0.022 + 0.31, p.y * 0.022 + 0.77) * 0.7 + _noise_at(p.x * 0.09 + 0.1, p.y * 0.09 + 0.4) * 0.3
+			var drift := smoothstep(float(B.patch) - float(B.get("patch_edge", 0.12)), float(B.patch) + float(B.get("patch_edge", 0.12)), patch)
+			if k > drift:
+				why.patch += 1
+				continue
 			var gx := _height(p.x + 0.8, p.y) - _height(p.x - 0.8, p.y)
 			var gz := _height(p.x, p.y + 0.8) - _height(p.x, p.y - 0.8)
 			var sl := Vector2(gx, gz).length() / 1.6
@@ -368,8 +374,7 @@ func _bushes(mid: Vector2) -> void:
 			if valley and PlotField.valley_parts(p.x, p.y).y > 0.5:     # a worked terrace
 				why.terrace += 1
 				continue
-			var patch := _noise_at(p.x * 0.022 + 0.31, p.y * 0.022 + 0.77) * 0.7 + _noise_at(p.x * 0.09 + 0.1, p.y * 0.09 + 0.4) * 0.3
-			var want := smoothstep(float(B.patch) - float(B.get("patch_edge", 0.12)), float(B.patch) + float(B.get("patch_edge", 0.12)), patch) * lerpf(0.35, 1.0, smoothstep(float(B.steep_from), float(B.steep_thick), steep))
+			var want := drift * lerpf(0.35, 1.0, smoothstep(float(B.steep_from), float(B.steep_thick), steep))
 			if k > want:
 				why.patch += 1
 				continue

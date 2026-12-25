@@ -131,7 +131,7 @@ static func _entry(cover: GroundCover, p: Vector2, y: float, what: String, size:
 	var S: Dictionary = C().stand
 	var L: Dictionary = C().colour
 	var lum := rng.randf_range(float(L.light[0]), float(L.light[1]))
-	var by: Array = L.straw if K.has("straw") else L.other
+	var by: Array = K.tint if K.has("tint") else L.straw if K.has("straw") else L.other
 	var col := Color(lum * float(by[0]), lum * rng.randf_range(1.0 - float(L.warm), 1.0 + float(L.warm)) * float(by[1]), lum * float(by[2]))
 	var b := Basis(Vector3.UP, turn) * Basis.from_scale(Vector3(1.0, tall, 1.0))
 	if K.make != "tuft":                                      # leaning with the slope, so that a wide one does not stand free of it on its lower side

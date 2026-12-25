@@ -55,6 +55,9 @@ static func lanes(m) -> void:
 					m.field.plots.add_path([p, p + Vector2(6, 0), p + Vector2(12, 0)], false)
 					print("PLANTS lane on ", Island.isles[i].name, " at ", p)
 					done = true
+	for isle in Island.isles:                                 # (an island no boat has been to is drawn plain: here all have been seen)
+		Chart.see(str(isle.name))
+	m._chart_look()
 	m.field.refresh()
 	m.field.finish_steps()
 
