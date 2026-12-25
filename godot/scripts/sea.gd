@@ -338,14 +338,6 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 			return
 
 
-## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
-func set_float_sway(node: Node3D, sway: Vector2) -> void:
-	for f in floats:
-		if f.node == node:
-			f["sway"] = sway
-			return
-
-
 ## R9: how far out of the water a floating thing is: 1 = on a boat ramp (the sea leaves it be), 0 = afloat.
 func set_float_dry(node: Node3D, dry: float) -> void:
 	for f in floats:
@@ -499,9 +491,6 @@ func _process(_delta: float) -> void:
 		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
 		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
 		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
-		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
-		roll += sway.x * wet
-		pitch += sway.y * wet
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift
