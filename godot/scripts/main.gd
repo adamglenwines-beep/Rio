@@ -1485,6 +1485,9 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
+	field.lean_boat = func(boat: Node3D, lean: float) -> void:      # T2: a boat under sail leans away from the wind
+		if valley_sea:
+			valley_sea.set_float_lean(boat, lean)
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1698,6 +1701,7 @@ func _island_ground(mat: Material) -> void:
 	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
+	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
 		if Island.isles.size() > 1:
