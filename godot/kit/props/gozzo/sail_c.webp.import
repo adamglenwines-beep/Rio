@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bglu0rbib48yg"
-path="res://.godot/imported/clay.png-4901327fb405e1691f078fd4b1016d99.ctex"
+uid="uid://1i5hoayl5vsy"
+path.s3tc="res://.godot/imported/sail_c.webp-b9a0f12a85d7e00fceed2cdb7f1eda18.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://ui/icons/clay.png"
-dest_files=["res://.godot/imported/clay.png-4901327fb405e1691f078fd4b1016d99.ctex"]
+source_file="res://kit/props/gozzo/sail_c.webp"
+dest_files=["res://.godot/imported/sail_c.webp-b9a0f12a85d7e00fceed2cdb7f1eda18.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -25,7 +26,7 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

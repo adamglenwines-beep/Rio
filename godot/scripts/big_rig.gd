@@ -213,9 +213,11 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	# the big sail and the jib
 	_cloth(2, int(S.ties), int(S.rows), func(s: float, t: float) -> Vector3: return fore + along * long * lerpf(S.laced[0], S.laced[1], s) + (clew - peak) * t * s)
 	done = _made("sail", done)
-	var tack := v3(R.bowsprit[1])
-	var head := tack.lerp(top, float(S.jib.head))
-	_cloth(3, int(S.jib.ties), 9, func(s: float, t: float) -> Vector3: return tack.lerp(head, s) + (v3(S.jib.clew) - tack) * t * (1.0 - s))
+	var jib := R.has("bowsprit")                               # T4: the sailing gozzo has neither bowsprit nor jib nor side ropes
+	var tack := v3(R.bowsprit[1]) if jib else fore
+	if jib:
+		var head := tack.lerp(top, float(S.jib.head))
+		_cloth(3, int(S.jib.ties), 9, func(s: float, t: float) -> Vector3: return tack.lerp(head, s) + (v3(S.jib.clew) - tack) * t * (1.0 - s))
 	done = _made("jib", done)
 	# the yard: two spars, the upper one lying on the lower, lashed together where they pass
 	var r := float(R.yard_thick)
@@ -227,7 +229,7 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	done = _made("yard", done)
 	# standing ropes
 	var T: Array = S.ropes
-	for side in ["port", "starboard"]:
+	for side in ["port", "starboard"] if R.has("shrouds") else []:
 		for p in R.shrouds[side]:
 			var q := v3(p)
 			var up := (v3(R.shrouds.head) - q).normalized()
@@ -235,7 +237,8 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 			_block(q + up * 0.22, up, T[0] * 1.9, T[0] * 5.5)
 			_block(q + up * 0.02, up, T[0] * 1.7, T[0] * 4.5)
 			_rope(at(q), at(q + up * 0.22), T[2] * 1.6, 0.0, 1, 0, 0)
-	_rope(at(tack), at(top - (top - foot).normalized() * 0.1), T[0] * 0.85, 0.05, 4)
+	if jib:
+		_rope(at(tack), at(top - (top - foot).normalized() * 0.1), T[0] * 0.85, 0.05, 4)
 	# the halyard: two parts from the yard to the masthead, and its fall down to the pin
 	for x in [-1.0, 1.0]:
 		_rope(at(Vector3(0.0, -r * 1.2, 0), 8), at(v3(R.rope_man.rope_from) * Vector3(x, 1, 1)), T[1], 0.0, 1)
@@ -246,35 +249,44 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	for x in [-1.0, 1.0]:
 		_rope(at(Vector3(0.012, 0, 0), 1), at(stem + Vector3(x * (float(S.fast.stem[2]) + T[1] * 0.5), 0, 0)), T[1], 0.03, 2)
 	_turns(stem, Vector3(S.fast.stem[2], 0, 0), Vector3(0, 0, S.fast.stem[3]), T[1], 2, 8)
-	var spar := (v3(R.bowsprit[0]) - tack).normalized()
-	var spar_up := spar.cross(Vector3.RIGHT).normalized()
-	spar_up *= signf(spar_up.y)
-	var on := 0.62 * 2.0 / float(S.jib.ties)                  # under a tie of the rolled-up jib (jib_down in `paint`), on the spar's flank: on top the rope would end in the canvas
-	var spar_r := lerpf(R.bowsprit_thick[1], R.bowsprit_thick[0], on)
-	var on_spar := tack.lerp(v3(R.bowsprit[0]), on)
-	_rope(at(Vector3(0.012, 0, 0), 1), at(on_spar + Vector3(spar_r + T[1] * 0.4, 0, 0)), T[1], 0.05, 2)
-	_turns(on_spar, Vector3(spar_r, 0, 0), spar_up * spar_r, T[1])
+	if jib:
+		var spar := (v3(R.bowsprit[0]) - tack).normalized()
+		var spar_up := spar.cross(Vector3.RIGHT).normalized()
+		spar_up *= signf(spar_up.y)
+		var on := 0.62 * 2.0 / float(S.jib.ties)                  # under a tie of the rolled-up jib (jib_down in `paint`), on the spar's flank: on top the rope would end in the canvas
+		var spar_r := lerpf(R.bowsprit_thick[1], R.bowsprit_thick[0], on)
+		var on_spar := tack.lerp(v3(R.bowsprit[0]), on)
+		_rope(at(Vector3(0.012, 0, 0), 1), at(on_spar + Vector3(spar_r + T[1] * 0.4, 0, 0)), T[1], 0.05, 2)
+		_turns(on_spar, Vector3(spar_r, 0, 0), spar_up * spar_r, T[1])
 	# the ropes that hold the yard back from the stern (the lee one is in the way of a set sail: only when it is rolled up)
 	var quarter := v3(R.bitts.stern)                          # the hull's own cleat on the quarter, with a turn round its foot
 	for x in [-1.0, 1.0]:
 		_turns(quarter * Vector3(x, 1, 1), Vector3(T[1] * 1.6, 0, 0), Vector3(0, 0, T[1] * 2.4), T[1])
-	_rope(at(Vector3(0.80, 0, 0), 1), at(quarter, 9), T[1], 0.22, 6)
-	_rope(at(Vector3(0.80, 0, 0), 1), at(quarter, 3), T[1], 0.30, 6, 3)
+	var held := float(S.get("braced", 0.80))                   # how far along the yard they hold it
+	_rope(at(Vector3(held, 0, 0), 1), at(quarter, 9), T[1], 0.22, 6)
+	_rope(at(Vector3(held, 0, 0), 1), at(quarter, 3), T[1], 0.30, 6, 3)
 	# the sheets
 	_rope(at(Vector3.ZERO, 2), at(v3(R.sheet.port), 3), T[1], 0.06, 4, 1)
-	_rope(at(Vector3.ZERO, 2), at(v3(R.sheet.port) + Vector3(0.0, 0.0, 0.12), 3), T[1], 0.10, 4, 1)
-	for x in [-1.0, 1.0]:
-		_block(v3(R.sheet.port) * Vector3(x, 1, 1) + Vector3(0, 0.04, 0.06), Vector3.UP, T[1] * 2.6, T[1] * 6.0)
-	var jib_rail := v3(S.fast.jib)                             # a cleat of its own on the rail, one on each side
-	var rail_way := Vector3(S.fast.jib_rail[0], S.fast.jib_rail[1], S.fast.jib_rail[2]).normalized()
-	_rope(at(Vector3.ZERO, 4), at(jib_rail + Vector3(0, T[1] * 1.6, 0), 3), T[1] * 0.9, 0.05, 3, 2)
-	for x in [-1.0, 1.0]:
-		var side_ := Vector3(x, 1, 1)
-		_cleat(jib_rail * side_, rail_way * side_, T[1] * 3.4)
-		_turns((jib_rail + Vector3(0, T[1] * 1.3, 0)) * side_, Vector3(T[1] * 1.0, 0, 0), Vector3(0, 0, T[1] * 1.2), T[1] * 0.9)
+	if R.has("cleat"):                                          # T4: a small boat's sheet has no blocks: one part, made fast to a cleat on the rail, and so is the halyard to the one on the mast
+		for x in [-1.0, 1.0]:
+			_turns(v3(R.sheet.port) * Vector3(x, 1, 1), Vector3(T[1] * 1.5, 0, 0), Vector3(0, 0, T[1] * 2.2), T[1])
+		var way := (top - foot).normalized()
+		_turns(v3(R.rope_man.rope_to), Vector3(T[1] * 1.6, 0, 0), way * T[1] * 2.6, T[1], 2)
+	else:
+		_rope(at(Vector3.ZERO, 2), at(v3(R.sheet.port) + Vector3(0.0, 0.0, 0.12), 3), T[1], 0.10, 4, 1)
+		for x in [-1.0, 1.0]:
+			_block(v3(R.sheet.port) * Vector3(x, 1, 1) + Vector3(0, 0.04, 0.06), Vector3.UP, T[1] * 2.6, T[1] * 6.0)
+	if jib:
+		var jib_rail := v3(S.fast.jib)                             # a cleat of its own on the rail, one on each side
+		var rail_way := Vector3(S.fast.jib_rail[0], S.fast.jib_rail[1], S.fast.jib_rail[2]).normalized()
+		_rope(at(Vector3.ZERO, 4), at(jib_rail + Vector3(0, T[1] * 1.6, 0), 3), T[1] * 0.9, 0.05, 3, 2)
+		for x in [-1.0, 1.0]:
+			var side_ := Vector3(x, 1, 1)
+			_cleat(jib_rail * side_, rail_way * side_, T[1] * 3.4)
+			_turns((jib_rail + Vector3(0, T[1] * 1.3, 0)) * side_, Vector3(T[1] * 1.0, 0, 0), Vector3(0, 0, T[1] * 1.2), T[1] * 0.9)
 	done = _made("ropes", done)
 	# the reef points, on both faces of the canvas
-	for a in S.reefs.at:
+	for a in S.reefs.at if S.has("reefs") else []:
 		for i in int(S.reefs.points):
 			var s := lerpf(float(a) + 0.10, 0.975, float(i) / (int(S.reefs.points) - 1))
 			for x in [-1.0, 1.0]:
@@ -326,10 +338,12 @@ static func paint(D: Dictionary, L: Dictionary) -> ShaderMaterial:
 		"fore_end": fore, "hangs": v3(R.yard_hangs), "yard_length": float(R.yard_length), "hang_at": v3(R.yard_hangs).distance_to(fore) / float(R.yard_length),
 		"yard_bend": float(S.bend), "yard_round": float(R.mast_thick[1]) + float(R.yard_thick), "mast_way": (v3(R.mast_head) - v3(R.mast_foot)).normalized(),
 		"drop": float(S.drop), "laced": Vector2(S.laced[0], S.laced[1]), "clew_at": Vector2(q / float(R.yard_length), (fore + along * q).distance_to(clew)),
-		"swing": v4.call(S.swing), "belly": v4.call(S.belly), "roll": v4.call(S.roll + [S.ties]), "shake": Vector2(S.shake[0], S.shake[1]),
-		"jib_tack": v3(R.bowsprit[1]) + Vector3(0, float(R.bowsprit_thick[1]), 0), "jib_head": v3(R.bowsprit[1]).lerp(v3(R.mast_head), float(S.jib.head)),
-		"jib_clew": v3(S.jib.clew), "jib_down": v3(R.bowsprit[1]).lerp(v3(R.bowsprit[0]), 0.62) + Vector3(0, float(R.bowsprit_thick[0]), 0),
-		"jib_roll": v4.call(S.jib.roll + [S.jib.ties]), "jib_belly": float(S.jib.belly)}
+		"swing": v4.call(S.swing), "belly": v4.call(S.belly), "roll": v4.call(S.roll + [S.ties]), "shake": Vector2(S.shake[0], S.shake[1])}
+	if R.has("bowsprit"):
+		set.merge({
+			"jib_tack": v3(R.bowsprit[1]) + Vector3(0, float(R.bowsprit_thick[1]), 0), "jib_head": v3(R.bowsprit[1]).lerp(v3(R.mast_head), float(S.jib.head)),
+			"jib_clew": v3(S.jib.clew), "jib_down": v3(R.bowsprit[1]).lerp(v3(R.bowsprit[0]), 0.62) + Vector3(0, float(R.bowsprit_thick[0]), 0),
+			"jib_roll": v4.call(S.jib.roll + [S.jib.ties]), "jib_belly": float(S.jib.belly)})
 	var W: Dictionary = BigBoats.numbers().sailing            # T2, 25 Dec: how a slack sail flaps, and the way of the side ropes that are cast off for the sail
 	var F: Dictionary = W.flap
 	var O: Dictionary = W.side_ropes
