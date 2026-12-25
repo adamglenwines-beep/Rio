@@ -65,18 +65,38 @@ static func amount(place: String, front: bool, wealth: String, look := 3) -> flo
 	return clampf(k, 0.0, 1.0)
 
 
-## What is left of it at `u` metres along a wall: gaps = [[middle, half width, what it is], ...]. Nothing in a doorway, a little at a shop front.
-static func past_doors(u: float, gaps: Array) -> float:
+## What is left of it at `u` metres along a wall: gaps = [[middle, half width, what it is], ...]. Nothing in a doorway; a little on the ground before
+## a shop front, but not on the wall: there is none, the opening lies there.
+static func past_doors(u: float, gaps: Array, on_wall := false) -> float:
 	ready()
 	var A: Dictionary = cfg.amount
 	var k := 1.0
 	for g: Array in gaps:
 		var d := absf(u - float(g[0])) - float(g[1])
-		if str(g[2]) == "door":
+		if on_wall or str(g[2]) == "door":
 			k = minf(k, smoothstep(float(A.door_clear), float(A.door_clear) + float(A.door_soft), d))
 		else:
 			k = minf(k, lerpf(float(A.shop), 1.0, smoothstep(0.0, float(A.door_soft), d)))
 	return k
+
+
+## Where along a wall the dirt is worked out: every `step` metres, and at both edges of each opening, so that none is left hanging in a doorway.
+static func places(length: float, step: float, gaps: Array) -> PackedFloat32Array:
+	ready()
+	var all := []
+	var n := maxi(1, ceili(length / step))
+	for g: Array in gaps:
+		var half := float(g[1]) + float(cfg.amount.door_clear)
+		for u: float in [float(g[0]) - half, float(g[0]) + half]:
+			if u > 0.05 and u < length - 0.05:
+				all.append(u)
+	var edges := all.duplicate()
+	for k in n + 1:
+		var u := length * k / n
+		if k == 0 or k == n or edges.all(func(e: float) -> bool: return absf(e - u) > 0.15):
+			all.append(u)
+	all.sort()
+	return PackedFloat32Array(all)
 
 
 # ---------------------------------------------------------------- what lies where
@@ -215,18 +235,19 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "door"])
 				elif what in ["shop", "boat"]:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "shop"])
-		var n := maxi(1, ceili(float(w.len) / step))
-		var S := []                                               # along the wall: [place, height, how much, metres along]
+		var us := places(float(w.len), step, gaps)
+		var n := us.size() - 1
+		var S := []                                               # along the wall: [place, height, how much on the wall, metres along, how much on the ground]
 		for k in n + 1:
-			var u := float(w.len) * k / n
+			var u := us[k]
 			var at := _beside(w, u)
 			var s: Array = ends[i][0] if k == 0 else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
 			if s[0] != "":
-				much = amount(s[0], i == 0 and w.face == "lane", str(h.wealth), int(s[2])) * past_doors(u, gaps)
+				much = amount(s[0], i == 0 and w.face == "lane", str(h.wealth), int(s[2]))
 				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
-			S.append([s[0], float(s[1]), much, u])
+			S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
 		if S.all(func(s: Array) -> bool: return s[0] != "earth"):
 			out.no_earth.append(i)
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
@@ -277,9 +298,9 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 		# and out over the ground: how much soil at each place along the wall
 		var soil := PackedFloat32Array()
 		for s: Array in S:
-			soil.append(s[2])
+			soil.append(s[4])
 		for k in n:                                              # none where one kind of ground stops at a step up to another
-			if not _goes_on(S[k], S[k + 1], float(w.len) / n):
+			if not _goes_on(S[k], S[k + 1], maxf(0.3, us[k + 1] - us[k])):
 				soil[k] = 0.0
 				soil[k + 1] = 0.0
 		var turns := false                                       # does it go on round the outward corner at this wall's far end?
@@ -303,14 +324,14 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				c += (w.dir as Vector2) * float(shift.call(k, s[1]))
 			var e := c + o * wide
 			_point(out, c, s, 0.0, wide, s[1])
-			_point(out, e, s, 1.0, wide, _out_y(e, s) if s[2] > 0.0 and s[0] in ["earth", "paved"] else float(s[1]))   # (a yard and a piazza are level)
+			_point(out, e, s, 1.0, wide, _out_y(e, s) if soil[k] > 0.0 and s[0] in ["earth", "paved"] else float(s[1]))   # (a yard and a piazza are level)
 		for k in n:
 			var a: Array = S[k]
 			var b: Array = S[k + 1]
-			if (a[2] <= 0.0 and b[2] <= 0.0) or absf(a[1] - b[1]) > 0.7:
+			if absf(a[1] - b[1]) > 0.7:
 				continue
 			var i0 := first + k * tall
-			for r in tall - 1:
+			for r in (tall - 1 if a[2] > 0.0 or b[2] > 0.0 else 0):
 				var j := i0 + r
 				out.i.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
 			if a[0] != "" and b[0] != "" and (soil[k] > 0.0 or soil[k + 1] > 0.0):
@@ -337,8 +358,11 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var u := rng.randf() * float(w.len)
 			var dice := rng.randf()
 			var many := rng.randi_range(int(P.clump[0]), int(P.clump[1]))
-			var s: Array = S[clampi(roundi(u / float(w.len) * n), 0, n)]
-			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[2]) * float(w.len) / tries
+			var s: Array = S[0]
+			for x: Array in S:
+				if absf(float(x[3]) - u) < absf(float(s[3]) - u):
+					s = x
+			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[4]) * float(w.len) / tries
 			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + float(P.door)):
 				want = 0.0
 			for m in many:

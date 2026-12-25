@@ -75,6 +75,17 @@ func _init() -> void:
 		var k := Soft.past_doors(3.5 + i * 0.05, [gaps[0]])
 		ok("it comes back without a jump", k >= last and k - last < 0.2)
 		last = k
+	# wherever the door is, nothing hangs in it: the dirt between two places is what lies between their amounts
+	for i in 60:
+		var g := [[0.8 + i * 0.1, 0.5, "door" if i % 2 == 0 else "boat"]]
+		var us := Soft.places(8.0, float(Soft.cfg.step), g)
+		var most := 0.0
+		for k in us.size() - 1:
+			for j in 21:
+				var u := lerpf(us[k], us[k + 1], j / 20.0)
+				if absf(u - float(g[0][0])) < 0.5:
+					most = maxf(most, lerpf(Soft.past_doors(us[k], g, true), Soft.past_doors(us[k + 1], g, true), j / 20.0))
+		ok("nothing hangs in a doorway at %.1f m" % float(g[0][0]), most < 0.001 and us[0] == 0.0 and us[-1] == 8.0)
 	# one house in a little town
 	var t := Town.new()
 	var node := Node3D.new()
