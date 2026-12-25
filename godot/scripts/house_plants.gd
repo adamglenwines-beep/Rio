@@ -24,10 +24,10 @@ static func show_all(tree: SceneTree) -> void:
 		(n as Node3D).visible = not on
 
 
-static func _put(parent: Node3D, kind: String, id: String, variant: String, at: Vector3, colours: Dictionary, yaw_deg := 0.0, scale := 1.0) -> Node3D:
+static func _put(parent: Node3D, kind: String, id: String, variant: String, at: Vector3, colours: Dictionary, yaw_deg := 0.0, scale := 1.0) -> void:
 	var n := PropKit.add(parent, id, at, yaw_deg, variant, colours, scale)
 	if n == null:
-		return null
+		return
 	n.add_to_group("house_plants")
 	n.visible = on
 	var far: float = cfg.range_m[kind]
@@ -35,7 +35,6 @@ static func _put(parent: Node3D, kind: String, id: String, variant: String, at: 
 		(mi as MeshInstance3D).visibility_range_end = far
 		(mi as MeshInstance3D).visibility_range_end_margin = float(cfg.range_margin_m)
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return n
 
 
 ## The colours one house paints its flowers and glazed pots.
@@ -157,17 +156,4 @@ static func doorstep(wall: Node3D, bay: Dictionary, wealth: String, seed: int, p
 	var sets: Array = cfg.doorstep_sets[wealth]
 	var dcols := colours(seed)
 	dcols.merge(pot_slots, true)
-	var pots := _put(wall, "doorstep", "doorstep_pots", "%s_%s" % ["Wide" if wide else "Narrow", sets[rng.randi() % sets.size()]], Vector3(float(bay.u), 0.0, 0.0), dcols)
-	if pots != null:
-		wall.set_meta(key + "pots", pots)
-
-
-## X2: the door has steps in front of it now: the pots beside it go.
-static func no_doorstep(wall: Node3D, bay: Dictionary) -> void:
-	var key := "doorstep%d" % int(bay.i)
-	if wall.has_meta(key + "pots"):
-		(wall.get_meta(key + "pots") as Node3D).queue_free()
-		wall.remove_meta(key + "pots")
-	if wall.has_meta(key):
-		wall.remove_meta(key)
-
+	_put(wall, "doorstep", "doorstep_pots", "%s_%s" % ["Wide" if wide else "Narrow", sets[rng.randi() % sets.size()]], Vector3(float(bay.u), 0.0, 0.0), dcols)

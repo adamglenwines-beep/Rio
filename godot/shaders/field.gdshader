@@ -6,7 +6,6 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
 // cut_rect: the map's corner (x, z), then 1 / its width and 1 / its depth, in metres.
 uniform vec4 cut_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
-#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
 // The valley (v1.30): with relief = 1, steep ground turns to rock, the shore to sand and
 // shingle, and the wild slopes get dark scrub.
@@ -166,11 +165,11 @@ void fragment() {
 	float w_dry = clamp(a_dry + a_earth, 0.0, 1.0);
 	w_dry = mix(w_dry, height_mix(w_dry, nh_scrub.b, nh_dry.b), tex_amount);
 	vec3 c = mix(grass, mix(dry, earth, a_earth / max(a_dry + a_earth, 0.001)), w_dry);
-	// each set's average colour (V1: picture_means.gdshaderinc), so the textures only add
+	// each set's average colour, read from its smallest mip level, so the textures only add
 	// their variation and the ground keeps the overall brightness it had
-	vec3 scrub_mean = MEAN_SCRUB;
-	vec3 dry_mean = MEAN_DRY;
-	vec3 soil_mean = w_soil > 0.0 ? MEAN_SOIL : vec3(1.0);
+	vec3 scrub_mean = textureLod(scrub_tex, uv_n, 20.0).rgb;
+	vec3 dry_mean = textureLod(dry_tex, uv_n, 20.0).rgb;
+	vec3 soil_mean = w_soil > 0.0 ? textureLod(soil_tex, uv_n, 20.0).rgb : vec3(1.0);
 	vec3 t_scrub = vec3(1.0);
 	vec3 t_dry = vec3(1.0);
 	vec3 t_soil = vec3(1.0);
@@ -261,7 +260,7 @@ void fragment() {
 		ground_w *= 1.0 - relief * rk;
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);
 		// rock: looked up from the side it faces, so cliff faces are not smeared; uneven beds
-		vec4 rp_mean = MEAN_ROCK_PEBBLE;
+		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
 		rock_w = relief * rk;
 		if (rock_w > 0.0 && cliff_on > 0.5) {
 			vec3 rp = vec3(wp.x, wp.y - fell, wp.z);         // D4: where it is drawn, or the stone's picture is pulled out down a bank
