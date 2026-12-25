@@ -67,6 +67,15 @@ static func amount(place: String, front: bool, wealth: String, look := 3) -> flo
 	return clampf(k, 0.0, 1.0)
 
 
+## The same, each sum done once.
+static var _sums := {}
+static func _much(place: String, front: bool, wealth: String, look: int) -> float:
+	var key := [place, front, wealth, look]
+	if not _sums.has(key):
+		_sums[key] = amount(place, front, wealth, look)
+	return _sums[key]
+
+
 ## What is left of it at `u` metres along a wall: gaps = [[middle, half width, what it is], ...]. Nothing in a doorway; a little on the ground before
 ## a shop front, but not on the wall: there is none, the opening lies there.
 static func past_doors(u: float, gaps: Array, on_wall := false) -> float:
@@ -210,12 +219,24 @@ static func _earth_y(p: Vector2) -> float:
 
 ## Everything along a painted house's walls: the mesh's points and triangles; its plants go to those of `foot`.
 func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
-	var out := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "c": PackedColorArray(), "i": PackedInt32Array(), "no_earth": []}
+	var no_earth := []
+	var V := PackedVector3Array()                                 # (plain typed arrays: a third of the time of ones inside a dictionary)
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
 	var info: Dictionary = (f.house_nodes[h.key] as Node).get_meta("info", {})
 	var B: Dictionary = f.plots.cfg.hill.base
 	var step := float(cfg.step)
 	var high := float(cfg.wall.high)
+	var most := float(B.batter_max)
+	var wealth := str(h.wealth)
 	var P: Dictionary = cfg.plants
+	var P_weeds := float(P.weeds)
+	var P_most := float((P.clumps_per_m as Dictionary).values().max())
+	var P_door := float(P.door)
+	var P_out: Array = P.out
+	var WIDE: Dictionary = cfg.ground.wide
 	var plinth := bool(info.get("plinth", false))
 	var cnt: int = (h.local as Array).size()
 	var walls := []
@@ -246,12 +267,15 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var s: Array = ends[i][0] if k == 0 else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
 			if s[0] != "":
-				much = amount(s[0], i == 0 and w.face == "lane", str(h.wealth), int(s[2]))
+				much = _much(s[0], i == 0 and w.face == "lane", wealth, int(s[2]))
 				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
-			S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
+			if gaps.is_empty() or much == 0.0:
+				S.append([s[0], float(s[1]), much, u, much])
+			else:
+				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
 		if S.all(func(s: Array) -> bool: return s[0] != "earth"):
-			out.no_earth.append(i)
+			no_earth.append(i)
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
 				S[k][1] = S[k - 1][1]
@@ -261,8 +285,6 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			S[n][1] = S[n - 1][1]
 		var fy := float(h.floor_y)
 		var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
-		var off := func(y: float) -> float:
-			return _face(y, fy, lean, float(B.batter_max), plinth)
 		# at an outward corner the base stands out on both sides: this wall goes on as far as the next one's face
 		var before := (i + cnt - 1) % cnt
 		var after := (i + 1) % cnt
@@ -272,8 +294,8 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var slant := (w.dir as Vector2).dot(x.out)
 			if (ends[j] as Array).is_empty() or (slant > -0.5 if end == 0 else slant < 0.5):
 				return 0.0
-			var its := _face(y, fy, float(B.batter_lane) if x.face == "lane" else float(B.batter), float(B.batter_max), plinth)
-			return clampf((its - float(off.call(y)) * o.dot(x.out)) / slant, -0.5, 0.5)
+			var its := _face(y, fy, float(B.batter_lane) if x.face == "lane" else float(B.batter), most, plinth)
+			return clampf((its - _face(y, fy, lean, most, plinth) * o.dot(x.out)) / slant, -0.5, 0.5)
 		for k in [0, n]:                                         # (on a slope the ground at that corner is not that under the plaster's corner)
 			var t := float(shift.call(k, S[k][1])) if S[k][0] == "earth" else 0.0
 			if t != 0.0:
@@ -282,21 +304,25 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 		# up the wall, column by column: cut where stone and plaster meet, and at the top of a low stone foot
 		var rows := [fy - 0.012, fy, fy + 0.638, fy + 0.65] if plinth else [fy - 0.012, fy]
 		var tall := rows.size() + 2
-		var first: int = (out.v as PackedVector3Array).size()
+		var first := V.size()
 		var stone := 1.0 if plinth else 0.0
+		var p0: Vector2 = w.p
+		var dir: Vector2 = w.dir
 		for k in n + 1:
 			var s: Array = S[k]
-			var c := (w.p as Vector2) + (w.dir as Vector2) * float(s[3])
+			var u: float = s[3]
+			var c := p0 + dir * u
 			var gy: float = s[1]
+			var colour := Color(s[2], stone, 0.0)
 			for r in tall:
 				var y := gy - 0.02 if r == 0 else (gy + high if r == tall - 1 else clampf(rows[r - 1], gy - 0.02, gy + high))
-				var at := c + o * float(off.call(y))
+				var at := c + o * _face(y, fy, lean, most, plinth)
 				if k == 0 or k == n:
-					at += (w.dir as Vector2) * float(shift.call(k, y))
-				out.v.append(Vector3(at.x, y, at.y))
-				out.uv.append(Vector2(s[3], y - gy))
-				out.uv2.append(Vector2(1.0, y - fy))
-				out.c.append(Color(s[2], stone, 0.0))
+					at += dir * float(shift.call(k, y))
+				V.append(Vector3(at.x, y, at.y))
+				UV.append(Vector2(u, y - gy))
+				UV2.append(Vector2(1.0, y - fy))
+				C.append(colour)
 		# and out over the ground: how much soil at each place along the wall
 		var soil := PackedFloat32Array()
 		for s: Array in S:
@@ -312,23 +338,37 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			turns = _goes_on(ends[i][1], ends[after][0], 0.14)
 			if not turns:
 				soil[n] = 0.0
-		var flat: int = (out.v as PackedVector3Array).size()
+		var flat := V.size()
 		# where the neighbour's house begins and turns away there is a corner too, made by two houses: it fades out there
 		if (ends[before] as Array).is_empty() and not _inside((w.p as Vector2) - (w.dir as Vector2) * 1.0 - o * 0.15):
 			soil[0] = 0.0
 		if (ends[after] as Array).is_empty() and not _inside((w.q as Vector2) + (w.dir as Vector2) * 1.0 - o * 0.15):
 			soil[n] = 0.0
 		for k in n + 1:
-			var s: Array = [S[k][0], S[k][1], soil[k], S[k][3]]
-			var wide := float(cfg.ground.wide.get(s[0], 0.3))
-			var c := (w.p as Vector2) + (w.dir as Vector2) * float(s[3]) + o * maxf(0.0, float(off.call(s[1])) - 0.05)
+			var s: Array = S[k]
+			var u: float = s[3]
+			var y: float = s[1]
+			var c := p0 + dir * u + o * maxf(0.0, _face(y, fy, lean, most, plinth) - 0.05)
 			if k == 0 or k == n:
-				c += (w.dir as Vector2) * float(shift.call(k, s[1]))
+				c += dir * float(shift.call(k, y))
+			var wide: float = WIDE.get(s[0], 0.3)
 			var e := c + o * wide
-			var ey := _out_y(e, s) if soil[k] > 0.0 and s[0] in ["earth", "paved"] else float(s[1])   # (a yard and a piazza are level)
-			_point(out, c, s, 0.0, wide, s[1])
-			_point(out, c + o * wide * MID, s, MID, wide, _out_y(c + o * wide * MID, s) if soil[k] > 0.0 and s[0] == "earth" else lerpf(s[1], ey, MID))
-			_point(out, e, s, 1.0, wide, ey)
+			var mid := c + o * wide * MID
+			var ey := y
+			var my := y
+			if soil[k] > 0.0:                                    # (a yard and a piazza are level)
+				if s[0] == "earth":
+					ey = _out_y(e, s)
+					my = _out_y(mid, s)
+				elif s[0] == "paved":
+					ey = _out_y(e, s)
+					my = lerpf(y, ey, MID)
+			V.append_array(PackedVector3Array([Vector3(c.x, y + 0.012, c.y), Vector3(mid.x, my + 0.012, mid.y), Vector3(e.x, ey + 0.012, e.y)]))
+			UV.append_array(PackedVector2Array([Vector2(u, 0.0), Vector2(u, MID), Vector2(u, 1.0)]))
+			var size := Vector2(0.0, wide)
+			UV2.append_array(PackedVector2Array([size, size, size]))
+			var colour := Color(soil[k], 0.0, 0.0)
+			C.append_array(PackedColorArray([colour, colour, colour]))
 		for k in n:
 			var a: Array = S[k]
 			var b: Array = S[k + 1]
@@ -337,56 +377,64 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var i0 := first + k * tall
 			for r in (tall - 1 if a[2] > 0.0 or b[2] > 0.0 else 0):
 				var j := i0 + r
-				out.i.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
+				I.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
 			if a[0] != "" and b[0] != "" and (soil[k] > 0.0 or soil[k + 1] > 0.0):
 				var j := flat + k * 3
-				out.i.append_array(PackedInt32Array([j, j + 3, j + 4, j, j + 4, j + 1, j + 1, j + 4, j + 5, j + 1, j + 5, j + 2]))
+				I.append_array(PackedInt32Array([j, j + 3, j + 4, j, j + 4, j + 1, j + 1, j + 4, j + 5, j + 1, j + 5, j + 2]))
 		# round an outward corner the soil goes on
 		if turns and soil[n] > 0.0:
 			var last: Array = [S[n][0], S[n][1], soil[n], S[n][3]]
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var next: Array = ends[after][0]
 			var y := float(last[1]) if last[0] == "earth" else maxf(float(last[1]), float(next[1]))
-			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, float(off.call(last[1])) - 0.05) + (w.dir as Vector2) * float(shift.call(n, last[1]))
+			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, _face(last[1], fy, lean, most, plinth) - 0.05) + (w.dir as Vector2) * float(shift.call(n, last[1]))
 			var o2: Vector2 = walls[after].out
-			var j: int = (out.v as PackedVector3Array).size()
+			var j := V.size()
+			var out := {"v": V, "uv": UV, "uv2": UV2, "c": C}
 			_point(out, at, last, 0.0, wd, y)
 			for e: Array in [[o, last], [(o + o2).normalized(), last], [o2, next]]:
 				var far: Vector2 = at + (e[0] as Vector2) * wd
 				var fy2 := _out_y(far, e[1]) if last[0] in ["earth", "paved"] else y
 				_point(out, at + (e[0] as Vector2) * wd * MID, last, MID, wd, _out_y(at + (e[0] as Vector2) * wd * MID, e[1]) if last[0] == "earth" else lerpf(y, fy2, MID))
 				_point(out, far, last, 1.0, wd, fy2)
-			out.i.append_array(PackedInt32Array([j, j + 1, j + 3, j, j + 3, j + 5, j + 1, j + 2, j + 4, j + 1, j + 4, j + 3, j + 3, j + 4, j + 6, j + 3, j + 6, j + 5]))
+			I.append_array(PackedInt32Array([j, j + 1, j + 3, j, j + 3, j + 5, j + 1, j + 2, j + 4, j + 1, j + 4, j + 3, j + 3, j + 4, j + 6, j + 3, j + 6, j + 5]))
+			V = out.v
+			UV = out.uv
+			UV2 = out.uv2
+			C = out.c
 		# weeds and grass in the corner
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([(w.p as Vector2).snapped(Vector2(0.01, 0.01)), "soft foot"])
+		var its_seed := hash([p0.snapped(Vector2(0.01, 0.01)), "soft foot"])
 		var tries := int(ceil(float(w.len) * 1.0))
 		for t in tries:
+			rng.seed = its_seed + t * 7919                       # (each spot its own: one that stays empty costs nothing more, and moves none of the others)
 			var u := rng.randf() * float(w.len)
 			var dice := rng.randf()
+			if dice >= P_most * float(w.len) / tries:
+				continue
 			var many := rng.randi_range(int(P.clump[0]), int(P.clump[1]))
 			var s: Array = S[0]
 			for x: Array in S:
 				if absf(float(x[3]) - u) < absf(float(s[3]) - u):
 					s = x
 			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[4]) * float(w.len) / tries
-			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + float(P.door)):
+			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + P_door):
 				want = 0.0
+			if dice >= want:
+				continue
 			for m in many:
-				var weed := rng.randf() < float(P.weeds)
+				var weed := rng.randf() < P_weeds
 				var du := rng.randf_range(-0.22, 0.22)
-				var away := lerpf(float(P.out[0]), float(P.out[1]), rng.randf())
+				var away := lerpf(P_out[0], P_out[1], rng.randf())
 				var Z: Array = P.size_yard if s[0] in ["yard", "earth"] else P.size_paved
 				var size := lerpf(float(Z[0]), float(Z[1]), pow(rng.randf(), 1.6))
 				var turn := rng.randf() * TAU
-				if dice >= want:
-					continue
-				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u + du, 0.05, float(w.len) - 0.05) + o * (maxf(0.0, off.call(s[1]) - 0.03) + away)
+				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u + du, 0.05, float(w.len) - 0.05) + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
 				var g := spot(p)
 				if g[0] == "" or is_finite(f.door_steps.height(p)):
 					continue
 				foot.plants_at["weed" if weed else "tuft"].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, float(g[1]) - 0.015, p.y)))
-	return out
+	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth}
 
 
 ## How far out a wall's face lies at height y: leaning out below the floor on its base, a low stone foot above it, then plaster.
