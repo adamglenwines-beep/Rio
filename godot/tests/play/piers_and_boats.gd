@@ -329,6 +329,53 @@ func _berth_test() -> void:
 	game.get_tree().quit()
 
 
+## Plan H2: an old save's routes still run. The scripted game's first sea route is made as an old save holds it
+## (a leudo, no depth mark), saved and read back, and played: it must sail though its harbour is too shallow
+## for a leudo. Marked as a new route, the same route must stop and say why.
+func _oldroute_test() -> void:
+	if Engine.has_meta("or_done"):
+		return
+	Engine.set_meta("or_done", true)
+	var r = null
+	for x in Routes.list:
+		if not Routes.is_land(x) and Routes.stored(str(x.good)) and r == null:
+			r = x
+	if r == null:
+		print("Old route test: FAIL no sea route in the scripted game")
+		game.get_tree().quit()
+		return
+	var names: Dictionary = game.field.town_names()
+	game.field.docks_by_town()
+	var deep := minf(Routes.deepest(int(r.from)), Routes.deepest(int(r.to)))
+	r.boat = "leudo"
+	r["every"] = int(Routes.cfg.boats.leudo.days)
+	r.erase("depth_rule")
+	var saved: bool = SaveGame.save(game.field, "oldroute")
+	var back: Array = SaveGame.read("oldroute").get("routes", {}).get("list", []) if SaveGame.read("oldroute").get("routes", {}) is Dictionary else []
+	var kept := false
+	for o in back:
+		if int(o.get("id", -1)) == int(r.id):
+			kept = str(o.boat) == "leudo" and not o.has("depth_rule")
+	DirAccess.remove_absolute(SaveGame.path("oldroute"))
+	var bk := Towns.book(int(r.from))
+	bk.stock[str(r.good)] = int(bk.stock.get(str(r.good), 0)) + 80
+	var sailed := 0
+	var stopped := false
+	for d in 4:
+		_save_test_days(1)
+		sailed += int(r.last)
+		stopped = stopped or bool(r.get("no_depth", false))
+	var old_ok: bool = sailed > 0 and not stopped
+	r["depth_rule"] = true
+	_save_test_days(2)
+	var new_stops: bool = bool(r.get("no_depth", false))
+	var line: String = game.field.route_lines(r, names).replace("\n", " / ")
+	var good: bool = saved and old_ok and new_stops and deep < Routes.depth_need("leudo")
+	print("Old route test: %s. The %s route by leudo between harbours %.1f m deep (a leudo needs %.1f); saved %s; as an old save holds it: carried %d in 4 days, stopped by depth: %s; marked as a new route: %s ('%s')" % [
+		"PASS" if good else "FAIL", str(r.good), deep, Routes.depth_need("leudo"), "and read back as it was" if kept else "(the save's own layout was not read here)", sailed, "yes" if stopped else "no", "it stops" if new_stops else "IT DOES NOT STOP", line.right(170)])
+	game.get_tree().quit()
+
+
 func _k1_test() -> void:
 	if Engine.has_meta("k1"):
 		return
@@ -336,7 +383,7 @@ func _k1_test() -> void:
 	SeaRocks.place()
 	var rocks := SeaRocks.standing()
 	if rocks.is_empty():
-		print("K1 test: FAIL: no rocks placed (Test tools 'Sea rocks at Cala' is off, or the game was started with --nosearocks)")
+		print("K1 test: FAIL: no rocks placed (start with --searocks)")
 		return
 	var best = null
 	var bn := -1
@@ -514,25 +561,32 @@ func _dockhouse_rules() -> void:
 	var none_end: Vector2 = game.field.sea_end_of(dock, 4.0)
 	var none_ok: bool = none_end.distance_to((dock.at as Vector2) + d * (PlotField.dock_length() + 4.0)) < 0.01
 	var on_shore: String = game.field.place_service("dockhouse", (dock.at as Vector2) + Vector2(-d.y, d.x) * 30.0)
-	var why: String = game.field.place_service("dockhouse", none_end - d * 4.0)
-	if why != "":
-		print("Dockhouse rules: FAIL no dockhouse could be placed on the dock's end (%s)" % why)
+	PlotField.harbour_cfg().dockhouse.on_pier = false
+	var why := "no shore"
+	var old = null
+	for off in [22.0, -22.0, 30.0, -30.0, 40.0, -40.0, 55.0, -55.0]:
+		if old == null:
+			why = game.field.place_service("dockhouse", (dock.at as Vector2) + Vector2(-d.y, d.x) * float(off))
+			if why == "":
+				old = game.field.services[-1]
+	PlotField.harbour_cfg().dockhouse.on_pier = true
+	if old == null:
+		print("Dockhouse rules: FAIL the old rule placed no dockhouse at the shore (%s)" % why)
 		game.get_tree().quit()
 		return
-	var dh: Dictionary = game.field.services[-1]
 	var saved: bool = SaveGame.save(game.field, "dockhousetest")
 	var same := false
 	for o in SaveGame.read("dockhousetest").get("services", []):
-		if str(o.kind) == "dockhouse" and o.at is Vector2 and (o.at as Vector2).is_equal_approx(dh.at) and (o.dir as Vector2).is_equal_approx(dh.dir) and str(o.get("on", "")) == str(dh.on):
+		if str(o.kind) == "dockhouse" and o.at is Vector2 and (o.at as Vector2).is_equal_approx(old.at) and (o.dir as Vector2).is_equal_approx(old.dir) and not o.has("on"):
 			same = true
 	DirAccess.remove_absolute(SaveGame.path("dockhousetest"))
 	var sz: Array = PlotField.dockhouse_size(1)
-	var fixed: bool = (game.field.sea_end_of(dock, 4.0) as Vector2).distance_to((dh.at as Vector2) + (dh.dir as Vector2).normalized() * (float(sz[1]) + 4.0)) < 0.01
+	var fixed: bool = (game.field.sea_end_of(dock, 4.0) as Vector2).distance_to((old.at as Vector2) + (old.dir as Vector2).normalized() * (float(sz[1]) + 4.0)) < 0.01
 	var counts: bool = game.field.dockhouse_level(tid) == 1
-	var raised: String = game.field.raise_dockhouse(dh)
+	var raised: String = game.field.raise_dockhouse(old)
 	var n0: int = game.field.services.size()
 	game.field.set_tool("remove")
-	var gone: bool = game.field.remove_service((dh.at as Vector2) + (dh.dir as Vector2).normalized() * 3.0) and game.field.services.size() == n0 - 1
+	var gone: bool = game.field.remove_service((old.at as Vector2) + (old.dir as Vector2).normalized() * 3.0) and game.field.services.size() == n0 - 1
 	var back_end: bool = (game.field.sea_end_of(dock, 4.0) as Vector2).distance_to(none_end) < 0.01
 	# carriers bring the boats' goods to where the dockhouse's own pier meets the shore
 	var haul_ok := false
@@ -556,8 +610,8 @@ func _dockhouse_rules() -> void:
 				haul_words = "a pier %.0f m from the dock with a dockhouse on its head ('%s'): goods for the boats go to that pier's landing: %s" % [(pr.at as Vector2).distance_to(dock.at), w3, haul_ok]
 	var good: bool = none_ok and on_shore != "" and saved and same and fixed and counts and raised == "" and gone and back_end and haul_ok
 	print("Dockhouse rules, carriers: %s" % haul_words)
-	print("Dockhouse rules: %s. No dockhouse: boats use the dock's end: %s. On the shore the game says '%s'. A dockhouse on the dock's end: saved and read back the same: %s; it is the fixed point: %s; it counts as level 1: %s; raised: '%s'; taken away: %s, and boats use the dock's end again: %s" % [
-		"PASS" if good else "FAIL", none_ok, on_shore, same, fixed, counts, raised, gone, back_end])
+	print("Dockhouse rules: %s. No dockhouse: boats use the dock's end: %s. The new rule on the shore says '%s'. An old save's dockhouse at the shore (%.0f m from the dock): saved and read back the same: %s; it is the fixed point: %s; it counts as level 1: %s; raised: '%s'; taken away: %s, and boats use the dock's end again: %s" % [
+		"PASS" if good else "FAIL", none_ok, on_shore, (old.at as Vector2).distance_to(dock.at), same, fixed, counts, raised, gone, back_end])
 	game.get_tree().quit()
 
 

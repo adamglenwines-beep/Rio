@@ -29,6 +29,29 @@
  },
  "queue_most": 4,
  "job": "Boatwright",
+ "box": {
+  "size": [
+   7.0,
+   4.0,
+   9.0
+  ],
+  "colour": [
+   0.1,
+   0.1,
+   0.11
+  ],
+  "ramp": [
+   5.0,
+   0.4,
+   12.0
+  ],
+  "ramp_colour": [
+   0.42,
+   0.4,
+   0.38
+  ],
+  "back": 5.0
+ },
  "moored": {
   "about": "Overnight 3 (v1.157): a town's idle boats (owned, not at work) are moored alongside its dock, the biggest first, alternate sides, from the dock's end towards the shore (keeping shore_keep metres clear), gap metres apart, off metres from the dock; what does not fit lies at anchor beyond the dock's end. With no dock they lie off the boatyard's shore. A boat loaded to found a town is moored first, with its cargo on deck. length and beam per kind in metres (from the models); variant = the model's look (Afloat: sails furled).",
   "length": {

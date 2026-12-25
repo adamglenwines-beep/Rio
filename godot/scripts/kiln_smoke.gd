@@ -25,6 +25,11 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/smoke.json"))
 
 
+static func on() -> bool:
+	ready()
+	return bool(cfg.get("on", true)) and not PlotField.flag("--nosmoke")
+
+
 static func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
@@ -204,6 +209,7 @@ static func make(kind := "kiln") -> KilnSmoke:
 
 ## Burning or not. Puffs already in the air drift away when it stops.
 func set_working(w: bool) -> void:
+	w = w and KilnSmoke.on()
 	if w == working and puffs.emitting == w:
 		return
 	working = w

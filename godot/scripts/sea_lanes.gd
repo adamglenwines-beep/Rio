@@ -146,7 +146,7 @@ static func _first(same: PackedInt32Array, i: int) -> int:
 
 static func is_set() -> bool:
 	ready()
-	return _h.is_valid()
+	return _h.is_valid() and bool(cfg.on)
 
 
 static func _build() -> void:
@@ -213,150 +213,67 @@ static func _clear(a: Vector2, b: Vector2) -> bool:
 static func path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	if not is_set():
 		return PackedVector2Array([a, b])
-	var had = _paths.get(_name(a, b))
-	return had if had != null else _look_for.call(a, b, Callable())     # (nothing to wait for: found at once)
-
-
-## V3 (25 Dec 2026): find a course out ahead, a little at a time: whoever asks path() for it afterwards has it at once. `breathe` is asked now and then:
-## it waits for the next picture when this one's time is up, and says true when the work is not wanted any more. False: given up (or the sea has changed).
-static func ahead(a: Vector2, b: Vector2, breathe: Callable) -> bool:
-	if not is_set() or _paths.has(_name(a, b)):
-		return true
-	return not (await _look_for(a, b, breathe)).is_empty()
-
-
-static func _name(a: Vector2, b: Vector2) -> String:
-	return "%d,%d|%d,%d" % [int(round(a.x)), int(round(a.y)), int(round(b.x)), int(round(b.y))]
-
-
-static func _look_for(a: Vector2, b: Vector2, breathe: Callable) -> PackedVector2Array:
+	var key := "%d,%d|%d,%d" % [int(round(a.x)), int(round(a.y)), int(round(b.x)), int(round(b.y))]
+	if _paths.has(key):
+		return _paths[key]
 	if _ok.is_empty():
 		_build()
 	var out := PackedVector2Array([a, b])
 	var sa := _snap(a)
 	var sb := _snap(b)
-	if sa.x >= 0 and sb.x >= 0 and (sa == sb or _water(sa) == _water(sb)):      # (V3: two waters: no use looking through all of one of them)
-		var found := []
-		if not await _search(sa, sb, breathe, found):
-			return PackedVector2Array()
-		if not found.is_empty():
+	if sa.x >= 0 and sb.x >= 0:
+		var cells := _astar(sa, sb)
+		if not cells.is_empty():
 			var pts := PackedVector2Array()
-			for c in found:
+			for c in cells:
 				pts.append(_mid(c.x, c.y))
 			pts.insert(0, a)
 			pts.append(b)
 			out = _straighten(pts)                              # a and b included: open water is one straight run
-	_paths[_name(a, b)] = out
+	_paths[key] = out
 	return out
 
 
 static func _astar(sa: Vector2i, sb: Vector2i) -> Array:
-	var cells := []
-	_search.call(sa, sb, Callable(), cells)
-	return cells
-
-
-## The squares of the shortest way go into `cells` (none: no way). False: given up while waiting.
-## V3: the same search in the same order as before, square for square, but with rows of plain numbers instead of a dictionary and a list of lists: four
-## times as quick (a way round the island took 0.2 to 0.4 s in the cloud).
-static func _search(sa: Vector2i, sb: Vector2i, breathe: Callable, cells: Array) -> bool:
-	var was := _blocked
-	var nx := _nx
-	var nz := _nz
-	var open_sea := _ok.duplicate()                            # 1 = free: deep enough and no pier, wall or rock
-	for shut in _blocked:
-		open_sea[shut] = 0
-	var start := sa.y * nx + sa.x
-	var goal := sb.y * nx + sb.x
-	var g := PackedFloat64Array()
-	g.resize(nx * nz)
-	g.fill(INF)
-	g[start] = 0.0
-	var from := PackedInt32Array()
-	from.resize(nx * nz)
-	from.fill(-1)
-	var done := PackedByteArray()
-	done.resize(nx * nz)
-	var hk := PackedFloat64Array([0.0])                        # what is to be looked at next, as a heap: how far in all, and the square
-	var hi := PackedInt32Array([start])
-	var n := 1
-	var looked := 0
-	var DI := PackedInt32Array([1, -1, 0, 0, 1, 1, -1, -1])
-	var DJ := PackedInt32Array([0, 0, 1, -1, 1, -1, 1, -1])
-	while n > 0:
-		looked += 1
-		if looked & 63 == 0 and breathe.is_valid():
-			if await breathe.call() or not is_same(was, _blocked):
-				return false
-		var id := hi[0]                                          # take the first (Households._pop)
-		n -= 1
-		if n > 0:
-			var k := hk[n]
-			var v := hi[n]
-			var i := 0
-			while true:
-				var l := i * 2 + 1
-				var m := i
-				var mk := k
-				if l < n and hk[l] < mk:
-					m = l
-					mk = hk[l]
-				if l + 1 < n and hk[l + 1] < mk:
-					m = l + 1
-					mk = hk[m]
-				if m == i:
-					break
-				hk[i] = mk
-				hi[i] = hi[m]
-				i = m
-			hk[i] = k
-			hi[i] = v
+	var start := sa.y * _nx + sa.x
+	var goal := sb.y * _nx + sb.x
+	var g := {start: 0.0}
+	var from := {}
+	var open := [[0.0, start]]
+	var done := {}
+	var steps := [[1, 0, 1.0], [-1, 0, 1.0], [0, 1, 1.0], [0, -1, 1.0], [1, 1, 1.41421], [1, -1, 1.41421], [-1, 1, 1.41421], [-1, -1, 1.41421]]
+	while not open.is_empty():
+		var cur: Array = Households._pop(open)
+		var id := int(cur[1])
 		if id == goal:
-			while id >= 0:
-				cells.append(Vector2i(id % nx, id / nx))
-				id = from[id]
-			cells.reverse()
-			return true
-		if done[id] == 1:
+			var cells := []
+			while true:
+				cells.push_front(Vector2i(id % _nx, id / _nx))
+				if not from.has(id):
+					break
+				id = int(from[id])
+			return cells
+		if done.has(id):
 			continue
-		done[id] = 1
-		var ci := id % nx
-		var cj := id / nx
-		var so_far := g[id]
-		for st in 8:
-			var di := DI[st]
-			var dj := DJ[st]
-			var ni := ci + di
-			var nj := cj + dj
-			if ni < 0 or nj < 0 or ni >= nx or nj >= nz:
+		done[id] = true
+		var ci := id % _nx
+		var cj := id / _nx
+		for st in steps:
+			var ni: int = ci + int(st[0])
+			var nj: int = cj + int(st[1])
+			if not _free(ni, nj):
 				continue
-			var nid := nj * nx + ni
-			if open_sea[nid] == 0:
-				continue
-			if st > 3 and (open_sea[cj * nx + ni] == 0 or open_sea[nj * nx + ci] == 0):
+			if int(st[0]) != 0 and int(st[1]) != 0 and not (_free(ci + int(st[0]), cj) and _free(ci, cj + int(st[1]))):
 				continue                                        # no cutting a corner of land
-			var ng := so_far + (1.0 if st < 4 else 1.41421)
-			if ng < g[nid]:
+			var nid := nj * _nx + ni
+			var ng: float = float(g[id]) + float(st[2])
+			if ng < float(g.get(nid, INF)):
 				g[nid] = ng
 				from[nid] = id
 				var dx := absf(ni - sb.x)
 				var dz := absf(nj - sb.y)
-				var k := ng + maxf(dx, dz) + 0.41421 * minf(dx, dz)
-				if n == hk.size():                                 # put it in its place (Households._push)
-					hk.append(k)
-					hi.append(nid)
-				var i := n
-				n += 1
-				while i > 0:
-					var p := (i - 1) >> 1
-					if hk[p] <= k:
-						break
-					hk[i] = hk[p]
-					hi[i] = hi[p]
-					i = p
-				hk[i] = k
-				hi[i] = nid
-	return true
+				Households._push(open, [ng + maxf(dx, dz) + 0.41421 * minf(dx, dz), nid])
+	return []
 
 
 ## Drop every point a boat can sail straight past.
