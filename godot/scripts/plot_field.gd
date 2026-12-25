@@ -3251,6 +3251,7 @@ func _process(delta: float) -> void:
 		var _fn := FreezeLog.now()
 		boat_ways().look()                                     # E3
 		FreezeLog.fine("boats' ways", _fn)
+		_sea_clock(delta)                                      # T2
 		_sail_boats()
 		_show_catch(delta)
 		_sail_trade_ships()

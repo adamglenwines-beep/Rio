@@ -27,7 +27,7 @@ func look() -> void:
 		_crews = {}
 		return
 	var n := f.boats_node.get_child_count()                      # only when the boats were drawn again, the day has a new plan, or a boat at sea waits for its new hours
-	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
+	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, NetThrow.on(), n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
 	if when == _looked and not _waiting:
 		return
 	_looked = when
@@ -69,7 +69,7 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on])
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on()])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
@@ -132,6 +132,8 @@ func carry_on() -> void:
 		b.set_meta("sails", true)
 		if b.has_meta("crew") and o.has_meta("crew"):
 			(b.get_meta("crew") as GozzoNew).take_over(o.get_meta("crew"))
+		if o.has_meta("sailing") and b.has_meta("big_boat"):      # T2: a tartana with the same sail, and the same men at the same work
+			SailingBoat.of(b, BoatWays.key_of(b)).take_over(o.get_meta("sailing"))
 
 
 ## The clock in this trip's own seconds: a trip that began last evening goes on past the end of the day.
@@ -209,7 +211,7 @@ func waits(b: Node3D) -> Array:
 			continue
 		if float(D.start) - float(D.there) - float(w) - spare >= float(FishTrips.cfg().fish_least) and float(D.start) - float(D.there) - float(w) >= float(FishTrips.cfg().wait_least):
 			out.append(snappedf(float(w) / day_s(), 0.0001))
-		if float(D.leave) >= float(w) and float(D.start) - float(D.there) + float(w) <= float(FishTrips.cfg().fish) * 1.25:
+		if float(D.leave) >= float(w) and float(D.start) - float(D.there) + float(w) <= (NetThrow.fish() if NetThrow.on() else float(FishTrips.cfg().fish)) * 1.25:
 			out.append(snappedf(-float(w) / day_s(), 0.0001))
 	return out
 
