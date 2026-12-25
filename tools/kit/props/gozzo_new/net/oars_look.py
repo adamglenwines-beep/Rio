@@ -9,7 +9,7 @@ def place(H,d,W): return OV@np.stack([d,W,np.cross(d,W)],1).T+H
 f=Fig();b=Bare(f.B);bV,bT,bC=film.boat();boy=pickle.load(open(shop.S+'g/data/crew.pkl','rb'))['boy'];sc=[film.Scene(c) for c in cams];fr=[]
 tree=lambda V,T:BT.FromPolygons([tuple(v) for v in V],np.asarray(T).tolist())
 tb=tree(bV,bT);yV=[];yT=[];o=0
-for q in boy: yV.append(np.array(q['V'])*[-1,1,1]);yT.append(np.array(q['T'])[:,::-1]+o);o+=len(q['V'])
+for q in boy: yV.append(shop.boy(q['V']));yT.append(np.array(q['T'])[:,::-1]+o);o+=len(q['V'])
 ty=tree(np.concatenate(yV),np.concatenate(yT));low={}
 line=np.c_[np.linspace(0,3.8,120),np.zeros(120),np.zeros(120)]
 for w in np.arange(0,OARS+1e-6,1/12):
@@ -23,7 +23,7 @@ for w in np.arange(0,OARS+1e-6,1/12):
     if w<2 and max(hands)>.01: print('%.2f hands off the oars by %.3f %.3f'%(w,*hands))
     for s in sc:
         s.start();s.tris(bV,bT,bC)
-        for q in boy: s.tris(np.array(q['V'])*[-1,1,1],np.array(q['T'])[:,::-1],(150,170,190))
+        for q in boy: s.tris(shop.boy(q['V']),np.array(q['T'])[:,::-1],(150,170,190))
         s.tris(X,b.T,b.C)
         for V in OO: s.tris(V,OT_,(60,120,230))
         s.text('%.2f'%w);row.append(s.I.copy())

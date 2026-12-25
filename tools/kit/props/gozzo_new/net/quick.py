@@ -10,7 +10,7 @@ for t in np.arange(t0,t1+1e-6,1/fps):
         if v>.004: mi.setdefault(k,[]).append((round(t,2),round(v,3)))
     for s in sc:
         s.start();s.tris(bV,bT,bC)
-        for g in boy: s.tris(np.array(g['V'])*[-1,1,1],np.array(g['T'])[:,::-1],(150,170,190))
+        for g in boy: s.tris(shop.boy(g['V']),np.array(g['T'])[:,::-1],(150,170,190))
         s.tris(X,b.T,b.C)
         for h,c in(('l',(60,220,60)),('r',(60,60,240))): p,ax,op=o[h];s.lines(np.array([p-ax*.09,p+ax*.09]),[[0,1]],c,2 if op<.3 else 1)
         s.text('%.2f'%t);row.append(s.I.copy())

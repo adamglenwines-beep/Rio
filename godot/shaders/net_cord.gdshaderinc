@@ -79,17 +79,30 @@ float thin(float away, float proj_y, float high) {
 
 // how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn. plain: 0 = as thin as they
 // are, 1 = as much as far_cover says, so that the open net can still be made out when a cord is much finer than a dot
-float cords(vec2 uv, float open_here, float plain) {
-	float r = uv.y / (net_rows - 1.0) * reach;
-	float band = clamp(floor(log2(max(r, 0.02) / reach) + 1.0), -4.0, 0.0);
-	float n = 208.0 * exp2(band);
-	vec2 s = vec2(uv.x * n + r / (cell * 1.25), uv.x * n - r / (cell * 1.25));
-	vec2 f = fwidth(s);
-	f = min(f, vec2(4.0));
-	float half_ = cord / cell / clamp(open_here, 0.12, 1.0) * 1.25;
+float mesh_of(vec2 uv, vec2 dx, vec2 dy, float n, float half_, float plain) {      // n: how many slanting cords there are round it here
+	mat2 m = mat2(vec2(n, n), vec2(1.0, -1.0));
+	vec2 s = m * uv;
+	vec2 f = min(abs(m * dx) + abs(m * dy), vec2(4.0));
 	vec2 d = min(fract(s), 1.0 - fract(s));
 	vec2 near = clamp((half_ - d) / max(f, vec2(0.001)) + 0.5, 0.0, 1.0);
 	vec2 flat_ = vec2(clamp(mix(half_ * 2.0, max(half_ * 2.0, 1.0 - sqrt(1.0 - far_cover)), plain), 0.0, 1.0));
 	vec2 c = mix(near, flat_, smoothstep(0.35, 0.9, f));
 	return 1.0 - (1.0 - c.x) * (1.0 - c.y);
+}
+
+float cords(vec2 uv, float open_here, float plain) {
+	float r = uv.y / (net_rows - 1.0) * reach;
+	vec2 q = vec2(uv.x, r / (cell * 1.25));
+	vec2 dx = dFdx(q);
+	vec2 dy = dFdy(q);
+	// twice as many cords each time it has become twice as wide; not at one line round it (that showed as a circle in the open net) but little by little, here sooner, there later
+	float level = log2(max(r, 0.02) / reach) + 1.0 + 0.16 * sin(uv.x * TAU * 5.0 + 1.0) + 0.10 * sin(uv.x * TAU * 13.0);
+	float band = clamp(floor(level), -4.0, 0.0);
+	float half_ = cord / cell / clamp(open_here, 0.12, 1.0) * 1.25;
+	float c = mesh_of(q, dx, dy, 208.0 * exp2(band), half_, plain);
+	float t = clamp((level - band) / 0.7, 0.0, 1.0);
+	if (t < 1.0 && band > -3.5) {
+		c = mix(mesh_of(q, dx, dy, 104.0 * exp2(band), half_, plain), c, t);
+	}
+	return c;
 }

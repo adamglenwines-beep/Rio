@@ -100,7 +100,7 @@ def ring(A):
     for k in range(1,20): A[F1+k]+=j*sm(1-k/20)
 ring(roll);ring(pitch);print('the boat rocks up to %.1f degrees sideways, %.1f lengthways'%(np.abs(roll).max(),np.abs(pitch).max()))
 # ---- where the child looks: from his own head (kit: he sits turned to the bow)
-E_=jerks()[-1]+JERK;hd=np.array([-.17,1.50,.86]);mid=NX[:,:N].mean(1);lk=[]
+E_=jerks()[-1]+JERK;hd=np.array([-.17,1.50,.86])+shop.BOY;mid=NX[:,:N].mean(1);lk=[]
 for f in range(nf):
     t=f/FPS;hs=(HH[f]['l'][0]+HH[f]['r'][0])/2;q=hs if t<REL else mid[f]*[1,1,0]+[0,0,max(0,mid[f][2])] if t<LAND+1.5 else np.array([2.2,.6,0.]) if t<LIFT-1.5 else mid[f];
     if t>C0: q=hs
@@ -111,7 +111,7 @@ lk=np.array(lk);lk=g1(lk,3.5,axis=0,mode='nearest')
 # how he leans: (degrees forward, degrees to the water's side). Back when the net, the man's hand or an oar comes near, forward to see it fly, and over the crate
 le=curve([(0,(0,0)),(1.2,(2,0)),(4.,(2,0)),(B0+2.,(3,1)),(B0+4.2,(1,0)),(WOUND-.55,(-9,-6)),(WOUND+.10,(-12,-8)),(REL+.20,(-7,-4)),(LAND-.2,(6,4)),(LAND+1.6,(8,5)),(HAUL0-.8,(4,3)),
   *[(HAUL0+PULL*i,(4+(i%2)*1.5,3+(i%3))) for i in range(0,NP,2)],(LIFT+.6,(8,5)),(LIFT+2.2,(4,2)),(LIFT+3.3,(-9,-6)),(jerks()[0]+.2,(-12,-7)),(jerks()[1],(-10,-6)),(E_,(-7,-3)),(E_+.60,(9,6)),(E_+1.9,(11,8)),(E_+2.9,(3,2)),(C0+1.4,(3,1)),(C0+3.,(1,0)),(END,(0,0)),
-  (END+.25,(0,0)),(END+.75,(-10,-6)),(END+1.45,(-9,-6)),(END+2.1,(-1,0)),(END+OARS,(0,0))]);lean=[]
+  (END+.25,(0,0)),(END+.70,(-13,-8)),(END+1.50,(-12,-8)),(END+2.15,(-1,0)),(END+OARS,(0,0))]);lean=[]
 for f in range(nf+NO): t=f/FPS;v=np.array(le(t),float);w=float(np.clip(min(t,END-t,2)/2,0,1));v[0]+=w*1.1*np.sin(t*.93);v[1]+=w*.8*np.sin(t*.61+1.);lean.append([round(float(x_),2) for x_ in v])
 for f in range(nf): lk[f][1]=np.clip(lk[f][1]+.6*lean[f][0],-42,34)                                          # his head stays more level than his back
 # ---- fish: in the bottom of the bag while he hauls, then into the crate

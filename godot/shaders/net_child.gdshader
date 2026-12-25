@@ -9,7 +9,7 @@ uniform vec3 neck = vec3(0.0);
 instance uniform vec2 look : instance_index(0) = vec2(0.0);
 // how far he leans from the hips: forward (towards the man) and to his left (the water), in radians; his feet and seat stay, his hands nearly
 instance uniform vec2 lean : instance_index(1) = vec2(0.0);
-uniform vec3 hip = vec3(-0.21, 0.45, -1.60);
+uniform vec3 hip = vec3(-0.27, 0.45, -1.64);
 instance uniform vec3 pick : instance_index(3) = vec3(0.0);
 varying float tag;
 

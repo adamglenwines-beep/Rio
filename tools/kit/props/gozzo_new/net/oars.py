@@ -4,14 +4,14 @@ them in over the rail and lays them on the seats; then his hands go to his thigh
 from fig import *
 import gozzo as gz
 from cast import SIT,END,OARS,feet,FPS,FL
-LAID=dict(H=np.array([.52,1.28,.508]),d=unit([-.020,-1,-.056]))            # as pack.py lays them (this is the one on the +x side; the other is its mirror)
+LAID=dict(H=np.array([.67,1.28,.508]),d=unit([-.055,-1,-.056]))            # further out than pack.py lays them, clear of the crate and the child (this is the one on the +x side; the other is its mirror)
 H0,D0=np.array([.086,.531,.743]),unit([.986,.041,-.163]);LEN=3.8;DOWN_=1.98;LATE=.10
 import row as _r
 _k=_r.stroke(39/56);H0,D0=_r.oar_line(1,_k['ang'],_k['zb'])
 al0=np.degrees(np.arctan2(-D0[1],D0[0]));al1=np.degrees(np.arctan2(-LAID['d'][1],LAID['d'][0]));h0=H0+D0*_r.GR;K1=.73;h1=LAID['H']+LAID['d']*K1
-_al=curve([(0,al0),(.12,al0),(.40,2.),(.80,38.),(1.20,72.),(1.55,86.),(DOWN_-.12,al1),(DOWN_,al1)])
+_al=curve([(0,al0),(.12,al0),(.40,2.),(.80,38.),(1.20,71.),(1.55,84.),(DOWN_-.12,al1),(DOWN_,al1)])
 _kk=curve([(0,_r.GR),(.35,.085),(.80,.34),(1.20,.56),(1.60,K1),(DOWN_,K1)])
-_h=curve([(0,h0),(.10,h0),(.36,(.185,.560,.672)),(.62,(.32,.63,.715)),(.90,(.50,.665,.765)),(1.25,(.625,.63,.77)),(1.55,(.59,.575,.73)),(DOWN_,h1)])
+_h=curve([(0,h0),(.10,h0),(.36,(.185,.560,.672)),(.62,(.34,.62,.715)),(.90,(.53,.645,.760)),(1.25,(.675,.60,.760)),(1.55,(.665,.57,.715)),(DOWN_,h1)])
 _up=curve([(0,0.),(.36,0.),(.60,.14),(1.30,.13),(1.6,.10),(DOWN_,.06)])                                    # how far the loom is carried over the rail
 _ro=curve([(0,0),(.40,0.),(1.25,90.),(DOWN_,90.)])                                                      # the blade turns flat
 TH0=_r.thole(1)

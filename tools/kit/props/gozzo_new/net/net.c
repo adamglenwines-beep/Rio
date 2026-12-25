@@ -27,6 +27,13 @@ static void over_rail(float*a,float*b,float*pa,float*pb,float wa,float wb,int li
   float w=(1-u)*(1-u)+u*u;if(o<.022f&&o<d){float s=o/w*.7f;a[0]+=s*(1-u)*wa;b[0]+=s*u*wb;pa[0]+=s*(1-u)*wa*KEEP;pb[0]+=s*u*wb*KEEP;continue;}                          // just under its skin: out again
   float s=d/w*.6f;a[2]+=s*(1-u)*wa;b[2]+=s*u*wb;pa[2]+=s*(1-u)*wa*KEEP;pb[2]+=s*u*wb*KEEP;
   if(line){float g=(railY-(a[1]*(1-u)+b[1]*u))*.10f;a[1]+=g*wa;b[1]+=g*wb;pa[1]+=g*wa*KEEP;pb[1]+=g*wb*KEEP;}}}
+// his oars lie along the boat, one on each side (the other is the mirror): H0..2 the handle's end, H3..5 which way it runs. No thread goes through one: it is draped over it, or lies beside it
+static float OR[6],ORR=0;void set_oar(const float*o,float r){memcpy(OR,o,24);ORR=r;}
+static void over_oar(float*a,float*b,float*pa,float*pb,float wa,float wb){if(ORR<=0||wa+wb==0)return;float s=(a[0]+b[0])<0?-1.f:1.f;
+ if((a[2]>.62f&&b[2]>.62f)||(a[2]<.2f&&b[2]<.2f)||(s*a[0]<.40f&&s*b[0]<.40f)||(s*a[0]>.78f&&s*b[0]>.78f)||(a[1]>OR[1]+.02f&&b[1]>OR[1]+.02f))return;
+ for(int k=0;k<5;k++){float u=.1f+.2f*k,q[3];for(int c=0;c<3;c++)q[c]=a[c]*(1-u)+b[c]*u;float t=(q[1]-OR[1])/OR[4];if(t<-.01f||t>3.8f)continue;
+  float dx=q[0]-s*(OR[0]+OR[3]*t),dz=q[2]-(OR[2]+OR[5]*t),r=sqrtf(dx*dx+dz*dz)+1e-6f;if(r>=ORR)continue;float w=(1-u)*(1-u)*wa+u*u*wb+1e-6f,g=(ORR-r)/r*.8f/w;if(g>.05f/r)g=.05f/r;
+  a[0]+=dx*g*(1-u)*wa;a[2]+=dz*g*(1-u)*wa;b[0]+=dx*g*u*wb;b[2]+=dz*g*u*wb;pa[0]+=dx*g*(1-u)*wa*KEEP;pa[2]+=dz*g*(1-u)*wa*KEEP;pb[0]+=dx*g*u*wb*KEEP;pb[2]+=dz*g*u*wb*KEEP;}}
 static const float*SD;static int sx,sy,sz;static float ox,oy,oz,sc;
 static float sdf(const float*p,float*g){float x=(p[0]-ox)/sc,y=(p[1]-oy)/sc,z=(p[2]-oz)/sc;int i=floorf(x),j=floorf(y),k=floorf(z);if(i<0||j<0||k<0||i>=sx-1||j>=sy-1||k>=sz-1)return 9;x-=i;y-=j;z-=k;
 #define A(a,b,c) SD[((i+a)*sy+(j+b))*sz+(k+c)]
@@ -77,7 +84,7 @@ void sim(int n,float*X,float*Vel,const float*w,const float*T0,const float*T1,con
    for(int k=1;k<4;k++){float u=k*.25f,q[3],r[3],o[3];for(int c=0;c<3;c++){o[c]=q[c]=X[3*a+c]*(1-u)+X[3*b+c]*u;r[c]=P[3*a+c]*(1-u)+P[3*b+c]*u;}
     if(plank_(q,r,.012f)){float s=1/((1-u)*(1-u)+u*u);float wa=ps[a]>=1?0:1,wb=ps[b]>=1?0:1;for(int c=0;c<3;c++){float g=(q[c]-o[c])*s*.8f;X[3*a+c]+=g*(1-u)*wa;X[3*b+c]+=g*u*wb;P[3*a+c]+=g*(1-u)*wa*KEEP;P[3*b+c]+=g*u*wb*KEEP;}}}}
   for(int i=0;i<n;i++)if(tag[i]>=0&&sinkv[i]<.05f&&X[3*i]>1.2f&&X[3*i+2]<-.012f){float g=(-.012f-X[3*i+2])*.25f;X[3*i+2]+=g;P[3*i+2]+=g*KEEP;}          // lies on the water
-  for(int e=0;e<ne;e++)if(kind[e]<2){int a=E[2*e],b=E[2*e+1];over_rail(X+3*a,X+3*b,P+3*a,P+3*b,ps[a]>=1?0:1,ps[b]>=1?0:1,tag[a]<0&&tag[b]<0);}
+  for(int e=0;e<ne;e++)if(kind[e]<2){int a=E[2*e],b=E[2*e+1];over_rail(X+3*a,X+3*b,P+3*a,P+3*b,ps[a]>=1?0:1,ps[b]>=1?0:1,tag[a]<0&&tag[b]<0);over_oar(X+3*a,X+3*b,P+3*a,P+3*b,ps[a]>=1?0:1,ps[b]>=1?0:1);}
   for(int i=0;i<3*n;i++)Vel[i]=(X[i]-P[i])/h;
  }
  free(g.head);free(g.next);free(s.head);free(s.next);free(B);free(P);free(near_);

@@ -65,8 +65,8 @@ class Fig(Poser):
             H=s.Q['hand_'+sd];d=H@unit(J['middle_01_'+sd]-J['hand_'+sd]);u=H@unit(J['index_01_'+sd]-J['pinky_01_'+sd]);n0=np.cross(d,u);th=s.pos();n0*=np.sign((H@(J['thumb_02_'+sd]-J['index_01_'+sd]))@n0) or 1;a=unit(np.cross(d,n0));o=min(1.,open_)
             for j,x in enumerate(('index','middle','ring','pinky')):
                 t=0
-                for k,cu in enumerate((12+3*j,16,10)): t+=cu;b=f'{x}_0{k+1}_{sd}';q=axr(a,R(t))@axr(n0,R((1.5-j)*4)*(-sg))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
-            for k in(1,2,3): b=f'thumb_0{k}_{sd}';q=axr(a,R(6*k))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
+                for k,cu in enumerate((20+4*j,30,22)): t+=cu;b=f'{x}_0{k+1}_{sd}';q=axr(a,R(t))@axr(n0,R((1.5-j)*2)*(-sg))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
+            for k in(1,2,3): b=f'thumb_0{k}_{sd}';q=axr(a,R(13*k))@H;s.Q[b]=slerp(q@s.Q[b].T,o)@s.Q[b]
     def snap(s): return {b:s.Q[b].copy() for b in BN},s.off.copy()
 class Hand:
     """keys (t, frame, place, along, open): frame 'w' = the boat, 'c' = his chest. Both ways of going from key to key are worked out; `w` keys lead near themselves"""

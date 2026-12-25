@@ -4,8 +4,8 @@ import sys;OPT=sys.argv[1:]
 from cast import *
 import ctypes,time
 _l=ctypes.CDLL(shop.S+'net.so');fp=np.ctypeslib.ndpointer(np.float32,flags='C');ip=np.ctypeslib.ndpointer(np.int32,flags='C');cf=ctypes.c_float;ci=ctypes.c_int
-_l.sim.argtypes=[ci,fp,fp,fp,fp,fp,fp,ci,ip,fp,fp,ip,ci,fp,fp,fp,cf,fp,ip,fp,cf,cf,ci,ci,fp,fp,ci,cf,fp,cf,ip,cf,fp,cf,ip];_l.sim.restype=None;_l.set_rail.argtypes=[cf]
-f32=lambda a:np.ascontiguousarray(a,np.float32);i32=lambda a:np.ascontiguousarray(a,np.int32)
+_l.sim.argtypes=[ci,fp,fp,fp,fp,fp,fp,ci,ip,fp,fp,ip,ci,fp,fp,fp,cf,fp,ip,fp,cf,cf,ci,ci,fp,fp,ci,cf,fp,cf,ip,cf,fp,cf,ip];_l.sim.restype=None;_l.set_rail.argtypes=[cf];_l.set_oar.argtypes=[fp,cf]
+import oars as _oa;_l.set_oar(np.ascontiguousarray(np.r_[_oa.LAID['H'],_oa.LAID['d']],np.float32),.040);f32=lambda a:np.ascontiguousarray(a,np.float32);i32=lambda a:np.ascontiguousarray(a,np.int32)
 NR,NS,RAD,NL,DL=28,80,2.5,112,.065
 rr=np.linspace(.035,RAD,NR);dr=rr[1]-rr[0];phi=np.arange(NS)*2*np.pi/NS;N=NR*NS;NT=N+NL
 P=pickle.load(open(shop.S+'poses.pkl','rb'));HH=P['H'];sol=np.load(shop.S+'solid.npz')
@@ -55,19 +55,19 @@ def waist(anchor,f,row,lay=0.,r=.024,drop=(0,)):
             for j in range(NS): ix.append(nd(i,j));pt.append(c+n*(s[j,0]+lay)+d*s[j,1]*.7+a*(-q*dr*.55*hang))
     return np.array(ix),np.array(pt)
 class Hold:
-    def __init__(s,t0,t1,anchor,row,lay=0.,near=None,soft=8): s.a=FR(t0);s.b=FR(t1);s.an=anchor;s.row=row;s.lay=lay;s.near=near;s.soft=soft
-REL_=REL;H=LIFT;b=B0;c0=C0;R1=11;R2=22
+    def __init__(s,t0,t1,anchor,row,lay=0.,near=None,soft=8,fade=0): s.fade=fade;s.a=FR(t0);s.b=FR(t1);s.an=anchor;s.row=row;s.lay=lay;s.near=near;s.soft=soft
+REL_=REL;H=LIFT;b=B0;c0=C0;R1=11;R2=23
 HOLDS=[Hold(-9,b+5.4,'l',0,.0),Hold(-9,b+5.4,'l',R1,.012)]
 E_=jerks()[-1]+JERK
 def holds(part):
     if part=='C': return [Hold(-99,c0+1.05,'l',0),Hold(-99,c0+1.05,'l',R1,.010),Hold(-99,c0+1.10,'r',R2)]
     if part=='A': return [Hold(4.0,99,'l',0,soft=7),Hold(4.0,99,'l',R1,.010,soft=7),Hold(4.05,99,'r',R2,soft=7)]
     return [Hold(-9,REL,'l',0),Hold(-9,REL,'l',R1,.010),Hold(-9,b+.95,'r',R2),Hold(b+.90,REL,'l',R2,-.012),
-            Hold(b+1.62,b+2.18,'r',None,near=(13,17)),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
-            Hold(b+2.74,b+3.22,'r',None,near=(3,6)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
+            Hold(b+1.62,b+2.18,'r',None,near=(13,17),soft=12),Hold(b+2.14,REL-.03,'.06',None,near='prev'),
+            Hold(b+2.74,b+3.22,'r',None,near=(3,6),soft=11),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.80,REL+.03,'r',NR-2,near=None,soft=11),
-            Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,8),soft=8),Hold(GRAB[0]+.48,E_+2.62,'l',None,.010,near='prev'),
-            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',R1,soft=8),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=8),Hold(E_+.10,E_+2.36,'l',None,.0,near='prev'),Hold(E_+.56,E_+1.12,'r',None,near=(18,21),soft=7),Hold(E_+1.04,E_+2.50,'l',None,.014,near='prev',soft=6),Hold(E_+1.38,E_+2.62,'r',None,near=(22,26),soft=7),Hold(E_+2.2,99,'r',R2,soft=12)]
+            Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,8),soft=8),Hold(GRAB[0]+.48,E_+2.60,'l',None,.010,near='prev',fade=11),
+            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',R1,soft=8),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(16,21),soft=8),Hold(E_+.10,E_+2.36,'l',None,.0,near='prev',fade=12),Hold(E_+.56,E_+1.12,'r',None,near=(21,23),soft=8),Hold(E_+1.04,E_+2.12,'l',None,.014,near='prev',soft=6,fade=12),Hold(E_+1.52,E_+2.50,'r',None,near=(25,26),soft=9,fade=8),Hold(E_+2.2,99,'r',R2,soft=12)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([.56,.27]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[gz.inx(.33/3.3,.02)-.05,.33,.02]
@@ -98,6 +98,8 @@ def play(S,X,V,f0,f1,hl,part,goal=None,log=True):
         g=f+1;t=g/FPS;T1=T.copy();ps=np.zeros(NT);cap=np.linspace(.05,.13,NR)+.0;prev=None
         ending=0. if goal is None else smooth01((g-(f1-24))/22)
         for q,h in enumerate(hl):
+            if h.b<g<=h.b+h.fade and q in st:         # let go a little at a time: the fold is paid out of the hand, it does not drop
+                u=(g-h.b)/h.fade;ix,pt=waist(h.an,g,h.row,h.lay);pt=pt-[0,0,.34*u*u];T1[ix]=pt;ps[ix]=np.maximum(ps[ix],.60*(1-u)**1.5);continue
             if g<h.a or g>h.b: continue
             if h.row is None:                        # takes the fold that is nearest to his hand
                 if h.near=='prev': h.row=hl[q-1].row
@@ -197,9 +199,9 @@ def disc(t):
         o=o*(1-.05*(.5+.5*np.sin(2*phi[j]+1.))-.03*(.5+.5*np.sin(5*phi[j]+.4)));d=np.cos(a)[:,None]*e1+np.sin(a)[:,None]*e2;k=-d[-1,0];lim=(c[0]-CLEAR)/max(k,1e-3)/RAD if k>0 else 9.;o=min(o,.05+.95*lim) if lim<o else o;rho=rr*o*.925      # not through him: on his side it opens as it gets clear
         fold=np.minimum(.20,rho/11*1.3*np.sqrt(np.maximum(0,1/min(o,1.)**2-1)))*q                                      # what is not open yet lies in folds that run out from the middle
         lie=smooth01((om-.55)/.45);fold=fold*(1-.90*lie)*(1-lie+lie*smooth01((q-.18)/.55))                                                      # uneven, and once it is open they no longer meet in the middle like the ribs of a parasol
-        edge=(.085*np.sin(3*phi[j]+tt*3.4)+.060*np.sin(7*phi[j]-tt*2.6+1.)+.035*np.sin(12*phi[j]+tt*2.))*q**2.2*om*(1-.25*smooth01((u-.75)/.25))+.030*q*np.sin(13*phi[j]+q*2.+tt*2)*om*(1-.6*lie)
-        sail=om*q*(.060*np.sin(2*phi[j]+q*7.-tt*4.)+.038*np.sin(5*phi[j]-q*9.+tt*5.)+.022*np.sin(3*phi[j]+q*15.+1.))     # soft waves that run across the cloth
-        hgt=.42*om*(1-q**(1.35+.55*lie))+sail+fold*(.62*np.sin(11*phi[j]+q*1.4+1.1*np.sin(2*phi[j]+.5))+.42*np.sin(6*phi[j]-q*1.7+2.)+.34*np.sin(17*phi[j]+q*2.6+1.4*np.sin(3*phi[j])))+edge
+        edge=(.115*np.sin(3*phi[j]+tt*3.4)+.085*np.sin(7*phi[j]-tt*2.6+1.)+.045*np.sin(12*phi[j]+tt*2.))*q**2.2*om*(1-.40*smooth01((u-.75)/.25))+.030*q*np.sin(13*phi[j]+q*2.+tt*2)*om*(1-.6*lie)
+        sail=om*q*(.090*np.sin(2*phi[j]+q*7.-tt*4.)+.060*np.sin(5*phi[j]-q*9.+tt*5.)+.032*np.sin(3*phi[j]+q*15.+1.))     # soft waves that run across the cloth
+        hgt=(.42+.20*smooth01((u-.5)/.4))*om*(1-q**(1.35+.35*lie))+sail+fold*(.62*np.sin(11*phi[j]+q*1.4+1.1*np.sin(2*phi[j]+.5))+.42*np.sin(6*phi[j]-q*1.7+2.)+.34*np.sin(17*phi[j]+q*2.6+1.4*np.sin(3*phi[j])))+edge
         X[:,j]=c+rho[:,None]*d+hgt[:,None]*n-np.outer((1-q**1.2)*long_-.35*long_*(1-om),way*[1,1,.6])
     return X.reshape(-1,3),c,c-h0
 def flight(g,X,V,T1,ps,cap,st):

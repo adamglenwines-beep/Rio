@@ -22,8 +22,9 @@ for t in T:
 r=np.array([find(i) for i in range(len(V))]);us=np.unique(T);big=[k for k in np.unique(r[us]) if (r[us]==k).sum()>=18];mid=np.array([V[r==k].mean(0) for k in big]);own=np.array([np.argmin(np.linalg.norm(mid-v,axis=1)) for v in V])
 for t in T: own[t]=own[t[0]]
 rk=np.argsort(np.argsort(mid[:,2]*3+np.random.default_rng(4).random(len(big))*.12));static('fish',[(V,T,uv,(rk[own]+.5)/len(big),.7)]);print(len(big),'fish in the crate')
-NECK=np.array([-.21,1.52,.765]);sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1));q=[]
+import sleeves;KID,far_=sleeves.child();print('the child, sleeve ends drawn in by',far_)
+NECK=np.array([-.21,1.52,.765])+shop.BOY;sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1));q=[]
 for g in L_('crew.pkl')['boy']:
-    V,T,uv=other(g['V'],g['T'],g['uv']);n=g['name'];w=np.ones(len(V)) if n in('eyel','eyer','cap','brim','hair') else sm((V[:,2]-.745)/.085) if n in('head','neck') else np.zeros(len(V));q.append((V,T,uv,bp[n]+.9*w,None))
+    V,T,uv=other(KID[g['name']],g['T'],g['uv']);V=V+shop.BOY;n=g['name'];w=np.ones(len(V)) if n in('eyel','eyer','cap','brim','hair') else sm((V[:,2]-.745)/.085) if n in('head','neck') else np.zeros(len(V));q.append((V,T,uv,bp[n]+.9*w,None))
 static('child',q);head['neck_at']=(G@NECK).tolist()
 h=json.dumps(head).encode();open(shop.S+'parts.bin','wb').write(np.array([len(h)],'<i4').tobytes()+h+b''.join(blob));print('parts.bin %.1f MB'%(size/1e6))
