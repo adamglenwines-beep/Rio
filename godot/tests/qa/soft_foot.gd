@@ -1,7 +1,7 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## V10 (25 Dec 2026): the soft foot of plastered houses. --info: what each painted house's walls stand on, and --time: what laying them costs, both
-## headless. --frames: a frame old and new in turns. --out=DIR [--how=old,new] [--hours=11.5,20.5] [--only=lane,front,...]: pictures; both need a window.
+## headless. --frames: a frame old and new in turns. --out=DIR [--samples=4] [--how=old,new] [--hours=11.5,20.5] [--only=lane,front,...]: pictures; both need a window.
 
 ## Views: a wall of a house by where the house stands, how far along the wall, how far the camera stands beside straight-on, how it looks down, how far off.
 const WALLS := {
@@ -50,6 +50,15 @@ func _info(f) -> void:
 			var show: float = float(h.floor_y) - float(f._foot_y(mid, w.face, h.floor_y))
 			walls.append("%s%d %.1fm yaw%.0f show%.2f%s" % [w.face, i, w.len, rad_to_deg(atan2(w.out.x, w.out.y)), show, " cut" if f.cut_at(mid) else ""])
 		print("QA H %s l%d %s at %.1f,%.1f y%.2f town%s | %s" % [str(h.use), int(h.level), str(h.wealth), h.m.x, h.m.y, h.floor_y, str(h.get("town", 0)), " ; ".join(walls)])
+	for q in f.quays().standing():                           # which painted walls look onto a quay
+		var box := PackedVector2Array(q.poly)
+		for h in f.plots.houses:
+			for i in (h.local as Array).size():
+				var w: Dictionary = f._wall(h, i)
+				var p: Vector2 = (w.p as Vector2).lerp(w.q, 0.5) + (w.out as Vector2) * 0.5
+				if not h.has("cottage") and not f.house_bare(h) and Geometry2D.is_point_in_polygon(p, box):
+					print("QA on a quay: %.1f,%.1f wall %d %s, %.1f m, foot %s, spot %s" % [h.m.x, h.m.y, i, w.face, w.len, f._foot_y(p, w.face, h.floor_y), f.soft_foot.spot(p)])
+	print("QA quays ", f.quays().standing().map(func(q): return "%s %d" % [q.poly[0], q.poly.size()]))
 	print("QA counts ", n)
 	for s in f.services:
 		if Towns.has_piazza(str(s.kind)):
@@ -58,6 +67,8 @@ func _info(f) -> void:
 
 func _shots(m, f) -> void:
 	var first := true
+	if QA.arg("samples") == "4":                             # (the cloud's drawing program finds no soft dark in corners with the game's own 2 samples; his card does)
+		m.get_viewport().msaa_3d = Viewport.MSAA_4X
 	for hour in QA.arg("hours", "11.5").split(","):
 		for how in QA.arg("how", "new").split(","):
 			if StoneRun.cfg.switches.has("softfoot"):

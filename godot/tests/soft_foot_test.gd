@@ -7,6 +7,12 @@ var checks := 0
 var failed := 0
 
 
+class Quays:
+	var list := []
+	func standing() -> Array:
+		return list
+
+
 class Steps:
 	var at := Vector2.INF
 	func height(p: Vector2) -> float:
@@ -32,6 +38,9 @@ class Town:
 	var house_nodes := {}
 	var door_steps := Steps.new()
 	var up := 5.0
+	var quay := Quays.new()
+	func quays() -> Quays:
+		return quay
 	func _pave_y(_p: Vector2) -> float:
 		return up
 	func _wall(h: Dictionary, i: int) -> Dictionary:
@@ -103,9 +112,7 @@ func _init() -> void:
 	ok("before the front lies paving, at its height", s.spot(Vector2(3, -0.2))[0] == "paved" and absf(float(s.spot(Vector2(3, -0.2))[1]) - 5.036) < 0.001)
 	ok("behind it a yard", s.spot(Vector2(3, 8.3))[0] == "yard" and absf(float(s.spot(Vector2(3, 8.3))[1]) - 5.12) < 0.001)
 	ok("inside a house nothing", s.spot(Vector2(3, 4))[0] == "")
-	var ground := func(_p: Vector2) -> float: return 5.0
-	var foot := LaneStone.Foot.new(ground)
-	var a: Dictionary = s._part(h, foot)
+	var a: Dictionary = s._part(h)
 	ok("something was laid", (a.v as PackedVector3Array).size() > 40 and (a.i as PackedInt32Array).size() % 3 == 0)
 	ok("every triangle has its corners", (a.i as PackedInt32Array).size() > 0 and Array(a.i).max() < a.v.size() and a.v.size() == a.uv.size() and a.v.size() == a.uv2.size() and a.v.size() == a.c.size())
 	var front := 0.0
@@ -140,20 +147,53 @@ func _init() -> void:
 		if a.uv2[i].x < 0.5 and absf(a.v[i].x) < 0.01 and a.v[i].z < 0.01:
 			corner = maxf(corner, a.c[i].r)
 	ok("no cut edge of soil at a corner with other ground round it", corner == 0.0)
-	for kind in foot.plants_at:
-		for p: Transform3D in foot.plants_at[kind]:
-			ok("no plant in a house, none at the door", s.spot(Vector2(p.origin.x, p.origin.z))[0] != "" and not (p.origin.z < 0.0 and absf(p.origin.x - 3.0) < 0.6))
-	var foot2 := LaneStone.Foot.new(ground)
-	ok("the same a second time", hash(s._part(h, foot2)) == hash(a) and hash(foot2.plants_at) == hash(foot.plants_at))
+	var lie := {"grass": 0, "leafy": 0, "chip": 0}
+	for kind in a.small:
+		for e: Array in a.small[kind]:
+			var p: Vector3 = (e[0] as Transform3D).origin
+			lie[kind] += 1
+			ok("no %s in a house, none at the door" % kind, s.spot(Vector2(p.x, p.z))[0] != "" and not (p.z < 0.0 and absf(p.x - 3.0) < 0.6))
+			if kind == "chip":
+				ok("loose stones lie in the yard, by its wall, on the ground", p.z > 8.0 and p.z < 9.1 and absf(p.y - 5.13) < 0.05)
+	ok("there are loose stones", lie.chip > 5)
+	ok("the same a second time", hash(s._part(h)) == hash(a))
+	# nothing on a quay
+	t.quay.list = [{"poly": [Vector2(-1, 8), Vector2(7, 8), Vector2(7, 9), Vector2(-1, 9)]}]
+	var sq := hash(s._squares())
+	s._look_round([])
+	var quayside: Dictionary = s._part(h)
+	var there := 0.0
+	for i in quayside.v.size():
+		if quayside.v[i].z > 8.0:
+			there = maxf(there, quayside.c[i].r)
+	ok("nothing lies on a quay", there == 0.0 and s.on_quay(Vector2(3, 8.5)) and s.spot(Vector2(3, 8.5))[0] == "" and quayside.small.chip.is_empty())
+	t.quay.list = []
+	ok("a quay is noticed", sq != hash(s._squares()))
+	s._look_round([])
+	# the floor of a yard: every point knows how far it is from the nearest side
+	for size: Vector2 in [Vector2(8, 3), Vector2(3, 1.4), Vector2(1.6, 6)]:
+		var mb := MeshBuilder.new()
+		Soft.yard_floor(mb, [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)], 2.0)
+		var fv: PackedVector3Array = mb.surf.yard_earth.v
+		var fu: PackedVector2Array = mb.surf.yard_earth.uv
+		var wrong := 0.0
+		var area := 0.0
+		for i in fv.size():
+			wrong = maxf(wrong, absf(fu[i].x - minf(minf(fv[i].x, size.x - fv[i].x), minf(fv[i].z, size.y - fv[i].z))))
+		for i in range(0, fv.size(), 3):
+			area += (fv[i + 1] - fv[i]).cross(fv[i + 2] - fv[i]).length() * 0.5
+		ok("the yard's floor knows its walls and has no hole", wrong < 0.01 and absf(area - size.x * size.y) < 0.01)
+	# how dark it may get: never half as bright in the picture (0.5 there is 0.22 of the light)
+	ok("never darker than Adam wants it", pow(float(Soft.cfg.shade.least), 1.0 / 2.2) > 0.55 and float(Soft.cfg.shade.reach) >= 0.2 and float(Soft.cfg.shade.reach) <= 0.35)
 	t.door_steps.at = Vector2(1.0, -0.2)
-	var c: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+	var c: Dictionary = s._part(h)
 	var on := 0.0
 	for i in c.v.size():
 		if c.v[i].z < 0.01 and absf(c.v[i].x - 1.0) < 0.7:
 			on = maxf(on, c.c[i].r)
 	ok("nothing on the steps at a door", on == 0.0)
 	h.floor_y = 7.0                                          # on a base two metres high: the dirt lies at the base's foot
-	var d: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+	var d: Dictionary = s._part(h)
 	var high := -INF
 	for i in d.v.size():
 		if d.v[i].z < 0.0:
@@ -164,7 +204,7 @@ func _init() -> void:
 	t.plots.wedges = []
 	t.yards = [{"poly": [Vector2(-9, -9), Vector2(16, -9), Vector2(16, 18), Vector2(-9, 18)], "y": 5.0}]
 	s._look_round([])
-	var tall: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+	var tall: Dictionary = s._part(h)
 	var far := Vector2(9.0, 9.0)
 	for i in tall.v.size():
 		if tall.uv2[i].x > 0.5 and tall.v[i].y < 5.05:
@@ -182,7 +222,7 @@ func _init() -> void:
 			beside.poly = [Vector2(6, 2), Vector2(12, 2), Vector2(12, 8), Vector2(6, 8)]
 		t.plots.houses = [h, beside]
 		s._look_round([])
-		var row: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+		var row: Dictionary = s._part(h)
 		var at_end := 0.0
 		for i in row.v.size():
 			if row.uv2[i].x < 0.5 and row.v[i].z < 0.0 and absf(row.v[i].x - 6.0) < 0.01:

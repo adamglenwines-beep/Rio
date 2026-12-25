@@ -159,6 +159,8 @@ class Foot:
 	var any := false
 	var stones := []                    # [place, size]
 	var plants_at := {"weed": [], "tuft": []}
+	var light := 1.0                    # V10 (26 Dec 2026): how much of the dirt lies here (painted houses: less)
+	var per_m := {}                     # V10: own numbers in place of loose_per_m, weeds_per_m, tufts_per_m; twos = the share of plants that stand in twos
 
 	func _init(ground_: Callable) -> void:
 		ground = ground_
@@ -230,7 +232,7 @@ class Foot:
 						mv.append_array(PackedVector3Array([A, C, D]))
 						mt.append_array(PackedVector2Array([ta, tc, td]))
 			for kind in [["loose_per_m", ""], ["weeds_per_m", "weed"], ["tufts_per_m", "tuft"]]:
-				var want := l * float(F[kind[0]])
+				var want := l * float(per_m.get(kind[0], F[kind[0]]))
 				for n in int(want) + (1 if rng.randf() < want - int(want) else 0):
 					var f := rng.randf()
 					var near := rng.randf()
@@ -242,6 +244,8 @@ class Foot:
 						stones.append([at, rng.randf_range(float(F.size[0]), float(F.size[1]))])
 					else:
 						plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.35)), at - Vector3(0, 0.02, 0)))
+						if per_m.has("twos") and rng.randf() < float(per_m.twos):       # V10: a smaller one beside it
+							plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.8)), at + Vector3(rng.randf_range(-0.13, 0.13), -0.02, rng.randf_range(-0.13, 0.13))))
 			s += l
 		if not mv.is_empty():
 			var mine := mb._s("foot")
@@ -250,7 +254,7 @@ class Foot:
 			up.fill(Vector3.UP)
 			var white := PackedColorArray()
 			white.resize(mv.size())
-			white.fill(Color.WHITE)
+			white.fill(Color(light, light, light))
 			mine.v.append_array(mv)
 			mine.uv.append_array(mt)
 			mine.n.append_array(up)

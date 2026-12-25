@@ -1914,7 +1914,10 @@ func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
 		var q: Array = yd.poly
 		var y: float = yd.y
 		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
-		mb.quad("yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		if SoftFoot.on():                                     # V10: earth and fine gravel, with pebbles along the walls
+			SoftFoot.yard_floor(mb, q, y + 0.02)
+		else:
+			mb.quad("yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
 		if stone:
 			continue
 		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
@@ -2255,7 +2258,7 @@ func _draw_house_feet() -> void:
 				list.append(h)
 	var from := hash([_lane_looks, piazzas])
 	if soft:                                                  # V10: these lie on the paving and in the yards too
-		from = hash([from, plots.wedges, lane_ys, yards, Levelling.pads, plots.houses.map(func(h): return h.poly)])
+		from = hash([from, plots.wedges, lane_ys, yards, quays().standing().map(func(q): return q.poly), Levelling.pads, plots.houses.map(func(h): return h.poly)])
 	var sig := hash([list.map(func(h): return h.key), from, soft])
 	if house_feet != null and sig == _feet_sig:
 		return
@@ -2314,6 +2317,7 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 			var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
 			at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
 			var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
+			ok = ok and not (SoftFoot.on() and soft_foot.on_quay(at + (w.out as Vector2) * 0.4))      # V10: nothing on a quay
 			for g: float in gaps:
 				ok = ok and absf(u - g) > float(G.door)
 			if ok:
@@ -3073,7 +3077,7 @@ func _draw_yards() -> void:
 			return
 		var M: Dictionary = marks.by[isle]
 		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone")])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
 		if marks.same("yards", isle, key):
 			continue
 		var _fn := FreezeLog.now()
@@ -3101,6 +3105,8 @@ func _draw_yards() -> void:
 		var ym := mats.duplicate()
 		for k in _lane_mats:
 			ym["lane_%d" % k] = _lane_mats[k]
+		if SoftFoot.on():
+			ym["yard_earth"] = SoftFoot.yard_material()
 		var mi := MeshInstance3D.new()
 		mi.mesh = mb.commit(ym)
 		TownMarks.hang(yards_mi, isle, mi)
