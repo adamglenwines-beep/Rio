@@ -371,7 +371,7 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 ## `new`: [[the box round it, its outline (none: a stretch of lane), its two ends, how far from the middle of the lane its edge is], ...]
 ## (GroundCover.give_way). True: some went.
 func give_way(new: Array) -> bool:
-	var r := float(cfg().clear) * 0.8                         # (a little less than rehide() keeps clear: none goes that would come back)
+	var r := float(cfg().clear_at_once)
 	var all: Rect2 = new[0][0]
 	for w in new:
 		all = all.merge(w[0])
