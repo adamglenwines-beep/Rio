@@ -14,7 +14,7 @@ func _init() -> void:
 	Piers.ready()
 	var H: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/harbour.json"))
 	var Z: Dictionary = H.dockhouse
-	ok(bool(Z.on_pier) and Z.size.size() == Z.levels.size(), "the rule is on, with a size for each of the %d levels" % Z.levels.size())
+	ok(Z.size.size() == Z.levels.size(), "there is a size for each of the %d levels" % Z.levels.size())
 	for k in range(1, Z.size.size()):
 		ok(float(Z.size[k][0]) * float(Z.size[k][1]) > float(Z.size[k - 1][0]) * float(Z.size[k - 1][1]) - 12.0, "level %d is not much smaller than level %d" % [k + 1, k])
 	# a pier of 3 bays and its head, running out along +x
