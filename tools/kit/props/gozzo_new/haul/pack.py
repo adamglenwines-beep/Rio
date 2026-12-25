@@ -23,6 +23,8 @@ for kind in(sys.argv[1:] or ['man','boy']):
     cut('in','home1',-9,OVER,0);cut('loop','home1',OVER+T1,E,1);cut('endR','home1',E,99,2);cut('endL','home-1',E,99,2)
     cut('dawnR','morn1',0,HOLD,0);cut('dawnL','morn-1',0,HOLD,0);cut('push','morn1',HOLD+T1,M,-1);cut('out','morn1',M,99,-2)
     if kind=='boy': cut('astern','astern1',T1,3*T1,1);cut('leavesR','leaves1',T1,99,1);cut('leavesL','leaves-1',T1,99,1)                # from the bow quarter to the stern quarter; pushing there is 'loop' again, 2 x QY further back along the slope
+    w_=np.load(f'{OUT}{kind}_walk.npz')                                                                # how they walk off with the fish (stroll.py): one second = one round of the walk
+    for n in [q for q in w_.files if q+'_h' in w_.files]: C[n]=dict(t=np.linspace(0,1,len(w_[n])),X=w_[n].astype(float),from_=0.);HANDS[n]=w_[n+'_h'].astype(float)
     def to(A,t,goal,back,w=.35):
         d=goal-(A[-1] if back else A[0]);k=sm(1-(t[-1]-t if back else t)/w);A+=k[:,None,None]*d;return np.linalg.norm(d,axis=1).max()
     rep={}
@@ -44,4 +46,4 @@ for kind in(sys.argv[1:] or ['man','boy']):
     r=0;head['clips']={}
     for n_ in C:                                                # where = the middle of him over the clip, for the ground under him; hands = both fists at every moment
         x=C[n_]['X'];k=len(x);head['clips'][n_]=dict(row=r,count=k,seconds=float(C[n_]['t'][-1]),starts=float(C[n_]['from_']),where=np.round(np.c_[x[:,:,0].mean(1),-x[:,:,1].mean(1)],3).ravel().tolist(),low=np.round(x[:,:,2].min(1),3).tolist(),hands=np.round(HANDS[n_]@G.T,3).ravel().tolist());r+=k
-    head.update(slope=float(TA),over=OVER,hold=HOLD,heave=T1,ring=np.round(G@np.array(RING),3).tolist());j=json.dumps(head).encode();open(f'{OUT}haul_{kind}.bin','wb').write(np.array([len(j)],'<i4').tobytes()+j+b''.join(blob));print(kind,m,'moments',n,'points, %.1f MB'%(size/1e6))
+    head.update(stride=float(w_['stride']),slope=float(TA),over=OVER,hold=HOLD,heave=T1,ring=np.round(G@np.array(RING),3).tolist());j=json.dumps(head).encode();open(f'{OUT}haul_{kind}.bin','wb').write(np.array([len(j)],'<i4').tobytes()+j+b''.join(blob));print(kind,m,'moments',n,'points, %.1f MB'%(size/1e6))
