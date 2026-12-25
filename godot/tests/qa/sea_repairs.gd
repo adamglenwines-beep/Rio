@@ -121,6 +121,12 @@ func _without(part: String) -> Shader:
 			code = code.replace("&& most > 0.01", "&& most > 1e9")
 		"sky":
 			code = code.replace(" + clear_sky;", ";")
+		"rock":
+			code = code.replace("if (through > 0.0) {", "if (through > 1e9) {")
+		"grass":
+			code = code.replace("wn1 += (rn - 0.47", "wn1 += 0.0 * (rn - 0.47")
+		"mirror":                                                 # (the mirror as the old sea has it)
+			code = code.replace("ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.72, 0.95, along_it)), 0.02, fres), 0.7, foam);", "ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);")
 	if code == was:
 		print("SEA time WRONG: nothing was left out for ", part)
 	var s := Shader.new()
