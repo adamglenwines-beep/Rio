@@ -461,6 +461,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   approved plot and curved edges are left out on purpose.
 - **Drawing keeps to its share of a picture (V3, v1.400).** A change draws again only the island it stands on, and long work goes on over several pictures (`scripts/pace.gd`, `town_marks.gd`;
   `data/play.json` "spread"). Whatever a drawing depends on must be in its key, or it stays old. No rule waits for a drawing. `--wholetown` draws all anew each time, for comparing.
+- **Nothing is painted that cannot be seen (V2, 26 Dec 2026).** The soft dark in corners fades out from 150 m and is no longer worked out from about 200 m; the sky's light on the town is made anew once a second while no sky shows. The game tells Godot the edge smoothing it really uses, so drawing programs are ready before they are needed. Numbers in `godot/data/less_painting.json`; `--allpainting` is the old way.
 - **The freeze log (v1.216).** A measuring tool, not a rule: the PC build writes a line for every slow frame and one
   a minute to a file in the user folder (Test tools opens it). `data/freeze_log.json`.
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
@@ -479,6 +480,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   own, to the anchovy stall at dawn.
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
+- **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
+  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
+- **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
   gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
@@ -834,6 +838,11 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
+- **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
+  none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
+- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
+  families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
+  Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
 - **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
   "A little less chaotic", not a grid: widths stay different.
   - The last house of a row takes in the scrap beside it, and small gaps in a row close.

@@ -34,6 +34,7 @@ static func forget() -> void:
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
+	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
