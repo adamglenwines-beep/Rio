@@ -282,9 +282,8 @@ func _rest_drawing(t0: int, t1: int) -> void:
 	var _fn := FreezeLog.now()
 	_f2_begin()                                              # F2: each drawing step below skips itself when what it is drawn from is the same
 	_fn = FreezeLog.fine("marks", _fn)
-	_stage_new = _stage_new or _arrive_refresh or _stage_came
+	_stage_new = _stage_new or _arrive_refresh or _stage_came    # v1.275: the houses are drawn a moment later: remember that a family came
 	_stage_came = false                                      # (V3)
-	#              # v1.275: the houses are drawn a moment later: remember that a family came
 	if _settler_stage:
 		_settler_stage = false
 		_arrive_refresh = false
@@ -392,11 +391,6 @@ func _run_step(st: Array) -> void:
 			if is_same(_steps[i], st):
 				_steps.remove_at(i)
 				break
-
-
-## V3: is something still being worked out ahead of the next picture (a plan in pieces)? The timing script waits for it.
-func busy_ahead() -> bool:
-	return false
 
 
 var _rest_in := -1                       # V3: the frame in which the last change was worked out

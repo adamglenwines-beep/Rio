@@ -129,7 +129,7 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 		FreezeLog.fine_parts = {}
 		if QA.has("digest"):                                   # (the same hour for each picture word, however long the plants take)
 			Growth.speed = "paused"
-		quiet = quiet + 1 if f._steps.is_empty() and not (f.has_method("busy_ahead") and f.busy_ahead()) else 0
+		quiet = quiet + 1 if f._steps.is_empty() else 0
 		first = FreezeLog.now()
 	if what == "":
 		return
