@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.404 · Resource icons when you zoom out"
+const VERSION := "v1.405 · A ramp may end on open ground or a path"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2633,7 +2633,7 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
+	if what in ["gozzo", "net", "tarnet"] and field:                     # H1, H2: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		field._boats_sig = ""
@@ -3673,26 +3673,6 @@ func _rock_fill(day: float) -> void:
 	Cliffs.fill_other(v)
 
 
-## V4 (25 Dec 2026): the shadows of sun and moon reach as far as he sees (scripts/sun_reach.gd, data/sun_shadows.json). Asked every frame; the
-## lights are only told when the answer has changed.
-var _sun_blur := 1.4                                       # how soft a shadow's edge is at this hour (_apply_time)
-var _reach := {}
-var _reach_told := []
-func _shadow_reach() -> void:
-	if sun == null or cam == null or not ("cur_dist" in cam):
-		return
-	var plan := SunReach.close_plan()
-	if SunReach.on():
-		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
-	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, _sun_blur]
-	if tell == _reach_told:
-		return
-	_reach_told = tell
-	SunReach.give(sun, plan, _sun_blur, 0.04 * plan.lift_sun)
-	SunReach.give(moon, plan, 2.0, 0.1 * plan.lift_moon)
-
-
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
 func _apply_time() -> void:
 	if base.is_empty() or sun == null:
@@ -3722,7 +3702,7 @@ func _apply_time() -> void:
 		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
 		fill.light_energy *= lerpf(1.0, sh.fill, day)
 		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
-		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
+		sun.shadow_blur = lerpf(1.4, sh.blur, day)
 		env.ssao_intensity = lerpf(2.2, sh.strength, day)
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
@@ -3816,7 +3796,6 @@ func _process(delta: float) -> void:
 		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
-	_shadow_reach()                                      # V4
 	_far_islands()
 	_floor_light()
 	_map_fade()                                              # v1.404
