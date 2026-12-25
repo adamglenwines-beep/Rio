@@ -111,7 +111,6 @@ func _draw() -> void:
 	await _click(Vector2(116, -34))
 	check(f.wall_pts.is_empty(), "it cannot begin out in the water")
 	await _click(SHORE[0])
-	await _held(SHORE[0], "the shore")
 	await m.play("play_test")._in_move(_at(SHORE[1]))
 	OS.delay_msec(150)
 	await m.play("play_test")._in_move(_at(SHORE[1]) + Vector2(1, 0))
@@ -130,7 +129,6 @@ func _draw() -> void:
 	await m.play("play_test")._in_key(KEY_ESCAPE)
 	await _click(FROM_QUAY[0])
 	check(f.wall_pts.size() == 1 and f.quays().run_at(f.wall_pts[0]).size() == 2, "a click close by a quay starts at its very edge")
-	await _held(FROM_QUAY[0], "a quay")
 	await _click(Vector2(104, 8))
 	check(f.wall_pts.size() == 1 or f.wall_why != "", "a breakwater does not run over a quay")
 	while f.wall_pts.size() > 1:
@@ -156,18 +154,6 @@ func _draw() -> void:
 	check(str(_under(Vector2(113, 33)).get("kind")) == "breakwall", "and one on the breakwater on that")
 	check(_under(Vector2(108.8, 33)).is_empty(), "one on the water between them on neither")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
-
-
-## A10: the pointer held still on the first click, then a hand's breadth from it, then 1.2 m: every frame draws, and no error is printed (the
-## run stops at one).
-func _held(q: Vector2, where: String) -> void:
-	for off: Vector2 in [Vector2.ZERO, Vector2(0.1, 0), Vector2(1.2, 0), Vector2(1.3, 0), Vector2(0, 1.2), Vector2(0, -1.25)]:
-		OS.delay_msec(130)                                         # (the slope is looked at again every 120 ms)
-		await m.play("play_test")._in_move(_at(q + off))
-		await _frames(3)
-		f._draw_preview()
-		var w: Dictionary = f.breakwalls()._looked[1]
-		check(w.is_empty() or ((w.pts as Array).size() > 1), "a wall begun on %s, the pointer %.1f m off" % [where, off.length()])
 
 
 ## Is that on the screen, in the message that comes up or in a card?

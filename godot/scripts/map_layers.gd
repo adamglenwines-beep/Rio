@@ -35,7 +35,10 @@ static func clean_on() -> bool:
 	ready()
 	if clean < 0:
 		clean = 1 if bool(cfg.get("clean", {}).get("on", false)) else 0
-		if OS.get_cmdline_user_args().has("--nocleanview"):
+		var args := OS.get_cmdline_user_args()
+		if args.has("--cleanview"):
+			clean = 1
+		if args.has("--nocleanview"):
 			clean = 0
 	return clean == 1
 

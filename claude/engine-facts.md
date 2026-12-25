@@ -5,24 +5,6 @@
 
 Facts found by testing, so no chat or Code run has to find them again or build around a problem that is not there. Add to this file when something new is measured; say how it was measured.
 
-## Runs on GitHub's machines (measured 25 Dec 2026, chunk C3)
-**Use them for every run of the game that takes more than two minutes or needs the PC renderer.** 4 cores and 16 GB each, free (the repo is public), up to 20 at once, no waiting in line. The trial's numbers:
-`docs/reports/pictures-on-github.md` (15 pictures of a late town: 7.5 minutes there, 33 here with the queue; the pictures are the same).
-
-- From the root of a checkout, saved in git or not: `python3 tools/ci/pictures.py --minutes 45 --log $S/a.log --scratch $S -- <the command, word for word as it would run here>`. `$S` is a folder of your own outside the
-  repo. What the run writes under it, and new files in the checkout, come back to the same places. The command's own exit code comes back too; **98 means GitHub could not be used**, so run it here.
-- Pictures: `... -- xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --audio-driver Dummy -- --play --plotdraw --askplots
-  --qasave=late --qa=res://tests/qa/terraces.gd --out=$S/pics --view=...`. All rule tests: `LOGS=$S/logs J=4 python3 tools/ci/pictures.py ... -- bash tools/run/tests.sh`.
-- Sent along: `godot/` and `tools/`, the scripts and text files under `--scratch` that the command names (and those they name), and the saves in your `XDG_DATA_HOME` that the command names. `--take PATH` for anything more.
-- Start several at once in the background; old beside new is two runs at the same time. Let each write into a folder of its own.
-- A run needs about a minute to set up, 2.5 when nothing was kept yet. What is kept (Godot, the import) is shared only between runs of the **same branch**, which is why all use `pictures/run`.
-- The repo's default branch is not `main`, so a workflow cannot be started by hand (`workflow_dispatch`); a push starts it. `pictures.py --tidy` deletes the branch when a piece of work is done.
-- **Anyone can see the repo and its runs.** No photos of other people, nothing from `Rio-reference`, and look inside a save before it goes there.
-- No timing from there is ever Adam's PC's. For old against new, time both in one run.
-- **Old against new, times:** `--beside COMMIT` (or `--beside FOLDER` of another checkout) puts that version there as `beside/godot`, imported as well, so one run on one quiet machine can start both in turns. The
-  same redraw timed six times differed by 2% there, and by up to 100% in a busy cloud session.
-- A picture run of the whole game takes 9.4 GB there as here; the machine has 16, so one such run a machine.
-
 ## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)
 **Do not build hand-made "far" or low-detail copies of kit pieces.** Adam dropped that requirement for the plants pack on 10 Dec 2026.
 
@@ -362,12 +344,3 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   see-through pass and set its depth a little nearer to the eye (`POSITION.z` in vertex(), shaders/oar_under.gdshader). It costs no copy of the depth picture.
 - **A rope between something that moves and something that stands still** needs no work each frame: put the fixed end's place in the world in
   CUSTOM1 and let the vertex shader pull each corner towards it by its share of the length (shaders/rope.gdshader).
-
-## What a picture costs in the cloud, which has no graphics card (measured 24 Dec 2026)
-- **A still picture is finished after one whole frame**: with `Engine.time_scale = 0`, fourteen frames were alike bit for bit. A whole frame of a small town at
-  1600x900 takes 1.5 to 2 seconds there. Only two things need more frames: what is made a few a frame once the camera has moved (near roofs, grass), and the sky's
-  light after a change of hour (about ten frames). `QA.snap()` in `godot/tests/qa/qa.gd` lets the first go by with the 3D view switched off (`disable_3d`), takes
-  the second at a quarter of the size, and then two whole frames: about 5 to 15 seconds a picture instead of 30 or more.
-- So a test that waits for frames before it looks should switch the 3D view off while it waits (`get_viewport().disable_3d = true`).
-- The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
-  the packing; nothing in the repo changes and the picture is the same to the last level.
