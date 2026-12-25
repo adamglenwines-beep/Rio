@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.398 · Pictures ready for the graphics card"
+const VERSION := "v1.399 · A new tartana and leudo"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2587,6 +2587,10 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
+	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
+		field.redraw_big_boats()
+		field.services_changed()                               # and the one on the stocks at the boatyard
+		field.refresh()
 	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
@@ -4329,6 +4333,8 @@ var _pal_n := 0
 ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
 ## a gozzo's 2.6 x 0.9 m.
 func _hull_half(boat: Node3D) -> Vector2:
+	if boat.has_meta("hull_half"):                             # T1: measured on the planking alone (big_boats.gd)
+		return boat.get_meta("hull_half")
 	var box := AABB()
 	var any := false
 	var todo: Array = [boat]

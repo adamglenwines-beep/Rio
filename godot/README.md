@@ -1179,6 +1179,62 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.399 · A new tartana and leudo
+(Chunk T1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
+
+**What you see.** The two bigger boats are new, and look like the same family as the new gozzo: painted planks with worn paint, wood grain, a stained waterline, rope and
+iron. Hulls, deck gear and colours are the ones Adam approved on 25 December. They are as big as before.
+- **Tartana** (fishing and outpost boat): slim and blue with cream, a flat grey deck, nets heaped at the back, two long poles along the side, an upright mast, tan sails.
+- **Leudo** (trader): broad and white with green, red inside, a rounded pale deck, a big hatch, a mast that leans forward, pale sails.
+- **The sails and ropes** are new too: canvas in panels with seams, patches and bleached places, a full belly in the wind, and tied up in a roll along the yard at a berth.
+  Every rope ends on something.
+- **Only real goods lie on deck.** The painted-in barrels, sacks and fish are gone. An empty boat is empty; a tartana that has caught fish shows crates of it until they are landed.
+- Boats that are tied up have the sail rolled up now, outpost boats and the trading ship too. A tartana sets its sail on the way out and home. It still changes in one jump: that is the next chunk (T2).
+- Also new: the half-built tartana at the boatyard, boats hauled out on rollers and props, blocks of stone as cargo, finer mooring lines (gozzi too), and the two little pictures on the buttons.
+
+Pictures: `docs/progress/plots-checks-cliffs/t1-tartana.jpg`, `t1-leudo.jpg`, `t1-three-boats.jpg` (gozzo, tartana and leudo side by side) and `t1-beach.jpg` (hauled out, half built, loaded).
+
+**The switch.** Test tools, "New big boats" (on). Start with `--oldbigboats` for the old ones.
+
+**The numbers**
+
+| | triangles before, at rest / under sail | now, at rest and under sail | things to draw, before | now |
+|---|---|---|---|---|
+| tartana | 31,108 / 33,634 | 9,398 | 13 | 2 (boat; yard, sails and ropes) |
+| leudo | 31,220 / 33,650 | 9,943 | 11 | 2 |
+
+Far off the game draws lighter versions by itself.
+
+Speed, new and old boats taking turns in one run on a cloud machine without a graphics card (never Adam's PC):
+- late town, 4 big boats near, from the usual height and from high up: no difference (6 turns each); 1 percent fewer things to draw, 3 percent fewer triangles;
+- two boats at sea: from the usual height no difference (under 1 percent), from 40 m 4 percent longer (8 turns each), with a quarter fewer things to draw and 18 percent fewer triangles;
+- late town, 40 m over the harbour: the painting itself takes the same (each of four painting threads, 2 percent apart at the most), but the whole frame took 30 percent longer. The cause is the cloud's
+  make-believe graphics card: with one more kind of material in that crowded view it translates part of its programs anew in every frame. It was caught doing exactly that in 6 of 16 looks with the new rigs in view, and in none of 14
+  without them. A real graphics card translates a program once, when it is first drawn, so this should not show on Adam's PC, but only his PC can prove it;
+- 32 MB more video memory in the late town (963 instead of 931).
+
+**Claude's picks, not settled by Adam**
+- The sails: tan on the tartana, pale on the leudo. Adam was shown sails and ropes on 25 December; his answer is still to come.
+- The big hatch of the leudo is in front of the mast, under its lean, so that goods can be lifted out of it later (T3).
+- Fishing tartane keep the colours of the fishing boats' list; only the outpost boats wear the approved blue.
+- A rope is never drawn thinner than about one dot, and pales with distance.
+
+**What was checked**
+- All 97 rule tests, the 12 stories, the picture check on the late save (25 changes, 0 faults), a new game after an old one (nothing left over), and the late save played in real time.
+- The scripted game ends with exactly the same coin, goods, families, levels and houses as before: no rule has changed.
+- Switched off and on, saved and loaded, and a saved town loaded into a new one: the same boats in the same places, with their ropes.
+- A whole day of the late town: sails, loads and mooring ropes are right at sea, at a berth and after landing.
+
+**Mended at the end**
+- A glaring white ball on the sail when the sun stood right behind the viewer. The 48 views that showed it before are clean.
+- The leudo's thin stripes broke up into little teeth from about 80 m. Now they run together there.
+
+**What still falls short**
+- The sail goes from set to rolled up in one jump, and nobody is aboard (T2).
+- From about 80 m a few thin dark edges on deck still look a little rough.
+- Very near (5 m), the top of a stone block looks slightly wavy.
+- Not timed on Adam's PC.
+
 ## v1.398 · Pictures ready for the graphics card
 **Pictures ready for the graphics card.** (Chunk V1 of `claude/plots-checks-and-cliffs-plan.md`.)
 

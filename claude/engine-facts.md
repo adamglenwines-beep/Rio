@@ -378,6 +378,13 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
   before the first picture: grass and foam are laid bit by bit.
 
+## One more material can make every frame 30 percent slower, in the cloud only (found 25 Dec 2026, the new big boats)
+- In the late save from 45 m over a harbour, the new boats' yard, sails and ropes cost 300 to 500 ms a frame, all or nothing: the same for one boat as for five, with an empty picture shader, with every corner folded into one point,
+  without shadows; nothing with a plain material, nothing from 130 m, nothing in a small town.
+- The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
+  compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
+- So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
+
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
   field set the sailing boats down again, flat at sea level, later in the same frame, so a swell ran over every boat under way. Boats at rest

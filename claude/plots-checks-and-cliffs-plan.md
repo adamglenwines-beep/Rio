@@ -647,7 +647,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   their sail up even when they are tied up.** Sails, tiller and rudder never move.
 - The ropes are 1 to 2 cm thick, so they shimmer or vanish from the height Adam plays at.
 
-- [ ] **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
+- [x] v1.399 **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
   - **THE HULLS ARE APPROVED by Adam, 25 Dec, 12:06 am: "approved, and agree. Pop them in to the repo build list".** He judged them from
     `docs/mockups/big-boats/1-old-left-approved-new-right-MAIN.jpg`: left the boats in the game now, right the new hulls as they stood on the side branch at
     10:38 pm (`651d47d`), with the gozzo beside them. Drawn in Blender, not in the game. The hulls and painted sheets of `f570a9a` still match it.
