@@ -1,5 +1,5 @@
 AT='/home/user/wt/ramp'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=3000
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/r2/t3/turns2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'RampTime' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/home/user/wt/ramp/godot/tests/qa/ramps_ground_time.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/r2/t3/count.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ramps_ground_count.gd' '--around' '--to=80')
