@@ -36,6 +36,8 @@ func run(m) -> void:
 	while n < want.size() and Coin.clock < 300.0:
 		await m.get_tree().process_frame
 		frames += 1
+		if frames % 40 == 0:
+			print("TN clock %.1f" % Coin.clock)                      # (g.sh stops a run that says nothing for 5 minutes)
 		if boat == null or not is_instance_valid(boat):
 			var all := f.boats_node.get_children().filter(func(b): return b.has_meta("sailing") and str(b.get_meta("big_boat")) == "tartana" and not b.is_queued_for_deletion() and (b.get_meta("sailing") as SailingBoat).net != null and (b.get_meta("sailing") as SailingBoat).net.busy())
 			if all.size() > int(QA.arg("boat", "0")):
@@ -59,6 +61,7 @@ func run(m) -> void:
 		m.get_viewport().disable_3d = true
 		Engine.time_scale = was
 		n += 1
+		print("TN picture ", n)
 	print("TN pictures ", n)
 	m.get_tree().quit()
 
