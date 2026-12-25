@@ -1,5 +1,6 @@
-AT='/home/user/wt/walls'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
-LIMIT=1800
+AT='/home/user/wt/net'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-net'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/v10/ab.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v10/ab.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3300' '/tmp/claude-0/s/327723596098/scratchpad/net/last/time.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/net.gd' '--time' '--turns=5' '--qasave=late')
+export QUIET='1500'
