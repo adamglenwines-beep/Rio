@@ -70,8 +70,10 @@ static func pose(G: Dictionary, d: float) -> Dictionary:
 
 ## The whole haul for this ground: "heaves" = how many, "touch" = where its middle is when the bow has run up, "astern" = the heave from which on the
 ## child can stand behind it (= heaves: never).
-static func plan(G: Dictionary, ramp := false) -> Dictionary:
+## rest: on a boat ramp, how far below its top the boat rests (0: a beach). There he walks to the winch before the heaves ("there", seconds) and back ("back"; "after" = as much of it as does not fit into the piece in which he takes the fish out).
+static func plan(G: Dictionary, rest := 0.0) -> Dictionary:
 	ready()
+	var ramp := rest > 0.0
 	var L := float(cfg.heave.metres)
 	var d := 0.0
 	while d < 16.0 and high(G, d - float(cfg.boat.half)) + float(cfg.boat.keel) > float(cfg.boat.run_up):
@@ -82,7 +84,14 @@ static func plan(G: Dictionary, ramp := false) -> Dictionary:
 		if high(G, (n - i) * L + float(cfg.child.behind)) < -float(cfg.child.knee):
 			break
 		astern = i
-	return {"heaves": n, "touch": n * L, "astern": n if ramp else astern, "ramp": ramp}
+	var there := 0.0
+	var back := 0.0
+	if ramp:
+		var W: Dictionary = cfg.winch
+		var s := RampWinch.stands()
+		there = s.distance_to(Vector3(W.leaves[0], 0.0, rest + n * L - float(W.leaves[1]))) / float(W.walks)
+		back = s.distance_to(Vector3(W.comes[0], 0.0, rest - float(W.comes[1]))) / float(W.walks)
+	return {"heaves": n, "touch": n * L, "astern": n if ramp else astern, "ramp": ramp, "there": there, "back": back, "after": maxf(0.0, back - float(cfg.times.end) + float(cfg.winch.last))}
 
 
 ## Seconds on land, coming home; or in the morning until they row.
@@ -90,11 +99,11 @@ static func seconds(P: Dictionary, morning := false) -> float:
 	var T: Dictionary = cfg.times
 	var s := int(P.heaves) * _one(P)
 	s += float(T.hold) + float(T.aboard) if morning else float(T.over) + float(T.end)
-	return s + (float(T.rope) if P.ramp and not morning else 0.0)
+	return s + (0.0 if morning else float(P.there) + float(P.after))
 
 
 static func _one(P: Dictionary) -> float:
-	return float(cfg.heave.ramp if P.ramp else cfg.heave.beach)
+	return float(cfg.winch.seconds if P.ramp else cfg.heave.beach)
 
 
 ## What they do `t` seconds after the bow touched (or, in the morning, after they came to the boat): {"part": "over" / "heave" / "end", in the morning "hold" /
@@ -104,24 +113,24 @@ static func at(P: Dictionary, t: float, morning := false) -> Dictionary:
 	var L := float(cfg.heave.metres)
 	var one := _one(P)
 	var n := int(P.heaves)
-	var before := float(T.hold) if morning else float(T.over) + (float(T.rope) if P.ramp else 0.0)
+	var before := float(T.hold) if morning else float(T.over) + float(P.there)
 	var start := 0.0 if morning else n * L
 	var way := 1.0 if morning else -1.0
 	if t < before:
 		return {"part": "hold" if morning else "over", "t": maxf(0.0, t), "heave": 0, "d": start, "moves": false}
 	var i := int((t - before) / one)
 	if i >= n:
-		return {"part": "aboard" if morning else "end", "t": t - before - n * one, "heave": n, "d": start + way * n * L, "moves": false}
+		return {"part": "aboard" if morning else "end", "t": t - before - n * one - (0.0 if morning else float(P.after)), "heave": n, "d": start + way * n * L, "moves": false}
 	var u := (t - before) / one - i
-	var g := gone(u, P.ramp)
+	var g := gone(u)
 	return {"part": "heave", "t": u * one, "heave": i, "d": start + way * (i + g) * L, "moves": g > 0.0 and g < 1.0}
 
 
 ## How much of a heave's way is behind the boat at `u` (0 to 1) of its time: off quickly, slowing to a stop. The movement in the workshop uses the same.
-static func gone(u: float, ramp := false) -> float:
-	var S: Array = cfg.heave.winch if ramp else cfg.heave.pull
+static func gone(u: float) -> float:
+	var S: Array = cfg.heave.pull
 	var v := clampf((u - float(S[0])) / (float(S[1]) - float(S[0])), 0.0, 1.0)
-	return smoothstep(0.0, 1.0, v) if ramp else 1.0 - pow(1.0 - v * v * (3.0 - 2.0 * v), 1.6)
+	return 1.0 - pow(1.0 - v * v * (3.0 - 2.0 * v), 1.6)
 
 
 # ------------------------------------------------------------------ the whole time on land, with the last and first metres on the water
@@ -180,7 +189,8 @@ static func _way(t: float, T: float, g: float, X: float, v0: float) -> float:
 ## was when the piece began, "back" = metres he stands farther back along the boat than the piece was made for, "aboard" = 1 while he is still in the boat (or
 ## in it again) .. 0 on the ground}. {} = he sits in the boat. starts = the second (since the bow touched) at which he gets up. side = +1 / -1: over which side they go.
 static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: float, morning := false) -> Dictionary:
-	var one := _one(P)
+	var one := float(cfg.heave.beach)                          # (the movement was made for that; on a ramp it goes slower)
+	var ht := float(a.t) * one / _one(P)
 	var n := int(P.heaves)
 	var L := float(cfg.heave.metres)
 	var end := "R" if side > 0 else "L"
@@ -188,11 +198,11 @@ static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: fl
 	if morning:
 		match str(a.part):
 			"hold":
-				return {"clip": "dawn" + end, "t": a.t, "d": 0.0, "back": 0.0, "aboard": 0.0}
+				return {"clip": "dawn" + end, "t": maxf(0.0, a.t), "d": 0.0, "back": 0.0, "aboard": 0.0}
 			"heave":
-				return {"clip": "push", "t": a.t, "d": float(a.heave) * L, "back": 0.0, "aboard": 0.0}
+				return {"clip": "push", "t": ht, "d": float(a.heave) * L, "back": 0.0, "aboard": 0.0}
 		return {"clip": "out", "t": a.t, "d": float(P.touch), "back": 0.0, "aboard": smoothstep(float(B[2]), float(B[3]), float(a.t))}
-	var k := int(P.astern) if boy and not P.ramp and n - int(P.astern) >= int(cfg.child.least) else n + 1
+	var k := int(P.astern) if boy and n - int(P.astern) >= int(cfg.child.least) else n + 1
 	match str(a.part):
 		"come", "over":
 			if float(a.tau) < starts:
@@ -202,11 +212,11 @@ static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: fl
 			var i := int(a.heave)
 			var from := float(P.touch) - i * L
 			if i < k:
-				return {"clip": "loop", "t": a.t, "d": from, "back": 0.0, "aboard": 0.0}
+				return {"clip": "loop", "t": ht, "d": from, "back": 0.0, "aboard": 0.0}
 			if i < k + 2:
-				return {"clip": "astern", "t": float(a.t) + (i - k) * one, "d": float(P.touch) - k * L, "back": 0.0, "aboard": 0.0}
-			return {"clip": "loop", "t": a.t, "d": from, "back": float(cfg.child.astern_by), "aboard": 0.0}
-	return {"clip": ("leaves" if k < n else "end") + end, "t": a.t, "d": 0.0, "back": 0.0, "aboard": 0.0}
+				return {"clip": "astern", "t": ht + (i - k) * one, "d": float(P.touch) - k * L, "back": 0.0, "aboard": 0.0}
+			return {"clip": "loop", "t": ht, "d": from, "back": float(cfg.child.astern_by), "aboard": 0.0}
+	return {"clip": ("leaves" if k < n else "end") + end, "t": maxf(0.0, a.t), "d": 0.0, "back": 0.0, "aboard": 0.0}
 
 
 ## Where the logs lie while the boat's middle is at `d`: under the keel a log goes half as far as the boat does. "at" = metres on the line, "turned" = radians.

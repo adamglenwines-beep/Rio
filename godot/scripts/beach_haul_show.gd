@@ -26,6 +26,9 @@ var _who := {}                         # "man", "boy" -> MeshInstance3D
 var _log: MultiMeshInstance3D
 var _ropes: Array = []
 var _log_d := INF
+var rest := 0.0                        # on a boat ramp: how far below its top the boat rests; the winch stands there (RampWinch)
+var _line: MultiMeshInstance3D         # the winch's rope
+var _line_as := Vector4(INF, 0, 0, 0)
 
 
 static func ready() -> void:
@@ -75,7 +78,7 @@ static func ready() -> void:
 
 
 ## to: the boat (GozzoNew). rests: where its middle rests; out: to sea; high: (Vector2) -> metres of the ground there over the sea; land: where its crew walks off.
-static func make(to: Node3D, rests: Vector2, out: Vector2, high: Callable, land: Vector2, logs := true) -> BeachHaulShow:
+static func make(to: Node3D, rests: Vector2, out: Vector2, high: Callable, land: Vector2, logs := true, rest_ := 0.0) -> BeachHaulShow:
 	ready()
 	var s := BeachHaulShow.new()
 	s.boat = to
@@ -84,7 +87,10 @@ static func make(to: Node3D, rests: Vector2, out: Vector2, high: Callable, land:
 	s.yaw = atan2(-out.x, -out.y)
 	s.side = 1 if (land - rests).dot(Vector2(cos(s.yaw), -sin(s.yaw))) >= 0.0 else -1
 	s.G = BeachHaul.ground(rests, out, high)
-	s.P = BeachHaul.plan(s.G)
+	s.rest = rest_
+	if rest_ > 0.0:
+		s.side = -1 if float(BeachHaul.cfg.winch.at[0]) > 0.0 else 1    # (over the side where the winch is)
+	s.P = BeachHaul.plan(s.G, rest_)
 	if logs:
 		s._log = MultiMeshInstance3D.new()
 		s._log.name = "Logs"
@@ -132,6 +138,7 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 			return _pull(maxf(0.0, _d - real * float(BeachHaul.cfg.simple.catches_up)), crew, real, move)
 		var after := (ph - b1) * day_s
 		_put(0.0, move)
+		_winch(1.0, 0.0)
 		if crew != null:
 			crew.sail("moored", afloat(), yaw, afloat(), real)
 		if have > 0.0 and after >= 0.0 and after < float(BeachHaul.cfg.times.lingers) and not (walks and Engine.get_process_frames() > goes):
@@ -143,12 +150,14 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 	var morning := ph < float(S.back_from)
 	var t := t0 if morning else t1
 	if t < -g or morning and t > have + g:
+		_winch(0.0, 1.0)
 		_stop(crew)
 		_d = INF
 		return false
 	var a := BeachHaul.whole_at(P, t, have, g, morning)
 	if morning and t > have or not morning and t < 0.0:
 		ahead = float(a.d) - BeachHaul.afloat(P)
+		_winch(0.0, 1.0)
 		_stop(crew)
 		_d = float(a.d)
 		return false
@@ -167,11 +176,15 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 ## The boat in one long pull: they lean back in one pose and go along with it.
 func _pull(d: float, crew: GozzoNew, real: float, move: Callable, morning := false) -> bool:
 	_put(d, move)
+	_winch(1.0, 0.0)
 	_seat(crew, real)
 	var u := float(BeachHaul.cfg.simple.pose)
 	var went := BeachHaul.gone(u) * float(BeachHaul.cfg.heave.metres)
-	var one := BeachHaul._one(P)
+	var one := float(BeachHaul.cfg.heave.beach)
 	for who in ["man", "boy"]:
+		if who == "man" and rest > 0.0 and not morning:
+			_at_crank(crew)
+			continue
 		_figure(who, {"clip": "push" if morning else "loop", "t": u * one, "d": d + (-went if morning else went), "back": 0.0, "aboard": 0.0}, crew)
 	_rope(0.0 if morning else 1.0)
 	return true
@@ -218,7 +231,18 @@ func _draw(a: Dictionary, morning: bool, crew: GozzoNew) -> void:
 		var c := BeachHaul.piece(P, a, who == "boy", side, starts, morning)
 		if not c.is_empty() and c.clip == "out" and float(c.t) >= float(C.out.seconds):
 			c = {}                                                 # he sits
+		if who == "man" and rest > 0.0 and not morning and _to_the_winch(a, c, crew):
+			continue
 		_figure(who, c, crew)
+	if rest > 0.0:
+		var takes: Array = BeachHaul.cfg.rope.takes
+		var on_ := 1.0
+		if morning and str(a.part) == "aboard":
+			on_ = 1.0 - smoothstep(0.0, 0.5, float(a.t))
+		elif str(a.part) in ["come", "over"]:
+			on_ = smoothstep(float(takes[0]), float(takes[1]), float(a.tau))
+		_winch(on_, 1.0 - on_ if morning or str(a.part) != "over" else 1.0 - 0.75 * smoothstep(float(takes[1]), float(BeachHaul.cfg.times.over) + float(P.there), float(a.tau)))
+		return
 	var K: Dictionary = BeachHaul.cfg.rope
 	var held := 0.0
 	if not morning:
@@ -261,7 +285,7 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 	var still := float(c.d) + float(c.back)                     # the ground under him stays; the boat may be somewhere else by now
 	var d := lerpf(still, _d + float(c.back), aboard if c.clip in ["in", "out"] else 0.0)
 	if str(c.clip) in ["loop", "astern", "push"]:               # a heave is so long along the slope, and that much shorter over the map: made up for bit by bit
-		d += (1.0 if c.clip == "push" else -1.0) * float(c.t) / BeachHaul._one(P) * float(BeachHaul.cfg.heave.metres) * (1.0 - cos(atan(float(parts.slope))))
+		d += (1.0 if c.clip == "push" else -1.0) * float(c.t) / float(BeachHaul.cfg.heave.beach) * float(BeachHaul.cfg.heave.metres) * (1.0 - cos(atan(float(parts.slope))))
 	var p := at + dir * d
 	mi.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, 0.0, p.y))
 	# the real ground under him less the one he was made on, near where he stands
@@ -296,7 +320,7 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 		hold = Vector2(clampf(hold.x, feet - 0.3, feet + 0.3), clampf(hold.y, -0.15, 0.15))
 	mi.set_instance_shader_parameter("ground", Vector4(base, tilt, hold.x, hold.y))
 	mi.set_instance_shader_parameter("boat", in_boat)
-	if who == "man":
+	if who == "man" and rest == 0.0:
 		_fists(C, m, mi.transform, base, tilt)
 
 
@@ -324,11 +348,7 @@ func walk(who: String, where: Transform3D, steps: float, still: bool, load_: boo
 		var i := clampi(roundi(float(c.t) / float(E.seconds) * (int(E.count) - 1)), 0, int(E.count) - 1) * 2
 		fists = _who[who].transform * ((H[i] + H[i + 1]) * 0.5)
 		fists.y += high(Vector2(fists.x, fists.z)) - float(parts.slope) * ((H[i] + H[i + 1]) * 0.5).z
-		var from := leaves_from(boy)
-		var stood: Vector3 = _who[who].transform.affine_inverse() * Vector3(from.x, 0.0, from.y)
-		var f := leaves_facing(boy)
-		var turned := atan2(f.x, f.y) - yaw
-		_who[who].set_instance_shader_parameter("stood", Vector4(cos(turned), sin(turned), stood.x, stood.z))
+		_stood(_who[who], leaves_from(boy), leaves_facing(boy))
 	var mi: MeshInstance3D = _who[who]
 	var W: Dictionary = parts[who].clips[("carry" if not still else "stand") if load_ or not boy else ("stroll" if not still else "rest")]
 	var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
@@ -339,6 +359,153 @@ func walk(who: String, where: Transform3D, steps: float, still: bool, load_: boo
 	mi.transform = where
 	mi.visible = true
 	return fists
+
+
+## From where, and looking which way, one of the two goes over from how he stood at the boat into a walk (or back).
+func _stood(mi: MeshInstance3D, from: Vector2, f: Vector2) -> void:
+	var stood: Vector3 = mi.transform.affine_inverse() * Vector3(from.x, 0.0, from.y)
+	var turned := atan2(f.x, f.y) - yaw
+	mi.set_instance_shader_parameter("stood", Vector4(cos(turned), sin(turned), stood.x, stood.z))
+
+
+# ------------------------------------------------------------------ the winch at the top of a boat ramp
+
+## A place in the ramp's own directions (RampWinch) on the map.
+func _on_ramp(p: Vector3) -> Vector2:
+	return at - dir * rest + Vector2(dir.y, -dir.x) * p.x + dir * p.z
+
+
+func _winch_looks() -> Vector2:
+	var f := RampWinch.lies().basis.z
+	return Vector2(dir.y, -dir.x) * f.x + dir * f.z
+
+
+## The man on a boat ramp, coming home: from the bow to the winch, at the crank, and back to the boat for the fish. False: he is at the boat, as on a beach (c).
+func _to_the_winch(a: Dictionary, c: Dictionary, crew: GozzoNew) -> bool:
+	var T: Dictionary = BeachHaul.cfg.times
+	var W: Dictionary = BeachHaul.cfg.winch
+	var over := float(T.over)
+	var mix := float(W.mixes)
+	var stands := _on_ramp(RampWinch.stands())
+	var looks := _winch_looks()
+	match str(a.part):
+		"over":
+			if float(a.t) <= over:
+				return false
+			c = {"clip": "in", "t": parts.man.clips["in"].seconds, "d": float(P.touch), "back": 0.0, "aboard": 0.0}
+			var p: PackedVector2Array = parts.man.clips["in"].where
+			var q := p[p.size() - 1]
+			_goes(c, at + dir * float(P.touch) + q.x * Vector2(cos(yaw), -sin(yaw)) - dir * q.y, dir, stands, looks, float(a.t) - over, float(P.there), mix, 0.0, crew)
+			return true
+		"heave":
+			_at_crank(crew)
+			return true
+		"end":
+			var goes_ := float(P.back)
+			var t := float(a.t) + float(P.after)                  # seconds since the last heave
+			var there_ := maxf(goes_, float(T.end) + float(P.after) - float(W.last))
+			if t >= there_:
+				return false
+			_goes(c, leaves_from(false), leaves_facing(false), stands, looks, t, there_, 0.0, mix, crew)
+			return true
+	return false
+
+
+## He walks between the boat (b, looking fb; how he stands there: c) and the winch (w, looking fw) in T seconds: to the winch when out_ > 0 (= seconds in which he goes over from c into his walk), else back to the boat (in_ = seconds in which he goes over into c).
+func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: float, T: float, out_: float, in_: float, crew: GozzoNew) -> void:
+	var there_ := out_ > 0.0
+	var from := b if there_ else w
+	var to := w if there_ else b
+	var way := (to - from).normalized()
+	var far := from.distance_to(to)
+	var e := minf(0.5, T * 0.4)                                 # gets going and slows down over so long
+	var v := far / (T - e)
+	var s := v * t * t / (2.0 * e) if t < e else (v * (t - e * 0.5) if t < T - e else far - v * (T - t) * (T - t) / (2.0 * e))
+	var f0 := fb if there_ else fw
+	var f1 := fw if there_ else fb
+	var f := f0.rotated(f0.angle_to(way) * smoothstep(0.0, 0.6, t))
+	if t > T - 0.6:
+		f = way.rotated(way.angle_to(f1) * smoothstep(T - 0.6, T, t))
+	_figure("man", c, crew)
+	var mi: MeshInstance3D = _who.man
+	_stood(mi, b, fb)
+	var at_boat := 1.0 - smoothstep(0.0, out_, t) if there_ else smoothstep(T - in_, T, t)
+	var mix := float(BeachHaul.cfg.winch.mixes)
+	var crank := smoothstep(T - mix, T, t) if there_ else 1.0 - smoothstep(0.0, mix, t)
+	var aside := Vector2(cos(yaw), -sin(yaw)) * side * (0.0 if there_ else float(BeachHaul.cfg.winch.wide) * sin(PI * clampf(s / far, 0.0, 1.0)))   # (on his way back round the child, who still has hold of the boat)
+	_walks(mi, from + way * s + aside, f, s / float(parts.man.stride), crank, at_boat)
+
+
+## His walk (steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.
+func _walks(mi: MeshInstance3D, p: Vector2, looks: Vector2, steps: float, crank: float, at_boat: float) -> void:
+	var rows := PackedFloat32Array()
+	var part := PackedFloat32Array()
+	for k in [["stroll", steps, 1.0 - crank], ["crank", turned_so_far(), crank]]:
+		var C: Dictionary = parts.man.clips[k[0]]
+		var x := fposmod(float(k[1]), 1.0) * (int(C.count) - 1)
+		rows.append_array([int(C.row) + int(x), int(C.row) + mini(int(x) + 1, int(C.count) - 1)])
+		part.append_array([(1.0 - x + int(x)) * float(k[2]), (x - int(x)) * float(k[2])])
+	mi.set_instance_shader_parameter("rows2", Vector4(rows[0], rows[1], rows[2], rows[3]))
+	mi.set_instance_shader_parameter("part2", Vector4(part[0], part[1], part[2], part[3]))
+	var y := high(p)
+	mi.set_instance_shader_parameter("goes", Vector2(maxf(1.0 - at_boat, 0.001), y))
+	mi.transform = Transform3D(Basis(Vector3.UP, atan2(looks.x, looks.y)), Vector3(p.x, y, p.y))
+	mi.visible = true
+
+
+func _at_crank(crew: GozzoNew) -> void:
+	_figure("man", {"clip": "loop", "t": 0.0, "d": _d, "back": 0.0, "aboard": 0.0}, crew)
+	_walks(_who.man, _on_ramp(RampWinch.stands()), _winch_looks(), 0.0, 1.0, 0.0)
+
+
+## Turns of the crank since the boat touched: one for each heave.
+func turned_so_far() -> float:
+	return clampf((float(P.touch) - _d) / float(BeachHaul.cfg.heave.metres), 0.0, float(P.heaves)) if _d < INF else 0.0
+
+
+## The winch's drum, and its rope: on_ = 0 its end lies on the ramp .. 1 on the ring at the bow; loose = 1 it lies on the stones .. 0 it is tight.
+func _winch(on_: float, loose: float) -> void:
+	if rest <= 0.0:
+		return
+	var as_ := Vector4(_d, on_, loose, 0.0)
+	var drum := RampWinch.drum(at - dir * rest)
+	if as_ == _line_as and _line != null and drum != null and drum.has_meta("turned"):
+		return
+	_line_as = as_
+	var n := 10
+	if _line == null:
+		_line = MultiMeshInstance3D.new()
+		_line.name = "WinchRope"
+		_line.top_level = true
+		_line.set_meta("not_hull", true)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _cord
+		mm.instance_count = n
+		_line.multimesh = mm
+		_line.visibility_range_end = 120.0
+		boat.add_child(_line)
+	if drum != null:
+		drum.rotation.x = turned_so_far() * TAU
+		drum.set_meta("turned", true)
+	var W: Dictionary = BeachHaul.cfg.winch
+	var place := RampWinch.lies() * Vector3(0.0, 0.0, 0.04)
+	var a2 := _on_ramp(place)
+	var a := Vector3(a2.x, high(a2) + float(W.axle) - 0.14, a2.y)
+	var end := at + dir * (float(P.touch) - (parts.ring as Vector3).z + 0.3)
+	var lying := Vector3(end.x, high(end) + float(W.hangs), end.y)
+	var b := lying.lerp(boat.transform * (parts.ring as Vector3), on_)
+	var sag := float(W.sags) * (0.25 if loose == 0.0 else 1.0) + loose * 2.5
+	var was := a
+	for i in n:
+		var u := float(i + 1) / n
+		var q := a.lerp(b, u) - Vector3(0, sag * 4.0 * u * (1.0 - u), 0)
+		if i < n - 1:
+			q.y = maxf(q.y, high(Vector2(q.x, q.z)) + float(W.hangs))
+		var y := q - was
+		var x := y.cross(Vector3.FORWARD if absf(y.normalized().z) < 0.9 else Vector3.RIGHT).normalized()
+		_line.multimesh.set_instance_transform(i, Transform3D(Basis(x, y, x.cross(y.normalized())), (was + q) * 0.5))
+		was = q
 
 
 ## He is drawn with everybody else again, or has arrived.
@@ -387,6 +554,8 @@ func _fists(C: Dictionary, m: Array, t: Transform3D, base: float, tilt: float) -
 
 ## The rope: from the ring to his hands, its end hanging; or all of it hanging from the ring (held = 0), as long as the boat is on land.
 func _rope(held: float) -> void:
+	if rest > 0.0:
+		return
 	if _ropes.is_empty():
 		for i in 3:
 			var mi := GozzoNew._mesh(boat, "Rope%d" % i, _cord, 1.0)

@@ -428,7 +428,8 @@ func _from_the_boat(g: Dictionary, starts: bool) -> void:
 		if not H.walks:                                          # (from now on they are drawn here, not at the boat)
 			H.walks = true
 			H.goes = Engine.get_process_frames()
-		var k := smoothstep(float(BeachHaul.cfg.times.apart) if g.kind == "child" else 0.0, float(BeachHaul.cfg.times.joins), float(g.w.walked))
+		var late := float(BeachHaul.cfg.times.apart) if g.kind == "child" else 0.0
+		var k := smoothstep(late, float(BeachHaul.cfg.times.joins), float(g.w.walked))
 		var from := H.leaves_from(g.kind == "child")
 		var at: Vector2 = from.lerp(g.w.at, k)
 		var w: Dictionary = (g.w as Dictionary).duplicate()

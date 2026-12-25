@@ -35,7 +35,7 @@ func _row(f: Callable) -> Dictionary:
 
 
 func _one(name: String, G: Dictionary, ramp: bool) -> void:
-	var P := BeachHaul.plan(G, ramp)
+	var P := BeachHaul.plan(G, 3.0 if ramp else 0.0)
 	print("  %s: %d heaves from %.1f m out, child astern from heave %d, %.1f s home, %.1f s in the morning; water at the man's feet %.2f m" % [name, P.heaves, P.touch, P.astern,
 		BeachHaul.seconds(P), BeachHaul.seconds(P, true), -BeachHaul.high(G, float(P.touch) - 4.0)])
 	ok(int(P.heaves) >= 4 and int(P.heaves) <= 10, name + ": a sensible number of heaves")

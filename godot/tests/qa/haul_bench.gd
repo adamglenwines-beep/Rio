@@ -6,7 +6,7 @@ extends SceneTree
 
 const VIEWS := {                         # yaw (0 = from the sea), pitch, metres away, what it looks at: along the way (d), height
 	"close": [62.0, -14.0, 9.5, -1.8, 0.9], "side": [90.0, -8.0, 12.0, -1.0, 0.9], "bow": [148.0, -13.0, 7.0, -3.0, 1.1], "stern": [-35.0, -16.0, 8.5, 1.0, 0.6],
-	"left": [-75.0, -14.0, 9.5, -1.8, 0.9], "high": [40.0, -38.0, 45.0, 2.0, 0.0], "usual": [30.0, -42.0, 110.0, 2.0, 0.0], "in": [62.0, -14.0, 9.0, 6.0, 0.6]}
+	"winch": [140.0, -12.0, 5.0, -4.2, 1.5], "left": [-75.0, -14.0, 9.5, -1.8, 0.9], "high": [40.0, -38.0, 45.0, 2.0, 0.0], "usual": [30.0, -42.0, 110.0, 2.0, 0.0], "in": [62.0, -14.0, 9.0, 6.0, 0.6]}
 const GROUND := {"steep": [1.73, 1.64, 1.54, 1.42, 1.29, 1.12, 0.91, 0.69, 0.46, 0.14, -0.25, -0.46, -0.67, -0.87, -1.07, -1.27, -1.46, -1.64, -1.79, -1.91, -2.01, -2.13],
 	"gentle": [1.62, 1.5, 1.39, 1.29, 1.19, 1.08, 0.95, 0.82, 0.68, 0.54, 0.39, 0.08, -0.15, -0.28, -0.4, -0.51, -0.62, -0.72, -0.81, -0.89, -0.92, -0.99],
 	"ramp": [1.35, 1.25, 1.2, 1.1, 0.9, 0.6, 0.2, -0.1, -0.45, -0.75, -1.0, -1.15, -1.25, -1.35, -1.45, -1.5, -1.6, -1.64, -1.79, -1.91, -2.01, -2.13]}
@@ -129,13 +129,17 @@ func _go() -> void:
 	w.add_child(sand)
 	if kind == "ramp":
 		PropKit.ready()
-		PropKit.add(w, "slipway", Vector3(0, 1.2, 3.0), 180.0)
+		var ramp := Node3D.new()
+		w.add_child(ramp)
+		ramp.position = Vector3(0, 0, 3.0)
+		ramp.rotation.y = PI
+		RampWinch.add(ramp, PropKit.add(ramp, "slipway", Vector3(0, 1.2, 0), 0.0), 1.2, Vector2(0, 3))
 	BeachHaulShow.ready()
 	var boat: Node3D = GozzoNew.make("", {})
 	w.add_child(boat)
 	sea.add_float(boat, 3.0, 1.05)
 	var crew := GozzoNew.board(boat, int(_arg("place", "5")))
-	var H := BeachHaulShow.make(boat, Vector2.ZERO, Vector2(0, -1), _ramp if kind == "ramp" else _high, Vector2(1.5 * int(_arg("side", "1")), 0) * -1.0, kind != "ramp")
+	var H := BeachHaulShow.make(boat, Vector2.ZERO, Vector2(0, -1), _ramp if kind == "ramp" else _high, Vector2(1.5 * int(_arg("side", "1")), 0) * -1.0, kind != "ramp", 3.0 if kind == "ramp" else 0.0)
 	var morning := _arg("when", "home") == "morn"
 	var have := BeachHaul.whole(H.P)
 	var day := 480.0

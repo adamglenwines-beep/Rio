@@ -102,6 +102,10 @@ static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: D
 			else 1.0 - (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))
 		var u0 := FishTrips.gone(t0, float(S.get("gather", 0.0)))   # H1: how much of its way is behind it
 		var p := along(way, u0)
+		var near := float(S.get("rounds", 0.0)) / maxf(0.1, length(way))   # P2 (26 Dec 2026): it rounds a bend in its course, instead of spinning on it: it looks along the piece of its way just behind and before it
+		var ahead: Vector2 = along(way, u0 + near).at - along(way, u0 - near).at
+		if ahead.length() > 0.5:
+			p.yaw = atan2(ahead.x, ahead.y)
 		var yaw := float(p.yaw) + (PI if st == "back" else 0.0)
 		var turned := smoothstep(first, first + 9.0, u0 * length(way))
 		if turned > 0.0 and turned < 1.0:                       # P2: where the course leads straight away from how it lies, always round by the same side

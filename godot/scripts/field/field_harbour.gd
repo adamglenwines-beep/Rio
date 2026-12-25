@@ -897,6 +897,8 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
 		if StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
 			_warm_setts(slip)
+		if BeachHaul.on():                                        # P2: a hand winch in the place of the capstan
+			RampWinch.add(root, slip, deck, s.at)
 		if StoneRun.on("stone") and hill:   # W2
 			_ramp_new(root, s, deck)
 		else:
@@ -1570,7 +1572,7 @@ func _beach_boat(boat: Node3D, sp: Dictionary) -> void:
 ## P2 (26 Dec 2026): this gozzo lives on land, and its crew pulls it up in heaves (scripts/beach_haul.gd, beach_haul_show.gd). at: where its middle rests; dir: out to
 ## sea; high: the ground there; land: where they walk off; rest: metres down its ramp (0 = a beach).
 func _haul_boat(boat: Node3D, at: Vector2, dir: Vector2, high: Callable, land: Vector2, rest: float) -> void:
-	var H := BeachHaulShow.make(boat, at, dir, high, land, rest == 0.0)
+	var H := BeachHaulShow.make(boat, at, dir, high, land, rest == 0.0, rest)
 	var way: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
 	var out := H.afloat()
 	boat.set_meta("haul", H)
@@ -1687,7 +1689,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	var plan := {"ok": false, "spot": Vector2.ZERO}
 	var off := HS.launch as Array
 	if BeachHaul.on():                                         # P2: as far out as they push it, and room to come in with some way on
-		off = [float(HS.rest) + BeachHaul.afloat(BeachHaul.plan(BeachHaul.ground((s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s))))] + off
+		off = [float(HS.rest) + BeachHaul.afloat(BeachHaul.plan(BeachHaul.ground((s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s)), float(HS.rest)))] + off
 	for strict in ([true, false] if BeachHaul.on() else [false]):   # P2: strict = it backs off straight, and turns where its hull swings over no rock; else as well as it can
 		for l in off:                                        # afloat at the first distance off the ramp where a course can be sailed
 			var p: Vector2 = (s.at as Vector2) + dir * float(l)
