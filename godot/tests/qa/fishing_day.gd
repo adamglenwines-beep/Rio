@@ -21,7 +21,6 @@ func run(m_) -> void:
 	for i in 10:
 		await m.get_tree().process_frame
 	m.get_viewport().disable_3d = true                          # (in a window: what the graphics card is given is read back, the picture itself is not needed)
-	SailingBoat.all = true                                      # (T3-net: a tartana's people are looked at wherever it is)
 	Growth.speed = QA.arg("qaspeed", "slow")
 	if QA.has("qamid"):                                         # a save made at so many seconds after dawn by --qasaveat, loaded: where the boats are now
 		_where("after loading")
@@ -56,10 +55,6 @@ func run(m_) -> void:
 			if QA.has("qapause"):
 				pause_at = {"t": 100.0}
 		var now := Coin.clock
-		if start >= 0:
-			for part: String in QA.arg("qafaster").split(",", false):   # --qafaster=95:fast,180:slow : the player changes the speed at those seconds of the day (T3-net; --fixed-fps 30)
-				if now > float(part.get_slice(":", 0)):
-					Growth.speed = part.get_slice(":", 1)
 		_look(now, day, absf(now - last), start >= 0)
 		last = now
 		if start >= 0 and QA.arg("qasaveat") != "" and now >= float(QA.arg("qasaveat")):   # --qasaveat=150: saved as "fishmid" in the middle of the morning
@@ -156,7 +151,7 @@ func _ramp() -> void:
 
 
 func _where(what: String) -> void:
-	print("Fishing day: %s, %.2f s after dawn: %s" % [what, Coin.clock, ", ".join(_boats().map(func(b): return "%s (%.1f, %.1f) %s" % [b.get_meta("place", b.name), b.position.x, b.position.z, ("crewed" if b.get_meta("crew").manned() else "empty") if b.has_meta("crew") else "-"]))])
+	print("Fishing day: %s, %.2f s after dawn: %s" % [what, Coin.clock, ", ".join(_boats().map(func(b): return "%s (%.1f, %.1f) %s" % [b.get_meta("place", b.name), b.position.x, b.position.z, ("crewed" if b.get_meta("crew").man.visible else "empty") if b.has_meta("crew") else "-"]))])
 
 
 var _n_faults := 0
@@ -199,16 +194,11 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 		var at := Vector2(b.position.x, b.position.z)
 		var e: Dictionary = B.get_or_add(k, {"how": "?", "metres": 0.0, "fast": 0.0, "fish": 0, "was": at, "times": {}, "track": []})
 		var sp := f.moorings().spot(k)
-		e.how = str(sp.get("how", "ramp")) + (", by night" if b.has_meta("night") else "") + ("" if b.has_meta("crew") or b.has_meta("sailing") else ", no crew")
+		e.how = str(sp.get("how", "ramp")) + (", by night" if b.has_meta("night") else "") + ("" if b.has_meta("crew") else ", no crew")
 		var home: Vector2 = b.get_meta("home")
 		var dry := b.has_meta("ramp") and float(b.get_meta("ramp_u", 0.0)) < 1.0 and float(b.get_meta("ramp_u", 0.0)) > 0.0 and at.distance_to(home) > 0.02
 		var away := at.distance_to(home) > 0.12 and not b.has_meta("ramp") or b.has_meta("ramp") and not dry and float(b.get_meta("ramp_u", 0.0)) > 0.0 and at.distance_to(home) > 0.12
-		var aboard: bool = b.has_meta("crew") and b.get_meta("crew").manned()
-		var big: SailingBoat = b.get_meta("sailing") if b.has_meta("sailing") and TarNet.on() else null   # T3-net: a tartana's two men and two children
-		if big != null:
-			aboard = big.men() > 0
-			if big.men() == 1 or aboard and big.children.filter(func(c): return c.visible).size() != 2:
-				_bad(now, "%s with %d men and %d children" % [k, big.men(), big.children.filter(func(c): return c.visible).size()])
+		var aboard: bool = b.has_meta("crew") and b.get_meta("crew").man.visible
 		e.metres = BoatRoutes.length(b.get_meta("trip", {}).get("way", b.get_meta("way", PackedVector2Array())))
 		# the speed over the last second and a half of the day
 		e.track.append([now, at])
@@ -233,7 +223,7 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 		if e.times.has("leaves") and not e.times.has("home") and rest:
 			_note(b, "home", now, day)
 		e.was = at
-		if b.has_meta("crew") or big != null:
+		if b.has_meta("crew"):
 			if away and not aboard:
 				_bad(now, "%s is %.1f m from its place with nobody in it" % [k, at.distance_to(home)])
 			e["sat"] = int(e.get("sat", 0)) + 1 if aboard and rest else 0   # (in the first look of a trip it has not moved a millimetre yet)
@@ -241,16 +231,15 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 				_bad(now, "%s lies at its place with somebody aboard" % k)
 			if aboard and dry:
 				_bad(now, "%s slides on the land with somebody aboard" % k)
-			var pairs := SailingBoat.families(BoatWays.key_of(b)) if big != null else [{"man": GozzoNew.clothes(int(b.get_meta("crew").place)), "child": GozzoNew.clothes(int(b.get_meta("crew").place) + 1)}]
-			for i in pairs.size() * 2:
-				var w: String = ["man", "child"][i % 2]
-				var c: Vector3 = pairs[i / 2][w]
+			var place := int(b.get_meta("crew").place)
+			for w in ["man", "child"]:
+				var c := GozzoNew.clothes(place if w == "man" else place + 1)
 				var seen := crews.any(func(q): return q[1] == w and absf(q[0].r - c.x) + absf(q[0].g - c.y) + absf(q[0].b - c.z) < 0.002)
 				if seen:
 					_note(b, w, now, day)
 					if aboard or away or dry:
 						_bad(now, "the %s of %s is ashore while %s" % [w, k, "aboard too" if aboard else "the boat is %s" % ("away" if away else "on its way over the land")])
-				if big == null and aboard and w == "child" and not b.get_meta("crew").child.visible:
+				if aboard and not b.get_meta("crew").get(w).visible:
 					_bad(now, "%s without its %s" % [k, w])
 	for c in catch_:
 		var hid := str(c.id).trim_prefix("boat:").get_slice("#", 0)
