@@ -60,16 +60,22 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	var B := [-1, INF]
 	var be := INF
 	for hk in hh.own_hooks(Bs, b):
-		if dist[int(hk[0])] + float(hk[1]) < be:
+		if dist[int(hk[0])] + float(hk[1]) < be and Households.takes(hk, max_grade):
 			be = dist[int(hk[0])] + float(hk[1])
 			B = hk
 	if int(B[0]) < 0:
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])
+	rev.append_array(hh.between(b, j, Bs))                      # P1: round the water, where the straight way to the lane is not dry
+	var first := j
 	while j >= 0:
 		rev.append(hh._p[j])
+		first = j
 		j = prev[j]
+	var way_on := hh.between(a, first, As)
+	way_on.reverse()
+	rev.append_array(way_on)
 	rev.append(a)
 	rev.reverse()
 	if not hh._grounds.is_empty():                            # W1: straight across where nothing stands between, no sharp corners, and not into the stall
@@ -120,6 +126,10 @@ static func _round_the_well(hh: Households, home: Vector2, well: Vector2, p: Pac
 			w.append(spot - out * 0.12)
 			return w
 	return p
+
+
+## P1: the way for somebody who goes there though no lane joins the two: over open ground, round the water. Set by the game.
+static var across := Callable()
 
 
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
@@ -210,7 +220,7 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 		var G: Dictionary = Gather.cfg.goods[str(gt.good)]
 		var p4: PackedVector2Array = way.call(gt.home, gt.spot, -1.0)
 		if p4.size() < 2:                                    # no lane that way: straight over the ground
-			p4 = _fine(PackedVector2Array([gt.home, gt.spot]))
+			p4 = _fine(across.call(gt.home, gt.spot) if across.is_valid() else PackedVector2Array([gt.home, gt.spot]))
 		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
 		tg["why"] = "gather"
 		tg["good"] = str(gt.good)
@@ -251,5 +261,29 @@ static func where(t: Dictionary, now: float) -> Dictionary:
 		var i0 := maxi(0, i - 3)                               # the slope over a few metres, so nothing jerks at each step
 		var i1 := mini(ys.size() - 1, i + 2)
 		slope = (ys[i1] - ys[i0]) / maxf(0.5, cum[i1] - cum[i0])
+		if not (t.get("treads", []) as Array).is_empty():        # G1: a way with steps in it: up and down tread by tread
+			var far: PackedFloat32Array = t.treads[0]
+			var hs: PackedFloat32Array = t.treads[1]
+			var k := clampi(far.bsearch(s), 1, far.size() - 1)
+			y = lerpf(hs[k - 1], hs[k], clampf((s - far[k - 1]) / maxf(0.0001, far[k] - far[k - 1]), 0.0, 1.0))
 	return {"seen": true, "at": path[i - 1].lerp(path[i], u), "dir": -dir if back else dir, "y": y,
 		"walked": s if not back else 2.0 * float(t.len) - s, "i": i, "u": u, "back": back, "still": not back and s >= float(t.len), "slope": -slope if back else slope}
+
+
+## E2: what somebody on foot has with them now, by the trips above: [good, how many], or [] for empty hands. `w` is what
+## where() gives. A load goes out and is put down half way through the stop (as a cart's); a picker has what is picked so
+## far, then all of it on the way home; and who fetches water has an empty bucket until it is filled ("water_empty").
+static func carries(t: Dictionary, w: Dictionary, now: float) -> Array:
+	var why = t.get("why")
+	if why == "gather":
+		var n := Gather.count(t, now, int(t.n), float(t.get("beat", 0.0)))
+		return [t.good, n] if n > 0 else []
+	var out_yet: bool = not w.back
+	if out_yet and w.still:                                   # standing there: until half way through the stop
+		out_yet = now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5
+	if why == "water":
+		return ["water_empty", 1] if out_yet else ["water", 1]
+	if not out_yet:
+		return []
+	var good = t.get("good", t.get("looks"))
+	return [good, int(t.get("n", 0))] if good != null and int(t.get("n", 0)) > 0 else []

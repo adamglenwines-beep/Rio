@@ -5,14 +5,12 @@ class_name Levelling
 ## flattened ground. Numbers: data/levelling.json.
 
 static var cfg := {}
-static var on := true
 static var pads: Array = []            # [{"at": Vector2, "r": float, "y": float}]
 
 
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/levelling.json"))
-		on = bool(cfg.on)
 
 
 ## How far from the well the ground is flat.
@@ -50,16 +48,17 @@ static func default_y(heights: Array) -> float:
 	return float(spread(heights).mean)
 
 
-## The player's choice kept inside the ground's own range.
+## The player's choice kept inside the ground's own range, and above the waves by the shore (G3; a piazza whose ground is as low as that on average may stay there).
 static func clamp_y(heights: Array, y: float) -> float:
+	ready()
 	var s := spread(heights)
-	return clampf(y, float(s.lo), float(s.hi))
+	return clampf(y, maxf(float(s.lo), minf(float(cfg.above_sea), float(s.mean))), float(s.hi))
 
 
 ## Stone it takes to level the ground with these heights at height `y`: more on steeper ground.
 static func cost(heights: Array, y: float) -> int:
 	ready()
-	if not on or heights.is_empty():
+	if heights.is_empty():
 		return 0
 	var work := 0.0
 	for h in heights:
@@ -68,6 +67,15 @@ static func cost(heights: Array, y: float) -> int:
 	if work < float(cfg.free_under):
 		return 0
 	return mini(int(cfg.stone_most), maxi(1, int(round(work * float(cfg.stone_per_metre)))))
+
+
+## G3 (v1.356): a platform that stood at `was` now stands at `now`: what stands on it goes up or down with it. `on_it`(thing) -> is it on that platform?
+## What stands higher or lower than the platform did (a building on a stone base, partly on the slope beside it) stays where it is.
+static func carry(things: Array, was: float, now: float, on_it: Callable) -> void:
+	ready()
+	for o in things:
+		if o.has("y") and absf(float(o.y) - was) <= float(cfg.stands_within) and on_it.call(o):
+			o["y"] = float(o.y) + now - was
 
 
 ## The ground height at a spot once the platforms are in: `ground` unless a platform is there.

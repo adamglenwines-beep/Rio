@@ -23,6 +23,9 @@ static func ready() -> void:
 static func reset() -> void:
 	list = []
 	_next = 1
+	took = {}
+	berths = {}
+	berths_taken = {}
 
 
 static func stored(good: String) -> bool:
@@ -189,7 +192,7 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 	var why := cannot(from, to, good, boat, docks, opts)
 	if why != "":
 		return {"why": why, "route": {}}
-	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0, "depth_rule": true}
+	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0}
 	r["every"] = clampi(int(opts.get("every", int(cfg.boats[boat].days))), int(cfg.boats[boat].days), int(cfg.every_most))
 	for k in ["from_store", "to_store"]:
 		if str(opts.get(k, "")) != "":
@@ -312,8 +315,6 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			continue
 		if not is_land(r) and berth_rule() and opts.has("docks"):   # H2: a berth at each end that has a dock or pier
 			var need := depth_need(str(r.boat))
-			if not r.has("depth_rule") and bool(cfg.berths.get("old_routes_free", true)):
-				need = 0.0                                          # a route from before v1.199: its dock counts as deep enough
 			var stop := -1
 			var why_depth := false
 			for tid in [int(r.from), int(r.to)]:

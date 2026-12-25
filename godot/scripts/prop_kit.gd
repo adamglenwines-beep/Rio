@@ -80,9 +80,10 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 		return null
 	if not _scenes.has(id):
 		_scenes[id] = load("res://" + pieces[id].file)
-	var inst: Node3D = _scenes[id].instantiate()
+	var newer := id == "gozzo" and GozzoNew.on()             # H1: the new gozzo in place of the old model
+	var inst: Node3D = GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate()
 	var vs := variants(id)
-	if vs.size() > 0:
+	if vs.size() > 0 and not newer:
 		if variant == "" or not (variant in vs):
 			variant = vs[0]
 		for c in inst.get_children():
@@ -129,9 +130,9 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		col = col * (colours._tint as Color)
 	elif TINT.has(slot):
 		col = TINT[slot]
-	if not slate and not colours.has(slot) and RoofTiles.on and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
+	if not slate and not colours.has(slot) and not RoofTiles.cfg.is_empty() and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
 		col = RoofTiles.model_tint(src, col)
-	var key := "%s|%s%s|%s" % [slot, col.to_html(), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures
+	var key := "%s|%s%s|%s" % [slot, col.to_html() if maxf(col.r, maxf(col.g, col.b)) <= 1.0 else str(col), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures; E2: a colour brighter than white (flour's sack) is not taken for white
 	if _mats.has(key):
 		return _mats[key]
 	var m: StandardMaterial3D = src.duplicate()

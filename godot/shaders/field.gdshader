@@ -90,15 +90,41 @@ uniform float hill_near = 4.2;
 uniform float hill_far = 17.0;
 // C2: the new rock
 #include "res://shaders/cliff_rock.gdshaderinc"
-uniform float cliff_on = 0.0;
+uniform float cliff_on = 0.0;        // 1 = rock wherever it is steep (v1.339); 2 = D1: rock only under the solid cliffs, grass and earth and stones elsewhere
+uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
+#include "res://shaders/cliff_gone.gdshaderinc"
+uniform float gives = 1.0;  // D1: 1 the ground gives way under the cliffs' rock, 0 it stands where it is (no rock drawn)
+const float SINK = 24.0;  // metres of the vertex colour's 0 to 1 below (as tools/cliffs/make_cliffs.py SINK)
+varying float rock_here;  // D1: how much of this spot is under the cliffs' rock
+varying float fell;       // D4: how far the ground has given way here (metres)
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tilled = COLOR.r * (1.0 - COLOR.g);
+	rock_here = COLOR.g * (1.0 - COLOR.b);
+	// under the cliffs' rock the ground gives way, so that flat faces and deep clefts may be cut into it; not where something is built
+	fell = 0.0;
+	if (COLOR.a < 0.998 && COLOR.g > 0.5) {
+		fell = gives * SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
+		VERTEX.y -= fell;
+	}
+	// D4: and it faces the way it lies now, worked out from the points a metre to the left, right, up and down as main.gd does for the rest of the
+	// ground. It kept facing as before it gave way: then its steep banks threw their own shadow on themselves in a fine hatch (the sun's shadow
+	// is looked up a little way off the ground, along NORMAL).
+	if (!IN_SHADOW_PASS && gives > 0.0 && CUSTOM0 != vec4(0.0)) {
+		vec4 by = CUSTOM0 * SINK;
+		if (by.x > 0.0) by.x *= 1.0 - cliff_gone(wp - vec3(1.0, 0.0, 0.0));
+		if (by.y > 0.0) by.y *= 1.0 - cliff_gone(wp + vec3(1.0, 0.0, 0.0));
+		if (by.z > 0.0) by.z *= 1.0 - cliff_gone(wp - vec3(0.0, 0.0, 1.0));
+		if (by.w > 0.0) by.w *= 1.0 - cliff_gone(wp + vec3(0.0, 0.0, 1.0));
+		vec3 to = NORMAL * (2.0 / NORMAL.y);
+		NORMAL = normalize(vec3(to.x - by.x + by.y, 2.0, to.z - by.z + by.w));
+		wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	}
 }
 
 // Which of two kinds of ground shows: `w` is how much the second is wanted (0 to 1), ha and hb
@@ -186,6 +212,7 @@ void fragment() {
 	float lum_own = dot(own, vec3(0.3, 0.55, 0.15));
 	if (relief > 0.0) {
 		float steep = 1.0 - normalize(wn).y;
+		float rk = cliff_on > 1.5 ? smoothstep(0.86, 0.98, rock_here) : (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep));
 		float scrub = smoothstep(0.52, 0.7, texture(noise_tex, wp.xz * 0.031 + vec2(0.5, 0.2)).r);
 		c = mix(c, g_scrub * (0.8 + 0.4 * n3), relief * scrub * 0.8 * (1.0 - tilled) * (1.0 - worn));
 		if (hill_amount > 0.0) {
@@ -212,7 +239,7 @@ void fragment() {
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);
 		c = mix(c, tg, tex_amount * ground_w * (1.0 - 0.45 * hill_amount * (1.0 - tilled)));
-		float hw = hill_amount * (1.0 - tilled) * (1.0 - worn) * (1.0 - (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep))) * smoothstep(0.8, 1.8, wp.y);
+		float hw = hill_amount * (1.0 - tilled) * (1.0 - worn) * (1.0 - rk) * smoothstep(0.8, 1.8, wp.y);
 		if (hw > 0.0) {
 			// clumps of dry grass seen from above: light and dark, and each blade a little more straw or more green
 			vec3 hg = texture(hill_tex, wp.xz / hill_near).rgb;
@@ -220,15 +247,25 @@ void fragment() {
 			hg = mix(hg, hf, 0.22 + 0.4 * far);
 			c *= mix(vec3(1.0), max(0.35, 2.3 * hg.r - 0.15) * mix(vec3(0.90, 1.02, 0.86), vec3(1.10, 1.0, 0.94), smoothstep(0.25, 0.7, hg.b)), hw);
 		}
+		if (cliff_on > 1.5) {
+			// D1: earth and small stones where the rock ends, and where the hill is too steep for much grass
+			float bare = max(smoothstep(0.0, 0.25, rock_here), 0.8 * smoothstep(0.15, 0.32, steep)) * (1.0 - tilled) * smoothstep(0.8, 1.8, wp.y);
+			bare *= smoothstep(0.34, 0.60, n2 * 0.55 + n3 * 0.35 + bare * 0.2);
+			if (bare > 0.0) {
+				vec3 grit = texture(dry_tex, uv_n * 1.3 + vec2(0.17, 0.43)).rgb / dry_mean;
+				c = mix(c, mix(bare_earth, cliff_pale, smoothstep(0.5, 0.75, nh_dry.b + (n3 - 0.5) * 0.3) * (1.0 - smoothstep(0.2, 0.42, steep))) * grit * (0.8 + 0.4 * n3), bare * 0.85);
+			}
+		}
 		c = mix(c, packed, worn * 0.92);
-		ground_w *= 1.0 - relief * (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep));
+		ground_w *= 1.0 - relief * rk;
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);
 		// rock: looked up from the side it faces, so cliff faces are not smeared; uneven beds
 		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
-		rock_w = relief * (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep));
+		rock_w = relief * rk;
 		if (rock_w > 0.0 && cliff_on > 0.5) {
-			float ct = texture(noise_tex, wp.xz * 0.09 + wp.y * 0.13).r;
-			c = mix(c, cliff_rock(noise_tex, wp, normalize(wn), ct, far, rock_bend), rock_w);
+			vec3 rp = vec3(wp.x, wp.y - fell, wp.z);         // D4: where it is drawn, or the stone's picture is pulled out down a bank
+			float ct = texture(noise_tex, rp.xz * 0.09 + rp.y * 0.13).r;
+			c = mix(c, cliff_rock(noise_tex, rp, normalize(wn), ct, far, rock_bend), rock_w);
 		} else if (rock_w > 0.0) {
 		vec3 an = abs(normalize(wn));
 		float sidex = an.x / (an.x + an.z + 0.0001);

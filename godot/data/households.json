@@ -8,7 +8,6 @@
   "max_off_lane": 30.0,
   "cart_span": 4.0,
   "piazza_edge": 3.0,
-  "piazza_open": true,
   "piazza_points": 16,
   "piazza_open_about": "R3 (v1.175, Adam: open ground): the whole piazza is ground to walk and carry across, like a lane. Every lane that comes to its edge (within piazza_edge), every door at its edge and everything standing on it are joined straight across the paving, metres plus climb at the lane rate. piazza_points = places to stand round its edge (plus its middle). Also from v1.175: a door or building hooks on to every separate network of lanes within max_off_lane, not just one."
  },
@@ -148,7 +147,7 @@
   }
  },
  "levels": {
-  "about": "Needs per household level (G7, after Manor Lords). Level 1: water, food, fuel, a shrine. Level 2: water, two kinds of food, fuel, a chapel. Level 3: level 2's needs with a third kind of food, clothing, a church in place of the chapel, and the osteria. family_floors = how many floors of a house may hold families at this level. upgrade = stored goods the town pays when a family moves up to this level (the bigger home); a family whose needs are all met waits until the town has them. 'later' lists the framework's needs that wait for goods. M3: level 3 also asks for pottery (level 2's `later` list names it; it is at level 3 for now so the early game is no longer). S1: bread (focaccia) is one more kind of food, so it can be the second food level 2 asks for. S5 (v1.118), after Manor Lords: level 2 also asks for plain cloth (the placeholder fibre sold at a cloth stall); level 3 asks for cloth and finished clothing, no longer for pottery, and moving up to level 3 takes 2 roof tiles (the potters') unless the town roofs in slate. Pottery and olive oil wait for level 4. H1 (v1.119): levels 4 and 5. House level = storeys minus 1 (play.json levels_show.level_is_storeys). Level 4 = level 3 plus olive oil, pottery, a delicacy (shellfish or salted fish) and a piazza with a fountain; level 5 = level 4 plus an imported luxury. levels_most caps the top level (Test tools).",
+  "about": "Needs per household level (G7, after Manor Lords). Level 1: water, food, fuel, a shrine. Level 2: water, two kinds of food, fuel, a chapel. Level 3: level 2's needs with a third kind of food, clothing, a church in place of the chapel, and the osteria. family_floors = how many floors of a house may hold families at this level. upgrade = stored goods the town pays when a family moves up to this level (the bigger home); a family whose needs are all met waits until the town has them. 'later' lists the framework's needs that wait for goods. M3: level 3 also asks for pottery (level 2's `later` list names it; it is at level 3 for now so the early game is no longer). S1: bread (focaccia) is one more kind of food, so it can be the second food level 2 asks for. S5 (v1.118), after Manor Lords: level 2 also asks for plain cloth (the placeholder fibre sold at a cloth stall); level 3 asks for cloth and finished clothing, no longer for pottery, and moving up to level 3 takes 2 roof tiles (the potters') unless the town roofs in slate. Pottery and olive oil wait for level 4. H1 (v1.119): levels 4 and 5. House level = storeys minus 1. Level 4 = level 3 plus olive oil, pottery, a delicacy (shellfish or salted fish) and a piazza with a fountain; level 5 = level 4 plus an imported luxury. levels_most caps the top level (Test tools).",
   "1": {
    "name": "Fisher or peasant family",
    "needs": [
@@ -288,8 +287,6 @@
   "gap": 3.0,
   "pad": 1.6,
   "pad_material": "stone",
-  "stall_pads": false,
-  "_stall_pads_about": "G9: false = market stalls stand straight on the piazza's paving with no pad under them (a pad stuck out of a sloping piazza); true gives the pads back.",
   "_pad_material_about": "G9: what the pad under a stall or shrine is drawn in (cobble = the piazza's cobbles; stone = the plain pale box of before).",
   "clear": 0.6,
   "fountain": {
@@ -615,7 +612,7 @@
   "breakwall": {
    "drawn": true,
    "name": "breakwall",
-   "serves": "shelter for boats; a stone wall in the sea, drawn as straight runs",
+   "serves": "shelter for boats; a stone wall in the sea, drawn as straight runs from the shore or a quay",
    "needs_spring": false,
    "shore": true,
    "harbour": "breakwall",
@@ -1310,7 +1307,6 @@
   "_outpost_about": "J5: an outpost camp (rules and numbers in outposts.json). It stands at a stone or woods resource on another island than its home town; it uses the wood store's model for now.",
   "stall_legs": {
    "about": "K5: on a sloping piazza a stall stands level at the highest ground under its feet, and every other foot gets a timber leg down to the paving. `feet` are the feet of the stall models from the stall's middle ([x, z], metres: four canopy posts, then the trestle's feet); a leg is drawn where the gap is over `least` metres; `thick` is its width; `into` is how far it goes into the ground.",
-   "on": true,
    "feet": [
     [
      -1.27,
@@ -1969,8 +1965,7 @@
    "placeholder": true
   },
   "slope_rule": {
-   "about": "Follow-on A (v1.150): a whole building may stand on ground as steep as a house may (plots.json slope.too_steep, copied here as too_steep: metres up per metre, from its lowest to its highest corner or side). Its floor is level with the highest ground under it and a stone base fills down to the ground on the low side, once the fall is more than base_from metres; never a base taller than base_most metres. on: false = the old rule (building_drop metres at most, no base). Churches keep their terrace and the camp its own base.",
-   "on": true,
+   "about": "Follow-on A (v1.150): a whole building may stand on ground as steep as a house may (plots.json slope.too_steep, copied here as too_steep: metres up per metre, from its lowest to its highest corner or side). Its floor is level with the highest ground under it and a stone base fills down to the ground on the low side, once the fall is more than base_from metres; never a base taller than base_most metres. A building with a base of its own has building_drop instead. Churches keep their terrace and the camp its own base.",
    "too_steep": 0.42,
    "base_from": 0.3,
    "base_most": 4.5
@@ -2107,7 +2102,7 @@
   "unmet_size": 0.7
  },
  "shows": {
-  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless). M5: wealth_on ('Wealth shown on houses' in Test tools) = a plastered house's plaster wear, stains, shutter and door paint, surrounds and flowers follow its families' band (poor under 30% of needs met, middle 30 to 79%, rich 80% and over; `bands` above, `look` maps a band to the kit's poor / middle / rich). Off = every house is drawn as middle. H1: grand_from = from this house level a house is always drawn with the rich look (its reward).",
+  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless). M5: a plastered house's plaster wear, stains, shutter and door paint, surrounds and flowers follow its families' band (poor under 30% of needs met, middle 30 to 79%, rich 80% and over; `bands` above, `look` maps a band to the kit's poor / middle / rich). H1: grand_from = from this house level a house is always drawn with the rich look (its reward).",
   "look": {
    "poor": "poor",
    "getting_by": "middle",
@@ -2115,7 +2110,6 @@
   },
   "arrive_wealth": 0.5,
   "free_families": 6,
-  "wealth_on": true,
   "grand_from": 5
  },
  "levels_before": {
@@ -2177,8 +2171,7 @@
   "kinds": "it needs %d kinds of food; the stalls in reach gave fewer"
  },
  "ladder": {
-  "about": "Overnight 1 (v1.155, Adam's 'ladder' rule): a house has one level, its top family's; its families form a ladder below it (a level N house holds families at N, N-1 ... 1), each judged at its own level. The house is ready when every family meets its own level's needs; the player approves; the house pays the next level's cost once; every family moves up one; the house gains a storey and a new family moves into the new floor at level 1. A family that leaves is replaced by a newcomer on the same rung. Old saves: a house's level is its highest family's. on: false = each family its own level, as v1.141 to v1.154. coin = what the house also pays its builders in coin to move up to each level (paid once, with the goods), so that the richer ladder towns have something to spend on: without it the fresh-start town's purse piled up over 300 coin on 10 days (at most 6).",
-  "on": true,
+  "about": "Overnight 1 (v1.155, Adam's 'ladder' rule): a house has one level, its top family's; its families form a ladder below it (a level N house holds families at N, N-1 ... 1), each judged at its own level. The house is ready when every family meets its own level's needs; the player approves; the house pays the next level's cost once; every family moves up one; the house gains a storey and a new family moves into the new floor at level 1. A family that leaves is replaced by a newcomer on the same rung. Old saves: a house's level is its highest family's. coin = what the house also pays its builders in coin to move up to each level (paid once, with the goods), so that the richer ladder towns have something to spend on: without it the fresh-start town's purse piled up over 300 coin on 10 days (at most 6).",
   "coin": {
    "2": 15,
    "3": 30,
