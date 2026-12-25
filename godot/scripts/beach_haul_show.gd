@@ -50,7 +50,7 @@ static func ready() -> void:
 	c.radial_segments = 9
 	c.rings = 1
 	var wood := StandardMaterial3D.new()
-	wood.albedo_texture = load("res://textures/PaintedWood003_c.jpg")
+	wood.albedo_texture = load("res://textures/Planks012_c.jpg")
 	wood.albedo_color = Color(R.colour[0], R.colour[1], R.colour[2])
 	wood.uv1_scale = Vector3(0.4, 1.2, 1.0)
 	wood.roughness = 0.95

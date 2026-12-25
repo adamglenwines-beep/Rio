@@ -34,6 +34,6 @@
  },
  "rollers": {
   "about": "The round logs the boat goes up on: how many, metres between them as they lie waiting, thick = half their thickness, and how far above the water's edge the lowest lies (metres along the beach).",
-  "count": 4, "apart": 1.5, "thick": 0.06, "above": 0.3, "long": 1.5, "colour": [0.46, 0.38, 0.30]
+  "count": 4, "apart": 1.5, "thick": 0.075, "above": 0.3, "long": 1.6, "colour": [0.80, 0.74, 0.66]
  }
 }

@@ -5,8 +5,8 @@ extends SceneTree
 ## Seconds since the bow touched, or in the morning since they came to the boat. --shots: only these moments. Headless it only counts (feet, hands, rope: "QA haul").
 
 const VIEWS := {                         # yaw (0 = from the sea), pitch, metres away, what it looks at: along the way (d), height
-	"close": [62.0, -14.0, 8.5, 1.5, 0.9], "side": [90.0, -8.0, 12.0, 2.0, 0.9], "bow": [148.0, -13.0, 7.0, 0.0, 1.1], "stern": [-35.0, -16.0, 8.5, 4.0, 0.6],
-	"left": [-75.0, -14.0, 8.5, 1.5, 0.9], "high": [40.0, -38.0, 45.0, 2.0, 0.0], "usual": [30.0, -42.0, 110.0, 2.0, 0.0], "in": [62.0, -14.0, 9.0, 6.0, 0.6]}
+	"close": [62.0, -14.0, 9.5, -1.8, 0.9], "side": [90.0, -8.0, 12.0, -1.0, 0.9], "bow": [148.0, -13.0, 7.0, -3.0, 1.1], "stern": [-35.0, -16.0, 8.5, 1.0, 0.6],
+	"left": [-75.0, -14.0, 9.5, -1.8, 0.9], "high": [40.0, -38.0, 45.0, 2.0, 0.0], "usual": [30.0, -42.0, 110.0, 2.0, 0.0], "in": [62.0, -14.0, 9.0, 6.0, 0.6]}
 const GROUND := {"steep": [1.73, 1.64, 1.54, 1.42, 1.29, 1.12, 0.91, 0.69, 0.46, 0.14, -0.25, -0.46, -0.67, -0.87, -1.07, -1.27, -1.46, -1.64, -1.79, -1.91, -2.01, -2.13],
 	"gentle": [1.62, 1.5, 1.39, 1.29, 1.19, 1.08, 0.95, 0.82, 0.68, 0.54, 0.39, 0.08, -0.15, -0.28, -0.4, -0.51, -0.62, -0.72, -0.81, -0.89, -0.92, -0.99],
 	"ramp": [1.35, 1.25, 1.2, 1.1, 0.9, 0.6, 0.2, -0.1, -0.45, -0.75, -1.0, -1.15, -1.25, -1.35, -1.45, -1.5, -1.6, -1.64, -1.79, -1.91, -2.01, -2.13]}
@@ -123,7 +123,7 @@ func _go() -> void:
 	sand.mesh = st.commit()
 	var sm := StandardMaterial3D.new()
 	sm.albedo_color = Color(0.74, 0.66, 0.52)
-	sm.albedo_texture = load("res://textures/noise.png")
+	sm.albedo_texture = load("res://textures/pebbles_c.jpg")
 	sm.roughness = 1.0
 	sand.material_override = sm
 	w.add_child(sand)
@@ -188,7 +188,7 @@ func _go() -> void:
 		for v in names:
 			Sea._clock = 200.0 + t / fast
 			var q: Array = VIEWS[v]
-			var at := Vector3(0, q[4], -q[3])
+			var at := Vector3(0, q[4], -(q[3] + (minf(H._d, 7.0) * 0.75 if H._d < 100.0 and v != "usual" else 0.0)))
 			cam.position = at + Vector3(0, 0, -q[2]).rotated(Vector3.RIGHT, deg_to_rad(-q[1])).rotated(Vector3.UP, deg_to_rad(q[0]))
 			cam.look_at(at)
 			await RenderingServer.frame_post_draw
