@@ -196,9 +196,10 @@ def disc(t):
         lead=.5-.5*np.cos(phi[j]+turn+.6);o=float(wide(np.clip((tt-.05-.11*lead)/.80,0,1)));tw=2.4*(1-om)**1.5*(1-q);a=phi[j]+turn+tw                     # twisted: the leads are ahead of the middle in their turning
         o=o*(1-.05*(.5+.5*np.sin(2*phi[j]+1.))-.03*(.5+.5*np.sin(5*phi[j]+.4)));d=np.cos(a)[:,None]*e1+np.sin(a)[:,None]*e2;k=-d[-1,0];lim=(c[0]-CLEAR)/max(k,1e-3)/RAD if k>0 else 9.;o=min(o,.05+.95*lim) if lim<o else o;rho=rr*o*.925      # not through him: on his side it opens as it gets clear
         fold=np.minimum(.20,rho/11*1.3*np.sqrt(np.maximum(0,1/min(o,1.)**2-1)))*q                                      # what is not open yet lies in folds that run out from the middle
-        edge=(.085*np.sin(3*phi[j]+tt*3.4)+.060*np.sin(7*phi[j]-tt*2.6+1.)+.035*np.sin(12*phi[j]+tt*2.))*q**2.2*om*(1-.25*smooth01((u-.75)/.25))+.030*q*np.sin(13*phi[j]+q*2.+tt*2)*om
-        lie=smooth01((om-.55)/.45);fold=fold*(1-.62*lie)*(1-lie+lie*smooth01((q-.18)/.55))                                                      # uneven, and once it is open they no longer meet in the middle like the ribs of a parasol
-        hgt=.46*om*(1-q**1.35)+fold*(.62*np.sin(11*phi[j]+q*1.4+1.1*np.sin(2*phi[j]+.5))+.42*np.sin(6*phi[j]-q*1.7+2.)+.34*np.sin(17*phi[j]+q*2.6+1.4*np.sin(3*phi[j])))+edge
+        lie=smooth01((om-.55)/.45);fold=fold*(1-.90*lie)*(1-lie+lie*smooth01((q-.18)/.55))                                                      # uneven, and once it is open they no longer meet in the middle like the ribs of a parasol
+        edge=(.085*np.sin(3*phi[j]+tt*3.4)+.060*np.sin(7*phi[j]-tt*2.6+1.)+.035*np.sin(12*phi[j]+tt*2.))*q**2.2*om*(1-.25*smooth01((u-.75)/.25))+.030*q*np.sin(13*phi[j]+q*2.+tt*2)*om*(1-.6*lie)
+        sail=om*q*(.060*np.sin(2*phi[j]+q*7.-tt*4.)+.038*np.sin(5*phi[j]-q*9.+tt*5.)+.022*np.sin(3*phi[j]+q*15.+1.))     # soft waves that run across the cloth
+        hgt=.42*om*(1-q**(1.35+.55*lie))+sail+fold*(.62*np.sin(11*phi[j]+q*1.4+1.1*np.sin(2*phi[j]+.5))+.42*np.sin(6*phi[j]-q*1.7+2.)+.34*np.sin(17*phi[j]+q*2.6+1.4*np.sin(3*phi[j])))+edge
         X[:,j]=c+rho[:,None]*d+hgt[:,None]*n-np.outer((1-q**1.2)*long_-.35*long_*(1-om),way*[1,1,.6])
     return X.reshape(-1,3),c,c-h0
 def flight(g,X,V,T1,ps,cap,st):
