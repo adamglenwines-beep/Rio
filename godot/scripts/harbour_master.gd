@@ -222,7 +222,7 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 	var poly := hull(s.at, d, float(b.ln), float(b.bm), 0.2, float(cfg.beach.side_keep))
 	var lane := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * float(cfg.beach.front), float(b.bm) + 0.4, 0.0)
 	var astern := -1.0
-	if BeachHaul.on() and s.has("slope"):                     # P2: all the way that it is pushed, floats and backs off, with room to turn there, by its whole hull
+	if false and BeachHaul.on() and s.has("slope"):                     # P2: all the way that it is pushed, floats and backs off, with room to turn there, by its whole hull
 		var depth: Callable = W.depth
 		var a := BeachHaul.launch(s, func(p: Vector2) -> float: return -float(depth.call(p)))
 		var swings := float(BeachHaul.cfg.glide.swings)
