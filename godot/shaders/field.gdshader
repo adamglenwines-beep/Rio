@@ -99,7 +99,6 @@ varying float tilled;     // farm terraces (v1.31): 1 on the level strips
 uniform float gives = 1.0;  // D1: 1 the ground gives way under the cliffs' rock, 0 it stands where it is (no rock drawn)
 const float SINK = 24.0;  // metres of the vertex colour's 0 to 1 below (as tools/cliffs/make_cliffs.py SINK)
 varying float rock_here;  // D1: how much of this spot is under the cliffs' rock
-varying float fell;       // D4: how far the ground has given way here (metres)
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -107,23 +106,8 @@ void vertex() {
 	tilled = COLOR.r * (1.0 - COLOR.g);
 	rock_here = COLOR.g * (1.0 - COLOR.b);
 	// under the cliffs' rock the ground gives way, so that flat faces and deep clefts may be cut into it; not where something is built
-	fell = 0.0;
 	if (COLOR.a < 0.998 && COLOR.g > 0.5) {
-		fell = gives * SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
-		VERTEX.y -= fell;
-	}
-	// D4: and it faces the way it lies now, worked out from the points a metre to the left, right, up and down as main.gd does for the rest of the
-	// ground. It kept facing as before it gave way: then its steep banks threw their own shadow on themselves in a fine hatch (the sun's shadow
-	// is looked up a little way off the ground, along NORMAL).
-	if (!IN_SHADOW_PASS && gives > 0.0 && CUSTOM0 != vec4(0.0)) {
-		vec4 by = CUSTOM0 * SINK;
-		if (by.x > 0.0) by.x *= 1.0 - cliff_gone(wp - vec3(1.0, 0.0, 0.0));
-		if (by.y > 0.0) by.y *= 1.0 - cliff_gone(wp + vec3(1.0, 0.0, 0.0));
-		if (by.z > 0.0) by.z *= 1.0 - cliff_gone(wp - vec3(0.0, 0.0, 1.0));
-		if (by.w > 0.0) by.w *= 1.0 - cliff_gone(wp + vec3(0.0, 0.0, 1.0));
-		vec3 to = NORMAL * (2.0 / NORMAL.y);
-		NORMAL = normalize(vec3(to.x - by.x + by.y, 2.0, to.z - by.z + by.w));
-		wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		VERTEX.y -= gives * SINK * (1.0 - COLOR.a) * (1.0 - cliff_gone(wp));
 	}
 }
 
@@ -263,9 +247,8 @@ void fragment() {
 		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
 		rock_w = relief * rk;
 		if (rock_w > 0.0 && cliff_on > 0.5) {
-			vec3 rp = vec3(wp.x, wp.y - fell, wp.z);         // D4: where it is drawn, or the stone's picture is pulled out down a bank
-			float ct = texture(noise_tex, rp.xz * 0.09 + rp.y * 0.13).r;
-			c = mix(c, cliff_rock(noise_tex, rp, normalize(wn), ct, far, rock_bend), rock_w);
+			float ct = texture(noise_tex, wp.xz * 0.09 + wp.y * 0.13).r;
+			c = mix(c, cliff_rock(noise_tex, wp, normalize(wn), ct, far, rock_bend), rock_w);
 		} else if (rock_w > 0.0) {
 		vec3 an = abs(normalize(wn));
 		float sidex = an.x / (an.x + an.z + 0.0001);

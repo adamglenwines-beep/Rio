@@ -5,14 +5,16 @@
  "toast_seconds": 7.0,
  "low_need": 0.5,
  "bar": {
-  "_about": "Build-bar plan (v1.272; the layout learnt from Manor Lords): tool = the side of a square tool button, tool_icon = the picture in it, gap = between buttons, pad = the bar's own edge; group_w/group_h = a group tab; card_w/card_h/card_pic = a tall card and its picture's width; card_text = its words; badge = the small cost pictures; set_gap = the space between a group's sets; wrap = letters on one line of a tip.",
+  "_about": "Build-bar plan (v1.272; the layout learnt from Manor Lords): tool = the side of a square tool button, tool_icon = the picture in it, gap = between buttons, pad = the bar's own edge; group_w/group_h = a group tab; card_w/card_h/card_pic = a tall card and its picture's width; card_text = its words; badge = the small cost pictures; set_gap = the space between a group's sets; wrap = letters on one line of a tip. icons.on=false or --noicons gives the text bar back.",
   "tool": 48, "tool_icon": 32, "gap": 6, "pad": 6, "group_w": 60, "group_h": 40,
   "card_w": 104, "card_h": 148, "card_pic": 96, "card_text": 13, "badge": 18, "set_gap": 14, "wrap": 62, "by_length": "by its length", "free": "free"
  },
  "icons": {
+  "on": true,
   "cards_per_row": 9,
-  "about": "U2: pictures rendered from the game's models (data/icons.json). bar: icon width on the map's good buttons and the production screen; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name.",
+  "about": "U2: pictures rendered from the game's models (data/icons.json). on=false or --noicons gives the text-only screen back. bar: icon width in the top bar; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name. bar_short (G7): the width of a top-bar item that shows only its picture and number (stone, wood and the four needs); the word is in its hover panel.",
   "bar": 28,
+  "bar_item": 112,
   "card": 104,
   "card_text": 76,
   "job": 52,
@@ -76,14 +78,19 @@
    "potter": "clothing_workshop",
    "baker": "clothing_workshop",
    "olive_grower": "lemon_grower"
-  }
+  },
+  "bar_short": 92
  },
  "sizes": {
   "text": 15,
   "quiet": 13,
   "heading": 17,
   "bar_height": 44,
-  "card_width": 320
+  "town_button": 150,
+  "card_width": 320,
+  "popup_width": 340,
+  "group_button": 150,
+  "group_height": 34
  },
  "colours": {
   "panel": [
@@ -202,18 +209,9 @@
    "fix_add_sub": "One family supplies about %d."
   }
  },
- "speed": {
-  "about": "U1 (25 Dec 2026): the buttons for the speed of the game, right of the clock on a small plate that hangs from the top bar's right end (plate = its height in screen points). order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at the speed it had; paused: the word under the bar while the game stands still.",
-  "order": ["paused", "slow", "fast", "fastest"],
-  "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
-  "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
-  "plate": 38, "width": 38,
-  "gap": 2,
-  "key": "Space",
-  "paused": "Paused (Space goes on)"
- },
  "top_bar": {
-  "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: a few letters to show for an item that has no picture (none since v1.202: plan T2 made the pictures; without an entry the item's first three letters show). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes.",
+  "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: a few letters to show for an item that has no picture (none since v1.202: plan T2 made the pictures; without an entry the item's first three letters show). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes. on=false or --oldbar gives the bar from before v1.201 back.",
+  "on": true,
   "food_about": "Live goods L1b (v1.219): the food panel: Food, how many families have every food their level asks for and how many need some (in red; left out at 0), then each food as its picture and the number the town has now, in food_cols columns, pictures food_icon pixels. A food shows once any of the player's towns has made it or brought it in (saved), at 0 too.",
   "food_cols": 2,
   "food_pick": "Right-click a food to show it on the map (again to stop).",
@@ -360,6 +358,13 @@
    "tip": "Place a building. Each costs coin."
   },
   {
+   "id": "logistics",
+   "key": "J",
+   "icon": "res://ui/tools/logistics.svg",
+   "name": "Logistics",
+   "tip": "Ways for carts: turn a flight of public steps into a ramp, or a ramp back into steps. It costs nothing."
+  },
+  {
    "id": "use",
    "key": "H",
    "icon": "res://ui/tools/functions.svg",
@@ -381,7 +386,7 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nQuays: the same; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, H functions, B boxes view, G production.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nQuays: the same; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",
@@ -466,7 +471,7 @@
    ]
   }
  ],
- "_build_groups_about": "F3: the Build strip is one slim row of these groups; clicking one opens only its cards, and picking a card closes them again so the ground is clear for placing. kinds = the placeable things in the group; a thing no group names goes to the one marked rest. bar.group_w and group_h = the size of a group's button.",
+ "_build_groups_about": "F3: the Build strip is one slim row of these groups; clicking one opens only its cards, and picking a card closes them again so the ground is clear for placing. kinds = the placeable things in the group; a thing no group names goes to the one marked rest. sizes.group_button and group_height = the size of a group's button.",
  "test_groups": {
   "_about": "X5: the switches the depth run added (v1.95 to v1.129) are gathered at the end of the Test tools panel in these groups and this order, under these headings. A button is matched by the start of its words. Switches not listed stay where they were.",
   "groups": [
@@ -479,6 +484,7 @@
      "Boats free",
      "Boat routes",
      "Routes from store houses",
+     "Boats steer round land",
      "Sea chart",
      "Building over water",
      "Upgrades automatic",
@@ -489,6 +495,7 @@
      "Olive press needed",
      "Stone origins",
      "Portoro for the fountain and church",
+     "Piazza levelling",
      "Piazza size counts",
      "Production limits and reserves",
      "Production records"
@@ -497,6 +504,13 @@
    {
     "heading": "Looks of the depth run",
     "starts": [
+     "Trade colours",
+     "Local materials",
+     "Wealth shown on houses",
+     "Natural terraces",
+     "Other islands dressed",
+     "Cargo on deck",
+     "Stall legs reach the ground",
      "Show boat courses",
      "Frame time shown"
     ]
@@ -619,7 +633,7 @@
   }
  },
  "house_card": {
-  "about": "Overnight 9 (v1.163), issue 17: the town card at the well, in the style of the first house card (Adam's mockup, claude.ai artifact 'Borgo house card'); the house card itself is under new. width: the card's width in pixels; frame: the gold frame's colour and width; panel: its background (alpha: how solid); banner_wait / banner_ready / banner_top: the amber line under the title (background, edge); good / bad: the colours of what is met and what is missing; pip_on / pip_off: a bar's middle colour and its edge; portrait: the picture's size and the colour behind it; badge: the level badge's colour; tile_ok / tile_short: a tile's edge when the town has enough or not; need_icons: a picture for each need (names from data/icons.json); market: needs counted as 'from the market' (the others are 'in reach'); words: the tips of the house card's buttons; well_words: every line the town card shows.",
+  "about": "Overnight 9 (v1.163): the house card, after Adam's mockup (claude.ai artifact 'Borgo house card'). width: the card's width in pixels; frame: the gold frame's colour and width; panel: its background (alpha: how solid); banner_wait / banner_ready / banner_top: the amber line under the title (background, edge); good / bad: the colours of a met and a missing need's reason line; pip_on / pip_off: the diamond pips (filled = met); pip: a pip's size; portrait: the picture's size and the colour behind it; badge: the level badge's colour; ladder: bar height for L1 and the step per level; tile_ok / tile_short: a cost tile's edge when the town holds enough or not; bottom_reserve: pixels kept clear at the bottom of the screen (the build bar); need_icons: a picture for each need (names from data/icons.json); market: needs counted as 'from the market' (the others are 'in reach'); words: every line the card shows.",
   "width": 400,
   "frame": [
    0.85,
@@ -693,6 +707,7 @@
    0.42,
    0.33
   ],
+  "pip": 9,
   "portrait": 58,
   "portrait_bg": [
    0.23,
@@ -709,6 +724,10 @@
    0.12,
    0.08
   ],
+  "ladder": [
+   10,
+   5
+  ],
   "tile_ok": [
    0.42,
    0.55,
@@ -724,6 +743,7 @@
    0.18,
    0.155
   ],
+  "bottom_reserve": 190,
   "need_icons": {
    "water": "water",
    "food": "food",
@@ -758,13 +778,47 @@
    "osteria"
   ],
   "words": {
+   "sub": "%s · Level %d · %d floor%s · %d famil%s",
+   "missing": "%d need%s missing before level %d",
+   "ready": "Ready for level %d: click Upgrade",
+   "ready_auto": "Ready for level %d: moves up when the town can pay",
+   "top": "Top level: level %d",
+   "tabs": [
+    "NEEDS",
+    "FAMILIES",
+    "FUNCTION"
+   ],
+   "needs_head": "Needs at level %d",
+   "needs_sub": "met / wanted",
+   "in_reach": "IN REACH",
+   "from_market": "FROM THE MARKET",
+   "met_from": "from %s",
+   "met": "in reach",
+   "lower": "Family on floor %d · level %d",
+   "lower_all": "all %d needs of its level met",
+   "cost_head": "Upgrade cost",
+   "cost_sub": "paid from the town's store, once",
+   "held": "/ %d held",
+   "short": "Short of %s.",
+   "coin": "coin",
+   "brings_head": "Level %d brings",
+   "brings": [
+    "one more floor, and room for one more family",
+    "every family in the house moves up a level",
+    "then it asks for: %s"
+   ],
+   "auto": "Upgrade every house automatically when ready",
    "auto_tip": "One switch for every house (the same as 'Upgrades automatic' in Test tools). Off: a ready house waits for you to click Upgrade.",
+   "button": "Upgrade to level %d",
+   "button_wait": "Upgrade to level %d · %d need%s missing",
    "button_tip": "The house moves up a level. The town pays the cost above from its store, once.",
+   "family": "Floor %d family · level %d · %s",
    "close_tip": "Close (Esc)"
   },
   "alpha": 0.985,
+  "new_card": true,
   "new": {
-   "about": "House card run (claude/house-card-plan.md, v1.285 on): the house card. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
+   "about": "House card run (claude/house-card-plan.md, v1.285 on): the new house card. new_card (beside this) = the switch: off, or flag --oldhousecard, = the card exactly as v1.282. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
    "work_names": {"ramp": "the slipway", "berth": "its berth", "shore": "the shore", "anchor": "its boat", "beach": "the beach"},
    "people": {
     "adults": 2,
@@ -1031,6 +1085,7 @@
    }
   }
  },
+ "coin_tip": "Poor families pay %d rent: %d of your %d families are poor. Getting by pays %d a rent day, prosperous %d.",
  "store_words": {
   "about": "Issue 15 (v1.164): a store house's line for each stall in its reach.",
   "off": "switched off (press to supply it)",
