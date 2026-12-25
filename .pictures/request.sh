@@ -1,5 +1,5 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3420
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/q17.5.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/both4.sh' 'q17.5' '17.5' '--samples=4' '--zoom=z,66,2,-66,-34,-35,10,20,30,40,50,60,80,100,120,135,145,150,155,160,165,170,175,180,185,190,195,199,202,205,210,220,250,320')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/t4/hulls2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--qa=res://tests/qa/hulls.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t4/hulls2')
