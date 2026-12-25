@@ -27,6 +27,10 @@ func run(main) -> void:
 		await _in_its_way()
 		await _town([])
 		_click()
+		var foot: Vector2 = f.ramps().lead(_ramp().tip).point      # (with a lane led to its foot, bending away)
+		f.plots.add_path([foot, foot + (_ramp().e as Vector2).rotated(0.4) * 5.0, foot + (_ramp().e as Vector2).rotated(0.6) * 12.0], false)
+		await _settle()
+		check(_ramp().met.get("cart", false), "carts get on to it before the save")
 		loading = {"checks": checks, "bad": bad, "stands": _stands()}
 		check(_ramp().has("o"), "a ramp to be saved")
 		f.save_game(SLOT)
