@@ -1,7 +1,7 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
-LIMIT=1500
+AT='/home/user/wt/v3'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=6000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/x4/tests4.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/x4'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/l1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/jrun.sh' '--qasave=late' 'a b c' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/l1' '1')
+export OLD='beside/godot'
+export QUIET='2400'

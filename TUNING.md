@@ -2,7 +2,8 @@
 
 Every number in the game is a guess until you have played it. This sheet lists, chunk by chunk,
 the ones most likely to need your eye, with the file and the key to change. All files are in
-`godot/data/`. Change a number, save, and start the game again (F5 in Godot). Newest chunk first.
+`godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
+ask Claude). Newest chunk first.
 
 ## Production graph and chain screen (v1.170)
 
@@ -44,8 +45,8 @@ All in `godot/data/water.json` -> `floor`.
 ## W1 · Depth-driven sea (v1.131)
 - **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it
   drops, how deep it gets, rocky lumps). After a change run `python3 tools/island/make_island.py
-  tools/island/capraia_source.json` (Capraia) or `make_island2.py` (Giannutri, Palmaria), then start the game
-  again. Land does not change.
+  tools/island/capraia_source.json` (Capraia) or `make_island2.py` (Giannutri, Palmaria), then rebuild the browser
+  version. Land does not change.
 - **The colour:** `godot/data/water.json` -> `depth`. `absorb` (red, green, blue: higher = that colour is lost sooner;
   red highest gives turquoise over pale sand), `path`, `body_depth` (where the palette's shallow blue turns to its
   deep blue), `deep_rich` and `deep_rich_mix` (how far the deep colour is pushed to a rich blue).
@@ -660,6 +661,8 @@ key to rename and where.
 ## F4 · Blender versions of code-drawn buildings (v1.79)
 | What it does | File | Key | Now |
 |---|---|---|---|
+| Building sites drawn with the Blender pieces (false = the plain boxes) | `play.json` | `building.kit` | true |
+| The staked-out town site drawn with the Blender pieces | `towns.json` | `founding.kit` | true |
 | Ground a store house, chapel, rustic church, church keeps (half width, half depth) | `households.json` | `services.<kind>.half` | 3 x 3; 3.2 x 5; 6.4 x 10; 7.2 x 11.6 m |
 | Fall of ground a whole building accepts across its footprint | `households.json` | `services.building_drop` | 2.4 m |
 | The same for the two churches, which stand on a built terrace | `households.json` | `services.church_rustic.drop`, `services.church.drop` | 6 m |
