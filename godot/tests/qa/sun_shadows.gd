@@ -27,6 +27,8 @@ func run(m) -> void:
 					QA.look(m, at, float(p[3]), tilt, float(d))
 					await QA.snap(m, "%s/%s-%s-%s-%s.%s" % [out, p[0], d, h, way, QA.arg("ext", "jpg")], 3)
 					_say(m, "%s %s m at %s, %s" % [p[0], d, h, way])
+				if QA.has("time"):
+					await _time(m, "%s %s m at %s" % [p[0], d, h])
 			if QA.arg("zoom") != "":
 				for way in QA.arg("ways", "old,new").split(","):
 					_way(way)
@@ -48,6 +50,23 @@ func _way(way: String) -> void:
 	if way.contains("thin"):
 		fresh.thin.from = 1.0e6
 	SunReach.cfg = fresh
+
+
+## --time: old and new taking turns on one view: the middle one of 9 frames, three turns each.
+func _time(m, what: String) -> void:
+	var t := {"old": [], "new": []}
+	for turn in 3:
+		for way in (["old", "new"] if turn % 2 == 0 else ["new", "old"]):
+			_way(way)
+			for i in 3:
+				await m.get_tree().process_frame
+			for i in 9:
+				var t0 := Time.get_ticks_usec()
+				await m.get_tree().process_frame
+				t[way].append((Time.get_ticks_usec() - t0) / 1000.0)
+	for way in t:
+		t[way].sort()
+	print("V4time %s: old %.0f ms, new %.0f ms a frame (%+.1f %%); quickest %.0f and %.0f" % [what, t.old[13], t.new[13], (t.new[13] / t.old[13] - 1.0) * 100.0, t.old[0], t.new[0]])
 
 
 func _say(m, what: String) -> void:

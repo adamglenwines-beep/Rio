@@ -27,9 +27,9 @@
   "middle": 1.1
  },
  "one_map": {
-  "about": "Seen from above, near and far are much alike, and then one map for the whole picture is both sharper and cheaper than four rings (every house is drawn into it once instead of up to four times). It is used when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
-  "under": 3.4,
-  "over": 3.9
+  "about": "From high up, near and far are much alike, and then one map for the whole picture looks the same as four rings and costs half (every house is drawn into it once instead of up to four times). It is used when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
+  "under": 6.6,
+  "over": 7.4
  },
  "thin": {
   "about": "Shutters, trims, gutters, drainpipes and other thin parts of a house: their shadow is a hair's breadth from high up, and they are half of all that is drawn for the shadows. A part is thin when its second longest side is under 'under' metres. Once the camera is over 'from' metres from the spot it looks at, they throw none.",
