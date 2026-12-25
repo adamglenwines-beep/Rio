@@ -68,7 +68,7 @@ static func rows(drop: float, n := 0, way := -1, half := 0.0) -> Array:
 	var L: Dictionary = cfg.low
 	var size: Array = [L.first, L.tread, L.wider] if way < 0 else L.tight[way]
 	if n <= 0:
-		n = maxi(1, ceili(drop / float(L.riser) - 0.001))
+		n = clampi(ceili(drop / float(L.riser) - 0.001), 1, int(L.most))
 	var rise := maxf(drop, 0.03) / n
 	var h0 := maxf(float(L.half), half + 0.14) if way < 1 else maxf(half + 0.1, float(L.half) - 0.1 * way)
 	var out := []
