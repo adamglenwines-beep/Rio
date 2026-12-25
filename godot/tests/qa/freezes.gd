@@ -75,6 +75,8 @@ func run(main) -> void:
 				await _watch("a lane is drawn", 0, t1)
 				var li: int = f.plots.lines.size() - 1
 				if _want(only, "shape"):
+					f.set_tool("zone")                              # (picking the tool is a click of its own)
+					await _frames(4)
 					var t0 := FreezeLog.now()
 					await _draw_quick(_along(li, 4, 36, 1.0))
 					await _watch("a shape is ticked", 0, t0)
@@ -131,6 +133,8 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 			Growth.speed = "paused"
 		quiet = quiet + 1 if f._steps.is_empty() else 0
 		first = FreezeLog.now()
+	if what == "a shape is ticked":
+		print("   the tick alone, on the clock: %d ms, its own shape planned by %d ms" % [int(f.zd_ms.get("tick", 0)), int(f.zd_ms.get("t_zones", 0))])
 	if what == "":
 		return
 	var usual: Array = all.duplicate()
