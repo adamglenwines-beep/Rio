@@ -2617,6 +2617,8 @@ func _stone_switched(what: String) -> void:
 		if field.movers:
 			field.movers.dirty = true
 		field.live_view._sig_ways = ""
+	if what == "softfoot" and field:                           # V10: only what lies at the foot of the walls
+		field._draw_house_feet()
 	if what == "weave":
 		_shore_switch()
 	if what == "walk" and field:                               # W1: the ways are found again
