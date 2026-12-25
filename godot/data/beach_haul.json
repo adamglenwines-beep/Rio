@@ -1,0 +1,39 @@
+{
+ "about": "P2 (26 Dec 2026): the man and the child pull their gozzo up the beach in short heaves, bow first, and push it down again in the morning; on a boat ramp with a rope and a winch (rules: scripts/beach_haul.gd). Drawing only: the catch and the hour it lands do not depend on it. Metres and seconds of the normal game speed.",
+ "heave": {
+  "about": "One heave. metres = how far the boat goes each time: the same for every boat, because the movement of the feet was made for it. beach, ramp = seconds of one heave with the pause after it. pull = between these shares of that time the boat moves, on the beach; on a ramp it goes on while he turns the winch.",
+  "metres": 0.9, "beach": 1.45, "ramp": 1.8, "pull": [0.22, 0.72], "winch": [0.08, 0.92]
+ },
+ "times": {
+  "about": "What comes before and after the heaves. over = from the bow touching the shore until both have hold of the boat; end = taking the fish out until they walk off; hold = in the morning, taking hold; aboard = climbing in and sitting down; rope = on a ramp, taking the rope up to the winch and back.",
+  "over": 2.6, "end": 3.1, "hold": 2.9, "aboard": 2.4, "rope": 3.2
+ },
+ "boat": {
+  "about": "Where the boat meets the ground. keel = its waterline over the stones it lies on (rollers and all); half = metres from its middle to where the keel begins to rise, before and behind: it lies on those two places. run_up = it comes in with so much way on that its bow is lifted this high before it stops. dry = lifted this much on the whole, the swell no longer moves it.",
+  "keel": 0.42, "half": 2.0, "run_up": 0.12, "dry": 0.25
+ },
+ "child": {
+  "about": "He pushes at the bow while the stern is in deep water, and at the stern from the heave on at which the water there is no deeper than knee. behind = metres from the boat's middle to where he then stands, beside the stern.",
+  "knee": 0.35, "behind": 2.5, "least": 3, "astern_by": 3.8, "aboard": [1.1, 1.6, 0.9, 1.6]
+ },
+ "man": {
+  "about": "aboard: coming home he gets out of the boat between these two seconds after the bow touched, and in the morning into it between these two seconds after the last push (the same for the child, above; least = the child goes to the stern only if at least so many heaves are left; astern_by = metres along the boat from where he pushes at the bow to where he pushes at the stern).",
+  "aboard": [-0.7, 0.0, 1.8, 2.4]
+ },
+ "glide": {
+  "about": "The last metres on the water, oars laid in. metres = its place on the water lies this far out from where the bow touches; home, out = seconds for them, coming in (they get up meanwhile) and going out (they sit down); astern = in the morning it backs off so many metres before it turns; touches = metres a second when the bow runs up.",
+  "metres": 3.2, "astern": 7.0, "home": 3.5, "out": 3.5, "touches": 0.35
+ },
+ "simple": {
+  "about": "Quicker than so many times the normal speed, they lean back in one pose and the boat comes up in one pull. pose = which part of a heave that pose is. catches_up = a boat that came late (it had to wait for its net) comes up this fast, metres a real second. seen = metres from the eye beyond which nobody at the boat is drawn.",
+  "speed": 2.6, "pose": 0.45, "catches_up": 6.0, "seen": 420.0
+ },
+ "rope": {
+  "about": "The short rope at the iron ring on the bow, by which he pulls. thick = half its thickness; hangs = metres of its end that hang from his hand, or from the ring while nobody holds it; takes = seconds after the bow touched between which he takes it; leaves = seconds after the last heave between which he lets it go.",
+  "thick": 0.014, "hangs": 0.5, "takes": [1.85, 2.15], "leaves": [0.05, 0.3], "colour": [0.62, 0.53, 0.38]
+ },
+ "rollers": {
+  "about": "The round logs the boat goes up on: how many, metres between them as they lie waiting, thick = half their thickness, and how far above the water's edge the lowest lies (metres along the beach).",
+  "count": 4, "apart": 1.5, "thick": 0.075, "above": 0.3, "long": 1.6, "colour": [0.80, 0.74, 0.66]
+ }
+}
