@@ -14,9 +14,9 @@ for l in open(sys.argv[1],errors='replace'):
         if fm in(124,126,129) and W==H: sha+=n; ts+=ms
         elif fm==130 or (fm==125): pre+=n; tp+=ms
         elif cc==3 and not col: col=n; tc=ms
-    o=re.search(r'Process SSAO (\S+?),',t); s=re.search(r'Setup Sky (\S+?),',t)
-    R.setdefault((p,w),[]).append((float(g),float(c),pre,sha,col,tp,ts,tc,float(o[1]) if o else 0,float(s[1]) if s else 0))
-print('%-10s %-8s %8s %6s | %7s %7s %7s | %6s %6s %6s %6s %6s'%('place','way','pict ms','cpu','firstK','shadK','colourK','first','shad','colour','ssao','sky'))
+    o=re.search(r'Process SSAO (\S+?),',t); s=re.search(r'Setup Sky (\S+?),',t); k=re.search(r'Painters (\d+)',t)
+    R.setdefault((p,w),[]).append((float(g),float(c),pre,sha,col,tp,ts,tc,float(o[1]) if o else 0,float(s[1]) if s else 0,float(k[1]) if k else 0))
+print('%-10s %-8s %8s %6s | %7s %7s %7s | %6s %6s %6s %6s %6s | %8s'%('place','way','pict ms','cpu','firstK','shadK','colourK','first','shad','colour','ssao','sky','painters'))
 for (p,w),v in R.items():
     a=[st.median(x) for x in zip(*v)]
-    print('%-10s %-8s %8.0f %6.1f | %7.0f %7.0f %7.0f | %6.0f %6.0f %6.0f %6.0f %6.0f'%(p,w,*a))
+    print('%-10s %-8s %8.0f %6.1f | %7.0f %7.0f %7.0f | %6.0f %6.0f %6.0f %6.0f %6.0f | %8.0f'%(p,w,*a))
