@@ -951,10 +951,16 @@ static func colour(function: String, seed: int, avoid := -1) -> Dictionary:
 
 
 ## v1.282: softer trade colours (colours.soften in data/trades.json): the same hue, less strong and nearer one brightness,
-## so a town reads as weathered plaster.
+## so a town reads as weathered plaster. Off = the colours as before. Flag --strongcolours.
+static var soft_on := -1
 static func soften(c: Color) -> Color:
 	var S: Dictionary = cfg.colours.get("soften", {})
-	if S.is_empty():
+	if soft_on < 0:
+		soft_on = 1 if bool(S.get("on", false)) else 0
+		var args := OS.get_cmdline_user_args()
+		if args.has("--strongcolours"):
+			soft_on = 0
+	if soft_on == 0 or S.is_empty():
 		return c
 	return Color.from_hsv(c.h, c.s * float(S.strength), lerpf(c.v, float(S.bright), float(S.bright_mix)))
 

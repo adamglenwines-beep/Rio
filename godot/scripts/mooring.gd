@@ -68,6 +68,7 @@ func boats() -> Array:
 	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
+	var ramps := PlotField.ramps_on and bool(PlotField.harbour_cfg().slipway.get("ramp_boats", true))
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
 		if h.kind == "annex" or not bs.has(hid):
@@ -76,7 +77,7 @@ func boats() -> Array:
 		var drop := _drop(hid, h)
 		for k in int(bs[hid]):
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
-			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
+			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and ramps and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
 		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
@@ -109,7 +110,7 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 
 ## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
 func refresh() -> bool:
-	if PlotField.land != "island":
+	if not HarbourMaster.on() or PlotField.land != "island":
 		return false
 	var list := boats()
 	var g := _ground()
@@ -170,15 +171,8 @@ func room_words(hs) -> String:                                # one line, or eac
 			var r := HarbourMaster.room(h, W, _boat("g", "gozzo", 0, h.line.at, h.line.at), _boat("t", "tartana", 0, h.line.at, h.line.at))
 			n = [n[0] + r[0], n[1] + r[1]]
 		var w: Dictionary = HarbourMaster.cfg.words
-		var none := str(w.room_dry if not all.is_empty() and all.all(_on_land) else w.room_none)
-		_room = [key, none if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
+		_room = [key, str(w.room_none) if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
 	return _room[1]
-
-
-## G7: is the middle of this edge on the land?
-static func _on_land(h: Dictionary) -> bool:
-	var q: Vector2 = (h.line.at as Vector2) + (h.line.dir as Vector2) * float(h.line.len) * 0.5
-	return PlotField.height(q.x, q.y) >= 0.0
 
 
 ## Everything boats may tie up to.
@@ -320,7 +314,7 @@ func beach(tid: int) -> Array:
 func _free_beach(at: Vector2, d: Vector2) -> bool:
 	var k := float(HarbourMaster.cfg.beach.keep_off)
 	for q in HarbourMaster.hull(at, d, 7.1, 2.2, k, k) + [at, at + d * 2.0, at - d * 2.0]:
-		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or PlotField.valley_parts(q.x, q.y).y > 0.5:
+		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or not is_nan(f.court_at(q)) or PlotField.valley_parts(q.x, q.y).y > 0.5:
 			return false
 	for tid in Towns.ids():
 		if Towns.on_piazza(Towns.book(tid).at, at, 4.5):
