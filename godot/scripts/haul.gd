@@ -141,7 +141,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 	var end := [{"kind": "_end", "at": b, "y": yb}]
 	var hk_a := hh.hooks(a, ya)
 	out.road = Households.over(hh.effort_map(["_end"], end), hk_a)
-	out.cart = Households.over(hh.effort_map(["_end"], end, float(Carrying.cfg.cart_grade)), hk_a, float(Carrying.cfg.cart_grade))
+	out.cart = Households.over(hh.effort_map(["_end"], end, float(Carrying.cfg.cart_grade)), hk_a)
 	out.effort = minf(open, float(out.road))
 	if a.distance_to(b) <= cell:
 		return out
