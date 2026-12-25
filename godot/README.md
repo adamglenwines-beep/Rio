@@ -1179,6 +1179,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.403 · The big boats sail, with a wake behind them
+(Chunk T2 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What you see first:** a tartana or leudo leaves its berth with the sail rolled up; once clear, the yard is hoisted and the sail opens, and before the next berth it is gathered in again. About ten seconds each at normal speed.
+- Tied up means rolled up and nobody aboard, for every one of them.
+- When a turn takes the boat through the wind, the sail hangs slack and flaps, then fills on the other side. The ropes from the masthead to the rail on the sail's side are cast off for it, one after the other, and made fast at the mast.
+- One wind for the whole game (`data/wind.json`), blowing the way the big waves run. The sail lies on the side away from it, and the boat leans a few degrees while the sail is full.
+- Two men are aboard at sea: one at the tiller, one on the rope. A short wake of torn white foam follows the boat.
+- Drawing only: courses, hours, loads and prices are as they were.
+- **Look at:** a fishing tartana going out or coming home in the morning, a sea route with a tartana or leudo, or the trading ship.
+- **Switch off:** Test tools "New big boats" (`--oldbigboats`: the boats from before T1, which do not sail) and "Wakes" (`--nowakes`: no foam). Numbers: `data/big_boats.json`, blocks `sailing` and `wake`.
+- **Falls short:** close by the turn through the wind is clear; from 150 m one sees only the sail change its side. From there the rolled sail and the men are barely visible, and in the evening the wake is lost among the glitter of the sun.
+- **Falls short:** at the faster speeds a sail goes up in about three seconds, and on a short trip at the fastest speed it opens only part of the way. A frame is about 5% dearer with five big boats out (measured without drawing on a cloud machine, not on your PC).
+- **Seen, not mended:** as the trading ship comes in to the pier, its long bowsprit reaches over the pier's deck.
+- Pictures: `docs/progress/plots-checks-cliffs/T2-sailing.mp4` (one minute, both boats leaving, turning and coming in), `t2-sails.jpg`, `t2-wake.jpg`.
+
 ## v1.402 · Real hill plants in place of the spiky clumps
 (Chunk X3 of `claude/plots-checks-and-cliffs-plan.md`.)
 

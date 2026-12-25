@@ -690,7 +690,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
     game with gozzo, tartana and leudo side by side, close, in which neither big boat looks poorer than the gozzo; and the numbers of triangles and parts,
     old and new.
 
-- [ ] **T2 · They sail** (needs T1)
+- [x] v1.403 **T2 · They sail** (needs T1)
   - **The sail goes up and comes down.** Leaving: rolled up while it backs off its berth, then the long yard is hoisted and the sail opens. Arriving: it is
     gathered in before the berth. About 10 seconds each at normal speed. Never in one jump. **Tied up means rolled up**, for outpost boats and the
     trading ship too.

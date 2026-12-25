@@ -412,5 +412,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   shader in view can tip a place from the first to the second. The hill plants seemed 20 to 30% dearer in 3 of 8 places and no dearer in the other 5; one card of 30 cm with their
   shader beside the old plants cost the same 0.4 s, and half of the plants, or the shader without its picture tricks, cost no less. In two places the old plants were in the slow
   group already. The likely reason (not proven) is that the software renderer keeps only so many made-up shaders and makes them again every frame once there are more.
+- Later the same day a second look found most of the step in the leaf-shaped **shadows** of a few bushes nearer than 80 m (without them 1,873 ms, with them 2,331, no plants 1,948). Bushes further than 45 m
+  from the camera cast none since v1.403. At one of four places the step stays with no plant shadow at all: that one is the software renderer's.
 - So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
   takes as many `--view=` as you like.
