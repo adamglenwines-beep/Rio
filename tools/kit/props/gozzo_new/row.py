@@ -33,14 +33,17 @@ def rower(ps,t):
     for sd,sg in(('l',1),('r',-1)):
         st,d=oar_line(-sg,k['ang'],k['zb']);out.append((st,d,-sg));a=TURN.T@d;ps.grip(sd,inv(st+d*GR),-a,HR,(sg*(.30+.25*k['sw']),.55,-1.));ps.last=(ps.bend,ps.tw)
     return out
-def dress_seq(ps,poses,NF,extra=30,pre=44):
-    """the clothes through a whole stroke: from the standing figure into the first moment, on through the rest of a stroke and once round; the last round is kept"""
+def dress_seq(ps,poses,NF,extra=30,pre=44,once=False):
+    """the clothes through a whole stroke: from the standing figure into the first moment, on through the rest of a stroke and once round; the last round is kept.
+    once: a movement that does not go round (net/dress.py): into the first pose and through all of them, nothing blended"""
     import time
     from mathutils.bvhtree import BVHTree as BT
     kind=ps.kind;B=ps.B;P=pickle.load(open(f'/home/claude/w/{kind}.pkl','rb'));I=P.pop('_info');P.pop('_skirt',None);Lw=pickle.load(open(f'/home/claude/w/{kind}_low.pkl','rb'))['L'];full=[B.mats(q,B.J,o) for q,o in poses]
-    Vb,Fb=compact(B.V,[F[i] for i in bodyfaces]);Vd,Fd=subdiv(Vb,Fb,1);from parts import collider;Wd=weights(B,Vd);Cd,_=collider(Vd,Fd,Wd,sm=30);i0=(-extra)%NF
+    Vb,Fb=compact(B.V,[F[i] for i in bodyfaces]);Vd,Fd=subdiv(Vb,Fb,1);from parts import collider;Wd=weights(B,Vd);Cd,_=collider(Vd,Fd,Wd,sm=30);i0=0 if once else (-extra)%NF
     def start(u): u=u*u*(3-2*u);q0,o0=poses[i0];return B.mats({b:slerp(q0[b],u) for b in BN},B.J,o0*u)
-    seq=[start((i+1)/pre) for i in range(pre)]+[full[i0]]*8+[full[(i0+k)%NF] for k in range(1,extra+NF)];keep0=len(seq)-NF;sim={};paths={}
+    seq=[start((i+1)/pre) for i in range(pre)]+[full[i0]]*8+[full[(i0+k)%NF] for k in range(1,extra+NF)];
+    if once: seq=[start((i+1)/pre) for i in range(pre)]+[full[0]]*20+full
+    keep0=len(seq)-NF;sim={};paths={}
     for g,bend in(('trousers',1.0e-6),('shirt',2.5e-6)):
         t=time.time();p=P[g];V=p['V'];Fc=tri(p['F']);c_=V.mean(0);R=c_+(V-c_)*1.012;pin=np.zeros(len(V));hem=[]
         if g=='shirt': zt=V[:,2].max();R[:,2]=zt+(R[:,2]-zt)*1.07
@@ -60,7 +63,7 @@ def dress_seq(ps,poses,NF,extra=30,pre=44):
             if g=='trousers': path.append((X,normals(X,Fc)))
             if i>=keep0-8: out.append(smooth(X,Fc,1,.3))
         paths[g]=path;up=Cd[:,2]>I['WAIST']-.02;tm=V[:,2]>I['hip']-.22;pr,cy=out[:8],out[8:]
-        for i in range(8): u=(i+1)/8;u=u*u*(3-2*u);cy[NF-8+i]=cy[NF-8+i]*(1-u)+pr[i]*u          # the last moments run into the first
+        for i in range(0 if once else 8): u=(i+1)/8;u=u*u*(3-2*u);cy[NF-8+i]=cy[NF-8+i]*(1-u)+pr[i]*u          # the last moments run into the first
         sim[g]=cy;print(g,'%.0fs'%(time.time()-t),'jump at the join %.4f, largest step %.4f'%(np.abs(cy[-1]-cy[0]).max(),max(np.abs(cy[i+1]-cy[i]).max() for i in range(NF-1))),flush=True)
     cl=[g for g in Lw if g['name'] in('shirt','trousers')];vv=np.concatenate([g['V'] for g in cl]);ff=[];o_=0
     for g in cl: ff+=[[i+o_ for i in f] for f in g['F']];o_+=len(g['V'])
