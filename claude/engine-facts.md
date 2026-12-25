@@ -343,6 +343,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
 - Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
   smaller copies, and suddenly smeared them. Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
+- **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
+  nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
+- A picture of bumps packed as one keeps its strength in the smaller copies, where a plain one goes flat: slate seen from 45 m looks a little rougher than before.
+- `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
 - **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
   (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
   before the first picture: grass and foam are laid bit by bit.
