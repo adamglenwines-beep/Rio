@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b67velfgkpakc"
-path="res://.godot/imported/bollard_stone_Rope_c.jpg-498ac45957336ea21b65151e01c4d74f.ctex"
+path.s3tc="res://.godot/imported/bollard_stone_Rope_c.jpg-498ac45957336ea21b65151e01c4d74f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "974bd9c4c8741a4318dea5a8e95d672a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/harbour/bollard_stone_Rope_c.jpg"
-dest_files=["res://.godot/imported/bollard_stone_Rope_c.jpg-498ac45957336ea21b65151e01c4d74f.ctex"]
+dest_files=["res://.godot/imported/bollard_stone_Rope_c.jpg-498ac45957336ea21b65151e01c4d74f.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

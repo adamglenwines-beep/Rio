@@ -50,10 +50,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
-- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
-  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
-  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
-  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
+- **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
+  card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
+  numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
+  `tests/pictures_test.gd` notices a forgotten one. The section "Mipmaps and packed pictures" below has what was measured.
 - **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
   minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
@@ -78,9 +78,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
   in colour as well as brightness. To keep the colour underneath, use the brightness of that
   ratio for the light and dark, and mix in only a little of the colour swing.
-- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
-  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
-  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
+- New textures import uncompressed and without smaller copies by default: run `python3 tools/textures/set_imports.py` after adding one (V1).
 
 ## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
 - A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
@@ -348,7 +346,44 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
   every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
   (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
-- So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.
+- So: before comparing speed in the cloud, unpack the BC7 ones (kind `fine_bumps` in `godot/data/pictures.json`). The other packed kinds do no harm (V1, below).
+
+## Mipmaps and packed pictures (V1, 24 Dec 2026)
+- **`textureLod(tex, uv, 20.0)` is not a safe way to ask for a picture's average.** Without mipmaps it gives the one dot in the middle (the pebbles: 0.222 0.212 0.172
+  instead of 0.233 0.196 0.156). With them, and packed for the card (BC1), the one-dot copy is rounded to few colours: up to 14% off, blue most, always
+  darker. Write the average down instead: `shaders/picture_means.gdshaderinc` (checked by `tests/pictures_test.gd`). It also saves the reads.
+- The larger copies hardly shift when packed: the average of a whole picture moves by 0 to 2 levels of 255 (down to the copy of 8 dots).
+- **A normal map packed as one (`compress/normal_map=1`, BC5) has only red and green.** Godot's own materials and `NORMAL_MAP` cope. A shader that turns the
+  bumps by itself must not use `.b`, or must work it out: `z = sqrt(max(0.0, 1.0 - dot(xy, xy)))`.
+- `Image.resize(1, 1, INTERPOLATE_BILINEAR)` does not give an average either, but the middle dot.
+- **In the cloud, without a graphics card, packed pictures and smaller copies are dearer to draw:** old game against new taking turns on one machine: packing 6 to 7% of a frame in the
+  town and nothing at the open sea, smaller copies about 9% at the open sea. A card does both by itself, so this says nothing about Adam's PC (compare it with that in mind when old and new
+  pictures are timed in the cloud). BC7 (`high_quality=true`) is dearer still. Godot packs BC1/BC3/BC5 in well under a second a picture.
+- A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
+- Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
+  smaller copies, and suddenly smeared them. And without that blur they are still softer than before from about 40 m on (see below). Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
+- **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
+  nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
+- **A picture of bumps packed as one (BC5) keeps its full strength in the smaller copies, where a plain one goes flat.** With rows that repeat (tiles, slates) that shows:
+  the dockhouse's roof seen from 40 m had dark rows and changed 21 levels of 255 instead of 13 when the camera moved 5 cm. Those four pictures (`roof_bumps`
+  in `godot/data/pictures.json`) are not packed for that reason. On rubble walls and paving the joints are a touch darker; left so, it reads as stone.
+- **A picture that is asked for at a low slant (the sea towards the horizon) is blurred as much sideways as in depth by its smaller copies**, and what is compared with a number
+  afterwards (`smoothstep(0.66, 0.86, noise)`: white caps, glints) hardly reaches it any more. Three ways, measured on the open sea (25 Dec 2026, cloud, old and new taking
+  turns): reading along the slant (`filter_linear_mipmap_anisotropic`) for all of the sea's reads of noise.png: looks right, a frame +27%; a bias worked out once for each dot
+  from the slant (`NOISE` in `water.gdshader`): looks right, no dearer; reads that decide a yes or no at full size (`textureLod(.., 0.0)`).
+- `textureGrad` with the gradients times 0.4 reads a picture from a finer copy: pebbles under the water stay single stones from 40 m (80% of the detail they had without
+  smaller copies, less sparkle). Anisotropic filtering did not help there (measured by the judge).
+- `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
+- **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
+  (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
+  before the first picture: grass and foam are laid bit by bit.
+
+## One more material can make every frame 30 percent slower, in the cloud only (found 25 Dec 2026, the new big boats)
+- In the late save from 45 m over a harbour, the new boats' yard, sails and ropes cost 300 to 500 ms a frame, all or nothing: the same for one boat as for five, with an empty picture shader, with every corner folded into one point,
+  without shadows; nothing with a plain material, nothing from 130 m, nothing in a small town.
+- The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
+  compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
+- So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
@@ -372,10 +407,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
   the packing; nothing in the repo changes and the picture is the same to the last level.
 
-## A step of a quarter in the cloud's frame times that is not the thing you are timing (measured 25 Dec 2026, X3)
-- In the cloud (the PC renderer drawn by the processor, llvmpipe) a frame of the late save from 120 m takes about 1.4 s in some places and about 1.9 s in others, and one more
-  shader in view can tip a place from the first to the second. The hill plants seemed 20 to 30% dearer in 3 of 8 places and no dearer in the other 5; one card of 30 cm with their
-  shader beside the old plants cost the same 0.4 s, and half of the plants, or the shader without its picture tricks, cost no less. In two places the old plants were in the slow
-  group already. The likely reason (not proven) is that the software renderer keeps only so many made-up shaders and makes them again every frame once there are more.
-- So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
-  takes as many `--view=` as you like.
+## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
+- **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
+  that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
+  nothing and finds no corners: with and without SSAO the pictures were the same, bit for bit. With 4 samples or none it works. A GTX 1050 Ti has 2, so
+  there it shows. For pictures that have to do with shade set `get_viewport().msaa_3d = Viewport.MSAA_4X` first (as `tests/qa/less_painting.gd` does).
+- With SSAO on (or SSR, SDFGI, SSIL), Godot's first pass over the scene does not only find depths: it works out every dot's direction and roughness, so
+  it runs each material nearly whole, for everything that is not yet hidden at that moment. With SSAO off the first pass is depth only. So switching it
+  off saves more than the effect itself: 7 to 11 ms on a GTX 1050 Ti (measured 19 Dec 2026).
+- In that pass, in the colours and in the sun's shadows things are painted in the order: `render_priority` of the material (0, 1, 2 ...; below 0 comes
+  LAST for solid things), then shader, material and shape, and only among equals near before far. So what hides what is left to chance: the sea was
+  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) costs nothing and does not change the picture.
+- In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
+- SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
+- A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes
+  (`set_shader_parameter` with the same value counts too). Lights with `sky_mode` "light only" do not set it off.
