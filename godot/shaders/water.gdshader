@@ -41,7 +41,7 @@ uniform float surf_period = 3.4;
 // middle to where it began (the net's edge). Each runs outward, and the net's own also inward, and dies away.
 uniform int ring_count = 0;
 uniform vec4 rings[24];
-uniform float ring_size[24];
+uniform vec2 ring_size[24];            // y: how far it reaches by now, squared
 uniform vec4 ring_shape[24];           // the net does not land quite round: metres more or less as it goes round twice (cos, sin) and three times
 uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
 uniform vec4 ring_box = vec4(0.0);      // all of them lie inside this (x, z, x, z): the rest of the sea need not ask
@@ -52,15 +52,18 @@ vec3 net_rings(vec2 p, float rough_) {
 	float px = max(length(dFdx(p)), length(dFdy(p)));
 	px = min(px, 0.5);
 	vec3 sum = vec3(0.0);
+	uint here = 0u;                          // which of them touch this bit of sea: almost none do, so this first and the rest only for those (measured: 9 rings made a far view a third slower)
 	for (int i = 0; i < ring_count; i++) {
+		vec2 q = p - rings[i].xy;
+		here |= dot(q, q) < ring_size[i].y ? 1u << uint(i) : 0u;
+	}
+	for (int k = 0; k < 24 && here != 0u; k++) {
+		int i = int(findLSB(here));
+		here &= here - 1u;
 		vec2 d = p - rings[i].xy;
 		float age = rings[i].z;
-		float r0 = ring_size[i];
-		float reach = r0 + ring_speed * age + 1.0 + 0.3 * age;
+		float r0 = ring_size[i].x;
 		float l = length(d);
-		if (l > reach) {
-			continue;
-		}
 		vec2 dir = d / max(l, 0.001);
 		vec2 twice = vec2(dir.x * dir.x - dir.y * dir.y, 2.0 * dir.x * dir.y);
 		r0 += dot(ring_shape[i], vec4(twice, dir.x * twice.x - dir.y * twice.y, dir.y * twice.x + dir.x * twice.y));

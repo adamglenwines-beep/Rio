@@ -227,7 +227,7 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 		return
 	sea.mat.set_meta("rings", n)
 	var at := PackedVector4Array()
-	var wide := PackedFloat32Array()
+	var wide := PackedVector2Array()
 	var first := PackedVector2Array()
 	var shape := PackedVector4Array()
 	at.resize(24)
@@ -238,11 +238,11 @@ static func feed(sea: Sea, eye: Vector3) -> void:
 	var high := -Vector2.INF
 	for i in n:
 		var r: Array = list[i]
-		var reach := Vector2.ONE * (float(r[2]) * 1.5 + 1.0 + 0.92 * (_clock - float(r[1])))   # (net_rings: `reach`)
+		var reach := Vector2.ONE * (float(r[2]) * 1.5 + 1.0 + 0.92 * (_clock - float(r[1])))   # (as ring_size below)
 		low = low.min((r[0] as Vector2) - reach)
 		high = high.max((r[0] as Vector2) + reach)
 		at[i] = Vector4(r[0].x, r[0].y, _clock - r[1], r[3] * (1.0 - smoothstep(r[6] * 0.7, r[6], _clock - r[1])))
-		wide[i] = r[2]
+		wide[i] = Vector2(r[2], pow(float(r[2]) + 1.0 + 0.92 * (_clock - float(r[1])), 2.0))   # (0.92: ring_speed and how it spreads)
 		first[i] = r[4]
 		shape[i] = r[5]
 	sea.mat.set_shader_parameter("ring_count", n)
