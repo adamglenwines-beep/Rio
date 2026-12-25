@@ -2536,8 +2536,8 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
-	if sky_mat:                                             # V12: the clear sky the water mirrors at a slant
-		valley_water.set_shader_parameter("sky_clear", (sky_mat.get_shader_parameter("hor_col") as Color).lerp(sky_mat.get_shader_parameter("top_col"), 0.45))
+	if sky_due.has("hor_col"):                              # V12: the clear sky the water mirrors at a slant (the hour's own colours: V2 paints the sky itself less often)
+		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, 0.45))
 	if not depth_ready:
 		return
 	if valley_sea == null:
