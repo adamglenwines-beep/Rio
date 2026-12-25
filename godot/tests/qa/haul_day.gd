@@ -24,6 +24,10 @@ func run(m_) -> void:
 		await _ramp()
 	var day := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = day * 0.97
+	for b: Node3D in f.boats_node.get_children():
+		if b.has_meta("ramp") or b.has_meta("haul"):
+			var D := f.fishing_day()._of(b)
+			print("Haul day: %s, %d m: %s late %s sooner %s" % [b.get_meta("place"), BoatRoutes.length(D.get("way", PackedVector2Array())), str(D.keys().filter(func(q): return D[q] is float).map(func(q): return "%s %.2f" % [q, D[q]])), str(f.fishing_day().waits(b)).left(80), str(f.fishing_day().sooner(b)).left(80)])
 	var last := Coin.clock
 	var start := Records.today
 	var redrawn := false
@@ -71,7 +75,8 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 	var crew: GozzoNew = b.get_meta("crew") if b.has_meta("crew") else null
 	var land := d < float(H.P.touch) - 0.01 and at.distance_to(H.at + H.dir * d) < 0.3
 	var W: Dictionary = was.get(k, {})
-	var ashore := {}                                            # the two of them on foot in the town
+	var ashore := {}
+	# (ashore: the two of them on foot in the town)
 	if crew != null:
 		for g in f.movers.guests:
 			if g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind in ["people", "child"]:
@@ -100,7 +105,7 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			e["%s comes at" % who] = now
 		if ashore.has(who):
 			var o := _own_v(H, ashore[who])
-			if absf(o.x) < 0.8 - 0.25 * maxf(0.0, absf(o.y) - 1.5) and absf(o.y) < 3.4 and d < 0.05:
+			if absf(o.x) < 0.9 - 0.3 * maxf(0.0, absf(o.y) - 1.5) and absf(o.y) < 3.4 and d < 0.05:
 				_bad(now, k, "%s walks through his own boat at %s" % [who, o.snapped(Vector2.ONE * 0.1)])
 	if land and W.has("at"):
 		var moved: float = at.distance_to(W.at)
@@ -117,6 +122,8 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			_bad(now, k, "jumps %.2f m in %.2f s, %.2f m out" % [at.distance_to(W.at), dt, d])
 		if absf(b.position.y - float(W.y)) > 0.35 * maxf(1.0, dt / 0.1):
 			_bad(now, k, "jumps %.2f m up or down" % (b.position.y - float(W.y)))
+		if absf(angle_difference(b.rotation.y, float(W.yaw))) > 0.35 and dt < 0.3:
+			_bad(now, k, "spins %d degrees in %.2f s, %.1f m out, %s" % [rad_to_deg(angle_difference(float(W.yaw), b.rotation.y)), dt, d, str((b.get_meta("trip", {}) as Dictionary).keys().filter(func(q): return not b.get_meta("trip")[q] is PackedVector2Array).map(func(q): return [q, b.get_meta("trip")[q]]))])
 		var turned: float = absf(angle_difference(b.rotation.y, float(W.yaw))) / dt
 		e["quickest turn deg/s"] = maxf(e.get("quickest turn deg/s", 0.0), rad_to_deg(turned))
 	if sails and at.distance_to(H.at) < 40.0:

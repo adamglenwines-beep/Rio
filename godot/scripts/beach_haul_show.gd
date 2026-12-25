@@ -18,6 +18,7 @@ var G: Dictionary                      # the ground along its way (BeachHaul.gro
 var P: Dictionary                      # BeachHaul.plan
 var ahead := 0.0                       # how much farther out than its course has it the boat is drawn, just before and after its time on land
 var there := true                       # is the boat where the day has it (or still on its way up, because it came late)
+var walks := false                     # its two people are on their way through the town already (LiveView): not drawn here too
 var _d := INF                          # where its middle is now, metres out from where it rests
 var _who := {}                         # "man", "boy" -> MeshInstance3D
 var _log: MultiMeshInstance3D
@@ -127,11 +128,16 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 		if late and _d < INF and _d > 0.0:
 			there = false
 			return _pull(maxf(0.0, _d - real * float(BeachHaul.cfg.simple.catches_up)), crew, real, move)
-		_stop(crew)
+		var after := (ph - b1) * day_s
 		_put(0.0, move)
 		if crew != null:
 			crew.sail("moored", afloat(), yaw, afloat(), real)
+		if have > 0.0 and after >= 0.0 and after < float(BeachHaul.cfg.times.lingers) and not walks:
+			_draw({"part": "end", "t": BeachHaul.cfg.times.end, "heave": P.heaves, "d": 0.0, "moves": false, "tau": 99.0}, false, crew)   # the walkers of the town (P1) set off when their fish has landed, a blink later
+		else:
+			_stop(crew)
 		return true
+	walks = false
 	var morning := ph < float(S.back_from)
 	var t := t0 if morning else t1
 	if t < -g or morning and t > have + g:
@@ -286,6 +292,20 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 	mi.set_instance_shader_parameter("boat", in_boat)
 	if who == "man":
 		_fists(C, m, mi.transform, base, tilt)
+
+
+## Where one of the two stands when he has the fish and turns to go: the walker of the town begins there (LiveView), so that nobody jumps.
+func leaves_from(boy: bool) -> Vector2:
+	var k := int(P.astern)
+	var clip := ("leaves" if boy and int(P.heaves) - k >= int(BeachHaul.cfg.child.least) else "end") + ("R" if side > 0 else "L")
+	var W: PackedVector2Array = parts["boy" if boy else "man"].clips[clip].where
+	var p := W[W.size() - 1]
+	return at + p.x * Vector2(cos(yaw), -sin(yaw)) - dir * p.y
+
+
+## The ground (or the ramp) there, as the boat's way has it.
+func high(p: Vector2) -> float:
+	return BeachHaul.high(G, (p - at).dot(dir))
 
 
 ## Metres out from where the boat rests.

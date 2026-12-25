@@ -5,8 +5,8 @@
   "metres": 0.9, "beach": 1.45, "ramp": 1.8, "pull": [0.22, 0.72], "winch": [0.08, 0.92]
  },
  "times": {
-  "about": "What comes before and after the heaves. over = from the bow touching the shore until both have hold of the boat; end = taking the fish out until they walk off; hold = in the morning, taking hold; aboard = climbing in and sitting down; rope = on a ramp, taking the rope up to the winch and back.",
-  "over": 2.6, "end": 3.1, "hold": 2.9, "aboard": 2.4, "rope": 3.2
+  "about": "What comes before and after the heaves. over = from the bow touching the shore until both have hold of the boat; end = taking the fish out until they walk off; hold = in the morning, taking hold; aboard = climbing in and sitting down; rope = on a ramp, taking the rope up to the winch and back. lingers = they stand there with the fish at most so long after the boat is home, until they set off through the town; joins = metres in which they come from where they stood at the boat to the middle of their way.",
+  "over": 2.6, "end": 3.1, "hold": 2.9, "aboard": 2.4, "rope": 3.2, "lingers": 0.6, "joins": 2.5
  },
  "boat": {
   "about": "Where the boat meets the ground. keel = its waterline over the stones it lies on (rollers and all); half = metres from its middle to where the keel begins to rise, before and behind: it lies on those two places. run_up = it comes in with so much way on that its bow is lifted this high before it stops. dry = lifted this much on the whole, the swell no longer moves it.",
