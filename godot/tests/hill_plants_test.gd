@@ -29,8 +29,8 @@ func _init() -> void:
 	f.plots = Plots.new()
 	cover.field = f
 	for s in Island.isles:
-		_places(cover, (s.at as Vector2).snapped(Vector2(32, 32)), str(s.name))
-	_town(cover)
+		await _places(cover, (s.at as Vector2).snapped(Vector2(32, 32)), str(s.name))
+	await _town(cover)
 	f.plots = null
 	f.free()
 	cover.free()
@@ -80,10 +80,10 @@ func _shapes() -> void:
 
 
 func _places(cover: GroundCover, mid: Vector2, nm: String) -> void:
-	cover._candidates(mid)
+	await cover._candidates(mid, 0)
 	var old: Array = cover._cand
-	var new := HillPlants.places(old, cover)
-	var again := HillPlants.places(old, cover)
+	var new: Array = await HillPlants.places(old, cover)
+	var again: Array = await HillPlants.places(old, cover)
 	ok(new.size() > 1000, "%s: plants there (%d)" % [nm, new.size()])
 	ok(new.size() <= old.size(), "%s: never more than before (%d, before %d)" % [nm, new.size(), old.size()])
 	# (the straw-coloured tufts show more than the thin ones before them: nearly half of their places stay bare, so that they do not look like dots)
@@ -131,8 +131,8 @@ func _town(cover: GroundCover) -> void:
 	Cliffs._works = PackedByteArray()
 	Cliffs._works.resize(int(r.size.x) * int(r.size.y) * 2)
 	DrawnGround.town(cover)
-	cover._candidates(Vector2(96, -32))
-	var list: Array = HillPlants.places(cover._cand, cover).filter(func(c): return c.size() > 10)
+	await cover._candidates(Vector2(96, -32), 0)
+	var list: Array = (await HillPlants.places(cover._cand, cover)).filter(func(c): return c.size() > 10)
 	cover._know_built()
 	var free := _stand(cover, list)
 	var spot := func(p: Vector2) -> Vector2i: return Vector2i(PlotField.map_spot(p) - r.position)
