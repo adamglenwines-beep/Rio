@@ -4,6 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## --out=<dir>  --only=a,b (views)  --takes="name:number=value,number=value|name2:..." : the same view again with other numbers in the sea's shader
 ## (new and old = the switch "Sea: repairs" on and off; without --takes one picture as the game starts). --view=name,x,z,yaw,pitch,dist[,hour] : one more view.
 ## --row=N : N pictures one after another, the sea moving (start Godot with --fixed-fps 12).
+## --time=N : no pictures; the old sea, the new one and no sea at all take turns N times at each place, and the middle time of a frame is printed for each.
 ## The sea's clock is set to the same moment for every picture, so old and new show the same waves. --samples=4 : the corner shade as his card draws it.
 
 const VIEWS := [
@@ -50,6 +51,9 @@ func run(m) -> void:
 		if not is_equal_approx(m.time_h, v[6]):
 			m._set_time(v[6])
 		QA.look(m, Vector3(v[1], 0.0, v[2]), v[3], v[4], v[5])
+		if QA.arg("time") != "":
+			await _time(m, v[0], int(QA.arg("time", "3")))
+			continue
 		for tk in takes:
 			_repairs(m, tk[0] != "old")
 			var was := {}
@@ -68,6 +72,33 @@ func run(m) -> void:
 				mat.set_shader_parameter(p, was[p])
 	print("SEA done, %d pictures" % (views.size() * takes.size()))
 	m.get_tree().quit()
+
+
+## One line a place: the time of a frame with each sea, in turns inside one game. "none" (the sea hidden) shows that the clock can tell a difference, and
+## what the sea costs at all. The shader that was on is asked for its text, so that a line never claims a sea that was not drawn.
+func _time(m, view: String, rounds: int) -> void:
+	var t: SceneTree = m.get_tree()
+	var got := {"old": [], "new": [], "none": []}
+	for r in rounds:
+		for look in (["old", "new", "none"] if r % 2 == 0 else ["none", "new", "old"]):
+			_repairs(m, look != "old")
+			m.valley_sea.visible = look != "none"
+			Sea._clock = 30.0
+			var is_old: bool = m.valley_water.shader.code.contains("#define OLD_SEA")
+			if is_old != (look == "old"):
+				print("SEA time WRONG: asked for %s, the shader says otherwise" % look)
+			for i in 9:
+				var t0 := Time.get_ticks_usec()
+				await RenderingServer.frame_post_draw
+				await t.process_frame
+				if i > 2:
+					got[look].append((Time.get_ticks_usec() - t0) / 1000.0)
+	m.valley_sea.visible = true
+	var line := ""
+	for look in got:
+		got[look].sort()
+		line += " %s %.0f (%.0f to %.0f)" % [look, got[look][got[look].size() / 2], got[look][got[look].size() / 4], got[look][got[look].size() * 3 / 4]]
+	print("SEA time %s, ms:%s" % [view, line])
 
 
 func _repairs(m, yes: bool) -> void:
