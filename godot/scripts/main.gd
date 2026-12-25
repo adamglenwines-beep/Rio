@@ -3685,7 +3685,7 @@ func _shadow_reach() -> void:
 	if SunReach.on():
 		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
 	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, _sun_blur]
+	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, _sun_blur]
 	if tell == _reach_told:
 		return
 	_reach_told = tell

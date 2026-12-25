@@ -10,6 +10,7 @@ func run(m) -> void:
 	for i in 3:
 		await m.get_tree().process_frame
 	Engine.time_scale = 0.0
+	print("V4 begins")
 	var out := QA.arg("out", "/tmp/v4")
 	var pitch := float(QA.arg("pitch", "-40"))
 	for h in QA.arg("hours", "9").split(","):
@@ -22,16 +23,31 @@ func run(m) -> void:
 			var tilt := float(p[4]) if p.size() > 4 else pitch
 			for d in (p[5].split("/") if p.size() > 5 else QA.arg("dists", "150").split(",")):
 				for way in QA.arg("ways", "old,new").split(","):
-					StoneRun.set_on("shadows", way == "new")
+					_way(way)
 					QA.look(m, at, float(p[3]), tilt, float(d))
 					await QA.snap(m, "%s/%s-%s-%s-%s.%s" % [out, p[0], d, h, way, QA.arg("ext", "jpg")], 3)
 					_say(m, "%s %s m at %s, %s" % [p[0], d, h, way])
 			if QA.arg("zoom") != "":
 				for way in QA.arg("ways", "old,new").split(","):
-					StoneRun.set_on("shadows", way == "new")
+					_way(way)
 					await _zoom(m, at, float(p[3]), tilt, "%s/zoom-%s-%s-%s" % [out, p[0], h, way])
 	print("V4 done")
 	m.get_tree().quit()
+
+
+## old, new, or a try: one (one map at every tilt), four (four rings always), thin (as new, thin parts and all).
+func _way(way: String) -> void:
+	var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sun_shadows.json"))
+	StoneRun.set_on("shadows", way != "old")
+	if way.contains("one"):
+		fresh.one_map.under = 1.0e6
+		fresh.one_map.over = 1.0e6
+	if way.contains("four"):
+		fresh.one_map.under = 0.0
+		fresh.one_map.over = 0.0
+	if way.contains("thin"):
+		fresh.thin.from = 1.0e6
+	SunReach.cfg = fresh
 
 
 func _say(m, what: String) -> void:

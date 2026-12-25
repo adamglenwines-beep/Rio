@@ -31,6 +31,11 @@
   "under": 3.4,
   "over": 3.9
  },
+ "thin": {
+  "about": "Shutters, trims, gutters, drainpipes and other thin parts of a house: their shadow is a hair's breadth from high up, and they are half of all that is drawn for the shadows. A part is thin when its second longest side is under 'under' metres. Once the camera is over 'from' metres from the spot it looks at, they throw none.",
+  "under": 0.75,
+  "from": 60.0
+ },
  "edge": {
   "about": "How soft and how firmly placed a shadow is once the rule for further off holds. soft: how wide its soft edge is in one map or in the first ring, as a share of what the hour asks for close by (1 = as many dots as close by; the dots are larger). lift_sun, lift_moon: how far a shadow is moved off its wall so that a wall does not shade itself, as a share of what it was at 110 m.",
   "soft": 0.7,

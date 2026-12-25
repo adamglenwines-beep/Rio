@@ -48,7 +48,7 @@ static func close_plan() -> Dictionary:
 	ready()
 	var base := float(cfg.close.reach)
 	var R: Array = cfg.close.rings
-	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8}
+	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8, "no_thin": false}
 
 
 ## What the lights should do: {"reach": metres, "rings": [three shares of the reach] (empty = one map for all), "one": bool, "soft": share of the soft
@@ -70,7 +70,7 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	var reach := stepped(s.y, before if once else 0.0) if one else maxf(stepped(lerpf(base, maxf(s.y, base), part), 0.0 if once else before), base)
 	var less := minf(base / reach, 1.0)                        # the engine lifts by the length of the whole map: longer map, smaller number
 	var out := {"reach": reach, "rings": [], "one": one, "soft": lerpf(1.0, float(cfg.edge.soft), part), "fade": lerpf(0.8, float(cfg.far.fade), part),
-		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less}
+		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less, "no_thin": dist > float(cfg.thin.from)}
 	if one:
 		return out
 	var first := clampf(near * float(cfg.near.spare), float(R[0]), reach * 0.6)
@@ -83,6 +83,18 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	return out
 
 
+const THIN := 2                                            # the layer (a bit) of thin parts: seen by every camera and lit by every light, but not every shadow asks for it
+
+## A part of a house as it is built: is it thin (data/sun_shadows.json thin)? Then its layer is its own, so that the lights can leave it out with one word.
+static func sort_part(part: MeshInstance3D) -> void:
+	ready()
+	var b := part.mesh.get_aabb().size * part.transform.basis.get_scale().abs()
+	var sides := [b.x, b.y, b.z]
+	sides.sort()
+	if sides[1] < float(cfg.thin.under):
+		part.layers = THIN
+
+
 ## Hand a plan to one light. blur and lift: what the hour and the light ask for close by.
 static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: float) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.one else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -92,5 +104,6 @@ static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: fl
 		light.directional_shadow_split_1 = p.rings[0]
 		light.directional_shadow_split_2 = p.rings[1]
 		light.directional_shadow_split_3 = p.rings[2]
+	light.shadow_caster_mask = 0xFFFFFFFF & ~THIN if p.no_thin else 0xFFFFFFFF
 	light.shadow_blur = blur * float(p.soft)
 	light.shadow_bias = lift
