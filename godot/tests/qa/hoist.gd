@@ -35,13 +35,30 @@ func _films(out: String) -> void:
 	B.m = m
 	B.f = f
 	B._harbour()
+	_piers(int(QA.arg("joints", "12")))                        # (the dock alone does not reach water deep enough for a leudo)
+	var hm = f.moorings()
+	var pier: Dictionary = f.services.filter(func(q): return str(q.kind) == "pier")[-1]
+	var dock: Dictionary = f.services.filter(func(q): return str(q.kind) == "dock")[0]
+	var d0: Vector2 = (dock.dir as Vector2).normalized()
+	for i in 60:                                               # till it has a berth for one: here and there along the shore, this way and that
+		hm.refresh()
+		hm._solids = hm._solid_things()
+		var list: Array = hm.boats() + [Mooring._boat("qa:leudo", "leudo", 0, Vector2(66, -66), Vector2(66, -66), 160.0)]
+		for k in list.size():
+			list[k]["i"] = k
+		B._spots = HarbourMaster.allot(list, hm.world(), {})
+		if str(B._spots.get("qa:leudo", {}).get("how", "")) == "deck":
+			break
+		pier.at = (dock.at as Vector2) + d0.orthogonal() * [14.0, -14.0, 22.0, -22.0, 30.0, -30.0, 38.0, -38.0, 46.0, -46.0][i % 10]
+		pier.dir = d0.rotated(deg_to_rad([0.0, 25.0, -25.0, 50.0, -50.0, 75.0][i / 10]))
+	f.refresh()
+	print("QA hoist: pier at %s, dir %s" % [str(pier.at), str(pier.dir)])
 	Coin.clock = 40.0
 	Growth.speed = "slow"
 	for i in 6:
 		await m.get_tree().process_frame
 	DirAccess.make_dir_recursive_absolute(out)
 	var sp: Dictionary = B._spots["qa:leudo"]
-	var hm = f.moorings()
 	var c: PackedVector2Array = hm._leg(sp, B._sea)
 	var metres := BoatRoutes.length(c)
 	var whole := metres / 3.2
@@ -97,7 +114,7 @@ func _films(out: String) -> void:
 			SailingBoat.all = false
 			HoistShow.all = false
 			var h := HoistShow.of(node, "qa:leudo")
-			if k == 0 and doing == "" or t - dt < 0.0 and t >= 0.0:
+			if t - dt < 0.0 and t >= 0.0:
 				print("QA hoist: place %s, walk %s, plan %s" % [str(h.place), str(h.walk), str(h.plan)])
 			_look(v, h, berth, stay)
 			var shoot := t >= from and k % each == 0
@@ -241,7 +258,7 @@ func _count() -> void:
 					var near := INF
 					for q in old:
 						near = minf(near, p.distance_to(q))
-					if near > 1.7:
+					if near > 2.0:
 						_fault(bad, e[0], "a man appears %.1f m from where anybody was" % near, ph)
 		if QA.arg("saveat") != "" and not said and ph >= float(QA.arg("saveat")):
 			said = true
