@@ -1292,7 +1292,7 @@ func services_changed() -> void:
 	var stocks := {}
 	for st in trade.get("stalls", []):
 		stocks[int(st.service)] = int(st.stock)
-	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version]))   # (R1: a piazza's stairs may have become a ramp)
+	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version, BeachHaul.on()]))   # (R1: a piazza's stairs may have become a ramp)
 	var was := _svc_kept
 	var now := {}
 	var keep := {}
