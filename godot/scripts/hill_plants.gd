@@ -64,12 +64,11 @@ static func kind(what: String) -> Dictionary:
 # ---------------------------------------------------------------- which plant takes which place
 
 ## The side of the largest piece of ground plants are drawn with (V3's give_way looks for the pieces a lane crosses).
-static var _widest := 0.0
 static func widest() -> float:
-	if _widest == 0.0:
-		for k in C().kinds:
-			_widest = maxf(_widest, float((C().kinds[k] as Dictionary).get("patch_m", 0.0)) if C().kinds[k] is Dictionary else 0.0)
-	return _widest
+	var out := 0.0
+	for k in C().kinds:
+		out = maxf(out, float((C().kinds[k] as Dictionary).get("patch_m", 0.0)) if C().kinds[k] is Dictionary else 0.0)
+	return out
 
 
 ## The old places (GroundCover's candidates: spot, height, sort, size, colour, turn, how tall, shape, luck and, beside a cliff, how it is to stand) with the new

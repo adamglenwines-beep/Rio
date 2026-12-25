@@ -149,13 +149,14 @@ func give_way() -> bool:
 	if was.is_empty() or new.is_empty():
 		return false
 	var any: bool = field.trees != null and field.trees.give_way(new)
+	var piece := maxf(CHUNK, HillPlants.widest())             # (X3: the real plants are drawn with larger pieces of ground)
 	for isle in _isle_kept:
 		var nodes: Array = _isle_kept[isle][1][0]
 		var spots: Array = _isle_kept[isle][1][2]
 		for k in nodes.size():
 			var at: PackedVector2Array = spots[k]
 			var c := Vector2(nodes[k].position.x, nodes[k].position.z)
-			var chunk := Rect2(c, Vector2.ZERO).grow(maxf(CHUNK, HillPlants.widest()) * 0.5)
+			var chunk := Rect2(c, Vector2.ZERO).grow(piece * 0.5)
 			for w in new:
 				if not chunk.intersects(w[0]):
 					continue
