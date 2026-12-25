@@ -366,7 +366,8 @@ func _part(h: Dictionary) -> Dictionary:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "door"])
 				elif what in ["shop", "boat"]:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "shop"])
-		var us := places(float(w.len), step, gaps)
+		var level: bool = ends[i][0][0] == "yard" and ends[i][1][0] == "yard" and ends[i][0][1] == ends[i][1][1]      # (a yard is flat: half as many places will do)
+		var us := places(float(w.len), step * (2.0 if level else 1.0), gaps)
 		var n := us.size() - 1
 		var look := -1                                            # of the lane before this wall: asked for once
 		var S := []                                               # along the wall: [place, height, how much on the wall, metres along, how much on the ground]
