@@ -1179,53 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.406 · He throws the net
-(Chunk H2 of `claude/plots-checks-and-cliffs-plan.md`. Adam saw try 5 and said "run with the net switched on - try 5 is a pass", so it is on when the game starts.)
-
-**What it does.** The man in a fishing gozzo no longer just rests on his oars at the fishing place. He lays them in, stands up, gathers the round net in folds over his left arm, turns back and throws. The net opens into
-a circle about 5 m across, lands with a ring of small splashes, sinks and leaves ripples. He waits with the line in his hand, hauls the net in hand over hand, lifts it over the side closed and dripping, and shakes the fish
-into the crate, which fills with each throw. Then he throws again, or sits down and takes the oars. The boat rocks with him. The child sits low, leans out of the way and watches.
-- On the late save seven boats made 13 throws in one fishing day. Neighbours never began within 3 seconds of each other.
-- A boat does not leave with its net in the water. If you speed the game up in the middle of a throw, he ends it at a natural pace and the boat comes home a little later.
-- **You see it at the normal speed only.** At "fast" and "fastest" a boat fishes for 14 and 7 seconds, and a throw needs about 35, so nobody begins one.
-- The night anchovy boats do the same by their lamp (Claude's pick).
-- It is only drawing. The catch, the landings and the coins are the same with it on and off.
-
-**The switch.** Test tools, "Net throwing" (on). `--nonet` starts the game with it off, and then the boats rest on their oars as before. It can be pressed at any time.
-
-Clip: `docs/progress/plots-checks-cliffs/H2-net.mp4` (close, then from 40 m, then from the usual height). Moment by moment: `h2-net-moments.jpg`. Also `h2-from-150m.jpg`, `h2-net-neighbours.jpg`, `h2-net-night.jpg`.
-They were filmed before the last savings: from the usual height the splash on the ring's edge is now a little smoother for half a second, and small ripples fade sooner.
-
-**What it costs** (late save, seven boats out and all throwing, on and off taking turns, 22 turns in three runs on the cloud's software graphics card; **not timed on the GTX 1050 Ti**)
-
-| From | Whole frame longer by | Painting work more by (last run, 6 turns) |
-|---|---|---|
-| 14 m | 5.7% (3.2, 8.7 and 4.6% in the three runs) | 2.4% |
-| 40 m | 2.1% | 4.0% |
-| usual height, 150 m | 18.2%: every second turn about 0, the others 33 to 41% | 0.5% |
-
-- **The usual height is over the 5% rule in the cloud, and the reason is not fully proven.** In the slow turns the graphics card's painting threads have no more to do than without the net. That is how a known fault of the cloud's
-  software card looks: it runs out of room for its translated shaders and translates some again every frame. A real card does that once. If the game feels slower with boats out fishing, press "Net throwing" off and compare.
-- Not drawing the drops from beyond 110 m took away one cause (345 ms a frame at that height in the cloud). At least one more is left.
-- Draw calls: at most 2 more. Triangles: 5,400 more close by, 2,200 more from the usual height. Memory: about the same (490 MB; graphics card 909 MB). The processor's part: 0.17 ms a frame more.
-
-**What was checked**
-- With `--nonet` every boat, man and oar is where it was in v1.401, in every frame of a whole day, at the normal speed (7,604 frames) and at "fastest" (1,901).
-- The scripted game gives the same words with the net on and off (every day's coin, goods, families and levels, and where the houses stand).
-- Pause at eight moments of the throw: everything stops and goes on without a jump. Also tried in the middle of a throw: a faster speed, the switch, saving and loading, a boat taken away, a new town after an old one.
-- Fishing days on the late save, in small steps: no fault at the normal speed (9,850 looks), at "fast" (3,284) and at "fastest" (2,463), nor with night boats and a ramp (9,850).
-- All 112 rule tests. The net has one of its own (3,489 checks): the parts join, his hands stay within 1.2 cm of the net or line, neighbours do not throw together, no boat leaves with its net in the water.
-- A new town after an old one: with the net on, 3 of the last 9 runs named one thing left over. Each time it was a stopwatch reading or a 0.4-second counter, nothing of the net. With it off there was none in 6 runs.
-- Mended in this check, among others: oars and fishing time had changed with the net off too; rings stayed on the water after switching off; a late boat jumped up its beach.
-
-**What still falls short**
-- When he gathers the net the second time (about half a minute in), his right hand strokes down it with open fingers, partly beside the net.
-- When he picks the net up, its top rises a hand's length towards his hands before they touch it.
-- When he bends to lay it down, the net puffs up between his arms for a third of a second and then whips down.
-- From the usual height you can see the circle and the ring on the water, but hardly the man.
-- If you go to "fastest" in the middle of a throw, the boat is late, and its man can be seen ashore with the fish before it is home. After loading a game, whoever was throwing begins afresh.
-- On the version it was joined to (v1.405): 117 rule tests, 12 stories, picture check 0 faults, clean start 0 left over, 13 throws in a fishing day without a fault, 9 with night boats, the scripted town the same.
-
 ## v1.405 · A ramp may end on open ground or a path
 (Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "A ramp doesn't need a key floor at its base.")
 
