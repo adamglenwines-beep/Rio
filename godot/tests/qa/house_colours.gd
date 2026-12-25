@@ -14,6 +14,7 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200
 	await _days(3)
+	Play.colours = true
 	f.refresh()
 	f.finish_steps()
 	var homes: Array = f.plots.houses.filter(func(h): return h.kind != "annex")

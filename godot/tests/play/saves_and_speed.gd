@@ -573,8 +573,14 @@ func _np_sig() -> Dictionary:
 		if not w.has(isle):
 			w[isle] = []
 		w[isle].append("%.2f,%.2f %.2f,%.2f %.2f,%.2f %.2f,%.2f" % [q[0].x, q[0].y, q[1].x, q[1].y, q[2].x, q[2].y, q[3].x, q[3].y])
+	var y := {}
+	for r in game.field.plots.yard_rows:
+		var isle := PlotField.isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5))
+		if not y.has(isle):
+			y[isle] = []
+		y[isle].append("%.2f %.2f %.2f %.2f" % [r[0], r[1], r[2], r[3]])
 	var out := {}
-	for d in [["houses", by], ["paving", w]]:
+	for d in [["houses", by], ["paving", w], ["yards", y]]:
 		for isle in d[1]:
 			var a: Array = d[1][isle]
 			a.sort()
