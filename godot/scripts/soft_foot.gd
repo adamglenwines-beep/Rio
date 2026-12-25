@@ -643,8 +643,8 @@ func _part(h: Dictionary) -> Dictionary:
 			var big := pow(rng.randf(), 1.5)
 			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
 			if rng.randf() < gather and (inner or (end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
-				u = pow(rng.randf(), 1.4) * minf(1.1, long * 0.5) - (0.0 if inner else 0.3)      # (some lie past it; a yard's corners are inner ones)
-				near = near * 0.5 if inner else sqrt(near)
+				u = pow(rng.randf(), 1.4) * minf(0.85, long * 0.5) - (0.0 if inner else 0.3)      # (some lie past it; a yard's corners are inner ones)
+				near = near * 0.5 if inner else sqrt(near) * 0.75
 				u = u if end < 0.5 else long - u
 				from_u = u
 			var dice := rng.randf()
@@ -992,8 +992,8 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 	var low := []
 	var top := []
 	for i in n:
-		var a := TAU * (i + rng.randf_range(-0.28, 0.28)) / n
-		var r := rng.randf_range(0.36, 0.56)
+		var a := TAU * (i + rng.randf_range(-0.42, 0.42)) / n
+		var r := rng.randf_range(0.30, 0.56)
 		var worn := rng.randf_range(0.84, 0.95)
 		low.append(Vector3(cos(a) * r, -0.5, sin(a) * r))
 		top.append(Vector3(cos(a) * r * worn, 0.5, sin(a) * r * worn))
@@ -1004,13 +1004,13 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 	var uv := PackedVector2Array()
 	for i in n:
 		var k := (i + 1) % n
-		for t: Array in [[mid, top[i], top[k], 1.06], [top[i], low[i], low[k], 0.82], [top[i], low[k], top[k], 0.82]]:
+		for t: Array in [[mid, top[i], top[k], 1.06], [top[i], low[i], low[k], 0.95], [top[i], low[k], top[k], 0.95]]:
 			var N := (t[1] - t[0]).cross(t[2] - t[0]).normalized() as Vector3
 			if N.dot((t[0] + t[1] + t[2]) / 3.0) < 0.0:
 				N = -N
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
-				nr.append(Vector3.UP if t[3] > 1.0 else (N + Vector3.UP * 0.9).normalized())      # (its sides lean to the sky, as a worn stone's do: they were black facets)
+				nr.append(Vector3.UP if t[3] > 1.0 else (N + Vector3.UP * 1.8).normalized())      # (its sides lean to the sky, as a worn stone's do: they were black facets)
 				c.append(Color(t[3], t[3], t[3]) * (0.85 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)
