@@ -12,6 +12,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg["autosave"] = QA.has("withsave")
 	Growth.speed = "slow"
+	PlotField.spread = not QA.has("atonce")                    # (a run with flags does it all in one go; he plays with it spread over frames)
+	MoversView.on = PlotField.spread
 	m.get_viewport().disable_3d = true
 	for tid in Towns.ids():
 		var b := Towns.book(tid)
