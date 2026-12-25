@@ -18,6 +18,7 @@ extends RefCounted
 ##
 ## All positions are Vector2(x, z) on flat ground.
 
+const Pace := preload("res://scripts/pace.gd")
 const ROUNDING := 3.0             # metres of lane either side that each bend is averaged over
 static var saved := []           # the paths, kept while the scene is reloaded or switched
 
@@ -1380,7 +1381,7 @@ func _faces() -> void:
 				if not by_spot.has(k):
 					by_spot[k] = []
 				by_spot[k].append(j)
-	var some := zone_only and not zones.is_empty()            # V3: a drawn shape is being planned: only its new houses are taken from this plan
+	var some := zone_only and not zones.is_empty() and not Pace.old   # V3: a drawn shape is being planned: only its new houses are taken from this plan
 	for i in houses.size():
 		var h: Dictionary = houses[i]
 		if some and (h.has("pid") or h.has("of_pid") or bool(h.get("fixed_plot", false))) and h.has("key"):
@@ -2019,7 +2020,7 @@ static func _blunt(poly: Array, sharp: float, width: float, tips: Array) -> Arra
 func _fill_pockets() -> void:
 	if houses.is_empty() or _nx == 0:
 		return
-	if zone_only and not zones.is_empty():
+	if zone_only and not zones.is_empty() and not Pace.old:
 		var bb := Rect2(rs(zones[0].poly[0]), Vector2.ZERO)
 		for z in zones:
 			for q in z.poly:
