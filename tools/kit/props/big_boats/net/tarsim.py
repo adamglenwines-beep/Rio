@@ -10,18 +10,18 @@ def nrun(t):
     p=np.maximum(t,0)/(NROUND/2);n=np.floor(p);u=p-n;return NPULL*(n+u-.55*np.sin(2*np.pi*u)/(2*np.pi))
 sm=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
 ROUNDS=10                                                    # rounds of hauling: 7.20 m, all of a wing (6.48) and the bag (0.72)
-PAY=0.;OUT=PAY+ROUNDS*NROUND/PAYS+1.6;OUTS=2.5*NROUND;DRIFT=OUT+OUTS;IN=DRIFT+6.5;HAUL=IN+OUTS+.6;END=HAUL+ROUNDS*NROUND+NROUND/2;LAST=END+2.
+PAY=0.;OUT=PAY+ROUNDS*NROUND/PAYS+.6;OUTS=3*NROUND;DRIFT=OUT+OUTS;IN=DRIFT+5.5;HAUL=IN+OUTS+.6;END=HAUL+ROUNDS*NROUND;LAST=END+3.
 HANDZ=(-2.05,-1.05);LATE=(NROUND/2,0.)                         # the after man half a round behind
 def out(k,t):
-    """metres of the after (0) or fore (1) half that are over the rail at t"""
-    a=ROUNDS*NPULL*2;back=a-nrun(np.clip(a and (ROUNDS*NROUND-(t-PAY-LATE[k]*.5/PAYS)*PAYS),0,ROUNDS*NROUND));o=back-.72
-    return o-nrun(np.clip(t-HAUL-LATE[k],0,ROUNDS*NROUND)) -1.35*sm(t,END-.1,END+.8) if t>HAUL else o
-def let(t): return sm(t,OUT+.1,OUT+.8)*(1-sm(t,IN+2.,HAUL-.6))        # the men have let go of the wings' ends
-def slid(t): return sm(t,OUT+.2,DRIFT-.1)*(1-sm(t,IN+.2,IN+OUTS-.1))          # how far the poles are out
+    """metres of the after (0) or fore (1) half that are over the rail at t: exactly what runs through that man's hands (scripts/tar_net.gd man())"""
+    u=t-LATE[k];a=ROUNDS*NPULL*2;o=a-nrun(ROUNDS*NROUND-np.clip((u-PAY)*PAYS,0,ROUNDS*NROUND))-.72
+    return o-nrun(np.clip(u-HAUL,0,ROUNDS*NROUND))-1.35*sm(u,END-.1,END+.8)
+def let(t): return sm(t,OUT+.1,OUT+.8)*(1-sm(t,HAUL-2.6,HAUL-.1))        # the men have let go of the wings' ends
+def slid(k,t): t=t-LATE[k];return sm(t,OUT+.1,DRIFT-.1)*(1-sm(t,IN+.1,IN+OUTS-.1))          # how far the poles are out
 R=RIG['poles'];FORE,AFT=np.array(R['fore']),np.array(R['aft'])
 def pole(k,t):
     """(butt, end) of a pole: it slides along the rail through a ring near its end and turns a little outward and up as it goes"""
-    e=FORE if k else AFT;d=(FORE-AFT)/np.linalg.norm(FORE-AFT)*(1 if k else -1);u=slid(t);ring=e-d*.35;g=np.array([.26,.17,1.]) if k else np.array([.24,.13,-1.]);g/=np.linalg.norm(g)
+    e=FORE if k else AFT;d=(FORE-AFT)/np.linalg.norm(FORE-AFT)*(1 if k else -1);u=slid(k,t);ring=e-d*.35;g=np.array([.26,.17,1.]) if k else np.array([.24,.13,-1.]);g/=np.linalg.norm(g)
     q=d*(1-u)+g*u;q/=np.linalg.norm(q);tip=ring+q*(.35+3.75*u);return tip-q*R['length'],tip
 def line(t): return 2.9-1.75*sm(t,IN+.4,HAUL-.8)                            # the lines from the poles' ends to the wings; taken in with the poles
 def flow(t): return .10+.30*sm(t,2,OUT)-.12*sm(t,DRIFT,IN)-.20*sm(t,IN-1,IN+2)
@@ -33,8 +33,8 @@ def main():
         for s in range(S):
             q=t+s*dt;L.step(d(dt),d(q),A([out(0,q),out(1,q)]),A(np.array([pole(0,q)[1],pole(1,q)[1]])),d(line(q)),d(flow(q)),d(float(sm(q,DRIFT,HAUL))),d(float(let(q))))
     P=np.array(P);Q=np.array(Q);np.savez_compressed(O+'tarnet.npz',P=P.astype('f4'),T=T,H=np.array(H),Q=Q);v=np.linalg.norm(np.diff(P,axis=0),axis=-1)*FPS
-    print('clock',dict(OUT=OUT,DRIFT=DRIFT,IN=IN,HAUL=HAUL,END=END,LAST=LAST));print('fastest knot m/s %.1f at %.1f s'%(v.max(),T[np.unravel_index(v.argmax(),v.shape)[0]]),'| faster than 4:',int((v>4).any((1,2)).sum()),'moments; 99.9%% %.2f'%np.percentile(v,99.9))
-    du=np.linalg.norm(np.diff(P,axis=1),axis=-1)/(2*LEN/(NU-1));print('most stretched %.2f'%du.max(),'99.9%% %.2f'%np.percentile(du,99.9));m=(T>DRIFT+3)&(T<IN);fr=np.minimum(P[:,:-1,0,0],P[:,1:,0,0])>1.9;print('most stretched outside %.2f'%du[:,:,0][fr].max());print('ends at the men when they begin to haul',np.linalg.norm(P[np.argmin(abs(T-HAUL))][[0,-1]].mean(1)-[[1.5,.6,z] for z in HANDZ],axis=-1).round(2));print('drift: ends to pole ends',np.linalg.norm(P[m][:,[0,-1],0]-Q[m][:,:,1],axis=-1).mean(0).round(2),'farthest cork x %.1f'%P[m][:,:,0,0].max(),'deepest %.1f'%P[m][...,1].min())
+    print('clock',dict(OUT=OUT,DRIFT=DRIFT,IN=IN,HAUL=HAUL,END=END,LAST=LAST));print('fastest knot m/s %.1f at %.1f s'%(v.max(),T[np.unravel_index(v.argmax(),v.shape)[0]]),'knot',np.unravel_index(v.argmax(),v.shape)[1:],'| faster than 4:',int((v>4).any((1,2)).sum()),'moments; 99.9%% %.2f'%np.percentile(v,99.9))
+    du=np.linalg.norm(np.diff(P,axis=1),axis=-1)/(2*LEN/(NU-1));print('most stretched %.2f'%du.max(),'99.9%% %.2f'%np.percentile(du,99.9));m=(T>DRIFT+3)&(T<IN);fr=np.minimum(P[:,:-1,0,0],P[:,1:,0,0])>1.9;e=np.linalg.norm(np.diff(P[:,[0,-1]],axis=0),axis=-1)*FPS;print('wings\' ends fastest %.1f at %.1f'%(e.max(),T[e.max((1,2)).argmax()]));print('most stretched outside %.2f'%du[:,:,0][fr].max());print('ends at the men when they begin to haul',np.linalg.norm(P[np.argmin(abs(T-HAUL))][[0,-1]].mean(1)-[[1.5,.6,z] for z in HANDZ],axis=-1).round(2));print('drift: ends to pole ends',np.linalg.norm(P[m][:,[0,-1],0]-Q[m][:,:,1],axis=-1).mean(0).round(2),'farthest cork x %.1f'%P[m][:,:,0,0].max(),'deepest %.1f'%P[m][...,1].min())
     sheet(P,Q,T,[1,5,12,OUT+2,OUT+4,DRIFT+1,IN-.5,IN+3,HAUL-.2,HAUL+3,HAUL+9,HAUL+15,END-2,END,END+1])
 def sheet(P,Q,T,when):
     import cv2;rows=[]

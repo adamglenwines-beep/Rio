@@ -24,15 +24,41 @@ func _init() -> void:
 		for j in nv - 1:
 			var a := i * nv + j
 			id.append_array([a, a + nv, a + 1, a + 1, a + nv, a + nv + 1])
+	var off := PackedVector3Array()                            # corks: a small ball on every third knot of the upper edge (UV2.x = 1), `off` from the knot
+	off.resize(V.size())
+	var kind := PackedVector2Array()
+	kind.resize(V.size())
+	for i in range(0, nu, 3):
+		var first := V.size()
+		for r in 5:
+			for q in 7:
+				var a := q / 6.0 * TAU
+				var b := r / 4.0 * PI
+				V.append(Vector3(i, 0, 0))
+				uv.append(Vector2(q / 6.0, r / 4.0))
+				off.append(Vector3(sin(b) * cos(a), cos(b), sin(b) * sin(a)))
+				kind.append(Vector2(1, 0))
+		for r in 4:
+			for q in 6:
+				var a := first + r * 7 + q
+				id.append_array([a, a + 1, a + 7, a + 1, a + 8, a + 7])
 	var A := []
 	A.resize(Mesh.ARRAY_MAX)
 	A[Mesh.ARRAY_VERTEX] = V
 	A[Mesh.ARRAY_TEX_UV] = uv
+	A[Mesh.ARRAY_NORMAL] = off
+	A[Mesh.ARRAY_TEX_UV2] = kind
 	A[Mesh.ARRAY_INDEX] = id
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
 	m.custom_aabb = AABB(Vector3(-1, -5, -8), Vector3(11, 8, 15))
 	var out := Resource.new()
+	var ends := PackedVector3Array()                           # where the wings' ends (cork side) are: [after, fore] of every moment, for the lines to the poles
+	for f in int(H.moments):
+		for i: int in [0, (nu - 1) * nv]:
+			var c := img.get_pixel(i, f)
+			ends.append(Vector3(c.r, c.g, c.b))
+	H["ends"] = ends
 	H["mesh"] = m
 	H["places"] = ImageTexture.create_from_image(img)
 	out.set_meta("net", H)

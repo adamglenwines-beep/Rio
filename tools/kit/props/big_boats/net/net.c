@@ -37,7 +37,7 @@ void setup(D len,const D*rail,D deck,D z0,D z1){LEN=len;memcpy(RAIL,rail,24);DEC
 void step(D dt,D t,const D*h,const D*tip,D line,D flow,D bag,D let){
   for(int i=0;i<NU;i++){D s=arc(i);int k=i>(NU-1)/2;for(int j=0;j<NV;j++){int n=i*NV+j;D*x=X[n],*v=V[n];memcpy(Pp[n],x,24);D d=s-h[k];
     if(i==(NU-1)/2)d=s-.5*(h[0]+h[1]);
-    if(d>=0&&!(let>.02&&s>LEN-.5)){D o[3];W[n]=0;path(d,k,i,j,s,LEN-h[k],bag,o);D m=6.*dt,l=0;for(int c=0;c<3;c++)l+=(o[c]-x[c])*(o[c]-x[c]);l=sqrt(l)+1e-9;D q=l>m?m/l:1;   /* never faster than 6 m a second */
+    if(d>=0&&!(let>.02&&s>LEN-.5)){D o[3];W[n]=0;path(d,k,i,j,s,LEN-h[k],bag,o);D m=2.6*dt,l=0;for(int c=0;c<3;c++)l+=(o[c]-x[c])*(o[c]-x[c]);l=sqrt(l)+1e-9;D q=l>m?m/l:1;   /* never faster than so many metres a second */
       for(int c=0;c<3;c++)x[c]+=(o[c]-x[c])*q;continue;}
     W[n]=j==NV-1?.5:1;D wet=ss(.04,-.04,x[1]);
     D fl[3]={flow*(1-.35*cl(-x[1]/2.5,0,1))+.03*sin(x[2]*1.1+t*.5),0,.04*sin(x[0]*.9-t*.4+x[2]*.5)};
@@ -57,6 +57,6 @@ void step(D dt,D t,const D*h,const D*tip,D line,D flow,D bag,D let){
     for(int k=0;k<2;k++)for(int j=0;j<NV;j+=NV-1){int n=(k?NU-1:0)*NV+j;if(W[n]<=0)continue;D d[3],l=0;for(int c=0;c<3;c++){d[c]=X[n][c]-tip[k*3+c];l+=d[c]*d[c];}l=sqrt(l);D L=line+(j?1.1:0);if(l>L)for(int c=0;c<3;c++)X[n][c]-=d[c]*(1-L/l);}
     for(int n=0;n<N;n++)if(W[n]>0){D*x=X[n];if(x[1]<RAIL[1]+.02&&x[1]>-1.3){D q=half(x[1],x[2]);if(q>0&&x[0]<q+.05)x[0]=q+.05;}}
   }
-  for(int n=0;n<N;n++)for(int c=0;c<3;c++)V[n][c]=cl((X[n][c]-Pp[n][c])/dt,-5,5);
+  for(int n=0;n<N;n++)for(int c=0;c<3;c++)V[n][c]=cl((X[n][c]-Pp[n][c])/dt,-3,3);
 }
 void get(D*o){memcpy(o,X,sizeof X);}
