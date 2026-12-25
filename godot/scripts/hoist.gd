@@ -97,7 +97,7 @@ static func plan(stay: float, off: int, put_on: int) -> Dictionary:
 ## shown backwards}. k counts places: group k comes from its place aboard to its place in the row.
 static func at(P: Dictionary, t: float) -> Dictionary:
 	if P.parts.is_empty():
-		return {"part": -1, "k": 0, "u": 0.0, "phase": "before", "done": 0, "back": false}
+		return {"part": -1, "k": 0, "u": 0.0, "phase": "before", "done": 0, "back": false, "wait": 0.0}
 	var i := 0
 	while i < P.parts.size() - 1 and t >= P.parts[i + 1].from:
 		i += 1
@@ -109,7 +109,7 @@ static func at(P: Dictionary, t: float) -> Dictionary:
 	x -= float(cfg.first)
 	var L := float(cfg.long)
 	var k := clampi(floori(x / L), 0, Q.n - 1)
-	var out := {"part": i, "k": k, "u": x - k * L, "phase": "lift", "back": back}
+	var out := {"part": i, "k": k, "u": x - k * L, "phase": "lift", "back": back, "wait": minf(0.0, t - Q.from)}
 	if x < 0.0:
 		out.phase = "before"
 		out.u = x + float(cfg.first)
@@ -309,6 +309,74 @@ static func mate_walks(k: int, u: float) -> Transform3D:
 	var r := a.origin.distance_to(b.origin) * 0.5
 	var out := mid + Vector3(sin(PI * s) * r * signf(a.origin.x), 0.0, cos(PI * s) * r)
 	return Transform3D(turned, out - turned.x * made)
+
+
+# ---------------------------------------------------------------- the man at the tiller goes ashore, and comes back
+
+## When he is first wanted on the pier, in seconds after the show's beginning, and from when on he is wanted no more.
+static func wanted(P: Dictionary) -> Array:
+	var hands_off := float(cfg.lower[1]) + LONG.off + LONG.leave
+	var a: Dictionary = P.parts[0]
+	var z: Dictionary = P.parts[-1]
+	return [float(cfg.first) + float(cfg.guide_grips) if a.way > 0 else float(cfg.last) + float(cfg.long) - hands_off,
+		z.from + (float(cfg.first) + (z.n - 1) * float(cfg.long) + hands_off if z.way > 0 else z.whole - float(cfg.first) - float(cfg.guide_grips))]
+
+
+## His two walks between the plank's end on deck and his place on the pier: {"in": [from, to], "out": [from, to]}, seconds since the boat was tied up.
+## metres: how long the way is to the first load and from the last. He walks as people do, and only quicker if he must; came: did the boat come in now
+## (else he is on the pier when the day begins). The show itself begins a little later (P is changed) if there is time and he needs it.
+static func walks(P: Dictionary, stay: float, came: bool, metres: Array) -> Dictionary:
+	ready()
+	var v := float(cfg.walk.speed)
+	var W := wanted(P)
+	var spare := maxf(0.0, stay - float(P.whole))
+	var in_ := maxf(0.0, metres[0] / v - W[0]) if came else 0.0
+	var out := maxf(0.0, metres[1] / v - (stay - W[1]))
+	var lead := in_ if in_ + out <= spare else clampf(spare * in_ / (in_ + out), 0.0, spare)
+	for Q in P.parts:
+		Q.from += lead
+	P.whole += lead
+	return {"in": [0.0, minf(metres[0] / v, W[0] + lead) if came else 0.0], "out": [maxf(W[1] + lead, stay - metres[1] / v), stay]}
+
+
+## The way over the deck from the tiller to the plank, in the boat's frame. side: 1 = the pier is to port.
+static func deck_way(side: float) -> PackedVector3Array:
+	ready()
+	var out := PackedVector3Array()
+	for i in cfg.walk.deck.size():
+		var p := v3(cfg.walk.deck[i])
+		if i > 0:
+			p.x *= side
+		out.append(p)
+	return out
+
+
+## The spot d metres along a way and the way he looks there: {"at", "dir"}. He goes round corners, not on the spot.
+static func along(way: PackedVector3Array, d: float) -> Dictionary:
+	var a := _spot(way, d - 0.3)
+	var b := _spot(way, d + 0.3)
+	var dir := Vector2(b.x - a.x, b.z - a.z)
+	var corner := (a + b) * 0.5
+	var at := _spot(way, d)
+	at = Vector3(lerpf(at.x, corner.x, 0.5), at.y, lerpf(at.z, corner.z, 0.5)) if d > 0.3 and d < metres(way) - 0.3 else at
+	return {"at": at, "dir": dir.normalized() if dir.length() > 0.01 else Vector2(0, 1)}
+
+
+static func _spot(way: PackedVector3Array, d: float) -> Vector3:
+	var left := maxf(0.0, d)
+	for i in way.size() - 1:
+		var l := Vector2(way[i].x, way[i].z).distance_to(Vector2(way[i + 1].x, way[i + 1].z))
+		if left <= l and l > 0.001:
+			return way[i].lerp(way[i + 1], left / l)
+		left -= l
+	return way[-1]
+
+
+static func metres(way: PackedVector3Array) -> float:
+	var out := 0.0
+	for i in way.size() - 1:
+		out += Vector2(way[i].x, way[i].z).distance_to(Vector2(way[i + 1].x, way[i + 1].z))
+	return out
 
 
 # ---------------------------------------------------------------- where on the pier
