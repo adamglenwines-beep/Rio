@@ -639,11 +639,7 @@ func _plank(base: Transform3D, eye: Vector3) -> void:
 ## Where the plank comes over a pier's edge, the rope of its rail is unhooked between two posts as long as the boat lies there. at: the plank at the
 ## edge; INF: hooked in again.
 func _open_rope(at: Vector3) -> void:
-	for mi in _ropes_off:
-		if is_instance_valid(mi):
-			for i in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(i, null)
-	_ropes_off.clear()
+	_hook_in(_ropes_off)
 	if at == Vector3.INF:
 		_rope_for = []
 		return
@@ -659,9 +655,17 @@ func _open_rope(at: Vector3) -> void:
 					_ropes_off.append(mi)
 
 
+static func _hook_in(rails: Array) -> void:
+	for mi in rails:
+		if is_instance_valid(mi):
+			for i in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(i, null)
+	rails.clear()
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and not _ropes_off.is_empty():
-		_open_rope(Vector3.INF)
+	if what == NOTIFICATION_PREDELETE and not _ropes_off.is_empty():   # (only a static function can still be called here)
+		HoistShow._hook_in(_ropes_off)
 
 
 ## The third man: he stands between the loads on the hatch, or sits on its after edge.
