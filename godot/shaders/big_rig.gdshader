@@ -54,6 +54,8 @@ uniform vec4 swing;                                         // the yard's and th
 uniform vec4 belly;                                         // depth of the belly in the middle, along the foot, along the leech; how far the foot is cut down
 uniform vec4 roll;                                          // the rolled-up canvas: radius, how much the ties pull it in, how far it hangs between them; ties along the yard
 uniform vec4 roll_shape = vec4(0.75, 0.55, 0.45, 0.0);      // T4, 25 Dec: its middle's place under the yard, in its own radius; how thick it is at the fore end and how much it grows from there; 0: towards the peak, 1: towards the middle, and thin again at the peak
+uniform vec3 roll_pale = vec3(0.0, 0.0, 1.0);               // T4, 25 Dec: the rolled canvas: bleached at least so far; how much softer its painted creases are; how bright
+const vec3 ROLL_MEAN = vec3(0.84, 0.82, 0.79);              // the rolled cloth's strip in the picture, without its creases
 uniform vec2 shake;                                         // flutter: metres at the edge, waves to the metre
 uniform vec3 jib_tack;                                      // the jib: its foot on the bowsprit, its head on the forestay, its free corner to port, its place on the bowsprit when down
 uniform vec3 jib_head;
@@ -316,7 +318,8 @@ void fragment() {
 	ROUGHNESS = cloth || rope ? 0.92 : 0.8;
 	SPECULAR = 0.25;
 	if (cloth) {
-		vec3 set = c.rgb * mix(dye, faded, c.a);
+		float up = 1.0 - open;
+		vec3 set = mix(c.rgb, ROLL_MEAN, roll_pale.y * up) * mix(dye, faded, max(c.a, roll_pale.x * up)) * mix(1.0, roll_pale.z, up);
 		set *= mix(mix(0.72, 1.0, smoothstep(0.03, 0.2, to)), 1.0, open);
 		tie *= step(0.5, v_data.w) * (1.0 - smoothstep(0.0, 0.06, v_data.z));
 		ALBEDO = mix(set, rope_colour * 0.9, tie);
