@@ -1,5 +1,6 @@
-AT='/home/user/wt/ramp'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/r2/t2/cnt.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ramps_ground_count.gd' '--around' '--to=80' '--lane')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/v10/ab6.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v10/ab.gd')
+export QUIET='900'
