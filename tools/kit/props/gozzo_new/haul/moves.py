@@ -89,14 +89,14 @@ def rail(y,side,s=None,up=.03):
     return level((x,y,z)) if s is None else lying((x,y,z),s)
 IN=(0,-1,0)                                                    # inland
 # ---- pushing at the rail, beside the hull: both ways, both of them -----------------------------------------------------------
-def push(B,feet,hands,heel,k,side,way,t0,n,s0,out=.36):
-    """n heaves of pushing from t0 on: his hands stay on the rail at the bow quarter, he goes with the boat in two steps a heave. way: -1 inland, +1 to the sea; s0 = how far the boat has gone at t0; out = how far from the hull he stands"""
+def push(B,feet,hands,heel,k,side,way,t0,n,s0,out=.36,at=QY):
+    """n heaves of pushing from t0 on: his hands stay on the rail at the bow quarter (or at the stern quarter: at = -QY), he goes with the boat in two steps a heave. way: -1 inland, +1 to the sea; s0 = how far the boat has gone at t0; out = how far from the hull he stands"""
     S=lambda t:s0+way*-heaved(t-t0,n)                                                                # (metres inland)
-    y0=lying((0,QY,0),s0)[1]-.02;yaw=0 if way<0 else 180;x=side*(RAILX+out*k**.5);sg=1 if way<0 else -1;w=.105*k
+    y0=lying((0,at,0),s0)[1]-.02;yaw=0 if way<0 else 180;x=side*(RAILX+out*k**.5);sg=1 if way<0 else -1;w=.105*k
     # his hands: the near one a little behind, the far one ahead
     for q in 'lr':
         lead=.13 if (q=='l')==(side*sg<0) else -.17
-        hands[q]+=[(t0-.02,'w',lambda t,l=lead*way*k:rail(QY+l,side,S(t)),(side*-.35,way*-.6 if q=='l' else way*-.6,.12) if False else (side*(-1 if q=='l' else 1)*(1 if side*sg<0 else -1)*-.0+(-1 if q=='l' else 1)*sg,0.,.15),.0),(t0+n*T1,'w',lambda t,l=lead*way*k:rail(QY+l,side,S(t)),((-1 if q=='l' else 1)*sg,0.,.15),.0)]
+        hands[q]+=[(t0-.02,'w',lambda t,l=lead*way*k:rail(at+l,side,S(t)),(side*-.35,way*-.6 if q=='l' else way*-.6,.12) if False else (side*(-1 if q=='l' else 1)*(1 if side*sg<0 else -1)*-.0+(-1 if q=='l' else 1)*sg,0.,.15),.0),(t0+n*T1,'w',lambda t,l=lead*way*k:rail(at+l,side,S(t)),((-1 if q=='l' else 1)*sg,0.,.15),.0)]
     for i in range(n):
         b=t0+i*T1;y=y0+way*i*L*CA;G=lambda dy,h:(x,y+way*dy*k**.6,ground(y+way*dy*k**.6)+h*k)          # dy: ahead of his hands' middle (minus: behind)
         for tt,dy,h,le,ti,lk in((0.,-.50,.80,22,14,(1.6,.75)),(.20,-.60,.745,30,13,(1.2,.55)),(.50,-.62+.30,.76,40,12,(1.4,.5)),(.80,-.60+.72,.775,37,12,(1.9,.6)),(1.10,-.50+.86,.80,27,13,(2.4,.9))):
@@ -215,6 +215,22 @@ def home(kind,side=1):
         B.put(hh,hip=(x,yb,gy+.90*k),yaw=yw,lean=5,tilt=8,side=0.,sside=0.,tw=0.,look=(side*.6,yb+.6,gy+.8))
         for q,sg in(('l',1),('r',-1)): hd[q]+=[(E+.5,'c',(sg*.24,-.18,-.44),(0,-1,.2),.6),(hh,'c',(sg*.22,-.16,-.46),(0,-1,.2),.6)]
     return finish(kind,B,st,hd,he,F0,Y0,-LEADS[kind],E+ENDS)
+def astern():
+    """the child goes from the bow quarter to the stern quarter while the man heaves twice alone: one heave at the bow, back along the hull with his face to the land, one heave at the stern"""
+    k=K;s=-1;B=Body();st={'l':[],'r':[]};hd={'l':[],'r':[]};he={'l':[],'r':[]};P=push(B,st,hd,he,k,s,-1,0.,1,0.);b=3*T1;c=T1
+    R_=push(B,st,hd,he,k,s,-1,b,1,3*L,at=-QY)
+    walk(st,B,c+.05,b-.12,[(P['x'],P['y']+.42),(P['x']-.10,P['y']+1.1),(R_['x']-.08,R_['start']['l'][1]-.5),(R_['x'],R_['start']['r'][1]-.30)],[(0,0),(.5,-14),(1,0)],k,'l',ends=R_['start'],stride=.46,look=(-.5,P['y']-.6,ground(P['y'])+.8))
+    for q in 'lr':
+        sg=1 if q=='l' else -1;lead=(.13 if q=='r' else -.17)*-1*k;y=(1 if q=='r' else -1);hd[q]+=[(c+.40,'c',(sg*.22,-.20,-.44),(0,-1,.2),.6),(b-.62,'c',(sg*.22,-.22,-.42),(0,-1,.2),.5)]
+    f=P['start'];A=finish('boy',B,st,hd,he,{q:(f[q][0],f[q][1],ground(f[q][1])) for q in 'lr'},0.,0.,4*T1,SL);return A
+def leaves(kind,side):
+    """the child lets go at the stern quarter after the last heave (one heave comes first, for the join) and goes to the boat's side where the fish goes: forward along the hull, or round the stern"""
+    k=K;s=-1;B=Body();st={'l':[],'r':[]};hd={'l':[],'r':[]};he={'l':[],'r':[]};P=push(B,st,hd,he,k,s,-1,0.,1,0.,at=-QY);x,y=P['x'],P['y'];E=T1;m=lying((0,0,0),L)[1]
+    if side<0: X=-1.42;Y=m+.55;walk(st,B,E+.35,E+ENDS-.7,[(x,y+.32),(x-.12,y-.35),(X,Y)],[(0,0),(.5,-6),(1,30)],k,'l',stride=.5);yw=30
+    else: X=1.44;Y=m+.95;walk(st,B,E+.1,E+ENDS-.05,[(x,y+.32),(-1.02,y+1.15),(-.42,y+2.05),(.45,y+2.05),(1.12,y+1.2),(1.44,y+.2),(X,Y)],[(0,0),(.12,-60),(.25,-140),(.45,-255),(.65,-320),(.85,-358),(1,-352)],k,'l',stride=.5);yw=-352
+    B.put(E+ENDS,hip=(X,Y,ground(Y)+.90*k),yaw=yw,lean=5,tilt=8,side=0.,sside=0.,tw=0.,look=(side*.5,Y-.8,ground(Y)+1.))
+    for q,sg in(('l',1),('r',-1)): hd[q]+=[(E+.45,'c',(sg*.24,-.18,-.44),(0,-1,.2),.6),(E+ENDS,'c',(sg*.22,-.16,-.46),(0,-1,.2),.6)]
+    f=P['start'];return finish('boy',B,st,hd,he,{q:(f[q][0],f[q][1],ground(f[q][1])) for q in 'lr'},0.,0.,E+ENDS,SL)
 CTB=1.72                                                        # when the child has climbed out, coming home: in the morning he goes in first by as much as he came out last
 TURN=.80                                                        # seconds to turn round at the bow quarter, from pushing to climbing in
 def morn(kind,side=1):

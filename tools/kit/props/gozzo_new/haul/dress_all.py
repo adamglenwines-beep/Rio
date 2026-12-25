@@ -3,7 +3,9 @@ from moves import *
 import row,time,sleeves,sys,os
 OUT=os.environ.get('OUT','/tmp/claude-0/s/327723596098/scratchpad/p2/bake/');os.makedirs(OUT,exist_ok=True)
 kind=sys.argv[1];E=OVER+2*T1
-for name,f,side,a,b in(('home1',home,1,None,None),('home-1',home,-1,E-.8,None),('morn1',morn,1,None,None),('morn-1',morn,-1,None,HOLD+.75)):
+ONLY=os.environ.get('ONLY','')
+for name,f,side,a,b in(('home1',home,1,None,None),('home-1',home,-1,E-.8,None),('morn1',morn,1,None,None),('morn-1',morn,-1,None,HOLD+.75))+((('astern1',lambda k,s:astern(),1,None,None),('leaves1',leaves,1,None,None),('leaves-1',leaves,-1,None,None)) if kind=='boy' else ()):
+    if ONLY and name not in ONLY.split(','): continue
     A=f(kind,side);a=A.t0 if a is None else a;b=A.t1 if b is None else b;i0,i1=int(np.ceil(a*FPS-1e-6)),int(b*FPS+1e-6);t0=time.time();Q=[];O=[];H=[]
     for i in range(i0,i1+1): (q,off),o=A.pose(i/FPS);Q.append([q[n] for n in BN]);O.append(off);H.append([o['hold'][h][0] for h in 'lr'])
     # worked out as if the way he faces at first were his own front
