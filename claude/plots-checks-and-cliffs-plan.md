@@ -8,7 +8,7 @@ Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed 
 **Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
 
 **There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
-Go straight on from one chunk to the next, through Part V, until every box in this file is ticked or marked.
+Go straight on from one chunk to the next, through Parts V and X, until every box in this file is ticked or marked.
 
 **PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
 
@@ -550,8 +550,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     3. **Nobody crosses deep water, anywhere, on any trip.** That includes the straight cut to a lane and the straight-line fallback. Up to the knee
        (about 0.4 m, Claude's pick) at a beach is fine. The same goes for water carriers, sellers, porters, shoppers, gatherers and mules, who use the same ways.
     4. Where the way from a pier's foot crosses a lane's low wall, leave a small gap in the wall, as for ramps and quays (Claude's pick).
-    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start: that is being worked on with
-       Adam in another chat.**
+    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start here: that is X4, straight after this.**
   - **The hours:** a berth's trip already counts the length of the deck plus the walk from the pier's foot (`_live_park`), so times should change little. The
     drawn walk and the counted walk must be the same way. Nothing may be cut off from a drop-off that it reaches today: if a place has no dry way at all,
     keep it working and name it in the handoff.
@@ -910,10 +909,70 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
-## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14 (V12b straight after V12), the handoff brought up to date.
+## Part X: approved mock-ups (added 25 Dec, during the run)
+Adam saw these as pictures made in a private copy of v1.374 and answered in chat on 25 Dec. Pictures and working code: `docs/mockups/approved-25-dec/`.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
+**For all of Part X**
+- **The code in `code/` is a mock-up that draws the right picture, not finished work.** It was read against v1.374, no rule test has been run on it and it was never timed.
+  Take from it the shapes, sizes, colours and the way it is worked out; write it properly where it belongs, numbers in `data/`. `hooks.diff.txt` shows where it was hung in.
+  Copy nothing from it that only served the pictures (`lift`, `kinds`, `--stepmock`, `ghost` test prints). The files end in `.txt` so that Godot leaves them alone.
+- One switch in Test tools for each, on by default, and one version each. Up to three tries. The new pictures should match the MAIN ones; the light has changed since (D8), so judge
+  shape, stone and density, not the exact shade.
+- Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
+  timed taking turns.
+
+- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+  - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
+    Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
+  - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail
+    on the open side and across the closed end of the landing.
+  - Which house gets which (Claude's pick): by the house's own seed, about half and half, never changing for that house; a door more than 1.7 m up always has the rail; none under 0.8 m.
+  - The rail: no longer the kit's black (0.07). A weathered grey about 0.29, a paler bloom here and there, and rust in soft patches, not all over (`rail_iron_mock.gdshader.txt`). Only these
+    rails: balconies stay as they are.
+  - Which way the stairs go down, their length and the pots on them stay as now.
+  - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
+  - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
+- [ ] **X2 · The low step at a door faces the lane**
+  - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
+    honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
+    Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.
+  - Picture: same sheet, top right. Code: same file, the `low` branch.
+  - It stands out up to about 1.1 m from the wall. Check that it does not block a narrow lane, that a neighbour's step does not run into it, and that people going in and out
+    walk up it and not through it (**not checked in the mock-up**).
+  - *Done when* a sloping lane has them at every low door with none of the old kind left, and somebody is seen going up one.
+- [ ] **X3 · Real hill plants in place of the spiky clumps**
+  - Adam on the first picture: "Yes, but fewer plants". `2-plants-MAIN.jpg` is the thinner one: **about as many plants as today** on the main island (11,137 against 10,943 at v1.374; the first
+    picture had about 18,300). Do not go above that.
+  - Mastic, myrtle, rock rose, rosemary, tree spurge and broom as leaf pictures on a few cards, straw-coloured oat grass, everlasting, thyme, small weeds, and an agave now and then (about 1 bush in 20). The
+    same kinds grow together, smaller ones at the feet of some. **45 in 100 of today's bush places are left empty**, because a new bush is bigger.
+  - Triangles for each plant, today against new: bush 239 and 112, scrub 242 and 24, weed 30 and 7, tuft 39 and 9. Leaves with holes cost painting instead, and bushes and scrub now cast a
+    shadow: far ones need not. Mipmaps on, and the edge kept from thinning out with distance.
+  - The leaf picture is ours: drawn by `leaves.py.txt` into `hill_leaves_mock.png` (2048 px or less in the game, packed for the graphics card as in V1).
+  - The grass blades, stones, trees, vines and lemon trees stay as they are. Code: `plants_mock.gd.txt` (`switch`, with `fewer` on) and `hill_leaves_mock.gdshader.txt`; it goes into `scripts/ground_cover.gd`,
+    which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
+  - V7's one wind should move them too.
+  - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
+- [ ] **X4 · Clearer goods arrows** (needs P1)
+  - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
+    1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
+    2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
+    3. Lines lie on the ground (stairs and paving too) and show through roofs only faintly (about 0.4), so that he can still follow them.
+    4. A small head at each place the goods reach, a dot where they start, and the small marks spaced along the way without piling up. All of it grows a little with distance.
+    5. Lines start and stop outside the buildings.
+    6. The numbers over places, boats and carriers never cover each other: one that would is moved up. While the camera or a carrier moves they must glide, not jump (**the mock-up
+       was only looked at in still pictures**).
+    7. A small key for the colours: "The carry is: easy, long, hard". It belongs with the banner that names the good shown.
+    8. The white line round a building in use is one clean line of a few pixels round its whole shape (stencil; `outline_mask_mock` and `outline_line_mock`), not patches on its roof.
+  - Code: `track_new_mock.gd.txt`. Colours and what they mean stay. No trip, load or hour changes.
+  - The test town had only three fish trips. **Adam's complaint was five or six lines fanning out over a piazza**: try it on the late save, with fish and with "food".
+  - Where a line still makes a strange detour (in the picture it goes into the lane's mouth and back), that is the walking way itself: say in the handoff which ones are left after P1.
+  - *Done when* `track_test.gd` and `live_arrows_test.gd` pass with the new rules in them, redrawing the arrows takes no longer than now on the late save, and there are pictures from the
+    late save at 30 m, 60 m and 120 m.
+
+## The order
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4 to V14 (V12b straight after V12), the handoff brought up to date.
+
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
   `godot-v1` or `main`, so that a cut-off at any moment loses nothing.
 - **Z1 is not the end.** It comes after T4 as a handoff on what is done so far. Then go straight on with U1 to U3 and Part V. Bring the handoff up
@@ -929,6 +988,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
   and another round after Adam has watched it. 
 - T4: expect 85 to 90% in one or two tries. Where the mast meets the seat and how the rudder hangs on the stern are the likeliest snags.
+- X1 to X3: about 85 to 90% of the pictures at the first go, as the code that drew them is there. X4: about 80%; the moving numbers are the likeliest to need another try.
 - P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
