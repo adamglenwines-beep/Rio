@@ -1,5 +1,5 @@
 AT='/home/user/wt/plants'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=2400
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old2.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old2.log' '--nohoist')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/diag.log' 'godot' '--headless' '--fixed-fps' '5' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/diag.gd' '--nodockhouse' '--diag')
