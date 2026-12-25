@@ -25,6 +25,8 @@ func run(m_) -> void:
 		await _numbers()
 	if QA.has("detours"):
 		await _detours()
+	if QA.has("frames"):
+		await _frames()
 	if QA.has("day"):
 		await _day()
 	if QA.has("film"):
@@ -330,3 +332,25 @@ func _detours() -> void:
 				print("QA arrows: way %s%s %s -> %s: %.0f m, straight %.0f m (%.1f times)%s" % [key, " by sea" if ln.get("sea", false) else "", str(a.round()), str(b.round()), long, straight, long / maxf(straight, 1.0), "; %.1f m through %s" % [inside, str(who.keys())] if inside > 0.0 else ""])
 	print("QA arrows: %d different ways looked at" % seen.size())
 	await m.get_tree().process_frame
+
+
+## Old and new taking turns: a whole picture, and what the lines keep in memory (PC renderer).
+func _frames() -> void:
+	QA.prep(m, 10.0)
+	for key in ["", "fish", "food"]:
+		Track.good = ""
+		Track.version += 1
+		if key != "":
+			Track.toggle(key)
+		QA.look(m, Vector3(76, 6, -66), 200, -45, 60)
+		await QA.snap(m, "")
+		for r in 4:
+			for look in ["old", "new"]:
+				StoneRun.set_on("arrows", look == "new")
+				for i in 3:
+					await m.get_tree().process_frame
+				var t := Time.get_ticks_usec()
+				for i in 6:
+					await m.get_tree().process_frame
+				print("QA arrows: frames, %s, %s, round %d: %.0f ms a picture, %d things drawn, %.1f MB of pictures and shapes, %.2f ms of rules" % [key if key != "" else "nothing shown", look, r + 1, (Time.get_ticks_usec() - t) / 6000.0,
+					Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
