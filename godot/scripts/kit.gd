@@ -72,6 +72,11 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 			mi.set_surface_override_material(i, own[0 if id.ends_with("ground") else 1] if own is Array else own)
 		elif sm and km.has(sm.resource_name):
 			mi.set_surface_override_material(i, km[sm.resource_name])
+			if sm.resource_name == "Glass":                   # V11: a wall knows its panes, so that nobody has to look for them (window_rooms.gd)
+				if parent.has_meta("panes"):
+					(parent.get_meta("panes") as Array).append(mi)
+				else:
+					parent.set_meta("panes", [mi])
 		elif sm is StandardMaterial3D and _packed(sm.resource_name):    # v1.272: textured pack materials (the shrines)
 			PropKit.ready()
 			mi.set_surface_override_material(i, PropKit._mat(sm.resource_name, sm, {}))
