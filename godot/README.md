@@ -1179,6 +1179,50 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.380 · Old switches out: light and shade (S1, group I)
+- **Nothing new to see: old switches out, group I, light and shade** (chunk S1 of the plan, 3 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The day's light can no longer be set back to the old haze, no colour grade, no soft dark edges, or the darker steps of shade that were tried and dropped. Two steps of shade stay under Test tools, "Shade": "deeper, less blue" of v1.377, which is on, and "softer (v1.282)", the way back you asked for. Their numbers are unchanged.
+- 80 lines went, 14 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- "Smoothest" under Picture in the menu still leaves the soft dark edges out.
+- **Checked at this step:** all 100 rule tests; the scripted game with all nine remaining groups out together, with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.379 · Quays can be drawn in many more places
+**A quay can be drawn in far more places: further back on the land, further out, and over deeper water.** (Chunk G7 of
+`claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "Loosen restrictions around where a quay can be drawn, including further away from shore, and a
+tiny bit more into shallow water please".)
+
+- **How to use it:** pick Quay as before and click along the water. Nothing new to learn: the first click may now be up on the land, far out over the water or on a
+  quay that already stands. A click in a place where a quay's edge cannot stand counts as the nearest place where it can, and the preview shows where that is.
+- **The new limits** (all in `godot/data/quay.json`):
+
+  | | before | now |
+  |---|---|---|
+  | how high the ground may be under the edge, on the land side | 0.7 m over the water | 1.65 m |
+  | how far out over the water | 10 m | 16 m |
+  | how deep the water may be there | 6 m | 8 m |
+  | how sharp a corner | 120 degrees | 135 degrees |
+  | a steep bank behind it | often refused | dug in, up to 4 m wide, with a wall that holds the bank back |
+
+- **Along all the shores of the four islands**, a straight quay of 14 m can be drawn at 215 of 222 places (97 %); it was 124 (56 %). What is still refused: almost all of it is
+  a cliff right behind the edge, or deep water.
+- **What stays as it was:** a quay never runs over a house, an approved plot, a lane, a piazza or another building, never shuts a harbour in and never crosses itself.
+  Straight quays drawn where one could be drawn before are the same to the millimetre.
+- **A quay set back from the water** has a low wall down to the ground in front of it. No boats tie up on dry land, and such an
+  edge gets no mooring posts; while it is drawn the game says so: "No boats can tie up here: this edge stands on the land."
+- Where the ground leaves a part of the drawn edge without any paving behind it, that part is now left off (it could be left standing as a bare edge).
+
+## v1.378 · Honey stone under houses of every level, and on their outside stairs
+**Honey stone under houses of every level, and on their outside stairs.** (Chunk D7 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "honey stone for all
+level of houses"; 25 Dec: "the stairs should be honey stone".)
+
+- **The base** under every house is now the bare stone of a Level 1 house, whatever its level: no grey rubble and no grey band. Its corner stones, vents and base door too.
+  So when a house moves up a level its base stays as it was. Each island keeps its own Level 1 colour (honey on Capraia).
+- **The low foot** that some painted houses have round their walls is of the same stone, where it was a grey band.
+- **The outside stairs** up to a door, their landing, and the low step at a door on the level: sides in the wall's stone, tops in its worked stone. Their shape is as it was.
+- Painted walls stay painted, and the stone round doors and windows is as it was.
+- Numbers in `godot/data/level1_look.json` (`painted_foot`, `stairs`). Drawing only: nothing moves. A redraw of the whole town asks one
+  more question of every house: under 1% of its time.
+
 ## v1.377 · Deeper, less blue shade by day
 **Deeper, less blue shade by day.** (Chunk D8 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: the "shot 6, darker and less blue shade" light, dialled back 10 to 15 %
 towards the gentler one.)

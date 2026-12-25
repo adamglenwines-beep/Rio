@@ -9,11 +9,5 @@
   "slow": 3.0,
   "fast": 0.6,
   "fastest": 0.24
- },
- "speed_order": [
-  "slow",
-  "fast",
-  "fastest",
-  "paused"
- ]
+ }
 }
