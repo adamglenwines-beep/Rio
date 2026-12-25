@@ -65,7 +65,7 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	var before := float(was.get("reach", 0.0))
 	var once := bool(was.get("one", false))
 	var near := maxf(s.x * part, 0.1)
-	var one: bool = part >= 1.0 and s.y < near * float(cfg.one_map.over if once else cfg.one_map.under)
+	var one: bool = dist > float(cfg.one_map.from) and s.y < near * float(cfg.one_map.over if once else cfg.one_map.under)
 	# one map ends where the picture does, which may be nearer than the old 110 m; four rings never end sooner
 	var reach := stepped(s.y, before if once else 0.0) if one else maxf(stepped(lerpf(base, maxf(s.y, base), part), 0.0 if once else before), base)
 	var less := minf(base / reach, 1.0)                        # the engine lifts by the length of the whole map: longer map, smaller number
