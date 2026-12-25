@@ -555,6 +555,7 @@ func _seen_part(ln: Dictionary, C: Dictionary) -> PackedVector2Array:
 	p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
 	if Track.length_of(p) < 1.0:
 		return PackedVector2Array()
+	p = p.duplicate()                                           # (never turn the way itself round: the game keeps it for those who walk it)
 	p.reverse()
 	p = _outside(p, C)
 	p.reverse()
