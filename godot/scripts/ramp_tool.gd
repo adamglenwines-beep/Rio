@@ -282,6 +282,9 @@ func on_ground(s := {}) -> Array:
 		_ground = []
 		_ground_for = 0
 		return []
+	if f.lanes_behind:                                         # (try 3)
+		var some := _as_they_stood()
+		return some if s.is_empty() else some.filter(func(r): return (r.pad as Vector2).is_equal_approx(s.at))
 	if not _finding and _ground_key() != _ground_for:
 		_finding = true
 		var steps := f.walk_steps
@@ -303,6 +306,31 @@ func on_ground(s := {}) -> Array:
 		f.walk_steps = steps
 		_finding = false
 	return _ground if s.is_empty() else _ground.filter(func(r): return (r.pad as Vector2).is_equal_approx(s.at))
+
+
+## Try 3 (26 Dec 2026): the ramps while a lane has been drawn or deleted and the town's lanes are not laid anew yet (PlotField.lanes_behind): just as they
+## stood, whatever their piazza has become. They are looked at, and worked out anew where they have to be, once the lanes lie. (They were worked out
+## in between, from the old lanes beside the new list of them: thousands of script errors, and a ramp that "no longer fitted".) After a load nothing
+## is known yet: then from the numbers in their marks.
+func _as_they_stood() -> Array:
+	var out := []
+	for m in Ramps.made:
+		if str(m.of) != "pad" or m.has("steps"):
+			continue
+		var was := _ground.filter(func(r): return is_same(r.get("mark"), m))
+		if not was.is_empty():
+			out.append(was[0])
+			continue
+		var p := _pad_of(m)
+		var st := _pinned(p, m) if not p.is_empty() else []
+		if st.is_empty():
+			continue
+		var r := RampGround.stand([st[2], st[3], float(p.pad_y) + 0.05], {"edge": _edge(p), "lanes": [], "old": st[0]}, m)
+		if r.has("o"):
+			r["mark"] = m
+			r["pad"] = p.at
+			out.append(as_way(r, {"kind": "stairs", "head": st[2], "top": st[0], "in": st[3], "ys": [st[1]], "head_y": float(p.pad_y)}, [(st[2] as Vector2) - (st[3] as Vector2) * 1.2, float(p.pad_y)]))
+	return out
 
 
 func _ground_key() -> int:
@@ -425,7 +453,7 @@ func land_at(p: Vector2) -> float:
 ## Does a spot lie past the flat end of the lane it is nearest to? No paving lies there.
 func _past_lane(p: Vector2) -> bool:
 	var ns: Array = f.plots.nearest_sample(p)
-	if int(ns[0]) < 0 or bool(f.plots.paths[ns[0]].closed):
+	if int(ns[0]) < 0 or int(ns[0]) >= f.plots.lines.size() or bool(f.plots.lines[ns[0]].closed):   # (try 3: asked of the lanes as they are laid; those just drawn or deleted are not laid yet)
 		return false
 	var pts: PackedVector2Array = f.plots.lines[ns[0]].pts
 	var k := int(ns[1])
@@ -571,6 +599,17 @@ func _led_here(m: Dictionary, q: Vector2) -> bool:
 	return _by_ramp(m, q, 0.0) and not (m.get("ends", []) as Array).any(func(p): return (p as Vector2).distance_to(q) < 0.5)
 
 
+## Does a lane, as it is laid, end at the foot of a ramp that stands? People then take the ramp, and do not step over the piazza's wall beside it (try 3).
+func is_led(li: int) -> bool:
+	var pts: PackedVector2Array = f.plots.lines[li].pts
+	for r in on_ground():
+		if not bool(f.plots.lines[li].closed) and pts.size() > 1 and (r.met.get("lanes", []) as Array).size() > 0:
+			var foot: Vector2 = r.mark.toe
+			if minf(pts[0].distance_to(foot), pts[pts.size() - 1].distance_to(foot)) < float(Ramps.cfg.open.led):
+				return true
+	return false
+
+
 func _by_ramp(m: Dictionary, q: Vector2, more: float) -> bool:
 	var far := float(Ramps.cfg.open.lane_end) + more
 	return Geometry2D.get_closest_point_to_segment(q, m.at, m.foot).distance_to(q) < far or m.has("down") and (m.down as Vector2).distance_to(q) < far
@@ -638,6 +677,31 @@ func _keep(m: Dictionary, r: Dictionary) -> void:
 	m["along"] = r.e
 	m["toe"] = Ramps._line(r, r.s2) - (r.f as Vector2) * float(r.wide) * 0.5
 	RampGround.keep(m, r)
+
+
+## Try 3: the lane that met those steps when the ramp was made: [[where it crosses the piazza's ground, its way out], its number among such lanes],
+## the first empty where there was none. A lane that comes in moves the nearest corner of the piazza's edge to itself. Were it forgotten with the lane, the wall beside the ramp would
+## move when the player deletes that lane, and the ramp no longer fitted there.
+func _came_in(s: Dictionary, head: Vector2) -> Array:
+	var ents := f.piazza_ents(s)
+	var best := -1
+	for i in ents.size():
+		var d := (ents[i].p as Vector2).distance_to(head)
+		if d < float(Ramps.cfg.open.pin) and (best < 0 or d < (ents[best].p as Vector2).distance_to(head)):
+			best = i
+	return [[], 0] if best < 0 else [[ents[best].p, ents[best].out], best]
+
+
+## ... and it still counts for the piazza's shape while the ramp stands. ents = PiazzaShape.entries for that piazza; the list with those put back.
+func with_came_in(s: Dictionary, ents: Array) -> Array:
+	for m in Ramps.made:
+		if str(m.of) != "pad" or m.has("steps") or (m.get("came_in", []) as Array).is_empty() or (m.pad as Vector2).distance_to(s.at) > 0.1:
+			continue
+		var c: Array = m.came_in
+		if not ents.any(func(e): return (e.p as Vector2).distance_to(c[0]) < float(Towns.cfg.natural_piazza.get("entry_merge", 2.5))):
+			ents = ents.duplicate()
+			ents.insert(mini(int(m.came_no), ents.size()), {"p": c[0], "out": c[1]})
+	return ents
 
 
 ## The ends of the lanes that are near a ramp when it is made: those are the piazza's, as before; what comes later was led to the ramp.
@@ -744,6 +808,9 @@ func tidy() -> void:
 	_again = false
 	_orphan = false
 	var lost := ""
+	for m in Ramps.made:                                       # (try 3: the ends of lanes that have been deleted since count no more: a new lane that began near such a spot, at the ramp's foot, was drawn on under the ramp to the piazza)
+		if not (m.get("ends", []) as Array).is_empty():
+			m["ends"] = (m.ends as Array).filter(func(q): return f.plots.paths.any(func(p): return (p.pts[0] as Vector2).distance_to(q) < 0.3 or (p.pts[-1] as Vector2).distance_to(q) < 0.3))
 	var some := false
 	if Ramps.made.any(func(m): return str(m.of) == "pad"):     # R2: something has been built, moved or approved: they are looked at anew
 		var now := hash([f.services.map(func(s): return [s.kind, s.at, s.has("site"), s.get("dir"), s.get("face"), s.get("turn"), s.get("level"), s.get("poly"), s.get("pts")]), Play.fixed.keys(), f.yards.size(), SeaRocks.cleared.size()])
@@ -760,7 +827,7 @@ func tidy() -> void:
 			_to_steps(m)
 		some = true
 		if why != "gone" and not m.has("steps"):
-			lost = str(words()["lost_way" if why == "no way" else "lost_low"]) if why in ["no way", "low"] else (str(words().lost) % why).strip_edges()
+			lost = str(words()[{"no way": "lost_way", "low": "lost_low", "again": "lost_again"}[why]]) if why in ["no way", "low", "again"] else (str(words().lost) % why).strip_edges()
 	if some:
 		_offers = {}
 	if _again:                                                 # (the lanes come up to its foot where that is now)
@@ -804,7 +871,8 @@ func _state(m: Dictionary) -> String:
 						Ramps.version += 1
 						return "ok"
 			var st := _pinned(s, m)
-			return str(of_pad(s, st, m, on_ground()).get("why", words().no))
+			var why := str(of_pad(s, st, m, on_ground()).get("why", words().no))
+			return "again" if of_pad(s, st, {}, on_ground()).has("o") else why   # (try 3: it told him what was in the way there, and at his next click there was room, on the other side)
 		"lane":
 			var L := _lane_of(m)
 			return "gone" if L.is_empty() else ("ok" if L[2] == "" else L[2])
@@ -1040,6 +1108,12 @@ func click() -> void:
 				_keep(m, r)
 				m["cart"] = r.met.get("cart", false)
 				m["ends"] = _ends_near(m)
+				var s := _pad_of(m)
+				if not s.is_empty():                                       # (try 3)
+					m["pad"] = s.at
+					var came := _came_in(s, m.at)
+					m["came_in"] = came[0]
+					m["came_no"] = came[1]
 				for old in Ramps.made.filter(func(x): return str(x.of) == "pad" and (x.at as Vector2).distance_to(F.at) < 0.3):
 					m["ends"] = old.get("ends", [])                          # (its steps were kept in their place, and the lanes that were there at first)
 					Ramps.made.erase(old)

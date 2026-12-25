@@ -40,7 +40,7 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		var m := {}
 		for k in e:
-			if e[k] is Array and str(k) == "ends":                    # (R2: a list of spots)
+			if e[k] is Array and str(k) in ["ends", "came_in"]:       # (R2: lists of spots)
 				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
 			else:
 				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
@@ -383,6 +383,18 @@ static func y_at(r: Dictionary, p: Vector2) -> float:
 	if past > maxf(float(r.get("reach", cfg.reach.pad)), j.x + 0.08):
 		return -INF
 	return lerpf(float(r.y), j.y, clampf(past / j.x, 0.0, 1.0)) if j.x > 0.01 else float(r.y)
+
+
+## R2 (try 3): a box from above round every spot y_at knows a height for: the ramp, and what lies behind its head.
+static func box(r: Dictionary) -> Rect2:
+	var past := float(r.get("reach", cfg.reach.pad))
+	for j: Vector2 in r.get("sill", PackedVector2Array()):
+		past = maxf(past, j.x)
+	var p := shape(r)
+	var out := Rect2(p[0], Vector2.ZERO)
+	for q in p:
+		out = out.expand(q)
+	return out.grow(past + 0.15)
 
 
 ## Is a spot on the ramp itself, and not behind its head?
