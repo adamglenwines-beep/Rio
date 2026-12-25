@@ -54,6 +54,9 @@ void vertex() {
 		w.y = top - under * 0.72;
 		w = CAMERA_POSITION_WORLD + (w - CAMERA_POSITION_WORLD) * ((CAMERA_POSITION_WORLD.y - top - 0.02) / (CAMERA_POSITION_WORLD.y - w.y));
 	}
+	// the waves are livelier than the plain slope of `water`: what floats or hangs clear of the hull is drawn a little nearer to the eye, on the very same dot
+	float near = smoothstep(1.9, 3.4, p.x) * (1.0 - smoothstep(0.3, 0.8, p.y));
+	w = mix(w, CAMERA_POSITION_WORLD, near * min(1.4 / distance(w, CAMERA_POSITION_WORLD), 0.2));
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * n, 0.0)).xyz);
 }
