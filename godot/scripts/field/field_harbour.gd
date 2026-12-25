@@ -2603,8 +2603,10 @@ func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
 		if o.is_queued_for_deletion() or not bool(o.get_meta("sails", false)):
 			continue
 		var at := Vector2(o.position.x, o.position.z)
-		var mine: bool = at.distance_to(p) < 6.0 and o.has_meta(&"sailing")   # (itself)
-		if not mine and (at.distance_to(p) < float(B.apart) or (boat_hours(o, fish_hours()).get("spot", at) as Vector2).distance_to(p) < float(B.apart)):
+		var ground: Vector2 = boat_hours(o, fish_hours()).get("spot", at)
+		if o.has_meta(&"sailing") and minf(at.distance_to(p), ground.distance_to(p)) < 3.0:   # (itself)
+			continue
+		if minf(at.distance_to(p), ground.distance_to(p)) < float(B.apart):
 			return false
 	return true
 
