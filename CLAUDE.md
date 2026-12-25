@@ -24,9 +24,6 @@ when a design decision changes.
   stage"). Do not spend work keeping old saves loading, do not hold a change back because of them, and do not list them as a
   risk. This overrides any "old saves must load" line in an older plan file. Saving and loading within the same version
   must still work.
-- **Never wait longer than 4½ minutes in one go** (26 Dec 2026; helpers too). Cut a longer wait into pieces with a short look between
-  them. After 5 minutes a helper's whole conversation is read again at full price: over half of what two large jobs cost
-  (`docs/reports/audit-2026-12-25/`).
 - Commit and push after each step, so any step can be rolled back. Each published version
   is its own commit or pair of commits.
 - Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
