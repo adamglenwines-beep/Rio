@@ -1,0 +1,18 @@
+{
+ "about": "V10 (25 Dec 2026): how the walls of painted houses meet the ground while Test tools 'Soft foot at plastered houses' is on (scripts/soft_foot.gd, shaders/soft_foot.gdshader). Looks only: no rule reads this. Two things are laid over what is there and only darken it, so sun, shade and lamps stay as they are: a splash of dirt up the wall, and a line of soil on the ground along it. The dirt strip, loose stones and plants on open earth are those of the bare stone houses (lane_look.json foot), so a house that is plastered keeps them.",
+ "step_about": "step = the wall is looked at every so many metres. cell = houses are drawn together by squares of this many metres. range = metres from the camera to which it is drawn, fade = from here on it grows fainter until range.",
+ "step": 0.7,
+ "cell": 64.0,
+ "range": 240.0,
+ "fade": 150.0,
+ "wall_about": "The splash on the wall. high = how far up it can reach, metres (about a hand high in most places, more where it is ragged). plaster, moss = what the plaster's and the damp spots' colours are multiplied by; stone = the same on the stone base and the low stone foot; line = the dark line right where wall and ground meet, line_m = how far it reaches up and out, metres. strong = how much of it all shows.",
+ "wall": {"high": 0.9, "plaster": [0.47, 0.37, 0.26], "moss": [0.40, 0.44, 0.27], "stone": [0.52, 0.47, 0.36], "strong": 0.95},
+ "line": [0.67, 0.60, 0.50],
+ "line_m": 0.09,
+ "ground_about": "The soil on the ground along the wall. wide = how far out it reaches at the most, metres, by what lies there (paved: a lane or the paving before a house; piazza; yard: a yard cut into the hill; earth: open ground, which has the bare houses' dirt strip as well). soil = what the ground's colour is multiplied by.",
+ "ground": {"wide": {"paved": 0.6, "piazza": 0.36, "yard": 1.0, "earth": 0.85}, "soil": [0.41, 0.33, 0.24], "strong": 0.95},
+ "amount_about": "How much there is (0 = none, 1 = most): by what lies at the wall (at), on the front of a house (front), by the wealth of the household (wealth), and by the look of the lane from 1, the most earth, to 5 (lane). door_clear = metres to each side of a doorway with nothing at all, door_soft = metres over which it comes back; shop = share left along a shop front or a boat door.",
+ "amount": {"at": {"paved": 0.85, "piazza": 0.5, "yard": 1.0, "earth": 1.0}, "front": 0.75, "wealth": {"poor": 1.1, "middle": 1.0, "rich": 0.8}, "lane": [1.15, 1.05, 0.95, 0.8, 0.65], "door_clear": 0.12, "door_soft": 0.6, "shop": 0.35},
+ "plants_about": "Weeds and grass tufts in the corner between wall and ground, with those of the bare houses' strip on open earth: clumps_per_m = clumps for each metre of wall by what lies there, clump = fewest and most plants in one, weeds = the share that are leafy weeds (the rest are tufts of grass), size_paved / size_yard = smallest and largest, times their full size, out = nearest and furthest from the wall, metres, door = metres from a doorway with none. They are drawn to lane_look.json foot.range.",
+ "plants": {"clumps_per_m": {"paved": 0.55, "piazza": 0.14, "yard": 0.9, "earth": 0.5}, "clump": [1, 4], "weeds": 0.72, "size_paved": [0.4, 0.95], "size_yard": [0.7, 1.35], "out": [0.03, 0.16], "door": 0.85}
+}
