@@ -78,6 +78,12 @@
    "off": "--nowakes",
    "button": "Wakes",
    "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+  },
+  "shadows": {
+   "on": true,
+   "off": "--oldshadows",
+   "button": "Sun shadows follow the zoom",
+   "tip": "V4: the shadows of the sun and the moon reach as far as you see, however high the camera is. Off = the old way: they end 110 m from the camera, so from high up most of the town has none"
   }
  }
 }
