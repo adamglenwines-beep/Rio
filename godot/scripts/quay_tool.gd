@@ -225,12 +225,16 @@ func drawing() -> bool:
 
 
 ## D3: the pointer's place; close to the end of a quay that stands it is that end, so that the new one goes on from it without a gap.
+## G7: from too far up the land, or too far out, it is the nearest place where a quay's edge may stand.
+var _here := [Vector2.INF, 0, Vector2.INF]          # the pointer, the moment, and the place found for it
 func here() -> Vector2:
 	for s in standing():
 		for q: Vector2 in [s.pts[0], s.pts[-1]]:
 			if q.distance_to(f._hover) < float(Quay.cfg.snap) and not pts.has(q):
 				return q
-	return f._hover
+	if _here[0] != f._hover or int(_here[1]) != Engine.get_process_frames():
+		_here = [f._hover, Engine.get_process_frames(), Quay.to_shore(f._hover, func(p: Vector2) -> float: return PlotField.height(p.x, p.y))]
+	return _here[2]
 
 
 func click() -> void:
@@ -256,16 +260,14 @@ func click() -> void:
 	f._status()
 
 
-## D3: why a quay may not begin at a spot ("" = it may).
+## D3: why a quay may not begin at a spot ("" = it may). G7: it may begin anywhere on a quay that stands: what lies on that one is left off.
 func not_here(p: Vector2) -> String:
 	var T: Dictionary = Quay.cfg.words
-	if standing().any(func(s): return p == s.pts[0] or p == s.pts[-1]):   # it goes on from the end of another
+	if not at(p).is_empty() or standing().any(func(s): return p == s.pts[0] or p == s.pts[-1]):
 		return ""
-	if not at(p).is_empty():
-		return str(T.taken)
 	var h := PlotField.height(p.x, p.y)
 	if h > float(Quay.cfg.edge_land):
-		return str(T.inland)
+		return str(T.inland) % float(Quay.cfg.edge_land)
 	if h < -float(Quay.cfg.max_depth):
 		return str(T.deep) % int(Quay.cfg.max_depth)
 	if h < 0.0 and is_inf(Quay._to_land(p, func(q: Vector2) -> float: return PlotField.height_raw(q.x, q.y)).x):
@@ -280,7 +282,7 @@ func words(P: Dictionary) -> String:
 	var c := Quay.cost(float(P.area))
 	if float(P.area) <= 0.0:
 		return why
-	if why == "" and HarbourMaster.on():                         # Q3: how many boats would find room
+	if why == "":                         # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
 
@@ -948,15 +950,32 @@ func _clear(p: Vector2, out: Vector2, long: float, half: float, solid: Array) ->
 	return not solid.any(func(b): return not Geometry2D.intersect_polygons(strip, PackedVector2Array(b)).is_empty())
 
 
+## V3 (25 Dec 2026): whoever asks for the heights of many spots one after the other, with nothing changing in between, holds the quays' ways meanwhile:
+## to look whether they are still right took longer than all the rest. Hands back whether they were held already (then the holder lets go of them).
+var _held := {}
+var _holding := false
+func hold(on := true) -> bool:
+	var was := _holding
+	_holding = on
+	if not on or not was:
+		_held = {}
+	return was
+
+
 ## The height people walk at on a quay's steps at a spot; beside them y (the height of the lane or ground there). D3: on a flight its own
 ## height and not the higher of the two: by the end of a lane they walked on level over the top steps, and then dropped.
 func steps_y(p: Vector2, y := -INF) -> float:
 	for s in standing():
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
-		for w in ways(s):
+		var on: Array = _held.get(s.at, [])                    # [its ways, its doors]
+		if on.is_empty():
+			on = [ways(s), doors(s)]
+			if _holding:
+				_held[s.at] = on
+		for w in on[0]:
 			if str(w.kind) == "way":
-				for e in doors(s):
+				for e in on[1]:
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
 						f.walk_steps = true
@@ -1022,6 +1041,9 @@ func things(s: Dictionary) -> Array:
 			var roped := rng.randf() < float(C.roped)
 			var turn := rng.randf_range(0.0, 360.0)
 			if not Geometry2D.is_point_in_polygon(p, poly) or not free.call(p, -0.9):
+				continue
+			var before: Vector2 = (by[0] as Vector2) + (by[2] as Vector2) * 1.5
+			if PlotField.height(before.x, before.y) >= 0.0:           # G7: this part of the edge stands on dry land: nothing ties up there
 				continue
 			var ring := []
 			for e in 6:

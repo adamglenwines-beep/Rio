@@ -38,7 +38,6 @@ func _init() -> void:
 	LaneStone.ready()
 	PlotField.hill = true
 	PlotField.land = "hill"                                    # (the test hillside: it falls away to the south)
-	Levelling.on = true
 	var C := Levelling.cfg
 	var tread := float(C.step_tread)
 	var rise := float(C.step_rise)

@@ -15,8 +15,8 @@ Pivots. Runs, band and quoins: the floor line (z = 0) on the house wall's outer 
 below it. Door: the ground, centre of the opening, on the wall surface. Vent: centre of the
 opening on the wall surface. All face -Y in Blender (+Z in Godot) like every kit piece.
 
-The lean, band and door sizes are read from godot/data/plots.json -> hill.base so the pieces and
-the game's rules cannot drift apart. Re-run `python make_kit.py --only base_` after changing them.
+The lean is read from godot/data/plots.json -> hill.base so the pieces and the game's rules cannot
+drift apart; the band and door sizes stand below, only the pieces need them. Re-run `python make_kit.py --only base_` after changing them.
 """
 import json
 import math
@@ -28,6 +28,7 @@ import parts
 
 with open(os.path.join(ROOT, "godot", "data", "plots.json")) as _f:
     B = json.load(_f)["hill"]["base"]
+B.update(band_h=0.16, band_out=0.09, door_w=1.0)     # the top band's height and how far it stands out, the cellar door's width
 
 BASE_W = 2.4
 DROP = 5.0             # how far a run hangs below the floor line
