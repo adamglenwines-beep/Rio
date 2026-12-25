@@ -2,7 +2,7 @@ extends SceneTree
 ## H2: the net throwing on the game's own sea (its shader, waves, rings and numbers), without the town: a tenth of the memory (~1.5 GB) and a few minutes
 ## instead of a quarter of an hour. The light is only like the game's: the town itself is in tests/qa/net.gd. (The sea is set up as tests/qa/wakes_bench.gd does.)
 ##   godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 960x540 --fixed-fps <fps times views> -s res://tests/qa/net_bench.gd
-##     -- --out=DIR --view=close,side --fps=24 --from=-3 --to=39 [--light=dusk|night] [--place=5]
+##     -- --out=DIR --view=close,side --fps=24 --from=-3 --to=39 [--light=dusk|night] [--place=5]. Started again with the same --out it goes on where it was.
 ## Seconds of the movement; before 0 the oars are laid in, after the end they are put out. Views: tests/qa/net.gd VIEWS.
 
 var cam := Camera3D.new()
@@ -23,7 +23,9 @@ func _arg(k: String, other := "") -> String:
 func _go() -> void:
 	var w := Node3D.new()
 	root.add_child(w)
-	root.msaa_3d = Viewport.MSAA_4X
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR        # as the game draws (data/quality.json, smooth)
+	root.scaling_3d_scale = 0.77
+	root.msaa_3d = Viewport.MSAA_2X
 	var light := _arg("light", "noon")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = {"noon": Vector3(-55, 215, 0), "dusk": Vector3(-7, 75, 0), "night": Vector3(-40, 20, 0)}[light]
@@ -142,6 +144,9 @@ func _go() -> void:
 		g._show()
 		g.net._draw()
 		for v in names:
+			if FileAccess.file_exists("%s/%s/%05d.jpg" % [out, v, k]):     # a film that was stopped goes on where it was
+				continue
+			Sea._clock = 200.0 + t
 			var q: Array = views[v]
 			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if q.size() > 4 else 0.0
 			var at := here * Vector3(lerpf(q[3], q[5], far) if q.size() > 4 else q[3], 0.8, 0.2)
