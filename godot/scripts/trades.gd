@@ -403,18 +403,18 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				per[h.id] = INF if is_inf(efforts[k][h.id]) else Households.over(cd, at[h.id], grade)
+				per[h.id] = INF if is_inf(efforts[k][h.id]) else Households.over(cd, at[h.id])
 			cart_eff.append(per)
 		for k in stores.size():
 			var s: Dictionary = services[stores[k].service]
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				per[h.id] = INF if is_inf(store_eff[k][h.id]) else Households.over(cd, at[h.id], grade)
+				per[h.id] = INF if is_inf(store_eff[k][h.id]) else Households.over(cd, at[h.id])
 			cart_store_eff.append(per)
 			for l in stores[k].links:
 				var sv: Dictionary = services[stalls[l.stall].service]
-				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))), grade)
+				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))))
 	if limited and town.carry.has("sites"):                  # carts plan D2: the houses going up, and how many a cart can reach from a store house
 		var going_up: Array = town.carry.sites
 		var by_cart := 0

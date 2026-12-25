@@ -58,7 +58,7 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
 	if RealCarry.on and p.size() >= 2:                        # RC3: where on the way, which way it faces and how far it has walked, for the figure
-		var W: Dictionary = _way(key, p)
+		var W: Dictionary = _way(key, p, not str(ld.who) in ["mule", "cart"])
 		if str(ld.who) == "child":                             # a child walks a little behind its adult
 			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
 		var w := Movers.where(W, u)
@@ -353,7 +353,6 @@ func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary:
 			d = INF
 		if Track.good != "":
 			var up := cam.unproject_position(p + Vector3(0, float(cfg.badge_above), 0)) - pos
-			up.y -= field.track_view.number_up(str(c.run.id) if c.has("run") else "%s:%s" % [str(c.tid), str(c.ld.get("id", ""))])   # X4: where it has made room for another
 			if absf(up.y) < bd and absf(up.x) < bd * 2.2:
 				d = minf(d, bd * 0.9)
 		if d < bd:
@@ -372,12 +371,18 @@ func carrier_named(tid: int, who: String) -> Dictionary:
 
 var _sig_ways := ""
 var _ways := {}                        # RC3: the ways as Movers.where reads them: {"path", "cum", "ys", "len", speed so that u = 0 to 1}
-func _way(key: String, p: PackedVector2Array) -> Dictionary:
+func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
+	var key := key0 if foot else key0 + "#"                       # (X2: mules and carts stay off the steps at the doors)
 	if not _ways.has(key):
 		var f := Movers._fine(p)
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
 			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
+		if foot and field.movers != null and not field.door_steps.ways.is_empty():   # X2: up and down the steps at the doors
+			var b := DoorSteps.bend(f, cum, field.door_steps.ways)
+			if not b.is_empty():
+				f = b.path
+				cum = b.cum
 		var ln := maxf(0.5, cum[cum.size() - 1])
 		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
 		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)

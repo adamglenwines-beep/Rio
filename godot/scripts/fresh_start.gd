@@ -487,11 +487,11 @@ func _do(s: Dictionary) -> String:
 			for side in [1.0, -1.0]:
 				var first: Vector2 = (dk.at as Vector2) + dd * float(s.get("along", 8.4))
 				var plan: Dictionary = field.pier_plan(first, first + pp * float(side) * (1.2 + Piers.length(int(s.get("units", 3)))))
-				if str(plan.why) == "" and str(plan.get("short", "")) == "":   # (W1: it waits until it can pay for all of it, as before)
+				if str(plan.why) == "":
 					field.place_pier(plan)
 					_say("%s builds a pier from its dock's side, %.1f m (%s); now: %s" % [str(b.name), float(plan.len), Piers.price(plan.cost), field.berth_words(tid)])
 					return ""
-				why_p = str(plan.why) if str(plan.why) != "" else str(plan.short)
+				why_p = str(plan.why)
 			return why_p
 		"route":
 			if not bool(s.get("land", false)):

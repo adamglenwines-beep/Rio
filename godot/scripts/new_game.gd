@@ -93,7 +93,6 @@ static func strip(f: PlotField) -> void:
 	f.quays().drop()
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
-	f.feet().forget()                                          # P1: the ways over the old piers
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level
