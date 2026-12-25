@@ -282,6 +282,9 @@ uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture 
 // OLD_SEA set (scripts/sea_mend.gd), so neither of the two pays for the other.
 #ifndef OLD_SEA
 uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
+uniform float mend_clear_sky = 0.3;           // how much of the clear sky, without its clouds, is added where the water is seen at a slant
+uniform vec3 sky_low : source_color = vec3(0.0);    // the sky's colours of this hour, at the horizon and overhead (main.gd, every frame)
+uniform vec3 sky_top : source_color = vec3(0.0);
 uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
 uniform float mend_gloss = 0.35;              // how much of the sky the water mirrors, looked at from above
 uniform float mend_metal = 0.05;              // and how much of that takes on the water's own colour
@@ -976,10 +979,17 @@ void fragment() {
 }
 #else
 	float along_it = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.55, 0.95, along_it)), 0.02, fres), 0.7, foam);
+	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.72, 0.95, along_it)), 0.02, fres), 0.7, foam);
 	SPECULAR = mix(mend_gloss, 1.0, fres) * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
 	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
-	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz);
+	// the clear sky, worked out from its two colours and not read from its picture, so no cloud lies on the waves as a smear: next to nothing looked at from above,
+	// more and more along the water
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	vec3 true_n = normalize(vec3(rip.x - slope.x / max(roll_bump, 0.5), 1.0, rip.y - slope.y / max(roll_bump, 0.5)));      // the waves as steep as they are, not as drawn for the light
+	float up_there = max(reflect(-to_eye, true_n).y, 0.0);
+	float share = min(0.02 + 0.98 * pow(1.0 - clamp(dot(true_n, to_eye), 0.0, 1.0), 5.0), 0.5);      // (never a white band on one steep wave)
+	vec3 clear_sky = mix(sky_low, sky_top, sqrt(up_there)) * share * mend_clear_sky * (1.0 - foam) * (1.0 - 0.5 * hz);
+	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + clear_sky;
 	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
 	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
