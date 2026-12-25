@@ -19,7 +19,7 @@ const KEPT := {
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
-	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
+	"counts up with every change, or measures time": ["map_layers version", "game: _faded", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
