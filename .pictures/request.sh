@@ -2,5 +2,5 @@ AT='/home/user/wt/boats'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
 LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/pics-old.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--nomovers' '--qa=res://tests/qa/big_boats.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/boats/fin/pics' '--ways=old')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/pics-new.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--nomovers' '--qa=res://tests/qa/big_boats.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/boats/fin/pics' '--ways=new')
 export QUIET='1500'
