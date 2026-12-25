@@ -1,7 +1,7 @@
 extends "res://tests/qa/fishing_day.gd"
 ## H2: a whole day of a saved town, read from what is really drawn: how often each man throws his net, how fast the boat moves while the net is in
 ## the water, whether a boat is home or on its way with its net out, whether two near each other throw at the same moment. No window needed:
-##   godot --headless --fixed-fps 12 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/net_day.gd
+##   godot --headless --fixed-fps 12 --path godot -- --play --plotdraw --askplots --net --qasave=late --qa=res://tests/qa/net_day.gd
 ## --qaspeed=fast (or fastest; then --fixed-fps 30): the same at a faster game speed. The rest as fishing_day.gd.
 
 var N := {}                             # boat -> what was seen of its net

@@ -12,6 +12,9 @@ const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.
 func run(main) -> void:
 	m = main
 	f = m.field
+	if not NetThrow.on():                                      # (the net is off when the game starts: --net)
+		StoneRun.set_on("net", true)
+		m._stone_switched("net")
 	Play.ready()
 	Play.cfg["autosave"] = false
 	Growth.speed = "paused"
@@ -258,7 +261,7 @@ func _film(out: String) -> void:
 func _cost() -> void:
 	var t := {}
 	for turn in int(QA.arg("turns", "4")):
-		for new in [true, false]:
+		for new in ([false, true] if turn % 2 == 0 else [true, false]):   # (without it first: the net's files are read at its first turn, for the memory it takes)
 			StoneRun.set_on("net", new)
 			m._stone_switched("net")
 			_draw_fleet()
@@ -289,7 +292,8 @@ func _cost() -> void:
 				(t.get_or_add(key, []) as Array).append(fr[fr.size() / 2])
 				print("QA frame %d, %s: %.0f ms" % [turn, key, fr[fr.size() / 2]])
 				if turn == 0:
-					print("QA count %s: %s" % [key, _count()])
+					print("QA count %s: %s; %d boats out, %d throwing; memory %.0f MB, of the graphics card %.0f MB (%.0f MB textures)" % [key, _count(), bs.filter(func(x): return x.get_meta("crew").rowing.aboard).size(), bs.filter(func(x): return x.get_meta("crew").behind_or_busy()).size(),
+						Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 			var sea: Sea = m.valley_sea
 			var t1 := Time.get_ticks_usec()
 			for k in 300:
