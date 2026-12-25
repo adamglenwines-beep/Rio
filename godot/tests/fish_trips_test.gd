@@ -22,11 +22,7 @@ func _init() -> void:
 	Rowing.ready()
 	Trades.ready()
 	_way()
-	var net := StoneRun.on("net")
-	for on: bool in [false, true]:                             # H2: with the net a boat stays longer, for two throws; without it as before
-		StoneRun.set_on("net", on)
-		_hours(NetThrow.fish() if on else float(FishTrips.cfg().fish))
-	StoneRun.set_on("net", net)
+	_hours()
 	_night()
 	_day()
 	print("%d checks, %d failed" % [checks, fails])
@@ -47,7 +43,7 @@ func _way() -> void:
 
 
 ## One boat, for every landing hour of the morning and ways from 15 to 160 metres.
-func _hours(longest: float) -> void:
+func _hours() -> void:
 	var T := FishTrips.cfg()
 	var usual := 0
 	var early := 0
@@ -64,10 +60,10 @@ func _hours(longest: float) -> void:
 					ok(D.pace <= float(T.most) + 0.001 and D.pace >= float(T.pace) - 0.001 and D.share <= 1.0 and D.share > 0.1, "never faster than looks natural; " + says)
 					ok(absf((D.there - D.leave - D.slide) - (metres * D.share / D.pace + float(T.gather))) < 0.01, "the way at that pace; " + says)
 					var fish: float = D.start - D.there
-					ok(fish <= longest * (1.0 + float(T.fish_differ)) + 0.01 and fish >= minf(float(T.fish_least), (D.home - 2.0 * D.slide - float(T.dawn)) * float(T.fish_share)) - 0.01, ("fishes about %.0f s at most, 20 seconds at least (a little less if it must slide down a beach first); " % longest) + says)
+					ok(fish <= float(T.fish) * (1.0 + float(T.fish_differ)) + 0.01 and fish >= minf(float(T.fish_least), (D.home - 2.0 * D.slide - float(T.dawn)) * float(T.fish_share)) - 0.01, "fishes about a minute at most, 20 seconds at least (a little less if it must slide down a beach first); " + says)
 					ok(D.share == 1.0 or D.pace == float(T.most), "it turns back early only when it cannot go faster; " + says)
-					usual += 1 if fish >= longest * (1.0 - float(T.fish_differ)) - 0.01 else 0
-					early += 1 if fish < longest * (1.0 - float(T.fish_differ)) - 0.01 else 0
+					usual += 1 if fish >= float(T.fish) * (1.0 - float(T.fish_differ)) - 0.01 else 0
+					early += 1 if fish < float(T.fish) * (1.0 - float(T.fish_differ)) - 0.01 else 0
 					hard += 1 if D.pace > float(T.pace) + 0.001 else 0
 					short += 1 if D.share < 1.0 else 0
 	ok(usual > 100 and early > 50 and hard > 20 and short > 0, "all kinds of morning were tried: %d usual, %d that fish less, %d that pull harder, %d that do not go all the way" % [usual, early, hard, short])
