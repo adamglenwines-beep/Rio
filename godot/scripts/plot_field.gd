@@ -270,17 +270,17 @@ func _refresh_rest(t0: int, t1: int) -> void:
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
 			_sync_houses()
-			_fh = FreezeLog.fine("  houses", _fh)
-			_draw_steps()
-			_fh = FreezeLog.fine("  door steps", _fh)
-			_draw_house_feet()
-			_fh = FreezeLog.fine("  feet", _fh)
-			_draw_dressing()
-			FreezeLog.fine("  dressing", _fh), "houses"],
+			FreezeLog.fine("  houses", _fh), "houses"],
+		[func(): _draw_steps(), "houses", "door steps"],
+		[func(): _draw_house_feet(), "houses", "grass at the walls"],
+		[func(): _draw_dressing(), "houses", "shop fronts"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				await _draw_life(), "town life", "yard things"],
-		[func(): _draw_boats(), "buildings", "boats"],
+		[func():
+			if land == "island":
+				await _harbour_ahead()                             # V3
+			_draw_boats(), "buildings", "boats"],
 		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):

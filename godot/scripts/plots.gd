@@ -1380,8 +1380,11 @@ func _faces() -> void:
 				if not by_spot.has(k):
 					by_spot[k] = []
 				by_spot[k].append(j)
+	var some := zone_only and not zones.is_empty()            # V3: a drawn shape is being planned: only its new houses are taken from this plan
 	for i in houses.size():
 		var h: Dictionary = houses[i]
+		if some and (h.has("pid") or h.has("of_pid") or bool(h.get("fixed_plot", false))) and h.has("key"):
+			continue
 		var n: Vector2 = -(h.back as Vector2)                 # the way the front faces
 		h["yaw"] = atan2(n.x, n.y)
 		var ax := Vector2(cos(h.yaw), -sin(h.yaw))            # the house's own "right", looking at its front
@@ -2011,9 +2014,23 @@ static func _blunt(poly: Array, sharp: float, width: float, tips: Array) -> Arra
 	return out
 
 
+## V3 (25 Dec 2026): when a drawn shape is planned only the pockets in it are wanted, so only the ground round it is looked through; if one of them
+## runs on out of that ground, all of it is, as before.
 func _fill_pockets() -> void:
 	if houses.is_empty() or _nx == 0:
 		return
+	if zone_only and not zones.is_empty():
+		var bb := Rect2(rs(zones[0].poly[0]), Vector2.ZERO)
+		for z in zones:
+			for q in z.poly:
+				bb = bb.expand(rs(q))
+		if _pockets_in(bb.grow(float(cfg.fill.close) + 1.0)):
+			return
+	_pockets_in(Rect2())
+
+
+## Find the pockets and fill them. `near`: only those that reach into this piece of the raster (empty: all). False: one of them runs on too far.
+func _pockets_in(near: Rect2) -> bool:
 	var F: Dictionary = cfg.fill
 	var cell := _cell
 	var rc := int(ceil(float(F.close) / cell))
@@ -2029,10 +2046,34 @@ func _fill_pockets() -> void:
 	var z0 := maxi(0, int(floor((lo.y - _oz) / cell)) - rc - 3)
 	var x1 := mini(_nx - 1, int(floor((hi.x - _ox) / cell)) + rc + 3)
 	var z1 := mini(_nz - 1, int(floor((hi.y - _oz) / cell)) + rc + 3)
+	var core := Rect2i()                                      # V3: squares of the raster, counted from the window's corner
+	var sure := Rect2i()                                      # as far as the answer is the same as with the whole raster
+	if near.has_area():
+		var edge := rc * 2 + 6
+		var beyond := edge + int(8.0 / cell)
+		core = Rect2i(int(floor((near.position.x - _ox) / cell)), int(floor((near.position.y - _oz) / cell)), int(near.size.x / cell) + 2, int(near.size.y / cell) + 2)
+		var win := core.grow(beyond).intersection(Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1))
+		if not win.has_area():
+			return true
+		sure = win
+		if win.position.x > x0:
+			sure = sure.grow_side(SIDE_LEFT, -edge)
+		if win.position.y > z0:
+			sure = sure.grow_side(SIDE_TOP, -edge)
+		if win.end.x < x1 + 1:
+			sure = sure.grow_side(SIDE_RIGHT, -edge)
+		if win.end.y < z1 + 1:
+			sure = sure.grow_side(SIDE_BOTTOM, -edge)
+		x0 = win.position.x
+		z0 = win.position.y
+		x1 = win.end.x - 1
+		z1 = win.end.y - 1
+		core.position -= win.position
+		sure.position -= win.position
 	var w := x1 - x0 + 1
 	var hgt := z1 - z0 + 1
 	if w < 3 or hgt < 3:
-		return
+		return true
 	var occ := PackedByteArray()        # 0 open, 1 lane, 2 house
 	occ.resize(w * hgt)
 	for iz in hgt:
@@ -2084,12 +2125,15 @@ func _fill_pockets() -> void:
 	# each separate pocket
 	var stack := PackedInt32Array()
 	var first_new := houses.size()
+	var found := []                                           # their outlines (V3: all of them first)
 	for k0 in w * hgt:
 		if pocket[k0] != 1:
 			continue
 		var cells := PackedInt32Array()
 		var n_occ := 0
 		var n_free := 0
+		var wanted := not near.has_area()
+		var too_far := false
 		stack.append(k0)
 		pocket[k0] = 2
 		while stack.size() > 0:
@@ -2098,6 +2142,9 @@ func _fill_pockets() -> void:
 			cells.append(k)
 			var ix := k % w
 			var iz := k / w
+			if near.has_area():
+				wanted = wanted or core.has_point(Vector2i(ix, iz))
+				too_far = too_far or not sure.has_point(Vector2i(ix, iz))
 			for nb in [[ix - 1, iz], [ix + 1, iz], [ix, iz - 1], [ix, iz + 1]]:
 				if nb[0] < 0 or nb[1] < 0 or nb[0] >= w or nb[1] >= hgt:
 					n_free += 1
@@ -2111,6 +2158,10 @@ func _fill_pockets() -> void:
 						n_occ += 1
 					else:
 						n_free += 1
+		if not wanted:
+			continue
+		if too_far:
+			return false
 		if cells.size() < 3 or float(n_occ) / maxf(1.0, n_occ + n_free) < float(F.hemmed):
 			continue
 		var pts := PackedVector2Array()
@@ -2129,7 +2180,10 @@ func _fill_pockets() -> void:
 		var grownh := Geometry2D.offset_polygon(_ccw(hull), cell * 0.75, Geometry2D.JOIN_MITER)
 		if grownh.is_empty():
 			continue
-		_pocket_pieces(_ccw(grownh[0]), first_new)
+		found.append(_ccw(grownh[0]))
+	for outline in found:
+		_pocket_pieces(outline, first_new)
+	return true
 
 
 ## Two-pass distance transform (3 for a step sideways, 4 for a diagonal one).

@@ -3024,6 +3024,11 @@ func whole_outline(h: Dictionary, annexes: Array = []) -> Array:
 
 
 func _draw_plots() -> void:
+	if show_houses and not Pace.old:                          # V3: nobody sees the slabs under the houses, so they are not made
+		plots_mi.mesh = null
+		plots_mi.visible = false
+		services_node.visible = view != "boxes"
+		return
 	var mb := MeshBuilder.new()
 	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
 	if view == "boxes":

@@ -25,11 +25,14 @@ func run(main) -> void:
 	FreezeLog.fine_on = true
 	await _watch("", 40)
 	await _watch("nothing happens", 20)
+	if QA.has("digest"):
+		Growth.speed = "paused"
 	var only := QA.arg("only")
 	var towns: Array = Towns.ids()
 	for r in int(QA.arg("rounds", "2")):
 		var tid: int = towns[r % towns.size()]
 		if _want(only, "day"):
+			Growth.speed = "slow"
 			Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
 			await _watch("the end of a day")
 		if _want(only, "family"):
@@ -116,8 +119,8 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 			print("   %s, frame %d: %.0f ms: %s" % [what, all.size(), ms, _made(FreezeLog.fine_parts)])
 		FreezeLog.fine_parts = {}
 		if QA.has("digest"):                                   # (the same hour for each picture word, however long the plants take)
-			Growth.speed = "paused" if not f._steps.is_empty() and f.has_method("_only_ground") and f._only_ground() else "slow"
-		quiet = quiet + 1 if f._steps.is_empty() and not f.busy_ahead() else 0
+			Growth.speed = "paused"
+		quiet = quiet + 1 if f._steps.is_empty() and not (f.has_method("busy_ahead") and f.busy_ahead()) else 0
 		first = FreezeLog.now()
 	if what == "":
 		return
