@@ -63,7 +63,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **U2, v1.382:** no palm is planted where a boat could be drawn up, and every tree gives way to a boat's place on the beach: 213 places counted, none has a tree on it (4 had before).
 - **U3, v1.383:** each lamp by a house door throws a warm pool of light on the wall and the paving, from dusk to dawn, with a new house at once; it costs nothing one can measure here. Mended with it: the three other islands' cliffs no longer glow at night (since v1.125).
 - **S1, v1.384:** group E of the old switches is out: cards, top bar and panels. Same game, same pictures (4th of eleven groups).
-- Where it is: group B (paving and stalls) goes out next; helpers mend W1, P1 and R1 after their doubters, H2 is at its second try, T1 is being mended. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **S1, v1.385:** group B of the old switches is out: paving and stalls. Same game, same pictures (5th of eleven groups).
+- Where it is: groups D (boats and harbour) and G (the sea's first looks) are being checked; helpers mend W1, P1 and R1 after their doubters, H2 is at its second try, T1 is being mended. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

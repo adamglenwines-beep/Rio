@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.385 · Old switches out: paving and stalls (S1, group B)
+- **Nothing new to see: old switches out, group B, paving and stalls** (chunk S1 of the plan, 5 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Paving and stalls as they were between v1.88 and v1.188 can no longer be brought back: paving that stops short, paving behind houses, whole blocks of cobbles with levelled courts, all lanes cobbled from the start, stalls on stone blocks or with hanging legs, and two boxes for one house in the boxes view.
+- 453 lines went, 74 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- A little work the game did at every new plan and then threw away (the squares of paving inside a ring of lanes) is no longer done.
+- What a ring of lanes encloses is still worked out, because the moorings and the houses use it.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went and one empty holder in which nothing was ever drawn; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.384 · Old switches out: cards, top bar and panels (S1, group E)
 - **Nothing new to see: old switches out, group E, cards, top bar and panels** (chunk S1 of the plan, 4 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - The first house card (the narrow dark one), the top bar with words, the build bar with words on every button and the old row of test switches across the screen can no longer be brought back.

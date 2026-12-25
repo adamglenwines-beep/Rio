@@ -288,8 +288,6 @@
   "gap": 3.0,
   "pad": 1.6,
   "pad_material": "stone",
-  "stall_pads": false,
-  "_stall_pads_about": "G9: false = market stalls stand straight on the piazza's paving with no pad under them (a pad stuck out of a sloping piazza); true gives the pads back.",
   "_pad_material_about": "G9: what the pad under a stall or shrine is drawn in (cobble = the piazza's cobbles; stone = the plain pale box of before).",
   "clear": 0.6,
   "fountain": {
@@ -1310,7 +1308,6 @@
   "_outpost_about": "J5: an outpost camp (rules and numbers in outposts.json). It stands at a stone or woods resource on another island than its home town; it uses the wood store's model for now.",
   "stall_legs": {
    "about": "K5: on a sloping piazza a stall stands level at the highest ground under its feet, and every other foot gets a timber leg down to the paving. `feet` are the feet of the stall models from the stall's middle ([x, z], metres: four canopy posts, then the trestle's feet); a leg is drawn where the gap is over `least` metres; `thick` is its width; `into` is how far it goes into the ground.",
-   "on": true,
    "feet": [
     [
      -1.27,

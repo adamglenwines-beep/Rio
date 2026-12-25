@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.384 · Old switches out: cards, top bar and panels (S1, group E)"
+const VERSION := "v1.385 · Old switches out: paving and stalls (S1, group B)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1544,8 +1544,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			valley_sea.set_float_base(boat, t)
 	if OS.get_cmdline_user_args().has("--notradecolours"):
 		Play.colours = false
-	if OS.get_cmdline_user_args().has("--plainlanes"):     # follow-on C: every lane cobbled as before
-		field.lanes_plain = true
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")

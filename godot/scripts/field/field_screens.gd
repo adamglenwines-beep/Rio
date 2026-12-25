@@ -48,7 +48,6 @@ var second_box: PanelContainer
 var lanes_btn: Button
 var routes_btn: Button
 var sroutes_btn: Button
-var legs_btn: Button
 var ft_btn: Button
 var lim_btn: Button
 var carry_btn: Button
@@ -75,14 +74,12 @@ var pad_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
-var surf_btn: Button
 var ch_btn: Button                          # members, not locals: a local is copied into its handler before it is set (v1.196 fix)
 var co_btn: Button
 var lr_btn: Button
 var gozzo_btn: Button
 var pz_btn: Button
 var pzs_btn: Button
-var bk_btn: Button
 var pzt_btn: Button
 var sw_btn: Button
 var ml_btn: Button
@@ -2526,10 +2523,6 @@ func _ui() -> void:
 	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
 		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
 		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
-	legs_btn = _button(more_box, " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off"), "K5: on a sloping piazza a stall stands level and gets longer legs. Off = it stands at the ground under its middle, as before v1.99.", func():
-		Households.cfg.services.stall_legs.on = not bool(Households.cfg.services.stall_legs.on)
-		legs_btn.text = " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off")
-		services_changed())
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	layers_btn = _button(more_box, " Layers drawn: everything ", "v1.273: builds the picture up one layer at a time: the land, then the sea, terraces, plants, trees, roads, houses and so on, back to everything. With the frame time shown you can read what each one costs. Only the drawing changes; the town lives on.", func():
@@ -2596,10 +2589,6 @@ func _ui() -> void:
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
 		repaint()
 		services_changed())
-	surf_btn = _button(more_box, " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled"), "Follow-on C: a lane starts as beaten earth and is paved as the houses along it rise (earth, rough stone, paving, cobbles; the piazza's own looks). All cobbled = as before v1.152. Numbers in data/play.json lane_surface; flag --plainlanes", func():
-		lanes_plain = not lanes_plain
-		surf_btn.text = " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled")
-		_draw_lanes())
 	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
 		Towns.natural_off = not Towns.natural_off
 		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
@@ -2638,10 +2627,6 @@ func _ui() -> void:
 		Towns.cfg.piazzetta["stalls"] = not bool(Towns.cfg.piazzetta.get("stalls", true))
 		pzs_btn.text = " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.stalls) else "off")
 		refresh(false))
-	bk_btn = _button(more_box, " No paving behind houses: %s " % ("off" if Plots.back_paving else "on"), "A4: a lane drawn behind a house never paves the ground at its back wall; only fronts and sides are paved out to a lane. Off = as v1.179 to v1.187", func():
-		Plots.back_paving = not Plots.back_paving
-		bk_btn.text = " No paving behind houses: %s " % ("off" if Plots.back_paving else "on")
-		refresh(true))
 	pzt_btn = _button(more_box, " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.get("total", true)) else "off"), "B3: a town level's piazza area is the total of the main piazza and the town's piazzettas. Off = the main piazza alone, as before v1.189", func():
 		Towns.cfg.piazza["total"] = not bool(Towns.cfg.piazza.get("total", true))
 		pzt_btn.text = " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.total) else "off")

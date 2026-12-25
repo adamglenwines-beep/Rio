@@ -99,7 +99,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Cargo on deck | goods drawn on boats | v1.98 |
-| Stall legs reach the ground | longer stall legs on slopes | v1.99 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
 | Frame time shown | (a view) the frame time on screen | v1.100 |
 
@@ -600,7 +599,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Market stalls stand on the paving with no pad under them (true gives the pads back) | `households.json` | `services.stall_pads` | false |
 | What the pad under a shrine or wood store is drawn in | `households.json` | `services.pad_material` | stone |
 | Crops inside whose marked area no vine rows are laid | `ground.json` | `vines.skip_in` | lemons |
 | Which picture each build card and house job shows | `ui.json` | `icons.cards`, `icons.jobs` | every stall, the osteria, the churches and the five new jobs have their own |
