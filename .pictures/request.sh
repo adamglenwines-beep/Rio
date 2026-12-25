@@ -1,6 +1,5 @@
-AT='/home/user/wt/sea'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
-LIMIT=540
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '500' '/tmp/claude-0/s/327723596098/scratchpad/v12b/bench/z1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' 'res://tests/qa/sea_bench.tscn' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12b/bench/z1' '--noblock' '--only=z600,z1000,z1500,z601,z1001,z1501,z602,z1002,z1502,z603,z1003,z1503,z604,z1004,z1504,z605,z1005,z1505' '--view=z600,78,78,100,-48,60.0,12' '--view=z1000,78,78,100,-48,100.0,12' '--view=z1500,78,78,100,-48,150.0,12' '--view=z601,78,78,100,-48,60.480000000000004,12' '--view=z1001,78,78,100,-48,100.8,12' '--view=z1501,78,78,100,-48,151.2,12' '--view=z602,78,78,100,-48,60.963840000000005,12' '--view=z1002,78,78,100,-48,101.60640000000001,12' '--view=z1502,78,78,100,-48,152.4096,12' '--view=z603,78,78,100,-48,61.45155072,12' '--view=z1003,78,78,100,-48,102.41925119999999,12' '--view=z1503,78,78,100,-48,153.6288768,12' '--view=z604,78,78,100,-48,61.94316312576,12' '--view=z1004,78,78,100,-48,103.2386052096,12' '--view=z1504,78,78,100,-48,154.8579078144,12' '--view=z605,78,78,100,-48,62.438708430766084,12' '--view=z1005,78,78,100,-48,104.06451405127682,12' '--view=z1505,78,78,100,-48,156.09677107691522,12' '--takes=new:|oldfloor:')
-export QUIET='300'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/m2old.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '6' '--' '--play' '--qa=res://tests/qa/hoist.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/m2old' '--plan=close:-1:24:12,up:0:9:12' '--way=on' '--when=morning' '--stay=72' '--hour=6.1' '--nohoist')
