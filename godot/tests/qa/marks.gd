@@ -170,7 +170,7 @@ func _look(what: String, acts: Array, apart := 0) -> void:
 	f._f2_checking = false
 	await _frames(1)
 	var b := _words()
-	var bad := a.keys().filter(func(k): return a[k] != b.get(k))
+	var bad := a.keys().filter(func(k): return k != "day" and a[k] != b.get(k))   # ("day" is no picture: the rules' own sums, which go on each time they are asked)
 	checks += a.size()
 	failed += bad.size()
 	print("Marks: %-70s %s" % [what, "the same" if bad.is_empty() else "DIFFERS: " + ", ".join(bad)])
