@@ -16,7 +16,9 @@ uniform vec2 reach = vec2(0.25, 0.9);     // metres from the wall over which the
 uniform float punch = 1.0;                // how strongly the earth's light and dark come through
 uniform float bump = 1.0;
 uniform float edge_dark = 0.2;            // how much of the damp colour lies right at the walls
+uniform vec2 lift = vec2(1.2, 1.7);        // what the light from the sky is taken times, in the open and right at a wall: a yard is all corners, and the soft dark of corners made one brown hole of it
 varying vec3 wp;
+varying float up;
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -35,12 +37,18 @@ void fragment() {
 	vec4 s = texture(stones_tex, uv);
 	float lies = step(s.a, mix(share.x, share.y, near) * mix(0.6, 1.3, a));
 	float on = smoothstep(0.48, 0.56, s.b) * lies;
-	col *= 1.0 - 0.55 * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;           // the soft dark round it
+	col *= 1.0 - 0.7 * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;           // the soft dark round it
 	float id = fract(s.a * 37.7);
-	col = mix(col, pebble * mix(0.62, 1.12, id) * mix(vec3(1.0), vec3(0.88, 0.95, 1.06), step(0.7, fract(s.a * 91.3))), on);
-	ALBEDO = col;
+	col = mix(col, pebble * mix(0.7, 1.35, id) * mix(vec3(1.0), vec3(0.88, 0.95, 1.06), step(0.7, fract(s.a * 91.3))), on);
+	up = mix(lift.x, lift.y, pow(clamp(1.0 - d / 0.8, 0.0, 1.0), 1.5));
+	ALBEDO = col * up;
 	vec2 lean = (s.rg - 0.5) * 2.0 * on * bump;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(lean.x, 1.0, lean.y)), 0.0)).xyz);
 	ROUGHNESS = 1.0;
-	SPECULAR = 0.15;
+	SPECULAR = 0.0;
+}
+
+// The sun and the lamps are not lifted with it.
+void light() {
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / (PI * up);
 }

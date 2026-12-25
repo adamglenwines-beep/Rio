@@ -82,6 +82,8 @@ func _shots(m, f) -> void:
 			if StoneRun.cfg.switches.has("softfoot"):
 				StoneRun.set_on("softfoot", how == "new")
 				f.refresh()
+				f._draw_house_feet()
+				f._draw_yards()
 			if first:
 				QA.prep(m, float(hour))
 				first = false
@@ -128,6 +130,7 @@ func _frames(m, f) -> void:
 			for how in (["old", "new"] if r % 2 == 0 else ["new", "old"]):
 				StoneRun.set_on("softfoot", how == "new")
 				f._draw_house_feet()
+				f._draw_yards()
 				for i in 4:
 					await m.get_tree().process_frame
 				for i in 8:

@@ -54,6 +54,7 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("joint_soil", v.call(cfg.ground.joint))
 		_mat.set_shader_parameter("k", Vector4(cfg.wall.high, cfg.shade.reach, cfg.wall.strong, cfg.ground.strong))
 		_mat.set_shader_parameter("far", Vector4(cfg.shade.far[0], cfg.shade.far[1], cfg.shade.far[2], 0.0))
+		_corners()
 		_mat.set_shader_parameter("gone", Vector2(cfg.fade, cfg.range))
 		LaneStone.ready()
 		StoneWall.ready()
@@ -62,6 +63,20 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("map_tex", load(its.m))
 		_mat.set_shader_parameter("paving_scale", 1.0 / float(its.tile_m))
 	return _mat
+
+
+static var _dark_corners := true          # does the game draw its own soft dark in corners? (Look: contact_shade)
+
+## The game's soft dark in corners (scripts/quality.gd) goes on or off: with it the foot's own shade is only a hint close by.
+static func corners(there: bool) -> void:
+	_dark_corners = there
+	if _mat != null:
+		_corners()
+
+
+static func _corners() -> void:
+	var N: Array = cfg.shade.near
+	_mat.set_shader_parameter("near", Vector3(N[0], N[1], N[2] if _dark_corners else 1.0))
 
 
 static var _yard_mat: ShaderMaterial = null
@@ -81,6 +96,7 @@ static func yard_material() -> ShaderMaterial:
 		_yard_mat.set_shader_parameter("tile", float(Y.tile_m))
 		_yard_mat.set_shader_parameter("share", Vector2(Y.share[0], Y.share[1]))
 		_yard_mat.set_shader_parameter("reach", Vector2(Y.reach[0], Y.reach[1]))
+		_yard_mat.set_shader_parameter("lift", Vector2(Y.lift[0], Y.lift[1]))
 		for k in ["punch", "bump", "edge_dark"]:
 			_yard_mat.set_shader_parameter(k, float(Y[k]))
 	return _yard_mat
@@ -541,7 +557,7 @@ func _part(h: Dictionary) -> Dictionary:
 				u = clampf(float(from.u) + rng.randfn(0.0, 0.16), 0.0, float(w.len))
 				near = clampf(float(from.near) + rng.randfn(0.0, 0.12), 0.0, 1.0)
 			from = {"u": u, "near": near}
-			var size := lerpf(float(Ch.size[0]), float(Ch.size[1]), pow(rng.randf(), 2.2))
+			var big := pow(rng.randf(), 1.5)
 			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf(), rng.randf()]
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
@@ -549,6 +565,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
 			if not (Ch.per_m as Dictionary).has(s[0]) or minf(soil[k], soil[k + 1]) <= 0.02 or float(shape[5]) > float(Ch.per_m[s[0]]) / float((Ch.per_m as Dictionary).values().max()) * float(s[4]):
 				continue
+			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
 			var out := (size * 0.4 + 0.02 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
 			var A: Array = outs[k]
@@ -839,14 +856,14 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 	var uv := PackedVector2Array()
 	for i in n:
 		var k := (i + 1) % n
-		for t: Array in [[mid, top[i], top[k], 1.0], [top[i], low[i], low[k], 0.84], [top[i], low[k], top[k], 0.84]]:
+		for t: Array in [[mid, top[i], top[k], 1.0], [top[i], low[i], low[k], 0.9], [top[i], low[k], top[k], 0.9]]:
 			var N := (t[1] - t[0]).cross(t[2] - t[0]).normalized() as Vector3
 			if N.dot((t[0] + t[1] + t[2]) / 3.0) < 0.0:
 				N = -N
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
 				nr.append(N)
-				c.append(Color(t[3], t[3], t[3]) * (0.8 if q.y < 0.0 else 1.0))
+				c.append(Color(t[3], t[3], t[3]) * (0.45 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)
 
