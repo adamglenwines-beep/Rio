@@ -82,6 +82,8 @@ func _init() -> void:
 					ok("man %d at %.2f s: %s to %s where a round begins (%.2f)" % [k, t, was[0], w[0], x], minf(x, 2.25 - x) < 0.04)
 			was = w
 	_boat()
+	_fish()
+	TarNet.room = Callable()                                    # (a function of this test must not be held longer than the test itself: Godot aborts on closing)
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
 
@@ -152,3 +154,60 @@ func _boat() -> void:
 		N.place(t, false, 0.0, 0.0, 0.05)
 	ok("and then it is where it should be", not N.behind() and N._off == Vector2.ZERO)
 	TarNet.room = Callable()
+
+
+## The fish: none in a crate before the net is in, then more and more, all of them in the end; no drawn fish where a man stands; a full boat's crates out of the men's way.
+func _fish() -> void:
+	var y := TarNet.side_on(Wind.way().normalized())
+	var t := Transform3D(Basis(Vector3.UP, y), Vector3(100, 0, 50))
+	TarNet.room = func(_p, _y, _d) -> bool: return true
+	var N := TarNet.new()
+	ok("a boat without a net fills its crates as it fishes", N.in_crates() == 1.0)
+	var was := -1.0
+	var grows := true
+	var early := false
+	var s := 0.0
+	while s < 110.0:
+		N.place(t, s < 68.0, 68.0 - s, s, 0.05)
+		if N.busy() and N.in_crates() > 0.0:
+			early = true
+		if N.sorted >= 0.0:
+			grows = grows and N.in_crates() >= was
+			was = N.in_crates()
+		s += 0.05
+	ok("no fish is in a crate before the net is in", not early)
+	ok("then they go into the crates one after the other", grows and was >= 1.0)
+	ok("and in the end none lies on the deck", N.sorted < 0.0 and N.in_crates() == 1.0 and N.now() == TarNet.NONE)
+	var file: Dictionary = (load("res://kit/props/bigboats/tar_net.res") as Resource).get_meta("net")
+	TarCatch.ready(file)
+	var A: Array = TarCatch._fish_mesh.surface_get_arrays(0)
+	var c: PackedFloat32Array = A[Mesh.ARRAY_CUSTOM0]
+	var near := INF
+	var hatch := 0
+	for i in range(0, c.size(), 4):
+		for z in [-2.05, -1.05]:
+			near = minf(near, Vector2(c[i] - 0.45, c[i + 2] - z).length())
+		if c[i + 2] > -1.65:
+			hatch += 1
+	ok("the fish come to lie clear of the men's feet (%.2f m) and of the hatch" % near, near > 0.3 and hatch == 0)
+	var rail := 0
+	for r in TarCatch.rings:
+		if float(r[1]) < 1.55 or float(r[0]) < 0.0 or float(r[0]) > float(TarNet.C.last):
+			rail += 1
+	ok("%d rings, all on the water outside the hull and in its time" % TarCatch.rings.size(), TarCatch.rings.size() > 10 and rail == 0)
+	var im: Image = (file.places as Texture2D).get_image()
+	var fast := 0.0
+	for r in range(1, int(file.moments)):
+		for k in int(file.nu) * int(file.nv):
+			var a := im.get_pixel(k, r - 1)
+			var b := im.get_pixel(k, r)
+			fast = maxf(fast, Vector3(b.r - a.r, b.g - a.g, b.b - a.b).length() * float(file.fps))
+	ok("no knot of the net moves faster than 4 m a second (%.1f)" % fast, fast < 4.0)
+	var places: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/big_boats.json")).tartana.rig.load
+	var inway := 0
+	for i in places.size():
+		var q: Array = TarNet.cfg.fish.crates.get(str(i), places[i])
+		if float(q[0]) > 0.5 and float(q[2]) < 0.0:
+			inway += 1
+	ok("no crate of fish stands where the men haul", inway == 0)
+	TarCatch.forget()

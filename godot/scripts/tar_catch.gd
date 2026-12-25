@@ -41,6 +41,14 @@ static func ready(file: Dictionary) -> void:
 	_make_rings(im, file, last)
 
 
+## Let go of what was made once (a test that ends without the game: what is still held then is freed too late).
+static func forget() -> void:
+	_fish_mesh = null
+	_drop_mesh = null
+	_fish_look = null
+	_drop_look = null
+
+
 ## The deck's height there: the boards at tiller, nets and hatch, a little lower to the sides (the same as tools/kit/props/big_boats/crew/ways.py deck()).
 static func deck(x: float, z: float) -> float:
 	var y := remap(z, -2.55, -1.05, 0.485, 0.463) if z > -2.55 else remap(z, -4.15, -2.55, 0.586, 0.485)
