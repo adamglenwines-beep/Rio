@@ -38,22 +38,33 @@ def corner_normals(V, T, sharp):
 def weld(V, T): u, inv = np.unique(np.round(V*1e5).astype(np.int64), axis=0, return_inverse=True); return u/1e5, inv.reshape(-1)[T]
 
 
-SMALL = ('ropes', 'corks', 'floatline', 'sheet', 'scuppers', 'gudgeons', 'straps', 'lashings', 'coverrope0', 'coverrope1', 'fenders', 'cleats', 'plates', 'deadeyes', 'anchor', 'battens')       # left out of the versions for far off
+SMALL = ('ropes', 'corks', 'floatline', 'sheet', 'scuppers', 'gudgeons', 'straps', 'lashings', 'coverrope0', 'coverrope1', 'fenders', 'cleats', 'plates', 'deadeyes', 'anchor', 'battens', 'crutches')       # left out of the versions for far off
 
 FINE = ('corks', 'floatline', 'lashings', 'coverrope0', 'coverrope1', 'gudgeons')       # and of these already the ones for the middle distance: thinner than a dot there, they break up into dots
+
+# seen close by the two poles, from BAR_GONE (bake_big_boats.gd) on the one flat bar instead
+CLASS = lambda k: 3 if k == 'poles' else 4 if k == 'polebar' else 2 if k in FINE else int(k in SMALL)
+
+
+def bar(D, q):
+    """the bar that stands for the two poles from afar (boats.py), side for side in the paint of the first pole"""
+    p = D['poles']; at = {(f//2, int(v)): p['uv'][f, i] for f in range(12) for i, v in enumerate(p['T'][f])}; end = {v: u for (_, v), u in at.items()}
+    T = [(k, (f[0], f[i], f[i+1])) for k, f in enumerate(q.F) for i in range(1, len(f)-1)]
+    return dict(V=np.asarray(q.V, np.float32), T=np.array([t for _, t in T]), uv=np.array([[at[k, v] if k < 6 else end[v % 12] for v in t] for k, t in T], np.float32), trim=0, move=4)
 
 
 def mesh(name):
     f = HERE+'data/'+name+'.npz'; low = WORK+name+'_low.pkl'
     if os.path.exists(low):
         D = pickle.load(open(low, 'rb')); import boats
-        for q in boats.build(name):                          # a corner moved a little since the sheet was painted: the same picture still fits
+        for q in boats.build(name, True):                          # a corner moved a little since the sheet was painted: the same picture still fits
             if q.name in D and D[q.name]['V'].shape == (len(q.V), 3): D[q.name]['V'] = np.asarray(q.V, np.float32)
+            if q.name == 'polebar': D['polebar'] = bar(D, q)
         os.makedirs(HERE+'data', exist_ok=True); skins = ['hull', 'strake'] if 'hull' in D else ['planks']; groups = [skins]+[[k] for k in D if k not in skins]; P, N, U, F = [], [], [], []
         for g in groups:
             o = 0; Vs, Ts = [], []
             for k in g: Vs.append(D[k]['V'].astype(float)); Ts.append(D[k]['T']+o); o += len(D[k]['V'])
-            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move'], 2 if k in FINE else int(k in SMALL)], (len(D[k]['T'])*3, 1)) for k in g]
+            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move'], CLASS(k)], (len(D[k]['T'])*3, 1)) for k in g]
         nskin = sum(len(D[k]['T'])*3 for k in skins); P, N, U, F = map(np.concatenate, (P, N, U, F))
         np.savez_compressed(f, P=P.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), F=F.astype(np.uint8), skin=nskin)
     d = np.load(f); P, N, U, F = (d[k].astype(float) for k in 'PNUF'); sk = int(d['skin'])
@@ -63,8 +74,9 @@ def mesh(name):
         nonlocal size
         b = np.ascontiguousarray(a, t).tobytes(); blob.append(b); size += len(b); return [size-len(b), len(b)]
     uv = U[first].copy(); uv[:, 1] = 1-uv[:, 1]
-    head = dict(index=add(inv.reshape(-1, 3)[:, ::-1].ravel(), '<i4'), uv=add(uv, '<f4'), tag=add(F[first][:, :2], '<f4'), mid=add(inv.reshape(-1, 3)[F[::3, 2] < 2][:, ::-1].ravel(), '<i4'), big=add(inv.reshape(-1, 3)[F[::3, 2] == 0][:, ::-1].ravel(), '<i4'), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
-    j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, len(P)//3, len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
+    c = F[::3, 2]; pick = lambda ok: add(inv.reshape(-1, 3)[ok][:, ::-1].ravel(), '<i4')
+    head = dict(index=pick(c != 4), near=pick(c != 3), uv=add(uv, '<f4'), tag=add(F[first][:, :2], '<f4'), mid=pick((c < 2) | (c == 4)), big=pick((c == 0) | (c == 4)), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
+    j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, int((c != 4).sum()), len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
 
 
 def filled(a, ok):

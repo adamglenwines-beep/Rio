@@ -7,6 +7,7 @@ extends SceneTree
 ## The mesh carries lighter versions of itself for far off, made by Godot's own reduction. The mast, the posts and the rail stay in them (checked).
 
 const FINE_GONE := 0.035              # the same for the finest: net corks and their line, lashings (about 40 m off; thinner than a dot they break up into dots)
+const BAR_GONE := 0.018               # the two poles become one flat bar (about 20 m off): the groove between them broke up into a row of dark beads
 const SMALL_GONE := 0.07              # how big a dot on the screen is, in metres at the boat, when the small things go
 
 
@@ -59,6 +60,10 @@ func _make(boat: String, path: String) -> void:
 	if mid.size() < A[Mesh.ARRAY_INDEX].size() and mid.size() > big.size():
 		lods[FINE_GONE] = mid
 		says.push_front("%d from %.3f" % [mid.size() / 3, FINE_GONE])
+	var near: PackedInt32Array = bytes.call(head.near).to_int32_array()    # everything, but the two poles as one bar
+	if near.size() < A[Mesh.ARRAY_INDEX].size():
+		lods[BAR_GONE] = near
+		says.push_front("%d from %.3f" % [near.size() / 3, BAR_GONE])
 	for l in im.get_surface_lod_count(0):
 		if im.get_surface_lod_indices(0, l).size() * 3 < big.size():       # less than a third: the mast and the deck are gone in those
 			continue

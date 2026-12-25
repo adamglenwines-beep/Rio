@@ -46,7 +46,7 @@ def build_half():
     mirror(o); return parts
 
 
-def build(name):
+def build(name, far=False):
     if name == 'tartana_half': return build_half()
     parts.clear(); h, lay, R = HULLS[name], LAY[name], rig(name); big = name == 'leudo'; L2 = h.L/2; T = h.TH
     at = lambda x, zz, up=0.: np.array([x, -zz, h.deck(x, -zz)+up])
@@ -130,7 +130,7 @@ def build(name):
     b0, b1 = (np.array([p[0], -p[2], p[1]]) for p in R['bowsprit']); bd = (b1-b0)/np.linalg.norm(b1-b0); br = lay['bowsprit']['r']; q3 = Pt('bowsprit', 'spar', .75); tube(q3, [b0-bd*.12, b0+(b1-b0)*.30, b0+(b1-b0)*.7, b1], [br[0]*.9, br[0], br[0]*.80, br[1]], 98, 7, Z, (1, 1))
     k = (b0[1]+L2+.03)/-bd[1]*-1; bg = b0+bd*abs((-L2-.03-b0[1])/bd[1]); q2.box(bg+[abs(bg[0])/2, 0, 0], AX, (abs(bg[0])/2+br[0]*1.15, .030, br[0]*1.12), 98.5, 1.); q2.box(b1-bd*.10, (bd, X, np.cross(bd, X)), (.03, br[1]*1.15, br[1]*1.15), 98.9, 1.)
     hp = np.array([b0[0], b0[1], h.deck(b0[0], b0[1])]); hh = b0[2]-hp[2]; [post(q, hp+[v*(br[0]+.058), 0, -.03], hh*1.18, .058, 99+v) for v in (1, -1)]; q.box(hp+[0, 0, hh-br[0]-.035], AX, (br[0]+.02, .05, .04), 99.6, 1.)
-    gear(name, h, lay, R, at, q, q2, big)
+    gear(name, h, lay, R, at, q, q2, big, far)
     return parts
 
 
@@ -171,7 +171,7 @@ def nets(h, R):
         d = line[i+1]-line[i-1]; d /= np.linalg.norm(d); p = line[i]+Z*.018; tube(ck, [p-d*.055, p, p+d*.055], [.012, .046, .012], 187, 4, Z, (0, 0))
 
 
-def gear(name, h, lay, R, at, q, iron, big):
+def gear(name, h, lay, R, at, q, iron, big, far=False):
     L2 = h.L/2; ro = Pt('ropes', 'rope', .7)
     # ---- the hatch: coaming, a dark hold under it, its cover (which can be taken away), battens and wedges
     H = lay['hatch']; c = at(0, H['z']); w, l, hi = H['w']/2, H['l']/2, H['high']; t = .055 if big else .040; dz = h.camber*w*w/(h.B/2)**2+.04
@@ -272,15 +272,24 @@ def gear(name, h, lay, R, at, q, iron, big):
     else:
         c = at(.20, -3.42); cask(ck, iron, c, .46, .17, 170)
         F = lay['fore_hatch']; c = at(0, F['z']); k = Pt('scuttle', 'spar', .8, 1); k.box(c+[0, 0, F['high']/2-.02], (Y, -X, Z), (F['l']/2, F['w']/2, F['high']/2), 172, .98, ('d', 'u')); k = Pt('scuttlelid', 'lid', .9, 1); k.box(c+[0, 0, F['high']-.005], (Y, -X, Z), (F['l']/2+.025, F['w']/2+.025, .020), 173, .97, ('d',))
-        # the two long poles for the net, lashed along the port rail
+        # the two long poles for the net: straight spars, thick end against thin end and touching all along. Their ends are lashed to the rail (places: R['poles']); amidships, where
+        # the rail bulges out from under them, they lie on two crutches
         pf, pa = (np.array([p[0], -p[2], p[1]]) for p in (R['poles']['fore'], R['poles']['aft'])); po = Pt('poles', 'spar', .6, 0, 4); r = R['poles']['thick']
-        # thick end against thin end and touching all along: a sliver of dark between them became a row of dashes from far off
-        rr = r*np.array([1., .95, .85, .72, .55]); gap = (rr+rr[::-1])*.86
-        for i in range(2):
-            o = [np.array([-i*g, 0, r]) for g in gap]
-            m = (pf+pa)/2+[.13, 0, -.02]; tube(po, [pf+o[0]+[0, -.06-.1*i, 0], (pf*3+pa)/4*.5+(pf+m)/4+o[1], m+o[2], (pf+pa*3)/4*.5+(pa+m)/4+o[3], pa+o[4]+[0, .06-.12*i, 0]], list(rr[::1 if i == 0 else -1]), 180+i, 6, Z, (1, 1))
+        rr = r*np.array([1., .62]); gap = rr.sum()*.875; ends = []
+        for i in range(2):                                   # forward the inner one lies on its place, aft the outer one
+            a, b = pf+[gap*(1-i), -.06-.10*i, r], pa+[-gap*i, .06-.12*i, r]; ra, rb = rr[::1 if i == 0 else -1]; tube(po, [a, b], [ra, rb], 180+i, 6, Z, (1, 1)); ends.append((a, b, ra, rb))
+        mid = lambda zz: (lambda t: (pf*(1-t)+pa*t)+[gap*(.5-t), 0, 0])((pf[1]+zz)/(pf[1]-pa[1]))
         la = Pt('lashings', 'rope', .7, 0, 4)
-        for t in (.06, .94): p = pf+(pa-pf)*t+[.0, 0, .0]; tube(la, [p+[(-.028 if t < .5 else -.042)+math.cos(a)*.088, 0, r+math.sin(a)*.058] for a in np.arange(7)/7*2*np.pi], .013, 183, 3, Y, closed=True)
+        for zz in (1.44, -3.14): p = mid(zz); tube(la, [p+[math.cos(a)*(gap/2+r*.98), 0, r+math.sin(a)*r*1.22] for a in np.arange(7)/7*2*np.pi], .012, 183, 3, Y, closed=True)
+        cr = Pt('crutches', 'spar', .8)                      # a crutch: a short arm over the rail, with a peg at each side of the poles
+        for zz in (.62, -1.33):         # (between the load places)
+            p = mid(zz); s = h.s(-zz); xo = h.P(s, 1.)[0]+.015; xi = p[0]-gap/2-.115; z0 = h.sheer(s)+.030; z1 = p[2]+.006; cr.box([(xo+xi)/2, p[1], (z0+z1)/2], (X, Y, Z), ((xo-xi)/2, .034, (z1-z0)/2), 184+zz, .97)
+            for sd in (-1, 1): cr.box([p[0]+sd*(gap/2+.075), p[1], z1+.045], (Y, -X, Z), (.030, .021, .05), 186+zz+sd*.3, .85, ('d',))
+        if far:                                              # from afar the two are drawn as one flat bar: the groove between them broke up into a row of dark beads. It takes its paint from the first pole (pack.py)
+            fb = Pt('polebar', 'spar', .6, 0, 4); (a, b, ra, rb), (c, d, rc, rd) = ends; k = .866
+            sec = lambda o, ro, i_, ri: [o+[ro, 0, 0], o+[ro/2, 0, ro*k], i_+[-ri/2, 0, ri*k], i_+[-ri, 0, 0], i_+[-ri/2, 0, -ri*k], o+[ro/2, 0, -ro*k]]
+            A, B = sec(a, ra, c+[0, a[1]-c[1], 0], rc), sec(b, rb, d+[0, b[1]-d[1], 0], rd); c0 = (sum(A)+sum(B))/12; fb.grid([A, B], [0, 1.], range(7), 0, lambda p: (p-c0)*[1, 0, 1], closed=True)
+            for G_, sg_ in ((A, -Y), (B, Y)): fb.poly(G_, [(0, 0)]*6, 0, sg_)
         nets(h, R)
     # sweeps, buckets and the like are left out: the deck must stay clear for the load
 
