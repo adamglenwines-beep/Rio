@@ -1,6 +1,5 @@
 AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/r2t1-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/r2t1-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/r2/turnsT.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '4' 'RampTime' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/home/user/wt/ramp/godot/tests/qa/ramps_ground_time.gd')
