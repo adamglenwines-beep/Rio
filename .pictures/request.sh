@@ -1,5 +1,5 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
-LIMIT=1200
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/x4/probe.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--until=9.5' '--probe')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')

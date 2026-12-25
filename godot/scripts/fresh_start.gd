@@ -30,7 +30,7 @@ const OLD_TOWN := ["--annextest", "--aprontest", "--arrowshots", "--b5test", "--
 	"--f1test", "--f2test", "--f3test", "--f4night", "--f4test", "--facetest", "--fixedtest", "--floatcheck", "--foodpicktest", "--foundclick", "--freezetest",
 	"--gathertest", "--ghosttest", "--gorgonatest", "--gozzotest", "--hilllane", "--housecard", "--hullshow", "--isleclick", "--k1test", "--l2check",
 	"--l3test", "--l4test", "--l5test", "--l6test", "--laddertest", "--landroadtest", "--layersclick", "--layertest", "--leveltest", "--markettest",
-	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--ostest", "--osteria", "--p1test", "--pavingtest",
+	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--oldroutetest", "--ostest", "--osteria", "--p1test", "--pavingtest",
 	"--piazzaall", "--piazzaplots", "--piazzashots", "--piazzettatest", "--pierrules", "--piertest", "--plotdump", "--plotedittest", "--propcheck",
 	"--pzleveltest", "--pzmarkettest", "--ramptest", "--roundtest", "--savetest", "--secondwellonly", "--secondwelltest", "--slopetest", "--smallstabletest",
 	"--smokeburn", "--smokecheck", "--storeclick", "--switchtest", "--tartanashow", "--trackfacts", "--tracktest", "--u1test", "--u2test", "--w1test",
@@ -487,11 +487,11 @@ func _do(s: Dictionary) -> String:
 			for side in [1.0, -1.0]:
 				var first: Vector2 = (dk.at as Vector2) + dd * float(s.get("along", 8.4))
 				var plan: Dictionary = field.pier_plan(first, first + pp * float(side) * (1.2 + Piers.length(int(s.get("units", 3)))))
-				if str(plan.why) == "" and str(plan.get("short", "")) == "":   # (W1: it waits until it can pay for all of it, as before)
+				if str(plan.why) == "":
 					field.place_pier(plan)
 					_say("%s builds a pier from its dock's side, %.1f m (%s); now: %s" % [str(b.name), float(plan.len), Piers.price(plan.cost), field.berth_words(tid)])
 					return ""
-				why_p = str(plan.why) if str(plan.why) != "" else str(plan.short)
+				why_p = str(plan.why)
 			return why_p
 		"route":
 			if not bool(s.get("land", false)):
