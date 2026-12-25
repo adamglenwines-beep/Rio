@@ -33,3 +33,7 @@ Checkout /home/user/wt/v3, branch wt-v3, base 64dad7f9 (S1's groups + U1). Saves
 `HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
 
 ## DONE 25 Dec ~06:35 UTC: everything committed on wt-v3; all checks passed (tests 104/104, redraw PASS, stories 12/12, scripted game same two words as U1's). readme.md is final. Overlay deleted.
+
+## TRY 2 (25 Dec ~08:20 UTC, after the judge): quay and pier stops
+Judge: a quay/pier stops 4 times uncut (click 650 = _sync_pier_blocks/SeaLanes; boat_ways().look() 800; a piece of "buildings" 430-650; boats). Cistern with a crowded harbour 720 (Mooring.day_of, 10 directions of A*). Bush on a new lane for a moment.
+Plan: freezes.gd gets --only=quay,pier,wall,ramp,crowded; exact caches (SeaLanes paths kept across blocks when no looked-at square changed; a boat's tried ways kept while what they looked at is the same); day_of pauses; boat_ways by boat; quay drawing in pieces; bases awaited; plants under a new lane hidden at once.

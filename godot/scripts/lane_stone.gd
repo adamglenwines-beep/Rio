@@ -75,6 +75,8 @@ func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, groun
 		var e: Array = stairs[n]
 		if e.size() == 6:
 			sw.step(e[0], e[1], e[2], e[3], half, e[4], e[5], tint, St, n)
+		elif e.size() == 4:                                      # R1: a cross-rib of a ramp
+			RampStone.rib(sw, e, half - 0.03, tint, n)
 		else:
 			sw.row(e[0] - e[1] * half, e[0] + e[1] * half, e[3], e[2], tint, float(St.lip_depth), float(e[4]) + 0.12, St.length, [St.uneven_edge, St.uneven_top], n)
 	foot.commit(node, sw, tint)

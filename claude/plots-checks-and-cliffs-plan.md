@@ -5,7 +5,8 @@ box is ticked or marked. **A box with a dash, `[-]`, is parked: pass over it.** 
 Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed no game code). Fetch first and build on the newest
 `godot-v1`.
 
-**Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
+**Adam is back and looks in often (25 Dec, 6:19 pm).** Show him first tries (see "Show Adam the first try" under the rules), but never stop and wait for him:
+go on with something else. He still wants as much of this done as possible.
 
 **There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
 Go straight on from one chunk to the next, through Parts V and X, until every box in this file is ticked or marked.
@@ -64,6 +65,18 @@ words in chunk D1.
 - Before the first change, write the starting commit in `PROGRESS.md` as the **rollback point**.
 - **Three real tries a chunk.** Then keep the part that works, mark the line `[part: why]` or `[skipped: why]`, and go on to the next
   chunk that does not need it.
+- **Show Adam the first try** (Adam, 25 Dec, 6:19 pm: "Yes"). For every chunk he judges by eye (looks, boats, people, sea: H2, P2, T1 to T4, V4, V5, V10 to V14, X1 to X4), as soon
+  as the first try works and **before** a second round of mending: put one sheet of pictures (old beside new, his usual height and close; a row of moments or a short clip for a
+  movement) in the run's own chat, with two plain sentences on what is not right yet and one question: good as it is, or what should change? Then go on with other work.
+  - **His answer counts above a judge's.** If he says it is good, mend only what is broken and publish. If he has not answered when the chunk's turn comes round again, go on with
+    the judges as before. Never hold a finished version back for his answer.
+  - A chunk that is past its first round already: show him where it stands now. Rules, speed and tools do not need this.
+- **The model follows the kind of work** (same message). Helpers that run tests and checks, take pictures, measure and time, lay out sheets, or write README texts and notes run on
+  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. If a Sonnet helper's result looks
+  wrong, have it done again on Opus. Leave helpers that are running now as they are.
+- **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
+  C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
+  hour, leave it and say why in `claude/engine-facts.md`.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
@@ -742,7 +755,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
 
 ## Part R: the Logistics button (added 24 Dec, during the run)
 
-- [ ] **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
+- [x] v1.395 **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
   bottom, logistics ... just 1 button for now, click on this button then steps and can change those stairs to a ramp", "so cart
   can go up it").
   - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
