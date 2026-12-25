@@ -130,11 +130,11 @@ func _without(parts: String) -> Shader:
 				code = code.replace("wn1 += (rn - 0.47", "wn1 += 0.0 * (rn - 0.47")
 			"mirror":                                             # (as blurred as the old sea has it)
 				code = code.replace("mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam)", "mix(mix(rough, 0.02, fres), 0.7, foam)")
-		if part.begins_with("b"):                                 # b1, b2, ...: the piece of the file from the n-th "OLD_SEA" on read the old way (bA = all of them)
+		if part.begins_with("b"):                                 # b1, b2, ...: the piece of the file from the n-th "OLD_SEA" on read the old way (bA = all of them but the first, the settings; bZ = all: then it is the old sea word for word)
 			var bits := code.split("OLD_SEA")
 			code = bits[0]
 			for i in range(1, bits.size()):
-				var old_way := part == "bA" and i > 2 or part == "b%d" % i
+				var old_way := part == "bA" and i > 2 or part == "bZ" and i > 1 or part == "b%d" % i
 				if old_way and code.ends_with("#ifdef "):
 					code = code.trim_suffix("#ifdef ") + "#ifndef NOWHERE" + bits[i]
 				elif old_way and code.ends_with("#ifndef "):
