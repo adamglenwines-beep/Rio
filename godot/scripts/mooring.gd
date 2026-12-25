@@ -158,7 +158,29 @@ func places_ahead(breathe: Callable) -> bool:
 		return false
 	_solids = _solid_things()
 	_lanes = f.boat_courses()
-	var got := HarbourMaster.allot(list, world(), _kept())
+	var got := {}
+	var known := world()                                       # a beach or buoys nobody has asked for yet: noted, looked for a little at a time, and once more
+	var asked := {}
+	known["beach"] = func(tid: int) -> Array:
+		if not _beach.has(tid):
+			asked[tid] = true
+		return _beach.get(tid, [])
+	known["buoys"] = func(tid: int, big: bool) -> Array:
+		if not _buoys.has([tid, big]):
+			asked[[tid, big]] = true
+		return _buoys.get([tid, big], [])
+	while true:
+		asked.clear()
+		got = HarbourMaster.allot(list, known, _kept())
+		if asked.is_empty():
+			break
+		for k in asked:
+			if k is Array:
+				await _find_buoys(k[0], k[1], breathe)
+			else:
+				await _find_beach(k, breathe)
+			if _ground() != _ground_sig or await breathe.call():   # (the ground has changed meanwhile, or nobody wants it any more)
+				return false
 	_next = [sig, got]
 	var legs := []                                             # from where to where the courses go that course() and course_to() will ask for
 	for r in Routes.list:
@@ -194,7 +216,12 @@ func _kept() -> Dictionary:
 	return kept
 
 
-## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
+## Has a boat, a dock or the ground by the water changed since the places were given out? (V3)
+func changed() -> bool:
+	return PlotField.land == "island" and _places_sig(boats(), _ground()) != _sig
+
+
+## Work out every place again if so. Returns true if any place did change.
 func refresh() -> bool:
 	if PlotField.land != "island":
 		return false

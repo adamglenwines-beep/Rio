@@ -1377,6 +1377,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(cover)
 	hill_grass = HillGrass.new()                               # L1: dry grass near the camera
 	hill_grass.cover = cover
+	field.give_way = cover.give_way                          # V3
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
@@ -1432,10 +1433,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): await cover.replant(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace)]
+				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace), func(): await cover.plant()]   # (V3: the plants last: they take longest)
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1456,7 +1457,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.append(func(): await trees.rehide(field.pace))
+		field.after_parts.insert(field.after_parts.size() - 1, func(): await trees.rehide(field.pace))
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)

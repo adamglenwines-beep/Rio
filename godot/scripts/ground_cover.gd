@@ -93,11 +93,21 @@ func rebuild() -> void:
 ## The second half of rebuild(): the plants, once the trodden ground is known.
 ## V3 (25 Dec 2026): in a running game a little in each frame; the old plants stand until the new ones are ready.
 func replant() -> void:
-	var t0 := Time.get_ticks_msec()
+	know_ground()
+	await plant()
+
+
+## What the plants, the trees and the rocks have to know of the town. (V3, 25 Dec 2026: apart from the planting, which comes last of all now: a tree
+## or a rock in the way of a new lane need not wait for it.)
+func know_ground() -> void:
 	Cliffs.keep_clear(field.services)                       # D4: what is placed makes the ground stand again: known before anything is planted on it
 	DrawnGround.town(self)
 	if planted.is_valid():                                   # (V3: at once, not when the plants stand: the grass by the camera needs the trodden ground only)
 		planted.call()
+
+
+func plant() -> void:
+	var t0 := Time.get_ticks_msec()
 	if on:
 		if not await _scatter():
 			return
@@ -109,6 +119,64 @@ func replant() -> void:
 	ms = Time.get_ticks_msec() - t0
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Ground cover: %d plants, %d ms" % [count, ms])
+
+
+## V3 (25 Dec 2026): the new plants take a while. Until they are ready the old ones stand: those that stand where a lane, a house, a yard, a quay
+## or a piazza has come since the last time go at once. True: some went, so the ground has to be planted anew, whatever else happens.
+var _given := {}                         # the shapes looked at last time
+
+func give_way() -> bool:
+	var was := _given
+	_given = {}
+	var new := []                                             # [box, outline; none: a lane, or a yard dug into the hill: the town's own maps know them]
+	var half: float = field.plots.half_w + 0.5
+	for line in field.plots.lines:
+		if _is_new(line.pts, was):
+			for i in range(1, line.pts.size()):
+				new.append([Rect2(line.pts[i - 1], Vector2.ZERO).expand(line.pts[i]).grow(half), PackedVector2Array()])
+	var outlines := field.plots.houses.map(func(h: Dictionary): return h.poly)
+	outlines.append_array(field.quays().standing().map(func(q: Dictionary): return q.poly))
+	for s in field.services:
+		if Towns.has_piazza(str(s.kind)):
+			outlines.append(Towns.piazza(s.at))
+	for o in outlines:
+		if _is_new(o, was):
+			new.append([_box(o), PackedVector2Array(o)])
+	for y in field.yards:
+		if _is_new(y.poly, was):
+			new.append([_box(y.poly).grow(0.5), PackedVector2Array()])
+	if was.is_empty() or new.is_empty():
+		return false
+	var any := false
+	for isle in _isle_kept:
+		var nodes: Array = _isle_kept[isle][1][0]
+		var spots: Array = _isle_kept[isle][1][2]
+		for k in nodes.size():
+			var at: PackedVector2Array = spots[k]
+			var c := Vector2(nodes[k].position.x, nodes[k].position.z)
+			var chunk := Rect2(c, Vector2.ZERO).grow(CHUNK * 0.5)
+			for w in new:
+				if not chunk.intersects(w[0]):
+					continue
+				for i in at.size():
+					if (w[0] as Rect2).has_point(at[i]) and (field.plots.lane_at(at[i]) != 0 or field.cut_at(at[i]) if w[1].is_empty() else Geometry2D.is_point_in_polygon(at[i], w[1])):
+						(nodes[k].multimesh as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)))
+						_isle_kept[isle][0] = -1                    # (its plants are not what they were made from any more)
+						any = true
+	return any
+
+
+func _is_new(shape, was: Dictionary) -> bool:
+	var key := hash(shape)
+	_given[key] = true
+	return not was.has(key)
+
+
+static func _box(shape) -> Rect2:
+	var r := Rect2(shape[0], Vector2.ZERO)
+	for q: Vector2 in shape:
+		r = r.expand(q)
+	return r
 
 
 # ---------------------------------------------------------------- wear
@@ -604,13 +672,14 @@ func _wear_in(r: Rect2) -> int:
 	return hash(out)
 
 
-## Its nodes (not yet in the picture) and how many plants. Empty: broken off (V3).
+## Its nodes (not yet in the picture), how many plants, and where the plants of each node stand. Empty: broken off (V3).
 func _plant_isle(isle: int, me: int) -> Array:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
 	var nodes := []
+	var spots := []                                           # V3: where the plants of each node stand (give_way)
 	var n := 0
-	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
+	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, spot, ...]
 	var hill_new := StoneRun.on("hill")
 	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
@@ -652,6 +721,7 @@ func _plant_isle(isle: int, me: int) -> Array:
 				groups[key] = []
 			groups[key].append(Transform3D(basis, Vector3(p.x, y - down, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
 			groups[key].append(cnd[4])
+			groups[key].append(p)
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
 		if field.pace.over() and await field.pace.gone("plants", me):
@@ -664,10 +734,13 @@ func _plant_isle(isle: int, me: int) -> Array:
 		mm.use_colors = true
 		var kind := str(key[2]) + ("_new" if hill_new and _meshes.has(str(key[2]) + "_new") else "")
 		mm.mesh = _meshes[kind][key[3] % (_meshes[kind] as Array).size()]
-		mm.instance_count = arr.size() / 2
+		mm.instance_count = arr.size() / 3
+		var at := PackedVector2Array()
+		at.resize(mm.instance_count)
 		for i in mm.instance_count:
-			mm.set_instance_transform(i, arr[i * 2])
-			mm.set_instance_color(i, arr[i * 2 + 1])
+			mm.set_instance_transform(i, arr[i * 3])
+			mm.set_instance_color(i, arr[i * 3 + 1])
+			at[i] = arr[i * 3 + 2]
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = _mat
@@ -682,8 +755,9 @@ func _plant_isle(isle: int, me: int) -> Array:
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		nodes.append(mi)
+		spots.append(at)
 		n += mm.instance_count
-	return [nodes, n]
+	return [nodes, n, spots]
 
 
 # ---------------------------------------------------------------- the three shapes, built here

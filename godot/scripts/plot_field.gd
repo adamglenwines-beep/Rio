@@ -293,7 +293,10 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func():
 			_replanned = _owed
 			if not _f2_skip("uphill", _f2_key_uphill()):
+				var since := pace.drops()
 				await _uphill()
+				if since != pace.drops():                       # V3: given up half-way: the town has changed again
+					return
 				_f2_keep_uphill()
 			else:
 				_f2_restore_uphill()
@@ -302,10 +305,18 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func(): _draw_empty(), "houses", "empty plots"],
 		[func():
 			if not _f2_skip("lanes", _f2_key_lanes()):
-				await _draw_lanes(), "lanes"],
+				var since := pace.drops()
+				await _draw_lanes()
+				if since != pace.drops():
+					return
+			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
+				_f2_keys.erase("ground"), "lanes"],
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
+		[func():
+			if hill and show_houses and _bases_sig != _bases_key():     # V3: a step of its own, so that it can wait too (H2)
+				await _draw_bases(), "houses", "bases"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
@@ -318,10 +329,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				await _draw_life(), "town life", "yard things"],
-		[func():
-			if land == "island":
-				await _harbour_ahead()                             # V3
-			_draw_boats(), "buildings", "boats"],
+		[_boats_step, "buildings", "boats"],
 		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
@@ -3011,12 +3019,14 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var ys := PackedFloat32Array()
 	var on := PackedByteArray()
 	var any := false
+	var held := quays().hold()                                # (V3)
 	for q in path:
 		ys.append(walk_y(q))
 		on.append(1 if walk_steps else 0)
 		any = any or walk_steps
 	var out := {"ys": _strides(ys), "treads": []}
 	if not any:
+		quays().hold(held)
 		return out
 	var at := PackedFloat32Array()
 	var hs := PackedFloat32Array()
@@ -3029,6 +3039,7 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
 				hs.append(walk_y(path[i].lerp(path[i + 1], float(k) / n)))
 	out.treads = [at, _strides(hs)]
+	quays().hold(held)
 	return out
 
 

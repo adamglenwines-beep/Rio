@@ -24,6 +24,15 @@ func begin(job: String) -> int:
 	return _turn[job]
 
 
+## For a piece of work that has waited for another one (`since`: drops() before it waited): is it still wanted itself?
+func drops() -> int:
+	return _dropped
+
+
+func lost(job: String, me: int, since: int) -> bool:
+	return since != _dropped or int(_turn[job]) != me
+
+
 func over() -> bool:
 	return _until > 0 and Time.get_ticks_usec() >= _until
 

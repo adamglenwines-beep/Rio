@@ -1261,9 +1261,12 @@ func pot_slots(at: Vector2) -> Dictionary:
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
-	if StoneRun.on("stone") and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
-		await _draw_lanes()
 	var me := pace.begin("buildings")
+	if StoneRun.on("stone") and hill and _lanes_open() != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+		var since := pace.drops()
+		await _draw_lanes()
+		if pace.lost("buildings", me, since):                 # V3: the town has changed again while the lanes waited
+			return
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
 	well_looks = _well_looks()

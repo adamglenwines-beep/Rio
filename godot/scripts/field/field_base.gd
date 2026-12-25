@@ -95,6 +95,7 @@ var _hover_ok := false
 ## time, so the picture keeps moving. A new refresh takes the place of what is still waiting.
 static var spread := false                # main.gd turns it on for play; scripted tests draw everything at once
 var _steps := []                          # what is waiting: [what to do, the freeze log's name for it]
+var give_way := Callable()               # V3: set by main.gd: the plants in the way of what is new go at once (GroundCover.give_way)
 var after_parts: Array = []               # after_refresh in pieces, set by main.gd
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames

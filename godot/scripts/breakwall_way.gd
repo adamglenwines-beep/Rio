@@ -76,6 +76,8 @@ static func find(pts: PackedVector2Array, side: float, half: float, top_out: flo
 					break
 				if spot.is_empty() and (float(ground.call(p)) < float(C.dry) or a > 0.0 and k == 0):
 					continue
+				if spot.is_empty() and k * step + a * float(C.turn_cost) >= least:   # (V3: it cannot win any more, however near the lane is)
+					continue
 				var cost := k * step + a * float(C.turn_cost) + (-float(C.to_lane) if not spot.is_empty() else minf(float(near.call(p)), float(C.link_cost)))
 				if cost < least:
 					var under := g.duplicate()
@@ -254,6 +256,13 @@ func waits() -> bool:
 ## The way of a wall along these corners (one that stands, or one being drawn). before = the walls that stand already, as all() gives them.
 ## A10: with the pointer still on the corner clicked last, the last run has no length, and a wall of one such run no way.
 func of(corners: PackedVector2Array, before: Array) -> Dictionary:
+	var held := f.quays().hold()                                # (V3)
+	var r := _of(corners, before)
+	f.quays().hold(held)
+	return r
+
+
+func _of(corners: PackedVector2Array, before: Array) -> Dictionary:
 	var pts := PackedVector2Array()
 	for q in corners:
 		if pts.is_empty() or q.distance_to(pts[-1]) > 0.02:
@@ -273,7 +282,8 @@ func of(corners: PackedVector2Array, before: Array) -> Dictionary:
 		if (h.poly[0] as Vector2).distance_to(pts[0]) < float(C.reach) + 25.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h)):
 			solid.append(PackedVector2Array(h.poly))
 	var ground := func(p: Vector2) -> float: return f.stand_height(p)
-	var blocked := func(p: Vector2) -> bool: return solid.any(func(b): return Geometry2D.is_point_in_polygon(p, PackedVector2Array(b)))
+	var walls := solid.map(func(b): return Mooring.boxed(PackedVector2Array(b)))                           # (V3: with the box round each, asked first)
+	var blocked := func(p: Vector2) -> bool: return Mooring.within(walls, p)
 	var r := {}
 	for b in before:                                            # it goes on from another wall
 		var e := along(b[1].line if not b[1].is_empty() else PackedVector2Array(b[0].pts), pts[0])

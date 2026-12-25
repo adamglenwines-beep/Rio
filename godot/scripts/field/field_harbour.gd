@@ -1420,6 +1420,16 @@ func _harbour_ahead() -> void:
 	hm.days_v = for_v
 
 
+## The step of a redraw that puts the boats in their places. (V3: alone too, when only a route or a boat has come: _draw_moored)
+func _boats_step() -> void:
+	if land == "island":
+		var since := pace.drops()
+		await _harbour_ahead()
+		if since != pace.drops():
+			return
+	_draw_boats()
+
+
 func _boats_now() -> String:
 	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
 
@@ -1612,6 +1622,10 @@ func _draw_moored(delta: float) -> void:
 	if by_master:                                              # M1
 		sig += str(Routes.list.size()) + str(moorings().version)
 	if sig == _moored_sig:
+		return
+	if by_master and spread and _frames_up > 5 and not Pace.old and moorings().changed():   # V3: the places are given out a little in each picture
+		if _steps.is_empty():
+			_steps = [[_boats_step, "buildings", "boats"]]
 		return
 	_moored_sig = sig
 	if by_master:

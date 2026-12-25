@@ -143,6 +143,18 @@ func _harbour(only: String, tid: int, r: int) -> void:
 				if f.place_service(kind, q, false, true) == "":
 					await one.call("a building, harbour full", func(): return f.place_service(kind, q))
 					break
+	if _want(only, "route"):
+		var D: Dictionary = f.docks_by_town()
+		var towns: Array = Towns.ids()
+		for k in 40:
+			var a := int(towns[k % towns.size()])
+			var b := int(towns[(k / 5 + k + 1) % towns.size()])
+			var good: String = ["stone", "wood", "fish", "wine", "lime"][k % 5]
+			Boatyard.add(Towns.book(a), "gozzo")
+			if a != b and Routes.cannot(a, b, good, "gozzo", D) == "":
+				await one.call("a route is set up", func(): return str(Routes.add(a, b, good, "gozzo", D).why))
+				await _watch("a route is set up", 60)          # (its boat gets its place half a second later)
+				break
 	if _want(only, "away"):
 		var Q: Array = f.quays().standing()
 		if not Q.is_empty() and f.quays().holds(Q[-1]) == "":
