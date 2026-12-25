@@ -41,7 +41,7 @@ var _fishing := false
 var may := true                        # there is room for his net at one side of the boat or another
 var _aim := 0.0                        # how far the boat turns so that he throws over open water, and how far it has
 var _aimed := 0.0
-var _held := false                     # it is behind its course (it waited for the net, or the day runs faster than it can make up)
+var _held := false                     # it waited for the net and is behind its course
 var _since := 0.0
 var _water := Vector3.ZERO
 var _rocks := false
@@ -107,6 +107,7 @@ static func ready() -> void:
 ## A new game, or a load: no ring of the old town's nets stays on the water.
 static func reset() -> void:
 	_rings = []
+	NetThrow.all = []
 
 
 static func _colour(a: Array) -> Color:
@@ -442,7 +443,7 @@ func place(t: Transform3D, state: String, seconds: float) -> Transform3D:
 			_turn = move_toward(now, 0.0, deg_to_rad(float(B.turn)) * seconds)
 		t.basis = Basis(Vector3.UP, _turn) * t.basis
 		t.origin += Vector3(_off.x, 0.0, _off.y)
-	_held = _off.length() > 0.15 or absf(_turn) > 0.1          # (so that it comes to its mooring, however fast the day runs, and is not put there)
+	_held = _held and (_off.length() > 0.15 or absf(_turn) > 0.1)          # (so that it comes to its mooring, however fast the day runs, and is not put there)
 	_drawn = Vector3(at.x + _off.x, at.y + _off.y, yaw + _turn)
 	return t
 
