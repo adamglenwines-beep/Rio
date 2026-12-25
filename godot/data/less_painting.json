@@ -1,9 +1,9 @@
 {
  "about": "V2 (25 Dec 2026): less painting where it cannot be seen. Nothing here may change the picture by more than about one level of 255. scripts/less_painting.gd; the start word --allpainting puts all of it off, for comparing.",
  "corner": {
-  "about": "The soft dark in corners and under eaves (s1 corners in look.json) is worked out for every dot, and takes 7 to 11 ms a frame on a GTX 1050 Ti (measured 19 Dec 2026). From high up it is too small to see. near = how many metres the nearest roofs in the picture are from the camera. Up to 'from' it has its full strength, it fades to nothing at 'to', and beyond that it is not worked out at all. roofs: how far above the ground the nearest things may stand, in metres. For the usual tilt (34 degrees) the nearest roofs are at a little over half the camera's distance: 82 m of 150, 113 m of 200, 175 m of 300.",
-  "from": 100.0,
-  "to": 170.0,
+  "about": "The soft dark in corners and under eaves (s1 corners in look.json) is worked out for every dot, and takes 7 to 11 ms a frame on a GTX 1050 Ti (measured 19 Dec 2026). From high up it is too small to see: from 150 m with and without it lie 0.1 of 255 levels apart, from 200 m 0.03. It keeps its full strength up to 'from', fades, and is not worked out at all beyond 'to'. dist = metres from the camera to the spot it looks at; near = metres to the nearest roofs in the picture, so that a low view with houses in front keeps it however far it looks: of the two the one that leaves more of it counts. roofs: how far above the ground the nearest things may stand, in metres.",
+  "dist": {"from": 150.0, "to": 200.0},
+  "near": {"from": 83.0, "to": 113.0},
   "roofs": 10.0
  },
  "order": {

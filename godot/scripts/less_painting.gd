@@ -24,10 +24,11 @@ static func nearest(height: float, down: float, fov: float) -> float:
 	return h / sin(minf(edge, PI - 0.01)) * cos(fov * 0.5)
 
 
-## How much of the soft dark in corners is left from there: 1 = all of it, 0 = it cannot be seen any more.
-static func corner_share(near: float) -> float:
+## How much of the soft dark in corners is left: 1 = all of it, 0 = it cannot be seen any more. dist: from the camera to the spot it looks at; near: nearest().
+static func corner_share(dist: float, near: float) -> float:
 	ready()
-	return 1.0 - smoothstep(float(cfg.corner.from), float(cfg.corner.to), near) if on else 1.0
+	var C: Dictionary = cfg.corner
+	return maxf(1.0 - smoothstep(float(C.dist.from), float(C.dist.to), dist), 1.0 - smoothstep(float(C.near.from), float(C.near.to), near)) if on else 1.0
 
 
 ## When a thing is painted: 0 first (main.gd gives it to the materials as render_priority).

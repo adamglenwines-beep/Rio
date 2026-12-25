@@ -15,7 +15,7 @@ func ok(c: bool, what: String) -> void:
 
 ## The share of the soft dark for a camera so far from the spot it looks at, tilted down so many degrees, over flat ground.
 func share(dist: float, tilt: float) -> float:
-	return LessPainting.corner_share(near(dist, tilt))
+	return LessPainting.corner_share(dist, near(dist, tilt))
 
 
 func near(dist: float, tilt: float) -> float:
@@ -33,10 +33,10 @@ func _init() -> void:
 	ok(LessPainting.nearest(100.0, deg_to_rad(-30.0), deg_to_rad(45.0)) > 1.0e5, "looking up there is no ground in the picture")
 	# at his usual height and nearer, all of it, whatever the tilt
 	for tilt in range(8, 89, 8):
-		for dist in [6.0, 20.0, 40.0, 100.0]:
+		for dist in [6.0, 20.0, 40.0, 100.0, 150.0]:
 			ok(share(dist, tilt) == 1.0, "%.0f m at %d degrees: all of it" % [dist, tilt])
-	for tilt in [20.0, 34.0]:
-		ok(share(150.0, tilt) == 1.0, "150 m at %.0f degrees: all of it" % tilt)
+	for tilt in [34.0, 45.0, 60.0, 88.0]:
+		ok(share(202.0, tilt) == 0.0, "from 202 m at %.0f degrees: none, it is not worked out" % tilt)
 	# a low view along the waterfront has houses in front, however far the spot it looks at
 	ok(share(300.0, 10.0) == 1.0, "a low view keeps all of it from 300 m")
 	ok(share(1500.0, 34.0) == 0.0, "the whole sea: none")
@@ -51,7 +51,7 @@ func _init() -> void:
 			most = maxf(most, was - s)
 			was = s
 			d *= 1.01
-		ok(most < 0.05 and was == 0.0, "from each hundredth further to the next less than a twentieth (%.3f at %.0f degrees)" % [most, tilt])
+		ok(most < 0.08 and was == 0.0, "from each hundredth further to the next little (%.3f at %.0f degrees)" % [most, tilt])
 	# the order: land hides the sea, the sea hides its bed; never below 0
 	ok(0 < LessPainting.order("ground") and LessPainting.order("ground") < LessPainting.order("sea") and LessPainting.order("sea") < LessPainting.order("sea_bed"), "ground, then sea, then sea bed")
 	# the sky: seen as soon as the upper edge of the picture reaches the horizon, and a little before

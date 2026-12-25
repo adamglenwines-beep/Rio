@@ -75,8 +75,8 @@ func _go(p: Dictionary) -> void:
 
 
 func _corner(from: float) -> void:
-	LessPainting.cfg.corner.from = from
-	LessPainting.cfg.corner.to = from + 1.0
+	LessPainting.cfg.corner.dist = {"from": from, "to": from + 1.0}
+	LessPainting.cfg.corner.near = {"from": from, "to": from + 1.0}
 
 
 func _order(on: bool) -> void:
@@ -95,11 +95,10 @@ func _way(w: String, on: bool) -> void:
 			_order(not on)
 		"full", "none":
 			if on:
-				before.corner = [LessPainting.cfg.corner.from, LessPainting.cfg.corner.to]
+				before.corner = LessPainting.cfg.corner.duplicate(true)
 				_corner(1.0e8 if w == "full" else -10.0)
 			else:
-				LessPainting.cfg.corner.from = before.corner[0]
-				LessPainting.cfg.corner.to = before.corner[1]
+				LessPainting.cfg.corner = before.corner
 		"75", "50", "25":
 			_way("full", on)
 			if on:

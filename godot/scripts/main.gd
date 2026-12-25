@@ -3777,7 +3777,7 @@ func _corner_shade() -> void:
 		return
 	var at: Vector3 = cam.global_position
 	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
-	var share := LessPainting.corner_share(LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
+	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
 	env.ssao_intensity = corner_full * share
 	env.ssao_enabled = share > 0.0 and Quality.corners()
 
