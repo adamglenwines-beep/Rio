@@ -1,5 +1,5 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=3000
+AT='/home/user/wt/merge'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/three1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/t2/three.sh')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/x3q-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
