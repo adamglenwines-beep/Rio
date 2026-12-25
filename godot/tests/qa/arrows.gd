@@ -23,6 +23,18 @@ func run(m_) -> void:
 		await _parts()
 	if QA.has("numbers"):
 		await _numbers()
+	if QA.has("probe"):                                          # --probe --good=fish: where its lines begin and end, and how high the ground is around there
+		Track.good = ""
+		Track.toggle(QA.arg("good", "fish"))
+		f.track_view.build()
+		for e in f.track_view.last.heads + f.track_view.last.dots:
+			var row := ""
+			for z in range(-3, 4):
+				row += "\n   "
+				for x in range(-3, 4):
+					var q := (e.at as Vector2) + Vector2(x, z) * 0.6
+					row += " %5.2f" % f.walk_y(q)
+			print("QA arrows: %s at %s: ground each 0.6 m%s" % ["head" if e.has("tip") else "dot", str(e.at), row])
 	if QA.has("detours"):
 		await _detours()
 	if QA.has("frames"):

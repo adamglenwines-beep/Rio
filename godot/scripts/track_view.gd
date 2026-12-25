@@ -674,6 +674,9 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 	return _mats[what]
 
 
+const EDGES := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
+
+
 ## One net of ways: its lines, small marks, heads and dots.
 func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
 	var at: PackedVector2Array = N.at
@@ -690,6 +693,20 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 			var h := (y[k.x] + y[k.y]) * 0.5
 			up[k.x] = maxf(up[k.x], h)
 			up[k.y] = maxf(up[k.y], h)
+		var ends := {}
+		for way in N.ways:                                       # a head or a dot beside the edge of a quay lies on the quay, not cut in two by it
+			var r: PackedInt32Array = way.i
+			for e: Array in [[r[0], r[1], r[mini(2, r.size() - 1)]], [r[-1], r[-2], r[maxi(0, r.size() - 3)]]]:
+				if ends.has(e[0]):
+					continue
+				ends[e[0]] = true
+				var h := up[e[0]]
+				for o: Vector2 in EDGES:
+					var hh := field.walk_y(at[e[0]] + o * float(X.edge_m))
+					if hh < up[e[0]] + float(X.edge_up):
+						h = maxf(h, hh)
+				for j in 3:                                          # (and the line rises to it over its last stretches)
+					up[e[j]] = maxf(up[e[j]], h - (h - y[e[0]]) * j / 3.0)
 	var lift := float(X.lift)
 	for i in at.size():
 		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
