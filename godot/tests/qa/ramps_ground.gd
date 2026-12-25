@@ -244,9 +244,9 @@ func _lane_first() -> void:
 	check(str(_flights()) == before and Ramps.made.size() <= 1, "steps again, the same:\n%s\n%s" % [before, str(_flights())])
 
 
-## Try 2 (25 Dec): a lane led from the foot of a ramp, straight on and bending 30 degrees to both sides, on sloping ground in many places: the ramp stays
+## Try 2 (25 Dec): a lane led from the foot of a ramp, straight on and bending 30 degrees to both sides, twice sharply back, on sloping ground in many places: the ramp stays
 ## just where it is, carts get on to it, no second flight of steps comes, and the ramp clicked away the very same steps are back.
-const LED := [[64.4, -67.0, 0.5], [17.4, -139.9, 0.5], [21.8, -135.2, -0.5], [47.8, -76.4, -0.5], [22.6, -121.2, 0.5], [85.7, 10.9, 0.0], [87.4, 10.6, -0.5], [86.4, -53.5, -0.5], [29.7, -121.3, 0.5], [76.5, -15.6, 0.0], [9.9, -130.8, -0.5], [66.0, -66.0, 0.5], [66.0, -66.0, -0.5]]
+const LED := [[64.4, -67.0, 0.5], [17.4, -139.9, 0.5], [21.8, -135.2, -0.5], [47.8, -76.4, -0.5], [22.6, -121.2, 0.5], [85.7, 10.9, 0.0], [87.4, 10.6, -0.5], [86.4, -53.5, -0.5], [29.7, -121.3, 0.5], [76.5, -15.6, 0.0], [9.9, -130.8, -0.5], [66.0, -66.0, 0.5], [66.0, -66.0, -0.5], [66.0, -66.0, 1.7], [64.4, -67.0, -1.7]]
 func _led() -> void:
 	var was: Array = Households.cfg.springs[PlotField.land]
 	var n := 0

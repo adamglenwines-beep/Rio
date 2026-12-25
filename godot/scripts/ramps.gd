@@ -329,7 +329,7 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 	var s := float(r.s2)
 	if r.has("ground"):                                        # (R2: at an angle to the wall behind: every place its back was measured at)
 		for i in range(r.back.size() - 1, 0, -1):
-			s = minf(float(r.s0) + i * float(r.step), float(r.s2))
+			s = minf(float(r.s0) + i * float(r.step), minf(float(r.s2), s1))
 			p.append(_line(r, s) - f * (float(r.back[i]) - less))
 		s = 0.0
 	while s > float(r.s0) + 0.05 and not r.has("ground"):
@@ -337,6 +337,11 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 		s -= 1.0
 	p.append(_line(r, r.s0) - f * (back_at(r, r.s0) - less))
 	return p
+
+
+## R2 (try 2): the part of it nobody walks through the side of: all but its last stones, no more than a hand high, where a lane may begin under it.
+static func walled(r: Dictionary) -> PackedVector2Array:
+	return shape(r, 0.0, -float(cfg.open.lane_in) - 0.1)
 
 
 ## R2 (25 Dec): its outline without hollow corners, for what asks "is this spot inside?" with Plots._inside (the plots' ground, the trodden

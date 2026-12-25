@@ -447,7 +447,7 @@ static func _reaching(W: Dictionary) -> PackedInt32Array:
 ## What its foot meets: {} = open ground only; else {"off": how far the nearest lane's edge or paving is from the middle of its foot, "cart": can a cart
 ## go on from there, "lanes": which lanes}.
 static func _met(r: Dictionary, W: Dictionary) -> Dictionary:
-	var all := Ramps.shape(r)
+	var all := Ramps.walled(r)
 	var foot: Vector2 = Ramps._line(r, r.s2) - (r.f as Vector2) * float(r.wide) * 0.5
 	var out := {}
 	for i in W.lanes.size():
