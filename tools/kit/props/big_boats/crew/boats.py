@@ -16,8 +16,14 @@ NET_Z=-1.55                                                   # half way between
 def net(boat):
     """the net over the rail, on the side of the poles: his station is the deck straight below the inner edge of the rail"""
     r=rig(boat);return dict(rail=.39,origin=(1.47,.41,NET_Z))
+def way(boat,name):
+    """T3-net: the ways between a station and the net (ways.py)"""
+    import ways
+    return ways.Way(name,dict(origin=(tiller if 'tiller' in name else rope)(boat)['origin'],net=net(boat)['origin']))
+WAYS=('tiller_net','haul_tiller','rope_net','haul_rope')          # (try 2: haul_.. = the bag over the rail, then back; net_tiller and net_rope are no longer played)
 def mover(what,boat):
     import moves
+    if what in WAYS: return way(boat,what)
     return dict(rope=moves.Rope,tiller=moves.Steer,net=moves.Net)[what](dict(rope=rope,tiller=tiller,net=net)[what](boat))
 def box(a,b):
     a,b=np.array(a,float),np.array(b,float);V=np.array([[x,y,z] for z in(a[2],b[2]) for y in(a[1],b[1]) for x in(a[0],b[0])]);T=[(0,2,3),(0,3,1),(4,5,7),(4,7,6),(0,1,5),(0,5,4),(2,6,7),(2,7,3),(0,4,6),(0,6,2),(1,3,7),(1,7,5)];return V,np.array(T)
