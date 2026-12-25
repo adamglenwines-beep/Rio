@@ -338,16 +338,13 @@ func _hangs(p: Vector2, here: Vector4) -> bool:
 
 
 ## After a change to the town: which trees still stand, and how high the ground is under them.
-func rehide(pace = null) -> void:                            # (`pace`: V3, some trees in each picture)
-	var me: int = pace.begin("trees") if pace != null else 0
+func rehide() -> void:
 	_late_palms()
 	var t0 := Time.get_ticks_msec()
 	_read_boats()
-	var n := 0
+	shown = 0
 	for b in _batches:
 		for i in b.at.size():
-			if pace != null and pace.over() and await pace.gone("trees", me):
-				return
 			var p: Vector2 = b.at[i]
 			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
 			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
@@ -357,43 +354,13 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 				y = here.x
 				no = _hangs(p, here)
 			if not no:
-				n += 1
+				shown += 1
 				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
 				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
 			for mm in b.mms:
 				(mm as MultiMesh).set_instance_transform(i, xf)
-	shown = n
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Trees standing: %d of %d, %d ms" % [shown, count, Time.get_ticks_msec() - t0])
-
-
-## V3 (25 Dec 2026): the trees that stand where a lane, a house, a quay or a piazza has just come go at once; rehide() looks at all of them later.
-## `new`: [[the box round it, its outline (none: a stretch of lane), its two ends, how far from the middle of the lane its edge is], ...]
-## (GroundCover.give_way). True: some went.
-func give_way(new: Array) -> bool:
-	var r := float(cfg().clear_at_once)
-	var all: Rect2 = new[0][0]
-	for w in new:
-		all = all.merge(w[0])
-	all = all.grow(r)
-	var any := false
-	for b in _batches:
-		for i in b.at.size():
-			var p: Vector2 = b.at[i]
-			if not all.has_point(p):
-				continue
-			for w in new:
-				var hit: bool
-				if w[1].is_empty():
-					hit = w.size() > 2 and Geometry2D.get_closest_point_to_segment(p, w[2], w[3]).distance_to(p) < float(w[4]) + r
-				else:
-					hit = (w[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, w[1])
-				if hit:
-					for mm in b.mms:
-						(mm as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)))
-					any = true
-					break
-	return any
 
 
 ## The panel's on/off button.

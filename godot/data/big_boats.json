@@ -868,5 +868,139 @@
 	"about_rig": "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw].",
 	"about_load_size": "T1: how big the goods of data/cargo.json are drawn on this deck (1 = as that file says).",
 	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres); the wooden props that hold it up: prop = their thickness (radius), prop_at = the height on the hull they stand against (from the waterline), prop_out = how far their feet stand out (metres for each metre of height), props = where along the hull (shares of its length from the middle).",
-	"about_fast": "T1: where ropes are made fast, measured on the hull (metres, the boat's own frame, port side). stem = the turns of rope round the stem that hold the yard's fore end: height, how far forward, half the stem's thickness across and fore and aft there; jib = the cleat on the rail for the jib's sheet; jib_rail = which way the rail runs there."
+	"about_fast": "T1: where ropes are made fast, measured on the hull (metres, the boat's own frame, port side). stem = the turns of rope round the stem that hold the yard's fore end: height, how far forward, half the stem's thickness across and fore and aft there; jib = the cleat on the rail for the jib's sheet; jib_rail = which way the rail runs there.",
+	"about_wake": "T2: the strip of foam behind a moving tartana or leudo (scripts/wakes.gd, shaders/wake.gdshader; Test tools 'Wakes', --nowakes). kinds: which boats have one; long = metres behind the stern until it is gone, wide = half its width in metres at the stern and at its end, beam = half the hull's width at the water. speed: metres a second at which it begins and at which it is full; rise: under 1 = slow boats show more of it. settle: seconds it takes to follow a change of speed; life: seconds until foam is worn away, however slow the boat. jump: a boat that moves further than this in one picture was set down there and leaves nothing. bow, sides = white at the stem and along the planks; middle = the churned water behind the rudder; arms = the two lines going apart; lace = thin foam between them; bubbles = pale water under it; most = the most of the water foam may cover (all 0 to 1). tile: metres one copy of the sea's foam picture covers, along and across: longer than wide, so the foam lies in streaks. milk: the colour of the pale water, from the sea's bubble colour (0) to foam's (1). gone: metres from the eye at which it starts to fade and is not drawn any more. (A boat further off than the end of `gone` lays its trail one frame in nine, a nearer one in three.) nearer: metres it is drawn nearer the eye, so that the water does not cut through it.",
+	"wake": {
+		"kinds": {
+			"tartana": {
+				"long": 20.0,
+				"wide": [
+					2.1,
+					3.2
+				],
+				"beam": 1.4
+			},
+			"leudo": {
+				"long": 25.0,
+				"wide": [
+					3.4,
+					5.2
+				],
+				"beam": 2.4
+			}
+		},
+		"speed": [0.55, 4.0],
+		"rise": 0.4,
+		"settle": 0.8,
+		"life": 11.0,
+		"jump": 20.0,
+		"bow": 0.85,
+		"sides": 0.75,
+		"middle": 1.0,
+		"arms": 0.8,
+		"lace": 0.34,
+		"bubbles": 0.55,
+		"most": 0.9,
+		"tile": [
+			6.0,
+			3.0
+		],
+		"milk": 0.2,
+		"gone": [
+			230.0,
+			330.0
+		],
+		"nearer": 0.05
+	},
+	"about_sailing": "T2: how a tartana or leudo sails (rules: scripts/sailing.gd, drawn by scripts/sailing_boat.gd; nothing in the game's rules asks these). Seconds are real ones, degrees unless said otherwise. hoist = seconds in which the yard goes up and the sail opens after leaving, and in which it is gathered in before the berth; at the faster game speeds that is shortened, to hoist_least as long as the trip leaves room for it; share = the most of its time under way it may take for each of the two; if that is less than hoist_part, the sail opens only part of the way. often = metres from the eye beyond which a boat's sail and men are worked out one frame in three only (what flutters goes on by itself). clear = metres a boat is past the lane out of its berth before the yard goes up, and before its berth when the sail is in. up = which part of the hoist (0 to 1) the yard, the big sail and the jib take; down = the same counted back from the moment all is in (1 = it begins, 0 = done). luff = degrees off the wind's eye: under the first the sail hangs slack, over the second it is full; shake = under the first it shakes as hard as it can, over the second only its edge moves, by `edge`; slack = how hard it shakes when it hangs slack, half_set = when it is only half set; flutter_s = seconds in which it goes from still to shaking as hard as it can. flap = how a slack sail flaps: beats = how quick its two beats are (higher = quicker), jib = the jib's, wild = how much further it flaps when it hangs quite slack (0 = no further). side_ropes = the ropes from the masthead to the rail on the sail's side, which are cast off to make room for it: when = how far the sail is set when they are cast off, and when they are fast at the mast; fast = metres above the deck there; round = metres ahead of the mast their ends go round, clear of the man; bow = metres a loose one bows out. sheet = degrees off the wind at which the sheet is hauled right in, and let right out; sheet_s = seconds from the one to the other. over = seconds the sail takes from one side to the other; dead = it goes over only when the wind is so much on the other side (0 to 1), so that it does not go to and fro; fill, spill = seconds in which it fills and empties. breath = how much of its fullness comes and goes with the gusts of wind.json. lean = how far the boat leans away from the wind with a full sail, in degrees; lean_s = how slowly it answers (seconds), lean_rate = the most in a second, lean_rest = the least, so that it comes to rest; lean_with = how it grows with the wind from the side (1 = evenly, less = it leans early). tiller: for_turn = degrees of tiller for a turn of one degree in a second; turn_s = seconds over which the boat's turning is evened out; most = hard over; rate = the most in a second (faster looks jerked); steady = the little he steers all the time, and every how many seconds. lying = a fishing tartana at its fishing ground (until T3): the sail stays up with the sheet let go: sheet, full, and how much it flutters at the least. crew: seen = metres from the eye beyond which the men are not drawn; sit_after = seconds with nothing to do after which the second man of a tartana sits down on the hatch; begin = seconds he needs to take hold before the yard moves; far = metres from the eye beyond which a sail no longer flutters or breathes; lighter = how soon the men's lighter versions come.",
+	"sailing": {
+		"hoist": 10.0,
+		"hoist_least": 3.0,
+		"hoist_part": 1.8,
+		"share": 0.42,
+		"clear": 9.0,
+		"often": 70.0,
+		"up": {
+			"yard": [
+				0.0,
+				0.75
+			],
+			"open": [
+				0.38,
+				1.0
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"down": {
+			"yard": [
+				0.0,
+				0.72
+			],
+			"open": [
+				0.2,
+				0.9
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"luff": [
+			18.0,
+			48.0
+		],
+		"shake": [
+			24.0,
+			56.0
+		],
+		"edge": 0.12,
+		"slack": 0.85,
+		"half_set": 0.45,
+		"flutter_s": 0.8,
+		"flap": {"beats": [9.0, 14.5], "jib": 11.0, "wild": 1.0},
+		"side_ropes": {"when": [0.36, 0.6], "fast": 1.15, "round": 0.7, "bow": 0.35},
+		"sheet": [
+			45.0,
+			160.0
+		],
+		"sheet_s": 3.0,
+		"over": 2.4,
+		"dead": 0.1,
+		"fill": 1.5,
+		"spill": 0.8,
+		"breath": 0.8,
+		"lean": {
+			"tartana": 6.0,
+			"leudo": 4.5
+		},
+		"lean_s": 1.5,
+		"lean_rate": 4.0,
+		"lean_rest": 0.3,
+		"lean_with": 0.7,
+		"tiller": {
+			"for_turn": 1.4,
+			"turn_s": 0.35,
+			"most": 25.0,
+			"rate": 24.0,
+			"steady": [
+				1.6,
+				7.0
+			]
+		},
+		"lying": {
+			"sheet": 0.85,
+			"full": 0.4,
+			"flutter": 0.35
+		},
+		"crew": {
+			"seen": 300.0,
+			"sit_after": 12.0,
+			"begin": 1.25,
+			"far": 900.0,
+			"lighter": 0.6
+		}
+	}
 }
