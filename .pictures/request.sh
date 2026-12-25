@@ -1,5 +1,5 @@
-AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=900
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/r2/t3/mf.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/t3/mound.gd' '--many=40')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/v12t2-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
