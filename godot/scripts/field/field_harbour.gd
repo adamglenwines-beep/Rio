@@ -2545,6 +2545,7 @@ func _sail_boats() -> void:
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
 		if tar != null:
+			_tar_boat = boat
 			t = _tar_works(tar, t, w, S, ph, real)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
@@ -2593,6 +2594,7 @@ func _tar_works(net: TarNet, t: Transform3D, w: Dictionary, S: Dictionary, ph: f
 	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real, _sea_fast, spot)
 
 
+var _tar_boat: Node3D                    # whose net is looked at just now (it is not in its own way)
 ## T3-net: may a tartana lie here with this yaw, its net out to port, and drift so many metres to starboard: deep water without rocks, piers and breakwalls,
 ## no other boat there and none that fishes there? Asked when it comes to its ground.
 func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
@@ -2617,7 +2619,7 @@ func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
 			continue
 		var at := Vector2(o.position.x, o.position.z)
 		var ground: Vector2 = boat_hours(o, fish_hours()).get("spot", at)
-		if o.has_meta(&"sailing") and minf(at.distance_to(p), ground.distance_to(p)) < 3.0:   # (itself)
+		if o == _tar_boat:                                       # (itself)
 			continue
 		if minf(at.distance_to(p), ground.distance_to(p)) < float(B.apart):
 			return false
