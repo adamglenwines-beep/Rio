@@ -104,7 +104,6 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	if rough().props.has(id):                                # T1: no two blocks of stone on a deck are quite alike
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 			mi.set_instance_shader_parameter("own", fposmod(at.x * 3.71 + at.z * 7.13 + at.y * 1.7, 1.0))
-	SunReach.prop(inst)                                    # V4: what throws its shadow once he is high up
 	return inst
 
 
