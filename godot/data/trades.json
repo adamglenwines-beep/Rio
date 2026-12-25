@@ -753,7 +753,7 @@
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
-  "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright). on: false = the colours as before. Flag --strongcolours.", "on": true, "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
+  "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright). on: false = the colours as before. Flags --softcolours / --strongcolours.", "on": true, "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
   "neighbour_m": 14.0,
   "bare_shutters": true
  },
@@ -942,7 +942,8 @@
   "spacing_scale": 1.35
  },
  "keeping": {
-  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
+  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made, as before; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). on: false = every day good is lost at the end of its day, as before v1.144. Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
+  "on": true,
   "most_units": 200
  },
  "direct": {

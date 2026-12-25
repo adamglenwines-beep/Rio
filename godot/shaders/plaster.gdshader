@@ -6,7 +6,6 @@ shader_type spatial;
 // repainted rectangles, rain streaks from the eaves and a damp, greenish foot. The project
 // setting wall_paint (0 = plain v1.15 look, 1 = painted) switches every wall at once.
 
-#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/plaster_break.gdshaderinc"
 global uniform float wall_paint;
 // v1.51 "stains that know the windows": 1 = on, 0 = the v1.50 look.
@@ -142,14 +141,14 @@ vec3 stone_pick(vec2 suv, float r) {
 	vec3 a = texture(brick_tex, suv).rgb;
 	if (stone_types < 0.5) return a;
 	// keep the island's own stone colour: each picture is brought to the first one's average brightness
-	float ma = dot(MEAN_STONE_A, vec3(0.333));
+	float ma = dot(textureLod(brick_tex, vec2(0.5), 20.0).rgb, vec3(0.333));
 	if (r < stone_share.x) return a;
 	if (r < stone_share.x + stone_share.y) {
 		vec3 b = texture(stone_b, suv * 0.8).rgb;
-		return b * ma / max(dot(MEAN_STONE_B, vec3(0.333)), 0.05);
+		return b * ma / max(dot(textureLod(stone_b, vec2(0.5), 20.0).rgb, vec3(0.333)), 0.05);
 	}
 	vec3 c = texture(stone_c, suv * 0.6).rgb;
-	return c * ma / max(dot(MEAN_STONE_C, vec3(0.333)), 0.05);
+	return c * ma / max(dot(textureLod(stone_c, vec2(0.5), 20.0).rgb, vec3(0.333)), 0.05);
 }
 
 void fragment() {

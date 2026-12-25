@@ -420,7 +420,7 @@ static func shader_isles(which_map: int) -> Dictionary:
 
 ## SEA1 (roofs and shadows run, 17 Dec 2026): the island files with the gentler shallows round Cala, made by
 ## tools/island/make_island.py from capraia_source.json -> sea_floor -> shelf_spots, saved as <name>_sea1.bin and
-## <name>_sea1_floor.bin. On when data/water.json sea1.on; flag --nosea1. The ground is read when the game
+## <name>_sea1_floor.bin. On when data/water.json sea1.on; flags --sea1 / --nosea1. The ground is read when the game
 ## starts, so the floor cannot be switched while playing (the water's look can: Test tools "Clear sea at Cala").
 static var _shelf := -1
 
@@ -431,6 +431,8 @@ static func sea_shelf() -> bool:
 		var w = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 		if w is Dictionary:
 			on = bool(w.get("sea1", {}).get("on", false))
+		if "--sea1" in ua:
+			on = true
 		if "--nosea1" in ua:
 			on = false
 		_shelf = 1 if on else 0

@@ -1,5 +1,6 @@
-AT='/home/user/wt/v'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v'
-LIMIT=2400
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-judge3b'
+LIMIT=1020
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v1/judge1/new.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--fixed-fps' '30' '--' '--play' '--nomovers' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v1/judge1/shots.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v1/judge1/p_new')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1000' '/tmp/claude-0/s/327723596098/scratchpad/boats/look3/sun-old.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '-s' '/tmp/claude-0/s/327723596098/scratchpad/boats/look3/sun.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/boats/look3/sun/old')
+export QUIET='600'
