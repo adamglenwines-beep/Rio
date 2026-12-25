@@ -582,7 +582,7 @@ func _part(h: Dictionary) -> Dictionary:
 				var Z: Array = P.size[place]
 				var size := lerpf(float(Z[0]), float(Z[1]), pow(rng.randf(), 1.6))
 				var turn := rng.randf() * TAU
-				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-0.35, 0.35), 0.0, 1.0)
+				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-1.0, 1.0) * minf(0.35, float(P.dry_share[place]) + 0.08), 0.0, 1.0)
 				var light := rng.randf_range(0.8, 1.2) * float(P.light[place])
 				var v := clampf(u + du, 0.05, float(w.len) - 0.05)
 				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)

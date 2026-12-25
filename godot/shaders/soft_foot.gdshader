@@ -115,6 +115,7 @@ void fragment() {
 	float dark_sun = sh * mix(most, max(mix(sunny.y * mix(0.75, 1.0, COLOR.b), sunny.x, on_wall), mix(near.w, near.z, on_wall)), close);
 	vec3 m = held(mix(vec3(1.0), shade_col, clamp(dark, 0.0, 1.0)) * mix(vec3(1.0), col, al), least);
 	vec3 m_sun = min(m, held(mix(vec3(1.0), shade_col, clamp(dark_sun, 0.0, 1.0)) * mix(vec3(1.0), col, al_sun), mix(least, least_sun, close)));
+	m_sun = mix(m_sun, min(m, vec3(dot(m_sun, vec3(0.3, 0.6, 0.1)))), 0.3 * close);      // (in the sun so much brown at once looked orange)
 	// in the shade, right at the join, the stain on the wall gives its colour and hardly any more dark: the game's own is enough there
 	float only_colour = on_wall * close * smoothstep(0.17, 0.09, d) * corner_dark;
 	float l = dot(m, vec3(0.3, 0.6, 0.1));
