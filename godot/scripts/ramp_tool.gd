@@ -346,6 +346,8 @@ func _pinned(s: Dictionary, m: Dictionary) -> Array:
 		var x = Geometry2D.segment_intersects_segment((m.at as Vector2) - way * 6.0, (m.at as Vector2) + way * 6.0, edge[i - 1], edge[i])
 		if x != null and (is_inf(top.x) or ((x as Vector2) - top).dot(way) > 0.0):
 			top = x
+	if not is_inf(top.x) and top.distance_to(m.at) < 0.1:         # (the edge where it was: the very same spot)
+		top = m.at
 	if is_inf(top.x) or float(s.pad_y) - f.quays().land_y(top + way * 1.3) < float(Ramps.cfg.least):
 		return []
 	return f.flight_down(float(s.pad_y), top, way)
@@ -392,7 +394,19 @@ func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Diction
 
 ## The height one walks at at a spot: the ground, a lane, a piazza's or a quay's paving. (No ramp and no steps.)
 func land_at(p: Vector2) -> float:
-	return maxf(f.paved_y(p), f.quays().land_y(p))
+	return maxf(f.paved_y(p, not _past_lane(p)), f.quays().land_y(p))
+
+
+## Does a spot lie past the flat end of the lane it is nearest to? No paving lies there.
+func _past_lane(p: Vector2) -> bool:
+	var ns: Array = f.plots.nearest_sample(p)
+	if int(ns[0]) < 0 or bool(f.plots.paths[ns[0]].closed):
+		return false
+	var pts: PackedVector2Array = f.plots.lines[ns[0]].pts
+	var k := int(ns[1])
+	if pts.size() < 2 or (k != 0 and k != pts.size() - 1):
+		return false
+	return (p - pts[k]).dot(pts[k] - pts[1 if k == 0 else k - 1]) > 0.0
 
 
 ## What RampGround asks of the land round a piazza's flight: the ground and what stands on it.
@@ -444,7 +458,7 @@ func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 	var doors := []
 	var on_lane := {}                                          # a lane -> its points a house's door goes out to
 	var seen := {}
-	for h in f.plots.houses + f._empty:
+	for h in f._standing + Play.fixed.values():                # (those that stand and the approved plots; one that is only proposed makes room)
 		if not h.has("poly") or (h.poly[0] as Vector2).distance_to(top) > far + 20.0 or seen.has(h.poly):
 			continue
 		seen[h.poly] = true
@@ -452,9 +466,10 @@ func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 		if str(h.get("kind", "")) == "annex" or not h.has("m"):
 			continue
 		solid.append([ring.call(h.m, float(C.door)), "door"])
-		var li := int(h.get("path", -1))
-		if li >= 0 and li < f.plots.lines.size():
-			var k := _nearest(f.plots.lines[li].pts, h.m)
+		var ns: Array = f.plots.nearest_sample(h.m)              # [the lane, the point of it, how far]
+		if int(ns[0]) >= 0 and float(ns[2]) < f.plots.half_w + 4.0:
+			var li := int(ns[0])
+			var k := int(ns[1])
 			doors.append([h.m, f.plots.lines[li].pts[k]])
 			for d in [-2, -1, 0, 1, 2]:
 				on_lane.get_or_add(li, {})[k + d] = true
@@ -489,7 +504,7 @@ func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 		"solid": solid, "walls": walls, "doors": doors, "lanes": lanes, "old": st[0], "join": float(Households.cfg.effort.join), "quays": decks, "quay_reach": float(OpenGround.cfg.reach)}
 
 
-## The points of a lane that lie under a ramp on open ground: nobody walks there any more. One byte for each point, or an empty list.
+## The points of a lane that lie under a ramp on open ground: nobody walks there any more. (Across the corner of its foot, a hand high, they do.) One byte for each point, or an empty list.
 func under_ramps(li: int) -> PackedByteArray:
 	var out := PackedByteArray()
 	for r in on_ground():
@@ -497,7 +512,7 @@ func under_ramps(li: int) -> PackedByteArray:
 		var mid: Vector2 = Ramps._line(r, (float(r.s0) + float(r.s2)) * 0.5)
 		var pts: PackedVector2Array = f.plots.lines[li].pts
 		for i in pts.size():
-			if pts[i].distance_squared_to(mid) < 400.0 and Geometry2D.is_point_in_polygon(pts[i], S):
+			if pts[i].distance_squared_to(mid) < 400.0 and Geometry2D.is_point_in_polygon(pts[i], S) and Ramps.y_at(r, pts[i]) - float(f.lane_ys[li][i]) > float(Ramps.cfg.open.cut):
 				if out.is_empty():
 					out.resize(pts.size())
 				out[i] = 1

@@ -3045,12 +3045,14 @@ func walk_y(p: Vector2) -> float:
 
 
 ## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
-func paved_y(p: Vector2) -> float:
+func paved_y(p: Vector2, lanes := true) -> float:
 	var y := _ground_y(p)
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
 			y += 0.05
 			break
+	if not lanes:                                              # (R2: where the caller has looked at them already)
+		return y
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
 		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
