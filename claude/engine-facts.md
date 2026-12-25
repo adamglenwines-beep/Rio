@@ -5,24 +5,6 @@
 
 Facts found by testing, so no chat or Code run has to find them again or build around a problem that is not there. Add to this file when something new is measured; say how it was measured.
 
-## Runs on GitHub's machines (measured 25 Dec 2026, chunk C3)
-**Use them for every run of the game that takes more than two minutes or needs the PC renderer.** 4 cores and 16 GB each, free (the repo is public), up to 20 at once, no waiting in line. The trial's numbers:
-`docs/reports/pictures-on-github.md` (15 pictures of a late town: 7.5 minutes there, 33 here with the queue; the pictures are the same).
-
-- From the root of a checkout, saved in git or not: `python3 tools/ci/pictures.py --minutes 45 --log $S/a.log --scratch $S -- <the command, word for word as it would run here>`. `$S` is a folder of your own outside the
-  repo. What the run writes under it, and new files in the checkout, come back to the same places. The command's own exit code comes back too; **98 means GitHub could not be used**, so run it here.
-- Pictures: `... -- xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --audio-driver Dummy -- --play --plotdraw --askplots
-  --qasave=late --qa=res://tests/qa/terraces.gd --out=$S/pics --view=...`. All rule tests: `LOGS=$S/logs J=4 python3 tools/ci/pictures.py ... -- bash tools/run/tests.sh`.
-- Sent along: `godot/` and `tools/`, the scripts and text files under `--scratch` that the command names (and those they name), and the saves in your `XDG_DATA_HOME` that the command names. `--take PATH` for anything more.
-- Start several at once in the background; old beside new is two runs at the same time. Let each write into a folder of its own.
-- A run needs about a minute to set up, 2.5 when nothing was kept yet. What is kept (Godot, the import) is shared only between runs of the **same branch**, which is why all use `pictures/run`.
-- The repo's default branch is not `main`, so a workflow cannot be started by hand (`workflow_dispatch`); a push starts it. `pictures.py --tidy` deletes the branch when a piece of work is done.
-- **Anyone can see the repo and its runs.** No photos of other people, nothing from `Rio-reference`, and look inside a save before it goes there.
-- No timing from there is ever Adam's PC's. For old against new, time both in one run.
-- **Old against new, times:** `--beside COMMIT` (or `--beside FOLDER` of another checkout) puts that version there as `beside/godot`, imported as well, so one run on one quiet machine can start both in turns. The
-  same redraw timed six times differed by 2% there, and by up to 100% in a busy cloud session.
-- A picture run of the whole game takes 9.4 GB there as here; the machine has 16, so one such run a machine.
-
 ## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)
 **Do not build hand-made "far" or low-detail copies of kit pieces.** Adam dropped that requirement for the plants pack on 10 Dec 2026.
 
@@ -50,10 +32,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
-- **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
-  card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
-  numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
-  `tests/pictures_test.gd` notices a forgotten one. The section "Mipmaps and packed pictures" below has what was measured.
+- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
+  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
+  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
+  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
 - **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
   minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
@@ -78,7 +60,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
   in colour as well as brightness. To keep the colour underneath, use the brightness of that
   ratio for the light and dark, and mix in only a little of the colour swing.
-- New textures import uncompressed and without smaller copies by default: run `python3 tools/textures/set_imports.py` after adding one (V1).
+- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
+  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
+  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
 
 ## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
 - A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
@@ -346,44 +330,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
   every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
   (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
-- So: before comparing speed in the cloud, unpack the BC7 ones (kind `fine_bumps` in `godot/data/pictures.json`). The other packed kinds do no harm (V1, below).
-
-## Mipmaps and packed pictures (V1, 24 Dec 2026)
-- **`textureLod(tex, uv, 20.0)` is not a safe way to ask for a picture's average.** Without mipmaps it gives the one dot in the middle (the pebbles: 0.222 0.212 0.172
-  instead of 0.233 0.196 0.156). With them, and packed for the card (BC1), the one-dot copy is rounded to few colours: up to 14% off, blue most, always
-  darker. Write the average down instead: `shaders/picture_means.gdshaderinc` (checked by `tests/pictures_test.gd`). It also saves the reads.
-- The larger copies hardly shift when packed: the average of a whole picture moves by 0 to 2 levels of 255 (down to the copy of 8 dots).
-- **A normal map packed as one (`compress/normal_map=1`, BC5) has only red and green.** Godot's own materials and `NORMAL_MAP` cope. A shader that turns the
-  bumps by itself must not use `.b`, or must work it out: `z = sqrt(max(0.0, 1.0 - dot(xy, xy)))`.
-- `Image.resize(1, 1, INTERPOLATE_BILINEAR)` does not give an average either, but the middle dot.
-- **In the cloud, without a graphics card, packed pictures and smaller copies are dearer to draw:** old game against new taking turns on one machine: packing 6 to 7% of a frame in the
-  town and nothing at the open sea, smaller copies about 9% at the open sea. A card does both by itself, so this says nothing about Adam's PC (compare it with that in mind when old and new
-  pictures are timed in the cloud). BC7 (`high_quality=true`) is dearer still. Godot packs BC1/BC3/BC5 in well under a second a picture.
-- A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
-- Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
-  smaller copies, and suddenly smeared them. And without that blur they are still softer than before from about 40 m on (see below). Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
-- **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
-  nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
-- **A picture of bumps packed as one (BC5) keeps its full strength in the smaller copies, where a plain one goes flat.** With rows that repeat (tiles, slates) that shows:
-  the dockhouse's roof seen from 40 m had dark rows and changed 21 levels of 255 instead of 13 when the camera moved 5 cm. Those four pictures (`roof_bumps`
-  in `godot/data/pictures.json`) are not packed for that reason. On rubble walls and paving the joints are a touch darker; left so, it reads as stone.
-- **A picture that is asked for at a low slant (the sea towards the horizon) is blurred as much sideways as in depth by its smaller copies**, and what is compared with a number
-  afterwards (`smoothstep(0.66, 0.86, noise)`: white caps, glints) hardly reaches it any more. Three ways, measured on the open sea (25 Dec 2026, cloud, old and new taking
-  turns): reading along the slant (`filter_linear_mipmap_anisotropic`) for all of the sea's reads of noise.png: looks right, a frame +27%; a bias worked out once for each dot
-  from the slant (`NOISE` in `water.gdshader`): looks right, no dearer; reads that decide a yes or no at full size (`textureLod(.., 0.0)`).
-- `textureGrad` with the gradients times 0.4 reads a picture from a finer copy: pebbles under the water stay single stones from 40 m (80% of the detail they had without
-  smaller copies, less sparkle). Anisotropic filtering did not help there (measured by the judge).
-- `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
-- **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
-  (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
-  before the first picture: grass and foam are laid bit by bit.
-
-## One more material can make every frame 30 percent slower, in the cloud only (found 25 Dec 2026, the new big boats)
-- In the late save from 45 m over a harbour, the new boats' yard, sails and ropes cost 300 to 500 ms a frame, all or nothing: the same for one boat as for five, with an empty picture shader, with every corner folded into one point,
-  without shadows; nothing with a plain material, nothing from 130 m, nothing in a small town.
-- The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
-  compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
-- So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
+- So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the

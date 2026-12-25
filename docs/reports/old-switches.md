@@ -1,14 +1,11 @@
 # The old switches: what each one brings back, and which can go
 
 Chunk F4 of `claude/plots-checks-and-cliffs-plan.md`, 23 December 2026. Read from the game at v1.346.
-**Brought up to date on 25 December 2026.** On 24 December you said yes to groups A to K. **They are gone**, one group in one version: K in v1.373, J in v1.374, I in v1.380, E in v1.384, B in v1.385, D in v1.386, G in v1.387, C in v1.388, F in v1.389, A in v1.390, H in v1.391.
-Everything looks and plays as it did; only the old ways, their buttons, start flags, data lines and help texts went. L to Q and "Should stay" are as they were.
+**This is only a list. Nothing has been taken out of the game.**
 
 ## In short
 
-When something in the game changed, the old way often stayed behind a switch, so that you could compare. There were 224 of these switches on 23 December. **127 of them could go and have gone**, 56 are in doubt and 41 should stay.
-
-**What it came to.** 5,083 lines went and 1,475 came in; most of the new ones are old lines moved one step to the left, now that nothing asks which way is on. "Pots by rule" (H) had gone before, in v1.355. Your yes to group C also answered three older questions: the piazza's new shape, lanes that meet a piazza at its corners, and no lanes over cliffs all stay for good.
+When something in the game changed, the old way often stayed behind a switch, so that you could compare. There are 224 of these switches now. **127 of them can go**, 56 are in doubt and 41 should stay.
 
 On 15 December you said: "We have a lot of toggles now. I think a lot of them can be removed." The list for you to tick from that day (in the handoff of 15 December) has no ticks in it yet. **This page takes its place**, so you can leave that one. Where the two differ, point 10 of "What I decided" says why.
 
@@ -20,44 +17,23 @@ On 15 December you said: "We have a lot of toggles now. I think a lot of them ca
 | **Should stay** | 41 | none |
 | **All** | **224** | |
 
-**What is left to answer:** groups L to Q, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
+**How to answer:** write the letters that may go, for example "A to K go", or "B, C and G go". Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
 
-**Speed: the same.** Timed on 25 December on one quiet machine without a graphics card, v1.372 (before the first group) and v1.391 (after the last) in turns, six times each, your late town: a redraw of the whole
-town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both times. (Six other chunks went out in between, D4 to D8, G7, U2 and U3 among them, so the two numbers hold them too.) Those are not your PC's times.
-
-**What you gained:** less code to search through, and fewer places where an old way breaks a new one. The Test tools panel is shorter: 46 of the 124 switches it had are gone.
+**What you gain:** less code to search through (the game has about 79,600 lines, so A to K is about 3 in every 100), and fewer places where an old way breaks a new one. The Test tools panel gets shorter: 46 of its 124 switches are in groups A to J. I expect no difference in speed that you would notice. I did not measure it.
 
 | Group | What it is | Switches | Lines | What you could no longer compare |
 |---|---|---|---|---|
-| **A** (gone in v1.390) | People, poorest houses and mooring: decided on 23 December | 7 | about 420 | The town's people, mules and carts, its poorest houses and its moored boats as they were before the last run. |
-| **B** (gone in v1.385) | Paving and stalls | 7 | about 380 | Paving and stalls as they were between v1.88 and v1.188. |
-| **C** (gone in v1.388) | Lanes, piazzas and where houses go | 18 | about 80 | Where plots and lanes went before each change. Today's rules stay as they are. |
-| **D** (gone in v1.386) | Boats and harbour | 10 | about 130 | The harbour as it was before v1.181, and the second ship at its first size. |
-| **E** (gone in v1.384) | Cards, top bar and panels | 4 | about 720 | The old house card, the old top bar and the build bar with words. Nothing in the town changes. |
-| **F** (gone in v1.389) | Houses, yards, roofs and piazza stone | 19 | about 330 | Houses, yards, roofs and piazza walls as they were before each change. |
-| **G** (gone in v1.387) | The sea's first looks | 9 | about 220 | The sea of v1.38 to v1.135. |
-| **H** (gone in v1.391) | Ground, hills and plants | 16 | about 160 | The land as it was before each change. |
-| **I** (gone in v1.380) | Light and shade | 4 | about 50 | The day's light with the old haze, the old shade and no soft dark edges. |
-| **J** (gone in v1.374) | Old rules that only a line in a data file can bring back | 14 | about 20 | Nothing you can reach in the game. Someone who edits the data files could no longer switch these off. |
-| **K** (gone in v1.373) | Start flags that do nothing any more | 19 | about 40 | Nothing |
-
-## What stayed of groups A to K, and why
-
-The switches are gone, but these pieces of the old ways are still in the code, because something still needs them:
-
-| What | Why it stayed |
-|---|---|
-| `Households.graph_keep` (K) | A check compares the kept walking map with a fresh one through it. Nothing in the game sets it. |
-| `Plots.enclosed_at` (B) | The moorings and the houses still ask what a ring of lanes encloses. |
-| The round piazza (C) | A spot where no other shape fits still gets one. |
-| `haul.json`: `cliff_grade` (C) | The mule tracks to work places still use it. |
-| The paler ground colours (H) | Today's ground still eases towards them at dusk. |
-| "Softer (v1.282)" under Test tools, "Shade" (I) | The way back you asked for with chunk D8. |
-| `dressing.json`: `clay.on` (F) | It is a fact about the clay, not an old way. |
-| The older way boats lie, the dockhouse at the shore, the even terraces and the simpler sea colours (A, D, H, G) | The valley and the first test town have no harbour master and no map of the sea's depth. |
-| Painted roofs (F) | Houses far away still wear them. |
-
-**How it was checked.** After each group: all rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, the same after each of its 25 changes; everything drawn, by day, from afar and by night; every button left in Test tools pressed; and a search for the names that went.
+| **A** | People, poorest houses and mooring: decided on 23 December | 7 | about 420 | The town's people, mules and carts, its poorest houses and its moored boats as they were before the last run. |
+| **B** | Paving and stalls | 7 | about 380 | Paving and stalls as they were between v1.88 and v1.188. |
+| **C** | Lanes, piazzas and where houses go | 18 | about 80 | Where plots and lanes went before each change. Today's rules stay as they are. |
+| **D** | Boats and harbour | 10 | about 130 | The harbour as it was before v1.181, and the second ship at its first size. |
+| **E** | Cards, top bar and panels | 4 | about 720 | The old house card, the old top bar and the build bar with words. Nothing in the town changes. |
+| **F** | Houses, yards, roofs and piazza stone | 19 | about 330 | Houses, yards, roofs and piazza walls as they were before each change. |
+| **G** | The sea's first looks | 9 | about 220 | The sea of v1.38 to v1.135. |
+| **H** | Ground, hills and plants | 16 | about 160 | The land as it was before each change. |
+| **I** | Light and shade | 4 | about 50 | The day's light with the old haze, the old shade and no soft dark edges. |
+| **J** | Old rules that only a line in a data file can bring back | 14 | about 20 | Nothing you can reach in the game. Someone who edits the data files could no longer switch these off. |
+| **K** | Start flags that do nothing any more | 19 | about 40 | Nothing |
 
 ## How to read the lists
 
@@ -69,11 +45,9 @@ The switches are gone, but these pieces of the old ways are still in the code, b
 - The letters A to Q here are my groups, not the letters of the plan. Where I mean the plan, I write "chunk D2 of the plan".
 - Most of what is here comes from reading the code. What was tried in the game is under "How this list was made".
 
-## Gone since 24 December
+## Can go
 
-The tables say what each switch brought back, for whoever looks for it in the history of the project.
-
-### A · People, poorest houses and mooring: decided on 23 December · gone in v1.390
+### A · People, poorest houses and mooring: decided on 23 December
 
 **Remove. 7 switches, about 420 lines (300 of them are the tool that made the first figures).** You kept the new people, the honey stone on the poorest houses and the new mooring. The mules and carts were made with you the same day.
 
@@ -91,7 +65,7 @@ You could no longer compare: the town's people, mules and carts, its poorest hou
 | **One stone for all bare houses.** Every bare stone house is built of the same stone. | button "Stone walls: mix", `--nostonemix`, `look.json`: `w2.on` | v1.254 | Nothing. | The button does nothing now, for the same reason. |
 | **Old mooring.** Each kind of boat has its own rule for where it lies, so two boats can lie in one place. | button "New mooring", `--oldmooring`, `stone_run.json`: `switches.mooring.on` | v1.327 | Handoff of 23 Dec names it. | You kept the new. Only the switch goes: the valley test ground still uses the old drawing. |
 
-### B · Paving and stalls · gone in v1.385
+### B · Paving and stalls
 
 **Remove. 7 switches, about 380 lines (70 of them are checks that only test the old way or compare with it).** Old rules for the paving in front of and behind houses, and for market stalls on a slope. Each was a fault or a stand-in that was put right.
 
@@ -107,7 +81,7 @@ You could no longer compare: paving and stalls as they were between v1.88 and v1
 | **Stalls that do not reach the ground.** On a sloping piazza a stall stands at the height under its middle, so some legs hang and some sink in. | button "Stall legs reach the ground", `--nostalllegs`, `households.json`: `services.stall_legs.on` | v1.99 | Nothing. | A fault put right. |
 | **Stone block under each stall.** A block of stone under every market stall. | `households.json`: `services.stall_pads` | v1.88 | Nothing. | A stand-in from before. |
 
-### C · Lanes, piazzas and where houses go · gone in v1.388
+### C · Lanes, piazzas and where houses go
 
 **Remove. 18 switches, about 80 lines.** Old rules that let lanes cross piazzas, houses stand on buildings, and plots move. Nearly all are faults that were put right.
 
@@ -136,7 +110,7 @@ You could no longer compare: where plots and lanes went before each change. Toda
 | **Piazza lies on the slope.** A piazza follows the slope, with no platform, wall or steps. | button "Piazza levelling", `levelling.json`: `on` | v1.120 | `levelling_test` turns it off once; one test picture (`--piazzaflat`) uses it. | Replaced long ago. |
 | **Lanes over cliffs.** A lane may run over a cliff. | `--nocliffrule`, `plots.json`: `lane.cliff.on` | v1.210 | Handoff of 15 Dec asks if you want to keep the rule for good. `gorgona_test` turns the rule off by its own number, not by this switch. | A fault put right. |
 
-### D · Boats and harbour · gone in v1.386
+### D · Boats and harbour
 
 **Remove. 10 switches, about 130 lines (70 of them are checks that only test the old way or compare with it).** Old boat ramps, the old boatyard, boats that sail over land. One of these switches does nothing at all, and one matters only for saves from before v1.199.
 
@@ -155,7 +129,7 @@ You could no longer compare: the harbour as it was before v1.181, and the second
 | **Old routes need no deep water.** A boat route from a save made before v1.199 may use a harbour that is too shallow. | `routes.json`: `berths.old_routes_free` | v1.199 | One check in `berths_test`; the check `--oldroutetest` is about old saves only. | Old saves do not matter. |
 | **Breakwall on/off.** Nothing. The line is never read. | `breakwall.json`: `on` | v1.221 | Nothing. | A dead line. |
 
-### E · Cards, top bar and panels · gone in v1.384
+### E · Cards, top bar and panels
 
 **Remove. 4 switches, about 720 lines (80 of them are checks that only test the old way or compare with it).** The house card, the top bar and the build bar as they were before you approved the new ones.
 
@@ -168,7 +142,7 @@ You could no longer compare: the old house card, the old top bar and the build b
 | **Words, not pictures.** The build bar and top bar with words on every button. | `--noicons`, `ui.json`: `icons.on` | v1.67, v1.272 | Nothing. An old plan (`build-bar-plan.md`) asks that the words keep working. | Nobody plays with it, and every new button has to be made twice. |
 | **Test switches all over the screen.** The test switches spread over the screen, not in one panel. | `--oldtesttools` | v1.160 | Nothing. | Replaced ten days ago. |
 
-### F · Houses, yards, roofs and piazza stone · gone in v1.389
+### F · Houses, yards, roofs and piazza stone
 
 **Remove. 19 switches, about 330 lines.** Earlier looks of walls, roofs, bases, yards, piazza stone, building sites and the osteria. Many were replaced because you asked.
 
@@ -198,7 +172,7 @@ You could no longer compare: houses, yards, roofs and piazza walls as they were 
 | **Old piazza walls.** A flat stone picture on a piazza's walls, the old floor and a cream kerb. Lanes, garden walls, breakwalls and boat ramps go back to the old stone too. | button "Piazza stonework", `--oldpiazza`, `piazza_look.json`: `on` | v1.292 | The check `--piazzatime` compares old and new; handoff of 20 Dec names it. | The plan you approved said that the new stone stays on. The old stone on lanes, breakwalls and ramps stays behind "New stonework" (see "Should stay"). |
 | **Piazza floor without wear.** A piazza floor with no worn paths and no weeds. | `--nopiazzawear`, `piazza_look.json`: `wear.on` | v1.295 | Handoff of 20 Dec names it. | Part of the same look. |
 
-### G · The sea's first looks · gone in v1.387
+### G · The sea's first looks
 
 **Remove. 9 switches, about 220 lines.** Nine steps from the flat blue sheet to the sea of v1.306. The newest sea step (v1.307) is not here: see "Should stay".
 
@@ -216,7 +190,7 @@ You could no longer compare: the sea of v1.38 to v1.135.
 | **Flat pebbles close up.** Pebbles under water have no depth when you look close. | button "Sea: close-up water", `--noclosewater`, `water.json`: `close.on` | v1.135 | Nothing. | Replaced. |
 | **Sea inside boats.** Sea water shows inside the hulls. | `--nohulls`, `water.json`: `rolling.hulls.on` | v1.167 | Nothing. | A fault put right. |
 
-### H · Ground, hills and plants · gone in v1.391
+### H · Ground, hills and plants
 
 **Remove. 16 switches, about 160 lines.** Painted ground and rock, ruled terraces, stand-in trees, bare far islands.
 
@@ -243,7 +217,7 @@ You could no longer compare: the land as it was before each change.
 | **No signs on the island.** No signs at stone, wood, springs and other resources. | `--nomarks`, `islands/capraia.json`: `marks.on`, `islands/giannutri.json`: `marks.on`, `islands/gorgona.json`: `marks.on`, `islands/palmaria.json`: `marks.on` | v1.65 | Nothing. | The Map layers panel does this now. |
 | ~~**Pots by rule.**~~ **Gone in v1.355** (chunk G2 of the plan): there are no pots on piazzas any more. | was button "Pots by rule"; `dressing.json`: `clay.on` is left | v1.124 | `dressing_test`. | Done. The colour of pots at houses stays. |
 
-### I · Light and shade · gone in v1.380
+### I · Light and shade
 
 **Remove. 4 switches, about 50 lines.** Four steps of the light by day. You said yes to the new ones on 16, 17 and 20 December.
 
@@ -256,7 +230,7 @@ You could no longer compare: the day's light with the old haze, the old shade an
 | **No soft dark edges.** No soft shade in corners and under eaves in the sun. | button "Soft dark edges", `--noedges`, `look.json`: `s1.edges.on` | v1.248 | Handoff of 17 Dec asks for your frame rate with and without. | You ticked it. The button saves hardly any speed (about 3% in the cloud), as the shade is worked out either way. "Smoothest" under Picture in the menu leaves it out. |
 | **Other steps of shade.** Three other steps: as before, darker and darkest. | button "Shade", `--shade=` | v1.248, v1.282 | Handoff of 17 Dec names it. | You chose "softer" on 20 Dec, and it is the one in use. |
 
-### J · Old rules that only a line in a data file can bring back · gone in v1.374
+### J · Old rules that only a line in a data file can bring back
 
 **Remove. 14 switches, about 20 lines.** These have no button and no start flag, so nobody can press them in the game. Each switches one rule or feature off.
 
@@ -279,7 +253,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | **No town levels.** Towns have no levels. | `towns.json`: `town_levels.on` | v1.87 | Nothing. | A feature of the game now. |
 | **Town levels count families.** A town level counts families, not houses. | `towns.json`: `town_levels.count_houses` | v1.156 | Nothing. | Replaced by your rule. |
 
-### K · Start flags that do nothing any more · gone in v1.373
+### K · Start flags that do nothing any more
 
 **Remove. 19 start flags, about 40 lines.** Each asks for something that is already on. They were useful while the new thing was still off. No rule test and no script uses them, and you lose nothing. Some help texts in the data still name them; those words go too.
 
@@ -405,19 +379,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 ## Should stay
 
-**41 switches**, as counted at v1.346. The run of 23 December has added more. They stay until you have judged what they switch:
-
-| Switch | Where | What the old way is | Since |
-|---|---|---|---|
-| Tidier rows | button "Tidier rows", `--oldrows`, `plots.json`: `rows`, with a line for each step | How houses fitted together up to v1.346. | v1.347 |
-| New gozzo | button "New gozzo", `--oldgozzo`, `stone_run.json`: `switches.gozzo.on` | The old boat, with nobody in it. | v1.354, on since v1.368 |
-| The scripted game's old way | `--freshold`, for Claude's checks only | It approves plots with the brush and does not draw them. | v1.354 |
-| Boats keep clear of each other | `--oldways`, `sea_traffic.json`: `on` | Boats sail through each other. | v1.362 |
-| The rock of v1.339 | `--blockcliffs` | The cliffs before chunk D1. The files for it are 5.9 MB. | v1.366 |
-| Shade | button "Shade" | The softer, bluer shade of v1.282. | v1.377 |
-| Door lamps that light | `--nodoorlights`, `door_lamps.json`: `on` | Lamps that only glow. | v1.383 |
-
-Later chunks of the run add their own; `godot/README.md` names each with its version.
+**41 switches.** The plan adds two more, and they should stay for now too: "Tidier rows" (`--oldrows`, Part B, with a line in `plots.json` for each of its steps) and `--blockcliffs` (chunk D1). They come after v1.346, so they are not in the numbers. The same goes for any other switch that this run still adds.
 
 ### From the last runs: not judged yet, or needed for the frame-rate try
 
@@ -537,7 +499,7 @@ This page only lists them. The five buttons and the help text of "Live fish" wer
 
 Groups A, B and F take away most of the work for nothing.
 
-## For the session that takes the next ones out
+## For the session that takes them out
 
 - Line numbers are left out on purpose: chunks F2 and F3 of the plan move them. Look for the names.
 - For each switch, look in: the button (`main.gd`, `plot_field.gd`, `ground_cover.gd`, `island_trees.gd`, `stone_run.gd`), the start flag, the data line and its "about" text, `ui.json` (`test_groups`), `TUNING.md`, and the tests in the table.
@@ -546,7 +508,7 @@ Groups A, B and F take away most of the work for nothing.
 
 | Group | Tests and other things to change |
 |---|---|
-| A (gone) | `kit/people/walkers.res` and `godot/tools/bake_walkers.gd` go. One test picture in `main.gd` loads the old figures: give it the new ones. The valley test ground still uses the old mooring's drawing. |
+| A | `kit/people/walkers.res` and `godot/tools/bake_walkers.gd` go. One test picture in `main.gd` loads the old figures: give it the new ones. The valley test ground still uses the old mooring's drawing. |
 | B | Checks `--aprontest`, `--backlanetest` and `--blocktest`: keep the half that tests the new way. |
 | C | `fixed_plots_test`, `piazza_open_test`, `reach_test`, `levelling_test`, `households_test`; checks `--pavingtest`, `--facetest`, `--ghosttest`, `--slopetest`; the test picture `--piazzaflat`. |
 | D | `ramp_test`, `dockhouse_test`, `sea_lanes_test`, `cargo_test`, `berths_test`. The check `--oldroutetest` goes. In `--dockhouserules` only the part about a dockhouse from an old save goes. Keep the rest, which tests today's rules: no dockhouse on the shore, boats use the dock's end when there is no dockhouse, raising one, taking one away, and carriers go to the pier it stands on. No rule test covers that last one. |
