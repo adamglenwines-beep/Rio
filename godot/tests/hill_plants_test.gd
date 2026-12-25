@@ -30,6 +30,7 @@ func _init() -> void:
 	cover.field = f
 	for s in Island.isles:
 		await _places(cover, (s.at as Vector2).snapped(Vector2(32, 32)), str(s.name))
+	await _boulders(cover)
 	await _town(cover)
 	f.plots = null
 	f.free()
@@ -117,6 +118,32 @@ func _places(cover: GroundCover, mid: Vector2, nm: String) -> void:
 	ok(kept < 300 or absf(agaves / float(kept) - 0.05) < 0.03, "%s: an agave now and then (%d of %d)" % [nm, agaves, kept])
 	ok(HillPlants.shapes().keys().all(func(k): return by.has(k)), "%s: every kind grows there (%s)" % [nm, str(by)])
 	cover._cand = []
+
+
+## Boulders at a wall's end, made up, over the tenth agave, the tenth thyme and the tenth stone: what grew in them is gone, a bush or an agave with its leaves
+## in them too; stones and all others stay.
+func _boulders(cover: GroundCover) -> void:
+	TerraceWalls.boulders = {}
+	await cover._candidates(Vector2(96, -32), 0)
+	var free = await HillPlants.places(cover._cand, cover)
+	var rocks := PackedVector3Array()
+	for what in ["agave", "thyme", "stone"]:
+		var p: Vector2 = free.filter(func(c): return c[2] == what)[9][0]
+		rocks.append(Vector3(p.x + 0.3, 1.1, p.y))
+	TerraceWalls.boulders = {Vector2.ZERO: rocks}
+	var left = await HillPlants.places(cover._cand, cover)
+	TerraceWalls.boulders = {}
+	var off := func(c) -> float:                               # how far a plant's middle is from the nearest boulder's edge
+		var d := INF
+		for r in rocks:
+			d = minf(d, Vector2(r.x, r.z).distance_to(c[0]) - r.y)
+		return d
+	var plant := func(c) -> bool: return c[2] is String and c[2] != "stone"
+	ok(left.filter(plant).all(func(c): return off.call(c) >= 0.0), "none grows inside a boulder")
+	ok(left.filter(func(c): return c[2] == "agave").all(func(c): return off.call(c) >= 0.4 * 0.9 * float(c[3]) - 0.01), "no agave's leaves in one")
+	ok(left.size() < free.size() and left.size() > free.size() - 30, "the others stay (%d of %d)" % [left.size(), free.size()])
+	ok(left.size() - left.filter(plant).size() == free.size() - free.filter(plant).size(), "and all stones")
+	ok(free.filter(plant).filter(func(c): return off.call(c) > 1.0).size() == left.filter(plant).filter(func(c): return off.call(c) > 1.0).size(), "a metre off none is missing")
 
 
 ## With something built: a lane's trodden ground, a mill and a pier, made up. No plant, nor its foot, stands on them, and those far away are not touched.

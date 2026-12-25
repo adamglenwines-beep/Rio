@@ -603,12 +603,14 @@ func _scatter() -> bool:
 			if not await _candidates(mid, me):
 				return false
 			FreezeLog.fine("  where plants could stand", _fn)
-			_cands[isle] = [mid, _cand, _strays(isle), []]
-		if HillPlants.on() and (_cands[isle][3] as Array).is_empty():      # X3: the real plants on those places
+			_cands[isle] = [mid, _cand, _strays(isle), [], 0]
+		var _rocks := hash(TerraceWalls.boulders)               # (only when they really lie elsewhere: the walls are built anew far more often)
+		if HillPlants.on() and ((_cands[isle][3] as Array).is_empty() or _cands[isle][4] != _rocks):      # X3: the real plants on those places, off the boulders
 			var real = await HillPlants.places(_cands[isle][1], self, me)
 			if real == null:
 				return false
 			_cands[isle][3] = real
+			_cands[isle][4] = _rocks
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
@@ -625,7 +627,7 @@ func _scatter() -> bool:
 		for line in plots.lines:
 			if PlotField.isle_at(line.pts[0]) == isle:
 				mine.append(line.pts)
-		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), _cands[isle][4], mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			now_kept[isle] = was[isle]
 		else:
@@ -807,11 +809,12 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 			return
 		if _wear[i] > 0:                                      # else no lane, house or yard is near
 			var wear := _wear[i] / 255.0
-			if wear > 0.12 + 0.5 * cnd[8]:
-				return
 			var S: Dictionary = HillPlants.C().stand
-			var foot: float = cnd[11] * (1.0 - 0.45 * wear)
-			size *= 1.0 - 0.45 * wear
+			if wear > lerpf(S.trodden_mid[0], S.trodden_mid[1], cnd[8]):
+				return
+			var less := 1.0 - float(S.shrink) * wear
+			var foot: float = cnd[11] * less
+			size *= less
 			if not _room(p, foot, float(S.trodden)):
 				size *= float(S.small)
 				if not _room(p, foot * float(S.small), float(S.trodden)):
