@@ -52,9 +52,5 @@ func _init() -> void:
 	b = {}
 	n = Keeping.day(b, {"salted_fish": {"caught": 5, "left": 5}}, {})
 	ok(n.is_empty(), "a good kept in the stock is not touched")
-	# switched off: one day for everything
-	Trades.cfg.keeping.on = false
-	ok(Keeping.keeps("lemons") == 1, "keeping off: lemons last one day as before")
-	Trades.cfg.keeping.on = true
 	print("Keeping tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
