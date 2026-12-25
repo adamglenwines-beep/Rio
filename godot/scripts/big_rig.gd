@@ -103,13 +103,13 @@ func _cloth(kind: int, ties: int, rows: int, rest: Callable) -> void:
 				_tri(p10, p11, p01, level, level)
 
 
-## A rope from a to b. runs: 1 = its picture moves along it (T2: `pulled`). seen: 0 always, 1 only with the sail set, 2 only with the jib set, 3 only with the sail rolled up.
-func _rope(a: Vector4, b: Vector4, thick: float, sag := 0.0, pieces := 4, seen := 0, last := 2, runs := 0) -> void:
+## A rope from a to b. seen: 0 always, 1 only with the sail set, 2 only with the jib set, 3 only with the sail rolled up.
+func _rope(a: Vector4, b: Vector4, thick: float, sag := 0.0, pieces := 4, seen := 0, last := 2) -> void:
 	var row := []
 	for i in pieces + 1:
 		var u := float(i) / pieces
 		var p := Vector3(a.x, a.y, a.z).lerp(Vector3(b.x, b.y, b.z), u)
-		row.append([_corner(1, p, Vector3.UP, Vector2(-1, 0), u, a, b, Vector4(thick, sag, seen, runs)), _corner(1, p, Vector3.UP, Vector2(1, 0), u, a, b, Vector4(thick, sag, seen, runs))])
+		row.append([_corner(1, p, Vector3.UP, Vector2(-1, 0), u, a, b, Vector4(thick, sag, seen, 0)), _corner(1, p, Vector3.UP, Vector2(1, 0), u, a, b, Vector4(thick, sag, seen, 0))])
 	for i in pieces:
 		_tri(row[i][0], row[i + 1][0], row[i][1], 0, last)
 		_tri(row[i + 1][0], row[i + 1][1], row[i][1], 0, last)
@@ -239,7 +239,7 @@ func _make(R: Dictionary, S: Dictionary) -> ArrayMesh:
 	# the halyard: two parts from the yard to the masthead, and its fall down to the pin
 	for x in [-1.0, 1.0]:
 		_rope(at(Vector3(0.0, -r * 1.2, 0), 8), at(v3(R.rope_man.rope_from) * Vector3(x, 1, 1)), T[1], 0.0, 1)
-	_rope(at(v3(R.rope_man.rope_from)), at(v3(R.rope_man.rope_to)), T[1], 0.0, 4, 0, 2, 1)   # (T2: it runs through his hands)
+	_rope(at(v3(R.rope_man.rope_from)), at(v3(R.rope_man.rope_to)), T[1], 0.0, 4)
 	_block(v3(R.rope_man.rope_from) - Vector3(0, 0.05, 0), Vector3.UP, T[1] * 2.6, T[1] * 7.0)
 	# the yard's fore end, held down to the stem on both sides, and out to the bowsprit: each ends in turns of rope
 	var stem := Vector3(0, S.fast.stem[0], S.fast.stem[1])
