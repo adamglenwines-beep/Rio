@@ -26,7 +26,6 @@ static var moved := {}               # and what that first plan moved: {old id: 
 
 
 static func path(slot: String) -> String:
-	settle()
 	return "%s/%s.save" % [DIR, slot]
 
 
@@ -53,7 +52,7 @@ static func _clean(v: Variant) -> Variant:
 
 
 ## Everything the game needs to come back as it was. `field` is the PlotField.
-static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, only copied; _write drops what cannot be written)
+static func collect(field: Node) -> Dictionary:
 	field.plots._save()
 	field._save_services()
 	var books := {}
@@ -86,14 +85,14 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
-		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto},   # overnight 9: the card's tick box
+		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
 		"growth": {"families": Growth.families, "speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
 			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "boat_load": field.boat_load,
 			"well_looks": field.well_looks},
 	}
-	return d.duplicate(true) if copy else _clean(d)
+	return _clean(d)
 
 
 ## Issue 12 (v1.142): a scene rebuild that is not a load (a Test tools switch such as Crooked or
@@ -106,8 +105,6 @@ static func keep_for_reload(field: Node) -> void:
 
 
 static func save(field: Node, slot: String) -> bool:
-	if field.has_method("finish_day"):                      # V3: never in the middle of a day's end
-		field.finish_day()
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var f := FileAccess.open(path(slot), FileAccess.WRITE)
 	if f == null:
@@ -117,30 +114,6 @@ static func save(field: Node, slot: String) -> bool:
 	f.close()
 	last_note = "Saved to %s." % slot_name(slot)
 	return true
-
-
-## V3 (25 Dec 2026): the same without a stop: what is to be saved is put together at once, and written down beside the game (most of the time goes into
-## turning it into text). Whoever asks for a saved game waits until it is written.
-static func save_aside(field: Node, slot: String) -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var to := path(slot)
-	_writing = WorkerThreadPool.add_task(_write.bind(to, collect(field, true)))
-	last_note = "Saved to %s." % slot_name(slot)
-
-
-static var _writing := -1                 # the worker's job (-1: none)
-
-static func _write(to: String, d: Dictionary) -> void:
-	var f := FileAccess.open(to, FileAccess.WRITE)
-	if f != null:
-		f.store_string(var_to_str(_clean(d)))
-		f.close()
-
-
-static func settle() -> void:
-	if _writing >= 0:
-		WorkerThreadPool.wait_for_task_completion(_writing)
-		_writing = -1
 
 
 ## A short line about a slot for the menu: "Slot 1: day 12, Porto Vecchio, 14 families (13 Dec 19:40)", or "" if empty.
@@ -225,6 +198,7 @@ static func load_into_statics(slot: String) -> bool:
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)
 	Upgrades.ready = {}
+	Upgrades.waiting = d.upgrades.get("waiting", {})
 	Uses.choices = d.uses
 	Growth.families = int(d.growth.families)
 	Growth.speed = str(d.growth.speed)
