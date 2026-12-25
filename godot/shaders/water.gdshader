@@ -37,62 +37,6 @@ uniform float break_amount = 0.85;    // how white the breaking lines are
 uniform float surf = 1.3;             // how far the foam at the edge surges out (times foam_width)
 uniform float surf_period = 3.4;
 
-// H2: rings on the water from the round nets (scripts/net_show.gd): x, z of the middle, seconds since, and how strong; ring_size: metres from the
-// middle to where it began (the net's edge). Each runs outward, and the net's own also inward, and dies away.
-uniform int ring_count = 0;
-uniform vec4 rings[24];
-uniform vec2 ring_size[24];            // y: how far it reaches by now, squared
-uniform vec4 ring_shape[24];           // the net does not land quite round: metres more or less as it goes round twice (cos, sin) and three times
-uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
-uniform vec4 ring_box = vec4(0.0);      // all of them lie inside this (x, z, x, z): the rest of the sea need not ask
-uniform float ring_speed = 0.62;
-uniform float ring_wave = 0.46;
-
-vec3 net_rings(vec2 p, float rough_) {
-	float px = max(length(dFdx(p)), length(dFdy(p)));
-	px = min(px, 0.5);
-	vec3 sum = vec3(0.0);
-	uint here = 0u;                          // which of them touch this bit of sea: almost none do, so this first and the rest only for those
-	for (int i = 0; i < ring_count; i++) {
-		vec2 q = p - rings[i].xy;
-		here |= dot(q, q) < ring_size[i].y ? 1u << uint(i) : 0u;
-	}
-	for (int k = 0; k < 24 && here != 0u; k++) {
-		int i = int(findLSB(here));
-		here &= here - 1u;
-		vec2 d = p - rings[i].xy;
-		float age = rings[i].z;
-		float r0 = ring_size[i].x;
-		float l = length(d);
-		vec2 dir = d / max(l, 0.001);
-		vec2 twice = vec2(dir.x * dir.x - dir.y * dir.y, 2.0 * dir.x * dir.y);
-		r0 += dot(ring_shape[i], vec4(twice, dir.x * twice.x - dir.y * twice.y, dir.y * twice.x + dir.x * twice.y));
-		age = max(age - 0.5 * (length(ring_first[i]) - dot(dir, ring_first[i])), 0.0);      // it runs round from there
-		float wide = 0.24 + 0.13 * age;
-		float dies = rings[i].w * exp(-age * 0.42) * smoothstep(0.0, 0.12, age);
-		float a = l - r0 - ring_speed * age;
-		float s = sin(a * TAU / ring_wave) * exp(-a * a / (wide * wide));
-		if (r0 > 1.0) {
-			float b = l - r0 + ring_speed * age;
-			s += 0.7 * sin(b * TAU / ring_wave) * exp(-b * b / (wide * wide));
-			// the leads go in one by one: broken white all round for a second, then a pale trace of bubbles that thins out
-			vec2 n2 = texture(noise_tex, p * 1.9 + rings[i].xy).rg;
-			vec2 n3 = texture(noise_tex, p * 0.71 + rings[i].yx).gb;
-			float lumps = clamp(n2.x * 0.75 + n3.x * 0.6 - 0.15, 0.0, 1.0);
-			// on the net's own edge, thin and broken; only the ripples run outward
-			float edge = l - r0 + (n3.y - 0.5) * 0.16 + (n2.y - 0.5) * 0.10;
-			float w = max(0.055 + 0.075 * age, 0.6 * px);      // never thinner than a pixel can show: the ring still reads from far
-			float band = exp(-edge * edge / (w * w)) * smoothstep(0.0, 0.06, age);
-			float gaps = smoothstep(0.28, 0.64, n3.x * 0.65 + n2.y * 0.45);
-			float white = smoothstep(0.30, 0.78, band * (0.1 + lumps * 1.5) * gaps * exp(-age * 1.15) * 1.6);
-			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * (0.4 + 0.6 * gaps) * 0.34 * exp(-age * 0.95);
-			sum.z = max(sum.z, rings[i].w * max(white * 0.92, trace));
-		}
-		sum.xy += dir * s * dies * 0.55;
-	}
-	return sum;
-}
-
 // Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw). boat_tilt: kind, roll,
 // pitch (radians), height. v1.313: hull_tex holds each kind's half-width by height over its waterline (hull_low to
 // hull_high, a block of 16 rows a kind) and place along it (hull_reach metres each way), cut from the hull's own skin.
@@ -334,6 +278,65 @@ uniform float sea3_warp_size = 90.0;          // metres across one bend
 uniform float sea3_patch = 45.0;              // metres across the patches where one size or the other leads
 uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture covers, at each size
 
+// ---- V12 (25 Dec 2026): repairs of the sea (data/water.json -> mend; Test tools "Sea: repairs"; --oldsea). The old sea is this same file read with
+// OLD_SEA set (scripts/sea_mend.gd), so neither of the two pays for the other.
+#ifndef OLD_SEA
+uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
+uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
+uniform float mend_sky = 0.6;                 // how much of the clear sky lies on the water seen at a slant
+uniform float mend_sky_most = 0.15;           // the share of it that nowhere is passed
+uniform vec3 sky_clear : source_color = vec3(0.0);   // the clear sky's colour at this hour (main.gd, every frame)
+uniform float mend_gloss = 0.35;              // how much of the sky the water mirrors, looked at from above
+uniform float mend_metal = 0.05;              // and how much of that takes on the water's own colour
+uniform vec2 mend_rough = vec2(0.6, 0.8);     // how blurred the mirrored sky is, looked at from above and at a slant (clouds become soft light, no smears)
+uniform float mend_rough_far = 0.3;           // and where only sky is seen in it, right along the water
+uniform float mend_glints = 6.0;              // how bright a glint is, against white in the same sun
+uniform float mend_glint_share = 0.30;        // how many places hold one, where the sea lies just right for it
+uniform float mend_glint_slope = 0.30;        // how far from just right the small waves still tilt it (higher = a wider field of glints)
+uniform float mend_glint_small = 2.5;         // the small waves count this many times for that: they gather the glints in flocks
+uniform vec2 mend_glint_size = vec2(0.11, 1.05);   // half a glint's width: metres, but never less than so many dots of the screen
+uniform float mend_glint_cell = 0.8;          // metres from one place for a glint to the next, close by
+uniform float mend_glint_apart = 4.5;         // and never less than so many dots of the screen
+uniform float mend_glint_rate = 0.9;          // how often a place changes, times a second
+uniform vec2 mend_moon = vec2(0.6, 0.55);     // the moon's glints against the sun's: how bright (its light is dimmer already), and how many
+uniform vec2 mend_sheen = vec2(0.45, 0.25);   // how rough the sea is for the soft shine of lamps, the sun and the moon; and the share of it the sun and the moon get (their glints do the rest)
+uniform float mend_weed_fray = 0.28;          // how far the edges of the sea grass are frayed
+uniform vec3 mend_rock : source_color = vec3(0.36, 0.36, 0.28);   // rock on the sea floor
+uniform vec2 mend_lump = vec2(0.6, 2.4);      // metres a lump stands above the floor round it before rock breaks through its sand, and where it is mostly rock
+uniform vec2 mend_steep = vec2(0.55, 1.25);   // the same for a slope (rise over run)
+uniform float mend_ragged = 3.2;              // metres across one lump of the broken rock
+varying vec4 glint_two;                       // the two sizes of places: how much of a glint covers this dot of the screen, and how likely the place must be to show it
+varying vec4 glint_lie;                       // which way the sea leans here (long waves and part of the small ones), how many places count, how much the finer size counts
+
+varying float foam_lies;                      // 1 = foam here, which hardly shines
+
+vec4 hash_four(vec2 p) {
+	vec4 q = fract(vec4(p.xyxy) * vec4(0.1031, 0.1030, 0.0973, 0.1099));
+	q += dot(q, q.wzxy + 33.33);
+	return fract((q.xxyz + q.yzzw) * q.zywx);
+}
+
+// one size of places for glints: a loose grid lying still on the sea, one place in each square. x = how much of a round glint covers this dot of the screen
+// (measured in dots, so it is round from every side), y = a number that changes slowly by itself, 0 to 1: the glint shows where it is under the chance for it.
+vec2 glint_place(vec2 p, float size, mat2 dots, float r, float t) {
+	vec2 id = floor(p / size);
+	vec4 h = hash_four(id + vec2(size * 17.0, 3.0));
+	vec2 d = dots * (p - (id + 0.22 + 0.56 * h.xy) * size);
+	float wide = r * (0.45 + 0.55 * h.z + 1.1 * pow(h.w, 6.0));      // many small ones, a few big
+	float l = length(d);
+	float strong = 0.06 + 0.94 * pow(fract(h.x * 7.3 + h.w), 3.0);       // most of them faint, a few dazzling
+	float cover = (smoothstep(wide + 0.7, wide * 0.4, l) + 0.018 * smoothstep(wide * 3.0 + 1.0, 0.0, l)) * min(1.0, wide) * strong;      // a soft edge, and a breath of light round it
+	if (cover <= 0.0) {
+		return vec2(0.0, 1.0);
+	}
+	float clock = t * mend_glint_rate * (0.6 + 0.8 * h.w) + h.z * 57.0;
+	float turn = floor(clock);
+	float a = fract(clock);
+	float need = hash_four(id * 1.7 + vec2(turn * 0.37, size + turn)).x;
+	return vec2(cover * smoothstep(0.0, 0.25, a) * smoothstep(1.0, 0.6, a), need);
+}
+#endif
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
@@ -567,8 +570,13 @@ void fragment() {
 	if (sea3_on > 0.5) {
 		flat_k = max(flat_k, 0.8 * smoothstep(0.03, 0.08, max(length(dFdx(uv)), length(dFdy(uv)))));      // no glitter of single pebbles from further off
 	}
-	vec3 sand = floor_sand * mix(pow(sg / max(MEAN_DRY, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
-	vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(bed_mean, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
+#ifdef OLD_SEA
+	vec3 sandy = floor_sand;
+#else
+	vec3 sandy = mend_sand;
+#endif
+	vec3 sand = sandy * mix(pow(sg / max(MEAN_DRY, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
+	vec3 peb = sandy * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(bed_mean, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 	float pn = NOISE(fq / soft_patch_size + vec2(0.61, 0.23)).g * 0.7 + NOISE(fq / (soft_patch_size * 0.37) + vec2(0.13, 0.87)).r * 0.3;
 	float patchy = 1.0 + soft_patch * (pn - 0.5) * 2.0;
 	sand *= patchy;
@@ -578,8 +586,33 @@ void fragment() {
 	vec3 rockc = floor_rock * (0.45 + 1.3 * rl);
 	float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile, fb).rgb, vec3(0.3, 0.5, 0.2)), 0.4, flat_k);
 	vec3 weedc = floor_weed * (0.5 + 1.4 * wl);
-	float weed = smoothstep(0.50, 0.56, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
+#ifndef OLD_SEA
+	wn1 += (rn - 0.47 + (wl - 0.4) * 0.5) * mend_weed_fray;      // V12: frayed edges, single tufts beside the patch and bare spots in it
+#endif
+#ifdef OLD_SEA
+	const vec2 weed_edge = vec2(0.50, 0.56);
+#else
+	const vec2 weed_edge = vec2(0.48, 0.57);
+#endif
+	float weed = smoothstep(weed_edge.x, weed_edge.y, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 	float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
+#ifndef OLD_SEA
+	// V12: every smooth lump and every slope was one even dark patch. Now rock only breaks through the sand there, in ragged pieces with sand between them, more of it
+	// the higher the lump or the steeper the slope, lighter on top and dark at its foot.
+	vec2 rq = fq / (mend_ragged * 5.0);
+	vec2 rgx = dFdx(rq) * exp2(slant);
+	vec2 rgy = dFdy(rq) * exp2(slant);
+	float through = max(smoothstep(mend_lump.x, mend_lump.y, relief), smoothstep(mend_steep.x, mend_steep.y, steep));
+	rock = 0.0;
+	if (through > 0.0) {                                  // (nothing to work out over flat floor, which is most of the sea)
+		float broken = textureGrad(noise_tex, rq + vec2(0.27, 0.63), rgx, rgy).b * 0.55 + textureGrad(noise_tex, rq * 2.7 + vec2(0.81, 0.12), rgx * 2.7, rgy * 2.7).r * 0.30 + rl * 0.35;
+		broken = 0.5 + (broken - 0.54) * 2.2;
+		float up = broken - mix(1.2, 0.42, through);      // (never over 0 on flat floor)
+		rock = smoothstep(-0.02, 0.04, up);
+		rockc = mend_rock * (0.45 + 1.3 * rl) * mix(0.6, 1.3, smoothstep(0.02, 0.30, up));
+		sand *= 1.0 - 0.25 * smoothstep(-0.16, 0.0, up);
+	}
+#endif
 	rock = clamp(rock * smoothstep(0.3, 1.2, fdep), 0.0, 1.0);
 	fl = mix(sand, weedc, weed);
 	fl = mix(fl, rockc, rock);
@@ -855,7 +888,11 @@ void fragment() {
 	}
 	col = mix(col, sea3_air, air * 0.45);
 	foam = fm.x * mix(0.62, 0.95, fm.y);
+#ifdef OLD_SEA
 	col = mix(col, sea3_foam * mix(0.80, 1.0, fm.y), foam);
+#else
+	col = mix(col, mend_foam * mix(0.90, 1.0, fm.y), foam);
+#endif
 	} else {
 	// and on the sharpest crests of the open sea
 	float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
@@ -908,13 +945,6 @@ void fragment() {
 	}
 	}
 
-	if (ring_count > 0 && all(greaterThan(uv, ring_box.xy)) && all(lessThan(uv, ring_box.zw))) {                           // H2: where a thrown net meets the water, and where he pulls it out
-		vec3 rg = net_rings(uv, texture(noise_tex, uv * 0.83 + vec2(t * 0.02, -t * 0.03)).g);
-		slope += rg.xy;
-		col *= 1.0 + 0.9 * clamp(rg.x + rg.y, -0.45, 0.45);
-		col = mix(col, foam_colour, rg.z);
-		foam = max(foam, rg.z);
-	}
 	vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 	float hz = 0.0;
 	if (polish_on > 0.5) {                          // W3: far off, calmer to the eye and fading to the haze's colour
@@ -925,6 +955,7 @@ void fragment() {
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
+#ifdef OLD_SEA
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
 	ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);
 	SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
@@ -952,3 +983,84 @@ void fragment() {
 		SPECULAR *= 1.0 - 0.5 * hz;
 	}
 }
+#else
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	float along_it = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);             // 0 = looked at from straight above, 1 = along the water
+	float fres = pow(along_it, 2.5) * mirror;
+	// (26 Dec: more blurred at a slant, not less, and never sharp: the big waves are drawn steeper than they are, so each one that leans away mirrored a piece
+	// of low, pale sky, and that lay on the water as a grey patch)
+	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam);
+	SPECULAR = mix(mend_gloss, 1.0, fres) * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
+	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
+	// the clear sky on the water: as much as a flat sea would mirror from this side, with only the small ripples in it. The big waves do not count: with them, each
+	// wave that leaned away lay there as a pale patch. Next to nothing from above, more and more along the water.
+	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz), 0.0, 1.0);
+	float share = past * past;
+	share = 0.98 * share * share * past;
+	share *= mend_sky / (1.0 + share / mend_sky_most);
+	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));
+	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
+	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
+	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
+	glint_lie = vec4(0.0);
+	foam_lies = step(0.5, foam);
+	{
+		vec2 gx = dFdx(uv);
+		vec2 gy = dFdy(uv);
+		float turn = gx.x * gy.y - gx.y * gy.x;
+		float long_side = max(length(gx), length(gy));
+		glint_lie.xyz = vec3(rip * mend_glint_small - slope, (1.0 - foam) * (0.25 + 0.75 * rc) * (0.25 + 1.0 * gust));
+		// by day the sun's place is known here already: where the sea leans too far from it for any glint, no place is looked for (that is most of what is seen)
+		float most = 1.0;
+		if (sea3_sun.r > 0.1) {
+			vec3 hw = to_eye + sun_dir;
+			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
+			float o2 = dot(off, off) * 0.5;
+			most = mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
+		}
+		if (abs(turn) > 1e-9 && foam < 0.95 && most > 0.01) {
+			mat2 dots = mat2(vec2(gy.y, -gx.y), vec2(-gy.x, gx.x)) * (1.0 / turn);
+			float level = log2(max(mend_glint_cell, long_side * mend_glint_apart));
+			float fine = exp2(floor(level));
+			float r = max(mend_glint_size.x / max(min(length(gx), length(gy)), 1e-4), mend_glint_size.y);
+			r = min(r, 0.14 * fine / long_side);
+			// the two sizes take turns as the view moves off: for most of the way only one is there, so only one is worked out
+			glint_lie.w = smoothstep(0.35, 0.65, fract(level));
+			if (glint_lie.w < 1.0) {
+				glint_two.xy = glint_place(uv, fine, dots, r, t);
+			}
+			if (glint_lie.w > 0.0) {
+				glint_two.zw = glint_place(uv, fine * 2.0, dots, r, t);
+			}
+		}
+	}
+}
+
+// V12: the light on the sea. The even light is as before; the shine is worked out here, so that shade (ATTENUATION) takes it away: a soft one for every light,
+// and the glints for the sun and the moon.
+void light() {
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	vec3 fall = LIGHT_COLOR * ATTENUATION;
+	DIFFUSE_LIGHT += fall * nl / PI;
+	bool glint_here = LIGHT_IS_DIRECTIONAL && glint_two.x + glint_two.z > 0.0;
+	if (nl > 0.0 && (glint_here || !LIGHT_IS_DIRECTIONAL || mend_sheen.y > 0.0)) {      // (most of the sea by day: no shine to work out)
+		vec3 hv = normalize(VIEW + LIGHT);
+		float nh = clamp(dot(NORMAL, hv), 0.0, 1.0);
+		float f = 0.02 + 0.98 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 5.0);
+		float a2 = mend_sheen.x * mend_sheen.x;
+		a2 *= a2;
+		float q = nh * nh * (a2 - 1.0) + 1.0;
+		vec3 shine = vec3(f * a2 / (PI * q * q) * 0.25 / max(nl, 0.15)) * nl * (LIGHT_IS_DIRECTIONAL ? mend_sheen.y : 1.0) * (1.0 - 0.8 * foam_lies);
+		if (glint_here) {
+			vec3 hw = (INV_VIEW_MATRIX * vec4(hv, 0.0)).xyz;
+			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
+			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));      // (sea3_sun is none at night)
+			float o2 = dot(off, off) * 0.5;
+			float chance = moon.y * mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
+			float lit = glint_two.x * smoothstep(0.0, 0.03, chance * (1.0 - glint_lie.w) - glint_two.y) + glint_two.z * smoothstep(0.0, 0.03, chance * glint_lie.w - glint_two.w);
+			shine += vec3(lit * mend_glints * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
+		}
+		SPECULAR_LIGHT += fall * SPECULAR_AMOUNT * shine;
+	}
+}
+#endif
