@@ -253,6 +253,7 @@ var _grounds := []                     # OpenGround, one for each piazza
 
 func _open_grounds(lanes: Array) -> void:
 	OpenGround.ready()
+	Ramps.ready()
 	var O := OpenGround.cfg
 	var n_lane := _p.size()
 	var add := func(at: Vector2, y: float, k: int) -> int:
@@ -279,9 +280,12 @@ func _open_grounds(lanes: Array) -> void:
 				i0 = i1
 				continue
 			var run := []                                          # the points of one stretch of this lane beside or on the paving, at its height
+			var level := float(z.get("level", O.level))
+			if L.get("led", false) or L.has("ground"):             # R2 (try 3): from a lane led to a ramp's foot people take the ramp, and step straight on to the paving only where that is a kerb high
+				level = minf(level, float(Ramps.cfg.open.kerb_over))
 			for i in range(i0, i1 + 1):
 				var far := INF
-				if i < i1 and _pz[i] != -2 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
+				if i < i1 and _pz[i] != -2 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= level:   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
 				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
 					run.append([i, far])
@@ -402,7 +406,7 @@ func _join_far(lanes: Array) -> void:
 					own = true                                      # (or not joined at all yet: that is seen to above)
 					break
 				var up := absf(_y[i] - G.y)
-				if up <= low and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
+				if up <= (low if not lanes[li].get("led", false) else float(Ramps.cfg.open.kerb_over)) and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
 					pick = [up, i]
 			if not own and not pick.is_empty():
 				best["lane %d" % li] = pick
@@ -506,6 +510,8 @@ func _join_lanes(lanes: Array) -> void:
 	# junctions: points of different lanes within `join` of each other
 	var join := float(cfg.effort.join)
 	var tip := float(cfg.effort.ramp_ends)
+	Ramps.ready()
+	var foot_up := float(Ramps.cfg.open.join_up)             # (R2)
 	var buckets := {}
 	for i in _p.size():
 		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
@@ -521,7 +527,7 @@ func _join_lanes(lanes: Array) -> void:
 						if not _ramped.is_empty() and through_ramp(_p[i], _p[j]):
 							continue                                       # R2
 						var foot := int(ends.get(i, 1)) == 2 or int(ends.get(j, 1)) == 2   # (R2: on open ground: joined to a lane a little higher or lower too, by its slope)
-						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (1.0 if foot else tip)):
+						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (foot_up if foot else tip)):
 							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
 						var g := -1.0
 						if foot and absf(_y[i] - _y[j]) > tip:

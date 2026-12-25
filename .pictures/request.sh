@@ -1,5 +1,5 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=1500
+AT='/home/user/wt/ramp'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/t3/why3.log' 'godot' '--headless' '--fixed-fps' '5' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/p2/why3.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/r2/t3/mf.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/t3/mound.gd' '--many=40')

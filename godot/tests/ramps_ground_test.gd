@@ -141,16 +141,32 @@ func _init() -> void:
 	W = world(flat, [L])
 	r = find(W)
 	ok("doors on that lane: it does not lie before them", not r.has("o") or not Array(L.pts).any(func(p): return L.busy[Array(L.pts).find(p)] != "" and Geometry2D.is_point_in_polygon(p, Ramps.shape(r))), str(r.get("why")))
-	# what stands stays as it is, whatever comes beside it; and is found anew only when it no longer fits
+	# what stands stays as it was made, whatever comes beside it; only another height or another edge of the piazza makes it be found anew
 	W = world(flat)
 	r = find(W)
-	var how := {"turn": r.turn, "slant": r.slant, "clear": r.clear}
-	W = world(flat, [lane([r.tip, Vector2(12, 24)])])
-	var r2 := find(W, how)
-	ok("a lane drawn to its foot: the ramp stays as it was, and is joined", r2.has("o") and Ramps.shape(r2) == Ramps.shape(r) and r2.met.get("cart", false), str(r2.get("met")))
-	W = world(flat, [], [[box(0, 13), "building"]])
-	r2 = find(W, how)
-	ok("something in its place: another way", r2.has("o") and int(r2.turn) != 0, str(r2.get("why")))
+	_stays("straight on", r, W)
+	W = world(func(p: Vector2) -> float: return 0.5, [], [[box(0, 19.2, 6.0), "building"]])
+	r = find(W)
+	ok("no room straight on: along the wall", r.has("o") and int(r.turn) != 0, str(r.get("why")))
+	_stays("along the wall", r, W)
+	# raised, with something in the way on that side: another way on the same side or none, never to the other side
+	W = world(flat, [], [[box(-14, 11, 4.0), "building"]] if (r.e as Vector2).x < 0.0 else [[box(14, 11, 4.0), "building"]])
+	var r2 := RampGround.find([Vector2(0, 8), Vector2(0, 1), Y + 0.25], W, {"turn": r.turn, "slant": r.slant, "clear": r.clear})
+	ok("raised, no room on that side: not to the other side of the steps", not r2.has("o") and str(r2.why).begins_with("No room") or r2.has("o") and int(r2.turn) == int(r.turn), str(r2.get("turn")))
+	# a pit shut in between the ramp and the piazza's wall is paved over; ground that is open at its end stays open
+	var bay := PackedVector2Array([Vector2(-8, -8), Vector2(9, -8), Vector2(9, 8), Vector2(5, 8), Vector2(3.5, 6.4), Vector2(2, 8), Vector2(-8, 8)])
+	W = world(flat)
+	W.edge = bay
+	var F := RampGround._frame([Vector2(0, 8), Vector2(0, 1), Y], 1, 0.0, 1.9, bay)
+	if (F.e as Vector2).x < 0.0:
+		F = RampGround._frame([Vector2(0, 8), Vector2(0, 1), Y], -1, 0.0, 1.9, bay)
+	RampGround._length(F, 7.75, 0.5, 0.0)
+	ok("a pit by the wall: paved over", RampGround._backs(F, W) == "" and Array(F.back).any(func(b): return b > float(F.wide) + 1.0), str(F.get("back")))
+	bay = PackedVector2Array([Vector2(-8, -8), Vector2(9, -8), Vector2(9, 4), Vector2(2, 8), Vector2(-8, 8)])
+	W.edge = bay
+	F = RampGround._frame([Vector2(0, 8), Vector2(0, 1), Y], int(F.turn), 0.0, 1.9, bay)
+	RampGround._length(F, 7.75, 0.5, 0.0)
+	ok("a wall that falls back: open ground beside the ramp", RampGround._backs(F, W) == "" and Array(F.back).all(func(b): return b < float(F.wide) + 0.61), str(F.get("back")))
 	# a long flight over the plain of the rule: the higher the piazza, the longer; never over the walls' height
 	r = RampGround.find([Vector2(0, 8), Vector2(0, 1), 6.0], world(flat))
 	ok("5.5 m down: refused, in words", r.has("why") and str(r.why).begins_with("No room for a ramp here"), str(r))
@@ -193,13 +209,41 @@ func _walk(what: String, r: Dictionary, L: Dictionary) -> void:
 	H.set_lanes([lanes[0], {"pts": pts, "ys": ys, "closed": false, "cart": false}, {"pts": [Vector2(0, 7), Vector2(0, 12)], "ys": [2.0, 0.5], "closed": false, "cart": false, "steps": true}], [])
 	ok(what + ": the steps let no cart down", Movers.route(H, Vector2(0, -7), pts[-1], 0.2).size() < 2)
 
+func _same(a, b) -> bool:
+	return a.size() == b.size() and range(a.size()).all(func(i): return (a[i] as Vector2).distance_to(b[i]) < 0.002)
+
+## The ramp r of that land, kept in a mark: the very same again, saved and loaded too, with a lane at its foot at another height; and in words where
+## something is put on it.
+func _stays(what: String, r: Dictionary, W: Dictionary) -> void:
+	var m := {"of": "pad", "at": r.top, "in": r["in"], "foot": r.tip, "ends": [Vector2(1, 2), Vector2(3, 4)]}
+	RampGround.keep(m, r)
+	Ramps.reset()
+	Ramps.add(m)
+	Ramps.from_save(str_to_var(var_to_str(Ramps.to_save())))
+	m = Ramps.made[0]
+	ok(what + ": the lanes that were there first are kept too", m.ends == [Vector2(1, 2), Vector2(3, 4)], str(m.ends))
+	var T := [Vector2(0, 8), Vector2(0, 1), Y]
+	for a: float in [0.0, 0.5, -0.5, 1.2, -1.2]:                   # a lane from its foot, bending away to both sides, its end lying at the ramp's height
+		var on: Vector2 = Ramps._line(r, float(r.s2) + 0.3) - (r.f as Vector2) * float(r.wide) * 0.5
+		var L := lane([on, on + (r.e as Vector2).rotated(a) * 12.0])
+		var land := func(p: Vector2) -> float: return float(r.land) if p.distance_to(on) < 1.0 else float(W.land.call(p)) + (0.3 if Array(L.pts).any(func(q): return q.distance_to(p) < 1.5) else 0.0)
+		var V := world(land, [L])
+		var r2 := RampGround.stand(T, V, m)
+		ok(what + ": a lane led to its foot (%.1f) moves nothing of it" % a, r2.has("o") and _same(Ramps.shape(r2), Ramps.shape(r)) and _same(Ramps.way(r2)[0], Ramps.way(r)[0]) and absf(float(r2.low) - float(r.low)) < 0.001 and absf(float(r2.tilt) - float(r.tilt)) < 0.001, str(r2.get("why")))
+		ok(what + ": and a cart goes on from there (%.1f)" % a, r2.has("met") and r2.met.get("cart", false), str(r2.get("met")))
+	var mid := Ramps._line(r, (float(r.s1) + float(r.s2)) * 0.5) - (r.f as Vector2) * float(r.wide) * 0.5
+	ok(what + ": something put on it: in words", str(RampGround.stand(T, world(W.land, [], [[box(mid.x, mid.y), "building"]]), m).get("why", "")).contains("a building is in the way"))
+	ok(what + ": something close beside it: it stays", RampGround.stand(T, world(W.land, [], [], [[box(mid.x + r.f.x * 1.85, mid.y + r.f.y * 1.85, 0.3), "building"]]), m).has("o"))
+	ok(what + ": the piazza at another height: to be found anew", RampGround.stand([T[0], T[1], Y + 0.25], W, m).is_empty())
+	Ramps.reset()
+
 func _marks() -> void:
 	Ramps.reset()
-	Ramps.add({"of": "pad", "at": Vector2(0, 8), "in": Vector2(0, 1), "foot": Vector2(0, 16), "turn": -1, "slant": 0.25, "clear": 1.9, "entry": true})
+	Ramps.add({"of": "pad", "at": Vector2(0, 8), "in": Vector2(0, 1), "foot": Vector2(0, 16), "turn": -1, "slant": 0.25, "clear": 1.9})
 	Ramps.add({"of": "pad", "at": Vector2(5, 8), "in": Vector2(0, 1), "steps": true, "foot": Vector2(5, 12)})
 	Ramps.from_save(str_to_var(var_to_str(Ramps.to_save())))
 	var m: Dictionary = Ramps.made[0]
-	ok("the marks come back from a save", Ramps.made.size() == 2 and m["in"] == Vector2(0, 1) and m.foot == Vector2(0, 16) and int(m.turn) == -1 and float(m.slant) == 0.25 and float(m.clear) == 1.9 and m.entry == true and Ramps.made[1].steps == true)
+	ok("the marks come back from a save", Ramps.made.size() == 2 and m["in"] == Vector2(0, 1) and m.foot == Vector2(0, 16) and int(m.turn) == -1 and float(m.slant) == 0.25 and float(m.clear) == 1.9 and Ramps.made[1].steps == true)
 
 	ok("no words speak of a quay at its foot any more", not Ramps.cfg.words.has("no_land"))
 	Ramps.reset()
