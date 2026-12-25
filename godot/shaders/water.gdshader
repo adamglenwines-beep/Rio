@@ -283,6 +283,9 @@ uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture 
 #ifndef OLD_SEA
 uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
 uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
+uniform float mend_sky = 0.6;                 // how much of the clear sky lies on the water seen at a slant
+uniform float mend_sky_most = 0.15;           // the share of it that nowhere is passed
+uniform vec3 sky_clear : source_color = vec3(0.0);   // the clear sky's colour at this hour (main.gd, every frame)
 uniform float mend_gloss = 0.35;              // how much of the sky the water mirrors, looked at from above
 uniform float mend_metal = 0.05;              // and how much of that takes on the water's own colour
 uniform vec2 mend_rough = vec2(0.6, 0.8);     // how blurred the mirrored sky is, looked at from above and at a slant (clouds become soft light, no smears)
@@ -989,7 +992,13 @@ void fragment() {
 	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam);
 	SPECULAR = mix(mend_gloss, 1.0, fres) * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
 	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
-	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz);
+	// the clear sky on the water: as much as a flat sea would mirror from this side, with only the small ripples in it. The big waves do not count: with them, each
+	// wave that leaned away lay there as a pale patch. Next to nothing from above, more and more along the water.
+	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz), 0.0, 1.0);
+	float share = past * past;
+	share = 0.98 * share * share * past;
+	share *= mend_sky / (1.0 + share / mend_sky_most);
+	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));
 	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
 	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
