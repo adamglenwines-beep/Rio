@@ -108,9 +108,10 @@ func _three(out: String) -> void:
 			for e in Cargo.pieces("gozzo_vela", {"wine": 8}):
 				var pc := PropKit.add(b, e.prop, e.at, e.yaw, e.variant)
 				pc.scale *= e.scale
+		f.float_boat.call(b)                                      # (so that the sea keeps out of it)
 		put.append(b)
 	var mid := Vector3(629.0, 1.4, 187.5)
-	for v in [["close", 60.0, -20.0, 17.0], ["40m", 60.0, -30.0, 40.0], ["120m", 60.0, -40.0, 120.0], ["load", 90.0, -48.0, 7.0]]:
+	for v in [["close", 40.0, -20.0, 21.0], ["40m", 60.0, -30.0, 40.0], ["120m", 60.0, -40.0, 120.0], ["load", 90.0, -48.0, 7.0]]:
 		QA.look(m, mid if v[0] != "load" else Vector3(629.0, 0.3, 187.5), v[1], v[2], v[3])
 		await QA.snap(m, "%s/colours-%s.jpg" % [out, v[0]])
 	for b in put:
@@ -158,6 +159,7 @@ func _time() -> void:
 			for k in 10:
 				var at := sea + Vector2((k % 5) * 16 - 32, (k / 5) * 20 - 10)
 				put.append(PropKit.add(m.field, "gozzo_vela", Vector3(at.x, 0.0, at.y), 30.0 + k * 11, "Sailing"))
+				f.float_boat.call(put[-1])
 			for v in [["near", 40.0], ["usual", 140.0]]:
 				QA.look(m, Vector3(sea.x, 2.0, sea.y), 120.0, -36.0, v[1])
 				for k in 5:
