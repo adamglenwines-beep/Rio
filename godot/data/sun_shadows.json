@@ -42,7 +42,7 @@
  },
  "sheet": {
   "about": "Every wall of a house has an unseen sheet of its own size, 'behind' metres behind its face. Once the camera is over 'from' metres from the spot it looks at, the sheets throw the shadows and the windows, doors, corners and plaster of the walls throw none: the same outline for a small part of the work. What sticks out more than 'out' metres (a balcony) goes on throwing its own.",
-  "from": 60.0,
+  "from": 44.0,
   "behind": 0.12,
   "out": 0.4
  },

@@ -84,12 +84,12 @@ func _init() -> void:
 	var box: AABB = sh.transform * sh.mesh.get_aabb()
 	ok(is_equal_approx(box.size.x, 7.2) and is_equal_approx(box.size.y, 9.2) and box.position.z < 0.0 and box.position.z > -0.45, "the sheet is as large as the wall and lies inside it")
 	ok(sh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "nobody sees the sheet")
-	for d in [10.0, 30.0, 50.0, 61.0, 100.0, 250.0]:
+	for d in [10.0, 30.0, 40.0, 50.0, 61.0, 100.0, 250.0]:
 		var c := SunReach.casters(SunReach.plan(d, 0.6, F))
-		var high: bool = d > 60.0
+		var high: bool = d > float(SunReach.cfg.sheet.from)
 		ok((c & sh.layers != 0) == high and (c & made.window.layers != 0) == not high, "at %.0f m either the sheet or the wall's parts throw the shadow, never both" % d)
 		ok(c & made.balcony.layers != 0, "a balcony throws its own at %.0f m" % d)
-		ok((c & made.trim.layers != 0) == not high, "thin parts only close by, %.0f m" % d)
+		ok((c & made.trim.layers != 0) == (d <= float(SunReach.cfg.thin.from)), "thin parts only close by, %.0f m" % d)
 		ok(c & 1 != 0, "all else always does, %.0f m" % d)
 	ok(SunReach.casters(old) & sh.layers == 0 and SunReach.casters(old) & made.window.layers != 0, "the old way knows no sheets")
 	wall.free()
