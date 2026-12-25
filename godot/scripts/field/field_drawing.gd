@@ -1208,7 +1208,11 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 	var W: Dictionary = StoneWall.cfg.wear
 	var em := float(W.edge_m)
 	var skm := 0.0 if padded else float(W.skirt_m)          # a levelled piazza ends at its kerb
+	var seen := {}                                            # V3: each point is asked for by up to four squares
 	var wp := func(k: int, j: int) -> Array:                # a point of the floor, and [how near the edge, how far across the strip]
+		var nr := j * segs + k % segs
+		if seen.has(nr):
+			return seen[nr]
 		var a := TAU * (k % segs) / segs
 		var rr := Towns.rim(at, a) if not Towns.shape_of(at).is_empty() else r_out
 		var r := lerpf(r_in, maxf(r_in, rr - em), float(mini(j, rings)) / rings)
@@ -1224,7 +1228,8 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			uv = Vector2(1.0, 1.0)
 		var p := at + Vector2(cos(a), sin(a)) * r
 		var lift := 0.0 if j == 0 else (0.02 if j == rings + 3 else 0.065)
-		return [Vector3(p.x, (height(p.x, p.y) if hill else 0.0) + lift, p.y) - root.position, uv]
+		seen[nr] = [Vector3(p.x, (height(p.x, p.y) if hill else 0.0) + lift, p.y) - root.position, uv]
+		return seen[nr]
 	for j in rings + (3 if skm > 0.0 else 2):
 		for k in segs:
 			var q1: Array = wp.call(k, j + 1)
@@ -1284,13 +1289,22 @@ func services_changed() -> void:
 				keep[was[key][0]] = true
 				mb.merge(was[key][1])
 				continue
+		elif not s.has("site") and Towns.has_piazza(str(s.kind)) and not s.has("house"):   # V3: a well and its paving too, until something on its island moves, grows or is built
+			var M: Dictionary = marks.by.get(isle_at(s.at), {})
+			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
+				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), Play.on, show_houses, Households.cfg.services.hash(),
+				services.map(func(q: Dictionary): return q.get("poly", 0))])]
+			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
+				now[key] = was[key]
+				keep[was[key][0]] = true
+				continue
 		var own := MeshBuilder.new()
 		var _fn := FreezeLog.now()
 		var root := _draw_service(s, si, own)
 		FreezeLog.fine("  drawn: " + str(s.kind), _fn)
 		keep[root] = true
 		mb.merge(own)
-		if plain:
+		if key != "":
 			now[key] = [root, own]
 		if root.visible:
 			fresh.append(root)
