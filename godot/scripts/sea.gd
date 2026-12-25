@@ -196,7 +196,7 @@ static var _hull_img: Image
 static var hull_reach := PackedFloat32Array() # each kind's half length covered by the picture, in metres as drawn
 const HULL_N := 64
 const HULL_ROWS := 16
-const HULL_KINDS := 8                          # (T1: eight, for whoever turns "New gozzo" and "New big boats" off and on in one sitting; water.gdshader has the same number)
+const HULL_KINDS := 6
 
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
@@ -208,7 +208,7 @@ static func hull_kind(node: Node3D) -> int:
 		_hull_img = Image.create_empty(HULL_N, HULL_ROWS * HULL_KINDS, false, Image.FORMAT_RF)
 		hull_reach.resize(HULL_KINDS)
 		hull_reach.fill(1.0)
-	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a ninth kind shares the last one's outline (none yet)
+	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a seventh kind shares the sixth's outline (none yet)
 	if hull_keys.size() < HULL_KINDS:
 		var o := hull_shape(node)
 		for r in HULL_ROWS:

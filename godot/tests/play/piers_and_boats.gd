@@ -383,7 +383,7 @@ func _k1_test() -> void:
 	SeaRocks.place()
 	var rocks := SeaRocks.standing()
 	if rocks.is_empty():
-		print("K1 test: FAIL: no rocks placed (start with --searocks)")
+		print("K1 test: FAIL: no rocks placed (Test tools 'Sea rocks at Cala' is off, or the game was started with --nosearocks)")
 		return
 	var best = null
 	var bn := -1
