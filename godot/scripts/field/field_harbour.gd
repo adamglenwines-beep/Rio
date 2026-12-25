@@ -908,7 +908,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			if bool(Piers.cfg.rails):
 				for j in int(c):
 					if not joined.call(zp + 2.4 * j + 1.2):
-						PropKit.add(root, "dock_rail_2400", Vector3(0, deck, zp + 2.4 * j), 0.0, "Start" if first else "Run")
+						PropKit.add(root, "dock_rail_2400", Vector3(0, deck, zp + 2.4 * j), 0.0, "Start" if first else "Run").add_to_group(&"dock_rail")   # (T3-hoist)
 						first = false
 					else:
 						first = true
@@ -930,7 +930,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 				for j in steps:
 					if joined.call(z + 2.4 * j + 1.2):
 						continue
-					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run")
+					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run").add_to_group(&"dock_rail")
 			if (H.dock.lamp_at as Array).has(float(k)) or (H.dock.lamp_at as Array).has(k):
 				PropKit.add(root, "dock_lamp", Vector3(0, deck, z + 1.2), 0.0)
 			z += float(info.length_m)

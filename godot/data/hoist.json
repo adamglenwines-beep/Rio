@@ -8,10 +8,10 @@
  "aboard": [[-0.625, 3.86, 1], [0.625, 3.86, 1], [0.625, 2.04, 0], [-0.625, 2.04, 0]],
  "hatch": 1.584,
  "board": [0.98, 0.94, 0.05],
- "about_goods": "How each thing is stowed on a board: scale = how big it is drawn, places = [across, up, along, turned in degrees] for each piece (up counts from the board), box = [half its width, its height, half its depth]: over these edges the ropes run.",
+ "about_goods": "How each thing is stowed on a board: scale = how big it is drawn, places = [across, up, along, turned in degrees] for each piece (up counts from the board), box = [half its width, its height, half its depth]: over these edges the ropes run; over (where a load is narrower at the top): the height of its shoulder, and half the width and depth at the top.",
  "goods": {
   "barrel": {"scale": 0.74, "box": [0.45, 0.67, 0.45], "places": [[-0.228, 0, -0.228, 20], [0.228, 0, -0.226, 140], [-0.226, 0, 0.228, 250], [0.228, 0, 0.228, 65]]},
-  "sack": {"scale": 1.02, "box": [0.41, 0.66, 0.46], "places": [[0.01, 0, -0.235, 3], [-0.02, 0, 0.235, 176], [0.0, 0.215, -0.225, 183], [0.02, 0.215, 0.23, -4], [0.0, 0.43, 0.0, 12]]},
+  "sack": {"scale": 1.02, "box": [0.41, 0.66, 0.46], "over": [0.42, 0.33, 0.11], "places": [[0.01, 0, -0.235, 3], [-0.02, 0, 0.235, 176], [0.0, 0.215, -0.225, 183], [0.02, 0.215, 0.23, -4], [0.0, 0.43, 0.0, 12]]},
   "crate": {"scale": 1.1, "box": [0.34, 0.88, 0.45], "places": [[0.0, 0, -0.226, 1], [0.01, 0, 0.226, -2], [-0.02, 0.44, -0.226, -3], [0.02, 0.44, 0.226, 2]]},
   "stone_block": {"scale": 0.62, "box": [0.36, 0.7, 0.46], "places": [[0.0, 0, -0.232, 2], [0.02, 0, 0.234, 178], [-0.01, 0.345, -0.226, 183], [0.02, 0.345, 0.23, -3]]},
   "firewood_stack": {"scale": 0.5, "box": [0.44, 0.55, 0.45], "places": [[-0.29, 0, 0, 0], [0.0, 0, 0, 180], [0.29, 0, 0, 1]]},

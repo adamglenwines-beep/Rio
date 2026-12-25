@@ -75,6 +75,34 @@ func _init() -> void:
 	for L in [[Hoist.hand(false, false), "hand"], [Hoist.hand_before(), "before"], [Hoist.hand_after(), "after"]]:
 		for i in range(1, (L[0] as Array).size()):
 			ok(float(L[0][i][0]) >= float(L[0][i - 1][0]), "%s: one after the other" % L[1])
+	# he walks ashore and back: in time for his work, no quicker than somebody in a hurry, and he is aboard when the boat goes
+	for side: float in [1.0, -1.0]:
+		var D := Hoist.deck_way(side)
+		ok(D[0].is_equal_approx(Hoist.v3(C.walk.deck[0])) and signf(D[-1].x) == side, "his way over the deck ends on the pier's side")
+		var way := Hoist.metres(D)
+		var last_at: Vector3 = Hoist.along(D, 0.0).at
+		for i in range(1, 201):
+			var at: Vector3 = Hoist.along(D, way * i / 200.0).at
+			ok(at.distance_to(last_at) < way / 200.0 * 3.0 + 0.12, "%.1f m along the deck: no jump (%.2f m)" % [way * i / 200.0, at.distance_to(last_at)])
+			last_at = at
+	for stay in [43.2, 63.0, 72.0, 144.0, 216.0]:
+		for off in 4:
+			for on in 4:
+				for came in [true, false]:
+					var P := Hoist.plan(stay, off, on)
+					if P.parts.is_empty():
+						continue
+					for m in [[6.0, 6.0], [7.5, 11.0], [11.0, 7.5]]:
+						var Q: Dictionary = P.duplicate(true)
+						var w0 := Hoist.wanted(Q)
+						var W := Hoist.walks(Q, stay, came, m)
+						var lead: float = Q.whole - P.whole
+						var said := "%s s, %d off, %d on, %s" % [stay, off, on, m]
+						ok(Q.whole <= stay + 0.001 and lead >= 0.0, said + ": the show is over in time (%.1f)" % Q.whole)
+						ok(W["in"][1] <= w0[0] + lead + 0.001, said + ": he is there when he is wanted")
+						ok(W.out[0] >= w0[1] + lead - 0.001 and W.out[1] == stay, said + ": he goes when his work is done")
+						ok(not came or m[0] / W["in"][1] < 2.4, said + ": he does not run there (%.1f m/s)" % (m[0] / maxf(0.01, W["in"][1])))
+						ok(m[1] / (stay - W.out[0]) < 2.4, said + ": he does not run back (%.1f m/s)" % (m[1] / (stay - W.out[0])))
 	print("hoist_test: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed else 0)
 

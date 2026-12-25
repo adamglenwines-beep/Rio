@@ -44,6 +44,8 @@ var _came := false
 var _out_way := false                                      # he went back aboard: he has the way over the deck still before him when the boat leaves
 var _next := {}                                            # the berth the boat comes to: {"at", "side"}: looked at once, just before it is there
 
+var _ropes_off := []                                       # rails whose rope is unhooked for the plank
+var _rope_for := []
 var _pace := 0.0                                           # the game's speed this berth's show is played at: its clock is the game's seconds divided by it, so that
 var _last := -INF                                          # nobody hurries; another speed in the middle of it, and lifts are no longer shown, only over
 
@@ -142,6 +144,10 @@ static func _made(what: String):
 				_box(pt, Vector3(0, float(P.thick) + 0.008, 0.1 + i * 0.133), Vector3(float(P.wide) - 0.06, 0.02, 0.014), Color(0.72, 0.72, 0.72))
 			pt.set_material(_made("wood"))
 			r = pt.commit()
+		"nothing":
+			r = ShaderMaterial.new()
+			r.shader = Shader.new()
+			r.shader.code = "shader_type spatial;\nvoid fragment() { discard; }"
 		"block":
 			r = SphereMesh.new()
 			r.radius = 0.12
@@ -284,9 +290,10 @@ func _group(g: Dictionary, k: int) -> Dictionary:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var high := float(g.box[1]) + up + 0.05
+	var over: Array = g.get("over", [float(g.box[1]) * 0.93, float(g.box[0]) * 0.80, float(g.box[2]) * 0.60])
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
-			var p := [Vector3(x * B[0] * 0.46, 0.0, z * B[1] * 0.40), Vector3(x * (float(g.box[0]) + 0.015), up + float(g.box[1]) * 0.93, z * (float(g.box[2]) * 0.72 + 0.01)), Vector3(x * float(g.box[0]) * 0.80, up + float(g.box[1]) + 0.02, z * float(g.box[2]) * 0.60), Vector3(0, high, 0)]
+			var p := [Vector3(x * B[0] * 0.46, 0.0, z * B[1] * 0.40), Vector3(x * (float(g.box[0]) + 0.015), up + float(over[0]), z * (float(g.box[2]) * 0.72 + 0.01)), Vector3(x * float(over[1]), up + float(g.box[1]) + 0.02, z * float(over[2])), Vector3(0, high, 0)]
 			for i in 3:
 				var w: Vector3 = (p[i + 1] as Vector3) - p[i]
 				for q in [[0, -1.0], [0, 1.0], [1, -1.0], [1, -1.0], [0, 1.0], [1, 1.0]]:
@@ -437,6 +444,9 @@ func sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more := {})
 			if e.is != "pier":
 				_aboard(e)
 		_hoist_away()
+		if plank != null:
+			plank.visible = false
+			_open_rope(Vector3.INF)
 		for m in [guide, hand, helm]:
 			if m != null:
 				m.visible = false
@@ -548,6 +558,7 @@ func _plank(base: Transform3D, eye: Vector3) -> void:
 		plank.top_level = true
 	plank.visible = there
 	if not there:
+		_open_rope(Vector3.INF)
 		return
 	var P: Dictionary = Hoist.cfg.walk.plank
 	var a := boat.global_transform * Vector3(float(P["in"]) * place.side, float(P.in_y), place.plank)
@@ -555,6 +566,37 @@ func _plank(base: Transform3D, eye: Vector3) -> void:
 	var z := b - a
 	var x := Vector3.UP.cross(z).normalized()
 	plank.global_transform = Transform3D(Basis(x, z.cross(x).normalized(), z), a)
+	if _rope_for != _plan_for:
+		_rope_for = _plan_for
+		_open_rope(base * Vector3(place.edge, place.y, place.plank))
+
+
+## Where the plank comes over a pier's edge, the rope of its rail is unhooked between two posts as long as the boat lies there. at: the plank at the
+## edge; INF: hooked in again.
+func _open_rope(at: Vector3) -> void:
+	for mi in _ropes_off:
+		if is_instance_valid(mi):
+			for i in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(i, null)
+	_ropes_off.clear()
+	if at == Vector3.INF:
+		_rope_for = []
+		return
+	for n: Node3D in boat.get_tree().get_nodes_in_group(&"dock_rail"):
+		var p := n.global_transform.affine_inverse() * at
+		if absf(p.y) > 1.0 or absf(p.x + 1.28) > 0.6 or p.z < 0.0 - float(Hoist.cfg.walk.plank.wide) * 0.5 or p.z > 2.4 + float(Hoist.cfg.walk.plank.wide) * 0.5:
+			continue
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for i in mi.mesh.get_surface_count():
+				var m := mi.mesh.surface_get_material(i)
+				if m != null and m.resource_name.begins_with("Rope"):
+					mi.set_surface_override_material(i, _made("nothing"))
+					_ropes_off.append(mi)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and not _ropes_off.is_empty():
+		_open_rope(Vector3.INF)
 
 
 ## The third man: he stands between the loads on the hatch, or sits on its after edge.
