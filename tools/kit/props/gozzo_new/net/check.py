@@ -4,12 +4,12 @@ import shop,sys,json,pickle,numpy as np
 from cast import *
 from scipy.spatial import cKDTree as KD
 S=shop.S;raw=open(S+'net.bin','rb').read();n=int.from_bytes(raw[:4],'little');H=json.loads(raw[4:4+n]);base=4+n;Gi=np.array([[1,0,0],[0,0,-1],[0,1,0.]])
-def tex(h): a=np.frombuffer(raw,'<f2',h['data'][1]//2,base+h['data'][0]).reshape(-1,4);m=len(H['times']);return a[:m*h['n']].reshape(m,h['n'],4).astype(np.float32)
-A=tex(H['man'])[...,:3]@Gi.T;B=tex(H['net']);B=B[...,:3]@Gi.T;NR,NS,NL=H['NR'],H['NS'],H['NL'];N=NR*NS;at=np.array(H['times']);pt=H['parts'];W=H['when']
+def tex(h,m): a=np.frombuffer(raw,'<f2',h['data'][1]//2,base+h['data'][0]).reshape(-1,4);return a[:m*h['n']].reshape(m,h['n'],4).astype(np.float32)
+A=tex(H['man'],len(H['times']))[...,:3]@Gi.T;B=tex(H['net'],H['parts'][3]);B=B[...,:3]@Gi.T;NR,NS,NL=H['NR'],H['NS'],H['NL'];N=NR*NS;at=np.array(H['times']);pt=H['parts'];W=H['when']
 idx=np.frombuffer(raw,'<i4',H['man_mesh']['index'][1]//4,base+H['man_mesh']['index'][0]);p_=np.frombuffer(raw,'<f4',H['man_mesh']['pt'][1]//4,base+H['man_mesh']['pt'][0]).reshape(-1,2);T=p_[idx,1].astype(int).reshape(-1,3)[:,::-1]
 exec(compile(open(__file__.replace('check.py','moments.py')).read().split("# ---- which moments")[1].split("hand=D[")[0],'h','exec'))
 def played(Y,t):
-    a,z=(0,pt[1]) if t<W['up'] else (pt[1],pt[2]-1) if t<W['lay'] else (pt[2],pt[3]-1);i=min(max(a,int(np.searchsorted(at[a:z+1],t,side='right'))-1+a),z-1);q=[max(a,i-1),i,i+1,min(z,i+2)];return np.tensordot(hermite(t,at[q]),Y[q],1)
+    a,z=(0,pt[1]) if t<W['up'] else (pt[1],pt[2]-1) if t<W['lay'] else (pt[2],pt[3]-1) if t<W['end'] else (pt[3],pt[4]-1);i=min(max(a,int(np.searchsorted(at[a:z+1],t,side='right'))-1+a),z-1);q=[max(a,i-1),i,i+1,min(z,i+2)];return np.tensordot(hermite(t,at[q]),Y[q],1)
 P=pickle.load(open(S+'poses.pkl','rb'));names=pickle.load(open(S+'w/man_low.pkl','rb'))
 sol=np.load(S+'solid.npz');SD,lo,c=sol['D'],sol['lo'],float(sol['c'])
 def sd(X): i=np.clip(np.round((X-lo)/c).astype(int),0,np.array(SD.shape)-1);ok=((X>lo)&(X<lo+c*(np.array(SD.shape)-1))).all(1);return np.where(ok,SD[i[:,0],i[:,1],i[:,2]],9)
@@ -46,3 +46,14 @@ for q in 'lr':
     g=np.array(gap[q]);b=np.where(g[:,0]>.03)[0]
     for r in np.split(b,np.where(np.diff(b)>1)[0]+1):
         if len(r): print(' ',q,'%.2f to %.2f s: up to %.1f cm'%(g[r[0],1],g[r[-1],1],g[r,0].max()*100))
+
+# ---- the oars, laid in and put out: his hands round their handles, and the join with the sitting man at both ends
+import oars as OA
+raw_=np.array(H['oars'])@np.eye(9);O=raw_.reshape(len(raw_),2,3,3)@Gi.T;far=[]
+fist_={q:np.where((b0.W[:,[i for i,nm in enumerate(BN) if nm in('hand_'+q,)]].sum(1)>.9))[0] for q in 'lr'}
+for t in np.arange(W['end'],W['out'],1/48):
+    w=OARS-(t-W['end']);x=(t-W['end'])/OARS*(len(O)-1);i=min(int(x),len(O)-2);o=O[i]*(1-x+i)+O[i+1]*(x-i);f=min(int(round((t)*FPS)),len(P['H'])-1);X=played(A,t)
+    for s_,q in((0,'l'),(1,'r')) if P['H'][int(round(W['end']*FPS))]['l'][0][0]>0 else ((0,'r'),(1,'l')):
+        if P['H'][f][q][2]<.05: c=X[fist_[q]];h,d=o[s_][0],o[s_][1]/np.linalg.norm(o[s_][1]);k=np.clip((c-h)@d,0,3);far.append((np.linalg.norm(c-h-k[:,None]*d,axis=1).min(),t))
+print('hands on the oars: nearest skin to the middle of the loom at most',top(far) if far else 'none')
+print('jump, mm: from laying the net away to taking up the oars %.1f; at the oars, to the rowing man %.1f'%(np.linalg.norm(played(A,W['end']-1e-6)-played(A,W['end']),axis=1).max()*1000,np.linalg.norm(played(A,W['out']-1e-6)-np.load(S+'g/row.npz')['X'][39],axis=1).max()*1000))
