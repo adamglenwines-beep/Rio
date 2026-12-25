@@ -416,3 +416,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   from the camera cast none since v1.403. At one of four places the step stays with no plant shadow at all: that one is the software renderer's.
 - So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
   takes as many `--view=` as you like.
+
+## How many things may have shader numbers of their own (measured 26 Dec 2026, V11)
+- In the PC renderer too, `set_instance_shader_parameter` works for about 4,095 things at once as Godot comes: of 4,300 panes made in a test, 205 were refused ("Too many instances using shader
+  instance variables"). Each thing takes 16 places in one store, however few numbers it uses. The late save has 629 window panes for 53 houses, so the end was near at about 340 such houses.
+- `rendering/limits/global_shader_variables/buffer_size` in `project.godot` is that store. It is 262144 since V11 (it comes as 65536): room for about 16,000 things, for 3 MB more. The same test
+  then made all 4,300 without a word.
+- A `vec3` uniform without `source_color` is taken as light, not as paint: `vec3(0.07, 0.08, 0.09)` in a shader is ten times as bright as `Color(0.07, 0.08, 0.09)` in a material.

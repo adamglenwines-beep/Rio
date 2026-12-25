@@ -949,9 +949,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.albedo_color = c
 		return m
 	if not mats.has("kit_glass"):
-		var g: StandardMaterial3D = solid.call(Color(0.07, 0.08, 0.09), 0.08, 0.3)
-		g.metallic_specular = 0.8
-		mats["kit_glass"] = g
+		mats["kit_glass"] = WindowRooms.material()               # V11: rooms behind the glass, lit and dark at their own times
 		mats["kit_sill"] = solid.call(Color(0.74, 0.72, 0.67), 0.85)
 		mats["kit_frame"] = solid.call(Color(0.86, 0.84, 0.79), 0.6)
 		mats["kit_interior"] = solid.call(Color(0.04, 0.035, 0.03), 1.0)
@@ -2629,6 +2627,8 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
+	if what == "rooms":                                        # V11
+		WindowRooms.switched()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
@@ -3073,6 +3073,8 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 		wm.set_shader_parameter("ground_h", House.GF - 0.1)
 	var km := _kit_mats(spec, wm)
 	var root := KitHouse.build(spec, mats, wm, km)
+	if not plot_mode:                                          # V11 (the town's own houses are told by plot_field.gd who lives there)
+		WindowRooms.dress(root, {"seed": int(spec.get("seed", 1)), "use": "osteria_house" if spec.get("shop", false) else "home", "wealth": str(spec.get("wealth", "middle")), "families": 1, "lived": true})
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
@@ -3673,26 +3675,6 @@ func _rock_fill(day: float) -> void:
 	Cliffs.fill_other(v)
 
 
-## V4 (25 Dec 2026): the shadows of sun and moon reach as far as he sees (scripts/sun_reach.gd, data/sun_shadows.json). Asked every frame; the
-## lights are only told when the answer has changed.
-var _sun_blur := 1.4                                       # how soft a shadow's edge is at this hour (_apply_time)
-var _reach := {}
-var _reach_told := []
-func _shadow_reach() -> void:
-	if sun == null or cam == null or not ("cur_dist" in cam):
-		return
-	var plan := SunReach.close_plan()
-	if SunReach.on():
-		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
-	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, _sun_blur]
-	if tell == _reach_told:
-		return
-	_reach_told = tell
-	SunReach.give(sun, plan, _sun_blur, 0.04 * plan.lift_sun)
-	SunReach.give(moon, plan, 2.0, 0.1 * plan.lift_moon)
-
-
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
 func _apply_time() -> void:
 	if base.is_empty() or sun == null:
@@ -3722,7 +3704,7 @@ func _apply_time() -> void:
 		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
 		fill.light_energy *= lerpf(1.0, sh.fill, day)
 		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
-		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
+		sun.shadow_blur = lerpf(1.4, sh.blur, day)
 		env.ssao_intensity = lerpf(2.2, sh.strength, day)
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
@@ -3769,11 +3751,7 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	if mats.has("kit_glass"):
-		var kg: StandardMaterial3D = mats["kit_glass"]
-		kg.emission_enabled = true
-		kg.emission = Color(1.0, 0.70, 0.36)
-		kg.emission_energy_multiplier = 1.0 * lamps
+	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:
@@ -3816,7 +3794,6 @@ func _process(delta: float) -> void:
 		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
-	_shadow_reach()                                      # V4
 	_far_islands()
 	_floor_light()
 	_map_fade()                                              # v1.404
