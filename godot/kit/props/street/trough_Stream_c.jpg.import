@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dua0y4mqeynkq"
-path.s3tc="res://.godot/imported/trough_Stream_c.jpg-bf3c502fe84a9181c9ed96488afad748.s3tc.ctex"
+path="res://.godot/imported/trough_Stream_c.jpg-bf3c502fe84a9181c9ed96488afad748.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "9369e6b9c81f89e3333e6827ff805910"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/street/trough_Stream_c.jpg"
-dest_files=["res://.godot/imported/trough_Stream_c.jpg-bf3c502fe84a9181c9ed96488afad748.s3tc.ctex"]
+dest_files=["res://.godot/imported/trough_Stream_c.jpg-bf3c502fe84a9181c9ed96488afad748.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
