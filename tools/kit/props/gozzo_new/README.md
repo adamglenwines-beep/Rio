@@ -46,7 +46,7 @@ Adam asked for a better gozzo, people aboard and a fishing animation. He said ye
 - Oar splashes and ripples (since 24 Dec the blades meet the swell and show through the water; nothing splashes), and the child moving a little. Small gaps can show under a cuff when very close.
 - For the game, 56 moments of a 7,799-triangle man are too many to keep in full: the walkers use 16 moments, blended.
 - Easier to see from 60 m and more: lighter inside, thicker oars. Adam: leave for now.
-- Light versions of the boat, man and child for far off. The fishing movements. (The sailing version: done, below.) Speed on his PC.
+- Light versions of the boat, man and child for far off. The fishing movements. The sailing version. Speed on his PC.
 
 ## How it is made
 The paths in the scripts are those of the cloud workspace. `people/*.py` replace or join the files in `tools/kit/people/new` (work in `/home/claude/w`).
@@ -54,10 +54,3 @@ The paths in the scripts are those of the cloud workspace. `people/*.py` replace
 `game_test.patch` (what the private copy of the game was given, for pictures: `--play --newgozzo --hullshow=DIR --dayphase=0.30`, and `--fixed-fps 24 ... --rowclip` for the clip).
 In the game the sea is kept out of a boat by its material names (`sea.gd hull_shape`: HullPaint, HullBottom), and `_hull_half` measures the whole model:
 the new boat needs its hull named, and the oars left out of that measure.
-
-## The sailing gozzo (T4, 26 Dec 2026)
-The same hull with a mast, rudder, tiller, cleats and two oars laid along the sides; its yard, sail and ropes are made in the game (`godot/scripts/big_rig.gd`, numbers in `godot/data/sail_gozzo.json`).
-`sail.py` (shape; writes the block "rig" of that file), `gozzo_oar.py`, `sail_mats.py` (wood, paint, iron), `sail_view.py stern,mast,whole,top,side 16` (a look in Blender),
-`SG_WORK=/tmp/sg sail_bake.py 1024` (the sheet: 1 minute on GitHub's machines, 4 in the cloud), `SG_WORK=/tmp/sg sail_pack.py` (pictures and corners; `--mesh` after a corner only moved), then
-`godot --headless --path godot -s res://tools/bake_sail_gozzo.gd -- --from=/tmp/sg` makes `kit/props/gozzo/sail_gozzo.res` (hull without nets and fish crate, fittings, lighter versions for far off).
-The sail's shape is the old boat's, fitted (11 cm off on average). Pictures: `godot/tests/qa/sail_gozzo.gd`; rule test: `godot/tests/sail_gozzo_test.gd`.

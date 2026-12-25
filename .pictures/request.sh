@@ -1,6 +1,5 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
-LIMIT=2400
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v4/k58b.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sun_shadows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v4/k58b' '--hours=9,17.5' '--ways=old,new' '--at=a,72,-30,40,-28,47/70/120')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/judge2/fs_noh.far' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/p2/judge2/fs_noh.log' '--nohaul')

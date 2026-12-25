@@ -431,8 +431,6 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 		var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
 		if f:
 			f.visibility_range_begin = far_from
-	else:
-		mi.layers = SunReach.THIN                              # V4: a hand's breadth over the roof itself, which throws the same shadow
 	root.add_child(mi)
 	return mi
 
