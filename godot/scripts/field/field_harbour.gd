@@ -269,7 +269,7 @@ func _sail_outposts() -> void:
 			_outpost_boats[key].queue_free()
 			_outpost_boats.erase(key)
 		if not _outpost_boats.has(key) or not is_instance_valid(_outpost_boats[key]):
-			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, "outpost:" + key))
+			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
 			if boat == null:
 				continue
 			boat.name = "OutpostBoat_%d" % _outpost_boats.size()
@@ -563,8 +563,7 @@ func _sail_voyages() -> void:
 		var head: Vector2 = w.heading
 		live[id] = true
 		if not _voyage_boats.has(id) or not is_instance_valid(_voyage_boats[id]):
-			var boat := PropKit.add(self, str(Voyages.cfg.boats[v.boat].get("model", v.boat)), Vector3(at.x, 0.0, at.y), 0.0, "Sailing",
-				_sail_colours(str(Voyages.cfg.boats[v.boat].get("model", v.boat)), "voyage", id))
+			var boat := PropKit.add(self, str(Voyages.cfg.boats[v.boat].get("model", v.boat)), Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
 			if boat == null:
 				continue
 			boat.name = "Voyage_%d" % id
@@ -587,17 +586,6 @@ func _sail_voyages() -> void:
 			if is_instance_valid(_voyage_boats[id]):
 				_voyage_boats[id].queue_free()
 			_voyage_boats.erase(id)
-
-
-## T4: the colours of a sailing gozzo, by whose it is and which of them (SailGozzo.colours): the same under sail, at both its berths and after a load.
-## Nothing for the other boats: they have their own.
-func _sail_colours(model: String, owner: String, number := 0) -> Dictionary:
-	return SailGozzo.colours(owner, number) if SailGozzo.has(model) else {}
-
-
-## The same for a boat that lies idle (nth = which of its town's), or loaded for a founding trip: that one has the colours it will sail in.
-func _moored_colours(model: String, e: Dictionary, nth: int) -> Dictionary:
-	return _sail_colours(model, "voyage", Voyages._next) if bool(e.loaded) else _sail_colours(model, "idle:%d" % int(e.town), nth)
 
 
 ## K4: put a boat's load on its deck (crates, stone, barrels; Cargo works out which and where).
@@ -1741,8 +1729,7 @@ func _draw_moored(delta: float) -> void:
 			if sp.is_empty():
 				continue
 			var model := str(Voyages.cfg.boats.get(e.kind, {}).get("model", e.kind))
-			var boat := PropKit.add(moored_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), str(M.get("variant", "Afloat")),
-				_moored_colours(model, e, int(nth.get(kk, 1)) - 1))
+			var boat := PropKit.add(moored_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), str(M.get("variant", "Afloat")))
 			if boat == null:
 				continue
 			boat.name = "Moored_%s_%d" % [e.kind, i]
@@ -1800,7 +1787,7 @@ func _draw_moored(delta: float) -> void:
 				at = a + dir * (room + 6.0 + beyond + ln * 0.5) + side * (bm * 1.5 * (1.0 if i % 2 == 0 else -1.0))
 				beyond += ln + float(M.get("gap", 2.0))
 			var model := str(Voyages.cfg.boats.get(e.kind, {}).get("model", e.kind))
-			var boat := PropKit.add(moored_node, model, Vector3(at.x, 0.0, at.y), yaw, str(M.get("variant", "Afloat")), _moored_colours(model, e, i))
+			var boat := PropKit.add(moored_node, model, Vector3(at.x, 0.0, at.y), yaw, str(M.get("variant", "Afloat")))
 			if boat == null:
 				continue
 			boat.name = "Moored_%s_%d" % [e.kind, i]
@@ -2284,8 +2271,7 @@ func _sail_route_boats() -> void:
 			_route_boats[int(r.id)].queue_free()                    # sails furled at a berth, set at sea
 			_route_boats.erase(int(r.id))
 		if not _route_boats.has(int(r.id)) or not is_instance_valid(_route_boats[int(r.id)]):
-			var boat := PropKit.add(self, str(Routes.cfg.boats[r.boat].get("model", r.boat)), Vector3(at.x, 0.0, at.y), 0.0, sails,
-				_sail_colours(str(Routes.cfg.boats[r.boat].get("model", r.boat)), "route", int(r.id)))
+			var boat := PropKit.add(self, str(Routes.cfg.boats[r.boat].get("model", r.boat)), Vector3(at.x, 0.0, at.y), 0.0, sails)
 			if boat == null:
 				continue
 			boat.name = "RouteBoat_%d" % int(r.id)
