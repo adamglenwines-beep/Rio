@@ -1,5 +1,6 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/fresh0.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/fresh0.log' '--notarnet')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v12/out/k1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12/out/k1' '--only=portolow,po60,ea,calalow' '--takes=s3:mend_sky=0.3|s6:mend_sky=0.6|s10:mend_sky=1.0' '--view=po60,92,-74,150,-10,60,17' '--view=ea,92,-74,90,-12,50,7')
+export QUIET='900'
