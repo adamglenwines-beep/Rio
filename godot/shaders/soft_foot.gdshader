@@ -24,7 +24,8 @@ uniform vec4 k = vec4(0.62, 0.3, 0.95, 0.95);       // how high the stain, how f
 uniform vec2 shade_much = vec2(0.45, 1.0);          // least and most of the shade along a wall
 uniform float least = 0.34;                         // the darkest it may make anything, all together
 uniform vec4 far = vec4(40.0, 110.0, 0.6, 0.0);     // from, to: grows fainter down to this share of it
-uniform vec3 near = vec3(14.0, 40.0, 0.2);          // close by the game's own soft dark in corners does the work: only this share of the shade up to so many metres, all of it from so many on
+uniform vec4 near = vec4(14.0, 40.0, 0.1, 0.45);   // close by the game's own soft dark in corners does the work: up to so many metres only this share of the shade on the wall and on the ground
+uniform float most = 1.8;                          // from so many metres on, where that dark can no longer be seen, this much of it
 uniform vec2 gone = vec2(150.0, 240.0);             // fainter from, gone at
 varying vec3 wp;
 
@@ -63,7 +64,7 @@ void fragment() {
 	vec3 col;
 	float al;
 	if (on_wall > 0.5) {
-		float top = k.x * mix(0.10, 1.0, rough * rough) * mix(0.6, 1.0, much);      // how far up the stain reaches here
+		float top = k.x * mix(0.14, 1.0, rough * rough) * mix(0.6, 1.0, much);      // how far up the stain reaches here
 		float edge = 1.0 - d / top + (c - 0.5) * 0.5 + (b - 0.5) * 0.4;
 		al = smoothstep(0.0, 1.0, edge);
 		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.0, top * 0.6, d) * 0.35);      // single splashes above it
@@ -85,7 +86,7 @@ void fragment() {
 	al = clamp(al * mix(0.65, 1.0, much), 0.0, 1.0);
 	float dist = length(VERTEX);
 	float show = some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
-	sh *= mix(near.z, 1.0, smoothstep(near.x, near.y, dist));
+	sh *= mix(mix(near.w, near.z, on_wall), most, smoothstep(near.x, near.y, dist));
 	vec3 m = mix(vec3(1.0), shade_col, clamp(sh, 0.0, 1.0)) * mix(vec3(1.0), col, al);
 	float l = dot(m, vec3(0.3, 0.6, 0.1));
 	m *= (least + (1.0 - least) * pow(clamp((l - least * 0.35) / (1.0 - least * 0.35), 0.0, 1.0), 1.0 / (1.0 - least * 0.45))) / max(l, 0.01);     // (goes softly toward the least there may be)

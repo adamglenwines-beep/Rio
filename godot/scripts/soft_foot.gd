@@ -76,7 +76,8 @@ static func corners(there: bool) -> void:
 
 static func _corners() -> void:
 	var N: Array = cfg.shade.near
-	_mat.set_shader_parameter("near", Vector3(N[0], N[1], N[2] if _dark_corners else 1.0))
+	_mat.set_shader_parameter("near", Vector4(N[0], N[1], N[2] if _dark_corners else 1.0, N[3] if _dark_corners else 1.0))
+	_mat.set_shader_parameter("most", float(N[4]))
 
 
 static var _yard_mat: ShaderMaterial = null
@@ -537,7 +538,7 @@ func _part(h: Dictionary) -> Dictionary:
 				var size := lerpf(float(Z[0]), float(Z[1]), pow(rng.randf(), 1.6))
 				var turn := rng.randf() * TAU
 				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-0.35, 0.35), 0.0, 1.0)
-				var light := rng.randf_range(0.8, 1.2)
+				var light := rng.randf_range(0.8, 1.2) * float(P.light[place])
 				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * clampf(u + du, 0.05, float(w.len) - 0.05) + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
 				var g := spot(p)
 				if g[0] == "" or is_finite(f.door_steps.height(p)):
@@ -549,6 +550,7 @@ func _part(h: Dictionary) -> Dictionary:
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
 		rng.seed = hash([its_seed, "chips"])
 		var from := {}
+		var corner := [not (ends[before] as Array).is_empty() and (walls[before].out as Vector2).dot(w.dir) < -0.2, not (ends[after] as Array).is_empty() and o.dot(walls[after].dir) < -0.2]
 		for t in int(ceil(float(w.len) * float((Ch.per_m as Dictionary).values().max()))):
 			var u := rng.randf() * float(w.len)
 			var near := rng.randf()
@@ -558,6 +560,11 @@ func _part(h: Dictionary) -> Dictionary:
 				near = clampf(float(from.near) + rng.randfn(0.0, 0.12), 0.0, 1.0)
 			from = {"u": u, "near": near}
 			var big := pow(rng.randf(), 1.5)
+			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
+			if rng.randf() < float(Ch.corner) and ((end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
+				u = pow(rng.randf(), 1.4) * minf(0.9, float(w.len) * 0.5)
+				u = u if end < 0.5 else float(w.len) - u
+				from.u = u
 			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf(), rng.randf()]
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
@@ -856,7 +863,7 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 	var uv := PackedVector2Array()
 	for i in n:
 		var k := (i + 1) % n
-		for t: Array in [[mid, top[i], top[k], 1.0], [top[i], low[i], low[k], 0.9], [top[i], low[k], top[k], 0.9]]:
+		for t: Array in [[mid, top[i], top[k], 1.12], [top[i], low[i], low[k], 0.9], [top[i], low[k], top[k], 0.9]]:
 			var N := (t[1] - t[0]).cross(t[2] - t[0]).normalized() as Vector3
 			if N.dot((t[0] + t[1] + t[2]) / 3.0) < 0.0:
 				N = -N
