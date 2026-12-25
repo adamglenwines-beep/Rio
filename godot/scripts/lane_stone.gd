@@ -159,9 +159,6 @@ class Foot:
 	var any := false
 	var stones := []                    # [place, size]
 	var plants_at := {"weed": [], "tuft": []}
-	var light := 1.0                    # V10 (26 Dec 2026): how much of the dirt lies here (painted houses: less)
-	var cut := 0.6                      # V10 (26 Dec, try 3): the ground is looked at every so many metres (painted houses: a metre, as the ground itself is drawn)
-	var per_m := {}                     # V10: own numbers in place of loose_per_m, weeds_per_m, tufts_per_m; twos = the share of plants that stand in twos
 
 	func _init(ground_: Callable) -> void:
 		ground = ground_
@@ -177,13 +174,9 @@ class Foot:
 		var out := func(i: int) -> Vector2:
 			var t := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
 			return Vector2(t.y, -t.x) * face
-		var mv := PackedVector3Array()
-		var mt := PackedVector2Array()
-		var across := [0.02, wide * 0.45, wide]
-		var here := PackedFloat32Array()                      # V10 (25 Dec 2026): the ground's heights across the strip here and at the next cut, each asked for once
 		for i in line.size() - 1:
 			var l := line[i].distance_to(line[i + 1])
-			var cuts := maxi(1, ceili(l / cut))
+			var cuts := maxi(1, ceili(l / 0.6))
 			var o0: Vector2 = out.call(i)
 			var o1: Vector2 = out.call(i + 1)
 			for c in cuts:
@@ -191,19 +184,13 @@ class Foot:
 				var b := line[i].lerp(line[i + 1], float(c + 1) / cuts)
 				var oa := o0.lerp(o1, float(c) / cuts)
 				var ob := o0.lerp(o1, float(c + 1) / cuts)
-				if here.is_empty():
-					for w: float in across:
-						here.append(float(ground.call(a + oa * w)))
-				var next := PackedFloat32Array()
-				for w: float in across:
-					next.append(float(ground.call(b + ob * w)))
-				var was := here
-				here = next
 				for h in 2:
-					var w0: float = across[h]
-					var w1: float = across[h + 1]
+					var w0 := 0.02 if h == 0 else wide * 0.45
+					var w1 := wide * 0.45 if h == 0 else wide
 					var q := [a + oa * w0, b + ob * w0, b + ob * w1, a + oa * w1]
-					var g := PackedFloat32Array([was[h], next[h], next[h + 1], was[h + 1]])
+					var g := PackedFloat32Array()
+					for p: Vector2 in q:
+						g.append(float(ground.call(p)))
 					if maxf(maxf(g[0], g[1]), maxf(g[2], g[3])) - minf(minf(g[0], g[1]), minf(g[2], g[3])) > 0.7:   # over a step in the ground: none
 						continue
 					if minf(minf(g[0], g[1]), minf(g[2], g[3])) < 0.25:   # nor where the waves reach
@@ -211,29 +198,10 @@ class Foot:
 					any = true
 					var u0 := s + l * c / cuts
 					var u1 := s + l * (c + 1) / cuts
-					var A := Vector3(q[0].x, g[0] + 0.035, q[0].y)
-					var B := Vector3(q[1].x, g[1] + 0.035, q[1].y)
-					var C := Vector3(q[2].x, g[2] + 0.03, q[2].y)
-					var D := Vector3(q[3].x, g[3] + 0.03, q[3].y)
-					var ta := Vector2(u0, w0 / wide)
-					var tb := Vector2(u1, w0 / wide)
-					var tc := Vector2(u1, w1 / wide)
-					var td := Vector2(u0, w1 / wide)
-					# (V10: MeshBuilder.quad's two triangles, front up, put in at once)
-					if (B - A).cross(C - A).y > 0.0:
-						mv.append_array(PackedVector3Array([A, C, B]))
-						mt.append_array(PackedVector2Array([ta, tc, tb]))
-					else:
-						mv.append_array(PackedVector3Array([A, B, C]))
-						mt.append_array(PackedVector2Array([ta, tb, tc]))
-					if (C - A).cross(D - A).y > 0.0:
-						mv.append_array(PackedVector3Array([A, D, C]))
-						mt.append_array(PackedVector2Array([ta, td, tc]))
-					else:
-						mv.append_array(PackedVector3Array([A, C, D]))
-						mt.append_array(PackedVector2Array([ta, tc, td]))
+					mb.quad("foot", Vector3(q[0].x, g[0] + 0.035, q[0].y), Vector3(q[1].x, g[1] + 0.035, q[1].y), Vector3(q[2].x, g[2] + 0.03, q[2].y), Vector3(q[3].x, g[3] + 0.03, q[3].y),
+						Vector3.UP, Color.WHITE, [Vector2(u0, w0 / wide), Vector2(u1, w0 / wide), Vector2(u1, w1 / wide), Vector2(u0, w1 / wide)])
 			for kind in [["loose_per_m", ""], ["weeds_per_m", "weed"], ["tufts_per_m", "tuft"]]:
-				var want := l * float(per_m.get(kind[0], F[kind[0]]))
+				var want := l * float(F[kind[0]])
 				for n in int(want) + (1 if rng.randf() < want - int(want) else 0):
 					var f := rng.randf()
 					var near := rng.randf()
@@ -245,21 +213,7 @@ class Foot:
 						stones.append([at, rng.randf_range(float(F.size[0]), float(F.size[1]))])
 					else:
 						plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.35)), at - Vector3(0, 0.02, 0)))
-						if per_m.has("twos") and rng.randf() < float(per_m.twos):       # V10: a smaller one beside it
-							plants_at[kind[1]].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.8)), at + Vector3(rng.randf_range(-0.13, 0.13), -0.02, rng.randf_range(-0.13, 0.13))))
 			s += l
-		if not mv.is_empty():
-			var mine := mb._s("foot")
-			var up := PackedVector3Array()
-			up.resize(mv.size())
-			up.fill(Vector3.UP)
-			var white := PackedColorArray()
-			white.resize(mv.size())
-			white.fill(Color(light, light, light))
-			mine.v.append_array(mv)
-			mine.uv.append_array(mt)
-			mine.n.append_array(up)
-			mine.c.append_array(white)
 
 	func commit(parent: Node3D, sw: StoneWall, tint: Color, off := Vector3.ZERO) -> void:
 		var n := 0
