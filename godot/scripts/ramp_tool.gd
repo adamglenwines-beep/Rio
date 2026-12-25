@@ -49,10 +49,8 @@ func of_quay(s: Dictionary, w: Dictionary, out: Array, touch: Dictionary, solid:
 		tops.append([top, w["in"], float(w.head_y) + 0.05])
 		from[top] = [top - (w["in"] as Vector2) * 1.2, float(w.head_y)]
 	var head: Vector2 = w.get("head", w.top)
-	for k in touch:
-		var at_: Array = touch[k].at
-		if not at_.any(func(c): return (c[0] as Vector2).distance_to(head) < (0.01 if str(w.kind) == "steps" else 1.0) and str(k)[0] == ("p" if str(w.kind) == "stairs" else str(k)[0])):
-			continue
+	var at_: Array = touch.get(w.get("touch", ""), {}).get("at", [])   # the edge of the lane or piazza the flight itself comes from, and of no other
+	if at_.any(func(c): return (c[0] as Vector2).distance_to(head) < 1.0):
 		var near := at_.filter(func(c): return (c[0] as Vector2).distance_to(head) <= float(Ramps.cfg.slide))
 		near.sort_custom(func(a, b): return (a[0] as Vector2).distance_squared_to(head) < (b[0] as Vector2).distance_squared_to(head))
 		var half := (float(Ramps.cfg.clear[-1]) + float(Ramps.cfg.kerb)) * 0.5
@@ -71,10 +69,10 @@ func of_quay(s: Dictionary, w: Dictionary, out: Array, touch: Dictionary, solid:
 				continue                                               # (all of its head against the lane or piazza it comes from)
 			tops.append([c[0], way, float(c[2]) + 0.05])
 			from[c[0]] = [c[3], float(c[2])]
-		break
 	var r := Ramps.find(tops, float(s.y_deck) - 0.03, world(s, w, out, solid))
 	if not r.has("o"):
 		return r
+	r["reach"] = float(Ramps.cfg.reach["lane" if str(w.get("touch", "")).begins_with("l") else "pad"])
 	return as_way(r, w, from[r.top])
 
 
@@ -115,9 +113,23 @@ func world(s: Dictionary, but: Dictionary, out: Array, solid: Array) -> Dictiona
 		if Array(b).any(func(q): return Quay.away(s.poly, q) < 1.0):
 			walls.append([PackedVector2Array(b), "building"])
 			blocks.append(b)
+	var posts := []
+	var plain := out.map(func(w): return w.get("was", w))       # the bollards, where they stand with all steps as they were: a ramp takes none away
+	if but.has("pts") and not plain.any(func(w): return w.has("top") and str(w.kind) == str(but.kind) and (w.top as Vector2).is_equal_approx(but.top)):
+		plain.append(but)
+	for t in f.quays().bollards(s, plain):
+		posts.append([PackedVector2Array(t.poly), "bollard"])
+		blocks.append(t.poly)
+	for o in f.services:                                       # a piazzetta laid on the paving, or over its edge
+		if not Towns.has_piazza(str(o.kind)) or o.has("site") or str(but.get("touch", "")) == "p%s" % str(o.at) or (o.at as Vector2).distance_to(s.at) > float(s.far) + 40.0:
+			continue
+		var rim := PackedVector2Array()
+		for k in 24:
+			rim.append((o.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * Towns.rim(o.at, TAU * k / 24.0))
+		things.append([rim, "piazza"])
 	var shut := func(r: Dictionary) -> String:
 		return OpenGround.shut_by({"y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks}, Ramps.shape(r), places + [[Ramps.way(r)[0][-1], "foot of the ramp"]])
-	return {"poly": PackedVector2Array(s.poly), "solid": things, "walls": walls, "sea": PackedVector2Array(s.pts), "shut": shut}
+	return {"poly": PackedVector2Array(s.poly), "solid": things, "walls": walls, "posts": posts, "sea": PackedVector2Array(s.pts), "shut": shut}
 
 
 ## ---- the stone way with steps behind a quay or a boat ramp
@@ -140,7 +152,7 @@ func of_way(s: Dictionary, qw: Dictionary) -> Dictionary:
 	var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
 	var out := f.quays()._find_ways(s, false)
 	var tops := _heads(s, qw)
-	var but := {"kind": "way", "top": qw.at}
+	var but := QuayTool.way_on(qw.at, qw.r, float(s.y_deck))
 	var W := world(s, but, out, solid)
 	var r := Ramps.find(tops, float(s.y_deck) - 0.03, W)
 	if not r.has("o"):
@@ -151,7 +163,9 @@ func of_way(s: Dictionary, qw: Dictionary) -> Dictionary:
 	for i in line.size():
 		ys.append(float(H.end.y))
 	var half := float(r.clear) * 0.5 + float(Ramps.cfg.kerb)
-	var way := as_way(r, {"kind": "way", "top": qw.at, "r": qw.r}, [r.top, float(H.end.y)])
+	var was := but.duplicate()
+	was["r"] = qw.r
+	var way := as_way(r, was, [r.top, float(H.end.y)])
 	return {"at": r.top, "r": {"kind": "lane", "line": line, "ys": ys, "steps": 0, "steps_from": 0.0, "steps_to": 0.0, "long": (r.top as Vector2).distance_to(H.end.at), "y0": ys[0], "y2": ys[0],
 		"end": H.end, "half": half, "quay": true, "gap": half - 0.1, "on": 0.0, "slope": way, "was": qw.r, "was_at": qw.at}}
 
@@ -536,8 +550,10 @@ func click() -> void:
 	if F.is_empty():
 		t = str(words().house) if f.house_under(f._click_pos) != null else str(words().none)
 	elif F.has("ramp"):
-		Ramps.drop(Ramps.marked(F.of, F.at, 2.5))
-		t = str(words().undone)
+		var marks := _marks_of(F)
+		for m in marks:
+			Ramps.drop(m)
+		t = str(words().undone) if not marks.is_empty() else say(F)
 	else:
 		var r := offer(F)
 		if r.has("why"):
@@ -558,6 +574,19 @@ func click() -> void:
 	_shown = "?"                                               # (the strip goes on saying what is under the pointer)
 	f._draw_preview()
 	f._status()
+
+
+## What the player marked for a flight that is a ramp now. A lane's steps may have grown or shrunk since: every mark whose pieces of the lane
+## lie in them.
+func _marks_of(F: Dictionary) -> Array:
+	if F.of != "lane":
+		var m := Ramps.marked(F.of, F.at, 2.5)
+		return [] if m.is_empty() else [m]
+	return Ramps.made.filter(func(m):
+		if str(m.of) != "lane":
+			return false
+		var L := _lane_of(m)
+		return not L.is_empty() and L[0] == F.li and int(L[1][0]) < int(F.to) and int(L[1][1]) > int(F.from))
 
 
 ## The flight under the pointer lit up, with the ramp it would become, or in the colour of "no".

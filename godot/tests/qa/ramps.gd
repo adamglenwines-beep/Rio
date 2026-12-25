@@ -127,6 +127,7 @@ func _quay_steps() -> void:
 	var piazza := Vector2(66, -72)
 	var before := str(f.quays().ways(q))
 	var laid := str(f.quays().things(q))
+	var stood: Array = f.quays().things(q).duplicate()
 	await P()._in_look(Vector2(62, -80), 45.0)
 	check(_kinds().has("stairs") and _kinds().has("steps"), "two flights down to it: %s" % str(_kinds()))
 	check(not f._cart_way(piazza, on_quay), "a cart cannot get down to the quay")
@@ -159,6 +160,20 @@ func _quay_steps() -> void:
 	check(not side and Array(route).any(func(p): return Geometry2D.is_point_in_polygon(p, shape)), "the cart takes the ramp from its head to its foot, not over its side")
 	for t in f.quays().things(q):
 		check(Geometry2D.intersect_polygons(PackedVector2Array(t.poly), shape).is_empty(), "no gear stands in the ramp")
+	var by := Ramps.shape(r, 0.0, 0.0, 1.19)
+	var now: Array = f.quays().things(q).map(func(t): return str(t))
+	for t in stood:
+		var bollard := str(t.props[0][0]) == "bollard_stone"
+		var clear := Array(t.poly).all(func(v): return Quay.away(shape, v) > 1.9)
+		check(now.has(str(t)) or not bollard and not clear, "%s stays where it stood" % ("a bollard" if bollard else "gear out of the ramp's way"))
+	for t in f.quays().things(q):
+		check(Geometry2D.intersect_polygons(PackedVector2Array(t.poly), by).is_empty(), "1.2 m free between the ramp and %s" % str(t.props[0][0]))
+	var least := INF                                            # nobody sinks at its head: every centimetre from 1 m before it to 1 m past it
+	for side2: float in [-0.5, 0.0, 0.5]:
+		for k in 201:
+			var d := (k - 100) * 0.01
+			least = minf(least, f.walk_y(r.top + r["in"] * d + (r["in"] as Vector2).orthogonal() * side2) - (Ramps.height(r, d) if int(r.turn) == 0 else float(r.y)))
+	check(least > -0.03, "nobody sinks at its head (%.2f m)" % least)
 	await P()._in_move(_at(Ramps._line(r, r.s1 + 1.0) - r.f * 0.9, r.y - 0.2))
 	check(str(f.note) == str(W["is"]) % "5", "pointed at, it says it is a ramp")
 	await P()._in_click(_at(Ramps._line(r, r.s1 + 1.0) - r.f * 0.9, r.y - 0.2))
@@ -188,9 +203,11 @@ func _lane_steps() -> void:
 	check(f.lane_ys[0] == ys and str(f.plots.houses.map(func(h): return [h.m, h.get("floor_y", 0.0)])) == feet, "the lane keeps its heights, and the doors beside it theirs")
 	f.walk_y(Vector2(75.97, -58.34))
 	check(not f.walk_steps, "people walk on it as on a slope")
+	Ramps.made[1].at += Vector2(3, 0)                            # (as if the flight had grown since)
+	Ramps.version += 1
 	await P()._in_click(a)
 	await _frames(4)
-	check(Ramps.made.size() == 1 and f.ramps().lane_ramp(0).is_empty(), "a second click: steps again")
+	check(Ramps.made.size() == 1 and f.ramps().lane_ramp(0).is_empty(), "a second click: steps again, though its middle lies elsewhere now")
 	await P()._in_click(a)
 	await _frames(4)
 
@@ -252,6 +269,7 @@ func _lost() -> void:
 	f.nudge_piazza(piazza, false)
 	await _frames(4)
 	check(str(_way("slope").get("pts")) == str(r.pts), "lowered again: the ramp as it was")
+	await _piazzetta()
 	# a quay built beside it
 	var why: String = f.quays().build(f.quays().look([Vector2(78, -80), Vector2(88, -74)]))
 	f.refresh(false)
@@ -285,6 +303,38 @@ func _lost() -> void:
 	f.refresh(false)
 	await _frames(4)
 	check(Ramps.made.size() == 1, "the quay taken away: its ramp is forgotten")
+
+
+## A piazzetta laid on the quay, by the ramp and in its place: a ramp that is one, or the steps back.
+func _piazzetta() -> void:
+	var at: Array = Ramps.made.duplicate(true)
+	var laid := 0
+	var gone := 0
+	for x in range(56, 80, 4):
+		for z in range(-90, -72, 3):
+			var n: int = f.services.size()
+			f.place_service("piazzetta", Vector2(x, z))
+			f.refresh(false)
+			if f.services.size() == n:
+				continue
+			laid += 1
+			var g: Dictionary = f.services[-1]
+			for w in f.quays().ways(_quay()):
+				if str(w.kind) == "slope":
+					check(float(w.y) - float(w.low) > 0.3 and float(w.long) > 1.0 and float(w.grade) <= 0.2501, "a piazzetta at %d, %d: the ramp is still one: %.2f m down in %.2f m" % [x, z, w.y - w.low, w.long])
+					check(Array(Ramps.shape(w)).all(func(q): return not Towns.on_piazza(g.at, q)), "a piazzetta at %d, %d: the ramp does not lie on it" % [x, z])
+			gone += 1 if Ramps.made.size() < at.size() else 0
+			f.remove_service(g.at, g)
+			f.refresh(false)
+			if Ramps.made.size() < at.size():
+				check(str(f.game_ui.toast_label.text).begins_with("A ramp no longer fits where it was, so its steps are back."), "and the game says so")
+				Ramps.made = at.duplicate(true)
+				Ramps.version += 1
+				f.refresh(false)
+	check(laid > 5, "piazzettas laid by the ramp: %d, and %d times the steps came back" % [laid, gone])
+	print("Ramps: %d piazzettas laid on or by the quay, %d times the steps came back" % [laid, gone])
+	check(Ramps.made.size() == at.size() and not _way("slope").is_empty(), "the ramp again when they are gone")
+	await _frames(2)
 
 
 func _new_game() -> void:

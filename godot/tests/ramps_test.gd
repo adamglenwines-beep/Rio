@@ -51,6 +51,84 @@ func sound(what: String, r: Dictionary, W: Dictionary) -> void:
 		ok(what + ": the way over it lies on it", absf(y - float(w[1][i])) < 0.02 or i == w[0].size() - 1, "%s %s" % [w[0][i], y])
 
 
+## One quay with one ramp on it, for what people walk at.
+class OneRamp extends QuayTool:
+	var ramp := {}
+
+	func standing() -> Array:
+		return [{"at": ramp.top, "far": 50.0, "poly": []}]
+
+	func ways(_s: Dictionary) -> Array:
+		return [ramp]
+
+	func at(_p: Vector2, _near := 0.0) -> Dictionary:
+		return {}
+
+
+## Nobody sinks at the head of a ramp: the height walked at (PlotField.walk_y), every centimetre from 1 m before it to 1 m past it, for ramps
+## down from many places round a piazza, straight on and to either side.
+func _heads() -> void:
+	Towns.ready()
+	Levelling.ready()
+	var hill := PlotField.hill
+	var land := PlotField.land
+	var on := Levelling.on
+	PlotField.hill = true
+	PlotField.land = "hill"
+	Levelling.on = true
+	var f := PlotField.new()
+	var at := Vector2(0, -20)
+	var rim := PackedVector2Array()
+	for k in 24:
+		rim.append(at + Vector2.from_angle(TAU * k / 24.0) * 8.0)
+	var s := {"kind": "fountain", "at": at, "piazza_r": 8.0, "piazza_poly": rim, "pad_y": PlotField.height_raw(0, -22), "town": 0}
+	f.services = [s]
+	Towns.set_radii(f.services)
+	Levelling.pads = [f.pad_of(at, s.pad_y)]
+	Levelling.pads_new()
+	var Q := OneRamp.new(f)
+	var tried := 0
+	var sunk := 0
+	var least := INF
+	for i in 25:
+		var o := Vector2.from_angle(PI * 0.5 + (i - 12) * 0.053)
+		s["lane_entries"] = [[at.x + o.x * 8.0, at.y + o.y * 8.0, o.x, o.y]]
+		f._quays = null
+		var St := f.pad_flights_all(s)
+		if St.is_empty():
+			continue
+		var head: Vector2 = St[0][2] + o * float(i % 3) * 0.05       # (the quay's edge may lie a little off the piazza's)
+		var y := float(s.pad_y) + 0.05
+		var e := o.orthogonal()
+		var W := {"poly": PackedVector2Array([head - e * 30.0, head + e * 30.0, head + e * 30.0 + o * 20.0, head - e * 30.0 + o * 20.0]), "solid": [], "sea": PackedVector2Array()}
+		for turn: int in [0, 1, -1]:
+			var r := Ramps._fit([head, o, y], turn, 1.9, 6.0, y - 1.2, W)
+			if not r.has("o"):
+				continue
+			tried += 1
+			r["kind"] = "slope"
+			r["was"] = {"kind": "stairs"}
+			Q.ramp = r
+			f._quays = Q
+			f.services = []                                          # (its own steps are away)
+			f._walk_frame = -1
+			for k in 201:
+				var d := (k - 100) * 0.01
+				var got := f.walk_y(head + o * d)
+				least = minf(least, got - (Ramps.height(r, d) if turn == 0 else y))
+				sunk += 1 if got < (Ramps.height(r, d) if turn == 0 else y) - 0.02 else 0
+			f.services = [s]
+	ok("many heads round a piazza tried", tried >= 40, str(tried))
+	ok("nobody sinks at the head of a ramp", sunk == 0, "%d places of %d, by %.2f m at most" % [sunk, tried * 201, -least])
+	f._quays = null
+	f.free()
+	Levelling.pads = []
+	Levelling.pads_new()
+	PlotField.hill = hill
+	PlotField.land = land
+	Levelling.on = on
+
+
 func _init() -> void:
 	Ramps.ready()
 	var W := paving(30, 12)                                    # plenty of room
@@ -103,6 +181,30 @@ func _init() -> void:
 			var s := lerpf(r.s0, r.s2, i / 19.0)
 			gap = maxf(gap, Quay.away(PackedVector2Array([Vector2(-5, -9), Vector2(29, -9), Vector2(24, 4.2), Vector2(16, 1.6), Vector2(8, 0), Vector2(-5, 0)]), Ramps._line(r, s) - r.f * Ramps.back_at(r, s)))
 		ok("a crooked back wall: no gap behind it", gap < 0.12, "%.2f" % gap)
+	# what lies no higher than the quay is nothing to come down from (a piazzetta on the paving)
+	W = paving(30, 12)
+	r = Ramps.find([top(15, -0.2), top(14, 0.1)], 0.0, W)
+	ok("no head that stands over the paving: refused, in words", not r.has("o") and str(r.why).begins_with("No room for a ramp here"), str(r))
+	r = Ramps.find([top(15, -0.2), top(14)], 0.0, W)
+	sound("one low head and one high", r, W)
+	ok("one low head and one high: from the high one", r.has("o") and is_equal_approx(r.y, 1.0))
+	# a bollard: 1.2 m free between it and the ramp, or the ramp goes another way
+	for x: float in [13.0, 17.0, 15.0]:
+		W = paving(30, 12)
+		W["posts"] = [[box(x, 3.0, 0.3), "bollard"]]
+		r = Ramps.find([top(15), top(16), top(14), top(17), top(13), top(18), top(12), top(19), top(11)], 0.0, W)
+		sound("a bollard at %d" % int(x), r, W)
+		if r.has("o"):
+			var S := Ramps.shape(r)
+			var free := INF
+			for q in W.posts[0][0]:
+				free = minf(free, Quay.away(S, q))
+			ok("a bollard at %d: 1.2 m free between them" % int(x), free > 1.19, "%.2f" % free)
+	W = paving(30, 5.0)
+	W["posts"] = [[box(12, 3.0, 0.3), "bollard"], [box(4, 3.0, 0.3), "bollard"]]
+	r = Ramps.find([top(8)], 0.0, W)
+	ok("bollards on both sides: refused, and it says so", str(r.get("why", "")).contains("a mooring bollard is in the way"), str(r.get("why")))
+	_heads()
 	# a stepped lane
 	var pts := PackedVector2Array()
 	for i in 21:

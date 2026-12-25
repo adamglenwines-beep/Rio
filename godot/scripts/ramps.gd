@@ -72,12 +72,14 @@ static func one_in(grade: float) -> String:
 
 ## The ramp for a flight of steps, or {"why": what the player is told}.
 ## tops = where its head may be, the best first: [[place on the edge, the way in (on to the paving), height there], ...]; low = the paving's height.
-## W = {"poly": the paving, "solid": [[a shape in the way, the word for it], ...], "sea": the water's edge as a line, "shut": Callable(shape) -> what
+## W = {"poly": the paving, "solid": [[a shape in the way, the word for it], ...], "walls": the same for houses, "posts": the
+## same for bollards, "sea": the water's edge as a line, "shut": Callable(shape) -> what
 ## it would shut in ("" = nothing)}
 ## The ramp: "o" = a place on its open side's line level with the head, "e" = the way down, "f" = the way out to the open side; along e it is level
 ## from s0 to s1 and slopes to s2; back[i] = how far its paving goes back from that line at s0 + i * step; "both" = both its sides are open.
 static func find(tops: Array, low: float, W: Dictionary) -> Dictionary:
 	ready()
+	tops = tops.filter(func(T): return float(T[2]) - low >= float(cfg.least))
 	var wides: Array = cfg.clear
 	for T in tops:                                              # with room for the easy slope: straight out first, then to a side
 		var long := (float(T[2]) - low) / float(cfg.easy)
@@ -263,7 +265,9 @@ static func _shut_out(r: Dictionary, W: Dictionary, one := 0.0) -> Dictionary:
 	var far := (float(r.s2) - float(r.s0)) * 0.5 + 6.0
 	var free := body
 	if not (W.get("walls", []) as Array).is_empty():           # houses and buildings leave the way beside it free too
-		free = shape(r, 0.3, 0.0, beside) if one == 0.0 else shape(r, 0.0, 0.0, 0.1)
+		free = shape(r, 0.3, 0.0, beside)
+		if r.both:
+			free = PackedVector2Array([_line(r, r.s0) + f * beside, _line(r, r.s2) + f * beside, _line(r, r.s2) - f * (float(r.wide) + behind), _line(r, r.s0) - f * (float(r.wide) + behind)])
 	for k in ["solid", "walls"]:
 		for b: Array in W.get(k, []):
 			var q: PackedVector2Array = b[0]
@@ -275,6 +279,12 @@ static func _shut_out(r: Dictionary, W: Dictionary, one := 0.0) -> Dictionary:
 			for part in (wide if k == "solid" else [free]):
 				if not Geometry2D.intersect_polygons(part, q).is_empty():
 					return {"bad": b[1]}
+	if not (W.get("posts", []) as Array).is_empty():           # and round a bollard one can walk between the two, at the end of the landing too
+		var all := shape(r)
+		for b: Array in W.posts:
+			var q: PackedVector2Array = b[0]
+			if not Geometry2D.intersect_polygons(body, q).is_empty() or Array(q).any(func(v): return Quay.away(all, v) < float(cfg.beside)) or Array(all).any(func(v): return Quay.away(q, v) < float(cfg.beside)):
+				return {"bad": b[1]}
 	var sea: PackedVector2Array = W.get("sea", PackedVector2Array())
 	for p in shape(r, 0.3):
 		for i in range(1, sea.size()):
@@ -322,12 +332,15 @@ static func height(r: Dictionary, s: float) -> float:
 	return lerpf(float(r.y), float(r.low), clampf((s - float(r.s1)) / float(r.long), 0.0, 1.0))
 
 
-## ... and at a spot, -INF beside it.
-static func y_at(r: Dictionary, p: Vector2, more := 0.0) -> float:
+## ... and at a spot, -INF beside it. Behind its head it reaches a little on to where people come from: between a ramp and the piazza's paving
+## they sank to the bare ground for one step.
+static func y_at(r: Dictionary, p: Vector2) -> float:
 	var d := p - (r.o as Vector2)
 	var s := d.dot(r.e)
 	var b := -d.dot(r.f)
-	if s < float(r.s0) - more or s > float(r.s2) + 0.01 or b < -more or b > back_at(r, s) + 0.02 + more:
+	var over := float(r.get("reach", cfg.reach.pad))
+	var turned := int(r.turn) != 0
+	if s < float(r.s0) - (0.0 if turned else over) or s > float(r.s2) + 0.01 or b < 0.0 or b > back_at(r, s) + (over if turned and s <= float(r.s1) + 0.01 else 0.02):
 		return -INF
 	return height(r, s)
 
