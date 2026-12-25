@@ -157,7 +157,7 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 		_add(e, "kept_in", int(G.get("kept_in", 0)))
 		var keep_out := mini(rest - gone, int(K.get("kept", 0)))
 		_add(e, "kept_out", keep_out)
-		_add(e, "spoiled" if bool(Trades.cfg.get("keeping", {}).get("on", true)) else "unsold", rest - gone - keep_out)
+		_add(e, "spoiled", rest - gone - keep_out)
 		if int(e.made) + int(e.in) + int(e.used) + int(e.out) + int(e.lost) > 0:
 			entry.goods[day_key(good)] = e
 	for w in work.get("why", []):                          # the trades' reasons speak of day goods

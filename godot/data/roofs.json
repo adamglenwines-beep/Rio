@@ -1,6 +1,8 @@
 {
- "about": "R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof (roof 2 of the Cala mock-up, branch test/cala-roofs). on: false = the roofs exactly as v1.241. tiles: column width, row length, the round cover's share of a column and how high it stands, how far the channel sinks (metres). colours: the five clay colours for the default palette (dark, red, mid, pale, cream), from the mock-up; other palettes move them by how far their three roof colours (palettes.json roof) are from default_three. swap (R2): the ridged roof close up, the flat painted roof from far_from metres, with margin. per_frame_ms: how long each frame may spend building near roofs; until a house's near roof is built it shows the flat one. Switch: Test tools 'Tiled roofs'; flags --tiledroofs / --notiledroofs.",
+ "about": "R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof (roof 2 of the Cala mock-up, branch test/cala-roofs). on: false = the roofs exactly as v1.241. tiles: column width, row length, the round cover's share of a column and how high it stands, how far the channel sinks (metres). colours: the five clay colours for the default palette (dark, red, mid, pale, cream), from the mock-up; other palettes move them by how far their three roof colours (palettes.json roof) are from default_three. swap (R2): the ridged roof close up, the flat painted roof from far_from metres, with margin. per_frame_ms: how long each frame may spend building near roofs; until a house's near roof is built it shows the flat one. Switch: Test tools 'Tiled roofs'; flag --notiledroofs.",
  "on": true,
+ "corner_reach": 1.2,
+ "corner_reach_about": "D6 (24 Dec 2026): how far from a corner of the house, in metres, the corner of its roof may lie. Two walls nearly in line, one with an eave and one without, would meet much farther out, and the roof ran out to there as a long thin strip of tiles; then the roof's edge steps back at the corner itself.",
  "tiles": {
   "column": 0.34,
   "row": 0.5,
@@ -104,6 +106,6 @@
   "on": true,
   "lighter": 0.045,
   "less_colour": 0.86,
-  "about": "RC1 (17 Dec 2026): paler, softer clay, as Adam asked (17 Dec: 'a little less red or orange'). colours_pale = the five colours with the same hue, lightness raised by `lighter` and saturation times `less_colour` (from his measured numbers: lightness 53-57 against ours 50-52, saturation 38-44 against 44-48). The models' clay and the spring hut follow. On by default since v1.271 (Adam, 19 Dec 2026). Off = the roofs as before v1.269. Test tools 'Roof colour'; --paleroofs."
+  "about": "RC1 (17 Dec 2026): paler, softer clay, as Adam asked (17 Dec: 'a little less red or orange'). colours_pale = the five colours with the same hue, lightness raised by `lighter` and saturation times `less_colour` (from his measured numbers: lightness 53-57 against ours 50-52, saturation 38-44 against 44-48). The models' clay and the spring hut follow. On by default since v1.271 (Adam, 19 Dec 2026). Off = the roofs as before v1.269. Test tools 'Roof colour'; --nopaleroofs."
  }
 }
