@@ -93,6 +93,28 @@ func _init() -> void:
 		ok(c & 1 != 0, "all else always does, %.0f m" % d)
 	ok(SunReach.casters(old) & sh.layers == 0 and SunReach.casters(old) & made.window.layers != 0, "the old way knows no sheets")
 	wall.free()
+	# the twins in one piece of what is in several (26 Dec 2026)
+	var yard := Node3D.new()
+	for what in [["store_house", "", true], ["market_stall", "", true], ["shrine", "", false], ["tartana", "Afloat", false], ["gozzo", "Afloat", false], ["olive_basket", "", false]]:
+		if not PropKit.pieces.has(what[0]) and what[0] == "shrine":
+			continue
+		var inst := PropKit.add(yard, what[0], Vector3.ZERO, 0.0, what[1])
+		var twins := 0
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			if mi.layers != SunReach.SHEET:
+				var b := mi.mesh.get_aabb().size * mi.transform.basis.get_scale().abs()
+				if mi.visible and maxf(b.x, maxf(b.y, b.z)) < 1.0:
+					ok(mi.layers == SunReach.SMALL, "%s: a small part throws none from far out" % what[0])
+				ok((mi.layers == SunReach.WALL) == (mi.get_child_count(true) > mi.get_child_count()), "%s: only what has a twin leaves its shadow to it" % what[0])
+				continue
+			twins += 1
+			var of := mi.get_parent() as MeshInstance3D
+			ok(mi.mesh.get_surface_count() == 1 and mi.mesh.get_aabb().position.distance_to(of.mesh.get_aabb().position) < 0.02 and mi.mesh.get_aabb().size.distance_to(of.mesh.get_aabb().size) < 0.02, "%s: one piece, the same shape: %s, %s" % [what[0], mi.mesh.get_aabb(), of.mesh.get_aabb()])
+			ok(mi.mesh.get_faces().size() >= of.mesh.get_faces().size() * 0.98, "%s: nothing of it is missing" % what[0])
+			ok(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and of.layers == SunReach.WALL, "%s: nobody sees the twin" % what[0])
+			ok(not mi in of.get_children(), "%s: and nobody takes it for a part" % what[0])
+		ok((twins > 0) == what[2], "%s: %d twins" % [what[0], twins])
+	yard.free()
 	StoneRun.set_on("shadows", false)
 	ok(not SunReach.on(), "the switch")
 	print("%d checks, %d failed" % [n, bad])

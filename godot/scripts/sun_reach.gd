@@ -49,7 +49,7 @@ static func close_plan() -> Dictionary:
 	ready()
 	var base := float(cfg.close.reach)
 	var R: Array = cfg.close.rings
-	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8, "no_thin": false, "sheets": false}
+	return {"reach": base, "rings": [float(R[0]) / base, float(R[1]) / base, float(R[2]) / base], "one": false, "soft": 1.0, "lift_sun": 1.0, "lift_moon": 1.0, "fade": 0.8, "no_thin": false, "sheets": false, "no_small": false}
 
 
 ## What the lights should do: {"reach": metres, "rings": [three shares of the reach] (empty = one map for all), "one": bool, "soft": share of the soft
@@ -71,7 +71,7 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	var reach := stepped(s.y, before if once else 0.0) if one else maxf(stepped(lerpf(base, maxf(s.y, base), part), 0.0 if once else before), base)
 	var less := minf(base / reach, 1.0)                        # the engine lifts by the length of the whole map: longer map, smaller number
 	var out := {"reach": reach, "rings": [], "one": one, "soft": lerpf(1.0, float(cfg.edge.soft), part), "fade": lerpf(0.8, float(cfg.far.fade), part),
-		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less, "no_thin": dist > float(cfg.thin.from), "sheets": dist > float(cfg.sheet.from)}
+		"lift_sun": lerpf(1.0, float(cfg.edge.lift_sun), part) * less, "lift_moon": lerpf(1.0, float(cfg.edge.lift_moon), part) * less, "no_thin": dist > float(cfg.thin.from), "sheets": dist > float(cfg.sheet.from), "no_small": dist > float(cfg.small.from)}
 	if one:
 		return out
 	var first := clampf(near * float(cfg.near.spare), float(R[0]), reach * 0.6)
@@ -126,6 +126,93 @@ static func sheet(wall: Node3D, length: float, high: float) -> void:
 	wall.add_child(s)
 
 
+const SMALL := 16                                         # small loose props (a jar, a basket, a lobster pot)
+static var _flat: StandardMaterial3D = null                # what the stand-ins below are "painted" with: nothing, seen from both sides
+static var _box: ArrayMesh = null
+static var _twins := {}                                    # a model's mesh -> the same shape in one piece
+
+static func _stand_in(of: MeshInstance3D, shape: Mesh) -> void:
+	if _flat == null:
+		_flat = StandardMaterial3D.new()
+		_flat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var t := MeshInstance3D.new()
+	t.name = "ShadeTwin"
+	t.mesh = shape
+	t.material_override = _flat
+	t.layers = SHEET
+	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	of.layers = WALL
+	of.add_child(t, false, Node.INTERNAL_MODE_BACK)        # (get_children() passes it by, so nobody takes it for a part of the thing)
+
+
+## 26 Dec 2026: a thing in five colours is drawn five times into the shadows, though a shadow has no colours. So a thing in several pieces gets an
+## unseen twin of the very same shape in one piece, which throws its shadow once he is high up. A thing whose material moves it or has holes keeps its own.
+static func twin(of: MeshInstance3D, keep := true) -> void:
+	ready()
+	if of.mesh == null or of.mesh.get_surface_count() < 2 or of.skin != null or not (of.mesh is ArrayMesh) or of.mesh.get_blend_shape_count() > 0:
+		return
+	for i in of.mesh.get_surface_count():
+		if not _plain(of.get_active_material(i)):
+			return
+	var shape: ArrayMesh = _twins.get(of.mesh)
+	if shape == null:
+		shape = _one_piece(of.mesh)
+		if keep:                                           # a model from a file: once for all of its kind
+			_twins[of.mesh] = shape
+	_stand_in(of, shape)
+
+
+static func _plain(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		return m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not m.grow
+	return m is ShaderMaterial and m.shader != null and m.shader.resource_path.get_file() in cfg.twin.paints
+
+
+static func _one_piece(mesh: Mesh) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in mesh.get_faces():
+		st.add_vertex(v)
+	st.index()
+	var a := st.commit_to_arrays()
+	if (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < int(cfg.twin.fine):
+		var plain := ArrayMesh.new()
+		plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		return plain
+	var im := ImporterMesh.new()                           # a fine model: with the coarser versions for far off that its own mesh has too
+	st.generate_normals()
+	st.index()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+	im.generate_lods(25.0, 60.0, [])
+	return im.get_mesh()
+
+
+## A chimney: one box for all of them, `wide` of its own width (its cap sticks out).
+static func box(of: MeshInstance3D) -> void:
+	ready()
+	if _box == null:
+		_box = ArrayMesh.new()
+		var b := BoxMesh.new()
+		_box.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b.get_mesh_arrays())
+	_stand_in(of, _box)
+	var g := of.mesh.get_aabb()
+	var w := float(cfg.twin.chimney)
+	(of.get_child(-1, true) as Node3D).transform = Transform3D(Basis.from_scale(Vector3(g.size.x * w, g.size.y, g.size.z * w)), g.get_center())
+
+
+## A prop as it is built (PropKit): small ones throw no shadow from far out, larger ones in several pieces get their twin.
+static func prop(inst: Node) -> void:
+	ready()
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false) + ([inst] if inst is MeshInstance3D else []):
+		if mi.mesh == null or not mi.visible or mi.layers != 1:
+			continue
+		var b := mi.mesh.get_aabb().size * mi.transform.basis.get_scale().abs()
+		if maxf(b.x, maxf(b.y, b.z)) < float(cfg.small.under):
+			mi.layers = SMALL
+		else:
+			twin(mi)
+
+
 ## Hand a plan to one light. blur and lift: what the hour and the light ask for close by.
 static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: float) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.one else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -140,6 +227,7 @@ static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: fl
 	light.shadow_bias = lift
 
 
-## Which layers throw a shadow: close by everything but the sheets, higher up no thin parts, and then the sheets in place of the walls' parts.
+## Which layers throw a shadow: close by everything but the sheets, higher up no thin parts, and then the sheets in place of the walls' parts
+## (and the twins in place of what is in several pieces); from far out no small loose props.
 static func casters(p: Dictionary) -> int:
-	return 0xFFFFFFFF & ~((THIN if p.no_thin else 0) | (WALL if p.sheets else SHEET))
+	return 0xFFFFFFFF & ~((THIN if p.no_thin else 0) | (WALL if p.sheets else SHEET) | (SMALL if p.no_small else 0))
