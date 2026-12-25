@@ -255,6 +255,8 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
 @abstract func services_changed() -> void
+@abstract func finish_rules() -> void
+@abstract func rules_due() -> bool
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3

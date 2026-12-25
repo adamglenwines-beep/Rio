@@ -27,6 +27,7 @@ var blocked := 0                             # how many plots are left empty for
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
 var _own_maps := {}                          # F1: town id -> walking effort from its well to every lane point
 var _settler_stage := false
+var _stage_came := false                     # V3: a rebuild in parts was for a family that came
 static var saved_services := []              # placed things, kept while the scene is reloaded: {"land", "kind", "at"}
 var _press := Vector2.ZERO
 var _press_button := 0
@@ -196,14 +197,34 @@ func refresh(replan := true, by_parts := false) -> void:
 	if by_parts:
 		var houses_new: Array = plots.houses
 		plots.houses = houses_was
+		_stage_came = _stage_came or _arrive_refresh
+		# V3 (25 Dec 2026): the families' day in three parts. Between them the old houses are back in their places, so nobody sees the new ones half worked out
 		_steps = [
 			[_walks_ahead, "the families' day"],
 			[func():
 				plots.houses = houses_new
-				_refresh_rest(t0, t1), "the families' day"],
+				_rest_ground()
+				plots.houses = houses_was, "the families' day"],
+			[func():
+				plots.houses = houses_new
+				_rest_day()
+				plots.houses = houses_was, "the families' day"],
+			[func():
+				plots.houses = houses_new
+				_rest_drawing(t0, t1), "the families' day"],
 		]
 		return
 	_refresh_rest(t0, t1)
+
+
+## V3: what the rules still have to work out of the last rebuild is done at once (its drawing goes on over the next frames).
+func finish_rules() -> void:
+	while rules_due() and not _step_runs:
+		_one_step()
+
+
+func rules_due() -> bool:
+	return not _steps.is_empty() and str(_steps[0][1]) == "the families' day"
 
 
 ## v1.278: the walking distances of the new lanes, before the families' day asks for them (F1: one map, the same for every town).
@@ -213,8 +234,15 @@ func _walks_ahead() -> void:
 	walk_map()
 
 
-## The rest of refresh(): what follows from the plan.
+## The rest of refresh(): what follows from the plan. (V3: in three parts, one after the other or each in a picture of its own.)
 func _refresh_rest(t0: int, t1: int) -> void:
+	_rest_ground()
+	_rest_day()
+	_rest_drawing(t0, t1)
+
+
+## 1. The ground under lanes and houses, and what each house is used for.
+func _rest_ground() -> void:
 	var _fz := Time.get_ticks_usec()
 	var _fn := FreezeLog.now()
 	_lane_heights()
@@ -232,6 +260,12 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		use_counts = Uses.assign(plots.houses, plots.lines)
 		_fz = FreezeLog.part("houses", _fz)
 		_fn = FreezeLog.fine("trades given", _fn)
+
+
+## 2. The towns' trades and the families' needs.
+func _rest_day() -> void:
+	var _fz := Time.get_ticks_usec()
+	if Play.on:
 		var lv_before := str(households.house_levels) if households != null else ""
 		_households_turn()
 		if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
@@ -241,10 +275,16 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
 	_fz = FreezeLog.part("the families' day", _fz)
-	_fn = FreezeLog.now()
+
+
+## 3. What there is to draw.
+func _rest_drawing(t0: int, t1: int) -> void:
+	var _fn := FreezeLog.now()
 	_f2_begin()                                              # F2: each drawing step below skips itself when what it is drawn from is the same
 	_fn = FreezeLog.fine("marks", _fn)
-	_stage_new = _stage_new or _arrive_refresh               # v1.275: the houses are drawn a moment later: remember that a family came
+	_stage_new = _stage_new or _arrive_refresh or _stage_came
+	_stage_came = false                                      # (V3)
+	#              # v1.275: the houses are drawn a moment later: remember that a family came
 	if _settler_stage:
 		_settler_stage = false
 		_arrive_refresh = false
@@ -1678,19 +1718,26 @@ func replan_plots() -> void:
 	_planned = asked_only(plots.houses)
 	_plan_key_was = _plan_key()
 	Play.fix_plots(_planned, plots.strips)
+	var _fn := FreezeLog.now()
 	_usable = _keep_watered(_keep_clear(_planned))
+	_fn = FreezeLog.fine("clear and water line", _fn)
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
 	_empty = st.empty
 	plots.houses = built
 	_route_obs = null
 	replan_ms = Time.get_ticks_msec() - t0
+	_fn = FreezeLog.fine("settling", _fn)
 	_draw_empty()
+	_fn = FreezeLog.fine("empty plots drawn", _fn)
 	_households_panel()
 	_status()
+	_fn = FreezeLog.fine("panel", _fn)
 	if zd_fill_mi != null:
 		_zd_draw_all()                                         # plot drawing: the zones' houses follow
+	_fn = FreezeLog.fine("the shape drawn", _fn)
 	if game_ui:
 		game_ui.update()
+	FreezeLog.fine("game screens", _fn)
 
 
 ## May this plot be picked? Only a suggested one: no house, not approved, not a piece added to a house.
@@ -4498,6 +4545,7 @@ func zd_finish() -> void:
 		_zd_say(PlotDraw.say("need"))
 		return
 	var t0 := Time.get_ticks_msec()
+	var _fn := FreezeLog.now()
 	var rings := zd_rings()
 	zd_ms["t_rings"] = Time.get_ticks_msec() - t0
 	var shape := PlotDraw.outline(d, rings)
@@ -4517,6 +4565,7 @@ func zd_finish() -> void:
 		ids.append(PlotDraw.add_zone(pts, pc, owner_town(pc.at, true)))
 		PlotDraw.zones[ids[-1]]["shape"] = ids[0]                  # A9: which parts were one shape
 	PlotDraw.picked = int(ids[0])
+	FreezeLog.fine("the shape cut to the free ground", _fn)
 	zd_ms["t0"] = Time.get_ticks_msec()
 	var said := zd_plan(ids)
 	zd_ms["t_plan"] = Time.get_ticks_msec() - t0
@@ -4657,7 +4706,9 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 			c["owner"] = int(map[int(h.owner)])
 			fresh.append(c)
 	zd_ms["t_gen"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
+	var _fn := FreezeLog.now()
 	var watered := _keep_watered(fresh)
+	FreezeLog.fine("the shape's houses near water", _fn)
 	zd_ms["t_water"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
 	var dry := fresh.filter(func(h): return str(h.get("kind", "")) != "annex").size() - watered.filter(func(h): return str(h.get("kind", "")) != "annex").size()
 	var pid_of := {}
