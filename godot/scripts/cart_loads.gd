@@ -124,7 +124,7 @@ func _made(p: Dictionary) -> Array:
 	add_child(hold)
 	PropKit.add(hold, str(p.prop), Vector3.ZERO, 0.0, str(p.get("variant", "")), cols)
 	for mi: MeshInstance3D in hold.find_children("*", "MeshInstance3D", true, false):
-		if p.has("mesh") and not str(mi.name).ends_with(str(p.mesh)):
+		if mi.layers == SunReach.SHEET or p.has("mesh") and not str(mi.name).ends_with(str(p.mesh)):
 			continue
 		var mesh: Mesh = mi.mesh.duplicate()                   # (a MultiMesh takes its materials from the mesh; its reduced versions come along)
 		for s in mesh.get_surface_count():
