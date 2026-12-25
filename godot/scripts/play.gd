@@ -121,7 +121,6 @@ static func follow_plots(moved: Dictionary) -> void:
 	stone_of = rekey(stone_of, moved)
 	Upgrades.approved = rekey(Upgrades.approved, moved)
 	Upgrades.ready = rekey(Upgrades.ready, moved)
-	Upgrades.waiting = rekey(Upgrades.waiting, moved)
 	BuildingWorks.rekey(moved)                                # U1: a house being made bigger keeps its work
 
 
