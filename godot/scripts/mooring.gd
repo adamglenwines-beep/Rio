@@ -204,7 +204,7 @@ func _places_sig(list: Array, g: String) -> String:
 	var sig := g
 	for b in list:
 		sig += "%s%s%s;" % [b.key, b.kind, str(b.drop) if (b.key as String).begins_with("fish") else ""]
-	return sig
+	return sig + ("" if BeachHaul.on() else "glide")             # P2: off a beach the course begins elsewhere with the switch off
 
 
 func _kept() -> Dictionary:
@@ -255,6 +255,7 @@ func refresh() -> bool:
 	for b in list:                                            # P1: where its people step out and get back in, beside their own boat
 		if spots.has(b.key):
 			spots[b.key]["land"] = f.feet().step_out(spots[b.key], b)
+	put_aside(list)
 	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
@@ -269,6 +270,22 @@ func refresh() -> bool:
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
 	ms_parts = [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0]
 	return true
+
+
+## P2 (27 Dec 2026): how far each gozzo of the fishing families backs off its beach, and the rocks that are not drawn because it turns there, or a boat ramp's boat does.
+func put_aside(list: Array) -> void:
+	var turns := []
+	if BeachHaul.on():
+		for b in list:
+			var sp: Dictionary = spots.get(b.key, {})
+			if str(sp.get("how", "")) == "beach" and str(b.key).begins_with("fish"):
+				var o := HarbourMaster.backs_off(b, sp.beach, world())
+				sp["astern"] = o.astern
+				turns.append_array(o.turns)
+		for s in f.services:
+			if str(s.kind) == "slipway" and not Founding.is_site(s):
+				turns.append_array(SeaRocks.ramp_water(s).map(func(q): return [q, false]))
+	SeaRocks.set_aside(turns)
 
 
 func world() -> Dictionary:
@@ -372,6 +389,7 @@ func _solid_things() -> Array:
 			for k in 8:
 				c.append((r.p as Vector2) + Vector2.from_angle(k * TAU / 8.0) * (float(r.s) * 0.5 + 0.4))
 			out.append(HarbourMaster.solid(c))
+			out[-1]["top"] = float(r.top)                         # P2: a gozzo may turn over one that lies deep enough
 	return out
 
 
@@ -586,7 +604,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 		var pb := spot("visit:%d" % int(r.id))
 		if not pa.is_empty() and not pb.is_empty():
 			goods.append(course(int(r.id), pa, pb))
-	var hangs_on := hash([pick, sp, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig()])
+	var hangs_on := hash([pick, sp, lead, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig(), SeaRocks.aside.keys(), BeachHaul.on()])
 	if _known.has(key) and _known[key][0] == hangs_on and not Pace.old:
 		if _known[key][2] != null:
 			_grounds[key] = _known[key][2]
@@ -628,9 +646,55 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 		var more: PackedVector2Array = plan.get("way", PackedVector2Array([from, plan.spot]))
 		for i in range(1, more.size()):
 			way.append(more[i])
-	var day := {"home": lead[0], "yaw": float(sp.yaw), "way": way, "first": lead[0].distance_to(way[1]) if sp.how != "beach" and way.size() > 1 else 0.0, "spot": plan.spot if plan.ok else at, "ok": bool(plan.ok)}
+	if sp.how == "beach" and BeachHaul.on() and key.begins_with("fish"):   # P2: found as before, so that nothing else in the harbour changes; but it backs off straight, and only then turns
+		var first := at + out * BeachHaul.launch(sp.beach)
+		way = backs_off_first(way, first, first + out * BeachHaul.backs(sp), func(p: Vector2) -> bool: return deep.call(p, true))
+	var day := {"home": way[0], "yaw": float(sp.yaw), "way": way, "first": lead[0].distance_to(way[1]) if sp.how != "beach" and way.size() > 1 else 0.0, "spot": plan.spot if plan.ok else at, "ok": bool(plan.ok)}
 	_known[key] = [hangs_on, day, _grounds.get(key)]
 	return day
+
+
+## P2 (27 Dec 2026): the course `way` of a boat that lives on land, with other first metres: from `first`, where it floats free, straight back to `turn`, and
+## from there to a point of the course that it can steer for in clear water (deep), its hull over no rock while it turns.
+static func backs_off_first(way: PackedVector2Array, first: Vector2, turn: Vector2, deep: Callable) -> PackedVector2Array:
+	if way.size() < 2:
+		return PackedVector2Array([first, turn])
+	var long := BoatRoutes.length(way)
+	var least := minf(way[0].distance_to(turn) + float(BeachHaul.cfg.glide.joins), long)
+	var tries := []                                           # metres along the course: first the ones that lie before it, then the nearer ones
+	var s := least
+	while s < long:
+		tries.append(s)
+		s += 2.0
+	tries.append(long)
+	s = least - 1.0
+	while s > 0.0:
+		tries.append(s)
+		s -= 1.0
+	var ok := func(p: Vector2) -> bool: return (p.distance_to(turn) < 3.0 or deep.call(p)) and not rock_in_turn(p, turn)
+	var pick := least
+	for m: float in tries:
+		var q: Vector2 = BoatRoutes.along(way, m / long).at
+		if q.distance_to(turn) > 3.0 and BoatRoutes.clear(turn, q, ok, 1.0):
+			pick = m
+			break
+	var out := PackedVector2Array([first, turn, BoatRoutes.along(way, pick / long).at])
+	var run := 0.0
+	for i in way.size() - 1:
+		run += way[i].distance_to(way[i + 1])
+		if run > pick + 0.5:
+			out.append(way[i + 1])
+	return out
+
+
+## P2 (26 Dec 2026): would a gozzo that turns round after backing off its beach or ramp (at `from`) swing some part of its hull over a rock, with its middle at p?
+static func rock_in_turn(p: Vector2, from: Vector2) -> bool:
+	if not BeachHaul.on() or p.distance_to(from) > float(BeachHaul.cfg.glide.turns):
+		return false
+	for r in SeaRocks.seen():
+		if float(r.top) > -float(BeachHaul.cfg.glide.under) and (r.p as Vector2).distance_to(p) < float(r.s) * 0.5 + float(BeachHaul.cfg.glide.swings):
+			return true
+	return false
 
 
 var _grounds := {}                                            # each boat's course to its fishing, and for which set of places
@@ -699,7 +763,7 @@ func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 func _lead(sp: Dictionary) -> PackedVector2Array:
 	var c := PackedVector2Array([sp.at])
 	if sp.how == "beach":
-		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (float(sp.beach.launch) + 4.0))
+		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (BeachHaul.launch(sp.beach) + (BeachHaul.backs(sp) if BeachHaul.on() else 4.0)))
 	for q in sp.way:
 		c.append(q)
 	return c
