@@ -481,7 +481,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
 - **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
-- **The tartana works a net from two poles (T3, 26 Dec 2026).** At its fishing place it lies side-on to the wind; two men put a net out between two poles, haul it in, and heave a bag of fish over the rail; the fish run out on the deck and into the crates. Two families are aboard and the same people carry the catch ashore. Drawing and people only: the day's catch, hours and coin are unchanged. It is a thing to come close for: from the usual height only the boat lying still is seen. `scripts/tar_net.gd`, `data/tar_net.json`.
   Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
 - **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
@@ -841,6 +840,10 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
 - **The sea's repairs (V12, Dec 2026):** small round glints only where the sun or the moon really falls, darker sand under the shallows, broken rock instead of dark blobs on the
   sea floor, an even blue seen low, no pale patches or grey smears. Numbers `godot/data/water.json` (`mend`).
+- **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
+  landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
+  sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
+  out of it. The other bays have the net, weaker; their floors follow in V14.
 - **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
   none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
 - **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
