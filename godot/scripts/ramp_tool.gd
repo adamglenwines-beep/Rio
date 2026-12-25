@@ -876,7 +876,7 @@ func say(F: Dictionary) -> String:
 	if F.has("ramp"):
 		return str(words()["is_alone" if _alone(F.ramp) else "is"]) % Ramps.one_in(float(F.ramp.grade))
 	var r := offer(F)
-	return str(r.why) if r.has("why") else str(words()["can_alone" if _alone(r) else "can"]) % [float(r.long), Ramps.one_in(float(r.grade))]
+	return str(r.why) if r.has("why") else str(words()["can_lane" if r.has("unmet") else ("can_alone" if _alone(r) else "can")]) % [float(r.long), Ramps.one_in(float(r.grade))]
 
 
 ## R2: does a ramp end on bare ground, where no cart gets to its foot yet?
@@ -914,8 +914,8 @@ func click() -> void:
 				if _entry_at(F.at):
 					m["entry"] = true
 			Ramps.add(m)
-			t = str(words()["made_alone" if _alone(r) else "made"])
-	if not F.is_empty() and t in [str(words().undone), str(words().made), str(words().made_alone)]:
+			t = str(words()["made_lane" if r.has("unmet") else ("made_alone" if _alone(r) else "made")])
+	if not F.is_empty() and t in [str(words().undone), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
 		f.refresh(false)

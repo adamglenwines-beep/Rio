@@ -6,12 +6,15 @@ extends RefCounted
 ## The rule: 1 in 5 where there is room, else as long as fits, never steeper than 1 in 4. The ground slopes, so the length and the place where it
 ## ends belong together: it is made longer, a little at a time, until its foot comes down on the ground as it lies there. It goes straight on from
 ## where the steps went down; or from a level landing to one side, along the piazza's wall or at a slant away from it, or down the middle of a lane
-## that comes to the foot of the steps. A lane that met the steps still meets the ramp at its foot, and never runs against its side.
+## that comes to the foot of the steps. A lane that met the steps still meets the ramp at its foot wherever that can be; where it cannot, the ramp
+## has "unmet", and the player is told that the lane has to be drawn on to its foot.
 ##
 ## W = {"edge": the piazza's paving, "land": Callable(spot) -> the height one walks at there without the ramp (ground, lane, paving), "raw":
 ## Callable(spot) -> the bare ground, "solid": [[a shape in the way, its word], ...], "walls": the same for houses, "doors": [[a door, the place on
 ## its lane], ...], "lanes": [{"pts", "half", "busy": what hangs on each of its points ("" = nothing)}, ...], "old": the foot of the steps,
 ## "join": how near a lane's point must be to be joined on foot, "quays": [[paving, its height], ...]}
+
+static var tell := false                    # (a check script may ask what became of every try)
 
 ## The ramp for steps whose head is at T = [place on the piazza's edge, the way out, height there], or {"why": what the player is told}.
 ## The same words for its parts as Ramps.find, and: "tilt" = metres up for each metre towards its open side, at its foot; "twist" = the last metres
@@ -33,13 +36,15 @@ static func find(T: Array, W: Dictionary, how := {}) -> Dictionary:
 			var r := _try(T, t[0], t[1], c, W, need)
 			if not r.has("o"):
 				var word := str(r.bad)
+				if tell:
+					print("    turn %d slant %.2f clear %.1f: %s %s" % [t[0], t[1], c, word, str(r.get("more", ""))])
 				bad[word] = int(bad.get(word, 0)) + 1
 				continue
 			var much := _cost(r)
 			if much < cost - 0.001:
 				cost = much
 				best = r
-			if float(r.grade) <= float(Ramps.cfg.easy) + 0.0005:
+			if float(r.grade) <= float(Ramps.cfg.easy) + 0.0005 and not r.has("unmet"):
 				break
 	return best if not best.is_empty() else {"why": _why(bad)}
 
@@ -50,13 +55,11 @@ static func _why(bad: Dictionary) -> String:
 	var most := 0
 	var word := ""
 	for k in bad:
-		if not k in ["falls", "rises", "unmet"] and int(bad[k]) > most:
+		if not k in ["falls", "rises"] and int(bad[k]) > most:
 			most = int(bad[k])
 			word = k
 	if word != "":
 		return str(w.no_thing) % str(w.get(word, w.building))
-	if bad.has("unmet"):
-		return str(w.no_lane)
 	return str(w.no_fall) if int(bad.get("falls", 0)) >= int(bad.get("rises", 0)) else str(w.no_thing) % str(w.ground)
 
 
@@ -73,17 +76,19 @@ static func _ways(T: Array, W: Dictionary) -> Array:
 	for L in W.lanes:
 		var pts: PackedVector2Array = L.pts
 		for far: float in G.aims:                                  # towards places on the lane so far from there
-			var best := Vector2.INF
-			for p in pts:
-				if absf(p.distance_to(mid) - far) < absf(best.distance_to(mid) - far):
-					best = p
-			if absf(best.distance_to(mid) - far) > 1.0:
+			var k := -1
+			for i in pts.size():
+				if k < 0 or absf(pts[i].distance_to(mid) - far) < absf(pts[k].distance_to(mid) - far):
+					k = i
+			if k < 0 or absf(pts[k].distance_to(mid) - far) > 1.0:
 				continue
-			var d := best - mid
-			for turn: int in [1, -1]:
-				var along := d.dot(into.orthogonal() * float(turn))
-				if along > 0.1 and d.dot(into) >= 0.0 and d.dot(into) / along <= float(G.slant_most):
-					out.append([turn, d.dot(into) / along])
+			var way := (pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]).normalized()
+			var side := way.orthogonal() * signf(way.orthogonal().dot(mid - pts[k]))
+			for d: Vector2 in [pts[k] - mid, pts[k] + side * (float(L.half) + 0.5) - mid]:   # its middle; or, of one that passes by, its near edge
+				for turn: int in [1, -1]:
+					var along := d.dot(into.orthogonal() * float(turn))
+					if along > 0.1 and d.dot(into) >= 0.0 and d.dot(into) / along <= float(G.slant_most):
+						out.append([turn, d.dot(into) / along])
 	return out
 
 
@@ -99,6 +104,8 @@ static func _cost(r: Dictionary) -> float:
 	c += float(r.s2) * float(K.long) + float(r.deep) * float(K.deep) + absf(float(r.tilt)) * float(K.tilt)
 	if float(r.clear) < float(Ramps.cfg.clear[0]) - 0.001:
 		c += float(K.narrow)
+	if r.has("unmet"):
+		c += 100.0 + float(K.off) * 0.3 * (r.tip as Vector2).distance_to(r.old)
 	if not r.met.is_empty():
 		c += minf(float(r.met.off), 4.0) * float(K.off) - float(K.met)
 	return c
@@ -155,13 +162,21 @@ static func _try(T: Array, turn: int, slant: float, clear: float, W: Dictionary,
 		list.append(long)
 	list.reverse()
 	var first := {}
+	var second := {}
 	for long: float in list:
 		var x := r.duplicate()
 		var bad := _finish(x, long, W, need)
 		if bad == "":
 			return x
+		if bad == "unmet":
+			if second.is_empty():
+				x["unmet"] = true
+				second = x
+			continue
 		if first.is_empty():
-			first = {"bad": bad}
+			first = {"bad": bad, "more": "" if not tell else "%.1f m long, 1 in %.1f, tilt %.2f, deep %.1f" % [long, 1.0 / float(x.grade), float(x.tilt), float(x.get("deep", 0))]}
+	if not second.is_empty():
+		return second
 	return first if not first.is_empty() else {"bad": why}
 
 
@@ -192,7 +207,7 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 	var G: Dictionary = Ramps.cfg.open
 	var low := _foot(r, long, W)
 	var w := float(r.wide)
-	r.merge({"long": long, "s2": float(r.s1) + long, "low": low.x, "grade": (float(r.y) - low.x) / long, "tilt": low.y, "step": 0.5}, true)
+	r.merge({"long": long, "s2": float(r.s1) + long, "low": low.x, "grade": (float(r.y) - low.x) / long, "tilt": low.y, "step": 0.5 if r.both else w / roundf(w / 0.5)}, true)
 	r["twist"] = clampf(absf(low.y) * float(G.twist), 1.0, long * 0.85)
 	if absf(low.y) > float(G.tilt) or low.z > float(G.uneven):
 		return "slants"
@@ -201,8 +216,8 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 		for i in ceili(long / 0.5) + 1:
 			back.append(w)
 	else:
-		for i in ceili((w + long) / 0.5) + 1:                      # its landing reaches back to the piazza's wall, and the ramp where that is near
-			var s := minf(float(r.s0) + i * 0.5, r.s2)
+		for i in ceili((w + long) / float(r.step) - 0.01) + 1:                      # its landing reaches back to the piazza's wall, and the ramp where that is near
+			var s := minf(float(r.s0) + i * float(r.step), r.s2)
 			var d := Ramps._hit(Ramps._line(r, s) - (r.f as Vector2) * (w - 0.05), -(r.f as Vector2), w * 2.5, W.edge) - 0.05
 			if s <= float(r.s1) + 0.01:
 				if d == INF:
@@ -256,6 +271,7 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 		if word != "":
 			return word
 	r["met"] = _met(r, W)
+	r["old"] = W.old
 	if not need.is_empty() and not (r.met.get("lanes", []) as Array).any(func(i): return need.has(i)):
 		return "unmet"
 	return ""
