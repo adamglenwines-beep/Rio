@@ -18,6 +18,7 @@ class Way(Rope):
         s.AT=dict(rope=dict(hip=np.array([.03,Y,.897])+s.o,yaw=10.,lean=2.,side=2.5,tilt=6.,sside=-4.,tw=6.,look=np.array([1.2,-4,2.1])+s.o,l=(.155+s.o[0],Y-.32+s.o[1],13.),r=(-.135+s.o[0],Y-.02+s.o[1],-17.)),
             net=dict(hip=np.array([nx-.60,zc+.02,.895+n[1]]),yaw=86.,lean=3.,side=-2.,tilt=8.,sside=3.,tw=-6.,look=np.array([nx+3.2,zc+.4,.2+n[1]]),l=(nx-.30,zc+.155,102.),r=(nx-.62,zc-.155,78.)),
             tiller=dict(hip=np.array([-.64,-.83,.528])+s.o,yaw=64.,lean=3.,side=0.,tilt=9.,sside=0.,tw=0.,look=np.array([.9,-9,1.75])+s.o,l=(-.12,-.66+s.o[1],78.),r=(-.18,-1.07+s.o[1],54.)))
+        if s.a=='haul': return s.heave(nx,zc,n[1])
         A,B=s.AT[s.a],s.AT[s.b];up=.95 if s.a=='tiller' else .12;dn=1.25 if s.b=='tiller' else .45;s.up,s.dn=up,dn
         F=[(q,)+s.fall(q,(x,y),w) for q,x,y,w in STEPS[name]];q=F[-1][0];q2='r' if q=='l' else 'l';F+=[(q2,)+B[q2],(q,)+B[q]]
         t=up;s.st=dict(l=[],r=[]);s.when=[]
@@ -53,7 +54,7 @@ class Way(Rope):
     def keys(s,who):
         """where his hands are at that place, from the movement made there: in this frame"""
         import boats
-        m=boats.mover(who,'tartana');m.pose(*((0.,0.) if who=='tiller' else (0.,)));_,o=m.pose(*((0.,0.) if who=='tiller' else (0.,)));g=m.g['origin'];q={}
+        hl=who=='haul';who='net' if hl else who;m=boats.mover(who,'tartana');w=(0.,0.) if who=='tiller' else (m.H0+NROUND if hl else 0.,);m.pose(*w);_,o=m.pose(*w);g=m.g['origin'];q={}
         for h in 'lr':
             c,a,op=o[h]
             if who=='net':
@@ -79,3 +80,60 @@ class Way(Rope):
             p,a,op=s.h[q](t,f.C,f.O);p=clear(f,p,op if op<.86 else 0.)
             f.hand(q,p,a,op,r=.018,elbow=(.42,.22,-.9));o[q]=(f.held.copy(),f.axis.copy(),op)
         o['miss']=dict(f.miss);o['bend']=f.bend;q,off=f.snap();return (q,off-s.o),o
+
+# ---- try 2 (26 Dec 2026): the end of the haul and the way back in one: haul_tiller (the after man), haul_rope (the fore man). Out of the last pull each takes his side of the bag's neck
+#      at the rail, together they heave it over, carry it inboard, let the fish run out at its bottom, throw the empty bag on the net and go back to tiller or ropes.
+#      Where the neck is when: data/tar_net.json "bag" (seconds after the after or fore half is in: the net's clock "end"), the same keys as net/tarsim.py has.
+import json,shop
+BAG=json.load(open(shop.REPO+'godot/data/tar_net.json'))['bag']
+def neck(e):
+    """the middle of the bag's neck at e seconds after the net's `end`, in this folder's axes"""
+    K=BAG['neck'];c=[curve([(k[0],k[i]) for k in K]) for i in(1,2,3)];e=min(max(e,K[0][0]),K[-1][0]);return np.array([float(c[0](e)),-float(c[2](e)),float(c[1](e))])
+# (e, foot, middle of the two feet, which way): how they step while they have the bag; then their steps back, as in STEPS
+HEAVE=dict(tiller=[(2.35,'r',.70,2.22,48),(2.95,'l',.62,2.40,16),(3.50,'r',.60,2.46,-10)],rope=[(2.35,'l',1.00,1.34,138),(2.95,'r',.90,1.50,180),(3.50,'l',.84,1.62,212)])
+BACK=dict(tiller=[('l',.72,2.60,95),('r',.50,2.84,170),('l',.22,3.10,208),('r',-.08,3.40,204),('l',-.33,3.72,168),('r',-.40,4.02,112)],rope=[('r',.98,1.42,128),('l',.94,1.12,60),('r',.84,.80,22),('l',.72,.48,2),('r',.60,.20,-4)])
+def _heave(s,nx,zc,dk):
+    after=s.b=='tiller';s.e0=1.125 if after else 0.;sd=1 if after else -1;s.sd=sd;R0=s.AT['net'];B=s.AT[s.b];s.AT['haul']=dict(R0,hip=np.array([nx-.68,zc+.02,.80+dk]),yaw=86.,lean=38.,side=0.,tilt=18.,sside=-4.,tw=-17.,look=np.array([nx+.7,zc+.05,-.2+dk]))
+    A=s.AT['haul'];s.c=lambda e:e-s.e0;G=BAG['lets_go'];tw=s.c(G-.12);s.tw=tw;s.dn=1.25 if after else .45;s.up=tw
+    st=dict(l=[],r=[]);s.when=[]
+    for e,q,x,y,w in HEAVE[s.b]: sg=1 if q=='l' else -1;p=np.array([x,y])+l_(w)*sg*.12;st[q].append((s.c(e),s.c(e)+SWING,(p[0],p[1]),w+sg*8,.05))
+    F=[(q,)+s.fall(q,(x,y),w) for q,x,y,w in BACK[s.b]];q=F[-1][0];q2='r' if q=='l' else 'l';F+=[(q2,)+B[q2],(q,)+B[q]];t=tw
+    for i,(q,x,y,w) in enumerate(F): st[q].append((t,t+SWING,(x,y),w,.05 if i<len(F)-1 else .035));s.when.append((t,q));t+=STEP
+    s.st=st;s.t1=t-STEP+SWING;s.END=round((s.t1+s.dn)*FPS)/FPS;s.NF=int(round(s.END*FPS))+1
+    heel={q:curve(sorted([(0.,16. if q=='r' else 0.),(.34,0.)]+[k for a,*_ in st[q] for k in((max(.36,a-.24),0.),(a,16. if a<tw else 20.),(a+.22,0.))])) for q in 'lr'}
+    s.ft={q:Foot(0.,A[q][:2],A[q][2],st[q],heel[q],lambda t:0.) for q in 'lr'}
+    # ---- the body: keys while he has the bag, then Way's own walk
+    N=lambda e,z=0.:neck(e)+np.array([0,sd*BAG['apart'],z]);K={k:[] for k in A if k not in 'lr'}
+    def put(e,**kw):
+        for k,v in kw.items(): K[k].append((s.c(e),v))
+    put(s.e0,**{k:A[k] for k in K});h=lambda x,y,z:np.array([x,y,z+dk])
+    if after:
+        put(1.78,hip=h(.80,1.99,.790),yaw=74.,lean=36.,side=0.,tilt=17.,sside=-6.,tw=-12.,look=N(1.8)+[.1,-.2,-.3]);put(2.30,hip=h(.74,2.02,.810),yaw=66.,lean=25.,tilt=12.,sside=-3.,tw=-10.,look=N(2.3)+[.1,-.2,-.3])
+        put(2.80,hip=h(.64,2.12,.850),yaw=50.,lean=10.,side=0.,tilt=6.,sside=0.,tw=-9.,look=N(2.8)+[0,-.2,-.3]);put(3.35,hip=h(.62,2.36,.850),yaw=16.,lean=4.,tilt=5.,tw=-10.,look=N(3.4)+[-.1,-.2,-.4])
+        put(4.0,hip=h(.60,2.48,.850),yaw=-14.,lean=10.,side=0.,tilt=11.,sside=0.,tw=-10.,look=N(4.)+[-.2,-.1,-.6]);put(4.45,hip=h(.60,2.48,.862),yaw=-14.,lean=7.,tilt=8.,tw=-9.,look=np.array([-.2,2.05,.5]));put(4.95,hip=h(.60,2.47,.855),yaw=-12.,lean=9.,tilt=10.,tw=-9.,look=np.array([-.2,2.05,.5]))
+        put(5.55,hip=h(.64,2.36,.845),yaw=12.,lean=15.,tilt=12.,tw=-3.,look=np.array([.6,1.7,.6]));put(G+.3,hip=h(.66,2.42,.870),yaw=34.,lean=4.,side=0.,tilt=5.,sside=0.,tw=4.,look=np.array([.7,1.6,.6]))
+    else:
+        put(.55,hip=h(.79,1.14,.785),yaw=106.,lean=36.,side=0.,tilt=17.,sside=3.,tw=8.,look=N(.6)+[.1,.2,-.3]);put(1.75,hip=h(.79,1.14,.785),yaw=107.,lean=36.,side=0.,tilt=17.,sside=4.,tw=9.,look=N(1.8)+[.1,.2,-.3]);put(2.30,hip=h(.76,1.15,.805),yaw=114.,lean=26.,tilt=12.,sside=3.,tw=10.,look=N(2.3)+[.1,.2,-.3])
+        put(2.80,hip=h(.80,1.25,.850),yaw=138.,lean=10.,side=0.,tilt=6.,sside=0.,tw=9.,look=N(2.8)+[0,.2,-.3]);put(3.35,hip=h(.84,1.46,.850),yaw=182.,lean=7.,tilt=7.,tw=12.,look=N(3.4)+[-.1,.2,-.4])
+        put(4.0,hip=h(.75,1.65,.845),yaw=214.,lean=14.,side=0.,tilt=13.,sside=0.,tw=12.,look=N(4.)+[-.2,.1,-.6]);put(4.45,hip=h(.75,1.65,.857),yaw=214.,lean=11.,tilt=10.,tw=11.,look=np.array([-.2,2.05,.5]));put(4.95,hip=h(.75,1.64,.850),yaw=212.,lean=13.,tilt=12.,tw=11.,look=np.array([-.2,2.05,.5]))
+        put(5.55,hip=h(.82,1.60,.845),yaw=192.,lean=12.,tilt=12.,tw=6.,look=np.array([.6,1.8,.6]));put(G+.3,hip=h(.90,1.50,.870),yaw=168.,lean=4.,side=0.,tilt=5.,sside=0.,tw=-4.,look=np.array([.7,1.8,.6]))
+    end=s.END
+    for k in K: K[k].append((end,K[k][-1][1]))
+    M={k:curve(v) for k,v in K.items()}
+    s.a='net';keep=s.AT['net'];s.AT['net']=A;s.body_();s.AT['net']=keep;s.a='haul';W=s.K;w=lambda t:float(sm(t,tw-.10,tw+.55))
+    s.K={k:(lambda t,k=k:np.asarray(M[k](t),float)*(1-w(t))+np.asarray(W[k](t),float)*w(t)) for k in M}
+    # ---- the hands: out of the last pull, on the neck (one fist over the other), off it, and swinging as he walks
+    H0,B1=s.keys('haul'),s.keys(s.b);s.h={};side=lambda q,y:('c',((.275 if q=='l' else -.275),-.07+y,-.53+abs(y)*.18),((-.1 if q=='l' else .1),-1,.1),.62);near='r' if after else 'l'
+    g0=1.45 if after else .42;g1=1.75 if after else .70
+    for q in 'lr':
+        top=q!=near;t0=s.c(g1 if top else g0);t1=s.c(G-(.10 if top else .0));hold=lambda t,b=0.:N(t+s.e0)+np.array([-.045-b,0,.055 if top else -.045]);ax=lambda t:unit(np.array([.25,-sd*.1,-1.]))
+        K_=[(0.,'w')+H0[q]]
+        if H0[q][2]<.1: K_+=[(.13,'w',H0[q][0]+np.array([-.02,0,.01]),H0[q][1],0.),(.24,'w',H0[q][0]+np.array([-.05,0,.05]),H0[q][1],.7)]
+        K_.append((t0-.14,'w',hold(t0,.09)+np.array([0,0,.05]),ax(t0),.75))
+        K_+=[(float(t),'w',hold(t),ax(t),0.) for t in np.linspace(t0,t1,max(2,int(round((t1-t0)*FPS/1.5)))+1)]
+        K_.append((t1+.13,'w',hold(t1,.07)+np.array([0,sd*.05,.05]),ax(t1),.75));o='r' if q=='l' else 'l'
+        for t,f in s.when[:-1]:
+            if t+SWING*.75>t1+.34: K_.append((t+SWING*.75,)+side(q,-.15 if f==o else .11))
+        if B1[q][2]<.1: K_+=[(s.END-.30,'w',B1[q][0]+np.array([0,.0,.05]),B1[q][1],.7),(s.END-.10,'w',B1[q][0],B1[q][1],0.)]
+        K_.append((s.END,'w')+B1[q]);s.h[q]=Hand(K_);s.h[q].solve(s.chest)
+Way.heave=_heave

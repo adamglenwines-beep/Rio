@@ -3,7 +3,12 @@ render_mode cull_disabled;
 // T3-net (26 Dec 2026): the fish out of the tartana's net (scripts/tar_catch.gd). VERTEX is a corner of a fish one metre long that swims along z; CUSTOM0: where it comes to
 // lie (the boat's metres) and its number (0 to 1); CUSTOM1: when it falls out of the bag, which way it lies, how long it is, a number of its own. UV: along it, and round it.
 instance uniform vec4 now = vec4(-1.0, 0.0, 0.0, 0.0);   // the second; the first and the last of them that lie there (the rest are in the crates, or were never caught); how many tuna
-instance uniform vec3 bag = vec3(0.6, 1.0, -1.5);       // where the bag is
+instance uniform vec3 bag = vec3(0.6, 1.0, -1.5);       // where the middle of the bag is
+instance uniform vec2 full = vec2(0.24, 0.30);          // half its width and its height
+instance uniform vec3 water = vec3(0.0);                // how the sea lies round the boat (as in tar_net.gdshader)
+instance uniform float own_boat = 0.5;                  // this boat's own number: its heap is turned and as big as its own
+uniform vec2 heap = vec2(-0.36, -2.13);                 // the middle of the heap
+varying float under;
 uniform float jump = 0.24;
 uniform float tires = 7.0;
 varying float kind;
@@ -18,7 +23,15 @@ void vertex() {
 	kind = own > 1.5 ? 1.0 : 0.0;
 	float s = now.x - CUSTOM1.x;
 	bool here = kind > 0.5 ? nr < now.w : nr >= now.y && nr < now.z;
-	if (!here || now.x < 49.8) {
+	under = 0.0;
+	vec3 lies = CUSTOM0.xyz;
+	float size = CUSTOM1.z;
+	if (kind < 0.5) {
+		float g = own_boat * TAU;
+		lies.xz = heap + mat2(vec2(cos(g), sin(g)), vec2(-sin(g), cos(g))) * (lies.xz - heap);
+		size *= 0.92 + 0.16 * own_boat;
+	}
+	if (!here) {
 		VERTEX = vec3(0.0, -0.4, -2.0);           // all its corners in one place under the deck
 	} else {
 		const float FALL = 0.55;
@@ -46,33 +59,50 @@ void vertex() {
 		float back = 0.35 - p.z;
 		float bend = (0.10 * beat + 0.05 * sin(own * 50.0)) * (back * back + 0.4 * (p.z - 0.1) * (p.z - 0.1));
 		p.x += bend;
-		p *= CUSTOM1.z;
+		p *= size;
 		// lying on its side, turned as it fell
 		float roll = 1.45 * (rnd(own + 5.0) > 0.5 ? 1.0 : -1.0) + 0.25 * sin(own * 30.0) + turn * 1.3;
 		float yaw = CUSTOM1.y + turn * 0.6;
 		float dive = turn * 0.4;
-		vec3 at = CUSTOM0.xyz + vec3(0.0, up, 0.0);
+		vec3 at = lies + vec3(0.0, up, 0.0);
 		if (s < FALL) {                            // in the bag, then through the air
 			float w = clamp(s / FALL, 0.0, 1.0);
-			vec3 in_bag = bag + (vec3(rnd(own + 1.0), rnd(own + 2.0), rnd(own + 3.0)) - 0.5) * vec3(0.30, 0.34, 0.34);
-			at = mix(in_bag, CUSTOM0.xyz, w);
-			at.y = mix(in_bag.y, CUSTOM0.y, w * w) + 0.22 * w * (1.0 - w) * 4.0 * 0.5;
-			dive = mix((1.35 - 0.6 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
+			float a = rnd(own + 1.0) * TAU;
+			float tall_ = rnd(own + 2.0) * 1.7 - 1.0;                      // the fish lie one on the other from its bottom up, inside the meshes
+			float r = sqrt(max(1.0 - tall_ * tall_, 0.0)) * sqrt(rnd(own + 3.0));
+			vec3 in_bag = vec3(cos(a) * r, tall_, sin(a) * r) * max(vec3(full.x, full.y, full.x) - (kind > 0.5 ? 0.45 : 0.30) * size, vec3(0.03));
+			in_bag = mix(in_bag, vec3(0.0, -full.y, 0.0), smoothstep(-0.35, 0.0, s));      // out at the bottom
+			in_bag += bag;
+			at = mix(in_bag, lies, w);
+			at.y = mix(in_bag.y, lies.y, w * w);
+			dive = mix((kind > 0.5 ? 0.75 : 1.2 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
 			roll += (1.0 - w) * 2.0 * (rnd(own + 6.0) - 0.5) + 0.25 * sin(now.x * 9.0 + own * 60.0) * (1.0 - w);
-			p *= smoothstep(49.8, 50.6, now.x);
 		}
 		mat3 R = mat3(vec3(cos(yaw), 0.0, -sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(sin(yaw), 0.0, cos(yaw)))
 			* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(dive), sin(dive)), vec3(0.0, -sin(dive), cos(dive)))
 			* mat3(vec3(cos(roll), sin(roll), 0.0), vec3(-sin(roll), cos(roll), 0.0), vec3(0.0, 0.0, 1.0));
 		VERTEX = at + R * p;
 		if (s >= FALL) {
-			VERTEX.y = max(VERTEX.y, CUSTOM0.y - 0.03 * CUSTOM1.z);
+			VERTEX.y = max(VERTEX.y, lies.y - 0.03 * size);
+		} else {
+			float top = water.x + water.y * VERTEX.x + water.z * VERTEX.z + 0.05;
+			if (VERTEX.y < top) {                      // still under water: drawn on the water where the eye sees it, fainter the deeper it is
+				vec3 eye_ = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+				if (eye_.y > top + 0.25) {
+					under = top - VERTEX.y;
+					VERTEX.y = top - under * 0.72;
+					VERTEX = eye_ + (VERTEX - eye_) * ((eye_.y - top - 0.03) / (eye_.y - VERTEX.y));
+				}
+			}
 		}
 		NORMAL = R * n;
 	}
 }
 
 void fragment() {
+	if (under > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.99, 78.23))) * 43758.5) > 0.75 * exp(-under * 0.9)) {
+		discard;
+	}
 	float round_ = abs(UV.y - 0.5) * 2.0;             // 1 = back, 0 = belly
 	float wave = 0.5 + 0.5 * sin(UV.x * 62.0 + 3.0 * sin(round_ * 9.0));
 	vec3 back = mix(vec3(0.045, 0.13, 0.17), vec3(0.012, 0.03, 0.045), smoothstep(0.35, 0.65, wave));

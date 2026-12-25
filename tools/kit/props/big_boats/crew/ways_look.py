@@ -2,12 +2,12 @@
 import sys;arg=sys.argv[1:];sys.argv=['x']
 from moves import *
 import film,boats
-ROW=[];n=12;dr='dressed' in arg
-for w in boats.WAYS:
+WHICH=[a for a in arg if '_' in a];ROW=[];n=int(next((a for a in arg if a.isdigit()),12));dr='dressed' in arg
+for w in (WHICH or boats.WAYS):
     m=boats.mover(w,'tartana');b=Bare(m.f.B);X=np.load(shop.O+f'{w}_tartana.npz') if dr else None;o=m.o;mi={};row=[]
     c=(.2,2.9,1.2) if 'tiller' in w else (.7,.6,1.2)
     cams=[film.Cam((c[0]+3.6,c[1]-2.2,2.6),c,34 if 'tiller' in w else 28,300,300),film.Cam((c[0]+.01,c[1]+.3,7.5),c,24,300,300)];S=[film.Scene(k) for k in cams]
-    for t in np.arange(0,m.END+1e-6,1/24):
+    for t in np.arange(0,m.END+1e-6,1/24 if not WHICH else .5):
         (q,off),x=m.pose(t)
         for k,v in x['miss'].items():
             if v>.004: mi.setdefault(k,[]).append((round(float(t),2),round(float(v),3)))

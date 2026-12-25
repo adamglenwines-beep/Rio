@@ -32,15 +32,23 @@ static void path(D d,int k,int i,int j,D s,D all,D bag,D*o){
 }
 static void hold(int a,int b,D rest,D k,int only){D d[3],l=0,w=W[a]+W[b];if(w<=0)return;for(int c=0;c<3;c++){d[c]=X[a][c]-X[b][c];l+=d[c]*d[c];}l=sqrt(l)+1e-9;if(only&&l<rest)return;
   D q=k*(l-rest)/l/w;for(int c=0;c<3;c++){X[a][c]-=q*W[a]*d[c];X[b][c]+=q*W[b]*d[c];}}
+/* try 2 (26 Dec): the middle of the net while the two men have the bag by its neck: nk = where the after and the fore man's hands are, on = 0 .. 1 how much it follows them.
+   From the hands it hangs down to its place in the heap */
+#define HANGS 1.5
+static const D*NK,*ON;
+static void held(int i,int j,D s,int k,D*o){
+  D w=ON[k];if(w<=0||s>=HANGS)return;D m=cl((i-(NU-1)/2)/4.+.5,0,1),e=ss(.36,HANGS,s),a=j*2.4+i,r=.03+.03*e;
+  for(int c=0;c<3;c++){D n=NK[c]*(1-m)+NK[3+c]*m,t=n+(o[c]-n)*e+r*(c==0?cos(a):c==1?.6*sin(a*1.7)-(s>.36?0:.05)-.5*e*(1-e):sin(a));if(c==1&&t<DECK+.05)t=DECK+.05;o[c]+=(t-o[c])*w;}
+}
 void setup(D len,const D*rail,D deck,D z0,D z1){LEN=len;memcpy(RAIL,rail,24);DECK=deck;HANDZ[0]=z0;HANDZ[1]=z1;memset(V,0,sizeof V);
   for(int i=0;i<NU;i++)for(int j=0;j<NV;j++){D s=arc(i);int k=i>(NU-1)/2;path(s+.9,k,i,j,s,LEN+.9,0,X[i*NV+j]);}}
 /* one step of dt seconds. h[2]: metres of each half that are out (less than nothing: all is in and the bag comes on). tip[2][3], line: the poles' ends and the
    length of the lines tied to the wings; flow: how fast the water goes by to port (the boat drifts away from its net); bag: how much fish is in it (0 to 1);
    let: 1 = the men have let go of the wings' ends, which hang on the lines alone */
-void step(D dt,D t,const D*h,const D*tip,D line,D flow,D bag,D let){
+void step(D dt,D t,const D*h,const D*tip,D line,D flow,D bag,D let,const D*nk,const D*on){NK=nk;ON=on;
   for(int i=0;i<NU;i++){D s=arc(i);int k=i>(NU-1)/2;for(int j=0;j<NV;j++){int n=i*NV+j;D*x=X[n],*v=V[n];memcpy(Pp[n],x,24);D d=s-h[k];
     if(i==(NU-1)/2)d=s-.5*(h[0]+h[1]);
-    if(d>=0&&!(let>.02&&s>LEN-.5)){D o[3];W[n]=0;path(d,k,i,j,s,LEN-h[k],bag,o);D m=2.6*dt,l=0;for(int c=0;c<3;c++)l+=(o[c]-x[c])*(o[c]-x[c]);l=sqrt(l)+1e-9;D q=l>m?m/l:1;   /* never faster than so many metres a second */
+    if((d>=0||(on[k]>0&&s<HANGS))&&!(let>.02&&s>LEN-.5)){D o[3];W[n]=0;path(d>=0?d:0,k,i,j,s,LEN-h[k],bag,o);held(i,j,s,k,o);D m=2.6*dt,l=0;for(int c=0;c<3;c++)l+=(o[c]-x[c])*(o[c]-x[c]);l=sqrt(l)+1e-9;D q=l>m?m/l:1;   /* never faster than so many metres a second */
       for(int c=0;c<3;c++)x[c]+=(o[c]-x[c])*q;continue;}
     W[n]=j==NV-1?.5:1;D wet=ss(.04,-.04,x[1]);
     D fl[3]={flow*(1-.35*cl(-x[1]/2.5,0,1))+.03*sin(x[2]*1.1+t*.5),0,.04*sin(x[0]*.9-t*.4+x[2]*.5)};

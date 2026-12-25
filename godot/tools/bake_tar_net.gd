@@ -59,6 +59,10 @@ func _init() -> void:
 			var c := img.get_pixel(i, f)
 			ends.append(Vector3(c.r, c.g, c.b))
 	H["ends"] = ends
+	var bag := PackedVector3Array()                            # try 2: the bag with the fish: [its neck in the after man's hands, in the fore man's, its middle] of every moment
+	for p: Array in H.bag:
+		bag.append(Vector3(p[0], p[1], p[2]))
+	H["bag"] = bag
 	H["mesh"] = m
 	H["places"] = ImageTexture.create_from_image(img)
 	out.set_meta("net", H)

@@ -6,7 +6,7 @@ extends RefCounted
 
 const NONE := -100.0
 const TO_NET := 1.5                      # seconds of the clips to_net and from_net
-const WAYS := [["tiller_net", "net_tiller"], ["rope_net", "net_rope"]]   # the clips in which each man walks there and back (tools/kit/props/big_boats/crew/ways.py)
+const WAYS := [["tiller_net", "haul_tiller"], ["rope_net", "haul_rope"]]   # the clips in which each man walks there, and in which he heaves the bag aboard, empties it and walks back (tools/kit/props/big_boats/crew/ways.py)
 
 static var cfg := {}
 static var C := {}                       # the clock
@@ -331,9 +331,7 @@ static func man(k: int, t: float) -> Array:
 		return ["net", 0.0]
 	if u < float(C.end):
 		return ["net", fposmod(u - float(C.haul), r)]
-	if u < float(C.end) + TO_NET:
-		return ["from_net", u - float(C.end)]
-	var g := u - float(C.end) - TO_NET
+	var g := u - float(C.end)                                  # (try 2) the bag over the rail, its fish on the deck, and back to tiller and ropes, all in one
 	return [WAYS[k][1], g] if g < float(cfg.when.ways[k][1]) else [["tiller", "rope"][k], 0.0]
 
 

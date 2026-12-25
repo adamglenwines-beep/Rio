@@ -96,10 +96,10 @@ head['steer']=dict(first=first,angles=A.tolist(),looks=3,hands=hh)
 # ---- T3-net: the four ways to the net and back (ways.py), each in the frame of the tiller's or the rope's station; it begins and ends on the very moments of the movements there
 def ways():
     B=head['boats']['tartana'];C=B['clips'];o={}
-    n0=B['net']['at'];there=dict(rope=P[C['rest']['rows'][1]],tiller=P[first+9*0+4]);NET=P[C['net_rest']['rows'][1]];Rz=np.array([[0.,-1,0],[1,0,0],[0,0,1]])
+    n0=B['net']['at'];there=dict(rope=P[C['rest']['rows'][1]],tiller=P[first+9*0+4]);NETS=dict(net=P[C['net_rest']['rows'][1]],haul=P[C['net']['rows'][1]]);Rz=np.array([[0.,-1,0],[1,0,0],[0,0,1]])
     for w in boats.WAYS:
         m=boats.mover(w,'tartana');X,Z=load(w,'tartana');a,b=w.split('_');Y=X.copy();N=9
-        def key(k): return there[k] if k!='net' else NET@Rz.T+np.array([n0[0],-(n0[2]+(.5 if 'rope' in w else -.5)),n0[1]])-m.o      # (the net's station faces port)
+        def key(k): return there[k] if k not in NETS else NETS[k]@Rz.T+np.array([n0[0],-(n0[2]+(.5 if 'rope' in w else -.5)),n0[1]])-m.o      # (the net's station faces port)
         da,db=key(a)-Y[0],key(b)-Y[-1]
         for k in range(N): Y[k]+=da*sm(1-k/N);Y[-1-k]+=db*sm(1-k/N)
         print('way %-10s closes by %.1f and %.1f cm (clothes), hands %.2f and %.2f'%((w,)+tuple(100*np.linalg.norm(d,axis=1).max() for d in(da,db))+tuple(100*np.linalg.norm(d[NM=='hands'],axis=1).max() for d in(da,db))))
