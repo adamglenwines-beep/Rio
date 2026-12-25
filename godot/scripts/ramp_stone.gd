@@ -38,21 +38,53 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var q0 := _at(r, b, 0.04)
 		var q1 := _at(r, b, Ramps.back_at(r, b) - (0.04 if r.both else 0.0))
 		mb.quad("floor", Vector3(p0.x, ya, p0.y), Vector3(p1.x, ya, p1.y), Vector3(q1.x, yb, q1.y), Vector3(q0.x, yb, q0.y), nrm)
+	# its sill: the paving carried on to the piazza or lane behind its head, where bare ground lies open between them
+	var turned := int(r.turn) != 0
+	var bare_from := float(Ramps.cfg.sill.from)
+	var J: PackedVector2Array = r.get("sill", PackedVector2Array())
+	var behind := func(u: float, out_: float) -> Vector2:        # (a place u along its head, so far behind it)
+		return _at(r, lerpf(r.s0, r.s1, u), Ramps.back_at(r, lerpf(r.s0, r.s1, u)) + out_) if turned else _at(r, float(r.s0) - out_, float(r.wide) * u)
+	for i in J.size() - 1:
+		if maxf(J[i].x, J[i + 1].x) <= bare_from:
+			continue
+		var u0 := float(i) / (J.size() - 1)
+		var u1 := float(i + 1) / (J.size() - 1)
+		var a0: Vector2 = behind.call(u0, 0.0)
+		var a1: Vector2 = behind.call(u0, J[i].x + 0.14)
+		var b0: Vector2 = behind.call(u1, 0.0)
+		var b1: Vector2 = behind.call(u1, J[i + 1].x + 0.14)
+		var y0 := float(r.y) - 0.004                              # (a hair under the paving it meets)
+		var c0 := Vector3(a0.x, y0, a0.y)
+		var c1 := Vector3(a1.x, J[i].y - 0.008, a1.y)
+		var d1 := Vector3(b1.x, J[i + 1].y - 0.008, b1.y)
+		var d0 := Vector3(b0.x, y0, b0.y)
+		if turned:                                                # (the same way round as the cobbles)
+			mb.quad("floor", c0, c1, d1, d0, Vector3.UP)
+		else:
+			mb.quad("floor", c1, d1, d0, c0, Vector3.UP)
+	var end0 := J[0].x if not J.is_empty() and J[0].x > bare_from else 0.0     # its two open ends get a wall like the ramp's
+	var end1 := J[-1].x if not J.is_empty() and J[-1].x > bare_from else 0.0
 	# the walls under its open sides, each with a row of kerb stones: along the front (and round the end of the landing), and behind where the
 	# land outside does not stand up to it
 	var sides := []                                             # [[place, height of the paving there], ...] with the open side on the right
 	var front := []
+	if not turned and end0 > 0.0:
+		front.append([behind.call(0.0, end0), J[0].y])
 	for s in cuts:
 		front.append([_at(r, s, 0.0), Ramps.height(r, s)])
 	if not r.both:
-		var bk := Ramps.back_at(r, r.s0) - 0.03
+		var bk := Ramps.back_at(r, r.s0) - 0.03 + (end0 if turned else 0.0)
 		var m := ceili(bk / 0.6)
 		var head := []
 		for i in m:
 			head.append([_at(r, r.s0, bk * (1.0 - float(i) / m)), float(r.y)])
 		front = head + front
 	sides.append(front)
+	if turned and end1 > 0.0:                                    # (the end of the sill over the slope)
+		sides.append([[behind.call(1.0, 0.0), float(r.y)], [behind.call(1.0, end1), J[-1].y], e])
 	var run := []
+	if not turned and end1 > 0.0:
+		run.append([behind.call(1.0, end1), J[-1].y])
 	for i in cuts.size():
 		var s := cuts[i]
 		var b := Ramps.back_at(r, s)
@@ -65,6 +97,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 				sides.append(run)
 			run = []
 	for k in sides.size():
+		var out: Vector2 = sides[k].pop_back() if sides[k][-1] is Vector2 else (f if k == 0 else -f)
 		var line := PackedVector2Array()
 		var bot := PackedFloat32Array()
 		var top := PackedFloat32Array()
@@ -73,7 +106,6 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 			bot.append(low - 0.1)
 			top.append(float(c[1]) + up)
 		var t := line[-1] - line[-2]
-		var out := f if k == 0 else -f
 		var face := 1.0 if Vector2(t.y, -t.x).dot(out) > 0.0 else -1.0
 		sw.wall(line, bot, top, face, tint, true, kerb, Callable(), float(K.lean))
 		for i in line.size() - 1:                                 # a plain sheet behind the stones

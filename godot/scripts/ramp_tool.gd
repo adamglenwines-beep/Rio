@@ -35,6 +35,9 @@ func on_quay(s: Dictionary, out: Array, touch: Dictionary, solid: Array) -> void
 			continue
 		var r := of_quay(s, w, out, touch, solid)
 		if r.has("o"):
+			var steps := f.walk_steps
+			Ramps.join(r, f.paved_y)
+			f.walk_steps = steps
 			out[i] = r
 
 

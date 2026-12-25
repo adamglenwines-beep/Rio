@@ -2854,11 +2854,8 @@ func walk_y(p: Vector2) -> float:
 	return maxf(stand_height(p), breakwalls().y_at(p)) if hill else 0.0
 
 
-## The same without the breakwalls, whose slopes are worked out from it.
-func stand_height(p: Vector2) -> float:
-	walk_steps = false
-	if not hill:
-		return 0.0
+## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
+func paved_y(p: Vector2) -> float:
 	var y := _ground_y(p)
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
@@ -2867,7 +2864,15 @@ func stand_height(p: Vector2) -> float:
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
 		y = maxf(y, _on_lane_y(ns[0], ns[1], p))
-	y = quays().steps_y(p, y)
+	return y
+
+
+## The same without the breakwalls, whose slopes are worked out from it.
+func stand_height(p: Vector2) -> float:
+	walk_steps = false
+	if not hill:
+		return 0.0
+	var y := quays().steps_y(p, paved_y(p))
 	if Engine.get_process_frames() != _walk_frame or services.size() != _walk_n:
 		_walk_look()
 	for F in _walk_flights:
