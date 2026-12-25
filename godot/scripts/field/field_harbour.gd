@@ -281,6 +281,7 @@ func _sail_outposts() -> void:
 		var oload := {}                                          # K4: loaded on the way home and at the dock in the evening
 		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
+		node.set_meta(&"crew_key", "outpost:" + key)
 		_show_cargo(node, model, oload)
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
@@ -290,6 +291,14 @@ func _sail_outposts() -> void:
 		var hours: Array = Outposts.cfg.sail.out if str(w.state) == "out" else Outposts.cfg.sail.home
 		if _sails(node, t, not str(w.state) in ["out", "back"]):
 			_under_sail(node, "outpost:" + key, t, str(w.state) if str(w.state) in ["out", "back"] else "", phase, hours[0], hours[1], course, 0.0, 0.0 if pa.is_empty() else _lane(course), 0.0)   # T2
+		if str(w.state) == "out" or str(w.state) == "back":        # T3-hoist: its crew (no hoist: it is loaded and unloaded in the dark)
+			_berthed(node, "outpost:" + key, t)
+		else:
+			var oday := float(Coin.cfg.rent.every_seconds)
+			if str(w.state) == "home" and phase < 0.5:
+				_berthed(node, "outpost:" + key, t, phase * oday, float(Outposts.cfg.sail.out[0]) * oday, false)
+			else:
+				_berthed(node, "outpost:" + key, t, (phase - float(hours[1] if str(w.state) == "home" else Outposts.cfg.sail.out[1])) * oday, 0.0, false, true)
 	for key in _outpost_boats.keys():
 		if not live.has(key):
 			if is_instance_valid(_outpost_boats[key]):
@@ -572,6 +581,7 @@ func _sail_voyages() -> void:
 			if float_boat.is_valid():
 				float_boat.call(boat)
 		var node: Node3D = _voyage_boats[id]
+		node.set_meta(&"crew_key", "voyage:%d" % id)
 		_show_cargo(node, str(Voyages.cfg.boats[v.boat].get("model", v.boat)), v.cargo)   # K4
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
@@ -582,6 +592,7 @@ func _sail_voyages() -> void:
 		var gone := float(int(v.total) - int(v.days))
 		if _sails(node, t, false):
 			_under_sail(node, "voyage:%d" % id, t, "out", phase, -gone, days - gone, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b]), 0.001, 0.0, 0.0)
+		_berthed(node, "voyage:%d" % id, t)                    # T3-hoist
 	for id in _voyage_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_voyage_boats[id]):
@@ -603,6 +614,9 @@ func _moored_colours(model: String, e: Dictionary, nth: int) -> Dictionary:
 ## K4: put a boat's load on its deck (crates, stone, barrels; Cargo works out which and where).
 ## Rebuilt only when what is shown changes. An empty `cargo` clears the deck.
 func _show_cargo(boat: Node3D, model: String, cargo: Dictionary) -> void:
+	if model == "leudo" and Hoist.on() and BigBoats.is_new(boat):   # T3-hoist: on boards on its hatch; _berthed() and _sail_trade_ships say more
+		HoistShow.of(boat, str(boat.get_meta(&"crew_key", boat.name))).stow("on", cargo)
+		return
 	var sig := Cargo.signature(model, cargo)
 	if str(boat.get_meta("cargo_sig", "")) == sig:
 		return
@@ -622,6 +636,49 @@ func _show_cargo(boat: Node3D, model: String, cargo: Dictionary) -> void:
 		for slot in p.get("colours", {}):
 			cols[slot] = Color(float(p.colours[slot][0]), float(p.colours[slot][1]), float(p.colours[slot][2]))
 		PropKit.add(hold, str(p.prop), p.at, float(p.yaw), str(p.variant), cols, float(p.scale))
+
+
+## T3-hoist (27 Dec 2026): the men aboard a boat that carries goods, and a leudo's hoist, for one frame (hoist_show.gd). key: whose boat, as for
+## _under_sail. t: where it lies or sails. since: seconds of the game's day since it was tied up, stay: how long it lies there (INF: it is under way);
+## pier: does it lie at a pier, dock or quay; came: has it come in to this berth now (not: it lay here overnight). more: see HoistShow.sea.
+func _berthed(node: Node3D, key: String, t: Transform3D, since := INF, stay := 0.0, pier := false, came := false, more := {}) -> void:
+	if not Hoist.on() or not node.has_meta(&"big_boat"):
+		return
+	var h := HoistShow.of(node, key)
+	if since == INF:
+		var b: SailingBoat = node.get_meta(&"sailing") if node.has_meta(&"sailing") else null
+		h.sea(t, b != null and b.rule.aboard, _sea_planes, _sea_eye, more)
+		return
+	# all in seconds since the day began: the men come up at its beginning and go below when it is too dark to work; home in the dark they make fast and go below
+	var whole := float(Coin.cfg.rent.every_seconds)
+	var clock := day_phase() * whole
+	var bed := _second_of(float(Hoist.cfg.day[1]))
+	var now := {"opens": 0.0 if came else _second_of(float(Hoist.cfg.day[0])), "up": INF if came else clock, "down": clock - bed}
+	if came and since >= 0.0:
+		if h._done == -2:                                         # seen coming in: its show runs from this moment on, though the rules may give the leg another hour later (E3: a clear way)
+			node.set_meta(&"tied_since", clock if h._seen else INF)
+		var tied := float(node.get_meta(&"tied_since", INF))
+		if clock >= tied and clock - tied < since:
+			stay -= since - (clock - tied)
+			since = clock - tied
+		if clock - since >= bed:
+			now.down = since - float(Hoist.cfg.below)
+	if since < 0.0:                                            # (a load stands ready before dawn: the men sleep)
+		now.up = clock - whole
+		now.down = -INF
+	h.berth(t, since, stay, _sea_fast, clock < bed, _sea_planes, _sea_eye, feet() if pier else null, came, now)
+
+
+## How many seconds after the day's beginning it is this hour of the day (the turning round of Coin.hour, for the light part of the day).
+func _second_of(hour: float) -> float:
+	var D: Dictionary = Coin.cfg.day
+	return clampf(inverse_lerp(float(D.dawn_hour), float(D.dusk_hour), hour), 0.0, 1.0) * float(D.night_from) * float(Coin.cfg.rent.every_seconds)
+
+
+## What HoistShow.sea wants to know of a leg: seconds since the boat left, seconds until it is there, and the berth it comes to.
+func _sea_leg(gone: float, left: float, sp: Dictionary) -> Dictionary:
+	return {"gone": gone, "left": left if sp.get("how", "") == "deck" else INF, "fast": _sea_fast, "feet": feet(),
+		"next": Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y))}
 
 
 ## Settlers move to a new town while it has approved plots with room (T2). `usable`: the plots.
@@ -876,7 +933,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			if bool(Piers.cfg.rails):
 				for j in int(c):
 					if not joined.call(zp + 2.4 * j + 1.2):
-						PropKit.add(root, "dock_rail_2400", Vector3(0, deck, zp + 2.4 * j), 0.0, "Start" if first else "Run")
+						PropKit.add(root, "dock_rail_2400", Vector3(0, deck, zp + 2.4 * j), 0.0, "Start" if first else "Run").add_to_group(&"dock_rail")   # (T3-hoist)
 						first = false
 					else:
 						first = true
@@ -898,7 +955,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 				for j in steps:
 					if joined.call(z + 2.4 * j + 1.2):
 						continue
-					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run")
+					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run").add_to_group(&"dock_rail")
 			if (H.dock.lamp_at as Array).has(float(k)) or (H.dock.lamp_at as Array).has(k):
 				PropKit.add(root, "dock_lamp", Vector3(0, deck, z + 1.2), 0.0)
 			z += float(info.length_m)
@@ -1695,6 +1752,12 @@ func moored_boats() -> Array:
 
 
 func _draw_moored(delta: float) -> void:
+	if Hoist.on() and moored_node != null:                     # T3-hoist: the crew of a boat that is loaded for a founding trip
+		for b in moored_node.get_children():
+			if b.has_meta(&"moored") and bool(b.get_meta(&"moored").get("loaded", false)) and not b.is_queued_for_deletion():
+				var bs := moorings().spot(str(b.get_meta(&"place", ""))) if land == "island" else {}
+				if not bs.is_empty() and bs.how != "beach":
+					_berthed(b, "voyage:%d" % Voyages._next, Transform3D(Basis(Vector3.UP, float(bs.yaw)), Vector3(bs.at.x, 0.0, bs.at.y)), 0.0, 0.0, false)
 	_moored_t += delta
 	if _moored_t < 0.5:
 		return
@@ -2210,8 +2273,10 @@ func _sail_route_boats() -> void:
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
 		var leg := "out" if day_phase() < (float(S.out_to) + float(S.back_from)) * 0.5 else "back"
+		var later := 0.0                    # (T3-hoist: how much later than the first boat, as a part of the day)
 		if land == "island":               # M1: one after the other, not on top of each other
-			phase = maxf(0.0, day_phase() - boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth)))   # E3: or later, if the way is clear then
+			later = boat_ways().late("route:%d" % int(r.id), leg, _route_late(nth))
+			phase = maxf(0.0, day_phase() - later)   # E3: or later, if the way is clear then
 			nth += 1
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
@@ -2299,7 +2364,17 @@ func _sail_route_boats() -> void:
 		var rload := {}                                          # K4: loaded on the way out, empty coming home
 		if st == "out" or (st == "moored" and phase < float(S.out_from)):
 			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))
-		_show_cargo(node, str(Routes.cfg.boats[r.boat].get("model", r.boat)), rload)
+		node.set_meta(&"crew_key", "route:%d" % int(r.id))
+		var hoists: bool = lies_known and str(Routes.cfg.boats[r.boat].get("model", r.boat)) == "leudo" and Hoist.on() and BigBoats.is_new(node)   # T3-hoist
+		var dawn: bool = hoists and st == "moored" and day_phase() >= float(Hoist.cfg.dawn)
+		if dawn:                                                  # tomorrow's load stands ready on the pier while it is still dark
+			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))
+		if hoists and st == "fishing" and pb.how == "deck":       # it is not empty at once: what it brought comes off a lift at a time
+			HoistShow.of(node, "route:%d" % int(r.id)).stow("off", {str(r.good): maxi(int(r.last), int(r.waiting))})
+		else:
+			if hoists and st == "back":
+				HoistShow.of(node, "route:%d" % int(r.id)).stow("off", {})
+			_show_cargo(node, str(Routes.cfg.boats[r.boat].get("model", r.boat)), rload)
 		var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, tf)
@@ -2311,6 +2386,19 @@ func _sail_route_boats() -> void:
 			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
+		var rday := float(Coin.cfg.rent.every_seconds)             # T3-hoist: the crew, and the hoist at either pier
+		if st == "out" and hoists:
+			_berthed(node, "route:%d" % int(r.id), tf, INF, 0.0, false, false, _sea_leg((phase - float(S.out_from)) * rday, (float(S.out_to) - phase) * rday, pb))
+		elif st == "back" and hoists:
+			_berthed(node, "route:%d" % int(r.id), tf, INF, 0.0, false, false, _sea_leg((phase - float(S.back_from)) * rday, INF, pa))
+		elif st == "out" or st == "back" or not lies_known:
+			_berthed(node, "route:%d" % int(r.id), tf)
+		elif st == "fishing":
+			_berthed(node, "route:%d" % int(r.id), tf, (phase - float(S.out_to)) * rday, (float(S.back_from) - float(S.out_to)) * rday, pb.how == "deck", true)
+		elif dawn or phase < float(S.out_from):
+			_berthed(node, "route:%d" % int(r.id), tf, -1.0 if dawn else day_phase() * rday, (float(S.out_from) + (0.0 if dawn else later)) * rday, pa.how == "deck")
+		else:
+			_berthed(node, "route:%d" % int(r.id), tf, (phase - float(S.back_to)) * rday, (1.0 - float(S.back_to)) * rday, pa.how == "deck", true)
 	for id in _route_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_route_boats[id]):
@@ -2432,7 +2520,22 @@ func _sail_trade_ships() -> void:
 		var sload := {}                                          # K4: it comes with what the town imports and leaves with what it exports
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
 			sload[g] = 10
-		_show_cargo(node, "leudo", sload)
+		node.set_meta(&"crew_key", "ship:%d" % tid)
+		var ship_hoists := Hoist.on() and BigBoats.is_new(node)   # T3-hoist: what it brings comes off first, then it takes on the rest
+		if ship_hoists:
+			var h := HoistShow.of(node, "ship:%d" % tid)
+			var both: bool = not (post.get("import", {}) as Dictionary).is_empty() and not (post.get("export", {}) as Dictionary).is_empty()
+			var most := int(Hoist.cfg.ship[0 if both else 1])
+			var brings := {}
+			var takes := {}
+			for g in post.get("import", {}):
+				brings[g] = 40
+			for g in post.get("export", {}):
+				takes[g] = 40
+			h.stow("off", {} if str(w.state) == "out" else brings, most, false)
+			h.stow("on", {} if str(w.state) == "in" else takes, most, false)
+		else:
+			_show_cargo(node, "leudo", sload)
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2444,6 +2547,14 @@ func _sail_trade_ships() -> void:
 			_under_sail(node, "ship:%d" % tid, t, "out", phase, S.in_from, S.in_to, way, 0.0, -1.0, 0.0)
 		else:
 			_under_sail(node, "ship:%d" % tid, t, "back" if str(w.state) == "out" else "", phase, S.out_from, S.out_to, way, 0.0, -1.0, 0.0)
+		if str(w.state) == "docked":                              # T3-hoist
+			var sday := float(Coin.cfg.rent.every_seconds)
+			_berthed(node, "ship:%d" % tid, t, (phase - float(S.in_to)) * sday, (float(S.out_from) - float(S.in_to)) * sday, true, true)
+		elif ship_hoists:
+			var sday := float(Coin.cfg.rent.every_seconds)
+			var lies_at := way[way.size() - 1]
+			_berthed(node, "ship:%d" % tid, t, INF, 0.0, false, false, _sea_leg((phase - float(S.out_from)) * sday if str(w.state) == "out" else INF, (float(S.in_to) - phase) * sday if str(w.state) == "in" else INF,
+				{"at": lies_at, "yaw": atan2(-out.y, out.x), "how": "deck"}))
 	for tid in _trade_ships.keys():
 		if not live.has(tid):
 			if is_instance_valid(_trade_ships[tid]):
@@ -2627,6 +2738,9 @@ func _show_catch(delta: float) -> void:
 	if _catch_t > 0.0 or not BigBoats.on():
 		return
 	_catch_t = 0.5
+	if Hoist.on():                                             # T3-hoist: what was put down on a pier is fetched when nobody looks
+		Hoist.ready()
+		HoistShow.tidy(get_tree(), _sea_planes, day_phase() >= float(Hoist.cfg.dawn) - 0.03)
 	var by := {}
 	var big := {}                                              # boat -> what is aboard
 	for boat in boats_node.get_children():
