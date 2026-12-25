@@ -2,7 +2,7 @@ extends RefCounted
 ## X3 (plots, checks and cliffs run): the plants of the hills. On the town that stands (--qasave=<slot>):
 ##   --view=name,x,z,yaw,pitch,dist[,hour] (again and again)  pictures into --out=<dir>; without a view: the places in VIEWS (--only=a,b)
 ##   --isles: a short lane on every island that has none, so that plants grow there too
-##   --count: how many of each kind stand on each island, and whether any grows on a lane, in a house, yard or building, on a quay or in the sea
+##   --count: how many of each kind stand on each island, and whether any grows on a lane, in a house, yard or building, on a quay, in the sea or inside a boulder
 const QA := preload("res://tests/qa/qa.gd")
 ##   --time=N: the old plants and the new ones taking turns, N turns each, in every view: the middle frame, drawing orders, triangles; then what planting
 ##     them again costs, a redraw of the whole town, and finding all places anew (a town whose middle has moved). No pictures are taken.
@@ -92,6 +92,9 @@ static func count(m) -> void:
 				if m.field.plots.houses.any(func(h): return (h.m as Vector2).distance_squared_to(p) < 400.0 and Plots._inside(h.poly, p)): why.append("house")
 				if Cliffs._in_works(p, 0.0, t.origin.y < 4.5): why.append("building")
 				if t.origin.y < 1.0: why.append("sea")
+				for walls in TerraceWalls.boulders.values():          # the boulders at the ends of terrace walls
+					for r: Vector3 in walls:
+						if Vector2(r.x, r.z).distance_to(p) < r.y: why.append("boulder")
 				if absf(t.origin.y + 0.02 - DrawnGround.at(p).x) > 0.05: why.append("in the air or the ground")
 				for q in m.field.services:
 					if q.has("poly") and Geometry2D.is_point_in_polygon(p, PackedVector2Array(q.poly)): why.append(str(q.kind))
@@ -103,6 +106,7 @@ static func count(m) -> void:
 			if mi.multimesh.mesh in cover._meshes.stone: stones += mi.multimesh.instance_count
 			else: old += mi.multimesh.instance_count
 		print("PLANTS on %s: %s (standing: %d plants, %d stones, %d pieces to draw)" % [nm, by[nm], old, stones, (cover._isle_kept[isle][1][0] as Array).size()])
+	print("PLANTS boulders at the ends of terrace walls: ", TerraceWalls.boulders.values().map(func(w): return w.size()))
 	print("PLANTS as one number (the same after every load): ", hash(all))
 	print("PLANTS where they should not be: ", bad.keys().map(func(k): return "%s %d %s" % [k, bad[k].size(), bad[k].slice(0, 5)]) if not bad.is_empty() else "none")
 

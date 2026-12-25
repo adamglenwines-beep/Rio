@@ -170,7 +170,7 @@ for k in range(9):
     dot(x, y, r * .27, (.90, .68, .14))
 end()
 
-# 1,1: rosemary from the side with blue flowers; 2,1: without
+# 1,1 and 2,1: rosemary, first try (both are drawn over further down; kept so that what comes after it stays the same picture)
 for j in (0, 1):
     cell(1 + j, 1)
     for k in range(15):
@@ -309,6 +309,48 @@ for ring, (n, L) in enumerate([(12, 205), (10, 150), (8, 95), (5, 45)]):
 for k in range(60):
     a, r = R.random() * 6.283, 150 * math.sqrt(R.random())
     dot(256 + math.cos(a) * r, 256 + math.sin(a) * r, R.uniform(3.5, 6), (.66, .45, .66))
+end()
+
+# 1,1 and 2,1 again (second try, 25 Dec): the rosemary above was nearly black in the game and had no picture from above. Drawn anew over it, with a
+# luck of its own, so that all the pictures after it stay as Adam approved them: broader dusty needles, light at the tips, a full round bush;
+# 1,1 from the side, 2,1 the same bush from above, both with the pale blue flowers.
+Q = random.Random(11)
+ROSEMARY_NEW, ROSEMARY_TIP, ROSEMARY_FLOWER = (.42, .50, .36), (.56, .63, .46), (.60, .60, .82)
+
+
+def wipe(i, j):
+    cell(i, j)
+    g.set_operator(cairo.OPERATOR_CLEAR)
+    g.paint()
+    g.set_operator(cairo.OPERATOR_OVER)
+
+
+def needles(x, y, a, L, sh, first, flowers):
+    """One stem of rosemary with its needles, lighter towards the tip."""
+    stem([(x, y), (x + math.cos(a) * L, y + math.sin(a) * L)], 3, (.34, .28, .20))
+    n = int(L / 7)
+    for i in range(n):
+        t = first + (1 - first) * i / n
+        X, Y = x + math.cos(a) * L * t, y + math.sin(a) * L * t
+        c = tuple(p + (q - p) * t * t for p, q in zip(ROSEMARY_NEW, ROSEMARY_TIP))
+        for s in (-1, 1):
+            leaf(X, Y, a + s * Q.uniform(.4, .85), Q.uniform(25, 36) * (1.1 - .35 * t), 8, var(c, Q), Q, vein=False, shade=sh * (.66 + .42 * t))
+        if t > .4 and Q.random() < flowers:
+            dot(X + Q.uniform(-8, 8), Y + Q.uniform(-5, 5), Q.uniform(4, 6.5), var(ROSEMARY_FLOWER, Q, .1))
+    leaf(x + math.cos(a) * L * .97, y + math.sin(a) * L * .97, a, 24, 8, ROSEMARY_TIP, Q, vein=False, shade=sh * 1.08)
+
+
+wipe(1, 1)
+for back in (1, 0):                                      # the ones behind first, a little darker
+    for k in range(13):
+        a = -1.57 + (k - 6) / 6 * .70 + Q.uniform(-.06, .06)
+        L = Q.uniform(330, 420) * (1 - .46 * abs(a + 1.57)) * (1.06 if back else .84)
+        needles(256 + (k - 6) * 8 + Q.uniform(-8, 8), 508, a, L, (.80 if back else 1.0) * Q.uniform(.92, 1.08), .06, .26)
+end()
+wipe(2, 1)
+for ring, (n, L) in enumerate([(13, 205), (11, 165), (9, 118), (6, 66)]):
+    for k in range(n):
+        needles(256, 256, 6.283 * (k + Q.random() * .6) / n, L * Q.uniform(.86, 1.1), .80 + .09 * ring, .16, .16)
 end()
 
 # The colour goes on under the see-through part, so that no dark rims show from far off: first what is near, then each picture's own middle colour

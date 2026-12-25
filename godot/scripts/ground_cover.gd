@@ -483,9 +483,10 @@ func _scatter() -> void:
 		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
 		if not _cands.has(isle) or _cands[isle][0] != mid:
 			_candidates(mid)
-			_cands[isle] = [mid, _cand, []]
-		if HillPlants.on() and (_cands[isle][2] as Array).is_empty():      # X3: the real plants on those places
+			_cands[isle] = [mid, _cand, [], 0]
+		if HillPlants.on() and ((_cands[isle][2] as Array).is_empty() or _cands[isle][3] != TerraceWalls.boulders_made):      # X3: the real plants on those places, off the boulders
 			_cands[isle][2] = HillPlants.places(_cands[isle][1], self)
+			_cands[isle][3] = TerraceWalls.boulders_made
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
@@ -499,7 +500,7 @@ func _scatter() -> void:
 		for line in plots.lines:
 			if PlotField.isle_at(line.pts[0]) == isle:
 				mine.append(line.pts)
-		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0])])
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), _cands[isle][3], mine, _wear_round(_cands[isle][0])])
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			_isle_kept[isle] = was[isle]
 		else:
@@ -631,11 +632,12 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 			return
 		if _wear[i] > 0:                                      # else no lane, house or yard is near
 			var wear := _wear[i] / 255.0
-			if wear > 0.12 + 0.5 * cnd[8]:
-				return
 			var S: Dictionary = HillPlants.C().stand
-			var foot: float = cnd[11] * (1.0 - 0.45 * wear)
-			size *= 1.0 - 0.45 * wear
+			if wear > lerpf(S.trodden_mid[0], S.trodden_mid[1], cnd[8]):
+				return
+			var less := 1.0 - float(S.shrink) * wear
+			var foot: float = cnd[11] * less
+			size *= less
 			if not _room(p, foot, float(S.trodden)):
 				size *= float(S.small)
 				if not _room(p, foot * float(S.small), float(S.trodden)):

@@ -33,6 +33,7 @@ static func material() -> ShaderMaterial:
 		for k in ["grey", "cut", "thick"]:
 			_mat.set_shader_parameter(k, float(L[k]))
 		_mat.set_shader_parameter("thin_edge", Vector2(L.thin_edge[0], L.thin_edge[1]))
+		_mat.set_shader_parameter("thin_top", Vector2(L.thin_top[0], L.thin_top[1]))
 	return _mat
 
 
@@ -104,7 +105,38 @@ static func places(old: Array, cover: GroundCover) -> Array:
 			bushes.append([e, what])
 	for b in bushes:                                          # company at their feet
 		_company(cover, b[0], b[1], H.company, W, out)
-	return out
+	return _off_boulders(out)
+
+
+## X3, second try (25 Dec): none grows inside the boulders at the ends of the terrace walls (TerraceWalls.boulders); a bush or an agave, whose leaves
+## are stiff and wide, keeps a share of its own width off them as well. The stones of the ground stay.
+static func _off_boulders(list: Array) -> Array:
+	const SQUARE := 8.0
+	var share := float(C().stand.off_boulders)
+	var near := {}                                            # square of the ground -> the boulders in it or in one beside it
+	for walls in TerraceWalls.boulders.values():
+		for r: Vector3 in walls:
+			for dx in [-1, 0, 1]:
+				for dz in [-1, 0, 1]:
+					var k := Vector2i(floori(r.x / SQUARE) + dx, floori(r.z / SQUARE) + dz)
+					if not near.has(k):
+						near[k] = []
+					near[k].append(r)
+	if near.is_empty():
+		return list
+	return list.filter(func(c):
+		if c[2] is String and c[2] == "stone":
+			return true
+		var p: Vector2 = c[0]
+		var here = near.get(Vector2i(floori(p.x / SQUARE), floori(p.y / SQUARE)))
+		if here == null:
+			return true
+		var K := kind(c[2])
+		var own: float = float(K.wide) * float(c[3]) * (share if K.make in ["shrub", "agave"] else 0.0)
+		for r: Vector3 in here:
+			if Vector2(r.x, r.z).distance_to(p) < r.y + own:
+				return false
+		return true)
 
 
 static func _company(cover: GroundCover, bush: Array, own: String, M: Dictionary, W: Dictionary, out: Array) -> void:
@@ -158,7 +190,7 @@ class Leaves:
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
-	var u2 := PackedVector2Array()                             # how far it may bend, and 1 where there is no picture on it
+	var u2 := PackedVector2Array()                             # how far it may bend; and 1 where there is no picture on it, 0.3 on the top of a bush
 	var near := PackedInt32Array()
 	var some := PackedInt32Array()
 	var few := PackedInt32Array()
@@ -188,12 +220,12 @@ class Leaves:
 			vert(p, (p - heart) * 1.4 + Vector3.UP * 0.55, Color(q[2], q[2], q[2]), q[1], Vector2(q[3], 0.0))
 		to.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
 
-	## A rosette lying on a surface that looks `out`.
-	func flat(to: PackedInt32Array, at: Vector3, out: Vector3, r: float, cell: Array, turn: float, heart: Vector3, light: float) -> void:
+	## A rosette lying on a surface that looks `out`. top: on a bush (the shader hides it sooner when it is seen from its edge).
+	func flat(to: PackedInt32Array, at: Vector3, out: Vector3, r: float, cell: Array, turn: float, heart: Vector3, light: float, top := false) -> void:
 		var a := out.cross(Vector3.UP if absf(out.y) < 0.95 else Vector3.RIGHT).normalized().rotated(out, turn)
 		card(to, at - a.cross(out) * r, a.cross(out), a, r, r * 2.0, cell, heart, light, light)
 		for i in range(u2.size() - 4, u2.size()):              # it bends as a whole, more the higher it lies
-			u2[i] = Vector2(clampf(minf(at.y, v[i].y), 0.0, 1.0), 0.0)
+			u2[i] = Vector2(clampf(minf(at.y, v[i].y), 0.0, 1.0), 0.3 if top else 0.0)
 
 	func mesh(copies: Array) -> ArrayMesh:
 		var a := []
@@ -237,39 +269,42 @@ static func _shrub(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 		for l: PackedInt32Array in [b.near, b.some, b.few]:
 			l.append_array([k, k + 1, k + 2])
 	var big: Array = C().far.bigger
+	var side_wide := float(C().shape.side_wide)
+	var S: Dictionary = C().shape
 	var sides := int(K.sides)
 	for i in sides:
 		var a := TAU * (i + rng.randf() * 0.7) / sides
 		var o := Vector3(cos(a), 0, sin(a))
 		var inner := i % 3 == 0
-		var spread := rng.randf_range(36, 60)
-		var lean := deg_to_rad(rng.randf_range(12, 26) if inner else lerpf(spread, rng.randf_range(16, 34), float(K.upright)))
+		var spread := rng.randf_range(S.spreading[0], S.spreading[1])
+		var lean := deg_to_rad(rng.randf_range(S.inner[0], S.inner[1]) if inner else lerpf(spread, rng.randf_range(S.upright[0], S.upright[1]), float(K.upright)))
 		var way := (o * sin(lean) + Vector3.UP * cos(lean)).normalized()
 		var sd := Vector3(-o.z, 0, o.x).rotated(way, rng.randf_range(-0.5, 0.5))
 		var ln := h * (1.05 if inner else 0.92) * rng.randf_range(0.85, 1.12)
 		var foot := o * r * (0.08 if inner else 0.26) + Vector3(0, -0.05, 0)
 		var hi := rng.randf_range(0.95, 1.15)
 		var flip := rng.randf() < 0.5
-		b.card(b.near, foot, way, sd, ln * 0.52, ln, K.side, heart, 0.42, hi, flip)
+		b.card(b.near, foot, way, sd, ln * side_wide, ln, K.side, heart, 0.42, hi, flip)
 		if i % 2 == 0:                                        # the simpler copies: every other one, then four or five of them, each wider
-			b.card(b.some, foot, way, sd, ln * 0.52 * float(big[0]), ln, K.side, heart, 0.42, hi, flip)
+			b.card(b.some, foot, way, sd, ln * side_wide * float(big[0]), ln, K.side, heart, 0.42, hi, flip)
 		if i % 3 == 1:
-			b.card(b.few, foot, way, sd, ln * 0.52 * float(big[1]), ln, K.side, heart, 0.42, hi, flip)
+			b.card(b.few, foot, way, sd, ln * side_wide * float(big[1]), ln, K.side, heart, 0.42, hi, flip)
 	var tops := int(K.tops)
+	var lie := float(K.get("top_at", S.top_at))
 	for i in tops:
 		var phi := asin(clampf(1.0 - float(i) / tops * 0.9, 0.0, 1.0))     # (the first on the very top)
 		var a := i * 2.39996 + rng.randf() * 0.4
 		var o := Vector3(cos(a) * cos(phi), sin(phi), sin(a) * cos(phi))
-		var at := Vector3(o.x * r, o.y * h, o.z * r) * 0.86 * rng.randf_range(0.9, 1.06)
+		var at := Vector3(o.x * r, o.y * h, o.z * r) * lie * rng.randf_range(0.9, 1.06)
 		var out := (o + Vector3(rng.randf_range(-0.25, 0.25), 0.15, rng.randf_range(-0.25, 0.25))).normalized()
-		var wide := r * float(K.get("top_wide", 0.42)) * rng.randf_range(0.86, 1.14)
+		var wide := r * float(K.get("top_wide", S.top_wide)) * rng.randf_range(0.86, 1.14)
 		var turn := rng.randf() * TAU
 		var light := lerpf(0.72, 1.18, o.y)
-		b.flat(b.near, at, out, wide, K.top, turn, heart, light)
+		b.flat(b.near, at, out, wide, K.top, turn, heart, light, true)
 		if i % 2 == 0:
-			b.flat(b.some, at, out, wide * float(big[0]), K.top, turn, heart, light)
+			b.flat(b.some, at, out, wide * float(big[0]), K.top, turn, heart, light, true)
 		if i % 2 == 0:                                        # (as many on the simplest one: from above a far bush is its top; with fewer it had a bite out of it)
-			b.flat(b.few, at, out, wide * float(big[1]), K.top, turn, heart, light)
+			b.flat(b.few, at, out, wide * float(big[1]), K.top, turn, heart, light, true)
 
 
 ## A tuft: pictures standing crosswise.
@@ -313,9 +348,9 @@ static func _agave(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 		var a := i * 2.39996
 		var o := Vector3(cos(a), 0, sin(a))
 		var sd := Vector3(-o.z, 0, o.x)
-		var rise := deg_to_rad(lerpf(14, 80, pow(f, 0.8)))
-		var ln := lerpf(0.98, 0.58, f) * rng.randf_range(0.9, 1.08)
-		var wd := lerpf(0.105, 0.06, f)
+		var rise := deg_to_rad(lerpf(K.rise[0], K.rise[1], pow(f, 0.8)))
+		var ln := lerpf(K.leaf_long[0], K.leaf_long[1], f) * rng.randf_range(0.9, 1.08)
+		var wd := lerpf(K.leaf_wide[0], K.leaf_wide[1], f)
 		var col := Color(K.colour[0], K.colour[1], K.colour[2]) * rng.randf_range(0.85, 1.12) * lerpf(0.85, 1.12, f)
 		var rows := []
 		var p := o * 0.06 + Vector3(0, 0.03 + f * 0.10, 0)
