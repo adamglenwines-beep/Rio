@@ -1,5 +1,6 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=1800
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/newgame3.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x3/out/sl11.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/x3/sl9.sh')
+export QUIET='900'
