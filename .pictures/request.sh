@@ -1,5 +1,5 @@
 AT='/home/user/wt/sails'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=2400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/set.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '10' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/tar_net.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-net/out/set' '--at=-5,-3.5,8,24,38,51,54,57.3,60,64,75' '--view=close,men,fish,40m,150m')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/tday_fast.out' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/tar_net_day.gd' '--midway=95:fast')
