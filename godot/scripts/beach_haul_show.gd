@@ -422,13 +422,25 @@ func _to_the_winch(a: Dictionary, c: Dictionary, crew: GozzoNew) -> bool:
 ## He walks between the boat (b, looking fb; how he stands there: c) and the winch (w, looking fw) in T seconds: to the winch when out_ > 0 (= seconds in which he goes over from c into his walk), else back to the boat (in_ = seconds in which he goes over into c).
 func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: float, T: float, out_: float, in_: float, crew: GozzoNew) -> void:
 	var there_ := out_ > 0.0
-	var from := b if there_ else w
-	var to := w if there_ else b
-	var way := (to - from).normalized()
-	var far := from.distance_to(to)
+	var top := at - dir * rest
+	var side_ := Vector2(dir.y, -dir.x)
+	var line := BeachHaul.winch_way(Vector2((b - top).dot(side_), (b - top).dot(dir)), there_)   # (in the ramp's own directions)
+	var far := BeachHaul._long(line)
 	var e := minf(0.5, T * 0.4)                                 # gets going and slows down over so long
 	var v := far / (T - e)
 	var s := v * t * t / (2.0 * e) if t < e else (v * (t - e * 0.5) if t < T - e else far - v * (T - t) * (T - t) / (2.0 * e))
+	var p := Vector2.ZERO
+	var way := Vector2.ZERO
+	var left := s
+	for i in line.size() - 1:
+		var part := line[i].distance_to(line[i + 1])
+		if left <= part or i == line.size() - 2:
+			p = line[i].lerp(line[i + 1], clampf(left / maxf(part, 0.001), 0.0, 1.0))
+			way = line[mini(i + 2, line.size() - 1)] - line[maxi(i - 1, 0)]      # (over three steps, so that he does not turn in jerks)
+			break
+		left -= part
+	p = top + side_ * p.x + dir * p.y
+	way = (side_ * way.x + dir * way.y).normalized()
 	var f0 := fb if there_ else fw
 	var f1 := fw if there_ else fb
 	var f := f0.rotated(f0.angle_to(way) * smoothstep(0.0, 0.6, t))
@@ -440,8 +452,7 @@ func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: f
 	var at_boat := 1.0 - smoothstep(0.0, out_, t) if there_ else smoothstep(T - in_, T, t)
 	var mix := float(BeachHaul.cfg.winch.mixes)
 	var crank := smoothstep(T - mix, T, t) if there_ else 1.0 - smoothstep(0.0, mix, t)
-	var aside := Vector2(cos(yaw), -sin(yaw)) * side * (0.0 if there_ else float(BeachHaul.cfg.winch.wide) * sin(PI * clampf(s / far, 0.0, 1.0)))   # (on his way back round the child, who still has hold of the boat)
-	_walks(mi, from + way * s + aside, f, s / float(parts.man.stride), crank, at_boat)
+	_walks(mi, p, f, s / float(parts.man.stride), crank, at_boat)
 
 
 ## His walk (steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.

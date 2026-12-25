@@ -88,10 +88,35 @@ static func plan(G: Dictionary, rest := 0.0) -> Dictionary:
 	var back := 0.0
 	if ramp:
 		var W: Dictionary = cfg.winch
-		var s := RampWinch.stands()
-		there = s.distance_to(Vector3(W.leaves[0], 0.0, rest + n * L - float(W.leaves[1]))) / float(W.walks)
-		back = s.distance_to(Vector3(W.comes[0], 0.0, rest - float(W.comes[1]))) / float(W.walks)
+		there = _long(winch_way(Vector2(W.leaves[0], rest + n * L - float(W.leaves[1])), true)) / float(W.walks)
+		back = _long(winch_way(Vector2(W.comes[0], rest - float(W.comes[1])), false)) / float(W.walks)
 	return {"heaves": n, "touch": n * L, "astern": n if ramp else astern, "ramp": ramp, "there": there, "back": back, "after": maxf(0.0, back - float(cfg.times.end) + float(cfg.winch.last))}
+
+
+## His way on a ramp between the boat (`b`, metres to the side of the ramp's middle and out from its top) and the winch, there or back, in small steps: round the
+## end of the crank and not through the winch, and on his way back round the child, by the points in data/beach_haul.json (winch.there_by, back_by).
+static func winch_way(b: Vector2, there: bool) -> PackedVector2Array:
+	var s := RampWinch.stands()
+	var by: Array = cfg.winch.there_by if there else cfg.winch.back_by
+	var P := PackedVector2Array([b if there else Vector2(s.x, s.z)])
+	for q in by:
+		P.append(Vector2(q[0], q[1]))
+	P.append(Vector2(s.x, s.z) if there else b)
+	var out := PackedVector2Array()
+	for i in P.size() - 1:
+		var p0 := P[i - 1] if i > 0 else P[0] * 2.0 - P[1]
+		var p3 := P[i + 2] if i + 2 < P.size() else P[-1] * 2.0 - P[-2]
+		for k in 8:
+			out.append(P[i].cubic_interpolate(P[i + 1], p0, p3, k / 8.0))
+	out.append(P[-1])
+	return out
+
+
+static func _long(p: PackedVector2Array) -> float:
+	var n := 0.0
+	for i in p.size() - 1:
+		n += p[i].distance_to(p[i + 1])
+	return n
 
 
 ## Seconds on land, coming home; or in the morning until they row.
