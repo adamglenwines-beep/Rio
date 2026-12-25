@@ -1,5 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3420
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/sw17.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/boths.sh' 'sw17' '0' '--from=17' '--to=20' '--step=0.0167' '--view=q,88,0,-76,-34,-38,45')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v10/w1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/soft_foot.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v10/w1' '--how=old' '--hours=11.5' '--samples=4' '--only=front,piazza40')
+export QUIET='1500'
