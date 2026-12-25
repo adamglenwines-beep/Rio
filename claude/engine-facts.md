@@ -384,9 +384,6 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
   compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
 - So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
-- Seen again with the fisherman's net (H2, 25 Dec 2026), late save from 150 m: drawing the splash drops of 7 boats, a few dots, made a frame 345 ms longer, with the same work for the painting threads (1,833 and 1,834 ms).
-  With the drops not drawn, another view order still gave 330 to 400 ms more, all or nothing, again with the same painting work. What tips it over there was not found. `tests/qa/net.gd --why` and `--time` print the threads' work.
-- In a Godot shader `findLSB()` of a `uint` gives a `uint`: write `int(findLSB(x))`. A shader that does not compile is no error for `--check-only`; only a run that draws shows it.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
@@ -420,15 +417,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
   takes as many `--view=` as you like.
 
-## A long movement played by the graphics card (24 Dec 2026, H2)
-- **A person and a cloth can play a movement of half a minute with no skeleton and no work in play:** where every point is at some 500 moments
-  goes into one picture of half floats, and the vertex shader reads four moments and runs a smooth curve through them. The script only sends which four
-  and how much each counts (8 numbers a boat a frame). Moments need not be evenly spaced: close together in the throw, far apart in the waiting.
-- Such a point's number goes into UV2; Godot's reduced versions (`generate_lods` on one pose) still fit, as they share the points.
-- `varying` values cannot be passed to a shader function as `out` arguments: give it plain variables and copy them after the call.
-- An include may not write to a varying inside its own function; declare them in the shader itself.
-- **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
-  `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
-- With the PC renderer `PROJECTION_MATRIX[1][1]` is below 0 in a shader (Vulkan's picture is upside down). Whoever works out how big something is
-  on the screen from it must take `abs()`: ours came out negative and the drops were never drawn.
-- **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
+## How many things may have shader numbers of their own (measured 26 Dec 2026, V11)
+- In the PC renderer too, `set_instance_shader_parameter` works for about 4,095 things at once as Godot comes: of 4,300 panes made in a test, 205 were refused ("Too many instances using shader
+  instance variables"). Each thing takes 16 places in one store, however few numbers it uses. The late save has 629 window panes for 53 houses, so the end was near at about 340 such houses.
+- `rendering/limits/global_shader_variables/buffer_size` in `project.godot` is that store. It is 262144 since V11 (it comes as 65536): room for about 16,000 things, for 3 MB more. The same test
+  then made all 4,300 without a word.
+- A `vec3` uniform without `source_color` is taken as light, not as paint: `vec3(0.07, 0.08, 0.09)` in a shader is ten times as bright as `Color(0.07, 0.08, 0.09)` in a material.
