@@ -59,7 +59,7 @@
    "on": true,
    "off": "--oldbigboats",
    "button": "New big boats",
-   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). They sail (T2): sail up and down, leaning, two men aboard. Off = the old models, with goods painted on their decks"
   },
   "wakes": {
    "on": true,
