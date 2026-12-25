@@ -884,7 +884,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
 - [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
-- [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
+- [x] v1.410 **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
 - [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind (T2's; V7 is parked), the same patch across all of them. Gentle; none at night.
 - [-] PARKED **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep

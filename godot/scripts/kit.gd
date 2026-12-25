@@ -80,6 +80,7 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 		elif sm is StandardMaterial3D and _packed(sm.resource_name):    # v1.272: textured pack materials (the shrines)
 			PropKit.ready()
 			mi.set_surface_override_material(i, PropKit._mat(sm.resource_name, sm, {}))
+	SunReach.sort_part(mi)                                # V4: thin parts throw no shadow once he is high up
 	parent.add_child(mi)
 	return mi
 

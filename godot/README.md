@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.410 · Sun shadows that follow the zoom
+(Chunk V4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+**Sun shadows that follow the zoom (V4).**
+
+- **What you see:** zoomed out to 100 to 150 m, houses, trees, rocks and boats now have shadows, by sun and by moon, up to the top of the picture. Until now they ended 110 m from the camera.
+- The shadows reach further as the camera goes up and shrink back as it comes down. Up to 30 m the lights keep the old settings.
+- **Late in the day** (from about half past four) the hill's own shadow lies over the main town from high up too, as it already did from closer. The orange glowing roofs seen from 150 m are now dusky.
+- **Switch:** Test tools, "Sun shadows follow the zoom". Start word for the old way: `--oldshadows`.
+- To pay for it, from high up the game draws one shadow map instead of four, thin parts of houses (shutters, gutters, pipes) throw no shadow, and each wall throws its shadow with one plain unseen sheet.
+- **Falls short:** from about 250 m the frame costs more than before (the old way drew almost no shadows from there). A nearly level view from high up keeps the four maps and saves less.
+- Code: `scripts/sun_reach.gd`, numbers `data/sun_shadows.json`, test `tests/sun_reach_test.gd`; pictures and times `tests/qa/sun_shadows.gd`.
+- Pictures: `docs/progress/plots-checks-cliffs/v4-from-150m.jpg`, `v4-zoom.jpg`, `v4-close-low-night.jpg`, `v4-zoom.mp4`.
+
 ## v1.409 · Windows at night: rooms inside
 (Chunk V11 of `claude/plots-checks-and-cliffs-plan.md`.)
 
