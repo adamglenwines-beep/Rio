@@ -2295,12 +2295,13 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(h.seed), "grass"])
 	var bare := house_bare(h)
+	var pitch := 1.2 if SoftFoot.on() and not bare else 0.6   # V10 (26 Dec 2026): looked at every so many metres; half as often where the thin strip of a painted house lies (less than a doorway is wide)
 	for i in (h.local as Array).size():
 		var w := _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
 			continue
 		if i in without or (not bare and w.face == "lane" and i == 0):   # V10: a front stands on its lane's paving
-			for k in maxi(1, ceili(float(w.len) / 0.6)) + 1:
+			for k in maxi(1, ceili(float(w.len) / pitch)) + 1:
 				rng.randf()
 			continue
 		var gaps := []                                       # along the wall: where a door is, and its step
@@ -2308,7 +2309,7 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 			for bay in info.walls[i].bays:
 				if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
 					gaps.append(float(bay.u))
-		var n := maxi(1, ceili(float(w.len) / 0.6))
+		var n := maxi(1, ceili(float(w.len) / pitch))
 		var run := PackedVector2Array()
 		for k in n + 1:
 			var u := float(w.len) * k / n
