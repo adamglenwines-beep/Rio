@@ -272,5 +272,5 @@ static func tick(seconds: float) -> void:
 
 
 ## Which way the wind blows, as a direction on the ground (x, z): the way the biggest wave runs (data/water.json, rolling, the preset in use).
-static func wind(_sea: Sea = null) -> Vector2:
-	return Wind.way()
+static func wind(sea: Sea) -> Vector2:
+	return sea.waves[0][0] if sea != null and not sea.waves.is_empty() else Vector2(0, -1)

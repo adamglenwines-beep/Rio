@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.399 · A new tartana and leudo"
+const VERSION := "v1.400 · Shorter freezes after a change"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1377,6 +1377,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(cover)
 	hill_grass = HillGrass.new()                               # L1: dry grass near the camera
 	hill_grass.cover = cover
+	field.give_way = cover.give_way                          # V3
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
@@ -1432,10 +1433,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
+				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace), func(): await cover.plant()]   # (V3: the plants last: they take longest)
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1456,7 +1457,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.append(func(): trees.rehide())
+		field.after_parts.insert(field.after_parts.size() - 1, func(): await trees.rehide(field.pace))
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
@@ -1484,9 +1485,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
-	field.lean_boat = func(boat: Node3D, lean: float) -> void:      # T2: a boat under sail leans away from the wind
-		if valley_sea:
-			valley_sea.set_float_lean(boat, lean)
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1700,7 +1698,6 @@ func _island_ground(mat: Material) -> void:
 	sea.after = func() -> void: field.moorings().ride(sea)    # H1: buoys, ropes and oar blades
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
-	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
 		if Island.isles.size() > 1:
@@ -2911,10 +2908,11 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 
 ## Hide crags that stand where the town is built (after every re-plan).
-func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
+func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
 	_crag_args = [cfg, cover]
 	for cl in cliffs:                                          # C2
-		cl.follow(field_mat)
+		if not await cl.follow(field_mat, pace):              # V3: broken off: the town has changed again
+			return
 	if crag_holder != null:
 		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
