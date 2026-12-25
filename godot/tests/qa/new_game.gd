@@ -7,12 +7,11 @@ extends "res://tests/qa/stories.gd"
 ## drawn thing. Variables that may stay as they are, with the reason, are in KEPT.
 
 const KEPT := {
-	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
+	"read from a file, or a model, material or empty holder made, when first needed": ["sun_reach cfg", "sun_reach _sheet", "calm cfg", "cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
 		"prop_kit lamp_glow", "game: mats", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
-		"window_lights cfg", "window_rooms mat", "window_rooms _glass", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, which surface of a kit piece is glass)
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
 		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",

@@ -32,8 +32,6 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-; V11: each window has numbers of its own for the shader, and Godot's store for such numbers holds only about 4,095 things as it comes (now four times as many, 3 MB more)
-limits/global_shader_variables/buffer_size=262144
 limits/opengl/max_lights_per_object=32
 limits/opengl/max_renderable_lights=64
 
