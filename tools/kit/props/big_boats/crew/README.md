@@ -75,3 +75,7 @@ Worst of all movements and both boats:
 - `check.py` takes some minutes a boat. Run `crew_test.gd -- --check` again when a hull changes.
 
 The villagers' picture `kit/people/man_c.webp` has a curled scrap of the shirt's dark band under each arm, seen when an arm goes up; moments.py lets those 101 triangles read clean cloth, for this man only.
+
+## The man who guides a load (T3-hoist, 26 Dec 2026)
+`hoist.py` (its first lines say what he does and where he stands), in a file of his own, `hoist_man.res`: `dress.py guide leudo`, `moments.py guide` (-> `out/crew_hoist.bin`), then
+`bake_big_crew.gd -- --from=<out>/crew_hoist.bin --to=hoist_man`. His clips are in `boats.hand.clips`, with `run`: metres of hand line drawn in (`pull`), metres the ring has come down (`steer`).
