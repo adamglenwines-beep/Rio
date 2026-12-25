@@ -790,20 +790,6 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [ ] **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
-  its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
-  - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
-    foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
-  - Wanted: such a flight becomes a ramp like any other, on bare ground, on a lane, on a path or on paving that only touches part of its
-    foot. That message goes.
-  - The rest of R1 stays: 1 in 5 where there is room, never steeper than 1 in 4, else the tool says why; turning it back gives the same steps;
-    kept in the save; nothing daft. On open ground the foot meets the ground **as it lies there**, also where it slopes: no gap, no step up,
-    no foot buried in the ground; walls under its open sides down to the ground.
-  - Claude's picks, for him to change: people use it at once. Carts use it as soon as a lane, a path or paving that carts may use reaches its foot; until then the tool
-    says so in plain words and makes the ramp all the same. Drawing a lane to its foot joins the two.
-  - *Done when* the flight in his picture becomes a ramp and goes back; the same on bare sloping ground, at a lane, and at a quay (as before); a cart takes
-    one whose foot a lane reaches; people walk on it and not through it; rule tests cover each; pictures before and after by day.
-
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -861,7 +847,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
-- [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
+- [ ] **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
 - [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
@@ -1011,7 +997,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
   - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
   - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
-- [x] v1.401 **X4 · Clearer goods arrows** (needs P1)
+- [ ] **X4 · Clearer goods arrows** (needs P1)
   - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
     1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
     2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
@@ -1029,7 +1015,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
