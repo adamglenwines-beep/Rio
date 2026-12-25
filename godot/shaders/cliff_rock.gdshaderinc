@@ -1,5 +1,6 @@
 // C2 (stone and quay run): bare rock. The ground (field.gdshader) and the skin of broken rock over it (cliff_skin.gdshader) both
 // ask here, so the same stone runs through both and the skin has no edge. Numbers: data/cliff_look.json rock.look.
+#include "res://shaders/picture_means.gdshaderinc"
 uniform sampler2D cliff_nrm : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D cliff_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 cliff_pale = vec3(0.5, 0.475, 0.44);
@@ -42,7 +43,7 @@ vec3 cliff_rock(sampler2D noise, vec3 wp, vec3 n, float tone, float far, out vec
 		}
 	}
 	bend *= cliff_bump * (1.0 - far);
-	vec3 mean = textureLod(cliff_tex, vec2(0.5), 20.0).rgb;
+	vec3 mean = MEAN_ROCK_FACE;
 	float la = dot(mix(a, b, 0.35 + 0.65 * far), vec3(0.3, 0.55, 0.15)) / dot(mean, vec3(0.3, 0.55, 0.15));
 	float lb = dot(b, vec3(0.3, 0.55, 0.15)) / dot(mean, vec3(0.3, 0.55, 0.15));
 	float big = texture(noise, wp.xz * 0.013 + wp.y * 0.017).r;
