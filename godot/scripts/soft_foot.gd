@@ -550,7 +550,12 @@ func _part(h: Dictionary) -> Dictionary:
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
 		rng.seed = hash([its_seed, "chips"])
 		var from := {}
-		var corner := [not (ends[before] as Array).is_empty() and (walls[before].out as Vector2).dot(w.dir) < -0.2, not (ends[after] as Array).is_empty() and o.dot(walls[after].dir) < -0.2]
+		var corner := []                                         # is this end of the wall a corner that stands free? (of this house, or because the neighbour stands further back)
+		for e: Array in [[before, w.p, -1.0], [after, w.q, 1.0]]:
+			if (ends[e[0]] as Array).is_empty():
+				corner.append(not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] - o * 0.15) and not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] + o * 0.3))
+			else:
+				corner.append((walls[before].out as Vector2).dot(w.dir) < -0.2 if e[2] < 0.0 else o.dot(walls[after].dir) < -0.2)
 		for t in int(ceil(float(w.len) * float((Ch.per_m as Dictionary).values().max()))):
 			var u := rng.randf() * float(w.len)
 			var near := rng.randf()
@@ -562,7 +567,8 @@ func _part(h: Dictionary) -> Dictionary:
 			var big := pow(rng.randf(), 1.5)
 			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
 			if rng.randf() < float(Ch.corner) and ((end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
-				u = pow(rng.randf(), 1.4) * minf(0.9, float(w.len) * 0.5)
+				u = pow(rng.randf(), 1.4) * minf(0.9, float(w.len) * 0.5) - 0.3      # (some lie past it)
+				near *= 0.5
 				u = u if end < 0.5 else float(w.len) - u
 				from.u = u
 			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf(), rng.randf()]
@@ -570,7 +576,7 @@ func _part(h: Dictionary) -> Dictionary:
 			while k < n - 1 and us[k + 1] < u:
 				k += 1
 			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
-			if not (Ch.per_m as Dictionary).has(s[0]) or minf(soil[k], soil[k + 1]) <= 0.02 or float(shape[5]) > float(Ch.per_m[s[0]]) / float((Ch.per_m as Dictionary).values().max()) * float(s[4]):
+			if not (Ch.per_m as Dictionary).has(s[0]) or maxf(soil[k], soil[k + 1]) <= 0.02 or float(shape[5]) > float(Ch.per_m[s[0]]) / float((Ch.per_m as Dictionary).values().max()) * maxf(float(s[4]), 0.7 if u < 0.6 or u > float(w.len) - 0.6 else 0.0):
 				continue
 			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
@@ -582,11 +588,23 @@ func _part(h: Dictionary) -> Dictionary:
 			var y1 := lerpf(A[3], E[3], x)
 			var y2 := lerpf(A[5], E[5], x)
 			var y := lerpf(y0, y1, out / MID) if out < MID else lerpf(y1, y2, (out - MID) / (1.0 - MID))
+			if u < 0.0 or u > float(w.len):
+				at += dir * (u if u < 0.0 else u - float(w.len))
+				if spot(at)[0] != s[0]:
+					continue
+			if s[0] == "earth":
+				y = _earth_y(at) + 0.008
 			var c0: Array = Ch.colours[0]
 			var c1: Array = Ch.colours[1]
 			var dark: float = float(shape[4]) * float(shape[4])
-			small.chip.append([Transform3D(Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
-				Vector3(at.x, y + size * float(shape[1]) * 0.18, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
+			var up := Vector3.UP                                     # it lies as the ground slopes there
+			if s[0] != "yard":
+				var away: float = (float(A[5]) - float(A[1])) / maxf((A[0] as Vector2).distance_to(A[4]), 0.1)
+				var along: float = clampf((float(E[1]) - float(A[1])) / maxf(us[k + 1] - us[k], 0.1), -1.0, 1.0)
+				up = Vector3(-o.x * away - dir.x * along, 1.0, -o.y * away - dir.y * along).normalized()
+			var lies := Basis(Quaternion(Vector3.UP, up))
+			small.chip.append([Transform3D(lies * Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
+				Vector3(at.x, y + size * float(shape[1]) * 0.28, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
 	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "small": small}
 
 
@@ -870,7 +888,7 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
 				nr.append(N)
-				c.append(Color(t[3], t[3], t[3]) * (0.6 if q.y < 0.0 else 1.0))
+				c.append(Color(t[3], t[3], t[3]) * (0.75 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)
 
