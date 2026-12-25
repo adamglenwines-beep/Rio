@@ -152,6 +152,8 @@ func _harbour(only: String, tid: int, r: int) -> void:
 			var good: String = ["stone", "wood", "fish", "wine", "lime"][k % 5]
 			Boatyard.add(Towns.book(a), "gozzo")
 			if a != b and Routes.cannot(a, b, good, "gozzo", D) == "":
+				if r % 2 == 1:                                  # every other time just when the live fish's new plan is due (it asks where each boat lies)
+					f.set("_live_sig", "")
 				await one.call("a route is set up", func(): return str(Routes.add(a, b, good, "gozzo", D).why))
 				await _watch("a route is set up", 60)          # (its boat gets its place half a second later)
 				break

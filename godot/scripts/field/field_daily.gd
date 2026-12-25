@@ -980,6 +980,8 @@ func _play_tick(delta: float) -> void:
 		if not _day_parts.is_empty():                         # V3: first what is left of the day's end. (A part need not wait for the drawing, only for the rules' own work)
 			if until > 0 and (Time.get_ticks_usec() >= until or rules_due()):
 				break
+			if until > 0 and (_day_parts[0] as Callable).get_method() == &"live_tick" and _harbour_first():
+				break
 			finish_rules()
 			_day_part()
 			continue
@@ -1711,6 +1713,8 @@ func _live_plans_ahead() -> bool:
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
+	if _harbour_first():
+		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var tid = _plans_left.pop_front()
 	if LiveFish.towns.has(tid):
@@ -1721,6 +1725,19 @@ func _live_plans_ahead() -> bool:
 		_live_sig = sig
 		_plans_for = ""
 	live_planned = Engine.get_process_frames()
+	return true
+
+
+## V3: the live fish's plan asks the harbour master where each boat lies. If a boat, a deck or the ground has changed since he last looked, he does that
+## first, a little in each picture (the boats' step of a redraw), and the plan waits for him. (A boat route set up just before a plan was due: 2 s in one go.)
+func _harbour_first() -> bool:
+	if land != "island" or Pace.old:
+		return false
+	if not _only_ground():                                    # (nothing left to draw counts as only the ground)
+		return true
+	if not moorings().changed():
+		return false
+	_steps.insert(0 if _step_on.is_empty() else 1, [_boats_step, "buildings", "boats"])   # (before the plants; a step in the middle ends first)
 	return true
 
 
