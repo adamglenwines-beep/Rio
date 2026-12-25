@@ -353,7 +353,6 @@ func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary:
 			d = INF
 		if Track.good != "":
 			var up := cam.unproject_position(p + Vector3(0, float(cfg.badge_above), 0)) - pos
-			up.y -= field.track_view.number_up(str(c.run.id) if c.has("run") else "%s:%s" % [str(c.tid), str(c.ld.get("id", ""))])   # X4: where it has made room for another
 			if absf(up.y) < bd and absf(up.x) < bd * 2.2:
 				d = minf(d, bd * 0.9)
 		if d < bd:
