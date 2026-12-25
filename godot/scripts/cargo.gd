@@ -19,6 +19,9 @@ static func boat(model: String) -> Dictionary:
 	if BigBoats.has(model):
 		var N: Dictionary = BigBoats.numbers()[model]
 		return {"hold": B.hold, "places": N.rig.load, "size": float(N.get("load_size", 1.0))}
+	if SailGozzo.has(model):                                  # T4: on the new gozzo's floor
+		var G: Dictionary = SailGozzo.numbers()
+		return {"hold": B.hold, "places": G.load, "size": float(G.load_size), "turn": G.load_turn}
 	return B
 
 
@@ -72,7 +75,10 @@ static func pieces(model: String, cargo: Dictionary) -> Array:
 		for i in int(share[g]):
 			var p: Array = places[k]
 			k += 1
-			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)) * float(on.get("size", 1.0)), "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]), "colours": G.get("colours", {})})
+			var fit: Array = (on.get("turn", {}) as Dictionary).get(g, (on.get("turn", {}) as Dictionary).get(str(G.prop), [0.0, 1.0]))       # T4: a long thing lies across a small boat
+			var big: float = fit[1][k - 1] if fit[1] is Array else fit[1]        # T4, 25 Dec: how big, and turned how far, for each place where one has more room than another
+			var turned: float = fit[0][k - 1] if fit[0] is Array else fit[0]
+			out.append({"good": g, "prop": str(G.prop), "variant": str(G.get("variant", "")), "scale": float(G.get("scale", 1.0)) * float(on.get("size", 1.0)) * big, "at": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(p[3]) + turned, "colours": G.get("colours", {})})
 	return out
 
 
