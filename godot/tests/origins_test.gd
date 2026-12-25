@@ -140,8 +140,11 @@ func _initialize() -> void:
 	ok(Origins.roof_for(tb) == "tile", "a town with no slate roofs in tiles")
 	tb.stone_from = {"capraia": 9, "slate": 1}
 	ok(Origins.roof_for(tb) == "slate", "a town holding slate roofs in slate")
+	Origins.looks = false
+	ok(Origins.roof_for(tb) == "tile" and not Origins.looks, "'Local materials: off': tiles everywhere")
+	Origins.looks = true
 	Origins.on = false
-	ok(Origins.roof_for(tb) == "tile", "with stone origins off, tiles everywhere")
+	ok(not Origins.looks, "with stone origins off, local materials are off too")
 	Origins.on = true
 	# X2: Portoro as a luxury stone: the grand church, and the town's own count
 	Towns.reset_books()

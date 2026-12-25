@@ -15,6 +15,16 @@ static var on: bool:
 		cfg.on = v
 
 
+## M2: do buildings show the stone they are made of? (Test tools: "Local materials")
+static var looks: bool:
+	get:
+		ready()
+		return bool(cfg.on) and bool(cfg.get("looks", {}).get("on", false))
+	set(v):
+		ready()
+		cfg.looks.on = v
+
+
 ## M2: what to multiply a stone-coloured surface by so it takes an origin's colour: the kind's
 ## colour against plain stone's, mixed in by `mix` (0 = no change).
 static func tint(origin: String, mix: float) -> Color:
@@ -27,7 +37,7 @@ static var force_slate := false   # for pictures (--allslate)
 
 ## M2: the roof a building gets on the day it is built: "slate" if its town holds slate.
 static func roof_for(book: Dictionary) -> String:
-	if not on:
+	if not looks:
 		return "tile"
 	if force_slate:
 		return "slate"

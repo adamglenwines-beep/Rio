@@ -4,14 +4,13 @@ render_mode cull_disabled, specular_disabled;
 // it a corner is on, UV.y how high up the blade. The foot of a blade has the ground's own colour at that spot, worked out as
 // field.gdshader does; the tip is straw or green. Blades grow wider and sink with distance, so they melt into the ground.
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
-uniform sampler2D scrub_tex : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D dry_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform vec3 g_grass = vec3(0.30, 0.34, 0.17);
 uniform vec3 g_dry = vec3(0.47, 0.42, 0.26);
 uniform vec3 g_earth = vec3(0.40, 0.31, 0.21);
 uniform vec3 g_scrub = vec3(0.15, 0.23, 0.12);
 uniform float g_patch = 0.0;
 uniform float own_hue = 0.45;
+#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/hill_colour.gdshaderinc"
 uniform vec3 straw = vec3(0.6, 0.5, 0.27);
 uniform vec3 green = vec3(0.3, 0.33, 0.13);
@@ -32,7 +31,7 @@ void vertex() {
 	c *= mix(1.0, 0.72 + 0.56 * smoothstep(0.3, 0.7, textureLod(noise_tex, xz * 0.028 + vec2(0.2, 0.6), 0.0).r), g_patch);
 	float scrub = smoothstep(0.52, 0.7, textureLod(noise_tex, xz * 0.031 + vec2(0.5, 0.2), 0.0).r);
 	c = mix(c, g_scrub, scrub * 0.8);
-	vec3 own = mix(textureLod(scrub_tex, vec2(0.5), 20.0).rgb, textureLod(dry_tex, vec2(0.5), 20.0).rgb, w_dry);
+	vec3 own = mix(MEAN_SCRUB, MEAN_DRY, w_dry);
 	c = mix(c, own * dot(c, vec3(0.3, 0.55, 0.15)) / dot(own, vec3(0.3, 0.55, 0.15)), own_hue);
 	c = hill_lean(c, textureLod(noise_tex, xz * 0.055 + vec2(0.11, 0.83), 0.0).r);
 	float d = distance(CAMERA_POSITION_WORLD, root);
