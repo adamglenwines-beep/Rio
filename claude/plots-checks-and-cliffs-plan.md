@@ -738,7 +738,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
-- [ ] **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
+- [x] v1.407 **T4 · The sailing gozzo gets the new gozzo's hull** (needs H1; comes last, after T3)
   - Adam, 24 Dec, 10:46 pm: "The sail is good, and we said a sail for trade routes, but its base model is now considerably worse than its counterpart".
     Claude described the fix below; Adam, 10:52 pm: "approved, add this to the repo runlist at the end please". Points marked (Claude's pick) were not
     in that description.
