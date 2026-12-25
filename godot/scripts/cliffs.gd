@@ -357,13 +357,15 @@ static func _in_works(p: Vector2, far: float, low: bool) -> bool:
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
-func follow(ground: ShaderMaterial) -> void:
+## `pace`: V3 (25 Dec 2026): a bush and a block at a time takes a quarter of a second for the whole coast: a part of it in each picture.
+func follow(ground: ShaderMaterial, pace = null) -> bool:             # (false: broken off)
+	var me: int = pace.begin("cliffs") if pace != null else 0
 	_in.visible = on()
 	if ground != null:
 		ground.set_shader_parameter("gives", 1.0 if on() else 0.0)      # without the rock (--oldcliffs, or its button) the ground stands where it is
 	var rocks: Array = mats.values() if solid() else [mat]
 	if rocks.is_empty() or rocks[0] == null or ground == null:
-		return
+		return true
 	if solid():
 		if not _grounds.has(ground):
 			_grounds.append(ground)
@@ -380,10 +382,15 @@ func follow(ground: ShaderMaterial) -> void:
 	var works := _works_key if solid() else 0
 	var trodden := 0 if cover == null else hash([cover._lo, cover._cells, cover._wear])
 	if works == _seen[0] and trodden == _seen[1]:            # nothing was built or trodden since: most calls end here
-		return
+		return true
 	var lie := 0 if cover == null else hash([cover._lo, cover._cells, cover._cells_z, cover._cell])
+	var same_works: bool = works == _seen[0]
+	var same_lie: bool = lie == _seen[2]
+	_seen = [-1, -1, -1]                                     # (V3: broken off in the middle: all of it is looked at again)
 	for b in _many:
-		if b.size() == 2 or lie != _seen[2]:
+		if pace != null and pace.over() and await pace.gone("cliffs", me):
+			return false
+		if b.size() == 2 or not same_lie:
 			b.resize(5)
 			b[2] = _squares(b[1], b[0].mesh)
 			b[3] = PackedByteArray()                             # what stands in the way in the sea
@@ -393,7 +400,7 @@ func follow(ground: ShaderMaterial) -> void:
 				b[4].fill(2)
 		var at: PackedInt32Array = b[2]
 		var hidden: PackedByteArray = b[4]
-		if b[3].size() != b[1].size() or works != _seen[0]:
+		if b[3].size() != b[1].size() or not same_works:
 			b[3] = _wet(b[1])
 		var wet: PackedByteArray = b[3]
 		for i in hidden.size():
@@ -407,6 +414,7 @@ func follow(ground: ShaderMaterial) -> void:
 				(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
 		b[4] = hidden
 	_seen = [works, trodden, lie]
+	return true
 
 
 var _seen := [-1, -1, -1]                 # what stood in the sea, what was trodden and how that map lay when follow() last looked
