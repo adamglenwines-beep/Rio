@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/OstDoor_c.jpg-07f0a04eaa1e2d22b6f89c65a5955d5
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

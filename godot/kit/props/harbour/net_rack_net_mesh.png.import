@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/net_rack_net_mesh.png-2449efe8585fcc53f084eab
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

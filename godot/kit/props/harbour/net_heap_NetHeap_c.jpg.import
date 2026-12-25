@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/net_heap_NetHeap_c.jpg-458df766695db09c71fd91
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

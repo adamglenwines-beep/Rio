@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/sack_Sack_c.jpg-07021875aacf89f23aa13379a58a7
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

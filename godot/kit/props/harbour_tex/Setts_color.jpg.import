@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/Setts_color.jpg-29dd77bd9180ca35cd1b9c5d74230
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

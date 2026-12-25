@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cb8hlqdyfux6f"
-path="res://.godot/imported/lemon_basket_LemonBasket_r.png-f948bbc32afb0fbeb95a562e3d5b0380.ctex"
+path.s3tc="res://.godot/imported/lemon_basket_LemonBasket_r.png-f948bbc32afb0fbeb95a562e3d5b0380.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6257c797723b025d4fab30e120cbe9c5"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/resources/lemon_basket_LemonBasket_r.png"
-dest_files=["res://.godot/imported/lemon_basket_LemonBasket_r.png-f948bbc32afb0fbeb95a562e3d5b0380.ctex"]
+dest_files=["res://.godot/imported/lemon_basket_LemonBasket_r.png-f948bbc32afb0fbeb95a562e3d5b0380.s3tc.ctex"]
 
 [params]
 
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

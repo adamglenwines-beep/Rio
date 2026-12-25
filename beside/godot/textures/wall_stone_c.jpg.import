@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceig05unruq7q"
-path="res://.godot/imported/wall_stone_c.jpg-35efcc6e49dbc280101dcd216ddd7e3e.ctex"
+path.s3tc="res://.godot/imported/wall_stone_c.jpg-35efcc6e49dbc280101dcd216ddd7e3e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/wall_stone_c.jpg"
-dest_files=["res://.godot/imported/wall_stone_c.jpg-35efcc6e49dbc280101dcd216ddd7e3e.ctex"]
+dest_files=["res://.godot/imported/wall_stone_c.jpg-35efcc6e49dbc280101dcd216ddd7e3e.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

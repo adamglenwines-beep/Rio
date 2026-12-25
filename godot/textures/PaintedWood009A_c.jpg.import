@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/PaintedWood009A_c.jpg-a21c9fa0576d95441fb45f0
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

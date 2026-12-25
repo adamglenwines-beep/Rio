@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/net_heap_net_mesh.png-fd0cd5ef8c8a963278fdbd7
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

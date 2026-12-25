@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/CotLeaf_c.png-ed3f9822e927f7479872e63e0406bd1
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

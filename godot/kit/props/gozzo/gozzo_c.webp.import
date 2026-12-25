@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/gozzo_c.webp-8d27d5e057b7041b840cde5bc2c07d61
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

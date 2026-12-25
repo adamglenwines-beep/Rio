@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/Ground053_c.jpg-d6d3d86df63dfeffa7fd1024ec3cb
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

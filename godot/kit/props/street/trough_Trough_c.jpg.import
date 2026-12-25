@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/trough_Trough_c.jpg-30e0557b7436f1de7071ff8f7
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/CotPeelOchre_c.jpg-08c000b73ad4d710f2808522fd
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

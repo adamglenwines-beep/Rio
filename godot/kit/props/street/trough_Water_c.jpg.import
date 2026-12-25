@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/trough_Water_c.jpg-7b29e6222d62d755b7df7b396d
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

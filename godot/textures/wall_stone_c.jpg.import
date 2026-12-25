@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/wall_stone_c.jpg-35efcc6e49dbc280101dcd216ddd
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

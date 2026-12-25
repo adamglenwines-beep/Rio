@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/fig_leaf.png-8edaaf86fdaf1bcf2dfde14836d7b1fe
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

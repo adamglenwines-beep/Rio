@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://510sq3hyrkkr"
-path="res://.godot/imported/palm_bark.jpg-cf363e7cc265cd47883ef1d91cfa600d.ctex"
+path.s3tc="res://.godot/imported/palm_bark.jpg-cf363e7cc265cd47883ef1d91cfa600d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees_new/palm_bark.jpg"
-dest_files=["res://.godot/imported/palm_bark.jpg-cf363e7cc265cd47883ef1d91cfa600d.ctex"]
+dest_files=["res://.godot/imported/palm_bark.jpg-cf363e7cc265cd47883ef1d91cfa600d.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

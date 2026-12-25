@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/crate_Straw_c.jpg-924e8ca10e3545b7f047477c850
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

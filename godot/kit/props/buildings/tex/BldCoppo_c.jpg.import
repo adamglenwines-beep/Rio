@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/BldCoppo_c.jpg-8a47a35973f4266037906d0463a0d1
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/stone_wall_04_c.jpg-ce68edfe562ce4a99f1115533
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

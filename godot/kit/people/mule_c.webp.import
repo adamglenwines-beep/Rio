@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/mule_c.webp-2d505f6ab438df122e04dada6a049daa.
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

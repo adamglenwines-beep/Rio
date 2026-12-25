@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tbkbcpkjqict"
-path="res://.godot/imported/linen_bolts_tex_linen_end.jpg-d31889272aea5974fe1fb34cfdd1e851.ctex"
+path.s3tc="res://.godot/imported/linen_bolts_tex_linen_end.jpg-d31889272aea5974fe1fb34cfdd1e851.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d5561b8038e0edd3dd6da229c051723"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/textured/linen_bolts_tex_linen_end.jpg"
-dest_files=["res://.godot/imported/linen_bolts_tex_linen_end.jpg-d31889272aea5974fe1fb34cfdd1e851.ctex"]
+dest_files=["res://.godot/imported/linen_bolts_tex_linen_end.jpg-d31889272aea5974fe1fb34cfdd1e851.s3tc.ctex"]
 
 [params]
 
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

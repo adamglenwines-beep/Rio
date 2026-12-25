@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/crate_Crate2_r.png-f3e245f5f728e26c7801932e78
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/palmaria_m.webp-8c87b4ec235d83fe2ac0975afae80
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

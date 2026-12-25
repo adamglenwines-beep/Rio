@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bldhtkir0ex7i"
-path="res://.godot/imported/oleander_bark_n.jpg-1a6f0100bb9927c03b0003bd605a2265.ctex"
+path.s3tc="res://.godot/imported/oleander_bark_n.jpg-1a6f0100bb9927c03b0003bd605a2265.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees_new/oleander_bark_n.jpg"
-dest_files=["res://.godot/imported/oleander_bark_n.jpg-1a6f0100bb9927c03b0003bd605a2265.ctex"]
+dest_files=["res://.godot/imported/oleander_bark_n.jpg-1a6f0100bb9927c03b0003bd605a2265.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/red_plaster_weathered_r.jpg-cd1fa71e48b99bfa3
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

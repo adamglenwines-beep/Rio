@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/dockhouse_DockSlate_c.jpg-760fb5dcdb34c3142cc
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

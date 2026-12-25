@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwqmvkjcdtr07"
-path="res://.godot/imported/dockhouse_DockIron_n.jpg-88fdd98d0085e585adcb7aaadd861d03.ctex"
+path.s3tc="res://.godot/imported/dockhouse_DockIron_n.jpg-88fdd98d0085e585adcb7aaadd861d03.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6dc9a6e5f90b9ce6e9f83940822b0ccc"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://kit/props/dockhouse/dockhouse_DockIron_n.jpg"
-dest_files=["res://.godot/imported/dockhouse_DockIron_n.jpg-88fdd98d0085e585adcb7aaadd861d03.ctex"]
+dest_files=["res://.godot/imported/dockhouse_DockIron_n.jpg-88fdd98d0085e585adcb7aaadd861d03.s3tc.ctex"]
 
 [params]
 
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

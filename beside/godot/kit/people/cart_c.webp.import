@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/cart_c.webp-6e8c708ede4472a35f2b18ffa1d4a004.
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

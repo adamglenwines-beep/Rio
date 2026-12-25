@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/Paving_Earth_c.jpg-74351c7bff2b091dbbbb182add
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
