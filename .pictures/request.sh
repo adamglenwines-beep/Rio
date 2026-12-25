@@ -1,6 +1,6 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
 LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/s1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sailing.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t2/out/s1' '--late=8.7,12.2,17.8,21.2' '--more' '--most=2')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/x3/out/t9.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hill_plants.gd' '--time=4' '--view=12m,62,35,-10,-14,12' '--view=40m,68,8,-8,-22,40' '--view=120m,75,-15,28,-38,120' '--view=60m,68,8,-8,-22,60')
+export QUIET='900'
