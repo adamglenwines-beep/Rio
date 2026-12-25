@@ -55,7 +55,7 @@ func run(m) -> void:
 			await _time(m, v[0], int(QA.arg("time", "3")))
 			continue
 		for tk in takes:
-			_repairs(m, tk[0] != "old")
+			_repairs(m, not str(tk[0]).begins_with("old"))
 			var was := {}
 			for p in tk[1]:
 				was[p] = mat.get_shader_parameter(p)
@@ -110,25 +110,26 @@ func _time(m, view: String, rounds: int) -> void:
 	print("SEA time %s, ms:%s" % [view, line])
 
 
-## The new sea's shader with one part left out.
-func _without(part: String) -> Shader:
+## The new sea's shader with one part left out, or several ("light+glints").
+func _without(parts: String) -> Shader:
 	var code: String = (load(SeaMend.FILE) as Shader).code
-	var was := code
-	match part:
-		"light":
-			code = code.left(code.rfind("void light()")) + "#endif\n"
-		"glints":
-			code = code.replace("&& most > 0.01", "&& most > 1e9")
-		"sky":
-			code = code.replace(" + clear_sky;", ";")
-		"rock":
-			code = code.replace("if (through > 0.0) {", "if (through > 1e9) {")
-		"grass":
-			code = code.replace("wn1 += (rn - 0.47", "wn1 += 0.0 * (rn - 0.47")
-		"mirror":                                                 # (the mirror as the old sea has it)
-			code = code.replace("ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.72, 0.95, along_it)), 0.02, fres), 0.7, foam);", "ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);")
-	if code == was:
-		print("SEA time WRONG: nothing was left out for ", part)
+	for part in parts.split("+"):
+		var was := code
+		match part:
+			"light":
+				code = code.left(code.rfind("void light()")) + "#endif\n"
+			"glints":                                             # (the places and what they need, all of it)
+				var a := code.find("\tglint_two = vec4(0.0, 1.0, 0.0, 1.0);")
+				var b := code.find("// V12: the light on the sea.")
+				code = code.left(a) + "\tglint_two = vec4(0.0, 1.0, 0.0, 1.0);\n\tglint_lie = vec4(0.0);\n}\n" + code.substr(b)
+			"rock":
+				code = code.replace("if (through > 0.0) {", "if (through > 1e9) {")
+			"grass":
+				code = code.replace("wn1 += (rn - 0.47", "wn1 += 0.0 * (rn - 0.47")
+			"mirror":                                             # (as blurred as the old sea has it)
+				code = code.replace("mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam)", "mix(mix(rough, 0.02, fres), 0.7, foam)")
+		if code == was:
+			print("SEA time WRONG: nothing was left out for ", part)
 	var s := Shader.new()
 	s.code = code
 	return s

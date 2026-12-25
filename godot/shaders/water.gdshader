@@ -282,14 +282,11 @@ uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture 
 // OLD_SEA set (scripts/sea_mend.gd), so neither of the two pays for the other.
 #ifndef OLD_SEA
 uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
-uniform float mend_clear_sky = 0.3;           // how much of the clear sky, without its clouds, is added where the water is seen at a slant
-uniform float mend_sky_most = 0.15;            // and the share of it that no wave goes past
-uniform vec3 sky_low : source_color = vec3(0.0);    // the sky's colours of this hour, at the horizon and overhead (main.gd, every frame)
-uniform vec3 sky_top : source_color = vec3(0.0);
 uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
 uniform float mend_gloss = 0.35;              // how much of the sky the water mirrors, looked at from above
 uniform float mend_metal = 0.05;              // and how much of that takes on the water's own colour
-uniform vec2 mend_rough = vec2(0.55, 0.42);   // how blurred the mirrored sky is, looked at from above (clouds become soft light, no smears) and along the water
+uniform vec2 mend_rough = vec2(0.6, 0.8);     // how blurred the mirrored sky is, looked at from above and at a slant (clouds become soft light, no smears)
+uniform float mend_rough_far = 0.3;           // and where only sky is seen in it, right along the water
 uniform float mend_glints = 6.0;              // how bright a glint is, against white in the same sun
 uniform float mend_glint_share = 0.30;        // how many places hold one, where the sea lies just right for it
 uniform float mend_glint_slope = 0.30;        // how far from just right the small waves still tilt it (higher = a wider field of glints)
@@ -307,6 +304,8 @@ uniform vec2 mend_steep = vec2(0.55, 1.25);   // the same for a slope (rise over
 uniform float mend_ragged = 3.2;              // metres across one lump of the broken rock
 varying vec4 glint_two;                       // the two sizes of places: how much of a glint covers this dot of the screen, and how likely the place must be to show it
 varying vec4 glint_lie;                       // which way the sea leans here (long waves and part of the small ones), how many places count, how much the finer size counts
+
+varying float foam_lies;                      // 1 = foam here, which hardly shines
 
 vec4 hash_four(vec2 p) {
 	vec4 q = fract(vec4(p.xyxy) * vec4(0.1031, 0.1030, 0.0973, 0.1099));
@@ -953,8 +952,8 @@ void fragment() {
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
 #ifdef OLD_SEA
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
 	ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);
 	SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
 	METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
@@ -982,23 +981,20 @@ void fragment() {
 	}
 }
 #else
-	float along_it = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.72, 0.95, along_it)), 0.02, fres), 0.7, foam);
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	float along_it = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);             // 0 = looked at from straight above, 1 = along the water
+	float fres = pow(along_it, 2.5) * mirror;
+	// (26 Dec: more blurred at a slant, not less, and never sharp: the big waves are drawn steeper than they are, so each one that leans away mirrored a piece
+	// of low, pale sky, and that lay on the water as a grey patch)
+	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam);
 	SPECULAR = mix(mend_gloss, 1.0, fres) * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
 	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
-	// the clear sky, worked out from its two colours and not read from its picture, so no cloud lies on the waves as a smear: next to nothing looked at from above,
-	// more and more along the water
-	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
-	vec3 true_n = normalize(vec3(rip.x - slope.x / max(roll_bump, 0.5), 1.0, rip.y - slope.y / max(roll_bump, 0.5)));      // the waves as steep as they are, not as drawn for the light
-	float up_there = max(reflect(-to_eye, true_n).y, 0.0);
-	float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(true_n, to_eye), 0.0, 1.0), 5.0);
-	share /= 1.0 + share / mend_sky_most;                            // it levels off, so that no single steep wave turns into a pale band
-	vec3 clear_sky = mix(sky_low, sky_top, sqrt(up_there)) * share * mend_clear_sky * (1.0 - foam) * (1.0 - 0.5 * hz);
-	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + clear_sky;
+	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz);
 	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
 	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
 	glint_lie = vec4(0.0);
+	foam_lies = step(0.5, foam);
 	{
 		vec2 gx = dFdx(uv);
 		vec2 gy = dFdy(uv);
@@ -1008,9 +1004,10 @@ void fragment() {
 		// by day the sun's place is known here already: where the sea leans too far from it for any glint, no place is looked for (that is most of what is seen)
 		float most = 1.0;
 		if (sea3_sun.r > 0.1) {
-			vec3 hw = to_eye + normalize(sun_dir);
+			vec3 hw = to_eye + sun_dir;
 			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
-			most = mend_glint_share * glint_lie.z / (1.0 + dot(off, off) * 0.5 + pow(dot(off, off) * 0.5, 3.0));
+			float o2 = dot(off, off) * 0.5;
+			most = mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
 		}
 		if (abs(turn) > 1e-9 && foam < 0.95 && most > 0.01) {
 			mat2 dots = mat2(vec2(gy.y, -gx.y), vec2(-gy.x, gx.x)) * (1.0 / turn);
@@ -1036,19 +1033,21 @@ void light() {
 	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	vec3 fall = LIGHT_COLOR * ATTENUATION;
 	DIFFUSE_LIGHT += fall * nl / PI;
-	if (SPECULAR_AMOUNT > 0.0 && nl > 0.0) {
+	bool glint_here = LIGHT_IS_DIRECTIONAL && glint_two.x + glint_two.z > 0.0;
+	if (nl > 0.0 && (glint_here || !LIGHT_IS_DIRECTIONAL || mend_sheen.y > 0.0)) {      // (most of the sea by day: no shine to work out)
 		vec3 hv = normalize(VIEW + LIGHT);
 		float nh = clamp(dot(NORMAL, hv), 0.0, 1.0);
 		float f = 0.02 + 0.98 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 5.0);
 		float a2 = mend_sheen.x * mend_sheen.x;
 		a2 *= a2;
 		float q = nh * nh * (a2 - 1.0) + 1.0;
-		vec3 shine = vec3(f * a2 / (PI * q * q) * 0.25 / max(nl, 0.15)) * nl * (LIGHT_IS_DIRECTIONAL ? mend_sheen.y : 1.0) * (1.0 - 0.8 * step(0.65, ROUGHNESS));
-		if (LIGHT_IS_DIRECTIONAL && glint_two.x + glint_two.z > 0.0) {
+		vec3 shine = vec3(f * a2 / (PI * q * q) * 0.25 / max(nl, 0.15)) * nl * (LIGHT_IS_DIRECTIONAL ? mend_sheen.y : 1.0) * (1.0 - 0.8 * foam_lies);
+		if (glint_here) {
 			vec3 hw = (INV_VIEW_MATRIX * vec4(hv, 0.0)).xyz;
 			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
 			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));      // (sea3_sun is none at night)
-			float chance = moon.y * mend_glint_share * glint_lie.z / (1.0 + dot(off, off) * 0.5 + pow(dot(off, off) * 0.5, 3.0));
+			float o2 = dot(off, off) * 0.5;
+			float chance = moon.y * mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
 			float lit = glint_two.x * smoothstep(0.0, 0.03, chance * (1.0 - glint_lie.w) - glint_two.y) + glint_two.z * smoothstep(0.0, 0.03, chance * glint_lie.w - glint_two.w);
 			shine += vec3(lit * mend_glints * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
 		}
