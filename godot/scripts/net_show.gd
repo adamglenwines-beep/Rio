@@ -178,6 +178,7 @@ static func tick(seconds: float) -> void:
 
 ## T3-net: a round ring on the water at `where` of any boat (its own metres), so wide and so strong.
 static func ring_at(boat: Node3D, where: Vector2, wide: float, strong: float) -> void:
+	NetThrow.ready()
 	var p := boat.transform * Vector3(where.x, 0.0, where.y)
 	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2.ZERO, Vector4.ZERO, float(NetThrow.cfg.water.lasts if wide > 1.0 else NetThrow.cfg.water.pull_lasts)])
 

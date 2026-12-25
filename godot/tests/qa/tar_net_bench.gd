@@ -85,7 +85,7 @@ func _go() -> void:
 	while t <= float(arg("to", "58.9")):                        # (after the end the clock goes on: the fish go into the crates)
 		var u := clampf((t - float(TarNet.C.last) - float(TarNet.cfg.sort.wait)) / float(TarNet.cfg.sort.takes), 0.0, 1.0)
 		S.show(minf(t, float(TarNet.C.last) + float(TarNet.cfg.when.home)))
-		S.catch.show(t, units, int(u * units), arg("tuna", "1") == "1", t < float(TarNet.C.last))
+		S.catch.show(t, units, int(arg("tuna", "2")), u, t < float(TarNet.C.last))
 		_crates(b, int(u * units))
 		for v in arg("view", "close").split(","):
 			var e: Array = {"close": [Vector3(1.8, 0.6, -1.0), 60.0, -20.0, 17.0], "men": [Vector3(1.0, 1.0, -1.5), 35.0, -22.0, 6.5], "above": [Vector3(3, 0, 0), 90.0, -55.0, 26.0],

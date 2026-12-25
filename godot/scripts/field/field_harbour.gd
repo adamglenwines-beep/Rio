@@ -2699,6 +2699,7 @@ func _show_catch(delta: float) -> void:
 	if big.is_empty():
 		return
 	var hour := live_hour()
+	var brought := {}                                          # T3-net: SailingBoat -> [fish, tuna] of this trip
 	for tid in LiveFish.towns:
 		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
 			var bs: Array = by.get(str(L.house), [])
@@ -2711,12 +2712,15 @@ func _show_catch(delta: float) -> void:
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), part) if own else part
 				var sb: SailingBoat = bs[i].get_meta(&"sailing") if bs[i].has_meta(&"sailing") else null
 				if sb != null and sb.net != null:                  # T3-net: the fish come up with the net; then they go from the deck into the crates
-					sb.catch = [0 if bool(L.get("landed", false)) else part, TarCatch.tuna(BoatWays.key_of(bs[i]), int(LiveFish.towns[tid].get("day", 0)), part)]
+					if not bool(L.get("landed", false)):
+						brought.get_or_add(sb, [0, 0])[1 if str(L.get("good", "fish")) == "tuna" else 0] += part
 					n = mini(n, int(floorf(part * sb.net.in_crates())))
 				if n > 0 and big.has(bs[i]):
 					var g := str(L.get("good", "fish"))
 					big[bs[i]][g] = int(big[bs[i]].get(g, 0)) + n
 	for boat in big:
+		if boat.has_meta(&"sailing"):
+			(boat.get_meta(&"sailing") as SailingBoat).catch = brought.get(boat.get_meta(&"sailing"), [0, 0])
 		_show_cargo(boat, BigBoats.kind_of(boat), big[boat], true)
 
 

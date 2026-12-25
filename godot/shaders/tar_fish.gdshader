@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // T3-net (26 Dec 2026): the fish out of the tartana's net (scripts/tar_catch.gd). VERTEX is a corner of a fish one metre long that swims along z; CUSTOM0: where it comes to
 // lie (the boat's metres) and its number (0 to 1); CUSTOM1: when it falls out of the bag, which way it lies, how long it is, a number of its own. UV: along it, and round it.
-instance uniform vec4 now = vec4(-1.0, 0.0, 0.0, 0.0);   // the second; the first and the last of them that lie there (the rest are in the crates, or were never caught); is there a tuna
+instance uniform vec4 now = vec4(-1.0, 0.0, 0.0, 0.0);   // the second; the first and the last of them that lie there (the rest are in the crates, or were never caught); how many tuna
 instance uniform vec3 bag = vec3(0.6, 1.0, -1.5);       // where the bag is
 uniform float jump = 0.24;
 uniform float tires = 7.0;
@@ -17,7 +17,7 @@ void vertex() {
 	float own = CUSTOM1.w;
 	kind = own > 1.5 ? 1.0 : 0.0;
 	float s = now.x - CUSTOM1.x;
-	bool here = kind > 0.5 ? now.w > 0.5 && now.z > now.y : nr >= now.y && nr < now.z;
+	bool here = kind > 0.5 ? nr < now.w : nr >= now.y && nr < now.z;
 	if (!here || now.x < 49.8) {
 		VERTEX = vec3(0.0, -0.4, -2.0);           // all its corners in one place under the deck
 	} else {

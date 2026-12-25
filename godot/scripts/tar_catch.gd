@@ -47,7 +47,7 @@ static func deck(x: float, z: float) -> float:
 	return y - 0.05 * x * x
 
 
-## One mesh of all the fish that can lie there, and the tuna as the last one.
+## One mesh of all the fish that can lie there, and the tuna after them.
 static func _make_fish(F: Dictionary) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
@@ -60,8 +60,8 @@ static func _make_fish(F: Dictionary) -> ArrayMesh:
 	# half height and half width along it, from the root of the tail to the nose (a fish one metre long)
 	var S := [[-0.36, 0.022, 0.016], [-0.22, 0.062, 0.042], [-0.02, 0.108, 0.070], [0.16, 0.118, 0.078], [0.32, 0.098, 0.068], [0.43, 0.056, 0.042], [0.50, 0.010, 0.010]]
 	var most := int(F.most)
-	for i in most + 1:
-		var tuna := i == most
+	for i in most + int(F.tunas):
+		var tuna := i >= most
 		var a := rng.randf() * TAU
 		var r := sqrt(rng.randf())
 		var x := float(F.heap[0]) + cos(a) * r * float(F.heap[2])
@@ -70,22 +70,23 @@ static func _make_fish(F: Dictionary) -> ArrayMesh:
 		var y := deck(x, z) + 0.07 * size + (0.13 * (1.0 - r) * float(i) / most)       # the later ones lie on the first
 		var yaw := rng.randf() * TAU
 		var own := rng.randf()
-		var when := lerpf(float(F.spill[0]), float(F.spill[1]), (float(i) + rng.randf()) / (most + 1))
+		var when := lerpf(float(F.spill[0]), float(F.spill[1]), minf(1.0, (float(i) + rng.randf()) / most))
 		if tuna:
-			x = float(F.heap[0]) + 0.02
-			z = float(F.heap[1]) - 0.10
-			size = float(F.tuna)
-			y = deck(x, z) + 0.17
-			yaw = 1.05
+			var nr := i - most
+			x = float(F.heap[0]) + [0.02, -0.22, 0.10][nr % 3]
+			z = float(F.heap[1]) + [-0.10, 0.16, -0.36][nr % 3]
+			size = float(F.tuna) * [1.0, 0.86, 0.78][nr % 3]
+			y = deck(x, z) + [0.17, 0.13, 0.12][nr % 3]
+			yaw = [1.05, 0.55, 1.75][nr % 3]
 			own += 2.0
-			when = lerpf(float(F.spill[0]), float(F.spill[1]), 0.45)
+			when = lerpf(float(F.spill[0]), float(F.spill[1]), 0.45 + 0.25 * nr)
 		var stout := 1.12 if tuna else 1.0
 		var base := v.size()
 		var put := func(p: Vector3, nn: Vector3, t: Vector2) -> void:
 			v.append(p)
 			n.append(nn.normalized())
 			uv.append(t)
-			c0.append_array([x, y, z, (i + 0.5) / most])
+			c0.append_array([x, y, z, (i + 0.5) / most if not tuna else i - most + 0.5])
 			c1.append_array([when, yaw, size, own])
 		const SIDES := 8
 		for k in S.size():
@@ -222,16 +223,19 @@ func _init(boat: Node3D, add: Callable) -> void:
 	drops.visible = false
 
 
-## One look at second `t` of the net's clock (it goes on running once the net is in). units: fish of the catch that came up with it, stowed: how many of them
-## are in the crates; tuna: is a big one among them. work: is the net being worked.
-func show(t: float, units: int, stowed: int, tuna: bool, work: bool) -> void:
+## One look at second `t` of the net's clock (it goes on running once the net is in). units, tuna: the fish and the tuna of the catch that came up with it;
+## crates: how much of both is in the crates (0 to 1). work: is the net being worked.
+func show(t: float, units: int, tuna: int, crates: float, work: bool) -> void:
 	var F: Dictionary = TarNet.cfg.fish
-	var up := t > 49.8 and units > stowed
+	var stowed := int(floorf(units * crates))
+	var big := mini(tuna, int(F.tunas)) if int(floorf(tuna * crates)) < tuna else 0
+	big = mini(big, tuna - int(floorf(tuna * crates)))
+	var up := t > 49.8 and (units > stowed or big > 0)
 	if fish.visible != up:
 		fish.visible = up
 	if up:
 		var share := float(F.each) / float(F.most)
-		var N := Vector4(t, stowed * share, minf(units * share, 1.0), 1.0 if tuna and stowed == 0 else 0.0)
+		var N := Vector4(t, stowed * share, minf(units * share, 1.0), big)
 		if units * share > 1.0:
 			N.y = float(stowed) / units
 		fish.set_instance_shader_parameter(&"now", N)
@@ -259,8 +263,3 @@ func ride(w: Vector3) -> void:
 	if drops.visible:
 		drops.set_instance_shader_parameter(&"water", w)
 
-
-## Is there a tuna this time: chosen by the boat and the day, only with a good catch.
-static func tuna(key: String, day: int, units: int) -> bool:
-	var F: Dictionary = TarNet.cfg.fish
-	return units >= int(F.tuna_from) and posmod(hash("%s/%d" % [key, day]), int(F.one_in)) == 0
