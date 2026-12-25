@@ -37,62 +37,6 @@ uniform float break_amount = 0.85;    // how white the breaking lines are
 uniform float surf = 1.3;             // how far the foam at the edge surges out (times foam_width)
 uniform float surf_period = 3.4;
 
-// H2: rings on the water from the round nets (scripts/net_show.gd): x, z of the middle, seconds since, and how strong; ring_size: metres from the
-// middle to where it began (the net's edge). Each runs outward, and the net's own also inward, and dies away.
-uniform int ring_count = 0;
-uniform vec4 rings[24];
-uniform vec2 ring_size[24];            // y: how far it reaches by now, squared
-uniform vec4 ring_shape[24];           // the net does not land quite round: metres more or less as it goes round twice (cos, sin) and three times
-uniform vec2 ring_first[24];           // where the net's edge touched first (a direction), as long as the seconds until it was in all round
-uniform vec4 ring_box = vec4(0.0);      // all of them lie inside this (x, z, x, z): the rest of the sea need not ask
-uniform float ring_speed = 0.62;
-uniform float ring_wave = 0.46;
-
-vec3 net_rings(vec2 p, float rough_) {
-	float px = max(length(dFdx(p)), length(dFdy(p)));
-	px = min(px, 0.5);
-	vec3 sum = vec3(0.0);
-	uint here = 0u;                          // which of them touch this bit of sea: almost none do, so this first and the rest only for those
-	for (int i = 0; i < ring_count; i++) {
-		vec2 q = p - rings[i].xy;
-		here |= dot(q, q) < ring_size[i].y ? 1u << uint(i) : 0u;
-	}
-	for (int k = 0; k < 24 && here != 0u; k++) {
-		int i = int(findLSB(here));
-		here &= here - 1u;
-		vec2 d = p - rings[i].xy;
-		float age = rings[i].z;
-		float r0 = ring_size[i].x;
-		float l = length(d);
-		vec2 dir = d / max(l, 0.001);
-		vec2 twice = vec2(dir.x * dir.x - dir.y * dir.y, 2.0 * dir.x * dir.y);
-		r0 += dot(ring_shape[i], vec4(twice, dir.x * twice.x - dir.y * twice.y, dir.y * twice.x + dir.x * twice.y));
-		age = max(age - 0.5 * (length(ring_first[i]) - dot(dir, ring_first[i])), 0.0);      // it runs round from there
-		float wide = 0.24 + 0.13 * age;
-		float dies = rings[i].w * exp(-age * 0.42) * smoothstep(0.0, 0.12, age);
-		float a = l - r0 - ring_speed * age;
-		float s = sin(a * TAU / ring_wave) * exp(-a * a / (wide * wide));
-		if (r0 > 1.0) {
-			float b = l - r0 + ring_speed * age;
-			s += 0.7 * sin(b * TAU / ring_wave) * exp(-b * b / (wide * wide));
-			// the leads go in one by one: broken white all round for a second, then a pale trace of bubbles that thins out
-			vec2 n2 = texture(noise_tex, p * 1.9 + rings[i].xy).rg;
-			vec2 n3 = texture(noise_tex, p * 0.71 + rings[i].yx).gb;
-			float lumps = clamp(n2.x * 0.75 + n3.x * 0.6 - 0.15, 0.0, 1.0);
-			// on the net's own edge, thin and broken; only the ripples run outward
-			float edge = l - r0 + (n3.y - 0.5) * 0.16 + (n2.y - 0.5) * 0.10;
-			float w = max(0.055 + 0.075 * age, 0.6 * px);      // never thinner than a pixel can show: the ring still reads from far
-			float band = exp(-edge * edge / (w * w)) * smoothstep(0.0, 0.06, age);
-			float gaps = smoothstep(0.28, 0.64, n3.x * 0.65 + n2.y * 0.45);
-			float white = smoothstep(0.30, 0.78, band * (0.1 + lumps * 1.5) * gaps * exp(-age * 1.15) * 1.6);
-			float trace = band * smoothstep(0.30, 0.75, rough_ * 0.8 + lumps * 0.35) * (0.4 + 0.6 * gaps) * 0.34 * exp(-age * 0.95);
-			sum.z = max(sum.z, rings[i].w * max(white * 0.92, trace));
-		}
-		sum.xy += dir * s * dies * 0.55;
-	}
-	return sum;
-}
-
 // Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw). boat_tilt: kind, roll,
 // pitch (radians), height. v1.313: hull_tex holds each kind's half-width by height over its waterline (hull_low to
 // hull_high, a block of 16 rows a kind) and place along it (hull_reach metres each way), cut from the hull's own skin.
@@ -1001,13 +945,6 @@ void fragment() {
 	}
 	}
 
-	if (ring_count > 0 && all(greaterThan(uv, ring_box.xy)) && all(lessThan(uv, ring_box.zw))) {                           // H2: where a thrown net meets the water, and where he pulls it out
-		vec3 rg = net_rings(uv, texture(noise_tex, uv * 0.83 + vec2(t * 0.02, -t * 0.03)).g);
-		slope += rg.xy;
-		col *= 1.0 + 0.9 * clamp(rg.x + rg.y, -0.45, 0.45);
-		col = mix(col, foam_colour, rg.z);
-		foam = max(foam, rg.z);
-	}
 	vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 	float hz = 0.0;
 	if (polish_on > 0.5) {                          // W3: far off, calmer to the eye and fading to the haze's colour
