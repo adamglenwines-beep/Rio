@@ -1,5 +1,6 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=2700
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge2/out/rsn.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '10' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge2/real.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge2/out/rsn' '--seg=u;visit:1;262;285;60;near/40/120/low,e;visit:1;320;321;60;near/40')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v4/k58c.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sun_shadows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v4/k58c' '--hours=9' '--ways=old,new' '--at=a,72,-30,40,-28,47/70/120')
+export QUIET='900'
