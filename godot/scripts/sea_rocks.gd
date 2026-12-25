@@ -195,7 +195,12 @@ static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
 			if s.has("poly"):                                  # Q1: none under it, none where boats lie along it
 				return [Quay.parts(s.poly, 0.4), Quay.parts(s.poly, float(Piers.cfg.course_keep))]
 		"slipway":
-			return [[], [PlotField.service_shape(s, 2.0)]]
+			if not BeachHaul.on():
+				return [[], [PlotField.service_shape(s, 2.0)]]
+			var o: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()       # P2: and the water its boat is pushed into, backs off over and turns round in
+			var w := float(BeachHaul.cfg.glide.ramp_turns)
+			var k := float(BeachHaul.cfg.glide.swings)
+			return [[], [PlotField.service_shape(s, 2.0), PackedVector2Array(HarbourMaster.strip(s.at, s.at + o * w, 3.0, 0.0)), PackedVector2Array(HarbourMaster.strip(s.at + o * (w - k), s.at + o * (w + k), k * 2.0, 0.0))]]
 		"boatyard":                                            # S1 (v1.316): the water its boats are launched into and lie on
 			var B: Array = cfg.get("yard_clear", [16.0, 9.0])
 			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
