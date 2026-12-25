@@ -3,6 +3,7 @@ extends "res://tests/qa/gozzo.gd"
 ##   godot --path godot --fixed-fps 24 ... -- --play --qa=res://tests/qa/net.gd --out=/tmp/x --view=close [--from=0 --to=37 --fps=24] [--boat=3] [--night]
 ## --view: close and side (from two sides), 40m, 150m, child; or --cam=yaw,pitch,metres. --from, --to: seconds of the movement (scripts/net_throw.gd);
 ## before 0 he lays in his oars. --time: what it costs, on and off in turn. --count: triangles and draw calls. --all: every boat throws (for --time).
+## --why: which part of it a far view pays for, and who works longer: the card's painting threads or the rest (the cloud's software card only).
 
 const VIEWS := {"close": [62.0, -22.0, 5.2, 0.7, 7.8, 2.5], "side": [-50.0, -26.0, 5.4, 0.6, 7.0, 1.9], "bow": [18.0, -16.0, 8.5, 1.2], "man": [48.0, -14.0, 3.2, 0.5], "man2": [-35.0, -18.0, 3.2, 0.4], "crate": [110.0, -42.0, 4.0, 0.4],
 	"child": [35.0, -18.0, 4.2, 0.0], "40m": [120.0, -35.0, 40.0, 2.0], "trip": [62.0, -24.0, 11.0, 1.5], "150m": [120.0, -40.0, 150.0, 2.0],
@@ -26,6 +27,8 @@ func run(main) -> void:
 	if QA.has("find"):                                         # (headless) which boats lie near each other, and when
 		_clock(_when("fish"))
 		_pair()
+	elif QA.has("why"):
+		await _why()
 	elif QA.has("time"):
 		await _cost()
 	else:
@@ -307,3 +310,71 @@ func _cost() -> void:
 	for k in t:
 		var a: Array = t[k]
 		print("QA time %s: %s; mean %.2f %s" % [k, str(a.map(func(x): return snappedf(x, 0.1))), (a.duplicate() as Array).reduce(func(x, y): return x + y) / a.size(), "us a frame" if k.begins_with("script") else "ms"])
+
+
+## Seconds of work so far of the software card's painting threads, and of all the other threads of the game (claude/engine-facts.md, 25 Dec 2026).
+func _work() -> Vector2:
+	var out := []
+	OS.execute("bash", ["-c", "cat /proc/%d/task/*/stat" % OS.get_process_id()], out)
+	var w := Vector2.ZERO
+	for l: String in str(out[0]).split("\n", false):
+		var n := l.rfind(")")
+		var a := l.substr(n + 2).split(" ")
+		w[0 if l.contains("(llvmpipe-") else 1] += (int(a[11]) + int(a[12])) / 100.0
+	return w
+
+
+## --why: the usual height, everything standing still at one moment of the throw in every boat, and one part after another taken away or put back.
+func _why() -> void:
+	var cases := {"net off": [], "standing": [2.0], "in the air": [10.8], "landed": [11.9], "landed, the drops from afar too": [11.9, "far drops"], "landed, no rings": [11.9, "rings"],
+		"landed, no picture under water": [11.9, "under"], "hauling": [24.0], "hauling, the drops from afar too": [24.0, "far drops"]}
+	var got := {}
+	for turn in int(QA.arg("turns", "4")):
+		var names := cases.keys()
+		if turn % 2 == 1:
+			names.reverse()
+		for key: String in names:
+			var c: Array = cases[key]
+			StoneRun.set_on("net", not c.is_empty())
+			m._stone_switched("net")
+			_draw_fleet()
+			_clock(_when("fish"))
+			var shows: Array[NetShow] = []
+			for b in _boats():
+				var g: GozzoNew = b.get_meta("crew")
+				if g.net != null and g.rowing.aboard:
+					g.rowing.out = 0.0
+					g.net.throw.t = float(c[0]) - 0.6
+					g.net.throw.rate = 1.0
+					shows.append(g.net)
+			var at := _boat_for().position
+			QA.look(m, Vector3(at.x, 0.0, at.z), 120.0, -38.0, 150.0)
+			for k in 12:                                       # up to that moment, so that what falls into the water by then has fallen
+				Coin.clock += 0.05
+				await m.get_tree().process_frame
+			for s in shows:
+				s.drops.visibility_range_end = 260.0 if c.has("far drops") else float(NetThrow.cfg.look.drops)
+				if c.has("under"):
+					s.net.material_override = NetShow._net_dry
+			if c.has("rings"):
+				NetShow._rings.clear()
+			for k in 3:
+				await m.get_tree().process_frame
+			var fr := []
+			var w := _work()
+			for k in int(QA.arg("frames", "8")):
+				var t0 := Time.get_ticks_usec()
+				await RenderingServer.frame_post_draw
+				await m.get_tree().process_frame
+				fr.append((Time.get_ticks_usec() - t0) / 1000.0)
+			w = (_work() - w) * 1000.0 / fr.size()
+			fr.sort()
+			(got.get_or_add(key, []) as Array).append([fr[fr.size() / 2], w.x, w.y])
+			print("QA why %d, %s: %.0f ms a frame; the painting threads %.0f, the others %.0f; %d rings; %d boats at %.1f; %s" % [turn, key, fr[fr.size() / 2], w.x, w.y, int((m.valley_sea.mat as ShaderMaterial).get_meta("rings", 0)),
+				shows.size(), shows[0].throw.t if not shows.is_empty() else -1.0, _count()])
+	for key in got:
+		var a: Array = got[key]
+		var sum := Vector3.ZERO
+		for x in a:
+			sum += Vector3(x[0], x[1], x[2]) / a.size()
+		print("QA why mean, %s: %.0f ms a frame; the painting threads %.0f, the others %.0f" % [key, sum.x, sum.y, sum.z])

@@ -144,7 +144,7 @@ static func rig(boat: Node3D, crew: GozzoNew, place: int) -> NetShow:
 	s.oars.visibility_range_end = float(Rowing.cfg.look.crew_seen)
 	s.fish.visible = false
 	s.man.visibility_range_end = float(Rowing.cfg.look.crew_seen)
-	s.drops.visibility_range_end = float(L.near)
+	s.drops.visibility_range_end = float(L.drops)
 	s.fish.visibility_range_end = float(L.near)
 	s.man.set_instance_shader_parameter("pick", GozzoNew.clothes(place))
 	s._draw()
