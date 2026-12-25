@@ -19,11 +19,23 @@
    "button": "Open ground walking",
    "tip": "W1: people cross piazzas in any direction, by the shortest clear way round wells, stalls and houses. Off = v1.319: by way of the middle and 16 places round the edge"
   },
+  "level1": {
+   "on": true,
+   "off": "--oldlevel1",
+   "button": "Level 1 stone houses",
+   "tip": "H1 to H3: bare stone houses in honey stone on Capraia, with filled joints. Off = v1.312"
+  },
   "hill": {
    "on": true,
    "off": "--oldhill",
    "button": "New hillside and plaster",
    "tip": "L1, L2: dry grass near the camera, spiky shrubs, half-buried stones, grass on the ground further off, and weathered plaster. Off = v1.324"
+  },
+  "mooring": {
+   "on": true,
+   "off": "--oldmooring",
+   "button": "New mooring",
+   "tip": "M1: one harbour master gives every boat its place: gozzi nose in at docks and piers, big boats alongside, then an empty beach, then rows of buoys. Off = v1.326"
   },
   "quay": {
    "on": true,
@@ -43,11 +55,11 @@
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
   },
-  "plants": {
+  "big_boats": {
    "on": true,
-   "off": "--oldplants",
-   "button": "Real hill plants",
-   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
+   "off": "--oldbigboats",
+   "button": "New big boats",
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
   }
  }
 }

@@ -37,7 +37,7 @@
    "hint": "Water shading: yellow = a gozzo only, green = a tartana too (1.4 m), blue = any boat (3.5 m). Beyond the shading it is deep enough for anything."}
  },
  "pier": {
-  "about": "Plan H1 (v1.198): a pier is DRAWN, in one straight line: click the shore, or a dock or pier already there, then click out over the water. Rules in scripts/piers.gd. unit = one walkway length in metres (the kit's 2.4 m piece; a 4.8 m piece is two); head_length = the head at the far end. A pier has between least_units and most_units walkway lengths, so it is 7.2 m to 100.8 m long. walk_width and head_width = the deck's width. start_snap = a first click within this many metres of a dock or pier leaves from it (else from the shore, found as for a dock). A pier leaves a dock or pier straight on from its far end or at a right angle from its side: the kit's pieces are square-ended. shore_allow = the first metres of a pier from the shore may stand over the beach; beyond that no part may be over ground higher than land_above. gap = how near another pier or a building it may come. joined_within = docks and piers this near each other are one harbour. cost: wood_each and stone_each for every 2.4 m, wood_head for the head, stone_shore for the stone landing of a pier that starts at the shore, coin_each coin for every 2.4 m (Claude's pick: none). The fixed dock is 16.8 m and costs 60 coin; a 16.8 m pier is 5 lengths: 14 wood and 9 stone, about the same worth at the trade post. Boats steer round piers, and a pier that would leave a boat's course no way through is refused; course_keep = how far boats keep from a pier, in metres. rails = rope rails along the walkway. on=false (or --nopiers, or Test tools) = no Pier tool on the Build menu; piers already built stay.",
+  "about": "Plan H1 (v1.198): a pier is DRAWN, in one straight line: click the shore, or a dock or pier already there, then click out over the water. Rules in scripts/piers.gd. unit = one walkway length in metres (the kit's 2.4 m piece; a 4.8 m piece is two); head_length = the head at the far end. A pier has between least_units and most_units walkway lengths, so it is 7.2 m to 100.8 m long. walk_width and head_width = the deck's width. start_snap = a first click within this many metres of a dock or pier leaves from it (else from the shore, found as for a dock). A pier leaves a dock or pier straight on from its far end or at a right angle from its side: the kit's pieces are square-ended. shore_allow = the first metres of a pier from the shore may stand over the beach; beyond that no part may be over ground higher than land_above. gap = how near another pier or a building it may come. joined_within = docks and piers this near each other are one harbour. cost: wood_each and stone_each for every 2.4 m, wood_head for the head, stone_shore for the stone landing of a pier that starts at the shore, coin_each coin for every 2.4 m (Claude's pick: none). The fixed dock is 16.8 m and costs 60 coin; a 16.8 m pier is 5 lengths: 14 wood and 9 stone, about the same worth at the trade post. steer = boats steer round piers, and a pier that would leave a boat's course no way through is refused; course_keep = how far boats keep from a pier, in metres. rails = rope rails along the walkway. on=false (or --nopiers, or Test tools) = no Pier tool on the Build menu; piers already built stay.",
   "on": true,
   "unit": 2.4,
   "head_length": 4.8,
@@ -51,6 +51,7 @@
   "gap": 0.4,
   "joined_within": 0.6,
   "cost": {"wood_each": 2, "stone_each": 1, "wood_head": 4, "stone_shore": 4, "coin_each": 0},
+  "steer": true,
   "course_keep": 3.75,
   "rails": true,
   "words": {
@@ -64,7 +65,7 @@
   }
  },
  "slipway": {
-  "about": "R9 (v1.181). One fishing boat whose house is within landing_within of a free ramp takes it as its home: it rests `rest` metres down the ramp, slides off in the morning and is hauled back in the afternoon (how much of each leg: trades.json boats.sail.ramp_share); it floats free `launch` metres out (the first of these where the sea is deep enough). keel = how far the boat's waterline sits above the ramp's stone when it lies on the skids. Rubble stone fills the space under the ramp down to the beach and sea bed, solid_half metres either side of its middle, leaning out `batter` per metre of height (at most batter_max), with a pale stone band band_h high. A paved landing lies level with the ramp's top, landing_half either side, running back until the ground is met, at most landing_max metres; if the ground is not met by then it ends in steps (step_rise high, step_tread deep).",
+  "about": "R9 (v1.181). boat = the old fixed boat drawn on every ramp (now off). ramp_boats = one fishing boat whose house is within landing_within of a free ramp takes it as its home: it rests `rest` metres down the ramp, slides off in the morning and is hauled back in the afternoon (how much of each leg: trades.json boats.sail.ramp_share); it floats free `launch` metres out (the first of these where the sea is deep enough). keel = how far the boat's waterline sits above the ramp's stone when it lies on the skids. solid = rubble stone under the ramp down to the beach and sea bed, solid_half metres either side of its middle, leaning out `batter` per metre of height (at most batter_max), with a pale stone band band_h high. landing = a paved landing level with the ramp's top, landing_half either side, running back until the ground is met, at most landing_max metres; if the ground is not met by then it ends in steps (step_rise high, step_tread deep).",
   "join": {
    "about": "W2 (stone and quay run): a ramp joins what is behind it (scripts/ramp_join.gd). within = metres from the ramp's top to a piazza's edge or a lane's edge for a stone way to join them (the plain landing is about 3 m deep, so this is Adam's 'about 4 m' beyond it). half = half its width. slope = the steepest cobbled slope, metres up per metre; what is left is climbed by steps, as near the end as the ground allows, step_rise high and step_tread deep (squeezed to at most rise_most and tread_least where it is short). start = metres the landing stands out over the ramp's top. bend = the sharpest turn it may make, degrees. clear = metres it keeps from houses and buildings. bury = metres the land may stand over it before it cannot be built there. Off: with 'New stonework' (--oldstone) and 'Open ground walking' (--oldwalk) both off.",
    "within": 7.0,
@@ -80,6 +81,8 @@
    "bury": 0.05,
    "words": {"piazza": "The ramp will join the piazza.", "lane": "The ramp will join the lane.", "ground": "The ramp will stand on its own: build it within about 4 m of a piazza or a lane to join them."}
   },
+  "boat": false,
+  "ramp_boats": true,
   "setts_about": "R1: the ramp's own stones made this much lighter and warmer (red, green, blue; 1 = as the kit's picture), to go with the paving it joins",
   "setts": [1.32, 1.18, 0.98],
   "wash": {
@@ -91,17 +94,20 @@
   "launch": [10.0, 13.0, 16.0, 20.0],
   "keel": 0.49,
   "level_over": 0.6,
+  "solid": true,
   "solid_half": 1.75,
   "batter": 0.12,
   "batter_max": 0.3,
   "band_h": 0.18,
+  "landing": true,
   "landing_half": 2.5,
   "landing_max": 8.0,
   "step_rise": 0.2,
   "step_tread": 0.35
  },
  "dockhouse": {
-  "about_h3": "Plan H3 (v1.200): the dockhouse stands ON a dock or pier, not on the shore: a click within `snap` metres of a deck puts it at the nearest joint: the far end of the head (it runs straight on) or the side of a 2.4 m bay or of the head (it runs out at a right angle), deck to deck. size = each level's [width, depth] in metres from the kit: its footprint runs `depth` out from where it joins. It is the harbour's fixed point: boats on routes, founding boats, the outpost boat and the trade post's ship stand off `stand_off` metres beyond its far edge. A harbour with no dockhouse uses the far end of its first dock or pier, as before.",
+  "about_h3": "Plan H3 (v1.200): the dockhouse stands ON a dock or pier, not on the shore: a click within `snap` metres of a deck puts it at the nearest joint: the far end of the head (it runs straight on) or the side of a 2.4 m bay or of the head (it runs out at a right angle), deck to deck. size = each level's [width, depth] in metres from the kit: its footprint runs `depth` out from where it joins. It is the harbour's fixed point: boats on routes, founding boats, the outpost boat and the trade post's ship stand off `stand_off` metres beyond its far edge. A harbour with no dockhouse uses the far end of its first dock or pier, as before. on_pier=false (or --olddockhouse, or Test tools) = placed as before v1.200: at the shore, or on a dock's end.",
+  "on_pier": true,
   "snap": 4.0,
   "stand_off": 6.0,
   "size": [[6.7, 7.8], [10.8, 8.9], [14.0, 11.2], [17.9, 15.2], [17.4, 15.8]],
