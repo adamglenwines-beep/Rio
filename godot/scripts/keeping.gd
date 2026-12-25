@@ -20,8 +20,6 @@ static func keeps(good: String) -> int:
 			if g != "about" and Trades.cfg.goods[g] is Dictionary and str(Trades.cfg.goods[g].get("need", "")) == good:
 				good = g
 				break
-	if not bool(Trades.cfg.get("keeping", {}).get("on", true)):
-		return 1
 	NewTime.ready()
 	if NewTime.all_live() and (NewTime.cfg.get("keeps", {}) as Dictionary).has(good):   # T4: a sunrise is a week
 		return int(NewTime.cfg.keeps[good])

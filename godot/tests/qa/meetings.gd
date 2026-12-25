@@ -185,7 +185,7 @@ func boats() -> Array:
 	var out := []
 	for c in f.boats_node.get_children():
 		if not c.is_queued_for_deletion():
-			_put(out, c, str(c.get_meta("place", c.name)), "fishing boat", "tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo", c.get_meta("home", Vector2.INF))
+			_put(out, c, str(c.get_meta("place", c.name)), "fishing boat", "tartana" if str(c.scene_file_path).contains("tartana") else "gozzo", c.get_meta("home", Vector2.INF))
 	for id in f._route_boats:
 		for r in Routes.list:
 			if int(r.id) == int(id):
