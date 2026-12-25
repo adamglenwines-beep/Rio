@@ -98,6 +98,9 @@ func _films(out: String) -> void:
 	var berth := Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0, sp.at.y))
 	print("QA hoist: berth %s, way %.0f m in %.0f s" % [str(sp), metres, whole])
 	var headless := DisplayServer.get_name() == "headless"
+	if QA.has("cost"):
+		await _cost(node, berth, cargo, stay)
+		return
 	for e in QA.arg("plan", "walk:-8:10:1").split(","):
 		var v: String = e.get_slice(":", 0)
 		var from := float(e.get_slice(":", 1))
@@ -139,7 +142,7 @@ func _films(out: String) -> void:
 			var h := HoistShow.of(node, "qa:leudo")
 			if t - dt < 0.0 and t >= 0.0:
 				print("QA hoist: place %s, walk %s, plan %s" % [str(h.place), str(h.walk), str(h.plan)])
-			_look(v, h, berth, stay)
+			_look(v, h, berth if v != "helm" else node.global_transform.orthonormalized(), stay)   # (helm: the camera rides with the boat)
 			var shoot := t >= from and k % each == 0
 			k += 1 if t >= from else 0
 			if headless:
@@ -154,10 +157,65 @@ func _films(out: String) -> void:
 		print("QA hoist: %s, %d pictures" % [v, n])
 
 
+## --cost: what one leudo at its berth costs: the processor for each frame of the show; and, with a window, the picture with everything of the hoist (men,
+## boards, ropes, plank) and without it, taking turns. For somebody who wants numbers, not for a film.
+func _cost(node: Node3D, berth: Transform3D, cargo: Dictionary, stay: float) -> void:
+	var cam: Camera3D = m.get_viewport().get_camera_3d()
+	f.move_boat.call(node, berth)
+	var h := HoistShow.of(node, "qa:leudo")
+	h.stow("off", cargo)
+	while not HoistShow._read():
+		await m.get_tree().process_frame
+	f._berthed(node, "qa:leudo", berth, 0.0, stay, true, false)
+	_look("close", h, berth, stay)
+	for i in 3:
+		await m.get_tree().process_frame
+	f._sea_fast = 1.0
+	for e in [["during the lifts", 5.0, 40.0, true], ["at rest, or from outside the picture's edge", 5.0, 40.0, false], ["out of the picture", 5.0, 40.0, null]]:
+		HoistShow.all = e[3] == true
+		var planes: Array = cam.get_frustum()
+		var eye: Vector3 = cam.global_position + (Vector3(0, 0, 5000) if e[3] == null else Vector3.ZERO)
+		var t1 := Time.get_ticks_usec()
+		for i in 2000:
+			h.berth(berth, lerpf(e[1], e[2], i / 2000.0), stay, 1.0 if e[3] == true else 20.0, true, planes, eye, f.feet())
+		print("QA hoist: cost: one leudo %s: %.1f millionths of a second a frame" % [e[0], (Time.get_ticks_usec() - t1) / 2000.0])
+	if DisplayServer.get_name() == "headless":
+		return
+	HoistShow.all = true
+	var vp: RID = m.get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	Engine.time_scale = 0.0
+	for v in ["close", "40m", "150m"]:
+		_look(v, h, berth, stay)
+		h.berth(berth, 9.0, stay, 1.0, true, cam.get_frustum(), cam.global_position, f.feet())
+		var mine: Array = []
+		for c in node.get_children():                           # (what the hoist hangs on the boat; the boat's own things were there before)
+			if c in [h.mate, h.guide, h.hand, h.plank] or c in h._rig.values() or h.off.any(func(q): return q.node == c):
+				if c.visible:
+					mine.append(c)
+		var sums := {true: [], false: []}
+		var calls := {}
+		for turn in 8:
+			var with: bool = turn % 4 in [0, 3]
+			for c in mine:
+				c.visible = with
+			for i in 4:
+				await RenderingServer.frame_post_draw
+				if i > 0:
+					sums[with].append(RenderingServer.viewport_get_measured_render_time_gpu(vp) + RenderingServer.viewport_get_measured_render_time_cpu(vp))
+			calls[with] = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
+		for c in mine:
+			c.visible = true
+		for k in sums:
+			sums[k].sort()
+		print("QA hoist: cost: %s: without %.1f ms, with %.1f ms (the middle of %d pictures, in turns); draw calls %d and %d, triangles %d and %d; %d things" % [v, sums[false][sums[false].size() / 2], sums[true][sums[true].size() / 2], sums[true].size(),
+			calls[false][0], calls[true][0], calls[false][1], calls[true][1], mine.size()])
+
+
 func _look(v: String, h: HoistShow, berth: Transform3D, _stay: float) -> void:
 	var side: float = h.place.get("side", 1.0)
 	var V: Array = {"close": [128.0, -14.0, 13.0, Vector3(3.0 * side, 2.2, 2.0)], "deck": [150.0, -30.0, 9.0, Vector3(0.3 * side, 2.0, 2.6)], "pier": [60.0, -14.0, 8.0, Vector3(4.6 * side, 2.0, 2.6)],
-		"tiller": [55.0, -22.0, 8.0, Vector3(0.0, 1.8, -5.6)], "walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
+		"helm": [50.0, -20.0, 6.0, Vector3(0.0, 1.8, -5.9)], "tiller": [55.0, -22.0, 8.0, Vector3(0.0, 1.8, -5.6)], "walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
 	QA.look(m, berth * (V[3] as Vector3), rad_to_deg(berth.basis.get_euler().y) + float(V[0]) * side, V[1], V[2], 45.0)
 
 

@@ -1,7 +1,7 @@
 {
  "about": "T3-hoist (27 Dec 2026): the leudo's cargo hoist and the crews of the boats that carry goods. For show only: no rule of the game reads it; hours, loads and coin stay as they are. scripts/hoist.gd works out what goes on (no drawing), scripts/hoist_show.gd draws it. Metres and seconds. In a boat's own frame x is to port, y is up from the water, z is towards the bow.",
  "about_day": "The hours of the day at which the men may be seen aboard a boat that lies tied up: from the first to the second. At other hours nobody is aboard unless the boat sails; below: when it comes home in the dark they are still there for so many seconds. dawn: from this part of the day on (0 = the day's beginning, 1 = the next one's), still in the dark, tomorrow's load stands ready on the pier.",
- "day": [5.9, 19.8],
+ "day": [6.3, 18.4],
  "below": 6.0,
  "dawn": 0.955,
  "about_groups": "A leudo's load lies on the hatch in at most four groups, each on a board of its own: one group is one lift. aboard: the middle of each group [x, z], in the order in which they are taken off (put on: the other way round); fore: the mate faces the bow at this one (1) or the stern (0). hatch: the height of the hatch's cover. board: the board's size [across, along, thick].",
