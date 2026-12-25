@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp4j4i1sa5cux"
-path="res://.godot/imported/Setts_color.jpg-29dd77bd9180ca35cd1b9c5d7423014e.ctex"
+path.s3tc="res://.godot/imported/Setts_color.jpg-29dd77bd9180ca35cd1b9c5d7423014e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/harbour_tex/Setts_color.jpg"
-dest_files=["res://.godot/imported/Setts_color.jpg-29dd77bd9180ca35cd1b9c5d7423014e.ctex"]
+dest_files=["res://.godot/imported/Setts_color.jpg-29dd77bd9180ca35cd1b9c5d7423014e.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
@@ -23,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
