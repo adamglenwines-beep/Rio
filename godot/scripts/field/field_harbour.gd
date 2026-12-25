@@ -5,6 +5,7 @@ extends "res://scripts/field/field_base.gd"
 
 var _boats_sig := ""
 var dry_boat := Callable()                   # R9: supplied by main.gd: (node, 0..1) how far out of the water a boat on a ramp is
+var lean_boat := Callable()                  # T2: supplied by main.gd: (node, radians) how far a boat leans under sail, on top of riding the waves
 var move_boat := Callable()                  # supplied by main.gd: (node, transform) moves a boat that rides the sea (C1)
 ## ---- J5: outposts (rules in outposts.gd, numbers in data/outposts.json) ----
 var _outpost_boats := {}                # the camp's place as text -> the boat's node
@@ -281,12 +282,14 @@ func _sail_outposts() -> void:
 		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		_show_cargo(node, model, oload)
-		BigBoats.stand(node, "berth" if str(w.state) in ["home", "camp"] else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
 		else:
 			node.transform = t
+		var hours: Array = Outposts.cfg.sail.out if str(w.state) == "out" else Outposts.cfg.sail.home
+		if _sails(node, t, not str(w.state) in ["out", "back"]):
+			_under_sail(node, "outpost:" + key, t, str(w.state) if str(w.state) in ["out", "back"] else "", phase, hours[0], hours[1], course, 0.0, 0.0 if pa.is_empty() else _lane(course), 0.0)   # T2
 	for key in _outpost_boats.keys():
 		if not live.has(key):
 			if is_instance_valid(_outpost_boats[key]):
@@ -574,6 +577,10 @@ func _sail_voyages() -> void:
 			move_boat.call(node, t)
 		else:
 			node.transform = t
+		var days := maxf(1.0, float(v.total))                    # T2: (it sails evenly, day and night)
+		var gone := float(int(v.total) - int(v.days))
+		if _sails(node, t, false):
+			_under_sail(node, "voyage:%d" % id, t, "out", phase, -gone, days - gone, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b]), 0.001, 0.0, 0.0)
 	for id in _voyage_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_voyage_boats[id]):
@@ -1552,9 +1559,54 @@ func _draw_boats_moored() -> void:
 ## M1: a gozzo drawn up on the beach lies and slides as one on a boat ramp does, on the beach's own slope.
 func _beach_boat(boat: Node3D, sp: Dictionary) -> void:
 	var b: Dictionary = sp.beach
+	if BeachHaul.on() and boat.has_meta("gozzo_new"):          # P2: they pull it up, its bow to the land
+		_haul_boat(boat, sp.at, (b.dir as Vector2).normalized(), func(p: Vector2) -> float: return height(p.x, p.y), sp.get("land", sp.at), 0.0)
+		return
 	boat.set_meta("ramp", {"at": sp.at, "dir": b.dir, "yaw": float(sp.yaw), "rest": 0.0, "launch": float(b.launch) + 1.0, "deck": float(b.y), "slope_deg": rad_to_deg(atan(float(b.slope))),
 		"keel": float(HarbourMaster.cfg.beach.keel), "level_over": 0.6})
 	_pose_ramp_boat(boat, 0.0)
+
+
+## P2 (26 Dec 2026): this gozzo lives on land, and its crew pulls it up in heaves (scripts/beach_haul.gd, beach_haul_show.gd). at: where its middle rests; dir: out to
+## sea; high: the ground there; land: where they walk off; rest: metres down its ramp (0 = a beach).
+func _haul_boat(boat: Node3D, at: Vector2, dir: Vector2, high: Callable, land: Vector2, rest: float) -> void:
+	var H := BeachHaulShow.make(boat, at, dir, high, land, rest == 0.0)
+	var way: PackedVector2Array = boat.get_meta("way", PackedVector2Array())
+	var out := H.afloat()
+	boat.set_meta("haul", H)
+	boat.set_meta("ramp", {"at": at - dir * rest, "dir": dir, "yaw": H.yaw, "rest": rest, "launch": rest + BeachHaul.afloat(H.P)})
+	if boat.has_meta("home"):
+		out = boat.get_meta("home")
+		if way.size() == 2 or way.is_empty() and boat.has_meta("spot"):   # (a bend in it, so that BoatRoutes.at lets it back off before it turns)
+			var far: Vector2 = way[1] if way.size() == 2 else boat.get_meta("spot")
+			boat.set_meta("way", PackedVector2Array([out, out.lerp(far, 0.5), far]))
+		boat.set_meta("first", float(BeachHaul.cfg.glide.astern))
+	boat.set_meta("t0", Transform3D(Basis(Vector3.UP, H.yaw), Vector3(out.x, 0.0, out.y)))
+	H._put(0.0, _haul_move)
+
+
+## What a boat ramp and its landing are like to stand on: (Vector2) -> metres over the sea (_ramp_stone draws the same).
+func _ramp_high(s: Dictionary) -> Callable:
+	var dir: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var info: Dictionary = PropKit.pieces.get("slipway", {})
+	var slope := tan(deg_to_rad(float(info.get("slope_deg", 16.7))))
+	var length := float(info.get("length_m", 7.0))
+	var deck := float(harbour_cfg().deck_above_water) - 0.03
+	var top: Vector2 = s.at
+	return func(p: Vector2) -> float:
+		var z := (p - top).dot(dir)
+		return maxf(height(p.x, p.y), deck - maxf(z, 0.0) * slope) if z < length else height(p.x, p.y)
+
+
+## Puts such a boat where it is drawn, and tells the sea how much of its swell it still feels.
+func _haul_move(boat: Node3D, t: Transform3D, dry: float) -> void:
+	boat.set_meta("ramp_u", clampf(Vector2(t.origin.x, t.origin.z).distance_to((boat.get_meta("haul") as BeachHaulShow).at) / 6.0, 0.0, 0.99))
+	if dry_boat.is_valid():
+		dry_boat.call(boat, dry)
+	if move_boat.is_valid():
+		move_boat.call(boat, t)
+	else:
+		boat.transform = t
 
 
 ## F4 (v1.214): an anchovy gozzo's lamp: the lampara on its bow, a warm glow in its glass and a real light
@@ -1631,14 +1683,23 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear)) and not in_sea_block(p)
 	var launch := float((HS.launch as Array)[0])
 	var plan := {"ok": false, "spot": Vector2.ZERO}
-	for l in HS.launch:                                        # afloat at the first distance off the ramp where a course can be sailed
-		var p: Vector2 = (s.at as Vector2) + dir * float(l)
-		if height(p.x, p.y) < -float(B.depth):
-			var pl := BoatRoutes.plan(p, dir, deep, S, boats_node.get_child_count(), sea_route)
+	var off := HS.launch as Array
+	if BeachHaul.on():                                         # P2: as far out as they push it, and room to come in with some way on
+		off = [float(HS.rest) + BeachHaul.afloat(BeachHaul.plan(BeachHaul.ground((s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s))))] + off
+	for strict in ([true, false] if BeachHaul.on() else [false]):   # P2: strict = it backs off straight, and turns where its hull swings over no rock; else as well as it can
+		for l in off:                                        # afloat at the first distance off the ramp where a course can be sailed
+			var p: Vector2 = (s.at as Vector2) + dir * float(l)
+			var from := p + dir * (float(BeachHaul.cfg.glide.astern) if strict else 0.0)
+			if plan.ok or height(p.x, p.y) >= -float(B.depth) or strict and not BoatRoutes.clear(p, from, deep, 1.0):
+				continue
+			var pl := BoatRoutes.plan(from, dir, (func(q: Vector2) -> bool: return deep.call(q) and not Mooring.rock_in_turn(q, from)) if strict else deep, S, boats_node.get_child_count(), sea_route)
 			if pl.ok:
 				launch = float(l)
 				plan = pl
-				break
+				if strict:
+					var way := PackedVector2Array([p])
+					way.append_array(pl.get("way", PackedVector2Array([from, pl.spot])))
+					plan["way"] = way
 	var home: Vector2 = (s.at as Vector2) + dir * launch
 	var boat := PropKit.add(boats_node, "gozzo", Vector3(home.x, 0.0, home.y), rad_to_deg(yaw), "Afloat",
 		{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
@@ -1651,6 +1712,11 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	boat.set_meta("way", plan.get("way", PackedVector2Array()))
 	boat.set_meta("sails", plan.ok)
 	GozzoNew.board(boat, hash("fish:%s:0" % house_id(h)))      # H1: who sails in it
+	if BeachHaul.on() and boat.has_meta("gozzo_new"):          # P2: they pull it up by the rope at its bow
+		if float_boat.is_valid():
+			float_boat.call(boat)
+		_haul_boat(boat, (s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s), s.at, float(HS.rest))
+		return true
 	boat.set_meta("ramp", {"at": s.at, "dir": dir, "yaw": yaw, "rest": float(HS.rest), "launch": launch, "deck": float(harbour_cfg().deck_above_water),
 		"slope_deg": float(PropKit.pieces.get("slipway", {}).get("slope_deg", 16.7)), "keel": float(HS.keel), "level_over": float(HS.get("level_over", 1.0))})
 	if float_boat.is_valid():
@@ -2242,11 +2308,24 @@ func _sail_route_boats() -> void:
 				left -= seg
 		live[int(r.id)] = true
 		var lies := ""
+		var lies_known := not pa.is_empty() and not pb.is_empty()
 		if not pa.is_empty() and not pb.is_empty():               # it backs off its berth and noses into the other one
 			var h2 := moorings().heading(course, at, head, st, pa, pb)
 			head = h2
 			lies = "a" if st == "moored" else ("b" if st == "fishing" else "")
 		var sails := "Afloat" if lies != "" else "Sailing"
+		var one = _route_boats.get(int(r.id))
+		if one != null and is_instance_valid(one) and BigBoats.is_new(one):   # T2: one and the same boat at sea and at both its berths: only the ropes change
+			var tied = null if lies == "" else (pa if lies == "a" else pb).at
+			if one.has_meta("tied_at") and one.get_meta("tied_at") != [tied]:
+				var line: Node = one.get_node_or_null("MooringLine")
+				if line != null:
+					one.remove_child(line)
+					line.queue_free()
+				if lies != "":
+					moorings().tie(one, pa if lies == "a" else pb)
+			one.set_meta("tied_at", [tied])
+			one.set_meta("sails_set", sails)
 		if _route_boats.has(int(r.id)) and is_instance_valid(_route_boats[int(r.id)]) and str(_route_boats[int(r.id)].get_meta("sails_set", sails)) != sails:
 			_route_boats[int(r.id)].queue_free()                    # sails furled at a berth, set at sea
 			_route_boats.erase(int(r.id))
@@ -2271,6 +2350,12 @@ func _sail_route_boats() -> void:
 			move_boat.call(node, tf)
 		else:
 			node.transform = tf
+		if not _sails(node, tf, st != "back" and st != "out"):    # T2
+			pass
+		elif st == "back":
+			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
+		else:
+			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 	for id in _route_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_route_boats[id]):
@@ -2393,17 +2478,34 @@ func _sail_trade_ships() -> void:
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
 			sload[g] = 10
 		_show_cargo(node, "leudo", sload)
-		BigBoats.stand(node, "berth" if str(w.state) == "docked" else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
 		else:
 			node.transform = t
+		if not _sails(node, t, str(w.state) != "in" and str(w.state) != "out"):   # T2
+			pass
+		elif str(w.state) == "in":                                # from the open sea, its sail set
+			_under_sail(node, "ship:%d" % tid, t, "out", phase, S.in_from, S.in_to, way, 0.0, -1.0, 0.0)
+		else:
+			_under_sail(node, "ship:%d" % tid, t, "back" if str(w.state) == "out" else "", phase, S.out_from, S.out_to, way, 0.0, -1.0, 0.0)
 	for tid in _trade_ships.keys():
 		if not live.has(tid):
 			if is_instance_valid(_trade_ships[tid]):
 				_trade_ships[tid].queue_free()
 			_trade_ships.erase(tid)
+
+
+## H2: is there open, deep water here for a round net of this radius: no rock, no breakwall or pier? Asked when a boat comes to its place.
+func net_room(p: Vector2, wide: float) -> bool:
+	for r in SeaRocks.all:
+		if absf(float(r.p.x) - p.x) < 9.0 and (r.p as Vector2).distance_to(p) < wide + float(r.s) * 0.6 and not SeaRocks.cleared.has(int(r.id)):
+			return false
+	for i in 9:
+		var q := p + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)
+		if height(q.x, q.y) > -float(NetThrow.cfg.boat.deep) or in_sea_block(q):
+			return false
+	return true
 
 
 ## T1 (Test tools "New big boats"): every tartana and leudo is drawn again, wherever it is.
@@ -2424,8 +2526,13 @@ func _sail_boats() -> void:
 	var phase := day_phase()
 	var secs := Coin.clock
 	var real := 0.0 if secs == _sailed_at else get_process_delta_time()   # H1: the crew rows in real seconds, and stops while the game is paused
+	var was := _sailed_at
+	var day_len := FishingDay.day_s()
 	_sailed_at = secs
 	var S0 := S
+	if not NetShow.open.is_valid():                           # H2: where a round net can be thrown
+		NetThrow.ready()
+		NetShow.open = net_room
 	var own := FishingDay.on()                                 # H1: each boat its own hours, home when its fish lands
 	fishing_day().look()
 	for boat in boats_node.get_children():
@@ -2447,9 +2554,31 @@ func _sail_boats() -> void:
 					n.visible = lit
 		if own and phase + 1.0 < float(S.back_to) + 0.01:       # H1: a trip that began last evening
 			ph = phase + 1.0
-		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
+		var on_land: BeachHaulShow = boat.get_meta("haul") if boat.has_meta("haul") else null
+		if on_land != null:                                     # P2: they pull it up the beach in heaves, and push it down in the morning
+			var it: GozzoNew = boat.get_meta("crew") if boat.has_meta("crew") else null
+			var kept := it != null and it.behind() and ph > float(S.back_from)
+			if kept:
+				boat.set_meta("late", true)
+			if not kept and on_land.go(S, ph, day_len, it, real, (secs - was) / real if real > 0.0 and secs > was else 1.0, boat.has_meta("late"), _haul_move):
+				if boat.has_meta("late") and on_land.there:
+					boat.remove_meta("late")
+				continue
+			if float(boat.get_meta("ramp_u", 0.0)) < 1.0:
+				boat.set_meta("ramp_u", 1.0)
+				if dry_boat.is_valid():
+					dry_boat.call(boat, 0.0)
+			ph = float(BoatRoutes.ramp(ph, S).phase)
+		elif boat.has_meta("ramp"):                             # R9: down the ramp in the morning, hauled back up in the afternoon
 			var rp := BoatRoutes.ramp(ph if own else phase, S)
-			if float(rp.u) < 1.0:
+			var late: bool = boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
+			if late and ph > float(S.back_from):
+				boat.set_meta("late", true)
+			if float(rp.u) < 1.0 and not late:
+				if boat.has_meta("late"):                          # H2: it had to wait for its net: hauled up now, in a second or so, not put there
+					rp.u = maxf(float(rp.u), float(boat.get_meta("ramp_u", 0.0)) - real * float(NetThrow.cfg.boat.hauled))
+					if float(rp.u) <= 0.0:
+						boat.remove_meta("late")
 				_pose_ramp_boat(boat, float(rp.u))
 				if boat.has_meta("crew"):
 					(boat.get_meta("crew") as GozzoNew).sail("moored" if float(rp.u) <= 0.0 or own else "slide", boat.get_meta("home"), yaw0, boat.get_meta("home"), real)
@@ -2465,17 +2594,93 @@ func _sail_boats() -> void:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
 		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
+		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
+			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
-			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail("turn" if bool(w.get("turning", false)) else str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
-		BigBoats.stand(boat, "sea" if str(w.state) in ["out", "back"] else "berth")   # T1: a tartana sails out and home
+			var crew: GozzoNew = boat.get_meta("crew")
+			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
+			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
+			if S.has("gather"):
+				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
+			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
+				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
+			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
+				t = crew.net.place(t, st, real)
+		if on_land != null:                                     # P2: it does not stop where its course ends: it comes on in
+			t.origin += Vector3(on_land.dir.x, 0.0, on_land.dir.y) * on_land.ahead
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
+			var back := str(w.state) == "back"
+			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
+				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## T2: the new tartane and leudi under sail (scripts/sailing.gd says how, sailing_boat.gd draws it). Once a frame, before the boats are moved:
+## how long this frame is for a sail and for the men (nothing while the game is paused), and what the camera sees.
+var _sea_real := 0.0
+var _sea_game := 0.0
+var _sea_fast := 1.0
+var _sea_secs := -1.0
+var _sea_eye := Vector3.ZERO
+var _sea_planes := []
+func _sea_clock(delta: float) -> void:
+	_sea_real = 0.0 if Coin.clock == _sea_secs else delta
+	_sea_secs = Coin.clock
+	_sea_fast = maxf(0.01, float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)))
+	_sea_game = _sea_real * _sea_fast
+	SailingBoat.clock += _sea_real
+	BigBoats.tick(_sea_real)
+	var cam := get_viewport().get_camera_3d()
+	_sea_planes = cam.get_frustum() if cam else []
+	if cam:
+		_sea_eye = cam.global_position
+
+
+## Is there anything to work out for this boat in this frame? Asked first, before its way is looked at: most boats of a town at any moment lie
+## tied up, are out of the picture or so far off that one frame in three is enough (T2, 25 Dec).
+func _sails(node: Node3D, t: Transform3D, tied: bool) -> bool:
+	if not node.has_meta(&"sailing"):
+		return node.has_meta(&"big_boat")
+	var b: SailingBoat = node.get_meta(&"sailing")
+	return not (b.rests(t.origin, tied, _sea_planes) or b.waits(t.origin, _sea_game, _sea_real, _sea_eye))
+
+
+## A new tartana or leudo and what it is doing (after _sails()). t: where it is; doing: "" tied up, "out" or "back" along its course (on its way back from the
+## course's end to its beginning), "fishing" lying at its ground; phase: now, from .. to: when that leg begins and ends, in parts of the day;
+## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
+func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
+	var b := SailingBoat.of(node, key)
+	if b == null:
+		return
+	var W := {"tied": doing == "", "lying": doing == "fishing"}
+	if doing == "out" or doing == "back":
+		var day := float(Coin.cfg.rent.every_seconds)
+		var asks := [from, to, course, gather, first, last, doing]
+		if b.leg != asks:                                        # (the two marks of a leg are looked for once)
+			b.leg = asks
+			b.marks = Sailing.leg(0.0, (to - from) * day, BoatRoutes.length(course), gather, first if doing == "out" else last, last if doing == "out" else first)
+		var gone := (phase - from) * day
+		W["since"] = b.marks.x + gone
+		W["until"] = b.marks.y - gone
+	var lean := b.work(t, W, _sea_fast, _sea_eye)
+	if lean != b.leaned and (absf(lean - b.leaned) > 0.0004 or lean == 0.0) and lean_boat.is_valid():
+		b.leaned = lean
+		lean_boat.call(node, lean)
+
+
+## How long the lane out of a berth is: the first piece of a course (or the last), as Mooring.heading has it.
+static func _lane(course: PackedVector2Array, at_end := false) -> float:
+	if course.size() < 3:
+		return 0.0
+	return course[-1].distance_to(course[-2]) if at_end else course[0].distance_to(course[1])
 
 
 ## T1: the catch aboard each fishing tartana as crates of fish on its deck, as it goes up while the boat fishes; none once it has landed. The

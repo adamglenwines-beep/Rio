@@ -221,6 +221,15 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 	var d: Vector2 = s.dir
 	var poly := hull(s.at, d, float(b.ln), float(b.bm), 0.2, float(cfg.beach.side_keep))
 	var lane := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * float(cfg.beach.front), float(b.bm) + 0.4, 0.0)
+	if BeachHaul.on() and s.has("slope"):                     # P2: all the way that it is pushed, floats and backs off, with room to turn there, by its whole hull
+		var depth: Callable = W.depth
+		var a := BeachHaul.launch(s, func(p: Vector2) -> float: return -float(depth.call(p)))
+		var turn := a + float(BeachHaul.cfg.glide.astern)
+		var swings := float(BeachHaul.cfg.glide.swings)
+		lane = strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (turn + swings), float(b.bm) + 0.4, 0.0)
+		if _hits(strip((s.at as Vector2) + d * (turn - swings), (s.at as Vector2) + d * (turn + swings), swings * 2.0, 0.0), W.solids.filter(func(o): return float(o.get("top", 0.0)) > -float(BeachHaul.cfg.glide.under))) \
+				or not _wet((s.at as Vector2) + d * a, (s.at as Vector2) + d * (turn + swings), float(cfg.beach.keel), W):   # (farther out Mooring finds the course round what is there)
+			return {}
 	var far := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (float(cfg.beach.front) + float(cfg.beach.way_out)), float(b.bm) + 0.4, 0.0)   # no buoys straight ahead
 	if _hits(poly, W.solids) or _on_places(poly, taken, true) or _hits(lane, W.solids) or _on_places(far, taken, true):   # (v1.330: nor across another's way out: two beached boats sailed into each other)
 		return {}

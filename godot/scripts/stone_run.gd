@@ -12,7 +12,7 @@ static func ready() -> void:
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/stone_run.json"))
 	for k in cfg.switches:
-		_on[k] = bool(cfg.switches[k].on) and not OS.get_cmdline_user_args().has(str(cfg.switches[k].off))
+		_on[k] = (bool(cfg.switches[k].on) or OS.get_cmdline_user_args().has(str(cfg.switches[k].get("start", "-")))) and not OS.get_cmdline_user_args().has(str(cfg.switches[k].off))
 
 
 static func on(what: String) -> bool:
