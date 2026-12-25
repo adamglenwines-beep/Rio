@@ -101,6 +101,7 @@ void fragment() {
 	}
 	// a little shade tucked under the eaves, same as the drawn houses
 	col *= mix(1.0, 0.78, smoothstep(top_y - 1.1, top_y - 0.1, wpos.y));
+	nm.z = sqrt(max(0.0, 1.0 - dot(nm.xy, nm.xy)));         // V1: a picture of bumps packed for the card has no blue: worked out
 	nm.xy *= normal_strength;
 	vec3 wn = normalize(t_dir * nm.x + b_dir * nm.y + wnrm * max(nm.z, 0.2));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
