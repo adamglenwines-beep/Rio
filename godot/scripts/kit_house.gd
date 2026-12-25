@@ -207,9 +207,6 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			wkm = km.duplicate()
 			wkm["Plaster"] = blank_mat
 		Kit.place_all(wn, res.placements, wkm)
-		for pl in res.placements:
-			if str(pl.piece) == "walllamp":                    # U3: it lights the ground at night
-				DoorLamps.hang(wn, Vector3(pl.u, pl.v, pl.get("out", 0.0)))
 		info.walls.append({"node": wn, "faces": face, "length": run.length, "bays": res.bays, "stretch": res.stretch,
 			"balconies": res.balconies, "dir": dir, "normal": nrm, "origin": Vector3(a.x, 0, a.y),
 			"ground_pots": run.get("ground_pots", true)})
@@ -309,7 +306,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			House._roof(m, spec, spec.w, spec.d, hgt)
 		else:
 			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s)
-	var tiled := not RoofTiles.cfg.is_empty() and rmat_s == "roof"      # (the first test town is built before their numbers are read, and keeps painted roofs)
+	var tiled := RoofTiles.on and rmat_s == "roof"
 	if tiled:
 		RoofTiles.far = RoofTiles.Sink.new()
 	draw_roof.call(mb)
@@ -381,24 +378,20 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 		var nn := Vector2(-d.y, d.x)
 		nrm.append(nn)
 		eave.append(pts[i] + nn * (ov if is_eave[i] else (0.14 if (i < open_sides.size() and open_sides[i]) else 0.02)))
-	# the eave outline: where neighbouring eave lines cross, or a step from one to the other (D6: roof_corners)
-	var ends := roof_corners(pts, nrm, eave)
-	var out := []      # where wall i's edge begins (its end: ends[i + 1][0])
-	var edge := []     # the whole outline
-	for e: Array in ends:
-		out.append(e[1])
-		edge.append(e[0])
-		if e[0] != e[1]:
-			edge.append(e[1])
+	# the eave outline: where neighbouring eave lines cross
+	var out := []
+	for i in n:
+		var j := (i - 1 + n) % n
+		out.append(_line_cross(eave[j], nrm[j], eave[i], nrm[i]))
 	var y0 := hgt + 0.04
 	# soffit and fascia
-	for t: Array in _thirds(edge, edge.size() > n):
-		mb.tri("wood", _v3(edge[t[0]], y0), _v3(edge[t[1]], y0), _v3(edge[t[2]], y0), -UP, wood.darkened(0.2))
+	for i in range(1, n - 1):
+		mb.tri("wood", _v3(out[0], y0), _v3(out[i], y0), _v3(out[i + 1], y0), -UP, wood.darkened(0.2))
 	for i in n:
 		if not is_eave[i]:
 			continue
 		var a: Vector2 = out[i]
-		var b: Vector2 = ends[(i + 1) % n][0]
+		var b: Vector2 = out[(i + 1) % n]
 		var dir := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
 		mb.box("wood", _v3((a + b) * 0.5, y0 + 0.03), Vector3(a.distance_to(b), 0.15, 0.07), Basis(dir, UP, dir.cross(UP)), wood)
 	var y1 := y0 + 0.1
@@ -450,18 +443,13 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 	for i in n:
 		if not is_eave[i]:
 			continue
-		var poly: Array = edge.duplicate()
+		var poly: Array = out.duplicate()
 		for j in n:
 			if j == i or not is_eave[j]:
 				continue
 			# keep the side where this eave is the nearer one
 			var A: Vector2 = nrm[j] - nrm[i]
 			var B: float = (eave[j] as Vector2).dot(nrm[j]) - (eave[i] as Vector2).dot(nrm[i])
-			if A.length_squared() < 1e-12 and absf(B) < 1e-4:         # D6: two walls with one eave line: one slope for both, not the same one twice
-				if j < i:
-					poly = []
-					break
-				continue
 			poly = _clip(poly, A, B)
 			if poly.size() < 3:
 				break
@@ -479,12 +467,11 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 			uv.append(Vector2(((q as Vector2) - ei).dot(along), dist / cos(pitch)))
 		var tiles := RoofTiles.takes(rmat)
 		var sc := fposmod(absf(pts[0].x * 3.7 + pts[0].y * 5.3 + pts[2].x * 1.9) + i * 0.37, 1.0)
-		var thirds := _thirds(uv, edge.size() > n)
 		if tiles:
-			RoofTiles.slope(v3, uv, fn, Vector3(along.x, 0, along.y), Vector3(-ni.x * cos(pitch), sin(pitch), -ni.y * cos(pitch)), _v3(ei, y1), sc, thirds)
+			RoofTiles.slope(v3, uv, fn, Vector3(along.x, 0, along.y), Vector3(-ni.x * cos(pitch), sin(pitch), -ni.y * cos(pitch)), _v3(ei, y1), sc)
 		else:
-			for t: Array in thirds:
-				mb.tri(rmat, v3[t[0]], v3[t[1]], v3[t[2]], fn, Color.WHITE, uv[t[0]], uv[t[1]], uv[t[2]])
+			for k in range(1, v3.size() - 1):
+				mb.tri(rmat, v3[0], v3[k], v3[k + 1], fn, Color.WHITE, uv[0], uv[k], uv[k + 1])
 		# hip and ridge tiles along every edge that is not an eave
 		for k in v3.size():
 			var a3: Vector3 = v3[k]
@@ -509,42 +496,6 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 
 static func _v3(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
-
-
-## D6: the outer edge of a roof at each corner of the house: [where the edge along the wall before it ends, where the edge along the next one begins].
-## As a rule that is one point, where the two lines cross. Two walls nearly in line, one with an eave and the other without, cross far away (bent by a
-## quarter of a degree, 0.55 m out against 0.02: 120 m), and the roof ran out to there in a long thin strip. So a crossing farther than
-## roofs.json corner_reach from the corner is not used: the edge steps from the one line to the other at the corner itself.
-static func roof_corners(pts: Array, nrm: Array, eave: Array) -> Array:
-	RoofTiles.ready()
-	var reach := float(RoofTiles.cfg.corner_reach)
-	var n := pts.size()
-	var res := []
-	for i in n:
-		var j := (i - 1 + n) % n
-		var at := _line_cross(eave[j], nrm[j], eave[i], nrm[i])
-		var p: Vector2 = pts[i]
-		var was: float = ((eave[j] as Vector2) - (pts[j] as Vector2)).dot(nrm[j])       # how far out each of the two lines lies
-		var then: float = ((eave[i] as Vector2) - p).dot(nrm[i])
-		var level := absf((nrm[j] as Vector2).cross(nrm[i])) < 1e-6          # exactly in line: they never cross
-		if absf(was - then) > 0.001 and (level or at.distance_to(p) > reach):
-			res.append([p + (nrm[j] as Vector2) * was, p + (nrm[i] as Vector2) * then])
-		else:
-			res.append([at, at])
-	return res
-
-
-## A shape's corners in threes, for its triangles: as a fan, or (D6: `bent`, an outline with a step in it) so that they stay inside it.
-static func _thirds(poly: Array, bent := false) -> Array:
-	var res := []
-	if bent:
-		var t := Geometry2D.triangulate_polygon(PackedVector2Array(poly))
-		for k in range(0, t.size() - 2, 3):
-			res.append([t[k], t[k + 1], t[k + 2]])
-	if res.is_empty():
-		for k in range(1, poly.size() - 1):
-			res.append([0, k, k + 1])
-	return res
 
 
 ## Where two lines cross, each given as a point on it and its normal.
