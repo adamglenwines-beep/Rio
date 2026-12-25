@@ -41,7 +41,7 @@ static func of(root: Node3D, C: Dictionary) -> Dictionary:
 	in_root[root] = Transform3D.IDENTITY
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if mi.mesh == null or (not mi.visible and str(mi.name) != "RoofTilesFar") or leave.any(func(w): return str(mi.name).begins_with(w)):
+		if mi.mesh == null or mi.layers == SunReach.SHEET or (not mi.visible and str(mi.name) != "RoofTilesFar") or leave.any(func(w): return str(mi.name).begins_with(w)):
 			continue
 		var T := _where(mi, in_root)
 		var known = _shapes.get(key_of(mi.mesh))

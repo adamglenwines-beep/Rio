@@ -35,7 +35,10 @@ func _init() -> void:
 				ok(dot(p, d) <= dot(old, d) * 1.02, "as sharp as before at the middle: %s (%.3f, was %.3f m)" % [where, dot(p, d), dot(old, d)])
 			ok(dot(p, d) < d * 0.0019, "a dot of shadow is no more than about two dots of the picture: %s (%.3f m)" % [where, dot(p, d)])
 	# a slow zoom: the reach only grows on the way out and only shrinks on the way in, in small steps, and it does not flicker
-	for tilt in [20.0, 40.0, 60.0]:
+	for d in [45.0, 60.0, 80.0]:                             # low along the waterfront: the hillside behind the town too (26 Dec 2026)
+		ok(SunReach.plan(d, deg_to_rad(10.0), F).reach >= 230.0, "looking along the ground from %.0f m: 230 m and more" % d)
+		ok(SunReach.plan(d, deg_to_rad(32.0), F).reach < 250.0, "looking down from %.0f m: no further than the picture" % d)
+	for tilt in [8.0, 20.0, 40.0, 60.0]:
 		for way in 2:
 			var was := {}
 			var changes := 0
@@ -81,15 +84,45 @@ func _init() -> void:
 	var box: AABB = sh.transform * sh.mesh.get_aabb()
 	ok(is_equal_approx(box.size.x, 7.2) and is_equal_approx(box.size.y, 9.2) and box.position.z < 0.0 and box.position.z > -0.45, "the sheet is as large as the wall and lies inside it")
 	ok(sh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "nobody sees the sheet")
-	for d in [10.0, 30.0, 50.0, 61.0, 100.0, 250.0]:
+	for d in [10.0, 30.0, 40.0, 50.0, 61.0, 100.0, 250.0]:
 		var c := SunReach.casters(SunReach.plan(d, 0.6, F))
-		var high: bool = d > 60.0
+		var high: bool = d > float(SunReach.cfg.sheet.from)
 		ok((c & sh.layers != 0) == high and (c & made.window.layers != 0) == not high, "at %.0f m either the sheet or the wall's parts throw the shadow, never both" % d)
 		ok(c & made.balcony.layers != 0, "a balcony throws its own at %.0f m" % d)
-		ok((c & made.trim.layers != 0) == not high, "thin parts only close by, %.0f m" % d)
+		ok((c & made.trim.layers != 0) == (d <= float(SunReach.cfg.thin.from)), "thin parts only close by, %.0f m" % d)
 		ok(c & 1 != 0, "all else always does, %.0f m" % d)
+	var ch := MeshInstance3D.new()                          # a chimney: shaft 0.6, a pointed cap 0.86 wide and 0.26 high on top
+	var cb := BoxMesh.new()
+	cb.size = Vector3(0.86, 2.4, 0.86)
+	ch.mesh = cb
+	SunReach.box(ch, true)
+	var bx := (ch.get_child(-1, true) as MeshInstance3D).transform * AABB(Vector3.ONE * -0.5, Vector3.ONE)
+	ok(bx.end.y <= 1.2 - 0.26 and is_equal_approx(bx.position.y, -1.2) and bx.size.x < 0.6, "a chimney's box ends under its cap and lies inside its shaft")
+	ch.free()
 	ok(SunReach.casters(old) & sh.layers == 0 and SunReach.casters(old) & made.window.layers != 0, "the old way knows no sheets")
 	wall.free()
+	# the twins in one piece of what is in several (26 Dec 2026)
+	var yard := Node3D.new()
+	for what in [["store_house", "", true], ["market_stall", "", true], ["shrine", "", false], ["tartana", "Afloat", false], ["gozzo", "Afloat", false], ["olive_basket", "", false]]:
+		if not PropKit.pieces.has(what[0]) and what[0] == "shrine":
+			continue
+		var inst := PropKit.add(yard, what[0], Vector3.ZERO, 0.0, what[1])
+		var twins := 0
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			if mi.layers != SunReach.SHEET:
+				var b := mi.mesh.get_aabb().size * mi.transform.basis.get_scale().abs()
+				if mi.visible and maxf(b.x, maxf(b.y, b.z)) < 1.0:
+					ok(mi.layers == SunReach.SMALL, "%s: a small part throws none from far out" % what[0])
+				ok((mi.layers == SunReach.WALL) == (mi.get_child_count(true) > mi.get_child_count()), "%s: only what has a twin leaves its shadow to it" % what[0])
+				continue
+			twins += 1
+			var of := mi.get_parent() as MeshInstance3D
+			ok(mi.mesh.get_surface_count() == 1 and mi.mesh.get_aabb().position.distance_to(of.mesh.get_aabb().position) < 0.02 and mi.mesh.get_aabb().size.distance_to(of.mesh.get_aabb().size) < 0.02, "%s: one piece, the same shape: %s, %s" % [what[0], mi.mesh.get_aabb(), of.mesh.get_aabb()])
+			ok(mi.mesh.get_faces().size() >= of.mesh.get_faces().size() * 0.98, "%s: nothing of it is missing" % what[0])
+			ok(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and of.layers == SunReach.WALL, "%s: nobody sees the twin" % what[0])
+			ok(not mi in of.get_children(), "%s: and nobody takes it for a part" % what[0])
+		ok((twins > 0) == what[2], "%s: %d twins" % [what[0], twins])
+	yard.free()
 	StoneRun.set_on("shadows", false)
 	ok(not SunReach.on(), "the switch")
 	print("%d checks, %d failed" % [n, bad])

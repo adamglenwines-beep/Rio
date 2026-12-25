@@ -97,7 +97,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **V12, v1.413:** V12 done: round glints only where the sun falls, darker sand under the shallows, broken rock instead of dark blobs, no pale patches or grey smears. No extra cost in the cloud. Passed its second judge.
 - **R2, v1.414:** R2's last judge passed it; three of its small points mended in v1.414.
 - **T3, v1.415:** first half done, the net: the tartana lies side-on to the wind, two men put a net out between two poles, haul it in and heave the bag of fish aboard. Passed its second judge.
-- Where it is: at work beside each other: V12b (the sea floor at Cala: first try ready, being checked), V10 (third and last try), P2 (second try), T3's cargo hoist (second try being checked), V4 (published; a cheaper way for the view from far out is with its judge). Waiting, and why: V5 (cloud shadows on the sea: same shader as V12b); V13, V14 (same shader as V12b, one after the other); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **V4, v1.416:** second round: the same shadows from high up with a quarter to 70% fewer drawings; the hillside behind the waterfront has some too.
+- Where it is: at work beside each other: V12b (the sea floor at Cala: first try being checked), V10 (third and last try, being checked), P2 and T3's cargo hoist (second tries, with their judges). Waiting, and why: V5 (cloud shadows on the sea: same shader as V12b); V13, V14 (same shader as V12b, one after the other); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
