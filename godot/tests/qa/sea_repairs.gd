@@ -79,9 +79,16 @@ func run(m) -> void:
 func _time(m, view: String, rounds: int) -> void:
 	var t: SceneTree = m.get_tree()
 	var got := {"old": [], "new": [], "none": []}
+	var less := {}                                             # --less=light,glints,... : the new sea again without one of its parts, to see what that part costs
+	for part in QA.arg("less").split(",", false):
+		less["no " + part] = _without(part)
+		got["no " + part] = []
 	for r in rounds:
-		for look in (["old", "new", "none"] if r % 2 == 0 else ["none", "new", "old"]):
+		for k in got.size():
+			var look: String = got.keys()[(k + r) % got.size()]      # (each comes first, second and last equally often)
 			_repairs(m, look != "old")
+			if less.has(look):
+				m.valley_water.shader = less[look]
 			m.valley_sea.visible = look != "none"
 			Sea._clock = 30.0
 			var is_old: bool = m.valley_water.shader.code.contains("#define OLD_SEA")
@@ -93,12 +100,32 @@ func _time(m, view: String, rounds: int) -> void:
 				await t.process_frame
 				if i > 2:
 					got[look].append((Time.get_ticks_usec() - t0) / 1000.0)
+			if less.has(look):
+				m.valley_water.shader = SeaMend.shader()
 	m.valley_sea.visible = true
 	var line := ""
 	for look in got:
 		got[look].sort()
 		line += " %s %.0f (%.0f to %.0f)" % [look, got[look][got[look].size() / 2], got[look][got[look].size() / 4], got[look][got[look].size() * 3 / 4]]
 	print("SEA time %s, ms:%s" % [view, line])
+
+
+## The new sea's shader with one part left out.
+func _without(part: String) -> Shader:
+	var code: String = (load(SeaMend.FILE) as Shader).code
+	var was := code
+	match part:
+		"light":
+			code = code.left(code.rfind("void light()")) + "#endif\n"
+		"glints":
+			code = code.replace("&& most > 0.01", "&& most > 1e9")
+		"sky":
+			code = code.replace(" + clear_sky;", ";")
+	if code == was:
+		print("SEA time WRONG: nothing was left out for ", part)
+	var s := Shader.new()
+	s.code = code
+	return s
 
 
 func _repairs(m, yes: bool) -> void:
