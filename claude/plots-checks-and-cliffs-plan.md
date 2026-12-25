@@ -997,7 +997,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
   - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
   - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
-- [ ] **X4 · Clearer goods arrows** (needs P1)
+- [x] v1.401 **X4 · Clearer goods arrows** (needs P1)
   - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
     1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
     2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
