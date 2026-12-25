@@ -46,7 +46,9 @@ func run(main) -> void:
 			await _frames(1)
 			FreezeLog.fine_parts = {}
 			var t1 := FreezeLog.now()
+			f.set("_in_turn", true)                              # (as the rules bring one in play, not as a test does)
 			f.arrive({tid: 1})
+			f.set("_in_turn", false)
 			await _watch("a family arrives", 0, t1)
 		if _want(only, "bigger"):
 			var h = _house_of(tid)
