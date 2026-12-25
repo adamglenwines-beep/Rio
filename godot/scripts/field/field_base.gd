@@ -13,7 +13,6 @@ var after_refresh := Callable()             # supplied by main.gd: called when t
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
-var door_steps := DoorStepsView.new()        # X1, X2: the ways up to the doors, and who walks on them
 var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
@@ -61,6 +60,8 @@ var reach_note := ""                         # how many families have each need 
 var place_btn: Button
 var reach_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
+var _sites_due := false                      # W1: the day has ended: the harbour sites get theirs once the houses have had theirs
+var _sites_said := ""                       # W1: ... and what there is to tell of it
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
 var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
 var approval_by := {}                        # G6: town id -> Approval.score() result
@@ -188,6 +189,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
+@abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
 @abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
@@ -265,6 +267,12 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
 @abstract func works_spot(tid: int) -> Vector2
+@abstract func begin_site(placed: Dictionary) -> String
+@abstract func harbour_sites() -> HarbourSiteView
+@abstract func services_still() -> Array
+@abstract func pads_still() -> Array
+@abstract func site_foot(s: Dictionary) -> Vector2
+@abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
 @abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
