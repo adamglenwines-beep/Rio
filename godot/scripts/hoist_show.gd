@@ -20,6 +20,7 @@ var own := 0.0
 var off := []                                              # groups that come off, and that go on: [{"g": Hoist.groups' entry, "node", "ring": its ring, "legs"}]
 var put_on := []
 var _sig := {"off": "", "on": ""}
+var _asked := {}
 var plan := {}
 var _plan_for := []
 var place := {}                                            # where on the pier: {"edge", "shift", "y": the deck's height, "side"}; empty = there is no hoist here
@@ -205,10 +206,25 @@ static func _lay(m: MeshInstance3D, a: Vector3, b: Vector3, sag := 0.0) -> void:
 # ---------------------------------------------------------------- the load
 
 ## What a leudo has aboard (Hoist.groups) as nodes on it. which: "off" what it came with, "on" what it is to take. Gives back whether it was drawn anew.
-func stow(which: String, cargo: Dictionary, most := 4) -> bool:
+## turns: what it took on at one pier it puts down at the next: the same boards stay where they are.
+func stow(which: String, cargo: Dictionary, most := 4, turns := true) -> bool:
+	var asked := hash([cargo, most])
+	if asked == int(_asked.get(which, 0)):
+		return false
+	_asked[which] = asked
 	var gs := Hoist.groups(cargo, most)
 	var sig := ",".join(gs.map(func(g): return str(g.good)))
 	if sig == _sig[which]:
+		return false
+	var other := "on" if which == "off" else "off"
+	if turns and sig != "" and _sig[which] == "" and _sig[other] == sig:
+		var was := off
+		off = put_on
+		put_on = was
+		_sig[which] = sig
+		_sig[other] = ""
+		_asked[other] = hash([{}, most])
+		_plan_for = []
 		return false
 	_sig[which] = sig
 	var list: Array = off if which == "off" else put_on
@@ -251,7 +267,7 @@ func _group(g: Dictionary, k: int) -> Dictionary:
 		for z: float in [-1.0, 1.0]:
 			var p := [Vector3(x * B[0] * 0.46, 0.0, z * B[1] * 0.40), Vector3(x * (float(g.box[0]) + 0.015), up + float(g.box[1]) * 0.93, z * (float(g.box[2]) * 0.72 + 0.01)), Vector3(x * float(g.box[0]) * 0.80, up + float(g.box[1]) + 0.02, z * float(g.box[2]) * 0.60), Vector3(0, high, 0)]
 			for i in 3:
-				var w := (p[i + 1] as Vector3) - p[i]
+				var w: Vector3 = (p[i + 1] as Vector3) - p[i]
 				for q in [[0, -1.0], [0, 1.0], [1, -1.0], [1, -1.0], [0, 1.0], [1, 1.0]]:
 					st.set_normal(w.normalized())
 					st.set_uv(Vector2(q[1], w.length() * q[0]))
@@ -331,7 +347,7 @@ func _landing(j: int) -> Vector3:
 
 
 ## Which side the pier is on and how far off, and where the row fits. base: the boat as it lies; feet: the town's FootWays.
-func _look_round(base: Transform3D, n: int, feet: FootWays) -> void:
+func _look_round(base: Transform3D, n: int, feet) -> void:
 	place = {}
 	feet.look()
 	var C := Hoist.cfg
@@ -438,7 +454,7 @@ func _mate() -> void:
 ## One frame at a berth. base: the boat as it lies, without the swell. since: seconds of the game's day since it was tied up (below 0: not yet, but
 ## what it is to take stands ready); stay: how long it lies there in all. fast: the game's speed. day: may the men be seen. feet: the town's
 ## FootWays, or null when there is no pier here. Everything comes from `since`, so it stands still when the game does.
-func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool, planes: Array, eye: Vector3, feet: FootWays) -> void:
+func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool, planes: Array, eye: Vector3, feet) -> void:
 	if _done == -2:
 		_done = -1
 		_plan_for = []
@@ -472,7 +488,7 @@ func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool,
 		_rest(W, base, works)
 
 
-func _make_plan(base: Transform3D, stay: float, feet: FootWays) -> void:
+func _make_plan(base: Transform3D, stay: float, feet) -> void:
 	place = {}
 	plan = Hoist.plan(stay, 0, 0)
 	_done = -1

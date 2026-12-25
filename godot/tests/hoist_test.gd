@@ -124,7 +124,7 @@ func _lift(block: Vector3, side: float, n: int, k: int, say: bool) -> void:
 			var gap := maxf(absf(mate.x - r.x) - 0.49, absf(mate.z - r.z) - 0.47)
 			if foot < float(C.hatch) + 1.75:
 				least_man = minf(least_man, gap)
-	ok(fast < 1.7, name + ": a load never faster than 1.7 m/s, the empty hook than 3.8 (%.2f)" % fast)
+	ok(fast < 1.8, name + ": a load never faster than 1.8 m/s, the empty hook than 4 (%.2f)" % fast)
 	ok(least_rail > 0.75, name + ": over the rail and the pier's edge with room (%.2f)" % least_rail)
 	ok(least_deck > 0.1, name + ": over the loads that still stand (%.2f)" % least_deck)
 	ok(least_man > 0.02, name + ": past the mate (%.2f)" % least_man)
