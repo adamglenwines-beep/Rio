@@ -77,15 +77,6 @@ words in chunk D1.
 - **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
   C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
   hour, leave it and say why in `claude/engine-facts.md`.
-- **Carry on by yourself after a usage limit resets: a trial** (Adam, 25 Dec, 8:37 pm: "Yeah, give it a try and we'll see if it works"). On 25 Dec the five-hour limit stopped this run at 4:47 am and it
-  went on only at about 9:43 am, probably hours after the reset. Set this up now, beside the chunks in hand:
-  - Book a message to **this same chat** with the session's own scheduling tool (`send_later`, if it is there), saying: "Carry on with claude/plots-checks-and-cliffs-plan.md from where you stopped."
-    If you can see when the five-hour limit resets, book it for about 5 minutes after that. If you cannot, say so and do not guess one time: keep three booked, about 2, 4 and 6 hours ahead, because one
-    that comes while the limit is still on may be lost. After each chunk, cancel the old ones and book them afresh, so that they never pile up.
-  - **Try it once first:** book one for a few minutes ahead and see that it arrives. Tell Adam in the run's chat in one or two plain sentences whether it did. That shows only that messages arrive; whether one
-    starts the run again after a real limit is known after the next one. Then write in `PROGRESS.md` when the run stopped, when it went on, and what started it, and tell him.
-  - If a message comes while work is going on, change nothing and go on. When every box is ticked or marked, cancel what is still booked.
-  - It is for the five-hour limit only. At the weekly limit, wait. Never buy or switch on extra usage. If there is no such tool, or it does not work, tell Adam and drop this.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
@@ -647,7 +638,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   their sail up even when they are tied up.** Sails, tiller and rudder never move.
 - The ropes are 1 to 2 cm thick, so they shimmer or vanish from the height Adam plays at.
 
-- [x] v1.399 **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
+- [ ] **T1 · A new tartana and a new leudo, lighter and better looking** (needs F3's boat pieces done)
   - **THE HULLS ARE APPROVED by Adam, 25 Dec, 12:06 am: "approved, and agree. Pop them in to the repo build list".** He judged them from
     `docs/mockups/big-boats/1-old-left-approved-new-right-MAIN.jpg`: left the boats in the game now, right the new hulls as they stood on the side branch at
     10:38 pm (`651d47d`), with the gozzo beside them. Drawn in Blender, not in the game. The hulls and painted sheets of `f570a9a` still match it.
@@ -790,20 +781,6 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [ ] **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
-  its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
-  - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
-    foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
-  - Wanted: such a flight becomes a ramp like any other, on bare ground, on a lane, on a path or on paving that only touches part of its
-    foot. That message goes.
-  - The rest of R1 stays: 1 in 5 where there is room, never steeper than 1 in 4, else the tool says why; turning it back gives the same steps;
-    kept in the save; nothing daft. On open ground the foot meets the ground **as it lies there**, also where it slopes: no gap, no step up,
-    no foot buried in the ground; walls under its open sides down to the ground.
-  - Claude's picks, for him to change: people use it at once. Carts use it as soon as a lane, a path or paving that carts may use reaches its foot; until then the tool
-    says so in plain words and makes the ramp all the same. Drawing a lane to its foot joins the two.
-  - *Done when* the flight in his picture becomes a ramp and goes back; the same on bare sloping ground, at a lane, and at a quay (as before); a cart takes
-    one whose foot a lane reaches; people walk on it and not through it; rule tests cover each; pictures before and after by day.
-
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -853,7 +830,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   waterfront**, morning, midday, evening and night where it matters. Up to three tries each, unless it says otherwise. One version each.
 - Drawing only. No rule, price, load or hour changes.
 
-- [x] v1.398 **V1 · Mipmaps, and pictures packed for the graphics card.** 69 pictures used in 3D still have `mipmaps/generate=false` (35 in `textures/`, 34 in `kit/props`,
+- [ ] **V1 · Mipmaps, and pictures packed for the graphics card.** 69 pictures used in 3D still have `mipmaps/generate=false` (35 in `textures/`, 34 in `kit/props`,
   counted at v1.374; the 21 in `ui/` stay as they are): cobbles, brick, plaster, painted wood, quay stone, shingle, setts, well paving. Switch them on. `noise.png` is
   shared by land, stone, sky, cliffs and sea, and averages worked out from it may shift: look before and after. Then pack what is only seen in 3D for the card
   (`compress/mode=2`; normal maps as normal maps): 53 of 350 are now. Compare smooth plaster close up, and leave out what gets worse. The rule in
@@ -861,7 +838,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
-- [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
+- [ ] **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
 - [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
@@ -980,7 +957,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
 - Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
   timed taking turns.
 
-- [x] v1.396 **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
   - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
     Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
   - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail
@@ -991,7 +968,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - Which way the stairs go down, their length and the pots on them stay as now.
   - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
   - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
-- [x] v1.397 **X2 · The low step at a door faces the lane**
+- [ ] **X2 · The low step at a door faces the lane**
   - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
     honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
     Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.
@@ -1011,7 +988,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
   - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
   - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
-- [x] v1.401 **X4 · Clearer goods arrows** (needs P1)
+- [ ] **X4 · Clearer goods arrows** (needs P1)
   - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
     1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
     2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
@@ -1029,7 +1006,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on

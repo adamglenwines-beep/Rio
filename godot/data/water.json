@@ -361,16 +361,6 @@
   "floor_sand_tex": "Ground081_c.jpg",
   "floor_rock_tex": "rock_pebble.png",
   "floor_weed_tex": "Ground063_c.jpg",
-  "_bed_mean": "V1 (24 Dec 2026): what the picture of pebbles (textures/pebbles_c.jpg) is divided by, so that floor_sand gives the colour. Until V1 the picture had no smaller copies, and the shader read the one dot in its middle instead of its average (0.233, 0.196, 0.156). The sea was tuned with that dot, so it stays.",
-  "bed_mean": [
-   0.2224,
-   0.2115,
-   0.1716
-  ],
-  "_pebble_crisp": "V1, second try (25 Dec 2026): how sharp the pebbles under the water stay with distance. 1 = as sharp as the dots of the screen can show without any sparkle (from 40 m on single stones then run together into soft streaks), 0.4 = two and a half times as fine, 0 = always the full picture, as before V1 (every stone, but it sparkles when the view moves).",
-  "pebble_crisp": 0.4,
-  "_far_crisp": "V1, second try (25 Dec 2026): how sharp the ripples of the sea stay towards the horizon, where they are seen at a slant. 1 = as before V1 or nearly, 0 = blurred sideways as much as in depth (long smooth streaks).",
-  "far_crisp": 1.0,
   "sand_tile": 4.0,
   "rock_tile": 5.0,
   "weed_tile": 3.0,
@@ -472,28 +462,5 @@
   "bright": 1.2,
   "sun": 0.9,
   "keep": 0.8
- },
- "mend": {
-  "_about": "V12 (25 Dec 2026): the repairs of the sea (Test tools 'Sea: repairs', flag --oldsea; shaders/water.gdshader, scripts/sea_mend.gd). Looks only.",
-  "_sand": "the colour of the shared sand under the water, in place of depth.floor_sand (0.72, 0.70, 0.58). Cala's own sand is a picture (sea2) and stays.",
-  "sand": [0.60, 0.58, 0.46],
-  "_mirror": "gloss: how much of the sky the water mirrors, looked at from above (in place of rolling.gloss 0.15; 0.5 is real water at twice this). metal: how much of the mirror takes on the water's own colour. rough: how blurred the mirrored sky is (in place of rolling.rough 0.14: sharper, and mirrored clouds lie on the sea as grey smears). sheen: how rough the sea is for the soft shine of the sun, the moon and lamps.",
-  "gloss": 0.35,
-  "metal": 0.05,
-  "rough": 0.42,
-  "sheen": 0.35,
-  "_glints": "round sparks of the sun and the moon, only where their light falls. glints: how bright. glint_share: how many of the places hold one where the sea leans just right. glint_slope: how far from just right it may lean (higher = a wider field). glint_size: half their width in metres, but never less than so many dots of the screen. glint_cell: metres from one place to the next close by (further off they lie further apart). glint_rate: how often a place changes, times a second. moon: the moon's against the sun's.",
-  "glints": 6.0,
-  "glint_share": 0.3,
-  "glint_slope": 0.3,
-  "glint_size": [0.11, 1.05],
-  "glint_cell": 0.8,
-  "glint_rate": 0.9,
-  "moon": 0.25,
-  "_rock": "rock on the sea floor: its colour; lump: metres a lump stands above the floor round it before rock breaks through its sand, and where it is mostly rock; steep: the same for a slope (rise over run); ragged: metres across one lump of the broken rock. (Until V12 every smooth lump over about 0.5 m was one even dark blob.)",
-  "rock": [0.36, 0.36, 0.28],
-  "lump": [0.6, 2.4],
-  "steep": [0.55, 1.25],
-  "ragged": 3.2
  }
 }

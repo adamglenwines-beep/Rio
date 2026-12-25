@@ -93,26 +93,6 @@ static func part(name: String, since: int) -> int:
 	return t
 
 
-## V3 (25 Dec 2026), for the timing script tests/qa/freezes.gd only: smaller pieces than the parts above, in the game's own computing time, so
-## that other programs on the same machine do not count. Off in play, where now() and fine() do next to nothing.
-static var fine_on := false
-static var fine_parts := {}
-
-static func now() -> int:
-	if not fine_on:
-		return 0
-	var f := FileAccess.open("/proc/self/schedstat", FileAccess.READ)     # (Linux: how long the game's main thread has really been computing, in ns)
-	return int(f.get_line().get_slice(" ", 0)) / 1000 if f != null else Time.get_ticks_usec()
-
-
-static func fine(name: String, since: int) -> int:
-	if not fine_on:
-		return 0
-	var t := now()
-	fine_parts[name] = int(fine_parts.get(name, 0)) + t - since
-	return now()
-
-
 ## A whole redraw ran; `replanned` = it planned the plots again.
 static func redraw(replanned: bool) -> void:
 	if on:
