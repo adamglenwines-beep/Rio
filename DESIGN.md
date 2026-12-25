@@ -239,9 +239,6 @@ A **Manor Lords-style hybrid**:
   What they catch and carry does not change. The water where the trading ship lies is always left free. Numbers `godot/data/sea_traffic.json`.
 - **The gozzo is rowed by a man with a child in the stern** (v1.368, approved by Adam 24 Dec 2026). Each boat has its own hours and is home at the very second its fish lands. Whoever is at sea
   is not ashore as well. It is the standard for all boats: hull, wood and paint must bear looking at close up.
-- **The tartana and the leudo (T1, 25 Dec 2026; hulls, paint and deck gear approved by Adam from their pictures: keep them).** Built like the gozzo, real planks and worn paint. Tartana: blue with
-  pale trim, one tan lateen sail, a jib on a bowsprit, nets and poles on deck. Leudo: pale with green trim, red inside, a mast that leans forward, one pale sail, a bare deck that shows only the
-  goods really aboard. At a berth the yard is down and the sail rolled on it; hauled out, a boat leans with the beach on rollers and props. Numbers and colours: `data/big_boats.json`.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
   about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.

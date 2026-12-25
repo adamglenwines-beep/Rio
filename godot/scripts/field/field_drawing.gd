@@ -1708,7 +1708,7 @@ func _burial() -> void:
 						while u <= float(w.len) - 1.0:
 							var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
 							var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
-							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d and _steps_have_room(h, w, u, over, UD):
+							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d:
 								best_d = absf(over)
 								up = f
 								up_u = u
@@ -1717,23 +1717,6 @@ func _burial() -> void:
 				if up > 0:
 					var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
 					_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
-
-
-## X1X2 (25 Dec 2026): could the steps to a door on an upper floor stand here, u metres along the wall? Not where the middle of the lane runs close
-## along the wall (they would shut the lane), nor behind a piece added to the house itself. over = the lane's height over that floor.
-func _steps_have_room(h: Dictionary, w: Dictionary, u: float, over: float, UD: Dictionary) -> bool:
-	var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
-	for x in plots.houses:
-		if str(x.get("kind", "")) == "annex" and x.has("owner") and plots.houses[int(x.owner)].key == h.key and Geometry2D.is_point_in_polygon(at + (w.out as Vector2) * 0.4, PackedVector2Array(x.poly)):
-			return false
-	if over > -float(UD.level):
-		return true
-	var need := float(UD.room_low if over >= -float(UD.low) else UD.room_stairs)
-	door_steps.f = self
-	for e: float in [-0.65, 0.0, 0.65]:
-		if door_steps.lane_away(at + (w.dir as Vector2) * e) < need:
-			return false
-	return true
 
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
@@ -2349,10 +2332,6 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
-		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
-			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
-			if not door_steps.on_steps(q, 0.3):
-				p = q
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
@@ -2484,15 +2463,9 @@ func _draw_life() -> void:
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
-## X1, X2 (25 Dec 2026): scripts/door_steps_view.gd draws them now; what follows here is the old way, for the switches in Test tools.
 func _draw_steps() -> void:
 	for c in step_kit.get_children():
 		c.queue_free()
-	door_steps.clear()
-	if hill and show_houses and DoorSteps.on():             # X1, X2: a rail on some of the stairs, low steps that face the lane
-		door_steps.draw(self, step_kit)
-		return
-	door_steps._cellars_back(self)
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var SP: Dictionary = Kit.pieces.get("steps", {})
@@ -2507,8 +2480,6 @@ func _draw_steps() -> void:
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
-			if DoorStepsView.keep:
-				door_steps.old_pieces.append([node, many[key][-1]])
 			if of_stone[0] != "":
 				if not customs.has(key):
 					customs[key] = []
