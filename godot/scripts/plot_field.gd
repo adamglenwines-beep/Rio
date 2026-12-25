@@ -288,6 +288,8 @@ func _rest_drawing(t0: int, t1: int) -> void:
 	if _settler_stage:
 		_settler_stage = false
 		_arrive_refresh = false
+	if not _step_runs:
+		_rest_in = Engine.get_process_frames()
 	_steps = [
 		[func():
 			_replanned = _owed
@@ -397,6 +399,7 @@ func busy_ahead() -> bool:
 	return false
 
 
+var _rest_in := -1                       # V3: the frame in which the last change was worked out
 func _some_steps() -> void:
 	_frames_up += 1
 	if _steps.is_empty():
@@ -406,6 +409,8 @@ func _some_steps() -> void:
 				_draw_water()
 				if game_ui:
 					game_ui.strip_hint.text = tool_hint()
+		return
+	if _rest_in == Engine.get_process_frames() and not Pace.old:      # V3: the change itself was worked out in this very frame: the drawing begins with the next
 		return
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("frame_ms", 12.0)) * 1000.0)
 	while not _steps.is_empty():
@@ -1705,6 +1710,7 @@ func plot_town(h: Dictionary) -> int:
 ## Plan the plots again and redraw only their outlines: no house, lane or town is drawn again (what the
 ## speed review found slow). The built houses are untouched: they are stored plots, which the planner
 ## hands back as they are.
+var _zd_drawn_after := false             # V3: zd_finish: the shape, its houses and the screens are drawn once, when it is all known, not twice
 func replan_plots() -> void:
 	var t0 := Time.get_ticks_msec()
 	var built: Array = plots.houses
@@ -1727,6 +1733,8 @@ func replan_plots() -> void:
 	_route_obs = null
 	replan_ms = Time.get_ticks_msec() - t0
 	_fn = FreezeLog.fine("settling", _fn)
+	if _zd_drawn_after:                                       # V3: whoever asked draws it all himself
+		return
 	_draw_empty()
 	_fn = FreezeLog.fine("empty plots drawn", _fn)
 	_households_panel()
@@ -4567,7 +4575,12 @@ func zd_finish() -> void:
 	PlotDraw.picked = int(ids[0])
 	FreezeLog.fine("the shape cut to the free ground", _fn)
 	zd_ms["t0"] = Time.get_ticks_msec()
+	_zd_drawn_after = not Pace.old
 	var said := zd_plan(ids)
+	_zd_drawn_after = false
+	if not Pace.old:
+		_draw_empty()
+		_households_panel()
 	zd_ms["t_plan"] = Time.get_ticks_msec() - t0
 	if pieces.size() > 1:
 		said = (PlotDraw.say("two") % [pieces.size(), pieces.size()]) + (" " + said if said != "" else "")

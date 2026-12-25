@@ -4113,6 +4113,7 @@ func _f2_check() -> void:
 		return
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	_f2_checking = true
+	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()
 	_draw_lanes()
 	_draw_yards()
@@ -4122,6 +4123,7 @@ func _f2_check() -> void:
 		after_refresh.call()
 	var b := _f2_outputs()
 	_f2_checking = false
+	pace.whole(till)
 	for k in a:
 		if str(a[k]) != str(b.get(k, "")):
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])

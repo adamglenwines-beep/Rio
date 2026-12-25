@@ -519,7 +519,7 @@ func _scatter() -> bool:
 			if not await _candidates(mid, me):
 				return false
 			FreezeLog.fine("  where plants could stand", _fn)
-			_cands[isle] = [mid, _cand]
+			_cands[isle] = [mid, _cand, _strays(isle)]
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
@@ -536,7 +536,7 @@ func _scatter() -> bool:
 		for line in plots.lines:
 			if PlotField.isle_at(line.pts[0]) == isle:
 				mine.append(line.pts)
-		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0])])
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			now_kept[isle] = was[isle]
 		else:
@@ -578,10 +578,28 @@ func _wear_round(mid: Vector2) -> int:
 	var m := PlotField.map_spot(mid)
 	if is_inf(m.x):
 		return hash(_wear)
-	var x0 := clampi(int((m.x - far - _lo.x) / _cell), 0, _cells)
-	var x1 := clampi(int((m.x + far - _lo.x) / _cell) + 1, 0, _cells)
+	return _wear_in(Rect2(m - Vector2(far, far), Vector2(far, far) * 2.0))
+
+
+## V3 (25 Dec 2026): the plants round a town reach over on to its neighbour island: where they stand there (squares of the maps), one for each
+## island. A lane trodden there used to leave a bush of the first town standing in it.
+func _strays(isle: int) -> Array:
+	var by := {}
+	for c in _cand:
+		var k := PlotField.isle_at(c[0])
+		if k != isle:
+			var m := PlotField.map_spot(c[0])
+			if not is_inf(m.x):
+				by[k] = (by[k] as Rect2).expand(m) if by.has(k) else Rect2(m, Vector2.ZERO)
+	return by.values().map(func(r: Rect2) -> Rect2: return r.grow(4.0))
+
+
+## The trodden ground in a rectangle of the maps, as one number.
+func _wear_in(r: Rect2) -> int:
+	var x0 := clampi(int((r.position.x - _lo.x) / _cell), 0, _cells)
+	var x1 := clampi(int((r.end.x - _lo.x) / _cell) + 1, 0, _cells)
 	var out := PackedInt32Array()
-	for iz in range(clampi(int((m.y - far - _lo.y) / _cell), 0, _cells_z), clampi(int((m.y + far - _lo.y) / _cell) + 1, 0, _cells_z)):
+	for iz in range(clampi(int((r.position.y - _lo.y) / _cell), 0, _cells_z), clampi(int((r.end.y - _lo.y) / _cell) + 1, 0, _cells_z)):
 		out.append(hash(_wear.slice(iz * _cells + x0, iz * _cells + x1)))
 	return hash(out)
 

@@ -34,7 +34,7 @@ func run(main) -> void:
 		if _want(only, "day"):
 			Growth.speed = "slow"
 			if QA.has("digest"):
-				Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
+				Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.001
 			else:                                                  # (in play the night goes by before it: the trades are worked out ahead, the fish eaten hour by hour)
 				Coin.clock = float(Coin.cfg.rent.every_seconds) - 6.0
 				await _watch("", 60)

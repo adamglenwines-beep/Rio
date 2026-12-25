@@ -46,6 +46,13 @@ func share(until: int, start := Callable()) -> void:
 	_until = before
 
 
+## For the picture check: from here on all in one go (0), or as it was before. Gives back what it was.
+func whole(until: int) -> int:
+	var was := _until
+	_until = until
+	return was
+
+
 ## Whatever is waiting gives up.
 func drop() -> void:
 	_dropped += 1
