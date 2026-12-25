@@ -1179,6 +1179,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.405 · A ramp may end on open ground or a path
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "A ramp doesn't need a key floor at its base.")
+
+- **A ramp may end on open ground, a lane or a path (R2).** Until now the Logistics button (key J) made a ramp of a piazza's steps only where
+  they came down on a quay. Now it does so wherever they come down: on a beach, on a grassy slope, at the end of a lane.
+- The ramp climbs 1 in 5 where there is room and never steeper than 1 in 4. It goes straight on where that fits, or turns along the piazza's wall,
+  or at a slant towards the lane at the foot of the steps. Its foot lies on the ground as it slopes, and its walls go down to the ground.
+- People use it at once. Carts use it as soon as a lane or a quay reaches its foot. Until then the game says: "The ramp is made. Carts will use it
+  once a lane or path reaches its foot." Draw a lane to the foot (the lane jumps to it when you come near) and the two are joined.
+- If a lane met the old steps but cannot meet the ramp, the ramp is made all the same and the game says so: "The ramp is made. Now draw the lane on
+  to its foot: it does not reach it."
+- A second click gives the same steps back in the same place, also when lanes have been drawn since. Raise or lower the piazza and the ramp follows.
+- Where none fits, the game says what is in the way: water, a house, a door, a lane, ground too steep.
+- The rule is in `scripts/ramp_ground.gd`, its numbers and words in `data/ramps.json` ("open"); test: `tests/ramps_ground_test.gd`, and played in the
+  game: `tests/qa/ramps_ground.gd`.
+- **What falls short:** where a lane meets the old steps at a slant, it reaches the ramp by itself in about four places in ten; else you draw it on. A tree in the ramp's way disappears. On steep ground above the sea there is often no room.
+- Picture: `docs/progress/plots-checks-cliffs/r2-ramps-on-ground.jpg`.
+
 ## v1.404 · Resource icons when you zoom out
 (Adam, in chat, 26 Dec: "make it so icons appear fade in to full when zoom out as far as your picture shows. fade in only start to come appear when about 200m zoomed out, regardless of what
 tool selected". Made in that chat, beside the run.)
