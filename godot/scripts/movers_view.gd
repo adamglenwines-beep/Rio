@@ -261,7 +261,6 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		for i in range(o.size() - 2, -1, -1):
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
-	field.feet().narrow(path, out)                             # P1: and on the planks
 	return out
 
 
@@ -325,13 +324,9 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
-	for sv in field.services:                                  # W1: what came yesterday to a quay, pier or breakwall still being built
-		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and bool(H.get("sites", true)):
-			for g in sv.site.get("came", {}):
-				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
 	if bool(H.get("founding", true)):
 		for sv in field.services:
-			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
+			if sv.has("site") and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
 	return out
 
@@ -347,8 +342,10 @@ func _process(_delta: float) -> void:
 	visible = (on or not guests.is_empty()) and Play.on
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
-	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
+	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
+		var _fn := FreezeLog.now()
 		_build()
+		FreezeLog.fine("who walks where today (first town)", _fn)
 	if trips.is_empty() and guests.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()

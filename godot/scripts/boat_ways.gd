@@ -46,10 +46,17 @@ func late(key: String, leg: String, usual: float) -> float:
 func look(all := false) -> void:
 	if not on():
 		return
+	var _fn := FreezeLog.now()
 	var sig := _signature()
+	_fn = FreezeLog.fine(" ways: today", _fn)
 	if sig != _sig:
 		_sig = sig
-		_doing = SeaTraffic.new(_boats(), _may(), float(Coin.cfg.rent.every_seconds))
+		var bs := _boats()
+		_fn = FreezeLog.fine(" ways: boats", _fn)
+		var may := _may()
+		_fn = FreezeLog.fine(" ways: may", _fn)
+		_doing = SeaTraffic.new(bs, may, float(Coin.cfg.rent.every_seconds))
+		_fn = FreezeLog.fine(" ways: begin", _fn)
 		all = all or plan == null
 	if _doing != null and _doing.work(100000.0 if all else float(SeaTraffic.cfg.slice_ms)):
 		_wait = {}
