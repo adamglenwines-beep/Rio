@@ -104,6 +104,16 @@ func _time(m, f) -> void:
 			h.key = was
 			f.house_nodes.erase(was + "x")
 			f._draw_house_feet()
+			var li: int = f._lane_looks.keys()[r % f._lane_looks.size()]
+			var looks: PackedInt32Array = f._lane_looks[li]
+			var other := looks.duplicate()
+			other[other.size() / 2] = other[other.size() / 2] % 5 + 1
+			f._lane_looks[li] = other
+			_clock(t, how + " one lane changed a little", func(): f._draw_house_feet())
+			if how == "new":
+				t.get_or_add("houses done again for the lane", []).append(f.soft_foot.made)
+			f._lane_looks[li] = looks
+			f._draw_house_feet()
 			_clock(t, how + " redraw, nothing changed", func():
 				f.refresh(false)
 				f.finish_steps())

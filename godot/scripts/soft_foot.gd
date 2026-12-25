@@ -361,8 +361,48 @@ func lies() -> bool:
 	return not _cells.is_empty() and is_instance_valid(root)
 
 
-## list: every house that stands, bare or painted. piazzas: their middles. sig: what the town's lanes, paving, piazzas and houses are drawn from, as
-## one number (when that changes each house is looked at again). me: this drawing's number (Pace). False: not wanted any more.
+## What lies in each 8 m square, as one number: houses, paving, yards, and the lanes with their heights and looks. A house is looked at again only when
+## a square within reach of its walls has another number: a new lane costs the houses beside it, not the town.
+func _squares() -> Dictionary:
+	var N := {}
+	var add := func(poly, what: int) -> void:
+		var box := Rect2(poly[0], Vector2.ZERO)
+		for p: Vector2 in poly:
+			box = box.expand(p)
+		for ix in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
+			for iz in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
+				var q := Vector2i(ix, iz)
+				N[q] = int(N.get(q, 0)) + what              # (added up: the order they stand in does not matter)
+	for h in f.plots.houses:
+		add.call(h.poly, hash(h.poly))
+	for w in f.plots.wedges:
+		add.call(w, hash([w, "paving"]))
+	for y in f.yards:
+		add.call(y.poly, hash([y.poly, y.y]))
+	for li in f.plots.lines.size():
+		var pts: PackedVector2Array = f.plots.lines[li].pts
+		var ys = f.lane_ys[li] if li < f.lane_ys.size() else null
+		var looks: PackedInt32Array = f._lane_looks.get(li, PackedInt32Array())
+		for k in pts.size():
+			var q := Vector2i(floori(pts[k].x / 8.0), floori(pts[k].y / 8.0))
+			var look := 0 if looks.is_empty() else looks[mini(k, looks.size() - 1)]
+			N[q] = int(N.get(q, 0)) + hash([pts[k], ys[k] if ys != null and k < ys.size() else 0.0, look])
+	return N
+
+
+static func _near(h: Dictionary, N: Dictionary) -> int:
+	var box := Rect2(h.poly[0], Vector2.ZERO)
+	for p: Vector2 in h.poly:
+		box = box.expand(p)
+	box = box.grow(5.0)                                       # (a lane tells on what lies up to 4.5 m from it)
+	var all := []
+	for ix in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
+		for iz in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
+			all.append(N.get(Vector2i(ix, iz), 0))
+	return hash(all)
+
+
+## list: every house that stands, bare or painted. piazzas: their middles. sig: what tells on every house, as one number (piazzas, levelled ground). me: this drawing's number (Pace). False: not wanted any more.
 func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> bool:
 	ready()
 	root = parent
@@ -372,10 +412,11 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 	var cell := float(cfg.cell)
 	var by := {}
 	var still := {}
+	var N := _squares()
 	for h in list:
 		var id := str(h.m)
 		var bare: bool = f.house_bare(h)
-		var key := hash([sig, h.key, bare])
+		var key := hash([sig, h.key, bare, _near(h, N)])
 		var was: Array = _kept.get(id, [])
 		if was.is_empty() or was[0] != key:
 			if f.pace.over() and await f.pace.gone("feet", me):

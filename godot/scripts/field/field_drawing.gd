@@ -2269,7 +2269,7 @@ func _draw_house_feet() -> void:
 	if soft:
 		_feet_sig = -1                                        # (begun, not done: if it is cut off, the next drawing goes on with what there is)
 		soft_foot.f = self
-		if not await soft_foot.draw(house_feet, list, piazzas, from, me):
+		if not await soft_foot.draw(house_feet, list, piazzas, hash([piazzas, Levelling.pads]), me):
 			return
 	elif not list.is_empty():
 		var solid := _beside_lanes(false)

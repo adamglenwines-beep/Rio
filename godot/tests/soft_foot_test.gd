@@ -148,6 +148,13 @@ func _init() -> void:
 		if d.v[i].z < 0.0:
 			high = maxf(high, d.v[i].y)
 	ok("on a tall base the plaster above stays clean", high < 5.036 + float(Soft.cfg.wall.high) + 0.01 and high < 7.0)
+	# a house is looked at again when something within reach changes, not for something far away
+	var was := Soft._near(h, s._squares())
+	ok("the same town, the same key", was == Soft._near(h, s._squares()))
+	t.plots.wedges.append([Vector2(60, 60), Vector2(64, 60), Vector2(64, 64)])
+	ok("paving far away does not touch it", was == Soft._near(h, s._squares()))
+	t.plots.wedges.append([Vector2(6, -3), Vector2(9, -3), Vector2(9, 0)])
+	ok("paving beside it does", was != Soft._near(h, s._squares()))
 	node.free()
 	print("soft_foot_test: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed else 0)
