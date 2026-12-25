@@ -992,7 +992,12 @@ func _play_tick(delta: float) -> void:
 
 ## U1: is the town still being drawn after its last change (v1.278: over several frames)? Then the rules wait with their next step, at every speed.
 func _rules_wait() -> bool:
-	return spread and _frames_up > 5 and not _steps.is_empty() and not _tick_whole
+	return spread and _frames_up > 5 and not _steps.is_empty() and not _tick_whole and not _only_ground()
+
+
+## V3 (25 Dec 2026): are only the plants, rocks and trees round the town still to be drawn? No rule looks at them, so the rules need not wait for them.
+func _only_ground() -> bool:
+	return _steps.all(func(st: Array) -> bool: return after_parts.has(st[0]))
 
 
 ## One step of the game's clock: `seconds` of the day have gone by since the last one; at its last moment the day ends.

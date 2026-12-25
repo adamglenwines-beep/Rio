@@ -1432,7 +1432,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): await cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
 				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]

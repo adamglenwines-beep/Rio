@@ -2446,10 +2446,12 @@ func _draw_works() -> void:
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
 ## height and drawn. Walls that look onto a lane or a neighbour get nothing.
 func _draw_life() -> void:
-	for c in life_props.get_children():
-		c.queue_free()
-	var mb := MeshBuilder.new()
+	var me := pace.begin("life")
+	life_mi.mesh = null
 	life_count = 0
+	var of_isle := {}                                         # V3: island -> its things
+	for isle in marks.by:
+		of_isle[isle] = []
 	if show_houses:
 		var stretches := []
 		for h in plots.houses:
@@ -2469,6 +2471,19 @@ func _draw_life() -> void:
 		var things := YardLife.plan(plots, stretches, level_ok)
 		_fn = FreezeLog.fine("  yard things planned", _fn)
 		life_count = things.size()
+		for t in things:
+			var isle := isle_at(t.at)
+			if of_isle.has(isle):
+				of_isle[isle].append(t)
+	for isle in of_isle:
+		if pace.over() and await pace.gone("life", me):
+			return
+		var M: Dictionary = marks.by[isle]                       # (what is planned is asked itself: which of two equally good spots gets the well can hang on another island's yards)
+		var key := hash([of_isle[isle], M.places, _f2_sig.look, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		if marks.same("life", isle, key):
+			continue
+		var mb := MeshBuilder.new()
+		var into := Node3D.new()
 		var rng := RandomNumberGenerator.new()
 		var y_at := func(p: Vector2) -> float:
 			if not hill:
@@ -2483,7 +2498,10 @@ func _draw_life() -> void:
 						fy = yd.y
 				return fy + 0.02
 			return _ground_y(p) + 0.03
-		for t in things:
+		for t in of_isle[isle]:
+			if pace.over() and await pace.gone("life", me):
+				into.free()
+				return
 			rng.seed = int(t.seed)
 			var at: Vector2 = t.at
 			var dir: Vector2 = t.dir
@@ -2509,13 +2527,19 @@ func _draw_life() -> void:
 				var deep := size.x if absf(float(t.turn)) > 45.0 else size.z
 				var c := at if t.kind == "well" else at + out * (0.15 + deep * 0.5)
 				if YardLife.cfg.things.get(t.kind, {}).get("pivot", "") == "wall":      # plant groups (v1.46): made to stand against a wall, facing out
-					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(at + out * 0.04, y), HousePlants.colours(int(t.seed)), rad_to_deg(atan2(out.x, out.y)))
+					HousePlants._put(into, "yard", t.prop, t.variant, _v3(at + out * 0.04, y), HousePlants.colours(int(t.seed)), rad_to_deg(atan2(out.x, out.y)))
 				elif String(t.prop).begins_with("pot_") or String(t.prop).begins_with("urn_") or String(t.prop).begins_with("bowl_"):
-					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(c, y), HousePlants.colours(int(t.seed)), rng.randf() * 360.0)
+					HousePlants._put(into, "yard", t.prop, t.variant, _v3(c, y), HousePlants.colours(int(t.seed)), rng.randf() * 360.0)
 				else:
-					PropKit.add(life_props, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
+					PropKit.add(into, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
 			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [t.kind, at.x, y + 1.0, at.y, rad_to_deg(atan2(out.x, out.y))])
-	life_mi.mesh = mb.commit(mats)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mb.commit(mats)
+		TownMarks.hang(life_mi, isle, mi)
+		TownMarks.hang(life_props, isle, into)
+		marks.done("life", isle, key)
+	marks.sweep("life", life_mi)
+	marks.sweep("life", life_props)
 
 
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor

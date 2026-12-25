@@ -115,6 +115,8 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 		if QA.has("eachframe") and ms > 40.0:
 			print("   %s, frame %d: %.0f ms: %s" % [what, all.size(), ms, _made(FreezeLog.fine_parts)])
 		FreezeLog.fine_parts = {}
+		if QA.has("digest"):                                   # (the same hour for each picture word, however long the plants take)
+			Growth.speed = "paused" if not f._steps.is_empty() and f.has_method("_only_ground") and f._only_ground() else "slow"
 		quiet = quiet + 1 if f._steps.is_empty() and not f.busy_ahead() else 0
 		first = FreezeLog.now()
 	if what == "":

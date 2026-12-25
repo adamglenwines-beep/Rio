@@ -56,7 +56,7 @@ func _initialize() -> void:
 	cover.field = f
 	cover.cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
 	m.add_child(cover)
-	f.after_parts = [func(): cover._paint_wear(), func(): cover.replant()]
+	f.after_parts = [func(): cover._paint_wear(), func(): await cover.replant()]
 	f.after_refresh = func():
 		for p in f.after_parts:
 			(p as Callable).call()

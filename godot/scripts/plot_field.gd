@@ -279,7 +279,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 			FreezeLog.fine("  dressing", _fh), "houses"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
-				_draw_life(), "town life", "yard things"],
+				await _draw_life(), "town life", "yard things"],
 		[func(): _draw_boats(), "buildings", "boats"],
 		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
@@ -385,7 +385,6 @@ func _ground_steps() -> void:
 		_steps.insert(1, [after_parts[i], "town life", "ground %d" % i])   # (behind this step itself, which is still first)
 
 
-var after_parts: Array = []               # after_refresh in pieces, set by main.gd
 
 
 # ---------------------------------------------------------------- F1: one walking map
