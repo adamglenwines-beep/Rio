@@ -634,7 +634,7 @@ func round_them(path: PackedVector2Array, cum: PackedFloat32Array, half: float) 
 	var prints := func(p: Vector2) -> Array:
 		return _prints.get(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0)), [])
 	for p in path:
-		if not (prints.call(p) as Array).is_empty():
+		if _prints.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))):
 			return DoorSteps.past(path, cum, prints, half, _room_at)
 	return {}
 
@@ -720,5 +720,6 @@ static func iron() -> ShaderMaterial:
 		for k in ["iron", "pale", "rust"]:
 			var c: Array = DoorSteps.cfg.rail[k]
 			_iron.set_shader_parameter(k, Color(c[0], c[1], c[2]))
-		_iron.set_shader_parameter("metal", float(DoorSteps.cfg.rail.metal))
+		for k in ["metal", "shine"]:
+			_iron.set_shader_parameter(k, float(DoorSteps.cfg.rail[k]))
 	return _iron

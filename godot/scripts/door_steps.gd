@@ -207,7 +207,7 @@ static func trouble(D: Dictionary, S: Dictionary, things: Array, lane: Callable,
 ## How much of the middle of a lane that is kept free a block takes up, in metres: over its whole depth from the wall to its edge, not only at the
 ## edge (a lane may run right under it). 0 = none.
 static func lane_in(b: Dictionary, out: Vector2, lane: Callable) -> float:
-	var free := float(cfg.room.lane_free) * 0.5 - 0.03
+	var free := float(cfg.room.lane_free) * 0.5 - 0.01
 	var deep := float(b.hz) * 2.0
 	var worst := 0.0
 	for s: float in [-1.0, 0.0, 1.0]:
@@ -251,15 +251,17 @@ static func fit(D: Dictionary, kind: String, things: Array, pave: Callable, lane
 					tries.append([k, l, s, r])
 	var best := {}
 	var near := within(D, things, float(C.landing) * 0.5 + float(C.tread) * (maxi((both[0].parts as Array).size(), (both[1].parts as Array).size()) + 2.0), 1.2)
-	for t in tries:
-		var S := flight(D, t[2], t[1], t[3], pave)
-		S["kind"] = t[0]
-		S["deep"] = deep_of(D, S, lane)
-		S["bad"] = trouble(D, S, near, lane, INF if best.is_empty() else float(best.bad))
-		if best.is_empty() or float(S.bad) < float(best.bad) - 0.001:
-			best = S
-		if float(best.bad) <= 0.0:
-			break
+	for slim in [false, true]:                                    # (where nothing fits, all of it once more, as narrow as stairs may be)
+		for t in tries:
+			var S := flight(D, t[2], t[1], t[3], pave)
+			S["kind"] = t[0]
+			S["slim"] = slim
+			S["deep"] = float(cfg.stairs.narrowest) if slim else deep_of(D, S, lane)
+			S["bad"] = trouble(D, S, near, lane, INF if best.is_empty() else float(best.bad))
+			if best.is_empty() or float(S.bad) < float(best.bad) - 0.001:
+				best = S
+			if float(best.bad) <= 0.0:
+				return best
 	return best
 
 
@@ -333,7 +335,8 @@ static func again(id: String, D: Dictionary, now: PackedFloat32Array, pave: Call
 		if not bool(S.ok) and bool(e[1].ok):
 			continue
 		S["kind"] = str(e[1].kind)
-		S["deep"] = deep_of(D, S, lane)
+		S["slim"] = bool(e[1].slim)
+		S["deep"] = float(cfg.stairs.narrowest) if S.slim else deep_of(D, S, lane)
 		S["bad"] = 0.0
 		return S
 	return {}
@@ -342,7 +345,7 @@ static func again(id: String, D: Dictionary, now: PackedFloat32Array, pave: Call
 ## Keep what this door was given.
 static func keep(id: String, D: Dictionary, now: PackedFloat32Array, S: Dictionary) -> void:
 	var list: Array = kept.get(id, []).filter(func(e): return Vector2(e[0][0], e[0][1]).distance_to(D.at) > 0.3 or int(e[0][2]) != int(D.upf))
-	list.append([now, {"kind": "low", "n": S.n, "way": S.way} if S.kind == "low" else {"kind": S.kind, "sgn": S.sgn, "landing": S.landing, "riser": S.riser, "ok": S.ok}])
+	list.append([now, {"kind": "low", "n": S.n, "way": S.way} if S.kind == "low" else {"kind": S.kind, "sgn": S.sgn, "landing": S.landing, "riser": S.riser, "slim": S.slim, "ok": S.ok}])
 	kept[id] = list
 
 

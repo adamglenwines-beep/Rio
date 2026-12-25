@@ -34,9 +34,21 @@ func run(main) -> void:
 		_t("what stands near", func(): V.things(up))
 		_t("the plan", func(): V.plan())
 		await m.get_tree().process_frame
+	f.movers.on = true
+	for r in 7:                                                 # the day's ways of people, mules and carts: led round the steps and up them
+		for on: bool in [false, true]:
+			StoneRun.set_on("stairs", on)
+			StoneRun.set_on("lowstep", on)
+			f._draw_steps()
+			f.movers.dirty = true
+			await f.movers._build()
+			var what := "the day's ways, " + ("new" if on else "old")
+			if not by.has(what):
+				by[what] = []
+			by[what].append(float(f.movers.build_ms))
 	for k in by:
 		by[k].sort()
-		print("time: %-32s %.2f ms (%.2f to %.2f)" % [k, by[k][15], by[k][0], by[k][-1]])
+		print("time: %-32s %.2f ms (%.2f to %.2f)" % [k, by[k][by[k].size() / 2], by[k][0], by[k][-1]])
 	m.get_tree().quit()
 
 

@@ -21,11 +21,12 @@
   "iron": [0.29, 0.288, 0.285],
   "pale": [0.46, 0.465, 0.44],
   "rust": [0.47, 0.285, 0.17],
-  "metal": 0.1,
-  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). metal = how much of the sky the bare iron mirrors: at 0.35 it looked navy blue in the shade. Only these rails: balconies keep the kit's black."
+  "metal": 0.05,
+  "shine": 0.12,
+  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). metal and shine = how much of the sky the bare iron mirrors: at 0.35 and 0.5 it looked navy blue in the shade. Only these rails: balconies keep the kit's black."
  },
  "stairs": {
-  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
+  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this; and where nothing else fits, all of it is tried once more as narrow as this.",
   "slab": 0.085,
   "plain_shapes": 2,
   "proud": 0.05,
@@ -67,7 +68,7 @@
   "door_high": 2.1,
   "near": 9.0,
   "same_within": 0.05,
-  "past_every": 0.25,
+  "past_every": 0.6,
   "past_ramp": 0.8,
   "about_staying": "same_within = the way up a door of an approved house was given stays until the door, the paving before it or its lane moves by more than this. past_every and past_ramp = people, mules and carts who pass steps go round them: a point of their way every so many metres there, and how far they step aside for each metre they walk.",
   "weights": {"lane": 8.0, "door": 6.0, "wall": 5.0, "steps": 5.0, "window": 2.0, "pipe": 1.0}

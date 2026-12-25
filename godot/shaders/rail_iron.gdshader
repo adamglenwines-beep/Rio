@@ -5,7 +5,8 @@ shader_type spatial;
 uniform vec3 iron : source_color = vec3(0.29, 0.288, 0.285);
 uniform vec3 rust : source_color = vec3(0.47, 0.285, 0.17);
 uniform vec3 pale : source_color = vec3(0.46, 0.465, 0.44);
-uniform float metal = 0.1;                 // (more of it mirrors the blue sky: the rail looked navy in the shade)
+uniform float metal = 0.05;                // (both of these mirror the blue sky: with more of them the rail looked navy in the shade)
+uniform float shine = 0.12;
 varying vec3 wp;
 
 float h3(vec3 p) {
@@ -34,5 +35,6 @@ void fragment() {
 	c = mix(c, rust * mix(0.75, 1.2, fine), r * 0.85);
 	ALBEDO = c * mix(0.85, 1.12, fine);
 	METALLIC = mix(metal, 0.05, r);
-	ROUGHNESS = mix(0.55, 0.92, max(r, p * 0.7));
+	SPECULAR = shine;
+	ROUGHNESS = mix(0.62, 0.92, max(r, p * 0.7));
 }
