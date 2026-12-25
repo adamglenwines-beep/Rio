@@ -286,6 +286,8 @@ func _candidates(mid: Vector2) -> void:
 				continue
 			# what the ground is like here, from the same noise the ground shader uses
 			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly
+			if clump <= 0.36 + 0.2 * k2 and k >= float(P.scrub) * 3.25:       # (X3: nothing can grow here whatever the rest says: the same plants, found sooner)
+				continue
 			var patch := _noise_at(p.x * 0.031 + 0.5, p.y * 0.031 + 0.2)      # the dark scrub patches of the valley
 			var dry := clampf(smoothstep(0.35, 0.65, _noise_at(p.x * 0.011, p.y * 0.011)) + smoothstep(0.55, 0.8, _noise_at(p.x * 0.09 + 0.37, p.y * 0.09 + 0.11)) * 0.6, 0.0, 1.0)
 			var kind := ""
@@ -297,14 +299,14 @@ func _candidates(mid: Vector2) -> void:
 				continue
 			var y := _height(p.x, p.y)
 			if PlotField.hill:
+				if valley and y < float(P.min_height):                       # sand and shore
+					continue
 				var gx := _height(p.x + 0.6, p.y) - _height(p.x - 0.6, p.y)
 				var gz := _height(p.x, p.y + 0.6) - _height(p.x, p.y - 0.6)
 				var s := Vector2(gx, gz).length() / 1.2
 				if 1.0 - 1.0 / sqrt(1.0 + s * s) > float(P.max_steep):      # rock or a terrace wall
 					continue
 				if valley:
-					if y < float(P.min_height):                              # sand and shore
-						continue
 					if PlotField.valley_parts(p.x, p.y).y > 0.5:             # a worked terrace: a few weeds only
 						if k2 > float(P.on_terraces):
 							continue
