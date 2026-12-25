@@ -12,3 +12,8 @@
 ## Judge 1 (25 Dec, 09:25 UTC): scripts and pictures in x4/judge1 (j3.gd numbers, t2.gd times, t3.gd short trip and triangles, t4.gd heights, prim.gd triangles a frame)
 To mend: (1) track_view.gd:707 `more.values().max()` is null when no way of at least `least` metres is left: script error. (2) fuel line zigzags at (62,-61) and (72,-60). (3) white line round houses: 72,000 triangles x9.
 (4) first showing of clay, fibre, flour, wood, wine slower than old (t2.log).
+
+## Try 2 (25 Dec, 10:05 UTC), scratch x4/t2
+- Outline from simple shapes: scripts/in_use_shape.gd + kit/outlines.res (tools/bake_outlines.gd dump -> tools/kit/outlines.py -> pack; 8 min). track_view._soft_rise (ramp), _long_enough (short trips), number_spread.step (follows the camera), track.aside faster.
+- t2/hl.sh SCRIPT LOG = headless late save here (all.gd = times+triangles+heights of all goods; houses.gd/.py = silhouettes); t2/pp.sh TAG LOOKS HOURS good:name,x,z,yaw,pitch,dist... = pictures on GitHub.
+- Left: look at p1/p2 pictures, all rule tests, numbers check (judge1/j3.gd, facts), sheets (final.py), readme.md.

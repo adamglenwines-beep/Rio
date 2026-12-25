@@ -6,3 +6,5 @@
 - 09:15 committed on wt-plants: everything built (first try), test tests/hill_plants_test.gd 264/0. Counts late save: Capraia 6,470 (old 7,491), Giannutri 4,152 (4,207), 0 in wrong places; replant 74 ms (old 127).
 - Runs: x3/shots.sh NAME SAVE --view=... (GitHub pictures into x3/out/NAME), x3/timing.sh NAME N, x3/sc.sh (small scene of all kinds, here, 30 s), x3/gl.sh (slow, do not).
 - Out on GitHub since 09:14: n1 (new), o1 (old), t1 (timing).
+- 10:20 thinned the straw tufts (drifts), rosemary dusty with a top from above. Final places are VIEWS in qa. Runs n3 o3 t3 done or out, n4 t4 = the final state.
+- 10:40 found: plant shadows seen from 64 m up cost +25% at 120 m (cloud); mended with far.shadow_up 36. Final runs out: p4, t5, n5. Then final_sheet.py o3 n5, answer.

@@ -43,3 +43,5 @@ Plan: freezes.gd gets --only=quay,pier,wall,ramp,crowded; exact caches (SeaLanes
 ## Try 2, second mender (from 09:00 UTC)
 marks.gd now gives the harbour master the same book when drawing afresh (places hang on where boats lay before). Branch v3-old = base + timing marks + freezes.gd (for BESIDE=). Running: mk2-*.log (marks), tt-*.log (old/new times harbour only).
 Then (09:20): trees give way at once, buildings drawn before boats (_boats_aside hides a boat under a new quay), live plan waits for harbour master (_harbour_first). Marks 0 failed. Running: t3-* (full old/new table), farfull 'v3b', pics, mk4.
+09:50: _boats_step loops when a boat/route comes meanwhile (Mooring.known). t3-*.log = full table (tab3.py). Running last: rk*, mk5*, farfull v3d. Then readme, hand in.
+DONE ~10:15: all green, readme.md final, commit 59b3d7da. v3-old branch removed.

@@ -42,3 +42,5 @@ Three faults of the judge's second look, in bcfa91f5 and the commit after it; ju
 5. I bring the branch on to the newest version myself and run everything there again, so do not merge anything in.
 
 ## Lead, 25 Dec 08:52 UTC: the machine was restarted and your forerunner (the checker) was cut off. His work is committed (last 2a0321be: paint one look a picture, pictures taken anew); runs he had going (boats/fin/go6.sh, why5.sh --turns) are lost. Read git log and boats/fin/ first, do only what is still missing, then hand in.
+
+## Checked and closed, 25 Dec 10:15 UTC: last commit ff037773. The 30 % at 45 m in the late save is the cloud's software card translating shaders anew (engine-facts.md; fin/why9.*, fin/stacks). Text: README-T1.md. All checks: boats/t1c.out.

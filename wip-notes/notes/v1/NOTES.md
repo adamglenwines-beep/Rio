@@ -33,3 +33,9 @@ gets a seat at once; the whole game in the PC renderer needs 8.9 GB and waits lo
 - Measured (t2/cmp.py, time1.log): noise.png read anisotropic in ALL sea reads brings ripples and caps back (fine detail 84 -> 90-94 % of old, with caps read at full size) but costs +27 % at the open sea, +8 % at 150 m: too dear. Pebbles: gradients times 0.4 = about 80 % of the old detail, sparkle below old. Trying: a bias worked out once per dot from the slant (free on a card), caps read at full size. Roof rows: 4 pictures of bumps unpacked again (kind roof_bumps), committed.
 - 07:15: final: NOISE bias by slant (far_crisp 1.0), caps at full size, pebble_crisp 0.4, roof_bumps plain; time2.log: no dearer. Last: t2/fin.out (35 views with the final state, p_fin), alltests.out, new sheets + readme.md, commit, hand in.
 - 07:45: try 2 done, commit b7b23b81; merging with godot-v1 conflicts in water.gdshader, plaster.gdshader, stone_wall_04_c.jpg.import (see hand-in).
+
+## 25 Dec 10:07 UTC, judge 2 (v1/judge2: all.txt = 59 views, pics.gd, time.gd, cmp.py, sh.py, A..I.jpg)
+- PASS. Sea to the horizon, pebbles, dockhouse roof, cliff blocks all mended; 100 rule tests ok; no error or warning in the picture runs; 971 -> 608 MB.
+- Only text to put right: against the TRUE old checkout, taking turns on one GitHub machine (3 rounds), frames are 5 to 10 % dearer there (v150 2169 -> 2324 ms, v40 1763 -> 1902, open 695 -> 740, outpost 1326 -> 1456, cala40 1515 -> 1644, low 1819 -> 1928).
+  Split: smaller copies: open sea +9 %, town +2 %, outpost +1 %; packing: town +6.5 %, outpost +7 %, open sea 0. Both are what a card does by itself. readme.md ("a frame takes as long as before") and engine-facts ("BC1, BC3 and BC5 do not slow the pictures taken in the cloud") say otherwise.
+- The three v1-*.jpg sheets are 740 to 890 KB (ENV says about 500).

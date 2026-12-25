@@ -78,3 +78,6 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
   arms carry on along the net's way, back to balance; (4) fall(): the line drops from the hand to the floor on the rail's side and along it to the coil; OVER(): over the seat close to the side; (5) foam on the net's own edge
   (ring_shape: harmonics of the landed edge), thin and broken; (6) child leans (net_child.gdshader `lean`, moments.py `le`, data look.lean).
 - Order: poses -> dress (10 min) -> sim.sh (netsim against his clothes + checks) -> game.sh -> stage.sh/bench.sh. film.py has new cameras: fl (the flight from the side), lean, st.
+- 25 Dec ~09:50: his clothes made again (dress.py), final bake, merged v1.397. Under water the net shows its folds (net_under.gdshader `pleat`), foam ring at least 0.6 pixel wide from far (water.gdshader px).
+- Final films: final.sh -> f/R1 (close, side), f/R2 (man2), f/R3 (40m, 150m); town f/R4; films and rows in out4/ (mk4.sh, rows.py with this try's times).
+- 40 m film in the town showed a parasol (even spokes): folds made uneven in disc() and in net_under.gdshader; all films made again after that (final.sh).
