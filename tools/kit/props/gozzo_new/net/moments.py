@@ -92,7 +92,7 @@ def swing(force,w0=2*np.pi/2.3,z=.16,g=1.):
             for _ in range(8): v+=(w0*w0*(force[f]*g-a)-2*z*w0*v)/FPS/8;a+=v/FPS/8
             o[f]=a
     return o
-roll=swing(np.clip(x*7.5-ax*.12,-4,4)+load*1.3);pitch=swing(y*1.4,2*np.pi/1.9,.2)          # degrees; + = the +x side goes down
+roll=swing(np.clip(x*6-ax*.08,-3,3)+load*1.3);pitch=swing(y*1.4,2*np.pi/1.9,.2)          # degrees; + = the +x side goes down
 for A in(roll,pitch): A-=A[0]
 def ring(A):
     A[:14]*=sm(np.arange(14)/13);A[-20:]*=sm(np.arange(19,-1,-1)/19);j=A[F0]-A[F1]

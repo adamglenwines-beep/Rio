@@ -47,11 +47,12 @@ spin=np.stack([np.cos(phi*1.),np.sin(phi*1.)],1)*(.55+.45*np.cos(phi*NS/2))[:,No
 def waist(anchor,f,row,lay=0.,r=.024,drop=(0,)):
     """where the knots of the rows round `row` are, drawn together at an anchor"""
     c,a,n,d=fist(anchor,f) if anchor in 'lr' else fore(f,float(anchor));ix=[];pt=[]
+    hang=float(np.clip(a[2]*4,-1,1)) if anchor in 'lr' else 1.                      # thumb up or thumb down, what is further from the horn hangs below his hand
     for q in(-1,0,1):
         i=row+q
         if 0<=i<NR:
             s=spin*(r*(1 if q==0 else 1.25) if i>0 else .012);down=np.array([0,0,-1.])*abs(q)*.0
-            for j in range(NS): ix.append(nd(i,j));pt.append(c+n*(s[j,0]+lay)+d*s[j,1]*.7+a*(-q*dr*.55))
+            for j in range(NS): ix.append(nd(i,j));pt.append(c+n*(s[j,0]+lay)+d*s[j,1]*.7+a*(-q*dr*.55*hang))
     return np.array(ix),np.array(pt)
 class Hold:
     def __init__(s,t0,t1,anchor,row,lay=0.,near=None,soft=8): s.a=FR(t0);s.b=FR(t1);s.an=anchor;s.row=row;s.lay=lay;s.near=near;s.soft=soft
@@ -66,7 +67,7 @@ def holds(part):
             Hold(b+2.74,b+3.22,'r',None,near=(3,6)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.80,REL+.03,'r',NR-2,near=None,soft=11),
             Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,8),soft=8),Hold(GRAB[0]+.48,E_+2.62,'l',None,.010,near='prev'),
-            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',R1,soft=8),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=8),Hold(E_+.10,E_+2.36,'l',None,.0,near='prev'),Hold(E_+.56,E_+1.12,'r',19,soft=7),Hold(E_+1.04,E_+2.50,'l',19,.014,soft=6),Hold(E_+1.52,99,'r',R2,soft=9)]
+            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',R1,soft=8),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=8),Hold(E_+.10,E_+2.36,'l',None,.0,near='prev'),Hold(E_+.56,E_+1.12,'r',None,near=(18,21),soft=7),Hold(E_+1.04,E_+2.50,'l',None,.014,near='prev',soft=6),Hold(E_+1.38,E_+2.62,'r',None,near=(22,26),soft=7),Hold(E_+2.2,99,'r',R2,soft=12)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([.56,.27]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[gz.inx(.33/3.3,.02)-.05,.33,.02]
@@ -122,12 +123,12 @@ def play(S,X,V,f0,f1,hl,part,goal=None,log=True):
     return np.array(out),X,V
 def m0(g):                                           # until he throws the line runs through his right hand; no more of it hangs between his hands than has to
     f=min(g,len(HH)-1);return float(np.clip(np.linalg.norm(HH[f]['l'][0]-HH[f]['r'][0])*1.08+.03,.14,.75))
-def ropepin(T1,ps,m,p,strength=1.,X=None):
+def ropepin(T1,ps,m,p,strength=1.,X=None,second=False):
     m=np.clip(m/DL,0,NL-1.001);k=int(m);u=m-k
     if X is None or k<1 or k+2>=NL: T1[N+k]=p;ps[N+k]=max(ps[N+k],strength);return T1,ps
     e=unit(X[N+k-1]-X[N+k+2]+1e-6)*DL                # between two knots: both are held, so that the line runs through his hand evenly
-    T1[N+k]=p+e*u;T1[N+k+1]=p-e*(1-u)
-    for q in(k,k+1): ps[N+q]=max(ps[N+q],strength)
+    for q,w_ in((k,p+e*u),(k+1,p-e*(1-u))):
+        if strength>=ps[N+q] and not(second and ps[N+q]>=1): T1[N+q]=w_;ps[N+q]=strength                 # (where both hands are on the same bit of line, the one that has it keeps it)
     return T1,ps
 def heappins(T1,ps,m0,s=.06):
     k=np.arange(NL)*DL;q=np.where(k>m0)[0];T1[N+q]=PT[q];ps[N+q]=np.maximum(ps[N+q],s*smooth01((k[q]-m0)/.8));T1[NT-1]=PT[-1];ps[NT-1]=1.;return T1,ps
@@ -169,7 +170,7 @@ def line(part,g,X,st,f0):
             d=np.linalg.norm(X[N]-R);m=max(st['m'],min(d*1.03+.05,5.2)) if t<LAND+1.2 else MR+(st['mx']-MR)*(1-smooth01((t-LAND-1.2)/(HAUL0-1.0-LAND-1.2)))**1.
             if t<LAND+1.2: st['mx']=m
             st['m']=m;T1,ps=ropepin(T1,ps,m,R,X=X);
-            if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.2)**2,X=X)
+            if t>b+8.7: d2=np.linalg.norm(Lh-R);T1,ps=ropepin(T1,ps,m-d2,Lh,.03+.97*smooth01((t-b-8.7)/.2)**2,X=X,second=True)
             return fall(T1,ps,m,R)
         far=0.;hd=Lh
         for i,(tp,h) in enumerate(pulls()):
@@ -179,7 +180,7 @@ def line(part,g,X,st,f0):
                 if t>=tp and MP[i]>far: far=MP[i];hd=HH[g][h][0]
         if t<pulls()[0][0]+.1 or t<pulls()[0][0]+.4 and HH[g]['r'][2]<.05: T1,ps=ropepin(T1,ps,MR,R,X=X);far=MR;hd=R
         if t>E_+2.7: T1,ps=ropepin(T1,ps,m0(g),R,min(.9,.03+(t-E_-2.7)*1.4),X=X)
-        if t>E_+3.1: far=m0(g);hd=R
+        if t>E_+2.75: far=m0(g);hd=R
         return fall(T1,ps,far,hd,.085)
     return go
 AIMZ=0.;Hsunk=None
