@@ -191,6 +191,7 @@ var _f2_no := 0                          # rebuilds so far
 
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
 
+@abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func walk_facts() -> Dictionary
 @abstract func walk_map(on: Households = null) -> Households
