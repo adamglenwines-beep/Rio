@@ -19,6 +19,7 @@ func texts(lines: Array) -> String:
 func _init() -> void:
 	TownBar.ready()
 	var C: Dictionary = TownBar.cfg
+	ok(bool(C.on), "the new bar is on")
 	ok(C.left == ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"], "left of the name, in Adam's order")
 	ok(C.right == ["coin", "stone", "wood", "lime", "tiles", "stuck"], "right of the name, in Adam's order")
 	# free families

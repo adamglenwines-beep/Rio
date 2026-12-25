@@ -3,6 +3,7 @@ shader_type spatial;
 // shaders/field.gdshader paints steep ground: light and dark beds by height, then the cliff
 // texture laid from three sides in world space at two sizes. So a piece set into a cliff has
 // the same beds and the same stone running through it. Numbers: data/ground.json -> rock.
+#include "res://shaders/picture_means.gdshaderinc"
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float rock_amount = 1.0;
@@ -31,7 +32,7 @@ void fragment() {
 	vec3 rock = mix(vec3(0.57, 0.51, 0.43), vec3(0.37, 0.33, 0.30), smoothstep(0.35, 0.65, beds));
 	rock *= mix(0.78 + 0.44 * grain, 0.92 + 0.16 * grain, rock_amount);
 	if (rock_amount > 0.0) {
-		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
+		vec4 rp_mean = MEAN_ROCK_PEBBLE;
 		vec3 tw = an * an * an * an;
 		tw /= tw.x + tw.y + tw.z;
 		vec3 rn = texture(rock_tex, wp.zy / rock_tile).rgb * tw.x + texture(rock_tex, wp.xz / rock_tile).rgb * tw.y + texture(rock_tex, wp.xy / rock_tile).rgb * tw.z;
