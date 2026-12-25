@@ -88,6 +88,9 @@ func done(step: String, isle: int, key: int) -> void:
 func forget(step := "") -> void:
 	if step == "":
 		_keys = {}
+		by = {}
+		drawn = {}
+		kept = {}
 	else:
 		_keys.erase(step)
 
