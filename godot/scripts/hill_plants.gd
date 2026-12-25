@@ -79,6 +79,10 @@ static func places(old: Array, cover: GroundCover) -> Array:
 			continue
 		if cnd[2] == "bush" and hash([p, 91]) % 1000 < int(float(H.empty) * 1000.0):
 			continue
+		if cnd[2] == "tuft":
+			var in_it := smoothstep(float(H.grass.edge[0]), float(H.grass.edge[1]), cover._noise_at(p.x * float(H.grass.drift) + 0.13, p.y * float(H.grass.drift) + 0.71))
+			if hash([p, 47]) % 1000 < int(lerpf(float(H.grass.empty[1]), float(H.grass.empty[0]), in_it) * 1000.0):
+				continue
 		rng.seed = hash([p, 17])
 		var size: float = cnd[3]
 		var what := ""
@@ -264,7 +268,7 @@ static func _shrub(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 		b.flat(b.near, at, out, wide, K.top, turn, heart, light)
 		if i % 2 == 0:
 			b.flat(b.some, at, out, wide * float(big[0]), K.top, turn, heart, light)
-		if i % 4 == 0:
+		if i % 2 == 0:                                        # (as many on the simplest one: from above a far bush is its top; with fewer it had a bite out of it)
 			b.flat(b.few, at, out, wide * float(big[1]), K.top, turn, heart, light)
 
 

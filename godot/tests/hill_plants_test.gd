@@ -86,7 +86,8 @@ func _places(cover: GroundCover, mid: Vector2, nm: String) -> void:
 	var again := HillPlants.places(old, cover)
 	ok(new.size() > 1000, "%s: plants there (%d)" % [nm, new.size()])
 	ok(new.size() <= old.size(), "%s: never more than before (%d, before %d)" % [nm, new.size(), old.size()])
-	ok(new.size() > old.size() * 0.85, "%s: about as many as before (%d, before %d)" % [nm, new.size(), old.size()])
+	# (the straw-coloured tufts show more than the thin ones before them: about four in ten of their places stay bare, so that they do not look like dots)
+	ok(new.size() > old.size() * 0.7, "%s: about as many as before (%d, before %d)" % [nm, new.size(), old.size()])
 	ok(str(new) == str(again), "%s: the same plants every time" % nm)
 	ok(old.filter(func(c): return c[2] == "stone") == new.filter(func(c): return c[2] == "stone"), "%s: the stones stay as they were" % nm)
 	var at := {}

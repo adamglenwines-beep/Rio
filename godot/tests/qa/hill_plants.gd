@@ -6,7 +6,9 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ##   --time=N: the old plants and the new ones taking turns, N turns each, in every view: the middle frame, drawing orders, triangles; then what planting
 ##     them again costs, a redraw of the whole town, and finding all places anew (a town whose middle has moved). No pictures are taken.
-const VIEWS := []
+const VIEWS := [["n12", 62, 35, -10, -14, 12], ["n12b", 62, 35, 5, -20, 12], ["n40", 68, 8, -8, -22, 40], ["n120", 85, -25, 30, -32, 120],
+	["giannutri", 483, 147, 164, -24, 40], ["palmaria", 525, -203, 28, -24, 40], ["gorgona", 7, -511, 54, -24, 40],
+	["low", 35, -119, 71, -7, 30], ["shore", 88, 28, 60, -6, 25], ["dusk", 68, 8, -8, -22, 40, 18.6], ["night", 68, 8, -8, -22, 40, 22], ["morning", 68, 8, -8, -22, 40, 7.5]]
 
 
 func run(m) -> void:

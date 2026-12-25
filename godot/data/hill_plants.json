@@ -3,6 +3,7 @@
  "how_many": {
   "about": "Adam, 25 Dec: 'Yes, but fewer plants': about as many as before, never more. empty = share of the old bushes' places left bare, as a new bush is bigger. company = smaller plants gathered at the feet of a bush: each = a list, one of its numbers is drawn for each bush (how many it gets); away = how far off they stand, in sizes of that bush (nearest, furthest); mix = what they are, each as likely as the others (own = a small one of the bush's own kind); size = their size, own_size = that of a small one of the same kind.",
   "empty": 0.45,
+  "grass": {"about": "The straw-coloured tufts show much more than the thin ones before them, and spread evenly they looked like dots: they grow in drifts instead. empty = share of their places left bare inside a drift and outside one; drift = how wide the drifts are (smaller = wider); edge = where in the noise a drift ends and begins.", "empty": [0.1, 0.75], "drift": 0.028, "edge": [0.42, 0.58]},
   "company": {"each": [0, 0, 0, 1, 1, 2], "away": [0.45, 1.25], "mix": ["scrub", "tuft", "tuft", "weed", "scrub", "own"], "size": [0.8, 1.5], "own_size": [0.6, 1.1]}
  },
  "which": {
@@ -51,6 +52,6 @@
  },
  "colour": {
   "about": "Each plant is a little lighter or darker than the next: light = darkest and lightest, warm = how far its green may go either way. straw = times the colour for the straw-coloured grasses.",
-  "light": [0.86, 1.12], "warm": 0.03, "straw": [0.84, 0.87, 0.98], "other": [1.0, 1.0, 0.96]
+  "light": [0.86, 1.12], "warm": 0.03, "straw": [0.78, 0.88, 0.92], "other": [1.0, 1.0, 0.96]
  }
 }
