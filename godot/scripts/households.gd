@@ -506,8 +506,6 @@ func _join_lanes(lanes: Array) -> void:
 	# junctions: points of different lanes within `join` of each other
 	var join := float(cfg.effort.join)
 	var tip := float(cfg.effort.ramp_ends)
-	Ramps.ready()
-	var foot_up := float(Ramps.cfg.open.join_up)             # (R2)
 	var buckets := {}
 	for i in _p.size():
 		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
@@ -523,7 +521,7 @@ func _join_lanes(lanes: Array) -> void:
 						if not _ramped.is_empty() and through_ramp(_p[i], _p[j]):
 							continue                                       # R2
 						var foot := int(ends.get(i, 1)) == 2 or int(ends.get(j, 1)) == 2   # (R2: on open ground: joined to a lane a little higher or lower too, by its slope)
-						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (foot_up if foot else tip)):
+						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (1.0 if foot else tip)):
 							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
 						var g := -1.0
 						if foot and absf(_y[i] - _y[j]) > tip:

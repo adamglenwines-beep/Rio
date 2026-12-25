@@ -1179,6 +1179,73 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.405 · A ramp may end on open ground or a path
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "A ramp doesn't need a key floor at its base.")
+
+- **A ramp may end on open ground, a lane or a path (R2).** Until now the Logistics button (key J) made a ramp of a piazza's steps only where
+  they came down on a quay. Now it does so wherever they come down: on a beach, on a grassy slope, at the end of a lane.
+- The ramp climbs 1 in 5 where there is room and never steeper than 1 in 4. It goes straight on where that fits, or turns along the piazza's wall,
+  or at a slant towards the lane at the foot of the steps. Its foot lies on the ground as it slopes, and its walls go down to the ground.
+- People use it at once. Carts use it as soon as a lane or a quay reaches its foot. Until then the game says: "The ramp is made. Carts will use it
+  once a lane or path reaches its foot." Draw a lane to the foot (the lane jumps to it when you come near) and the two are joined.
+- If a lane met the old steps but cannot meet the ramp, the ramp is made all the same and the game says so: "The ramp is made. Now draw the lane on
+  to its foot: it does not reach it."
+- A second click gives the same steps back in the same place, also when lanes have been drawn since. Raise or lower the piazza and the ramp follows.
+- Where none fits, the game says what is in the way: water, a house, a door, a lane, ground too steep.
+- The rule is in `scripts/ramp_ground.gd`, its numbers and words in `data/ramps.json` ("open"); test: `tests/ramps_ground_test.gd`, and played in the
+  game: `tests/qa/ramps_ground.gd`.
+- **What falls short:** where a lane meets the old steps at a slant, it reaches the ramp by itself in about four places in ten; else you draw it on. A tree in the ramp's way disappears. On steep ground above the sea there is often no room.
+- Picture: `docs/progress/plots-checks-cliffs/r2-ramps-on-ground.jpg`.
+
+## v1.404 · Resource icons when you zoom out
+(Adam, in chat, 26 Dec: "make it so icons appear fade in to full when zoom out as far as your picture shows. fade in only start to come appear when about 200m zoomed out, regardless of what
+tool selected". Made in that chat, beside the run.)
+
+- **Zoom out and a round icon comes up at every resource spot**, whatever tool is chosen, or none. They begin at about 200 m of camera distance and are full at 430 m, and they come in smoothly
+  with the wheel. Point at one for its name, as before.
+- **Why they were gone:** since v1.282 (20 Dec) the clean view hid them together with the rings and signs while no building tool was chosen. Now it hides only the rings and signs, so close up
+  the town is as clean as it was.
+- **Four kinds had a blank disc: fish, vines, clay and olives** (21 of the 65 icons on the four islands). They have pictures now. Fish had one all along, under a name that fits no spot.
+- With a tool chosen, the word signs go while the icons come (from 235 to 270 m), so the two are not read over each other. Beyond 430 m the icons get smaller with the island, down to a bit under
+  half, so they do not pile up on it.
+- **Map panel:** the last tick now reads "Rings and signs only while a tool is chosen", and the game remembers it for the next start.
+- The discs are drawn twice as finely, with a smooth edge.
+- Numbers: `data/map_layers.json`. Code: `_map_fade()` and `map_disc()` in `scripts/main.gd`, `scripts/map_layers.gd`. The three new pictures (`ui/icons/grapes.png`, `clay.png`, `olives.png`) come from
+  `tools/kit/props/icons.py`. Check: `tests/map_icons_test.gd` (it also fails when a new kind of spot has no picture).
+- **Speed (in the cloud, not your PC):** 0.18 ms a frame while you zoom between 200 and 430 m, nothing otherwise.
+- Pictures: `docs/progress/map-icons/v1.404-zooming-out.jpg`.
+
+## v1.403 · The big boats sail, with a wake behind them
+(Chunk T2 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What you see first:** a tartana or leudo leaves its berth with the sail rolled up; once clear, the yard is hoisted and the sail opens, and before the next berth it is gathered in again. About ten seconds each at normal speed.
+- Tied up means rolled up and nobody aboard, for every one of them.
+- When a turn takes the boat through the wind, the sail hangs slack and flaps, then fills on the other side. The ropes from the masthead to the rail on the sail's side are cast off for it, one after the other, and made fast at the mast.
+- One wind for the whole game (`data/wind.json`), blowing the way the big waves run. The sail lies on the side away from it, and the boat leans a few degrees while the sail is full.
+- Two men are aboard at sea: one at the tiller, one on the rope. A short wake of torn white foam follows the boat.
+- Drawing only: courses, hours, loads and prices are as they were.
+- **Look at:** a fishing tartana going out or coming home in the morning, a sea route with a tartana or leudo, or the trading ship.
+- **Switch off:** Test tools "New big boats" (`--oldbigboats`: the boats from before T1, which do not sail) and "Wakes" (`--nowakes`: no foam). Numbers: `data/big_boats.json`, blocks `sailing` and `wake`.
+- **Falls short:** close by the turn through the wind is clear; from 150 m one sees only the sail change its side. From there the rolled sail and the men are barely visible, and in the evening the wake is lost among the glitter of the sun.
+- **Falls short:** at the faster speeds a sail goes up in about three seconds, and on a short trip at the fastest speed it opens only part of the way. A frame is about 5% dearer with five big boats out (measured without drawing on a cloud machine, not on your PC).
+- **Seen, not mended:** as the trading ship comes in to the pier, its long bowsprit reaches over the pier's deck.
+- Pictures: `docs/progress/plots-checks-cliffs/T2-sailing.mp4` (one minute, both boats leaving, turning and coming in), `t2-sails.jpg`, `t2-wake.jpg`.
+
+## v1.402 · Real hill plants in place of the spiky clumps
+(Chunk X3 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **The spiky clumps on the hills are gone.** Rounded green bushes, rock rose with white flowers, yellow spurge and broom, straw-coloured tufts and a pale agave here and there grow in their place;
+  also mastic, myrtle, rosemary, everlasting, thyme and small weeds. The same kinds grow together. They cast shadows, stand still, and are in the same places every time a game is loaded.
+- **Fewer than before:** on the late game 4,840 plants on the main island (7,491 before), 2,929 on Giannutri (4,207), 5,060 on Palmaria (7,262), 4,080 on Gorgona (5,883). None grows on a lane, in a yard or
+  inside one of the boulders at the ends of terrace walls. Grass blades, stones, trees and vines are as they were.
+- **Switch it off:** Test tools, "Real hill plants"; or start the game with `--oldplants`.
+- **What falls short:** from your usual height they are small dark dots, and you do not see which plant is which; the broom is rare. They do not sway yet (the wind for plants, V7, is parked).
+- **Speed (in the cloud, not your PC):** a frame takes 4.5% less to 2.7% more, depending on the place; finding all places anew when the town grows is about a fifth quicker than in v1.395.
+- The leaves are one picture of our own, `textures/hill_leaves.webp`, drawn by `tools/textures/hill_leaves.py`. Numbers: `data/hill_plants.json`. Code: `scripts/hill_plants.gd`, `scripts/ground_cover.gd`,
+  `shaders/hill_plant.gdshader`. Checks: `tests/hill_plants_test.gd`, `tests/qa/hill_plants.gd`.
+- **Also mended: two small faults in v1.401's goods arrows.** The long white smear on the striped canopy beside the tavern is gone (a small white corner is left where the pergola touches it), and so is a white line three times too thick on the roof where a workshop meets its neighbour.
+- Pictures: `docs/progress/plots-checks-cliffs/x3-hill-plants.jpg` (old beside new), `x3-hill-plants-close.jpg`, `x3-hill-plants-islands.jpg`.
+
 ## v1.401 · Clearer goods arrows
 (Chunk X4 of `claude/plots-checks-and-cliffs-plan.md`.)
 
