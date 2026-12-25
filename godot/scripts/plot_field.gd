@@ -2149,15 +2149,6 @@ func trade_ship_way(tid: int) -> Dictionary:
 	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
 	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir"):   # H3: the ship comes in to the dockhouse
 		out = (_dockhouse_of(tid).dir as Vector2).normalized()
-	elif Hoist.on():                                            # T3-hoist: near enough to the dock's end for its hoist, where the water is deep enough
-		Hoist.ready()
-		var near := sea_end_of(dock, float(Hoist.cfg.ship_off))
-		var deep := true
-		for i in 7:
-			var q := near + out.orthogonal() * (i - 3) * 2.4
-			deep = deep and height(q.x, q.y) < -float(Hoist.cfg.ship_deep)
-		if deep:
-			berth = near
 	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
 	way.reverse()
 	return {"way": way, "out": out}
