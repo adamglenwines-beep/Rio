@@ -170,9 +170,7 @@ func _paint_wear() -> void:
 	var hr := float(W.house_reach)
 	for h in plots.houses:
 		_stamp_poly(h.poly, hr, float(W.house), 1.0)
-	for q in field.services:                                 # Q1: a quay is paved too, and its stones have a little earth beside them
-		if str(q.kind) != "quay" or not q.has("poly"):         # (W1: where one is marked out the ground is cleared as well)
-			continue
+	for q in field.quays().standing():                       # Q1: a quay is paved too, and its stones have a little earth beside them
 		var g := Geometry2D.offset_polygon(PackedVector2Array(q.poly), 0.35)
 		var poly: PackedVector2Array = g[0] if not g.is_empty() else PackedVector2Array(q.poly)
 		var m := PlotField.map_spot(q.at)
