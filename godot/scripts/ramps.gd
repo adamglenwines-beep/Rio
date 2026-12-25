@@ -11,8 +11,6 @@ extends RefCounted
 static var cfg := {}
 ## What the player made into ramps: [{"of": "quay" / "pad" / "lane" / "way", "at": Vector2 (the head of the steps; a lane: the middle of them),
 ## "a", "b" (a lane: the first and the last of its steps)}, ...]
-## R2: one that ends on open ground ("pad") also keeps the way out from its head ("in"), its foot, and which way it goes ("turn", "slant", "clear"),
-## so that it stays the same ramp whatever is built beside it. "steps": the player had the ramp away again, and its steps stay in their place.
 static var made := []
 static var version := 0                    # goes up whenever `made` changes
 
@@ -31,7 +29,7 @@ static func to_save() -> Array:
 	return made.map(func(m):
 		var out := {}
 		for k in m:
-			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else (m[k].map(func(p): return [p.x, p.y]) if m[k] is Array else m[k])
+			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else m[k]
 		return out)
 
 
@@ -40,10 +38,7 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		var m := {}
 		for k in e:
-			if e[k] is Array and str(k) == "ends":                    # (R2: a list of spots)
-				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
-			else:
-				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
+			m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
 		made.append(m)
 
 
@@ -327,37 +322,16 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 		return p
 	p.append(_line(r, s1) - f * (minf(back_at(r, r.s2), float(r.wide)) - less))
 	var s := float(r.s2)
-	if r.has("ground"):                                        # (R2: at an angle to the wall behind: every place its back was measured at)
-		for i in range(r.back.size() - 1, 0, -1):
-			s = minf(float(r.s0) + i * float(r.step), float(r.s2))
-			p.append(_line(r, s) - f * (float(r.back[i]) - less))
-		s = 0.0
-	while s > float(r.s0) + 0.05 and not r.has("ground"):
+	while s > float(r.s0) + 0.05:
 		p.append(_line(r, s) - f * (back_at(r, s) - less))
 		s -= 1.0
 	p.append(_line(r, r.s0) - f * (back_at(r, r.s0) - less))
 	return p
 
 
-## R2 (25 Dec): its outline without hollow corners, for what asks "is this spot inside?" with Plots._inside (the plots' ground, the trodden
-## ground), which only knows such shapes: a ramp turned along a piazza's wall has a bent back.
-static func outer(r: Dictionary, foot := 0.0, out := 0.0) -> PackedVector2Array:
-	var p := Geometry2D.convex_hull(shape(r, 0.0, foot, out))
-	p.resize(p.size() - 1)                                     # (the first corner comes again as the last)
-	return p
-
-
 ## The height of its paving so many metres along it.
 static func height(r: Dictionary, s: float) -> float:
 	return lerpf(float(r.y), float(r.low), clampf((s - float(r.s1)) / float(r.long), 0.0, 1.0))
-
-
-## R2: ... and so far back from its open side's line: on sloping ground it comes to lie as the ground at its foot does, over its last metres.
-static func surface(r: Dictionary, s: float, b: float) -> float:
-	var y := height(r, s)
-	if not r.has("tilt"):
-		return y
-	return y + float(r.tilt) * (float(r.wide) * 0.5 - b) * smoothstep(float(r.s2) - float(r.twist), float(r.s2), s)
 
 
 ## ... and at a spot, -INF beside it. Behind its head it reaches on to where people come from, over its sill (see join): between a ramp and the
@@ -371,7 +345,7 @@ static func y_at(r: Dictionary, p: Vector2) -> float:
 		return -INF
 	var past := b - back_at(r, s) if turned else float(r.s0) - s      # so far behind its head
 	if past <= 0.0 or turned and s > float(r.s1) + 0.01:
-		return surface(r, s, b) if past <= 0.02 and b <= back_at(r, s) + 0.02 else -INF
+		return height(r, s) if past <= 0.02 and b <= back_at(r, s) + 0.02 else -INF
 	if not turned and b > float(r.wide) + 0.02:
 		return -INF
 	var j := sill_at(r, (s - float(r.s0)) / maxf(0.01, float(r.s1) - float(r.s0)) if turned else b / float(r.wide))
@@ -446,7 +420,7 @@ static func way(r: Dictionary) -> Array:
 		pts.append(mid.call(float(r.s1) + float(r.long) * k / n))
 		ys.append(lerpf(float(r.y), float(r.low), float(k) / n))
 	pts.append(mid.call(float(r.s2) + 0.65))
-	ys.append(float(r.get("land", r.low)))
+	ys.append(float(r.low))
 	return [pts, ys]
 
 
