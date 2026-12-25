@@ -48,16 +48,20 @@ func _dump(to: String) -> void:
 				had[key] = true
 				var at := PackedVector3Array()
 				var idx := PackedInt32Array()
+				var leaves := []                                    # [first, end] triangle of each surface that is a sheet of leaves or flowers with holes
 				for s in mi.mesh.get_surface_count():
 					var A := mi.mesh.surface_get_arrays(s)
 					var first := at.size()
 					at.append_array(A[Mesh.ARRAY_VERTEX])
 					for i in A[Mesh.ARRAY_INDEX]:
 						idx.append(first + i)
+					var mat = mi.get_active_material(s)
+					if mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and str(mat.resource_name).contains("Cards"):
+						leaves.append([(idx.size() - A[Mesh.ARRAY_INDEX].size()) / 3, idx.size() / 3])
 				var n := list.size()
 				FileAccess.open(to + "/%d.at" % n, FileAccess.WRITE).store_buffer(at.to_byte_array())
 				FileAccess.open(to + "/%d.idx" % n, FileAccess.WRITE).store_buffer(idx.to_byte_array())
-				list.append({"key": key, "name": "%s %s %s" % [id, v, mi.name], "size": mi.get_aabb().size.length()})
+				list.append({"key": key, "name": "%s %s %s" % [id, v, mi.name], "size": mi.get_aabb().size.length(), "leaves": leaves})
 			root.free()
 	FileAccess.open(to + "/list.json", FileAccess.WRITE).store_string(JSON.stringify(list))
 	print("bake_outlines: %d shapes written to %s" % [list.size(), to])

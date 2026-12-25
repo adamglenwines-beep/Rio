@@ -22,6 +22,8 @@ POLE = 3.5         # metres: a thing this high and thin (a flag pole) is wrapped
 SLACK = 1.06       # a wall or roof is replaced by its wrapping when, seen from several sides, that covers at most this much more
 SLACK_ON = 1.08    # the same for a wall or roof together with the small things on it
 APART = 0.88       # small things are wrapped up in two lots when those cover less than this share of one lot
+LEAVES = 0.72      # a sheet painted with leaves shows them only on its inner part: that share of it counts, and never as a wall
+STAND = 0.7        # metres: with its middle further than this from the wall a small thing stands before the house and does not hang on it
 FOLDER = sys.argv[1]
 
 
@@ -119,17 +121,30 @@ def together(Q):
     return [W]
 
 
-def simple(n):
+def simple(n, leaves=()):
     P, t, lab = parts_of(*load(n))
-    out, solids, small = [], [], []
+    leafy = np.zeros(len(t), bool)
+    for a, b in leaves:
+        leafy[int(a):int(b)] = True
+    P = P.copy()
+    for c in np.unique(lab[leafy]):
+        use = np.unique(t[lab == c])
+        mid = (P[use].min(0) + P[use].max(0)) / 2
+        P[use] = mid + (P[use] - mid) * LEAVES
+    leafy = set(lab[leafy])
+    out, solids, small, vines, walls = [], [], [], [], []
     for c in np.unique(lab):
         T = t[lab == c]
         use = np.unique(T)
         Q = P[use]
         s = np.sort(np.ptp(Q, axis=0))
+        if c in leafy:
+            vines.append(Q)
+            continue
         if s[1] * s[2] < BIG:
             small.append(Q)
             continue
+        walls.append(np.r_[Q.min(0), Q.max(0)])
         W = wrap(Q)
         if W is not None and (len(T) <= 4 or cover(*W) <= SLACK * cover(P, T)):      # (a flat sheet is its own wrapping)
             solids.append([Q, []])
@@ -156,6 +171,7 @@ def simple(n):
                 e = ConvexHull(W[0]).equations
                 left += [(Q, i) for Q in on if (Q @ e[:, :3].T + e[:, 3]).max() > CLOSE]
         out.append(W)
+    left += [(Q, -2) for Q in vines]                              # (the leaves of a pergola by themselves, not with the balcony over them)
     of = np.array([i for _, i in left])
     left = [Q for Q, _ in left]
     if left:                                                      # the rest: near each other, wrapped up together
@@ -163,6 +179,13 @@ def simple(n):
         hi = np.array([q.max(0) for q in left]) + NEAR / 2
         A = np.all((lo[:, None] <= hi[None]) & (lo[None] <= hi[:, None]), axis=2)
         A &= of[:, None] == of[None]                              # (stones on a wall not with the tiles above them)
+        if walls:                                                 # what hangs on or stands at one side of the house not with what is at another side
+            # (nor shutters and a balcony on the wall with the posts of a pergola before it)
+            big = max(walls, key=lambda b: np.prod(np.maximum(b[3:] - b[:3], 0.1)))
+            mid = (lo + hi) / 2
+            out_by = np.stack([big[0] - mid[:, 0], mid[:, 0] - big[3], big[2] - mid[:, 2], mid[:, 2] - big[5]], 1)
+            side = np.where(out_by.max(1) > 0, out_by.argmax(1), 4) + 5 * (out_by.max(1) > STAND)
+            A &= side[:, None] == side[None]
         for i, q in enumerate(left):
             s = np.ptp(q, axis=0)
             if s[1] > POLE and max(s[0], s[2]) < 0.4:
@@ -178,7 +201,7 @@ def main():
     L = json.load(open(f'{FOLDER}/list.json'))
     sheet = []
     for n, l in enumerate(L):
-        A, I, P, t = simple(n)
+        A, I, P, t = simple(n, l.get('leaves', ()))
         over = under = 0
         px = 0.05
         for v in VIEWS:

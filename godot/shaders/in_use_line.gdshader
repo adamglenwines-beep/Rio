@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 stencil_mode read, write, compare_not_equal, 1;
 uniform float line = 0.0036;                                  // a share of the screen's height
-uniform float nearer = 0.25;                                  // metres nearer to the eye: the same as in_use_mask.gdshader
+uniform float nearer = 0.06;                                  // metres nearer to the eye: the same as in_use_mask.gdshader
 uniform float share = 0.001;                                  // and this share of the distance
 uniform float ground = 0.02;                                  // the ground just below the building's foot lies nearer to the eye than the foot itself: at most this share of the distance
 uniform vec4 colour : source_color = vec4(1.0, 0.99, 0.93, 1.0);

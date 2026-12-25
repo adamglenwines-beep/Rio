@@ -275,7 +275,7 @@
   },
   "in_use": {
    "line": 0.0036,
-   "nearer": 0.25,
+   "nearer": 0.06,
    "share": 0.001,
    "ground": 0.02,
    "thin": 0.72,
