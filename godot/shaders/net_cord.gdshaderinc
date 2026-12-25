@@ -43,6 +43,8 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 		vec3 n = cross(dn - up_, a - b);
 		nor = length(n) > 1e-9 ? normalize(n) : vec3(0.0, 1.0, 0.0);
 		pos = (mv * vec4(c, 1.0)).xyz;
+		// from far off the light on the open net evens out: every fold drawn sharp from edge to middle would be the spokes of a parasol
+		nor = normalize(mix(nor, vec3(0.0, nor.y < 0.0 ? -1.0 : 1.0, 0.0), 0.45 * smoothstep(12.0, 32.0, -pos.z) * smoothstep(0.35, 0.7, here.a)));
 		nor = normalize(mat3(mv) * nor);
 	} else if (kind_ < 2.5) {
 		vec3 q = lifted(place(int(uv2.y + 0.5)).xyz);

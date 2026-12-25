@@ -43,9 +43,12 @@ void fragment() {
 	if (kind < 0.5) {
 		float px = length(fwidth(at_)) * 0.7;
 		float c = cords(UV, open_, smoothstep(0.02, 0.08, px));
-		float a = UV.x * TAU;                              // it does not open quite evenly: here and there the cords lie closer, in lines from the horn
-		float pleat = 0.5 + 0.2 * sin(a * 9.0 + 0.7) + 0.17 * sin(a * 23.0 + UV.y * 0.12) + 0.13 * sin(a * 41.0 - UV.y * 0.2);
-		c *= mix(1.0, 0.8 + 0.4 * pleat, smoothstep(0.3, 0.7, open_));
+		float far_ = smoothstep(0.02, 0.08, px);           // from far off, where no cord can be made out, folds that run to the middle make a parasol of it: there they are fainter
+		float a = UV.x * TAU;                              // it does not open quite evenly: here and there the cords lie closer, in lines that wander on their way out and do not reach the horn
+		float r = UV.y / (net_rows - 1.0);
+		float b = a + 0.16 * sin(r * 7.0 + a * 2.0) + 0.10 * sin(r * 13.0 - a * 3.0);
+		float pleat = smoothstep(0.15, 0.7, r) * (0.6 + 0.4 * sin(a * 3.0 + r * 8.0)) * (0.22 * sin(b * 9.0 + 0.7) + 0.19 * sin(b * 23.0) + 0.14 * sin(b * 41.0));
+		c *= mix(1.0, 1.0 + 0.5 * pleat * (1.0 - 0.6 * far_), smoothstep(0.3, 0.7, open_));
 		float shut = smoothstep(0.42, 0.16, open_);
 		float out_ = clamp((open_ - 0.02) / 0.13, 0.0, 1.0);     // drawn together, this says how far out of the bundle the cord lies: deep between the folds it is dark
 		ALBEDO = tan_ * mix(1.0, 0.66, w) * mix(1.0, (0.26 + 0.80 * out_ * out_) * (0.80 + 0.20 * c), shut);
