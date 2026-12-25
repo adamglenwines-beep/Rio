@@ -704,23 +704,8 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
-		var pa := feet().past_bow(a)                              # P2: round the bow of a boat on its ramp, not through it
-		var pb := feet().past_bow(b)
-		var a1 := pa[-1] if not pa.is_empty() else a
-		var b1 := pb[-1] if not pb.is_empty() else b
-		var w := Movers.route(walk_map(), a1, b1)
-		w = feet().shorter(a1, b1, w) if w.size() >= 2 else feet().across(a1, b1)
-		if not pa.is_empty() or not pb.is_empty():
-			var all := PackedVector2Array([a]) if not pa.is_empty() else PackedVector2Array()
-			for i in pa.size() - 1:
-				all.append(pa[i])
-			all.append_array(w)
-			for i in range(pb.size() - 2, -1, -1):
-				all.append(pb[i])
-			if not pb.is_empty():
-				all.append(b)
-			w = all
-		_land_ways[key] = w
+		var w := Movers.route(walk_map(), a, b)
+		_land_ways[key] = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	return _land_ways[key]
 
 
@@ -1806,16 +1791,7 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 		if (T.stuck as Dictionary).has("land:" + str(L.house)):
 			F.idle.append({"at": L.at, "reason": "no_way", "n": n, "soft": false})
 	var keep := []
-	var land_of := {}                                         # X4: where each fishing house's boat lands
-	if StoneRun.on("arrows"):
-		for L in T.plan.get("landings", []):
-			land_of[str(L.house)] = L.at
 	for h in F.hauls:                                         # the arrows stay; the day's trips are drawn from the live plan
-		# X4: the fish sets out from the boat, not from the fisherman's house. A boat without a place to moor (or just after a load) has the house itself
-		# as its landing: that trip stays as it was, and its line starts outside the wall.
-		if land_of.has(str(h.get("id", ""))) and Track.from_boat(h.path, land_of[str(h.id)]):
-			h["home"] = h.path[0]
-			h.path = track_way(land_of[str(h.id)], h.path[-1])
 		keep.append(h)
 	F.hauls = keep
 

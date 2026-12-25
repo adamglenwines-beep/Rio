@@ -656,8 +656,6 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 		var P: Array = Array(o.pts)
 		var was := Vector2(INF, INF)
 		for k in P.size():
-			if o.has("ground") and k < P.size() - 1 or o.has("cut") and o.cut[k] == 1:   # R2: a ramp down to open ground is come on to at its foot only
-				continue
 			if (P[k] as Vector2).distance_to(at) <= reach and (was.distance_to(P[k]) >= 1.0 or k == P.size() - 1):
 				was = P[k]
 				goals.append([P[k], float(o.ys[k]) if k < (o.ys as Array).size() else 0.0, 0.0])
@@ -673,7 +671,7 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(ang) * (Towns.rim(s.at, ang) - float(F.paving))
 			if q.distance_to(at) <= reach:
 				goals.append([q, float(s.pad_y) + 0.05 if s.has("pad_y") else f.stand_height(q), 0.0])
-	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen, f.ramps().drawn_key()])
+	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen])
 	if _kept.has(at) and int(_kept[at][0]) == key:
 		return _kept[at][1]
 	var solid := []
@@ -682,9 +680,6 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 	for h in f.plots.houses:
 		if (h.poly[0] as Vector2).distance_to(at) < reach + 20.0 and _stands(h):
 			solid.append([_box(PackedVector2Array(h.poly), float(F.keep)), PackedVector2Array(h.poly)])
-	for r in f.ramps().on_ground():                            # R2: and round a ramp, not through it
-		if (r.top as Vector2).distance_to(at) < reach + 20.0:
-			solid.append([_box(Ramps.shape(r), float(F.keep) - 0.2), Ramps.shape(r)])
 	var keep := float(F.keep)
 	var blocked := func(p: Vector2) -> bool: return _in_walls(p, solid, keep)
 	var foot := at - (L.dir as Vector2) * float(cfg.deck.shoulder)
@@ -838,9 +833,7 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 				if str(s.kind) == "slipway" and (s.at as Vector2).distance_to(sp.at) < 0.1:
 					var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 					var n := d.orthogonal() * float(A.ramp[1])
-					if BeachHaul.on():                               # P2: over the side where the winch stands
-						n *= signf(float(BeachHaul.cfg.winch.at[0]))
-					elif n.dot(drop - (s.at as Vector2)) < 0.0:
+					if n.dot(drop - (s.at as Vector2)) < 0.0:
 						n = -n
 					return (s.at as Vector2) + d * float(A.ramp[0]) + n
 		"beach":
@@ -860,25 +853,6 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 					if o.dot(out) > float(Piers.cfg.walk_width) * 0.5:
 						return (L.at as Vector2) + (L.dir as Vector2) * (float(L.walk) + 0.7) + out * (float(Piers.cfg.head_width) * 0.5 - 0.6)
 	return sp.land
-
-
-## P2 (26 Dec 2026): `p` is where the crew of a ramp's boat steps out: the points by which they get past its bow, between it and the winch, and only then
-## take the way through the town. Empty for every other place.
-func past_bow(p: Vector2) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	if not BeachHaul.on():
-		return out
-	var A: Dictionary = cfg.ashore
-	for s in f.services:
-		if str(s.kind) != "slipway" or (s.at as Vector2).distance_to(p) > 2.5:
-			continue
-		var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var n := d.orthogonal() * signf(float(BeachHaul.cfg.winch.at[0]))
-		if p.distance_to((s.at as Vector2) + d * float(A.ramp[0]) + n * float(A.ramp[1])) < 0.1:
-			for q in A.past_bow:
-				out.append((s.at as Vector2) + d * float(q[0]) + n * float(q[1]))
-			return out
-	return out
 
 
 ## The place on the beach for a boat at `at`: near where they go, and not too far to row; `home` if there is no such place near.
