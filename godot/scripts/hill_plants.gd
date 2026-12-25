@@ -228,8 +228,8 @@ static func _shrub(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 	var dark := Color(K.middle[0], K.middle[1], K.middle[2])
 	for s in 6:                                               # (it goes on into the ground: on a slope its lower side must not stand free)
 		var k := b.v.size()
-		for p: Vector3 in [Vector3(cos(TAU * s / 6.0) * r * 0.42, -0.25, sin(TAU * s / 6.0) * r * 0.42), Vector3(cos(TAU * (s + 1) / 6.0) * r * 0.42, -0.25, sin(TAU * (s + 1) / 6.0) * r * 0.42), Vector3(0, h * 0.5, 0)]:
-			b.vert(p, Vector3(p.x, maxf(p.y, 0.0), p.z) + Vector3.UP * 0.3, dark, Vector2.ZERO, Vector2(0, 1))
+		for p: Vector3 in [Vector3(cos(TAU * s / 6.0) * r * 0.42, -0.25, sin(TAU * s / 6.0) * r * 0.42), Vector3(cos(TAU * (s + 1) / 6.0) * r * 0.42, -0.25, sin(TAU * (s + 1) / 6.0) * r * 0.42), Vector3(0, h * 0.36, 0)]:
+			b.vert(p, Vector3(cos(TAU * (s + 0.5) / 6.0), -0.2, sin(TAU * (s + 0.5) / 6.0)), dark, Vector2.ZERO, Vector2(0, 1))
 		for l: PackedInt32Array in [b.near, b.some, b.few]:
 			l.append_array([k, k + 1, k + 2])
 	var big: Array = C().far.bigger
@@ -253,12 +253,12 @@ static func _shrub(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 			b.card(b.few, foot, way, sd, ln * 0.52 * float(big[1]), ln, K.side, heart, 0.42, hi, flip)
 	var tops := int(K.tops)
 	for i in tops:
-		var phi := asin(clampf(1.0 - (i + 0.5) / tops * 0.88, 0.0, 1.0))
+		var phi := asin(clampf(1.0 - float(i) / tops * 0.9, 0.0, 1.0))     # (the first on the very top)
 		var a := i * 2.39996 + rng.randf() * 0.4
 		var o := Vector3(cos(a) * cos(phi), sin(phi), sin(a) * cos(phi))
 		var at := Vector3(o.x * r, o.y * h, o.z * r) * 0.86 * rng.randf_range(0.9, 1.06)
 		var out := (o + Vector3(rng.randf_range(-0.25, 0.25), 0.15, rng.randf_range(-0.25, 0.25))).normalized()
-		var wide := r * rng.randf_range(0.36, 0.48)
+		var wide := r * float(K.get("top_wide", 0.42)) * rng.randf_range(0.86, 1.14)
 		var turn := rng.randf() * TAU
 		var light := lerpf(0.72, 1.18, o.y)
 		b.flat(b.near, at, out, wide, K.top, turn, heart, light)

@@ -284,20 +284,21 @@ for k in range(44):
         dot(e[0] + R.uniform(-13, 13), e[1] + R.uniform(-8, 8), R.uniform(4.5, 7), var((.84, .68, .17), R, .08))
 end()
 
-# 2,3: dead twigs (not used so far)
+# 2,3: tree spurge from above: heads of narrow leaves close together, each with its lime-yellow flowers in the middle
 cell(2, 3)
-
-
-def twig(x, y, a, L, w, d):
-    e = (x + math.cos(a) * L, y + math.sin(a) * L)
-    stem([(x, y), e], w, var((.42, .34, .25), R, .15))
-    if d > 0:
-        for _ in range(3):
-            twig(x + (e[0] - x) * R.uniform(.45, 1), y + (e[1] - y) * R.uniform(.45, 1), a + R.uniform(-.75, .75), L * R.uniform(.45, .72), w * .6, d - 1)
-
-
-for k in range(7):
-    twig(256 + R.uniform(-30, 30), 506, -1.57 + R.uniform(-.7, .7), R.uniform(150, 215), 7, 3)
+Q = random.Random(8)
+heads = [(256 + math.cos(a) * r, 256 + math.sin(a) * r, k) for n, r, k in ((9, 168, .82), (6, 100, .94), (3, 40, 1.05))
+         for a in [6.283 * (i + Q.random() * .5) / n for i in range(n)]]
+for x, y, sh in heads:                                  # the outer ones first
+    x, y = x + Q.uniform(-10, 10), y + Q.uniform(-10, 10)
+    for k in range(17):
+        leaf(x, y, 6.283 * k / 17 + Q.random() * .3, Q.uniform(56, 76), 13, var(SPURGE, Q), Q, shade=sh * Q.uniform(.7, .95))
+    for k in range(9):
+        b, r = Q.random() * 6.283, 36 * math.sqrt(Q.random())
+        X, Y = x + math.cos(b) * r, y + math.sin(b) * r
+        for p in range(4):
+            leaf(X, Y, b + p * 1.57, Q.uniform(15, 21), 16, var(times((.76, .79, .24), sh), Q, .09), Q, vein=False)
+        dot(X, Y, 4, times((.87, .73, .18), sh))
 end()
 
 # 3,3: a mat of thyme from above
@@ -306,7 +307,7 @@ for ring, (n, L) in enumerate([(12, 205), (10, 150), (8, 95), (5, 45)]):
     for k in range(n):
         sprig(256, 256, 6.283 * (k + R.random() * .6) / n, L * R.uniform(.85, 1.1), 9, 26, 11, times((.30, .36, .20), .75 + .12 * ring), R, young=(.40, .44, .25))
 for k in range(60):
-    a, r = R.random() * 6.283, 190 * math.sqrt(R.random())
+    a, r = R.random() * 6.283, 150 * math.sqrt(R.random())
     dot(256 + math.cos(a) * r, 256 + math.sin(a) * r, R.uniform(3.5, 6), (.66, .45, .66))
 end()
 
