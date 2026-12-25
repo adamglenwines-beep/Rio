@@ -27,3 +27,15 @@ Mistakes to avoid: shell commands stop after 120 s unless the tool's timeout is 
   (run j1, sheet s6.jpg): no visible difference; at 100 m thin parts change 0.11 % of the dots by more than 16 of 255, at 17:30 nothing at all.
 - 20 m old/new: same shadows (what differs is grass that was still being made in the first picture). Low waterfront 45 m and moonlight 150 m looked at (s3.jpg): good.
 - f1, f2, z1 given up (GitHub did not start them in time); in their place: t1 = times at 9:00, e1 = evening 16:30/17:00/18:18, g2 = low and flat views, g3 = one step of the reach (way "wide").
+- Low, flat, steep views (g2, s9.jpg), evening (e1, s8.jpg), one step of the reach (g3: 0.02-0.11 % of dots over 40 of 255) looked at: good. 16:30-17:30: the hill's shadow over the main town at 100-150 m where he had glowing roofs: true, tell him.
+- First times (t1, software renderer, old and new in turns): 40 m +1.8 % (same work = the noise), 100 m +2.2 %, 150 m +7.6 %, 250 m +49 % (old drew no shadows there at all). Too dear from 150 m, so:
+- NEW: SunReach.sheet(): each wall of a KitHouse has one unseen sheet (layer 8, SHADOWS_ONLY, one shared mesh) that throws its shadow over 60 m; the wall's parts (layer 4) throw none then. data sheet.*; way "parts" in the picture script = without sheets.
+  Runs k1 (new, parts, old: pictures and counts) and k2 (times).
+- k1 done: sheets halve the calls again (9:00: 100 m 1729 -> 934, 150 m 1766 -> 975, 250 m 2603 -> 1338), picture the same (at most 0.38 % of the dots differ by over 16 of 255; s12.jpg). k2 done: 100 m -2.0 %, 150 m +3.3 %, 250 m +40 % (software renderer).
+  Why 250 m is dear here: not measured; most likely filling the 4096 map with the ground, which a processor does slowly and a graphics card fast. The new frame at 250 m is no dearer than at 100 m.
+- First sheets made: v4-from-150m.jpg, v4-zoom.jpg (scratch only). Building is DONE; what is left is CHECKS.md.
+
+## Third helper (routine after try 1)
+- All checks v4t1 (v4/t1.out): tests 116/116, stories 12/12, scripted game PASS (words c7ca3a93 as the other current chunks), picture check PASS, playtimes 0 errors, CLEAN START FAIL: left over sun_reach _sheet (not mended; fix: KEPT list in tests/qa/new_game.gd or clear in scripts/new_game.gd).
+- Times v4/tm-{9,17.5}-{1,2,3}.log; pictures v4/day, v4/noonnight, v4/z9; sheets committed 71006aae; readme v4/readme.md. Redraw time: v4/redraw_time.log (second run; first stopped as silent, needs QUIET=1500).
+- Redraw time: far.sh runs of stone.gd --time hang headless (await frame_post_draw); measured here with v4/rt.sh -> v4/rt.log. Third helper done, handed in.

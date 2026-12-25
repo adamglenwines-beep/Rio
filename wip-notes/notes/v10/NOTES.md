@@ -1,3 +1,9 @@
+# FOR THE THIRD HELPER (25 Dec 17:05 UTC): the building is done. ONE LOOK IS LEFT
+v10/y1 (slope2 and slope at 11.5, commit 2ccbc910) was still running on GitHub: https://github.com/adamglenwines-beep/rio/actions , log y1.out. If it is lost: $D/pc.sh y1 --how=new --hours=11.5 --samples=4 --only=slope2,slope
+Look: the loose stones must be thin flat slabs lying in the ground, not little boxes with a black front (in x1 they still were a bit boxy). Too many sunk = raise "* 0.1, at.y" in soft_foot.gd (chips) a little; too thick = data chips.high.
+If they still look like boxes from below: lighten their sides in _stone_shape (0.9 and 0.75), or make their edge slope more (0.70, 0.84 -> 0.55, 0.75).
+Night (y2, 20.5) was looked at: fine, yards do not glow, doorways clean. Everything else was looked at and is good. Then hand in ready, and the routine helper does CHECKS.md.
+
 # V10, TRY 2, state on 25 Dec 16:25 UTC (second helper). READ THIS PART FIRST; the parts below are older
 Looked at and tuned in five rounds beside Adam's picture, always at 4 samples (then the game's own soft dark in corners shows, as on his card). His card has that dark ALWAYS: in the lane it alone makes the join 53 % darker (his picture: 49 %).
 So close by the foot now adds almost no shade on the wall (shade.near in data/soft_foot.json: 8 % on the wall, 50 % on the ground), and from 40 m on 2.3 times the shade, as the game's own dark cannot be seen there.
@@ -9,6 +15,13 @@ A white glowing ball in "front" and "piazza40" at 4 samples: one broken dot (not
 w1 says: YES, in piazza40 the old way has the same white ball, so it is not V10's (told to the lead).
 Running at 16:41: y1 (slope2, slope: the last change, flatter stones, commit 2ccbc910) and y2 (night 20.5, old and new). x1 was looked at: good.
 Left: night 20.5 not seen in try 2; low view and 150 m seen in s3 and fine; quay seen (q1) and clean. Then the routine (CHECKS.md).
+
+## Third helper, 25 Dec 17:10 UTC
+- Night (y2, 20.5, old and new) looked at: good, no glow, no line.
+- Beside his picture (x1) three things were still off, mended after 2ccbc910: small dark pits in the yard's shade (the dark ring round pebbles too small to be drawn), the lane's stain a smooth fall instead of ragged patches, and more dark than
+  needed right at the join (stain and soil are now up to 45 % less in the last 14 cm, close by only). Loose stones in yards bigger, more blades of grass in lanes.
+- Time: laying the feet: earth strip of the bare houses 22 ms (there before V10 as well), loose stones 20, putting meshes up 13, looking at spots 9. Walls with only paving before them are no longer looked at for loose stones, fewer tries a metre.
+- Running: v1 (pictures of that), ab5 (old commit 2c55ba29 against the new one in turns).
 
 # V10, TRY 2 (26 Dec): toward Adam's target picture. READ THIS FIRST (the first try's notes are below)
 Plan's chunk V10 + his picture /home/user/Rio/docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg. His rows = our views lane2, yard2, slope2, back40, hour 11.5.

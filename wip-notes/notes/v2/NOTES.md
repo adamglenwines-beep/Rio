@@ -35,3 +35,15 @@ The painting order is now OFF ("on": false under "order" in data/less_painting.j
 Shipped state = way order0. turnsfin2: read the order0 rows as 'new'. Pictures: ship.json (ways old,order0) -> v2/ship. Stopped my local fin (GitHub refused it); fin2 still away.
 ## 16:02 routine: sheets from fin2 (z40 row from ship40, shipped state); ship run stopped (GitHub refused, not needed)
 ## 16:02 routine done: sheets committed, readme.md written
+
+## Judge 1, 25 Dec 17:05: pictures, sweeps and counts in judge1/ (look4.gd views, sweep.gd hours, hitch2.gd frames while zooming past 200 m, near.gd/keep.gd where shade is off). Found: the FIRST time the shade goes off, 33 pipelines are made while drawing (3365 ms frame against 1300; old: none). Paving was never tried without discard.
+
+## 25 Dec 17:05 to 18:00: try 2 (mending what judge 1 found)
+- **The hitch, cause found**: Godot makes pipelines ahead for the PROJECT's msaa_3d (4 samples), the game sets 2 on the viewport, so all of them were made again while a picture waited, also the depth-only ones the first time the shade
+  goes off (render_forward_clustered.cpp _update_global_pipeline_data_requirements_from_project, read every frame). Mend: Quality.apply sets the project setting too (session only). m2/hitch3.gd counts: in the picture 155 + 2 (+33) -> 0.
+  A warm-up picture at loading (the judge's idea) was not needed: this also covers things not in view and things built later. Left: 40 background variants at the first crossing (nothing waits for them).
+- Paving without discard tried (pav0, pav2: 4 views, 8 rounds): -1.6, -1.3, -0.8, +2.9 %; old against new, which do the same work there, differ by up to 1 % in the middle and 3 % in single rounds. Left as it was.
+- bed_mat is only made while the order is on; comparing script puts back what the data says. Sheets redone from v2/fin3.
+- GitHub started two of six runs late or not at all at 17:40 (many runs waiting).
+
+## Routine after try 2 (Sonnet, from 18:26): farfull v2t2 -> t2.out (older copy t2-before-try2.out); pictures v2/fin4 (run.sh, m2/sheet.json); timing v2/turns4.log (turns4.json, samples 0, 6 rounds; table.py); stop count m2/hD.log

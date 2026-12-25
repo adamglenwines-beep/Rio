@@ -8,3 +8,8 @@
 - time.log/time2.log: whole game old/new, about 1% apart. out/tm: old/new/none in one game.
 - 16:52 final. open sea +4.4 to +6.7% a frame, cause not found (six parts left out one by one: 0 to 3 ms each); cala100 -2.4%.
 - routine helper (try 1) started: t1 checks, out/r1a,b,c pictures, out/rt timing, time2.log
+- t1 all pass; time2 3 rounds done; sheets committed; readme.md written; waiting for out/rt
+- out/rt done (open +5.0%, others -2 to +2%). Handed in.
+- 26 Dec (try 2, mending): judge's fault = pale patch in low views at 17:00; trying rough .8/.7, no clear_sky, fresnel from the waves' true slope (temporary uniform mend_true)
+- clear_sky taken out (it made the patch), rough = above/slant .6/.8 + rough_far; now choosing rough_far (runs i1,i2,i3), timing it
+- the clear sky is back as an even sheen by the angle of view only (mend.sky, sky_most; no big waves in it), else low views at noon went green; k1,k2 = how strong, kt = timing
