@@ -151,7 +151,7 @@ func _ramp() -> void:
 
 
 func _where(what: String) -> void:
-	print("Fishing day: %s, %.2f s after dawn: %s" % [what, Coin.clock, ", ".join(_boats().map(func(b): return "%s (%.1f, %.1f) %s" % [b.get_meta("place", b.name), b.position.x, b.position.z, ("crewed" if b.get_meta("crew").manned() else "empty") if b.has_meta("crew") else "-"]))])
+	print("Fishing day: %s, %.2f s after dawn: %s" % [what, Coin.clock, ", ".join(_boats().map(func(b): return "%s (%.1f, %.1f) %s" % [b.get_meta("place", b.name), b.position.x, b.position.z, ("crewed" if b.get_meta("crew").man.visible else "empty") if b.has_meta("crew") else "-"]))])
 
 
 var _n_faults := 0
@@ -198,7 +198,7 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 		var home: Vector2 = b.get_meta("home")
 		var dry := b.has_meta("ramp") and float(b.get_meta("ramp_u", 0.0)) < 1.0 and float(b.get_meta("ramp_u", 0.0)) > 0.0 and at.distance_to(home) > 0.02
 		var away := at.distance_to(home) > 0.12 and not b.has_meta("ramp") or b.has_meta("ramp") and not dry and float(b.get_meta("ramp_u", 0.0)) > 0.0 and at.distance_to(home) > 0.12
-		var aboard: bool = b.has_meta("crew") and b.get_meta("crew").manned()
+		var aboard: bool = b.has_meta("crew") and b.get_meta("crew").man.visible
 		e.metres = BoatRoutes.length(b.get_meta("trip", {}).get("way", b.get_meta("way", PackedVector2Array())))
 		# the speed over the last second and a half of the day
 		e.track.append([now, at])
@@ -239,7 +239,7 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 					_note(b, w, now, day)
 					if aboard or away or dry:
 						_bad(now, "the %s of %s is ashore while %s" % [w, k, "aboard too" if aboard else "the boat is %s" % ("away" if away else "on its way over the land")])
-				if aboard and w == "child" and not b.get_meta("crew").child.visible:
+				if aboard and not b.get_meta("crew").get(w).visible:
 					_bad(now, "%s without its %s" % [k, w])
 	for c in catch_:
 		var hid := str(c.id).trim_prefix("boat:").get_slice("#", 0)
