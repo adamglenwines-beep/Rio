@@ -1179,6 +1179,56 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.395 · Logistics: steps into ramps for carts
+**A Logistics button, with one tool: steps into a ramp for carts.** (Chunk R1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
+
+- **How:** the bottom tool bar has a new button, Logistics, with "Steps into a ramp". Point at a flight of public steps (from a quay, from a piazza down to a quay, or a stepped lane) and click:
+  it becomes a stone ramp. Click the ramp to have the steps back. It costs nothing.
+- **How steep:** 1 in 5 where there is room, which is what a cart takes anywhere. Where there is less room it may be as steep as 1 in 4: a cart takes that on these ramps only. Steeper than that the
+  game says "No room for a ramp here" and why.
+- **On a quay** a ramp may turn and run along the wall, so that it keeps off the middle of the paving. A stepped lane keeps its line and its slope and gets cross-ribs in place of the steps.
+- Carts, mules and people use it at once. It is kept in a saved game.
+- Numbers and words: `data/ramps.json`. Rules: `scripts/ramps.gd`; tool: `scripts/ramp_tool.gd`; stones: `scripts/ramp_stone.gd`.
+- Pictures, before and now: `docs/progress/plots-checks-cliffs/r1-ramps.jpg`. Test: `tests/ramps_test.gd`.
+- On a quay with a ramp, people and carts leave by its ways; nobody drops off its edge beside the ramp's head any more.
+- Known and left: a small trench beside a ramp from a lane; where the steps are kept, a quay lying askew to its piazza still has an open wedge at their head.
+
+## v1.394 · Crews step out on to the pier, and nobody wades through the sea
+**Crews step out on to the pier, dock, quay or ramp their boat is tied up beside, and nobody walks through the sea.** (Chunk P1 of `claude/plots-checks-and-cliffs-plan.md`; found by Adam in a
+clip of Porto Vecchio on v1.368.)
+
+- **Piers and docks are part of the walking map** now, as lanes, piazzas, quays, ramps and breakwalls were. A crew steps out beside its own boat, walks along the planks (round the dockhouse and its
+  goods, over branches and bends) to the pier's foot, and over the beach to the nearest lane, piazza or quay. They get back in at the same spot.
+- **On a boat ramp** they walk up the ramp and round its building. **On a beach** they step out beside the hull and go round the houses. **From a mooring buoy** they come ashore at the water's edge
+  near where they are going (the rowing ashore is not drawn).
+- **Everybody else too:** water carriers, sellers, porters, shoppers, gatherers, mules and carts go round water deeper than 0.4 m, and through no railing. The way that is drawn is the way that is counted.
+- A lane's low wall gets a small gap where the way from a pier's foot crosses it.
+- **Counted over a whole day of the late town, by two people independently:** before, 16 people in water deeper than 0.4 m (to 1.73 m) and 71 through a railing; now none of either, the deepest foot at
+  5 cm. All 2,880 trips that could be made between the boats, houses and stores of both islands were tried as well: none is deep, none crosses a rail.
+- **One place is still not dry:** the late save's wood store at (102, -6) stands in the water itself (0.6 m), so its last few steps are waded. Carts no longer go there; mules and people do.
+- **A new game goes a little differently from the day its first dock stands:** the crews' dry way along a dock is longer than the old straight line through the sea, so fish comes to the stalls at other
+  minutes. In the scripted game that is day 28; it is not harder in general.
+- Still odd: a boat at a pier may sail while its crew is still carrying (T3 will see to the crews' day), and on a beach a crew can step through the end of its own boat (P2).
+- How the goods' arrows look and where they start is unchanged (X4 will do that).
+- The scripted game's own check of a town's limits now counts what was used that day; it called a limit broken on a day when building had first made room.
+- Numbers: `data/foot_ways.json`. Rules: `scripts/foot_ways.gd`. Test: `tests/foot_ways_test.gd`; the count: `tests/qa/dry_feet.gd`.
+- Picture and clip: `docs/progress/plots-checks-cliffs/p1-from-the-boat.jpg` and `p1-from-the-boat.mp4`.
+
+## v1.393 · Start a quay, pier or breakwall before the stone is there
+**A quay, pier or breakwall can be started when the town is short of stone or wood.** (Chunk W1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
+
+- **How to start one:** draw it as always. When stone or wood is short the outline is amber (white: built at once; red: not allowed), and the tool says what is missing: "Needs 24 stone, Porto
+  Vecchio has 5. You can start it: the rest is carried here as the town gets it." Enter, or the last click, starts it. Its coin is paid at the start and may not be short. With enough in store
+  it is built at once, as before.
+- **On the shore:** stakes and a rope round what is still to come, a heap of stone and a pile of logs beside it, and the part that is paid for standing. It goes up in ten steps from its land end.
+- **Click it** for its card: how far it is, what was brought, what came yesterday, and if nothing came, why. "Take it away" gives back half of what was put in.
+- **Who gets materials first:** houses, their upgrades, and whatever you told the town to keep in store. What it can spare after that goes to the sites, the first begun first, at most 20 stone and 20 wood
+  a day for all of a town's sites together. A house you clicked "Upgrade" on while the town could not pay moves up by itself when it can: its stone was kept for it, so you need not click again.
+- **Until it is finished it does nothing:** no boats, no people, no calm water behind it, nothing may start from it or within 3 m of it. The day the last load comes in it works.
+- Saved and loaded with the game. The end of a day took 2.5% longer in the cloud on a day when a quay rises a step; other days cost nothing extra.
+- Numbers and words: `data/harbour_site.json` (`"on": false` brings back the refusal). Rules: `scripts/harbour_site.gd`; drawing: `scripts/harbour_site_view.gd`.
+- Picture: `docs/progress/plots-checks-cliffs/w1-started-short.jpg`. Tests: `tests/harbour_site_test.gd`, and by real mouse `tests/qa/harbour_sites.gd`.
+
 ## v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x
 **The game's speed is on the screen now: pause, 1x, 5x and 10x.** (Chunk U1 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "mostly clear buttons for it".)
 
