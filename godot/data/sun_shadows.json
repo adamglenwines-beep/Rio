@@ -1,0 +1,40 @@
+{
+ "about": "V4 (25 Dec 2026): the shadows of the sun and the moon reach further as the camera goes up (scripts/sun_reach.gd; switch in Test tools 'Sun shadows follow the zoom', start word --oldshadows = the old way). Before, they ended 110 m from the camera, so from the usual height most of the town had none.",
+ "close": {
+  "about": "Up to 'from' metres between the camera and the spot it looks at, everything is as it was: shadows out to 'reach' metres, drawn in four rings that end at 'rings' metres (each ring has a map of its own, so the nearest is the sharpest). Over 'to' metres the rule for further off holds; between them the reach grows little by little.",
+  "from": 30.0,
+  "to": 45.0,
+  "reach": 110.0,
+  "rings": [11.0, 22.0, 55.0]
+ },
+ "far": {
+  "about": "Further off, the shadows reach to the ground at the upper edge of the picture: worked out from the camera's height, how far it looks down and how wide it sees. spare: times this, for ground that falls away. sea: this share of the height of the ground he looks at is added to the camera's height, because the town lies below a hilltop. most: never further than this many times the distance to the spot he looks at (when he looks almost level, the picture has no end), and never beyond 'end' metres. fade: the last part of the reach over which shadows grow faint (0.88 = the last 12 %).",
+  "spare": 1.12,
+  "sea": 0.6,
+  "most": 2.7,
+  "end": 900.0,
+  "fade": 0.88
+ },
+ "step": {
+  "about": "The reach moves in steps of this size while he zooms (1.06 = 6 %), and a step back only comes once he has gone 'back' of a step past the edge, so it never flickers between two.",
+  "size": 1.06,
+  "back": 0.5
+ },
+ "near": {
+  "about": "The nearest ground in the picture, less 'roofs' metres for houses and trees that stand on it; the first ring ends there, times 'spare'. middle: the third ring ends at this many times the distance to the spot he looks at, so the middle of the picture stays sharp.",
+  "roofs": 9.0,
+  "spare": 1.15,
+  "middle": 1.1
+ },
+ "one_map": {
+  "about": "Seen from above, near and far are much alike, and then one map for the whole picture is both sharper and cheaper than four rings (every house is drawn into it once instead of up to four times). It is used when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
+  "under": 3.4,
+  "over": 3.9
+ },
+ "edge": {
+  "about": "How soft and how firmly placed a shadow is once the rule for further off holds. soft: how wide its soft edge is in one map or in the first ring, as a share of what the hour asks for close by (1 = as many dots as close by; the dots are larger). lift_sun, lift_moon: how far a shadow is moved off its wall so that a wall does not shade itself, as a share of what it was at 110 m.",
+  "soft": 0.7,
+  "lift_sun": 1.0,
+  "lift_moon": 0.5
+ }
+}
