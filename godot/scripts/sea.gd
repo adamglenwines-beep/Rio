@@ -193,7 +193,7 @@ static var _hull_img: Image
 static var hull_reach := PackedFloat32Array() # each kind's half length covered by the picture, in metres as drawn
 const HULL_N := 64
 const HULL_ROWS := 16
-const HULL_KINDS := 6
+const HULL_KINDS := 8                          # (T1: eight, for whoever turns "New gozzo" and "New big boats" off and on in one sitting; water.gdshader has the same number)
 
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
@@ -205,7 +205,7 @@ static func hull_kind(node: Node3D) -> int:
 		_hull_img = Image.create_empty(HULL_N, HULL_ROWS * HULL_KINDS, false, Image.FORMAT_RF)
 		hull_reach.resize(HULL_KINDS)
 		hull_reach.fill(1.0)
-	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a seventh kind shares the sixth's outline (none yet)
+	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a ninth kind shares the last one's outline (none yet)
 	if hull_keys.size() < HULL_KINDS:
 		var o := hull_shape(node)
 		for r in HULL_ROWS:
@@ -335,6 +335,14 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 	for f in floats:
 		if f.node == node:
 			f.base = base
+			return
+
+
+## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
+func set_float_sway(node: Node3D, sway: Vector2) -> void:
+	for f in floats:
+		if f.node == node:
+			f["sway"] = sway
 			return
 
 
@@ -491,6 +499,9 @@ func _process(_delta: float) -> void:
 		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
 		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
 		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
+		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
+		roll += sway.x * wet
+		pitch += sway.y * wet
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift
