@@ -10,7 +10,7 @@ extends RefCounted
 static var cfg := {}
 static var _mat: ShaderMaterial = null
 
-var f: PlotField
+var f                                     # the PlotField (or a stand-in of the rule test)
 var root: Node3D = null
 var _kept := {}                          # a house's place -> [key, what came of it as one number, its part, its strip on open earth]
 var _cells := {}                         # square of ground -> [key, node]
@@ -103,7 +103,7 @@ func _look_round(piazzas: Array) -> void:
 		_note(_solid, q, q)
 	for w in f.plots.wedges:
 		var q := PackedVector2Array(w)
-		_note(_paved, q, q)
+		_note(_paved, q, [q, [NAN]])                          # (the heights of its corners: asked for when somebody needs them)
 	for yd in f.yards:
 		var q := PackedVector2Array(yd.poly)
 		_note(_yards, q, [q, float(yd.y)])
@@ -111,18 +111,26 @@ func _look_round(piazzas: Array) -> void:
 
 ## The paving beside a lane at a spot, as it is drawn: two flat triangles. NAN: none here.
 func _paving_y(p: Vector2) -> float:
-	for w: PackedVector2Array in _paved.get(_sq(p), []):
+	for e: Array in _paved.get(_sq(p), []):
+		var w: PackedVector2Array = e[0]
+		if not Geometry2D.is_point_in_polygon(p, w) and not Geometry2D.is_point_in_polygon(p + (w[0] - p).normalized() * 0.02, w):
+			continue
+		var ys: Array = e[1]
+		if is_nan(ys[0]):
+			ys.clear()
+			for q in w:
+				ys.append(f._pave_y(q))
 		for t in ([[0, 1, 2], [0, 2, 3]] if w.size() > 3 else [[0, 1, 2]]):
 			var a := w[t[0]]
-			var b := w[t[1]]
-			var c := w[t[2]]
-			var all := (b - a).cross(c - a)
+			var ab := w[t[1]] - a
+			var ac := w[t[2]] - a
+			var all := ab.cross(ac)
 			if absf(all) < 0.0001:
 				continue
-			var kb := (p - a).cross(c - a) / all
-			var kc := (b - a).cross(p - a) / all
-			if kb >= -0.001 and kc >= -0.001 and kb + kc <= 1.001:
-				return f._pave_y(a) * (1.0 - kb - kc) + f._pave_y(b) * kb + f._pave_y(c) * kc
+			var kb := (p - a).cross(ac) / all
+			var kc := ab.cross(p - a) / all
+			if kb >= -0.01 and kc >= -0.01 and kb + kc <= 1.01:
+				return float(ys[t[0]]) * (1.0 - kb - kc) + float(ys[t[1]]) * kb + float(ys[t[2]]) * kc
 	return NAN
 
 
@@ -213,42 +221,44 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 		var fy := float(h.floor_y)
 		var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
 		var off := func(y: float) -> float:                       # how far out the wall's face lies at this height
-			if y < fy - 0.01:
+			if y < fy - 0.006:
 				return minf(float(B.batter_max), lean * (fy - y)) + 0.045
-			return 0.062 if plinth and y < fy + 0.64 else 0.014
+			return 0.062 if plinth and y < fy + 0.644 else 0.014
+		# up the wall, column by column: cut where stone and plaster meet, and at the top of a low stone foot
+		var rows := [fy - 0.012, fy, fy + 0.638, fy + 0.65] if plinth else [fy - 0.012, fy]
+		var tall := rows.size() + 2
+		var first: int = (out.v as PackedVector3Array).size()
+		var stone := 1.0 if plinth else 0.0
+		for s: Array in S:
+			var c := (w.p as Vector2) + (w.dir as Vector2) * float(s[3])
+			var gy: float = s[1]
+			for r in tall:
+				var y := gy - 0.02 if r == 0 else (gy + high if r == tall - 1 else clampf(rows[r - 1], gy - 0.02, gy + high))
+				var at := c + o * float(off.call(y))
+				out.v.append(Vector3(at.x, y, at.y))
+				out.uv.append(Vector2(s[3], y - gy))
+				out.uv2.append(Vector2(1.0, y - fy))
+				out.c.append(Color(s[2], stone, 0.0))
+		# and out over the ground
+		var flat: int = (out.v as PackedVector3Array).size()
+		for s: Array in S:
+			var wide := float(cfg.ground.wide.get(s[0], 0.3))
+			var c := (w.p as Vector2) + (w.dir as Vector2) * float(s[3]) + o * maxf(0.0, float(off.call(s[1])) - 0.05)
+			var e := c + o * wide
+			_point(out, c, s, 0.0, wide, s[1])
+			_point(out, e, s, 1.0, wide, _out_y(e, s) if s[2] > 0.0 and s[0] in ["earth", "paved"] else float(s[1]))   # (a yard and a piazza are level)
 		for k in n:
 			var a: Array = S[k]
 			var b: Array = S[k + 1]
 			if (a[2] <= 0.0 and b[2] <= 0.0) or absf(a[1] - b[1]) > 0.7:
 				continue
-			var pa: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(a[3])
-			var pb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(b[3])
-			# up the wall: cut where stone and plaster meet, and at the top of a low stone foot
-			var from := [float(a[1]) - 0.02, float(b[1]) - 0.02]
-			var to := [float(a[1]) + high, float(b[1]) + high]
-			var cuts := [[from[0], from[1]]]
-			for y: float in ([fy - 0.012, fy, fy + 0.638, fy + 0.65] if plinth else [fy - 0.012, fy]):
-				if y > maxf(from[0], from[1]) + 0.005 and y < minf(to[0], to[1]) - 0.005:
-					cuts.append([y, y])
-			cuts.append([to[0], to[1]])
-			for c in cuts.size() - 1:
-				var y0: Array = cuts[c]
-				var y1: Array = cuts[c + 1]
-				var q := []
-				for e in [[pa, y0[0], a], [pb, y0[1], b], [pb, y1[1], b], [pa, y1[0], a]]:
-					var r: Vector2 = (e[0] as Vector2) + o * float(off.call(float(e[1]) + (0.002 if c > 0 and e[1] in y0 else -0.002)))
-					q.append([Vector3(r.x, e[1], r.y), Vector2(e[2][3], float(e[1]) - float(e[2][1])), Vector2(1.0, float(e[1]) - fy), Color(e[2][2], 1.0 if plinth else 0.0, 0.0)])
-				_quad(out, q)
-			# out over the ground
-			if a[0] == "" or b[0] == "":
-				continue
-			var wa := float(cfg.ground.wide.get(a[0], 0.3))
-			var wb := float(cfg.ground.wide.get(b[0], 0.3))
-			var ia := pa + o * maxf(0.0, off.call(a[1]) - 0.05)
-			var ib := pb + o * maxf(0.0, off.call(b[1]) - 0.05)
-			var oa := ia + o * wa
-			var ob := ib + o * wb
-			_quad(out, [_g(ia, a, 0.0, wa, a[1]), _g(ib, b, 0.0, wb, b[1]), _g(ob, b, 1.0, wb, _out_y(ob, b)), _g(oa, a, 1.0, wa, _out_y(oa, a))])
+			var i0 := first + k * tall
+			for r in tall - 1:
+				var j := i0 + r
+				out.i.append_array(PackedInt32Array([j, j + tall, j + tall + 1, j, j + tall + 1, j + 1]))
+			if a[0] != "" and b[0] != "":
+				var j := flat + k * 2
+				out.i.append_array(PackedInt32Array([j, j + 2, j + 3, j, j + 3, j + 1]))
 		# round an outward corner the soil goes on
 		var w2: Dictionary = walls[(i + 1) % cnt]
 		var last: Array = S[n]
@@ -256,8 +266,11 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var at: Vector2 = w.q
 			var o2: Vector2 = w2.out
-			var mid := at + (o + o2).normalized() * wd
-			_quad(out, [_g(at, last, 0.0, wd, last[1]), _g(at + o * wd, last, 1.0, wd, _out_y(at + o * wd, last)), _g(mid, last, 1.0, wd, _out_y(mid, last)), _g(at + o2 * wd, last, 1.0, wd, _out_y(at + o2 * wd, last))])
+			var j: int = (out.v as PackedVector3Array).size()
+			_point(out, at, last, 0.0, wd, last[1])
+			for e: Vector2 in [at + o * wd, at + (o + o2).normalized() * wd, at + o2 * wd]:
+				_point(out, e, last, 1.0, wd, _out_y(e, last) if last[0] in ["earth", "paved"] else float(last[1]))
+			out.i.append_array(PackedInt32Array([j, j + 1, j + 2, j, j + 2, j + 3]))
 		# weeds and grass in the corner, where the bare houses' strip does not come
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([(w.p as Vector2).snapped(Vector2(0.01, 0.01)), "soft foot"])
@@ -293,18 +306,12 @@ func _out_y(p: Vector2, s: Array) -> float:
 	return float(g[1]) if g[0] != "" and absf(float(g[1]) - float(s[1])) < 0.25 else float(s[1])
 
 
-static func _g(p: Vector2, s: Array, across: float, wide: float, y: float) -> Array:
-	return [Vector3(p.x, y + 0.012, p.y), Vector2(s[3], across), Vector2(0.0, wide), Color(s[2], 0.0, 0.0)]
-
-
-static func _quad(out: Dictionary, q: Array) -> void:
-	var n: int = (out.v as PackedVector3Array).size()
-	for e: Array in q:
-		out.v.append(e[0])
-		out.uv.append(e[1])
-		out.uv2.append(e[2])
-		out.c.append(e[3])
-	out.i.append_array(PackedInt32Array([n, n + 1, n + 2, n, n + 2, n + 3]))
+## A point of the soil on the ground: across = 0 at the wall to 1 at the strip's outer edge.
+static func _point(out: Dictionary, p: Vector2, s: Array, across: float, wide: float, y: float) -> void:
+	out.v.append(Vector3(p.x, y + 0.012, p.y))
+	out.uv.append(Vector2(s[3], across))
+	out.uv2.append(Vector2(0.0, wide))
+	out.c.append(Color(s[2], 0.0, 0.0))
 
 
 # ---------------------------------------------------------------- the whole town

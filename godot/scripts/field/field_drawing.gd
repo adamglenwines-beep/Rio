@@ -2290,9 +2290,14 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 	var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(h.seed), "grass"])
+	var bare := house_bare(h)
 	for i in (h.local as Array).size():
 		var w := _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
+			continue
+		if not bare and w.face == "lane" and i == 0:          # V10: a front stands on its lane's paving
+			for k in maxi(1, ceili(float(w.len) / 0.6)) + 1:
+				rng.randf()
 			continue
 		var gaps := []                                       # along the wall: where a door is, and its step
 		if i < (info.get("walls", []) as Array).size():
