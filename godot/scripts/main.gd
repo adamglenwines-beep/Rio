@@ -2592,6 +2592,8 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
+	if what == "sail_gozzo" and field:                         # T4: every sailing gozzo is drawn again
+		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard

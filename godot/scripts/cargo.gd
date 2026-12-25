@@ -19,6 +19,9 @@ static func boat(model: String) -> Dictionary:
 	if BigBoats.has(model):
 		var N: Dictionary = BigBoats.numbers()[model]
 		return {"hold": B.hold, "places": N.rig.load, "size": float(N.get("load_size", 1.0))}
+	if SailGozzo.has(model):                                  # T4: on the new gozzo's floor
+		var G: Dictionary = SailGozzo.numbers()
+		return {"hold": B.hold, "places": G.load, "size": float(G.load_size)}
 	return B
 
 
