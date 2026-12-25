@@ -32,7 +32,6 @@ static func forget() -> void:
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
-	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	Ramps.reset()                                             # R1: the steps made into ramps
 	Plots.saved = []                                          # the lanes
