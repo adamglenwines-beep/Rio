@@ -215,12 +215,7 @@ func _build() -> void:
 		if not field.door_steps.list.is_empty():
 			var bkey := "%d %s" % [hash(t.path), t.kind]
 			if not bent.has(bkey):                                # first round the steps at the doors on the way, then up those at his own
-				var b: Dictionary = field.door_steps.round_them(t.path, t.cum, {"people": 0.3, "mule": 0.5, "cart": 0.75}[t.kind])
-				if t.kind == "people":
-					var e := DoorSteps.bend(b.get("path", t.path), b.get("cum", t.cum), field.door_steps.ways, home, t.path[t.path.size() - 1])
-					if not e.is_empty():
-						b = e
-				bent[bkey] = b
+				bent[bkey] = field.door_steps.walked(t.path, t.cum, {"people": 0.3, "mule": 0.5, "cart": 0.75}[t.kind], t.kind == "people")
 				if PlotField.spread and Time.get_ticks_usec() - t0 > 6000:
 					spent += Time.get_ticks_usec() - t0
 					await get_tree().process_frame
@@ -263,10 +258,11 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		var d := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
 		var n := Vector2(-d.y, d.x)
 		var near: Array = walls.get(Vector2i(int(floor(p.x / 8.0)), int(floor(p.y / 8.0))), [])
+		var on_steps := is_finite(field.door_steps.height(p))      # X2: up the middle of his own steps
 		for side in 2:
 			var nn := n if side == 0 else -n
 			var got := 0.0
-			for a: float in [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
+			for a: float in [] if on_steps else [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
 				var q := p + nn * a
 				var free := true
 				for poly: PackedVector2Array in near:

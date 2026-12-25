@@ -69,7 +69,7 @@
   "door_high": 2.1,
   "near": 9.0,
   "same_within": 0.05,
-  "past_every": 0.6,
+  "past_every": 0.4,
   "past_ramp": 0.8,
   "about_staying": "same_within = the way up a door of an approved house was given stays until the door, the paving before it or its lane moves by more than this. past_every and past_ramp = people, mules and carts who pass steps go round them: a point of their way every so many metres there, and how far they step aside for each metre they walk.",
   "weights": {"lane": 8.0, "door": 6.0, "wall": 5.0, "steps": 5.0, "window": 2.0, "pipe": 1.0}

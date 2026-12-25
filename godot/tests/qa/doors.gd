@@ -34,6 +34,8 @@ func run(main) -> void:
 		m.get_tree().quit(0)
 		return
 	if QA.arg("streets") == "":
+		if QA.has("lift"):
+			lift_all(f, 5)
 		f._draw_steps()                                          # (drawn before `keep` was set: once more, so that every piece is known)
 		_note("save")
 		_count()

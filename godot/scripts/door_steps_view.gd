@@ -587,6 +587,9 @@ func height(p: Vector2) -> float:
 	var best := -INF
 	if list.is_empty():
 		return best
+	_lay_prints()
+	if not _prints.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))):   # (nearly every spot of every way: no steps anywhere near)
+		return best
 	var c := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
 	for x in [-1, 0, 1]:
 		for y in [-1, 0, 1]:
@@ -617,10 +620,7 @@ func outlines() -> Array:
 var _prints := {}                          # 2 m squares -> the footprints of steps that somebody there must mind
 var _blocks := {}                          # 8 m squares -> the outlines of the houses there
 
-## Somebody's way through the lanes, led round the steps at the doors he passes (DoorSteps.past). half = how much room he needs beside him.
-func round_them(path: PackedVector2Array, cum: PackedFloat32Array, half: float) -> Dictionary:
-	if list.is_empty() or path.size() < 2:
-		return {}
+func _lay_prints() -> void:
 	if _prints.is_empty():
 		for pair in list:
 			var F := DoorSteps.footprint(pair[0], pair[1])
@@ -631,8 +631,33 @@ func round_them(path: PackedVector2Array, cum: PackedFloat32Array, half: float) 
 					if not _prints.has(Vector2i(x, y)):
 						_prints[Vector2i(x, y)] = []
 					_prints[Vector2i(x, y)].append(F)
+
+
+## Somebody's way through the lanes as it is walked: round the steps at the doors on the way, and, for somebody on foot, up and down the steps at the
+## doors where it begins and ends. {} when it stays as it is.
+func walked(path: PackedVector2Array, cum: PackedFloat32Array, half: float, foot: bool) -> Dictionary:
+	var a := path[0]
+	var e := path[path.size() - 1]
+	var got := round_them(path, cum, half)
+	if foot and (ways.has(a) or ways.has(e)):
+		var b := DoorSteps.bend(got.get("path", path), got.get("cum", cum), ways, a, e)
+		if not b.is_empty():                                       # (the first metres from his own steps may pass a neighbour's)
+			got = b
+			var own := [ways[a][0] if ways.has(a) else Vector2.INF, ways[e][0] if ways.has(e) else Vector2.INF]
+			b = round_them(b.path, b.cum, half, own)
+			if not b.is_empty():
+				got = b
+	return got
+
+
+## A way led round the steps at the doors it passes (DoorSteps.past). half = how much room he needs beside him; own = the doors whose steps he may walk on.
+func round_them(path: PackedVector2Array, cum: PackedFloat32Array, half: float, own := []) -> Dictionary:
+	if list.is_empty() or path.size() < 2:
+		return {}
+	_lay_prints()
 	var prints := func(p: Vector2) -> Array:
-		return _prints.get(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0)), [])
+		var near: Array = _prints.get(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0)), [])
+		return near if own.is_empty() else near.filter(func(F): return (F.at as Vector2).distance_to(own[0]) > 0.1 and (F.at as Vector2).distance_to(own[1]) > 0.1)
 	for p in path:
 		if _prints.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))):
 			return DoorSteps.past(path, cum, prints, half, _room_at)

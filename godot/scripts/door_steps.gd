@@ -380,7 +380,8 @@ static func way(D: Dictionary, S: Dictionary) -> PackedVector2Array:
 	var down := (D.dir as Vector2) * float(S.sgn)
 	if (S.parts as Array).size() < 2:
 		return PackedVector2Array([at - o * 0.05, at + o * (float(S.deep) + 0.3)])
-	return PackedVector2Array([at - o * 0.05, at + o * mid, at + (D.dir as Vector2) * float(last.u) + down * (float(last.wide) * 0.5 + 0.35) + o * mid])
+	var foot := at + (D.dir as Vector2) * float(last.u) + down * (float(last.wide) * 0.5 + 0.35)
+	return PackedVector2Array([at - o * 0.05, at + o * mid, foot + o * mid, foot + o * (float(S.deep) + 0.35)])   # (and out into the lane: whoever turns back goes past his own stairs, not through them)
 
 
 ## Somebody's way that begins at a house's front, made to begin at its door and go down its steps. Drawing only: how long the way is taken to be, and so
@@ -466,6 +467,13 @@ static func footprint(D: Dictionary, S: Dictionary) -> Dictionary:
 	return {"at": D.at, "dir": D.dir, "out": D.out, "u0": u0, "u1": u1, "z": z}
 
 
+## Is this spot on the ground that steps cover, or nearer to it than r?
+static func _on_print(F: Dictionary, p: Vector2, r: float) -> bool:
+	var v := p - (F.at as Vector2)
+	var u := v.dot(F.dir)
+	return u > float(F.u0) - r and u < float(F.u1) + r and v.dot(F.out) > -0.6 and v.dot(F.out) < float(F.z) + r
+
+
 ## Somebody's way past the steps at other people's doors: round them, not through the stone. Drawing only: how far along the way each place is, and so
 ## every hour, stays as it was. prints(p) = the footprints near a spot; half = how much room he needs beside him; free(p, r) = is there room of r
 ## round this spot between the houses? {} when no steps are in the way.
@@ -493,7 +501,8 @@ static func past(path: PackedVector2Array, cum: PackedFloat32Array, prints: Call
 				var got := float(F.z) + half - z
 				for r: float in [half, half * 0.7, half * 0.4]:        # a narrow place: nearer to the steps, so as not to brush the wall across
 					got = float(F.z) + r - z
-					if free.call(p + (F.out as Vector2) * got, r):
+					var q := p + (F.out as Vector2) * got
+					if free.call(q, r) and not (prints.call(q) as Array).any(func(E): return E != F and _on_print(E, q, r * 0.95)):   # (nor into the steps across the lane)
 						break
 				if got > side.length():
 					side = (F.out as Vector2) * got
