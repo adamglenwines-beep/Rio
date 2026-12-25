@@ -2547,6 +2547,7 @@ func _sail_boats() -> void:
 		if tar != null:
 			_tar_boat = boat
 			t = _tar_works(tar, t, w, S, ph, real)
+			_tar_boat = null
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
