@@ -37,8 +37,8 @@ void fragment() {
 	// the pebbles: those whose number is below the share wanted here
 	vec4 s = texture(stones_tex, uv);
 	float lies = step(s.a, mix(share.x, share.y, near) * mix(0.6, 1.3, a));
-	float on = smoothstep(0.48, 0.56, s.b) * lies;
-	col *= 1.0 - 0.7 * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;           // the soft dark round it
+	float on = smoothstep(0.40, 0.54, s.b) * lies;
+	col *= 1.0 - 0.32 * clamp(s.b * 2.0, 0.0, 1.0) * (1.0 - on) * lies;          // the soft dark round it (faint: small pebbles seen from further off were dark pits)
 	float id = fract(s.a * 37.7);
 	col = mix(col, pebble * mix(0.7, 1.35, id) * mix(vec3(1.0), vec3(0.88, 0.95, 1.06), step(0.7, fract(s.a * 91.3))), on);
 	up = mix(lift.x, lift.y, pow(clamp(1.0 - d / 0.8, 0.0, 1.0), 1.5));

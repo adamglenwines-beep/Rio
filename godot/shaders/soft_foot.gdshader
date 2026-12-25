@@ -66,8 +66,8 @@ void fragment() {
 	if (on_wall > 0.5) {
 		float ragged = smoothstep(0.30, 0.66, rough);
 		float top = k.x * mix(0.14, 1.0, ragged * ragged) * mix(0.6, 1.0, much);      // how far up the stain reaches here
-		float edge = 1.0 - d / top + (c - 0.5) * 0.5 + (b - 0.5) * 0.4;
-		al = smoothstep(0.0, 1.0, edge);
+		float edge = 1.0 - d / top + (c - 0.5) * 0.9 + (b - 0.5) * 0.5;
+		al = smoothstep(0.05, 0.6, edge);                                 // (a ragged edge one can see, not a smooth fall)
 		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.0, top * 0.6, d) * 0.35);      // single splashes above it
 		float green = smoothstep(0.42, 0.56, a * 0.45 + b * 0.55);
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
@@ -86,6 +86,7 @@ void fragment() {
 	}
 	al = clamp(al * mix(0.65, 1.0, much), 0.0, 1.0);
 	float dist = length(VERTEX);
+	al *= 1.0 - 0.45 * pow(clamp(1.0 - d / 0.14, 0.0, 1.0), 1.5) * (1.0 - smoothstep(near.x, near.y, dist));      // right at the join the game's own dark is enough: less stain and soil there close by
 	float show = some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
 	sh *= mix(mix(near.w, near.z, on_wall), most, smoothstep(near.x, near.y, dist));
 	vec3 m = mix(vec3(1.0), shade_col, clamp(sh, 0.0, 1.0)) * mix(vec3(1.0), col, al);

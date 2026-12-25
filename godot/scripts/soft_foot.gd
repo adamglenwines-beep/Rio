@@ -548,6 +548,12 @@ func _part(h: Dictionary) -> Dictionary:
 				var tone := Color(lerpf(G[0], D[0], dry) * light, lerpf(G[1], D[1], dry) * light, lerpf(G[2], D[2], dry) * light)
 				small["leafy" if leafy else "grass"].append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, float(g[1]) - 0.01, p.y)), tone])
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
+		var Per: Dictionary = Ch.per_m
+		var Per_most := 0.0                                      # (26 Dec: a wall with only paving before it is not looked at at all)
+		for x: Array in S:
+			Per_most = maxf(Per_most, float(Per.get(x[0], 0.0)))
+		if Per_most <= 0.0:
+			continue
 		rng.seed = hash([its_seed, "chips"])
 		var from := {}
 		var corner := []                                         # is this end of the wall a corner that stands free? (of this house, or because the neighbour stands further back)
@@ -556,7 +562,7 @@ func _part(h: Dictionary) -> Dictionary:
 				corner.append(not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] - o * 0.15) and not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] + o * 0.3))
 			else:
 				corner.append((walls[before].out as Vector2).dot(w.dir) < -0.2 if e[2] < 0.0 else o.dot(walls[after].dir) < -0.2)
-		for t in int(ceil(float(w.len) * float((Ch.per_m as Dictionary).values().max()))):
+		for t in int(ceil(float(w.len) * Per_most)):
 			var u := rng.randf() * float(w.len)
 			var near := rng.randf()
 			near *= near
@@ -571,13 +577,14 @@ func _part(h: Dictionary) -> Dictionary:
 				near *= 0.5
 				u = u if end < 0.5 else float(w.len) - u
 				from.u = u
-			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf(), rng.randf()]
+			var dice := rng.randf()
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
 				k += 1
 			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
-			if not (Ch.per_m as Dictionary).has(s[0]) or maxf(soil[k], soil[k + 1]) <= 0.02 or float(shape[5]) > float(Ch.per_m[s[0]]) / float((Ch.per_m as Dictionary).values().max()) * maxf(float(s[4]), 0.7 if u < 0.6 or u > float(w.len) - 0.6 else 0.0):
+			if not Per.has(s[0]) or maxf(soil[k], soil[k + 1]) <= 0.02 or dice > float(Per[s[0]]) / Per_most * maxf(float(s[4]), 0.7 if u < 0.6 or u > float(w.len) - 0.6 else 0.0):
 				continue
+			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[0]), float(Ch.high[1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
 			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
 			var out := (size * 0.5 + 0.06 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
