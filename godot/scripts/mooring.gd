@@ -977,5 +977,9 @@ func ride(sea: Sea) -> void:
 			if rope != null and is_instance_valid(rope):
 				(rope as MeshInstance3D).set_instance_shader_parameter("lift", y)
 	for boat in f.boats_node.get_children():
-		if boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).man.visible and not out.call(boat.position):
+		if boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).rowing.aboard and not out.call(boat.position):
 			(boat.get_meta("crew") as GozzoNew).dip(sea, at3)
+	for boat in f.boats_node.get_children():                   # T3-net: the water round a tartana's net
+		if boat.has_meta("sailing") and not out.call(boat.position):
+			(boat.get_meta("sailing") as SailingBoat).ride(sea)
+	NetShow.feed(sea, at3)                                     # H2: the rings where the nets fall
