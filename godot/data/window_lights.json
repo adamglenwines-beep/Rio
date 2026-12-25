@@ -2,14 +2,14 @@
  "about": "V11 (26 Dec 2026): when each window of a house is lit, and which room is seen behind it. Rules: scripts/window_lights.gd; drawing: scripts/window_rooms.gd and shaders/window_rooms.gdshader; the pictures of the rooms are made by tools/windows/make_rooms.py. Every choice is drawn from the house's own seed, the wall, the floor and the place along the wall, so a town looks the same after a load. Hours are the game's, and run on past midnight: 25.5 is half past one.",
  "never": {
   "about": "the share of a home's windows that are never lit, by how well off the family is (candles and oil cost money). The osteria's and a shop front's are always lit, and every home where somebody lives has at least its kitchen or fishing room lit",
-  "poor": 0.42,
-  "middle": 0.30,
-  "rich": 0.18
+  "poor": 0.34,
+  "middle": 0.24,
+  "rich": 0.14
  },
  "dusk": {
   "about": "a lamp is lit somewhere between these hours (the sun sets at 18:00)",
   "from": 17.7,
-  "to": 18.9
+  "to": 18.7
  },
  "bed": {
   "about": "the hour a family goes to bed: between `from` and `to`, most near the middle; fishing families that much earlier; one family in `owl_one_in` sits up until about `owl`",
@@ -22,12 +22,12 @@
  "rooms": {
   "about": "for each room: `last` = how long before (-) or after (+) the family's bedtime its light goes out, give or take `loose` hours; `first` = its light is not lit before this long ahead of bedtime (0 = from dusk on); A, B = how many metres behind the glass its two standing layers of furniture are, T = how high its table or bed is; far = the colour of the whole room seen from so far that it is one flat colour",
   "order": ["kitchen", "osteria", "dining", "fisher", "bedroom", "parlour"],
-  "kitchen": {"last": -0.6, "loose": 0.5, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [0.86, 0.36, 0.13]},
-  "osteria": {"last": 0.0, "loose": 0.0, "first": 0.0, "A": 1.4, "B": 2.4, "T": 0.76, "far": [0.92, 0.36, 0.14]},
-  "dining": {"last": -0.9, "loose": 0.5, "first": 0.0, "A": 1.5, "B": 2.6, "T": 0.76, "far": [0.80, 0.50, 0.21]},
-  "fisher": {"last": -0.4, "loose": 0.4, "first": 0.0, "A": 1.45, "B": 2.5, "T": 0.76, "far": [0.72, 0.52, 0.30]},
-  "bedroom": {"last": 0.2, "loose": 0.3, "first": 1.3, "A": 1.5, "B": 2.05, "T": 0.6, "far": [0.84, 0.40, 0.19]},
-  "parlour": {"last": 0.0, "loose": 0.4, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [0.84, 0.47, 0.17]}
+  "kitchen": {"last": -0.6, "loose": 0.5, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [1.0, 0.43, 0.11]},
+  "osteria": {"last": 0.0, "loose": 0.0, "first": 0.0, "A": 1.4, "B": 2.4, "T": 0.76, "far": [1.1, 0.46, 0.12]},
+  "dining": {"last": -0.9, "loose": 0.5, "first": 0.0, "A": 1.5, "B": 2.6, "T": 0.76, "far": [1.0, 0.52, 0.17]},
+  "fisher": {"last": -0.4, "loose": 0.4, "first": 0.0, "A": 1.45, "B": 2.5, "T": 0.76, "far": [0.92, 0.52, 0.22]},
+  "bedroom": {"last": 0.2, "loose": 0.3, "first": 2.2, "A": 1.5, "B": 2.05, "T": 0.6, "far": [1.0, 0.45, 0.15]},
+  "parlour": {"last": 0.0, "loose": 0.4, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [1.0, 0.50, 0.14]}
  },
  "homes": {
   "about": "which rooms a home has, on the ground floor, on the first floor and higher up, by how well off the family is: one of the list, each as likely as the others",
@@ -69,12 +69,12 @@
  },
  "look": {
   "about": "strength = how bright a lit room is; far_strength = the same for the flat colour far off; spread = how much windows differ in brightness; warm = how much they differ in warmth; by wealth, `lamp` = how bright the lamps are; day_hint = how much of the room is seen by day, and only nearer than day_m metres; room_m = up to here the whole room is painted, from flat_m on one flat colour (between them the one passes into the other)",
-  "strength": 1.0,
+  "strength": 0.55,
   "far_strength": 1.0,
   "spread": 0.35,
   "warm": 0.5,
-  "lamp": {"poor": 0.72, "middle": 0.9, "rich": 1.08},
-  "day_hint": 0.055,
+  "lamp": {"poor": 0.80, "middle": 0.95, "rich": 1.08},
+  "day_hint": 0.05,
   "day_m": 22.0,
   "room_m": 48.0,
   "flat_m": 72.0

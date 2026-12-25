@@ -82,10 +82,10 @@ void fragment() {
 		float s2 = fract(seed * 7.31);
 		float s3 = fract(seed * 3.77);
 		// lamps differ a little: some redder and dimmer, some paler
-		vec3 tone = mix(vec3(1.0, 0.80, 0.58), vec3(1.0, 1.06, 1.14), 0.5 + (s2 - 0.5) * 2.0 * warm);
+		vec3 tone = mix(vec3(1.0, 0.84, 0.62), vec3(1.0, 1.12, 1.30), 0.5 + (s2 - 0.5) * 2.0 * warm);
 		float power = inside.w * (1.0 + (s3 - 0.5) * 2.0 * spread) * light;
 		int cur = int(inside.y + 0.5);
-		vec3 flat_c = far_col[k] * (cur == 3 ? 0.42 : (cur == 0 ? 1.0 : 0.82)) * far_strength;
+		vec3 flat_c = far_col[k] * (cur == 3 ? 0.6 : (cur == 0 ? 1.0 : 0.9)) * far_strength;
 		vec3 room_c = flat_c;
 		float nearby = 1.0 - smoothstep(room_m, flat_m, far);
 		if (nearby > 0.001) {
@@ -167,7 +167,7 @@ void fragment() {
 				}
 				fold = mix(0.5, fold, 1.0 - smoothstep(14.0, 30.0, far));                     // (the folds would shimmer from further off)
 				vec3 cloth = mix(vec3(0.92, 0.72, 0.42), vec3(0.88, 0.50, 0.26), s3);
-				c = mix(c, cloth * (cur == 3 ? 0.42 : 0.30) * (0.62 + 0.60 * fold), al);
+				c = mix(c, cloth * (cur == 3 ? 1.0 : 0.55) * (0.62 + 0.60 * fold), al);
 			}
 			// by day only a hint of the room, and only close up
 			float hint = day * day_hint * (1.0 - smoothstep(day_m * 0.5, day_m, far));
