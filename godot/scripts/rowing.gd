@@ -9,14 +9,11 @@ var aboard := false                    # is anybody in the boat
 var out := 0.0                         # the oars: 0 = laid in the boat, 1 = out, in his hands
 var phase := 0.0                       # where in the stroke he is (0 to 1; 0 = the blades go in)
 var rows := false                      # is he pulling
-var lay := false                       # H2: the oars are to be laid in although it is not near its place: he is about to throw his net
 var weight := 0.0                      # how much of the stroke shows in the boat's way (0 to 1)
 var rest := 0.0                        # the moment of the stroke he rests at: upright, the blades clear of the water
 var metres := 3.3                      # this man's way with one stroke
 var first := 0.0                       # the share of a stroke he waits before the first pull; also where he is if first seen under way
 var _wait := 0.0
-var oars_seconds := 1.6                # how long putting the oars out or laying them in takes, but no longer than the boat needs for so many metres
-var oars_within := 4.0                 # (H2: with a net in the boat other numbers, NetShow.rig)
 
 
 static func ready() -> void:
@@ -31,15 +28,12 @@ func _init(place: int, rest_at := 0.0) -> void:
 	rest = rest_at
 	phase = rest
 	first = rng.randf()
-	oars_seconds = float(cfg.oars.seconds)
-	oars_within = float(cfg.oars.within)
 	metres = float(cfg.stroke.metres) * (1.0 + float(cfg.stroke.differ) * (2.0 * rng.randf() - 1.0))
 
 
 ## The boat is at its place: empty, the oars laid in.
 func ashore() -> void:
 	aboard = false
-	lay = false
 	rows = false
 	out = 0.0
 	weight = 0.0
@@ -49,7 +43,7 @@ func ashore() -> void:
 ## A boat that is out. state: "out", "fishing" or "back" (BoatRoutes), or "slide" on its ramp or beach. went: metres since the last
 ## frame, less than 0 if it went astern. from_home: metres from its place. seconds: real ones since the last frame.
 func go(state: String, went: float, from_home: float, seconds: float) -> void:
-	var near := lay or state == "slide" or (state != "fishing" and from_home < float(cfg.oars.in_from if state == "back" else cfg.oars.out_from))
+	var near := state == "slide" or (state != "fishing" and from_home < float(cfg.oars.in_from if state == "back" else cfg.oars.out_from))
 	if not aboard:                                            # just left, or first seen under way (a game loaded in the morning)
 		aboard = true
 		_wait = first * float(cfg.stroke.wait)
@@ -59,7 +53,7 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	var S: Dictionary = cfg.stroke
-	var step := maxf(seconds / oars_seconds, absf(went) / oars_within)   # (at the faster game speeds he has less time for it)
+	var step := maxf(seconds / float(cfg.oars.seconds), absf(went) / float(cfg.oars.within))   # (at the faster game speeds he has less time for it)
 	if near:                                                  # between its neighbours: the oars laid in
 		if out < 1.0 or _settled(seconds):
 			out = maxf(0.0, out - step)

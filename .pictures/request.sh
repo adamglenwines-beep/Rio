@@ -1,5 +1,5 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/g2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '10' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/tar_net.gd' '--at=17,23,30,57' '--view=close,men,40m,150m,deck' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-net/out/g2')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/ost.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/o.gd' '--part=ost' '--out=/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/ost')
