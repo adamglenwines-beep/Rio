@@ -1,0 +1,140 @@
+{
+ "about": "B1: harbour pieces placed in the game. snap = how far (metres) a click may be from the water's edge. deck_above_water = the deck height every piece shares, so docks, slipways and dockhouses meet level. dock.chain = the kit pieces of one dock from the shore out: [piece id, variant]; then dock.head. head_snap = a dockhouse clicked within this many metres of the far end of a dock is put on that end, at its deck height; otherwise it stands at the shore. dockhouse.levels = coin and stone to raise it to that level (level 1 is the price in coin.json); the look is the kit's Level1..Level5. landing_within = a fishing house within this many metres of a dock or slipway unloads its whole catch; others beach their boats and hand-carry (trades.json feeds_no_dock).",
+ "snap": 14.0,
+ "deck_above_water": 1.2,
+ "bed_floor": -4.0,
+ "dock": {
+  "chain": [
+   [
+    "dock_walk_2400",
+    "A"
+   ],
+   [
+    "dock_walk_4800",
+    "B"
+   ],
+   [
+    "dock_walk_4800",
+    "C"
+   ]
+  ],
+  "head": [
+   "dock_head",
+   "Plain"
+  ],
+  "rails": true,
+  "lamp_at": [
+   1
+  ]
+ },
+ "berths": {
+  "about": "Plan H2 (v1.199): where boats lie at a dock or pier. One berth every `every` metres along each side of the walkway and `head` at the far end of the head. A berth's spot is `off` metres out from the deck's edge: the water's depth is read there. A spot under another deck (a pier that joins there) or with less than least_depth metres of water is no berth. shade: while the Pier tool is picked the water is shaded by depth band: the colour [r, g, b, alpha] where only a gozzo can lie, where a tartana can, and where any boat can; cell = one shaded square in metres; out_to = shaded out to this depth in metres (deeper water takes any boat and is left clear); lift = how far the shading floats over the water.",
+  "every": 4.8,
+  "off": 2.0,
+  "head": 1,
+  "least_depth": 0.3,
+  "shade": {"gozzo": [0.98, 0.78, 0.25, 0.42], "tartana": [0.40, 0.85, 0.55, 0.40], "any": [0.20, 0.45, 0.95, 0.34], "cell": 2, "out_to": 9.0, "lift": 0.12,
+   "hint": "Water shading: yellow = a gozzo only, green = a tartana too (1.4 m), blue = any boat (3.5 m). Beyond the shading it is deep enough for anything."}
+ },
+ "pier": {
+  "about": "Plan H1 (v1.198): a pier is DRAWN, in one straight line: click the shore, or a dock or pier already there, then click out over the water. Rules in scripts/piers.gd. unit = one walkway length in metres (the kit's 2.4 m piece; a 4.8 m piece is two); head_length = the head at the far end. A pier has between least_units and most_units walkway lengths, so it is 7.2 m to 100.8 m long. walk_width and head_width = the deck's width. start_snap = a first click within this many metres of a dock or pier leaves from it (else from the shore, found as for a dock). A pier leaves a dock or pier straight on from its far end or at a right angle from its side: the kit's pieces are square-ended. shore_allow = the first metres of a pier from the shore may stand over the beach; beyond that no part may be over ground higher than land_above. gap = how near another pier or a building it may come. joined_within = docks and piers this near each other are one harbour. cost: wood_each and stone_each for every 2.4 m, wood_head for the head, stone_shore for the stone landing of a pier that starts at the shore, coin_each coin for every 2.4 m (Claude's pick: none). The fixed dock is 16.8 m and costs 60 coin; a 16.8 m pier is 5 lengths: 14 wood and 9 stone, about the same worth at the trade post. Boats steer round piers, and a pier that would leave a boat's course no way through is refused; course_keep = how far boats keep from a pier, in metres. rails = rope rails along the walkway. on=false (or --nopiers, or Test tools) = no Pier tool on the Build menu; piers already built stay.",
+  "on": true,
+  "unit": 2.4,
+  "head_length": 4.8,
+  "walk_width": 2.4,
+  "head_width": 4.8,
+  "least_units": 1,
+  "most_units": 40,
+  "start_snap": 2.5,
+  "shore_allow": 2.4,
+  "land_above": 0.0,
+  "gap": 0.4,
+  "joined_within": 0.6,
+  "cost": {"wood_each": 2, "stone_each": 1, "wood_head": 4, "stone_shore": 4, "coin_each": 0},
+  "course_keep": 3.75,
+  "rails": true,
+  "words": {
+   "start": "A pier starts at the water's edge, or from a dock or pier already there: click one of those.",
+   "land": "Part of it would be over land: a pier runs out over the water.",
+   "pier": "It would run through the %s already there.",
+   "building": "It would run through the %s.",
+   "course": "It would shut the boats in: they would have no way round it to the open sea.",
+   "first": "Pier: click the shore, or the end or side of a dock or pier.",
+   "hint": "A pier is drawn with two clicks: where it starts (the shore, or a dock or pier), then how far out it goes. Right-click or Esc starts again."
+  }
+ },
+ "slipway": {
+  "about": "R9 (v1.181). One fishing boat whose house is within landing_within of a free ramp takes it as its home: it rests `rest` metres down the ramp, slides off in the morning and is hauled back in the afternoon (how much of each leg: trades.json boats.sail.ramp_share); it floats free `launch` metres out (the first of these where the sea is deep enough). keel = how far the boat's waterline sits above the ramp's stone when it lies on the skids. Rubble stone fills the space under the ramp down to the beach and sea bed, solid_half metres either side of its middle, leaning out `batter` per metre of height (at most batter_max), with a pale stone band band_h high. A paved landing lies level with the ramp's top, landing_half either side, running back until the ground is met, at most landing_max metres; if the ground is not met by then it ends in steps (step_rise high, step_tread deep).",
+  "join": {
+   "about": "W2 (stone and quay run): a ramp joins what is behind it (scripts/ramp_join.gd). within = metres from the ramp's top to a piazza's edge or a lane's edge for a stone way to join them (the plain landing is about 3 m deep, so this is Adam's 'about 4 m' beyond it). half = half its width. slope = the steepest cobbled slope, metres up per metre; what is left is climbed by steps, as near the end as the ground allows, step_rise high and step_tread deep (squeezed to at most rise_most and tread_least where it is short). start = metres the landing stands out over the ramp's top. bend = the sharpest turn it may make, degrees. clear = metres it keeps from houses and buildings. bury = metres the land may stand over it before it cannot be built there. Off: with 'New stonework' (--oldstone) and 'Open ground walking' (--oldwalk) both off.",
+   "within": 7.0,
+   "half": 2.5,
+   "slope": 0.2,
+   "step_rise": 0.17,
+   "step_tread": 0.36,
+   "rise_most": 0.21,
+   "tread_least": 0.28,
+   "start": 0.6,
+   "bend": 65.0,
+   "clear": 0.3,
+   "bury": 0.05,
+   "words": {"piazza": "The ramp will join the piazza.", "lane": "The ramp will join the lane.", "ground": "The ramp will stand on its own: build it within about 4 m of a piazza or a lane to join them."}
+  },
+  "setts_about": "R1: the ramp's own stones made this much lighter and warmer (red, green, blue; 1 = as the kit's picture), to go with the paving it joins",
+  "setts": [1.32, 1.18, 0.98],
+  "wash": {
+   "about": "R1 (stone and quay run): the sea washing up a ramp and draining back (scripts/ramp_wash.gd; flag --norampwash turns it off), on the sea's own clock (water.json waves.break_period). reach = metres up the ramp the biggest wave gets on open water, times calm for calmer water; least = the smallest wave gets this share of that. up_share = this share of a wave's time it runs up, the rest it drains. dry = seconds until wet stone is mostly dry. wet_dark, water_alpha, foam_amount = how strongly wet stone, water and foam show, 0 to 1; foam_wide = metres of foam at its front; water = the water's colour. half = half its width; lift = metres over the stones; under = metres it goes on under the sea; seen = metres from the camera it is drawn to.",
+   "on": true, "reach": 2.9, "calm": {"calm": 0.6, "half": 0.8, "open": 1.0}, "least": 0.55, "up_share": 0.3, "dry": 9.0, "wet_dark": 0.82, "water_alpha": 0.34, "foam_amount": 0.95, "foam_wide": 0.3,
+   "water": [0.62, 0.82, 0.76], "half": 1.6, "lift": 0.012, "under": 1.0, "seen": 160.0, "lace": "res://textures/foam_lace.png"
+  },
+  "rest": 3.0,
+  "launch": [10.0, 13.0, 16.0, 20.0],
+  "keel": 0.49,
+  "level_over": 0.6,
+  "solid_half": 1.75,
+  "batter": 0.12,
+  "batter_max": 0.3,
+  "band_h": 0.18,
+  "landing_half": 2.5,
+  "landing_max": 8.0,
+  "step_rise": 0.2,
+  "step_tread": 0.35
+ },
+ "dockhouse": {
+  "about_h3": "Plan H3 (v1.200): the dockhouse stands ON a dock or pier, not on the shore: a click within `snap` metres of a deck puts it at the nearest joint: the far end of the head (it runs straight on) or the side of a 2.4 m bay or of the head (it runs out at a right angle), deck to deck. size = each level's [width, depth] in metres from the kit: its footprint runs `depth` out from where it joins. It is the harbour's fixed point: boats on routes, founding boats, the outpost boat and the trade post's ship stand off `stand_off` metres beyond its far edge. A harbour with no dockhouse uses the far end of its first dock or pier, as before.",
+  "snap": 4.0,
+  "stand_off": 6.0,
+  "size": [[6.7, 7.8], [10.8, 8.9], [14.0, 11.2], [17.9, 15.2], [17.4, 15.8]],
+  "words": {
+   "hint": "A dockhouse stands on a dock or pier: click its end, or beside it for a dockhouse against its side. The town's boats come and go from the dockhouse.",
+   "where": "A dockhouse stands on a dock or pier, not on the shore: click one (its end or its side).",
+   "land": "Part of it would be over land: put it further out along the pier.",
+   "into": "There is no room for it there: it would run into the %s."
+  },
+  "head_snap": 8.0,
+  "shore_out": 1.0,
+  "levels": [
+   {
+    "coin": 0,
+    "stone": 0
+   },
+   {
+    "coin": 80,
+    "stone": 6
+   },
+   {
+    "coin": 140,
+    "stone": 10
+   },
+   {
+    "coin": 220,
+    "stone": 16
+   },
+   {
+    "coin": 320,
+    "stone": 24
+   }
+  ]
+ },
+ "landing_within": 120.0
+}
