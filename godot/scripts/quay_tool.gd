@@ -29,8 +29,9 @@ static func deck() -> float:
 	return float(PlotField.harbour_cfg().deck_above_water)
 
 
+## (W1: not one that is still being built: nothing starts from it, lies at it or walks on it.)
 func standing() -> Array:
-	return f.services.filter(func(s): return str(s.kind) == "quay" and s.has("poly"))
+	return f.services.filter(func(s): return str(s.kind) == "quay" and s.has("poly") and not s.has("site"))
 
 
 ## The quay a spot is on (or within `near` metres of), or {}.
@@ -70,13 +71,14 @@ func gaps(s: Dictionary) -> Array:
 	for o in f.services:
 		if str(o.kind) == "slipway" and not o.has("site") and Quay.away(s.poly, o.at) < 0.8:
 			out.append([o.at, float(PlotField.harbour_cfg().slipway.join.half)])
-		if str(o.kind) == "breakwall" and o.has("pts") and Quay.away(s.poly, o.at) < 0.8:   # G5: nor where a breakwall goes out from it
+		if str(o.kind) == "breakwall" and o.has("pts") and not o.has("site") and Quay.away(s.poly, o.at) < 0.8:   # G5: nor where a breakwall goes out from it
 			out.append([o.at, float(Breakwall.cfg.width) * 0.5 - 0.1])
 	return out
 
 
-## What Quay.plan asks. `but` = a quay left out (when it is drawn again).
-func world(mid: Vector2, far: float, but := {}) -> Dictionary:
+## What Quay.plan asks. `but` = a quay left out (when it is drawn again). begun = with what is still being built (W1: nothing may be
+## laid over that, but a quay beside it is drawn as if it were not there yet).
+func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 	var C := Quay.cfg
 	var keep := float(C.keep)
 	var list := []                                            # [outline, its box, name]
@@ -96,7 +98,7 @@ func world(mid: Vector2, far: float, but := {}) -> Dictionary:
 		if Play.fixed[id].has("poly"):
 			add.call(_grown(Play.fixed[id].poly, keep), "plot you approved")
 	for s in f.services:
-		if s == but:
+		if s == but or not begun and HarbourSite.is_one(s):
 			continue
 		var kind := str(s.kind)
 		var name := str((Households.cfg.services.get(kind, {}) as Dictionary).get("name", kind))
@@ -203,7 +205,15 @@ func hint() -> String:
 	return str(T.first) if pts.is_empty() else str(T.curved if curved else T.straight)
 
 
-## Why this quay may not be built ("" = it may), with its price and the harbours checked too.
+## W1: what is short of stone for it, in words, when that is all that is missing: it may be begun then ("" = nothing is short).
+func short(P: Dictionary) -> String:
+	if not Play.on or P.is_empty():
+		return ""
+	var b := Towns.book(f.owner_town(P.pts[0], true))
+	return HarbourSite.short_words(Quay.cost(float(P.area)), b.stock, str(b.name) if str(b.name) != "" else "the town")
+
+
+## Why this quay may not be built ("" = it may, or W1: it may be begun), with its price and the harbours checked too.
 func check(P: Dictionary, final := false) -> String:
 	if P.is_empty() or str(P.why) != "":
 		return str(P.get("why", Quay.cfg.words.first))
@@ -211,7 +221,7 @@ func check(P: Dictionary, final := false) -> String:
 	if Play.on:
 		var b := Towns.book(f.owner_town(P.pts[0], true))
 		var who := str(b.name) if str(b.name) != "" else "The town"
-		if int(c.stone) > int(b.stock.get("stone", 0)):
+		if int(c.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
 			return str(Quay.cfg.words.stone) % [who, int(c.stone), int(b.stock.get("stone", 0))]
 		if int(c.coin) > int(b.purse):
 			return str(Quay.cfg.words.coin) % [who, int(c.coin), int(b.purse)]
@@ -265,6 +275,9 @@ func not_here(p: Vector2) -> String:
 	var T: Dictionary = Quay.cfg.words
 	if not at(p).is_empty() or standing().any(func(s): return p == s.pts[0] or p == s.pts[-1]):
 		return ""
+	var busy := f.site_busy(p)           # W1
+	if busy != "":
+		return busy
 	var h := PlotField.height(p.x, p.y)
 	if h > float(Quay.cfg.edge_land):
 		return str(T.inland) % float(Quay.cfg.edge_land)
@@ -282,7 +295,10 @@ func words(P: Dictionary) -> String:
 	var c := Quay.cost(float(P.area))
 	if float(P.area) <= 0.0:
 		return why
-	if why == "":                         # Q3: how many boats would find room
+	var few := short(P) if why == "" else ""
+	if few != "":                         # W1
+		why = few
+	elif why == "":                       # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
 
@@ -343,6 +359,13 @@ func build(P: Dictionary) -> String:
 	for q in P.poly:
 		far = maxf(far, mid.distance_to(q))
 	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "turns": (P.turns as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
+	if short(P) != "":                                          # W1: marked out now, and finished as the stone comes
+		placed["site"] = HarbourSite.begin(c)
+		var store := f.works_spot(tid)
+		placed.site["far_end"] = (P.pts[-1] as Vector2).distance_to(store) < (P.pts[0] as Vector2).distance_to(store)
+		drop()
+		_say(f.begin_site(placed))
+		return ""
 	if Play.on:
 		var b := Towns.book(tid)
 		if Origins.on:
@@ -441,7 +464,9 @@ func preview(mb: MeshBuilder) -> void:
 				if is_instance_valid(f) and drawing() and not pts.is_empty():
 					f._draw_preview())
 		P = _hover_plan
-	var col := ok if not P.is_empty() and check(P) == "" else bad
+	var col := bad
+	if not P.is_empty() and check(P) == "":
+		col = ok if short(P) == "" else HarbourSite.colour()
 	if not P.is_empty() and not (P.poly as Array).is_empty():
 		var poly := PackedVector2Array(P.poly)
 		var t := Geometry2D.triangulate_polygon(poly)
@@ -475,19 +500,20 @@ func preview(mb: MeshBuilder) -> void:
 
 
 ## Its stonework, laid once and then copied until something about it or beside it changes.
+## W1: bare = the part that stands of one still being built: no ways on to it, and nothing on it yet.
 var _laid := {}
-func draw(root: Node3D, s: Dictionary) -> void:
+func draw(root: Node3D, s: Dictionary, bare := false) -> void:
 	root.position = Vector3.ZERO
-	var W := world(s.at, float(s.far) + 3.0, s)
+	var W := world(s.at, float(s.far) + 3.0, s, false)
 	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 1.2)
 	var near := []
 	for i in ring.size():
 		var t := (ring[(i + 1) % ring.size()] - ring[i]).normalized()
 		var p := ring[i] + Vector2(t.y, -t.x) * 0.4
 		near.append([snappedf(W.ground.call(p), 0.02), W.stop.call(p)])
-	var open := gaps(s)
-	var ds := doors(s)
-	var flights := ways(s).filter(func(w): return str(w.kind) == "steps")
+	var open := gaps(s) if not bare else []
+	var ds := doors(s) if not bare else []
+	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not bare else []
 	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style])
 	if _laid.has(s.at) and _laid[s.at][0] != key:
 		_laid[s.at][1].free()
@@ -502,7 +528,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		for e in ds:                                             # Q2: its way to the lane
 			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO, "poly": PackedVector2Array(s.poly)}, e[2], float(s.y_deck) - 0.05)
 	root.add_child((_laid[s.at][1] as Node3D).duplicate())
-	if StoneRun.on("quay"):                                     # Q2: what stands on it
+	if StoneRun.on("quay") and not bare:                        # Q2: what stands on it
 		for t in things(s):
 			for e in t.props:
 				PropKit.add(root, e[0], Vector3(e[2].x, float(s.y_deck) + float(e[4]), e[2].y), float(e[3]), str(e[1]))
@@ -950,32 +976,15 @@ func _clear(p: Vector2, out: Vector2, long: float, half: float, solid: Array) ->
 	return not solid.any(func(b): return not Geometry2D.intersect_polygons(strip, PackedVector2Array(b)).is_empty())
 
 
-## V3 (25 Dec 2026): whoever asks for the heights of many spots one after the other, with nothing changing in between, holds the quays' ways meanwhile:
-## to look whether they are still right took longer than all the rest. Hands back whether they were held already (then the holder lets go of them).
-var _held := {}
-var _holding := false
-func hold(on := true) -> bool:
-	var was := _holding
-	_holding = on
-	if not on or not was:
-		_held = {}
-	return was
-
-
 ## The height people walk at on a quay's steps at a spot; beside them y (the height of the lane or ground there). D3: on a flight its own
 ## height and not the higher of the two: by the end of a lane they walked on level over the top steps, and then dropped.
 func steps_y(p: Vector2, y := -INF) -> float:
 	for s in standing():
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
-		var on: Array = _held.get(s.at, [])                    # [its ways, its doors]
-		if on.is_empty():
-			on = [ways(s), doors(s)]
-			if _holding:
-				_held[s.at] = on
-		for w in on[0]:
+		for w in ways(s):
 			if str(w.kind) == "way":
-				for e in on[1]:
+				for e in doors(s):
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
 						f.walk_steps = true

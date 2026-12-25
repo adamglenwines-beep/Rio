@@ -1,6 +1,5 @@
-AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=6000
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/s3.fresh.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/srun3.sh' 'fresh' '7 8' 'new whole' '--qasave=fresh')
-export QUIET='2400'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/x4/t2/ft.log' 'bash' '-c' 'for i in 1 2; do godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=/tmp/claude-0/s/327723596098/scratchpad/x4/t2/all.gd; done')

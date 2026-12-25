@@ -261,7 +261,7 @@
    "coin_rent": "Rent less upkeep, last rent day: %s.",
    "materials": "Building materials%s",
    "material": "%s: held %d, promised %d, spare %d",
-   "promised": "Promised = for houses approved to move up, and for towns being founded.",
+   "promised": "Promised = for houses approved to move up, for towns being founded, and for quays, piers and breakwalls being built.",
    "town": "%s: level %d of %d, %s",
    "next": "Next, %s, still asks for:",
    "next_done": "Next, %s: everything is there.",
