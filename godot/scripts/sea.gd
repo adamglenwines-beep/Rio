@@ -338,19 +338,19 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 			return
 
 
+## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
+func set_float_sway(node: Node3D, sway: Vector2) -> void:
+	for f in floats:
+		if f.node == node:
+			f["sway"] = sway
+			return
+
+
 ## R9: how far out of the water a floating thing is: 1 = on a boat ramp (the sea leaves it be), 0 = afloat.
 func set_float_dry(node: Node3D, dry: float) -> void:
 	for f in floats:
 		if f.node == node:
 			f["dry"] = dry
-			return
-
-
-## T2: how far a floating thing leans by itself, in radians, on top of riding the waves (a boat under sail; + = its port side goes up).
-func set_float_lean(node: Node3D, lean: float) -> void:
-	for f in floats:
-		if f.node == node:
-			f["lean"] = lean
 			return
 
 
@@ -485,8 +485,8 @@ func _process(_delta: float) -> void:
 				continue
 		var wet := 1.0 - float(f.get("dry", 0.0))
 		if follow * wet <= 0.0:
-			f.roll = float(f.get("lean", 0.0)) * wet
-			node.transform = base if f.roll == 0.0 else Transform3D(base.basis * Basis(Vector3.BACK, f.roll), base.origin)
+			node.transform = base
+			f.roll = 0.0
 			f.pitch = 0.0
 			continue
 		var c := Vector2(base.origin.x, base.origin.z)
@@ -498,7 +498,10 @@ func _process(_delta: float) -> void:
 		var h_left := height_at(c - sd)
 		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
 		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
-		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
+		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
+		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
+		roll += sway.x * wet
+		pitch += sway.y * wet
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift

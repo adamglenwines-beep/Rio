@@ -847,7 +847,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
-- [ ] **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
+- [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
 - [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
@@ -997,7 +997,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
   - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
   - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
-- [ ] **X4 · Clearer goods arrows** (needs P1)
+- [x] v1.401 **X4 · Clearer goods arrows** (needs P1)
   - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
     1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
     2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
