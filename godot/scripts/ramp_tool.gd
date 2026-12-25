@@ -385,6 +385,11 @@ func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Diction
 	return as_way(r, {"kind": "stairs", "head": st[2], "top": st[0], "in": st[3], "ys": [st[1]], "head_y": y}, [(st[2] as Vector2) - (st[3] as Vector2) * 1.2, y])
 
 
+## The height one walks at at a spot: the ground, a lane, a piazza's or a quay's paving. (No ramp and no steps.)
+func land_at(p: Vector2) -> float:
+	return maxf(f.paved_y(p), f.quays().land_y(p))
+
+
 ## What RampGround asks of the land round a piazza's flight: the ground and what stands on it.
 func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 	var C := Ramps.cfg
@@ -475,7 +480,7 @@ func open_world(s: Dictionary, st: Array, others: Array) -> Dictionary:
 		lanes.append({"li": li, "pts": some, "half": f.plots.half_w, "busy": busy})
 	Households.ready()
 	OpenGround.ready()
-	return {"edge": _edge(s), "land": func(p: Vector2) -> float: return maxf(f.paved_y(p), f.quays().land_y(p)), "raw": func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y),
+	return {"edge": _edge(s), "land": land_at, "raw": func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y),
 		"solid": solid, "walls": walls, "doors": doors, "lanes": lanes, "old": st[0], "join": float(Households.cfg.effort.join), "quays": decks, "quay_reach": float(OpenGround.cfg.reach)}
 
 

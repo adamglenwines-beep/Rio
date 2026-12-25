@@ -3,6 +3,9 @@ extends RefCounted
 ## R1 (plots, checks and cliffs run): a ramp's stones: cobbles like the paving it stands on, a wall of the quay's own stones under each open side
 ## with a low kerb of cap stones on it, and a cross-rib every metre or so for hooves and wheels. Drawing only: r is what Ramps.find gives.
 
+## R2 (25 Dec 2026): one that ends on open ground (r.ground): its walls go down to the ground as it lies, its foot lies aslant where the ground does,
+## and its last stones run in under the earth.
+
 ## Draw it under `root` (at the origin). ground(Vector2) -> the height outside the paving behind it (a lane, the land); floor_mat = the paving's.
 static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, floor_mat: Material) -> void:
 	Ramps.ready()
@@ -18,6 +21,8 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	var mb := MeshBuilder.new()
 	var dark := tint * 0.7
 	dark.a = 1.0
+	var land: bool = r.has("ground")
+	var foot_at := func(p: Vector2) -> float: return low - 0.1 if not land else minf(float(ground.call(p)) - 0.35, float(r.y) - 0.3)   # (where a wall begins)
 	var cuts := PackedFloat32Array([float(r.s0)])                # its cross-cuts: where the slope begins, and every half metre
 	if float(r.s1) > float(r.s0) + 0.05:
 		var m := ceili((float(r.s1) - float(r.s0)) / 0.5)
@@ -37,7 +42,24 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var p1 := _at(r, a, Ramps.back_at(r, a) - (0.04 if r.both else 0.0))
 		var q0 := _at(r, b, 0.04)
 		var q1 := _at(r, b, Ramps.back_at(r, b) - (0.04 if r.both else 0.0))
-		mb.quad("floor", Vector3(p0.x, ya, p0.y), Vector3(p1.x, ya, p1.y), Vector3(q1.x, yb, q1.y), Vector3(q0.x, yb, q0.y), nrm)
+		if not land or maxf(absf(Ramps.surface(r, b, 0.0) - yb), absf(Ramps.surface(r, a, 0.0) - ya)) < 0.004:
+			mb.quad("floor", Vector3(p0.x, ya, p0.y), Vector3(p1.x, ya, p1.y), Vector3(q1.x, yb, q1.y), Vector3(q0.x, yb, q0.y), nrm)
+			continue
+		var over := 4                                               # R2: aslant: in strips
+		for j in over:
+			var c: Array = [p0.lerp(p1, float(j) / over), p0.lerp(p1, float(j + 1) / over), q0.lerp(q1, float(j + 1) / over), q0.lerp(q1, float(j) / over)]
+			var v := c.map(func(p: Vector2) -> Vector3:
+				var d := p - (r.o as Vector2)
+				return Vector3(p.x, Ramps.surface(r, d.dot(e), -d.dot(f)), p.y))
+			var nn: Vector3 = ((v[1] as Vector3) - v[0]).cross((v[3] as Vector3) - v[0]).normalized()
+			mb.quad("floor", v[0], v[1], v[2], v[3], nn if nn.y > 0.0 else -nn)
+	if land:                                                    # R2: past its foot the cobbles dip under the earth
+		var dip := func(s: float, t: float, down: float) -> Vector3:
+			var p := _at(r, s, lerpf(0.04, Ramps.back_at(r, r.s2) - 0.04, t))
+			var y := Ramps.surface(r, r.s2, lerpf(0.04, Ramps.back_at(r, r.s2) - 0.04, t))
+			return Vector3(p.x, y if down == 0.0 else minf(y, float(ground.call(p))) - down, p.y)
+		for j in 4:
+			mb.quad("floor", dip.call(r.s2, j / 4.0, 0.0), dip.call(r.s2, (j + 1) / 4.0, 0.0), dip.call(float(r.s2) + 0.5, (j + 1) / 4.0, 0.12), dip.call(float(r.s2) + 0.5, j / 4.0, 0.12), Vector3.UP)
 	# its sill: the paving carried on to the piazza or lane behind its head, where bare ground lies open between them
 	var turned := int(r.turn) != 0
 	var bare_from := float(Ramps.cfg.sill.from)
@@ -71,7 +93,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	if not turned and end0 > 0.0:
 		front.append([behind.call(0.0, end0), J[0].y])
 	for s in cuts:
-		front.append([_at(r, s, 0.0), Ramps.height(r, s)])
+		front.append([_at(r, s, 0.0), Ramps.surface(r, s, 0.0)])
 	if not r.both:
 		var bk := Ramps.back_at(r, r.s0) - 0.03 + (end0 if turned else 0.0)
 		var m := ceili(bk / 0.6)
@@ -88,10 +110,12 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	for i in cuts.size():
 		var s := cuts[i]
 		var b := Ramps.back_at(r, s)
-		var y := Ramps.height(r, s)
+		var y := Ramps.surface(r, s, b)
 		var bare: bool = r.both or (s > float(r.s1) + 0.05 and float(ground.call(_at(r, s, b + 0.35))) < y - 0.1)
 		if bare:
-			run.append([_at(r, s, b + (0.0 if r.both else 0.12)), y])
+			if land and not r.both and run.is_empty() and i > 0:      # R2: from where its landing leaves the piazza's wall
+				run.append([_at(r, cuts[i - 1], Ramps.back_at(r, cuts[i - 1])), Ramps.surface(r, cuts[i - 1], Ramps.back_at(r, cuts[i - 1]))])
+			run.append([_at(r, s, b + (0.0 if r.both or land else 0.12)), y])
 		if not bare or i == cuts.size() - 1:
 			if run.size() > 1:
 				sides.append(run)
@@ -103,7 +127,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var top := PackedFloat32Array()
 		for c: Array in sides[k]:
 			line.append(c[0])
-			bot.append(low - 0.1)
+			bot.append(foot_at.call(c[0]))
 			top.append(float(c[1]) + up)
 		var t := line[-1] - line[-2]
 		var face := 1.0 if Vector2(t.y, -t.x).dot(out) > 0.0 else -1.0
@@ -113,7 +137,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 			var o := Vector2(tt.y, -tt.x) * face
 			var a := line[i] - o * 0.1
 			var b := line[i + 1] - o * 0.1
-			mb.quad("core", Vector3(a.x, low - 0.2, a.y), Vector3(b.x, low - 0.2, b.y), Vector3(b.x, top[i + 1] - up + 0.03, b.y), Vector3(a.x, top[i] - up + 0.03, a.y), Vector3(o.x, 0, o.y), dark)
+			mb.quad("core", Vector3(a.x, bot[i] - 0.1, a.y), Vector3(b.x, bot[i + 1] - 0.1, b.y), Vector3(b.x, top[i + 1] - up + 0.03, b.y), Vector3(a.x, top[i] - up + 0.03, a.y), Vector3(o.x, 0, o.y), dark)
 	# the cross-ribs, and the row of stones at its foot
 	var every := float(K.rib_every)
 	var m := maxi(1, roundi(float(r.long) / every))
@@ -122,7 +146,12 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var s := lerpf(float(r.s1), float(r.s2), float(i) / m) + (float(K.toe) if toe else 0.0)
 		var a := _at(r, s, kerb - 0.12)                         # (its ends lie under the kerb stones and against the wall behind)
 		var b := _at(r, s, Ramps.back_at(r, s) - (kerb - 0.12 if r.both else -0.04))
-		sw.row(a, b, Ramps.height(r, s - (0.0 if toe else float(K.rib_deep))) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i, 0.0)
+		var past := s - (0.0 if toe else float(K.rib_deep))
+		var half := Ramps.back_at(r, s) * 0.5
+		var parts := 1 if not land else clampi(ceili(absf(Ramps.surface(r, past, 0.0) - Ramps.surface(r, past, half * 2.0)) / 0.05), 1, 6)   # (R2: where it lies aslant, stone by stone)
+		for j in parts:
+			var mid := (float(j) + 0.5) / parts
+			sw.row(a.lerp(b, float(j) / parts), a.lerp(b, float(j + 1) / parts), (Ramps.height(r, past) if parts == 1 else Ramps.surface(r, past, mid * half * 2.0)) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i + j * 100, 0.0)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
 	core.vertex_color_is_srgb = true
@@ -133,6 +162,17 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
 	root.add_child(mi)
 	sw.commit(root, Vector3.ZERO, 32.0)
+
+
+## R2: where its paving meets that of the piazza at its head: no cap stones stand across it there.
+static func mouth(r: Dictionary) -> PackedVector2Array:
+	Ramps.ready()
+	var k := float(Ramps.cfg.kerb)
+	if r.both:
+		return PackedVector2Array([_at(r, -1.2, k), _at(r, 1.2, k), _at(r, 1.2, float(r.wide) - k), _at(r, -1.2, float(r.wide) - k)])
+	var a := float(r.s0) + k
+	var b := float(r.s1) - k * 0.5
+	return PackedVector2Array([_at(r, a, 0.0), _at(r, b, 0.0), _at(r, b, Ramps.back_at(r, b) + 1.2), _at(r, a, Ramps.back_at(r, a) + 1.2)])
 
 
 static func _at(r: Dictionary, s: float, back: float) -> Vector2:
