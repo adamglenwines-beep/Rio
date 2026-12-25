@@ -62,6 +62,8 @@ func _place(what: String) -> Node3D:
 
 func _pictures(out: String) -> void:
 	var only := QA.arg("only").split(",", false)
+	if only.is_empty() or "colours" in only:
+		await _three(out)
 	var beside: Node3D = null
 	for part in [["sea", 13.0, 0.27], ["berth", 13.0, 0.0], ["beach", 13.0, 0.0], ["berth-night", 21.5, 0.0], ["sea-dusk", 18.4, 0.27]]:
 		if not only.is_empty() and not part[0] in only:
@@ -95,6 +97,26 @@ func _pictures(out: String) -> void:
 				await QA.snap(m, "%s/%s%s-%s.jpg" % [out, side + "-" if side != "" else "", part[0], v])
 
 
+## Three of them beside each other on the open water, in the colours of routes 1, 2 and 3: two under sail, one with the sail rolled up and a load of wine.
+func _three(out: String) -> void:
+	m._set_time(13.0)
+	var put := []
+	for k in 3:
+		var at := Vector2(620.0 + k * 9.0, 190.0 - k * 2.5)
+		var b := PropKit.add(f, "gozzo_vela", Vector3(at.x, 0.0, at.y), -54.0 + k * 5.0, "Afloat" if k == 1 else "Sailing", SailGozzo.colours("route", k + 1))
+		if k == 1:
+			for e in Cargo.pieces("gozzo_vela", {"wine": 8}):
+				var pc := PropKit.add(b, e.prop, e.at, e.yaw, e.variant)
+				pc.scale *= e.scale
+		put.append(b)
+	var mid := Vector3(629.0, 1.4, 187.5)
+	for v in [["close", 60.0, -20.0, 17.0], ["40m", 60.0, -30.0, 40.0], ["120m", 60.0, -40.0, 120.0], ["load", 90.0, -48.0, 7.0]]:
+		QA.look(m, mid if v[0] != "load" else Vector3(629.0, 0.3, 187.5), v[1], v[2], v[3])
+		await QA.snap(m, "%s/colours-%s.jpg" % [out, v[0]])
+	for b in put:
+		b.free()
+
+
 ## Two days looked through at fast speed: does a boat keep its colours (tied up, under sail, at the other end), and are there several?
 ## Lines "T4 day ...": boat, colours seen, how it stood (sail up, rolled), and at how many places.
 func _list() -> void:
@@ -105,12 +127,17 @@ func _list() -> void:
 	while Records.today < from + 2 and frames < 9000:
 		await m.get_tree().process_frame
 		frames += 1
+		if frames % 300 == 0:
+			print("T4 day: picture %d, day %d" % [frames, Records.today - from])
 		if frames % 5 != 1:
 			continue
 		for b: Node3D in m.field.find_children("*", "Node3D", true, false):
 			if not b.has_meta("sail_gozzo") or not b.is_visible_in_tree():
 				continue
-			var who := str(b.get_meta("route")) if b.has_meta("route") else str(b.name)
+			var id = f._route_boats.find_key(b)                      # (not the node's name: Godot counts that up when the boat is made anew)
+			var who := "route %s" % str(id) if id != null else str(b.name) if str(b.name).begins_with("Moored") else ""
+			if who == "":
+				continue
 			var s: Dictionary = seen.get_or_add(who, {"colours": {}, "sail": {}, "places": {}, "load": {}})
 			s.colours[str((b.get_node("Boat/Hull") as GeometryInstance3D).get_instance_shader_parameter("hull"))] = true
 			s.sail["up" if (b.get_node("Boat/Rig") as GeometryInstance3D).get_instance_shader_parameter("sail").x > 0.5 else "rolled"] = true
