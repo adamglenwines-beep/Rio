@@ -60,6 +60,12 @@
    "off": "--oldbigboats",
    "button": "New big boats",
    "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
+  },
+  "softfoot": {
+   "on": true,
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: dirt splashed on the foot of painted walls, a line of soil on the ground, weeds and grass in the corner. Off = the old way: a clean edge"
   }
  }
 }
