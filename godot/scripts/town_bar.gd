@@ -11,6 +11,12 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui.json")).top_bar
 
 
+static var on: bool:
+	get:
+		ready()
+		return bool(cfg.on)
+
+
 ## Families with no trade who are not staffing anything: the jobless, less the boatyards' families and the
 ## outpost crews (stall keepers are not among the jobless to begin with). Never below 0.
 static func free_families(jobless: int, boatwrights: int, crews: int) -> int:
