@@ -410,6 +410,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
   `tools/island/cart_road_map.py`.
+- **Showing a good on the map (X4, v1.401).** A trip's line starts where the goods really start (fish: at the boat's landing
+  place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
+  lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
+  other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
   the stalls first, then building materials and houses going up, then everything else. The player cannot
   change it. A family's own hands and locked mules are outside the order.
