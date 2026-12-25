@@ -7,7 +7,6 @@ uniform float line = 0.0036;                                  // a share of the 
 uniform float nearer = 0.06;                                  // metres nearer to the eye: the same as in_use_mask.gdshader
 uniform float share = 0.001;                                  // and this share of the distance
 uniform float ground = 0.02;                                  // the ground just below the building's foot lies nearer to the eye than the foot itself: at most this share of the distance
-uniform float foot = 1.2;                                     // metres over the building's floor: from here up nothing is put on the ground
 uniform vec4 colour : source_color = vec4(1.0, 0.99, 0.93, 1.0);
 
 void vertex() {
@@ -22,9 +21,6 @@ void vertex() {
 	float below = dot(v.xyz, up);
 	float below_there = dot(there, up);
 	float level = below < -0.01 && below_there < -0.01 ? clamp(below / below_there, 1.0 - ground, 1.0) : 1.0;
-	// Only at the building's foot: a pergola's top or a roof's edge pulled that far would show through the awning or the roof in front of it.
-	float high = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - MODEL_MATRIX[3].y;
-	level = mix(level, 1.0, smoothstep(0.5, foot, high));
 	v.xyz *= level * (1.0 - min((nearer + share * far) / far, 0.5));
 	vec4 c = PROJECTION_MATRIX * v;
 	c.xy += to * c.w;
