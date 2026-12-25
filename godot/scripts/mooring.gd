@@ -204,7 +204,7 @@ func _places_sig(list: Array, g: String) -> String:
 	var sig := g
 	for b in list:
 		sig += "%s%s%s;" % [b.key, b.kind, str(b.drop) if (b.key as String).begins_with("fish") else ""]
-	return sig
+	return sig + ("" if BeachHaul.on() else "glide")             # P2: off a beach the course begins elsewhere with the switch off
 
 
 func _kept() -> Dictionary:
