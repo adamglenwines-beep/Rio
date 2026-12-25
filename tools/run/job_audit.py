@@ -5,10 +5,10 @@ JOB.json: {"job": "H2", "helpers": [{"label": "Try 1, builder", "round": "Try 1"
 Writes OUT_DIR/<job>-steps.csv (every step in order) and OUT_DIR/<job>-sums.json (all totals), and prints the sums.
 
 A step = one answer of the model with the commands it gave. Units = one million tokens' worth of reading something new:
-new x 1, read again from the store x 0.1, written x 5 (the proportions of the price list; the store's own surcharge is left out).
+new x 1, read again from the store x 0.05 (Opus 5.6; the audit of 25 Dec 2026 used 0.1), written x 5 (the proportions of the price list; the store's own surcharge is left out).
 """
 import json, sys, re, csv, base64, io, collections, datetime as D
-W = 5e-6; N = 1e-6; R = 1e-7
+W = 5e-6; N = 1e-6; R = 5e-8
 SCRATCH = r'/tmp/claude-\d+/\S*?scratchpad/'      # left out of the lists: it says nothing
 LIMIT = 1500                      # a silence longer than this many seconds before an answer, or a dead reply, is a stop, not work
 def ts(t): return D.datetime.strptime(t[:23], '%Y-%m-%dT%H:%M:%S.%f')
