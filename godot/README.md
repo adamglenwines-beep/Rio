@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.388 · Old switches out: lanes, piazzas and where houses go (S1, group C)
+- **Nothing new to see: old switches out, group C, lanes, piazzas and where houses go** (chunk S1 of the plan, 8 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Eighteen old rules for lanes, piazzas and where houses go can no longer be brought back. Four buttons and fourteen start words.
+- Houses, lanes and piazzas are built as in v1.364: after each of 25 changes to the late town everything drawn was the same.
+- 242 lines went, 85 came in.
+- The round piazza itself stays: a spot where no other shape fits still gets one.
+- Two of the rule tests lost a line that only looked at the old way, two lost their run of it. Four checks inside the game now look only at today's way.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.387 · Old switches out: the sea's first looks (S1, group G)
 - **Nothing new to see: old switches out, group G, the sea's first looks** (chunk S1 of the plan, 7 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - Nine ways to turn the sea back to its first look are gone: the shore, waves, rolling, depth colour, painted floor, open-sea polish, soft shore, close-up water, and sea water showing inside the boats. Eight buttons and nine start words.

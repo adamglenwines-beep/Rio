@@ -66,7 +66,6 @@ var _cart_shade_for := ""
 ## old save's) are not looked at.
 var _lane_looks := {}                        # R7: lane -> the surface look of each of its pieces, as last drawn
 var _lane_mats := {}
-static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
 var zd_line_mi: MeshInstance3D
 var zd_fill_mat: StandardMaterial3D
 var zd_line_mat: StandardMaterial3D
@@ -1188,7 +1187,7 @@ func cut_check() -> Array:
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
 func _cut_pads() -> void:
-	if not Levelling.on or Levelling.pads.is_empty():
+	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
@@ -1282,7 +1281,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 	var segs := 40
 	var edge := float(L.edge)
 	var at: Vector2 = s.at
-	var padded: bool = s.has("pad_y") and Levelling.on and hill
+	var padded: bool = s.has("pad_y") and hill
 	var pt := func(k: int, j: int) -> Vector3:
 		var a := TAU * (k % segs) / segs
 		var t := float(j) / rings
@@ -1332,7 +1331,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			for k in segs:
 				var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
 				pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
-	if s.has("pad_y") and Levelling.on and hill:
+	if s.has("pad_y") and hill:
 		if not piazza_model(s).is_empty():
 			_draw_piazza_model(root, s, lvl)
 		else:
@@ -3669,7 +3668,7 @@ func _cart_shade_show() -> void:
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 	var P: Dictionary = plots.cfg.lane.get("paving", {})
-	if not Play.on or not paving_on or not bool(P.get("on", false)) or (r.pts as Array).size() < 2:
+	if not Play.on or (r.pts as Array).size() < 2:
 		return r
 	var line := Plots.smooth(r.pts, closed, 0.5)
 	for s in services:
@@ -4014,7 +4013,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 
 func _f2_key_uphill() -> String:
-	return "%s|%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(Levelling.on)]
+	return "%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look]
 
 
 func _f2_keep_uphill() -> void:

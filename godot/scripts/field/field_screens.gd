@@ -8,8 +8,6 @@ const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by th
 var palette_btn: Button
 var panel_extra := Callable()               # supplied by main.gd: (box) adds its own buttons to the panel
 var status: Label
-var fill_btn: Button
-var slope_btn: Button
 var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var uses_btn: Button
 var grow_btn: Button
@@ -68,7 +66,6 @@ var boats_btn: Button
 var isl_btn: Button
 var nat_btn: Button
 var psz_btn: Button
-var pad_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
@@ -86,7 +83,6 @@ var pier_btn: Button
 var berth_btn: Button
 var door_btn: Button
 var cap_btn: Button
-var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pzl_btn: Button                         # piazza look run: stonework new / old
 var pzf_btn: Button                         # piazza look run: the floor, slabs or cobbles
 var pzw_btn: Button                         # piazza look run: the wall's style
@@ -1730,7 +1726,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if not piazza_model(s).is_empty():                        # P1: a fixed model: no raise, lower or enlarge
 		body.text = (body.text + "\n" + str(piazza_model(s).card)).strip_edges()
 		body.visible = true
-	if Levelling.on and hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site") and piazza_model(s).is_empty():   # L1: the piazza's height is the player's to choose
+	if hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site") and piazza_model(s).is_empty():   # L1: the piazza's height is the player's to choose
 		var lh := level_heights(s.at)
 		var lsp := Levelling.spread(lh)
 		body.text += "\nThe piazza is levelled at %.1f m (the ground under it runs from %.1f to %.1f m)." % [float(s.pad_y), float(lsp.lo), float(lsp.hi)]
@@ -2586,10 +2582,6 @@ func _ui() -> void:
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
 		repaint()
 		services_changed())
-	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
-		Towns.natural_off = not Towns.natural_off
-		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
-		refresh(true))
 	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
 		Origins.looks = not bool(Origins.cfg.looks.on)
 		look_btn.text = " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off")
@@ -2801,10 +2793,6 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
-		Levelling.on = not Levelling.on
-		pad_btn.text = " Piazza levelling: %s " % ("on" if Levelling.on else "off")
-		refresh(true))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
@@ -2848,20 +2836,11 @@ func _ui() -> void:
 		Uses.on = not Uses.on
 		uses_btn.text = " Uses: on " if Uses.on else " Uses: off "
 		refresh())
-	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
-		Plots.fill_on = not Plots.fill_on
-		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
-		refresh())
 	rows_btn = _button(box, " Tidier rows: off " if PlotRows.off else " Tidier rows: on ", "v1.347: houses in a row fit together better: the last house of a row takes in the scrap beside it, and small gaps close. v1.349: at a sharp junction the corner house grows until it meets the rows on both sides. v1.350: where two lanes come together slowly the row ends in one house as wide as the others, then paving. v1.351: the backs of a row stand on one straight line, and the rows of two lanes run back until they meet. v1.352: a small loop of lane keeps its ring of houses, and they take in the scraps in the middle. (data/plots.json -> rows, with one on/off line for each part.) Off = rows as in v1.346. Shapes not approved yet are planned again at once. Approved and built houses never change.", func():
 		PlotRows.off = not PlotRows.off
 		rows_btn.text = " Tidier rows: off " if PlotRows.off else " Tidier rows: on "
 		zd_plan_again()
 		refresh())
-	if hill:
-		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
-			Plots.slope_on = not Plots.slope_on
-			slope_btn.text = " Steepness rules: on " if Plots.slope_on else " Steepness rules: off "
-			refresh())
 	_button(box, " Ground: %s " % LAND_NAMES[land], "Switches the land: flat, the test hillside (v1.22), or the valley by the sea (v1.30: a valley running down to a beach, with cliffs, farm terraces and wild slopes). Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door. What you drew is kept.", func():
 		land = LANDS[(LANDS.find(land) + 1) % LANDS.size()]
 		hill = land != "flat"
