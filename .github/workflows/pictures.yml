@@ -1,0 +1,137 @@
+# Picture runs on one of GitHub's free machines (C3 of the plots, checks and cliffs run, 25 Dec 2026).
+#
+# One run of the game in the PC renderer (Forward+), drawn without a graphics card, on a machine of GitHub's in place of the cloud session's own.
+# Nothing is built, nothing is published, and nothing is written into the repo: the machine may only read. What the run made (pictures, its log,
+# how long each part took and the most memory used) hangs on the run's own page as a file for three days.
+#
+# It is started by tools/ci/pictures.py, which puts the game's folder as it stands, the command and the files it needs on a branch named
+# pictures/..., waits, and brings the pictures back. A push to such a branch is the only thing that starts it. The branches may be deleted at any time.
+#
+# What it costs: no money, as the repo is public. The repo and its runs can be seen by anyone: send nothing here that is not for everybody's eyes.
+# Not for speed: no time from here says anything about Adam's PC.
+name: Pictures
+
+on:
+  push:
+    branches: ['pictures/**']
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable               # the same as in tests.yml
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+
+jobs:
+  run:
+    name: One run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120                    # (the command has its own limit, set by who asks)
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: The clock starts
+        run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: The game's folder as it was sent
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            godot
+            tools
+            beside
+            .pictures
+          persist-credentials: false
+
+      - name: Godot, if it was kept from an earlier run
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Godot, fetched and checked
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          file=Godot_v${GODOT_VERSION}_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$file.zip"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          mkdir -p ~/godot
+          unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
+          mv ~/godot/"$file" ~/godot/godot
+
+      - name: What draws without a card and without a screen
+        run: |
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo apt-get update -qq || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 > /dev/null
+          echo "T_PROGRAMS=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: The import, if it was kept from an earlier run
+        id: kept
+        uses: actions/cache/restore@v6
+        with:
+          path: godot/.godot
+          key: pictures-import-${{ env.GODOT_VERSION }}-${{ hashFiles('godot/project.godot', 'godot/kit/**', 'godot/textures/**', 'godot/ui/**') }}
+          restore-keys: pictures-import-${{ env.GODOT_VERSION }}-
+
+      # what was packed for a graphics card is unpacked, or this machine would do that again for every dot it draws
+      - name: Import
+        id: import
+        run: |
+          mkdir -p "$RUNNER_TEMP/back"; t=$(date +%s)
+          timeout 1200 godot --headless --path godot --import > "$RUNNER_TEMP/back/import.log" 2>&1 || { tail -40 "$RUNNER_TEMP/back/import.log"; exit 1; }
+          if [ -e tools/run/unpack_here.gd ]; then timeout 600 godot --headless --path godot -s res://../tools/run/unpack_here.gd >> "$RUNNER_TEMP/back/import.log" 2>&1 || true; fi
+          echo "took=$(( $(date +%s) - t ))" >> "$GITHUB_OUTPUT"
+          echo "T_IMPORT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Keep the import for the next run, when it was much work
+        if: steps.kept.outputs.cache-hit != 'true' && steps.import.outputs.took > 40
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: godot/.godot
+          key: ${{ steps.kept.outputs.cache-primary-key }}
+
+      # an older copy to compare with, when one was asked for (pictures.py --beside): beside/godot, imported in the same way
+      - name: The import of the copy beside it, if it was kept
+        id: kept2
+        if: hashFiles('beside/godot/project.godot') != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: beside/godot/.godot
+          key: pictures-beside-${{ env.GODOT_VERSION }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
+          restore-keys: pictures-beside-${{ env.GODOT_VERSION }}-
+
+      - name: Import of the copy beside it
+        id: import2
+        if: hashFiles('beside/godot/project.godot') != ''
+        run: |
+          t=$(date +%s)
+          timeout 1200 godot --headless --path beside/godot --import > "$RUNNER_TEMP/back/import-beside.log" 2>&1 || { tail -40 "$RUNNER_TEMP/back/import-beside.log"; exit 1; }
+          if [ -e tools/run/unpack_here.gd ]; then timeout 600 godot --headless --path beside/godot -s res://../../tools/run/unpack_here.gd >> "$RUNNER_TEMP/back/import-beside.log" 2>&1 || true; fi
+          echo "took=$(( $(date +%s) - t ))" >> "$GITHUB_OUTPUT"
+          echo "T_IMPORT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Keep that import too
+        if: hashFiles('beside/godot/project.godot') != '' && steps.kept2.outputs.cache-hit != 'true' && steps.import2.outputs.took > 40
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: beside/godot/.godot
+          key: ${{ steps.kept2.outputs.cache-primary-key }}
+
+      - name: The run
+        run: bash tools/ci/pictures_there.sh
+
+      - name: What it made
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: back
+          path: ${{ runner.temp }}/back
+          retention-days: 3
+          compression-level: 1
+          include-hidden-files: true
