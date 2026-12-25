@@ -120,8 +120,6 @@ func _cart_way(a: Vector2, b: Vector2) -> bool:
 func _osteria_looks() -> Dictionary:
 	ShopFronts.ready()
 	var out := {}
-	if not ShopFronts.on:
-		return out
 	var by_id := {}
 	for h in plots.houses:
 		if h.kind != "annex" and str(h.get("use", "home")) == "osteria_house":
@@ -575,7 +573,7 @@ func land_effort_between(a: int, b: int) -> float:
 ## N2 (v1.210): true when the two spots are on one island and no way by land joins them (a cliff
 ## stands between, as between Gorgona's two plains). Worked out once for each pair of spots.
 func no_land_way(a: Vector2, b: Vector2) -> bool:
-	if cliff_rule_off or not hill or not bool(plots.cfg.lane.get("cliff", {}).get("on", false)) or Island.which(a.x, a.y) != Island.which(b.x, b.y):
+	if not hill or Island.which(a.x, a.y) != Island.which(b.x, b.y):
 		return false
 	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_effort.has(key):
@@ -864,8 +862,8 @@ func _households_turn() -> void:
 		var own: Dictionary = plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
 		var id := house_id(own)
 		if hh.house_wealth.has(id):
-			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
-			if bool(Households.cfg.shows.get("wealth_on", true)) and int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
+			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]   # M5
+			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
 	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_draw_ready_marks()                                      # M6

@@ -7,3 +7,4 @@
 - waiting: pcshot (PC renderer pictures, in the queue since 15:05), speedp (old and new side by side), final.sh (clicks and scripted game on the last code)
 - [25 Dec 00:25] mending the doubter's five findings: committed; waiting for scratch ramp/mend/g1.sh (clicks, bollards, count); then measure.gd (window), the scripted game, rule tests
 - [25 Dec] mend/: g2.sh (scripted game, all tests), g3.sh (speed), meas.sh (doubter's measure.gd, window, late save) queued; then done
+- probe on the late save: nobody sinks; left: g2.sh (scripted game) and meas.sh, both in the queue

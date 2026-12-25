@@ -1,3 +1,21 @@
 # V3 · Shorter freezes: notes (the lead, 25 Dec 01:00 UTC)
 Checkout /home/user/wt/v3, branch wt-v3, base 64dad7f9 (S1's groups + U1). Saves late and fresh are in xdg-v3. The checkout still holds the import of an older version: run an import first
 (`$S/room.sh 1200 timeout 900 godot --headless --path godot --import`), then `godot --headless --path godot -s res://../tools/run/unpack_here.gd`.
+
+## Helper 1 (from 01:00 UTC)
+- Import runs in the queue: log v3/import.log, then v3/unpack.log ends with "done".
+- Added (uncommitted at first): FreezeLog.now()/fine() (small pieces, measured in CPU time of the main thread from /proc/self/schedstat; only for the timing script),
+  tests/qa/freezes.gd (every kind of change on the late save, longest frame and what it is made of). Run:
+  `$S/room.sh 1800 $S/g.sh 900 $S/v3/f1.log godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/freezes.gd --qasave=late --rounds=3 --eachframe`
+- Idea: marks by content for each town (keys), planning + trades + drawing by town; then the longest single steps in pieces.
+- NO import needed (two class names added to .godot/global_script_class_cache.cfg by hand). Full runs wait long (this chunk is last in the lead's prio.txt), so:
+- **tests/qa/light.gd**: the save in PlotField + GroundCover without the island's picture: 0.45 GB, no seat, 70 s: `$S/v3/l.sh LOG --rounds=2 --eachframe` (SLOT=fresh is the bigger town).
+- First numbers (l2.log, slot fresh, 2 towns, 59 houses, CPU ms, longest frame): end of day 430-440; family 71-97; house up a level 172; trade 190; lane 2218-2396 (nearly all = GroundCover.replant); shape ticked 430-530 (late: 1426, plan: rows 832); building 250-350.
+- Design: caches keyed by content (pieces by house/lane/town), work ahead in slices, then one short commit; nothing half made is ever seen.
+- Baseline table with finer pieces: v3/OLD-fresh.log (commit "finer marks").
+- PLAN: (1) scripts/pace.gd: work in slices (await pace.go), (2) `_steps` entries with a "rule" flag: finished at once at a click/key (_input) so nothing half made is seen,
+  (3) day's end in parts, never dropped; autosave text in a worker; (4) trades per town kept by signature (= mark per town); (5) drawing pieces kept per house/lane/town, one mesh per town;
+  (6) planning: faces/backs kept per house; (7) plants: candidates in slices in a queue that does not hold up the rules. Start word --wholetown = everything drawn whole as before.
+- SAME PICTURE AS BEFORE: `lx.sh LOG --rounds=3 --digest` (light.gd with xvfb) prints a word per part after each change; `cmpw.sh LOG late|fresh` compares with the base's words (OLDW-*.w, made from the base's drawing code). boats_node drifts by itself.
+- Town = island in both saves (Porto Vecchio isle 0, Cala isle 1, outpost isle 2): marks go by island.
+- Code pattern: scripts/pace.gd (`if Pace.over(): if await Pace.gone(): return`), each step builds in locals, commits at its end.

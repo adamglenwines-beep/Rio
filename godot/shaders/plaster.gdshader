@@ -3,17 +3,14 @@ shader_type spatial;
 // soft mottling, faded patches, damp at the foot, shade under the eaves, and a few
 // patches where the plaster has fallen away and brick shows.
 // v1.16 "painted walls": a muted tint, a top-to-foot gradient, brushy two-tone limewash,
-// repainted rectangles, rain streaks from the eaves and a damp, greenish foot. The project
-// setting wall_paint (0 = plain v1.15 look, 1 = painted) switches every wall at once.
+// repainted rectangles, rain streaks from the eaves and a damp, greenish foot.
 
 #include "res://shaders/plaster_break.gdshaderinc"
-global uniform float wall_paint;
 // v1.51 "stains that know the windows": 1 = on, 0 = the v1.50 look.
 global uniform float wall_stains;
-// E1 (16 Dec 2026) "shade under the roof edges": 1 = a narrow dark line close under the roof and a softer fade below it,
+// E1 (16 Dec 2026) "shade under the roof edges": a narrow dark line close under the roof and a softer fade below it,
 // put on last for every kind of wall (plaster, brick, bare stone) in a warm dark brown; it follows the roof's slope on a
-// gable. 0 = as before (the old weak band of the top 1.1 m). Numbers in data/kit.json roof_shade.
-global uniform float roof_shade;
+// gable. Numbers in data/kit.json roof_shade.
 global uniform vec4 roof_shade_k;      // line metres, line strength, fade metres, fade strength
 global uniform vec3 roof_shade_col : source_color;
 // Each kit wall piece carries where its opening is, written into the model's two spare
@@ -132,8 +129,6 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum, float re
 	col = mix(col, sat(col, 0.60) * vec3(0.62, 0.66, 0.58), foot * (0.60 + wear * 0.30));
 	float tide = smoothstep(0.35, 0.0, abs(h - 1.25 - (nz2.r - 0.5) * 1.5)) * 0.10;
 	col = mix(col, chalk, tide * wear);
-	// shade tucked under the eaves (E1 replaces it when on)
-	col *= mix(1.0, 0.74, smoothstep(top_y - 1.1, top_y - 0.1, wpos.y) * (1.0 - roof_shade));
 	return col;
 }
 
@@ -197,11 +192,11 @@ void fragment() {
 		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.64), foot * smoothstep(-2.6, -0.6, h) * built_b.z * (0.7 + wear * 0.6));
 		float sst = texture(noise_tex, vec2(suv.x * 0.55, suv.y * 0.022 + 0.4)).r;
 		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.66), smoothstep(0.45, 0.62, sst) * smoothstep(top_y - base_y, 0.5, h) * built_b.w * (0.5 + wear));
-		if (roof_shade > 0.001 && an.y < 0.5 && built_inst < 0.5) {
+		if (an.y < 0.5 && built_inst < 0.5) {
 			float below = roof_d >= 0.0 ? roof_d : top_y - wpos.y;
 			float ln = 1.0 - smoothstep(roof_shade_k.x * 0.35, roof_shade_k.x, below);
 			float fd = 1.0 - smoothstep(0.0, roof_shade_k.z, below);
-			col = mix(col, col * roof_shade_col, max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * roof_shade * step(-0.05, below));
+			col = mix(col, col * roof_shade_col, max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * step(-0.05, below));
 		}
 		if (an.y < 0.5) {
 			// the wall's own directions, not the model's: right along the wall, up the wall
@@ -226,24 +221,8 @@ void fragment() {
 	vec3 nz2 = texture(noise_tex, uv * 0.17 + vec2(0.37, 0.11)).rgb;
 	float lum = dot(texture(detail_tex, uv * 0.22).rgb, vec3(0.333));
 
-	// tone inside the wall
-	vec3 col = base * mix(0.86, 1.07, lum);
-	col *= mix(0.82, 1.12, nz.r);
-	col *= mix(0.93, 1.05, smoothstep(0.0, top_y - base_y, h));
-	col *= mix(0.94, 1.04, nz2.r);
-	// faded, chalkier patches
-	float fade = smoothstep(0.52, 0.72, nz.g * 0.7 + nz2.g * 0.3) * (0.25 + wear * 0.5);
-	col = mix(col, mix(base, vec3(0.93, 0.90, 0.84), 0.45), fade);
-	// warmer, deeper patches
-	float deep = smoothstep(0.50, 0.8, nz.b) * 0.34;
-	col = mix(col, base * vec3(0.84, 0.78, 0.74), deep);
-
 	// damp and dirt at the foot of the wall, ragged edge
 	float foot = smoothstep(1.5, 0.0, h + (nz2.r - 0.5) * 1.3);
-	col = mix(col, col * vec3(0.70, 0.68, 0.66), foot * (0.35 + wear * 0.4));
-	// shade tucked under the eaves
-	float eave = smoothstep(top_y - 1.1, top_y - 0.1, wpos.y) * (1.0 - roof_shade);   // (E1 replaces it when on)
-	col *= mix(1.0, 0.74, eave);
 
 	// plaster fallen away: brick shows, mostly low down and where worn
 	float low_bias = smoothstep(4.5, 0.3, h) * 0.16;
@@ -286,15 +265,10 @@ void fragment() {
 	if (wall_broken > 0.5) {                                  // brick deep in, sandy undercoat still on it round the edge
 		brick = mix(mix(brick, vec3(0.50, 0.40, 0.30), 0.30), vec3(0.62, 0.52, 0.39) * (0.8 + 0.4 * nz2.r), brk.y * 0.85);
 	}
-	col = mix(col, col * 1.12 + 0.03, rim * 0.6);
-	col = mix(col, brick * 0.85, patch_mask * step(0.5, 1.0 - an.y));
 
-	if (wall_paint > 0.001) {
-		vec3 pc = painted(base, uv, h, nz, nz2, lum, rect_k, rain_k);
-		pc = mix(pc, pc * 1.10 + 0.03, rim * 0.6);
-		pc = mix(pc, brick * 0.80, patch_mask * step(0.5, 1.0 - an.y));
-		col = mix(col, pc, wall_paint);
-	}
+	vec3 col = painted(base, uv, h, nz, nz2, lum, rect_k, rain_k);
+	col = mix(col, col * 1.10 + 0.03, rim * 0.6);
+	col = mix(col, brick * 0.80, patch_mask * step(0.5, 1.0 - an.y));
 	if (brk.x + brk.z + abs(brk.w) > 0.0) {
 		col = mix(col, mix(col, vec3(0.92, 0.88, 0.80), 0.30) * 1.03, brk.z * 0.65);
 		col *= brk.w < 0.0 ? 1.0 + 0.55 * brk.w : 1.0 + 0.16 * brk.w;
@@ -355,11 +329,11 @@ void fragment() {
 		NORMAL_MAP = texture(stone_nrm, buv * 0.7).rgb;
 		NORMAL_MAP_DEPTH = 1.2;
 	}
-	if (roof_shade > 0.001 && an.y < 0.5) {               // E1: last, once, over plaster, brick, stone and stains alike
+	if (an.y < 0.5) {               // E1: last, once, over plaster, brick, stone and stains alike
 		float below = roof_d >= 0.0 ? roof_d : top_y - wpos.y;
 		float ln = 1.0 - smoothstep(roof_shade_k.x * 0.35, roof_shade_k.x, below);
 		float fd = 1.0 - smoothstep(0.0, roof_shade_k.z, below);
-		float k = max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * roof_shade * step(-0.05, below);
+		float k = max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * step(-0.05, below);
 		col = mix(col, col * roof_shade_col, k);
 	}
 	ALBEDO = col * COLOR.rgb;

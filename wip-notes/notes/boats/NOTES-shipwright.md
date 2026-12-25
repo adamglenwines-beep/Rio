@@ -9,3 +9,6 @@ Next: look at it in Godot (ship/mini.gd through pl.sh; log ship/mini.log), far v
 
 23:55 (second mender) all of it looked at in the PC renderer: look2/pc = the judge's views after the mend, look2/p1..p5.jpg = before (left) and after (right). Dots gone but for the tartana's big hatch and the two poles:
 those were slits in the shape; closed in boats.py (corners only, same sheet: pack.py tartana --mesh, bake_big_boats.gd --boat=tartana), commit 2dfa265f. Last look: look2/run.sh pc2 --ways=new --only=... (views of the tartana).
+
+01:55 closed for good: hatch boards flush, battens low, poles closer, FINE cords go at 3.5 cm a dot. Seen in the real game: look2/pc2 (8 views, new mesh), look2/p9.jpg (left before, right now). Left over: a faint beading
+along the two poles at 40 m. New helpers in ship/: remesh.sh (corners moved, same sheets -> npz, .res), fsr.sh NAME (small PC-renderer scene at the game's own 0.77 picture scale, old mesh beside new; 2 GB).

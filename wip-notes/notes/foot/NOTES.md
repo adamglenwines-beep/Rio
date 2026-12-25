@@ -14,3 +14,4 @@ P1 notes (helper on wt-foot, /home/user/wt/foot)
 - Rules mended in foot_ways.gd / households.gd (walls: look_walls, clear, beside, steepest; hooks carry [point, effort, wet, way, slope]); test _row() in foot_ways_test (fails on the old, passes now).
 - foot/m/run1.sh TAG [day]: count, cart.gd, hk.gd (day.gd); needs `room.sh 1900`. foot/doubt1/exp: copy of the game with switch DOUBT=1 (buoy crews start at their house); needs a WINDOW for the click-drawn game.
 - 25 Dec 00:50: queued: foot/m/run2.sh (count b + speed, out m/run2.out), foot/m/clk.sh (does the buoy crew explain day 23?), foot/film2.sh -> pics2 (join with pics1 f0000-0251). Then full tests, fresh_start, one_map; commit.
+- 02:05: queued still: final2.sh (count d, one_map, cd), fresh.sh (whole click game), clk.sh (DOUBT), film2 (pics2). 97 tests pass; speed measured (m/final.out).

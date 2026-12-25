@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.386 · Old switches out: boats and harbour (S1, group D)"
+const VERSION := "v1.388 · Old switches out: lanes, piazzas and where houses go (S1, group C)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -246,22 +246,14 @@ var parallax_mode := 2
 const PARALLAX_NAMES := ["off", "simple", "deep"]
 var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
-static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
 static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --nosea2)
 static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --nosea1)
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
-static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
-static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
-static var close_water := true          # close-up water (13 Dec 2026): pebbles with depth, blur with depth, softer caustics (data/water.json -> close); off = v1.134
-static var soft_shore := true           # soft shore (13 Dec 2026): calmer foam, a simpler shore far off, wet edges (data/water.json -> soft); off = v1.133's shore
-static var painted_floor := true         # ocean run W2: the sea floor painted inside the water, with boat shadows and caustics (data/water.json -> floor); off = W1's plain colours
-static var depth_sea := true             # ocean run W1: the sea coloured by its depth (data/water.json -> depth); off = by distance from land
 var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
 var town_sea: Sea                        # the harbour's sea
 var valley_sea: Sea                      # the valley's sea on the paths test
 var afloat_boats: Array = []             # kit boats on the water, handed to the sea so they ride it
-var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
@@ -290,9 +282,7 @@ var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
-var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
-var tiled_roofs_btn: Button
 var ground_btn: Button
 var bushes_btn: Button
 var shade_btn: Button
@@ -305,7 +295,6 @@ var sea2_btn: Button
 var newtime_btn: Button
 var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
-var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
 var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
@@ -349,8 +338,6 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
-	if OS.get_cmdline_user_args().has("--nocliffrule"):     # plan N2: the same
-		PlotField.cliff_rule_off = true
 	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
 		Island.natural = false
 	if OS.get_cmdline_user_args().has("--bareislands"):     # V3: the other islands bare, as before v1.125
@@ -510,9 +497,6 @@ func _ready() -> void:
 		if arg == "--nostains":
 			walls_stained = false
 			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
-		if arg == "--plainwalls":
-			walls_painted = false
-			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
@@ -530,16 +514,11 @@ func _ready() -> void:
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
 	Kit.ready()
 	var RS: Dictionary = Kit.rules.get("roof_shade", {})
-	if not Engine.has_meta("roof_shade_set"):
-		Engine.set_meta("roof_shade_set", true)
-		roof_shaded = bool(RS.get("on", false)) and not OS.get_cmdline_user_args().has("--noroofshade")
 	if not RS.is_empty():
 		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
 		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
-	RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
 	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
 	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
-	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
@@ -821,7 +800,6 @@ func _harbour() -> void:
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	water.set_shader_parameter("shore_z", QUAY_Z)
 	water_mat = water
 	_water_numbers(water)
 	_apply_lighting(lighting_full)
@@ -857,12 +835,6 @@ func _harbour() -> void:
 	rock.albedo_color = Color(1.45, 1.7, 1.95)
 	rock.roughness = 0.95
 	all["rock"] = rock
-	var foam := StandardMaterial3D.new()
-	foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	foam.albedo_color = Color(1, 1, 1, 0.55)
-	all["foam"] = foam
-	foam_mat = foam
 	var lg := _mat(true, 0.4)
 	lg.emission_enabled = true
 	lg.emission = Color(0.2, 0.9, 0.5)
@@ -1338,8 +1310,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	Look.ground(fm)                                      # G1
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
-	if OS.get_cmdline_user_args().has("--drawnbases"):
-		PlotField.kit_bases = false
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
 		PlotField.land = "hill"
@@ -1521,7 +1491,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -1542,8 +1512,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
-	if OS.get_cmdline_user_args().has("--notradecolours"):
-		Play.colours = false
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1565,7 +1533,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--boxes"):        # the boxes view (v1.57)
 		field.show_houses = false
 		field.view = "boxes"
-	PlotField.keep_clear = not OS.get_cmdline_user_args().has("--overlap")   # v1.57: houses keep clear of placed services
 	for a in OS.get_cmdline_user_args():                 # --choose=x,z,use: a use picked by hand, for screenshots (v1.33)
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
@@ -1577,14 +1544,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			Growth.speed = "paused"
 		if a.begins_with("--growspeed="):                   # for timing checks: let it run
 			Growth.speed = a.trim_prefix("--growspeed=")
-	if OS.get_cmdline_user_args().has("--nolife"):
-		YardLife.on = false
-	if OS.get_cmdline_user_args().has("--nouses"):
-		Uses.on = false
-	if OS.get_cmdline_user_args().has("--noslope"):
-		Plots.slope_on = false
-	if OS.get_cmdline_user_args().has("--nofill"):
-		Plots.fill_on = false
 	if example != "":
 		field.plots.load_example(example)
 	add_child(field)
@@ -1668,7 +1627,6 @@ func _valley_ground(mat: Material) -> void:
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	water.set_shader_parameter("shore_z", float(PlotField.V.get("shore_z", 58.0)) + 4.0)
 	valley_water = water
 	_water_numbers(water)
 	var sea := Sea.new()
@@ -1763,7 +1721,6 @@ func _island_ground(mat: Material) -> void:
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	water.set_shader_parameter("shore_z", 100000.0)          # the old straight shore line: nowhere near
 	valley_water = water
 	_water_numbers(water)
 	var sea := Sea.new()
@@ -2473,26 +2430,12 @@ func map_icon_under(pos: Vector2) -> String:
 func _water_numbers(m: ShaderMaterial) -> void:
 	if wcfg.is_empty():
 		wcfg = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
-		if not bool(wcfg.on) or OS.get_cmdline_user_args().has("--oldshore"):
-			shore_new = false
-		if not bool(wcfg.waves.on) or OS.get_cmdline_user_args().has("--nowaves"):
-			waves_on = false
 		if OS.get_cmdline_user_args().has("--nopcwater"):
 			pc_water = false
-		if not bool(wcfg.get("rolling", {}).get("on", true)) or OS.get_cmdline_user_args().has("--flatsea"):
-			rolling = false
-		if not bool(wcfg.get("depth", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nodepthsea"):
-			depth_sea = false
-		if not bool(wcfg.get("floor", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nopaintedfloor"):
-			painted_floor = false
-		if not bool(wcfg.get("soft", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nosoftshore"):
-			soft_shore = false
-		if not bool(wcfg.get("close", {}).get("on", true)) or OS.get_cmdline_user_args().has("--noclosewater"):
-			close_water = false
 	if OS.get_cmdline_user_args().has("--nosea3") or not bool(wcfg.get("sea3", {}).get("on", true)):
 		sea3_look = false
 		Sea.bend_on = false
-	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
+	for key in ["deep_at", "lagoon_mix", "foam_width"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
 		m.set_shader_parameter(key, Color(wcfg[key][0], wcfg[key][1], wcfg[key][2]))
@@ -2502,11 +2445,11 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		if key.begins_with("soft_"):
 			FL[key] = wcfg.soft[key]
 	for key in wcfg.get("close", {}):                        # close-up water likewise
-		if not key.begins_with("_") and key != "on" and key != "pebble_mix":
+		if not key.begins_with("_") and key != "pebble_mix":
 			FL[key] = wcfg.close[key]
 	for key in FL:
 		var fv = FL[key]
-		if key.begins_with("_") or key == "on":
+		if key.begins_with("_"):
 			continue
 		if fv is String:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
@@ -2553,7 +2496,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth
 	for key in D:
 		var v = D[key]
-		if key.begins_with("_") or key == "on":
+		if key.begins_with("_"):
 			continue
 		var sk: String = "depth_" + key if key in ["far", "absorb", "path"] else key
 		if v is Array and v.size() == 3:
@@ -2563,7 +2506,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		else:
 			m.set_shader_parameter(sk, float(v))
 	for key in wcfg.waves:
-		if not key in ["_about", "on", "town"]:
+		if not key in ["_about", "town"]:
 			m.set_shader_parameter(key, float(wcfg.waves[key]))
 	if m == water_mat:
 		for key in wcfg.town:
@@ -2632,7 +2575,7 @@ func _shore_bake() -> void:
 			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
 	if water_mat:
 		var cell := float(wcfg.cell_town)
-		var r := ShoreMap.build(self, Pier.WATER_Y, Vector2(-116.0, QUAY_Z - 2.0), Vector2i(int(256.0 / cell), int(64.0 / cell)), cell, [], [water_mat, foam_mat])
+		var r := ShoreMap.build(self, Pier.WATER_Y, Vector2(-116.0, QUAY_Z - 2.0), Vector2i(int(256.0 / cell), int(64.0 / cell)), cell, [], [water_mat])
 		water_mat.set_shader_parameter("shore_tex", r.tex)
 		water_mat.set_shader_parameter("shore_rect", r.rect)
 		if town_sea:
@@ -2658,7 +2601,7 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
-	if not (depth_sea and painted_floor and depth_ready):
+	if not depth_ready:
 		return
 	if valley_sea == null:
 		return
@@ -2735,9 +2678,8 @@ func _water_pc(on: bool) -> void:
 			# the rolling sea tilts the surface far more than the old ripples did, and a sharp mirror
 			# then shows the painted sky as hard-edged blots: it has its own, softer numbers
 			var roll: Dictionary = wcfg.get("rolling", {})
-			var soft: bool = shore_new and waves_on and rolling and roll.has("rough")
-			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else (float(roll.rough) if soft else 0.08))
-			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else (float(roll.gloss) if soft else 0.5))
+			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else float(roll.rough))
+			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else float(roll.gloss))
 			m.set_shader_parameter("glow", float(wcfg.pc.glow) if on else 0.0)
 			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
 
@@ -2802,21 +2744,16 @@ func _stone_switched(what: String) -> void:
 		field.refresh()
 
 
-## Turn the new shore on or off everywhere it shows.
+## Tell the seas and the ground which looks are on (some only where there is a depth map: the island; some switched in Test tools).
 func _shore_switch() -> void:
 	for m in [water_mat, valley_water]:
 		if m:
-			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
-			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
-			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
-			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
-			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
-			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
-			m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_sea and depth_ready and m == valley_water else 0.0)   # sea round one
+			m.set_shader_parameter("depth_on", 1.0 if depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_ready and m == valley_water else 0.0)   # sea round one
 			m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
 			m.set_shader_parameter("sea3_weave", 1.0 if StoneRun.on("weave") else 0.0)   # F2
 			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
-			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and painted_floor and m == valley_water else 0.0)   # SEA2
+			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and m == valley_water else 0.0)   # SEA2
 			if m == valley_water:
 				var cuts := []
 				for r in SeaRocks.all:
@@ -2826,16 +2763,14 @@ func _shore_switch() -> void:
 				while cuts.size() < 32:
 					cuts.append(Vector4.ZERO)
 				m.set_shader_parameter("sea2_cut", cuts)
-			m.set_shader_parameter("soft_on", 1.0 if soft_shore and shore_new and waves_on and rolling and m == valley_water else 0.0)
-			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
+			m.set_shader_parameter("soft_on", 1.0 if m == valley_water else 0.0)
+			m.set_shader_parameter("polish_on", 1.0 if m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
-	if foam_mat:
-		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
 	if field_mat:
-		var sw: Dictionary = wcfg.get("soft", {}) if soft_shore else {}
-		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", wcfg.wet_height)) if shore_new and not wcfg.is_empty() else 0.0)
+		var sw: Dictionary = wcfg.get("soft", {})
+		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", 0.0)))
 		field_mat.set_shader_parameter("pebble_far_flat", float(sw.get("pebble_far_flat", 0.0)))
-		field_mat.set_shader_parameter("pebble_mix", float(wcfg.get("close", {}).get("pebble_mix", 0.0)) if close_water else 0.0)
+		field_mat.set_shader_parameter("pebble_mix", float(wcfg.get("close", {}).get("pebble_mix", 0.0)))
 		if not wcfg.is_empty():
 			field_mat.set_shader_parameter("wet_dark", float(wcfg.wet_dark))
 
@@ -3722,15 +3657,6 @@ func _materials() -> void:
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
-	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
-		Towns.natural_off = true
-	Plots.inland_off = "--noinland" in OS.get_cmdline_user_args()   # v1.168
-	if "--nohulls" in OS.get_cmdline_user_args():                   # v1.167: the sea as before, inside boats too
-		Sea.numbers()
-		Sea.cfg["hulls"] = {"on": false}
-	if not _opened and "--nomeet" in OS.get_cmdline_user_args():   # v1.165: lanes meet piazzas mid-edge, as before
-		Towns.ready()
-		Towns.cfg.natural_piazza.meet_lanes = false
 	if not _opened:                                      # v1.141: only when the game first opens; a reload or a load keeps the chart
 		Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
@@ -4033,8 +3959,6 @@ func _lighting_base(full: bool) -> void:
 	env.adjustment_contrast = 1.04
 	sun.light_energy = 1.7
 	sun.light_angular_distance = 0.0
-	if water_mat:
-		water_mat.set_shader_parameter("ripple", 1.0)
 	_water_pc(full and pc_water)
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
@@ -4087,7 +4011,6 @@ func _lighting_base(full: bool) -> void:
 	env.adjustment_contrast = 1.08
 	env.glow_intensity = 0.25
 	if water_mat:
-		water_mat.set_shader_parameter("ripple", 0.2)
 		water_mat.set_shader_parameter("gloss", 0.35)
 
 
@@ -4192,9 +4115,9 @@ func _props(wall_shader: Shader) -> void:
 	add_child(mi)
 
 
-## Five buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
+## Four buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
 func _say_switches() -> void:
-	for b in [[tiled_roofs_btn, "Tiled roofs", RoofTiles.on], [rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
+	for b in [[rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
 			[sea1_btn, "Clear sea at Cala", sea1_look], [sea2_btn, "Sea floor at Cala", sea2_floor]]:
 		if b[0] != null:
 			(b[0] as Button).text = " %s: %s " % [b[1], "on" if b[2] else "off"]
@@ -4341,50 +4264,6 @@ func _ui() -> void:
 		_set_parallax((parallax_mode + 1) % 3)
 		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
 	row.add_child(pb)
-	var pwb := Button.new()
-	pwb.text = " Walls: painted " if walls_painted else " Walls: plain "
-	pwb.tooltip_text = "Painted walls (v1.16): muted colour, gradient, repainted patches, rain streaks. Plain = the v1.15 look"
-	pwb.focus_mode = Control.FOCUS_NONE
-	pwb.pressed.connect(func():
-		walls_painted = not walls_painted
-		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
-		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
-	row.add_child(pwb)
-	var rsb := Button.new()                                   # E1
-	rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off "
-	rsb.name = "RoofShadeSwitch"
-	rsb.tooltip_text = "E1: a narrow dark line under the roof and a softer fade below it, on every wall, along the slope on a gable. Off = the old weak band"
-	rsb.focus_mode = Control.FOCUS_NONE
-	rsb.pressed.connect(func():
-		roof_shaded = not roof_shaded
-		RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
-		rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off ")
-	row.add_child(rsb)
-	tiled_roofs_btn = Button.new()                            # R1
-	tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
-	tiled_roofs_btn.name = "TiledRoofsSwitch"
-	tiled_roofs_btn.tooltip_text = "R1: clay roofs with real round tiles close up (the Cala mock-up's roof 2). Off = the painted roofs as before. Every house is drawn again"
-	tiled_roofs_btn.focus_mode = Control.FOCUS_NONE
-	tiled_roofs_btn.pressed.connect(func():
-		RoofTiles.on = not RoofTiles.on
-		tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
-		if field != null:
-			field.refresh(false))
-	row.add_child(tiled_roofs_btn)
-	var rcb := Button.new()                                   # RC1
-	RoofTiles.ready()
-	rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
-	rcb.name = "RoofColourSwitch"
-	rcb.tooltip_text = "RC1: paler, softer clay roofs (same hue, a little lighter and less strongly coloured), on the tiled roofs, the models' clay and the spring huts. As now = the roofs exactly as before"
-	rcb.focus_mode = Control.FOCUS_NONE
-	rcb.pressed.connect(func():
-		RoofTiles.pale_on = not RoofTiles.pale_on
-		rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
-		RoofTiles.set_colours([])
-		if field != null:
-			field.refresh(false)
-			field.services_changed())
-	row.add_child(rcb)
 	var rcarry := Button.new()                                # Real carrying run
 	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
@@ -4412,18 +4291,6 @@ func _ui() -> void:
 			field.movers.dirty = true
 		nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real ")
 	row.add_child(nlo)
-	var osb := Button.new()                                   # OS2
-	osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
-	osb.name = "OsteriaFrontsSwitch"
-	osb.tooltip_text = "OS1-OS2: each osteria gets its own front, chosen by the game from its wall, the space in front and its level: a door, a sign, and tables, barrels, an awning, lamps and pots as they fit. Off = the awning and metal tables of v1.215"
-	osb.focus_mode = Control.FOCUS_NONE
-	osb.pressed.connect(func():
-		ShopFronts.ready()
-		ShopFronts.on = not ShopFronts.on
-		osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
-		if field != null:
-			field.services_changed())
-	row.add_child(osb)
 	var pmb := Button.new()                                   # P1
 	pmb.text = " Cala piazza model: on " if bool(PlotField.piazza_model({"kind": "well", "at": Vector2.ZERO}).is_empty() == false or PlotField.piazza_models.get("on", false)) else " Cala piazza model: off "
 	pmb.name = "PiazzaModelSwitch"
@@ -4557,15 +4424,6 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
 		stb.text = " Stains: fitted " if walls_stained else " Stains: as before ")
 	row.add_child(stb)
-	var sb := Button.new()
-	sb.text = " Shore: new " if shore_new else " Shore: old "
-	sb.tooltip_text = "The sea's edge (v1.39): pale shallows, foam where water meets land, damp sand. Old = the flat sheet of v1.38"
-	sb.focus_mode = Control.FOCUS_NONE
-	sb.pressed.connect(func():
-		shore_new = not shore_new
-		_shore_switch()
-		sb.text = " Shore: new " if shore_new else " Shore: old ")
-	row.add_child(sb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
@@ -4585,81 +4443,6 @@ func _ui() -> void:
 			Palette.next()
 			_rebuild())
 		row.add_child(cb)
-	var wvb := Button.new()
-	wvb.text = " Waves: on " if waves_on else " Waves: off "
-	wvb.tooltip_text = "Waves, surf and the pebbled sea bed (v1.40). Off = the still shore of v1.39. Needs Shore: new"
-	wvb.focus_mode = Control.FOCUS_NONE
-	wvb.pressed.connect(func():
-		waves_on = not waves_on
-		_shore_switch()
-		wvb.text = " Waves: on " if waves_on else " Waves: off ")
-	row.add_child(wvb)
-	var rlb := Button.new()
-	rlb.text = " Sea: rolling " if rolling else " Sea: flat "
-	rlb.tooltip_text = "The rolling sea: the surface itself rises and falls, calm near land, and boats ride it. Flat = the sheet of v1.40. Needs Shore: new and Waves: on. Numbers in data/water.json under rolling"
-	rlb.focus_mode = Control.FOCUS_NONE
-	rlb.pressed.connect(func():
-		rolling = not rolling
-		_shore_switch()
-		rlb.text = " Sea: rolling " if rolling else " Sea: flat ")
-	row.add_child(rlb)
-	if PlotField.land == "island":
-		var dsb := Button.new()
-		dsb.text = " Sea: depth colour " if depth_sea else " Sea: colour by distance "
-		dsb.tooltip_text = "Ocean run W1: the water's colour, the rock and sea grass seen through it and where waves break all come from the real depth of the sea floor (a shelf, then a steep drop to deep blue). Colour by distance = the look of v1.130. Needs Sea: rolling. Numbers in data/water.json under depth; flag --nodepthsea"
-		dsb.focus_mode = Control.FOCUS_NONE
-		dsb.pressed.connect(func():
-			depth_sea = not depth_sea
-			_shore_switch()
-			dsb.text = " Sea: depth colour " if depth_sea else " Sea: colour by distance ")
-		row.add_child(dsb)
-		var pfb := Button.new()
-		pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor "
-		pfb.tooltip_text = "Ocean run W2: the sea floor painted inside the water from ground pictures (pebbles, sand, rock, sea grass), seen along the line of sight as light bends at the surface, with boats' shadows on it and moving caustics in the shallows. Plain floor = v1.131's flat colours. Needs Sea: depth colour. Numbers in data/water.json under floor; flag --nopaintedfloor"
-		pfb.focus_mode = Control.FOCUS_NONE
-		pfb.pressed.connect(func():
-			painted_floor = not painted_floor
-			_shore_switch()
-			pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor ")
-		row.add_child(pfb)
-		var opb := Button.new()
-		opb.text = " Sea: open-sea polish " if Sea.polish else " Sea: open sea as v1.132 "
-		opb.tooltip_text = "Ocean run W3: the long waves come in sets (groups of higher waves, then calmer ones; boats ride them too), three clean ripple layers (broad swell, chop, fine glitter), the sun glittering on the water, and the far sea fading into the horizon haze with its waves stilled. Off = the open sea of v1.132. Needs Sea: rolling. Numbers in data/water.json under rolling, polish; flag --nopolish"
-		opb.focus_mode = Control.FOCUS_NONE
-		opb.pressed.connect(func():
-			Sea.polish = not Sea.polish
-			_shore_switch()
-			opb.text = " Sea: open-sea polish " if Sea.polish else " Sea: open sea as v1.132 ")
-		row.add_child(opb)
-		var ssb := Button.new()
-		ssb.text = " Sea: soft shore " if soft_shore else " Sea: shore as v1.133 "
-		ssb.tooltip_text = "Soft shore (13 Dec 2026): calmer, less white foam, strongest on exposed points and faint in coves; from far off a smooth foam band and plain sand in place of the fine foam net and pebbles (which turn to noise at a distance); the thinnest water darkens like wet stone and the wet sand on land is wider, so the water's edge does not show as a bright stepped line. Off = v1.133's shore. Numbers in data/water.json under soft; flag --nosoftshore"
-		ssb.focus_mode = Control.FOCUS_NONE
-		ssb.pressed.connect(func():
-			soft_shore = not soft_shore
-			_shore_switch()
-			ssb.text = " Sea: soft shore " if soft_shore else " Sea: shore as v1.133 ")
-		row.add_child(ssb)
-		var cwb := Button.new()
-		cwb.text = " Sea: close-up water " if close_water else " Sea: close-up as v1.134 "
-		cwb.tooltip_text = "Close-up water (13 Dec 2026): pebbles under the water have real depth (parallax, seen along the bent line of sight) with shaded gaps; the sea floor blurs the deeper it lies; the caustics are weaker and softer; the beach pebbles on land are mixed from two copies so their repeat does not show. Off = v1.134. Needs Sea: painted floor. Numbers in data/water.json under close; flag --noclosewater"
-		cwb.focus_mode = Control.FOCUS_NONE
-		cwb.pressed.connect(func():
-			close_water = not close_water
-			_shore_switch()
-			cwb.text = " Sea: close-up water " if close_water else " Sea: close-up as v1.134 ")
-		row.add_child(cwb)
-	if PlotField.hill:
-		var hb := Button.new()
-		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "
-		hb.tooltip_text = "The stone under and in front of houses on a slope (v1.42, v1.43). Pieces = made in Blender: rubble bases, corner stones, cellar doors, vents, doorsteps, and a door on the upper lane where a house stands between two lanes. Drawn = the code-drawn stone of v1.24, no upper doors"
-		hb.focus_mode = Control.FOCUS_NONE
-		hb.pressed.connect(func():
-			PlotField.kit_bases = not PlotField.kit_bases
-			if field:
-				field.refresh()                              # doors on an upper lane are part of it, so plan again
-			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
-		row.add_child(hb)
 	if terrace_walls != null:
 		var twb := Button.new()
 		twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat "

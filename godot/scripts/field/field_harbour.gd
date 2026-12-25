@@ -633,7 +633,7 @@ func shore_dist(h: Dictionary) -> float:
 		return _shore[id]
 	var d := INF
 	if land == "valley" or land == "island":
-		var pk := hash([Levelling.pads, Levelling.on, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
+		var pk := hash([Levelling.pads, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
 		if pk != _shore_pads:
 			_shore_pads = pk
 			_shore_at = {}
@@ -721,7 +721,7 @@ static func dock_length() -> float:
 func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 	Breakwall.ready()
 	root.position = Vector3.ZERO
-	if StoneRun.on("stone") and StoneWall.on and (s.pts as Array).size() > 1:   # S4: in stone and boulders
+	if StoneRun.on("stone") and (s.pts as Array).size() > 1:   # S4: in stone and boulders
 		var line := PackedVector2Array(s.pts)
 		var joined := [false, false]
 		for o in services:
@@ -864,7 +864,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
 		if StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
 			_warm_setts(slip)
-		if StoneRun.on("stone") and StoneWall.on and hill:   # W2
+		if StoneRun.on("stone") and hill:   # W2
 			_ramp_new(root, s, deck)
 		else:
 			_ramp_stone(root, deck)

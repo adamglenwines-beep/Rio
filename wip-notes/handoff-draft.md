@@ -69,6 +69,9 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.383 | U3 | the lamps by the doors light the lane and the wall at night ([before beside now](../docs/progress/plots-checks-cliffs/u3-door-lamps.jpg)); the three other islands' cliffs no longer glow at night | none in Test tools; `--nodoorlights`; numbers in `godot/data/door_lamps.json` |
 | v1.384 | S1, group E | the first house card, the old top bar and the old build bar can no longer be brought back; today's stay exactly as they were | none |
 | v1.385 | S1, group B | old ways of paving and old stalls can no longer be brought back | none |
+| v1.386 | S1, group D | the harbour and the boats as they were before v1.181 can no longer be brought back | none |
+| v1.387 | S1, group G | the sea's first looks can no longer be brought back; today's sea is the same dot for dot | none |
+| v1.388 | S1, group C | old rules for lanes, piazzas and where houses go can no longer be brought back | none |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 

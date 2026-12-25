@@ -46,3 +46,9 @@ The helper that mended the first judge's faults (second try) was cut off by a us
 - moments.py LIM: net .085 and line .14: net.bin 35.5 MB (was 44.7), the hands' numbers unchanged.
 - Several films in one PC run: put lines of arguments in f/<name>.list, e.g. `--name=pair --rate=24 --fps=12 --real --view=pair,pair_near --from=-4 --draw=16 --to=40`; --rate = the --fixed-fps of the run (fps*views given to shoot.sh).
 - net_throw.gd: `early` (gets up 6 s before his last chance), gathers a little faster too, `least` 1.2 s between neighbours' throws or no throw. All seven boats in the bay of the new town now throw (before: one or two sat idle).
+
+## 25 Dec 01:40 UTC, from the lead: films cost everybody's time
+Films A, B, C and T of try 2 held the one big place of this machine for two hours. From now on: work on the net's shape, its fall, the haul and his body in a **small scene of your own** (ENV.md, last part:
+~1.5 GB, starts in seconds, runs beside the others; the gozzo, its crew and the net made by the game's scripts, on the sea of `tests/qa/wakes_bench.gd` or `sailing_sea.gd` in /home/user/wt/sails, which has the
+game's own water colours), 640x360 at 12 pictures a second, only the seconds in question. Then ONE film in the whole game per try, at most ten minutes: one throw close by with the camera low, the same throw
+from 40 m, and four seconds of two neighbours. The judge: look at the films that are there (out/, f/) before asking for one of your own, and film only what they do not show.

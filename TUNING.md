@@ -19,16 +19,6 @@ All in `ui.json`.
 | The time span the chain screen opens on (0 Day, 1 Week, 2 Month, 3 All; v1.172) | `chain.span` | 1 |
 | The words of the "Also" line, per place a good can go (v1.172) | `chain.also` | see file |
 
-## The ocean run's switches (from v1.131)
-
-In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each is one click back to the old water.
-
-| Switch | What it turns off | Since |
-|---|---|---|
-| Sea: open-sea polish / open sea as v1.132 | wave sets (boats ride them too), three clean ripple layers, sun glitter, the far sea calmer and fading to haze (off = v1.132's open sea); flag `--nopolish` | v1.133 |
-| Sea: painted floor / plain floor | the floor drawn from ground pictures along the bent line of sight, boats' shadows on it, caustics (off = v1.131's plain colours); flag `--nopaintedfloor` | v1.132 |
-| Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
-
 ## W3 · Open sea (v1.133)
 All in `godot/data/water.json` -> `rolling` -> `polish`.
 - **Sets:** `set_amount` (0 = none; 0.35 = the long waves 35% higher, then 35% lower), `waves_per_set` (how long a
@@ -49,8 +39,8 @@ All in `godot/data/water.json` -> `floor`.
 - **Bending of light:** `refract_index` (1 = the floor straight under each spot; 1.33 is real water),
   `ripple_shift` (how much the ripples wobble the floor).
 - **Boat shadows:** `shadow_amount` (0 none, 1 black), `shadow_soft` (softer per metre of depth).
-- **Caustics:** `caustic_amount` (0 = none), `caustic_tile` (bigger = larger net), `caustic_speed`,
-  `caustic_depth` (strongest between these two depths).
+- **Caustics:** `caustic_tile` (bigger = larger net), `caustic_speed`,
+  `caustic_depth` (strongest between these two depths); their strength is `close_caus_amount` (0 = none) under `close`.
 
 ## W1 · Depth-driven sea (v1.131)
 - **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it
@@ -60,7 +50,7 @@ All in `godot/data/water.json` -> `floor`.
 - **The colour:** `godot/data/water.json` -> `depth`. `absorb` (red, green, blue: higher = that colour is lost sooner;
   red highest gives turquoise over pale sand), `path`, `body_depth` (where the palette's shallow blue turns to its
   deep blue), `deep_rich` and `deep_rich_mix` (how far the deep colour is pushed to a rich blue).
-- **What lies on the floor:** `floor_sand`, `floor_pebble`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
+- **What lies on the floor:** `floor_sand`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
   `floor_rock`, `rock_relief`, `rock_steep`.
 - **Where waves break:** `break_ratio` (0.78: a wave breaks where it is higher than 0.78 times the depth) and
   `break_scale` (more = the white break line reaches out over deeper water).
@@ -88,13 +78,9 @@ as it was before that version, so you can turn one system off at a time when som
 | Olive press needed | the press for olive growers | v1.115 |
 | Stone origins | stone remembering its quarry (and the looks and Portoro that follow from it) | v1.108 |
 | Portoro for the fountain and church | the Borgo's and the grand church's Portoro | v1.127 |
-| Piazza levelling | flat, levelled piazzas and their stone | v1.120 |
 | Piazza size counts | piazza size in town levels | v1.121 |
 | Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
 | Production records | the records behind the Production screen | v1.101 |
-| Trade colours | house colours by trade | v1.123 |
-| Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
-| Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
@@ -179,7 +165,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | Each trade's shades | `trades.json` | `colours.<trade>.shades` | 5 each |
 | How much each house is nudged from its shade | `trades.json` | `colours.vary` | hue 0.012; strength 0.85 to 1.08; brightness 0.9 to 1.04 |
 | Distance within which neighbours of a trade must differ | `trades.json` | `colours.neighbour_m` | 14 m |
-| Bare stone houses show the trade on their shutters | `trades.json` | `colours.bare_shutters` | true |
 | Share of plain homes in a soft colour | `trades.json` | `colours.home.soft_share` | 0.15 |
 
 ## L3 · Natural terraces (v1.122)
@@ -302,7 +287,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| The look on at start | `households.json` | `shows.wealth_on` | true |
 | Where each band starts (share of needs met) | `households.json` | `bands` | poor 0, getting by 0.3, prosperous 0.8 |
 | Which kit look each band gets | `households.json` | `shows.look` | poor, middle, rich |
 | Plaster wear by look (lowest, highest) | `kit.json` | `rules.house.wear` | poor 0.6–0.9, middle 0.25–0.5, rich 0.08–0.22 |
@@ -342,7 +326,6 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Looks on at start | `stone.json` | `looks.on` | true |
 | How fully a house's dressed stone takes the stone's colour | `stone.json` | `looks.trim_mix` | 0.85 |
 | The same for the rubble base under a house | `stone.json` | `looks.base_mix` | 0.75 |
 | The same for placed buildings' stone parts | `stone.json` | `looks.building_mix` | 0.7 |
