@@ -24,8 +24,9 @@
   "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). Only these rails: balconies keep the kit's black."
  },
  "stairs": {
-  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs. The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
+  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
   "slab": 0.085,
+  "plain_shapes": 2,
   "proud": 0.05,
   "lead": 0.035,
   "two_slabs": 0.45,
