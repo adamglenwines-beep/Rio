@@ -26,6 +26,9 @@ var marks := Vector2.ZERO
 var leaned := 0.0
 var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
+var _wait := 0                          # frames, seconds and seconds of the game's day it has let go by (far from the eye)
+var _wait_real := 0.0
+var _wait_game := 0.0
 var _who := 0
 var _run := 0.0                        # metres of rope that have gone through his hands
 var _pulled := 0.0
@@ -69,6 +72,22 @@ static func _read() -> bool:
 	return true
 
 
+## Nothing to do for it now? It is out of the picture, or it lies tied up with all put away.
+func rests(at: Vector3, tied: bool, planes: Array) -> bool:
+	if all:
+		return false
+	if tied and rule.settled and rule.seen and rule._at == Vector2(at.x, at.z):
+		return true
+	for p: Plane in planes:
+		if p.distance_to(at) > MARGIN:
+			if rule.seen:
+				rule.away()
+				_wait_real = 0.0
+				_wait_game = 0.0
+			return true
+	return false
+
+
 ## One frame. t: where the boat is, as moved, before the sea lifts it. W: Sailing.stand(). game, real, fast: Sailing.go(). eye, planes: the
 ## camera's place and the sides of its picture. Gives back how far the boat leans, in radians for the sea (Sea.set_float_lean).
 func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, eye: Vector3, planes: Array) -> float:
@@ -83,10 +102,21 @@ func go(t: Transform3D, W: Dictionary, game: float, real: float, fast: float, ey
 			rule.away()
 		return deg_to_rad(-rule.lean)
 	var first := not rule.seen
+	var far := t.origin.distance_to(eye)
+	_wait += 1
+	_wait_real += real
+	_wait_game += game
+	if _wait < 3 and not first and not all and far > float(Sailing.cfg().often):   # from further off one frame in three is enough: what flutters goes on by itself on the graphics card
+		return deg_to_rad(-rule.lean)
+	real = _wait_real
+	game = _wait_game
+	_wait = 0
+	_wait_real = 0.0
+	_wait_game = 0.0
 	W["sits"] = crewed and CrewPlay.data.size() > 0 and CrewPlay.can_sit(rule.kind)
 	rule.go(Vector2(t.origin.x, t.origin.z), t.basis.get_euler().y, W, game, real, fast, clock)
-	_crew(real, first, t.origin.distance_to(eye))
-	_show(t.origin.distance_to(eye))
+	_crew(real, first, far)
+	_show(far)
 	return deg_to_rad(-rule.lean)                             # (a boat's z axis turned to the left lifts its port side)
 
 

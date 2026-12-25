@@ -2143,15 +2143,15 @@ func _sail_route_boats() -> void:
 		var sails := "Afloat" if lies != "" else "Sailing"
 		var one = _route_boats.get(int(r.id))
 		if one != null and is_instance_valid(one) and BigBoats.is_new(one):   # T2: one and the same boat at sea and at both its berths: only the ropes change
-			var tied := "" if lies == "" else str([lies, (pa if lies == "a" else pb).at])
-			if str(one.get_meta("tied_at", tied)) != tied:
+			var tied = null if lies == "" else (pa if lies == "a" else pb).at
+			if one.has_meta("tied_at") and one.get_meta("tied_at") != [tied]:
 				var line: Node = one.get_node_or_null("MooringLine")
 				if line != null:
 					one.remove_child(line)
 					line.queue_free()
 				if lies != "":
 					moorings().tie(one, pa if lies == "a" else pb)
-			one.set_meta("tied_at", tied)
+			one.set_meta("tied_at", [tied])
 			one.set_meta("sails_set", sails)
 		if _route_boats.has(int(r.id)) and is_instance_valid(_route_boats[int(r.id)]) and str(_route_boats[int(r.id)].get_meta("sails_set", sails)) != sails:
 			_route_boats[int(r.id)].queue_free()                    # sails furled at a berth, set at sea
@@ -2420,7 +2420,7 @@ func _sea_clock(delta: float) -> void:
 ## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
 func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
 	var b := SailingBoat.of(node, key)
-	if b == null:
+	if b == null or b.rests(t.origin, doing == "", _sea_planes):   # (most boats of a town at any moment: nothing to do)
 		return
 	var W := {"tied": doing == "", "lying": doing == "fishing"}
 	if doing == "out" or doing == "back":

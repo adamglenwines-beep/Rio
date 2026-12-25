@@ -18,6 +18,7 @@ var cfg := {}
 var wakes := {}                         # boat's instance id -> what is known of it (see _new)
 var _clock := 0.0                       # seconds, standing still on pause
 var _look := 0.0
+var _turn := 0                          # counts frames: a trail is laid one frame in three, far from the eye one in nine
 
 
 func _init(of: Sea) -> void:
@@ -72,13 +73,28 @@ func _process(delta: float) -> void:
 		_look = 0.5
 		_find()
 	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam != null else Vector3(0, 1e6, 0)
+	var planes: Array = cam.get_frustum() if cam != null else []
+	_turn = (_turn + 1) % 9
+	var n := 0
 	for id in wakes.keys():
 		var w: Dictionary = wakes[id]
-		_follow(w, dt)
+		var near: bool = eye.distance_squared_to(Vector3(w.at.x, sea.rest_y, w.at.y)) < pow(float(cfg.gone[1]) + 20.0, 2.0)
+		w.late += dt
+		n += 1
+		if (_turn + n) % (3 if near else 9) == 0:              # (what is drawn is at the stern in every frame all the same: _draw, and the shader's first piece)
+			_follow(w, w.late)
+			w.late = 0.0
 		if w.node == null and _clock - float(w.moved) > float(cfg.life):
 			_drop(id)
 			continue
-		var seen: bool = _clock - float(w.moved) < float(cfg.life) and cam != null and cam.global_position.distance_to(Vector3(w.at.x, sea.rest_y, w.at.y)) < float(cfg.gone[1]) + 20.0
+		var seen := near and _clock - float(w.moved) < float(cfg.life)
+		if seen:                                              # not in the picture: nothing to hand to the graphics card
+			var reach := float(cfg.kinds[w.kind].long) + 12.0
+			for p: Plane in planes:
+				if p.distance_to(Vector3(w.at.x, sea.rest_y, w.at.y)) > reach:
+					seen = false
+					break
 		_draw(w, seen, fresh)
 
 
@@ -104,7 +120,7 @@ func _find() -> void:
 		var h := Vector2(base.basis.z.x, base.basis.z.z).normalized()
 		var at := Vector2(base.origin.x, base.origin.z)
 		var reach := float(Sea.hull_reach[int(f.hull)])
-		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0,
+		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0, "late": 0.0,
 			"trail": bare(at - h * reach), "mi": null, "mat": null}
 
 
@@ -165,10 +181,16 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 			var v = sea.mat.get_shader_parameter(k)
 			if v != null:
 				m.set_shader_parameter(k, v)
-	w.mi.position = Vector3(w.at.x, sea.rest_y, w.at.y)
+	var at: Vector2 = w.at
+	var head: Vector2 = w.head
+	if w.node != null and is_instance_valid(w.node):          # (its trail is a frame or two behind)
+		var base: Transform3D = w.float.base
+		at = Vector2(base.origin.x, base.origin.z)
+		head = Vector2(base.basis.z.x, base.basis.z.z).normalized()
+	w.mi.position = Vector3(at.x, sea.rest_y, at.y)
 	m.set_shader_parameter("roll_time", Sea.now())
 	m.set_shader_parameter("grid", Vector4(sea.position.x, sea.position.z, sea._zoom, sea.rest_y))
-	m.set_shader_parameter("boat", Vector4(w.at.x, w.at.y, w.head.x, w.head.y))
+	m.set_shader_parameter("boat", Vector4(at.x, at.y, head.x, head.y))
 	m.set_shader_parameter("strong", w.strong)
 	m.set_shader_parameter("now", _clock)
 	m.set_shader_parameter("run", float(w.run))

@@ -32,7 +32,7 @@ func run(main) -> void:
 		await _at_load()
 	elif QA.has("list"):
 		await _list()
-	elif QA.has("late"):
+	elif QA.arg("late") != "":
 		await _late(QA.arg("out", "/tmp/sailing"))
 	else:
 		QA.prep(m, float(QA.arg("hour", "13")))
