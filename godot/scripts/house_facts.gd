@@ -3,7 +3,7 @@ extends RefCounted
 ## House card run HC1 (v1.285): everything the new house card shows for one house, as a plain dictionary.
 ## Rules only, no drawing: `build` takes plain facts (the families as Households.evaluate gives them, the larder, the
 ## walks, the costs and what the town holds) and returns the rows, marks and words. The field gathers those facts
-## (plot_field.gd card_facts); the card (house_card_new.gd) only draws what comes back. Every word is in
+## (plot_field.gd card_facts); the card (house_card.gd) only draws what comes back. Every word is in
 ## data/ui.json house_card.new.words.
 
 static func N() -> Dictionary:

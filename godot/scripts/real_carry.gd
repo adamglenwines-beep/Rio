@@ -18,6 +18,8 @@ static func ready() -> void:
 	on = bool(cfg.get("on", true))
 	night_looks_only = bool(cfg.get("night_looks_only", {}).get("on", false))
 	var ua := OS.get_cmdline_user_args()
+	if "--realcarry" in ua:
+		on = true
 	if "--norealcarry" in ua:
 		on = false
 	if "--nightlooks" in ua:
@@ -89,13 +91,16 @@ static func speed(who: String) -> float:
 	return float(cfg.speed.get("person" if who in ["child", "people"] else who, cfg.speed.person))
 
 
-## The switch pressed in mid-game: the clock keeps its hour (it counts seconds, and the day changes length).
+## The switch pressed in mid-game: the clock keeps its hour (it counts seconds, and the day changes length), and a speed
+## only the long day has goes back to x4.
 static func turn(to: bool) -> void:
 	apply()
 	var hour := NewTime.hour_at(Coin.clock)
 	on = to
 	apply()
 	Coin.clock = clampf(NewTime.real_at(hour), 0.0, float(Coin.cfg.rent.every_seconds) - 0.5)
+	if not on and Growth.speed == "fastest":
+		Growth.speed = "fast"
 	LiveFish.look_again()
 
 
@@ -147,9 +152,8 @@ static func space_of(good: String) -> int:
 	return maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))
 
 
-## RC6: how much longer to wait for the next family, so that as many come each sunrise as before the day was made
-## longer (3.4 times). The first play.json first_families come at the old quick pace, so a new game does not open with minutes of nobody.
+## RC6: how much longer to wait for the next family, so that as many come each sunrise as before the day was made longer.
 static func arrival_wait(n_families: int) -> float:
-	if not on or _was.is_empty() or n_families < int(Play.cfg.arrivals.first_families):
+	if not on or _was.is_empty() or not bool(cfg.get("arrivals", {}).get("by_day", true)) or n_families < int(Play.cfg.arrivals.first_families):
 		return 1.0
 	return float(cfg.day.seconds) / maxf(1.0, float(_was.every))
