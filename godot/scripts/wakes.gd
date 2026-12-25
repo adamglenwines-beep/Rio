@@ -79,12 +79,18 @@ func _process(delta: float) -> void:
 	var n := 0
 	for id in wakes.keys():
 		var w: Dictionary = wakes[id]
-		var near: bool = eye.distance_squared_to(Vector3(w.at.x, sea.rest_y, w.at.y)) < pow(float(cfg.gone[1]) + 20.0, 2.0)
-		w.late += dt
 		n += 1
+		if w.still:                                             # T2, 25 Dec: it lies at its berth and what it left is worn away (most boats): one look in nine frames whether it moves
+			w.late += dt
+			if (_turn + n) % 9 != 0:
+				continue
+		var near: bool = eye.distance_squared_to(Vector3(w.at.x, sea.rest_y, w.at.y)) < pow(float(cfg.gone[1]) + 20.0, 2.0)
+		if not w.still:
+			w.late += dt
 		if (_turn + n) % (3 if near else 9) == 0:              # (what is drawn is at the stern in every frame all the same: _draw, and the shader's first piece)
 			_follow(w, w.late)
 			w.laid = true
+			w.still = _clock - float(w.moved) > float(cfg.life)
 			w.late = 0.0
 		if w.node == null and _clock - float(w.moved) > float(cfg.life):
 			_drop(id)
@@ -121,7 +127,7 @@ func _find() -> void:
 		var h := Vector2(base.basis.z.x, base.basis.z.z).normalized()
 		var at := Vector2(base.origin.x, base.origin.z)
 		var reach := float(Sea.hull_reach[int(f.hull)])
-		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0, "late": 0.0, "laid": true, "grid": Vector4.ZERO,
+		wakes[(f.node as Node3D).get_instance_id()] = {"node": f.node, "float": f, "kind": kind, "at": at, "head": h, "strong": 0.0, "reach": reach, "moved": -1000.0, "run": 0.0, "late": 0.0, "still": false, "laid": true, "grid": Vector4.ZERO,
 			"trail": bare(at - h * reach), "mi": null, "mat": null}
 
 

@@ -116,7 +116,8 @@ func _films(out: String) -> void:
 			f._sea_real = dt
 			f._sea_game = dt
 			SailingBoat.all = true
-			f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane, lane)
+			if f._sails(node, tf, doing == ""):
+				f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane, lane)
 			SailingBoat.all = false
 			if is_inf(fixed):
 				fixed = rad_to_deg(tf.basis.get_euler().y)

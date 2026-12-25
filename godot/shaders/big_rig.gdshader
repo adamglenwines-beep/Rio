@@ -166,7 +166,8 @@ vec3 jib(float s, float t) {
 // T2, 25 Dec: how far the side rope with its foot at p is on its way from the rail (0) to the mast (1): only the one on the sail's side, and only
 // when the canvas is about to come over.
 float loose(vec3 p) {
-	return smoothstep(0.15, 0.7, sail.y * sign(p.x)) * smoothstep(cast_off.x, cast_off.y, sail.x);
+	float later = clamp(0.3 - p.z, 0.0, 2.0) * 0.07;           // one after the other, the foremost first
+	return smoothstep(0.15, 0.7, sail.y * sign(p.x)) * smoothstep(cast_off.x + later, cast_off.y + later, sail.x);
 }
 
 // And where its foot is then. It drops from the rail on to the deck, goes round ahead of the man at the ropes and up to the mast, where it is
@@ -174,7 +175,7 @@ float loose(vec3 p) {
 vec3 loosed(vec3 p) {
 	float a = loose(p);
 	vec3 fast = mast_foot + normalize(mast_way) * (brought.x + p.z * 0.12);     // (one a little above the other)
-	fast.x += sign(p.x) * (mast_round + 0.02);
+	fast += vec3(sign(p.x) * (mast_round + 0.02), 0.0, p.z * 0.05);
 	vec3 round_ = vec3(p.x * 0.8, 0.0, mast_foot.z + brought.y * 2.0);           // (a bend: it comes half as far)
 	vec3 at = mix(mix(p, round_, a), mix(round_, fast, a), a);
 	at.y = mix(mix(p.y, mast_foot.y + 0.05, smoothstep(0.0, 0.22, a)), fast.y, smoothstep(0.7, 1.0, a));

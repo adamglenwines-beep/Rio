@@ -27,6 +27,7 @@ var leaned := 0.0
 var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
 var _wait := 0                          # frames, seconds and seconds of the game's day it has let go by (far from the eye)
+var _side := 99                         # the side of the picture it is beyond (99 = it is in the picture)
 var _wait_real := 0.0
 var _wait_game := 0.0
 var _who := 0
@@ -78,13 +79,16 @@ func rests(at: Vector3, tied: bool, planes: Array) -> bool:
 		return false
 	if tied and rule.settled and rule.seen and rule._at == Vector2(at.x, at.z):
 		return true
-	for p: Plane in planes:
-		if p.distance_to(at) > MARGIN:
-			if rule.seen:
-				rule.away()
-				_wait_real = 0.0
-				_wait_game = 0.0
+	if _side < planes.size() and (planes[_side] as Plane).distance_to(at) > MARGIN:   # still beyond the same side of the picture
+		return true
+	for i in planes.size():
+		if (planes[i] as Plane).distance_to(at) > MARGIN:
+			_side = i
+			rule.away()
+			_wait_real = 0.0
+			_wait_game = 0.0
 			return true
+	_side = 99
 	return false
 
 

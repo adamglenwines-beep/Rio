@@ -288,7 +288,8 @@ func _sail_outposts() -> void:
 		else:
 			node.transform = t
 		var hours: Array = Outposts.cfg.sail.out if str(w.state) == "out" else Outposts.cfg.sail.home
-		_under_sail(node, "outpost:" + key, t, str(w.state) if str(w.state) in ["out", "back"] else "", phase, hours[0], hours[1], course, 0.0, 0.0 if pa.is_empty() else _lane(course), 0.0)   # T2
+		if _sails(node, t, not str(w.state) in ["out", "back"]):
+			_under_sail(node, "outpost:" + key, t, str(w.state) if str(w.state) in ["out", "back"] else "", phase, hours[0], hours[1], course, 0.0, 0.0 if pa.is_empty() else _lane(course), 0.0)   # T2
 	for key in _outpost_boats.keys():
 		if not live.has(key):
 			if is_instance_valid(_outpost_boats[key]):
@@ -571,7 +572,8 @@ func _sail_voyages() -> void:
 			node.transform = t
 		var days := maxf(1.0, float(v.total))                    # T2: (it sails evenly, day and night)
 		var gone := float(int(v.total) - int(v.days))
-		_under_sail(node, "voyage:%d" % id, t, "out", phase, -gone, days - gone, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b]), 0.001, 0.0, 0.0)
+		if _sails(node, t, false):
+			_under_sail(node, "voyage:%d" % id, t, "out", phase, -gone, days - gone, boat_ways().way("voyage:%d" % id, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b]), 0.001, 0.0, 0.0)
 	for id in _voyage_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_voyage_boats[id]):
@@ -2177,7 +2179,9 @@ func _sail_route_boats() -> void:
 			move_boat.call(node, tf)
 		else:
 			node.transform = tf
-		if st == "back":                                          # T2
+		if not _sails(node, tf, st != "back" and st != "out"):    # T2
+			pass
+		elif st == "back":
 			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
@@ -2308,7 +2312,9 @@ func _sail_trade_ships() -> void:
 			move_boat.call(node, t)
 		else:
 			node.transform = t
-		if str(w.state) == "in":                                  # T2: from the open sea, its sail set
+		if not _sails(node, t, str(w.state) != "in" and str(w.state) != "out"):   # T2
+			pass
+		elif str(w.state) == "in":                                # from the open sea, its sail set
 			_under_sail(node, "ship:%d" % tid, t, "out", phase, S.in_from, S.in_to, way, 0.0, -1.0, 0.0)
 		else:
 			_under_sail(node, "ship:%d" % tid, t, "back" if str(w.state) == "out" else "", phase, S.out_from, S.out_to, way, 0.0, -1.0, 0.0)
@@ -2388,7 +2394,7 @@ func _sail_boats() -> void:
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
-		if BigBoats.is_new(boat):                               # T2: a tartana sails out and home
+		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
@@ -2415,12 +2421,21 @@ func _sea_clock(delta: float) -> void:
 		_sea_eye = cam.global_position
 
 
-## A new tartana or leudo and what it is doing. t: where it is; doing: "" tied up, "out" or "back" along its course (on its way back from the
+## Is there anything to work out for this boat in this frame? Asked first, before its way is looked at: most boats of a town at any moment lie
+## tied up, are out of the picture or so far off that one frame in three is enough (T2, 25 Dec).
+func _sails(node: Node3D, t: Transform3D, tied: bool) -> bool:
+	if not node.has_meta(&"sailing"):
+		return node.has_meta(&"big_boat")
+	var b: SailingBoat = node.get_meta(&"sailing")
+	return not (b.rests(t.origin, tied, _sea_planes) or b.waits(t.origin, _sea_game, _sea_real, _sea_eye))
+
+
+## A new tartana or leudo and what it is doing (after _sails()). t: where it is; doing: "" tied up, "out" or "back" along its course (on its way back from the
 ## course's end to its beginning), "fishing" lying at its ground; phase: now, from .. to: when that leg begins and ends, in parts of the day;
 ## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
 func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
 	var b := SailingBoat.of(node, key)
-	if b == null or b.rests(t.origin, doing == "", _sea_planes) or b.waits(t.origin, _sea_game, _sea_real, _sea_eye):   # (most boats of a town at any moment: nothing to do)
+	if b == null:
 		return
 	var W := {"tied": doing == "", "lying": doing == "fishing"}
 	if doing == "out" or doing == "back":
@@ -2433,7 +2448,7 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 		W["since"] = b.marks.x + gone
 		W["until"] = b.marks.y - gone
 	var lean := b.work(t, W, _sea_fast, _sea_eye)
-	if lean != b.leaned and lean_boat.is_valid():
+	if lean != b.leaned and (absf(lean - b.leaned) > 0.0004 or lean == 0.0) and lean_boat.is_valid():
 		b.leaned = lean
 		lean_boat.call(node, lean)
 
