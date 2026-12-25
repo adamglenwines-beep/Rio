@@ -1,7 +1,5 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+AT='/home/user/wt/ramp'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
 LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/logs/t3net.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t3net'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/r2/judge3/o1.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/judge3/loop.gd')
