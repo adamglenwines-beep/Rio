@@ -290,7 +290,7 @@ func run() -> void:
 			box.call("resources").button_pressed = true
 			box.call("reach").button_pressed = false
 			box.call("courses").button_pressed = false
-			game.cam.set_view({"target": Vector3(40, 0, -20), "yaw": 20.0, "pitch": -60.0, "dist": 430.0, "fov": 45.0})   # zoomed right out
+			game.cam.set_view({"target": Vector3(40, 0, -20), "yaw": 20.0, "pitch": -60.0, "dist": 320.0, "fov": 45.0})   # zoomed right out
 			for fr in 40:
 				await game.get_tree().process_frame
 			var shown := 0
