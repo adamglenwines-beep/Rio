@@ -67,6 +67,7 @@ func _bumps(cfg: Dictionary) -> void:
 		ok(a.size() == 3 and a.min() > 0.0 and a.max() < 1.0, "roofs.json clay %s is a colour" % f)
 	var water: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 	ok((water.floor.bed_mean as Array).size() == 3, "water.json has the pebbles' light")
+	ok('Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean"' in FileAccess.get_file_as_string("res://scripts/main.gd"), "the pebbles' light reaches the sea as numbers (as a Color it arrives as 0, and the shallows shone, 25 Dec 2026)")
 	_means()
 	ok("bed_mean" in FileAccess.get_file_as_string("res://shaders/water.gdshader") and not "textureLod(bed_tex" in FileAccess.get_file_as_string("res://shaders/water.gdshader"), "the sea uses that number")
 
