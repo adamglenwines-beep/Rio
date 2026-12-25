@@ -61,6 +61,12 @@
    "button": "New big boats",
    "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
    },
+  "plants": {
+   "on": true,
+   "off": "--oldplants",
+   "button": "Real hill plants",
+   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
+  },
   "arrows": {
    "on": true,
    "off": "--oldarrows",
