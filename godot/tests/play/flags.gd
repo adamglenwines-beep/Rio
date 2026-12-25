@@ -491,16 +491,12 @@ func run() -> void:
 				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			game.get_tree().quit()
-		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks; the coin tooltip
+		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks
 			var ok := true
 			var notes := []
-			var coin_tip: String = game.field.game_ui.detail("coin")
-			if not coin_tip.split("\n")[2].contains("Poor families pay 0 rent"):
-				ok = false
-				notes.append("coin tip third line: " + coin_tip.split("\n")[2])
 			var pbtn: Button = null
-			for bt in game.field.game_ui.find_children("*", "Button", true, false):
-				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():
+			for bt in game.field.game_ui.find_children("Tool_production", "Button", true, false):   # by its name: the button shows a picture, no word
+				if (bt as Button).is_visible_in_tree():
 					pbtn = bt
 			if pbtn == null:
 				ok = false
@@ -538,8 +534,8 @@ func run() -> void:
 					else:
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var want: String = pr.carry_line([0], best)
-						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
 						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])

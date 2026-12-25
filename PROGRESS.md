@@ -62,7 +62,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **D4+D5, v1.381:** plants, grass, stones and trees beside the cliffs stand on the ground as it is drawn (a count over the late town on all four islands finds none more than 5 cm off it); the fine cross-hatch on the cut banks is gone; a woodcutter's house has no log pile in front. DESIGN.md brought up to date for the newest chunks.
 - **U2, v1.382:** no palm is planted where a boat could be drawn up, and every tree gives way to a boat's place on the beach: 213 places counted, none has a tree on it (4 had before).
 - **U3, v1.383:** each lamp by a house door throws a warm pool of light on the wall and the paving, from dusk to dawn, with a new house at once; it costs nothing one can measure here. Mended with it: the three other islands' cliffs no longer glow at night (since v1.125).
-- Where it is: U3 is out; next the other groups of S1 (E, B, D, G, C, F, A, H). W1, P1, R1 are being checked; H2 and T1 are in their next round. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **S1, v1.384:** group E of the old switches is out: cards, top bar and panels. Same game, same pictures (4th of eleven groups).
+- Where it is: group B (paving and stalls) goes out next; helpers mend W1, P1 and R1 after their doubters, H2 is at its second try, T1 is being mended. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

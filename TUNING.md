@@ -604,7 +604,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 | What the pad under a shrine or wood store is drawn in | `households.json` | `services.pad_material` | stone |
 | Crops inside whose marked area no vine rows are laid | `ground.json` | `vines.skip_in` | lemons |
 | Which picture each build card and house job shows | `ui.json` | `icons.cards`, `icons.jobs` | every stall, the osteria, the churches and the five new jobs have their own |
-| Width of the top-bar items with a name (coin, families) | `ui.json` | `icons.bar_item` | 112 px |
 
 ## G8 · Town levels, development points and perks (v1.87)
 | What it does | File | Key | Now |
@@ -622,7 +621,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 | Wood a woodcutter family adds to the stock a day (on top of the fuel it sells) | `trades.json` | `trades.woodcutter.makes` | 2 |
 | **What each house level asks for** | `households.json` | `levels.1/2/3.needs` | 1: water, food, fuel, shrine. 2: water, food, a second kind of food, fuel, chapel. 3: level 2 plus a third kind of food, church, clothing, wine at the osteria |
 | What moving up costs the town | `households.json` | `levels.2.upgrade`, `levels.3.upgrade` | 2 stone + 2 wood; 4 stone + 4 wood |
-| Width of the short top-bar items (stone, wood, the four needs: picture and number only) | `ui.json` | `icons.bar_short` | 92 px |
 
 ## G6 · Approval (v1.85)
 
@@ -707,7 +705,7 @@ key to rename and where.
 | What it does | File | Key | Now |
 |---|---|---|---|
 | The Build groups and what is in each | `ui.json` | `build_groups` | Town and water; Food and market; Work and stores; Faith; Harbour |
-| Size of a group's button | `ui.json` | `sizes.group_button`, `sizes.group_height` | 150 by 34 px |
+| Size of a group's button | `ui.json` | `bar.group_w`, `bar.group_h` | 60 by 40 px |
 | A second click this near a refused spot agrees to give up the approved plots in the way | `play.json` | `approve.take_again` | 3 m |
 | Clear ground a placed thing keeps round it (a plot touching it is "in the way") | `households.json` | `services.clear` | as before |
 
