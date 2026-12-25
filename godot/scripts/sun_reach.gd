@@ -169,19 +169,21 @@ static func _plain(m: Material) -> bool:
 
 
 static func _one_piece(mesh: Mesh) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for v in mesh.get_faces():
-		st.add_vertex(v)
-	st.index()
-	var a := st.commit_to_arrays()
-	if (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < int(cfg.twin.fine):
+	var faces := mesh.get_faces()
+	if faces.size() / 3 < int(cfg.twin.fine):
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = faces
 		var plain := ArrayMesh.new()
 		plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		return plain
-	var im := ImporterMesh.new()                           # a fine model: with the coarser versions for far off that its own mesh has too
+	var st := SurfaceTool.new()                            # a fine model: with the coarser versions for far off that its own mesh has too
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in faces:
+		st.add_vertex(v)
 	st.generate_normals()
 	st.index()
+	var im := ImporterMesh.new()
 	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
 	im.generate_lods(25.0, 60.0, [])
 	return im.get_mesh()
