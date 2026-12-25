@@ -11,6 +11,7 @@ var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
+var lane_tilt := {}                         # R2: a lane that comes up to a ramp's foot on sloping ground lies aslant there: its number -> metres up for each metre towards its normal, at each sample
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
 var door_steps := DoorStepsView.new()        # X1, X2: the ways up to the doors, and who walks on them
