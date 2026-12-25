@@ -597,10 +597,13 @@ void fragment() {
 #ifndef OLD_SEA
 	// V12: every smooth lump and every slope was one even dark patch. Now rock only breaks through the sand there, in ragged pieces with sand between them, more of it
 	// the higher the lump or the steeper the slope, lighter on top and dark at its foot.
-	{
-		vec2 rq = fq / (mend_ragged * 5.0);
-		float broken = NOISE(rq + vec2(0.27, 0.63)).b * 0.55 + NOISE(rq * 2.7 + vec2(0.81, 0.12)).r * 0.30 + rl * 0.35;
-		float through = max(smoothstep(mend_lump.x, mend_lump.y, relief), smoothstep(mend_steep.x, mend_steep.y, steep));
+	vec2 rq = fq / (mend_ragged * 5.0);
+	vec2 rgx = dFdx(rq) * exp2(slant);
+	vec2 rgy = dFdy(rq) * exp2(slant);
+	float through = max(smoothstep(mend_lump.x, mend_lump.y, relief), smoothstep(mend_steep.x, mend_steep.y, steep));
+	rock = 0.0;
+	if (through > 0.0) {                                  // (nothing to work out over flat floor, which is most of the sea)
+		float broken = textureGrad(noise_tex, rq + vec2(0.27, 0.63), rgx, rgy).b * 0.55 + textureGrad(noise_tex, rq * 2.7 + vec2(0.81, 0.12), rgx * 2.7, rgy * 2.7).r * 0.30 + rl * 0.35;
 		broken = 0.5 + (broken - 0.54) * 2.2;
 		float up = broken - mix(1.2, 0.42, through);      // (never over 0 on flat floor)
 		rock = smoothstep(-0.02, 0.04, up);
@@ -1001,14 +1004,28 @@ void fragment() {
 		vec2 gy = dFdy(uv);
 		float turn = gx.x * gy.y - gx.y * gy.x;
 		float long_side = max(length(gx), length(gy));
-		if (abs(turn) > 1e-9 && foam < 0.95) {
+		glint_lie.xyz = vec3(rip * mend_glint_small - slope, (1.0 - foam) * (0.25 + 0.75 * rc) * (0.25 + 1.0 * gust));
+		// by day the sun's place is known here already: where the sea leans too far from it for any glint, no place is looked for (that is most of what is seen)
+		float most = 1.0;
+		if (sea3_sun.r > 0.1) {
+			vec3 hw = to_eye + normalize(sun_dir);
+			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
+			most = mend_glint_share * glint_lie.z / (1.0 + dot(off, off) * 0.5 + pow(dot(off, off) * 0.5, 3.0));
+		}
+		if (abs(turn) > 1e-9 && foam < 0.95 && most > 0.01) {
 			mat2 dots = mat2(vec2(gy.y, -gx.y), vec2(-gy.x, gx.x)) * (1.0 / turn);
 			float level = log2(max(mend_glint_cell, long_side * mend_glint_apart));
 			float fine = exp2(floor(level));
 			float r = max(mend_glint_size.x / max(min(length(gx), length(gy)), 1e-4), mend_glint_size.y);
 			r = min(r, 0.14 * fine / long_side);
-			glint_two = vec4(glint_place(uv, fine, dots, r, t), glint_place(uv + 0.37, fine * 2.0, dots, r, t));
-			glint_lie = vec4(rip * mend_glint_small - slope, (1.0 - foam) * (0.25 + 0.75 * rc) * (0.25 + 1.0 * gust), fract(level));
+			// the two sizes take turns as the view moves off: for most of the way only one is there, so only one is worked out
+			glint_lie.w = smoothstep(0.35, 0.65, fract(level));
+			if (glint_lie.w < 1.0) {
+				glint_two.xy = glint_place(uv, fine, dots, r, t);
+			}
+			if (glint_lie.w > 0.0) {
+				glint_two.zw = glint_place(uv, fine * 2.0, dots, r, t);
+			}
 		}
 	}
 }
