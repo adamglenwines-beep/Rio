@@ -88,8 +88,8 @@ def heapat():
     """the net laid down in folds, as it leaves his hands: the horn, the first and the second fold on top, by his left and his right hand"""
     k=[0,R1/2,R1,(R1+R2)/2,R2,R2+3,NR-1];x=[.085,.13,.10,.04,-.055,-.09,.02];y=[-.335,-.46,-.33,-.45,-.345,-.44,-.50];z=[.285,.05,.25,.05,.25,.07,.05];i=np.arange(NR);p=[PC(k,q)(i) for q in(x,y,z)]
     th_=i*.8;p[0]=p[0]+.02*np.cos(th_);p[1]=p[1]+.02*np.sin(th_);return np.stack([p[0],p[1],FL+p[2]],1)
-def rigid(f,f0):                                     # how the left hand has moved from pose f0 to f
-    c,a,n,d=fist('l',f);c0_,a0,n0,d0=fist('l',f0);Q=np.stack([a,n,d],1)@np.stack([a0,n0,d0],1).T;return Q,c-Q@c0_
+def rigid(f,f0):                                     # how he and his left hand have moved from pose f0 to f: his turning only, so that what hangs from the hand hangs, however the fist lies
+    d=HH[f]['C'][:,1];d0=HH[f0]['C'][:,1];a=np.arctan2(d[1],d[0])-np.arctan2(d0[1],d0[0]);Q=axr([0,0,1],a);return Q,HH[f]['l'][0]-Q@HH[f0]['l'][0]
 def play(S,X,V,f0,f1,hl,part,goal=None,log=True):
     """frames f0..f1; hl = the holds; goal = the state it has to end in"""
     X=X.copy();V=V.copy();out=[X.copy()];T=X.copy();st={};pay=None;info=[]
@@ -132,8 +132,13 @@ def ropepin(T1,ps,m,p,strength=1.,X=None):
 def heappins(T1,ps,m0,s=.06):
     k=np.arange(NL)*DL;q=np.where(k>m0)[0];T1[N+q]=PT[q];ps[N+q]=np.maximum(ps[N+q],s*smooth01((k[q]-m0)/.8));T1[NT-1]=PT[-1];ps[NT-1]=1.;return T1,ps
 def fall(T1,ps,m,p,s=.10):
-    a=np.array([pile[0],pile[1],FZ+.03]);Lh=np.linalg.norm(p-a)*1.02;k=np.arange(NL)*DL-m;q=np.where(k>.04)[0];u=np.clip(k[q]/Lh,0,1)[:,None];W=p+(a-p)*u;W[:,2]-=.10*(u*(1-u))[:,0]
-    W[:,1]=np.where(W[:,2]<.50,np.maximum(W[:,1],.25),W[:,1]);W=np.where(k[q][:,None]>Lh,PT[q],W);T1[N+q]=W;ps[N+q]=np.maximum(ps[N+q],s);T1[NT-1]=PT[-1];ps[NT-1]=1.;return T1,ps
+    """what is behind the hand drops from it to the floor, clear of his legs (on the side of the rail), and runs along the floor to the coil"""
+    away=smooth01((p[1]-.45)/.40);q=np.array([max(pile[0],p[0]+.10)-.04*away,pile[1]+away*(p[1]-.16-pile[1]),FZ+.03]);a=np.array([pile[0],pile[1],FZ+.03]);k=np.arange(NL)*DL-m;i=np.where(k>.04)[0]
+    if away<.02: way=np.stack([p,a])
+    else: way=np.stack([p,p+(q-p)*.5+[.05*away,0,-.04],q+(p-q)*[.12,.12,.16],q,a])
+    d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(way,axis=0),axis=1))]*1.02;W=np.stack([np.interp(k[i],d,way[:,c]) for c in range(3)],1);u=np.clip(k[i]/d[1],0,1)
+    if away<.02: W[:,2]-=.10*u*(1-u)
+    W[:,1]=np.where(W[:,2]<.50,np.maximum(W[:,1],.25),W[:,1]);W=np.where(k[i][:,None]>d[-1],PT[i],W);T1[N+i]=W;ps[N+i]=np.maximum(ps[N+i],s);T1[NT-1]=PT[-1];ps[NT-1]=1.;return T1,ps
 HAULM={}
 def haulplan():
     """which length of the line each hand takes hold of, worked back from the horn"""
@@ -143,7 +148,7 @@ def haulplan():
     for i in range(NP-2,-1,-1): m[i]=m[i+1]+dists[i]
     t=pl[0][0]+.02;mR=m[0]+np.linalg.norm(g(pl[0][1],t)-g('r',t));return m,mR
 MP,MR=haulplan();print('line to haul in %.2f m'%MR)
-_ow=np.array([[.10,-.335,.12],[.24,-.30,.05],[.45,-.26,FZ],[.66,-.17,FZ+.01],[.74,-.105,.20],[.76,-.08,.435],[.77,.06,.435],[.77,.215,.435],[.755,.25,.22],[.73,.28,FZ+.03],[.66,.30,FZ+.02]]);_os=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_ow,axis=0),axis=1))];OVL=2.1;print('over the seat %.2f m'%_os[-1],'floor at the side',gz.inx(-.17/3.3,.02),gz.inx(.28/3.3,.02))
+_ow=np.array([[.10,-.335,.12],[.24,-.30,.05],[.45,-.26,FZ],[.66,-.17,FZ+.01],[.74,-.105,.20],[.76,-.10,.442],[.77,.06,.440],[.77,.226,.442],[.755,.25,.22],[.73,.28,FZ+.03],[.66,.30,FZ+.02]]);_os=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_ow,axis=0),axis=1))];OVL=2.1;print('over the seat %.2f m'%_os[-1],'floor at the side',gz.inx(-.17/3.3,.02),gz.inx(.28/3.3,.02))
 OVER=lambda m:np.stack([np.interp(m/OVL*_os[-1],_os,_ow[:,q]) for q in range(3)],1)
 def line(part,g,X,st,f0):
     t=g/FPS
@@ -153,7 +158,7 @@ def line(part,g,X,st,f0):
             if t<c0+1.1: T1,ps=ropepin(T1,ps,m0(g),R,X=X)
             if t<c0+.4: return fall(T1,ps,m0(g),R,.10*(1-smooth01((t-c0)/.4)))
             if t>c0+1.15:                             # the line lies over the seat beside where he will sit, not under him
-                k=np.arange(int(OVL/DL));ps[N+k]=np.maximum(ps[N+k],.14*smooth01((t-c0-1.15)/.5));T1[N+k]=OVER(k*DL)
+                k=np.arange(int(OVL/DL));ps[N+k]=np.maximum(ps[N+k],.14*smooth01((t-c0-1.15)/.5)+.45*smooth01((t-c0-2.2)/1.2));T1[N+k]=OVER(k*DL)
             return heappins(T1,ps,2.2,.06+.10*smooth01((t-c0-1.4)/.6))
         if part=='A':
             if t>=4.05: T1,ps=ropepin(T1,ps,m0(g),R,min(1.,.3+(t-4.05)*4),X=X)
@@ -226,14 +231,14 @@ if __name__=='__main__':
     HH.append(HH[fb]);hl=[Hold(-99,999,'l',0),Hold(-99,999,'l',R1,.010),Hold(-99,999,'r',R2)]
     keep=(HH,XB);HH=[HH[fb]]*200;XB=np.repeat(XB[fb:fb+1],200,0);o,X,V=play(S,X,V,60,130,hl,'settle');HH,XB=keep;star=X.copy();print('settled %.0f s'%(time.time()-t0),flush=True)
     V=np.zeros_like(X);oc,XC,VC=play(S,X,V,fc,fe,holds('C'),'C');print('C %.0f s'%(time.time()-t0),flush=True)
-    X0=XC.copy();X0[N+int(OVL/DL):]=PT[int(OVL/DL):]
-    for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(OVL/DL),.14),np.full(NL-1-int(OVL/DL),.06),1.],np.linspace(.05,.13,NR))
+    X0=XC.copy();X0[N:]=np.concatenate([OVER(np.arange(int(OVL/DL))*DL),PT[int(OVL/DL):]])
+    for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(OVL/DL),.6),np.full(NL-1-int(OVL/DL),.06),1.],np.linspace(.05,.13,NR))
     heap=XC.copy();VC[:]=0;X0H=heap[:N].copy();HP=heap[:N].reshape(NR,NS,3).mean(1);print('the heap: horn',HP[0].round(2),'row R1',HP[R1].round(2),'R2',HP[R2].round(2),'top %.2f'%heap[:N,2].max())
     for turn in range(2):                             # the pose with the net in his hands is the one he comes to by himself, taking it up: no join there
         oa,XA,VA=play(S,heap,VC,0,fb,holds('A'),'A',log=turn>0);star=XA.copy();VS=VA.copy()
         if turn: break
-        oc,XC,VC=play(S,star,np.zeros_like(star),fc,fe,holds('C'),'C',log=False);X0=XC.copy();X0[N+int(OVL/DL):]=PT[int(OVL/DL):]
-        for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(OVL/DL),.14),np.full(NL-1-int(OVL/DL),.06),1.],np.linspace(.05,.13,NR))
+        oc,XC,VC=play(S,star,np.zeros_like(star),fc,fe,holds('C'),'C',log=False);X0=XC.copy();X0[N:]=np.concatenate([OVER(np.arange(int(OVL/DL))*DL),PT[int(OVL/DL):]])
+        for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(OVL/DL),.6),np.full(NL-1-int(OVL/DL),.06),1.],np.linspace(.05,.13,NR))
         heap=XC.copy();VC[:]=0;X0H=heap[:N].copy()
     oc,XC,_=play(S,star,np.zeros_like(star),fc,fe,holds('C'),'C',goal=None,log=False);print('A %.0f s'%(time.time()-t0),flush=True)
     ob,XE,VE=play(S,star,VS*.5,fb,fc,holds('B'),'B',goal=star);print('B %.0f s'%(time.time()-t0),flush=True)
