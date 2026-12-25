@@ -8,7 +8,7 @@ render_mode cull_disabled, depth_prepass_alpha;
 // UV2.y what it is: 0 a fixed block, 1 a rope, 2 the big sail, 3 the jib, 4 the yard.
 // sail: CUSTOM0.xy = (s, t): s along the yard (0 the fore end, 1 the peak), t down along the cloth to the free edge below (0 the yard).
 // yard: CUSTOM0.xyz = how far along the yard (0 to 1), and off its middle downwards and to port; NORMAL in those three directions too.
-// rope: CUSTOM0 and CUSTOM1 its two ends (see `place`), CUSTOM2 = (how thick, how far it hangs through, when it is seen, -), UV2.x = how
+// rope: CUSTOM0 and CUSTOM1 its two ends (see `place`), CUSTOM2 = (how thick, how far it hangs through, when it is seen, 1 = it runs), UV2.x = how
 // far along it is (0 to 1), UV.x = which edge (-1 or 1).
 
 // for each boat, all of them 0 to 1 unless said otherwise. T2 feeds them.
@@ -16,6 +16,8 @@ instance uniform vec4 sail = vec4(0.0, 1.0, 0.0, 0.0);      // x: how far it is 
                                                             // (1 = port, -1 = starboard, 0 = on its way over); z: how full; w: how much it flutters
 instance uniform vec4 trim = vec4(1.0, 0.4, 0.0, 0.0);      // x: how high the yard hangs (1 = up); y: how far the sheet is let out;
                                                             // z: how far the jib is set; w: this boat's own share of a wave, so that no two flutter alike
+
+instance uniform float pulled = 0.0;                        // T2: metres of the halyard's fall that have run down through the hands of the man at the ropes
 
 uniform float clock = 0.0;                                  // seconds; stands still while the game is paused (BigBoats.tick)
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic, repeat_enable;   // alpha: how bleached the canvas is
@@ -122,11 +124,12 @@ vec3 big_sail(float s, float t, vec3 h, vec3 along, vec3 down, vec3 side) {
 	float deep = belly.x * 27.0 * wf * wp * wc + belly.y * 4.0 * wf * wc + belly.z * 4.0 * wp * wc;
 	set += out_ * deep * sail.z * sail.y;
 	set -= vec3(0.0, belly.w * 4.0 * wf * wc * t, 0.0);
+	float wild = sail.w * (1.0 + sail.w);                     // T2: hanging slack the whole canvas flogs, not only its edge
 	if (sail.w > 0.0) {                                       // it shakes from the free edges inwards
-		float near = pow(t, 1.5) * s + 0.35 * pow(s, 6.0) * wc;
+		float near = pow(t, mix(1.5, 0.9, sail.w)) * s + 0.35 * pow(s, 6.0) * wc;
 		float run = clock + trim.w * 40.0;
 		float d = wc * clew_at.y * shake.y;
-		set += out_ * sail.w * shake.x * near * (sin(d * 1.0 - run * 9.0 + s * 5.0) * 0.65 + sin(d * 1.9 - run * 14.5 - s * 9.0) * 0.35);
+		set += out_ * wild * shake.x * near * (sin(d * 1.0 - run * 9.0 + s * 5.0) * 0.65 + sin(d * 1.9 - run * 14.5 - s * 9.0) * 0.35);
 	}
 	vec2 r = rolled(s, t, roll, 0.55 + 0.45 * sqrt(s), 0.0);
 	vec3 up = on_yard(mix(laced.x, laced.y, s + uneven(s)), h, along, down) + down * (r.x - 0.012) + side * r.y;
@@ -144,7 +147,7 @@ vec3 jib(float s, float t) {
 	out_ *= out_.x < 0.0 ? -1.0 : 1.0;
 	set += out_ * jib_belly * sail.y * sail.z * (27.0 * wc * wh * wk * 0.8 + 4.0 * wc * wh * 0.45 + 4.0 * wc * wk * 0.6);
 	if (sail.w > 0.0) {
-		set += out_ * sail.w * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * 11.0 + s * 7.0);
+		set += out_ * sail.w * (1.0 + sail.w) * shake.x * 0.6 * t * (1.0 - s) * sin(wc * 6.0 - (clock + trim.w * 40.0) * 11.0 + s * 7.0);
 	}
 	vec3 along = normalize(jib_down - jib_tack);
 	vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));
@@ -255,7 +258,7 @@ void vertex() {
 		TANGENT = way;
 		BINORMAL = across;
 		v_rope = vec2(dots * 0.5, UV.x * (dots + soft) * 0.5) * (flat_eye ? 1000.0 : 1.0);
-		v_data = vec4(0.0, u * len, thick, 1.0 - smoothstep(rope_plain.x, rope_plain.y, thick / max(least_, 0.00001) * least));
+		v_data = vec4(0.0, u * len - CUSTOM2.w * pulled, thick, 1.0 - smoothstep(rope_plain.x, rope_plain.y, thick / max(least_, 0.00001) * least));
 	} else {
 		TANGENT = normalize(cross(NORMAL, vec3(0.3, 0.9, 0.2)));
 		BINORMAL = cross(NORMAL, TANGENT);
