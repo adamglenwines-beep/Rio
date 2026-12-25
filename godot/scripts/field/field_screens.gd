@@ -574,7 +574,7 @@ func track_trip_words(at: Vector2, here: String) -> PackedStringArray:
 			continue
 		if p[p.size() - 1].distance_to(at) < 1.0:
 			out.append(Track.trip_words(nm, "the " + here.to_lower(), float(ln.effort), float(ln.get("climb_share", 0.0))))
-		elif p[0].distance_to(at) < 1.0 or (ln.has("home") and (ln.home as Vector2).distance_to(at) < 1.0):   # (X4: a fishing house's fish starts at its boat)
+		elif p[0].distance_to(at) < 1.0:
 			out.append(Track.trip_words(nm, _place_name(p[p.size() - 1]), float(ln.effort), float(ln.get("climb_share", 0.0)), false))
 	if not out.is_empty():
 		out.insert(0, str(Track.cfg.words.card_head).replace("{good}", nm))
@@ -634,7 +634,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				continue
 			var si := int(tr.get("store", tr.get("stall", -1)))
 			if si >= 0 and si < idx.size():
-				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall", "id": str(tr.id)})
+				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall"})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
 				continue
