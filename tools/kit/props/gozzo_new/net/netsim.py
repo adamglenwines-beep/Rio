@@ -66,7 +66,7 @@ def holds(part):
             Hold(b+2.74,b+3.22,'r',None,near=(3,6)),Hold(b+3.18,REL-.03,'.13',None,near='prev'),
             Hold(b+3.80,REL+.03,'r',NR-2,near=None,soft=11),
             Hold(H+.36,99,'l',0,soft=4),Hold(GRAB[0]+.04,GRAB[0]+.52,'r',None,near=(3,R1),soft=5),Hold(GRAB[0]+.48,99,'l',None,.010,near='prev'),
-            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',None,near=(9,17),soft=5),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=5),Hold(E_+.58,99,'r',None,near=(20,R2),soft=6)]
+            Hold(GRAB[1]+.04,GRAB[1]+.52,'r',None,near=(9,17),soft=5),Hold(GRAB[1]+.48,99,'l',None,-.010,near='prev'),Hold(GRAB[2]+.04,E_+.13,'r',None,near=(15,20),soft=5),Hold(E_+.10,99,'l',None,.0,near='prev'),Hold(E_+.58,99,'r',None,near=(20,R2),soft=6)]
 CELL=float(sol['c']);SD=f32(sol['D']);DIM=i32(SD.shape);LO=f32(sol['lo'])
 pile=np.array([.56,.27]);FZ=FL+.024
 pk=np.arange(NL)*DL;PT=np.stack([pile[0]+(.10+.045*np.sin(pk*1.9))*np.cos(pk/.125+.3*np.sin(pk*2.3)),pile[1]+(.13+.04*np.cos(pk*1.3))*np.sin(pk/.125+.4*np.cos(pk*1.7)),FZ+.020*np.clip((pk[-1]-pk)/5,0,1)*3+.008*np.sin(pk*7)],1);PT[-1]=[gz.inx(.33/3.3,.02)-.05,.33,.02]
@@ -220,12 +220,18 @@ if __name__=='__main__':
     X0=XC.copy()
     for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(1.7/DL),.14),np.zeros(NL-1-int(1.7/DL)),1.],np.linspace(.05,.13,NR))
     heap=XC.copy();VC[:]=0;X0H=heap[:N].copy();HP=heap[:N].reshape(NR,NS,3).mean(1);print('the heap: horn',HP[0].round(2),'row R1',HP[R1].round(2),'R2',HP[R2].round(2),'top %.2f'%heap[:N,2].max())
-    oa,XA,VA=play(S,heap,VC,0,fb,holds('A'),'A',goal=star);print('A %.0f s'%(time.time()-t0),flush=True)
-    ob,XE,VE=play(S,star,np.zeros_like(star),fb,fc,holds('B'),'B',goal=star);print('B %.0f s'%(time.time()-t0),flush=True)
+    for turn in range(2):                             # the pose with the net in his hands is the one he comes to by himself, taking it up: no join there
+        oa,XA,VA=play(S,heap,VC,0,fb,holds('A'),'A',log=turn>0);star=XA.copy();VS=VA.copy()
+        if turn: break
+        oc,XC,VC=play(S,star,np.zeros_like(star),fc,fe,holds('C'),'C',log=False);X0=XC.copy()
+        for q in range(36): Sim().run(XC,VC,fe,fe,X0,X0,np.r_[np.full(N,.16),np.full(int(1.7/DL),.14),np.zeros(NL-1-int(1.7/DL)),1.],np.linspace(.05,.13,NR))
+        heap=XC.copy();VC[:]=0;X0H=heap[:N].copy()
+    oc,XC,_=play(S,star,np.zeros_like(star),fc,fe,holds('C'),'C',goal=None,log=False);print('A %.0f s'%(time.time()-t0),flush=True)
+    ob,XE,VE=play(S,star,VS*.5,fb,fc,holds('B'),'B',goal=star);print('B %.0f s'%(time.time()-t0),flush=True)
     def close(o,goal,n=10):                          # what is left of the way to the pose it must end in, spread over the last moments
         d=goal-o[-1];q_=np.linalg.norm(d,axis=1);print('  left over at the join: net %.3f m, line %.3f m (node %d)'%(q_[:N].max(),q_[N:].max(),q_[N:].argmax()));
         for i in range(n): o[-1-i]=o[-1-i]+d*smooth01(1-i/n)
         return o
-    oa=close(oa,star);ob=close(ob,star);oc=close(oc,heap,24)
+    ob=close(ob,star,20);oc=close(oc,heap,24)
     for nm,o in(('star',star),('A',oa[-24]),('B',ob[-24])): m=o[:N].reshape(NR,NS,3).mean(1);print('  shape',nm,*[f'{q}:{m[q].round(2)}' for q in(4,9,13,16,19,22,25,27)])
     np.savez(shop.S+'net.npz',X=np.concatenate([oa[:-1],ob[:-1],oc]).astype(np.float32),NR=NR,NS=NS,NL=NL,rr=rr)

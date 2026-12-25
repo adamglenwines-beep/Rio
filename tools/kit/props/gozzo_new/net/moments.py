@@ -45,9 +45,16 @@ def off_hand(L,f):                                                  # how far a 
         if HH[f][q][2]<.05 and REL-.1<f/FPS<LIFT+.3:
             a=L[:-1];d=L[1:]-a;c=HH[f][q][0];u=np.clip(((c-a)*d).sum(1)/((d*d).sum(1)+1e-9),0,1);o=max(o,np.linalg.norm(a+d*u[:,None]-c,axis=1).min())
     return o
+Zh=[-.55,-.45,-.35,-.2,-.1,0,.2,.4,.53];Hh=[0,.28,.52,.73,.86,.95,1.04,1.09,1.105]
+def in_wood(L):
+    o=0.
+    for u in np.linspace(0,1,9): q=L[:-1]*(1-u)+L[1:]*u;h=np.interp(q[:,2],Zh,Hh);d=np.minimum(np.minimum(.535-q[:,2],h-q[:,0]),q[:,0]-(h-.065));d[(abs(q[:,1])>1.9)|(q[:,2]<-.05)]=-1;o=max(o,d.max())
+    return o
 def err(f,ks):
     w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max(1);b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f]
     if off_hand(np.tensordot(w,NX[ks][:,N:],1),f)>max(.018,off_hand(NX[f][N:],f)+.008): return 9.
+    if LAND<f/FPS<LIFT+2.8:                                          # and how deep the line would run in the wood of the rail
+        if in_wood(np.tensordot(w,NX[ks][:,N:],1))>max(.008,in_wood(NX[f][N:])+.005): return 9.
     return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.14)
 quick=lambda f:WOUND-.5<=f/FPS<=LAND+.9                              # the throw itself: every one of the 24 a second
 keep=[]
