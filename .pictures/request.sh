@@ -1,5 +1,5 @@
 AT='/home/user/wt/ramp'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=3000
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/speed-late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'SPEED redraw' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/speed.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/m3-small.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '640x400' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/ramp/doubt3/m3.gd' '--ms=2100000' '--small')
