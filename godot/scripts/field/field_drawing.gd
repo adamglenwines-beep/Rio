@@ -56,6 +56,8 @@ var _stone_kms := {}
 ## H2: a thin, uneven line of dirt, weeds and tufts where a Level 1 house stands on open ground. Never before a door, nor on
 ## paving, steps or a piazza. Laid again only when a house or a lane's surface changes.
 var house_feet: Node3D
+const SoftFoot := preload("res://scripts/soft_foot.gd")
+var soft_foot := SoftFoot.new()          # V10: dirt and weeds at the foot of painted houses
 var _feet_sig := 0
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
 var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
@@ -933,13 +935,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
-	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
-		var node := Node3D.new()
-		node.name = "GroundRamp"
-		node.position = -off
-		root.add_child(node)
-		RampStone.draw(node, r, ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at)))),
-			_floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": at}))
 
 
 ## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
@@ -959,9 +954,6 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
 	var half := float(C.step_width) * 0.5 - 0.1
 	var opens := []                                             # W2: where a ramp's way comes in
-	var mouths := []
-	for r in ramps().on_ground(s):
-		mouths.append(RampStone.mouth(r))
 	var J := ramp_joins()
 	for k in J:
 		if not J[k].is_empty() and str(J[k].kind) == "piazza" and (J[k].end.of as Vector2).distance_to(at) < 0.5:
@@ -969,9 +961,6 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
 		for o: Vector2 in opens:
 			if p.distance_to(o) < float(RampJoin.cfg().half) - 0.05:
-				return true
-		for q: PackedVector2Array in mouths:                       # R2: nor where a ramp's paving meets the piazza's
-			if Geometry2D.is_point_in_polygon(p, q):
 				return true
 		for fl in flights:
 			if p.distance_to(fl[0]) < half:
@@ -1321,7 +1310,7 @@ func services_changed() -> void:
 			var M: Dictionary = marks.by.get(isle_at(s.at), {})
 			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
 				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), Play.on, show_houses, Households.cfg.services.hash(),
-				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key()])]
+				services.map(func(q: Dictionary): return q.get("poly", 0))])]
 			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -1925,7 +1914,10 @@ func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
 		var q: Array = yd.poly
 		var y: float = yd.y
 		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
-		mb.quad("yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		if SoftFoot.on():                                     # V10: earth and fine gravel, with pebbles along the walls
+			SoftFoot.yard_floor(mb, q, y + 0.02)
+		else:
+			mb.quad("yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
 		if stone:
 			continue
 		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
@@ -2250,66 +2242,113 @@ func _kit_batches(many: Dictionary, km_all: Dictionary, parent: Node3D, customs 
 		parent.add_child(mmi)
 
 
+## H2: dirt, loose stones, weeds and grass where bare stone houses stand on open earth. V10: and at every painted house, with dirt on the wall and
+## a line of soil on whatever lies before it (scripts/soft_foot.gd); on open earth a house that is plastered keeps the strip it had.
 func _draw_house_feet() -> void:
-	var bare := []
+	var me := pace.begin("feet")
+	var soft: bool = hill and show_houses and SoftFoot.on()
+	var list := []                                            # the houses that get one: the bare ones, and V10 the painted ones
 	var piazzas := []
 	for sv in services:
 		if Towns.has_piazza(str(sv.kind)) and not sv.has("site"):
 			piazzas.append(sv.at)
 	if hill and show_houses:
 		for h in plots.houses:
-			if house_nodes.has(h.key) and not h.has("cottage") and house_bare(h):
-				bare.append(h)
-	var sig := hash([bare.map(func(h): return h.key), _lane_looks, piazzas])
+			if house_nodes.has(h.key) and not h.has("cottage") and (soft or house_bare(h)):
+				list.append(h)
+	var from := hash([_lane_looks, piazzas])
+	if soft:                                                  # V10: these lie on the paving and in the yards too
+		soft_foot.f = self
+		from = hash([from, soft_foot.town(), Levelling.pads])  # (try 3: what lies in each square of the town is worked out once, for this question and for the drawing)
+	var sig := hash([list.map(func(h): return h.key), from, soft])
 	if house_feet != null and sig == _feet_sig:
 		return
+	if not soft or house_feet == null or _feet_sig == 0 or not soft_foot.lies():
+		if house_feet != null:
+			house_feet.queue_free()
+		house_feet = Node3D.new()
+		house_feet.name = "HouseFeet"
+		add_child(house_feet)
+		soft_foot.forget()
+	if soft:
+		_feet_sig = -1                                        # (begun, not done: if it is cut off, the next drawing goes on with what there is)
+		if not await soft_foot.draw(house_feet, list, piazzas, hash([piazzas, Levelling.pads]), me):
+			return
+	elif not list.is_empty():
+		var solid := _beside_lanes(false)
+		var foot := LaneStone.Foot.new(_ground_y)
+		for h in list:
+			_earth_foot(foot, h, solid, piazzas)
+		var sw := StoneWall.new(7)
+		foot.commit(house_feet, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
+		sw.commit(house_feet)
 	_feet_sig = sig
-	if house_feet != null:
-		house_feet.queue_free()
-	house_feet = Node3D.new()
-	house_feet.name = "HouseFeet"
-	add_child(house_feet)
-	if bare.is_empty():
-		return
+
+
+## The strip of dirt, loose stones and plants along those walls of one house that stand on open earth, into `foot`.
+## part (V10, 26 Dec, try 3): a painted house: what the soft foot has just found along its walls (walls, spots, outs), so that nothing is asked anew.
+func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, part := {}) -> void:
 	Look.level1_ready()
 	var G: Dictionary = Look.level1.grass
 	var B: Dictionary = plots.cfg.hill.base
-	var solid := _beside_lanes(false)
-	var foot := LaneStone.Foot.new(func(p: Vector2) -> float: return _ground_y(p))
-	for h in bare:
-		var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([int(h.seed), "grass"])
-		for i in (h.local as Array).size():
-			var w := _wall(h, i)
-			if w.len < 1.0 or w.face == "party":
-				continue
-			var gaps := []                                       # along the wall: where a door is, and its step
-			if i < (info.get("walls", []) as Array).size():
-				for bay in info.walls[i].bays:
-					if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
-						gaps.append(float(bay.u))
-			var n := maxi(1, ceili(float(w.len) / 0.6))
-			var run := PackedVector2Array()
-			for k in n + 1:
-				var u := float(w.len) * k / n
-				var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
-				var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
-				var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
-				at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
-				var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
-				for g: float in gaps:
-					ok = ok and absf(u - g) > float(G.door)
+	var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(h.seed), "grass"])
+	var bare := house_bare(h)
+	var pitch := 0.6
+	for i in (h.local as Array).size():
+		var w: Dictionary = part.walls[i] if part.has("walls") else _wall(h, i)
+		if w.len < 1.0 or w.face == "party":
+			continue
+		if not bare and ((w.face == "lane" and i == 0) or not part.spots.has(i)):   # V10: a front stands on its lane's paving; others may have no open earth before them
+			continue
+		var gaps := []                                       # along the wall: where a door is, and its step
+		if i < (info.get("walls", []) as Array).size():
+			for bay in info.walls[i].bays:
+				if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
+					gaps.append(float(bay.u))
+		if not bare:                                         # V10: a painted house: along the same spots as its soft foot
+			var S: Array = part.spots[i]
+			var outs: Array = part.outs[i]
+			var line := PackedVector2Array()
+			var given := []
+			for k in S.size():
+				var s: Array = S[k]
+				var u := float(s[3])
+				var ok: bool = rng.randf() > float(G.gaps) and s[0] == "earth" and not gaps.any(func(g: float) -> bool: return absf(u - g) <= float(G.door))
+				if ok and not _lane_looks.is_empty():
+					var ns: Array = plots._near_kept.get(SoftFoot._beside(w, u), [-1, 0, 99.0])      # (only where a lane is near enough that it was asked for)
+					if ns[0] >= 0 and ns[2] < 4.5 and _lane_looks.has(ns[0]):
+						var L: PackedInt32Array = _lane_looks[ns[0]]
+						ok = L.is_empty() or L[mini(ns[1], L.size() - 1)] <= 0
 				if ok:
-					run.append(at)
-				if (not ok or k == n) and not run.is_empty():
-					if run.size() > 1:
-						var t := (run[1] - run[0]).normalized()
-						foot.along(run, 1.0 if Vector2(t.y, -t.x).dot(w.out) > 0.0 else -1.0)
-					run = PackedVector2Array()
-	var sw := StoneWall.new(7)
-	foot.commit(house_feet, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
-	sw.commit(house_feet)
+					line.append(outs[k][0])
+					given.append(outs[k])
+				if (not ok or k == S.size() - 1) and not line.is_empty():
+					if line.size() > 1:
+						foot.along(line, 1.0, given)
+					line = PackedVector2Array()
+					given = []
+			continue
+		var n := maxi(1, ceili(float(w.len) / pitch))
+		var run := PackedVector2Array()
+		for k in n + 1:
+			var u := float(w.len) * k / n
+			var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
+			var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
+			var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+			at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
+			var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
+			ok = ok and not (SoftFoot.on() and soft_foot.on_quay(at + (w.out as Vector2) * 0.4))      # V10: nothing on a quay
+			for g: float in gaps:
+				ok = ok and absf(u - g) > float(G.door)
+			if ok:
+				run.append(at)
+			if (not ok or k == n) and not run.is_empty():
+				if run.size() > 1:
+					var t := (run[1] - run[0]).normalized()
+					foot.along(run, 1.0 if Vector2(t.y, -t.x).dot(w.out) > 0.0 else -1.0)
+				run = PackedVector2Array()
 
 
 ## Whether the ground here is open earth: no paved lane or apron, no other house, no piazza and no dug yard.
@@ -2786,9 +2825,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
-		for r in ramps().on_ground():                            # R2: nor where a ramp comes down on open ground
-			if isle_at(r.top) == isle_no:
-				_note_beside(beside, Ramps.shape(r, 0.0, 0.6))
 	for pi: int in M.lanes:
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
@@ -2796,7 +2832,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
 		var ys: PackedFloat32Array = lane_ys[pi]
-		var aslant: PackedFloat32Array = lane_tilt.get(pi, PackedFloat32Array())   # R2: where it comes up to a ramp's foot
 		var others := ~plots.path_bit(pi)
 		var prev_end := -1e9
 		var isle := isle_name(pts[0]) if pts.size() > 0 else ""
@@ -2826,12 +2861,10 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
-			var ta := 0.0 if stepped or aslant.is_empty() else aslant[i] * hw       # (so much higher at the side its normal points to)
-			var tb := 0.0 if stepped or aslant.is_empty() else aslant[i + 1] * hw
 			var up := Vector3.UP
 			if not stepped and absf(yb - ya) > 0.0005:
 				var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
-				up = Vector3(na.x, ta / hw, na.y).cross(along).normalized()
+				up = Vector3(na.x, 0, na.y).cross(along).normalized()
 				if up.y < 0.0:
 					up = -up
 			var look := 0
@@ -2856,7 +2889,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			elif stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
 			else:
-				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya - ta + 0.05), _v3(a + na * hw, ya + ta + 0.05), _v3(b + nb * hw, yb + tb + 0.05), _v3(b - nb * hw, yb - tb + 0.05), up)
+				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
 			if stone:
 				if prev_end > -1e8 and not (stepped and was_step) and absf(prev_end - ya) > 0.03 and (stepped or was_step):   # S3: the edge of the lane above the first step down
@@ -2883,7 +2916,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 					if plots.lane_at(c + n * 0.15) & others == 0 and not _on_pad(c):
 						var gl := minf(height(c.x + n.x * float(LaneStone.cfg.wall_out), c.y + n.y * float(LaneStone.cfg.wall_out)), height(c.x + n.x * 0.12, c.y + n.y * 0.12))
 						if not _paved_beside(beside, c + n * 0.3):
-							if hill and minf(ya + ta * side, yb + tb * side) + 0.05 - gl > float(LaneStone.cfg.wall_from):
+							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
 								kd = 2
 							elif not stepped and (look >= int(LS.get("kerb_from", 3)) or on_ramp):
 								kd = 1
@@ -2894,13 +2927,13 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 					var step_up := absf(ys[i + 1] - ys[i]) * 0.5 if stepped else 0.0
 					if E.pts.is_empty():
 						E.pts.append(o0)
-						E.top.append(ys[i] + ta * side + 0.05 + step_up)
-						E.bot.append(ys[i] + ta * side - 0.4)
+						E.top.append(ys[i] + 0.05 + step_up)
+						E.bot.append(ys[i] - 0.4)
 						var t3 := Vector2(b.y - a.y, a.x - b.x)
 						E.face = 1.0 if t3.dot(n) > 0.0 else -1.0
 					E.pts.append(o1)
-					E.top[-1] = maxf(E.top[-1], ys[i] + ta * side + 0.05 + step_up)
-					E.top.append(ys[i + 1] + tb * side + 0.05 + step_up)
+					E.top[-1] = maxf(E.top[-1], ys[i] + 0.05 + step_up)
+					E.top.append(ys[i + 1] + 0.05 + step_up)
 					var under: float = (minf(height(o0.x, o0.y), minf(height(o1.x, o1.y), minf(ya, yb))) if not hill else E.low) - float(LaneStone.cfg.sink)
 					E.bot[-1] = minf(E.bot[-1], under)
 					E.bot.append(under)
@@ -3066,7 +3099,7 @@ func _draw_yards() -> void:
 			return
 		var M: Dictionary = marks.by[isle]
 		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone")])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
 		if marks.same("yards", isle, key):
 			continue
 		var _fn := FreezeLog.now()
@@ -3094,6 +3127,8 @@ func _draw_yards() -> void:
 		var ym := mats.duplicate()
 		for k in _lane_mats:
 			ym["lane_%d" % k] = _lane_mats[k]
+		if SoftFoot.on():
+			ym["yard_earth"] = SoftFoot.yard_material()
 		var mi := MeshInstance3D.new()
 		mi.mesh = mb.commit(ym)
 		TownMarks.hang(yards_mi, isle, mi)
@@ -4094,7 +4129,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key())]   # (R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards))]
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
