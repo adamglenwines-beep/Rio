@@ -2283,7 +2283,8 @@ func _draw_house_feet() -> void:
 
 
 ## The strip of dirt, loose stones and plants along those walls of one house that stand on open earth, into `foot`.
-func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array) -> void:
+## without: walls known to have no open earth before them.
+func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, without := []) -> void:
 	Look.level1_ready()
 	var G: Dictionary = Look.level1.grass
 	var B: Dictionary = plots.cfg.hill.base
@@ -2295,7 +2296,7 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 		var w := _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
 			continue
-		if not bare and w.face == "lane" and i == 0:          # V10: a front stands on its lane's paving
+		if i in without or (not bare and w.face == "lane" and i == 0):   # V10: a front stands on its lane's paving
 			for k in maxi(1, ceili(float(w.len) / 0.6)) + 1:
 				rng.randf()
 			continue

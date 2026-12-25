@@ -1,7 +1,7 @@
 {
  "about": "V10 (25 Dec 2026): how the walls of painted houses meet the ground while Test tools 'Soft foot at plastered houses' is on (scripts/soft_foot.gd, shaders/soft_foot.gdshader). Looks only: no rule reads this. Two things are laid over what is there and only darken it, so sun, shade and lamps stay as they are: a splash of dirt up the wall, and a line of soil on the ground along it. The dirt strip, loose stones and plants on open earth are those of the bare stone houses (lane_look.json foot), so a house that is plastered keeps them.",
  "step_about": "step = the wall is looked at every so many metres. cell = houses are drawn together by squares of this many metres. range = metres from the camera to which it is drawn, fade = from here on it grows fainter until range.",
- "step": 0.7,
+ "step": 0.8,
  "cell": 64.0,
  "range": 240.0,
  "fade": 150.0,

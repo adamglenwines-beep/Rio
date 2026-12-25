@@ -167,16 +167,21 @@ func spot(p: Vector2) -> Array:
 				if absf(float(ys[k + 1]) - float(ys[k])) / maxf(ab.length(), 0.01) > PlotField.STEP_GRADE:
 					return ["", 0.0, 0]                                # a lane of steps: each of them is its own stone
 				return ["paved", lerpf(float(ys[k]), float(ys[k + 1]), t) + 0.036, look]
-	var g := DrawnGround.at(p)
-	var gy := maxf(g.x + g.z, PlotField.height(p.x, p.y) if not Levelling.pads.is_empty() else -INF)
+	var gy := _earth_y(p)
 	return ["" if gy < 0.25 else "earth", gy, 0]
+
+
+## The open ground as it is drawn.
+static func _earth_y(p: Vector2) -> float:
+	var g := DrawnGround.at(p)
+	return maxf(g.x + g.z, PlotField.height(p.x, p.y) if not Levelling.pads.is_empty() else -INF)
 
 
 # ---------------------------------------------------------------- one house
 
 ## Everything along a painted house's walls: the mesh's points and triangles; its plants go to those of `foot`.
 func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
-	var out := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "c": PackedColorArray(), "i": PackedInt32Array()}
+	var out := {"v": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "c": PackedColorArray(), "i": PackedInt32Array(), "no_earth": []}
 	var info: Dictionary = (f.house_nodes[h.key] as Node).get_meta("info", {})
 	var B: Dictionary = f.plots.cfg.hill.base
 	var step := float(cfg.step)
@@ -215,6 +220,8 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
 			S.append([s[0], float(s[1]), much, u])
+		if S.all(func(s: Array) -> bool: return s[0] != "earth"):
+			out.no_earth.append(i)
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
 				S[k][1] = S[k - 1][1]
@@ -355,6 +362,13 @@ static func _goes_on(a: Array, b: Array, far: float) -> bool:
 
 ## The ground's height at the strip's outer edge: that of the same kind of ground there, or the wall's own spot's.
 func _out_y(p: Vector2, s: Array) -> float:
+	if s[0] == "earth":                                       # (straight from the ground: which lane is near costs more than all the rest)
+		var y := _earth_y(p)
+		return y if absf(y - float(s[1])) < 0.25 else float(s[1])
+	if s[0] == "paved":
+		var y := _paving_y(p) + 0.036
+		if is_finite(y) and absf(y - float(s[1])) < 0.25:
+			return y
 	var g := spot(p)
 	return float(g[1]) if g[0] != "" and absf(float(g[1]) - float(s[1])) < 0.25 else float(s[1])
 
@@ -446,8 +460,8 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 				_look_round(piazzas)
 				looked = true
 			var foot := LaneStone.Foot.new(f._ground_y)
-			f._earth_foot(foot, h, _solid, piazzas)
 			var part := {} if bare else _part(h, foot)
+			f._earth_foot(foot, h, _solid, piazzas, part.get("no_earth", []))
 			made += 1
 			was = [key, hash([part, foot.mb.surf, foot.stones, foot.plants_at]), part, foot]
 		still[id] = was
