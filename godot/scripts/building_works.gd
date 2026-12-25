@@ -36,10 +36,11 @@ static func has(id: String) -> bool:
 ## The work starts on a house, paid for: it takes cfg.days game days.
 static func start(id: String, level: int, town: int, need := {}, coin := 0) -> void:
 	ready()
-	var n := {}                                                # U2: what must be carried there first
-	for g in need:
-		if int(need[g]) > 0:
-			n[str(g)] = int(need[g])
+	var n := {}
+	if bool(cfg.get("carried", true)):                         # U2: what must be carried there first
+		for g in need:
+			if int(need[g]) > 0:
+				n[str(g)] = int(need[g])
 	list[id] = {"level": level, "left": float(cfg.days), "town": town, "need": n, "came": {}, "coin": coin, "why": ""}
 	version += 1
 

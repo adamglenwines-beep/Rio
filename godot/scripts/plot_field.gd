@@ -2192,7 +2192,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return str(OpenGround.cfg.words.shuts) % shuts
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
-		var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
+		var free_well := later_well and bool(Coin.cfg.get("founding_well_free", true))   # issue 21: a new town's well costs nothing; no town pays for another's
 		var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 		if Towns.is_stall(kind) or Towns.fronts(kind):
 			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
@@ -3012,6 +3012,7 @@ func _process(delta: float) -> void:
 		_play_tick(delta)
 		boat_ways().look()                                     # E3
 		_sail_boats()
+		_show_catch(delta)
 		_sail_trade_ships()
 		_sail_route_boats()
 		_sail_voyages()
@@ -3038,6 +3039,11 @@ func _process(delta: float) -> void:
 			return                                              # nobody comes while needs go unmet (v1.54)
 		Growth.families += 1
 		refresh(false)
+
+
+## G7: a house gains a storey with each level its families reach. U1 (v1.222): worked out again right after the
+## families' look, so a house that has just moved up shows its new height in the same refresh, not the next one.
+var _floors_base := {}                       # U1: a house's storeys before its level was added (plot id -> floors)
 
 
 ## The approve brush (v1.58): approve, or take back, the outlined plots under the mouse.

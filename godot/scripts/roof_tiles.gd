@@ -3,7 +3,7 @@ extends RefCounted
 ## R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
 ## (branch test/cala-roofs, roof_test.gd mode 2 "ridged"), plus the flat painted roof (mode 1) used far off and
 ## while the near one is still being built. Numbers in data/roofs.json. Switch: Test tools "Tiled roofs",
-## flag --notiledroofs. Off = the roof exactly as before.
+## flags --tiledroofs / --notiledroofs. Off = the roof exactly as before.
 ##
 ## How it is used: a house builder sets `near` and/or `far` to a fresh Sink before drawing its roof; every
 ## clay slope and ridge then goes there instead of into the old roof mesh (see House._roof_face and
@@ -79,7 +79,7 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
-	pale_on = bool(cfg.get("pale", {}).get("on", false)) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
+	pale_on = (bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))
@@ -91,6 +91,8 @@ static func ready() -> void:
 	per_frame_ms = float(cfg.get("per_frame_ms", per_frame_ms))
 	var ua := OS.get_cmdline_user_args()
 	on = bool(cfg.get("on", false))
+	if "--tiledroofs" in ua:
+		on = true
 	if "--notiledroofs" in ua:
 		on = false
 	for a in ua:
@@ -215,15 +217,12 @@ static func takes(rmat: String) -> bool:
 
 
 ## One slope. `uv` is its outline in metres (u along the eave, v up the slope), `v3` the same corners in 3D.
-## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal. `thirds`: its triangles, corners by number (none given: a fan).
-static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float, thirds := []) -> void:
+## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal.
+static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float) -> void:
 	var col := Color(seed_c, 0.0, 0.0, 1.0)
 	if far != null:
-		if thirds.is_empty():
-			for k in range(1, v3.size() - 1):
-				thirds.append([0, k, k + 1])
-		for t: Array in thirds:
-			far.t(v3[t[0]], v3[t[1]], v3[t[2]], fn, fn, fn, uv[t[0]], uv[t[1]], uv[t[2]], col, fn)
+		for k in range(1, v3.size() - 1):
+			far.t(v3[0], v3[k], v3[k + 1], fn, fn, fn, uv[0], uv[k], uv[k + 1], col, fn)
 	if near == null:
 		return
 	var s := near
@@ -504,9 +503,6 @@ static func model_tint(src: StandardMaterial3D, col: Color) -> Color:
 	var mean := Color(1, 1, 1)
 	if src.albedo_texture:
 		var p := src.albedo_texture.resource_path
-		var known: Array = cfg.get("models", {}).get("clay", {}).get(p.get_file(), [])   # V1: written down, so that packing the picture for the card changes no roof
-		if not _tex_mean.has(p) and known.size() == 3:
-			_tex_mean[p] = Color(known[0], known[1], known[2])
 		if not _tex_mean.has(p):
 			var img := src.albedo_texture.get_image()
 			if img:

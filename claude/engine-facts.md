@@ -32,10 +32,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
-- **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
-  card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
-  numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
-  `tests/pictures_test.gd` notices a forgotten one. The section "Mipmaps and packed pictures" below has what was measured.
+- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
+  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
+  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
+  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
 - **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
   minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
@@ -60,7 +60,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
   in colour as well as brightness. To keep the colour underneath, use the brightness of that
   ratio for the light and dark, and mix in only a little of the colour swing.
-- New textures import uncompressed and without smaller copies by default: run `python3 tools/textures/set_imports.py` after adding one (V1).
+- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
+  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
+  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
 
 ## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
 - A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
@@ -328,28 +330,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
   every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
   (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
-- So: before comparing speed in the cloud, unpack the BC7 ones (kind `fine_bumps` in `godot/data/pictures.json`). The other packed kinds do no harm (V1, below).
-
-## Mipmaps and packed pictures (V1, 24 Dec 2026)
-- **`textureLod(tex, uv, 20.0)` is not a safe way to ask for a picture's average.** Without mipmaps it gives the one dot in the middle (the pebbles: 0.222 0.212 0.172
-  instead of 0.233 0.196 0.156). With them, and packed for the card (BC1), the one-dot copy is rounded to few colours: up to 14% off, blue most, always
-  darker. Write the average down instead: `shaders/picture_means.gdshaderinc` (checked by `tests/pictures_test.gd`). It also saves the reads.
-- The larger copies hardly shift when packed: the average of a whole picture moves by 0 to 2 levels of 255 (down to the copy of 8 dots).
-- **A normal map packed as one (`compress/normal_map=1`, BC5) has only red and green.** Godot's own materials and `NORMAL_MAP` cope. A shader that turns the
-  bumps by itself must not use `.b`, or must work it out: `z = sqrt(max(0.0, 1.0 - dot(xy, xy)))`.
-- `Image.resize(1, 1, INTERPOLATE_BILINEAR)` does not give an average either, but the middle dot.
-- **BC1, BC3 and BC5 do not slow the pictures taken in the cloud** (a town from 150 m and 40 m, unpacked and packed taking turns, three rounds: no difference
-  beyond the noise). Only BC7 (`high_quality=true`) does. Godot packs BC1/BC3/BC5 in well under a second a picture.
-- A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
-- Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
-  smaller copies, and suddenly smeared them. Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
-- **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
-  nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
-- A picture of bumps packed as one keeps its strength in the smaller copies, where a plain one goes flat: slate seen from 45 m looks a little rougher than before.
-- `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
-- **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
-  (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
-  before the first picture: grass and foam are laid bit by bit.
+- So: before comparing speed in the cloud, set `compress/mode=1` in the `.import` files of all new pictures and import again; put them back after.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the

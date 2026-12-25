@@ -17,7 +17,6 @@ uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 // the nearest land or thing standing in the water (scripts/shore_map.gd); shore_rect places it
 // (smallest x, smallest z, 1 / width, 1 / depth). Numbers come from data/water.json.
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
-#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float shore_on = 0.0;
@@ -54,7 +53,7 @@ uniform int boat_count = 0;
 uniform vec4 boats[32];
 uniform vec4 boat_tilt[32];
 uniform sampler2D hull_tex : repeat_disable, filter_linear;
-uniform float hull_reach[6];
+uniform float hull_reach[8];
 uniform float hull_low = -0.6;
 uniform float hull_high = 0.9;
 uniform float hull_inset = 0.015;
@@ -124,7 +123,6 @@ uniform float break_scale = 1.0;              // the waves' height (from the rol
 // Ocean run W2: the sea floor painted inside the water (data/water.json -> floor). floor_on = 0 gives W1's
 // plain colours. The floor seen at each spot is found along the line of sight, bent at the surface.
 uniform float floor_on = 0.0;
-uniform vec3 bed_mean = vec3(0.2224, 0.2115, 0.1716);   // V1: the pebbles' light (not quite their average, see there), by which their picture is divided (data/water.json, floor)
 uniform sampler2D floor_sand_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D floor_rock_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D floor_weed_tex : source_color, repeat_enable, filter_linear_mipmap;
@@ -361,7 +359,7 @@ void fragment() {
 	}
 	for (int i = 0; i < boat_count; i++) {
 		vec2 dv = wpos.xz - boats[i].xy;
-		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
+		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 7);
 		float hl = hull_reach[kind] + 1.0;
 		if (dot(dv, dv) > hl * hl) {
 			continue;                         // v1.273: nowhere near this boat
@@ -379,7 +377,7 @@ void fragment() {
 		}
 		float row = clamp((q.y - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(kind) * 16.0;
 		float along = (q.z / hull_reach[kind] * 0.5 + 0.5) * 63.0 + 0.5;
-		if (abs(q.x) < textureLod(hull_tex, vec2(along / 64.0, row / 96.0), 0.0).r - hull_inset) {
+		if (abs(q.x) < textureLod(hull_tex, vec2(along / 64.0, row / 128.0), 0.0).r - hull_inset) {
 			discard;
 		}
 	}
@@ -498,8 +496,8 @@ void fragment() {
 			vec3 sg = texture(floor_sand_tex, fq / sand_tile, fb).rgb;
 			vec2 pq = fq / bed_tile;
 			float gap = 1.0;
-			vec2 pgx = dFdx(pq);                                        // V1: no more blur with depth here: the pebbles' picture had no smaller copies
-			vec2 pgy = dFdy(pq);                                        // until V1, so they were always seen sharp, and they stay so
+			vec2 pgx = dFdx(pq) * exp2(fb);
+			vec2 pgy = dFdy(pq) * exp2(fb);
 			if (close_on > 0.5) {
 				// parallax under water: step down the bent line of sight through the layer of pebbles until it meets one
 				float pk = 1.0 - smoothstep(peb_fade.x, peb_fade.y, max(length(dFdx(fq)), length(dFdy(fq))));
@@ -527,8 +525,8 @@ void fragment() {
 			if (sea3_on > 0.5) {
 				flat_k = max(flat_k, 0.8 * smoothstep(0.03, 0.08, max(length(dFdx(uv)), length(dFdy(uv)))));      // no glitter of single pebbles from further off
 			}
-			vec3 sand = floor_sand * mix(pow(sg / max(MEAN_DRY, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
-			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(bed_mean, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
+			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
+			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 			if (soft_on > 0.5) {
 				float pn = texture(noise_tex, fq / soft_patch_size + vec2(0.61, 0.23)).g * 0.7 + texture(noise_tex, fq / (soft_patch_size * 0.37) + vec2(0.13, 0.87)).r * 0.3;
 				float pk = 1.0 + soft_patch * (pn - 0.5) * 2.0;
