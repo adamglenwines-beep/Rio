@@ -8,10 +8,13 @@
   "rings": [11.0, 22.0, 55.0]
  },
  "far": {
-  "about": "Further off, the shadows reach to the ground at the upper edge of the picture: worked out from the camera's height, how far it looks down and how wide it sees. spare: times this, for ground that falls away. sea: this share of the height of the ground he looks at is added to the camera's height, because the town lies below a hilltop. most: never further than this many times the distance to the spot he looks at (when he looks almost level, the picture has no end), and never beyond 'end' metres. fade: the last part of the reach over which shadows grow faint (0.88 = the last 12 %).",
+  "about": "Further off, the shadows reach to the ground at the upper edge of the picture: worked out from the camera's height, how far it looks down and how wide it sees. spare: times this, for ground that falls away. sea: this share of the height of the ground he looks at is added to the camera's height, because the town lies below a hilltop. most: never further than this many times the distance to the spot he looks at (when he looks almost level, the picture has no end), and never beyond 'end' metres. least: but always this many metres when he looks less than 'flat' degrees down (low along the waterfront the hillside behind the town had no shadows; 26 Dec 2026), and less and less so up to 'steep' degrees. fade: the last part of the reach over which shadows grow faint (0.88 = the last 12 %).",
   "spare": 1.12,
   "sea": 0.6,
   "most": 2.7,
+  "least": 240.0,
+  "flat": 16.0,
+  "steep": 26.0,
   "end": 900.0,
   "fade": 0.88
  },

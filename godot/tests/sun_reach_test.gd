@@ -35,7 +35,10 @@ func _init() -> void:
 				ok(dot(p, d) <= dot(old, d) * 1.02, "as sharp as before at the middle: %s (%.3f, was %.3f m)" % [where, dot(p, d), dot(old, d)])
 			ok(dot(p, d) < d * 0.0019, "a dot of shadow is no more than about two dots of the picture: %s (%.3f m)" % [where, dot(p, d)])
 	# a slow zoom: the reach only grows on the way out and only shrinks on the way in, in small steps, and it does not flicker
-	for tilt in [20.0, 40.0, 60.0]:
+	for d in [45.0, 60.0, 80.0]:                             # low along the waterfront: the hillside behind the town too (26 Dec 2026)
+		ok(SunReach.plan(d, deg_to_rad(10.0), F).reach >= 230.0, "looking along the ground from %.0f m: 230 m and more" % d)
+		ok(SunReach.plan(d, deg_to_rad(32.0), F).reach < 250.0, "looking down from %.0f m: no further than the picture" % d)
+	for tilt in [8.0, 20.0, 40.0, 60.0]:
 		for way in 2:
 			var was := {}
 			var changes := 0

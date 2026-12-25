@@ -26,7 +26,8 @@ static func seen(dist: float, down: float, fov: float, ground := 0.0) -> Vector2
 	var near := 0.0
 	if low > 0.02:
 		near = maxf(up - float(cfg.near.roofs), 0.0) / sin(low) * cos(half)
-	var most := minf(dist * float(cfg.far.most), float(cfg.far.end))
+	var level := 1.0 - smoothstep(float(cfg.far.flat), float(cfg.far.steep), rad_to_deg(down))      # 1 = he looks along the ground
+	var most := minf(maxf(dist * float(cfg.far.most), float(cfg.far.least) * level), float(cfg.far.end))
 	var far := most
 	if down - half > 0.02:                                     # else there is sky in the picture: no end to it
 		far = (up + maxf(ground, 0.0) * float(cfg.far.sea)) / sin(minf(down - half, PI * 0.5)) * cos(half) * float(cfg.far.spare)
