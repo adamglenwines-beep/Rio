@@ -74,8 +74,12 @@ static func plan(dist: float, down: float, fov: float, ground := 0.0, was := {})
 	if one:
 		return out
 	var first := clampf(near * float(cfg.near.spare), float(R[0]), reach * 0.6)
-	for old in R:                                              # each ring at the same share of the way as close by (counted in times, not metres)
-		out.rings.append(first * pow(reach / first, log(float(old) / float(R[0])) / log(base / float(R[0]))) / reach)
+	# the third ring ends just behind the spot he looks at, so that the middle of the picture is never coarser than it was; the second lies between
+	var share := log(float(R[2]) / float(R[0])) / log(base / float(R[0]))
+	var third := minf(first * pow(reach / first, share), maxf(float(R[2]), dist * float(cfg.near.middle)))
+	third = maxf(third, first * 1.1)
+	var second := first * pow(third / first, log(float(R[1]) / float(R[0])) / log(float(R[2]) / float(R[0])))
+	out.rings = [first / reach, second / reach, third / reach]
 	return out
 
 

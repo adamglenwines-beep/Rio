@@ -21,9 +21,10 @@
   "back": 0.5
  },
  "near": {
-  "about": "The nearest ground in the picture, less 'roofs' metres for houses and trees that stand on it; the first ring ends there, times 'spare'.",
+  "about": "The nearest ground in the picture, less 'roofs' metres for houses and trees that stand on it; the first ring ends there, times 'spare'. middle: the third ring ends at this many times the distance to the spot he looks at, so the middle of the picture stays sharp.",
   "roofs": 9.0,
-  "spare": 1.15
+  "spare": 1.15,
+  "middle": 1.1
  },
  "one_map": {
   "about": "Seen from above, near and far are much alike, and then one map for the whole picture is both sharper and cheaper than four rings (every house is drawn into it once instead of up to four times). It is used when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
