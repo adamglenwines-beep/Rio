@@ -10,7 +10,6 @@ var panel_extra := Callable()               # supplied by main.gd: (box) adds it
 var status: Label
 var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var grow_btn: Button
-var speed_btn: Button
 var hh_panel: Label
 var anywhere_btn: Button
 var jump_to := Callable()                    # supplied by main.gd: (Vector2) moves the camera there
@@ -509,12 +508,13 @@ func promised_places(tid: int) -> Array:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			at_of[house_id(h)] = h.m
-	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
-			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			out.append({"at": at_of[id], "cost": cost})
+	for id in Upgrades.waiting:                                 # W1: those that were to move up and could not be paid yet
+		if int(house_town.get(id, 0)) == tid and at_of.has(id):
+			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in services:
-		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
+		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
+			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
+		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
 
@@ -574,7 +574,7 @@ func track_trip_words(at: Vector2, here: String) -> PackedStringArray:
 			continue
 		if p[p.size() - 1].distance_to(at) < 1.0:
 			out.append(Track.trip_words(nm, "the " + here.to_lower(), float(ln.effort), float(ln.get("climb_share", 0.0))))
-		elif p[0].distance_to(at) < 1.0:
+		elif p[0].distance_to(at) < 1.0 or (ln.has("home") and (ln.home as Vector2).distance_to(at) < 1.0):   # (X4: a fishing house's fish starts at its boat)
 			out.append(Track.trip_words(nm, _place_name(p[p.size() - 1]), float(ln.effort), float(ln.get("climb_share", 0.0)), false))
 	if not out.is_empty():
 		out.insert(0, str(Track.cfg.words.card_head).replace("{good}", nm))
@@ -634,7 +634,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				continue
 			var si := int(tr.get("store", tr.get("stall", -1)))
 			if si >= 0 and si < idx.size():
-				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall"})
+				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall", "id": str(tr.id)})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
 				continue
@@ -680,6 +680,9 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			else:
 				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
 			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
+		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
+			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid)
 	Routes.ready()
@@ -974,7 +977,7 @@ func _close_second() -> void:
 
 ## Coin, rent and the goal, for the panel (v1.60).
 func coin_lines() -> String:
-	return Coin.panel(shown_fams(), float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)))
+	return Coin.panel(shown_fams(), GameClock.times())
 
 
 ## The words on the Place button: what it places and, in the game, what that costs.
@@ -1131,11 +1134,29 @@ func shown_approval() -> Dictionary:
 	return approval_by.get(Towns.active if Towns.on else 0, {"score": 50, "parts": []})
 
 
+## U1: how fast the game goes: "paused", "slow" (1x), "fast" (5x) or "fastest" (10x). From the buttons in the top bar.
+var _speed_was := "slow"                   # the speed the game had before it was stopped
+func set_speed(id: String) -> void:
+	if GameClock.paused() and id != "paused":
+		_speed_was = id
+	elif not GameClock.paused():
+		_speed_was = Growth.speed
+	Growth.speed = id
+	_households_panel()
+	if game_ui:
+		game_ui.update()
+
+
+## U1: the pause button, or its key: the game stops, or goes on at the speed it had.
+func pause_or_go() -> void:
+	set_speed(_speed_was if GameClock.paused() else "paused")
+
+
 ## What the game says about arrivals, for the panel.
 func arrivals_line() -> String:
 	var n := Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var wealth := float(shown().get("wealth", 0.0))
-	var wait := Approval.arrival_seconds(n, float(shown_approval().score), Growth.speed) * Towns.effect("arrival_wait_factor")
+	var wait := Approval.arrival_seconds(n, float(shown_approval().score), "slow") * Towns.effect("arrival_wait_factor")   # seconds of the game
 	var t := ""
 	if shown_waiting() > 0:
 		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
@@ -1146,9 +1167,11 @@ func arrivals_line() -> String:
 	elif home_short.has(Towns.active if Towns.on else 0):
 		t = "Nobody can be housed: %s. Quarry families cut stone and woodcutters cut wood each rent day." % str(home_short[Towns.active if Towns.on else 0])
 	elif wait <= 0.0:
-		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
+		t = "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
+	elif GameClock.paused():
+		t = "The game is paused: nobody comes until it goes on. (%d place%s free)" % [shown_room(), "" if shown_room() == 1 else "s"]
 	else:
-		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - float(Towns.book().grow_t)))), shown_room(), "" if shown_room() == 1 else "s"]
+		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - float(Towns.book().grow_t)) / GameClock.times())), shown_room(), "" if shown_room() == 1 else "s"]
 		if n >= int(Play.cfg.arrivals.first_families):
 			t += "\nThey come %s: approval %d%%." % [pace_word(Approval.rate(n, float(shown_approval().score))), int(shown_approval().score)]
 	return t
@@ -1325,6 +1348,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Play.on and Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
 		body.text += "\nBelongs to %s." % str(Towns.book(int(s.get("town", 0))).name)
+	if HarbourSite.is_one(s):                                  # W1: a quay, pier or breakwall still being built: how far it is, and nothing else
+		_fill_site_popup(s, body)
+		return
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
@@ -1853,6 +1879,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 	picker.visible = true
 
 
+## W1: the card of a quay, pier or breakwall still being built.
+func _fill_site_popup(s: Dictionary, body: Label) -> void:
+	var b := Towns.book(int(s.get("town", 0)))
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	picker_box.add_child(body)
+	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
+		remove_service(s.at, s)
+		close_picker()))
+	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
+	picker.visible = true
+
+
 ## J4, K3: a town's boat routes and the "new route" picker, built into `parent`: on the dock's Routes page,
 ## and (A3) on the town card's Boats tab of a town with no dock, which sends by gozzo from its beach.
 func _routes_ui(parent: Control, s: Dictionary) -> void:
@@ -2135,10 +2173,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 ## arrows measure it): metres plus climb.
 func walk_effort(a: Vector2, b: Vector2) -> float:
 	var p := track_way(a, b)
-	var ys := PackedFloat32Array()
-	for q in p:
-		ys.append(maxf(0.0, height(q.x, q.y)))
-	return Track.effort_of(p, ys)
+	return Track.effort_of(p, feet().heights(p))              # (P1: over a deck at the height of its planks)
 
 
 ## House card run HC1: where the people of this house work: {"name", "at"}, or {} when they work at home.
@@ -2762,11 +2797,6 @@ func _ui() -> void:
 		Towns.look = (Towns.look + 1) % 6
 		mat_btn.text = look_text.call()
 		services_changed())
-	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
-		var order: Array = (Growth.cfg.speed_order as Array).filter(func(x): return RealCarry.on or str(x) != "fastest")   # x10 came with the long day
-		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
-		speed_btn.text = " Families arrive: %s " % Growth.speed
-		_households_panel())
 	more_btn = _button(box, " Test tools + " if Play.on else " Test tools - ", "The switches and ready-made layouts used for testing the look of the town. Folded away while the game rules are on.", func():
 		more_box.visible = not more_box.visible
 		more_btn.text = " Test tools - " if more_box.visible else " Test tools + ")

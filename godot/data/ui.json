@@ -202,6 +202,16 @@
    "fix_add_sub": "One family supplies about %d."
   }
  },
+ "speed": {
+  "about": "U1 (25 Dec 2026): the buttons for the speed of the game, right of the clock on a small plate that hangs from the top bar's right end (plate = its height in screen points). order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at the speed it had; paused: the word under the bar while the game stands still.",
+  "order": ["paused", "slow", "fast", "fastest"],
+  "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
+  "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
+  "plate": 38, "width": 38,
+  "gap": 2,
+  "key": "Space",
+  "paused": "Paused (Space goes on)"
+ },
  "top_bar": {
   "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: a few letters to show for an item that has no picture (none since v1.202: plan T2 made the pictures; without an entry the item's first three letters show). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes.",
   "food_about": "Live goods L1b (v1.219): the food panel: Food, how many families have every food their level asks for and how many need some (in red; left out at 0), then each food as its picture and the number the town has now, in food_cols columns, pictures food_icon pixels. A food shows once any of the player's towns has made it or brought it in (saved), at 0 too.",
@@ -251,7 +261,7 @@
    "coin_rent": "Rent less upkeep, last rent day: %s.",
    "materials": "Building materials%s",
    "material": "%s: held %d, promised %d, spare %d",
-   "promised": "Promised = for houses approved to move up, and for towns being founded.",
+   "promised": "Promised = for houses approved to move up, for towns being founded, and for quays, piers and breakwalls being built.",
    "town": "%s: level %d of %d, %s",
    "next": "Next, %s, still asks for:",
    "next_done": "Next, %s: everything is there.",
