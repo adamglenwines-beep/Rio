@@ -13,7 +13,7 @@ What is changed, room by room:
   fisher    the enamel shade is a lantern
   bedroom   under the bed there is a dark floor instead of a hole; a crucifix hangs over the bed instead of the blue picture
   parlour   gramophone, armchairs and the standing lamp are gone: an oil lamp on the chest, and the kitchen's table and chairs; the desk lamp's
-            green shade is an oil flame
+            green shade is an oil flame; the armchairs' shadows and a black strip on the left wall are plain wall
 """
 import json, os, sys
 import numpy as np
@@ -168,6 +168,11 @@ def build():
     p = mend(p, (384, 214, 508, 303))
     p = oil_lamp(p, (450, 306), 78)
     put(im["parlour"], "back", p)
+    p = part(im["parlour"], "left")                                          # the armchairs' shadows, and the dark strip at the far end
+    p = mend(p, (255, 250, 550, p.height))
+    a = np.array(p)
+    a[:, 606:] = a[:, 606 - (p.width - 606):606][:, ::-1]
+    put(im["parlour"], "left", Image.fromarray(a))
     p = part(im["parlour"], "right")
     p = mend(p, (268, 226, 338, 301))
     p = oil_lamp(p, (302, 303), 74)

@@ -14,11 +14,14 @@ func run(m) -> void:
 		await m.get_tree().process_frame
 	var panes := []
 	var told := 0
+	var blind := 0                                            # behind closed shutters: nobody can see whether they are lit
+	var homes := {}                                           # house -> its panes that can be seen
 	var boxes := []
 	for key in f.house_nodes:
 		var n: Node3D = f.house_nodes[key]
 		if not n.has_meta("info"):
 			continue
+		homes[key] = []
 		told += 1 if n.has_meta("window_facts") else 0
 		var b := AABB()
 		for g in n.find_children("*", "MeshInstance3D", true, false):
@@ -28,10 +31,25 @@ func run(m) -> void:
 				var e = (g as MeshInstance3D).get_instance_shader_parameter("evening")
 				var ins = (g as MeshInstance3D).get_instance_shader_parameter("inside")
 				var fw: Vector3 = (g as MeshInstance3D).global_transform.basis.z.normalized()
+				var gm := g as MeshInstance3D
+				var up := 0 if gm.position.y < Kit.dim("ground_h") * 0.5 else 1 + int(round((gm.position.y - Kit.dim("ground_h")) / Kit.dim("upper_h")))
+				for w in n.get_meta("info").walls:
+					if w.node == gm.get_parent() and WindowRooms._shut(w, gm.position.x, up):
+						blind += 1
+						e = null
 				if e != null:
+					homes[key].append(e)
 					panes.append([(g as Node3D).global_position + Vector3(0, 1.6, 0), fw, e, ins, WindowRooms._kind((g as MeshInstance3D).mesh)])
 		boxes.append(b.grow(-0.7))
-	print("WINDOWS %d houses of the kit, %d of them told who lives there, %d panes" % [f.house_nodes.size(), told, panes.size()])
+	print("WINDOWS %d houses of the kit, %d of them told who lives there, %d panes that can be seen, %d more behind closed shutters, %d lights in front of windows" % [f.house_nodes.size(), told, panes.size(), blind, m.get_tree().get_nodes_in_group(WindowRooms.GLOW).size()])
+	for h: float in [19.5, 20.5]:
+		var dark := 0
+		for k in homes:
+			var any := false
+			for e in homes[k]:
+				any = any or WindowLights.lit_at(e, h) > 0.5
+			dark += 0 if any else 1
+		print("WINDOWS at %5.2f: %d of %d houses show no light at all" % [h, dark, homes.size()])
 	var order: Array = WindowLights.cfg.rooms.order
 	for h: float in [12.0, 17.8, 18.5, 19.5, 20.5, 21.5, 22.0, 23.0, 0.5, 2.0, 4.5, 5.5, 7.0]:
 		var lit := 0

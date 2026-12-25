@@ -51,6 +51,9 @@ static func plan(house: Dictionary, window: Dictionary) -> Dictionary:
 	var floor := int(window.get("floor", 0))
 	var at := [int(window.get("wall", 0)), floor, int(round(float(window.get("u", 0.0)) * 10.0))]
 	var what := room(house, floor, at)
+	var main := bool(window.get("main", false))                    # the window of the room they live in
+	if main and what == "bedroom":
+		what = "kitchen"                                           # (a home with no open window on the ground floor: they live upstairs)
 	var wealth := str(house.get("wealth", "middle"))
 	var lamp: float = float((cfg.look.lamp as Dictionary).get(wealth, 0.9)) if what != "osteria" else 1.1
 	var out := {"room": what, "on": 99.0, "off": 100.0, "up": 99.0, "out": 100.0, "curtain": 0, "seed": pick([s, at, "seed"]), "lamp": lamp}
@@ -64,7 +67,7 @@ static func plan(house: Dictionary, window: Dictionary) -> Dictionary:
 		out.off = float(cfg.osteria.out) + pick([s, at, "off"]) * 0.15
 		return out
 	# never lit: some windows, but not the room the family lives in, which is lit in every home (its first window on that floor stands for it)
-	if pick([s, at, "never"]) < float(cfg.never.get(wealth, 0.3)) and not bool(window.get("main", false)):
+	if pick([s, at, "never"]) < float(cfg.never.get(wealth, 0.3)) and not main:
 		return out
 	var R: Dictionary = cfg.rooms[what]
 	var bed := bedtime(house, floor)
@@ -93,8 +96,13 @@ static func _curtain(what: String, r: float) -> int:
 ## How far a window is lit at this hour of the day (0 to 24): 0 dark, 1 full. shaders/window_rooms.gdshader works it out the same way.
 static func lit(p: Dictionary, hour: float) -> float:
 	ready()
+	return lit_at(Vector4(p.on, p.off, p.up, p.out), hour)
+
+
+## The same from the four hours alone: lit at, out at; in the morning lit at, out at.
+static func lit_at(e: Vector4, hour: float) -> float:
 	var soft := float(cfg.soft_hours.value)
 	var h := hour + (24.0 if hour < 12.0 else 0.0)
-	var eve := smoothstep(float(p.on), float(p.on) + soft, h) * (1.0 - smoothstep(float(p.off), float(p.off) + soft, h))
-	var morn := smoothstep(float(p.up), float(p.up) + soft, hour) * (1.0 - smoothstep(float(p.out), float(p.out) + soft, hour))
+	var eve := smoothstep(e.x, e.x + soft, h) * (1.0 - smoothstep(e.y, e.y + soft, h))
+	var morn := smoothstep(e.z, e.z + soft, hour) * (1.0 - smoothstep(e.w, e.w + soft, hour))
 	return maxf(eve, morn)

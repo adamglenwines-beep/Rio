@@ -8,6 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 
 uniform sampler2DArray rooms : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform vec3 glass : source_color = vec3(0.07, 0.08, 0.09);     // (a paint colour: Godot turns it into light, about 0.007, nearly black)
 uniform vec3 abt[6];             // for each room: how far behind the glass the two standing layers are, how high the table is
 uniform vec3 far_col[6];         // for each room: its colour seen from far away
 uniform float hour = 12.0;
@@ -71,7 +72,7 @@ vec4 pic(vec4 r, vec2 uv, float room, float lod) {
 }
 
 void fragment() {
-	ALBEDO = vec3(0.07, 0.08, 0.09) * COLOR.rgb;
+	ALBEDO = glass * COLOR.rgb;
 	METALLIC = 0.3;
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.8;
