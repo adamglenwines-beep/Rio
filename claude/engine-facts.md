@@ -384,6 +384,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
   compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
 - So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
+- Seen again with the fisherman's net (H2, 25 Dec 2026), late save from 150 m: drawing the splash drops of 7 boats, a few dots, made a frame 345 ms longer, with the same work for the painting threads (1,833 and 1,834 ms).
+  With the drops not drawn, another view order still gave 330 to 400 ms more, all or nothing, again with the same painting work. What tips it over there was not found. `tests/qa/net.gd --why` and `--time` print the threads' work.
+- In a Godot shader `findLSB()` of a `uint` gives a `uint`: write `int(findLSB(x))`. A shader that does not compile is no error for `--check-only`; only a run that draws shows it.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
