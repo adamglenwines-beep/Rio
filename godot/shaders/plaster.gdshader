@@ -5,7 +5,6 @@ shader_type spatial;
 // v1.16 "painted walls": a muted tint, a top-to-foot gradient, brushy two-tone limewash,
 // repainted rectangles, rain streaks from the eaves and a damp, greenish foot.
 
-#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/plaster_break.gdshaderinc"
 // v1.51 "stains that know the windows": 1 = on, 0 = the v1.50 look.
 global uniform float wall_stains;
