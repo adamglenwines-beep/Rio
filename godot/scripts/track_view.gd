@@ -15,13 +15,9 @@ var _line_mat: StandardMaterial3D
 var _edge_mat: StandardMaterial3D
 
 
-func _init() -> void:
-	process_priority = 50                                     # X4: _process() places the numbers when the camera, boats and carriers have moved
-
-
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
-	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, -99 if clearer() else _zoom_step()]   # L1c: and the zoom, a step at a time (X4: the clearer lines need no making again for that)
+	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, _zoom_step()]   # L1c: and the zoom, a step at a time
 	if Track.shows("fish") and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
 		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
@@ -35,15 +31,9 @@ func sync(delta: float) -> void:
 func build() -> void:
 	var t0 := Time.get_ticks_usec()
 	_clear_outline()                                          # L1c
-	var clear := clearer() and Track.good != "" and Track.on()
 	for c in get_children():
-		if not (clear and c in _kept):                          # X4: the lines stay while the trips do
-			c.queue_free()
-	_badges = []
+		c.queue_free()
 	last = {"marks": [], "lines": []}
-	if not clear:
-		_kept = []
-		_kept_for = 0
 	if Track.good == "" or not Track.on():
 		return
 	var C: Dictionary = Track.cfg
@@ -73,20 +63,13 @@ func build() -> void:
 		var wide := tile + float(B.gap) + bw
 		var tile_x := -wide * 0.5 + tile * 0.5
 		var box_x := wide * 0.5 - bw * 0.5
-		var holder: Node3D = self
-		if clear:                                               # X4: a number moves as a whole, so that it can make room for another
-			holder = Node3D.new()
-			holder.position = pos
-			add_child(holder)
-			_badges.append({"id": "%s %s" % [str(at.round()), Track.good], "node": holder, "at": pos, "wide": wide, "high": tile, "beside": 0.0})
-			pos = Vector3.ZERO
 		var num_col := _col(C.colours.red_number) if bool(m.red) else (_col(C.colours.site) if m.roles == ["site"] else _col(C.colours.number))
-		_sprite(_rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), pos, unit, Vector2(tile_x, 0), 6, holder)
+		_sprite(_rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), pos, unit, Vector2(tile_x, 0), 6)
 		if pic != null:
-			var sp := _sprite(pic, pos, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7, holder)
+			var sp := _sprite(pic, pos, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7)
 			sp.offset = Vector2(tile_x, 0) * unit / sp.pixel_size
 		_sprite(_rounded(int(bw), int(bh), int(B.radius), _col(C.colours.box), _col(C.colours.box))
-			, pos, unit, Vector2(box_x, 0), 7, holder)
+			, pos, unit, Vector2(box_x, 0), 7)
 		var lb := Label3D.new()
 		lb.text = text
 		lb.font = _bold()
@@ -101,10 +84,8 @@ func build() -> void:
 		lb.modulate = num_col
 		lb.offset = Vector2(box_x, 0)
 		lb.position = pos
-		holder.add_child(lb)
-	if clear:
-		_clear_lines(C)
-	elif not (last.lines as Array).is_empty():
+		add_child(lb)
+	if not (last.lines as Array).is_empty():
 		_lines(C)
 	build_ms = int((Time.get_ticks_usec() - t0) / 1000)
 	builds += 1
@@ -115,7 +96,7 @@ static var _font: FontVariation
 
 
 ## A Sprite3D that keeps one size on screen, `off` (in track.json units) from the mark's middle.
-func _sprite(tex: Texture2D, pos: Vector3, px: float, off: Vector2, prio: int, holder: Node3D = null) -> Sprite3D:
+func _sprite(tex: Texture2D, pos: Vector3, px: float, off: Vector2, prio: int) -> Sprite3D:
 	var sp := Sprite3D.new()
 	sp.texture = tex
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -125,7 +106,7 @@ func _sprite(tex: Texture2D, pos: Vector3, px: float, off: Vector2, prio: int, h
 	sp.pixel_size = px
 	sp.offset = off * float(Track.cfg.unit) / px
 	sp.position = pos
-	(holder if holder != null else self).add_child(sp)
+	add_child(sp)
 	return sp
 
 
@@ -463,461 +444,3 @@ func _flat_mat(prio: int) -> StandardMaterial3D:
 	m.no_depth_test = true
 	m.render_priority = prio
 	return m
-
-
-# ------------------------------------------------------------------ X4 (25 Dec 2026): clearer goods arrows (Adam's approved picture)
-# One line for the ways that nearly match (Track.net has the rule), on the ground, faint behind houses, with a dot where a trip starts and a small
-# head where it ends. Made once for each set of trips; the shader makes it wider with distance (shaders/arrows.gdshaderinc). Numbers: track.json clear.
-
-var _kept := []                        # the nodes of the lines and of the white outlines, kept while the trips and the buildings stay the same
-var _kept_for := 0                     # what they were made for
-var _outline_of := []                  # the buildings the white outlines stand round
-var _badges := []                      # the numbers over places: [{"id", "node", "at", "wide", "high", "beside"}]
-var _spread := NumberSpread.new()
-var numbers_on_screen := []            # for tests: what the numbers were given last time (NumberSpread items)
-var lines_made := 0                    # how often the lines were really made
-
-
-static func clearer() -> bool:
-	return StoneRun.on("arrows")
-
-
-func _clear_lines(C: Dictionary) -> void:
-	for ln in last.lines:                                     # how hard each trip is: as before
-		_effort(ln)
-	var ends := _in_use_roots()
-	var key := hash([last.lines.map(func(l): return [l.path, l.n, l.sea, l.kind]), field.track_tick, ends.map(func(r): return r.get_instance_id())])
-	if key == _kept_for and _kept.all(func(n): return is_instance_valid(n)):
-		last.merge(_kept_last, true)
-		return
-	for n in _kept:
-		if is_instance_valid(n):
-			n.queue_free()
-	_kept = []
-	_kept_for = key
-	lines_made += 1
-	_outline_of = ends
-	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
-	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": []}
-	for sea in [false, true]:
-		var trips := []
-		for ln in last.lines:
-			if bool(ln.get("sea", false)) == sea:
-				var p := _seen_part(ln, C)
-				if p.size() >= 2:
-					trips.append({"path": p, "n": int(ln.n), "effort": float(ln.get("effort", 0.0)), "line": ln})
-		if not trips.is_empty():
-			_draw_net(Track.net(trips, C.clear.sea if sea else C.clear.net), sea, C.clear, C.colours, G)
-	last.merge(_kept_last, true)
-	var mesh := ArrayMesh.new()
-	for what in ["behind", "marks", "solid"]:
-		(G[what] as _Paint).add_to(mesh, _arrow_mat(what))
-	if mesh.get_surface_count() > 0:
-		var mi := MeshInstance3D.new()
-		mi.name = "Lines"
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.extra_cull_margin = 4.0                               # (the shader makes it wider)
-		mi.mesh = mesh
-		add_child(mi)
-		_kept.append(mi)
-	for r in ends:
-		_kept.append_array(_white_line(r))
-
-
-var _kept_last := {}
-
-
-## L1: how hard a trip is, one way, on the ground really walked, and how much of that is climbing.
-func _effort(ln: Dictionary) -> void:
-	if bool(ln.get("sea", false)):
-		ln["effort"] = 0.0
-		return
-	var p: PackedVector2Array = ln.path
-	var ys := PackedFloat32Array()
-	for q in p:
-		ys.append(maxf(0.0, PlotField.height(q.x, q.y)))
-	ln["effort"] = Track.effort_of(p, ys)
-	ln["climb_share"] = (float(ln.effort) - Track.length_of(p)) / maxf(float(ln.effort), 0.01)
-
-
-## The part of a trip that is drawn: from just outside the building it leaves to just outside the one it goes to; a boat's from where it lies.
-func _seen_part(ln: Dictionary, C: Dictionary) -> PackedVector2Array:
-	var p: PackedVector2Array = ln.path
-	if bool(ln.get("sea", false)):
-		return p
-	p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
-	var total := Track.length_of(p)
-	if total < 1.0:
-		return PackedVector2Array()
-	p = Track.cut(p, maxf(0.6, total - _stop_back(p, C)))
-	if ln.has("home"):                                         # fish: from the boat
-		return p
-	p.reverse()
-	p = Track.cut(p, maxf(0.6, Track.length_of(p) - _stop_back(p, C)))
-	p.reverse()
-	return p
-
-
-## Corners and colours of one kind of surface, put together quickly.
-class _Paint:
-	var at := PackedVector3Array()
-	var off := PackedFloat32Array()
-	var col := PackedColorArray()
-	var idx := PackedInt32Array()
-
-	## A corner: its place on the middle of the line, and how far from there it lies (near by). gone: see arrows.gdshaderinc.
-	func put(m: Vector3, o: Vector3, c: Color, gone := 0.0) -> int:
-		at.append(m)
-		off.append(o.x)
-		off.append(o.y)
-		off.append(o.z)
-		off.append(gone)
-		col.append(c)
-		return at.size() - 1
-
-	func tri(m: Vector3, a: Vector3, b: Vector3, c: Vector3, k: Color, gone := 0.0) -> void:
-		for o in [a, b, c]:
-			idx.append(put(m, o, k, gone))
-
-	func quad(m: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, k: Color, gone := 0.0) -> void:
-		var i := put(m, a, k, gone)
-		put(m, b, k, gone)
-		put(m, c, k, gone)
-		put(m, d, k, gone)
-		idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
-
-	func add_to(mesh: ArrayMesh, mat: Material) -> void:
-		if idx.is_empty():
-			return
-		var A := []
-		A.resize(Mesh.ARRAY_MAX)
-		A[Mesh.ARRAY_VERTEX] = at
-		A[Mesh.ARRAY_COLOR] = col
-		A[Mesh.ARRAY_CUSTOM0] = off
-		A[Mesh.ARRAY_INDEX] = idx
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
-
-
-static var _mats := {}
-
-
-## The order things are painted in: the white outlines (1, 2), the faint lines (3) and the marks on them (4), the lines (5), the numbers (6 to 9).
-static func _arrow_mat(what: String) -> ShaderMaterial:
-	if not _mats.has(what):
-		var X: Dictionary = Track.cfg.clear
-		var m := ShaderMaterial.new()
-		m.shader = load({"solid": "res://shaders/arrows.gdshader", "behind": "res://shaders/arrows_behind.gdshader", "marks": "res://shaders/arrows_behind_marks.gdshader",
-			"mask": "res://shaders/in_use_mask.gdshader", "line": "res://shaders/in_use_line.gdshader"}[what])
-		m.render_priority = {"mask": 1, "line": 2, "behind": 3, "marks": 4, "solid": 5}[what]
-		if what in ["mask", "line"]:
-			m.set_shader_parameter("nearer", float(X.in_use.nearer))
-			if what == "line":
-				m.set_shader_parameter("line", float(X.in_use.line))
-				m.set_shader_parameter("share", float(X.in_use.share))
-		else:
-			for k in ["near_m", "most", "nearer"]:
-				m.set_shader_parameter(k, float(X[k]))
-		_mats[what] = m
-	return _mats[what]
-
-
-## One net of ways: its lines, small marks, heads and dots.
-func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
-	var at: PackedVector2Array = N.at
-	var links: Dictionary = N.links
-	var W: Dictionary = X.width
-	var cols := {"quick": _col(colours.quick), "slow": _col(colours.slow), "very_slow": _col(colours.very_slow)}
-	var y := PackedFloat32Array()                               # how high the line lies: on the ground, stairs and paving, as people walk
-	for q in at:
-		y.append(float(Track.cfg.sea_y) if sea else maxf(0.0, field.walk_y(q)))
-	if not sea:
-		var up := y.duplicate()
-		for k: Vector2i in links:                                 # over the edge of a step, not into it
-			up[k.x] = maxf(up[k.x], (y[k.x] + y[k.y]) * 0.5)
-			up[k.y] = maxf(up[k.y], (y[k.x] + y[k.y]) * 0.5)
-		y = up
-	var side := Track.aside(links, int(X.aside_times))
-	var wide := {}
-	var tint := {}
-	for k: Vector2i in links:
-		wide[k] = Track.line_width(int(links[k].n))
-		tint[k] = cols[Track.pace_of(float(links[k].effort), sea)]
-		_kept_last.flows.append({"a": at[k.x], "b": at[k.y], "n": int(links[k].n), "k": int(links[k].k), "effort": float(links[k].effort), "sea": sea, "pace": Track.pace_of(float(links[k].effort), sea)})
-	var rim := _col(X.rim)
-	var lift := float(X.lift)
-	var solid: _Paint = G.solid
-	var behind: _Paint = G.behind
-	var B := _Paint.new()                                       # the lines themselves, over every pale edge
-	var top := _Paint.new()                                     # and over those the marks, dots and heads
-	var done := {}
-	var marked := []
-	var heads := []
-	var dots := []
-	for way in N.ways:
-		var row: PackedInt32Array = way.i
-		var n := row.size()
-		var mid := PackedVector3Array()
-		var dir := PackedVector2Array()
-		var w := PackedFloat32Array()
-		var o := PackedFloat32Array()
-		var c := PackedColorArray()
-		for i in n:                                               # at each point: which way on, how wide, how far aside, which colour
-			var a := row[maxi(0, i - 1)]
-			var b := row[mini(n - 1, i + 1)]
-			var d := (at[b] - at[a]).normalized()
-			if d == Vector2.ZERO:
-				d = (at[b] - at[row[i]]).normalized()
-			dir.append(d)
-			mid.append(Vector3(at[row[i]].x, y[row[i]] + lift, at[row[i]].y))
-			var before := Vector2i(a, row[i]) if i > 0 else Vector2i(row[0], row[1])
-			var after := Vector2i(row[i], b) if i < n - 1 else before
-			w.append((float(wide[before]) + float(wide[after])) * 0.5)
-			o.append((float(side[before]) + float(side[after])) * 0.5 * (w[i] * 0.5 + float(W.gap)))
-			c.append((tint[before] as Color).lerp(tint[after], 0.5))
-		var H: Dictionary = X.head
-		var from := -1
-		var left := func(i: int) -> Vector3: return Vector3(dir[i].y, 0.0, -dir[i].x)
-		for i in n - 1:                                           # the stretches nobody drew yet, each run of them with one more at either end
-			var k := Vector2i(row[i], row[i + 1])
-			var mine := not done.has(k)
-			done[k] = true
-			if mine and from < 0:
-				from = maxi(0, i - 1)
-			if from >= 0 and (not mine or i == n - 2):
-				_strip(solid, mid, left, w, o, c, from, mini(n - 1, i + 1), float(W.rim), rim, float(H.long) * 0.6)
-				_strip(B, mid, left, w, o, c, from, mini(n - 1, i + 1), 0.0, Color(0, 0, 0, 0), float(H.long) * 0.6)
-				from = -1
-		# the small marks: evenly along the way, on what it has to itself or what nobody marked yet; every other one goes when seen from far off
-		var M: Dictionary = X.marks
-		var every := float(M.every) * (3.0 if sea else 1.0)
-		var total := 0.0
-		for i in n - 1:
-			total += mid[i].distance_to(mid[i + 1])
-		var count := floori((total - every * 1.1) / every) if total > every * 1.1 else 0
-		var run := 0.0
-		var next := (total - every * (count - 1)) * 0.5 if count > 0 else INF
-		var said := 0
-		for i in n - 1:
-			var seg := mid[i].distance_to(mid[i + 1])
-			while said < count and next <= run + seg + 0.0001:
-				var u := clampf((next - run) / maxf(seg, 0.001), 0.0, 1.0)
-				var p := mid[i].lerp(mid[i + 1], u)
-				var d := dir[i].lerp(dir[i + 1], u).normalized()
-				var ww := lerpf(w[i], w[i + 1], u)
-				var oo := lerpf(o[i], o[i + 1], u)
-				said += 1
-				next += every
-				var spot := Vector2(p.x, p.z) + Vector2(d.y, -d.x) * oo
-				var near := false
-				for q in marked:
-					near = near or ((q[0] as Vector2).distance_to(spot) < every * 0.7 and (q[1] as Vector2).dot(d) > 0.3)
-				if near:
-					continue
-				marked.append([spot, d])
-				_mark(top, p, d, (mid[i + 1].y - mid[i].y) / maxf(0.1, dir[i].length() * seg), ww, oo, M, _col(X.mark), 0.0 if said % 2 == 1 else float(M.thin))
-				_mark(G.marks, p, d, (mid[i + 1].y - mid[i].y) / maxf(0.1, seg), ww, oo, M, Color(_col(X.mark), float(X.behind_marks)), 0.0 if said % 2 == 1 else float(M.thin))
-			run += seg
-		var e := n - 1                                            # the head where the goods arrive: its point stands where the line ends, outside the building
-		var hd := (at[row[e]] - at[row[maxi(0, e - 3)]]).normalized()
-		var head_at := Vector2(mid[e].x, mid[e].z)
-		if not heads.any(func(q): return (q[0] as Vector2).distance_to(head_at) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > 0.3):
-			heads.append([head_at, hd])
-			_kept_last.heads.append({"tip": head_at, "dir": hd, "at": head_at, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[e - 1], row[e])].effort), sea)})
-			var rise := (mid[e].y - mid[maxi(0, e - 2)].y) / maxf(0.3, Vector2(mid[e].x - mid[maxi(0, e - 2)].x, mid[e].z - mid[maxi(0, e - 2)].z).length())
-			_head(top, mid[e], hd, clampf(rise, -0.8, 0.8), o[e], H, c[e], rim)
-			_head(G.marks, mid[e], hd, clampf(rise, -0.8, 0.8), o[e], H, Color(c[e], float(X.behind_heads)), Color(0, 0, 0, 0))
-		var s0 := Vector2(mid[0].x, mid[0].z)
-		if not dots.has(row[0]):
-			dots.append(row[0])
-			_kept_last.dots.append({"at": s0, "sea": sea})
-			var D: Dictionary = X.dot
-			var sd := Vector3(dir[0].y, 0.0, -dir[0].x) * o[0]
-			for r in [[top, float(D.radius) + float(D.rim), rim], [top, float(D.radius), c[0]], [G.marks, float(D.radius), Color(c[0], float(X.behind_heads))]]:
-				for q in 14:
-					(r[0] as _Paint).tri(mid[0], sd, sd + Vector3(cos(TAU * q / 14.0), 0.0, sin(TAU * q / 14.0)) * float(r[1]), sd + Vector3(cos(TAU * (q + 1) / 14.0), 0.0, sin(TAU * (q + 1) / 14.0)) * float(r[1]), r[2])
-	for q in marked:
-		_kept_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
-	for P in [B, top]:
-		var first := solid.at.size()
-		solid.at.append_array(P.at)
-		solid.off.append_array(P.off)
-		solid.col.append_array(P.col)
-		for i in P.idx:
-			solid.idx.append(first + i)
-	var g0 := behind.at.size()
-	behind.at.append_array(B.at)
-	behind.off.append_array(B.off)
-	for q in B.col:
-		behind.col.append(Color(q, float(X.behind)))
-	for i in B.idx:
-		behind.idx.append(g0 + i)
-	_kept_last["links"].merge(links)
-
-
-## A band along part of a way (points from..to), `grow` wider at either side. flat: one colour, or (when it has no strength) the way's own at each
-## point. At the way's end it stops `back` short of it: under the head.
-func _strip(P: _Paint, mid: PackedVector3Array, left: Callable, w: PackedFloat32Array, o: PackedFloat32Array, c: PackedColorArray, from: int, to: int, grow: float, flat: Color, back: float) -> void:
-	for i in range(from, to + 1):
-		var l: Vector3 = left.call(i)
-		var short := Vector3(l.z, 0.0, -l.x) * back if i == mid.size() - 1 else Vector3.ZERO
-		var k := flat if flat.a > 0.0 else c[i]
-		var a := P.put(mid[i], l * (o[i] - w[i] * 0.5 - grow) + short, k)
-		P.put(mid[i], l * (o[i] + w[i] * 0.5 + grow) + short, k)
-		if i > from:
-			P.idx.append_array([a - 2, a - 1, a + 1, a - 2, a + 1, a])
-
-
-## A small dark arrow on the line. rise: how steep the way is there.
-func _mark(P: _Paint, at: Vector3, d: Vector2, rise: float, w: float, o: float, M: Dictionary, col: Color, gone: float) -> void:
-	var f := Vector3(d.x, rise, d.y)
-	var l := Vector3(d.y, 0.0, -d.x)
-	var h := float(M.long) * 0.5
-	var t := float(M.thick)
-	var side := w * float(M.wide)
-	for sg: float in [1.0, -1.0]:
-		P.quad(at, l * (o + side * sg) - f * h, l * (o + side * sg) - f * (h - t), l * o + f * h, l * o + f * (h - t), col, gone)
-
-
-## A head: its point where the line ends, so that it stays outside the building from near and far.
-func _head(P: _Paint, at: Vector3, d: Vector2, rise: float, o: float, H: Dictionary, col: Color, rim: Color) -> void:
-	var f := Vector3(d.x, rise, d.y)
-	var l := Vector3(d.y, 0.0, -d.x)
-	var g := float(H.rim)
-	var m := l * o - f * g * 1.7
-	if rim.a > 0.0:
-		P.tri(at, m + f * g * 1.7, m - f * (float(H.long) + g) + l * (float(H.wide) + g * 1.3), m - f * (float(H.long) + g) - l * (float(H.wide) + g * 1.3), rim)
-	P.tri(at, m, m - f * float(H.long) + l * float(H.wide), m - f * float(H.long) - l * float(H.wide), col)
-
-
-## The drawn buildings in use: each store house, stall and workshop a line goes to or leaves (as L1's _in_use).
-func _in_use_roots() -> Array:
-	var out := []
-	var spots := {}
-	for ln in last.lines:
-		if bool(ln.get("sea", false)):
-			continue
-		var p: PackedVector2Array = ln.path
-		spots[p[p.size() - 1]] = true
-		if not ln.has("home"):
-			spots[p[0]] = true
-	if field.services_node != null:
-		var roots := field.services_node.get_children().filter(func(nd): return nd.has_meta("svc_at") and not nd.is_queued_for_deletion())
-		for s in field.services:
-			if spots.keys().any(func(at): return (s.at as Vector2).distance_to(at) < 1.0):
-				for nd in roots:
-					if (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5 and not nd in out:
-						out.append(nd)
-	for ln in last.lines:                                     # a workshop: the house a line arrives at
-		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
-			continue
-		var p: PackedVector2Array = ln.path
-		for h in field.plots.houses:
-			if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(p[p.size() - 1]) < 1.0:
-				var hn = field.house_nodes.get(str(h.get("key", "")), null)
-				if hn != null and is_instance_valid(hn) and not hn in out:
-					out.append(hn)
-	return out
-
-
-## One white line round a whole building: all its parts as one plain shape, seen first by the mask, then drawn eight times a few pixels to each side.
-func _white_line(root: Node3D) -> Array:
-	var at := PackedVector3Array()
-	var idx := PackedInt32Array()
-	var home := root.global_transform.affine_inverse()
-	for m in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if not mi.visible or mi.mesh == null or str(mi.name).begins_with("PLACEHOLDER"):
-			continue
-		var T := home * mi.global_transform
-		for s in mi.mesh.get_surface_count():
-			if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
-				continue
-			var A := mi.mesh.surface_get_arrays(s)
-			var first := at.size()
-			at.append_array(T * (A[Mesh.ARRAY_VERTEX] as PackedVector3Array))
-			if A[Mesh.ARRAY_INDEX] == null:
-				idx.append_array(PackedInt32Array(range(first, at.size())))
-				continue
-			for i in A[Mesh.ARRAY_INDEX]:
-				idx.append(first + i)
-	if idx.is_empty():
-		return []
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = at
-	arr[Mesh.ARRAY_INDEX] = idx
-	var out := []
-	for what in ["mask", "line"]:
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		mesh.surface_set_material(0, _arrow_mat(what))
-		var gi: GeometryInstance3D
-		if what == "mask":
-			gi = MeshInstance3D.new()
-			(gi as MeshInstance3D).mesh = mesh
-		else:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mesh
-			mm.instance_count = 8
-			for i in 8:
-				mm.set_instance_transform(i, Transform3D.IDENTITY)
-			gi = MultiMeshInstance3D.new()
-			(gi as MultiMeshInstance3D).multimesh = mm
-		gi.name = "InUse"
-		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		gi.extra_cull_margin = 1.0
-		gi.transform = root.global_transform
-		add_child(gi)
-		out.append(gi)
-	return out
-
-
-## The numbers: once the camera and whatever carries a number have moved, each is put where it covers no other (NumberSpread has the rule).
-func _process(delta: float) -> void:
-	var live: Dictionary = field.live_view._nodes if field != null and field.live_view != null else {}
-	var clear := clearer() and Track.good != "" and Track.on()
-	var cam := get_viewport().get_camera_3d()
-	if not clear or cam == null:
-		if not numbers_on_screen.is_empty():                     # switched off: every number back on its own place
-			for k in live:
-				(live[k].badge as Node3D).position = Vector3(0, float(field.live_view.cfg.badge_above), 0)
-			numbers_on_screen = []
-			_spread = NumberSpread.new()
-		return
-	var C: Dictionary = Track.cfg
-	var size := get_viewport().get_visible_rect().size
-	var tall := tan(deg_to_rad(cam.fov * 0.5))
-	var px := float(C.unit) * size.y * 0.5 / tall                # one of track.json's units in pixels
-	var items := []
-	var all := []
-	var from := cam.global_transform.affine_inverse()
-	var B: Dictionary = C.badge
-	var live_wide := float(B.tile) + float(B.gap) + float(B.pad) * 2.0 + float(B.digit) * 2.0
-	var above := Vector3(0, float(field.live_view.cfg.badge_above), 0)
-	var beside := float(field.live_view.cfg.badge_beside)
-	for b in _badges:
-		all.append([b.id, b.node, b.at, float(b.wide), 0.0])
-	for k in live:
-		all.append([k, live[k].badge, (live[k].root as Node3D).position + above, live_wide, beside])
-	var used := []
-	for a in all:
-		var p: Vector3 = from * (a[2] as Vector3)
-		if p.z > -0.5:
-			continue
-		var s := Vector2(size.x * 0.5 + p.x / -p.z / tall * size.y * 0.5 + float(a[4]) * px, size.y * 0.5 - p.y / -p.z / tall * size.y * 0.5)
-		if s.x < -200.0 or s.y < -200.0 or s.x > size.x + 200.0 or s.y > size.y + 400.0:
-			continue
-		items.append({"id": a[0], "x": s.x, "y": s.y, "w": float(a[3]) * px, "h": float(B.tile) * px})
-		used.append([a, -p.z])
-	var ups := _spread.step(items, delta, C.clear.numbers, size.y / 900.0)
-	var up_dir := cam.global_transform.basis.y
-	for i in items.size():
-		(used[i][0][1] as Node3D).global_position = (used[i][0][2] as Vector3) + up_dir * float(ups[items[i].id]) * 2.0 * tall * float(used[i][1]) / size.y
-	numbers_on_screen = items
-
-
-## How far up, in pixels, a moving number stands now (for a click on it).
-func number_up(id: String) -> float:
-	return float(_spread.ups.get(id, 0.0)) if clearer() else 0.0
