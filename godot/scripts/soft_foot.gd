@@ -80,6 +80,7 @@ static func _corners() -> void:
 	_mat.set_shader_parameter("near", Vector4(N[0], N[1], N[2] if _dark_corners else 1.0, N[3] if _dark_corners else 1.0))
 	_mat.set_shader_parameter("most", float(N[4]))
 	_mat.set_shader_parameter("corner_dark", 1.0 if _dark_corners else 0.0)
+	_mat.set_shader_parameter("lift", Vector2(float(cfg.shade.lift[0]) if _dark_corners else 0.0, cfg.shade.lift[1]))
 	var U: Array = cfg.shade.sunny
 	_mat.set_shader_parameter("sunny", Vector4(U[0], U[1], U[2], U[3]))
 	_mat.set_shader_parameter("least_sun", float(U[4]))
@@ -670,7 +671,7 @@ func _part(h: Dictionary) -> Dictionary:
 				if spot(at)[0] != s[0]:
 					continue
 			if s[0] == "earth":
-				y = _earth_y(at) + 0.008
+				y = _earth_y(at) + 0.03                                  # (on the thin strip of earth, which lies a little over the ground: under it only the thickest looked out)
 			var dark: float = float(shape[4]) * float(shape[4])
 			var up := Vector3.UP                                     # it lies as the ground slopes there
 			if s[0] != "yard":

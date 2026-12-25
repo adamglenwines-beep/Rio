@@ -30,6 +30,7 @@ uniform vec4 far = vec4(40.0, 110.0, 0.6, 0.0);     // from, to: grows fainter d
 uniform vec4 near = vec4(14.0, 40.0, 0.1, 0.45);   // close by the game's own soft dark in corners does the work: up to so many metres only this share of the shade on the wall and on the ground
 uniform vec4 sunny = vec4(0.5, 0.9, 0.5, 0.16);     // where the sun falls, close by: share of the shade on the wall and on the ground; how much of the soil lies over paving stones too, right at the wall, and how far out, metres
 uniform float most = 1.8;                          // from so many metres on, where that dark can no longer be seen, this much of it
+uniform vec2 lift = vec2(0.45, 0.16);               // that dark is a little more than Adam wants right in the corner, and blue: in the shade so much light is given back there, gone so many metres off (0 while the game draws none)
 uniform float corner_dark = 1.0;                    // 1 while the game draws its own soft dark in corners
 uniform vec2 gone = vec2(150.0, 240.0);             // fainter from, gone at
 varying vec3 wp;
@@ -111,13 +112,14 @@ void fragment() {
 	float close = 1.0 - smoothstep(near.x, near.y, dist);
 	float show = some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
 	float dark = sh * mix(most, mix(near.w, near.z, on_wall), close);
-	float dark_sun = sh * mix(most, max(mix(sunny.y, sunny.x, on_wall), mix(near.w, near.z, on_wall)), close);
+	float dark_sun = sh * mix(most, max(mix(sunny.y * mix(0.75, 1.0, COLOR.b), sunny.x, on_wall), mix(near.w, near.z, on_wall)), close);
 	vec3 m = held(mix(vec3(1.0), shade_col, clamp(dark, 0.0, 1.0)) * mix(vec3(1.0), col, al), least);
 	vec3 m_sun = min(m, held(mix(vec3(1.0), shade_col, clamp(dark_sun, 0.0, 1.0)) * mix(vec3(1.0), col, al_sun), mix(least, least_sun, close)));
 	// in the shade, right at the join, the stain on the wall gives its colour and hardly any more dark: the game's own is enough there
 	float only_colour = on_wall * close * smoothstep(0.17, 0.09, d) * corner_dark;
 	float l = dot(m, vec3(0.3, 0.6, 0.1));
 	m *= mix(1.0, max(l, 0.95) / max(l, 0.01), only_colour);
+	m *= 1.0 + lift.x * close * (1.0 - smoothstep(0.0, lift.y, d));
 	m = mix(vec3(1.0), m, show);
 	m_sun = mix(vec3(1.0), m_sun, show);
 	EMISSION = m;
