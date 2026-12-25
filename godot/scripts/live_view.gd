@@ -378,11 +378,14 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
 			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
-		if foot and field.movers != null and not field.door_steps.ways.is_empty():   # X2: up and down the steps at the doors
-			var b := DoorSteps.bend(f, cum, field.door_steps.ways)
-			if not b.is_empty():
-				f = b.path
-				cum = b.cum
+		if field.movers != null and not field.door_steps.list.is_empty():   # X2: round the steps at the doors on the way, and up those at his own
+			var a := f[0]
+			var e := f[f.size() - 1]
+			for turn in (2 if foot else 1):
+				var b: Dictionary = field.door_steps.round_them(f, cum, 0.3 if foot else 0.75) if turn == 0 else DoorSteps.bend(f, cum, field.door_steps.ways, a, e)
+				if not b.is_empty():
+					f = b.path
+					cum = b.cum
 		var ln := maxf(0.5, cum[cum.size() - 1])
 		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
 		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)

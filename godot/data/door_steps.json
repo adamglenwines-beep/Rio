@@ -2,7 +2,7 @@
  "about": "X1 and X2 (25 Dec 2026; scripts/door_steps.gd works it out, scripts/door_steps_view.gd draws it). How somebody gets from the lane up to a house door, from pictures Adam approved (docs/mockups/approved-25-dec). All lengths in metres. A door is measured by how far its floor lies over the paving in front of it.",
  "level_below": 0.05,
  "low_up_to": 0.62,
- "about_heights": "Under level_below the door is level with the lane: a stone threshold, and pots by wealth, as before. From there up to low_up_to: the low step that faces the lane (X2), with no pots. Higher, and at doors on an upper floor: a flight of stairs along the wall (X1).",
+ "about_heights": "Under level_below the door is level with the lane: a stone threshold, and pots by wealth, as before. From there up to low_up_to, whatever floor the door is on: the low step that faces the lane (X2), with no pots. Higher: a flight of stairs along the wall (X1).",
  "rail": {
   "about": "X1: which stairs have the iron rail. share = how many houses in a hundred parts of one, picked by the house's own seed, so a house keeps its kind for ever. from = a door less high than this never has one. always = a door higher than this always has one.",
   "share": 0.5,
@@ -21,7 +21,8 @@
   "iron": [0.29, 0.288, 0.285],
   "pale": [0.46, 0.465, 0.44],
   "rust": [0.47, 0.285, 0.17],
-  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). Only these rails: balconies keep the kit's black."
+  "metal": 0.1,
+  "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). metal = how much of the sky the bare iron mirrors: at 0.35 it looked navy blue in the shade. Only these rails: balconies keep the kit's black."
  },
  "stairs": {
   "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
@@ -65,6 +66,10 @@
   "door_clear": 0.8,
   "door_high": 2.1,
   "near": 9.0,
+  "same_within": 0.05,
+  "past_every": 0.25,
+  "past_ramp": 0.8,
+  "about_staying": "same_within = the way up a door of an approved house was given stays until the door, the paving before it or its lane moves by more than this. past_every and past_ramp = people, mules and carts who pass steps go round them: a point of their way every so many metres there, and how far they step aside for each metre they walk.",
   "weights": {"lane": 8.0, "door": 6.0, "wall": 5.0, "steps": 5.0, "window": 2.0, "pipe": 1.0}
  }
 }

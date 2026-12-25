@@ -92,7 +92,7 @@ func _of_house(h: Dictionary, node: Node, R: Dictionary, gh: float, pipe: Mesh) 
 		if float(w.len) < 0.3:
 			continue
 		var o: Vector2 = w.out
-		got.append(DoorSteps.box(((w.p as Vector2) + w.q) * 0.5 - o * 0.28, w.dir, float(w.len) * 0.5 - 0.1, 0.13, float(h.low_y) - 2.0, float(h.floor_y) + gh, "wall").merged({"of": h.key}))
+		got.append(DoorSteps.box(((w.p as Vector2) + w.q) * 0.5 - o * 0.28, w.dir, float(w.len) * 0.5 - 0.1, 0.13, float(h.low_y) - 2.0, float(h.floor_y) + gh, "wall").merged({"of": h.key, "wall": i}))
 		if info.is_empty() or i >= (info.walls as Array).size() or str(w.face) == "party":
 			continue
 		for bay in info.walls[i].bays:
@@ -131,7 +131,25 @@ func lane_away(p: Vector2) -> float:
 	return d
 
 
-## Every door with its way up: [[door, way up], ...]. The houses that were settled first choose first, so a new neighbour never moves an old stair.
+## The id under which the plot of this house is stored once it is approved, or "" (its added pieces go by the house's own).
+func _pid(h: Dictionary) -> String:
+	var o: Dictionary = f.plots.houses[int(h.owner)] if str(h.get("kind", "")) == "annex" and h.has("owner") else h
+	var id := str(o.get("pid", h.get("of_pid", "")))
+	return id if Play.fixed.has(id) else ""
+
+
+## Does another building stand right in front of this door (a piece added to the house, a neighbour built against it)? Then nobody can come to it
+## and nobody can see it: it gets nothing at all.
+func _walled_up(D: Dictionary) -> bool:
+	var p: Vector2 = (D.at as Vector2) + (D.out as Vector2) * 0.4
+	for h in f.plots.houses:
+		if h.key != D.h.key and (h.c as Vector2).distance_squared_to(p) < pow(float(h.get("r", 8.0)) + 0.5, 2.0) and Geometry2D.is_point_in_polygon(p, PackedVector2Array(h.poly)):
+			return true
+	return false
+
+
+## Every door with its way up: [[door, way up], ...]. A door of an approved house that has been given its way up keeps it (DoorSteps.kept); the others
+## choose round those, the houses that were approved first before the later ones.
 func plan() -> Array:
 	DoorSteps.ready()
 	var rails: bool = StoneRun.on("stairs")
@@ -145,35 +163,50 @@ func plan() -> Array:
 		D["kind"] = DoorSteps.kind_of(int(D.seed), float(D.drop), int(D.upf), rails, lows)
 		if str(D.kind) in ["level", "threshold"]:
 			out.append([D, {"kind": D.kind, "bad": 0.0}])
-		else:
+		elif not _walled_up(D):
 			up.append(D)
 	if up.is_empty():
 		return out
-	var grid := things(up)
+	var got := {}
+	_steps_of = {}
+	var free := []                                             # the doors that still have to choose
+	for id in DoorSteps.kept.keys():
+		if not Play.fixed.has(id):                                # (the plot is gone)
+			DoorSteps.kept.erase(id)
+	for D in up:
+		D["pid"] = _pid(D.h) if StoneRun.on("lowstep" if D.kind == "low" else "stairs") else ""
+		if D.pid != "":
+			D["stood"] = DoorSteps.stood(D, f._pave_y, lane_away)
+			var S := DoorSteps.again(D.pid, D, D.stood, f._pave_y, lane_away)
+			if not S.is_empty():
+				got[D.key] = S
+				_put_down(D, S)
+				continue
+		free.append(D)
+	var grid := things(free) if not free.is_empty() else {}
 	var rank := {}
 	for id in Play.fixed:
 		rank[str(id)] = rank.size()
-	for D in up:
+	for D in free:
 		D["rank"] = int(rank.get(str(D.h.get("pid", "")), 1000000))
-	up.sort_custom(func(a, b):
+	free.sort_custom(func(a, b):
 		if a.rank != b.rank:
 			return a.rank < b.rank
 		if a.at != b.at:
 			return a.at < b.at
 		return a.upf < b.upf)
 	_grid = grid
-	_steps_of = {}
-	_lanes = hash(f.plots.lines.map(func(l): return hash(l.pts)))
-	var got := {}
-	for D in up:
+	if not free.is_empty():
+		_lanes = hash(f.plots.lines.map(func(l): return hash(l.pts)))
+	for D in free:
 		got[D.key] = _fit(D)
 		_put_down(D, got[D.key])
 	# two neighbours who do not both fit as they chose: the one that is in the way chooses again, after the other
 	for round in 2:
-		for D in up:
+		for D in free:
 			if float(got[D.key].bad) <= 0.0:
 				continue
-			for E in up:
+			for E in free:
 				if E.key == D.key or (E.at as Vector2).distance_squared_to(D.at) > 64.0:
 					continue
 				var was := [_steps_of[D.key], _steps_of[E.key]]
@@ -189,6 +222,9 @@ func plan() -> Array:
 				else:
 					_steps_of[D.key] = was[0]
 					_steps_of[E.key] = was[1]
+	for D in free:
+		if D.pid != "":
+			DoorSteps.keep(D.pid, D, D.stood, got[D.key])
 	for D in up:
 		out.append([D, got[D.key]])
 	return out
@@ -207,7 +243,7 @@ func _put_down(D: Dictionary, S: Dictionary) -> void:
 func _fit(D: Dictionary) -> Dictionary:
 	if not StoneRun.on("lowstep" if D.kind == "low" else "stairs"):   # (with its switch off a flight goes where it always went)
 		return DoorSteps.fit(D, D.kind, [], f._pave_y, func(_p: Vector2) -> float: return 99.0)
-	var by := about(_grid, D.at).filter(func(t): return t.get("door", 0) != D.key and (t.what != "wall" or t.of != D.h.key))
+	var by := about(_grid, D.at).filter(func(t): return t.get("door", 0) != D.key and (t.what != "wall" or t.of != D.h.key or t.wall != D.wall))
 	for k in _steps_of:
 		if k != D.key and not (_steps_of[k] as Array).is_empty() and (_steps_of[k][0].c as Vector2).distance_squared_to(D.at) < 100.0:
 			by.append_array(_steps_of[k])
@@ -230,10 +266,13 @@ func _fit(D: Dictionary) -> Dictionary:
 var _fits := {}                            # a door -> [[how all stood, its way up], ...]
 var _lanes := 0                            # a number for the lanes as they are
 
-## For timing: as if everything had changed.
+## As if everything had changed: a new game (NewGame.strip), and timing.
 func forget() -> void:
 	_fits = {}
 	_house_things = {}
+	_grid = {}
+	_steps_of = {}
+	_lanes = 0
 
 
 # ---------------------------------------------------------------- drawing
@@ -242,6 +281,8 @@ func clear() -> void:
 	list = []
 	ways = {}
 	_at = {}
+	_prints = {}
+	_blocks = {}
 	drawn = []
 	old_pieces = []
 
@@ -566,21 +607,59 @@ func on_steps(p: Vector2, r: float) -> bool:
 
 ## The ground the steps cover, for those who walk past.
 func outlines() -> Array:
-	var out := []
-	for pair in list:
-		var D: Dictionary = pair[0]
-		var u0 := INF
-		var u1 := -INF
-		var z := 0.0
-		for b in DoorSteps.blocks(D, pair[1]):
-			var u: float = ((b.c as Vector2) - (D.at as Vector2)).dot(D.dir)
-			u0 = minf(u0, u - float(b.hx))
-			u1 = maxf(u1, u + float(b.hx))
-			z = maxf(z, ((b.c as Vector2) - (D.at as Vector2)).dot(D.out) + float(b.hz))
-		var a: Vector2 = (D.at as Vector2) + (D.dir as Vector2) * u0
-		var e: Vector2 = (D.at as Vector2) + (D.dir as Vector2) * u1
-		out.append(PackedVector2Array([a, e, e + (D.out as Vector2) * z, a + (D.out as Vector2) * z]))
-	return out
+	return list.map(func(pair):
+		var F := DoorSteps.footprint(pair[0], pair[1])
+		var a: Vector2 = (F.at as Vector2) + (F.dir as Vector2) * float(F.u0)
+		var e: Vector2 = (F.at as Vector2) + (F.dir as Vector2) * float(F.u1)
+		return PackedVector2Array([a, e, e + (F.out as Vector2) * float(F.z), a + (F.out as Vector2) * float(F.z)]))
+
+
+var _prints := {}                          # 2 m squares -> the footprints of steps that somebody there must mind
+var _blocks := {}                          # 8 m squares -> the outlines of the houses there
+
+## Somebody's way through the lanes, led round the steps at the doors he passes (DoorSteps.past). half = how much room he needs beside him.
+func round_them(path: PackedVector2Array, cum: PackedFloat32Array, half: float) -> Dictionary:
+	if list.is_empty() or path.size() < 2:
+		return {}
+	if _prints.is_empty():
+		for pair in list:
+			var F := DoorSteps.footprint(pair[0], pair[1])
+			var c: Vector2 = (F.at as Vector2) + (F.dir as Vector2) * (float(F.u0) + float(F.u1)) * 0.5
+			var r := (float(F.u1) - float(F.u0)) * 0.5 + float(F.z) + 1.0
+			for x in range(floori((c.x - r) / 2.0), floori((c.x + r) / 2.0) + 1):
+				for y in range(floori((c.y - r) / 2.0), floori((c.y + r) / 2.0) + 1):
+					if not _prints.has(Vector2i(x, y)):
+						_prints[Vector2i(x, y)] = []
+					_prints[Vector2i(x, y)].append(F)
+	var prints := func(p: Vector2) -> Array:
+		return _prints.get(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0)), [])
+	for p in path:
+		if not (prints.call(p) as Array).is_empty():
+			return DoorSteps.past(path, cum, prints, half, _room_at)
+	return {}
+
+
+## Is there room of r round this spot between the houses?
+func _room_at(p: Vector2, r: float) -> bool:
+	if _blocks.is_empty():
+		for h in f.plots.houses:
+			var poly := PackedVector2Array(h.poly)
+			var box := Rect2(poly[0], Vector2.ZERO)
+			for q in poly:
+				box = box.expand(q)
+			box = box.grow(1.0)
+			for x in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
+				for y in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
+					if not _blocks.has(Vector2i(x, y)):
+						_blocks[Vector2i(x, y)] = []
+					_blocks[Vector2i(x, y)].append(poly)
+	for poly: PackedVector2Array in _blocks.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), []):
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return false
+		for k in poly.size():
+			if Geometry2D.get_closest_point_to_segment(p, poly[k], poly[(k + 1) % poly.size()]).distance_squared_to(p) < r * r * 0.9:
+				return false
+	return true
 
 
 # ---------------------------------------------------------------- the shapes and the iron
@@ -641,4 +720,5 @@ static func iron() -> ShaderMaterial:
 		for k in ["iron", "pale", "rust"]:
 			var c: Array = DoorSteps.cfg.rail[k]
 			_iron.set_shader_parameter(k, Color(c[0], c[1], c[2]))
+		_iron.set_shader_parameter("metal", float(DoorSteps.cfg.rail.metal))
 	return _iron

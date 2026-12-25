@@ -1693,7 +1693,7 @@ func _burial() -> void:
 						while u <= float(w.len) - 1.0:
 							var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
 							var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
-							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d:
+							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d and _steps_have_room(h, w, u, over, UD):
 								best_d = absf(over)
 								up = f
 								up_u = u
@@ -1702,6 +1702,23 @@ func _burial() -> void:
 				if up > 0:
 					var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
 					_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
+
+
+## X1X2 (25 Dec 2026): could the steps to a door on an upper floor stand here, u metres along the wall? Not where the middle of the lane runs close
+## along the wall (they would shut the lane), nor behind a piece added to the house itself. over = the lane's height over that floor.
+func _steps_have_room(h: Dictionary, w: Dictionary, u: float, over: float, UD: Dictionary) -> bool:
+	var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
+	for x in plots.houses:
+		if str(x.get("kind", "")) == "annex" and x.has("owner") and plots.houses[int(x.owner)].key == h.key and Geometry2D.is_point_in_polygon(at + (w.out as Vector2) * 0.4, PackedVector2Array(x.poly)):
+			return false
+	if over > -float(UD.level):
+		return true
+	var need := float(UD.room_low if over >= -float(UD.low) else UD.room_stairs)
+	door_steps.f = self
+	for e: float in [-0.65, 0.0, 0.65]:
+		if door_steps.lane_away(at + (w.dir as Vector2) * e) < need:
+			return false
+	return true
 
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.

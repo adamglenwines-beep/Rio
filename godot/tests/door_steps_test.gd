@@ -35,6 +35,9 @@ func _init() -> void:
 	_narrow()
 	_in_the_way()
 	_walk()
+	_hugged()
+	_stays()
+	_past()
 	print("door_steps_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -43,7 +46,9 @@ func _kinds() -> void:
 	ok(S.kind_of(1, 0.049) == "level", "4.9 cm is level with the lane")
 	ok(S.kind_of(1, 0.05) == "low", "5 cm has a low step")
 	ok(S.kind_of(1, 0.62) == "low", "62 cm still has a low step")
-	ok(S.kind_of(1, 0.5, 1) != "low", "a door on an upper floor never has a low step")
+	for upf in 3:
+		ok(S.kind_of(1, 0.05, upf) == "low" and S.kind_of(1, 0.31, upf) == "low" and S.kind_of(1, 0.62, upf) == "low", "the low step whatever floor the door is on")
+		ok(S.kind_of(1, 0.63, upf) == "plain", "and stairs above that")
 	ok(S.kind_of(1, 0.03, 1) == "threshold", "an upper door level with its lane has only a threshold")
 	var rails := 0
 	for seed in 4000:
@@ -173,3 +178,78 @@ func _walk() -> void:
 			fast = maxf(fast, b.path[i].distance_to(b.path[i - 1]) / maxf(0.0001, b.cum[i] - b.cum[i - 1]))
 		ok(fast < 1.5, "nobody runs: %.2f times the usual pace at most" % fast)
 	ok(S.bend(path, cum, {}).is_empty(), "nobody else's way is touched")
+
+
+## A lane whose middle runs close along the wall, under where the steps would stand: it is seen, and as little of it is taken as can be.
+func _hugged() -> void:
+	for room: float in [-0.2, 0.0, 0.16, 0.4]:
+		var near := func(p: Vector2) -> float: return absf(room - p.y)
+		var b := S.box(Vector2(0, 0.45), Vector2(1, 0), 0.65, 0.45, 9.0, 10.0, "step")
+		ok(S.lane_in(b, Vector2(0, 1), near) > 0.3, "a lane %.2f m from the wall is found under the steps: %.2f" % [room, S.lane_in(b, Vector2(0, 1), near)])
+		var F := S.fit(door(1.4), "rail", [], pave(1.4), near)
+		ok(is_equal_approx(float(F.deep), float(S.cfg.stairs.narrowest)) and float(F.bad) > 0.0, "the narrowest stairs where the lane hugs the wall")
+	ok(S.lane_in(S.box(Vector2(0, 0.45), Vector2(1, 0), 0.65, 0.45, 9.0, 10.0, "step"), Vector2(0, 1), lane(1.6)) == 0.0, "none where it keeps off")
+
+
+## What an approved house was given stays, whoever builds beside it, also after a save and a load; and goes with the house.
+func _stays() -> void:
+	S.reset()
+	var D := door(1.2)
+	D["kind"] = "rail"
+	var p := pave(1.2, 0.05)
+	var l := lane(3.0)
+	var now := S.stood(D, p, l)
+	ok(S.again("a", D, now, p, l).is_empty(), "nothing kept yet")
+	var F := S.fit(D, "rail", [], p, l)
+	S.keep("a", D, now, F)
+	var beside := S.box(Vector2(float(F.sgn) * 2.0, 0.4), Vector2(1, 0), 0.5, 0.4, 9.0, 11.1, "door")
+	ok(S.fit(D, "rail", [beside], p, l).sgn != F.sgn, "a new neighbour would make it turn round")
+	S.kept = bytes_to_var(var_to_bytes(S.kept))
+	var G := S.again("a", D, S.stood(D, p, l), p, l)
+	ok(not G.is_empty() and G.sgn == F.sgn and G.kind == F.kind and str(G.parts) == str(F.parts) and G.deep == F.deep, "but it stays, also after a load")
+	ok(S.again("b", D, now, p, l).is_empty(), "for this house only")
+	ok(S.again("a", D, S.stood(D, p, lane(1.2)), p, lane(1.2)).is_empty(), "it chooses again when the lane is moved")
+	var E := D.duplicate()
+	E.fy = 10.3
+	E.drop = 1.5
+	ok(S.again("a", E, S.stood(E, p, l), p, l).is_empty(), "or when the door stands higher")
+	var low := door(0.4)
+	low["kind"] = "low"
+	var q := pave(0.4)
+	var tight := S.fit(low, "low", [S.box(Vector2(1.7, 0.4), Vector2(1, 0), 0.85, 0.4, 9.0, 11.1, "steps")], q, l)
+	ok(S.again("a", low, S.stood(low, q, l), q, l).is_empty(), "a flight is not kept for a low step")
+	S.keep("a", low, S.stood(low, q, l), tight)
+	var W := S.again("a", low, S.stood(low, q, l), q, l)
+	ok(str(W.rows) == str(tight.rows) and is_equal_approx(W.foot, tight.foot), "a low step keeps its size")
+	ok((S.kept.a as Array).size() == 1, "one entry for each door")
+	S.reset()
+	ok(S.kept.is_empty(), "a new game has none")
+
+
+## Those who pass go round the steps, and take as long as before.
+func _past() -> void:
+	var D := door(0.5)
+	var W := S.fit(D, "low", [], pave(0.5), lane(3.0))
+	var F := S.footprint(D, W)
+	ok(F.z > 0.7 and F.u1 - F.u0 > 1.7, "the ground it covers")
+	var path := PackedVector2Array()
+	for i in 41:
+		path.append(Vector2(-10 + i * 0.5, 0.5))
+	var cum := PackedFloat32Array([0.0])
+	for i in range(1, path.size()):
+		cum.append(cum[i - 1] + 0.5)
+	var prints := func(p: Vector2) -> Array: return [F] if absf(p.x) < 3.0 else []
+	var open := func(_p: Vector2, _r: float) -> bool: return true
+	var g := S.past(path, cum, prints, 0.3, open)
+	var n: int = (g.path as PackedVector2Array).size()
+	ok(n == (g.cum as PackedFloat32Array).size() and g.path[0] == path[0] and g.path[n - 1] == path[-1] and is_equal_approx(g.cum[n - 1], cum[-1]), "the same way as long as before")
+	var fast := 0.0
+	for i in range(1, n):
+		for k in 5:
+			ok(S.height(D, W, g.path[i - 1].lerp(g.path[i], k / 4.0)) == -INF, "never on the stone")
+		fast = maxf(fast, g.path[i].distance_to(g.path[i - 1]) / maxf(0.0001, g.cum[i] - g.cum[i - 1]))
+	ok(fast < 1.5, "nobody runs: %.2f" % fast)
+	ok(S.past(path, cum, func(_p): return [], 0.3, open).is_empty(), "nobody else's way is touched")
+	var tight := func(p: Vector2, r: float) -> bool: return p.y + r < float(F.z) + 0.5    # a wall half a metre from the steps
+	for q: Vector2 in S.past(path, cum, prints, 0.3, tight).path:
+		ok(q.y < float(F.z) + 0.25, "in a narrow place nearer to the steps, not into the wall across")

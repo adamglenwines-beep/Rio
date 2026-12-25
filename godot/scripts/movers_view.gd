@@ -209,13 +209,22 @@ func _build() -> void:
 			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
 				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
-	var bent := {}                                            # X2: the ways that begin or end at a house with steps, made to go up them
+	var bent := {}                                            # X2: the ways that pass a door with steps, led round them, or begin or end at one, made to go up them
 	for t in fresh:
 		var home: Vector2 = t.path[0]
-		if t.kind == "people" and not field.door_steps.ways.is_empty():
-			var bkey: int = hash(t.path)
-			if not bent.has(bkey):
-				bent[bkey] = DoorSteps.bend(t.path, t.cum, field.door_steps.ways)
+		if not field.door_steps.list.is_empty():
+			var bkey := "%d %s" % [hash(t.path), t.kind]
+			if not bent.has(bkey):                                # first round the steps at the doors on the way, then up those at his own
+				var b: Dictionary = field.door_steps.round_them(t.path, t.cum, {"people": 0.3, "mule": 0.5, "cart": 0.75}[t.kind])
+				if t.kind == "people":
+					var e := DoorSteps.bend(b.get("path", t.path), b.get("cum", t.cum), field.door_steps.ways, home, t.path[t.path.size() - 1])
+					if not e.is_empty():
+						b = e
+				bent[bkey] = b
+				if PlotField.spread and Time.get_ticks_usec() - t0 > 6000:
+					spent += Time.get_ticks_usec() - t0
+					await get_tree().process_frame
+					t0 = Time.get_ticks_usec()
 			if not (bent[bkey] as Dictionary).is_empty():
 				t.path = bent[bkey].path
 				t.cum = bent[bkey].cum

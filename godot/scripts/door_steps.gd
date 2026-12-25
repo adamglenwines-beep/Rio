@@ -7,7 +7,8 @@ extends RefCounted
 ##   plain      higher: the flight of stairs along the wall as before
 ##   rail       the same with slabs on a solid stone side and an iron rail (X1)
 ##   threshold  a door on an upper floor, or off a bank, with nothing to climb
-## Which of plain and rail a house has comes from its own seed, so it never changes.
+## Which of plain and rail a house has comes from its own seed; and a door of an approved house keeps the way up it was given (`kept` below,
+## saved with the game), so neither its kind nor the way it goes down ever changes.
 ##
 ## A door here is a Dictionary: at (its middle at the foot of the wall), dir (along the wall), out (away from the wall), fy (its floor),
 ## drop (how far the lane lies below), upf (the floor it is on, 0 = the ground floor), seed, key (a number of its own), u0 and u1 (where its
@@ -29,9 +30,9 @@ static func on() -> bool:
 ## Which way up a door has, by its height over the lane alone. rails, lows = the two switches.
 static func kind_of(seed: int, drop: float, upf := 0, rails := true, lows := true) -> String:
 	ready()
-	if upf == 0 and lows:
+	if lows:                                                     # (whatever floor the door is on: Adam wants none of the old blocks left)
 		if drop < float(cfg.level_below):
-			return "level"
+			return "level" if upf == 0 else "threshold"
 		if drop <= float(cfg.low_up_to):
 			return "low"
 	elif drop < float(_from()):
@@ -92,22 +93,28 @@ static func flight(D: Dictionary, sgn: float, landing: float, riser: float, pave
 		var u := sgn * (landing * 0.5 + tread * (i + 0.5))
 		var g: float = pave.call((D.at as Vector2) + (D.dir as Vector2) * u + (D.out as Vector2) * (deep + 0.3))
 		if top <= g + 0.03:
-			return {"ok": true, "parts": parts, "sgn": sgn}
+			return {"ok": true, "parts": parts, "sgn": sgn, "landing": landing, "riser": riser}
 		parts.append({"u": u, "wide": tread, "y": top, "g": g})
-	return {"ok": false, "parts": parts, "sgn": sgn}
+	return {"ok": false, "parts": parts, "sgn": sgn, "landing": landing, "riser": riser}
 
 
-## How far a flight stands out from the wall, its slabs' edge included: the usual, or less where the middle of a lane is near.
+## How far a flight stands out from the wall, its slabs' edge included: the usual, or less where the middle of a lane is near. Felt from the wall
+## outwards, so a lane that runs close along the wall, under where the steps would stand, is found too.
 static func deep_of(D: Dictionary, S: Dictionary, lane: Callable) -> float:
 	var usual := float(T().depth) + float(cfg.stairs.proud)
 	var deep := usual
 	var free := float(cfg.room.lane_free) * 0.5
+	var o: Vector2 = D.out
 	for p in S.parts:
 		for e: float in [-0.5, 0.0, 0.5]:
 			var q: Vector2 = (D.at as Vector2) + (D.dir as Vector2) * (float(p.u) + float(p.wide) * e)
-			var over: float = free - float(lane.call(q + (D.out as Vector2) * usual))
-			if over > 0.0:
-				deep = minf(deep, usual - over)
+			var z := 0.0
+			while z < deep:
+				var on := float(lane.call(q + o * z)) - free
+				if on <= 0.005:
+					deep = z
+					break
+				z += on
 	return maxf(deep, float(cfg.stairs.narrowest))
 
 
@@ -197,13 +204,24 @@ static func trouble(D: Dictionary, S: Dictionary, things: Array, lane: Callable,
 	return bad
 
 
-## How far a block stands in the middle of a lane that is kept free.
+## How much of the middle of a lane that is kept free a block takes up, in metres: over its whole depth from the wall to its edge, not only at the
+## edge (a lane may run right under it). 0 = none.
 static func lane_in(b: Dictionary, out: Vector2, lane: Callable) -> float:
-	var free := float(cfg.room.lane_free) * 0.5
+	var free := float(cfg.room.lane_free) * 0.5 - 0.03
+	var deep := float(b.hz) * 2.0
 	var worst := 0.0
 	for s: float in [-1.0, 0.0, 1.0]:
 		var p: Vector2 = (b.c as Vector2) + out * float(b.hz) + (b.d as Vector2) * float(b.hx) * s
-		worst = maxf(worst, free - 0.03 - float(lane.call(p)))
+		var taken := 0.0
+		var z := 0.0                                                 # from the edge back to the wall; where the lane is far off, in one go
+		while z < deep:
+			var over := free - float(lane.call(p - out * z))
+			if over > 0.0:
+				taken += minf(minf(maxf(over, 0.05), 0.15), deep - z)
+				z += minf(maxf(over, 0.05), 0.15)
+			else:
+				z += maxf(-over, 0.05)
+		worst = maxf(worst, taken)
 	return worst
 
 
@@ -254,7 +272,7 @@ static func _fit_low(D: Dictionary, things: Array, pave: Callable, lane: Callabl
 		if n < most and float(D.drop) / n > float(L.high_riser):
 			break
 		for way in range(-1, (L.tight as Array).size()):
-			var S := {"kind": "low", "rows": rows(float(D.drop), n, way, float(D.half))}
+			var S := {"kind": "low", "rows": rows(float(D.drop), n, way, float(D.half)), "n": n, "way": way}
 			S["foot"] = foot(D, S.rows, pave)
 			S["bad"] = trouble(D, S, near, lane)
 			if best.is_empty() or float(S.bad) < float(best.bad) - 0.001:
@@ -272,6 +290,60 @@ static func foot(D: Dictionary, list: Array, pave: Callable) -> float:
 		for u: float in [-1.0, 0.0, 1.0]:
 			low = minf(low, pave.call((D.at as Vector2) + (D.dir as Vector2) * u * float(r.half) + (D.out as Vector2) * (float(r.front) + 0.05) * z))
 	return minf(low - float(cfg.low.under), float(D.fy) - float(r.y) - 0.14)
+
+
+# ---------------------------------------------------------------- what was chosen stays
+
+## The way up each door of an approved house was given: the house's own id -> [[how the door stood, what was chosen], ...]. Saved with the game.
+## A neighbour who builds later finds it there and keeps clear of it; it is chosen again only when the door itself, the paving before it or its lane changes.
+static var kept := {}
+
+
+static func reset() -> void:
+	kept = {}
+
+
+## How a door stands: all that may make it choose again.
+static func stood(D: Dictionary, pave: Callable, lane: Callable) -> PackedFloat32Array:
+	var at: Vector2 = D.at
+	var o: Vector2 = D.out
+	var got := PackedFloat32Array([at.x, at.y, D.upf, o.x, o.y, D.half, D.fy, D.drop])
+	for u: float in [-3.0, -1.5, 1.5, 3.0]:
+		got.append(pave.call(at + (D.dir as Vector2) * u + o))
+	for u: float in [-2.0, 0.0, 2.0]:
+		got.append(minf(3.0, lane.call(at + (D.dir as Vector2) * u + o * 0.5)))
+	return got
+
+
+## The way up this door has kept, worked out again from what was chosen, or {} if it has none or something about the door has changed.
+static func again(id: String, D: Dictionary, now: PackedFloat32Array, pave: Callable, lane: Callable) -> Dictionary:
+	var near := float(cfg.room.same_within)
+	for e in kept.get(id, []):
+		var was: PackedFloat32Array = e[0]
+		var same := was.size() == now.size() and (str(e[1].kind) == "low") == (str(D.kind) == "low")
+		for i in was.size():
+			same = same and absf(was[i] - now[i]) <= near
+		if not same:
+			continue
+		if e[1].kind == "low":
+			var L := {"kind": "low", "rows": rows(float(D.drop), int(e[1].n), int(e[1].way), float(D.half)), "n": int(e[1].n), "way": int(e[1].way), "bad": 0.0}
+			L["foot"] = foot(D, L.rows, pave)
+			return L
+		var S := flight(D, float(e[1].sgn), float(e[1].landing), float(e[1].riser), pave)
+		if not bool(S.ok) and bool(e[1].ok):
+			continue
+		S["kind"] = str(e[1].kind)
+		S["deep"] = deep_of(D, S, lane)
+		S["bad"] = 0.0
+		return S
+	return {}
+
+
+## Keep what this door was given.
+static func keep(id: String, D: Dictionary, now: PackedFloat32Array, S: Dictionary) -> void:
+	var list: Array = kept.get(id, []).filter(func(e): return Vector2(e[0][0], e[0][1]).distance_to(D.at) > 0.3 or int(e[0][2]) != int(D.upf))
+	list.append([now, {"kind": "low", "n": S.n, "way": S.way} if S.kind == "low" else {"kind": S.kind, "sgn": S.sgn, "landing": S.landing, "riser": S.riser, "ok": S.ok}])
+	kept[id] = list
 
 
 # ---------------------------------------------------------------- walking on them
@@ -349,13 +421,18 @@ static func from_door(steps: PackedVector2Array, path: PackedVector2Array, cum: 
 
 
 ## The same at whichever ends of the way there are steps: ways = {the middle of a house's front: way()}. {} when there are none.
-static func bend(path: PackedVector2Array, cum: PackedFloat32Array, ways: Dictionary) -> Dictionary:
+## a, b = where the way began and ended before it was led past other doors' steps (past(), below), if it was.
+static func bend(path: PackedVector2Array, cum: PackedFloat32Array, ways: Dictionary, a := Vector2.INF, b := Vector2.INF) -> Dictionary:
 	if path.size() < 2:
 		return {}
 	var got := {}
-	if ways.has(path[0]):
-		got = from_door(ways[path[0]], path, cum)
-	if ways.has(path[path.size() - 1]):
+	if a == Vector2.INF:
+		a = path[0]
+	if b == Vector2.INF:
+		b = path[path.size() - 1]
+	if ways.has(a):
+		got = from_door(ways[a], path, cum)
+	if ways.has(b):
 		var p: PackedVector2Array = (got.path if not got.is_empty() else path).duplicate()
 		var c: PackedFloat32Array = got.cum if not got.is_empty() else cum
 		var far := c[c.size() - 1]
@@ -363,7 +440,7 @@ static func bend(path: PackedVector2Array, cum: PackedFloat32Array, ways: Dictio
 		for i in range(c.size() - 1, -1, -1):
 			back.append(far - c[i])
 		p.reverse()
-		var g := from_door(ways[path[path.size() - 1]], p, back)
+		var g := from_door(ways[b], p, back)
 		var fp: PackedVector2Array = g.path
 		var fc := PackedFloat32Array()
 		for i in range((g.cum as PackedFloat32Array).size() - 1, -1, -1):
@@ -371,3 +448,65 @@ static func bend(path: PackedVector2Array, cum: PackedFloat32Array, ways: Dictio
 		fp.reverse()
 		got = {"path": fp, "cum": fc}
 	return got
+
+
+## The ground a way up covers: {"at", "dir", "out" as the door's, "u0", "u1" (from where to where along the wall), "z" (how far out)}.
+static func footprint(D: Dictionary, S: Dictionary) -> Dictionary:
+	var u0 := INF
+	var u1 := -INF
+	var z := 0.0
+	for b in blocks(D, S):
+		var u: float = ((b.c as Vector2) - (D.at as Vector2)).dot(D.dir)
+		u0 = minf(u0, u - float(b.hx))
+		u1 = maxf(u1, u + float(b.hx))
+		z = maxf(z, ((b.c as Vector2) - (D.at as Vector2)).dot(D.out) + float(b.hz))
+	return {"at": D.at, "dir": D.dir, "out": D.out, "u0": u0, "u1": u1, "z": z}
+
+
+## Somebody's way past the steps at other people's doors: round them, not through the stone. Drawing only: how far along the way each place is, and so
+## every hour, stays as it was. prints(p) = the footprints near a spot; half = how much room he needs beside him; free(p, r) = is there room of r
+## round this spot between the houses? {} when no steps are in the way.
+static func past(path: PackedVector2Array, cum: PackedFloat32Array, prints: Callable, half: float, free: Callable) -> Dictionary:
+	var every := float(cfg.room.past_every)
+	var ramp := float(cfg.room.past_ramp)
+	var pts := PackedVector2Array()
+	var at := PackedFloat32Array()
+	var by := PackedVector2Array()                               # how far each point has to step aside, and which way
+	var any := false
+	for i in path.size():
+		var n := 1
+		var near := i > 0 and not ((prints.call(path[i]) as Array).is_empty() and (prints.call(path[i - 1]) as Array).is_empty())
+		if near:                                                     # (only by the steps are there more points than the way has itself)
+			n = maxi(1, ceili(path[i].distance_to(path[i - 1]) / every))
+		for k in range(1, n + 1):
+			var p := path[i] if k == n else path[i - 1].lerp(path[i], float(k) / n)
+			var side := Vector2.ZERO
+			for F in prints.call(p):
+				var v: Vector2 = p - (F.at as Vector2)
+				var u := v.dot(F.dir)
+				var z := v.dot(F.out)
+				if u < float(F.u0) - half or u > float(F.u1) + half or z < -0.6 or z >= float(F.z) + half:
+					continue
+				var got := float(F.z) + half - z
+				for r: float in [half, half * 0.7, half * 0.4]:        # a narrow place: nearer to the steps, so as not to brush the wall across
+					got = float(F.z) + r - z
+					if free.call(p + (F.out as Vector2) * got, r):
+						break
+				if got > side.length():
+					side = (F.out as Vector2) * got
+			any = any or side != Vector2.ZERO
+			pts.append(p)
+			at.append(cum[i] if k == n else lerpf(cum[i - 1], cum[i], float(k) / n))
+			by.append(side)
+	if not any:
+		return {}
+	for turn in 2:                                               # begin to step aside a little before, and come back a little after
+		for i0 in range(1, pts.size()):
+			var i := i0 if turn == 0 else pts.size() - 1 - i0
+			var j := i - 1 if turn == 0 else i + 1
+			var left := by[j].length() - pts[i].distance_to(pts[j]) * ramp
+			if left > by[i].length():
+				by[i] = by[j].normalized() * left
+	for i in pts.size():
+		pts[i] += by[i]
+	return {"path": pts, "cum": at}

@@ -5,6 +5,8 @@ extends "res://tests/qa/layouts.gd"
 ## and COUNTS, from what is really drawn, how many of the ways up run into a lane's middle, another door, a window, a drainpipe, a cellar door, a
 ## neighbour's wall or somebody else's steps. --lift: every house of the streets stands up to 2.3 m higher than it would, so that there are many
 ## hundred stairs of every height to look at (few doors are high by themselves). Clashes are listed with --each.
+## --stay (with --streets): first only every second house stands, then the others are built too: does any way up of the first ones change?
+## --walkers: do people, mules or carts who pass a door walk through its steps, and how deep? (counted along every trip of the day)
 ## Flags: --each (a line for every door that is not level)  --seed=1  --oldstairs --oldlowstep (the stairs of v1.383)
 
 var all := []
@@ -12,6 +14,7 @@ var hits := {}                         # what is run into -> how many ways up do
 var ups := 0                           # how many ways up there are
 var by_kind := {}
 var none := 0                          # doors left without a way up
+var walled := 0                        # doors with another building right in front of them: they get nothing
 var where_now := ""
 
 
@@ -26,13 +29,20 @@ func run(main) -> void:
 	for i in 10:
 		await m.get_tree().process_frame
 	f.finish_steps()
+	if QA.has("stay"):
+		await _stay(int(QA.arg("streets")))
+		m.get_tree().quit(0)
+		return
 	if QA.arg("streets") == "":
+		f._draw_steps()                                          # (drawn before `keep` was set: once more, so that every piece is known)
 		_note("save")
 		_count()
 	else:
 		await _streets(int(QA.arg("streets")))
 	_say(all)
-	print("Ways up: %d (%s); %d doors without one. In the way of: %s" % [ups, str(by_kind), none, str(hits)])
+	print("Ways up: %d (%s); %d doors without one, %d behind another building. In the way of: %s" % [ups, str(by_kind), none, walled, str(hits)])
+	if QA.has("walkers"):
+		await _walkers()
 	m.get_tree().quit(0)
 
 
@@ -248,7 +258,7 @@ func _count() -> void:
 			continue
 		have[j] = have[j] or b.what == "step"
 		for s: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			for z: float in [-1.0, 1.0]:
+			for z: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:            # (all over it: a lane may run right under the steps, close to the wall)
 				if _away(b.c + (b.d as Vector2) * float(b.hx) * s + (b.d as Vector2).orthogonal() * float(b.hz) * z) < 0.56:
 					got[j]["the lane's middle"] = true
 		for w in walls:
@@ -266,6 +276,9 @@ func _count() -> void:
 				if QA.has("why"):
 					print("    door %d into door %d by %.2f m: %s %s" % [j, e2[1], DoorSteps.into(b, e2[0]), str(b), str(e2[0])])
 	for j in doors.size():
+		if not have[j] and f.door_steps._walled_up({"at": doors[j].at, "out": doors[j].out, "h": doors[j].h}):
+			walled += 1
+			continue
 		ups += 1
 		none += int(not have[j])
 		for k in got[j]:
@@ -278,3 +291,93 @@ func _count() -> void:
 			by_kind["did not fit"] = int(by_kind.get("did not fit", 0)) + 1
 			if QA.has("each"):
 				print("  no fit: door at %.1f,%.1f drop %.2f %s bad %.2f" % [e[0].at.x, e[0].at.y, e[0].drop, e[1].kind, e[1].bad])
+
+
+## What a way up looks like, in words, to compare.
+func _looks(e: Array) -> String:
+	var S: Dictionary = e[1]
+	if S.kind == "low":
+		return "low, %d rows, %.2f out, %.2f half" % [S.rows.size(), S.rows[-1].front, S.rows[-1].half]
+	return "%s, %s, %d parts, landing %.2f, %.2f out" % [S.kind, "one way" if S.sgn > 0.0 else "the other", S.parts.size(), S.parts[0].wide, S.deep] if S.kind in ["plain", "rail"] else str(S.kind)
+
+
+## Every second house stands first; then the others are built: what the first ones had must stay, also after everything else is forgotten (a load).
+func _stay(n: int) -> void:
+	f.new_game()
+	f.finish_steps()
+	f.after_refresh = Callable()
+	var rng := RandomNumberGenerator.new()
+	var seen := 0
+	var changed := 0
+	for i in n:
+		_stand_all(_layout(KINDS[i % KINDS.size()], rng, i))
+		if QA.has("lift"):
+			lift_all(f, i)
+		DoorSteps.reset()
+		f.door_steps.forget()
+		var every: Dictionary = f.house_nodes.duplicate()
+		for h in f.plots.houses:
+			if absi(hash([int(h.seed), "half"])) % 2 == 1:
+				f.house_nodes.erase(h.key)
+		f._draw_steps()
+		var was := {}
+		for e in f.door_steps.list:
+			was[e[0].key] = _looks(e)
+		for k in every:
+			f.house_nodes[k] = every[k]
+		for turn in 2:
+			if turn == 1:                                          # as after a save and a load: only what the save holds is left
+				DoorSteps.kept = bytes_to_var(var_to_bytes(SaveGame._clean(DoorSteps.kept)))
+				f.door_steps.forget()
+			f._draw_steps()
+			var now := {}
+			for e in f.door_steps.list:
+				now[e[0].key] = _looks(e)
+			for k in was:
+				seen += int(turn == 0)
+				if now.get(k, "") != was[k]:
+					changed += 1
+					print("  changed on street %d%s: %s -> %s" % [i, " after a load" if turn == 1 else "", was[k], now.get(k, "nothing")])
+		await _frames(1)
+	print("Staying: %d ways up of houses that stood first; %d changed when the others were built or after a load" % [seen, changed])
+
+
+## Every trip of the day, felt every 10 cm: how deep does somebody walk in the steps of a door?
+func _walkers() -> void:
+	f.movers.on = true
+	f.movers.dirty = true
+	await f.movers._build()
+	for i in 200:
+		await m.get_tree().process_frame
+	var deep := {}
+	var worst := []
+	var fast := 0.0
+	for t in f.movers.trips:
+		var go := float(t.len) / maxf(0.1, float(t.speed))
+		var bad := 0.0
+		var where := Vector2.ZERO
+		for back in [false, true]:
+			var s := 0.0
+			while s < float(t.len):
+				var x := Movers.where(t, float(t.start) + (s / float(t.len) * go if not back else go * 2.0 + float(t.stay) - s / float(t.len) * go))
+				s += 0.1
+				if not bool(x.seen):
+					continue
+				var d: Vector2 = x.dir
+				var room: PackedFloat32Array = t.room[1 if bool(x.back) else 0]
+				var p: Vector2 = (x.at as Vector2) + Vector2(-d.y, d.x) * minf(float(t.aside), lerpf(room[int(x.i) - 1], room[int(x.i)], float(x.u)))
+				var h: float = f.door_steps.height(p)
+				if is_finite(h) and h - float(x.y) > bad:
+					bad = h - float(x.y)
+					where = p
+		for i in range(1, (t.path as PackedVector2Array).size()):
+			if t.cum[i] - t.cum[i - 1] > 0.05:
+				fast = maxf(fast, t.path[i].distance_to(t.path[i - 1]) / (t.cum[i] - t.cum[i - 1]))
+		var k := "%s: %s" % [t.kind, "clear" if bad < 0.1 else ("up to 20 cm" if bad < 0.2 else ("up to 40 cm" if bad < 0.4 else "deeper"))]
+		deep[k] = int(deep.get(k, 0)) + 1
+		if bad >= 0.1:
+			worst.append([snappedf(bad, 0.01), t.kind, where, t.get("why", "")])
+	worst.sort_custom(func(a, b): return a[0] > b[0])
+	print("Walkers: %d trips, in the steps: %s; the quickest bit %.2f times the usual pace" % [f.movers.trips.size(), str(deep), fast])
+	for q in worst.slice(0, 12):
+		print("  deep: ", q)

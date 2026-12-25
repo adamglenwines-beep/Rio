@@ -2606,8 +2606,9 @@ func _stone_switched(what: String) -> void:
 			(_crag_args[1] as GroundCover).replant()             # D4: without the rock the ground stands, and the plants on it
 			if field.trees != null:
 				field.trees.rehide()
-	if what in ["stairs", "lowstep"] and field:                # X1, X2: only the steps at the doors are drawn again, and people find their way over them
+	if what in ["stairs", "lowstep"] and field:                # X1, X2: only the steps at the doors are drawn again, with the goods that stand beside them, and people find their way over them
 		field._draw_steps()
+		field._draw_trade_props()
 		if field.movers:
 			field.movers.dirty = true
 		field.live_view._sig_ways = ""
