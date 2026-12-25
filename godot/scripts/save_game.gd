@@ -85,7 +85,7 @@ static func collect(field: Node) -> Dictionary:
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
-		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto},   # overnight 9: the card's tick box
+		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
 		"growth": {"families": Growth.families, "speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
@@ -198,6 +198,7 @@ static func load_into_statics(slot: String) -> bool:
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)
 	Upgrades.ready = {}
+	Upgrades.waiting = d.upgrades.get("waiting", {})
 	Uses.choices = d.uses
 	Growth.families = int(d.growth.families)
 	Growth.speed = str(d.growth.speed)

@@ -191,17 +191,6 @@ func _build() -> void:
 					if not walls.has(c):
 						walls[c] = []
 					walls[c].append(poly)
-	for poly: PackedVector2Array in field.door_steps.outlines():   # X2: nor of the steps at the doors; who lives there walks up the middle of them
-		var box := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			box = box.expand(q)
-		box = box.grow(0.8)
-		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
-			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
-				var c := Vector2i(x, z)
-				if not walls.has(c):
-					walls[c] = []
-				walls[c].append(poly)
 	walls_now = walls
 	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
 	if FishingDay.on() and bool(FishTrips.cfg().others):
@@ -209,16 +198,7 @@ func _build() -> void:
 			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
 				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
-	var bent := {}                                            # X2: the ways that begin or end at a house with steps, made to go up them
 	for t in fresh:
-		var home: Vector2 = t.path[0]
-		if t.kind == "people" and not field.door_steps.ways.is_empty():
-			var bkey: int = hash(t.path)
-			if not bent.has(bkey):
-				bent[bkey] = DoorSteps.bend(t.path, t.cum, field.door_steps.ways)
-			if not (bent[bkey] as Dictionary).is_empty():
-				t.path = bent[bkey].path
-				t.cum = bent[bkey].cum
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
 			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
@@ -231,10 +211,10 @@ func _build() -> void:
 				await get_tree().process_frame
 				t0 = Time.get_ticks_usec()
 		t["room"] = room_of.get(rkey, [])
-		rng.seed = hash([home, snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
+		rng.seed = hash([t.path[0], snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
-		if fishers.has(home):                                # H1: from a fishing house: the man may be at sea in its boat
+		if fishers.has(t.path[0]):                                # H1: from a fishing house: the man may be at sea in its boat
 			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
@@ -281,6 +261,7 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		for i in range(o.size() - 2, -1, -1):
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
+	field.feet().narrow(path, out)                             # P1: and on the planks
 	return out
 
 
@@ -344,9 +325,13 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
+	for sv in field.services:                                  # W1: what came yesterday to a quay, pier or breakwall still being built
+		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and bool(H.get("sites", true)):
+			for g in sv.site.get("came", {}):
+				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
 	if bool(H.get("founding", true)):
 		for sv in field.services:
-			if sv.has("site") and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
+			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
 	return out
 
