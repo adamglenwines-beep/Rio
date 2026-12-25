@@ -520,7 +520,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
   Houses, their upgrades and what the player lets the town keep come first; the rest is carried there by the town's carriers, up to 20 of each material a day for all its sites together, the first begun
   first. It goes up in tenths from its land end, inside stakes and a rope, and does nothing until it is whole; but nothing else may be laid over it and boats keep off it. Taking it away gives half of what was
-  put in back. With enough in store it is built at once. `harbour_site.gd`, `data/harbour_site.json`.
+  put in back. With enough in store it is built at once. A house keeps its stone and wood in the store from the day its upgrade could not be paid (by hand: the day you clicked it) until it can, unless
+  it lacks lime or tiles as well. `harbour_site.gd`, `data/harbour_site.json`.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
