@@ -879,7 +879,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   shared by land, stone, sky, cliffs and sea, and averages worked out from it may shift: look before and after. Then pack what is only seen in 3D for the card
   (`compress/mode=2`; normal maps as normal maps): 53 of 350 are now. Compare smooth plaster close up, and leave out what gets worse. The rule in
   `claude/engine-facts.md` against packing was for the browser download, which is gone: change it.
-- [ ] **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
+- [x] v1.411 **V2 · Less painting where it cannot be seen.** (a) The soft corner shade (SSAO) fades out as he zooms out and is switched off once it cannot show; fade it by hand
   first, or it goes with a jump. (b) Try a copy without `discard` in the sea, ground and paving, timed; if little changes, leave it and say so. (c) Look for hidden work: the
   sky's light picture made again whenever the sun moves; the sea floor and the ground under the sea painted and then covered.
 - [x] v1.400 **V3 · Shorter freezes.** A mark for each town that says something changed there, so that only that town is drawn again. Then cut the longest single step into

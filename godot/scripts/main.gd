@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.410 · Sun shadows that follow the zoom"
+const VERSION := "v1.411 · Less painting where it cannot be seen"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -276,6 +276,7 @@ var crag_xf := []                        # [MultiMesh, transforms, places] per s
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
+var bed_mat: ShaderMaterial              # V2: a copy of it for the flat sea bed far out, only while the painting order is on (data/less_painting.json); else null
 var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
@@ -1256,6 +1257,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	Kit.ready()
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shaders/field.gdshader")
+	fm.render_priority = LessPainting.order("ground")           # V2: painted after what stands on it, if the painting order is on (it is off in the data)
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
 	# ground textures (data/ground.json)
@@ -1679,9 +1681,12 @@ func _island_ground(mat: Material) -> void:
 	# one flat sea bed under everything, out to the horizon
 	var bed := MeshBuilder.new()
 	var s := 1400.0 if Island.isles.size() <= 1 else float(Island.sea.get("sea_bed_half", 2200.0))
+	if LessPainting.order("sea_bed") > 0:                       # V2: painted last, so that hardly any of it is. Off in the data: then it is the ground's own material
+		bed_mat = mat.duplicate()
+		bed_mat.render_priority = LessPainting.order("sea_bed")
 	bed.quad("field", Vector3(-s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, -s), Vector3(-s, -bed_depth - 0.05, -s), Vector3.UP)
 	var bi := MeshInstance3D.new()
-	bi.mesh = bed.commit({"field": mat})
+	bi.mesh = bed.commit({"field": bed_mat if bed_mat != null else mat})
 	bi.name = "IslandSeaBed"
 	add_child(bi)
 	_island_boulders()
@@ -1690,6 +1695,7 @@ func _island_ground(mat: Material) -> void:
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	water.render_priority = LessPainting.order("sea")           # V2: painted after the land that hides it, if the painting order is on (it is off in the data)
 	valley_water = water
 	_water_numbers(water)
 	var sea := Sea.new()
@@ -3659,7 +3665,8 @@ func _environment() -> void:
 	moon.shadow_enabled = true
 	moon.shadow_blur = 2.0
 	moon.directional_shadow_max_distance = 110.0
-	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	for l: DirectionalLight3D in [sun, fill, bounce, moon]:
+		l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY          # V2: the sky is told where the sun stands by _sky_paint
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
@@ -3727,24 +3734,30 @@ func _apply_time() -> void:
 		fill.light_energy *= lerpf(1.0, sh.fill, day)
 		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
 		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
-		env.ssao_intensity = lerpf(2.2, sh.strength, day)
+		corner_full = lerpf(2.2, sh.strength, day)
 		env.ssao_radius = lerpf(1.2, sh.reach, day)
 		env.ssao_power = lerpf(1.5, sh.power, day)
 		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
 	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
+	_corner_shade()
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
 	var warm: float = 1.0 - smoothstep(0.25, 0.75, hgt)       # how golden the light is
-	sky_mat.set_shader_parameter("top_col", top.lerp(Color(0.30, 0.34, 0.62), low * 0.5))
-	sky_mat.set_shader_parameter("hor_col", hor)
-	sky_mat.set_shader_parameter("glow_col", Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.62, 0.34), low) * day)
-	sky_mat.set_shader_parameter("cloud_lit", Color(0.10, 0.12, 0.18).lerp(Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.84, 0.68), warm * 0.8), day))
-	sky_mat.set_shader_parameter("cloud_shade", Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day))
-	sky_mat.set_shader_parameter("hill_col", Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day))
-	sky_mat.set_shader_parameter("ground_col", Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day))
-	sky_mat.set_shader_parameter("night", night)
-	sky_mat.set_shader_parameter("cloud_offset", Vector2(time_h * 0.012, time_h * 0.004))
+	sky_due = {
+		"top_col": top.lerp(Color(0.30, 0.34, 0.62), low * 0.5),
+		"hor_col": hor,
+		"glow_col": Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.62, 0.34), low) * day,
+		"cloud_lit": Color(0.10, 0.12, 0.18).lerp(Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.84, 0.68), warm * 0.8), day),
+		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
+		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
+		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
+		"night": night,
+		"cloud_offset": Vector2(time_h * 0.012, time_h * 0.004)}
+	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
+	var dc := disc.light_color.srgb_to_linear()
+	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
+	sky_due["light_col"] = Vector3(dc.r, dc.g, dc.b)
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
@@ -3760,6 +3773,8 @@ func _apply_time() -> void:
 		_rock_fill(day)
 	if field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
+		if bed_mat != null:
+			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
 	if not lighting_full:                                # S1
@@ -3788,6 +3803,47 @@ func _apply_time() -> void:
 	if time_slider and not is_equal_approx(time_slider.value, time_h):
 		time_slider.set_value_no_signal(time_h)
 	_palette_sky()
+	_sky_new = true
+	_sky_paint()
+
+
+## V2 (25 Dec 2026): each change of the sky's numbers makes Godot draw the sky's light picture (what the sky throws on the town and the sea) anew, over
+## eight frames; as the hour moves four times a second it was at it most of the time. While no sky is in the picture and the sun is high, it now waits until the hour has moved a
+## little further (data/less_painting.json sky). As soon as the camera looks up far enough to see the sky, it is brought up to date at once.
+var sky_due := {}
+var _sky_new := false                 # there are newer numbers than the sky has
+var _sky_at := -100.0                 # the hour it was last given its numbers at
+func _sky_paint() -> void:
+	if not _sky_new:
+		return
+	var moved := absf(time_h - _sky_at)
+	if moved > 0.0 and moved < LessPainting.sky_step(time_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
+		return
+	_sky_new = false
+	_sky_at = time_h
+	for k in sky_due:
+		sky_mat.set_shader_parameter(k, sky_due[k])
+
+
+## Is there any sky in the picture?
+func _sky_seen() -> bool:
+	return cam == null or not cam.is_inside_tree() or LessPainting.sky_in(-cam.global_rotation.x, deg_to_rad(cam.fov))
+
+
+## V2 (25 Dec 2026): the soft dark in corners fades out as the camera goes up, and is not worked out at all once it cannot be seen
+## (scripts/less_painting.gd). corner_full: its strength at this hour, for a camera close by.
+var corner_full := 2.2
+func _corner_shade() -> void:
+	if env == null or lighting_full:
+		return
+	env.ssao_intensity = corner_full
+	if cam == null or not full_renderer:
+		return
+	var at: Vector3 = cam.global_position
+	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
+	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
+	env.ssao_intensity = corner_full * share
+	env.ssao_enabled = share > 0.0 and Quality.corners()
 
 
 func _rebuild() -> void:
@@ -3817,6 +3873,8 @@ func _process(delta: float) -> void:
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_shadow_reach()                                      # V4
+	_corner_shade()
+	_sky_paint()
 	_far_islands()
 	_floor_light()
 	_map_fade()                                              # v1.404
@@ -4488,13 +4546,10 @@ func _stone_tone(c: Color) -> Color:
 
 func _palette_sky() -> void:
 	var p := Palette.cur()
-	if p.has("sky") and sky_mat:
-		var day := float(sky_mat.get_shader_parameter("night"))
-		day = 1.0 - day
-		var top: Color = sky_mat.get_shader_parameter("top_col")
-		var hor: Color = sky_mat.get_shader_parameter("hor_col")
-		sky_mat.set_shader_parameter("top_col", top.lerp(Palette.col(p.sky[0]), day))
-		sky_mat.set_shader_parameter("hor_col", hor.lerp(Palette.col(p.sky[1]), day * 0.8))
+	if p.has("sky") and not sky_due.is_empty():
+		var day := 1.0 - float(sky_due.night)
+		sky_due.top_col = (sky_due.top_col as Color).lerp(Palette.col(p.sky[0]), day)
+		sky_due.hor_col = (sky_due.hor_col as Color).lerp(Palette.col(p.sky[1]), day * 0.8)
 	if p.has("haze"):
 		env.fog_density *= float(p.haze)
 

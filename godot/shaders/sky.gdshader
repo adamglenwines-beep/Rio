@@ -13,6 +13,8 @@ uniform vec3 ground_col : source_color = vec3(0.5, 0.5, 0.56);
 uniform float night = 0.0;
 uniform float cloud_cover = 0.5;
 uniform vec2 cloud_offset = vec2(0.0);
+uniform vec3 light_dir = vec3(0.0, 1.0, 0.0);   // V2: where the sun stands and its colour, given by main.gd: read from Godot's own lights (LIGHT0_...), the
+uniform vec3 light_col = vec3(0.0);             // sky's light picture was made anew whenever the sun moved
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 
 float hash(vec3 p) {
@@ -25,12 +27,9 @@ void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = d.y;
 	vec3 col = mix(hor_col, top_col, pow(clamp(h, 0.0, 1.0), 0.45));
-	float sd = 0.0;
-	if (LIGHT0_ENABLED) {
-		sd = max(dot(d, LIGHT0_DIRECTION), 0.0);
-		col += glow_col * (pow(sd, 5.0) * 0.30 + pow(sd, 48.0) * 0.55);
-		col += LIGHT0_COLOR * smoothstep(0.99935, 0.99965, sd) * 6.0;
-	}
+	float sd = max(dot(d, light_dir), 0.0);
+	col += glow_col * (pow(sd, 5.0) * 0.30 + pow(sd, 48.0) * 0.55);
+	col += light_col * smoothstep(0.99935, 0.99965, sd) * 6.0;
 	// stars
 	if (night > 0.01 && h > 0.0) {
 		vec3 g = floor(d * 190.0);
