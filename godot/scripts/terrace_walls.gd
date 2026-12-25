@@ -24,7 +24,6 @@ var _stair_nodes := []
 var _cols := {}                       # C1: the colour of each piece, beside its transform in `many`
 static var _lines_kept := {}           # D2: see _lines_of
 static var _walled := {}               # D2: see walled
-static var boulders := {}              # X3: where the boulders at the walls' ends lie: `origin` -> PackedVector3Array of (x, half its width, z), for the hill plants
 var _plan = null                       # D2: a dictionary while only the walled squares are wanted, nothing is drawn then
 var _grid := []
 var _hidden_for := 0                   # D2: the town as it was at the last rehide
@@ -44,7 +43,6 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	var t0 := Time.get_ticks_msec()
 	_args = [parts, n, half]
 	_new = TerraceLook.on()
-	boulders[origin] = PackedVector3Array()                  # X3
 	if _new:
 		var wi := Island.which_at(origin)
 		isle = str(Island.isles[wi].name) if wi >= 0 else ""
@@ -516,7 +514,6 @@ func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void
 	var own := Origins.tint(Origins.of_island(isle), 1.0) if isle != "" else Color.WHITE
 	own = Color.WHITE.lerp(own / maxf(0.05, own.get_luminance()), float(R.own_stone))
 	var on := Vector2(-j.way.y, j.way.x)
-	var mine: PackedVector3Array = boulders.get(origin, PackedVector3Array())
 	for k in rng.randi_range(int(R.number[0]), int(R.number[1])):
 		var size := rng.randf_range(R.size[0], R.size[1]) * (1.0 if k == 0 else rng.randf_range(0.35, 0.6))
 		var at: Vector2 = end if k == 0 else end + (j.way * rng.randf_range(-0.2, 1.0) + on * (1.0 if k == 1 else -1.0) * rng.randf_range(0.2, 0.7)).normalized() * float(R.size[1]) * rng.randf_range(0.5, 0.8)
@@ -535,8 +532,6 @@ func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void
 		var v := rng.randf_range(R.light[0], R.light[1])
 		_add(many, "Rock%d" % kind, cell, at, Transform3D(b, Vector3(at.x, y, at.y) - b * bb.get_center()), Color(own.r * v, own.g * v, own.b * v), Color(0, 0, 0, 0),
 			[at + Vector2(size * 0.5, 0), at - Vector2(size * 0.5, 0), at + j.way * size * 0.5])
-		mine.append(Vector3(at.x, size * 0.5, at.y))           # X3: no plant grows inside it
-	boulders[origin] = mine
 
 
 ## D2: the squares of the ground's grid under one stretch, and one square round them.
