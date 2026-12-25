@@ -7,7 +7,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   --samples=4: smooth the edges with so many samples in place of the 2 of "Picture: smooth". Without a graphics card this is needed for the soft dark in
 ##     corners to be there at all: the program that draws here has 1 and 4 samples, not 2, and with 2 asked for Godot finds no corners (his card has 2).
 ## Ways: new = as the game is now; old = as before V2; full, none, 75, 50, 25 = the soft dark in corners at that strength, whatever the height;
-##   order0 = painted in the old order; bed, under, sea = that thing left out; solid, solidsea = the ground (the sea too) without holes (no discard);
+##   order0, order1 = painted in the old order, in the new one (data order), whatever the data has on; bed, under, sea = that thing left out;
+##   solid, solidsea = the ground (the sea too) without holes (no discard); solidpaving = the paving of piazzas and lanes; solidall = all three;
 ##   skylate = the sky's light as it was a step of the hour ago; clock, clockold = the hour moves on as in the game at 30 pictures a second, 24 frames
 var m
 var before := {}
@@ -80,10 +81,35 @@ func _corner(from: float) -> void:
 	LessPainting.cfg.corner.near = {"from": from, "to": from + 1.0}
 
 
-func _order(on: bool) -> void:
-	m.field_mat.render_priority = int(LessPainting.cfg.order.ground) if on else 0
-	m.valley_water.render_priority = int(LessPainting.cfg.order.sea) if on else 0
-	m.bed_mat.render_priority = int(LessPainting.cfg.order.sea_bed) if on else 0
+## The three materials as LessPainting.order() says now (so "new" is always what the data has).
+func _order() -> void:
+	var bed: MeshInstance3D = m.find_child("IslandSeaBed", true, false)
+	if m.bed_mat == null and LessPainting.order("sea_bed") > 0:       # the order is off in the data: the bed has no material of its own yet
+		m.bed_mat = m.field_mat.duplicate()
+	if m.bed_mat != null:
+		m.bed_mat.render_priority = LessPainting.order("sea_bed")
+		bed.set_surface_override_material(0, m.bed_mat if LessPainting.order("sea_bed") > 0 else m.field_mat)
+	m.field_mat.render_priority = LessPainting.order("ground")
+	m.valley_water.render_priority = LessPainting.order("sea")
+
+
+## Every paving material in the scene (piazzas, lanes, steps).
+func _paving() -> Array:
+	if not before.has("paving"):
+		var all := {}
+		for g: GeometryInstance3D in m.find_children("*", "GeometryInstance3D", true, false):
+			var some: Array = [g.material_override]
+			var mesh: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh != null else null)
+			for i in mesh.get_surface_count() if mesh != null else 0:
+				some.append(mesh.surface_get_material(i))
+				if g is MeshInstance3D:
+					some.append(g.get_surface_override_material(i))
+			for x in some:
+				if x is ShaderMaterial and x.shader != null and x.shader.resource_path.ends_with("paving.gdshader"):
+					all[x] = true
+		before.paving = all.keys()
+		print("LP paving materials: %d" % all.size())
+	return before.paving
 
 
 func _way(w: String, on: bool) -> void:
@@ -91,9 +117,12 @@ func _way(w: String, on: bool) -> void:
 	match w:
 		"old", "clockold":
 			LessPainting.on = not on
-			_order(not on)
-		"order0":
-			_order(not on)
+			_order()
+		"order0", "order1":
+			if on:
+				before.order = LessPainting.cfg.order.on
+			LessPainting.cfg.order.on = w == "order1" if on else before.order
+			_order()
 		"full", "none":
 			if on:
 				before.corner = LessPainting.cfg.corner.duplicate(true)
@@ -116,13 +145,16 @@ func _way(w: String, on: bool) -> void:
 			for t in m.find_children("*", "MeshInstance3D", true, false):
 				if t.mesh != null and t.get_active_material(0) == m.field_mat and (t.global_transform * t.get_aabb()).end.y < -0.8:
 					t.visible = not on
-		"solid", "solidsea":
-			for mat: ShaderMaterial in [m.field_mat, m.valley_water] if w == "solidsea" else [m.field_mat]:
+		"solid", "solidsea", "solidpaving", "solidall":
+			var mats: Array = {"solid": [m.field_mat], "solidsea": [m.field_mat, m.valley_water], "solidpaving": _paving(), "solidall": [m.field_mat, m.valley_water] + _paving()}[w]
+			for mat: ShaderMaterial in mats:
 				if on:
 					before[mat] = mat.shader
-					var sh := Shader.new()
-					sh.code = mat.shader.code.replace("discard;", ";")
-					mat.shader = sh
+					if not before.has(mat.shader.resource_path):           # one copy for all materials that share a shader, as in the game
+						var sh := Shader.new()
+						sh.code = mat.shader.code.replace("discard;", ";")
+						before[mat.shader.resource_path] = sh
+					mat.shader = before[mat.shader.resource_path]
 				else:
 					mat.shader = before[mat]
 		"skylate":

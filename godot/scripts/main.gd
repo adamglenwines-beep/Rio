@@ -276,7 +276,7 @@ var crag_xf := []                        # [MultiMesh, transforms, places] per s
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
-var bed_mat: ShaderMaterial              # V2: the same on the flat sea bed far out, which is painted last
+var bed_mat: ShaderMaterial              # V2: a copy of it for the flat sea bed far out, only while the painting order is on (data/less_painting.json); else null
 var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
@@ -1259,7 +1259,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	Kit.ready()
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shaders/field.gdshader")
-	fm.render_priority = LessPainting.order("ground")           # V2: painted after what stands on it
+	fm.render_priority = LessPainting.order("ground")           # V2: painted after what stands on it, if the painting order is on (it is off in the data)
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
 	# ground textures (data/ground.json)
@@ -1680,11 +1680,12 @@ func _island_ground(mat: Material) -> void:
 	# one flat sea bed under everything, out to the horizon
 	var bed := MeshBuilder.new()
 	var s := 1400.0 if Island.isles.size() <= 1 else float(Island.sea.get("sea_bed_half", 2200.0))
-	bed_mat = mat.duplicate()
-	bed_mat.render_priority = LessPainting.order("sea_bed")     # V2: painted last, so that hardly any of it is
+	if LessPainting.order("sea_bed") > 0:                       # V2: painted last, so that hardly any of it is. Off in the data: then it is the ground's own material
+		bed_mat = mat.duplicate()
+		bed_mat.render_priority = LessPainting.order("sea_bed")
 	bed.quad("field", Vector3(-s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, -s), Vector3(-s, -bed_depth - 0.05, -s), Vector3.UP)
 	var bi := MeshInstance3D.new()
-	bi.mesh = bed.commit({"field": bed_mat})
+	bi.mesh = bed.commit({"field": bed_mat if bed_mat != null else mat})
 	bi.name = "IslandSeaBed"
 	add_child(bi)
 	_island_boulders()
@@ -1693,7 +1694,7 @@ func _island_ground(mat: Material) -> void:
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-	water.render_priority = LessPainting.order("sea")           # V2: painted after the land that hides it
+	water.render_priority = LessPainting.order("sea")           # V2: painted after the land that hides it, if the painting order is on (it is off in the data)
 	valley_water = water
 	_water_numbers(water)
 	var sea := Sea.new()
