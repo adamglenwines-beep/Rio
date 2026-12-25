@@ -2573,6 +2573,7 @@ func _tar_net(boat: Node3D) -> TarNet:
 		return null
 	if sb.net == null:
 		TarNet.ready()
+		TarShow.ready()                                        # (0.07 s once: now, as the boats are made, and not when the eye first comes near one)
 		TarNet.room = tar_room
 		sb.net = TarNet.new()
 	return sb.net
