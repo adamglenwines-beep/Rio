@@ -79,6 +79,10 @@ static func _corners() -> void:
 	var N: Array = cfg.shade.near
 	_mat.set_shader_parameter("near", Vector4(N[0], N[1], N[2] if _dark_corners else 1.0, N[3] if _dark_corners else 1.0))
 	_mat.set_shader_parameter("most", float(N[4]))
+	_mat.set_shader_parameter("corner_dark", 1.0 if _dark_corners else 0.0)
+	var U: Array = cfg.shade.sunny
+	_mat.set_shader_parameter("sunny", Vector4(U[0], U[1], U[2], U[3]))
+	_mat.set_shader_parameter("least_sun", float(U[4]))
 
 
 static var _yard_mat: ShaderMaterial = null
@@ -327,6 +331,7 @@ static func _earth_y(p: Vector2) -> float:
 ## Everything along a painted house's walls: the mesh's points and triangles, and the plants and loose stones.
 func _part(h: Dictionary) -> Dictionary:
 	var no_earth := []
+	var spots := {}
 	var small := {"grass": [], "leafy": [], "chip": []}          # what stands and lies there: [place and size, colour]
 	var Ch: Dictionary = cfg.chips
 	var V := PackedVector3Array()                                 # (plain typed arrays: a third of the time of ones inside a dictionary)
@@ -344,6 +349,8 @@ func _part(h: Dictionary) -> Dictionary:
 	var P_most := float((P.clumps_per_m as Dictionary).values().max())
 	var P_door := float(P.door)
 	var P_out: Array = P.out
+	var P_ends := float(P.ends[0])
+	var P_near := float(P.ends[1])
 	var WIDE: Dictionary = cfg.ground.wide
 	var plinth := bool(info.get("plinth", false))
 	var cnt: int = (h.local as Array).size()
@@ -388,6 +395,8 @@ func _part(h: Dictionary) -> Dictionary:
 				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
 		if S.all(func(s: Array) -> bool: return s[0] != "earth"):
 			no_earth.append(i)
+		else:                                                    # (try 3: the thin strip of earth uses these spots, and asks nothing anew)
+			spots[i] = S
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
 				S[k][1] = S[k - 1][1]
@@ -526,7 +535,10 @@ func _part(h: Dictionary) -> Dictionary:
 			var dice := rng.randf()
 			if dice >= P_most * float(w.len) / tries:
 				continue
-			var many := rng.randi_range(int(P.clump[0]), int(P.clump[1]))
+			var ends_at := rng.randf()                           # (try 3: some stand near an end of the wall, by the downpipe or in the corner)
+			if ends_at < P_ends and float(w.len) > 1.5:
+				u = P_near + pow(rng.randf(), 2.0) * 0.5
+				u = u if ends_at < P_ends * 0.5 else float(w.len) - u
 			var s: Array = S[0]
 			for x: Array in S:
 				if absf(float(x[3]) - u) < absf(float(s[3]) - u):
@@ -536,6 +548,8 @@ func _part(h: Dictionary) -> Dictionary:
 				want = 0.0
 			if dice >= want:
 				continue
+			var Many: Array = P.clump[s[0]]
+			var many := rng.randi_range(int(Many[0]), int(Many[1]))
 			for m in many:
 				var place: String = s[0]
 				var leafy := rng.randf() < float(P.leafy[place])
@@ -572,9 +586,10 @@ func _part(h: Dictionary) -> Dictionary:
 		var long := float(w.len)                                 # (looked up once for the wall: this is done for every stone)
 		var heap := float(Ch.together)
 		var gather := float(Ch.corner)
+		var inner: bool = S[0][0] == "yard" and S[n][0] == "yard"
 		var c0: Array = Ch.colours[0]
 		var c1: Array = Ch.colours[1]
-		var reach := float(Ch.out)
+		var reach := 0.0
 		var kind := ""
 		var share := 0.0
 		var broad := 1.0
@@ -591,9 +606,9 @@ func _part(h: Dictionary) -> Dictionary:
 			from = {"u": u, "near": near}
 			var big := pow(rng.randf(), 1.5)
 			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
-			if rng.randf() < gather and ((end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
-				u = pow(rng.randf(), 1.4) * minf(0.9, long * 0.5) - 0.3      # (some lie past it)
-				near *= 0.5
+			if rng.randf() < gather and (inner or (end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
+				u = pow(rng.randf(), 1.4) * minf(1.1, long * 0.5) - (0.0 if inner else 0.3)      # (some lie past it; a yard's corners are inner ones)
+				near = near * 0.5 if inner else sqrt(near)
 				u = u if end < 0.5 else long - u
 				from.u = u
 			var dice := rng.randf()
@@ -605,6 +620,7 @@ func _part(h: Dictionary) -> Dictionary:
 				kind = s[0]
 				share = float(Per.get(kind, 0.0)) / Per_most
 				if share > 0.0:
+					reach = float(Ch.out[kind])
 					broad = float(WIDE[kind])
 					bright = float(Ch.light[kind])
 					Size = Ch.size[kind]
@@ -637,7 +653,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var lies := Basis(Quaternion(Vector3.UP, up))
 			small.chip.append([Transform3D(lies * Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
 				Vector3(at.x, y + size * float(shape[1]) * 0.1, at.y)), Color(lerpf(c0[0], c1[0], dark) * bright, lerpf(c0[1], c1[1], dark) * bright, lerpf(c0[2], c1[2], dark) * bright)])
-	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "small": small}
+	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "spots": spots, "small": small}
 
 
 ## How far out a wall's face lies at height y: leaning out below the floor on its base, a low stone foot above it, then plaster.
@@ -764,8 +780,9 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			var part := {} if bare else _part(h)
 			if not bare:                                     # (a thinner strip, and in place of its stones and weeds those of _part)
 				foot.light = float(cfg.ground.strip)
+				foot.cut = 1.05
 				foot.per_m = {"loose_per_m": 0.0, "weeds_per_m": 0.0, "tufts_per_m": float(cfg.plants.pale_per_m), "twos": float(cfg.plants.pale_twos)}
-			f._earth_foot(foot, h, _solid, piazzas, part.get("no_earth", []))
+			f._earth_foot(foot, h, _solid, piazzas, part.get("no_earth", []), part.get("spots", {}))
 			made += 1
 			was = [key, hash([part, foot.mb.surf, foot.stones, foot.plants_at]), part, foot]
 		still[id] = was
@@ -897,16 +914,17 @@ static func _leaves(rng: RandomNumberGenerator, n: int, high: float, wide: float
 	return _mesh_of(v, nr, c, uv)
 
 
-## A flat stone, an uneven outline with a worn edge.
+## A flat stone: an uneven outline, one level top and low sides (try 3: facets that met in a point looked like a cut gem).
 static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
-	var n := 7
+	var n := 6 + rng.randi() % 3
 	var low := []
 	var top := []
 	for i in n:
 		var a := TAU * (i + rng.randf_range(-0.28, 0.28)) / n
-		var r := rng.randf_range(0.40, 0.54)
+		var r := rng.randf_range(0.36, 0.56)
+		var worn := rng.randf_range(0.84, 0.95)
 		low.append(Vector3(cos(a) * r, -0.5, sin(a) * r))
-		top.append(Vector3(cos(a) * r * rng.randf_range(0.70, 0.84), rng.randf_range(0.36, 0.5), sin(a) * r * rng.randf_range(0.70, 0.84)))
+		top.append(Vector3(cos(a) * r * worn, 0.5, sin(a) * r * worn))
 	var mid := Vector3(0, 0.5, 0)
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
@@ -914,13 +932,13 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 	var uv := PackedVector2Array()
 	for i in n:
 		var k := (i + 1) % n
-		for t: Array in [[mid, top[i], top[k], 1.12], [top[i], low[i], low[k], 0.9], [top[i], low[k], top[k], 0.9]]:
+		for t: Array in [[mid, top[i], top[k], 1.06], [top[i], low[i], low[k], 0.82], [top[i], low[k], top[k], 0.82]]:
 			var N := (t[1] - t[0]).cross(t[2] - t[0]).normalized() as Vector3
 			if N.dot((t[0] + t[1] + t[2]) / 3.0) < 0.0:
 				N = -N
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
-				nr.append((N + Vector3.UP * 0.9).normalized())      # (its sides lean to the sky, as a worn stone's do: they were black facets)
+				nr.append(Vector3.UP if t[3] > 1.0 else (N + Vector3.UP * 0.9).normalized())      # (its sides lean to the sky, as a worn stone's do: they were black facets)
 				c.append(Color(t[3], t[3], t[3]) * (0.85 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)

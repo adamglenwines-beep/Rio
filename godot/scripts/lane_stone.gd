@@ -160,6 +160,7 @@ class Foot:
 	var stones := []                    # [place, size]
 	var plants_at := {"weed": [], "tuft": []}
 	var light := 1.0                    # V10 (26 Dec 2026): how much of the dirt lies here (painted houses: less)
+	var cut := 0.6                      # V10 (26 Dec, try 3): the ground is looked at every so many metres (painted houses: a metre, as the ground itself is drawn)
 	var per_m := {}                     # V10: own numbers in place of loose_per_m, weeds_per_m, tufts_per_m; twos = the share of plants that stand in twos
 
 	func _init(ground_: Callable) -> void:
@@ -182,7 +183,7 @@ class Foot:
 		var here := PackedFloat32Array()                      # V10 (25 Dec 2026): the ground's heights across the strip here and at the next cut, each asked for once
 		for i in line.size() - 1:
 			var l := line[i].distance_to(line[i + 1])
-			var cuts := maxi(1, ceili(l / 0.6))
+			var cuts := maxi(1, ceili(l / cut))
 			var o0: Vector2 = out.call(i)
 			var o1: Vector2 = out.call(i + 1)
 			for c in cuts:

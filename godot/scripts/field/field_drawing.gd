@@ -2286,8 +2286,8 @@ func _draw_house_feet() -> void:
 
 
 ## The strip of dirt, loose stones and plants along those walls of one house that stand on open earth, into `foot`.
-## without: walls known to have no open earth before them.
-func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, without := []) -> void:
+## without: walls known to have no open earth before them. spots (V10, 26 Dec, try 3): for each wall what lies along it, as the soft foot has just found it.
+func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas: Array, without := [], spots := {}) -> void:
 	Look.level1_ready()
 	var G: Dictionary = Look.level1.grass
 	var B: Dictionary = plots.cfg.hill.base
@@ -2295,20 +2295,43 @@ func _earth_foot(foot: LaneStone.Foot, h: Dictionary, solid: Dictionary, piazzas
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(h.seed), "grass"])
 	var bare := house_bare(h)
-	var pitch := 1.2 if SoftFoot.on() and not bare else 0.6   # V10 (26 Dec 2026): looked at every so many metres; half as often where the thin strip of a painted house lies (less than a doorway is wide)
+	var pitch := 0.6
 	for i in (h.local as Array).size():
 		var w := _wall(h, i)
 		if w.len < 1.0 or w.face == "party":
 			continue
 		if i in without or (not bare and w.face == "lane" and i == 0):   # V10: a front stands on its lane's paving
-			for k in maxi(1, ceili(float(w.len) / pitch)) + 1:
-				rng.randf()
+			if bare:
+				for k in maxi(1, ceili(float(w.len) / pitch)) + 1:
+					rng.randf()
 			continue
 		var gaps := []                                       # along the wall: where a door is, and its step
 		if i < (info.get("walls", []) as Array).size():
 			for bay in info.walls[i].bays:
 				if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
 					gaps.append(float(bay.u))
+		if spots.has(i):                                     # V10: a painted house: along the same spots as its soft foot
+			var S: Array = spots[i]
+			var line := PackedVector2Array()
+			var o: Vector2 = w.out
+			var leans: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+			for k in S.size():
+				var s: Array = S[k]
+				var u := float(s[3])
+				var ok: bool = rng.randf() > float(G.gaps) and s[0] == "earth" and not gaps.any(func(g: float) -> bool: return absf(u - g) <= float(G.door))
+				if ok and not _lane_looks.is_empty():
+					var ns: Array = plots._near_kept.get(SoftFoot._beside(w, u), [-1, 0, 99.0])      # (only where a lane is near enough that it was asked for)
+					if ns[0] >= 0 and ns[2] < 4.5 and _lane_looks.has(ns[0]):
+						var L: PackedInt32Array = _lane_looks[ns[0]]
+						ok = L.is_empty() or L[mini(ns[1], L.size() - 1)] <= 0
+				if ok:
+					line.append((w.p as Vector2) + (w.dir as Vector2) * u + o * minf(float(B.batter_max), leans * maxf(0.0, float(h.floor_y) - float(s[1]))))
+				if (not ok or k == S.size() - 1) and not line.is_empty():
+					if line.size() > 1:
+						var t := (line[1] - line[0]).normalized()
+						foot.along(line, 1.0 if Vector2(t.y, -t.x).dot(o) > 0.0 else -1.0)
+					line = PackedVector2Array()
+			continue
 		var n := maxi(1, ceili(float(w.len) / pitch))
 		var run := PackedVector2Array()
 		for k in n + 1:
