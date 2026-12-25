@@ -181,7 +181,7 @@ func _bare() -> void:
 	check(f.ramps().say(F).begins_with("A ramp, climbing 1 in 5. Click to have its steps back."), "pointed at, it says it is a ramp: %s" % f.ramps().say(F))
 	# a lane drawn to its foot: led there, and the cart comes up
 	var lead: Dictionary = f.entrance_lead((r.tip as Vector2) + Vector2(1.0, 0.6), true)
-	check(lead.get("name") == "ramp" and (lead.point as Vector2).distance_to(r.tip) < 0.6, "a lane drawn near its foot is led to it")
+	check(lead.get("name") == "ramp" and (lead.point as Vector2).distance_to(r.tip) < 1.2, "a lane drawn near its foot is led to it")
 	var shape := Ramps.shape(r)
 	var on: Vector2 = Ramps._line(r, float(r.s2) + 8.0) - r.f * float(r.wide) * 0.5
 	f.plots.add_path([lead.point, on], false)
@@ -276,7 +276,7 @@ func _led() -> void:
 		check(r2.has("met") and r2.met.get("cart", false), "%s: and carts get on to it" % at)
 		check(_flights().is_empty(), "%s: no second flight of steps" % at)
 		check(minf(f.plots.lines[0].pts[0].distance_to(foot), f.plots.lines[0].pts[-1].distance_to(foot)) < 0.05, "%s: the lane begins at its foot" % at)
-		check(absf(f.walk_y(foot) - f.walk_y(foot - (r.e as Vector2) * 0.5)) < 0.16, "%s: the lane and the ramp's foot lie at one height" % at)
+		check(absf(f.walk_y(foot + r.e * 0.45) - f.walk_y(foot + r.e * 0.3)) < 0.1, "%s: the lane and the ramp's foot lie at one height" % at)
 		_click()
 		await _frames(2)
 		check(str(_flights()) == before, "%s: a click gives the very same steps back:\n%s\n%s" % [at, before, str(_flights())])

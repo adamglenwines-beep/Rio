@@ -603,7 +603,7 @@ func in_way(shape: Array) -> String:
 ## Where a lane that is being drawn is led to when the pointer is near the foot of a ramp: {"point", "name", "words"} or {}.
 func lead(p: Vector2) -> Dictionary:
 	for r in on_ground():
-		var foot := Ramps._line(r, float(r.s2) + 0.3) - (r.f as Vector2) * float(r.wide) * 0.5
+		var foot := Ramps._line(r, float(r.s2) - float(Ramps.cfg.open.lane_in)) - (r.f as Vector2) * float(r.wide) * 0.5
 		if foot.distance_to(p) < float(Ramps.cfg.open.snap):
 			return {"point": foot, "name": "ramp", "words": str(words().led)}
 	return {}

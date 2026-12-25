@@ -3027,6 +3027,7 @@ func _lane_heights() -> void:
 					ys[idx] = lerpf(ys[idx], want, f)
 				lane_ys[li] = ys
 	lane_ys_own = lane_ys
+	lane_tilt = {}
 	if hill and not feet_.is_empty():                         # R2 (try 2): a lane that ends at a ramp's foot comes up to it, not the ramp to the lane
 		lane_ys = lane_ys.duplicate()
 		for li in plots.lines.size():
@@ -3059,6 +3060,16 @@ func _lane_heights() -> void:
 						for i in range(1, n - 1):
 							ys[i] = sharp[i - 1] * 0.25 + sharp[i] * 0.5 + sharp[i + 1] * 0.25 if absf(sharp[i] - own[i]) + absf(sharp[i - 1] - own[i - 1]) + absf(sharp[i + 1] - own[i + 1]) > 0.001 else sharp[i]
 					lane_ys[li] = ys
+					var tilt: PackedFloat32Array = lane_tilt.get(li, PackedFloat32Array())
+					tilt.resize(n)
+					for i in n:                                            # lower than its uphill edge wants it, it lies aslant with the ground, as the ramp's foot does; else the ground covers half of it
+						var a := height_raw(pts[i].x + plots.lines[li].nrm[i].x * hw, pts[i].y + plots.lines[li].nrm[i].y * hw)
+						var b := height_raw(pts[i].x - plots.lines[li].nrm[i].x * hw, pts[i].y - plots.lines[li].nrm[i].y * hw)
+						var down := own[i] - ys[i]
+						if down > 0.01 and not _on_pad(pts[i]):
+							var slant := float(Ramps.cfg.open.tilt)
+							tilt[i] = clampf((a - b) / (2.0 * hw), -slant, slant) * clampf(down / maxf(0.05, absf(a - b) * 0.5), 0.0, 1.0)
+					lane_tilt[li] = tilt
 
 
 ## The lane surface height near a spot (the ground height if no lane is near).
@@ -3153,6 +3164,9 @@ func _on_lane_y(li: int, i: int, p: Vector2) -> float:
 		i -= 1
 	if i + 1 >= pts.size():
 		return ys[i] + 0.05
+	var aside := 0.0
+	if not lane_tilt.is_empty() and lane_tilt.has(li):        # R2: aslant, where it comes up to a ramp's foot
+		aside = clampf((p - pts[i]).dot(L.nrm[i]), -plots.half_w, plots.half_w) * float(lane_tilt[li][i])
 	var way := pts[i + 1] - pts[i]
 	var long := maxf(way.length(), 0.01)
 	var t := clampf((p - pts[i]).dot(way) / (long * long), 0.0, 1.0)
@@ -3161,7 +3175,7 @@ func _on_lane_y(li: int, i: int, p: Vector2) -> float:
 		walk_steps = true
 		var n := maxi(1, ceili(absf(up) / float(LaneStone.cfg.stairs.rise))) if StoneRun.on("stone") else 1
 		t = (minf(floorf(t * n), n - 1) + 0.5) / n
-	return ys[i] + up * t + 0.05
+	return ys[i] + up * t + aside + 0.05
 
 
 ## G1: what walk_y looks through, gathered once a frame (it is asked for thousands of spots at a time): the piazzas' flights of steps
@@ -4026,8 +4040,8 @@ func _no_ramp(r: Dictionary, closed: bool) -> Dictionary:
 		return r
 	for g in ramps().on_ground():
 		var S := Ramps.shape(g)
-		var bad := Array(Plots.smooth(r.pts, closed, 0.5)).filter(func(q): return Geometry2D.is_point_in_polygon(q, S))
-		if bad.size() > 1:
+		var bad := Array(Plots.smooth(r.pts, closed, 0.5)).filter(func(q): return (q - (g.o as Vector2)).dot(g.e) < float(g.s2) - float(Ramps.cfg.open.lane_in) - 0.2 and Geometry2D.is_point_in_polygon(q, S))
+		if not bad.is_empty():
 			(r.bad as Array).append([bad[0], bad[-1]])
 			r["ramp"] = true
 	return r
@@ -4167,7 +4181,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			shapes.append(Ramps.shape(r))
 			var mid := (r.f as Vector2) * float(r.wide) * 0.5
 			var gap := plots.half_w + float(R.get("gap", 0.6)) + 0.1
-			var at := Ramps._line(r, float(r.s2) + gap + 0.1) - mid        # (a round spot of open ground that just takes in its foot, and out from there to the side that is open)
+			var at := Ramps._line(r, float(r.s2) + gap - float(Ramps.cfg.open.lane_in) - 0.1) - mid        # (a round spot of open ground that just takes in its foot, and out from there to the side that is open)
 			free.append(PackedVector2Array([at + (r.e as Vector2) * 0.5, at, at + mid + (r.f as Vector2) * (gap + 0.5)]))
 		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), free, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
 		_route_lanes = lanes

@@ -293,7 +293,7 @@ static func _backs(r: Dictionary, W: Dictionary) -> String:
 		gap.append(maxf(0.0, d))
 	var shut := n0                                               # (try 2: where the wall comes near again further on, what lies between is a deep three-cornered pit: paved over too)
 	for i in range(n0, gap.size()):
-		if gap[i] <= float(G.fill):
+		if gap[i] <= float(G.fill_neck):
 			if Array(gap.slice(shut, i)).all(func(d): return d <= float(G.fill_pit)):
 				shut = i + 1
 	for i in gap.size():
