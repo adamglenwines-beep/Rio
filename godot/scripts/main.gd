@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.380 · Old switches out: light and shade (S1, group I)"
+const VERSION := "v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2606,11 +2606,6 @@ func _stone_switched(what: String) -> void:
 			(_crag_args[1] as GroundCover).replant()             # D4: without the rock the ground stands, and the plants on it
 			if field.trees != null:
 				field.trees.rehide()
-	if what in ["stairs", "lowstep"] and field:                # X1, X2: only the steps at the doors are drawn again, and people find their way over them
-		field._draw_steps()
-		if field.movers:
-			field.movers.dirty = true
-		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
 	if what == "walk" and field:                               # W1: the ways are found again
