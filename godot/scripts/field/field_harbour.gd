@@ -312,20 +312,27 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 ## K2: every course a boat is sailing or will sail today: [[a, ..., b], ...] (routes, founding
 ## boats at sea, outposts). For the "Show boat courses" switch and for the scripted games.
 func boat_courses() -> Array:
+	return boat_ends().map(func(e: Array): return e[2] if e.size() > 2 else sea_path(e[0], e[1]))
+
+
+## V3 (25 Dec 2026): where those courses begin and end, without looking for the courses themselves: [from, to] and, for a boat on a founding trip, the
+## course it has. (Whether a harbour is shut in hangs only on this; a click that built a pier looked for every course round the island first.)
+func boat_ends() -> Array:
 	var out := []
 	for v in Voyages.list:
-		out.append(v.get("path", PackedVector2Array([v.a, v.b])))
+		var p := PackedVector2Array(v.get("path", [v.a, v.b]))
+		out.append([p[0], p[-1], p] if p.size() > 0 else [v.a, v.b])
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
 		if da != null and db != null and not Routes.is_land(r):
 			var off := 5.0 + 3.0 * (int(r.id) % 3)
-			out.append(sea_path(sea_end_of(da, off), sea_end_of(db, off)))
+			out.append([sea_end_of(da, off), sea_end_of(db, off)])
 	for s in services:
 		if s.has("outpost"):
 			var ab := outpost_ends(s)
 			if not ab.is_empty():
-				out.append(sea_path(ab[0], ab[1]))
+				out.append([ab[0], ab[1]])
 	return out
 
 
@@ -1378,7 +1385,8 @@ func _harbour_ahead() -> void:
 	var hm := moorings()
 	hm.days = {}
 	hm.days_v = -1
-	if not await hm.ahead(pace, me):
+	var breathe := func() -> bool: return pace.over() and await pace.gone("harbour", me)
+	if not await hm.ahead(breathe) or not await hm.places_ahead(breathe):
 		return
 	var _fn := FreezeLog.now()
 	hm.refresh()
@@ -1402,11 +1410,12 @@ func _harbour_ahead() -> void:
 			pick += 1
 			if sp.how == "ramp":
 				continue
-			if pace.over() and await pace.gone("harbour", me):
+			if await breathe.call():
 				return
-			if hm.version != for_v:                              # the harbour changed while it was waiting: _draw_boats finds the days itself
+			var day: Dictionary = await hm.day_slowly(key, pick, breathe)
+			if day.is_empty() or hm.version != for_v:            # the harbour changed while it was waiting: _draw_boats finds the days itself
 				return
-			made[[key, pick]] = hm.day_of(key, pick)
+			made[[key, pick]] = day
 	hm.days = made
 	hm.days_v = for_v
 
@@ -1433,6 +1442,8 @@ func _draw_boats_moored() -> void:
 		return
 	var B: Dictionary = Trades.cfg.boats
 	var HS: Dictionary = harbour_cfg().slipway
+	if hm.days_v != hm.version:                                # V3: no day found out ahead: from the first boat on, as after a load
+		hm._grounds = {}
 	var pick := 0
 	for h in plots.houses:
 		var hid := house_id(h)
@@ -1770,17 +1781,19 @@ func _draw_found_hints() -> void:
 
 
 func in_sea_block(p: Vector2) -> bool:
+	return Mooring.within(sea_blocks(), p)
+
+
+## V3 (25 Dec 2026): those outlines with the box round each, for whoever asks about many spots at once: [[box, outline], ...].
+func sea_blocks() -> Array:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "pier", "quay"] and not s.has("site"):
 			sig += "%s%d%s;" % [str(s.at), hash(s.get("pts", 0)), str(s.get("n", ""))]
 	if sig != _blocks_for:
 		_blocks_for = sig
-		_blocks = _pier_block_polys()
-	for poly in _blocks:
-		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(poly)):
-			return true
-	return false
+		_blocks = _pier_block_polys().map(func(poly): return Mooring.boxed(PackedVector2Array(poly)))
+	return _blocks
 
 
 ## L4: a way by sea from a to b round land, piers and breakwalls (SeaLanes), or empty.
@@ -2443,10 +2456,8 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 					return out
 	if land == "island" and SeaLanes.is_set():   # boats must still get out
 		var ways := []                                           # every course sailed today, and every dock's own way to the open sea
-		for c in boat_courses():
-			var pts := PackedVector2Array(c)
-			if pts.size() >= 2:
-				ways.append([pts[0], pts[pts.size() - 1]])
+		for e in boat_ends():
+			ways.append([e[0], e[1]])
 		for s in services:
 			if str(s.kind) == "dock" and not s.has("site"):
 				var dl := Piers.line_of(s, dock_walk)
@@ -2562,10 +2573,8 @@ func _pier_block_polys() -> Array:
 func _sea_ways() -> Array:
 	var Z: Dictionary = Piers.cfg
 	var ways := []
-	for c in boat_courses():
-		var cp := PackedVector2Array(c)
-		if cp.size() >= 2:
-			ways.append([cp[0], cp[cp.size() - 1]])
+	for e in boat_ends():
+		ways.append([e[0], e[1]])
 	for s in services:
 		if s.has("site"):
 			continue
@@ -2587,6 +2596,7 @@ func _sea_ways() -> Array:
 ## Tell the sea lanes where the piers are, when they have changed.
 func _sync_pier_blocks() -> void:
 	Piers.ready()
+	var _fn := FreezeLog.now()
 	var sig := ""
 	for s in services:
 		if str(s.kind) == "pier" and not s.has("site"):
@@ -2604,10 +2614,13 @@ func _sync_pier_blocks() -> void:
 	if sig == _pier_sig or not SeaLanes.is_set():
 		return
 	_pier_sig = sig
+	_fn = FreezeLog.fine(" sea: rocks in the way", _fn)
 	SeaLanes.set_blocks(_pier_block_polys() if sig != "" else [])
+	_fn = FreezeLog.fine(" sea: blocks", _fn)
 	if SeaRocks.on and not SeaRocks.ignore and SeaRocks.sig() != "":
 		SeaRocks.open_ways(_sea_ways(), func() -> void: SeaLanes.set_blocks(_pier_block_polys()))
 		_pier_sig = base_sig + SeaRocks.sig()                  # rocks taken away for the way out: their new count
+		FreezeLog.fine(" sea: ways open", _fn)
 
 
 ## H2: while the Pier tool is picked the water round the town in hand is shaded by depth band, so the player
@@ -2745,10 +2758,8 @@ func sea_shut_by(shapes: Array) -> bool:
 		return false
 	var Z: Dictionary = Piers.cfg
 	var ways := []
-	for c in boat_courses():
-		var cp := PackedVector2Array(c)
-		if cp.size() >= 2:
-			ways.append([cp[0], cp[cp.size() - 1]])
+	for e in boat_ends():
+		ways.append([e[0], e[1]])
 	for s in services:
 		if s.has("site"):
 			continue
@@ -2765,6 +2776,7 @@ func sea_shut_by(shapes: Array) -> bool:
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
 	_sync_pier_blocks()
+	var _fn := FreezeLog.now()
 	var before := SeaLanes.kept()                                # D3: put back below; finding every course again took half a second
 	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
 	SeaLanes.set_blocks(_pier_block_polys())
@@ -2780,6 +2792,7 @@ func sea_shut_by(shapes: Array) -> bool:
 			shut = true
 	SeaRocks.ignore = false
 	SeaLanes.put_back(before)
+	FreezeLog.fine(" sea: shut in?", _fn)
 	return shut
 
 

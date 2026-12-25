@@ -3102,7 +3102,9 @@ func _process(delta: float) -> void:
 		paint_flush()                                         # F1: let go outside the window
 	if Play.on:
 		_play_tick(delta)
+		var _fn := FreezeLog.now()
 		boat_ways().look()                                     # E3
+		FreezeLog.fine("boats' ways", _fn)
 		_sail_boats()
 		_sail_trade_ships()
 		_sail_route_boats()

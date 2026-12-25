@@ -1541,8 +1541,10 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 
 
 func calm_blocked(q: Vector2, extra := []) -> bool:
-	if height(q.x, q.y) > 0.0:
-		return true
+	return height(q.x, q.y) > 0.0 or Mooring.within(_calm_walls(), q) or extra.any(func(poly): return Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)))
+
+
+func _calm_walls() -> Array:
 	var sig := ""
 	for s in services:
 		if str(s.kind) == "breakwall" and s.has("pts"):
@@ -1552,24 +1554,23 @@ func calm_blocked(q: Vector2, extra := []) -> bool:
 		_walls = []
 		for s in services:
 			if str(s.kind) == "breakwall" and s.has("pts"):
-				_walls.append_array(Breakwall.shapes(s.pts, 0.5))
-	for poly in _walls + extra:
-		if Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)):
-			return true
-	return false
+				_walls.append_array(Breakwall.shapes(s.pts, 0.5).map(func(poly): return Mooring.boxed(PackedVector2Array(poly))))
+	return _walls
 
 
+## (V3, 25 Dec 2026: looked at again only when a breakwall or a quay changes; docks and piers stand on posts and block no view.)
 func calm_at(q: Vector2) -> String:
 	var sig := ""
 	for s in services:
-		if str(s.kind) in ["breakwall", "dock", "pier", "quay"] and not s.has("site"):
+		if str(s.kind) in ["breakwall", "quay"] and not s.has("site"):
 			sig += "%s%d;" % [str(s.at), hash(s.get("pts", s.get("n", 0)))]
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
 	var k := str(q.snapped(Vector2(2, 2)))
 	if not _calm_cache.has(k):
-		_calm_cache[k] = Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)))
+		var walls := _calm_walls()
+		_calm_cache[k] = Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return height(p.x, p.y) > 0.0 or Mooring.within(walls, p)))
 	return str(_calm_cache[k])
 
 

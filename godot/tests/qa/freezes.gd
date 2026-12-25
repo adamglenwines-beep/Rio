@@ -1,7 +1,7 @@
 extends "res://tests/qa/stories.gd"
 ## V3 (25 Dec 2026): how long does the game stand still after each kind of change? The late save is played in frames as in play, a change is made, and
 ## the longest frame that follows is written down with what it was made of, in the game's own computing time (other programs on the machine do not count).
-##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/freezes.gd --qasave=late [--rounds=2] [--only=lane,shape]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/freezes.gd --qasave=late [--rounds=2] [--only=lane,shape,quay,pier,wall,crowded,away,piazza]
 
 const Words := preload("res://tests/qa/picture_words.gd")
 var at_word := 0
@@ -97,12 +97,98 @@ func run(main) -> void:
 					await _watch("a building is placed", 0, t0)
 					break
 			f.set_tool("select")
+		await _harbour(only, tid, r)
 	print("Freezes: %d towns, %d houses, %d lanes. Longest single frame after each change, in ms of the game's own computing (all its frames over the usual, together)" % [towns.size(), f.plots.houses.size(), f.plots.lines.size()])
 	for what in rows:
 		var L: Array = rows[what].map(func(x): return float(x[0]))
 		var A: Array = rows[what].map(func(x): return float(x[1]))
 		print("Freezes: %-28s longest %s   together %s" % [what, ", ".join(L.map(func(x): return "%.0f" % x)), ", ".join(A.map(func(x): return "%.0f" % x))])
 	m.get_tree().quit()
+
+
+## The harbour's own changes (V3, second try): a quay, a pier, a breakwater, a boat ramp; then a building on land with that harbour full of boats; then the
+## quay is taken away again; and a piazza is moved up.
+func _harbour(only: String, tid: int, r: int) -> void:
+	var one := func(what: String, act: Callable) -> void:
+		await _watch("")
+		await _frames(3)
+		FreezeLog.fine_parts = {}
+		var t0 := FreezeLog.now()
+		var why = act.call()
+		if why is String and why != "":
+			print("   %s: %s" % [what, why])
+		print("   %s: the click itself %.0f ms: %s" % [what, (FreezeLog.now() - t0) / 1000.0, _made(FreezeLog.fine_parts)])
+		await _watch(what, 0, t0)
+	if _want(only, "quay"):
+		var P := _free_quay(r)
+		if not P.is_empty():
+			await one.call("a quay is built", func(): return f.quays().build(P))
+	if _want(only, "pier"):
+		var P := _free_pier(r)
+		if not P.is_empty():
+			await one.call("a pier is built", func(): return f.place_pier(P))
+	if _want(only, "wall"):
+		var L := _free_wall(r)
+		if not L.is_empty():
+			f.set_tool("place")
+			f.place_kind = "breakwall"
+			f.wall_pts = L
+			await one.call("a breakwater is built", func(): return "" if f.wall_finish() and f.wall_pts.is_empty() else str(f.note))
+			f.set_tool("select")
+	if _want(only, "crowded"):
+		for kind in ["cistern", "wood_store"]:
+			var at: Vector2 = Towns.book(tid).at
+			for k in 160:
+				var q := at + Vector2.from_angle(k * 0.7) * (16.0 + k * 0.4)
+				if f.place_service(kind, q, false, true) == "":
+					await one.call("a building, harbour full", func(): return f.place_service(kind, q))
+					break
+	if _want(only, "away"):
+		var Q: Array = f.quays().standing()
+		if not Q.is_empty() and f.quays().holds(Q[-1]) == "":
+			await one.call("a quay is taken away", func(): return "" if f.remove_service(Q[-1].at, Q[-1]) else "no")
+	if _want(only, "piazza"):
+		for s in f.services:
+			if Towns.is_well(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+				await one.call("a piazza is raised", func(): return f.nudge_piazza(s, r % 2 == 0))
+				break
+
+
+func _shores() -> Array:
+	var out := []
+	for tid in Towns.ids():
+		var c: Vector2 = Towns.book(tid).at
+		for far in range(20, 130, 8):
+			for a in 24:
+				var sn: Dictionary = f.shore_snap(c + Vector2.from_angle(TAU * a / 24.0) * far)
+				if sn.ok:
+					out.append(sn)
+	return out
+
+
+func _free_quay(r: int) -> Dictionary:
+	for sn in _shores():
+		var d: Vector2 = (sn.dir as Vector2).orthogonal() * (5.0 + 1.5 * (r % 3))
+		var P: Dictionary = f.quays().look([sn.at - d + sn.dir * 1.5, sn.at + sn.dir * 1.5, sn.at + d + sn.dir * 1.5])
+		if not P.is_empty() and str(P.get("why", "")) == "" and f.quays().check(P, true) == "":
+			return P
+	return {}
+
+
+func _free_pier(r: int) -> Dictionary:
+	for sn in _shores():
+		var P: Dictionary = f.pier_plan(sn.at, sn.at + sn.dir * (12.0 + 3.0 * (r % 3)))
+		if str(P.why) == "":
+			return P
+	return {}
+
+
+func _free_wall(r: int) -> Array:
+	for sn in _shores():
+		var L := [sn.at, sn.at + sn.dir * (14.0 + 2.0 * (r % 3)), sn.at + sn.dir * (14.0 + 2.0 * (r % 3)) + (sn.dir as Vector2).orthogonal() * 12.0]
+		if f.wall_start(L[0]) != null and f.wall_check(L) == "":
+			return L
+	return []
 
 
 func _want(only: String, what: String) -> bool:
