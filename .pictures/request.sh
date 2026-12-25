@@ -1,5 +1,6 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/m4.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--qa=res://tests/qa/hoist.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/m4' '--plan=close:3:20:18,walk:4:6:12,40m:9:10:12' '--place=quay' '--hour=18.9' '--goods=wine:20,lemons:20')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/p2/judge1/sw.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/haul_switch.gd')
+export J='/tmp/claude-0/s/327723596098/scratchpad/p2/judge1'
