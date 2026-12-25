@@ -515,6 +515,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
+- **Steps into ramps (Logistics, R1).** A click with the tool "Steps into a ramp" makes a public flight of steps a ramp that carts can take, and a second click gives the very
+  same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
+  than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
+  says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
@@ -612,11 +616,7 @@ set of rules: it puts its numbers into the clock, the new time (which it switche
 what is seen and what is counted are the same thing. Off = v1.297.
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
-  (the wait grew with the day), the first four at the old quick pace.
-- **Speeds: pause, 1x, 5x, 10x** (U1, 25 Dec 2026; they were x1, x4, x10): four buttons on a small plate beside the clock, under the right end of the
-  top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
-  (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
-  slower; nothing is skipped.
+  (the wait grew with the day), the first four at the old quick pace. Speeds x1, x4, x10.
 - **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.

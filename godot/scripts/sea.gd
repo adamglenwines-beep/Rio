@@ -24,6 +24,7 @@ static var _meshes := {}             # the grid, built once per set of mesh numb
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
+static var polish := true              # ocean run W3: wave sets and the open-sea look (data: rolling.polish; Test tools, Sea: open-sea polish; flag --nopolish)
 
 var mat: ShaderMaterial
 var rest_y := 0.0
@@ -145,6 +146,8 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	# W3: sets. Groups of higher and lower long waves, waves_per_set of the longest wave to a group,
 	# travelling the longest wave's way at half its speed (the speed of a group of real waves).
 	var P: Dictionary = cfg.get("polish", {})
+	if not bool(P.get("on", true)) or OS.get_cmdline_user_args().has("--nopolish"):
+		polish = false
 	set_amount = float(P.get("set_amount", 0.0)) if waves.size() > 0 else 0.0
 	set_from = float(P.get("set_from", 25.0))
 	if waves.size() > 0:
@@ -159,7 +162,7 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	mat.set_shader_parameter("set_from", set_from)
 	for key in P:
 		var v = P[key]
-		if key.begins_with("_") or key in ["set_amount", "set_from", "waves_per_set"]:
+		if key.begins_with("_") or key in ["on", "set_amount", "set_from", "waves_per_set"]:
 			continue
 		if key == "glitter_turn_deg":
 			mat.set_shader_parameter("glitter_turn", Vector2(cos(deg_to_rad(float(v))), sin(deg_to_rad(float(v)))))
@@ -298,7 +301,7 @@ func _feed_hulls() -> void:
 	var H: Dictionary = cfg.get("hulls", {})
 	if mat == null:
 		return
-	if floats.is_empty():
+	if not bool(H.get("on", true)) or floats.is_empty():
 		mat.set_shader_parameter("boat_count", 0)
 		return
 	var near := []
@@ -346,6 +349,10 @@ func set_float_dry(node: Node3D, dry: float) -> void:
 			return
 
 
+func rolling() -> bool:
+	return mat != null and float(mat.get_shader_parameter("roll_on")) > 0.5
+
+
 ## How much of the waves is left at p (x, z): 1 in open water, shore_min at the land's edge.
 func calm_at(p: Vector2) -> float:
 	if shore_img == null:
@@ -368,20 +375,22 @@ func calm_at(p: Vector2) -> float:
 ## boat rides the surface that is drawn, not waves nobody can see. false = every wave, as before.
 func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	_numbers_now()
+	if not _n_roll:
+		return rest_y
 	if t < 0.0:
 		t = now()
 	var q := p
 	var h := 0.0
 	var sp := drawn_square(p) if drawn else 0.0
 	var far := 1.0
-	if drawn and _n_polish and _cam_seen:
+	if drawn and polish and _n_polish and _cam_seen:
 		far = 1.0 - smoothstep(_n_far_from, _n_far_to, p.distance_to(_cam_xz))
 	if far <= 0.0:                                          # the drawn sea is still there
 		return rest_y
 	var fits := PackedFloat32Array()                        # each wave's height here, worked out once (v1.273)
 	for w in waves:
 		fits.append(float(w[2]) * (smoothstep(4.0 * sp, 8.0 * sp, float(w[6])) if drawn else 1.0))
-	var sets: bool = set_amount > 0.0 and _n_polish
+	var sets: bool = polish and set_amount > 0.0 and _n_polish
 	for step in 3:
 		var calm := calm_at(q) * far
 		var off := Vector2.ZERO
@@ -404,6 +413,7 @@ func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 
 ## v1.273: the numbers height_at needs from the material, read once a frame (reading a material is slow).
 var _n_frame := -1
+var _n_roll := false
 var _n_polish := false
 var _n_far_from := 400.0
 var _n_far_to := 1000.0
@@ -411,6 +421,7 @@ func _numbers_now() -> void:
 	if _n_frame == Engine.get_process_frames():
 		return
 	_n_frame = Engine.get_process_frames()
+	_n_roll = rolling()
 	if mat == null:
 		return
 	var v = mat.get_shader_parameter("polish_on")
@@ -455,7 +466,7 @@ func _process(_delta: float) -> void:
 		return
 	var bob: Dictionary = cfg.get("bob", {})
 	var planes: Array = cam3.get_frustum() if cam3 else []
-	var follow := float(bob.get("follow", 1.0))
+	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
 	var tip := float(bob.get("tip", 1.0))
 	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
