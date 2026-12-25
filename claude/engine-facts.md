@@ -407,15 +407,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
   the packing; nothing in the repo changes and the picture is the same to the last level.
 
-## A long movement played by the graphics card (24 Dec 2026, H2)
-- **A person and a cloth can play a movement of half a minute with no skeleton and no work in play:** where every point is at some 500 moments
-  goes into one picture of half floats, and the vertex shader reads four moments and runs a smooth curve through them. The script only sends which four
-  and how much each counts (8 numbers a boat a frame). Moments need not be evenly spaced: close together in the throw, far apart in the waiting.
-- Such a point's number goes into UV2; Godot's reduced versions (`generate_lods` on one pose) still fit, as they share the points.
-- `varying` values cannot be passed to a shader function as `out` arguments: give it plain variables and copy them after the call.
-- An include may not write to a varying inside its own function; declare them in the shader itself.
-- **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
-  `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
-- With the PC renderer `PROJECTION_MATRIX[1][1]` is below 0 in a shader (Vulkan's picture is upside down). Whoever works out how big something is
-  on the screen from it must take `abs()`: ours came out negative and the drops were never drawn.
-- **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
+## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
+- **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
+  that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
+  nothing and finds no corners: with and without SSAO the pictures were the same, bit for bit. With 4 samples or none it works. A GTX 1050 Ti has 2, so
+  there it shows. For pictures that have to do with shade set `get_viewport().msaa_3d = Viewport.MSAA_4X` first (as `tests/qa/less_painting.gd` does).
+- With SSAO on (or SSR, SDFGI, SSIL), Godot's first pass over the scene does not only find depths: it works out every dot's direction and roughness, so
+  it runs each material nearly whole, for everything that is not yet hidden at that moment. With SSAO off the first pass is depth only. So switching it
+  off saves more than the effect itself: 7 to 11 ms on a GTX 1050 Ti (measured 19 Dec 2026).
+- In that pass, in the colours and in the sun's shadows things are painted in the order: `render_priority` of the material (0, 1, 2 ...; below 0 comes
+  LAST for solid things), then shader, material and shape, and only among equals near before far. So what hides what is left to chance: the sea was
+  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) costs nothing and does not change the picture.
+- In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
+- SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
+- A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes
+  (`set_shader_parameter` with the same value counts too). Lights with `sky_mode` "light only" do not set it off.
