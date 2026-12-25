@@ -999,7 +999,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - It stands out up to about 1.1 m from the wall. Check that it does not block a narrow lane, that a neighbour's step does not run into it, and that people going in and out
     walk up it and not through it (**not checked in the mock-up**).
   - *Done when* a sloping lane has them at every low door with none of the old kind left, and somebody is seen going up one.
-- [x] v1.402 **X3 · Real hill plants in place of the spiky clumps**
+- [ ] **X3 · Real hill plants in place of the spiky clumps**
   - Adam on the first picture: "Yes, but fewer plants". `2-plants-MAIN.jpg` is the thinner one: **about as many plants as today** on the main island (11,137 against 10,943 at v1.374; the first
     picture had about 18,300). Do not go above that.
   - Mastic, myrtle, rock rose, rosemary, tree spurge and broom as leaf pictures on a few cards, straw-coloured oat grass, everlasting, thyme, small weeds, and an agave now and then (about 1 bush in 20). The
