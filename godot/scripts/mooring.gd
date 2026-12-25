@@ -581,8 +581,8 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var lead := PackedVector2Array([at])
 	if sp.how == "beach":
 		out = sp.beach.dir
-		lead[0] = at + out * (float(sp.beach.launch) + 1.0)
-		if false:                                      # P2: it backs off straight, and only then turns
+		lead[0] = at + out * BeachHaul.launch(sp.beach)
+		if BeachHaul.on():                                      # P2: it backs off straight, and only then turns
 			lead.append(lead[0] + out * BeachHaul.backs(sp))
 	else:
 		for q in sp.way:
@@ -657,7 +657,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 
 ## P2 (26 Dec 2026): would a gozzo that turns round after backing off its beach or ramp (at `from`) swing some part of its hull over a rock, with its middle at p?
 static func rock_in_turn(p: Vector2, from: Vector2) -> bool:
-	if true or p.distance_to(from) > float(BeachHaul.cfg.glide.turns):
+	if not BeachHaul.on() or p.distance_to(from) > float(BeachHaul.cfg.glide.turns):
 		return false
 	for r in SeaRocks.seen():
 		if float(r.top) > -float(BeachHaul.cfg.glide.under) and (r.p as Vector2).distance_to(p) < float(r.s) * 0.5 + float(BeachHaul.cfg.glide.swings):

@@ -1561,7 +1561,7 @@ func _draw_boats_moored() -> void:
 ## M1: a gozzo drawn up on the beach lies and slides as one on a boat ramp does, on the beach's own slope.
 func _beach_boat(boat: Node3D, sp: Dictionary) -> void:
 	var b: Dictionary = sp.beach
-	if BeachHaul.on() and boat.has_meta("gozzo_new"):          # P2: they pull it up, its bow to the land
+	if false and boat.has_meta("gozzo_new"):          # P2: they pull it up, its bow to the land
 		_haul_boat(boat, sp.at, (b.dir as Vector2).normalized(), func(p: Vector2) -> float: return height(p.x, p.y), sp.get("land", sp.at), 0.0)
 		return
 	boat.set_meta("ramp", {"at": sp.at, "dir": b.dir, "yaw": float(sp.yaw), "rest": 0.0, "launch": float(b.launch) + 1.0, "deck": float(b.y), "slope_deg": rad_to_deg(atan(float(b.slope))),
@@ -1716,7 +1716,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	boat.set_meta("way", plan.get("way", PackedVector2Array()))
 	boat.set_meta("sails", plan.ok)
 	GozzoNew.board(boat, hash("fish:%s:0" % house_id(h)))      # H1: who sails in it
-	if BeachHaul.on() and boat.has_meta("gozzo_new"):          # P2: they pull it up by the rope at its bow
+	if false and boat.has_meta("gozzo_new"):          # P2: they pull it up by the rope at its bow
 		if float_boat.is_valid():
 			float_boat.call(boat)
 		_haul_boat(boat, (s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s), s.at, float(HS.rest))
