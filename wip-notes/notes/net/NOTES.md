@@ -81,3 +81,6 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - 25 Dec ~09:50: his clothes made again (dress.py), final bake, merged v1.397. Under water the net shows its folds (net_under.gdshader `pleat`), foam ring at least 0.6 pixel wide from far (water.gdshader px).
 - Final films: final.sh -> f/R1 (close, side), f/R2 (man2), f/R3 (40m, 150m); town f/R4; films and rows in out4/ (mk4.sh, rows.py with this try's times).
 - 40 m film in the town showed a parasol (even spokes): folds made uneven in disc() and in net_under.gdshader; all films made again after that (final.sh).
+- 25 Dec, try 4 done: merged v1.400 (66ed0414), 111 rule tests ok, net_day late 1x: 0 faults, 13 throws, 5x: none. Films and rows: out4/ (pack.sh, final.sh; frames f/R1..R4, R6, R8). Timing f/T4.log.
+- The film script stopped the game with "Aborted" as it closed: a nameless function on RenderingServer.frame_pre_draw (net.gd, night films); it has a name now.
+- In a .list film the night line must come last: it leaves the game's clock at night.

@@ -9,3 +9,8 @@
 - Sky: mode automatic = one of about 7 steps a frame while anything of the sky changes.
 ## Tools
 - layer/count.c -> libdots.so: a Vulkan layer that writes, for every pass of every frame, how many dots were painted (P w h colours samples format DOTS triangles ms) to $DOTS.
+## FOUND, matters to everybody: in the cloud the corner shade is NOT in any picture of the PC renderer at the game's own setting (Picture: smooth)
+The drawing program here (llvmpipe) knows 1 and 4 samples but not 2 ("smooth" = 2). Godot then draws with 1, but still adds the samples up as 2 (resolve.glsl), reads nothing, and SSAO finds
+no corners: pictures with and without it are the same bit for bit. With 4 or 0 samples it works (t/ao.gd, t/ao2.gd, t/ao.jpg). A GTX 1050 Ti knows 2, so there it works: his game has corner
+shade that no cloud picture at "smooth" ever showed. In tests/qa/less_painting.gd the pictures are drawn with 4 samples (--samples=4), everything else as in his game.
+The first runs (count, zoom, 25 Dec 11:05) were with 2: their dots are right (their "noshade" pictures say nothing).

@@ -19,3 +19,11 @@ To mend: (1) track_view.gd:707 `more.values().max()` is null when no way of at l
 - Left: look at p1/p2 pictures, all rule tests, numbers check (judge1/j3.gd, facts), sheets (final.py), readme.md.
 - 10:55: all mended and committed; 106 rule tests pass; timings t2/ft.log; numbers t2/j2c.out. Only left: final pictures p4, p4b, p5, film -> final.py -> x4-arrows.jpg/.mp4, commit, answer. Way's hooks: Track.no_hooks.
 - 11:10: DONE, final commit 4b2a8dab; pictures and film renewed.
+
+## Judge 2 (25 Dec, 11:45 UTC): scripts, logs, pictures in x4/judge2
+To mend: the white line paints a whole roof slope with white stripes on workshop houses (clay, flour; 20 to 60 m) because RoofTilesNear is left out of the mask (in_use "leave"): z1.jpg, z3.jpg. All else from judge 1 is mended (first.log, num.log, mv60.log, h.log).
+
+## Try 3 (25 Dec, 12:10 UTC), scratch x4/t3
+- Near roof tiles are now in mask AND line (only ~3,000 triangles a house); line's foot laid on the level ground (in_use_line.gdshader `ground`) instead of share 0.006; TrackView._roofs_came remakes a line when near tiles arrive; field_daily._live_marks: `home` only when landing > 1 m from the house. t3/pp.sh TAG LOOKS HOURS good:name,... looks new (nearer .25), b (.12), c (.06).
+- Tavern: leaves are shrunk and wrapped apart, small things grouped by side of the house (outlines.py LEAVES, STAND); in_use.nearer 0.06 chosen. Bake: t3/out (dump, outlines.py out sheet.png, pack).
+- 12:30: b1/b2 pictures: roofs clean from 8 sides. New small fault: 1 px dashes at shutters/eave of tavern with nearer .06 -> v1 run compares m<mask><line> cm.
