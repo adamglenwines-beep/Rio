@@ -298,7 +298,7 @@ static func may(h: Dictionary) -> bool:
 
 ## How much the ground climbs from one end of a front to the other.
 static func climb(P: Plots, a: Vector2, b: Vector2) -> float:
-	return absf(float(P.ground.call(a)) - float(P.ground.call(b))) if P.ground.is_valid() else 0.0
+	return absf(float(P.ground.call(a)) - float(P.ground.call(b))) if P.ground.is_valid() and P.slope_on else 0.0
 
 
 ## Is this a good outline for a row house: no sharp corner, not too wide, too large or too steep along the front, inside the shape being

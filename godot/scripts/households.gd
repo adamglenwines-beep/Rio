@@ -24,8 +24,13 @@ var levels := {}                      # "house id/floor" -> the level that famil
 var house_levels := {}                # overnight 1, the ladder: house id -> the house's one level (its top family's)
 
 
-## Overnight 1, the ladder: a house has one level; its families stand on a ladder below it.
-## A family's rung: the top family (floor 0) is at the house's level, each one below
+## Overnight 1: is the ladder rule on? A house has one level; its families stand on a ladder below it.
+static func ladder() -> bool:
+	ready()
+	return bool(cfg.get("ladder", {}).get("on", false))
+
+
+## The ladder's rung for a family: the top family (floor 0) is at the house's level, each one below
 ## one less, never below 1 (a level 3 house holds 3, 2, 1).
 static func rung(house_level: int, floor: int) -> int:
 	return maxi(1, house_level - floor)
@@ -134,7 +139,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
-		if _asked.has(sort):
+		if ahead and _asked.has(sort):
 			_ask_ahead(_asked[sort])
 		_asked.erase(sort)
 		_asked[sort] = _kept
@@ -149,7 +154,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 ## What a walking map is known by: all it is made from.
 static func map_key(lanes: Array, piazzas: Array) -> int:
 	ready()
-	return hash([lanes, piazzas, cfg.effort, StoneRun.on("walk")])
+	return hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
@@ -157,7 +162,7 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
-	_piazzas = piazzas
+	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
 	var lkey := hash([lanes, cfg.effort])                        # v1.278: every town starts from the same lanes: those are joined up once
 	if graph_keep and not _lanes_only.is_empty() and int(_lanes_only[0]) == lkey:
 		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
@@ -455,6 +460,10 @@ func _join_lanes(lanes: Array) -> void:
 						_link(i, j, -1.0)
 
 
+static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
+static var open_piazzas := true        # R3: off (flag --nopiazzaopen) = as before v1.175: a piazza joins nothing
+
+
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
 ## for one shaped by the ground), as plot_field.gd marks every founded well.
 static func piazzas_of(services: Array) -> Array:
@@ -596,6 +605,12 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
 	var out: Array = best.values()
+	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
+		var one := []
+		for v in best.values():
+			if one.is_empty() or v[1] < one[1]:
+				one = v
+		out = [one]
 	out.append_array(open)
 	return out
 
@@ -664,6 +679,7 @@ func _make_grid(cell: float) -> void:
 ## v1.278: when the lanes change, nearly every question asked of the old ones (the way on to the lanes from each door,
 ## the walk to each shop) is asked again of the new ones, one after another. Here they are all worked out side by side,
 ## on every processor the computer has, and kept as if they had been asked. Only the time differs, not the answers.
+static var ahead := true
 static var _asked := {}                # by the piazzas taken in: what was kept for the last lanes they were joined to
 var _jobs := []
 var _done := []
@@ -1059,10 +1075,10 @@ func evaluate(town: Dictionary) -> Array:
 	var supply: Dictionary = town.get("supply", {})
 	var out := []
 	for h in town.get("houses", []):
-		var hl := house_level_of(str(h.id))
+		var hl := house_level_of(str(h.id)) if ladder() else 0
 		for f in int(h.get("home_floors", 1)):
 			var key := "%s/%d" % [h.id, f]
-			var level: int = rung(hl, f)                         # overnight 1: the family's rung
+			var level: int = rung(hl, f) if ladder() else levels.get(key, 1)   # overnight 1: the family's rung
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
@@ -1179,40 +1195,51 @@ static func trade_capped(function: String, level: int) -> bool:
 	return m > 0 and level >= m
 
 
-## One turn: a house whose families all have every need of their rung met moves up a level (if there is one), then
-## everyone is looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
-## G7: `pay_upgrade` (optional): (the house's top family, next level) -> bool. The game sets it to take the
-## level's materials from the town's stock; if it says no, the house stays as it is for now.
+## One turn: families with every need met move up a level (if there is one), then everyone is
+## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
+## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
+## level's materials from the town's stock; if it says no, the family stays as it is for now.
 func step(town: Dictionary) -> Array:
 	var fn_of := {}                                          # F2: a fishing house stops at its trade's own top level
 	for h in town.get("houses", []):
 		fn_of[h.id] = str(h.get("function", "home"))
 	var first := evaluate(town)                              # F1: worked out once; again only if somebody moved up
 	var moved := false
-	# overnight 1: the house moves up when every rung is met, and pays once
-	var by_house := {}
+	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
+		var by_house := {}
+		for fam in first:
+			if not by_house.has(fam.house):
+				by_house[fam.house] = []
+			by_house[fam.house].append(fam)
+		for id in by_house:
+			var fams: Array = by_house[id]
+			var hl := house_level_of(str(id))
+			if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+				continue
+			if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
+				continue
+			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
+				continue
+			var top: Dictionary = fams[0]
+			for f in fams:
+				if int(f.floor) < int(top.floor):
+					top = f
+			top["house_families"] = fams.size()
+			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
+				continue
+			house_levels[id] = hl + 1
+			moved = true
+		return evaluate(town) if moved else first
 	for fam in first:
-		if not by_house.has(fam.house):
-			by_house[fam.house] = []
-		by_house[fam.house].append(fam)
-	for id in by_house:
-		var fams: Array = by_house[id]
-		var hl := house_level_of(str(id))
-		if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
 			continue
-		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
+		if trade_capped(str(fn_of.get(fam.house, "home")), int(fam.level)):
 			continue
-		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
-			continue
-		var top: Dictionary = fams[0]
-		for f in fams:
-			if int(f.floor) < int(top.floor):
-				top = f
-		top["house_families"] = fams.size()
-		if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
-			continue
-		house_levels[id] = hl + 1
-		moved = true
+		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
+			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
+				continue
+			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
+			moved = true
 	return evaluate(town) if moved else first
 
 

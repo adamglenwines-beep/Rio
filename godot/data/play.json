@@ -3,7 +3,8 @@
  "quick_save_slot": "1",
  "replan_match_m": 3.0,
  "lane_surface": {
-  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before.",
+  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before. on: false (Test tools, Lanes: all cobbled; --plainlanes) = every lane cobbled as before.",
+  "on": true,
   "near": 14.0,
   "bare": 1,
   "looks": {
@@ -16,10 +17,12 @@
   "kerb_from": 3
  },
  "place": {
-  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). A whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
+  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). snap = a whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
+  "snap": true,
   "snap_m": 6.0,
   "snap_gap": 0.6,
-  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns.",
+  "face": true,
+  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns. false or flag --noface = square to the map, as before.",
   "ghost_step": 0.4,
   "ok_colour": [
    0.4,
@@ -49,7 +52,7 @@
   "take_again": 3.0
  },
  "arrivals": {
-  "about": "Families arrive on a clock. seconds = the plain wait between two families. The first first_families come at that pace whatever the town is like. After that the pace follows the share of needs the families already there have met: rate_no_needs times the plain pace when none are met, rate_all_needs times when all are, a straight line between. Under stop_below nobody comes at all (0 = somebody always comes, slowly). speeds: how many seconds of the game go by in a real second at each speed of the buttons in the top bar (U1, 25 Dec 2026: paused, 1x, 5x and 10x; it was 4x in place of 5x); families, boats, carts, builders and the days all go by it.",
+  "about": "Families arrive on a clock. seconds = the plain wait between two families. The first first_families come at that pace whatever the town is like. After that the pace follows the share of needs the families already there have met: rate_no_needs times the plain pace when none are met, rate_all_needs times when all are, a straight line between. Under stop_below nobody comes at all (0 = somebody always comes, slowly). speeds: what the 'Families arrive' button multiplies the pace by.",
   "seconds": 40.0,
   "first_families": 4,
   "rate_no_needs": 0.2,
@@ -58,15 +61,9 @@
   "speeds": {
    "paused": 0.0,
    "slow": 1.0,
-   "fast": 5.0,
+   "fast": 4.0,
    "fastest": 10.0
   }
- },
- "clock": {
-  "about": "U1 (25 Dec 2026): how the rules go by the game's clock (scripts/game_clock.gd). step: the rules look at the town once in this many seconds of the game, at the same moments of the day at every speed, so that the same town comes after the same number of days at 1x, 5x and 10x. count_carriers: how often, in seconds of the game, it is counted afresh who can carry materials to building works. at_most: a computer too slow for the speed chosen falls at most this many seconds of the game behind; then its clock goes slower.",
-  "step": 0.5,
-  "count_carriers": 4.0,
-  "at_most": 12.0
  },
  "start_view": [
   0,
@@ -672,15 +669,32 @@
   }
  },
  "building": {
-  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: the site is drawn with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props).",
+  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: kit=true draws the site with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props); false gives the plain boxes back.",
   "on": true,
   "seconds": 40.0,
   "footing": 0.2,
   "walls": 0.78,
-  "floor_height": 3.0
+  "floor_height": 3.0,
+  "wall": [
+   0.7,
+   0.64,
+   0.56
+  ],
+  "footing_colour": [
+   0.58,
+   0.56,
+   0.52
+  ],
+  "pole": [
+   0.52,
+   0.38,
+   0.24
+  ],
+  "kit": true
  },
  "home_cost": {
-  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed.",
+  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed. on=false: homes cost nothing.",
+  "on": true,
   "goods": {
    "stone": 1,
    "wood": 2
@@ -690,8 +704,10 @@
   "no_carrier_speed": 0.35
  },
  "levels_show": {
-  "about": "G7, H1: a house has its level + 1 storeys (two at level 1, six at level 5), up to max_floors, and holds as many families as its level, whatever height the plan drew.",
-  "max_floors": 6
+  "about": "G7: a house gains storey_per_level storeys for each level its families reach past the first, up to max_floors (0 = houses keep their height). H1: level_is_storeys=true: a house has its level + 1 storeys (two at level 1, six at level 5) and holds as many families as its level, whatever height the plan drew; false gives the older rule back.",
+  "storey_per_level": 1,
+  "max_floors": 6,
+  "level_is_storeys": true
  },
  "test_islands": {
   "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock. N2: an entry may name its island with `island` (Gorgona has two springs, so two entries: gorgona on the south-east plain and gorgona_west on the north-west one); without it the entry's own name is the island.",
@@ -894,6 +910,8 @@
   "settlers": 2
  },
  "test_boat_about": "J3: the boat the scripted game loads at the first town's dock to found the town on another island (--playtest --playisland=NAME).",
+ "day_turn": true,
+ "day_turn_about": "K1: at the end of every rent day the town is worked out again (who was fed, who is ready to move up, what the workshops had to work with). Before v1.95 this only happened when a family arrived or something was placed, so a full, finished town stood still. false = as before.",
  "plan_near": {
   "about": "Speed plan F4: a road finished or deleted plans again only the island it is on; the plots the last plan gave every other island stay as they were. on: false = everything planned again every time. Flag --noplannear; --nearplantest=<slot> compares the two on 20 roads.",
   "on": true

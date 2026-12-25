@@ -13,6 +13,7 @@ var test_open := false
 var hidden := false                     # pictures without the screen (--shots without --ui)
 var bar_items := {}                     # id -> {"button", "value"}
 var hover_panel: PanelContainer
+var hover_label: Label
 var hover_box: VBoxContainer            # T1: the hover panel's lines
 var bar_parts := {}                     # T1: id -> {"a": Label, "b": Label, "box": HBoxContainer}
 var bar_facts := {}                     # T1: the facts the bar last showed (PlotField.bar_facts)
@@ -47,8 +48,7 @@ var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
 var picture_btn: Button              # v1.273
-var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
-var paused_lbl: Label
+var pace_btn: Button
 var reach_btn: Button
 var test_btn: Button
 var toast_panel: PanelContainer
@@ -62,10 +62,13 @@ var chain: ChainUI                      # v1.170: the resource chain screen
 
 
 static var icon_list := {}
+static var icons_off := false
 
-## The picture called `name` (data/icons.json, top_bar or build_cards), or null when there is none.
+## The picture called `name` (data/icons.json, top_bar or build_cards), or null when icons are off.
 static func icon(name: String) -> Texture2D:
 	ready()
+	if icons_off or not bool(cfg.icons.on):
+		return null
 	if icon_list.is_empty():
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/icons.json"))
 		for set_name in ["top_bar", "build_cards"]:
@@ -197,15 +200,70 @@ func _top_bar() -> void:
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 	TownBar.ready()
-	_bar_row(row)                                           # plan T1 (v1.201): pictures with numbers, the name plate in the middle
-	_clock_plate()
+	if TownBar.on:                                          # plan T1 (v1.201): pictures with numbers, the name plate in the middle
+		_bar_row(row)
+	else:
+		var ver := style_label(Label.new(), "quiet")
+		ver.text = version_text
+		ver.name = "Version"
+		ver.clip_text = true                                   # K6: a long version name is cut short, never pushes the bar off the screen
+		ver.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		ver.custom_minimum_size = Vector2(120, 0)
+		ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ver.size_flags_stretch_ratio = 20.0
+		ver.tooltip_text = version_text
+		ver.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.add_child(ver)
+		town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click. A number after a plus sign is development points waiting to be spent: click the town's well (Functions) to choose a perk.", func():
+			field.show_town(Towns.next_active(), true))
+		town_btn.name = "Bar_town"
+		town_btn.custom_minimum_size = Vector2(float(cfg.sizes.get("town_button", 150)), 0)
+		town_btn.clip_text = true
+		town_btn.add_theme_color_override("font_color", col("heading"))
+		town_btn.add_theme_color_override("font_hover_color", col("heading"))
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(sp)
+		for id in ["coin", "stone", "wood", "families", "approval"] + Array(cfg.needs):
+			var b := style_button(Button.new())
+			b.name = "Bar_" + id
+			b.custom_minimum_size = Vector2(118, 0)
+			if icon(id) != null:
+				set_icon(b, id, int(cfg.icons.bar))
+				b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if cfg.production.bar_goods.has(id):                # P2: a click opens the production screen at that good
+				b.pressed.connect(func(): production.open(bar_good(id)))
+			b.mouse_entered.connect(func():
+				_hover_id = id
+				_hover_t = 0.0)
+			b.mouse_exited.connect(func():
+				if _hover_id == id:
+					_hover_id = ""
+					hover_panel.visible = false)
+			row.add_child(b)
+			bar_items[id] = b
+		var sp2 := Control.new()
+		sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(sp2)
+		clock_lbl = style_label(Label.new(), "quiet")
+		row.add_child(clock_lbl)
+		menu_btn = _button(row, "Menu", "New game, how fast families arrive, the reach view, the keys.", func():
+			menu.visible = not menu.visible
+			if menu.visible:
+				_fill_saves())
+		map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+			map_panel.visible = not map_panel.visible)
+		map_btn.name = "MapLayersButton"
+		test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
+			set_test(not test_open))
 	# overnight 5: the Map layers panel drops from the top right, like the menu
 	MapLayers.ready()
 	map_panel = PanelContainer.new()
 	map_panel.name = "MapLayers"
 	map_panel.anchor_left = 1.0
 	map_panel.anchor_right = 1.0
-	map_panel.offset_top = under_clock() + 6
+	map_panel.offset_top = float(cfg.sizes.bar_height) + 6
 	map_panel.offset_right = -12
 	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	map_panel.add_theme_stylebox_override("panel", panel_style())
@@ -257,7 +315,7 @@ func _top_bar() -> void:
 	menu.name = "Menu"
 	menu.anchor_left = 1.0
 	menu.anchor_right = 1.0
-	menu.offset_top = under_clock() + 6
+	menu.offset_top = float(cfg.sizes.bar_height) + 6
 	menu.offset_right = -12
 	menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	menu.add_theme_stylebox_override("panel", panel_style())
@@ -268,15 +326,15 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		field.new_game())
-	# T1: Test tools lives in the Menu
-	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
-		menu.visible = false
-		set_test(not test_open))
-	test_btn.name = "TestTools"
-	var vl := style_label(Label.new(), "quiet")
-	vl.text = version_text
-	vl.name = "VersionFull"
-	mb.add_child(vl)
+	if TownBar.on:                                          # T1: Test tools lives in the Menu
+		test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
+			menu.visible = false
+			set_test(not test_open))
+		test_btn.name = "TestTools"
+		var vl := style_label(Label.new(), "quiet")
+		vl.text = version_text
+		vl.name = "VersionFull"
+		mb.add_child(vl)
 	movers_btn = _button(mb, "", "The people, mules and carts on the lanes: the trips the rules work out, drawn. Off = nobody to be seen; the town runs the same.", func():
 		MoversView.on = not MoversView.on
 		update())
@@ -295,6 +353,9 @@ func _top_bar() -> void:
 	_button(movers_row, "Faster", "They walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
+	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
+		field.speed_btn.pressed.emit()
+		update())
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
@@ -365,6 +426,12 @@ func _goal_card() -> void:
 	for l in [goal_head, goal_body]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
+
+
+## Are the picture buttons on? (icons.on=false or --noicons gives the text bar back)
+static func pictures() -> bool:
+	ready()
+	return bool(cfg.icons.on) and not icons_off
 
 
 ## Long words broken into lines for a tip (Godot's own tips never wrap).
@@ -541,22 +608,26 @@ func _tool_bar() -> void:
 	tool_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	tool_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var tb_style := panel_style()
-	tb_style.set_content_margin_all(float(cfg.bar.pad))
+	if pictures():
+		tb_style.set_content_margin_all(float(cfg.bar.pad))
 	tool_bar.add_theme_stylebox_override("panel", tb_style)
 	add_child(tool_bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(cfg.bar.gap))
+	row.add_theme_constant_override("separation", int(cfg.bar.gap) if pictures() else 8)
 	tool_bar.add_child(row)
 	for t in cfg.tools:
 		if str(t.id) == "edit" and not PlotEdit.on():        # plan G1: its off switch
 			continue
 		var draws: bool = str(t.id) == "zone"                  # plot drawing: shown only with the switch on
-		var b := _button(row, "", "%s (%s)\n%s" % [str(t.name), str(t.key), wrap_tip(str(t.tip))], tool_press.bind(str(t.id)))
-		b.icon = load(str(t.icon))                             # B2: a square button with only its picture; the words are in its tip
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width", int(cfg.bar.tool_icon))
-		b.custom_minimum_size = Vector2.ONE * float(cfg.bar.tool)
+		var b := _button(row, "" if pictures() else str(t.name), "%s (%s)\n%s" % [str(t.name), str(t.key), wrap_tip(str(t.tip))], tool_press.bind(str(t.id)))
+		if pictures():                                         # B2: a square button with only its picture; the words are in its tip
+			b.icon = load(str(t.icon))
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_constant_override("icon_max_width", int(cfg.bar.tool_icon))
+			b.custom_minimum_size = Vector2.ONE * float(cfg.bar.tool)
+		else:
+			b.custom_minimum_size = Vector2(128, 40)
 		b.name = "Tool_" + str(t.id)
 		if draws:
 			b.visible = PlotDraw.on()
@@ -567,13 +638,14 @@ func _tool_bar() -> void:
 	strip.anchor_right = 0.5
 	strip.anchor_top = 1.0
 	strip.anchor_bottom = 1.0
-	strip.offset_bottom = -10.0 - float(cfg.bar.tool) - 2.0 * float(cfg.bar.pad)   # B3: the row sits right on the tool bar
+	strip.offset_bottom = -76 if not pictures() else -10.0 - float(cfg.bar.tool) - 2.0 * float(cfg.bar.pad)   # B3: the row sits right on the tool bar
 	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var st_style := panel_style()
-	st_style.corner_radius_bottom_left = 0
-	st_style.corner_radius_bottom_right = 0
-	st_style.set_content_margin_all(6)
+	if pictures():
+		st_style.corner_radius_bottom_left = 0
+		st_style.corner_radius_bottom_right = 0
+		st_style.set_content_margin_all(6)
 	strip.add_theme_stylebox_override("panel", st_style)
 	add_child(strip)
 	var sv := VBoxContainer.new()
@@ -592,7 +664,8 @@ func _tool_bar() -> void:
 	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip_hint.custom_minimum_size = Vector2(620, 0)
 	sv.add_child(strip_hint)
-	sv.move_child(strip_hint, 1)                               # B3: cards, the hint, then the row touching the tool bar
+	if pictures():
+		sv.move_child(strip_hint, 1)                           # B3: cards, the hint, then the row touching the tool bar
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
 		p.modulate.a = 0.0
@@ -602,16 +675,24 @@ func _tool_bar() -> void:
 func _hover() -> void:
 	hover_panel = PanelContainer.new()
 	hover_panel.name = "HoverPanel"
+	hover_panel.add_theme_stylebox_override("panel", panel_style(true))
 	hover_panel.visible = false
+	hover_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hover_panel)
-	# T1: lines, some of them to click
-	hover_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var solid := panel_style(true)                            # it lies over the goal card: nothing shows through
-	solid.bg_color.a = 0.97
-	hover_panel.add_theme_stylebox_override("panel", solid)
-	hover_box = VBoxContainer.new()
-	hover_box.add_theme_constant_override("separation", 2)
-	hover_panel.add_child(hover_box)
+	TownBar.ready()
+	if TownBar.on:                                          # T1: lines, some of them to click
+		hover_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		var solid := panel_style(true)                        # it lies over the goal card: nothing shows through
+		solid.bg_color.a = 0.97
+		hover_panel.add_theme_stylebox_override("panel", solid)
+		hover_box = VBoxContainer.new()
+		hover_box.add_theme_constant_override("separation", 2)
+		hover_panel.add_child(hover_box)
+		return
+	hover_label = style_label(Label.new(), "text")
+	hover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hover_label.custom_minimum_size = Vector2(float(cfg.sizes.popup_width), 0)
+	hover_panel.add_child(hover_label)
 
 
 func _toast() -> void:
@@ -764,6 +845,11 @@ func _need_share(need: String) -> float:
 	return float(n[0]) / float(n[1]) if int(n[1]) > 0 else -1.0
 
 
+## G7: stone, wood and the needs show as picture and number only (the hover panel has the word), so the bar fits.
+func bar_short(id: String) -> bool:
+	return icon(id) != null and (id == "stone" or id == "wood" or cfg.needs.has(id))
+
+
 ## [families with it, families who want it] for a top-bar need (it may count several needs).
 func _need_count(need: String) -> Array:
 	var out := [0, 0]
@@ -779,12 +865,37 @@ func _of_town() -> String:
 	return (" of " + str(Towns.book().name)) if Towns.books.size() > 1 and str(Towns.book().name) != "" else ""
 
 
-## What a hover panel says of the town's approval and of its four needs (the other items: TownBar.lines).
+## What a hover panel says.
 func detail(id: String) -> String:
 	Coin.ready()
 	Households.ready()
+	var hh: Dictionary = field.shown()
+	if id == "coin":
+		var bands: Dictionary = hh.get("bands", {})
+		var t: String = "Coin%s\nIn the purse: %d" % [_of_town(), Coin.purse]
+		t += "\n" + str(cfg.get("coin_tip", "Poor families pay %d rent: %d of %d are poor. Getting by pays %d, prosperous %d.")) % [int(Coin.cfg.rent.poor), int(bands.get("poor", 0)), int(hh.get("families", 0)), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]   # issue 17: up front
+		t += "\n%s" % field.coin_lines().split("\n")[1]
+		t += "\n\nCosts"
+		for k in field.service_order():
+			t += "\n  %s: %s, upkeep %s" % [str(Households.cfg.services[k].name), Coin.price(k), Coin.upkeep_text(k)]
+		return t
+	if id == "stone":
+		return field.stone_lines()
+	if id == "wood":
+		return field.wood_stock_lines()
 	if id == "approval":                                    # G6
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
+	if id == "families":
+		if hh.is_empty() or int(hh.get("families", 0)) == 0:
+			return "Families%s\nNo families yet.\n\n" % _of_town() + field.arrivals_line()
+		var lv := PackedStringArray()
+		for l in hh.levels:
+			lv.append("level %d: %d" % [l, hh.levels[l]])
+		var nl := ""
+		for need in hh.needs:
+			nl += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
+		return "Families%s\n%d families in %d houses\n%s\npoor %d, getting by %d, prosperous %d\nneeds met on average: %d%%%s\n\n%s" % [_of_town(), hh.families, hh.houses, ", ".join(lv),
+			hh.bands.poor, hh.bands.getting_by, hh.bands.prosperous, int(round(hh.wealth * 100.0)), nl, field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
 	t2 += "\n" + str(cfg.need_help[id])
@@ -811,7 +922,10 @@ func update() -> void:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on
 		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
-	_bar_update()
+	if TownBar.on:
+		_bar_update()
+	else:
+		_old_bar_update()
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
@@ -819,7 +933,7 @@ func update() -> void:
 		production.refresh()
 	if chain != null and chain.visible:
 		chain.refresh()
-	speed_show()
+	pace_btn.text = "Families arrive: %s" % Growth.speed
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
 		_tool_style(id)
@@ -829,9 +943,38 @@ func update() -> void:
 	_fill_goal()
 
 
+func _old_bar_update() -> void:
+	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
+	(bar_items.families as Button).text = "Families  %d" % Play.families(Towns.active if Towns.books.size() > 1 else -1)
+	var tb := Towns.book()
+	var many := Towns.ids().size() > 1
+	town_btn.visible = bool(tb.placed)
+	town_btn.text = (str(tb.name) if str(tb.name) != "" else "The town") + ("  ›" if many else "")
+	if int(tb.get("points", 0)) > 0:                       # G9: an unspent development point shows here (spend it at the well)
+		town_btn.text += "  +%d" % int(tb.points)
+	town_btn.disabled = not many
+	(bar_items.stone as Button).text = ("%d" if bar_short("stone") else "Stone  %d") % int(Trades.stock.get("stone", 0))
+	(bar_items.wood as Button).text = ("%d" if bar_short("wood") else "Wood  %d") % int(Trades.stock.get("wood", 0))
+	Approval.ready()
+	var ap := int(field.shown_approval().score)                # G6
+	(bar_items.approval as Button).text = "Approval  %d%%" % ap
+	(bar_items.approval as Button).add_theme_color_override("font_color", col("problem" if ap < int(Approval.cfg.low) else "text"))
+	(bar_items.approval as Button).add_theme_color_override("font_hover_color", col("problem" if ap < int(Approval.cfg.low) else "text"))
+	for need in cfg.needs:
+		var share := _need_share(need)
+		var b: Button = bar_items[need]
+		b.text = ("%s  " % str(cfg.need_names[need]) if not bar_short(need) else "") + ("–" if share < 0.0 else "%d%%" % int(round(share * 100.0)))
+		var low := share >= 0.0 and share < float(cfg.low_need)
+		b.add_theme_color_override("font_color", col("problem" if low else "text"))
+		b.add_theme_color_override("font_hover_color", col("problem" if low else "text"))
+
+
 func _tool_style(id: String) -> void:
 	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
-	square_style(tool_buttons[id], chosen, true)
+	if pictures():
+		square_style(tool_buttons[id], chosen, true)
+	else:
+		style_button(tool_buttons[id], chosen)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 
@@ -868,10 +1011,14 @@ func _fill_strip() -> void:
 			strip_box.remove_child(c)
 			c.queue_free()
 		if t == "draw" or t == "delete":
-			if t == "draw":                                      # B5: quiet key hints in place of big buttons
-				_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
-				_key_hint(["Backspace"], "Undo point", field.undo_point)
-				_key_hint(["Esc"], "Give up", field.cancel_path)
+			if pictures():                                       # B5: quiet key hints in place of big buttons
+				if t == "draw":
+					_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
+					_key_hint(["Backspace"], "Undo point", field.undo_point)
+					_key_hint(["Esc"], "Give up", field.cancel_path)
+			else:
+				_button(strip_box, "Finish path (Enter)", "End the path at its last point. A double-click or a right-click does the same.", field.finish_path)
+				_button(strip_box, "Undo point (Backspace)", "Take back the last point of the path being drawn.", field.undo_point)
 			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update()), t == "delete")
@@ -961,13 +1108,14 @@ func _fill_strip() -> void:
 					field.set_tool("paint")
 					update())
 				fb.name = "Brush_" + fn
-				var sw := ColorRect.new()
-				sw.name = "TradeColour"
-				sw.color = Trades.key_colour(fn)
-				sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-				sw.offset_top = -5
-				fb.add_child(sw)
+				if Play.colours:                                    # V1: the trade's colour under its button, as a key
+					var sw := ColorRect.new()
+					sw.name = "TradeColour"
+					sw.color = Trades.key_colour(fn)
+					sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+					sw.offset_top = -5
+					fb.add_child(sw)
 				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
 				style_button(fb, t == "paint" and field.brush_use == fn)
 		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
@@ -978,12 +1126,16 @@ func _fill_strip() -> void:
 					build_group = str(g.id)
 					update())
 				gb.name = "Group_" + str(g.id)
-				gb.text = ""                                       # B3: a tab with only its picture
-				set_icon(gb, str(g.icon), int(cfg.bar.group_w) - 12)
-				gb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
-				gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
-				square_style(gb, build_group == str(g.id), false)
+				if pictures():                                     # B3: a tab with only its picture
+					gb.text = ""
+					set_icon(gb, str(g.icon), int(cfg.bar.group_w) - 12)
+					gb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
+					gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
+					square_style(gb, build_group == str(g.id), false)
+				else:
+					gb.custom_minimum_size = Vector2(float(cfg.sizes.group_button), float(cfg.sizes.group_height))
+					style_button(gb, build_group == str(g.id))
 				if cards_open and build_group == str(g.id):
 					for k in g.kinds:
 						var s: Dictionary = Households.cfg.services[k]
@@ -992,15 +1144,24 @@ func _fill_strip() -> void:
 							field.set_tool("place")
 							cards_open = false                        # the strip shrinks out of the way for placing
 							update()
-						if (g.gaps as Array).has(k) and strip_cards.get_child_count() > 0:   # B4: a small space between a group's sets
-							var gap := Control.new()
-							gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
-							strip_cards.add_child(gap)
-						_tall_card(k, s, take).name = "Card_" + k
+						if pictures():
+							if (g.gaps as Array).has(k) and strip_cards.get_child_count() > 0:   # B4: a small space between a group's sets
+								var gap := Control.new()
+								gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
+								strip_cards.add_child(gap)
+							_tall_card(k, s, take).name = "Card_" + k
+							continue
+						var b := _button(strip_cards, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), take)
+						b.custom_minimum_size = Vector2(120, 52)
+						b.name = "Card_" + k
+						style_button(b, k == field.place_kind)
+						if Coin.cannot_afford(k) != "":
+							b.add_theme_color_override("font_color", col("problem"))
+							b.tooltip_text = Coin.cannot_afford(k)
 			if not cards_open and field.quays().drawing() and Quay.on():
 				_quay_row()
 	strip_cards.visible = strip_cards.get_child_count() > 0
-	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
+	strip_hint.text = field.tool_hint() if not pictures() else field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
 
 
@@ -1053,7 +1214,18 @@ func _process(delta: float) -> void:
 		if _toast_t <= 0.0:
 			toast_panel.visible = false
 	# hover panels appear after a short wait, under the item, kept on screen
-	_bar_hover(delta)
+	if TownBar.on:
+		_bar_hover(delta)
+	elif _hover_id != "":
+		_hover_t += delta
+		if _hover_t >= float(cfg.hover_delay):
+			hover_label.text = detail(_hover_id) + ("\nClick for the production graph." if cfg.production.bar_goods.has(_hover_id) else "")
+			hover_panel.visible = true
+			hover_panel.reset_size()
+			var b: Button = bar_items[_hover_id]
+			var view := get_viewport().get_visible_rect().size
+			var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
+			hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)
 	_place_popup()
 	var pk: PanelContainer = field.picker                  # G8: the goal card steps aside while a pop-up lies over it
 	if goal_card != null:
@@ -1080,7 +1252,7 @@ func _place_popup() -> void:
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
-	if x < 8.0 and field.picked != null:   # v1.285: the wide house card fits on neither side: it takes the roomier
+	if x < 8.0 and field.picked != null and HouseCard.is_new():   # v1.285: the wide house card fits on neither side: it takes the roomier
 		x = 8.0 if mid.x > view.x * 0.5 else view.x - p.size.x - 8.0   # side, and the view slides across once so the house stands clear of it
 		var over := (x + p.size.x + 16.0) - (mid.x - half) if x <= 8.0 else (x - 16.0) - (mid.x + half)
 		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
@@ -1088,8 +1260,6 @@ func _place_popup() -> void:
 			var right: Vector3 = field.cam.global_transform.basis.x
 			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
-	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
-		top = under_clock() + 6.0
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
 
@@ -1328,7 +1498,10 @@ func _bar_row(row: HBoxContainer) -> void:
 	row.add_child(right)
 	for id in TownBar.cfg.right:
 		_bar_item(right, str(id))
-	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
+	clock_lbl = style_label(Label.new(), "quiet")
+	clock_lbl.name = "Clock"
+	row.add_child(clock_lbl)
+	menu_btn = _button(row, "Menu", "New game, saving, Test tools, how fast families arrive, the reach view, the keys.", func():
 		menu.visible = not menu.visible
 		if menu.visible:
 			_fill_saves())
@@ -1339,111 +1512,6 @@ func _bar_row(row: HBoxContainer) -> void:
 			_track_fill())
 	map_btn.name = "MapLayersButton"
 	_bar_style(map_btn)
-
-
-## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
-## full, and four buttons more pushed Menu and Map off the screen.
-var clock_plate: PanelContainer
-func _clock_plate() -> void:
-	clock_plate = PanelContainer.new()
-	clock_plate.name = "ClockPlate"
-	clock_plate.anchor_left = 1.0
-	clock_plate.anchor_right = 1.0
-	clock_plate.offset_top = float(cfg.sizes.bar_height)
-	clock_plate.offset_right = -12
-	clock_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	clock_plate.custom_minimum_size = Vector2(0, float(cfg.speed.plate))
-	var sb := panel_style()
-	sb.corner_radius_top_left = 0
-	sb.corner_radius_top_right = 0
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 4
-	sb.content_margin_right = 6
-	clock_plate.add_theme_stylebox_override("panel", sb)
-	add_child(clock_plate)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	clock_plate.add_child(row)
-	clock_lbl = style_label(Label.new(), "quiet")
-	clock_lbl.name = "Clock"
-	row.add_child(clock_lbl)
-	_speed_row(row)
-
-
-## How far down the clock's plate reaches: what drops from the top right opens under it.
-static func under_clock() -> float:
-	return float(cfg.sizes.bar_height) + float(cfg.speed.plate)
-
-
-## U1: the speed of the game: pause, 1x, 5x, 10x. The one in use is lit.
-func _speed_row(row: Control) -> void:
-	var S: Dictionary = cfg.speed
-	var box := HBoxContainer.new()
-	box.name = "Speed"
-	box.add_theme_constant_override("separation", int(S.gap))
-	row.add_child(box)
-	for id in S.order:
-		var sid := str(id)
-		var tip := str(S.tips[sid])
-		if "%s" in tip:
-			tip = tip % _span(GameClock.day() / GameClock.times(sid))
-		var b := _button(box, str(S.words[sid]), tip, func():
-			if sid == "paused":
-				field.pause_or_go()
-			else:
-				field.set_speed(sid))
-		b.name = "Speed_" + sid
-		b.custom_minimum_size = Vector2(float(S.width), 0)
-		if str(S.words[sid]) == "":                             # the pause sign is drawn: not every font has one
-			b.draw.connect(func():
-				var h := roundf(b.size.y * 0.42)
-				for x in [-4.0, 4.0]:
-					b.draw_rect(Rect2(roundf(b.size.x * 0.5 + x - 1.5), roundf((b.size.y - h) * 0.5), 3.0, h), b.get_theme_color("font_color")))
-		speed_btns[sid] = b
-	paused_lbl = style_label(Label.new(), "heading")
-	paused_lbl.name = "Paused"
-	paused_lbl.text = str(S.paused)
-	paused_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	paused_lbl.add_theme_stylebox_override("normal", panel_style(true))
-	paused_lbl.visible = false
-	add_child(paused_lbl)
-	speed_show(true)
-
-
-## So many real seconds in words.
-static func _span(seconds: float) -> String:
-	var n := int(round(seconds))
-	if n < 90:
-		return "%d seconds" % n
-	return ("%d minutes" % int(round(n / 60.0))) if absf(n / 60.0 - round(n / 60.0)) < 0.1 else ("%.1f minutes" % (n / 60.0))
-
-
-## U1: light the button of the speed in use.
-var _speed_lit := ""
-func speed_show(afresh := false) -> void:
-	if speed_btns.is_empty() or (_speed_lit == Growth.speed and not afresh):
-		return
-	_speed_lit = Growth.speed
-	for sid in speed_btns:
-		var b: Button = speed_btns[sid]
-		var on: bool = sid == Growth.speed
-		style_button(b, on)
-		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var sb: StyleBoxFlat = b.get_theme_stylebox(state)
-			sb.content_margin_left = 4
-			sb.content_margin_right = 4
-			sb.content_margin_top = 2
-			sb.content_margin_bottom = 2
-			if on:
-				sb.bg_color = col("accent")
-		if on:                                                   # dark words on the lit button
-			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-				b.add_theme_color_override(k, col("panel"))
-		b.queue_redraw()
-	paused_lbl.visible = GameClock.paused()
-	if paused_lbl.visible:
-		paused_lbl.reset_size()
-		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, float(cfg.sizes.bar_height) + 8.0)
 
 
 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:

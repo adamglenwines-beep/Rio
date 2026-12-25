@@ -1,5 +1,5 @@
 {
- "about": "W1: the well is the heart of every town. Placing a well (the service named in `well`) founds a town: the well, a piazza `piazza_radius` metres round it, and that town's market place. Houses keep out of the piazza. The things in `stalls` can only be placed inside a town's piazza, at least `well_keep` metres plus their own pad from the well, and belong to that town. A well cannot be taken away while stalls stand in its piazza. A family belongs to the town whose well is nearest its house. The well's look (1 to 5) follows the families of its town: `look_families` gives the least families for looks 1 to 5 (a stand-in until town levels are built). on=false (or --notowns) gives the old free-standing fountain and stalls back. `levels`: for each look the model, and the piazza paving: colour, normal and height textures, tile_m (metres per repeat, matching the model's apron), tint, calm (the colour it melts to far away), contrast and depth (parallax, metres). F1: every town keeps its own book (purse, stock, goals, arrival clock). A plot belongs for good to the town it was approved for: the town whose well is the least walking effort away along the lanes at that moment (else the nearest well). A placed thing belongs to, and is paid for by, the town it is nearest by lane; a stall to its piazza's town; a new town's well is paid for and supplied by the town shown in the top bar. name_within: a town takes the name of a named place of the island within this many metres of its well (data/islands/*.json -> sites, town_name), else 'Town N'.",
+ "about": "W1: the well is the heart of every town. Placing a well (the service named in `well`) founds a town: the well, a piazza `piazza_radius` metres round it, and that town's market place. Houses keep out of the piazza. The things in `stalls` can only be placed inside a town's piazza, at least `well_keep` metres plus their own pad from the well, and belong to that town. A well cannot be taken away while stalls stand in its piazza. A family belongs to the town whose well is nearest its house. The well's look (1 to 5) follows the families of its town: `look_families` gives the least families for looks 1 to 5 (a stand-in until town levels are built). on=false (or --notowns) gives the old free-standing fountain and stalls back. `levels`: for each look the model, and the piazza paving: colour, normal and height textures, tile_m (metres per repeat, matching the model's apron), tint, calm (the colour it melts to far away), contrast, depth (parallax, metres), edge (metres the piazza's rim wanders in and out; 0 = a true circle). F1: every town keeps its own book (purse, stock, goals, arrival clock). A plot belongs for good to the town it was approved for: the town whose well is the least walking effort away along the lanes at that moment (else the nearest well). A placed thing belongs to, and is paid for by, the town it is nearest by lane; a stall to its piazza's town; a new town's well is paid for and supplied by the town shown in the top bar. name_within: a town takes the name of a named place of the island within this many metres of its well (data/islands/*.json -> sites, town_name), else 'Town N'.",
  "on": true,
  "well": "fountain",
  "stalls": [
@@ -26,7 +26,7 @@
   28
  ],
  "founding": {
-  "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there). F4: the site is drawn with the Blender-made pieces (stakes and rope, the well shaft with its tripod, the stone heap that grows, the coin chest).",
+  "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there). F4: kit=true draws the site with the Blender-made pieces (stakes and rope, the well shaft with its tripod, the stone heap that grows, the coin chest); false gives the boxes back.",
   "on": true,
   "stone": 8,
   "coin": 50,
@@ -35,6 +35,7 @@
   "settlers": 3,
   "food_family_days": 18,
   "start_purse": 20,
+  "kit": true,
   "how": {
    "about": "Overnight 4 (v1.158): words that show how to found a town. line = on the dock's New town page; hint = over every free spring of a charted island while a boat is loaded; uncharted = when the old chart of an island no boat has reached is clicked (the dock's Boats page opens).",
    "line": "How: choose a boat and what it carries here, press Load; then Build > Town and water > Well, and click a spring on a charted island (the gold \"found a town here\" signs). The boat sails there and the town is founded when the goods arrive.",
@@ -61,7 +62,8 @@
     0.45
    ],
    "contrast": 0.8,
-   "depth": 0.02
+   "depth": 0.02,
+   "edge": 0.9
   },
   {
    "name": "a stone well-head with rough paving",
@@ -81,7 +83,8 @@
     0.46
    ],
    "contrast": 0.8,
-   "depth": 0.05
+   "depth": 0.05,
+   "edge": 0.6
   },
   {
    "name": "a small fountain on stone paving",
@@ -101,7 +104,8 @@
     0.44
    ],
    "contrast": 0.8,
-   "depth": 0.03
+   "depth": 0.03,
+   "edge": 0.0
   },
   {
    "name": "a carved fountain on cobbles",
@@ -121,7 +125,8 @@
     0.45
    ],
    "contrast": 0.75,
-   "depth": 0.05
+   "depth": 0.05,
+   "edge": 0.0
   },
   {
    "name": "an ornate fountain on marble",
@@ -141,7 +146,8 @@
     0.6
    ],
    "contrast": 0.8,
-   "depth": 0.01
+   "depth": 0.01,
+   "edge": 0.0
   }
  ],
  "name_within": 40.0,
@@ -154,7 +160,8 @@
   "to": 19.0
  },
  "town_levels": {
-  "about": "G8: a town's level, Manor Lords-style (claude/town-levels.md). Each level asks for a number of families, a number of houses at level 2, 3 or more (a house at a higher level counts for the lower ones), and a landmark: any one of `kinds` standing in the town. A town never drops a level. Each new level gives points_per_level development points to spend on perks (below). The well is drawn at the look of the town's level. Not from the draft: piazza size (the piazza is a fixed round one for now). H1: the top levels move up a step: a Borgo also asks for families at house level 4, and a sixth level (Città) for level 4 and 5 families and a trade post. The well keeps its fifth look. X2: a level may ask for `portoro` pieces of Portoro in the town's stone on the day (the Borgo: its fountain); they are used up when the level is reached. Off with stone.json -> luxury.on. Overnight 2 (v1.156, Adam): the level2 to level5 numbers count HOUSES at that level or more (a house's level is its top family's), as Manor Lords counts burgage plots, not families. Retuned for the ladder (a level L house has only L-N+1 families at level N or more): Village 4 houses at 2+ (as before: early on one level 2+ family per house), Parish 8 at 2+ and 4 at 3+ (was 10 and 5 families), Borgo 10 at 3+ and 4 at 4+ (was 15 and 5), Citta 12 at 4+ and 4 at 5 (was 20 and 5).",
+  "about": "G8: a town's level, Manor Lords-style (claude/town-levels.md). Each level asks for a number of families, some of them at house level 2 or 3 (a family at a higher level counts for the lower ones), and a landmark: any one of `kinds` standing in the town. A town never drops a level. Each new level gives points_per_level development points to spend on perks (below). The well is drawn at the look of the town's level. on=false: no levels; the well's look follows look_families as before. Not from the draft: piazza size (the piazza is a fixed round one for now). H1: the top levels move up a step: a Borgo also asks for families at house level 4, and a sixth level (Città) for level 4 and 5 families and a trade post. The well keeps its fifth look. X2: a level may ask for `portoro` pieces of Portoro in the town's stone on the day (the Borgo: its fountain); they are used up when the level is reached. Off with stone.json -> luxury.on. Overnight 2 (v1.156, Adam): with count_houses the level2 to level5 numbers count HOUSES at that level or more (a house's level is its top family's), as Manor Lords counts burgage plots, not families. Retuned for the ladder (a level L house has only L-N+1 families at level N or more): Village 4 houses at 2+ (as before: early on one level 2+ family per house), Parish 8 at 2+ and 4 at 3+ (was 10 and 5 families), Borgo 10 at 3+ and 4 at 4+ (was 15 and 5), Citta 12 at 4+ and 4 at 5 (was 20 and 5). count_houses false = families as before (and the old numbers would then be wanted).",
+  "on": true,
   "points_per_level": 1,
   "levels": [
    {
@@ -228,7 +235,8 @@
     },
     "piazza": 700
    }
-  ]
+  ],
+  "count_houses": true
  },
  "perks": {
   "about": "G8: what a development point buys; each town chooses its own, one point each. effects: a key ending in _factor multiplies a number; yield:<trade> adds families fed by each house of that trade; less:<good> takes that much off what a new home or a bigger home costs; anything else adds. Keys read by the game: stone_cost_factor (stone a placed building costs), town_upkeep_factor (the town's running cost per family), arrival_wait_factor (the wait between new families).",
@@ -327,7 +335,8 @@
   "stalls_about": "B2 (v1.187): stalls may stand on a piazzetta, which is then a market of its own (its own selling caps, on its card). false (or --nopzstalls, or Test tools) = stalls only on the main piazza, as in v1.186."
  },
  "natural_piazza": {
-  "about": "Follow-on B (v1.151, scripts/piazza_shape.gd): a piazza shaped by the ground instead of a circle, of the same area. It grows from the well over cells of `cell` metres, cheapest first: level_weight x metres of levelling the cell needs + distance_weight x its distance in piazza radii - open_weight where it lies downhill (the open side); never over ground lower than min_y or further than reach radii; it stops at fill of the area, is straightened into a convex outline of at most `corners` corners and scaled back to the exact area. If the well would be nearer than well_clear metres to an edge, it stays round.",
+  "about": "Follow-on B (v1.151, scripts/piazza_shape.gd): a piazza shaped by the ground instead of a circle, of the same area. It grows from the well over cells of `cell` metres, cheapest first: level_weight x metres of levelling the cell needs + distance_weight x its distance in piazza radii - open_weight where it lies downhill (the open side); never over ground lower than min_y or further than reach radii; it stops at fill of the area, is straightened into a convex outline of at most `corners` corners and scaled back to the exact area. If the well would be nearer than well_clear metres to an edge, it stays round. on: false (or Test tools: Piazza shape: round; --roundpiazza) = round as before.",
+  "on": true,
   "cell": 1.0,
   "reach": 2.2,
   "level_weight": 1.0,
@@ -337,11 +346,12 @@
   "fill": 0.8,
   "corners": 6,
   "well_clear": 3.5,
+  "meet_lanes": true,
   "entry_merge": 2.5,
   "max_loss": 0.12,
   "entry_bump": 1.0,
   "lane_corners": 4,
-  "about_lanes": "v1.165: lanes meet the piazza at its corners. Where a lane crosses the outline, the nearer corner of that edge moves along the outline to the crossing (the piazza only loses a little ground); if neither can move, a new corner is made there, set out entry_bump metres (the piazza gains a sliver; at most lane_corners more corners). No change that leaves it not convex, puts the well within well_clear of an edge, or loses more than max_loss of the ground-made area. Crossings nearer than entry_merge metres count as one. A lane that ends outside the piazza and, carried straight on, would reach its edge within entry_reach metres arrives there too and is drawn on to its corner (the path as drawn is kept); a lane passing alongside is left alone. The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps.",
+  "about_lanes": "v1.165: lanes meet the piazza at its corners (meet_lanes). Where a lane crosses the outline, the nearer corner of that edge moves along the outline to the crossing (the piazza only loses a little ground); if neither can move, a new corner is made there, set out entry_bump metres (the piazza gains a sliver; at most lane_corners more corners). No change that leaves it not convex, puts the well within well_clear of an edge, or loses more than max_loss of the ground-made area. Crossings nearer than entry_merge metres count as one. A lane that ends outside the piazza and, carried straight on, would reach its edge within entry_reach metres arrives there too and is drawn on to its corner (the path as drawn is kept); a lane passing alongside is left alone. The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps.",
   "entry_reach": 6.0
  },
  "second_well": {
