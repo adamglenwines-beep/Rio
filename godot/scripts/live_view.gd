@@ -409,7 +409,7 @@ func _guests(items: Array) -> Array:
 			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
 			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
 		out[-1].merge(own, true)
-		if own.has("crew"):
+		if false:
 			_from_the_boat(out[-1], not bool(it.trip[2]) and float(it.w.get("walked", INF)) < float(BeachHaul.cfg.get("times", {}).get("joins", 0.0)))
 	return out
 
