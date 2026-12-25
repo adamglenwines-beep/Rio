@@ -134,6 +134,9 @@ func refresh() -> bool:
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
 	spots = HarbourMaster.allot(list, W, kept)
+	for b in list:                                            # P1: where its people step out and get back in, beside their own boat
+		if spots.has(b.key):
+			spots[b.key]["land"] = f.feet().step_out(spots[b.key], b)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
 		var mine := {}

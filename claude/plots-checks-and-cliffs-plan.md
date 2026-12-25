@@ -556,7 +556,7 @@ Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you thi
 crew leaves the pier by its side and wades across the bay. Adam: "bingo! well done / They should also be able to get out next to the pier or dock or
 quay or anything else in the game in this sort of category that i missed", then "Anything we approve, you could also add to the code roadmap repo run".
 
-- [ ] **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
+- [x] v1.394 **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
   - Picture: `docs/mockups/boat-to-shore/1-now-red-wanted-green-MAIN.jpg`. **Red, roughly the way they go now:** off the side of the pier, through the
     sea past the boat on the ramp, up the steps, over the piazza, to the store house. **Green, what is wanted:** along the pier to the shore, then the road.
   - **Cause, read in the code at v1.371 and seen in his clip, not tested:** the walking map (`_hh_lanes`) holds the lanes, piazzas, boat ramps' ways, quays'
