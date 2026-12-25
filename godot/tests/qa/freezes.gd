@@ -154,7 +154,16 @@ func _harbour(only: String, tid: int, r: int) -> void:
 			if a != b and Routes.cannot(a, b, good, "gozzo", D) == "":
 				if r % 2 == 1:                                  # every other time just when the live fish's new plan is due (it asks where each boat lies)
 					f.set("_live_sig", "")
-				await one.call("a route is set up", func(): return str(Routes.add(a, b, good, "gozzo", D).why))
+				await one.call("a route is set up", func():
+					if QA.has("race"):                          # (--race: while the boats still look for their places)
+						f._moorings._sig = ""
+						f._moorings._ground_sig = ""
+						f._steps = [[f._boats_step, "buildings", "boats"]]
+						for part in 40:
+							f._one_step(Time.get_ticks_usec() + 5000)
+							if not f._moorings._next.is_empty():
+								break
+					return str(Routes.add(a, b, good, "gozzo", D).why))
 				await _watch("a route is set up", 60)          # (its boat gets its place half a second later)
 				break
 	if _want(only, "away"):

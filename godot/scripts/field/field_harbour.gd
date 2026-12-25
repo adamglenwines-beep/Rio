@@ -1386,7 +1386,7 @@ func _harbour_ahead() -> void:
 	hm.days = {}
 	hm.days_v = -1
 	var breathe := func() -> bool: return pace.over() and await pace.gone("harbour", me)
-	if not await hm.ahead(breathe) or not await hm.places_ahead(breathe):
+	if not await hm.ahead(breathe) or not await hm.places_ahead(breathe) or not hm.known():
 		return
 	var _fn := FreezeLog.now()
 	hm.refresh()
@@ -1424,9 +1424,12 @@ func _harbour_ahead() -> void:
 func _boats_step() -> void:
 	if land == "island":
 		var since := pace.drops()
-		await _harbour_ahead()
-		if since != pace.drops():
-			return
+		for k in 6:                                               # (a boat or a route that came while he was at it: he looks once more. Not for ever: then the rest is done at once)
+			await _harbour_ahead()
+			if since != pace.drops():
+				return
+			if not moorings().changed() and (moorings().days_v == moorings().version or _boats_now() == _boats_sig):
+				break
 	_draw_boats()
 	for c in _aside:                                          # (one that stays where it was after all)
 		if is_instance_valid(c):

@@ -216,6 +216,14 @@ func _kept() -> Dictionary:
 	return kept
 
 
+## Has places_ahead() just found what refresh() will ask for? (V3; not when a boat has come while it was at it)
+func known() -> bool:
+	if PlotField.land != "island":
+		return true
+	var sig := _places_sig(boats(), _ground())
+	return sig == _sig or (not _next.is_empty() and _next[0] == sig)
+
+
 ## Has a boat, a dock or the ground by the water changed since the places were given out? (V3)
 func changed() -> bool:
 	return PlotField.land == "island" and _places_sig(boats(), _ground()) != _sig
