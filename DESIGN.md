@@ -187,7 +187,6 @@ A **Manor Lords-style hybrid**:
   above, where a balcony hides the wall right under it.
 - **Depth**: the camera's near plane moves out with distance; every wall-mounted part stands
   at least 3 cm clear of its wall; houses never intersect; covered walls get no openings.
-- **Shade by day is deep, but not blue** (v1.377, Adam's words: deeper and less blue). Numbers `godot/data/look.json`; Test tools "Shade" has the old, softer step.
 
 ## Sea and sky (v0.11)
 
@@ -229,16 +228,8 @@ A **Manor Lords-style hybrid**:
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
   (v1.357) Each stretch of the edge is drawn straight or curved, by two buttons or the key V. A curve runs smoothly through the clicks; a bend of 60°
-  or more stays a corner. What lies between the edge and the land is filled with stone and paved. Boats, piers, ramps, dockhouses,
+  or more stays a corner. The edge may stand up to 10 m out from the land, in water up to 6 m deep: what lies between is filled with stone and paved. Boats, piers, ramps, dockhouses,
   foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
-  (v1.379, Adam 24 Dec 2026: "loosen restrictions around where a quay can be drawn") The edge may stand up to 16 m out from the land, in water up to 8 m deep, and on ground up to 1.65 m
-  over the sea. A click further up or further out counts as the nearest place that will do. Where the edge stands on dry land it gets a low wall and no boats tie up there.
-- **Breakwater** (v1.363 to v1.365): its rocks close all the way round the outer end. The land end comes down in a slope (0.13 to 0.185, so that a cart can take it) to the lane, the ground or
-  the quay it starts from; people, mules and carts can go along it. Where no slope fits it may still be built, and the game says that nobody can go out on it.
-- **Boats keep out of each other's way** (v1.362): each keeps 4 m or more to the right of its course, and leaves a little later or is home a little sooner if that keeps it clear of another.
-  What they catch and carry does not change. The water where the trading ship lies is always left free. Numbers `godot/data/sea_traffic.json`.
-- **The gozzo is rowed by a man with a child in the stern** (v1.368, approved by Adam 24 Dec 2026). Each boat has its own hours and is home at the very second its fish lands. Whoever is at sea
-  is not ashore as well. It is the standard for all boats: hull, wood and paint must bear looking at close up.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
   about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
@@ -249,7 +240,6 @@ A **Manor Lords-style hybrid**:
   Looks only, on all four islands; `tools/cliffs/` makes them.
 - **The poorest houses on Capraia are bare honey stone** (v1.322 to v1.324): close-laid stones with filled joints, big corner stones, and a foot, chimney and roof edge that get better
   with wealth. Other islands keep their own stone colour. Looks only.
-  (v1.378) The same honey stone stands under houses of every level and makes their outside stairs, on every island.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
@@ -525,17 +515,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
-- **Steps into ramps (Logistics, R1).** A click with the tool "Steps into a ramp" makes a public flight of steps a ramp that carts can take, and a second click gives the very
-  same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
-  than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). Where the quay lies askew to the piazza or lane the ramp comes from, its paving is carried on over the wedge of bare ground between them. A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
-  says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
-- **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
-  Houses, their upgrades and what the player lets the town keep come first; the rest is carried there by the town's carriers, up to 20 of each material a day for all its sites together, the first begun
-  first. It goes up in tenths from its land end, inside stakes and a rope, and does nothing until it is whole; but nothing else may be laid over it and boats keep off it. Taking it away gives half of what was
-  put in back. With enough in store it is built at once. A house whose upgrade could not be paid keeps its stone and wood in the store until it can, unless it lacks lime, tiles or coin as
-  well; one the player clicked then moves up by itself. `harbour_site.gd`, `data/harbour_site.json`.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
@@ -556,13 +537,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   quay, a breakwall) goes away when another tool is picked.
 - **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
   quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
-- **On foot from the boat (P1).** Piers and docks are part of the walking map: along the planks, over branches and bends, round a dockhouse, and from the foot over the beach to the nearest
-  lane, piazza or quay. A crew steps out beside its own boat and gets back in there: on the deck, the quay, the ramp or the beach it lies at; from a buoy it comes ashore on the
-  beach near it. Nobody goes through water deeper than 0.4 m, over a deck's side or through a dockhouse, on any trip: they go round. The way that takes a wet one's place goes
-  through no house or building, and gives a cart no way it had not before. From a building that stands in the water they wade only to the dry spot beside it. Where there is no dry way at all
-  the trip goes on as it was, and is written down. Breakwalls and boatyards never hold a boat. Rules `godot/scripts/foot_ways.gd`, numbers `godot/data/foot_ways.json`.
 - **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
-- **What stands on a piazza goes up and down with it (v1.356):** the well, a shrine, stalls. A piazza can be lowered to 1.3 m over the sea. No pot plants on piazzas (v1.355).
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The
@@ -637,16 +612,10 @@ set of rules: it puts its numbers into the clock, the new time (which it switche
 what is seen and what is counted are the same thing. Off = v1.297.
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
-  (the wait grew with the day), the first four at the old quick pace.
-- **Speeds: pause, 1x, 5x, 10x** (U1, 25 Dec 2026; they were x1, x4, x10): four buttons on a small plate beside the clock, under the right end of the
-  top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
-  (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
-  slower; nothing is skipped.
+  (the wait grew with the day), the first four at the old quick pace. Speeds x1, x4, x10.
 - **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
-- **Light at night (v1.383):** the lamp beside a house door lights the wall and the paving round it from dusk to dawn, and the lime kiln's fire does the same. Lit windows only glow. The rock of every
-  island goes dark with the rest.
 - **Loads:** child 1, adult 3, mule 12, cart 36; gozzo 24, tartana 72, leudo 144 on every kind of trip. Stone takes 2 spaces.
 - **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
   town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave

@@ -22,7 +22,7 @@ func _init(field: PlotField) -> void:
 
 
 static func on() -> bool:
-	return SeaTraffic.on() and PlotField.land == "island" and not PlotField.flag("--oldways")
+	return SeaTraffic.on() and HarbourMaster.on() and PlotField.land == "island" and not PlotField.flag("--oldways")
 
 
 ## The course a boat keeps to on this leg, from its home to the other end (the boat comes home along it the other way round).
@@ -146,7 +146,7 @@ func _boats() -> Array:
 	for c in f.boats_node.get_children():
 		if c.is_queued_for_deletion() or not c.has_meta("home"):
 			continue
-		var z := Mooring.size_of("tartana" if str(c.scene_file_path).contains("tartana") else "gozzo")
+		var z := Mooring.size_of("tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo")
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
 		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
 		var sp := hm.spot(key_of(c))
@@ -155,7 +155,7 @@ func _boats() -> Array:
 		elif c.has_meta("ramp"):
 			var R: Dictionary = c.get_meta("ramp")
 			b["rest"] = (R.at as Vector2) + (R.dir as Vector2) * float(R.rest)
-		var S := f.boat_hours(c, S0, false) if bool(c.get_meta("sails", false)) else {}
+		var S := f.boat_hours(c, S0, false) if bool(c.get_meta("sails", false)) and bool(S0.on) and not PlotField.flag("--nosail") else {}
 		if not S.is_empty():
 			var w: PackedVector2Array = S.get("way", c.get_meta("way", PackedVector2Array()))
 			var spot: Vector2 = S.get("spot", c.get_meta("spot"))
