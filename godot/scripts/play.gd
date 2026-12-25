@@ -14,7 +14,6 @@ static var on := false               # the game rules; off = the test field as b
 static var approved := []            # spots (Vector2) the player approved: a plot is approved when one lies in it
 static var approved_town := []       # F1: for each of those spots, the town (id) the plot was approved for; it never changes
 static var fixed := {}               # R1 (v1.173): plot id -> the plot as it was planned when it was approved (its outline, front, facing, looks, and its added pieces in "annexes"). Saved with the game; the planner never plans these again
-static var fix_on := true            # R1: off (flag --nofixed) = as before v1.173: every plot is planned again whenever a lane changes
 static var homes := {}               # plot id -> how many families live there
 static var home_town := {}           # F1: plot id -> the town its families belong to
 static var waiting_by := {}          # F1: town id -> families who lost their house and have no place yet
@@ -36,7 +35,6 @@ static var room: int:
 		return n
 	set(v): room_by = {0: v}
 static var blocked := Callable()     # T2: (plot) -> true if nobody may settle there yet (it lies by a town still being founded)
-static var colours := true           # trade colours (v1.59): the function sets the wall colour
 
 
 static func ready() -> void:
@@ -138,8 +136,6 @@ static func follow_plots(moved: Dictionary) -> void:
 ## added pieces are, so they stay when the plan is made again and go when the plot goes.
 static func fix_plots(planned: Array, paving := []) -> int:
 	var n := 0
-	if not fix_on:
-		return 0
 	var known := {}                                            # strip of paving -> the plots it lies against, worked out when first asked for
 	var owned := {}                                            # plan index -> true
 	for si in range(approved.size() - 1, -1, -1):
@@ -290,7 +286,7 @@ static func plot_town(h: Dictionary) -> int:
 static func home_cost(n_families: int) -> Dictionary:
 	ready()
 	var C: Dictionary = cfg.home_cost
-	if not bool(C.on) or n_families < int(C.free_families):
+	if n_families < int(C.free_families):
 		return {}
 	return C.goods
 
@@ -332,8 +328,6 @@ static func pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
 static func carry_speed(jobless: int) -> float:
 	ready()
 	var C: Dictionary = cfg.home_cost
-	if not bool(C.on):
-		return 1.0
 	return clampf(float(jobless) / maxf(1.0, float(C.carriers_wanted)), float(C.no_carrier_speed), 1.0)
 
 
@@ -405,7 +399,7 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 		var cost := (h.m as Vector2).distance_to(from) + float(Growth.cfg.jitter) * rng.randf()
 		var most := maxi(1, int(h.floors) - 1)
 		if cap.is_valid():
-			most = maxi(1, int(cap.call(h))) if bool(cfg.levels_show.get("level_is_storeys", false)) else mini(most, maxi(1, int(cap.call(h))))   # H1: a level N house holds N families, whatever height the plan drew
+			most = maxi(1, int(cap.call(h)))                          # H1: a level N house holds N families, whatever height the plan drew
 		if not slots.has(t):
 			slots[t] = []
 		for f in range(int(homes.get(plot_id(h), 0)), most):

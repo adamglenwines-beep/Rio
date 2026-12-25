@@ -48,8 +48,7 @@ func _init() -> void:
 
 	# 3. rent days
 	C.reset()
-	ok(C.tick(float(R.every_seconds) * 0.5, fams(4, "getting_by")) == -1 and C.purse == start, "no rent before rent day")
-	ok(C.tick(float(R.every_seconds) * 0.6, fams(4, "getting_by")) == 4 * int(R.getting_by), "rent day brings each family's rent")
+	ok(C.rent_day(fams(4, "getting_by")) == 4 * int(R.getting_by), "rent day brings each family's rent")   # (when a day ends: tests/game_clock_test.gd)
 	ok(C.purse == start + 4 * int(R.getting_by) - C.upkeep_town(4) and C.rent_days == 1, "into the purse, less what the town costs to run")
 
 	# 4. the goal ladder
