@@ -5,5 +5,11 @@
   "dist": {"from": 150.0, "to": 200.0},
   "near": {"from": 83.0, "to": 113.0},
   "roofs": 10.0
+ },
+ "order": {
+  "about": "In which order things are painted: 0 first, then 1, 2, 3 (never below 0: Godot takes that as the very last). Whatever is painted first hides what lies behind it, and what is hidden is not worked out. Houses, plants and boats are 0; the ground they stand on, then the sea (it lies under the whole island), then the flat sea bed far out. The picture is the same in any order.",
+  "ground": 1,
+  "sea": 2,
+  "sea_bed": 3
  }
 }

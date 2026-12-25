@@ -52,7 +52,10 @@ func _init() -> void:
 			was = s
 			d *= 1.01
 		ok(most < 0.08 and was == 0.0, "from each hundredth further to the next little (%.3f at %.0f degrees)" % [most, tilt])
+	# the order: land hides the sea, the sea hides its bed; never below 0
+	ok(0 < LessPainting.order("ground") and LessPainting.order("ground") < LessPainting.order("sea") and LessPainting.order("sea") < LessPainting.order("sea_bed"), "ground, then sea, then sea bed")
 	LessPainting.on = false
+	ok(LessPainting.order("sea") == 0, "--allpainting: any order")
 	ok(share(1500.0, 34.0) == 1.0, "--allpainting: the old way, always all of it")
 	print("Less painting: %d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)

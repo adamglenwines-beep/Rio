@@ -29,3 +29,9 @@ static func corner_share(dist: float, near: float) -> float:
 	ready()
 	var C: Dictionary = cfg.corner
 	return maxf(1.0 - smoothstep(float(C.dist.from), float(C.dist.to), dist), 1.0 - smoothstep(float(C.near.from), float(C.near.to), near)) if on else 1.0
+
+
+## When a thing is painted: 0 first (main.gd gives it to the materials as render_priority).
+static func order(what: String) -> int:
+	ready()
+	return int(cfg.order[what]) if on else 0
