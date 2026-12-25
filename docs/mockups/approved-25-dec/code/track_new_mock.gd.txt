@@ -1,0 +1,374 @@
+class_name TrackNewMock
+extends RefCounted
+## MOCK-UP ONLY (25 Dec 2026, private copy): the goods arrows again. One ribbon for ways that nearly match, on the ground and behind houses,
+## a small head at each place the goods reach, a dot where they start, a key for the colours.
+static var on := false
+const STEP := 0.6
+const NEAR := 1.7
+
+static var said := ""
+static var taken: Array = []
+
+
+static func lines(V, C: Dictionary) -> void:
+	var f = V.field
+	var cam0: Camera3D = V.get_viewport().get_camera_3d()
+	var K := 1.0                                               # further away: a wider ribbon, so it stays as easy to see
+	var nodes := PackedVector2Array()
+	var ys := PackedFloat32Array()
+	var grid := {}
+	var seqs := []
+	var fixed := {}
+	var todo := []
+	for ln in V.last.lines:
+		var p: PackedVector2Array = ln.path
+		var sea := bool(ln.get("sea", false))
+		if not sea:
+			p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
+		var total := Track.length_of(p)
+		if total < 1.0:
+			continue
+		if not sea:
+			p = Track.cut(p, maxf(0.6, total - V._stop_back(p, C)))
+			var back := p.duplicate()                                 # and it starts outside the building it leaves
+			back.reverse()
+			var bl := Track.length_of(back)
+			back = Track.cut(back, maxf(0.6, bl - V._stop_back(back, C)))
+			back.reverse()
+			p = back
+		var hs := PackedFloat32Array()
+		for q in p:
+			hs.append(maxf(0.0, PlotField.height(q.x, q.y)))
+		var eff := 0.0 if sea else Track.effort_of(p, hs)
+		todo.append({"p": p, "n": int(ln.n), "sea": sea, "eff": eff, "len": Track.length_of(p)})
+	todo.sort_custom(func(a, b): return float(a.n) * float(a.len) > float(b.n) * float(b.len))
+	for ln in todo:
+		var p: PackedVector2Array = ln.p
+		var m := maxi(1, int(ceil(float(ln.len) / STEP)))
+		var pts := PackedVector2Array()
+		var cum := PackedFloat32Array()
+		for i in m + 1:
+			pts.append(V._at_dist(p, float(ln.len) * i / m).at)
+			cum.append(float(ln.len) * i / m)
+		var h: PackedFloat32Array = f.walk_heights(pts, cum).ys if not bool(ln.sea) else PackedFloat32Array()
+		var seq := []
+		var mine := nodes.size()
+		for i in pts.size():
+			var q := pts[i]
+			var best := -1
+			var bd := NEAR if i > 0 else 0.5
+			var ck := Vector2i(floori(q.x / 2.0), floori(q.y / 2.0))
+			for dx in [-1, 0, 1]:
+				for dz in [-1, 0, 1]:
+					for j in grid.get([ck + Vector2i(dx, dz), ln.sea], []):
+						if j < mine and nodes[j].distance_to(q) < bd:
+							bd = nodes[j].distance_to(q)
+							best = j
+			if best < 0:
+				best = nodes.size()
+				nodes.append(q)
+				ys.append((h[i] if i < h.size() else float(C.sea_y)))
+				(grid.get_or_add([ck, ln.sea], []) as Array).append(best)
+			if seq.is_empty() or seq[-1] != best:
+				if seq.size() >= 2 and seq[-2] == best:
+					seq.pop_back()
+				else:
+					seq.append(best)
+		if seq.size() < 2:
+			continue
+		fixed[seq[0]] = true
+		fixed[seq[-1]] = true
+		seqs.append({"s": seq, "n": ln.n, "eff": ln.eff, "sea": ln.sea})
+	if cam0 != null and not nodes.is_empty():
+		var mid := Vector2.ZERO
+		for q in nodes:
+			mid += q
+		mid /= nodes.size()
+		K = clampf(cam0.global_position.distance_to(Vector3(mid.x, 3.0, mid.y)) / 38.0, 1.0, 2.4)
+	# the stretches, each once for each direction
+	var E := {}
+	var nb := {}
+	for q in seqs:
+		for i in (q.s as Array).size() - 1:
+			var k := Vector2i(q.s[i], q.s[i + 1])
+			if not E.has(k):
+				E[k] = {"n": 0, "ew": 0.0, "sea": q.sea}
+			E[k].n += int(q.n)
+			E[k].ew += float(q.eff) * maxf(1.0, float(q.n))
+			(nb.get_or_add(k.x, {}) as Dictionary)[k.y] = true
+			(nb.get_or_add(k.y, {}) as Dictionary)[k.x] = true
+	var was := nodes.duplicate()
+	for it in 10:
+		var now := nodes.duplicate()
+		for i in nodes.size():
+			if fixed.has(i) or not nb.has(i) or (nb[i] as Dictionary).size() < 2:
+				continue
+			var c := Vector2.ZERO
+			var y := 0.0
+			for j in nb[i]:
+				c += nodes[j]
+			c /= float((nb[i] as Dictionary).size())
+			var q := nodes[i].lerp(c, 0.5)
+			now[i] = was[i] + (q - was[i]).limit_length(0.8)
+		nodes = now
+	var yy := ys.duplicate()
+	for i in nodes.size():
+		for j in nb.get(i, {}):
+			yy[i] = maxf(yy[i], ys[j])
+	# two ways on one lane lie side by side; one way alone keeps to the middle
+	var aside := {}
+	for k in E:
+		aside[k] = 1.0 if E.has(Vector2i(k.y, k.x)) else 0.0
+	var outs := {}
+	var ins := {}
+	for k: Vector2i in E:
+		(outs.get_or_add(k.x, []) as Array).append(k)
+		(ins.get_or_add(k.y, []) as Array).append(k)
+	for it in 5:
+		var nx := {}
+		for k: Vector2i in E:
+			var sum: float = aside[k] * 2.0
+			var cnt := 2.0
+			for l in ins.get(k.x, []) + outs.get(k.y, []):
+				if l != Vector2i(k.y, k.x):
+					sum += aside[l]
+					cnt += 1.0
+			nx[k] = sum / cnt
+		aside = nx
+	var dir_at := func(i: int, k: Vector2i) -> Vector2:              # the way through a point, for this direction
+		var me := (nodes[k.y] - nodes[k.x]).normalized()
+		var d := me * float(E[k].n + 1)
+		for l: Vector2i in ins.get(i, []) + outs.get(i, []):
+			var e := (nodes[l.y] - nodes[l.x]).normalized()
+			if e.dot(me) > 0.4:
+				d += e * float(E[l].n + 1)
+		d = d.normalized()
+		return d if d.dot(me) > 0.75 else me
+	var mb := MeshBuilder.new()
+	var cols := {"quick": V._col(C.colours.quick), "slow": V._col(C.colours.slow), "very_slow": V._col(C.colours.very_slow)}
+	var P := func(i: int, off: float, d: Vector2, lift: float) -> Vector3:
+		var q := nodes[i] + Vector2(d.y, -d.x) * off
+		return Vector3(q.x, yy[i] + lift, q.y)
+	var width := func(n: int) -> float: return clampf(0.26 + 0.05 * sqrt(float(n)), 0.3, 0.55) * K
+	for lay in [["rim", 0.10 * K, 0.10, Color(1.0, 0.99, 0.93, 0.95)], ["line", 0.0, 0.12, Color()], ["ghost", 0.0, 0.12, Color()]]:
+		for k: Vector2i in E:
+			var e: Dictionary = E[k]
+			var w: float = width.call(int(e.n))
+			var o: float = float(aside[k]) * (w * 0.5 + 0.16 * K)
+			var da: Vector2 = dir_at.call(k.x, k)
+			var db: Vector2 = dir_at.call(k.y, k)
+			var g: float = lay[1]
+			var col: Color = lay[3] if lay[0] == "rim" else cols[Track.pace_of(float(e.ew) / maxf(1.0, float(e.n)), bool(e.sea))]
+			if lay[0] == "ghost":
+				col.a = 0.42
+			mb.quad(lay[0], P.call(k.x, o - w * 0.5 - g, da, lay[2]), P.call(k.x, o + w * 0.5 + g, da, lay[2]), P.call(k.y, o + w * 0.5 + g, db, lay[2]), P.call(k.y, o - w * 0.5 - g, db, lay[2]), Vector3.UP, col)
+	# small pale marks pointing the way, one row for each stretch however many trips share it
+	var done := {}
+	var marks: Array = []
+	for q in seqs:
+		var run := 1.2
+		for i in (q.s as Array).size() - 1:
+			var k := Vector2i(q.s[i], q.s[i + 1])
+			run += nodes[k.x].distance_to(nodes[k.y])
+			if done.has(k):
+				continue
+			done[k] = true
+			if run < 2.4 * K:
+				continue
+			var at := (nodes[k.x] + nodes[k.y]) * 0.5
+			var d: Vector2 = dir_at.call(k.x, k)
+			var w: float = width.call(int(E[k].n))
+			at += Vector2(d.y, -d.x) * float(aside[k]) * (w * 0.5 + 0.16 * K)
+			if marks.any(func(o): return (o[0] as Vector2).distance_to(at) < 1.7 * K and (o[1] as Vector2).dot(d) > 0.2):
+				continue
+			run = 0.0
+			marks.append([at, d])
+			var s := Vector2(d.y, -d.x)
+			var y: float = maxf(yy[k.x], yy[k.y]) + 0.14
+			var v := func(a: float, b: float) -> Vector3: return Vector3(at.x + d.x * a * K + s.x * b, y, at.y + d.y * a * K + s.y * b)
+			var hw := w * 0.42
+			for sg: float in [1.0, -1.0]:
+				mb.quad("mark", v.call(-0.24, hw * sg), v.call(-0.06, hw * sg), v.call(0.20, 0.0), v.call(0.02, 0.0), Vector3.UP, Color(0.05, 0.12, 0.04, 0.85))
+				mb.quad("ghostmark", v.call(-0.24, hw * sg), v.call(-0.06, hw * sg), v.call(0.20, 0.0), v.call(0.02, 0.0), Vector3.UP, Color(0.05, 0.12, 0.04, 0.40))
+	# one small head at each place the goods reach, a dot where they start
+	var heads := []
+	for q in seqs:
+		var s: Array = q.s
+		var i1: int = s[-1]
+		var i0: int = s[maxi(0, s.size() - 4)]
+		var d: Vector2 = (nodes[i1] - nodes[i0]).normalized()
+		var tip: Vector2 = nodes[i1]
+		if heads.any(func(o): return (o[0] as Vector2).distance_to(tip) < 2.2 and (o[1] as Vector2).dot(d) > 0.3):
+			continue
+		heads.append([tip, d])
+		var k := Vector2i(s[-2], s[-1])
+		var w: float = width.call(int(E[k].n))
+		tip += Vector2(d.y, -d.x) * float(aside[k]) * (w * 0.5 + 0.16 * K)
+		var side := Vector2(d.y, -d.x)
+		var col: Color = cols[Track.pace_of(float(E[k].ew) / maxf(1.0, float(E[k].n)), bool(q.sea))]
+		var y: float = yy[i1]
+		for lay in [["rim", 0.13 * K, 0.13, Color(1.0, 0.99, 0.93, 0.98)], ["line", 0.0, 0.15, col], ["ghost", 0.0, 0.15, Color(col, 0.55)]]:
+			var g: float = lay[1]
+			var t := tip + d * (0.55 * K + g * 1.7)
+			var b := tip - d * (0.35 * K + g)
+			mb.tri(lay[0], Vector3(t.x, y + lay[2], t.y), Vector3(b.x + side.x * (0.52 * K + g), y + lay[2], b.y + side.y * (0.52 * K + g)), Vector3(b.x - side.x * (0.52 * K + g), y + lay[2], b.y - side.y * (0.52 * K + g)), Vector3.UP, lay[3])
+	var starts := {}
+	for q in seqs:
+		var i0: int = q.s[0]
+		if starts.has(i0):
+			continue
+		starts[i0] = true
+		var k := Vector2i(q.s[0], q.s[1])
+		var col: Color = cols[Track.pace_of(float(E[k].ew) / maxf(1.0, float(E[k].n)), bool(q.sea))]
+		for lay in [["rim", 0.42 * K, 0.13, Color(1.0, 0.99, 0.93, 0.98)], ["line", 0.28 * K, 0.15, col], ["ghost", 0.28 * K, 0.15, Color(col, 0.55)]]:
+			for s in 12:
+				var a0 := TAU * s / 12.0
+				var a1 := TAU * (s + 1) / 12.0
+				var c := Vector3(nodes[i0].x, yy[i0] + lay[2], nodes[i0].y)
+				mb.tri(lay[0], c, c + Vector3(cos(a0), 0, sin(a0)) * lay[1], c + Vector3(cos(a1), 0, sin(a1)) * lay[1], Vector3.UP, lay[3])
+	outline(V)
+	var mat := func(prio: int, through: bool) -> StandardMaterial3D:
+		var x: StandardMaterial3D = V._flat_mat(prio)
+		x.no_depth_test = through
+		return x
+	var mi := MeshInstance3D.new()
+	mi.name = "Lines"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.mesh = mb.commit({"ghost": mat.call(1, true), "ghostmark": mat.call(2, true), "rim": mat.call(3, false), "line": mat.call(4, false), "mark": mat.call(5, false)})
+	V.add_child(mi)
+	V.last["flows"] = E.values()
+	V.last["heads"] = heads
+	said = "%d trips -> %d stretches, %d heads, %d marks" % [todo.size(), E.size(), heads.size(), marks.size()]
+
+
+## the key for the colours, at the foot of the screen
+static func key(V, C: Dictionary) -> void:
+	var cl := CanvasLayer.new()
+	var pc := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.10, 0.17, 0.88)
+	sb.set_corner_radius_all(8)
+	sb.set_content_margin_all(10)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	pc.add_theme_stylebox_override("panel", sb)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 10)
+	var word := func(t: String, dim := false) -> void:
+		var l := Label.new()
+		l.text = t
+		l.add_theme_font_size_override("font_size", 19)
+		l.add_theme_color_override("font_color", Color(0.80, 0.80, 0.76) if dim else Color(1, 0.98, 0.92))
+		hb.add_child(l)
+	word.call("The carry is", true)
+	for x in [["quick", "easy"], ["slow", "long"], ["very_slow", "hard"]]:
+		var r := ColorRect.new()
+		r.color = V._col(C.colours[x[0]])
+		r.custom_minimum_size = Vector2(30, 10)
+		r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hb.add_child(r)
+		word.call(x[1] + "  ")
+	pc.add_child(hb)
+	cl.add_child(pc)
+	V.add_child(cl)
+	pc.position = Vector2(24, V.get_viewport().get_visible_rect().size.y - 70)
+
+
+## badges that would cover each other on the screen are moved apart, straight up
+static func lift_badges(V, C: Dictionary, marks: Array) -> Dictionary:
+	var out := {}
+	var cam: Camera3D = V.get_viewport().get_camera_3d()
+	if cam == null:
+		return out
+	var vh: float = V.get_viewport().get_visible_rect().size.y
+	var k := float(C.unit) * vh * 0.5 / tan(deg_to_rad(cam.fov * 0.5))
+	var rects := []
+	var list := marks.duplicate()
+	list.sort_custom(func(a, b): return cam.global_position.distance_to(Vector3(a.at.x, 0, a.at.y)) < cam.global_position.distance_to(Vector3(b.at.x, 0, b.at.y)))
+	for m in list:
+		var pos := Vector3(m.at.x, maxf(0.0, PlotField.height(m.at.x, m.at.y)) + float(C.above), m.at.y)
+		if cam.is_position_behind(pos):
+			continue
+		var s := cam.unproject_position(pos)
+		var w := (float(C.badge.tile) + float(C.badge.gap) + float(C.badge.pad) * 2.0 + float(C.badge.digit) * str(int(m.n)).length()) * k
+		var h := float(C.badge.tile) * k
+		var up := 0.0
+		var again := true
+		while again and up < 12.0 * h:
+			again = false
+			for r: Rect2 in rects:
+				if r.intersects(Rect2(s.x - w * 0.5, s.y - up - h * 0.5, w, h).grow(1.5)):
+					up += h * 0.35
+					again = true
+					break
+		rects.append(Rect2(s.x - w * 0.5, s.y - up - h * 0.5, w, h))
+		out[m.at] = up / k
+	taken = rects
+	return out
+
+
+## the buildings in use: one clean line round the whole building, the same few pixels wide at any distance
+static var mask: ShaderMaterial = null
+static func outline(V) -> void:
+	if mask == null:
+		mask = ShaderMaterial.new()
+		mask.shader = load("res://shaders/outline_mask_mock.gdshader")
+		mask.render_priority = 6
+		var ln := ShaderMaterial.new()
+		ln.shader = load("res://shaders/outline_line_mock.gdshader")
+		ln.render_priority = 7
+		mask.next_pass = ln
+	var f = V.field
+	var n := 0
+	for ln in V.last.lines:
+		if bool(ln.get("sea", false)):
+			continue
+		for at in [ln.path[ln.path.size() - 1], ln.path[0]]:
+			for s in f.services:
+				if (s.at as Vector2).distance_to(at) >= 1.0:
+					continue
+				for nd in f.services_node.get_children():
+					if nd.has_meta("svc_at") and (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5:
+						var box := AABB()
+						var mine := []
+						for m in nd.find_children("*", "MeshInstance3D", true, false):
+							if m.visible and not str(m.name).begins_with("PLACEHOLDER") and m.material_overlay != mask:
+								m.material_overlay = mask
+								var bb: AABB = m.global_transform * m.get_aabb()
+								box = bb if box.size == Vector3.ZERO else box.merge(bb)
+								mine.append(m)
+								V._outlined.append(m)
+								n += 1
+						for m in mine:
+							m.set_instance_shader_parameter("mid", Vector3(box.get_center().x, maxf(0.0, PlotField.height(s.at.x, s.at.y)) + 2.0, box.get_center().z))
+	V.last["outlined"] = n
+
+
+## the moving numbers (boats, carriers): moved up until they do not cover each other
+static func spread(L, taken: Array) -> void:
+	var cam: Camera3D = L.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var C: Dictionary = Track.cfg
+	var vh: float = L.get_viewport().get_visible_rect().size.y
+	var t := tan(deg_to_rad(cam.fov * 0.5))
+	var k := float(C.unit) * vh * 0.5 / t
+	var w := (float(C.badge.tile) + float(C.badge.gap) + float(C.badge.pad) * 2.0 + float(C.badge.digit) * 2.0) * k
+	var h := float(C.badge.tile) * k
+	var list := []
+	for id in L._nodes:
+		var nd: Dictionary = L._nodes[id]
+		nd.badge.position = Vector3(0, float(L.cfg.badge_above), 0)
+		var p: Vector3 = nd.badge.global_position
+		if not cam.is_position_behind(p):
+			list.append([cam.unproject_position(p) + Vector2(float(L.cfg.badge_beside) * k, 0), nd, -(cam.global_transform.affine_inverse() * p).z])
+	list.sort_custom(func(a, b): return a[0].y > b[0].y)
+	var rects := taken.duplicate()
+	for e in list:
+		var up := 0.0
+		var tries := 0
+		while tries < 40 and rects.any(func(r): return (r as Rect2).intersects(Rect2(e[0].x - w * 0.5, e[0].y - up - h * 0.5, w, h).grow(2.0))):
+			up += h * 0.3
+			tries += 1
+		rects.append(Rect2(e[0].x - w * 0.5, e[0].y - up - h * 0.5, w, h))
+		e[1].badge.global_position += cam.global_transform.basis.y * up * 2.0 * t * e[2] / vh

@@ -115,10 +115,6 @@
    "side": "lost",
    "words": "lost: no store house, the heap holds no more"
   },
-  "unsold": {
-   "side": "lost",
-   "words": "left unsold at the end of the day"
-  },
   "other_in": {
    "side": "in",
    "words": "other (not accounted for)"

@@ -2,7 +2,7 @@ extends "res://tests/play/play_test.gd"
 ## Fishing families and their boats, anchovies by night, osterias, the island of Gorgona.
 
 
-## K1 test (with --play --island --sea1 --searocks): finds the biggest group of sea rocks at Cala, puts a pier from
+## K1 test (with --play --island): finds the biggest group of sea rocks at Cala, puts a pier from
 ## the shore through it and a breakwall across it (as services, past the build rules), and checks that rocks stay
 ## round them, none comes through a deck or a wall's top, none stands where a boat ties up, that a boat's course
 ## bends round a big rock, and that every way out to sea stays open.
