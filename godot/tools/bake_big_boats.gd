@@ -6,6 +6,7 @@ extends SceneTree
 ## 2 the hatch's cover, 3 the nets, 4 the two poles); meta "skin": the planking, that keeps the sea out (Sea.hull_shape).
 ## The mesh carries lighter versions of itself for far off, made by Godot's own reduction. The mast, the posts and the rail stay in them (checked).
 
+const FINE_GONE := 0.035              # the same for the finest: net corks and their line, lashings (about 40 m off; thinner than a dot they break up into dots)
 const SMALL_GONE := 0.07              # how big a dot on the screen is, in metres at the boat, when the small things go
 
 
@@ -51,6 +52,10 @@ func _make(boat: String, path: String) -> void:
 	im.generate_lods(25.0, 60.0, [])
 	var lods := {SMALL_GONE: big}
 	var says := ["%d from %.3f" % [big.size() / 3, SMALL_GONE]]
+	var mid: PackedInt32Array = bytes.call(head.mid).to_int32_array()
+	if mid.size() < A[Mesh.ARRAY_INDEX].size() and mid.size() > big.size():
+		lods[FINE_GONE] = mid
+		says.push_front("%d from %.3f" % [mid.size() / 3, FINE_GONE])
 	for l in im.get_surface_lod_count(0):
 		if im.get_surface_lod_indices(0, l).size() * 3 < big.size():       # less than a third: the mast and the deck are gone in those
 			continue
