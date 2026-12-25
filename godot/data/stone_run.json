@@ -86,6 +86,12 @@
    "button": "Clearer goods arrows",
    "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
   },
+  "hoist": {
+   "on": true,
+   "off": "--nohoist",
+   "button": "Leudo's hoist, crews",
+   "tip": "T3: at a pier a leudo loads and unloads with a rope from its own mast, and there are men aboard the boats that carry goods, tied up too. Off = nobody aboard a boat that is tied up, and its load comes and goes at once"
+  },
   "wakes": {
    "on": true,
    "off": "--nowakes",
