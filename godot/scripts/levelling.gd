@@ -91,11 +91,6 @@ static func pads_new() -> void:
 	_near_for = pads.size()
 
 
-## V10 (26 Dec 2026): may the ground be levelled near this spot?
-static func near(p: Vector2) -> bool:
-	return not pads.is_empty() and (_near_for != pads.size() or _near.has(Vector2i(floori(p.x / 32.0), floori(p.y / 32.0))))
-
-
 static func apply(x: float, z: float, ground: float) -> float:
 	if _near_for == pads.size() and not _near.has(Vector2i(floori(x / 32.0), floori(z / 32.0))):
 		return ground
