@@ -1,6 +1,6 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v4/k2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sun_shadows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v4/k2' '--hours=9' '--ways=old,new' '--time' '--at=a,72,-30,40,-32,100/150/250')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v12/out/rf/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--fixed-fps' '12' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12/out/rf' '--only=cala66' '--takes=new:|old:' '--row=24')
 export QUIET='900'
