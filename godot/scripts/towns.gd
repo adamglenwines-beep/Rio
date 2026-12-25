@@ -347,8 +347,7 @@ static func looks(services: Array, fams: Array) -> Dictionary:
 
 # ---- L2: piazza size (towns.json piazza) ----
 
-static var shapes := {}                    # follow-on B: "x,z" of a well -> its piazza's outline (PackedVector2Array), when natural
-static var natural_off := false              # Test tools: the round piazza as before (flag --roundpiazza)
+static var shapes := {}                    # follow-on B: "x,z" of a well -> its piazza's outline (PackedVector2Array), when it is not round
 static var well_r := {}                 # "x,z" of a well -> its piazza's radius, where the player enlarged it
 
 
@@ -373,16 +372,8 @@ static func set_radii(services: Array) -> void:
 			shapes[_rkey(s.at)] = PackedVector2Array(s.piazza_poly)
 
 
-## Follow-on B: are piazzas shaped by the ground (towns.json natural_piazza.on and not switched off)?
-static func natural() -> bool:
-	ready()
-	return bool(cfg.get("natural_piazza", {}).get("on", false)) and not natural_off
-
-
 ## The outline of the piazza round the well at `at`, or an empty array when it is round.
 static func shape_of(at: Vector2) -> PackedVector2Array:
-	if not natural():
-		return PackedVector2Array()
 	return shapes.get(_rkey(at), PackedVector2Array())
 
 
