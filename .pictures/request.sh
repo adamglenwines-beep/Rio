@@ -1,6 +1,6 @@
 AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3d'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3b'
 LIMIT=3600
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' 'tools/run/tests.sh')
-export J='4'
+CMD=('bash' 'tools/run/stories.sh')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/v3/stories.log'
