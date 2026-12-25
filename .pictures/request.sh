@@ -1,5 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+AT='/home/user/wt/sails'
+DATA=''
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/x3n-shore.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/coast_pieces.gd' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/turns2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '3' 'T2time' 'godot' '--headless' '--fixed-fps' '10' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--nomovers' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t2/t.gd')

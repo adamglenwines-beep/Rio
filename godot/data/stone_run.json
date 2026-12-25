@@ -54,18 +54,18 @@
    "off": "--oldlowstep",
    "button": "Low step at doors",
    "tip": "X2: a door a little higher than its lane (5 to 62 cm) has one to three rows of worn stone that face the lane, with no pots on them. Off = the old way: a block with steps along the wall"
-  },
+   },
   "big_boats": {
    "on": true,
    "off": "--oldbigboats",
    "button": "New big boats",
    "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
-   },
-  "plants": {
+  },
+  "wakes": {
    "on": true,
-   "off": "--oldplants",
-   "button": "Real hill plants",
-   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
+   "off": "--nowakes",
+   "button": "Wakes",
+   "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
   }
  }
 }
