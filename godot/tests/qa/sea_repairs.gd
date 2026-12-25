@@ -55,6 +55,7 @@ func run(m) -> void:
 				mat.set_shader_parameter(p, float(w[0]) if w.size() == 1 else (Vector2(float(w[0]), float(w[1])) if w.size() == 2 else Vector3(float(w[0]), float(w[1]), float(w[2]))))
 			Sea._clock = float(QA.arg("clock", "30"))
 			await QA.snap(m, "%s/%s%s.jpg" % [out, v[0], "" if tk[0] == "now" else "-" + tk[0]], 6)
+			print("SEA picture %s %s after %d s" % [v[0], tk[0], Time.get_ticks_msec() / 1000])      # (a run that says nothing for five minutes is stopped)
 			for p in was:
 				mat.set_shader_parameter(p, was[p])
 	print("SEA done, %d pictures" % (views.size() * takes.size()))
