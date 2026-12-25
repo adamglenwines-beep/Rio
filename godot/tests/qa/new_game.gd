@@ -14,14 +14,16 @@ const KEPT := {
 		"prop_kit lamp_glow", "game: mats", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
-		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm"],              # (D2: the garden walls' materials; the terraces used to ask for them at the start)
+		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
+		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held"],              # (T2: the wind and the crew, read when the first big boat is there; D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
-	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
+	"counts up with every change, or measures time": ["map_layers version", "game: _faded", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
-		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age"],
+		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
+		"big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
 }
@@ -161,7 +163,7 @@ func _text(v, deep: int) -> String:
 			if v is RefCounted and v.get_script() != null and deep < 3:
 				var parts := PackedStringArray()
 				for q in v.get_property_list():
-					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE and not q.name in ["ms", "ms_parts"]:      # (those only say how long something took: the harbour's)
 						parts.append(q.name + "=" + _text(v.get(q.name), deep + 1))
 				return "{" + ", ".join(parts) + "}"
 			return v.get_class()

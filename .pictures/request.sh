@@ -1,5 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3000
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/zoom17.5.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/both.sh' 'zoom17.5' '17.5' '--zoom=z,66,2,-66,-34,-35,10,20,30,40,60,80,100,120,135,145,150,155,160,165,170,175,180,185,190,195,200,205,210,220,250')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v4/z1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sun_shadows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v4/z1' '--hours=9' '--ways=old,new' '--zoom=10,250,60' '--at=a,72,-30,40,-32,20')
+export QUIET='900'
