@@ -46,17 +46,10 @@ func late(key: String, leg: String, usual: float) -> float:
 func look(all := false) -> void:
 	if not on():
 		return
-	var _fn := FreezeLog.now()
 	var sig := _signature()
-	_fn = FreezeLog.fine(" ways: today", _fn)
 	if sig != _sig:
 		_sig = sig
-		var bs := _boats()
-		_fn = FreezeLog.fine(" ways: boats", _fn)
-		var may := _may()
-		_fn = FreezeLog.fine(" ways: may", _fn)
-		_doing = SeaTraffic.new(bs, may, float(Coin.cfg.rent.every_seconds))
-		_fn = FreezeLog.fine(" ways: begin", _fn)
+		_doing = SeaTraffic.new(_boats(), _may(), float(Coin.cfg.rent.every_seconds))
 		all = all or plan == null
 	if _doing != null and _doing.work(100000.0 if all else float(SeaTraffic.cfg.slice_ms)):
 		_wait = {}
@@ -153,7 +146,7 @@ func _boats() -> Array:
 	for c in f.boats_node.get_children():
 		if c.is_queued_for_deletion() or not c.has_meta("home"):
 			continue
-		var z := Mooring.size_of("tartana" if str(c.scene_file_path).contains("tartana") else "gozzo")
+		var z := Mooring.size_of("tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo")
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
 		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
 		var sp := hm.spot(key_of(c))

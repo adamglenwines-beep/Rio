@@ -1,6 +1,7 @@
-AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=6000
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/h.late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/hrun.sh' 'late' '--qasave=late')
-export QUIET='2400'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/t1n-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/t1n-stories-out.log'
+export T='1500'
