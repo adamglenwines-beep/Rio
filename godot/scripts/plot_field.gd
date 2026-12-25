@@ -252,7 +252,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		[func():
 			_replanned = _owed
 			if not _f2_skip("uphill", _f2_key_uphill()):
-				_uphill()
+				await _uphill()
 				_f2_keep_uphill()
 			else:
 				_f2_restore_uphill()
@@ -261,10 +261,10 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		[func(): _draw_empty(), "houses", "empty plots"],
 		[func():
 			if not _f2_skip("lanes", _f2_key_lanes()):
-				_draw_lanes(), "lanes"],
+				await _draw_lanes(), "lanes"],
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
-				_draw_yards(), "yards"],
+				await _draw_yards(), "yards"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
@@ -284,7 +284,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
-				services_changed()
+				await services_changed()
 			else:                                                 # F2: what services_changed also does each time, which follows the day
 				kiln_smoke_update()
 				_draw_reach()
@@ -311,20 +311,45 @@ func _drop_steps() -> void:
 		if after_parts.has(st[0]):                            # the ground half done: not to be taken as done
 			_f2_keys.erase("ground")
 	_steps.clear()
+	if not _step_on.is_empty():                             # V3: and a step cut off in the middle: it has to be drawn next time
+		_step_on = []
+		_f2_keys.erase(_f2_doing)
+		pace.drop()
 
 
 func finish_steps() -> void:
 	while not _steps.is_empty():
+		if _step_runs and not _step_on.is_empty():            # asked by a step itself: the rest comes after it
+			return
 		_one_step()
 
 
-func _one_step() -> void:
-	var st: Array = _steps.pop_front()
+## The next step, or V3 the next part of a long one, until `until` (0: to its end).
+func _one_step(until := 0) -> void:
+	var st: Array = _steps[0] if _step_on.is_empty() else _step_on
 	var since := Time.get_ticks_usec()
 	var _fn := FreezeLog.now()
-	(st[0] as Callable).call()
+	var inside := _step_runs
+	_step_runs = true
+	if _step_on.is_empty():
+		_step_on = st
+		pace.share(until, _run_step.bind(st))
+	else:
+		pace.share(until)
+	_step_runs = inside
 	FreezeLog.part(str(st[1]), since)
 	FreezeLog.fine("step " + (str(st[2]) if st.size() > 2 else str(st[1])), _fn)
+
+
+func _run_step(st: Array) -> void:
+	await (st[0] as Callable).call()
+	if is_same(_step_on, st):                               # (not when a new rebuild has dropped it)
+		_f2_doing = ""
+		_step_on = []
+		for i in _steps.size():
+			if is_same(_steps[i], st):
+				_steps.remove_at(i)
+				break
 
 
 ## V3: is something still being worked out ahead of the next picture (a plan in pieces)? The timing script waits for it.
@@ -344,7 +369,7 @@ func _some_steps() -> void:
 		return
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("frame_ms", 12.0)) * 1000.0)
 	while not _steps.is_empty():
-		_one_step()
+		_one_step(until)
 		if Time.get_ticks_usec() >= until:
 			return
 
@@ -357,7 +382,7 @@ func _ground_steps() -> void:
 		after_refresh.call()
 		return
 	for i in range(after_parts.size() - 1, -1, -1):
-		_steps.push_front([after_parts[i], "town life", "ground %d" % i])
+		_steps.insert(1, [after_parts[i], "town life", "ground %d" % i])   # (behind this step itself, which is still first)
 
 
 var after_parts: Array = []               # after_refresh in pieces, set by main.gd

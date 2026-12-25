@@ -30,7 +30,7 @@ static func words(f: PlotField) -> Dictionary:
 	out["cut"] = hash([f.cut, f.dug])
 	out["yards"] = _sum(f.yards)
 	out["houses"] = _sum(f.plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {}), h.poly, h.get("floor_y", 0.0), h.get("use", ""), h.get("floors", 0)]))
-	out["looks"] = hash(f._lane_looks)
+	out["looks"] = _sum(f._lane_looks.keys().map(func(k): return [k, f._lane_looks[k]]))
 	out["day"] = hash(var_to_str([f.hh, f.trade_by, f.lane_ys, f.use_counts]))
 	return out
 
