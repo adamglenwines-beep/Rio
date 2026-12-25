@@ -30,3 +30,6 @@ store (engine-facts: "One more material ..."); turnsfin.log reads the painting t
 ## LEAD, 25 Dec 14:48
 The painting order is now OFF ("on": false under "order" in data/less_painting.json, committed on wt-light): it was slower in the cloud without smoothing and no gain is proven. The chunk is judged with it off: (a) the corner shade and (c, sky). Whoever measures or compares: take the commit after this one. README-V2.md is corrected.
 ## 14:47 routine: HEAD b76cf5f8 (order off) is what is judged; started t2 (farfull v2t2), fin2, base newgame; turnsfin2 (sent 14:40:22) and beside as they are
+
+## 15:25 routine: the test script's way order0 reverts by forcing the new order ON (less_painting.gd _way), so after it, and after 'old', 'new' = order on even with the data off.
+Shipped state = way order0. turnsfin2: read the order0 rows as 'new'. Pictures: ship.json (ways old,order0) -> v2/ship. Stopped my local fin (GitHub refused it); fin2 still away.

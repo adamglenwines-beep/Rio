@@ -1,3 +1,42 @@
+# V10, TRY 2 (26 Dec): toward Adam's target picture. READ THIS FIRST (the first try's notes are below)
+Plan's chunk V10 + his picture /home/user/Rio/docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg. His rows = our views lane2, yard2, slope2, back40, hour 11.5.
+
+## Where it stands
+All of it is BUILT and committed (54e12076, 6c00ff13), rule test 231 checks 0 failed, but **NOT YET SEEN IN A PICTURE**. So the next step is: look, lay beside his, measure, tune.
+Two runs started at 15:27 UTC: /tmp/claude-0/s/327723596098/scratchpad/v10/o4 (old way, 4 samples: lane2 yard2 slope2 back40 town100) and /tmp/claude-0/s/327723596098/scratchpad/v10/n2 (new way, also yard and side). Look at /tmp/claude-0/s/327723596098/scratchpad/v10/o4.out, /tmp/claude-0/s/327723596098/scratchpad/v10/n2.out. (The very first ones were stopped by g.sh: with 4 samples the first
+picture takes over 5 minutes without a word; pc.sh now says QUIET=1500. An older run n1 may still come back or fail for that reason: ignore it.)
+
+## What was built in try 2
+- shaders/soft_foot.gdshader (new): three soft things multiplied together: a shade in the corner (quadratic, gone within shade.reach 0.30 m, uneven along the wall), a low green-brown stain on the wall, soil on the ground; on a lane's
+  paving only in the joints (it reads the lanes' own paving picture, laid twice as in paving.gdshader). All together never below shade.least 0.34 of the light (= about 40 % darker in the picture). From 35 to 110 m it fades to 0.6 of it.
+- Yards: shaders/yard_earth.gdshader + textures/paving/yard_earth_c.jpg + yard_stones.png, made by tools/paving/make_yard.py (own sums, no photo); SoftFoot.yard_floor / yard_material; field_drawing.gd _draw_backyards and _draw_yards
+  (the switch "softfoot" is in the yards' key). Only the material "yard_earth" of the yards' mesh is changed; a building site that uses the same name keeps the flat one.
+- Small things in soft_foot.gd: "chip" flat loose stones on earth and in yards (MultiMesh, 32 m squares), "grass" blades and "leafy" weeds, own shapes. Pale tufts singly or in twos and a thinner strip of dirt on open earth: LaneStone.Foot
+  has `light` and `per_m` for that (bare houses: unchanged).
+- Nothing on quays: spot() gives "" there, on_quay(), quays are in _squares() and in the feet's sig. The late save has no quay: `--quay=95.6,-9,100,11 --only=quay` puts one behind the houses at 93.3,3.1 (checked headless: nothing laid; NOT seen
+  in a picture yet).
+- Everything is in data/soft_foot.json with an about line: shade, wall, ground, yard, chips, plants.
+
+## Measuring (the same way on his picture and on ours): python3 /tmp/claude-0/s/327723596098/scratchpad/v10/join.py NAME=WITH,WITHOUT,VIEW ...
+target/VIEW-left.png and -right.png are his eight pictures (cut.py). Darkest right at the join, his: lane left plaster 49 % (21 to 69 along it), past the door 48, stone foot in sun 45; yard house wall 13 (-4 to 37), far wall 5; slope base 19,
+back corner 33; seafront 18, 14, 26. First try: 65, 59, 52; 29, 4; 36, 46; 19, 15, 28. (The lead's own measure of his picture: 25 to 45 %.) His fades: lane 30 % at 10 dots = 8 cm, 15 to 21 % at 15 dots, gone at 30 to 40 dots = 25 to 30 cm.
+WITHOUT for ours = old at the game's 2 samples (final/VIEW-11.5-old.jpg: the cloud shows no corner shade with it, and neither does his left half). So new at 4 samples against that = all the dark in his own game.
+And o4 against final/...-old.jpg = what the game's corner shade alone does. If the sum is over 45 %, raise shade.least and lower shade.much.
+Commands: cd /tmp/claude-0/s/327723596098/scratchpad/v10; python3 join.py "his=target/lane2-right.png,target/lane2-left.png,lane2" "new=n2/lane2-11.5-new.jpg,final/lane2-11.5-old.jpg,lane2" "corner=o4/lane2-11.5-old.jpg,final/lane2-11.5-old.jpg,lane2"
+Yard's ground, mean colour in the sun (540,300,120x120 of 960x540): his 217,181,131, spread 14; the old flat one 204,176,128. In the shade (700,150,60x40): his 85,71,62, spread 4; old 74,66,64. Tune yard.colour / punch / share to that.
+
+## Look for, with a hard eye
+Sizes: loose stones in his row 3 are 8 to 20 cm long, flat, pale, 12 or so at the corner, 2 to 3 a metre; his yard has pebbles of 2 to 6 cm; one or two weeds in corners, dark green, narrow leaves; a few blades of grass in the lane.
+No leafy pale stars any more. Joints browner beside the wall, stones as they were. The seafront: hardly more than a soft shade. Seams: rims of the yard's floor, corners, the change from strip to open ground; whether loose stones float or sink on rounded
+ground beyond the strip's width (their height goes on in a straight line there). Yards also from 40 and 100 m (does the pebble picture shimmer or repeat every 2.4 m?).
+
+## Time (headless, late save, old way against new way in one run): redraw from nothing 762.8 -> 787.8 ms (+3.3 %); feet from nothing 20 -> 70 ms; one house changed 12.8 -> 7.7; one lane 13.1 -> 6.6. A frame: not measured for try 2.
+
+## Left to do
+1 look and tune (above) by day, evening 17.5, night 20.5; 2 quay picture; 3 his height 100 and 150 m, low; 4 CHECKS.md is still that of the first try with the lines at its top for try 2; README-section.md too must be rewritten (yards, loose stones, joints);
+5 the button's name is still "Soft foot at plastered houses"; its tip in data/stone_run.json should name the yards.
+
+---- first try ----
 # V10 notes (soft foot of painted houses)
 - Code: godot/scripts/soft_foot.gd, shaders/soft_foot.gdshader, data/soft_foot.json; field_drawing.gd _draw_house_feet / _earth_foot; switch "softfoot" (data/stone_run.json), --oldfoot = old way.
 - QA: tests/qa/soft_foot.gd (--info, --time, --out= --how=old,new --hours= --only= --paint). Wrappers here: hl.sh LOG args (headless), pc.sh NAME args (PC renderer on GitHub, 7 min), pictures land in v10/NAME.

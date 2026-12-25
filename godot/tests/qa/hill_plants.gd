@@ -107,7 +107,7 @@ static func count(m) -> void:
 			else: old += mi.multimesh.instance_count
 		print("PLANTS on %s: %s (standing: %d plants, %d stones, %d pieces to draw)" % [nm, by[nm], old, stones, (cover._isle_kept[isle][1][0] as Array).size()])
 	print("PLANTS boulders at the ends of terrace walls: ", TerraceWalls.boulders.values().map(func(w): return w.size()))
-	print("PLANTS as one number (the same after every load): ", hash(all))
+	print("PLANTS as one number (the same after every load on one machine; another machine may differ in the last bits): ", hash(all))
 	print("PLANTS where they should not be: ", bad.keys().map(func(k): return "%s %d %s" % [k, bad[k].size(), bad[k].slice(0, 5)]) if not bad.is_empty() else "none")
 
 

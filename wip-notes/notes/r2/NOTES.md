@@ -1,5 +1,9 @@
 # R2 notes (ramps that end on open ground). Checkout /home/user/wt/ramp, branch wt-ramp, starts from a1b73bab
-- r.sh NAME SAVE SCRIPT = a run without a window; survey.gd = flights and the ground round them.
-- Found: late, fresh, quays, auto each have ONE flight to open ground, at (68.1,-76.4) on Capraia, 1.77 m down, sea 7 m in front, the beach rising to the side: that is very likely Adam's own place.
-- Lanes: one that heads at a piazza within 6 m is drawn on to its corner and makes a flight THERE (PiazzaShape.entries): a lane drawn to a ramp's foot would move the steps. So a ramp's mark pins its flight, and lane ends at its foot are no entries.
-- Design: mark {"of":"pad","at","in","foot","turn","slant","clear"}; Ramps.find_ground (rules), RampTool.on_ground() (those that stand, cached), drawn with the piazza (_draw_pad), heights in _walk_look, a short lane in _hh_lanes with only_ends + "ground"; lane points under the ramp are cut out of the walking map ("cut").
+State: built, tested, pictured. What is left is in CHECKS.md.
+- Rule: scripts/ramp_ground.gd (find). Tool and what stands: scripts/ramp_tool.gd ("R2: down from a piazza", on_ground, pins, of_pad, open_world, under_ramps, for_a_ramp, lead). Stones: scripts/ramp_stone.gd (r.ground). Numbers and words: data/ramps.json "open".
+- A ramp's mark {"of":"pad","at","in","foot","turn","slant","clear","entry"} holds its flight in its place (pins), so that a lane drawn to its foot does not move the steps (PiazzaShape.entries would). "steps": the player had it away again, and the steps stay there.
+- Walking map: a short lane with only_ends + ground + shape (PlotField._hh_lanes); a lane's points under it are "cut" (more than 25 cm under it); nobody hooks on through its side (Households.through_ramp).
+- Keys: drawn_key() is in _lanes_open, the piazza's key in services_changed and _f2_key_ground.
+- r.sh NAME SAVE SCRIPT = a run without a window (r2/NAME.log); pics.sh NAME args = pictures on GitHub's machines (r2/NAME/); sheet.py = a sheet.
+- Merges with origin/godot-v1 (v1.403, with X3's hill plants) without a conflict; those plants ask the same trodden-ground map and give_way.
+- Tried and dropped: refusing where the old lane would not reach the ramp (30 of 51 could not be made); a lane's points under any part of the foot cut out (left a stub nobody could get off).

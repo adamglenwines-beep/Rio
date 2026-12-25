@@ -1179,6 +1179,40 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.404 · Resource icons when you zoom out
+(Adam, in chat, 26 Dec: "make it so icons appear fade in to full when zoom out as far as your picture shows. fade in only start to come appear when about 200m zoomed out, regardless of what
+tool selected". Made in that chat, beside the run.)
+
+- **Zoom out and a round icon comes up at every resource spot**, whatever tool is chosen, or none. They begin at about 200 m of camera distance and are full at 430 m, and they come in smoothly
+  with the wheel. Point at one for its name, as before.
+- **Why they were gone:** since v1.282 (20 Dec) the clean view hid them together with the rings and signs while no building tool was chosen. Now it hides only the rings and signs, so close up
+  the town is as clean as it was.
+- **Four kinds had a blank disc: fish, vines, clay and olives** (21 of the 65 icons on the four islands). They have pictures now. Fish had one all along, under a name that fits no spot.
+- With a tool chosen, the word signs go while the icons come (from 235 to 270 m), so the two are not read over each other. Beyond 430 m the icons get smaller with the island, down to a bit under
+  half, so they do not pile up on it.
+- **Map panel:** the last tick now reads "Rings and signs only while a tool is chosen", and the game remembers it for the next start.
+- The discs are drawn twice as finely, with a smooth edge.
+- Numbers: `data/map_layers.json`. Code: `_map_fade()` and `map_disc()` in `scripts/main.gd`, `scripts/map_layers.gd`. The three new pictures (`ui/icons/grapes.png`, `clay.png`, `olives.png`) come from
+  `tools/kit/props/icons.py`. Check: `tests/map_icons_test.gd` (it also fails when a new kind of spot has no picture).
+- **Speed (in the cloud, not your PC):** 0.18 ms a frame while you zoom between 200 and 430 m, nothing otherwise.
+- Pictures: `docs/progress/map-icons/v1.404-zooming-out.jpg`.
+
+## v1.403 · The big boats sail, with a wake behind them
+(Chunk T2 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What you see first:** a tartana or leudo leaves its berth with the sail rolled up; once clear, the yard is hoisted and the sail opens, and before the next berth it is gathered in again. About ten seconds each at normal speed.
+- Tied up means rolled up and nobody aboard, for every one of them.
+- When a turn takes the boat through the wind, the sail hangs slack and flaps, then fills on the other side. The ropes from the masthead to the rail on the sail's side are cast off for it, one after the other, and made fast at the mast.
+- One wind for the whole game (`data/wind.json`), blowing the way the big waves run. The sail lies on the side away from it, and the boat leans a few degrees while the sail is full.
+- Two men are aboard at sea: one at the tiller, one on the rope. A short wake of torn white foam follows the boat.
+- Drawing only: courses, hours, loads and prices are as they were.
+- **Look at:** a fishing tartana going out or coming home in the morning, a sea route with a tartana or leudo, or the trading ship.
+- **Switch off:** Test tools "New big boats" (`--oldbigboats`: the boats from before T1, which do not sail) and "Wakes" (`--nowakes`: no foam). Numbers: `data/big_boats.json`, blocks `sailing` and `wake`.
+- **Falls short:** close by the turn through the wind is clear; from 150 m one sees only the sail change its side. From there the rolled sail and the men are barely visible, and in the evening the wake is lost among the glitter of the sun.
+- **Falls short:** at the faster speeds a sail goes up in about three seconds, and on a short trip at the fastest speed it opens only part of the way. A frame is about 5% dearer with five big boats out (measured without drawing on a cloud machine, not on your PC).
+- **Seen, not mended:** as the trading ship comes in to the pier, its long bowsprit reaches over the pier's deck.
+- Pictures: `docs/progress/plots-checks-cliffs/T2-sailing.mp4` (one minute, both boats leaving, turning and coming in), `t2-sails.jpg`, `t2-wake.jpg`.
+
 ## v1.402 · Real hill plants in place of the spiky clumps
 (Chunk X3 of `claude/plots-checks-and-cliffs-plan.md`.)
 
