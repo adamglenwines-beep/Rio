@@ -40,10 +40,14 @@ func _initialize() -> void:
 	var m := Stand.new()
 	var f := PlotField.new()
 	m.field = f
-	f.build_house = func(_spec: Dictionary) -> Node3D:
-		var n := Node3D.new()
+	Kit.ready()
+	var plain := ShaderMaterial.new()
+	plain.shader = load("res://shaders/house_wall.gdshader") if ResourceLoader.exists("res://shaders/house_wall.gdshader") else null
+	f.build_house = func(spec: Dictionary) -> Node3D:         # (the house itself, without its colours: doorsteps and dressing read its walls)
+		var n := KitHouse.build(spec, {}, plain, {})
+		n.position = spec.pos
+		n.rotation_degrees.y = spec.get("rot", 0.0)
 		f.add_child(n)
-		pass
 		return n
 	f.building_hook = func(_root: Node3D, _which: String) -> void: pass
 	f.reload = func(): pass

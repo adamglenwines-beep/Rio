@@ -3,6 +3,8 @@ extends "res://tests/qa/stories.gd"
 ## the longest frame that follows is written down with what it was made of, in the game's own computing time (other programs on the machine do not count).
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/freezes.gd --qasave=late [--rounds=2] [--only=lane,shape]
 
+const Words := preload("res://tests/qa/picture_words.gd")
+var at_word := 0
 var rows := {}                     # what was done -> [[longest frame ms, all of the change's frames ms, the longest frame's pieces], ...]
 
 
@@ -86,11 +88,6 @@ func run(main) -> void:
 		var L: Array = rows[what].map(func(x): return float(x[0]))
 		var A: Array = rows[what].map(func(x): return float(x[1]))
 		print("Freezes: %-28s longest %s   together %s" % [what, ", ".join(L.map(func(x): return "%.0f" % x)), ", ".join(A.map(func(x): return "%.0f" % x))])
-	if QA.has("digest"):
-		var o: Dictionary = f._f2_outputs()
-		o["day"] = str(var_to_str([f.hh, f.trade_by, f.lane_ys, f.use_counts]).hash())
-		for k in o:
-			print("DIGEST %s %s" % [k, str(o[k]).md5_text()])
 	m.get_tree().quit()
 
 
@@ -128,6 +125,11 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 	var sum := 0.0
 	for ms in all:
 		sum += maxf(0.0, ms - mid)
+	if QA.has("digest"):                                       # the town as it stands now, part by part (tests/qa/picture_words.gd)
+		var o: Dictionary = Words.words(f)
+		for k in o:
+			print("DIGEST %d %s %s: %s" % [at_word, what, k, o[k]])
+		at_word += 1
 	if not rows.has(what):
 		rows[what] = []
 	rows[what].append([most, sum, made])
