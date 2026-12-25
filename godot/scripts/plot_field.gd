@@ -331,7 +331,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[func(): _draw_steps(), "houses", "door steps"],
-		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
+		[func(): _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
@@ -3218,6 +3218,7 @@ func _process(delta: float) -> void:
 		var _fn := FreezeLog.now()
 		boat_ways().look()                                     # E3
 		FreezeLog.fine("boats' ways", _fn)
+		_sea_clock(delta)                                      # T2
 		_sail_boats()
 		_show_catch(delta)
 		_sail_trade_ships()
