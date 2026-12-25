@@ -312,8 +312,9 @@ void light() {
 	}
 	float nl = max(dot(NORMAL, LIGHT), 0.0);
 	DIFFUSE_LIGHT += LIGHT_COLOR * shade * (vec3(nl) + (what == 2 || what == 3 ? BACKLIGHT * (1.0 - nl) : vec3(0.0))) / PI;
-	vec3 half_ = normalize(VIEW + LIGHT);
-	float nh = max(dot(NORMAL, half_), 0.0), nv = max(abs(dot(NORMAL, VIEW)), 0.0001), lh = max(dot(LIGHT, half_), 0.0);
+	vec3 half_ = normalize(VIEW + LIGHT + NORMAL * 0.00001);
+	float nh = clamp(dot(NORMAL, half_), 0.0, 1.0), nv = max(abs(dot(NORMAL, VIEW)), 0.0001);
+	float lh = clamp(dot(LIGHT, half_), 0.0, 1.0);            // (a hair over 1 with the sun right behind the eye: below, that was not a number, and the glow made a white ball of it)
 	float a = ROUGHNESS * ROUGHNESS;
 	float d = a / (nh * nh * (a * a - 1.0) + 1.0);
 	float f = mix(0.01, 0.5, pow(1.0 - lh, 5.0));            // (SPECULAR 0.25)

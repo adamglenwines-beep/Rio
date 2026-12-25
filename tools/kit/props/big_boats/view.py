@@ -11,7 +11,7 @@ import bmats
 from hull import HULLS
 from mathutils import Vector
 
-WORK = os.environ.get('BB_WORK', '/tmp/claude-0/s/327723596098/scratchpad/boats/ship/')
+WORK = os.environ.get('BB_WORK', '/tmp/big_boats')+'/'; os.makedirs(WORK, exist_ok=True)
 lin = lambda c: tuple((x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4) for x in c)
 COL = {'tartana_half': ((.8, .8, .8), (.8, .8, .8)), 'tartana': ((.20, .42, .52), (.92, .88, .78)), 'leudo': ((.86, .84, .78), (.16, .36, .30))}
 

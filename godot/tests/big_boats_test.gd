@@ -69,6 +69,10 @@ func _files() -> void:
 		for i in hull.get_surface_count():
 			tris += hull.surface_get_array_index_len(i) / 3
 		ok(hull.get_surface_count() == 1 and rig.get_surface_count() == 1, "%s: two parts, each drawn at once" % id)
+		var tag := {}
+		for q: Vector2 in hull.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+			tag[snappedf(q.x, 0.01)] = true
+		ok(tag.has(0.25) == (id == "leudo") and tag.has(0.75) == (id == "leudo") and tag.has(0.0) and tag.has(1.0), "%s: only the leudo's thin stripes are marked to run together far off (%s)" % [id, str(tag.keys())])
 		ok(tris + int(L[0]) < 10000, "%s: %d triangles in all" % [id, tris + int(L[0])])
 		ok(float(BigBoats.cfg[id].sail.ties) * 4 + 1 > 0 and (BigBoats.cfg[id].sail.belly as Array).size() == 4 and (BigBoats.cfg[id].sail.swing as Array).size() == 4, "%s: the sail's numbers are whole" % id)
 		var v: PackedVector3Array = rig.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -104,6 +108,7 @@ func _boats() -> void:
 				out = maxf(out, absf(q.x) - float(hole.half[r * 64 + i]))
 		ok(out < 0.16, "%s: no plank reaches further than the hole in the sea (%.2f m)" % [id, out])
 		ok(absf(float(hole.reach) * 2.0 - float(R.hull_length)) < 1.2, "%s: the hole is as long as the hull (%.1f m)" % [id, float(hole.reach) * 2.0])
+		ok(FileAccess.get_file_as_string("res://shaders/water.gdshader").contains("hull_reach[%d]" % Sea.HULL_KINDS), "the sea and its shader know the same number of hulls") if id == "leudo" else null
 		var beached := PropKit.add(holder, id, Vector3.ZERO, 0.0, "Beached")
 		ok(beached.get_node_or_null("Rollers") != null and (beached.get_node("Boat") as Node3D).position.y > 0.5, "%s: on the beach it lies on its rollers" % id)
 		var logs: Array = (beached.get_node("Rollers") as MeshInstance3D).mesh.surface_get_arrays(0)

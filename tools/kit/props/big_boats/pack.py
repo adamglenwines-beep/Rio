@@ -7,7 +7,7 @@ import pickle
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__))+'/'; OUT = HERE+'../../../../godot/kit/props/bigboats/'; WORK = os.environ.get('BB_WORK', '/tmp/claude-0/s/327723596098/scratchpad/boats/ship/')
+HERE = os.path.dirname(os.path.abspath(__file__))+'/'; OUT = HERE+'../../../../godot/kit/props/bigboats/'; WORK = os.environ.get('BB_WORK', '/tmp/big_boats')+'/'; os.makedirs(WORK, exist_ok=True)
 G = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0.]]); unit = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-12)
 
 
@@ -53,6 +53,19 @@ def bar(D, q):
     return dict(V=np.asarray(q.V, np.float32), T=np.array([t for _, t in T]), uv=np.array([[at[k, v] if k < 6 else end[v % 12] for v in t] for k, t in T], np.float32), trim=0, move=4)
 
 
+
+# whose colour a face wears (UV2.x): 0 the hull's, 1 the trim's; the leudo's thin green wale and the white plank above it stand a little inside
+# those (2 = .25 and 3 = .75): seen from so far off that they are thinner than a dot or two, big_hull.gdshader lets the two run into one colour
+TAG = np.array([0., 1., .25, .75])
+
+
+def paint(name, k, d):
+    n = np.full(len(d['T']), int(d['trim']))
+    if name == 'leudo' and k == 'wale1': n[:] = 3
+    if name == 'leudo' and k == 'hull': n[np.arange(len(n))//2 % 8 == 7] = 2        # (the topmost of the hull's eight rows of planking: boats.py `us`)
+    return n
+
+
 def mesh(name):
     f = HERE+'data/'+name+'.npz'; low = WORK+name+'_low.pkl'
     if os.path.exists(low):
@@ -64,7 +77,7 @@ def mesh(name):
         for g in groups:
             o = 0; Vs, Ts = [], []
             for k in g: Vs.append(D[k]['V'].astype(float)); Ts.append(D[k]['T']+o); o += len(D[k]['V'])
-            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.tile([D[k]['trim'], D[k]['move'], CLASS(k)], (len(D[k]['T'])*3, 1)) for k in g]
+            V, T = weld(np.vstack(Vs), np.vstack(Ts)); P.append(V[T].reshape(-1, 3)); N.append(corner_normals(V, T, {'nets': 1., 'corks': 2.5, 'fenders': 1.3}.get(g[0], .75))); U += [D[k]['uv'].reshape(-1, 2) for k in g]; F += [np.c_[np.repeat(paint(name, k, D[k]), 3), np.tile([D[k]['move'], CLASS(k)], (len(D[k]['T'])*3, 1))] for k in g]
         nskin = sum(len(D[k]['T'])*3 for k in skins); P, N, U, F = map(np.concatenate, (P, N, U, F))
         np.savez_compressed(f, P=P.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), F=F.astype(np.uint8), skin=nskin)
     d = np.load(f); P, N, U, F = (d[k].astype(float) for k in 'PNUF'); sk = int(d['skin'])
@@ -75,7 +88,7 @@ def mesh(name):
         b = np.ascontiguousarray(a, t).tobytes(); blob.append(b); size += len(b); return [size-len(b), len(b)]
     uv = U[first].copy(); uv[:, 1] = 1-uv[:, 1]
     c = F[::3, 2]; pick = lambda ok: add(inv.reshape(-1, 3)[ok][:, ::-1].ravel(), '<i4')
-    head = dict(index=pick(c != 4), near=pick(c != 3), uv=add(uv, '<f4'), tag=add(F[first][:, :2], '<f4'), mid=pick((c < 2) | (c == 4)), big=pick((c == 0) | (c == 4)), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
+    head = dict(index=pick(c != 4), near=pick(c != 3), uv=add(uv, '<f4'), tag=add(np.c_[TAG[F[first][:, 0].astype(int)], F[first][:, 1]], '<f4'), mid=pick((c < 2) | (c == 4)), big=pick((c == 0) | (c == 4)), place=add(P[first]@G.T, '<f4'), normal=add(N[first]@G.T, '<f4'), skin=add(P[:sk].reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)@G.T, '<f4'))
     j = json.dumps(head).encode(); open(WORK+name+'.bin', 'wb').write(len(j).to_bytes(4, 'little')+j+b''.join(blob)); print('%s: %d triangles, %d corners, box %s to %s' % (name, int((c != 4).sum()), len(first), (P@G.T).min(0).round(2), (P@G.T).max(0).round(2)))
 
 

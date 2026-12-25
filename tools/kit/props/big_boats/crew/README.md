@@ -58,7 +58,7 @@ Stations (`crew().boats[boat]`), all from `rig` in `godot/data/big_boats.json`, 
 - **net**: at the port rail, half way along at z = -1.55 (`boats.py` NET_Z; not in the block).
 
 ## How it is made again
-Workshop: `BIGCREW` = a folder with `w/` (tools/kit/people/new with gozzo_new/people over it, `xpbd.so`, `man.pkl`, `man_low.pkl`), `out/`, `rast.so` (`gcc -O3 -march=native -ffast-math -shared -fPIC rast.c`), and a Python with bpy, cv2 and scipy.
+Workshop: `BIGCREW` (else `/tmp/big_boats_crew`) = a folder of your own, outside the repo, with `w/` (tools/kit/people/new with gozzo_new/people over it, `xpbd.so`, `man.pkl`, `man_low.pkl`), `out/`, `rast.so` (`gcc -O3 -march=native -ffast-math -shared -fPIC rast.c`), and a Python with bpy, cv2 and scipy.
 1. `moves.py`: what he does, as curves in time; `boats.py`: the numbers of each boat, read from `rig` in `godot/data/big_boats.json`. `quick.py rope tartana 11 14 l,f 6 name` = a quick film and rows, without clothes; `steer_look.py`.
 2. `dress.py rope tartana`, `rope leudo`, `net tartana`, `tiller tartana`: his clothes through each take, 5 to 15 minutes each (`bare`: seconds, no cloth, to try out the rest). `look.py`: as quick.py, dressed.
 3. `moments.py` -> `out/crew.bin`; `check.py` = the numbers below; `godot --headless --path godot -s res://tools/bake_big_crew.gd -- --from=<out>/crew.bin`.
