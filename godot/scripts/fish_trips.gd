@@ -40,7 +40,7 @@ static func day(lands: float, metres: float, who: int, nth := 0, slides := false
 	var T := cfg()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([who, "trip"])
-	var fish := float(T.fish) * (1.0 + float(T.fish_differ) * (2.0 * rng.randf() - 1.0))
+	var fish := (NetThrow.fish() if NetThrow.on() else float(T.fish)) * (1.0 + float(T.fish_differ) * (2.0 * rng.randf() - 1.0))
 	var first := float(T.dawn) * rng.randf()                  # nobody leaves before this
 	var home := lands - float(T.apart) * nth
 	var slide := minf(float(T.slide), (home - first) * float(T.slide_share)) if slides else 0.0   # (the short days of before Real carrying)
