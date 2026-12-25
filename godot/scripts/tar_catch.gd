@@ -9,6 +9,7 @@ static var _drop_mesh: ArrayMesh
 static var _fish_look: ShaderMaterial
 static var _drop_look: ShaderMaterial
 static var _bags := PackedVector3Array()                 # the bag at each moment of the net's file: [its neck in the after man's hands, in the fore man's, its middle]
+static var _fps := 8.0
 static var _bag_mesh: ArrayMesh
 static var _bag_look: ShaderMaterial
 static var rings := []                                   # [second, x, z, strength, metres wide]
@@ -36,6 +37,7 @@ static func ready(file: Dictionary) -> void:
 	var im: Image = (file.places as Texture2D).get_image()
 	var last := int(file.moments) - 1
 	_bags = file.bag
+	_fps = float(file.fps)
 	_fish_look.set_shader_parameter("heap", Vector2(F.heap[0], F.heap[1]))
 	var G: Dictionary = TarNet.cfg.bag
 	var L: Dictionary = TarNet.cfg.look
@@ -351,7 +353,7 @@ static func bag(t: float) -> Vector3:
 ## 0, 1: its neck in the after and in the fore man's hands; 2: its middle.
 static func _bag(t: float, what: int) -> Vector3:
 	var last := _bags.size() / 3 - 1
-	var f := clampf(t * float(TarShow.file.fps), 0.0, last - 0.001)
+	var f := clampf(t * _fps, 0.0, last - 0.001)
 	var i := int(f)
 	return _bags[i * 3 + what].cubic_interpolate(_bags[i * 3 + 3 + what], _bags[maxi(i - 1, 0) * 3 + what], _bags[mini(i + 2, last) * 3 + what], f - i)
 

@@ -260,6 +260,7 @@ func fish(seen: bool) -> void:
 			play.show(hand)
 			CrewPlay.steer(helmsman, 0.0, 0.0, 0.0)
 	if seen or not up:
+		_net_show.catch.own = net.own if net != null else 0.5
 		_net_show.catch.show(net.now() if net != null and TarNet.on() else TarNet.NONE, catch[0], catch[1], net.in_crates() if net != null else 1.0, at_work)
 	if up:
 		if seen:

@@ -35,7 +35,7 @@ def neck(t):
 def half(y,z): q=1-(abs(z)/5.3)**2.6;h=1.6*max(q,0)**.62;return h*(1-.45*np.clip(y*y/1.1,0,1)) if y<0 else h
 def pouch(P,T):
     """where the middle of the bag full of fish is: a weight on a string from the middle between the two necks, with water, hull, rail and deck in its way -> [moments, 3 (after neck, fore neck, bag), 3]"""
-    c=(NU-1)//2;M=P[:,c].mean(1);e=np.array([0,0,BAG["apart"]]);w=np.array([neck(t)[1].max() for t in T])[:,None];A,B=[(P[:,c+j].mean(1)*.5+(M+e*j/abs(j))*.5)*(1-w)+P[:,c+j].mean(1)*w for j in(-2,2)];M=(A+B)/2;S=40;dt=1/FPS/S;x=M[0]+[0,-.1,0];v=np.zeros(3);o=[];L,R=.46,.21
+    c=(NU-1)//2;M=P[:,c].mean(1);e=np.array([0,0,BAG["apart"]]);w=np.array([neck(t)[1].max() for t in T])[:,None];A,B=[(P[:,c+j].mean(1)*.5+(M+e*j/abs(j))*.5)*(1-w)+P[:,c+j].mean(1)*w for j in(-2,2)];M=(A+B)/2;S=40;dt=1/FPS/S;x=M[0]+[0,-.1,0];v=np.zeros(3);o=[];L,R=.56,.21
     for f in range(len(T)):
         o.append([A[f],B[f],x.copy()]);g=min(f+1,len(T)-1);full=T[f]<END+BAG['opens']+.5
         for s in range(S):
@@ -58,7 +58,7 @@ def main():
         L.get(A(b)) if 0 else L.get(b.ctypes.data_as(ctypes.POINTER(d)));P.append(b.copy());H.append((out(0,t),out(1,t)));Q.append((pole(0,t),pole(1,t)))
         for s in range(S):
             q=t+s*dt;L.step(d(dt),d(q),A([out(0,q),out(1,q)]),A(np.array([pole(0,q)[1],pole(1,q)[1]])),d(line(q)),d(flow(q)),d(float(sm(q,DRIFT,HAUL))),d(float(let(q))),*(A(k) for k in neck(q)))
-    P=np.array(P);Q=np.array(Q);Z=pouch(P,T);np.savez_compressed(O+'tarnet.npz',P=P.astype('f4'),T=T,H=np.array(H),Q=Q,Z=Z);i=T>END-4;print('the bag (second, neck, middle):',*('%.1f %s %s;'%(T[f]-END,Z[f,:2].mean(0).round(2),Z[f,2].round(2)) for f in np.nonzero(i)[0][::6]));print('bag fastest %.1f'%(np.linalg.norm(np.diff(Z[i][:,2],axis=0),axis=1).max()*FPS));v=np.linalg.norm(np.diff(P,axis=0),axis=-1)*FPS
+    P=np.array(P);Q=np.array(Q);Z=pouch(P,T);np.savez_compressed(O+'tarnet.npz',P=P.astype('f4'),T=T,H=np.array(H),Q=Q,Z=Z);i=T>END-4;print('the bag (second, neck, middle):',*('%.1f %.2f %.2f;'%(T[f]-END,*Z[f,2,:2]) for f in np.nonzero(i)[0][::6]));print('bag fastest %.1f'%(np.linalg.norm(np.diff(Z[i][:,2],axis=0),axis=1).max()*FPS));v=np.linalg.norm(np.diff(P,axis=0),axis=-1)*FPS
     print('clock',dict(OUT=OUT,DRIFT=DRIFT,IN=IN,HAUL=HAUL,END=END,LAST=LAST));print('fastest knot m/s %.1f at %.1f s'%(v.max(),T[np.unravel_index(v.argmax(),v.shape)[0]]),'knot',np.unravel_index(v.argmax(),v.shape)[1:],'| faster than 4:',int((v>4).any((1,2)).sum()),'moments; 99.9%% %.2f'%np.percentile(v,99.9))
     du=np.linalg.norm(np.diff(P,axis=1),axis=-1)/(2*LEN/(NU-1));print('most stretched %.2f'%du.max(),'99.9%% %.2f'%np.percentile(du,99.9));m=(T>DRIFT+3)&(T<IN);fr=np.minimum(P[:,:-1,0,0],P[:,1:,0,0])>1.9;e=np.linalg.norm(np.diff(P[:,[0,-1]],axis=0),axis=-1)*FPS;print('wings\' ends fastest %.1f at %.1f'%(e.max(),T[e.max((1,2)).argmax()]));print('most stretched outside %.2f'%du[:,:,0][fr].max());print('ends at the men when they begin to haul',np.linalg.norm(P[np.argmin(abs(T-HAUL))][[0,-1]].mean(1)-[[1.5,.6,z] for z in HANDZ],axis=-1).round(2));print('drift: ends to pole ends',np.linalg.norm(P[m][:,[0,-1],0]-Q[m][:,:,1],axis=-1).mean(0).round(2),'farthest cork x %.1f'%P[m][:,:,0,0].max(),'deepest %.1f'%P[m][...,1].min())
     sheet(P,Q,T,[1,5,12,OUT+2,OUT+4,DRIFT+1,IN-.5,IN+3,HAUL-.2,HAUL+3,HAUL+9,HAUL+15,END-2,END,END+.6,END+1.8,END+2.8,END+4,END+5.9,LAST-.1])

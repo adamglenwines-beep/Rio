@@ -75,7 +75,7 @@ void vertex() {
 			in_bag += bag;
 			at = mix(in_bag, lies, w);
 			at.y = mix(in_bag.y, lies.y, w * w);
-			dive = mix((kind > 0.5 ? 0.75 : 1.2 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
+			dive = mix((kind > 0.5 ? 0.95 : 1.2 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
 			roll += (1.0 - w) * 2.0 * (rnd(own + 6.0) - 0.5) + 0.25 * sin(now.x * 9.0 + own * 60.0) * (1.0 - w);
 		}
 		mat3 R = mat3(vec3(cos(yaw), 0.0, -sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(sin(yaw), 0.0, cos(yaw)))
@@ -86,6 +86,9 @@ void vertex() {
 			VERTEX.y = max(VERTEX.y, lies.y - 0.03 * size);
 		} else {
 			float top = water.x + water.y * VERTEX.x + water.z * VERTEX.z + 0.05;
+			if (VERTEX.x < 1.40) {
+				VERTEX.y = max(VERTEX.y, 0.46);         // aboard: not through the deck
+			}
 			if (VERTEX.y < top) {                      // still under water: drawn on the water where the eye sees it, fainter the deeper it is
 				vec3 eye_ = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 				if (eye_.y > top + 0.25) {

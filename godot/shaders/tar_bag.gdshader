@@ -33,12 +33,16 @@ void vertex() {
 	vec3 pear = c - down * cos(lat) * shape.y + out_ * (sin(lat) * shape.x * fold * (0.80 + 0.28 * v) + shape.z * 0.13 * smoothstep(0.7, 1.0, v));
 	vec3 neck = mix(a, b, smoothstep(-0.4, 0.4, cos(turn))) + out_ * 0.022;
 	vec3 p = mix(neck, pear, smoothstep(0.0, 0.42, v));
-	if (c.x > 1.45) {
-		p.x = max(p.x, half_wide(p.y, p.z) + 0.03);                                       // it lies against the planks
-	} else if (p.y < 0.92) {
-		vec2 d = (p.xz - heap) / vec2(0.62, 1.05);
-		float floor_ = 0.47 + 0.34 * max(0.0, 1.0 - 0.75 * dot(d, d));
-		p.y = p.x > 1.40 ? 0.92 : max(p.y, floor_ + 0.02 + 0.03 * sin(turn * 3.0 + v * 4.0) * slack);
+	if (p.y < 0.90) {                                                                     // each piece on its own side of the planks: outside it lies against them, inside on deck or net
+		float planks = half_wide(p.y, p.z);
+		if (p.x > planks - 0.04) {
+			p.x = max(p.x, planks + 0.03);
+		} else {
+			vec2 d = (p.xz - heap) / vec2(0.62, 1.05);
+			float floor_ = 0.47 + 0.34 * max(0.0, 1.0 - 0.75 * dot(d, d));
+			p.x = min(p.x, planks - 0.11);
+			p.y = max(p.y, floor_ + 0.02 + 0.03 * sin(turn * 3.0 + v * 4.0) * slack);
+		}
 	}
 	vec3 w = (MODEL_MATRIX * vec4(p, 1.0)).xyz;
 	under = 0.0;
