@@ -69,8 +69,8 @@ static func station(which: String, what: String) -> Transform3D:
 
 
 static func set_moment(him: MeshInstance3D, rows: Vector4, part: Vector4) -> void:
-	him.set_instance_shader_parameter("rows", rows)
-	him.set_instance_shader_parameter("part", part)
+	him.set_instance_shader_parameter(&"rows", rows)
+	him.set_instance_shader_parameter(&"part", part)
 
 
 # ---- the helmsman
