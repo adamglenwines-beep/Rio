@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.387 · Old switches out: the sea's first looks (S1, group G)
+- **Nothing new to see: old switches out, group G, the sea's first looks** (chunk S1 of the plan, 7 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nine ways to turn the sea back to its first look are gone: the shore, waves, rolling, depth colour, painted floor, open-sea polish, soft shore, close-up water, and sea water showing inside the boats. Eight buttons and nine start words.
+- The sea looks as it did in v1.364.
+- 894 lines went and 550 came in; most of those 550 are the same lines moved one step to the left, now that nothing asks whether the new sea is on.
+- The simpler colouring by distance from land stays: the valley and the first test town have no map of the sea's depth.
+- Some foam laid by hand round the first test town's breakwater has not been seen since v1.39. Its drawing went, its rocks stay.
+- Six pictures of the cove with the PC renderer, close, wide, low and at dusk, are the same dot for dot before and after.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
 ## v1.386 · Old switches out: boats and harbour (S1, group D)
 - **Nothing new to see: old switches out, group D, boats and harbour** (chunk S1 of the plan, 6 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - The harbour as it was before v1.181 can no longer be brought back: the boat that lay on every ramp for show, a dockhouse at the shore, the boatyard as a dark box, fishing boats that never sail, boats that sail over land or through piers, empty decks, and the big second ship.

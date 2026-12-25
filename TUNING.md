@@ -19,16 +19,6 @@ All in `ui.json`.
 | The time span the chain screen opens on (0 Day, 1 Week, 2 Month, 3 All; v1.172) | `chain.span` | 1 |
 | The words of the "Also" line, per place a good can go (v1.172) | `chain.also` | see file |
 
-## The ocean run's switches (from v1.131)
-
-In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each is one click back to the old water.
-
-| Switch | What it turns off | Since |
-|---|---|---|
-| Sea: open-sea polish / open sea as v1.132 | wave sets (boats ride them too), three clean ripple layers, sun glitter, the far sea calmer and fading to haze (off = v1.132's open sea); flag `--nopolish` | v1.133 |
-| Sea: painted floor / plain floor | the floor drawn from ground pictures along the bent line of sight, boats' shadows on it, caustics (off = v1.131's plain colours); flag `--nopaintedfloor` | v1.132 |
-| Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
-
 ## W3 · Open sea (v1.133)
 All in `godot/data/water.json` -> `rolling` -> `polish`.
 - **Sets:** `set_amount` (0 = none; 0.35 = the long waves 35% higher, then 35% lower), `waves_per_set` (how long a
@@ -49,8 +39,8 @@ All in `godot/data/water.json` -> `floor`.
 - **Bending of light:** `refract_index` (1 = the floor straight under each spot; 1.33 is real water),
   `ripple_shift` (how much the ripples wobble the floor).
 - **Boat shadows:** `shadow_amount` (0 none, 1 black), `shadow_soft` (softer per metre of depth).
-- **Caustics:** `caustic_amount` (0 = none), `caustic_tile` (bigger = larger net), `caustic_speed`,
-  `caustic_depth` (strongest between these two depths).
+- **Caustics:** `caustic_tile` (bigger = larger net), `caustic_speed`,
+  `caustic_depth` (strongest between these two depths); their strength is `close_caus_amount` (0 = none) under `close`.
 
 ## W1 · Depth-driven sea (v1.131)
 - **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it
@@ -60,7 +50,7 @@ All in `godot/data/water.json` -> `floor`.
 - **The colour:** `godot/data/water.json` -> `depth`. `absorb` (red, green, blue: higher = that colour is lost sooner;
   red highest gives turquoise over pale sand), `path`, `body_depth` (where the palette's shallow blue turns to its
   deep blue), `deep_rich` and `deep_rich_mix` (how far the deep colour is pushed to a rich blue).
-- **What lies on the floor:** `floor_sand`, `floor_pebble`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
+- **What lies on the floor:** `floor_sand`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
   `floor_rock`, `rock_relief`, `rock_steep`.
 - **Where waves break:** `break_ratio` (0.78: a wave breaks where it is higher than 0.78 times the depth) and
   `break_scale` (more = the white break line reaches out over deeper water).
