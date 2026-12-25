@@ -81,7 +81,7 @@
   "net_to": [4.0, 12.0],
   "net_soft": 0.25,
   "net_stone": 0.35,
-  "net_seconds": 24.0,
+  "net_seconds": 36.0,
   "net_wander": 1.6,
   "net_drift": [0.03, 0.02]
  }
