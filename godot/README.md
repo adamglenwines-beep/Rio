@@ -1179,6 +1179,269 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.394 · Crews step out on to the pier, and nobody wades through the sea
+**Crews step out on to the pier, dock, quay or ramp their boat is tied up beside, and nobody walks through the sea.** (Chunk P1 of `claude/plots-checks-and-cliffs-plan.md`; found by Adam in a
+clip of Porto Vecchio on v1.368.)
+
+- **Piers and docks are part of the walking map** now, as lanes, piazzas, quays, ramps and breakwalls were. A crew steps out beside its own boat, walks along the planks (round the dockhouse and its
+  goods, over branches and bends) to the pier's foot, and over the beach to the nearest lane, piazza or quay. They get back in at the same spot.
+- **On a boat ramp** they walk up the ramp and round its building. **On a beach** they step out beside the hull and go round the houses. **From a mooring buoy** they come ashore at the water's edge
+  near where they are going (the rowing ashore is not drawn).
+- **Everybody else too:** water carriers, sellers, porters, shoppers, gatherers, mules and carts go round water deeper than 0.4 m, and through no railing. The way that is drawn is the way that is counted.
+- A lane's low wall gets a small gap where the way from a pier's foot crosses it.
+- **Counted over a whole day of the late town, by two people independently:** before, 16 people in water deeper than 0.4 m (to 1.73 m) and 71 through a railing; now none of either, the deepest foot at
+  5 cm. All 2,880 trips that could be made between the boats, houses and stores of both islands were tried as well: none is deep, none crosses a rail.
+- **One place is still not dry:** the late save's wood store at (102, -6) stands in the water itself (0.6 m), so its last few steps are waded. Carts no longer go there; mules and people do.
+- **A new game goes a little differently from the day its first dock stands:** the crews' dry way along a dock is longer than the old straight line through the sea, so fish comes to the stalls at other
+  minutes. In the scripted game that is day 28; it is not harder in general.
+- Still odd: a boat at a pier may sail while its crew is still carrying (T3 will see to the crews' day), and on a beach a crew can step through the end of its own boat (P2).
+- How the goods' arrows look and where they start is unchanged (X4 will do that).
+- The scripted game's own check of a town's limits now counts what was used that day; it called a limit broken on a day when building had first made room.
+- Numbers: `data/foot_ways.json`. Rules: `scripts/foot_ways.gd`. Test: `tests/foot_ways_test.gd`; the count: `tests/qa/dry_feet.gd`.
+- Picture and clip: `docs/progress/plots-checks-cliffs/p1-from-the-boat.jpg` and `p1-from-the-boat.mp4`.
+
+## v1.393 · Start a quay, pier or breakwall before the stone is there
+**A quay, pier or breakwall can be started when the town is short of stone or wood.** (Chunk W1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
+
+- **How to start one:** draw it as always. When stone or wood is short the outline is amber (white: built at once; red: not allowed), and the tool says what is missing: "Needs 24 stone, Porto
+  Vecchio has 5. You can start it: the rest is carried here as the town gets it." Enter, or the last click, starts it. Its coin is paid at the start and may not be short. With enough in store
+  it is built at once, as before.
+- **On the shore:** stakes and a rope round what is still to come, a heap of stone and a pile of logs beside it, and the part that is paid for standing. It goes up in ten steps from its land end.
+- **Click it** for its card: how far it is, what was brought, what came yesterday, and if nothing came, why. "Take it away" gives back half of what was put in.
+- **Who gets materials first:** houses, their upgrades, and whatever you told the town to keep in store. What it can spare after that goes to the sites, the first begun first, at most 20 stone and 20 wood
+  a day for all of a town's sites together. A house you clicked "Upgrade" on while the town could not pay moves up by itself when it can: its stone was kept for it, so you need not click again.
+- **Until it is finished it does nothing:** no boats, no people, no calm water behind it, nothing may start from it or within 3 m of it. The day the last load comes in it works.
+- Saved and loaded with the game. The end of a day took 2.5% longer in the cloud on a day when a quay rises a step; other days cost nothing extra.
+- Numbers and words: `data/harbour_site.json` (`"on": false` brings back the refusal). Rules: `scripts/harbour_site.gd`; drawing: `scripts/harbour_site_view.gd`.
+- Picture: `docs/progress/plots-checks-cliffs/w1-started-short.jpg`. Tests: `tests/harbour_site_test.gd`, and by real mouse `tests/qa/harbour_sites.gd`.
+
+## v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x
+**The game's speed is on the screen now: pause, 1x, 5x and 10x.** (Chunk U1 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "mostly clear buttons for it".)
+
+- **Four buttons beside the clock**, on a small plate of their own under the right end of the top bar: pause, 1x, 5x and 10x. The one in use is lit. While the game is stopped
+  it says "Paused" at the top. The space bar stops the game and sets it going again at the speed it had. (The clock moved down to that plate: in a big town the bar itself is
+  full, and four more buttons pushed Menu and Map off the screen.)
+- 1x is the normal speed as it always was; 5x takes the place of 4x. The old button "Families arrive" in the Menu is gone: it changed the speed of the whole game,
+  which its name did not say.
+- **The same town at every speed.** The game's rules (families arriving, builders, catches, rent day, trade) now go by the game's own clock in small equal steps. Before, some
+  of them went by real seconds or by frames, so ten days at the fastest speed gave a slightly different town from ten days at 1x.
+- If a computer cannot draw fast enough for the speed chosen, the clock goes slower; nothing is skipped.
+([the buttons in their four states](../docs/progress/plots-checks-cliffs/u1-speed-buttons.jpg))
+
+## v1.391 · Old switches out: ground, hills and plants (S1, group H)
+- **Nothing new to see: old switches out, group H, ground, hills and plants** (chunk S1 of the plan, 11 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fifteen earlier looks of the ground can no longer be brought back: painted ground and rock, the paler grass, beach without pebbles, flat or ruler-straight terrace walls, bare other islands, no trees or stick-and-blob trees, lemons that nobody walks to, islands far off drawn as an old chart, and hidden resource marks.
+- 414 lines went, 88 came in.
+- The even terraces stay on the valley test ground, which never had natural ones. The switches for low plants and cliff ledges stay; they were not on this list.
+- The paler ground colours stay in the numbers file: today's ground still eases towards them at dusk.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left. Eight pictures of ground, hills, pines and the other islands on the PC renderer are the same to the dot, but for 13 dots off by a hair.
+- **This was the last of the eleven groups.** What stayed, and why, is in `docs/reports/old-switches.md`.
+
+## v1.390 · Old switches out: people, the poorest houses and mooring (S1, group A)
+- **Nothing new to see: old switches out, group A, people, poorest houses and mooring** (chunk S1 of the plan, 10 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Seven earlier looks can no longer be brought back: people as blocks, the first people, the first mule and cart, the poorest houses before the honey stone, their two older wall switches, and boats lying where they liked.
+- 1.5 MB of models and pictures only the old looks used went too, with the tool that made them.
+- 687 lines went, 116 came in.
+- The older way boats lie stays on the valley test ground, which has no harbour master.
+- One picture was first taken out and then put back: the valley's terrace walls still wear it.
+- Found on the way: some house corners and window sides are dark in the sun, in v1.364 too. The bumps on plaster are worked out wrongly there. It was left as it is; taking three lines out of the plaster shader mends it, if Adam wants that.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.389 · Old switches out: houses, yards, roofs and piazza stone (S1, group F)
+- **Nothing new to see: old switches out, group F, houses, yards, roofs and piazza stone** (chunk S1 of the plan, 9 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nineteen earlier looks of houses, yards, roofs and piazza stone can no longer be brought back: 13 buttons and their start words.
+- 764 lines went, 214 came in.
+- The painted roofs stay for houses far away, and the plain osteria front stays for a house with no wall towards the paving.
+- "Local materials" no longer has a switch of its own. It follows "Stone origins", which stays.
+- With no switch between them, two empty holders for the old drawn stone went out of the scene as well. Nothing seen hung on them.
+- A second pair of eyes found two more slips, both mended: the tool that makes the stone pieces under hillside houses had lost three of its sizes, and the help text of the Lime button named a button that is gone.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.388 · Old switches out: lanes, piazzas and where houses go (S1, group C)
+- **Nothing new to see: old switches out, group C, lanes, piazzas and where houses go** (chunk S1 of the plan, 8 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Eighteen old rules for lanes, piazzas and where houses go can no longer be brought back. Four buttons and fourteen start words.
+- Houses, lanes and piazzas are built as in v1.364: after each of 25 changes to the late town everything drawn was the same.
+- 242 lines went, 85 came in.
+- The round piazza itself stays: a spot where no other shape fits still gets one.
+- Two of the rule tests lost a line that only looked at the old way, two lost their run of it. Four checks inside the game now look only at today's way.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.387 · Old switches out: the sea's first looks (S1, group G)
+- **Nothing new to see: old switches out, group G, the sea's first looks** (chunk S1 of the plan, 7 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nine ways to turn the sea back to its first look are gone: the shore, waves, rolling, depth colour, painted floor, open-sea polish, soft shore, close-up water, and sea water showing inside the boats. Eight buttons and nine start words.
+- The sea looks as it did in v1.364.
+- 894 lines went and 550 came in; most of those 550 are the same lines moved one step to the left, now that nothing asks whether the new sea is on.
+- The simpler colouring by distance from land stays: the valley and the first test town have no map of the sea's depth.
+- Some foam laid by hand round the first test town's breakwater has not been seen since v1.39. Its drawing went, its rocks stay.
+- Six pictures of the cove with the PC renderer, close, wide, low and at dusk, are the same dot for dot before and after.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.386 · Old switches out: boats and harbour (S1, group D)
+- **Nothing new to see: old switches out, group D, boats and harbour** (chunk S1 of the plan, 6 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The harbour as it was before v1.181 can no longer be brought back: the boat that lay on every ramp for show, a dockhouse at the shore, the boatyard as a dark box, fishing boats that never sail, boats that sail over land or through piers, empty decks, and the big second ship.
+- 273 lines went, 99 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- Old boat routes from before v1.199 now need deep enough water like any other route. That only matters for old saves.
+- The small valley test ground still puts its dockhouse at the shore, as it always did.
+- One line in the breakwall's data was never read by anything; it is gone too.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.385 · Old switches out: paving and stalls (S1, group B)
+- **Nothing new to see: old switches out, group B, paving and stalls** (chunk S1 of the plan, 5 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Paving and stalls as they were between v1.88 and v1.188 can no longer be brought back: paving that stops short, paving behind houses, whole blocks of cobbles with levelled courts, all lanes cobbled from the start, stalls on stone blocks or with hanging legs, and two boxes for one house in the boxes view.
+- 453 lines went, 74 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- A little work the game did at every new plan and then threw away (the squares of paving inside a ring of lanes) is no longer done.
+- What a ring of lanes encloses is still worked out, because the moorings and the houses use it.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went and one empty holder in which nothing was ever drawn; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.384 · Old switches out: cards, top bar and panels (S1, group E)
+- **Nothing new to see: old switches out, group E, cards, top bar and panels** (chunk S1 of the plan, 4 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The first house card (the narrow dark one), the top bar with words, the build bar with words on every button and the old row of test switches across the screen can no longer be brought back.
+- Nothing on the screen changes: the words, places and pictures of every card, bar, tool and hover panel were compared with v1.364 in the late save (12,187 lines, 23 houses) and are the same.
+- 997 lines went, 97 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- The town card at the well keeps its own look, which came from the first house card.
+- Four checks inside the game (`--l3test`, `--l5test`, `--u1test`, `--carrycheck`) still looked for the old card or the old bar and could not pass since the new ones came; they now read today's. `--carrycheck` passes again; `--u1test` still fails, as in v1.364, for another reason (it does not wait until the materials are carried).
+- `--housecard` says of one fishing house that the People tab has not one block for each family; v1.364 says the same of the same house.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.383 · The lamps by the doors light the ground at night (U3)
+**The lamps beside house doors light the ground at night.** (Chunk U3 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec.)
+
+- Before, the lamp by a door only glowed: the ground under it stayed as dark as the rest. Now each one throws a warm pool of light on the step, the lane and the
+  wall around it, from dusk to dawn, as the lime kiln's fire does.
+- The light is made together with the house, so a house you build later has its own at once, and it goes when the house goes. A house still being built has none.
+- **Where to look:** any lane with houses, after 7 in the evening, close up and from 40 m. From his usual height the lanes show as a row of small warm spots.
+- Real lights cost the graphics card something, so they throw no shadows of their own, and one that is more than about 190 to 250 m from the camera fades out (the
+  lamp itself goes on glowing).
+- Numbers (colour, strength, reach): `godot/data/door_lamps.json`. To play without: `--nodoorlights`.
+- **Mended with it:** the cliffs of the three other islands glowed a little at night, as if lit from inside (an old fault, since v1.125: an extra light meant for the
+  day stayed on at night). They now go dark with everything else. By day nothing changes.
+- Picture, before and now: `docs/progress/plots-checks-cliffs/u3-door-lamps.jpg`.
+
+## v1.382 · No tree stands where a boat is drawn up on the beach (U2)
+**No tree stands where a boat is drawn up on the beach.** (Chunk U2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: a palm grew up through a beached boat.)
+
+- **Why it happened:** the palms by the piazzas and landing places were planted without asking where boats may lie, and a boat was given its place on the beach without
+  asking where trees stand.
+- **Now:** no palm is planted on ground where a boat could be drawn up, or on a boat's way from there down to the water. When a boat is given a place on the beach, every
+  tree on that ground gives way, whatever its kind, and comes back when the boat has gone.
+- **Counted** in a new town and in a late save: 213 places on beaches where a boat could lie. Before, 4 palms stood on such places; now none, and a boat put in the very
+  place of a palm has it to herself.
+- A rule test (`tests/trees_and_boats_test.gd`) and a count (`tests/qa/trees_and_boats.gd`) hold it there. Drawing only.
+
+## v1.381 · Nothing hangs in the air by the cliffs, no hatching on the cut banks, no logs at a woodcutter's door (D4, D5)
+**No more plants and stones hanging in the air beside the cliffs, no cross-hatch on the steep bank, and no log pile in front of a woodcutter's house.** (Chunks D4 and D5 of
+`claude/plots-checks-and-cliffs-plan.md`; both found by Adam while playing v1.368.)
+
+- **Floating plants and small stones.** Beside a cliff the game lowers the ground so that the solid rock shows. Plants, grass, stones and trees were still set on the old, higher ground. They
+  now stand on the ground as it is drawn, and where it falls away too steeply nothing grows. A count over the late town on all four islands finds none more than 5 cm off the ground.
+- **The cross-hatch on the bank.** The lowered ground still caught the light as if it had not been lowered, and its stone was pulled out into long streaks. It now knows which way it faces, and the
+  stone lies on it without stretching.
+- The cliffs themselves, their stone, their colours and the dark grey broken blocks are as they were.
+- **The woodcutter's house** no longer has a pile of logs at its front. The wood store keeps its own.
+- Pictures, before and now: `docs/progress/plots-checks-cliffs/d4-floating.jpg` and `d4-hatch.jpg` (morning, midday, evening, moonlight).
+- Rule test: `tests/on_the_ground_test.gd`. To count again: `tests/qa/on_the_ground.gd`.
+
+## v1.380 · Old switches out: light and shade (S1, group I)
+- **Nothing new to see: old switches out, group I, light and shade** (chunk S1 of the plan, 3 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The day's light can no longer be set back to the old haze, no colour grade, no soft dark edges, or the darker steps of shade that were tried and dropped. Two steps of shade stay under Test tools, "Shade": "deeper, less blue" of v1.377, which is on, and "softer (v1.282)", the way back you asked for. Their numbers are unchanged.
+- 80 lines went, 14 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- "Smoothest" under Picture in the menu still leaves the soft dark edges out.
+- **Checked at this step:** all 100 rule tests; the scripted game with all nine remaining groups out together, with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.379 · Quays can be drawn in many more places
+**A quay can be drawn in far more places: further back on the land, further out, and over deeper water.** (Chunk G7 of
+`claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "Loosen restrictions around where a quay can be drawn, including further away from shore, and a
+tiny bit more into shallow water please".)
+
+- **How to use it:** pick Quay as before and click along the water. Nothing new to learn: the first click may now be up on the land, far out over the water or on a
+  quay that already stands. A click in a place where a quay's edge cannot stand counts as the nearest place where it can, and the preview shows where that is.
+- **The new limits** (all in `godot/data/quay.json`):
+
+  | | before | now |
+  |---|---|---|
+  | how high the ground may be under the edge, on the land side | 0.7 m over the water | 1.65 m |
+  | how far out over the water | 10 m | 16 m |
+  | how deep the water may be there | 6 m | 8 m |
+  | how sharp a corner | 120 degrees | 135 degrees |
+  | a steep bank behind it | often refused | dug in, up to 4 m wide, with a wall that holds the bank back |
+
+- **Along all the shores of the four islands**, a straight quay of 14 m can be drawn at 215 of 222 places (97 %); it was 124 (56 %). What is still refused: almost all of it is
+  a cliff right behind the edge, or deep water.
+- **What stays as it was:** a quay never runs over a house, an approved plot, a lane, a piazza or another building, never shuts a harbour in and never crosses itself.
+  Straight quays drawn where one could be drawn before are the same to the millimetre.
+- **A quay set back from the water** has a low wall down to the ground in front of it. No boats tie up on dry land, and such an
+  edge gets no mooring posts; while it is drawn the game says so: "No boats can tie up here: this edge stands on the land."
+- Where the ground leaves a part of the drawn edge without any paving behind it, that part is now left off (it could be left standing as a bare edge).
+
+## v1.378 · Honey stone under houses of every level, and on their outside stairs
+**Honey stone under houses of every level, and on their outside stairs.** (Chunk D7 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "honey stone for all
+level of houses"; 25 Dec: "the stairs should be honey stone".)
+
+- **The base** under every house is now the bare stone of a Level 1 house, whatever its level: no grey rubble and no grey band. Its corner stones, vents and base door too.
+  So when a house moves up a level its base stays as it was. Each island keeps its own Level 1 colour (honey on Capraia).
+- **The low foot** that some painted houses have round their walls is of the same stone, where it was a grey band.
+- **The outside stairs** up to a door, their landing, and the low step at a door on the level: sides in the wall's stone, tops in its worked stone. Their shape is as it was.
+- Painted walls stay painted, and the stone round doors and windows is as it was.
+- Numbers in `godot/data/level1_look.json` (`painted_foot`, `stairs`). Drawing only: nothing moves. A redraw of the whole town asks one
+  more question of every house: under 1% of its time.
+
+## v1.377 · Deeper, less blue shade by day
+**Deeper, less blue shade by day.** (Chunk D8 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: the "shot 6, darker and less blue shade" light, dialled back 10 to 15 %
+towards the gentler one.)
+
+- The shade is darker and warmer by day, and the dark in corners and under eaves is stronger. It is full from about 9 am to 3 pm, and eases back to the light of before
+  by about 4:40 pm (mornings the same way round). Evenings, nights and lamps are exactly as they were.
+- **The way back:** Test tools, button "Shade": "deeper, less blue" is the one in use, "softer (v1.282)" is the one before it.
+- It is the fifth step of `s1` in `godot/data/look.json`. New: `Look.shade_at()` in `scripts/look.gd`, which works out the shade for the height of the sun.
+- New rule test `tests/shade_test.gd`: all of it at noon, on its way back at 4 pm, nothing of it in the evening and at night, no jump in between, no bluer than before.
+
+## v1.376 · Roofs stay by their houses
+- **The long strip of roof tiles across the town is gone** (chunk D6, Adam at Porto Vecchio on v1.372: "see this weird line of tiles?"). The cause was as Claude had read it: where a house has two walls almost in one line, one with an overhanging roof edge and one that touches a neighbour, the two roof edges only meet far away. Bent by a quarter of a degree they met 56 m past the house; by a hundredth of a degree, over a kilometre.
+- Now the roof's edge steps back at the corner of the house itself. No corner of a roof may lie more than 1.2 m from its house (`corner_reach` in `data/roofs.json`). Every other roof is drawn exactly as before.
+- Found beside it and mended: two walls in exactly one line, both with an overhang, had the same slope drawn twice, one in the other.
+- New test: `tests/roof_corners_test.gd` (houses with a wall bent by 0 to 12 degrees, every mix of open and touching walls: the roof stays by the house, and its slopes cover it exactly once). New count: `tests/qa/roofs.gd` (every roof of a save, on every island).
+- **The debugger's long list ("Errors (329)") is empty now** (the last point of A10). A late town was played for five days with the debugger on: no errors at all, only 391 pieces of Godot's advice about coding style, which it puts in the same list. They are switched off in `godot/project.godot` (`[debug]`), so from now on anything in that list is a real fault.
+
+## v1.375 · Starting a breakwall no longer stops the game
+**Starting to draw a breakwall no longer stops the game with an error.** (Chunk A10 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What went wrong:** right after the first click the wall that is being drawn has no length yet. The game worked out the way people walk
+  on to it all the same, found no spot to walk to, and asked for the first one: "Out of bounds get index '0'". It came in with v1.364's
+  slope on to a breakwall.
+- **Now** a wall that has no length has no way on to it, and a wall that has only just been begun has two spots at least. Nothing else about
+  breakwalls has changed.
+- **Checked:** a new rule test (`godot/tests/breakwall_start_test.gd`) begins a wall at 75 places on the test hillside, ten lengths from nothing to
+  9 m and two directions at each (1,500 walls; 9,150 in the first run), and from a quay, a lane and another wall at 1.0, 1.1, 1.2, 1.25 and 1.3 m. With the code of v1.374 it
+  stops at the first of them. With the real mouse (`godot/tests/qa/breakwater.gd`): the pointer held still on the first click, from the shore and
+  from a quay, then 0.1 m, 1.2 m and 1.3 m from it: 68 checks, no error.
+
+## v1.374 · Old switches out: rules only a data file could switch off
+- **Nothing new to see: old switches out, group J, rules only a data file could switch off** (chunk S1 of the plan, 2 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fourteen rules of the game could be switched off, but only by editing a data file. Those fourteen lines are gone; the rules stay exactly as they are.
+- They are: food keeps for days, families come once a sunrise's worth, calm water behind breakwalls, work camps on other islands, the trade post, materials carried to a house first, families leave an unhappy town, a new town's well is free, a home costs stone and wood, the town is counted every day, a house has one storey more than its level, one level for the whole house, town levels, and town levels that count houses.
+- 212 lines went, 111 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- Two rule tests changed: one check of the old way went from the test for keeping food, and the test for families now counts a small town by today's rule.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.373 · Old switches out: start words that did nothing
+- **Nothing new to see: old switches out, group K, start words that did nothing any more** (chunk S1 of the plan, first of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nineteen words a script could add when starting the game are gone. Each asked for something that has long been on by itself, so nothing changes.
+- The words that switch those things **off** still work where they belong to a group that stays.
+- 67 lines went, 27 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- One more leftover inside the walking rules went as well (nothing could set it). Its sister stayed: a check compares the kept walking map with a fresh one through it.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.372 · The field in pieces: the drawing
+- **Nothing new to see: the inside of the code** (chunk F3, last of four pieces). The drawing (lanes, walls, piazzas, house feet, yards, building sites, and the colours and lines of a drawn plan) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_drawing.gd` (4,408
+  lines). What is left in `plot_field.gd` is 5,140 lines; it was 18,134. Moved, not rewritten: all 1,103 pieces of the old file are word for word in the new ones.
+- **Where things are now:** `field_base` (what several files share, and the list of what a lower file asks of a higher one), `field_harbour`, `field_screens`, `field_daily`, `field_drawing`, and `plot_field.gd` on top. It is still one object, class `PlotField`.
+- **Checked:** 96 of 96 rule tests, the scripted game with the same coin, goods, families and levels as before to the last number, and the picture check on the late save (25 changes, 3,217 houses, no fault).
+
+## v1.371 · The field in pieces: the daily rules
+- **Nothing new to see: the inside of the code** (chunk F3, third of four pieces). The daily rules (families, needs, trade, carrying, building works, day by day) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_daily.gd` (1,763 lines). Moved, not rewritten: all
+  1,103 pieces of the old file are word for word in the new ones.
+- **Checked:** 96 of 96 rule tests, the scripted game with the same coin, goods, families and levels as before to the last number, and the picture check on the late save (25 changes, 3,217 houses, no fault).
+
 ## v1.370 · The field in pieces: the screens
 - **Nothing new to see: the inside of the code** (chunk F3, second of four pieces). The screens (panels, cards, buttons, hints and words) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_screens.gd` (3,113 lines). Moved, not rewritten: all 1,103 pieces of the
   old file are word for word in the new ones.

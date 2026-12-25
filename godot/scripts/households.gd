@@ -24,13 +24,8 @@ var levels := {}                      # "house id/floor" -> the level that famil
 var house_levels := {}                # overnight 1, the ladder: house id -> the house's one level (its top family's)
 
 
-## Overnight 1: is the ladder rule on? A house has one level; its families stand on a ladder below it.
-static func ladder() -> bool:
-	ready()
-	return bool(cfg.get("ladder", {}).get("on", false))
-
-
-## The ladder's rung for a family: the top family (floor 0) is at the house's level, each one below
+## Overnight 1, the ladder: a house has one level; its families stand on a ladder below it.
+## A family's rung: the top family (floor 0) is at the house's level, each one below
 ## one less, never below 1 (a level 3 house holds 3, 2, 1).
 static func rung(house_level: int, floor: int) -> int:
 	return maxi(1, house_level - floor)
@@ -65,11 +60,20 @@ var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
 var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
+var _inner := PackedInt32Array()       # R1: the points of ramps between their head and their foot: nobody steps on or off there (_pz -2)
 var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
 var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
 
 
 static var level_at := Callable()     # W1: (Vector2) -> the height somebody there stands at; set by the game, unset in tests (0)
+# P1: nobody wades through deep water, over the side of a deck or through a dockhouse (scripts/foot_ways.gd). Set by the game, unset in most tests.
+static var dry := Callable()          # (Vector2, Vector2) -> can one go straight from here to there?
+static var deck_at := Callable()      # (Vector2) -> the height of the planks under it, -INF where there are none
+static var round_it := Callable()     # (spot, its height, spot, its height) -> [the way round: PackedVector2Array, its effort] or []
+static var clear := Callable()        # (Vector2, Vector2) -> does the straight way go through no house or building?
+static var beside := Callable()       # (Vector2) -> the nearest dry spot to somebody who stands in the water; else the spot itself
+static var steepest := Callable()     # (PackedVector2Array) -> how steep a way over open ground gets, for a cart
+static var no_way := Callable()       # (Vector2, Vector2): told where there is no dry way, and people go straight as before
 
 
 ## W1: the height of a spot for a walk between two spots: the paving's when it stands on it.
@@ -112,7 +116,7 @@ static var _graphs := {}              # F3 (speed plan): the lane graphs built l
 static var _graph_order := []
 # v1.274: the answers already worked out on this graph, kept with it. Lanes change seldom; the same doors and shops
 # ask the same questions at every redraw. Nobody may write into what these hand out.
-var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}}
+var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
 static var graph_keep := true          # F3: off = the graph is built again every time, as before
 
 
@@ -139,7 +143,7 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
-		if ahead and _asked.has(sort):
+		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
 		_asked.erase(sort)
 		_asked[sort] = _kept
@@ -154,27 +158,39 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 ## What a walking map is known by: all it is made from.
 static func map_key(lanes: Array, piazzas: Array) -> int:
 	ready()
-	return hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
+	return hash([lanes, piazzas, cfg.effort, StoneRun.on("walk")])
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
-	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}}
+	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
+	_kept["pier"] = [0, 0, 0]                                   # P1: which points are a pier's (they come last among the lanes), and from which on they are its deck
+	var n_all := 0
+	for L in lanes:
+		if not L.get("pier", false):
+			_kept.pier[0] = n_all + (L.pts as Array).size()
+		if not L.get("apart", false):
+			_kept.pier[2] = n_all + (L.pts as Array).size()
+		n_all += (L.pts as Array).size()
+	_kept.pier[1] = n_all
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
-	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
+	_piazzas = piazzas
 	var lkey := hash([lanes, cfg.effort])                        # v1.278: every town starts from the same lanes: those are joined up once
 	if graph_keep and not _lanes_only.is_empty() and int(_lanes_only[0]) == lkey:
 		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
 		_y = (_lanes_only[2] as PackedFloat32Array).duplicate()
 		_nb = _copied(_lanes_only[3])
+		_inner = _lanes_only[4]
 	else:
 		_join_lanes(lanes)
 		if graph_keep:
-			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb)]
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
+	for i in _inner:                                           # R1
+		_pz[i] = -2
 	_grounds = []
 	if StoneRun.on("walk"):                                    # W1: open ground, walked round what stands on it
 		_open_grounds(lanes)
@@ -251,12 +267,15 @@ func _open_grounds(lanes: Array) -> void:
 		box = box.grow(float(O.reach))
 		for L in lanes:
 			var i1: int = i0 + (L.pts as Array).size()
+			if L.get("apart", false):                              # (P1: nobody steps from a deck's side on to the paving; its foot has a way of its own)
+				i0 = i1
+				continue
 			var run := []                                          # the points of one stretch of this lane beside or on the paving, at its height
 			for i in range(i0, i1 + 1):
 				var far := INF
 				if i < i1 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
-				if far <= float(O.reach):
+				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
 					run.append([i, far])
 					continue
 				if run.is_empty():
@@ -272,7 +291,7 @@ func _open_grounds(lanes: Array) -> void:
 						gates.append([near[r][0], at if near[r][1] <= 0.0 else G.onto(at)])
 						last = at
 				run = []
-			if (L.pts as Array).size() > 1:                        # the lane itself may not run on through a stall: the way round is on the paving
+			if (L.pts as Array).size() > 1 and not L.has("only_ends"):   # the lane itself may not run on through a stall: the way round is on the paving
 				for i in range(i0, i1 - 1):
 					if box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(O.level) and G.has(_p[i]) and not G.sees(_p[i], _p[i + 1], G.inside(_p[i]), G.inside(_p[i + 1])):
 						_unlink(i, i + 1)
@@ -353,6 +372,8 @@ func _join_far(lanes: Array) -> void:
 		var best := {}                                           # network -> [height to climb, its point]
 		var n := 0
 		for L in lanes:
+			if L.get("apart", false):                              # (P1: not from a deck; those come last)
+				break
 			n += (L.pts as Array).size()
 		for i in n:
 			if mine.has(_net[i]) or _p[i].distance_to(_piazzas[k].at) > 60.0 or not on_piazza(_p[i], k):
@@ -366,9 +387,9 @@ func _join_far(lanes: Array) -> void:
 		var n0 := 0
 		for li in lanes.size():
 			var n1: int = n0 + (lanes[li].pts as Array).size()
-			var own := false
+			var own: bool = lanes[li].get("pier", false)
 			var pick := []                                        # [height to climb, its point]
-			for i in range(n0, n1):
+			for i in range(n0, n1 if not own else n0):
 				if not mine.has(_net[i]) or G.gates.has(i) or Array(_nb[i][0]).any(func(j): return _pz[j] == k and G.gates.has(j)):
 					own = true                                      # (or not joined at all yet: that is seen to above)
 					break
@@ -420,7 +441,13 @@ static func _copied(nb: Array) -> Array:
 ## Every lane's points, joined to the next ones and to other lanes where they meet.
 func _join_lanes(lanes: Array) -> void:
 	var lane_of := PackedInt32Array()
+	var apart := PackedByteArray()                              # P1: a pier's deck is joined to another way only where they share a spot, never over its side
+	var ends := {}                                             # R1: the head and the foot of each ramp the player made
+	var steps := {}                                            # R1: the lanes that are a flight of steps
+	_inner = PackedInt32Array()
 	for li in lanes.size():
+		if lanes[li].has("steps"):
+			steps[li] = true
 		var L: Dictionary = lanes[li]
 		var pts: Array = Array(L.pts)
 		var ys: Array = Array(L.get("ys", []))
@@ -430,6 +457,7 @@ func _join_lanes(lanes: Array) -> void:
 			_y.append(float(ys[i]) if i < ys.size() else 0.0)
 			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])   # C2: third = the lane's slope there for a cart (-1 at a junction between two lanes)
 			lane_of.append(li)
+			apart.append(1 if L.get("apart", false) else 0)
 		# C2: the slope a cart feels is taken over cart_span metres of lane, so one step in a level street does not stop it
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, pts.size()):
@@ -440,7 +468,15 @@ func _join_lanes(lanes: Array) -> void:
 			var s0 := maxf(0.0, mid - span * 0.5)
 			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
 			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
+			if L.has("ramp"):                                        # R1: a cart takes a ramp made for it as it is, and the lane before it for its own slope
+				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
 			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
+		if L.has("only_ends"):
+			for i in range(1, pts.size() - 1):
+				_inner.append(first + i)
+				ends[first + i] = -1
+			ends[first] = 1
+			ends[first + pts.size() - 1] = 1
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
@@ -456,12 +492,13 @@ func _join_lanes(lanes: Array) -> void:
 		for dx in [-1, 0, 1]:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
-					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
-						_link(i, j, -1.0)
-
-
-static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
-static var open_piazzas := true        # R3: off (flag --nopiazzaopen) = as before v1.175: a piazza joins nothing
+					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= (join if apart[i] + apart[j] == 0 else 0.05):
+						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > 0.35):
+							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
+						var g := -1.0
+						if not steps.is_empty() and (steps.has(lane_of[i]) or steps.has(lane_of[j])) and absf(_y[i] - _y[j]) > 0.3:
+							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))   # R1: beside a flight of steps down to a quay: carts went from the lane at its head to its foot
+						_link(i, j, g)
 
 
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
@@ -583,14 +620,18 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				mine.erase(k)
 				continue
 			_open_hooks(at, y, k, open)
+	var pier0: int = _kept.pier[0]                             # P1: the ways of piers are one more way on, and take no lane's place
+	var pier1: int = _kept.pier[1]
 	for i in _points_near(at, most):
 		var away := at.distance_to(_p[i])
 		if away > most:
 			continue
-		if walk and _pz[i] >= 0:
+		if walk and _pz[i] != -1:                                  # (on paving, or R1: on a ramp between its head and its foot)
 			continue
 		var e := away * (1.0 if _pz.size() > i and mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb   # (as effort())
 		var net := _net[i] if _net.size() > i else 0
+		if i >= pier0 and i < pier1:
+			net = -1 - net
 		if not best.has(net) or e < best[net][1]:
 			best[net] = [i, e]
 	if walk:                                                   # W1: a door a little way off steps on to the paving where it is nearest, if that is its nearest way on
@@ -604,15 +645,113 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if d <= most and (not best.has(net) or e < float(best[net][1])) and (_steps_on(at, y, k) or (open.is_empty() and not best.has(net))):
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
+	if dry.is_valid():                                         # P1: not through the sea: the next best place of that network, or the way round
+		open = _dry_open(at, y, open)
+		for net in best.keys():                                  # (somebody who stands on a deck, or at its foot, goes along it, where it leads to the lanes at all)
+			var i: int = best[net][0]
+			if net < 0 and at.distance_to(_p[i]) < 3.0 and absf(float(deck_at.call(at)) - _y[i]) < 0.1 and _net.find(_net[i]) < pier0 and dry.call(at, _p[i]):
+				return [best[net]]
+		for net in best.keys():                                  # (somebody on the paving leaves it by its gates, not over its wall to a pier's way beyond)
+			if net < 0 and not mine.is_empty() and open.any(func(h): return _net[int(h[0])] == -1 - net):
+				best.erase(net)
+		for net in best.keys():
+			var p := _p[best[net][0]]
+			if not dry.call(at, p):
+				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, true)
+			elif net < 0 and not clear.call(at, p):                  # (a pier's way is new to the map: nobody goes through a house to it, nor a cart up to it where it is steep)
+				if not open.is_empty() or best.keys().any(func(k): return k >= 0 and not wet(best[k])):
+					best.erase(net)                                        # (they have their own lanes)
+					continue
+				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, false)
+			elif net < 0:
+				best[net] = [best[net][0], best[net][1], false, PackedVector2Array(), steepest.call(PackedVector2Array([at, p]))]
+			if net < 0 and wet(best[net]):                           # (nobody wades to a pier)
+				best.erase(net)
+		if open.is_empty() and best.size() > 1 and best.values().any(func(b): return not wet(b)):   # (a network that can only be waded to is left alone when there is another)
+			for net in best.keys():
+				if wet(best[net]):
+					best.erase(net)
 	var out: Array = best.values()
-	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
-		var one := []
-		for v in best.values():
-			if one.is_empty() or v[1] < one[1]:
-				one = v
-		out = [one]
 	out.append_array(open)
 	return out
+
+
+## P1: is this one of hooks() only to be had by wading?
+static func wet(hk: Array) -> bool:
+	return hk.size() > 2 and bool(hk[2])
+
+
+## P1: may a cart that climbs no more than max_grade (-1 = somebody on foot) take this one of hooks()?
+static func takes(hk: Array, max_grade: float) -> bool:
+	return max_grade < 0.0 or hk.size() < 5 or float(hk[4]) <= max_grade + 0.0001
+
+
+## P1: the way on to a network of lanes that gets nobody wet, in the place of the easiest one (`was`), which does or goes through a house:
+## [point, effort, do they wade as before?, the spots between here and there, the steepest a cart meets]. It goes through no house or building, and
+## it opens no way to a cart where the old one had none (a lane point with steps on every side).
+func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: float, mine: Dictionary, go_round: bool) -> Array:
+	var climb := float(cfg.effort.climb)
+	var from: Vector2 = beside.call(at)                         # (a building that stands in the water: they wade to the dry spot beside it, and go on from there)
+	var pre := PackedVector2Array([from] if from != at else [])
+	var more := from.distance_to(at) * off
+	var list := []
+	for i in _points_near(from, most):
+		if (_net[i] if _net.size() > i else 0) != (net if net >= 0 else -1 - net) or (net < 0) != (i >= int(_kept.pier[0]) and i < int(_kept.pier[1])) or (_pz[i] >= 0 and not _grounds.is_empty()) or from.distance_to(_p[i]) > most:
+			continue
+		list.append([more + from.distance_to(_p[i]) * (1.0 if mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb, i])
+	list.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var best := []
+	var through := []                                          # dry, but through a house
+	for e in list:
+		var free: bool = clear.call(from, _p[e[1]])                 # (asked first: it is the quicker question)
+		if (free or through.is_empty()) and dry.call(from, _p[e[1]]):
+			if free:
+				best = [e[1], e[0], pre]
+				break
+			through = [e[1], e[0], pre]
+	var tries := 0
+	for e in list if go_round else []:                         # a shorter way round, or the only one (on to a deck there is none but over its foot)
+		if e[1] >= int(_kept.pier[2]) and e[1] < int(_kept.pier[1]):
+			continue
+		if tries >= (3 if not best.is_empty() else int(FootWays.cfg.round.tries)) or (not best.is_empty() and float(e[0]) >= float(best[1])):
+			break
+		tries += 1
+		var r: Array = round_it.call(from, y, _p[e[1]], _y[e[1]])
+		if not r.is_empty() and (best.is_empty() or more + float(r[1]) < float(best[1])):
+			best = [e[1], more + float(r[1]), pre + (r[0] as PackedVector2Array).slice(1, (r[0] as PackedVector2Array).size() - 1)]
+	if best.is_empty() and not through.is_empty() and net >= 0:
+		return [through[0], through[1], false, through[2], INF]
+	if best.is_empty():
+		return [was[0], was[1], true, PackedVector2Array(), INF]
+	var slope: float = steepest.call(PackedVector2Array([from]) + best[2] + PackedVector2Array([_p[best[0]]]))
+	if net >= 0:
+		var had := INF                                             # how steep it was for a cart to leave the old place on the lane
+		for s in _nb[int(was[0])][2]:
+			had = minf(had, maxf(0.0, s))
+		slope = maxf(slope, had)
+	return [best[0], best[1], false, best[2], slope]
+
+
+## P1: of the ways on to open ground, those that are dry; all of them, if none is.
+func _dry_open(at: Vector2, _y0: float, open: Array) -> Array:
+	var some := open.filter(func(h): return at.distance_to(_p[int(h[0])]) < 0.05 or (_grounds.any(func(G): return G.outline.size() > 2 and G.has(at)) or dry.call(at, _p[int(h[0])])))
+	return some if not some.is_empty() else open
+
+
+## P1: the spots between somebody's own place and their first place of the lanes, where the straight way is not dry: what hooks() (hks) found.
+func between(at: Vector2, i: int, hks: Array) -> PackedVector2Array:
+	for h in hks:
+		if int(h[0]) == i and h.size() > 3:
+			if wet(h) or (not (h[3] as PackedVector2Array).is_empty() and not dry.call(at, h[3][0])):
+				no_way.call(at, _p[i])
+			return h[3]
+	if not dry.is_valid() or (_pz.size() > i and _pz[i] >= 0 and not _grounds.is_empty() and (_grounds[_pz[i]] as OpenGround).has(at)) or dry.call(at, _p[i]):
+		return PackedVector2Array()
+	var r: Array = round_it.call(at, y_of(at), _p[i], _y[i])
+	if r.is_empty():
+		no_way.call(at, _p[i])
+		return PackedVector2Array()
+	return (r[0] as PackedVector2Array).slice(1, (r[0] as PackedVector2Array).size() - 1)
 
 
 func steps_on(at: Vector2, G: OpenGround) -> bool:
@@ -679,7 +818,6 @@ func _make_grid(cell: float) -> void:
 ## v1.278: when the lanes change, nearly every question asked of the old ones (the way on to the lanes from each door,
 ## the walk to each shop) is asked again of the new ones, one after another. Here they are all worked out side by side,
 ## on every processor the computer has, and kept as if they had been asked. Only the time differs, not the answers.
-static var ahead := true
 static var _asked := {}                # by the piazzas taken in: what was kept for the last lanes they were joined to
 var _jobs := []
 var _done := []
@@ -738,10 +876,10 @@ func _points_near(at: Vector2, most: float) -> PackedInt32Array:
 
 
 ## The least effort from a spot's hooks over an effort map (INF if none reaches).
-static func over(dist: PackedFloat64Array, hks: Array) -> float:
+static func over(dist: PackedFloat64Array, hks: Array, max_grade := -1.0) -> float:
 	var e := INF
 	for hk in hks:
-		if int(hk[0]) >= 0 and int(hk[0]) < dist.size():
+		if takes(hk, max_grade) and int(hk[0]) >= 0 and int(hk[0]) < dist.size():
 			e = minf(e, float(hk[1]) + dist[int(hk[0])])
 	return e
 
@@ -830,7 +968,7 @@ func spread(from: Array, max_grade := -1.0) -> Array:
 	var he := PackedFloat64Array()                           # the heap: effort, smallest first ...
 	var hp := PackedInt32Array()                             # ... and point
 	for a in from:
-		if a[0] >= 0 and a[1] < dist[a[0]]:
+		if a[0] >= 0 and a[1] < dist[a[0]] and takes(a, max_grade):
 			dist[a[0]] = a[1]
 			he.append(a[1])
 			hp.append(a[0])
@@ -1075,10 +1213,10 @@ func evaluate(town: Dictionary) -> Array:
 	var supply: Dictionary = town.get("supply", {})
 	var out := []
 	for h in town.get("houses", []):
-		var hl := house_level_of(str(h.id)) if ladder() else 0
+		var hl := house_level_of(str(h.id))
 		for f in int(h.get("home_floors", 1)):
 			var key := "%s/%d" % [h.id, f]
-			var level: int = rung(hl, f) if ladder() else levels.get(key, 1)   # overnight 1: the family's rung
+			var level: int = rung(hl, f)                         # overnight 1: the family's rung
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
@@ -1195,51 +1333,40 @@ static func trade_capped(function: String, level: int) -> bool:
 	return m > 0 and level >= m
 
 
-## One turn: families with every need met move up a level (if there is one), then everyone is
-## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
-## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
-## level's materials from the town's stock; if it says no, the family stays as it is for now.
+## One turn: a house whose families all have every need of their rung met moves up a level (if there is one), then
+## everyone is looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
+## G7: `pay_upgrade` (optional): (the house's top family, next level) -> bool. The game sets it to take the
+## level's materials from the town's stock; if it says no, the house stays as it is for now.
 func step(town: Dictionary) -> Array:
 	var fn_of := {}                                          # F2: a fishing house stops at its trade's own top level
 	for h in town.get("houses", []):
 		fn_of[h.id] = str(h.get("function", "home"))
 	var first := evaluate(town)                              # F1: worked out once; again only if somebody moved up
 	var moved := false
-	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
-		var by_house := {}
-		for fam in first:
-			if not by_house.has(fam.house):
-				by_house[fam.house] = []
-			by_house[fam.house].append(fam)
-		for id in by_house:
-			var fams: Array = by_house[id]
-			var hl := house_level_of(str(id))
-			if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
-				continue
-			if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
-				continue
-			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
-				continue
-			var top: Dictionary = fams[0]
-			for f in fams:
-				if int(f.floor) < int(top.floor):
-					top = f
-			top["house_families"] = fams.size()
-			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
-				continue
-			house_levels[id] = hl + 1
-			moved = true
-		return evaluate(town) if moved else first
+	# overnight 1: the house moves up when every rung is met, and pays once
+	var by_house := {}
 	for fam in first:
-		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
+		if not by_house.has(fam.house):
+			by_house[fam.house] = []
+		by_house[fam.house].append(fam)
+	for id in by_house:
+		var fams: Array = by_house[id]
+		var hl := house_level_of(str(id))
+		if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
 			continue
-		if trade_capped(str(fn_of.get(fam.house, "home")), int(fam.level)):
+		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
-		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
-			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
-				continue
-			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
-			moved = true
+		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
+			continue
+		var top: Dictionary = fams[0]
+		for f in fams:
+			if int(f.floor) < int(top.floor):
+				top = f
+		top["house_families"] = fams.size()
+		if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
+			continue
+		house_levels[id] = hl + 1
+		moved = true
 	return evaluate(town) if moved else first
 
 
