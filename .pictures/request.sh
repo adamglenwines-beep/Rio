@@ -1,5 +1,5 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=1500
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/play2.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/v10/time_far.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/soft_foot.gd' '--time')
