@@ -1038,6 +1038,8 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		update()
 		_track_key_show()                                       # X4: the lines come and go with the day
+		if paused_lbl != null:
+			paused_lbl.position.y = _under_track()
 	if Track.version != _track_seen:                         # plan T3
 		_track_show()
 	if map_tip and field.map_icon_query.is_valid():           # overnight 5: hover a map icon for its name
@@ -1259,6 +1261,8 @@ func _track_show() -> void:
 	if Track.good != "":
 		track_banner.text = str(Track.cfg.words.banner).replace("{good}", Records.name_of(Track.good).replace(" (placeholder)", ""))
 	_track_key_show()
+	if paused_lbl != null:
+		paused_lbl.position.y = _under_track()
 	_track_fill()
 
 
@@ -1312,8 +1316,6 @@ func _track_key_show() -> void:
 		add_child(track_key_plate)
 	track_key_plate.visible = yes
 	track_key_plate.offset_top = track_banner.offset_top + track_banner.get_combined_minimum_size().y + 4.0
-	if paused_lbl != null:
-		paused_lbl.position.y = _under_track()
 
 
 ## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
