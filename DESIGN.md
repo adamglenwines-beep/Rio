@@ -239,6 +239,9 @@ A **Manor Lords-style hybrid**:
   What they catch and carry does not change. The water where the trading ship lies is always left free. Numbers `godot/data/sea_traffic.json`.
 - **The gozzo is rowed by a man with a child in the stern** (v1.368, approved by Adam 24 Dec 2026). Each boat has its own hours and is home at the very second its fish lands. Whoever is at sea
   is not ashore as well. It is the standard for all boats: hull, wood and paint must bear looking at close up.
+- **The tartana and the leudo (T1, 25 Dec 2026; hulls, paint and deck gear approved by Adam from their pictures: keep them).** Built like the gozzo, real planks and worn paint. Tartana: blue with
+  pale trim, one tan lateen sail, a jib on a bowsprit, nets and poles on deck. Leudo: pale with green trim, red inside, a mast that leans forward, one pale sail, a bare deck that shows only the
+  goods really aboard. At a berth the yard is down and the sail rolled on it; hauled out, a boat leans with the beach on rollers and props. Numbers and colours: `data/big_boats.json`.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
   about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
@@ -525,6 +528,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
+- **Steps into ramps (Logistics, R1).** A click with the tool "Steps into a ramp" makes a public flight of steps a ramp that carts can take, and a second click gives the very
+  same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
+  than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). Where the quay lies askew to the piazza or lane the ramp comes from, its paving is carried on over the wedge of bare ground between them. A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
+  says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.

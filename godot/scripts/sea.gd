@@ -193,7 +193,7 @@ static var _hull_img: Image
 static var hull_reach := PackedFloat32Array() # each kind's half length covered by the picture, in metres as drawn
 const HULL_N := 64
 const HULL_ROWS := 16
-const HULL_KINDS := 6
+const HULL_KINDS := 8                          # (T1: eight, for whoever turns "New gozzo" and "New big boats" off and on in one sitting; water.gdshader has the same number)
 
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
@@ -205,7 +205,7 @@ static func hull_kind(node: Node3D) -> int:
 		_hull_img = Image.create_empty(HULL_N, HULL_ROWS * HULL_KINDS, false, Image.FORMAT_RF)
 		hull_reach.resize(HULL_KINDS)
 		hull_reach.fill(1.0)
-	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a seventh kind shares the sixth's outline (none yet)
+	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a ninth kind shares the last one's outline (none yet)
 	if hull_keys.size() < HULL_KINDS:
 		var o := hull_shape(node)
 		for r in HULL_ROWS:
@@ -346,6 +346,14 @@ func set_float_dry(node: Node3D, dry: float) -> void:
 			return
 
 
+## T2: how far a floating thing leans by itself, in radians, on top of riding the waves (a boat under sail; + = its port side goes up).
+func set_float_lean(node: Node3D, lean: float) -> void:
+	for f in floats:
+		if f.node == node:
+			f["lean"] = lean
+			return
+
+
 ## How much of the waves is left at p (x, z): 1 in open water, shore_min at the land's edge.
 func calm_at(p: Vector2) -> float:
 	if shore_img == null:
@@ -477,8 +485,8 @@ func _process(_delta: float) -> void:
 				continue
 		var wet := 1.0 - float(f.get("dry", 0.0))
 		if follow * wet <= 0.0:
-			node.transform = base
-			f.roll = 0.0
+			f.roll = float(f.get("lean", 0.0)) * wet
+			node.transform = base if f.roll == 0.0 else Transform3D(base.basis * Basis(Vector3.BACK, f.roll), base.origin)
 			f.pitch = 0.0
 			continue
 		var c := Vector2(base.origin.x, base.origin.z)
@@ -490,7 +498,7 @@ func _process(_delta: float) -> void:
 		var h_left := height_at(c - sd)
 		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
 		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
-		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
+		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift
