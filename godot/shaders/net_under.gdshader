@@ -65,8 +65,15 @@ void fragment() {
 	float water_ = max(depth_, 0.0) / max(dot(VIEW, up), 0.25);
 	float px = length(fwidth(at_)) * 0.7;
 	float c = kind < 0.5 ? max(cords(UV, open_, smoothstep(0.02, 0.08, px)), smoothstep(0.42, 0.16, open_)) : (kind > 1.5 && kind < 2.5 ? thin(-VERTEX.z, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y) : 1.0);
+	if (kind < 0.5) {                          // it does not lie flat like a plate: the folds that ran through it in the air still show, and the small waves over it break its light
+		float a = UV.x * TAU;
+		float r = UV.y / (net_rows - 1.0);
+		float pleat = 0.5 + 0.22 * sin(a * 7.0 + 0.7 + r * 1.3) + 0.16 * sin(a * 17.0 + r * 2.0) + 0.14 * sin(a * 29.0 - r * 3.0);
+		float broken = sin(at_.x * 5.1 + at_.z * 2.3 + water_ * 9.0) * sin(at_.z * 6.7 - at_.x * 1.9 - water_ * 7.0);
+		c *= mix(1.0, clamp(0.50 + 0.72 * pleat + 0.16 * broken - 0.30 * smoothstep(0.80, 1.0, r) * (1.0 - pleat), 0.1, 1.15), smoothstep(0.3, 0.6, open_));
+	}
 	float dim = mix(2.6, 1.0, smoothstep(0.2, 0.5, open_));     // the closed net, hanging deep, is lost sooner than the open one, which lies just under the top
-	ALBEDO = tan_ * mix(vec3(0.95, 1.0, 1.0), vec3(0.42, 0.72, 0.90), clamp((water_ - 0.02) * 1.5 * dim, 0.0, 1.0)) * (1.0 - 0.45 * clamp(water_ * 1.5 * dim, 0.0, 1.0)) * mix(1.0, 0.66, wet.y);     // wet at once, and darker and bluer as it goes down
+	ALBEDO = tan_ * mix(vec3(0.88, 1.0, 0.97), vec3(0.34, 0.74, 0.86), clamp((water_ - 0.02) * 1.5 * dim, 0.0, 1.0)) * (1.0 - 0.45 * clamp(water_ * 1.5 * dim, 0.0, 1.0)) * mix(1.0, 0.66, wet.y);     // wet at once, and darker and bluer as it goes down
 	NORMAL = FRONT_FACING || kind > 0.5 ? NORMAL : -NORMAL;     // lit as the part above is
 	ROUGHNESS = 1.0;
 	ALPHA = c * through * exp(-water_ * murk * dim) * (spread ? smoothstep(-0.3, -0.1, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));
