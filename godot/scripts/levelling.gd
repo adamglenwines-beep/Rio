@@ -5,14 +5,12 @@ class_name Levelling
 ## flattened ground. Numbers: data/levelling.json.
 
 static var cfg := {}
-static var on := true
 static var pads: Array = []            # [{"at": Vector2, "r": float, "y": float}]
 
 
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/levelling.json"))
-		on = bool(cfg.on)
 
 
 ## How far from the well the ground is flat.
@@ -60,7 +58,7 @@ static func clamp_y(heights: Array, y: float) -> float:
 ## Stone it takes to level the ground with these heights at height `y`: more on steeper ground.
 static func cost(heights: Array, y: float) -> int:
 	ready()
-	if not on or heights.is_empty():
+	if heights.is_empty():
 		return 0
 	var work := 0.0
 	for h in heights:
