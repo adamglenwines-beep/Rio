@@ -118,7 +118,7 @@ static func ashore(root: Node3D, boat_: Node3D) -> void:
 	was.free()
 
 
-## The one material of every new gozzo's hull (T4: the sailing ones wear it too).
+## The one material of every new gozzo's hull (H2: a fishing boat's hull is a mesh of its own, NetShow; T4: the sailing ones wear it too).
 static func paint() -> ShaderMaterial:
 	return _paint
 
@@ -146,11 +146,6 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 		g.net = NetShow.rig(to, g, place)
 	to.set_meta("crew", g)
 	return g
-
-
-## The boats' paint (NetShow: a fishing boat's hull is a mesh of its own).
-static func paint() -> ShaderMaterial:
-	return _paint
 
 
 ## Whose clothes: red picks the shirt, green the trousers, blue the cap, as people.gdshader and the movers do ("look").
