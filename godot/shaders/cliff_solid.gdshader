@@ -9,6 +9,7 @@ render_mode diffuse_lambert_wrap, specular_disabled;         // rough stone: lig
 // the broken rock at the foot), COLOR.b = how much it is rock (0 at its edge, where it is under the ground), COLOR.a = chance.
 // Numbers: data/cliff_look.json solid.look
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+#include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
 uniform sampler2D face_n : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D face_m : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -67,10 +68,8 @@ varying vec3 wn;
 varying flat vec3 U;
 varying flat vec3 V;
 varying flat vec3 W;
-varying flat vec3 dry_mean;                            // the picture of the earth as a whole
 
 void vertex() {
-	dry_mean = textureLod(dry_tex, vec2(0.5), 20.0).rgb;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// the buttress this belongs to: U along it, V up its face, W out of it
@@ -182,7 +181,7 @@ void fragment() {
 		gr = 0.9 * max(gr, rim);
 		if (gr > 0.0) {
 			float e = 1.3 / tile_near;
-			vec3 grit = textureGrad(dry_tex, wp.xz * e + vec2(0.17, 0.43), wx * e, wy * e).rgb / dry_mean;
+			vec3 grit = textureGrad(dry_tex, wp.xz * e + vec2(0.17, 0.43), wx * e, wy * e).rgb / MEAN_DRY;
 			c = mix(c, earth * grit * (0.8 + 0.4 * n3), gr);
 		}
 	}
