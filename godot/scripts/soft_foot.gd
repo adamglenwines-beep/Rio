@@ -170,6 +170,11 @@ static func places(length: float, step: float, gaps: Array) -> PackedFloat32Arra
 	ready()
 	var all := []
 	var n := maxi(1, ceili(length / step))
+	if gaps.is_empty():
+		var even := PackedFloat32Array()
+		for k in n + 1:
+			even.append(length * k / n)
+		return even
 	for g: Array in gaps:
 		var half := float(g[1]) + float(cfg.amount.door_clear)
 		for u: float in [float(g[0]) - half, float(g[0]) + half]:
@@ -380,6 +385,8 @@ func _part(h: Dictionary) -> Dictionary:
 		var us := places(float(w.len), step * (2.0 if level else 1.0), gaps)
 		var n := us.size() - 1
 		var look := -1                                            # of the lane before this wall: asked for once
+		var its_kind := ""
+		var its_much := 0.0
 		var S := []                                               # along the wall: [place, height, how much on the wall, metres along, how much on the ground]
 		for k in n + 1:
 			var u := us[k]
@@ -389,7 +396,10 @@ func _part(h: Dictionary) -> Dictionary:
 			if s[0] != "":
 				if int(s[2]) < 0 and look < 0:
 					look = _look_at(at)
-				much = _much(s[0], i == 0 and w.face == "lane", wealth, look if int(s[2]) < 0 else 0)
+				if s[0] != its_kind:
+					its_kind = s[0]
+					its_much = _much(s[0], i == 0 and w.face == "lane", wealth, look if int(s[2]) < 0 else 0)
+				much = its_much
 				if much > 0.0 and is_finite(f.door_steps.height(at)):
 					much = 0.0
 			if gaps.is_empty() or much == 0.0:
@@ -409,16 +419,15 @@ func _part(h: Dictionary) -> Dictionary:
 		# at an outward corner the base stands out on both sides: this wall goes on as far as the next one's face
 		var before := (i + cnt - 1) % cnt
 		var after := (i + 1) % cnt
-		var shift := func(end: int, y: float) -> float:
-			var j := before if end == 0 else after
-			var x: Dictionary = walls[j]
-			var slant := (w.dir as Vector2).dot(x.out)
-			if (ends[j] as Array).is_empty() or (slant > -0.5 if end == 0 else slant < 0.5):
-				return 0.0
-			var its := _face(y, fy, float(B.batter_lane) if x.face == "lane" else float(B.batter), most, plinth)
-			return clampf((its - _face(y, fy, lean, most, plinth) * o.dot(x.out)) / slant, -0.5, 0.5)
+		var next_out := [walls[before].out, walls[after].out]
+		var next_lean := [float(B.batter_lane) if walls[before].face == "lane" else float(B.batter), float(B.batter_lane) if walls[after].face == "lane" else float(B.batter)]
+		var slant := [0.0 if (ends[before] as Array).is_empty() else minf((w.dir as Vector2).dot(next_out[0]), 0.0), 0.0 if (ends[after] as Array).is_empty() else maxf((w.dir as Vector2).dot(next_out[1]), 0.0)]      # (0: no outward corner at this end)
+		for e in 2:
+			if absf(slant[e]) < 0.5:
+				slant[e] = 0.0
 		for k in [0, n]:                                         # (on a slope the ground at that corner is not that under the plaster's corner)
-			var t := float(shift.call(k, S[k][1])) if S[k][0] == "earth" else 0.0
+			var e := 0 if k == 0 else 1
+			var t := _shift(S[k][1], fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e])) if S[k][0] == "earth" else 0.0
 			if t != 0.0:
 				var y := _earth_y(_beside(w, S[k][3]) + (w.dir as Vector2) * t)
 				S[k][1] = clampf(y, float(S[k][1]) - 0.4, float(S[k][1]) + 0.4)
@@ -435,11 +444,13 @@ func _part(h: Dictionary) -> Dictionary:
 			var c := p0 + dir * u
 			var gy: float = s[1]
 			var colour := Color(s[2], stone, 0.0)
+			var e := 0 if k == 0 else 1
+			var turn := dir * float(slant[e]) if k == 0 or k == n else Vector2.ZERO
 			for r in tall:
 				var y := gy - 0.02 if r == 0 else (gy + high if r == tall - 1 else clampf(rows[r - 1], gy - 0.02, gy + high))
 				var at := c + o * _face(y, fy, lean, most, plinth)
-				if k == 0 or k == n:
-					at += dir * float(shift.call(k, y))
+				if turn != Vector2.ZERO:
+					at += dir * _shift(y, fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]))
 				V.append(Vector3(at.x, y, at.y))
 				UV.append(Vector2(u, y - gy))
 				UV2.append(Vector2(1.0, y - fy))
@@ -472,7 +483,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var y: float = s[1]
 			var c := p0 + dir * u + o * maxf(0.0, _face(y, fy, lean, most, plinth) - 0.05)
 			if k == 0 or k == n:
-				c += dir * float(shift.call(k, y))
+				c += dir * _shift(y, fy, lean, next_lean[0 if k == 0 else 1], most, plinth, slant[0 if k == 0 else 1], o.dot(next_out[0 if k == 0 else 1]))
 			var wide: float = WIDE.get(s[0], 0.3)
 			var e := c + o * wide
 			var mid := c + o * wide * MID
@@ -513,7 +524,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var next: Array = ends[after][0]
 			var y := float(last[1]) if last[0] == "earth" else maxf(float(last[1]), float(next[1]))
-			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, _face(last[1], fy, lean, most, plinth) - 0.05) + (w.dir as Vector2) * float(shift.call(n, last[1]))
+			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, _face(last[1], fy, lean, most, plinth) - 0.05) + (w.dir as Vector2) * _shift(last[1], fy, lean, next_lean[1], most, plinth, slant[1], o.dot(next_out[1]))
 			var o2: Vector2 = walls[after].out
 			var j := V.size()
 			var out := {"v": V, "uv": UV, "uv2": UV2, "c": C}
@@ -589,7 +600,8 @@ func _part(h: Dictionary) -> Dictionary:
 		if Per_most <= 0.0:
 			continue
 		rng.seed = hash([its_seed, "chips"])
-		var from := {}
+		var from_u := -1.0                                       # where the last one lies: some lie in a heap beside it
+		var from_near := 0.0
 		var corner := []                                         # is this end of the wall a corner that stands free? (of this house, or because the neighbour stands further back)
 		for e: Array in [[before, w.p, -1.0], [after, w.q, 1.0]]:
 			if (ends[e[0]] as Array).is_empty():
@@ -614,17 +626,18 @@ func _part(h: Dictionary) -> Dictionary:
 			var u := rng.randf() * long
 			var near := rng.randf()
 			near *= near
-			if not from.is_empty() and rng.randf() < heap:
-				u = clampf(float(from.u) + rng.randfn(0.0, 0.16), 0.0, long)
-				near = clampf(float(from.near) + rng.randfn(0.0, 0.12), 0.0, 1.0)
-			from = {"u": u, "near": near}
+			if t > 0 and rng.randf() < heap:
+				u = clampf(from_u + rng.randfn(0.0, 0.16), 0.0, long)
+				near = clampf(from_near + rng.randfn(0.0, 0.12), 0.0, 1.0)
+			from_u = u
+			from_near = near
 			var big := pow(rng.randf(), 1.5)
 			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
 			if rng.randf() < gather and (inner or (end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
 				u = pow(rng.randf(), 1.4) * minf(1.1, long * 0.5) - (0.0 if inner else 0.3)      # (some lie past it; a yard's corners are inner ones)
 				near = near * 0.5 if inner else sqrt(near)
 				u = u if end < 0.5 else long - u
-				from.u = u
+				from_u = u
 			var dice := rng.randf()
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
@@ -675,6 +688,14 @@ static func _face(y: float, floor_y: float, lean: float, most: float, plinth: bo
 	if y < floor_y - 0.006:
 		return minf(most, lean * (floor_y - y)) + 0.045
 	return 0.062 if plinth and y < floor_y + 0.644 else 0.014
+
+
+## How much further along it a wall goes at an outward corner at height y, as far as the next wall's face there: slant = this wall's way against
+## where that one looks (0: no such corner), same = how far both look the same way.
+static func _shift(y: float, floor_y: float, lean: float, its_lean: float, most: float, plinth: bool, slant: float, same: float) -> float:
+	if slant == 0.0:
+		return 0.0
+	return clampf((_face(y, floor_y, its_lean, most, plinth) - _face(y, floor_y, lean, most, plinth) * same) / slant, -0.5, 0.5)
 
 
 ## The spot on the ground a hand from a wall, `u` metres along it.
