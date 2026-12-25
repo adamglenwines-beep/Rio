@@ -1,5 +1,7 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3420
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/q17.5a.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/both4.sh' 'q17.5a' '17.5' '--samples=4' '--zoom=z,66,2,-66,-34,-35,10,20,30,40,60,80,100,120,135,145,150,155,160')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/v11t1-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-v11t1'
+export J='4'

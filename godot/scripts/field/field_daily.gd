@@ -1044,6 +1044,7 @@ func _households_turn() -> void:
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]   # M5
 			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
+	window_facts_all()                                       # V11: somebody has moved in or gone
 	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_fn = FreezeLog.fine("after needs", _fn)
 	_draw_ready_marks()                                      # M6
@@ -1791,7 +1792,16 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 		if (T.stuck as Dictionary).has("land:" + str(L.house)):
 			F.idle.append({"at": L.at, "reason": "no_way", "n": n, "soft": false})
 	var keep := []
+	var land_of := {}                                         # X4: where each fishing house's boat lands
+	if StoneRun.on("arrows"):
+		for L in T.plan.get("landings", []):
+			land_of[str(L.house)] = L.at
 	for h in F.hauls:                                         # the arrows stay; the day's trips are drawn from the live plan
+		# X4: the fish sets out from the boat, not from the fisherman's house. A boat without a place to moor (or just after a load) has the house itself
+		# as its landing: that trip stays as it was, and its line starts outside the wall.
+		if land_of.has(str(h.get("id", ""))) and Track.from_boat(h.path, land_of[str(h.id)]):
+			h["home"] = h.path[0]
+			h.path = track_way(land_of[str(h.id)], h.path[-1])
 		keep.append(h)
 	F.hauls = keep
 
