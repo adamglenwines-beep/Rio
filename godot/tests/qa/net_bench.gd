@@ -150,6 +150,7 @@ func _go() -> void:
 			var q: Array = views[v]
 			var far := smoothstep(9.8, 11.5, t) * (1.0 - smoothstep(16.0, 19.0, t)) if q.size() > 4 else 0.0
 			var at := here * Vector3(lerpf(q[3], q[5], far) if q.size() > 4 else q[3], 0.8, 0.2)
+			at.y += 0.75 * boat.position.y                                 # (like somebody in a boat of his own: it rides most of the swell, so the man stays in the picture)
 			cam.position = at + Vector3(0, 0, lerpf(q[2], q[4], far) if q.size() > 4 else q[2]).rotated(Vector3.RIGHT, deg_to_rad(q[1])).rotated(Vector3.UP, deg_to_rad(q[0]) + here.basis.get_euler().y)
 			cam.look_at(at)
 			await RenderingServer.frame_post_draw
