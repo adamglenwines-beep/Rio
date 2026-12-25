@@ -25,6 +25,9 @@ func near(dist: float, tilt: float) -> float:
 func _init() -> void:
 	LessPainting.ready()
 	ok(LessPainting.on, "it is on when the game opens")
+	# a test run's own quality.json (no smoothing) once got into the branch: the picture he plays with is this one
+	var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quality.json"))
+	ok(q.start == "smooth" and q.levels.smooth.msaa == 2 and q.levels.full.msaa == 4 and q.levels.smooth.contact_shade, "the levels of Menu, Picture are the ones he plays with")
 	for k: String in ["corner", "order", "sky"]:                  # (one of them may be put off in the data; its sums are checked all the same)
 		LessPainting.cfg[k].on = true
 	# the sum: the lower edge of the picture meets the ground (less the roofs) where geometry says it does
