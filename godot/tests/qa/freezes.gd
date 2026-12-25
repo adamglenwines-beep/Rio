@@ -33,8 +33,15 @@ func run(main) -> void:
 		var tid: int = towns[r % towns.size()]
 		if _want(only, "day"):
 			Growth.speed = "slow"
-			Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
-			await _watch("the end of a day")
+			if QA.has("digest"):
+				Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
+			else:                                                  # (in play the night goes by before it: the trades are worked out ahead, the fish eaten hour by hour)
+				Coin.clock = float(Coin.cfg.rent.every_seconds) - 6.0
+				await _watch("", 60)
+				while Coin.clock > 60.0 and float(Coin.cfg.rent.every_seconds) - Coin.clock > 0.15:
+					await m.get_tree().process_frame
+			await _watch("the end of a day", 0 if QA.has("digest") else 40)
+			await _watch("")
 		if _want(only, "family"):
 			await _frames(1)
 			FreezeLog.fine_parts = {}
@@ -107,7 +114,7 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 	var made := {}
 	if t0 == 0:
 		FreezeLog.fine_parts = {}
-	while (n > 0 and all.size() < n) or (n == 0 and (quiet < 6 or all.size() < 12) and all.size() < 900):
+	while (n > 0 and all.size() < n) or (n == 0 and (quiet < 6 or not f.get("_day_parts") in [null, []] or all.size() < 12) and all.size() < 900):
 		await m.get_tree().process_frame
 		var t := FreezeLog.now()
 		var ms := (t - first) / 1000.0
