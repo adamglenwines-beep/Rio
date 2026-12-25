@@ -33,3 +33,5 @@ The painting order is now OFF ("on": false under "order" in data/less_painting.j
 
 ## 15:25 routine: the test script's way order0 reverts by forcing the new order ON (less_painting.gd _way), so after it, and after 'old', 'new' = order on even with the data off.
 Shipped state = way order0. turnsfin2: read the order0 rows as 'new'. Pictures: ship.json (ways old,order0) -> v2/ship. Stopped my local fin (GitHub refused it); fin2 still away.
+## 16:02 routine: sheets from fin2 (z40 row from ship40, shipped state); ship run stopped (GitHub refused, not needed)
+## 16:02 routine done: sheets committed, readme.md written

@@ -6,3 +6,5 @@
 - thrown away: soft wide shine of the sun (cream haze), rough 0.28 at low angles (grey-mauve smears back), glints spread evenly (snow)
 - 15:35 final code c416a4d9 (+ timing option after it). Sky at a slant worked out from two colours, levels off at sky_most .15 (without it: pale wave in front at portolow, 80 against 56 bright).
 - time.log/time2.log: whole game old/new, about 1% apart. out/tm: old/new/none in one game.
+- 16:52 final. open sea +4.4 to +6.7% a frame, cause not found (six parts left out one by one: 0 to 3 ms each); cala100 -2.4%.
+- routine helper (try 1) started: t1 checks, out/r1a,b,c pictures, out/rt timing, time2.log

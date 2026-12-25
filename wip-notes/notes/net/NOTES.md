@@ -95,3 +95,8 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - What is left: single 1/48 s looks with his right fist up to 4 cm from the line while it runs through his hand; open right hand still a bit spread at 28.4-28.5 and 29.2-29.4 s; no throw at "fast" and "fastest" (14 s and 7 s of fishing).
 
 ## LEAD, 25 Dec 13:55 UTC: **Adam has seen try 5 and says: "run with the net switched on - try 5 is a pass".** His word counts above the judge's: "Net throwing" is ON by default (--nonet turns it off). Whoever works on the last check: put it back on, keep the other mends, say so in README-section.md.
+
+## Last check (25 Dec, to ~16:30 UTC)
+- On by default, as the LEAD line above says (the task text of this step still said off). Mended: see the commits "H2, last check". New: tests/qa/net_check.gd (pause, speeds, switch, save and load, boat taken away, new town).
+- Speed: usual height still +18% in the cloud (all or nothing, painting threads +0.5%): cause not proven, GTX 1050 Ti not timed. Scripts and logs: last/ (time4..6.log, why2.log).
+- The film was made before the drops were cut beyond 110 m and the small rings beyond 80 m.

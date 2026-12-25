@@ -5,3 +5,25 @@
 - Engine facts (read in 4.7.2's source, copies in v4/src): blur of ring n = blur x ring1/ring n; shadow_bias is times the map's length (so x110/reach); normal bias is in dots; pixel cost is the same whatever the reach;
   shadow maps redrawn every frame.
 - Runs: see v4/p1.log etc. (GitHub's machines through pl.sh)
+## State at the hand-over (first helper, past 230,000 tokens)
+DONE and committed on wt-steps: rule, switch, start word, rule test (0 failed), picture/count/zoom/time script, caster count script (tests/qa/shadow_casters.gd).
+Rule now: <= 30 m old four rings to 110 m, bit for bit; 30-45 m grows in; 45-55 m four rings; over 55 m ONE map (reach up to 2.7 x distance) unless the view is very flat (reach > 6.6 x nearest ground: four rings).
+Over 60 m thin parts (shutters, trims, gutters, pipes; layer 2, Kit.add -> SunReach.sort_part, shadow_caster_mask) throw no shadow.
+Numbers (late save, PC renderer, tilt 32, 9:00; shadow draw calls / thousand triangles): 40 m 5284/4241 old and 5332/4253 new; 100 m old 2238/1495, four rings 3913/2591, ONE map 1728/1356; 150 m old 401/169, ONE 1765/1283;
+ 250 m old 12/8, ONE 2602/1342. 17:30: 70 m old 3052/2360, ONE 1430/1210; 150 m old 1694/1057, ONE 1683/1212. Without the thin rule four rings cost 5395-6020 calls.
+Pictures looked at: s1.jpg (noon, 100 and 150 m), s2.jpg (17:30, old / four rings / one map: no difference between the last two).
+LEFT:
+ 1. Runs under way: f2 (pictures 9:00 and 17:00 with V4time lines), z2 (zoom 10 to 250 m, 60 pictures each way; `python3 $S/v4/zoomdiff.py $S/v4/z2`). (f1, z1 = the same one step earlier, before "from 55": ignore.) a3 = noon and moon, 20/100/150 m, low: look at it.
+ 2. Compare 20 m old and new number by number (a3 or p2: a-20-12-old/new.jpg), look at 40 m and low waterfront, look for stripes on roofs and terraces at 100-150 m (crop at full size) and for shadows loose from walls; at night (22) too. If needed: data edge.soft, lift_sun, lift_moon.
+ 3. THE EVENING: at 17:30 the hill's shadow lies over the whole main town (true, and from 70 m it always was so), but from 150 m he was used to glowing roofs: they are now dusky. Look at 16:30 and 17:00; tell Adam plainly / ask him.
+ 4. Sit through the time: at 150-250 m the old way drew almost no shadows, so the new one must cost something there (about 1,700 more calls; the total stays under what 40 m costs today). See V4time lines; if over 5 % look at what else can be left out (trees' leaves past 85 m are already 'far' shapes; people; boats' small parts; PropKit multimeshes): casters list `v4/casters.log`.
+ 5. Zoom: does the change from rings to one map at 55 m, or thin parts going at 60 m, show as a jump?
+ 6. Then CHECKS.md routine, sheets, README text.
+Merging with V2 (wt-light): it touches _apply_time near ssao lines; V4 changed only `sun.shadow_blur` -> `_sun_blur` there, and one line in _process.
+Mistakes to avoid: shell commands stop after 120 s unless the tool's timeout is set; go.sh passes QUIET=900 (the first picture takes over 5 minutes without a word).
+
+## Second helper (26 Dec)
+- Zoom looked at (z2, 10 to 250 m, 60 pictures each way): no step stands out, new follows old number for number (mean change 27.5 against 27.2). Same camera, rings against one map at 56 m and thin parts on/off at 61 m
+  (run j1, sheet s6.jpg): no visible difference; at 100 m thin parts change 0.11 % of the dots by more than 16 of 255, at 17:30 nothing at all.
+- 20 m old/new: same shadows (what differs is grass that was still being made in the first picture). Low waterfront 45 m and moonlight 150 m looked at (s3.jpg): good.
+- f1, f2, z1 given up (GitHub did not start them in time); in their place: t1 = times at 9:00, e1 = evening 16:30/17:00/18:18, g2 = low and flat views, g3 = one step of the reach (way "wide").

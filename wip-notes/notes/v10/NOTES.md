@@ -1,3 +1,15 @@
+# V10, TRY 2, state on 25 Dec 16:25 UTC (second helper). READ THIS PART FIRST; the parts below are older
+Looked at and tuned in five rounds beside Adam's picture, always at 4 samples (then the game's own soft dark in corners shows, as on his card). His card has that dark ALWAYS: in the lane it alone makes the join 53 % darker (his picture: 49 %).
+So close by the foot now adds almost no shade on the wall (shade.near in data/soft_foot.json: 8 % on the wall, 50 % on the ground), and from 40 m on 2.3 times the shade, as the game's own dark cannot be seen there.
+If Look has contact_shade off (quality.gd), the foot makes the whole shade itself (SoftFoot.corners). Yards: shaders/yard_earth.gdshader lifts the sky's light (yard.lift), because the corner dark made one brown hole of a yard.
+QA: soft_foot.gd now really draws the yards again for --how=old/new (before, "old" showed the new yard floor: so v10/o4/yard2 is NOT old).
+Rounds: n2 -> r1/r2 (r1, r2 also have the OLD way at 4 samples) -> s1/s3 (day), s2 (17.5, old and new) -> u1/u2 -> x1 (last). Sheets: beside.sh OUT DIR 11.5 (his | ours), joins by join.py.
+Last commit's changes over u1: loose stones lie on the slope of the ground, thinner, gather round free corners, lie beside the wall and no longer inside it.
+A white glowing ball in "front" and "piazza40" at 4 samples: one broken dot (not a number) on a wall high above the ground, nowhere near the foot. w1 = the same two views the OLD way: is it there as well? Then it is not V10's.
+w1 says: YES, in piazza40 the old way has the same white ball, so it is not V10's (told to the lead).
+Running at 16:41: y1 (slope2, slope: the last change, flatter stones, commit 2ccbc910) and y2 (night 20.5, old and new). x1 was looked at: good.
+Left: night 20.5 not seen in try 2; low view and 150 m seen in s3 and fine; quay seen (q1) and clean. Then the routine (CHECKS.md).
+
 # V10, TRY 2 (26 Dec): toward Adam's target picture. READ THIS FIRST (the first try's notes are below)
 Plan's chunk V10 + his picture /home/user/Rio/docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg. His rows = our views lane2, yard2, slope2, back40, hour 11.5.
 
