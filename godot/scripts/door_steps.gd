@@ -157,16 +157,37 @@ static func blocks(D: Dictionary, S: Dictionary) -> Array:
 	return out
 
 
+## Those of the things that a way up could reach at all: no further along the wall than `along`, no further out than `out`.
+static func within(D: Dictionary, things: Array, along: float, out: float) -> Array:
+	var got := []
+	var at: Vector2 = D.at
+	var d: Vector2 = D.dir
+	var o: Vector2 = D.out
+	for t in things:
+		var v: Vector2 = t.c - at
+		var r: float = t.hx + t.hz
+		var z := v.dot(o)
+		if absf(v.dot(d)) < along + r and z < out + r and z > -r:
+			got.append(t)
+	return got
+
+
 ## How much a way up is in the way: the sum over what it runs into, each by its weight. things = blocks with `what` out of cfg.room.weights.
 ## lane = the distance from a spot to the middle of the nearest lane.
-static func trouble(D: Dictionary, S: Dictionary, things: Array, lane: Callable) -> float:
+## enough = no need to add up further than this: something better is known already.
+static func trouble(D: Dictionary, S: Dictionary, things: Array, lane: Callable, enough := INF) -> float:
 	var W: Dictionary = cfg.room.weights
 	var bad := 0.0
 	for b in blocks(D, S):
 		if b.what == "step":
 			bad += float(W.lane) * lane_in(b, D.out, lane)
+		if bad >= enough:
+			return bad
+		var c: Vector2 = b.c
+		var r: float = b.hx + b.hz
 		for t in things:
-			if (t.c as Vector2).distance_squared_to(b.c) > pow(float(t.hx) + float(t.hz) + float(b.hx) + float(b.hz), 2.0):
+			var far: float = r + t.hx + t.hz
+			if c.distance_squared_to(t.c) > far * far:
 				continue
 			var q := into(b, t)
 			if q > 0.0:
@@ -211,11 +232,12 @@ static func fit(D: Dictionary, kind: String, things: Array, pave: Callable, lane
 				for s: float in [first, -first]:
 					tries.append([k, l, s, r])
 	var best := {}
+	var near := within(D, things, float(C.landing) * 0.5 + float(C.tread) * (maxi((both[0].parts as Array).size(), (both[1].parts as Array).size()) + 2.0), 1.2)
 	for t in tries:
 		var S := flight(D, t[2], t[1], t[3], pave)
 		S["kind"] = t[0]
 		S["deep"] = deep_of(D, S, lane)
-		S["bad"] = trouble(D, S, things, lane)
+		S["bad"] = trouble(D, S, near, lane, INF if best.is_empty() else float(best.bad))
 		if best.is_empty() or float(S.bad) < float(best.bad) - 0.001:
 			best = S
 		if float(best.bad) <= 0.0:
@@ -227,13 +249,14 @@ static func _fit_low(D: Dictionary, things: Array, pave: Callable, lane: Callabl
 	var L: Dictionary = cfg.low
 	var most := rows(float(D.drop)).size()
 	var best := {}
+	var near := within(D, things, 2.0, 1.4)
 	for n in range(most, 0, -1):
 		if n < most and float(D.drop) / n > float(L.high_riser):
 			break
 		for way in range(-1, (L.tight as Array).size()):
 			var S := {"kind": "low", "rows": rows(float(D.drop), n, way, float(D.half))}
 			S["foot"] = foot(D, S.rows, pave)
-			S["bad"] = trouble(D, S, things, lane)
+			S["bad"] = trouble(D, S, near, lane)
 			if best.is_empty() or float(S.bad) < float(best.bad) - 0.001:
 				best = S
 			if float(best.bad) <= 0.0:

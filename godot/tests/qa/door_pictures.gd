@@ -57,7 +57,7 @@ func run(main) -> void:
 					if x != null:
 						free = minf(free, (d.at as Vector2).distance_to(x))
 			var g: float = f._pave_y(d.at + o * 1.2 + o.orthogonal() * 3.0) - f._pave_y(d.at + o * 1.2 - o.orthogonal() * 3.0)
-			print("  front %.1f,%.1f yaw %.0f drop %.2f free %.0f slope %.2f %s" % [d.at.x, d.at.y, rad_to_deg(atan2(d.out.x, d.out.y)), float(d.drop), free, absf(g) / 6.0, d.face])
+			print("  front %.1f,%.1f yaw %.0f drop %.2f free %.0f slope %.2f %s, with stairs it would be %s, %s" % [d.at.x, d.at.y, rad_to_deg(atan2(d.out.x, d.out.y)), float(d.drop), free, absf(g) / 6.0, d.face, DoorSteps.kind_of(int(d.seed), 1.2), str(f.look_stone(d.h))])
 		m.get_tree().quit()
 		return
 	for i in 60:

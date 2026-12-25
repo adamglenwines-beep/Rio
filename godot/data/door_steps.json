@@ -36,9 +36,10 @@
   "into_ground": 0.5
  },
  "low": {
-  "about": "X2: the low step. riser = about how high a row is, most = how many rows at the most. first = how far the top row stands out from the wall, tread = how much further each next one does. half = half the length of the top row, wider = how much longer each next one is at each end. lens_top, lens = the lengths of the slabs. high_riser = the highest a row may be where there is room for fewer rows. tight = the shallower rows, [first, tread, wider], tried in turn where the lane is narrow or something stands beside the door.",
+  "about": "threshold_shadows = whether the flat stone at a door level with its lane throws a shadow (it lies a few cm high; nobody sees it). X2: the low step. riser = about how high a row is, most = how many rows at the most. first = how far the top row stands out from the wall, tread = how much further each next one does. half = half the length of the top row, wider = how much longer each next one is at each end. lens_top, lens = the lengths of the slabs. high_riser = the highest a row may be where there is room for fewer rows. tight = the shallower rows, [first, tread, wider], tried in turn where the lane is narrow or something stands beside the door.",
   "riser": 0.185,
   "most": 3,
+  "threshold_shadows": false,
   "high_riser": 0.32,
   "first": 0.44,
   "tread": 0.32,
@@ -52,7 +53,7 @@
  },
  "stone": {
   "about": "The colour of the worn slabs under an island's own colour (level1_look.json colour), and how much one slab differs from the next. brightest = no slab is lighter than this on an island of pale stone, or it glares in the sun.",
-  "brightest": 0.9,
+  "brightest": 0.94,
   "slab": [0.94, 0.80, 0.585],
   "over": [1.1, 1.04, 0.93],
   "vary": [0.95, 1.07],

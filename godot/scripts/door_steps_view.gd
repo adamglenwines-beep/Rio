@@ -62,33 +62,50 @@ func things(near: Array) -> Dictionary:
 	var R: Dictionary = DoorSteps.cfg.room
 	var gh: float = Kit.dim("ground_h")
 	var pipe := Kit.mesh("drainpipe", "PipeGround")
+	var kept := {}
 	for h in f.plots.houses:
 		var reach := float(R.near) + float(h.get("r", 6.0))
 		if not near.any(func(D): return (D.at as Vector2).distance_squared_to(h.c) < reach * reach):
 			continue
-		var info := {}
-		if f.house_nodes.has(h.key) and (f.house_nodes[h.key] as Node).has_meta("info"):
-			info = f.house_nodes[h.key].get_meta("info")
-		for i in (h.local as Array).size():
-			var w: Dictionary = f._wall(h, i)
-			if float(w.len) < 0.3:
-				continue
-			var o: Vector2 = w.out
-			add.call(DoorSteps.box(((w.p as Vector2) + w.q) * 0.5 - o * 0.28, w.dir, float(w.len) * 0.5 - 0.1, 0.13, float(h.low_y) - 2.0, float(h.floor_y) + gh, "wall").merged({"of": h.key}))
-			if info.is_empty() or i >= (info.walls as Array).size() or str(w.face) == "party":
-				continue
-			for bay in info.walls[i].bays:
-				var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(bay.u)
-				var g := str(bay.ground)
-				if g in ["door", "archdoor", "boat", "shop"]:
-					var hd := half_of(bay)
-					add.call(DoorSteps.box(at + o * float(R.door_clear) * 0.5, w.dir, hd, float(R.door_clear) * 0.5, float(h.floor_y), float(h.floor_y) + float(R.door_high), "door").merged({"door": hash([int(h.seed), i, int(bay.i)])}))
-				elif g == "window":
-					add.call(DoorSteps.box(at + o * 0.1, w.dir, half_of(bay) * 2.0, 0.1, float(h.floor_y) + 0.95, float(h.floor_y) + 2.6, "window"))
-			for n in (info.walls[i].node as Node).get_children():
-				if n is MeshInstance3D and (n as MeshInstance3D).mesh == pipe:
-					add.call(DoorSteps.box((w.p as Vector2) + (w.dir as Vector2) * (n as Node3D).position.x + o * 0.1, w.dir, 0.06, 0.1, float(h.floor_y) + 0.02, float(h.floor_y) + gh, "pipe"))
+		var node: Node = f.house_nodes.get(h.key)
+		var is_now := [node.get_instance_id() if node != null else 0, h.floor_y, h.low_y, h.m, h.c, h.faces.hash() if h.has("faces") else 0]
+		if node != null and node.has_meta("info"):                  # (a drainpipe or a shutter may be hung later)
+			for w in node.get_meta("info").walls:
+				is_now.append((w.node as Node).get_child_count())
+		kept[h.key] = _house_things[h.key] if _house_things.has(h.key) and _house_things[h.key][0] == is_now else [is_now, _of_house(h, node, R, gh, pipe)]
+		for b in kept[h.key][1]:
+			add.call(b)
+	_house_things = kept
 	return out
+
+
+var _house_things := {}                    # a house -> [how it stood, what of it can be in the way]: worked out again only for a house that has changed
+
+## What of one house can be in the way of steps.
+func _of_house(h: Dictionary, node: Node, R: Dictionary, gh: float, pipe: Mesh) -> Array:
+	var got := []
+	var info := {}
+	if node != null and node.has_meta("info"):
+		info = node.get_meta("info")
+	for i in (h.local as Array).size():
+		var w: Dictionary = f._wall(h, i)
+		if float(w.len) < 0.3:
+			continue
+		var o: Vector2 = w.out
+		got.append(DoorSteps.box(((w.p as Vector2) + w.q) * 0.5 - o * 0.28, w.dir, float(w.len) * 0.5 - 0.1, 0.13, float(h.low_y) - 2.0, float(h.floor_y) + gh, "wall").merged({"of": h.key}))
+		if info.is_empty() or i >= (info.walls as Array).size() or str(w.face) == "party":
+			continue
+		for bay in info.walls[i].bays:
+			var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(bay.u)
+			var g := str(bay.ground)
+			if g in ["door", "archdoor", "boat", "shop"]:
+				got.append(DoorSteps.box(at + o * float(R.door_clear) * 0.5, w.dir, half_of(bay), float(R.door_clear) * 0.5, float(h.floor_y), float(h.floor_y) + float(R.door_high), "door").merged({"door": hash([int(h.seed), i, int(bay.i)])}))
+			elif g == "window":
+				got.append(DoorSteps.box(at + o * 0.1, w.dir, half_of(bay) * 2.0, 0.1, float(h.floor_y) + 0.95, float(h.floor_y) + 2.6, "window"))
+		for n in (info.walls[i].node as Node).get_children():
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh == pipe:
+				got.append(DoorSteps.box((w.p as Vector2) + (w.dir as Vector2) * (n as Node3D).position.x + o * 0.1, w.dir, 0.06, 0.1, float(h.floor_y) + 0.02, float(h.floor_y) + gh, "pipe"))
+	return got
 
 
 static func about(grid: Dictionary, at: Vector2) -> Array:
@@ -146,6 +163,7 @@ func plan() -> Array:
 		return a.upf < b.upf)
 	_grid = grid
 	_steps_of = {}
+	_lanes = hash(f.plots.lines.map(func(l): return hash(l.pts)))
 	var got := {}
 	for D in up:
 		got[D.key] = _fit(D)
@@ -193,7 +211,29 @@ func _fit(D: Dictionary) -> Dictionary:
 	for k in _steps_of:
 		if k != D.key and not (_steps_of[k] as Array).is_empty() and (_steps_of[k][0].c as Vector2).distance_squared_to(D.at) < 100.0:
 			by.append_array(_steps_of[k])
-	return DoorSteps.fit(D, D.kind, by, f._pave_y, lane_away)
+	# as it was at the last redraw, when neither the door, nor the paving, nor the lanes, nor anything beside it has changed
+	var sig := [D.at, D.out, D.fy, D.drop, D.kind, D.half, _lanes, hash(by)]
+	for u: float in [-3.0, -1.5, 1.5, 3.0]:
+		sig.append(f._pave_y((D.at as Vector2) + (D.dir as Vector2) * u + (D.out as Vector2)))
+	if not _fits.has(D.key):
+		_fits[D.key] = []
+	for e in _fits[D.key]:
+		if e[0] == sig:
+			return e[1]
+	var S := DoorSteps.fit(D, D.kind, by, f._pave_y, lane_away)
+	(_fits[D.key] as Array).push_front([sig, S])
+	if (_fits[D.key] as Array).size() > 6:                          # (a door in a tight spot is tried a few ways in one redraw)
+		(_fits[D.key] as Array).pop_back()
+	return S
+
+
+var _fits := {}                            # a door -> [[how all stood, its way up], ...]
+var _lanes := 0                            # a number for the lanes as they are
+
+## For timing: as if everything had changed.
+func forget() -> void:
+	_fits = {}
+	_house_things = {}
 
 
 # ---------------------------------------------------------------- drawing
@@ -289,6 +329,11 @@ func draw(field, parent: Node3D) -> void:
 		var k := str(e[2])
 		e[0] = Kit.mesh("steps", k.get_slice("/", 1)) if k.begins_with("steps/") else {"StepSl": StoneWall.meshes()[0], "StairR": bar_mesh(), "StairS": side_mesh()}[k.left(6)]
 	f._kit_batches(many, km, parent, customs)
+	if not bool(DoorSteps.cfg.low.threshold_shadows):                # (what the graphics card saves here pays for the slabs)
+		var flat := Kit.mesh("steps", SP.threshold)
+		for n in parent.get_children():
+			if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh.mesh == flat:
+				(n as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cellars()
 	for of in sides:
 		_batch(parent, "StairSides", side_mesh(), sides[of][0], [], sides[of][1], (f._stone_km(km, (of as String).trim_prefix("/")) if of != "" else km).Rubble)
@@ -307,7 +352,7 @@ func _cellars() -> void:
 		var o := Vector2(t.basis.z.x, t.basis.z.z).normalized()
 		var bb: AABB = (n as MeshInstance3D).mesh.get_aabb()
 		var me := DoorSteps.box(c + o * 0.1, o.orthogonal(), bb.size.x * 0.5, 0.15, t.origin.y + bb.position.y, t.origin.y + bb.end.y)
-		(n as Node3D).visible = not list.any(func(pair): return (pair[0].at as Vector2).distance_squared_to(c) < 64.0 and DoorSteps.blocks(pair[0], pair[1]).any(func(b): return DoorSteps.into(b, me) > 0.0))
+		(n as Node3D).visible = not list.any(func(pair): return (pair[0].at as Vector2).distance_squared_to(c) < 64.0 and (_steps_of[pair[0].key] as Array).any(func(b): return DoorSteps.into(b, me) > 0.0))
 
 
 ## The old way does not look at them: all are shown.
@@ -347,7 +392,8 @@ func _tint(stone: String) -> Color:
 		t = Look.level1_tint(stone, Origins.tint(stone, 1.0) * float(Lime.cfg.bare_shade))
 	t = Color(float(C.slab[0]) * t.r / float(C.over[0]), float(C.slab[1]) * t.g / float(C.over[1]), float(C.slab[2]) * t.b / float(C.over[2]))
 	var most := maxf(t.r, maxf(t.g, t.b))
-	return t if stone == "" else t * minf(1.0, float(C.brightest) / most)
+	var by := minf(1.0, float(C.brightest) / most) if stone != "" else 1.0
+	return Color(t.r * by, t.g * by, t.b * by)
 
 
 ## One worn slab: at = its middle, size along, up and out.
