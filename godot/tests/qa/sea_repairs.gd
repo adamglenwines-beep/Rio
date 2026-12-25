@@ -122,6 +122,8 @@ func _without(parts: String) -> Shader:
 				var a := code.find("\tglint_two = vec4(0.0, 1.0, 0.0, 1.0);")
 				var b := code.find("// V12: the light on the sea.")
 				code = code.left(a) + "\tglint_two = vec4(0.0, 1.0, 0.0, 1.0);\n\tglint_lie = vec4(0.0);\n}\n" + code.substr(b)
+			"sky":
+				code = code.replace(" + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));", ";")
 			"rock":
 				code = code.replace("if (through > 0.0) {", "if (through > 1e9) {")
 			"grass":
