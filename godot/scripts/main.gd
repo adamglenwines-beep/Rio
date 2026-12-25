@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.388 · Old switches out: lanes, piazzas and where houses go (S1, group C)"
+const VERSION := "v1.389 · Old switches out: houses, yards, roofs and piazza stone (S1, group F)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -282,9 +282,7 @@ var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
-var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
-var tiled_roofs_btn: Button
 var ground_btn: Button
 var bushes_btn: Button
 var shade_btn: Button
@@ -297,7 +295,6 @@ var sea2_btn: Button
 var newtime_btn: Button
 var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
-var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
 var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
@@ -500,9 +497,6 @@ func _ready() -> void:
 		if arg == "--nostains":
 			walls_stained = false
 			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
-		if arg == "--plainwalls":
-			walls_painted = false
-			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
@@ -520,16 +514,11 @@ func _ready() -> void:
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
 	Kit.ready()
 	var RS: Dictionary = Kit.rules.get("roof_shade", {})
-	if not Engine.has_meta("roof_shade_set"):
-		Engine.set_meta("roof_shade_set", true)
-		roof_shaded = bool(RS.get("on", false)) and not OS.get_cmdline_user_args().has("--noroofshade")
 	if not RS.is_empty():
 		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
 		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
-	RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
 	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
 	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
-	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
@@ -1321,8 +1310,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	Look.ground(fm)                                      # G1
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
-	if OS.get_cmdline_user_args().has("--drawnbases"):
-		PlotField.kit_bases = false
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
 		PlotField.land = "hill"
@@ -1504,7 +1491,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -1525,8 +1512,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		boat.transform = t
 		if valley_sea:
 			valley_sea.set_float_base(boat, t)
-	if OS.get_cmdline_user_args().has("--notradecolours"):
-		Play.colours = false
 	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
@@ -1559,10 +1544,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			Growth.speed = "paused"
 		if a.begins_with("--growspeed="):                   # for timing checks: let it run
 			Growth.speed = a.trim_prefix("--growspeed=")
-	if OS.get_cmdline_user_args().has("--nolife"):
-		YardLife.on = false
-	if OS.get_cmdline_user_args().has("--nouses"):
-		Uses.on = false
 	if example != "":
 		field.plots.load_example(example)
 	add_child(field)
@@ -4134,9 +4115,9 @@ func _props(wall_shader: Shader) -> void:
 	add_child(mi)
 
 
-## Five buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
+## Four buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
 func _say_switches() -> void:
-	for b in [[tiled_roofs_btn, "Tiled roofs", RoofTiles.on], [rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
+	for b in [[rcarry_btn, "Real carrying", RealCarry.on], [newtime_btn, "New time", NewTime.on],
 			[sea1_btn, "Clear sea at Cala", sea1_look], [sea2_btn, "Sea floor at Cala", sea2_floor]]:
 		if b[0] != null:
 			(b[0] as Button).text = " %s: %s " % [b[1], "on" if b[2] else "off"]
@@ -4283,50 +4264,6 @@ func _ui() -> void:
 		_set_parallax((parallax_mode + 1) % 3)
 		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
 	row.add_child(pb)
-	var pwb := Button.new()
-	pwb.text = " Walls: painted " if walls_painted else " Walls: plain "
-	pwb.tooltip_text = "Painted walls (v1.16): muted colour, gradient, repainted patches, rain streaks. Plain = the v1.15 look"
-	pwb.focus_mode = Control.FOCUS_NONE
-	pwb.pressed.connect(func():
-		walls_painted = not walls_painted
-		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
-		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
-	row.add_child(pwb)
-	var rsb := Button.new()                                   # E1
-	rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off "
-	rsb.name = "RoofShadeSwitch"
-	rsb.tooltip_text = "E1: a narrow dark line under the roof and a softer fade below it, on every wall, along the slope on a gable. Off = the old weak band"
-	rsb.focus_mode = Control.FOCUS_NONE
-	rsb.pressed.connect(func():
-		roof_shaded = not roof_shaded
-		RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
-		rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off ")
-	row.add_child(rsb)
-	tiled_roofs_btn = Button.new()                            # R1
-	tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
-	tiled_roofs_btn.name = "TiledRoofsSwitch"
-	tiled_roofs_btn.tooltip_text = "R1: clay roofs with real round tiles close up (the Cala mock-up's roof 2). Off = the painted roofs as before. Every house is drawn again"
-	tiled_roofs_btn.focus_mode = Control.FOCUS_NONE
-	tiled_roofs_btn.pressed.connect(func():
-		RoofTiles.on = not RoofTiles.on
-		tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
-		if field != null:
-			field.refresh(false))
-	row.add_child(tiled_roofs_btn)
-	var rcb := Button.new()                                   # RC1
-	RoofTiles.ready()
-	rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
-	rcb.name = "RoofColourSwitch"
-	rcb.tooltip_text = "RC1: paler, softer clay roofs (same hue, a little lighter and less strongly coloured), on the tiled roofs, the models' clay and the spring huts. As now = the roofs exactly as before"
-	rcb.focus_mode = Control.FOCUS_NONE
-	rcb.pressed.connect(func():
-		RoofTiles.pale_on = not RoofTiles.pale_on
-		rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
-		RoofTiles.set_colours([])
-		if field != null:
-			field.refresh(false)
-			field.services_changed())
-	row.add_child(rcb)
 	var rcarry := Button.new()                                # Real carrying run
 	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
@@ -4354,18 +4291,6 @@ func _ui() -> void:
 			field.movers.dirty = true
 		nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real ")
 	row.add_child(nlo)
-	var osb := Button.new()                                   # OS2
-	osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
-	osb.name = "OsteriaFrontsSwitch"
-	osb.tooltip_text = "OS1-OS2: each osteria gets its own front, chosen by the game from its wall, the space in front and its level: a door, a sign, and tables, barrels, an awning, lamps and pots as they fit. Off = the awning and metal tables of v1.215"
-	osb.focus_mode = Control.FOCUS_NONE
-	osb.pressed.connect(func():
-		ShopFronts.ready()
-		ShopFronts.on = not ShopFronts.on
-		osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
-		if field != null:
-			field.services_changed())
-	row.add_child(osb)
 	var pmb := Button.new()                                   # P1
 	pmb.text = " Cala piazza model: on " if bool(PlotField.piazza_model({"kind": "well", "at": Vector2.ZERO}).is_empty() == false or PlotField.piazza_models.get("on", false)) else " Cala piazza model: off "
 	pmb.name = "PiazzaModelSwitch"
@@ -4518,17 +4443,6 @@ func _ui() -> void:
 			Palette.next()
 			_rebuild())
 		row.add_child(cb)
-	if PlotField.hill:
-		var hb := Button.new()
-		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "
-		hb.tooltip_text = "The stone under and in front of houses on a slope (v1.42, v1.43). Pieces = made in Blender: rubble bases, corner stones, cellar doors, vents, doorsteps, and a door on the upper lane where a house stands between two lanes. Drawn = the code-drawn stone of v1.24, no upper doors"
-		hb.focus_mode = Control.FOCUS_NONE
-		hb.pressed.connect(func():
-			PlotField.kit_bases = not PlotField.kit_bases
-			if field:
-				field.refresh()                              # doors on an upper lane are part of it, so plan again
-			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
-		row.add_child(hb)
 	if terrace_walls != null:
 		var twb := Button.new()
 		twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat "

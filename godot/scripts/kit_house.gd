@@ -309,7 +309,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			House._roof(m, spec, spec.w, spec.d, hgt)
 		else:
 			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s)
-	var tiled := RoofTiles.on and rmat_s == "roof"
+	var tiled := not RoofTiles.cfg.is_empty() and rmat_s == "roof"      # (the first test town is built before their numbers are read, and keeps painted roofs)
 	if tiled:
 		RoofTiles.far = RoofTiles.Sink.new()
 	draw_roof.call(mb)

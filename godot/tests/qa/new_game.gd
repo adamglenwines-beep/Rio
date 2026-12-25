@@ -7,7 +7,7 @@ extends "res://tests/qa/stories.gd"
 ## drawn thing. Variables that may stay as they are, with the reason, are in KEPT.
 
 const KEPT := {
-	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
+	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "kiln_smoke _mat", "kiln_smoke _ember_mat",
@@ -23,7 +23,7 @@ const KEPT := {
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
-	"what the command line says": ["plot_field _flags", "trades soft_on"],
+	"what the command line says": ["plot_field _flags"],
 }
 
 var src := {}
