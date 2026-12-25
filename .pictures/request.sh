@@ -1,5 +1,5 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+AT='/home/user/wt/ramp'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
 LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/x4/day1.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--day' '--to=19')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/ramp/mend2/map0.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '640x400' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/ramp/mend2/map.gd' '--small')

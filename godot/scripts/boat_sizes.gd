@@ -15,6 +15,8 @@ static func ready() -> void:
 	if _ready:
 		return
 	_ready = true
+	if OS.get_cmdline_user_args().has("--oldtartana"):       # for before-and-after pictures: every model at its own size
+		return
 	var boats: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/boats.json"))
 	var kit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kit_boats.json")).groups.boats
 	var S: Dictionary = boats.get("sizes", {})

@@ -76,8 +76,9 @@ static func collect(field: Node) -> Dictionary:
 		"plot_edit": PlotEdit.to_save(),                        # plan G1: hand-made plots and bare ground
 		"plot_draw": PlotDraw.to_save(),                        # plot drawing: the zones and their planned houses
 		"cottages": Cottages.to_save(),                         # v1.217
+		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
-		"coin_clock": Coin.clock, "clock_owed": GameClock.to_save(),   # U1
+		"coin_clock": Coin.clock,
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
@@ -85,7 +86,7 @@ static func collect(field: Node) -> Dictionary:
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
-		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting},   # overnight 9: the card's tick box
+		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
 		"growth": {"families": Growth.families, "speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
@@ -156,6 +157,7 @@ static func load_into_statics(slot: String) -> bool:
 	PlotEdit.from_save(d.get("plot_edit", {}))                # plan G1 (a save from before has none)
 	PlotDraw.from_save(d.get("plot_draw", null))              # plot drawing
 	Cottages.from_save(d.get("cottages", {}))                # v1.217 (a save from before has none)
+	Ramps.from_save(d.get("ramps", []))                      # R1
 	Play.approved_town = P.approved_town
 	Play.homes = P.homes
 	Play.home_town = P.home_town
@@ -170,7 +172,6 @@ static func load_into_statics(slot: String) -> bool:
 	Towns._next = int(d.towns.next)
 	Towns.well_r = d.towns.well_r
 	Coin.clock = float(d.coin_clock)
-	GameClock.from_save(float(d.get("clock_owed", 0.0)))      # U1
 	Routes.list = d.routes.list
 	Routes._next = int(d.routes.next)
 	Voyages.list = d.voyages.list
@@ -198,7 +199,6 @@ static func load_into_statics(slot: String) -> bool:
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)
 	Upgrades.ready = {}
-	Upgrades.waiting = d.upgrades.get("waiting", {})
 	Uses.choices = d.uses
 	Growth.families = int(d.growth.families)
 	Growth.speed = str(d.growth.speed)
