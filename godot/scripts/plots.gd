@@ -18,6 +18,7 @@ extends RefCounted
 ##
 ## All positions are Vector2(x, z) on flat ground.
 
+const Pace := preload("res://scripts/pace.gd")
 const ROUNDING := 3.0             # metres of lane either side that each bend is averaged over
 static var saved := []           # the paths, kept while the scene is reloaded or switched
 
@@ -458,6 +459,8 @@ func path_bit(index: int) -> int:
 # ---------------------------------------------------------------- everything from the paths
 
 func generate() -> void:
+	var _fn := FreezeLog.now()
+	_keep_rounds()
 	too_steep = 0
 	inland_spots = 0
 	lines.clear()
@@ -483,8 +486,11 @@ func generate() -> void:
 				pts.push_back(joins[pi0][-1])
 		lines.append(_line(smooth(pts, closed, step), closed))
 		lines[-1]["cart"] = bool(p.get("cart", false))          # carts plan D1
+	_fn = FreezeLog.fine("plan: lanes", _fn)
 	_raster()
+	_fn = FreezeLog.fine("plan: raster", _fn)
 	_put_fixed()
+	_fn = FreezeLog.fine("plan: stored plots", _fn)
 	var planning := not (zone_only and zones.is_empty()) and fill_for.is_empty()   # D2: with the switch on and no zone being planned, only the stored plots
 	if planning:
 		_wedge_houses()
@@ -506,6 +512,7 @@ func generate() -> void:
 		_free_front(face.line)
 	if planning and cfg.has("fill"):
 		PlotRows.lay(self)                                    # Part B (v1.347): small gaps, ground that narrows, one line for the backs
+	_fn = FreezeLog.fine("plan: rows", _fn)
 	_pave_gaps()
 	if planning and cfg.has("fill"):
 		_stretch_backs()
@@ -515,9 +522,12 @@ func generate() -> void:
 		h.erase("own")
 		h.erase("lined")
 	strips = wedges.duplicate()
+	_fn = FreezeLog.fine("plan: backs and pockets", _fn)
 	_faces()
+	_fn = FreezeLog.fine("plan: faces", _fn)
 	if yards_on:
 		_yards()
+	_fn = FreezeLog.fine("plan: yards", _fn)
 	# a house on open-ended land that turns out to stand inside a closed block is an edge house
 	for h in houses:
 		if h.kind == "strip" and not h.has("pid") and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
@@ -759,6 +769,23 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 	var poly: Array = h.poly
 	if zone_only and not in_zones(poly):
 		return false                                         # D2: only inside a drawn zone
+	# V3: the quickest questions first (a yes to all of them is needed, so their order changes nothing): the houses round it, what is kept free, the lanes
+	var c: Vector2 = h.c
+	var own_r := float(h.r)
+	var small := []
+	for q in poly:
+		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+	for i in houses.size():
+		if i == ignore:
+			continue
+		var o: Dictionary = houses[i]
+		if c.distance_to(o.c) > own_r + float(o.r):
+			continue
+		if _overlap(small, o.poly):
+			return false
+	for i in keep_out.size():                                # v1.169: never on a piazza (the whole plot, as the game checks it)
+		if c.distance_to(_rounds[i][0]) <= own_r + float(_rounds[i][1]) and _overlap(poly, keep_out[i]):
+			return false
 	var a: Vector2 = poly[0]
 	var b: Vector2 = poly[1]
 	var rb: Vector2 = poly[2]
@@ -773,22 +800,22 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 		for iu in nu + 1:
 			if lane_at(p0.lerp(p1, 0.03 + 0.94 * iu / nu)) != 0:
 				return false
-	var c: Vector2 = h.c
-	var small := []
-	for q in poly:
-		small.append((q as Vector2) + (c - q).normalized() * 0.12)
-	for ko in keep_out:                                      # v1.169: never on a piazza (the whole plot, as the game checks it)
-		if _overlap(poly, ko):
-			return false
-	for i in houses.size():
-		if i == ignore:
-			continue
-		var o: Dictionary = houses[i]
-		if c.distance_to(o.c) > float(h.r) + float(o.r):
-			continue
-		if _overlap(small, o.poly):
-			return false
 	return true
+
+
+## V3: a circle round each piece of ground that is kept free, so that most of them need not be looked at. Made at the beginning of each plan.
+var _rounds := []
+func _keep_rounds() -> void:
+	_rounds = []
+	for ko in keep_out:
+		var m := Vector2.ZERO
+		for q in ko:
+			m += q
+		m /= maxf(1.0, ko.size())
+		var r := 0.0
+		for q in ko:
+			r = maxf(r, m.distance_to(q))
+		_rounds.append([m, r + 0.01])
 
 
 ## D2 (plot drawing): does this outline lie inside one of the zones being planned? Its corners and the
@@ -1342,8 +1369,23 @@ func _wedge_house(j: Vector2, t1: Vector2, t2: Vector2, theta: float, rng: Rando
 ## see kit.json -> rules.faces), and the plot in the house's own coordinates: origin at the
 ## middle of the front, x along the front, z out towards the lane.
 func _faces() -> void:
+	var by_spot := {}                                         # V3: 4 m squares -> the houses whose circle reaches into them, so that a spot is held against those only
+	for j in houses.size():
+		if houses[j].has("bare"):
+			continue
+		var hc: Vector2 = houses[j].c
+		var hr := float(houses[j].r)
+		for ix in range(floori((hc.x - hr) / 4.0), floori((hc.x + hr) / 4.0) + 1):
+			for iz in range(floori((hc.y - hr) / 4.0), floori((hc.y + hr) / 4.0) + 1):
+				var k := Vector2i(ix, iz)
+				if not by_spot.has(k):
+					by_spot[k] = []
+				by_spot[k].append(j)
+	var some := zone_only and not zones.is_empty() and not Pace.old   # V3: a drawn shape is being planned: only its new houses are taken from this plan
 	for i in houses.size():
 		var h: Dictionary = houses[i]
+		if some and (h.has("pid") or h.has("of_pid") or bool(h.get("fixed_plot", false))) and h.has("key"):
+			continue
 		var n: Vector2 = -(h.back as Vector2)                 # the way the front faces
 		h["yaw"] = atan2(n.x, n.y)
 		var ax := Vector2(cos(h.yaw), -sin(h.yaw))            # the house's own "right", looking at its front
@@ -1368,8 +1410,8 @@ func _faces() -> void:
 				if lane_at(at + out * 1.3) != 0:
 					lanes += 1
 				var probe := at + out * 0.9
-				for j in houses.size():
-					if j != i and not houses[j].has("bare") and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
+				for j: int in by_spot.get(Vector2i(floori(probe.x / 4.0), floori(probe.y / 4.0)), []):
+					if j != i and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
 						hits += 1
 						break
 			# A4 (v1.188, Adam): the wall opposite the front is the back. A lane drawn behind it later never makes
@@ -1620,22 +1662,29 @@ var _near_kept := {}             # v1.274: what it found, until the lanes are la
 func nearest_sample(p: Vector2) -> Array:
 	if _near_kept.has(p):
 		return _near_kept[p]
-	var best := [-1, 0, 99.0]
+	var line := -1                                            # V10 (25 Dec 2026): a lane's points are fetched once, not for each of them: the same answer in half the time
+	var at := 0
+	var near := 99.0
+	var held := -1
+	var lp := PackedVector2Array()
 	var bx := int(floor(p.x / BUCKET))
 	var bz := int(floor(p.y / BUCKET))
 	for dz in [-1, 0, 1]:
 		for dx in [-1, 0, 1]:
-			var arr = _buckets.get(Vector2i(bx + dx, bz + dz))
-			if arr == null:
+			var there := Vector2i(bx + dx, bz + dz)
+			if not _buckets.has(there):
 				continue
-			var k := 0
-			while k < arr.size():
-				var lp: PackedVector2Array = lines[arr[k]].pts
-				var si: int = arr[k + 1]
-				var d := p.distance_to(lp[si])
-				if d < best[2]:
-					best = [arr[k], si, d]
-				k += 2
+			var arr: PackedInt32Array = _buckets[there]
+			for k in range(0, arr.size(), 2):
+				if arr[k] != held:
+					held = arr[k]
+					lp = lines[held].pts
+				var d := p.distance_to(lp[arr[k + 1]])
+				if d < near:
+					line = held
+					at = arr[k + 1]
+					near = d
+	var best := [line, at, near]
 	if _near_kept.size() > 80000:
 		_near_kept.clear()
 	_near_kept[p] = best
@@ -1973,9 +2022,23 @@ static func _blunt(poly: Array, sharp: float, width: float, tips: Array) -> Arra
 	return out
 
 
+## V3 (25 Dec 2026): when a drawn shape is planned only the pockets in it are wanted, so only the ground round it is looked through; if one of them
+## runs on out of that ground, all of it is, as before.
 func _fill_pockets() -> void:
 	if houses.is_empty() or _nx == 0:
 		return
+	if zone_only and not zones.is_empty() and not Pace.old:
+		var bb := Rect2(rs(zones[0].poly[0]), Vector2.ZERO)
+		for z in zones:
+			for q in z.poly:
+				bb = bb.expand(rs(q))
+		if _pockets_in(bb.grow(float(cfg.fill.close) + 1.0)):
+			return
+	_pockets_in(Rect2())
+
+
+## Find the pockets and fill them. `near`: only those that reach into this piece of the raster (empty: all). False: one of them runs on too far.
+func _pockets_in(near: Rect2) -> bool:
 	var F: Dictionary = cfg.fill
 	var cell := _cell
 	var rc := int(ceil(float(F.close) / cell))
@@ -1991,10 +2054,34 @@ func _fill_pockets() -> void:
 	var z0 := maxi(0, int(floor((lo.y - _oz) / cell)) - rc - 3)
 	var x1 := mini(_nx - 1, int(floor((hi.x - _ox) / cell)) + rc + 3)
 	var z1 := mini(_nz - 1, int(floor((hi.y - _oz) / cell)) + rc + 3)
+	var core := Rect2i()                                      # V3: squares of the raster, counted from the window's corner
+	var sure := Rect2i()                                      # as far as the answer is the same as with the whole raster
+	if near.has_area():
+		var edge := rc * 2 + 6
+		var beyond := edge + int(8.0 / cell)
+		core = Rect2i(int(floor((near.position.x - _ox) / cell)), int(floor((near.position.y - _oz) / cell)), int(near.size.x / cell) + 2, int(near.size.y / cell) + 2)
+		var win := core.grow(beyond).intersection(Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1))
+		if not win.has_area():
+			return true
+		sure = win
+		if win.position.x > x0:
+			sure = sure.grow_side(SIDE_LEFT, -edge)
+		if win.position.y > z0:
+			sure = sure.grow_side(SIDE_TOP, -edge)
+		if win.end.x < x1 + 1:
+			sure = sure.grow_side(SIDE_RIGHT, -edge)
+		if win.end.y < z1 + 1:
+			sure = sure.grow_side(SIDE_BOTTOM, -edge)
+		x0 = win.position.x
+		z0 = win.position.y
+		x1 = win.end.x - 1
+		z1 = win.end.y - 1
+		core.position -= win.position
+		sure.position -= win.position
 	var w := x1 - x0 + 1
 	var hgt := z1 - z0 + 1
 	if w < 3 or hgt < 3:
-		return
+		return true
 	var occ := PackedByteArray()        # 0 open, 1 lane, 2 house
 	occ.resize(w * hgt)
 	for iz in hgt:
@@ -2046,12 +2133,15 @@ func _fill_pockets() -> void:
 	# each separate pocket
 	var stack := PackedInt32Array()
 	var first_new := houses.size()
+	var found := []                                           # their outlines (V3: all of them first)
 	for k0 in w * hgt:
 		if pocket[k0] != 1:
 			continue
 		var cells := PackedInt32Array()
 		var n_occ := 0
 		var n_free := 0
+		var wanted := not near.has_area()
+		var too_far := false
 		stack.append(k0)
 		pocket[k0] = 2
 		while stack.size() > 0:
@@ -2060,6 +2150,9 @@ func _fill_pockets() -> void:
 			cells.append(k)
 			var ix := k % w
 			var iz := k / w
+			if near.has_area():
+				wanted = wanted or core.has_point(Vector2i(ix, iz))
+				too_far = too_far or not sure.has_point(Vector2i(ix, iz))
 			for nb in [[ix - 1, iz], [ix + 1, iz], [ix, iz - 1], [ix, iz + 1]]:
 				if nb[0] < 0 or nb[1] < 0 or nb[0] >= w or nb[1] >= hgt:
 					n_free += 1
@@ -2073,6 +2166,10 @@ func _fill_pockets() -> void:
 						n_occ += 1
 					else:
 						n_free += 1
+		if not wanted:
+			continue
+		if too_far:
+			return false
 		if cells.size() < 3 or float(n_occ) / maxf(1.0, n_occ + n_free) < float(F.hemmed):
 			continue
 		var pts := PackedVector2Array()
@@ -2091,7 +2188,10 @@ func _fill_pockets() -> void:
 		var grownh := Geometry2D.offset_polygon(_ccw(hull), cell * 0.75, Geometry2D.JOIN_MITER)
 		if grownh.is_empty():
 			continue
-		_pocket_pieces(_ccw(grownh[0]), first_new)
+		found.append(_ccw(grownh[0]))
+	for outline in found:
+		_pocket_pieces(outline, first_new)
+	return true
 
 
 ## Two-pass distance transform (3 for a step sideways, 4 for a diagonal one).
