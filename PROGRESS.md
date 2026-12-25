@@ -70,7 +70,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **S1, v1.389:** group F of the old switches is out: houses, yards, roofs and piazza stone. Same game, same pictures (9th of eleven groups).
 - **S1, v1.390:** group A of the old switches is out: people, the poorest houses and mooring. Same game, same pictures (10th of eleven groups).
 - **S1, v1.391:** group H of the old switches is out: ground, hills and plants. Same game, same pictures (the last of eleven groups).
-- Where it is: U1 (the speed buttons). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **U1, v1.392:** four buttons beside the clock (Space stops and goes on); the rules go by the game's own clock in equal steps, so the town is the same after the same days at any speed. 10x is held on the late save in the cloud but for the freeze at a day's end (V3's work). 103 rule tests, 12 stories, picture check, clean start and the late save in real frames all pass. The scripted game has new words since then: 8d6a1c53ea210fd09fd4222e3b91856d, houses 74c248fb559c4cd658f6efc761f1aea7 (families no longer arrive by real seconds).
+- Where it is: W1 next (a quay, pier or breakwall begun with too little in store), then P1, X4, X1, X2, R1, H2 and T1 as their judges are content. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

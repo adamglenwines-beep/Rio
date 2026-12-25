@@ -75,6 +75,7 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.389 | S1, group F | nineteen earlier looks of houses, yards, roofs and piazza stone can no longer be brought back | none |
 | v1.390 | S1, group A | people as blocks, the first mule and cart, older poor houses and older moorings can no longer be brought back | none |
 | v1.391 | S1, group H | earlier looks of ground, hills and plants can no longer be brought back. That was the last of the eleven groups; [the report](../docs/reports/old-switches.md) says what went, what stayed and why | none |
+| v1.392 | U1 | **pause, 1x, 5x and 10x on the screen**, beside the clock; Space stops the game and sets it going again. The town is the same after the same days at any speed ([the buttons](../docs/progress/plots-checks-cliffs/u1-speed-buttons.jpg)) | none; the speeds are in `godot/data/play.json` |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 
@@ -156,6 +157,12 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - Where a boat is drawn up on the beach, every tree on that ground gives way, not only palms, and comes back when the boat has gone.
 - The door lamps are real lights without shadows, so their light can fall a little through a thin wall. They fade out when you are more than about 190 to 250 m away.
 - These three went out before Part V's speed work, because they were ready and you had asked for them yourself.
+
+**Game speed (v1.392)**
+- The clock and the four buttons sit on a small plate under the top bar: in a big town the bar itself is full. "Families arrive" is gone from the Menu, because it changed the speed of the whole game.
+- When a computer cannot draw fast enough for the speed chosen, the clock goes slower; no hour is skipped.
+
+**Parked by you on 25 December:** V6 (shade with sky colour), V7 (one wind for washing, awnings, trees and vines), V8 (chimney smoke and gulls), V9 (painted decoration). None of them had been started.
 
 **Checks**
 - The scripted game draws a shape of 14 to 34 m along the free ground nearest the well, with 6 to 8 free homes in hand. Older checks that were written for the old town still play the old way.

@@ -12,3 +12,5 @@ those were slits in the shape; closed in boats.py (corners only, same sheet: pac
 
 01:55 closed for good: hatch boards flush, battens low, poles closer, FINE cords go at 3.5 cm a dot. Seen in the real game: look2/pc2 (8 views, new mesh), look2/p9.jpg (left before, right now). Left over: a faint beading
 along the two poles at 40 m. New helpers in ship/: remesh.sh (corners moved, same sheets -> npz, .res), fsr.sh NAME (small PC-renderer scene at the game's own 0.77 picture scale, old mesh beside new; 2 GB).
+
+03:20 (third mender) straight poles on two crutches, bar from afar (boats.py polebar, pack.py classes, BAR_GONE): code in, tartana sheet being baked again in boats/poles/work (log poles/bake.log); then pack.py tartana, bake_big_boats.gd, import; copy work/* to ship/. Old game files: poles/old.

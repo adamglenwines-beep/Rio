@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x
+**The game's speed is on the screen now: pause, 1x, 5x and 10x.** (Chunk U1 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "mostly clear buttons for it".)
+
+- **Four buttons beside the clock**, on a small plate of their own under the right end of the top bar: pause, 1x, 5x and 10x. The one in use is lit. While the game is stopped
+  it says "Paused" at the top. The space bar stops the game and sets it going again at the speed it had. (The clock moved down to that plate: in a big town the bar itself is
+  full, and four more buttons pushed Menu and Map off the screen.)
+- 1x is the normal speed as it always was; 5x takes the place of 4x. The old button "Families arrive" in the Menu is gone: it changed the speed of the whole game,
+  which its name did not say.
+- **The same town at every speed.** The game's rules (families arriving, builders, catches, rent day, trade) now go by the game's own clock in small equal steps. Before, some
+  of them went by real seconds or by frames, so ten days at the fastest speed gave a slightly different town from ten days at 1x.
+- If a computer cannot draw fast enough for the speed chosen, the clock goes slower; nothing is skipped.
+([the buttons in their four states](../docs/progress/plots-checks-cliffs/u1-speed-buttons.jpg))
+
 ## v1.391 · Old switches out: ground, hills and plants (S1, group H)
 - **Nothing new to see: old switches out, group H, ground, hills and plants** (chunk S1 of the plan, 11 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
 - Fifteen earlier looks of the ground can no longer be brought back: painted ground and rock, the paler grass, beach without pebbles, flat or ruler-straight terrace walls, bare other islands, no trees or stick-and-blob trees, lemons that nobody walks to, islands far off drawn as an old chart, and hidden resource marks.

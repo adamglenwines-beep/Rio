@@ -21,3 +21,10 @@ Judge's views in the whole game seen (look2/a, look2/pc, before the last commit)
 - ropes a dot wide broke up into beads at every step of a slanting line (the game's 0.77 picture is sharpened, FSR): the strip is now 2 dots wider than the rope and fades out by itself (`v_rope` in big_rig.gdshader, half width and place in dots);
 - a row of teeth in the shadow on the canvas = the yard's rope lashings: they throw no shadow now. One step stays: there the second spar begins.
 Both seen in the small scene with the game's sun, 0.77 FSR and 2 samples (out/s3; w/scene.gd has these settings now, more views from w/more.txt); NOT yet in the whole game: `look2/run.sh b --ways=new --only=family-40m,leudo-berth-40m,leudo-sea-cloth`.
+## The third mender (25 Dec, 03:45)
+Three faults of the judge's second look, in bcfa91f5 and the commit after it; judged in the whole game on 8 headings at 13:00 and 4 at 9:00 (boats/m3: look.gd + pc.sh = whole game, scene.gd + sc.sh NAME = small scene with a loaded leudo and two boats on buoys, ONLY=shot,shot picks, LOW=1 low sun).
+- Scales and teeth on the canvas: (1) in the shadow pass the canvas is pushed off by as much as the slope needs (`shade_off` 0.3 m at the least, `shade_most` 2.5), (2) `light()` in big_rig.gdshader does Godot's own light by hand, but lets the shadow map count
+  for nothing where the sun meets the canvas flatter than `graze.x` (about 6 degrees) and whole from `graze.y` (22 degrees); (3) reef points throw no shadow, other ropes only where the shadow picture is fine enough (some 20 m), the yard's shadow is at least a dot wide.
+- Stone cargo: shaders/rough_stone.gdshader with the quay's picture, numbers in data/rough_stone.json, put on by PropKit._paint for prop stone_block (so carts and carriers have it too); each block on a deck has its own `own` (size, picture).
+- Mooring lines: shaders/rope.gdshader is now a strip that turns to the eye, same rule as the rig's ropes; mesh in Mooring._rope (12 triangles instead of 40); `line.fades` in data/mooring.json. All boats' lines, gozzi too.
+- rig/preview/preview.py leaves the shader's light() out.

@@ -9,3 +9,7 @@ Measured so far: late: 52 doors, 41 level, 9 of 5 to 8 cm, 2 of 10 and 14 cm. fr
 Commands: x1x2/count.sh NAME flags (tests/qa/doors.gd without a window; --streets=36 --lift --each [--oldstairs --oldlowstep]); x1x2/pics.sh none|gl|pc NAME --street=17 --shots=... --walk=... (tests/qa/door_pictures.gd)
 Street 17 (layout "converge") has two real rail stairs of 1.82 and 2.30 m on a wedge house at 2.6,-125.8 and 6.1,-130.5, a plain one 0.72 at 4.6,-117.7, low 0.29 at 1.5,-116.4, 0.14 at 17.3,-115.4.
 Old way counted on 36 lifted streets, 587 stairs: 487 clashes (lane's middle 260, cellar doors 121, walls 69, pipes 21, doors 7). First new: 71 of 597.
+25 Dec 03:50 UTC. Counts done: 60 natural streets: 117 ways up (104 low, 7 plain, 6 rail), 2 clashes (door 22.5,-123.3 lane's middle; 514.9,-249.8 own house's wall); old way on the same streets 80 ways up, 27 clashes.
+late save, old and new in turns, GL: the steps' part of a redraw 29.2 -> 46.3 ms (noisy, 9 to 112), whole redraw 1543 -> 1561 ms, steps cost 10 -> 15 draw calls of 222, 9680 -> 13200 triangles of 327842 (one batch more: slabs). Since then plain stairs use 2 of 3 step shapes (data plain_shapes).
+Pictures: run.sh gl|pc NAME v1.txt --qasave=fresh --lifts=... (f1 GL, p1 PC waiting in the queue from 03:35). Houses with a free view in fresh: 519.7/525.6/532.3,100 (face +z), 493.6/499.4/505.2,104 (face -z, lane slopes .07 to .09).
+To do: look, mend, final pictures old+new, tests (tests/door_steps_test.gd passes), split commits X1/X2 (soft reset to 64dad7f9), readme.md, two sheets, StructuredOutput.
