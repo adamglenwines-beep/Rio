@@ -755,7 +755,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
 
 ## Part R: the Logistics button (added 24 Dec, during the run)
 
-- [ ] **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
+- [x] v1.395 **R1 · A Logistics button, and steps made into ramps so carts can use them** (Adam, 24 Dec, 11:46 pm: "need new button down
   bottom, logistics ... just 1 button for now, click on this button then steps and can change those stairs to a ramp", "so cart
   can go up it").
   - Picture: `docs/mockups/ramp-button/1-steps-he-means.png` (his example: the flights of steps from the quay up to the piazza).
