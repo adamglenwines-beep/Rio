@@ -191,17 +191,6 @@ func _build() -> void:
 					if not walls.has(c):
 						walls[c] = []
 					walls[c].append(poly)
-	for poly: PackedVector2Array in field.door_steps.outlines():   # X2: nor of the steps at the doors; who lives there walks up the middle of them
-		var box := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			box = box.expand(q)
-		box = box.grow(0.8)
-		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
-			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
-				var c := Vector2i(x, z)
-				if not walls.has(c):
-					walls[c] = []
-				walls[c].append(poly)
 	walls_now = walls
 	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
 	if FishingDay.on() and bool(FishTrips.cfg().others):
@@ -209,20 +198,7 @@ func _build() -> void:
 			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
 				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
-	var bent := {}                                            # X2: the ways that pass a door with steps, led round them, or begin or end at one, made to go up them
 	for t in fresh:
-		var home: Vector2 = t.path[0]
-		if not field.door_steps.list.is_empty():
-			var bkey := "%d %s" % [hash(t.path), t.kind]
-			if not bent.has(bkey):                                # first round the steps at the doors on the way, then up those at his own
-				bent[bkey] = field.door_steps.walked(t.path, t.cum, {"people": 0.3, "mule": 0.5, "cart": 0.75}[t.kind], t.kind == "people")
-				if PlotField.spread and Time.get_ticks_usec() - t0 > 6000:
-					spent += Time.get_ticks_usec() - t0
-					await get_tree().process_frame
-					t0 = Time.get_ticks_usec()
-			if not (bent[bkey] as Dictionary).is_empty():
-				t.path = bent[bkey].path
-				t.cum = bent[bkey].cum
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
 			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
@@ -235,10 +211,10 @@ func _build() -> void:
 				await get_tree().process_frame
 				t0 = Time.get_ticks_usec()
 		t["room"] = room_of.get(rkey, [])
-		rng.seed = hash([home, snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
+		rng.seed = hash([t.path[0], snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
-		if fishers.has(home):                                # H1: from a fishing house: the man may be at sea in its boat
+		if fishers.has(t.path[0]):                                # H1: from a fishing house: the man may be at sea in its boat
 			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
@@ -258,11 +234,10 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		var d := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
 		var n := Vector2(-d.y, d.x)
 		var near: Array = walls.get(Vector2i(int(floor(p.x / 8.0)), int(floor(p.y / 8.0))), [])
-		var on_steps := is_finite(field.door_steps.height(p))      # X2: up the middle of his own steps
 		for side in 2:
 			var nn := n if side == 0 else -n
 			var got := 0.0
-			for a: float in [] if on_steps else [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
+			for a: float in [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
 				var q := p + nn * a
 				var free := true
 				for poly: PackedVector2Array in near:
@@ -367,8 +342,10 @@ func _process(_delta: float) -> void:
 	visible = (on or not guests.is_empty()) and Play.on
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
-	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
+	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
+		var _fn := FreezeLog.now()
 		_build()
+		FreezeLog.fine("who walks where today (first town)", _fn)
 	if trips.is_empty() and guests.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
