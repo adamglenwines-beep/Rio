@@ -403,18 +403,18 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				per[h.id] = INF if is_inf(efforts[k][h.id]) else Households.over(cd, at[h.id])
+				per[h.id] = INF if is_inf(efforts[k][h.id]) else Households.over(cd, at[h.id], grade)
 			cart_eff.append(per)
 		for k in stores.size():
 			var s: Dictionary = services[stores[k].service]
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				per[h.id] = INF if is_inf(store_eff[k][h.id]) else Households.over(cd, at[h.id])
+				per[h.id] = INF if is_inf(store_eff[k][h.id]) else Households.over(cd, at[h.id], grade)
 			cart_store_eff.append(per)
 			for l in stores[k].links:
 				var sv: Dictionary = services[stalls[l.stall].service]
-				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))))
+				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))), grade)
 	if limited and town.carry.has("sites"):                  # carts plan D2: the houses going up, and how many a cart can reach from a store house
 		var going_up: Array = town.carry.sites
 		var by_cart := 0
@@ -951,18 +951,10 @@ static func colour(function: String, seed: int, avoid := -1) -> Dictionary:
 
 
 ## v1.282: softer trade colours (colours.soften in data/trades.json): the same hue, less strong and nearer one brightness,
-## so a town reads as weathered plaster. Off = the colours as before. Flags --softcolours / --strongcolours.
-static var soft_on := -1
+## so a town reads as weathered plaster.
 static func soften(c: Color) -> Color:
 	var S: Dictionary = cfg.colours.get("soften", {})
-	if soft_on < 0:
-		soft_on = 1 if bool(S.get("on", false)) else 0
-		var args := OS.get_cmdline_user_args()
-		if args.has("--softcolours"):
-			soft_on = 1
-		if args.has("--strongcolours"):
-			soft_on = 0
-	if soft_on == 0 or S.is_empty():
+	if S.is_empty():
 		return c
 	return Color.from_hsv(c.h, c.s * float(S.strength), lerpf(c.v, float(S.bright), float(S.bright_mix)))
 
