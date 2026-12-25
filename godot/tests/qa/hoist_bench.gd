@@ -2,6 +2,7 @@ extends SceneTree
 ## T3-hoist (27 Dec 2026): a leudo at a pier, 2.4 m wide, on a plain sea, without the game: its hoist and its men, unloading (or loading), seconds instead of minutes.
 ##   godot --path godot --rendering-method forward_plus ... --resolution 640x360 -s res://tests/qa/hoist_bench.gd -- --out=DIR [--goods=wine:20,salt:20]
 ##       [--way=off|on] [--side=port|starboard] [--stay=63] [--fps=12] [--from=0] [--to=20] [--view=side|close|deck|pier|low|40m|150m[,more]] [--say]
+##       [--tip=9: degrees it is tipped by the sea] [--short=-0.9: a pier that begins only there]
 ## Every picture is DIR/<view>-<number>.jpg. --side turns the pier to the other side of the boat.
 
 static func arg(n: String, other := "") -> String:
@@ -18,7 +19,8 @@ class BenchPier:
 	func look() -> void:
 		pass
 	func _on_deck(p: Vector2) -> bool:
-		return p.x * side > 3.95 and p.x * side < 6.35 and absf(p.y) < 14.0
+		return p.x * side > 3.95 and p.x * side < 6.35 and absf(p.y) < 14.0 and p.y > from
+	var from := -14.0                                         # (--short=-0.9: the pier begins only there: is there still room for the plank?)
 
 
 func _initialize() -> void:
@@ -67,6 +69,7 @@ func _go() -> void:
 	Hoist.ready()
 	HoistShow.all = true
 	var pier := BenchPier.new()
+	pier.from = float(arg("short", "-14"))
 	pier.side = 1.0 if arg("side", "port") == "port" else -1.0
 	var deck := MeshInstance3D.new()
 	deck.mesh = BoxMesh.new()
@@ -95,7 +98,8 @@ func _go() -> void:
 	var stand_ins := []
 	while t <= to:
 		SailingBoat.clock = t
-		b.transform = Transform3D(Basis(Vector3.BACK, 0.012 * sin(t * 1.3)), Vector3(0, 0.03 * sin(t * 0.9), 0))   # (it rides a little)
+		var tip := deg_to_rad(float(arg("tip", "0.7")))            # --tip=9: as far as the sea of the game tips it at a berth
+		b.transform = Transform3D(Basis.from_euler(Vector3(-tip * sin(t * 1.15 + 0.7), 0.0, tip * sin(t * 1.3))), Vector3(0, 0.03 * sin(t * 0.9), 0))
 		var when := arg("when")                                 # --when=morning: they come up from below deck first; --when=evening: they came home in the dark and go below
 		var hours: Dictionary = {"morning": {"opens": 9.45, "up": t}, "evening": {"down": t - float(Hoist.cfg.below)}}.get(when, {})
 		s.berth(Transform3D.IDENTITY, t, stay, 1.0, true, [], Vector3.ZERO, pier, when == "evening", hours)
