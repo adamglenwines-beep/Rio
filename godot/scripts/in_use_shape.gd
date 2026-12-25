@@ -55,7 +55,7 @@ static func of(root: Node3D, C: Dictionary) -> Dictionary:
 		var s := b.size * T.basis.get_scale()
 		var least := minf(s.x, minf(s.y, s.z))
 		var deep := s.x + s.y + s.z - least - maxf(s.x, maxf(s.y, s.z))
-		if least > thin or (deep > float(C.arm[0]) and deep < float(C.arm[1]) and least < float(C.arm[2])):   # (a gutter's pipe that reaches out from the wall is no box)
+		if least > thin or deep > float(C.flat) or (deep > float(C.arm[0]) and deep < float(C.arm[1]) and least < float(C.arm[2])):   # (a gutter's pipe that reaches out from the wall is no box, nor is wide paving)
 			whole.append([mi.mesh, T])
 			continue
 		var p := b.position
