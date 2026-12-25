@@ -459,6 +459,7 @@ func path_bit(index: int) -> int:
 
 func generate() -> void:
 	var _fn := FreezeLog.now()
+	_keep_rounds()
 	too_steep = 0
 	inland_spots = 0
 	lines.clear()
@@ -767,6 +768,23 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 	var poly: Array = h.poly
 	if zone_only and not in_zones(poly):
 		return false                                         # D2: only inside a drawn zone
+	# V3: the quickest questions first (a yes to all of them is needed, so their order changes nothing): the houses round it, what is kept free, the lanes
+	var c: Vector2 = h.c
+	var own_r := float(h.r)
+	var small := []
+	for q in poly:
+		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+	for i in houses.size():
+		if i == ignore:
+			continue
+		var o: Dictionary = houses[i]
+		if c.distance_to(o.c) > own_r + float(o.r):
+			continue
+		if _overlap(small, o.poly):
+			return false
+	for i in keep_out.size():                                # v1.169: never on a piazza (the whole plot, as the game checks it)
+		if c.distance_to(_rounds[i][0]) <= own_r + float(_rounds[i][1]) and _overlap(poly, keep_out[i]):
+			return false
 	var a: Vector2 = poly[0]
 	var b: Vector2 = poly[1]
 	var rb: Vector2 = poly[2]
@@ -781,22 +799,22 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 		for iu in nu + 1:
 			if lane_at(p0.lerp(p1, 0.03 + 0.94 * iu / nu)) != 0:
 				return false
-	var c: Vector2 = h.c
-	var small := []
-	for q in poly:
-		small.append((q as Vector2) + (c - q).normalized() * 0.12)
-	for ko in keep_out:                                      # v1.169: never on a piazza (the whole plot, as the game checks it)
-		if _overlap(poly, ko):
-			return false
-	for i in houses.size():
-		if i == ignore:
-			continue
-		var o: Dictionary = houses[i]
-		if c.distance_to(o.c) > float(h.r) + float(o.r):
-			continue
-		if _overlap(small, o.poly):
-			return false
 	return true
+
+
+## V3: a circle round each piece of ground that is kept free, so that most of them need not be looked at. Made at the beginning of each plan.
+var _rounds := []
+func _keep_rounds() -> void:
+	_rounds = []
+	for ko in keep_out:
+		var m := Vector2.ZERO
+		for q in ko:
+			m += q
+		m /= maxf(1.0, ko.size())
+		var r := 0.0
+		for q in ko:
+			r = maxf(r, m.distance_to(q))
+		_rounds.append([m, r + 0.01])
 
 
 ## D2 (plot drawing): does this outline lie inside one of the zones being planned? Its corners and the
@@ -1350,6 +1368,18 @@ func _wedge_house(j: Vector2, t1: Vector2, t2: Vector2, theta: float, rng: Rando
 ## see kit.json -> rules.faces), and the plot in the house's own coordinates: origin at the
 ## middle of the front, x along the front, z out towards the lane.
 func _faces() -> void:
+	var by_spot := {}                                         # V3: 4 m squares -> the houses whose circle reaches into them, so that a spot is held against those only
+	for j in houses.size():
+		if houses[j].has("bare"):
+			continue
+		var hc: Vector2 = houses[j].c
+		var hr := float(houses[j].r)
+		for ix in range(floori((hc.x - hr) / 4.0), floori((hc.x + hr) / 4.0) + 1):
+			for iz in range(floori((hc.y - hr) / 4.0), floori((hc.y + hr) / 4.0) + 1):
+				var k := Vector2i(ix, iz)
+				if not by_spot.has(k):
+					by_spot[k] = []
+				by_spot[k].append(j)
 	for i in houses.size():
 		var h: Dictionary = houses[i]
 		var n: Vector2 = -(h.back as Vector2)                 # the way the front faces
@@ -1376,8 +1406,8 @@ func _faces() -> void:
 				if lane_at(at + out * 1.3) != 0:
 					lanes += 1
 				var probe := at + out * 0.9
-				for j in houses.size():
-					if j != i and not houses[j].has("bare") and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
+				for j: int in by_spot.get(Vector2i(floori(probe.x / 4.0), floori(probe.y / 4.0)), []):
+					if j != i and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
 						hits += 1
 						break
 			# A4 (v1.188, Adam): the wall opposite the front is the back. A lane drawn behind it later never makes
