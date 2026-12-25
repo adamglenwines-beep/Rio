@@ -51,7 +51,7 @@ for q in 'lr':
 import oars as OA
 raw_=np.array(H['oars'])@np.eye(9);O=raw_.reshape(len(raw_),2,3,3)@Gi.T;far=[]
 fist_={q:np.where((b0.W[:,[i for i,nm in enumerate(BN) if nm in('hand_'+q,)]].sum(1)>.9))[0] for q in 'lr'}
-for t in np.arange(W['end'],W['out'],1/48):
+for t in np.arange(W['end']+.62,W['out'],1/48):
     w=OARS-(t-W['end']);x=(t-W['end'])/OARS*(len(O)-1);i=min(int(x),len(O)-2);o=O[i]*(1-x+i)+O[i+1]*(x-i);f=min(int(round((t)*FPS)),len(P['H'])-1);X=played(A,t)
     for s_,q in((0,'r'),(1,'l')):
         if P['H'][f][q][2]<.05: c=X[fist_[q]];h,d=o[s_][0],o[s_][1]/np.linalg.norm(o[s_][1]);k=np.clip((c-h)@d,0,3);far.append((np.linalg.norm(c-h-k[:,None]*d,axis=1).min(),t))

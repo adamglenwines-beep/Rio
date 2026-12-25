@@ -67,7 +67,7 @@ func _moments() -> void:
 		most = maxf(most, _place(im, P.man_points, p, float(T.lay)).distance_to(_place(im, P.man_points, p, float(T.lay) - 0.0001)))
 	for p in range(0, int(P.net_points) - int(P.NL) - 28, 3):
 		mostn = maxf(mostn, _place(nt, P.net_points, p, float(T.up)).distance_to(_place(nt, P.net_points, p, float(T.lay) - 0.0001)))
-		mostn = maxf(mostn, _place(nt, P.net_points, p, 0.0).distance_to(_place(nt, P.net_points, p, float(T.end))))
+		mostn = maxf(mostn, _place(nt, P.net_points, p, 0.0).distance_to(_place(nt, P.net_points, p, float(T.end) - 0.0001)))
 	ok(most < 0.004, "he ends a throw as he began it (%.1f mm)" % (most * 1000.0))
 	ok(mostn < 0.02, "and so does the net (%.1f mm)" % (mostn * 1000.0))
 	print("joins: he %.1f mm, the net %.1f mm at most" % [most * 1000.0, mostn * 1000.0])
