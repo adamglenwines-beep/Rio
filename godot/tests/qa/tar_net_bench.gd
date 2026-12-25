@@ -67,7 +67,7 @@ func _go() -> void:
 		S.show(t)
 		for v in arg("view", "close").split(","):
 			var e: Array = {"close": [Vector3(1.8, 0.6, -1.0), 60.0, -20.0, 17.0], "men": [Vector3(1.0, 1.0, -1.5), 35.0, -22.0, 6.5], "above": [Vector3(3, 0, 0), 90.0, -55.0, 26.0],
-				"40m": [Vector3(2, 0, 0), 70.0, -30.0, 40.0], "150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "deck": [Vector3(0.8, 0.9, -1.5), 215.0, -30.0, 6.0]}[v]
+				"40m": [Vector3(2, 0, 0), 70.0, -30.0, 40.0], "150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "ways": [Vector3(0.2, 1.1, -2.2), 48.0, -32.0, 8.0], "deck": [Vector3(0.8, 0.9, -1.5), 215.0, -30.0, 6.0]}[v]
 			var q := Basis(Vector3.UP, deg_to_rad(e[1])) * Basis(Vector3.RIGHT, deg_to_rad(e[2]))
 			cam.global_transform = Transform3D(q, e[0] + q.z * e[3])
 			for i in 2:

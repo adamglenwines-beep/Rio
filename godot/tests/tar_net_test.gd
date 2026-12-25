@@ -35,6 +35,31 @@ func _init() -> void:
 		ok("%d s: it is over before the boat turns" % left, not began or (done > 0.0 and done <= left - float(TarNet.cfg.when.spare) + 0.2))
 		ok("%d s: with 62 s and more there is a net, with 40 and less there is none" % left, began if left >= 62.0 else (not began if left <= 40.0 else true))
 		ok("%d s: nothing is hurried" % left, most <= maxf(float(TarNet.cfg.when.fastest), (float(C.back) - float(C.drift)) / float(TarNet.cfg.when.least_drift)) + 0.01)
+	# the two men walk there and back: the steps are done before the work begins, and before they are drawn at tiller and ropes again
+	var W: Dictionary = TarNet.cfg.when
+	var made: Dictionary = (load("res://kit/props/bigboats/crew.res") as Resource).get_meta("crew").boats.tartana.get("ways", {})
+	for k in 2:
+		for q in 2:
+			var n: String = TarNet.WAYS[k][q]
+			ok("%s is as long as the data say" % n, made.has(n) and absf(float(made[n].length) - float(W.ways[k][q])) < 0.01)
+		var from := -TarNet.TO_NET - float(W.first)
+		ok("man %d is at his place as it begins" % k, TarNet.man(k, from + 0.01)[0] == TarNet.WAYS[k][0] and float(TarNet.man(k, from + 0.01)[1]) < 0.05)
+		var seen := []
+		var t := from
+		while t < float(C.last) + float(W.home):
+			var m := TarNet.man(k, t)
+			if seen.is_empty() or seen[-1][0] != m[0]:
+				if not seen.is_empty() and made.has(seen[-1][0]):
+					ok("man %d walks %s to its end" % [k, seen[-1][0]], float(seen[-1][1]) > float(made[seen[-1][0]].length) - 0.1)
+				seen.append([m[0], 0.0])
+			seen[-1][1] = float(m[1])
+			t += 0.05
+		ok("man %d goes, works, and is back at the end" % k, seen[0][0] == TarNet.WAYS[k][0] and seen[-2][0] == TarNet.WAYS[k][1] and seen[-1][0] == ["tiller", "rope"][k])
+	var F := TarNet.new()
+	F.go(80.0, 0.05)
+	F.at = float(C.last) - 0.01
+	F.go(20.0, 0.05)
+	ok("the net is in: the boat need not wait any more, but the men still walk", not F.busy() and F.away() and F.remains() == 0.0 and F.hauled)
 	var P := TarNet.new()
 	P.go(80.0, 0.05)
 	P.go(80.0, 0.05)
