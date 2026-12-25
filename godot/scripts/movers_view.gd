@@ -202,15 +202,6 @@ func _build() -> void:
 				if not walls.has(c):
 					walls[c] = []
 				walls[c].append(poly)
-	for r in field.ramps().on_ground():                       # R2: nor of a ramp down to open ground; who is on it keeps between its kerbs
-		var poly := Ramps.shape(r)
-		var box := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			box = box.expand(q)
-		box = box.grow(1.6)
-		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
-			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
-				walls.get_or_add(Vector2i(x, z), []).append(poly)
 	walls_now = walls
 	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
 	if FishingDay.on() and bool(FishTrips.cfg().others):
@@ -378,16 +369,14 @@ var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
-	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
-	HoistShow.crews.clear()
-	visible = (on or not folk.is_empty()) and Play.on
+	visible = (on or not guests.is_empty()) and Play.on
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
 	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
 		var _fn := FreezeLog.now()
 		_build()
 		FreezeLog.fine("who walks where today (first town)", _fn)
-	if trips.is_empty() and folk.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
+	if trips.is_empty() and guests.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
@@ -431,7 +420,7 @@ func _process(_delta: float) -> void:
 		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart" and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
-	for g in folk:                                         # RC3: the live carriers
+	for g in guests:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
 		var d: Vector2 = w.dir

@@ -686,7 +686,6 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 				m.set_shader_parameter("line", float(X.in_use.line))
 				m.set_shader_parameter("share", float(X.in_use.share))
 				m.set_shader_parameter("ground", float(X.in_use.ground))
-				m.set_shader_parameter("foot", float(X.in_use.foot))
 		else:
 			for k in ["near_m", "most", "nearer"]:
 				m.set_shader_parameter(k, float(X[k]))

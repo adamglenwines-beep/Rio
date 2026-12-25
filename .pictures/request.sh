@@ -1,5 +1,6 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=1800
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge1/out/dawn.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--qa=res://tests/qa/hoist.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/judge1/out/dawn' '--plan=40m:8:20:24,close:8:20:24' '--hour=6.4' '--goods=stone:20,wood:20')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v12/judge2/cala/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12/judge2/cala' '--only=ca60-8,ca100-8,ca150-8,ca60-12,ca100-12,ca150-12,ca60-17,ca100-17,ca150-17,calow-8,calow-12,calow-17,caopp-17,caopp-8,canear-12' '--takes=new:|old:' '--view=ca60-8,78,78,100,-48,60,8' '--view=ca100-8,78,78,100,-48,100,8' '--view=ca150-8,78,78,100,-48,150,8' '--view=ca60-12,78,78,100,-48,60,12' '--view=ca100-12,78,78,100,-48,100,12' '--view=ca150-12,78,78,100,-48,150,12' '--view=ca60-17,78,78,100,-48,60,17' '--view=ca100-17,78,78,100,-48,100,17' '--view=ca150-17,78,78,100,-48,150,17' '--view=calow-8,84,72,160,-12,40,8' '--view=calow-12,84,72,160,-12,40,12' '--view=calow-17,84,72,160,-12,40,17' '--view=caopp-17,78,78,280,-30,80,17' '--view=caopp-8,78,78,280,-30,80,8' '--view=canear-12,70,66,112,-40,22,12')
+export QUIET='900'
