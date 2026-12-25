@@ -236,6 +236,9 @@ func _row() -> void:
 					continue
 				ok(through(w, walls) == 0, "%s to %s: through no house (%d)" % ["a cart" if grade > 0.0 else "on foot", str(to.round()), through(w, walls)])
 				ok(walk(w)[0] <= 0.42 and walk(w)[1] == "", "and dry: %.2f m" % walk(w)[0])
+	for grade in [-1.0, 0.2]:                                  # and from the foot of the dock, where its goods are fetched
+		var w := Movers.route(hh, Vector2(94.1, -41.6), Vector2(85.87926, -73.0135), grade)
+		ok((w.size() < 2 and grade > 0.0) or through(w, walls) == 0, "%s to the foot of the dock: through no house" % ("a cart" if grade > 0.0 else "on foot"))
 	# a cart where there was none: the old place on the lane has steps on every side
 	var was := -1
 	for i in hh._p.size():

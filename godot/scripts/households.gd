@@ -625,9 +625,9 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 				_open_hooks(at, y, k, open, off)
 	if dry.is_valid():                                         # P1: not through the sea: the next best place of that network, or the way round
 		open = _dry_open(at, y, open)
-		var deck: int = _kept.pier[2]
-		for net in best.keys():                                  # (somebody who stands on a deck goes along it)
-			if net < 0 and int(best[net][0]) >= deck and at.distance_to(_p[best[net][0]]) < 3.0 and dry.call(at, _p[best[net][0]]) and absf(float(deck_at.call(at)) - _y[best[net][0]]) < 0.1:
+		for net in best.keys():                                  # (somebody who stands on a deck, or at its foot, goes along it, where it leads to the lanes at all)
+			var i: int = best[net][0]
+			if net < 0 and at.distance_to(_p[i]) < 3.0 and absf(float(deck_at.call(at)) - _y[i]) < 0.1 and _net.find(_net[i]) < pier0 and dry.call(at, _p[i]):
 				return [best[net]]
 		for net in best.keys():
 			var p := _p[best[net][0]]
@@ -683,7 +683,7 @@ func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: fl
 	for e in list if go_round else []:                         # a shorter way round, or the only one (on to a deck there is none but over its foot)
 		if e[1] >= int(_kept.pier[2]) and e[1] < int(_kept.pier[1]):
 			continue
-		if tries >= 3 or (not best.is_empty() and float(e[0]) >= float(best[1])):
+		if tries >= (3 if not best.is_empty() else int(FootWays.cfg.round.tries)) or (not best.is_empty() and float(e[0]) >= float(best[1])):
 			break
 		tries += 1
 		var r: Array = round_it.call(from, y, _p[e[1]], _y[e[1]])
