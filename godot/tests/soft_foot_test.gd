@@ -164,6 +164,19 @@ func _init() -> void:
 		both = both or (tall.uv2[i].x > 0.5 and Vector2(tall.v[i].x, tall.v[i].z).distance_to(Vector2(-stands, -stands)) < 0.03)
 	ok("it reaches round the corner of a leaning base", stands > 0.15 and both and absf(far.x + stands) < 0.03 and absf(far.y + stands) < 0.03)
 	h.faces = ["lane", "party", "yard", "open"]
+	# where the wall beside the neighbour's begins: flush with it the soil runs on, where the neighbour turns away it fades out
+	var beside := {"poly": [Vector2(6, 0), Vector2(12, 0), Vector2(12, 8), Vector2(6, 8)]}
+	for flush in [true, false]:
+		if not flush:
+			beside.poly = [Vector2(6, 2), Vector2(12, 2), Vector2(12, 8), Vector2(6, 8)]
+		t.plots.houses = [h, beside]
+		s._look_round([])
+		var row: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+		var at_end := 0.0
+		for i in row.v.size():
+			if row.uv2[i].x < 0.5 and row.v[i].z < 0.0 and absf(row.v[i].x - 6.0) < 0.01:
+				at_end = maxf(at_end, row.c[i].r)
+		ok("the soil runs on along a flush neighbour and fades where he turns away", (at_end > 0.0) == flush)
 	# a house is looked at again when something within reach changes, not for something far away
 	var was := Soft._near(h, s._squares())
 	ok("the same town, the same key", was == Soft._near(h, s._squares()))

@@ -135,11 +135,18 @@ func _paving_y(p: Vector2) -> float:
 	return NAN
 
 
-## The surface at a spot beside a wall: [what it is, its height, the lane's look]. "" = nothing may lie here.
-func spot(p: Vector2) -> Array:
+## Does a house stand here?
+func _inside(p: Vector2) -> bool:
 	for q: PackedVector2Array in _solid.get(_sq(p), []):
 		if Geometry2D.is_point_in_polygon(p, q):
-			return ["", 0.0, 0]
+			return true
+	return false
+
+
+## The surface at a spot beside a wall: [what it is, its height, the lane's look]. "" = nothing may lie here.
+func spot(p: Vector2) -> Array:
+	if _inside(p):
+		return ["", 0.0, 0]
 	for y: Array in _yards.get(_sq(p), []):
 		if Geometry2D.is_point_in_polygon(p, y[0]):
 			return ["yard", float(y[1]) + 0.02, 0]
@@ -244,6 +251,11 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 				return 0.0
 			var its := _face(y, fy, float(B.batter_lane) if x.face == "lane" else float(B.batter), float(B.batter_max), plinth)
 			return clampf((its - float(off.call(y)) * o.dot(x.out)) / slant, -0.5, 0.5)
+		for k in [0, n]:                                         # (on a slope the ground at that corner is not that under the plaster's corner)
+			var t := float(shift.call(k, S[k][1])) if S[k][0] == "earth" else 0.0
+			if t != 0.0:
+				var y := _earth_y(_beside(w, S[k][3]) + (w.dir as Vector2) * t)
+				S[k][1] = clampf(y, float(S[k][1]) - 0.4, float(S[k][1]) + 0.4)
 		# up the wall, column by column: cut where stone and plaster meet, and at the top of a low stone foot
 		var rows := [fy - 0.012, fy, fy + 0.638, fy + 0.65] if plinth else [fy - 0.012, fy]
 		var tall := rows.size() + 2
@@ -278,6 +290,11 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			if not turns:
 				soil[n] = 0.0
 		var flat: int = (out.v as PackedVector3Array).size()
+		# where the neighbour's house begins and turns away there is a corner too, made by two houses: it fades out there
+		if (ends[before] as Array).is_empty() and not _inside((w.p as Vector2) - (w.dir as Vector2) * 0.3 - o * 0.2):
+			soil[0] = 0.0
+		if (ends[after] as Array).is_empty() and not _inside((w.q as Vector2) + (w.dir as Vector2) * 0.3 - o * 0.2):
+			soil[n] = 0.0
 		for k in n + 1:
 			var s: Array = [S[k][0], S[k][1], soil[k], S[k][3]]
 			var wide := float(cfg.ground.wide.get(s[0], 0.3))
@@ -304,7 +321,7 @@ func _part(h: Dictionary, foot: LaneStone.Foot) -> Dictionary:
 			var last: Array = [S[n][0], S[n][1], soil[n], S[n][3]]
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var next: Array = ends[after][0]
-			var y := maxf(float(last[1]), float(next[1]))
+			var y := float(last[1]) if last[0] == "earth" else maxf(float(last[1]), float(next[1]))
 			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, float(off.call(last[1])) - 0.05) + (w.dir as Vector2) * float(shift.call(n, last[1]))
 			var o2: Vector2 = walls[after].out
 			var j: int = (out.v as PackedVector3Array).size()
@@ -364,7 +381,7 @@ static func _goes_on(a: Array, b: Array, far: float) -> bool:
 func _out_y(p: Vector2, s: Array) -> float:
 	if s[0] == "earth":                                       # (straight from the ground: which lane is near costs more than all the rest)
 		var y := _earth_y(p)
-		return y if absf(y - float(s[1])) < 0.25 else float(s[1])
+		return clampf(y, float(s[1]) - 0.8, float(s[1]) + 0.25)
 	if s[0] == "paved":
 		var y := _paving_y(p) + 0.036
 		if is_finite(y) and absf(y - float(s[1])) < 0.25:
