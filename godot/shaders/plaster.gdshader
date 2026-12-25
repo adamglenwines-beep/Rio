@@ -127,8 +127,6 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum, float re
 }
 
 void fragment() {
-	NORMAL_MAP = vec3(0.5, 0.5, 1.0);     // flat: no bumps, but the line counts. The kit's house corners and window sides have a direction
-	                                      // for bumps that lies along their normal, so with it they stay dark in the sun; without it they are lit
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
