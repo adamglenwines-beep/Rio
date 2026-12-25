@@ -340,6 +340,7 @@ static func _earth_y(p: Vector2) -> float:
 ## Everything along a painted house's walls: the mesh's points and triangles, and the plants and loose stones.
 func _part(h: Dictionary) -> Dictionary:
 	var spots := {}                                              # try 3: walls with open earth before them: the places along them, and the ground across the strip at each, for the thin strip of earth
+	_tt("other")
 	var strips := {}
 	var small := {"grass": [], "leafy": [], "chip": []}          # what stands and lies there: [place and size, colour]
 	var Ch: Dictionary = cfg.chips
@@ -383,6 +384,7 @@ func _part(h: Dictionary) -> Dictionary:
 				elif what in ["shop", "boat"]:
 					gaps.append([float(bay.u), DoorStepsView.half_of(bay), "shop"])
 		var level: bool = ends[i][0][0] == "yard" and ends[i][1][0] == "yard" and ends[i][0][1] == ends[i][1][1]      # (a yard is flat: half as many places will do)
+		_tt("p1 prep")
 		var us := places(float(w.len), step * (2.0 if level else 1.0), gaps)
 		var n := us.size() - 1
 		var look := -1                                            # of the lane before this wall: asked for once
@@ -407,6 +409,7 @@ func _part(h: Dictionary) -> Dictionary:
 				S.append([s[0], float(s[1]), much, u, much])
 			else:
 				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
+		_tt("p2 spots")
 		var earthy := S.any(func(s: Array) -> bool: return s[0] == "earth")
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
@@ -432,6 +435,7 @@ func _part(h: Dictionary) -> Dictionary:
 			if t != 0.0:
 				var y := _earth_y(_beside(w, S[k][3]) + (w.dir as Vector2) * t)
 				S[k][1] = clampf(y, float(S[k][1]) - 0.4, float(S[k][1]) + 0.4)
+		_tt("p2b shift")
 		# up the wall, column by column: cut where stone and plaster meet, and at the top of a low stone foot
 		var rows := [fy - 0.012, fy, fy + 0.638, fy + 0.65] if plinth else [fy - 0.012, fy]
 		var tall := rows.size() + 2
@@ -456,6 +460,7 @@ func _part(h: Dictionary) -> Dictionary:
 				UV.append(Vector2(u, y - gy))
 				UV2.append(Vector2(1.0, y - fy))
 				C.append(colour)
+		_tt("p3 wall")
 		# and out over the ground: how much soil at each place along the wall
 		var soil := PackedFloat32Array()
 		for s: Array in S:
@@ -471,6 +476,7 @@ func _part(h: Dictionary) -> Dictionary:
 			turns = _goes_on(ends[i][1], ends[after][0], 0.14)
 			if not turns:
 				soil[n] = 0.0
+		_tt("p4 soil")
 		var flat := V.size()
 		var outs := []                                           # the ground across the strip at each place along the wall, for the loose stones
 		# where the neighbour's house begins and turns away there is a corner too, made by two houses: it fades out there
@@ -504,6 +510,7 @@ func _part(h: Dictionary) -> Dictionary:
 			outs.append([c, y, mid, my, e, ey])
 			var colour := Color(soil[k], 0.0, 1.0 if s[0] == "paved" else 0.0)
 			C.append_array(PackedColorArray([colour, colour, colour]))
+		_tt("p5 ground")
 		for k in n:
 			var a: Array = S[k]
 			var b: Array = S[k + 1]
@@ -540,6 +547,7 @@ func _part(h: Dictionary) -> Dictionary:
 			UV = out.uv
 			UV2 = out.uv2
 			C = out.c
+		_tt("p5b index, corner")
 		# weeds and grass in the corner
 		var rng := RandomNumberGenerator.new()
 		var its_seed := hash([p0.snapped(Vector2(0.01, 0.01)), "soft foot"])
@@ -594,6 +602,7 @@ func _part(h: Dictionary) -> Dictionary:
 				var tone := Color(lerpf(G[0], D[0], dry) * light, lerpf(G[1], D[1], dry) * light, lerpf(G[2], D[2], dry) * light)
 				small["leafy" if leafy else "grass"].append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, g - 0.01, p.y)), tone])
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
+		_tt("p6 weeds")
 		var Per: Dictionary = Ch.per_m
 		var Per_most := 0.0                                      # (26 Dec: a wall with only paving before it is not looked at at all)
 		for x: Array in S:
@@ -655,6 +664,7 @@ func _part(h: Dictionary) -> Dictionary:
 					High = Ch.high[kind]
 			if share <= 0.0 or maxf(soil[k], soil[k + 1]) <= 0.02 or dice > share * maxf(float(s[4]), 0.7 if u < 0.6 or u > long - 0.6 else 0.0):
 				continue
+			_tt("p7 chip tries")
 			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(High[0], High[1]), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
 			var size := lerpf(Size[0], Size[1], big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
@@ -837,10 +847,15 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			if f.pace.over() and await f.pace.gone("feet", me):
 				return false
 			if not looked:
+				_tt("other")
 				_look_round(piazzas, _by_painted(list))
+				_tt("look round")
 				looked = true
+			_tt("x")
 			var foot := LaneStone.Foot.new(f._ground_y)
+			_tt("p0")
 			var part := {} if bare else _part(h)
+			_tt("part end")
 			if not bare:                                     # (a thinner strip, and in place of its stones and weeds those of _part)
 				foot.light = float(cfg.ground.strip)
 				foot.per_m = {"loose_per_m": 0.0, "weeds_per_m": 0.0, "tufts_per_m": float(cfg.plants.pale_per_m), "twos": float(cfg.plants.pale_twos)}
@@ -848,7 +863,10 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			for only in ["walls", "spots", "outs"]:          # (nobody else needs them)
 				part.erase(only)
 			made += 1
+			_tt("earth_foot_bare" if bare else "earth_foot_painted")
+			_T["n_bare" if bare else "n_painted"] = _T.get("n_bare" if bare else "n_painted", 0) + 1000
 			was = [key, hash([part, foot.mb.surf, foot.stones, foot.plants_at]), part, foot]
+			_tt("hash")
 		still[id] = was
 		by.get_or_add(Vector2i(floori((h.m as Vector2).x / cell), floori((h.m as Vector2).y / cell)), []).append(was)
 	_kept = still
@@ -863,7 +881,9 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			return false
 		if _cells.has(k):
 			_away(k)
+		_tt("other")
 		_cells[k] = [key, _put(k, by[k])]
+		_tt("put mesh")
 		cells_made += 1
 	return true
 
@@ -903,12 +923,15 @@ func _put(k: Vector2i, parts: Array) -> Node3D:
 		A.c.append_array(o.c)
 		for i: int in o.i:
 			all_i.append(n + i)
+	_tt("put merge")
 	var sw := StoneWall.new(7)
 	foot.commit(node, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
 	sw.commit(node)
+	_tt("put foot.commit")
 	for kind in small:
 		for c: Vector2i in small[kind]:
 			_put_small(node, kind, c, small[kind][c])
+	_tt("put small")
 	if A.v.is_empty():
 		return node
 	var arr := []
@@ -1050,3 +1073,10 @@ func _put_small(node: Node3D, kind: String, cell: Vector2i, list: Array) -> void
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = float(LaneStone.cfg.foot.range)
 	node.add_child(mi)
+
+static var _T := {}
+static var _t0 := 0
+static func _tt(n: String) -> void:
+	var t := Time.get_ticks_usec()
+	_T[n] = _T.get(n, 0) + t - _t0
+	_t0 = Time.get_ticks_usec()
