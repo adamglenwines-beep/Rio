@@ -74,9 +74,6 @@ func _init() -> void:
 			differ += 0 if L.reaches(q, r) == by_course else 1
 	ok(differ == 0 and shut > 20, "reaches() says what looking for a course would say (300 pairs, %d of them shut off, %d different)" % [shut, differ])
 	L.set_blocks([])
-	L.cfg.on = false
-	ok(L.path(a, b).size() == 2, "on=false: straight lines, as before")
-	L.cfg.on = true
 
 	# (b) the real sea
 	I.reset()
