@@ -1,5 +1,7 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
-LIMIT=2400
+AT='/home/user/wt/v3'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=6000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x4/fr1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/fr1' '--until=9.5' '--looks=new' '--frames' '--hours=10')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/jrun.sh' '--qasave=fresh' 'a b c' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1')
+export OLD='beside/godot'
+export QUIET='2400'

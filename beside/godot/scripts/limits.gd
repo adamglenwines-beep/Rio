@@ -1,0 +1,127 @@
+class_name Limits
+extends RefCounted
+## P4 (depth run): production limits and reserves, per good and per town. Rules only. Numbers
+## are in data/limits.json. A town's settings live in its book: book.limits = {good: stock at
+## which its makers stop adding to it}, book.reserves = {good: stock its workshops leave}.
+
+static var cfg := {}
+static var on: bool:
+	get:
+		ready()
+		return bool(cfg.on)
+	set(v):
+		ready()
+		cfg.on = v
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/limits.json"))
+
+
+## Can this good have a limit?
+static func can_limit(good: String) -> bool:
+	ready()
+	return (cfg.limit_goods as Array).has(good)
+
+
+## Can this good have a reserve? Only goods some workshop uses.
+static func can_reserve(good: String) -> bool:
+	Trades.ready()
+	for k in Trades.cfg.trades:
+		var T = Trades.cfg.trades[k]
+		if T is Dictionary and T.has("uses") and str(T.uses.good) == good:
+			return true
+	return false
+
+
+## The town's limit on a good, or -1 for none (also when the system is off).
+static func limit(book: Dictionary, good: String) -> int:
+	if not on:
+		return -1
+	return int(book.get("limits", {}).get(good, -1))
+
+
+## The town's reserve of a good (0 = none).
+static func reserve(book: Dictionary, good: String) -> int:
+	if not on:
+		return 0
+	return int(book.get("reserves", {}).get(good, 0))
+
+
+## What a town's day needs to know: {"limits": {good: n}, "reserves": {good: n}} (empty when off).
+static func of(book: Dictionary) -> Dictionary:
+	if not on:
+		return {"limits": {}, "reserves": {}}
+	return {"limits": book.get("limits", {}), "reserves": book.get("reserves", {})}
+
+
+## How much more of a good may be made today: `limits` as in of(), `stock` now, `made` already
+## made today. A big number when there is no limit.
+static func room(limits: Dictionary, good: String, stock: int, made := 0) -> int:
+	if not limits.has(good) or int(limits[good]) < 0:
+		return 1 << 30
+	return maxi(0, int(limits[good]) - stock - made)
+
+
+## How much of a good the workshops may use: what is above the reserve.
+static func usable(reserves: Dictionary, good: String, stock: int) -> int:
+	return maxi(0, stock - int(reserves.get(good, 0)))
+
+
+## Click + or - on a town's limit: none -> first -> first + step ...; down past `least` -> none.
+## Returns the new limit (-1 = none).
+static func change_limit(book: Dictionary, good: String, steps: int) -> int:
+	ready()
+	if not can_limit(good):
+		return -1
+	if not book.has("limits"):
+		book["limits"] = {}
+	var now := int(book.limits.get(good, -1))
+	var next := now
+	if now < 0:
+		next = int(cfg.first) if steps > 0 else -1
+	else:
+		next = now + steps * int(cfg.step)
+		if next < int(cfg.least):
+			next = -1
+		next = mini(next, int(cfg.most))
+	if next < 0:
+		book.limits.erase(good)
+	else:
+		book.limits[good] = next
+	return next
+
+
+## Click + or - on a town's reserve. Returns the new reserve.
+static func change_reserve(book: Dictionary, good: String, steps: int) -> int:
+	ready()
+	if not can_reserve(good):
+		return 0
+	if not book.has("reserves"):
+		book["reserves"] = {}
+	var next := clampi(int(book.reserves.get(good, 0)) + steps * int(cfg.reserve_step), 0, int(cfg.reserve_most))
+	if next <= 0:
+		book.reserves.erase(good)
+	else:
+		book.reserves[good] = next
+	return next
+
+
+## Give the other towns this town's limits and reserves (all goods). Returns how many towns
+## were changed.
+static func copy(from: Dictionary, to: Array) -> int:
+	var n := 0
+	for b in to:
+		if b == from or int(b.get("id", -1)) == int(from.get("id", -2)):
+			continue
+		b["limits"] = (from.get("limits", {}) as Dictionary).duplicate()
+		b["reserves"] = (from.get("reserves", {}) as Dictionary).duplicate()
+		n += 1
+	return n
+
+
+## The setting in words, for a panel.
+static func limit_words(book: Dictionary, good: String) -> String:
+	var l := int(book.get("limits", {}).get(good, -1))
+	return "no limit" if l < 0 else str(l)
