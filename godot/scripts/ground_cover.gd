@@ -23,8 +23,6 @@ var _cells_z := 0                         # and down
 var _lo := Vector2.ZERO                   # its corner
 var _cell := 1.0
 var _noise: Image
-var _noise_b := PackedByteArray()        # V3: its first colour, read far quicker than asking the picture for a spot
-var _noise_f := PackedFloat32Array()     # what each of the 256 values is as a number from 0 to 1
 var _meshes := {}                      # kind -> Array of ArrayMesh (a few shapes each)
 var _mat: ShaderMaterial
 var _stone_mat: ShaderMaterial          # L1
@@ -41,11 +39,6 @@ func _ready() -> void:
 	_noise = (load("res://textures/noise.png") as Texture2D).get_image()
 	if _noise.is_compressed():
 		_noise.decompress()
-	var one := _noise.duplicate() as Image                    # V3
-	one.convert(Image.FORMAT_R8)
-	_noise_b = one.get_data()
-	for i in 256:
-		_noise_f.append(i / 255.0)
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/ground_plant.gdshader")
 	_mat.set_shader_parameter("sway", float(cfg.plants.sway))
@@ -91,92 +84,22 @@ func rebuild() -> void:
 
 
 ## The second half of rebuild(): the plants, once the trodden ground is known.
-## V3 (25 Dec 2026): in a running game a little in each frame; the old plants stand until the new ones are ready.
 func replant() -> void:
-	know_ground()
-	await plant()
-
-
-## What the plants, the trees and the rocks have to know of the town. (V3, 25 Dec 2026: apart from the planting, which comes last of all now: a tree
-## or a rock in the way of a new lane need not wait for it.)
-func know_ground() -> void:
+	var t0 := Time.get_ticks_msec()
 	Cliffs.keep_clear(field.services)                       # D4: what is placed makes the ground stand again: known before anything is planted on it
 	DrawnGround.town(self)
-	if planted.is_valid():                                   # (V3: at once, not when the plants stand: the grass by the camera needs the trodden ground only)
-		planted.call()
-
-
-func plant() -> void:
-	var t0 := Time.get_ticks_msec()
 	if on:
-		if not await _scatter():
-			return
+		_scatter()
 	else:
 		for c in _holder.get_children():
 			c.queue_free()
 		count = 0
 		_isle_kept = {}
 	ms = Time.get_ticks_msec() - t0
+	if planted.is_valid():
+		planted.call()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Ground cover: %d plants, %d ms" % [count, ms])
-
-
-## V3 (25 Dec 2026): the new plants take a while. Until they are ready the old ones stand: those that stand where a lane, a house, a yard, a quay
-## or a piazza has come since the last time go at once. True: some went, so the ground has to be planted anew, whatever else happens.
-var _given := {}                         # the shapes looked at last time
-
-func give_way() -> bool:
-	var was := _given
-	_given = {}
-	var new := []                                             # [box, outline; none: a lane (then its two ends and half its width), or a yard dug into the hill: the town's own maps know them]
-	var half: float = field.plots.half_w + 0.5
-	for line in field.plots.lines:
-		if _is_new(line.pts, was):
-			for i in range(1, line.pts.size()):
-				new.append([Rect2(line.pts[i - 1], Vector2.ZERO).expand(line.pts[i]).grow(half), PackedVector2Array(), line.pts[i - 1], line.pts[i], field.plots.half_w])
-	var outlines := field.plots.houses.map(func(h: Dictionary): return h.poly)
-	outlines.append_array(field.quays().standing().map(func(q: Dictionary): return q.poly))
-	for s in field.services:
-		if Towns.has_piazza(str(s.kind)):
-			outlines.append(Towns.piazza(s.at))
-	for o in outlines:
-		if _is_new(o, was):
-			new.append([_box(o), PackedVector2Array(o)])
-	for y in field.yards:
-		if _is_new(y.poly, was):
-			new.append([_box(y.poly).grow(0.5), PackedVector2Array()])
-	if was.is_empty() or new.is_empty():
-		return false
-	var any: bool = field.trees != null and field.trees.give_way(new)
-	for isle in _isle_kept:
-		var nodes: Array = _isle_kept[isle][1][0]
-		var spots: Array = _isle_kept[isle][1][2]
-		for k in nodes.size():
-			var at: PackedVector2Array = spots[k]
-			var c := Vector2(nodes[k].position.x, nodes[k].position.z)
-			var chunk := Rect2(c, Vector2.ZERO).grow(CHUNK * 0.5)
-			for w in new:
-				if not chunk.intersects(w[0]):
-					continue
-				for i in at.size():
-					if (w[0] as Rect2).has_point(at[i]) and (field.plots.lane_at(at[i]) != 0 or field.cut_at(at[i]) if w[1].is_empty() else Geometry2D.is_point_in_polygon(at[i], w[1])):
-						(nodes[k].multimesh as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)))
-						_isle_kept[isle][0] = -1                    # (its plants are not what they were made from any more)
-						any = true
-	return any
-
-
-func _is_new(shape, was: Dictionary) -> bool:
-	var key := hash(shape)
-	_given[key] = true
-	return not was.has(key)
-
-
-static func _box(shape) -> Rect2:
-	var r := Rect2(shape[0], Vector2.ZERO)
-	for q: Vector2 in shape:
-		r = r.expand(q)
-	return r
 
 
 # ---------------------------------------------------------------- wear
@@ -329,59 +252,26 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 func _noise_at(u: float, v: float) -> float:
 	var w := _noise.get_width()
 	var h := _noise.get_height()
-	return _noise_f[_noise_b[posmod(int(floor(v * h)), h) * w + posmod(int(floor(u * w)), w)]]
+	return _noise.get_pixel(posmod(int(floor(u * w)), w), posmod(int(floor(v * h)), h)).r
 
 
 ## Every spot a plant could stand, worked out once for this land and this middle point: where
 ## the ground suits it (not rock, sand or a terrace wall), which plant, how big, what colour.
 ## The town does not come into it, so the same plants stay put as the town changes.
-## V3 (25 Dec 2026): this takes 2 seconds and more for one island, whenever its town's middle has moved to another square of 32 m. It is done row by row
-## and remembers how far it is, so that a change of the town in the meantime does not make it begin again. False: broken off, to go on next time.
-var _cand_work := {}                     # {"for": what it is for, "list": spots so far, "part": plants, bushes or stones, "row": the next one, "rng"}
-
-func _candidates(mid: Vector2, me: int) -> bool:
-	var what := [mid, PlotField.land]
-	if _cand_work.get("for", []) != what:
-		_cand_work = {"for": what, "list": [], "part": 0, "row": 0, "rng": null}
-	var W := _cand_work
-	var parts := [_low_plants, _bushes if Look.b1_on and PlotField.hill else Callable(), _stones if PlotField.hill and PlotField.land != "valley" else Callable()]
-	while int(W.part) < parts.size():
-		_cand = W.list
-		if not (parts[W.part] as Callable).is_valid() or (parts[W.part] as Callable).call(mid, W):
-			W.part += 1
-			W.row = 0
-			W.rng = null
-		if field.pace.over() and await field.pace.gone("plants", me):
-			return false
-	_cand_mid = mid
-	_cand_land = PlotField.land
-	_cand = W.list
-	_cand_work = {}
-	return true
-
-
-## The random numbers of a part, and the row it is at.
-static func _row_rng(W: Dictionary, number: int) -> RandomNumberGenerator:
-	if W.rng == null:
-		W.rng = RandomNumberGenerator.new()
-		W.rng.seed = number
-	return W.rng
-
-
-## Tufts, weeds and scrub: the next rows, until the time is up. True: all done.
-func _low_plants(mid: Vector2, W: Dictionary) -> bool:
+func _candidates(mid: Vector2) -> void:
 	var P: Dictionary = cfg.plants
 	var scale_n := float(P.web_scale) if OS.has_feature("web") else 1.0
 	var step := 1.0 / sqrt(float(P.per_m2) * scale_n)        # one try per square of this size
 	var extent := float(P.extent)
 	var fade := float(P.fade)
 	var valley := PlotField.land == "valley" or PlotField.land == "island"
-	var rng := _row_rng(W, 4242)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	_cand = []
+	_cand_mid = mid
+	_cand_land = PlotField.land
 	var nx := int(2.0 * (extent + fade) / step)
-	for iz in range(W.row, nx):
-		if iz > int(W.row) and field.pace.over():
-			W.row = iz
-			return false
+	for iz in nx:
 		for ix in nx:
 			var p := mid + Vector2((ix + rng.randf()) * step - extent - fade, (iz + rng.randf()) * step - extent - fade)
 			var k := rng.randf()
@@ -394,12 +284,9 @@ func _low_plants(mid: Vector2, W: Dictionary) -> bool:
 			# what the ground is like here, from the same noise the ground shader uses
 			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly
 			var patch := _noise_at(p.x * 0.031 + 0.5, p.y * 0.031 + 0.2)      # the dark scrub patches of the valley
-			var scrubby := float(P.scrub) * (smoothstep(0.5, 0.68, patch) * 3.0 + 0.25)
-			if k >= scrubby and clump <= 0.36 + 0.2 * k2:                     # V3: neither one nor the other, however dry it is
-				continue
 			var dry := clampf(smoothstep(0.35, 0.65, _noise_at(p.x * 0.011, p.y * 0.011)) + smoothstep(0.55, 0.8, _noise_at(p.x * 0.09 + 0.37, p.y * 0.09 + 0.11)) * 0.6, 0.0, 1.0)
 			var kind := ""
-			if k < scrubby * (1.0 - 0.6 * dry):
+			if k < float(P.scrub) * (smoothstep(0.5, 0.68, patch) * 3.0 + 0.25) * (1.0 - 0.6 * dry):
 				kind = "scrub"
 			elif clump > 0.36 + 0.2 * k2:
 				kind = "tuft" if rng.randf() < 0.35 + 0.55 * dry else "weed"
@@ -429,25 +316,26 @@ func _low_plants(mid: Vector2, W: Dictionary) -> bool:
 				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
 			_cand.append([p, DrawnGround.at(p).x, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
 			_stand(p, "plants", 0.6)
-	return true
+	if Look.b1_on and PlotField.hill:
+		_bushes(mid)
+	if PlotField.hill and PlotField.land != "valley":
+		_stones(mid)
 
 
 ## B1: bushes on the hillsides round this middle, in loose patches, thicker where steeper, never on rock.
-func _bushes(mid: Vector2, W: Dictionary) -> bool:
+func _bushes(mid: Vector2) -> void:
 	var B: Dictionary = Look.cfg.b1
 	var scale_n := float(B.web_scale) if OS.has_feature("web") else 1.0
 	var step := 1.0 / sqrt(float(B.per_m2) * scale_n)
 	var extent := float(B.extent)
 	var fade := float(B.fade)
 	var valley := PlotField.land == "valley" or PlotField.land == "island"
-	var rng := _row_rng(W, 5151)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5151
 	var nx := int(2.0 * (extent + fade) / step)
 	var shapes: int = _meshes.bush.size()
-	var why: Dictionary = W.get_or_add("why", {"tries": 0, "fade": 0, "map": 0, "low": 0, "flat": 0, "steep": 0, "terrace": 0, "patch": 0, "kept": 0})
-	for iz in range(W.row, nx):
-		if iz > int(W.row) and field.pace.over():
-			W.row = iz
-			return false
+	var why := {"tries": 0, "fade": 0, "map": 0, "low": 0, "flat": 0, "steep": 0, "terrace": 0, "patch": 0, "kept": 0}
+	for iz in nx:
 		for ix in nx:
 			var p := mid + Vector2((ix + rng.randf()) * step - extent - fade, (iz + rng.randf()) * step - extent - fade)
 			var k := rng.randf()
@@ -489,7 +377,6 @@ func _bushes(mid: Vector2, W: Dictionary) -> bool:
 			_stand(p, "bush", 0.8)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Hill bushes round ", mid, ": ", why)
-	return true
 
 
 ## D4: what a spot needs to know to stand on the ground as it is drawn (DrawnGround), the last of a candidate, only where the
@@ -525,16 +412,14 @@ static func _height(x: float, z: float) -> float:
 
 
 ## L1: half-buried pale stones on the open hill, in loose drifts (data/hill_look.json stones). Shown with the new hillside only.
-func _stones(mid: Vector2, W: Dictionary) -> bool:
+func _stones(mid: Vector2) -> void:
 	var S: Dictionary = HillGrass.cfg.stones
 	var step := 1.0 / sqrt(float(S.per_m2))
 	var extent := float(cfg.plants.extent) + float(cfg.plants.fade)
-	var rng := _row_rng(W, 6161)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6161
 	var nx := int(2.0 * extent / step)
-	for iz in range(W.row, nx):
-		if iz > int(W.row) and field.pace.over():
-			W.row = iz
-			return false
+	for iz in nx:
 		for ix in nx:
 			var p := mid + Vector2((ix + rng.randf()) * step - extent, (iz + rng.randf()) * step - extent)
 			var k := rng.randf()
@@ -558,12 +443,9 @@ func _stones(mid: Vector2, W: Dictionary) -> bool:
 				continue
 			_cand.append([p, DrawnGround.at(p).x, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
 			_stand(p, "stone", 0.8)
-	return true
 
 
-## False: broken off (V3), the plants are still the old ones.
-func _scatter() -> bool:
-	var me := field.pace.begin("plants")
+func _scatter() -> void:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
 	# each island's town has its own middle (J2): plants thin out with distance from it. With
@@ -583,57 +465,31 @@ func _scatter() -> bool:
 	for isle in sums:
 		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
 		if not _cands.has(isle) or _cands[isle][0] != mid:
-			var _fn := FreezeLog.now()
-			if not await _candidates(mid, me):
-				return false
-			FreezeLog.fine("  where plants could stand", _fn)
-			_cands[isle] = [mid, _cand, _strays(isle)]
+			_candidates(mid)
+			_cands[isle] = [mid, _cand]
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
-	var now_kept := {}
+	_isle_kept = {}
 	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
-	var n_all := 0
+	count = 0
 	for isle in sums:
-		if field.pace.over() and await field.pace.gone("plants", me):
-			_not_wanted(now_kept, was)
-			return false
 		var mine := []
 		for line in plots.lines:
 			if PlotField.isle_at(line.pts[0]) == isle:
 				mine.append(line.pts)
-		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0])])
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
-			now_kept[isle] = was[isle]
+			_isle_kept[isle] = was[isle]
 		else:
-			var made: Array = await _plant_isle(isle, me)
-			if made.is_empty():                                # V3: not wanted any more
-				_not_wanted(now_kept, was)
-				return false
-			now_kept[isle] = [key, made]
-		n_all += int(now_kept[isle][1][1])
-	count = n_all
-	_isle_kept = now_kept
-	for isle in _isle_kept:
-		if not was.has(isle) or not is_same(_isle_kept[isle], was[isle]):
-			for mi in _isle_kept[isle][1][0]:
-				_holder.add_child(mi)
+			_isle_kept[isle] = [key, _plant_isle(isle)]
+		count += int(_isle_kept[isle][1][1])
 	for isle in was:
 		if not _isle_kept.has(isle) or not is_same(_isle_kept[isle], was[isle]):
 			for mi in was[isle][1][0]:
-				mi.visible = false                                # (V3: the new ones stand already)
 				mi.queue_free()
-	return true
-
-
-## V3: plants made for a town that has changed again meanwhile.
-func _not_wanted(now_kept: Dictionary, was: Dictionary) -> void:
-	for isle in now_kept:
-		if not was.has(isle) or not is_same(now_kept[isle], was[isle]):
-			for mi in now_kept[isle][1][0]:
-				mi.free()
 
 
 var _isle_kept := {}             # island -> [what its plants were drawn from, [its nodes, how many plants]]
@@ -646,47 +502,25 @@ func _wear_round(mid: Vector2) -> int:
 	var m := PlotField.map_spot(mid)
 	if is_inf(m.x):
 		return hash(_wear)
-	return _wear_in(Rect2(m - Vector2(far, far), Vector2(far, far) * 2.0))
-
-
-## V3 (25 Dec 2026): the plants round a town reach over on to its neighbour island: where they stand there (squares of the maps), one for each
-## island. A lane trodden there used to leave a bush of the first town standing in it.
-func _strays(isle: int) -> Array:
-	var by := {}
-	for c in _cand:
-		var k := PlotField.isle_at(c[0])
-		if k != isle:
-			var m := PlotField.map_spot(c[0])
-			if not is_inf(m.x):
-				by[k] = (by[k] as Rect2).expand(m) if by.has(k) else Rect2(m, Vector2.ZERO)
-	return by.values().map(func(r: Rect2) -> Rect2: return r.grow(4.0))
-
-
-## The trodden ground in a rectangle of the maps, as one number.
-func _wear_in(r: Rect2) -> int:
-	var x0 := clampi(int((r.position.x - _lo.x) / _cell), 0, _cells)
-	var x1 := clampi(int((r.end.x - _lo.x) / _cell) + 1, 0, _cells)
+	var x0 := clampi(int((m.x - far - _lo.x) / _cell), 0, _cells)
+	var x1 := clampi(int((m.x + far - _lo.x) / _cell) + 1, 0, _cells)
 	var out := PackedInt32Array()
-	for iz in range(clampi(int((r.position.y - _lo.y) / _cell), 0, _cells_z), clampi(int((r.end.y - _lo.y) / _cell) + 1, 0, _cells_z)):
+	for iz in range(clampi(int((m.y - far - _lo.y) / _cell), 0, _cells_z), clampi(int((m.y + far - _lo.y) / _cell) + 1, 0, _cells_z)):
 		out.append(hash(_wear.slice(iz * _cells + x0, iz * _cells + x1)))
 	return hash(out)
 
 
-## Its nodes (not yet in the picture), how many plants, and where the plants of each node stand. Empty: broken off (V3).
-func _plant_isle(isle: int, me: int) -> Array:
+func _plant_isle(isle: int) -> Array:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
 	var nodes := []
-	var spots := []                                           # V3: where the plants of each node stand (give_way)
 	var n := 0
-	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, spot, ...]
+	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
 	var hill_new := StoneRun.on("hill")
 	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
 	for list in [_cands[isle][1]]:
 		for cnd in list:
-			if field.pace.over() and await field.pace.gone("plants", me):
-				return []
 			var p: Vector2 = cnd[0]
 			if cnd[2] == "stone" and not hill_new:
 				continue
@@ -721,26 +555,18 @@ func _plant_isle(isle: int, me: int) -> Array:
 				groups[key] = []
 			groups[key].append(Transform3D(basis, Vector3(p.x, y - down, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
 			groups[key].append(cnd[4])
-			groups[key].append(p)
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
-		if field.pace.over() and await field.pace.gone("plants", me):
-			for mi in nodes:
-				mi.free()
-			return []
 		var arr: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		var kind := str(key[2]) + ("_new" if hill_new and _meshes.has(str(key[2]) + "_new") else "")
 		mm.mesh = _meshes[kind][key[3] % (_meshes[kind] as Array).size()]
-		mm.instance_count = arr.size() / 3
-		var at := PackedVector2Array()
-		at.resize(mm.instance_count)
+		mm.instance_count = arr.size() / 2
 		for i in mm.instance_count:
-			mm.set_instance_transform(i, arr[i * 3])
-			mm.set_instance_color(i, arr[i * 3 + 1])
-			at[i] = arr[i * 3 + 2]
+			mm.set_instance_transform(i, arr[i * 2])
+			mm.set_instance_color(i, arr[i * 2 + 1])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = _mat
@@ -754,10 +580,10 @@ func _plant_isle(isle: int, me: int) -> Array:
 			mi.visibility_range_end = float(HillGrass.cfg.stones.range_m)
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		_holder.add_child(mi)
 		nodes.append(mi)
-		spots.append(at)
 		n += mm.instance_count
-	return [nodes, n, spots]
+	return [nodes, n]
 
 
 # ---------------------------------------------------------------- the three shapes, built here
