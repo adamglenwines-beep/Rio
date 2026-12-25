@@ -36,16 +36,14 @@ static func gone(t: float, share: float) -> float:
 ## lands: the second its fish lands. metres: its way out. who: whose boat, as a number (it picks how long it fishes and when it sets out if
 ## it must leave at dawn). nth: the how manieth boat of its house (each is home a little before the one after which the fish is landed).
 ## slides: it goes down a ramp or a beach first, and is hauled up last. {} = there is no time for a trip.
-static func day(lands: float, metres: float, who: int, nth := 0, slides := false, haul := 0.0) -> Dictionary:
+static func day(lands: float, metres: float, who: int, nth := 0, slides := false) -> Dictionary:
 	var T := cfg()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([who, "trip"])
-	var fish := (NetThrow.fish() if NetThrow.on() else float(T.fish)) * (1.0 + float(T.fish_differ) * (2.0 * rng.randf() - 1.0))
+	var fish := float(T.fish) * (1.0 + float(T.fish_differ) * (2.0 * rng.randf() - 1.0))
 	var first := float(T.dawn) * rng.randf()                  # nobody leaves before this
 	var home := lands - float(T.apart) * nth
 	var slide := minf(float(T.slide), (home - first) * float(T.slide_share)) if slides else 0.0   # (the short days of before Real carrying)
-	if haul > 0.0 and slides:                                  # P2: they pull it up and push it down, and need so many seconds for it, each way
-		slide = minf(haul, (home - first) * float(T.haul_share))
 	var pace := float(T.pace)
 	var row := rows_for(metres)
 	var share := 1.0
@@ -68,14 +66,14 @@ static func day(lands: float, metres: float, who: int, nth := 0, slides := false
 
 
 ## A boat that leaves at an hour of its own (the anchovy boats): out at `leave`, home at `home`, the way at the same pace; it fishes for what is left.
-static func night(leave: float, home: float, metres: float, slides := false, haul := 0.0) -> Dictionary:
+static func night(leave: float, home: float, metres: float, slides := false) -> Dictionary:
 	var T := cfg()
-	var slide := (haul if haul > 0.0 else float(T.slide)) if slides else 0.0
+	var slide := float(T.slide) if slides else 0.0
 	var row := rows_for(metres)
 	if home - leave > 2.0 * (row + slide) + float(T.fish_least):
 		return {"leave": leave, "there": leave + slide + row, "start": home - slide - row, "home": home, "slide": slide, "share": 1.0, "pace": float(T.pace),
 			"gather": float(T.gather) / row}
-	var D := day(home - leave, metres, 0, 0, slides, haul)             # (a night too short for its way: as a boat that leaves at dawn)
+	var D := day(home - leave, metres, 0, 0, slides)             # (a night too short for its way: as a boat that leaves at dawn)
 	for k in ["leave", "there", "start", "home"]:
 		if D.has(k):
 			D[k] = float(D[k]) + leave
