@@ -10,7 +10,7 @@ const WALLS := {
 	"front": [74.7, -56.7, 0, 0.5, 40, -18, 6.0], "home": [90.3, -1.7, 0, 0.4, 60, -16, 4.5],
 	"lane40": [92.0, -4.0, -1, 0.0, 60, -32, 40.0], "back40": [94.0, -40.0, -1, 0.0, 80, -28, 40.0],
 	"piazza40": [78.0, -57.0, -1, 0.0, 200, -34, 40.0],
-	"town100": [90.0, -30.0, -1, 0.0, 70, -38, 110.0], "town150": [88.0, -30.0, -1, 0.0, 200, -42, 150.0], "low": [97.0, -20.0, -1, 0.0, 95, -9, 45.0],
+	"town100": [90.0, -30.0, -1, 0.0, 70, -38, 110.0], "town150": [88.0, -30.0, -1, 0.0, 200, -42, 150.0], "quay": [93.3, 3.1, 2, 0.5, 40, -22, 7.0], "low": [97.0, -20.0, -1, 0.0, 95, -9, 45.0],
 }
 
 
@@ -22,6 +22,14 @@ func run(m) -> void:
 		for pid in Play.homes:
 			Play.homes[pid].level = maxi(2, int(Play.homes[pid].level))
 		f.refresh()
+	if QA.arg("quay") != "":                                  # --quay=x,z,x,z: a quay of these corners first, its water side at the second x (the late save has none)
+		var c := QA.arg("quay").split_floats(",")
+		var P := {"pts": [Vector2(c[2], c[1]), Vector2(c[2], c[3])], "poly": [Vector2(c[2], c[1]), Vector2(c[2], c[3]), Vector2(c[0], c[3]), Vector2(c[0], c[1])]}
+		f.services.append({"kind": "quay", "at": Vector2(c[2], (c[1] + c[3]) * 0.5), "y": 0.0, "y_deck": f.quays().deck(), "dir": Vector2(1, 0), "pts": P.pts, "turns": [], "poly": P.poly, "area": 60.0, "far": 14.0, "town": 0, "level": 1})
+		f.quays_changed()
+		f.refresh()
+		for i in 60:
+			await m.get_tree().process_frame
 	if QA.has("info"):
 		_info(f)
 	if QA.has("time"):
