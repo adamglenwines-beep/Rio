@@ -25,8 +25,10 @@ func run(main) -> void:
 		await _quay()
 		await _led()
 		await _in_its_way()
-		await _town([])
+		await _town([[Vector2(68.9, -79.7), Vector2(62, -82.3), Vector2(54, -83), Vector2(44, -80)]])   # (try 3: the lane that met the steps gone since)
 		_click()
+		f.plots.remove_path(0)
+		await _settle()
 		var foot: Vector2 = f.ramps().lead(_ramp().tip).point      # (with a lane led to its foot, bending away)
 		f.plots.add_path([foot, foot + (_ramp().e as Vector2).rotated(0.4) * 5.0, foot + (_ramp().e as Vector2).rotated(0.6) * 12.0], false)
 		await _settle()
@@ -114,7 +116,7 @@ func _click() -> void:
 
 func _stands() -> String:
 	var r := _ramp()
-	return str([var_to_str(Ramps.made.map(func(k): return [k.of, k.at, k["in"], k.get("foot"), k.get("turn"), k.get("slant"), k.get("clear"), k.get("ends")])), _flights(), r.get("pts"), r.get("ys"), r.get("met")])
+	return str([var_to_str(Ramps.made.map(func(k): return [k.of, k.at, k["in"], k.get("foot"), k.get("turn"), k.get("slant"), k.get("clear"), k.get("ends"), k.get("came_in"), k.get("came_no")])), _flights(), r.get("pts"), r.get("ys"), r.get("met")])
 
 
 func _cart(a: Vector2, b: Vector2) -> bool:
