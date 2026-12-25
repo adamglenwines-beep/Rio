@@ -1,5 +1,5 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
-LIMIT=2400
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+LIMIT=2040
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x1x2/judge2/turn.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'MyLine' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/x1x2/judge2/t.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2000' '/tmp/claude-0/s/327723596098/scratchpad/x4/judge1/prim.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/x4/judge1/prim.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/judge1/prim')
