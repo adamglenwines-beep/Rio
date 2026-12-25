@@ -11,8 +11,6 @@ extends RefCounted
 static var cfg := {}
 ## What the player made into ramps: [{"of": "quay" / "pad" / "lane" / "way", "at": Vector2 (the head of the steps; a lane: the middle of them),
 ## "a", "b" (a lane: the first and the last of its steps)}, ...]
-## R2: one that ends on open ground ("pad") also keeps the way out from its head ("in"), its foot, and which way it goes ("turn", "slant", "clear"),
-## so that it stays the same ramp whatever is built beside it. "steps": the player had the ramp away again, and its steps stay in their place.
 static var made := []
 static var version := 0                    # goes up whenever `made` changes
 
@@ -336,14 +334,6 @@ static func height(r: Dictionary, s: float) -> float:
 	return lerpf(float(r.y), float(r.low), clampf((s - float(r.s1)) / float(r.long), 0.0, 1.0))
 
 
-## R2: ... and so far back from its open side's line: on sloping ground it comes to lie as the ground at its foot does, over its last metres.
-static func surface(r: Dictionary, s: float, b: float) -> float:
-	var y := height(r, s)
-	if not r.has("tilt"):
-		return y
-	return y + float(r.tilt) * (float(r.wide) * 0.5 - b) * smoothstep(float(r.s2) - float(r.twist), float(r.s2), s)
-
-
 ## ... and at a spot, -INF beside it. Behind its head it reaches on to where people come from, over its sill (see join): between a ramp and the
 ## piazza's paving they sank to the bare ground.
 static func y_at(r: Dictionary, p: Vector2) -> float:
@@ -355,7 +345,7 @@ static func y_at(r: Dictionary, p: Vector2) -> float:
 		return -INF
 	var past := b - back_at(r, s) if turned else float(r.s0) - s      # so far behind its head
 	if past <= 0.0 or turned and s > float(r.s1) + 0.01:
-		return surface(r, s, b) if past <= 0.02 and b <= back_at(r, s) + 0.02 else -INF
+		return height(r, s) if past <= 0.02 and b <= back_at(r, s) + 0.02 else -INF
 	if not turned and b > float(r.wide) + 0.02:
 		return -INF
 	var j := sill_at(r, (s - float(r.s0)) / maxf(0.01, float(r.s1) - float(r.s0)) if turned else b / float(r.wide))
@@ -430,7 +420,7 @@ static func way(r: Dictionary) -> Array:
 		pts.append(mid.call(float(r.s1) + float(r.long) * k / n))
 		ys.append(lerpf(float(r.y), float(r.low), float(k) / n))
 	pts.append(mid.call(float(r.s2) + 0.65))
-	ys.append(float(r.get("land", r.low)))
+	ys.append(float(r.low))
 	return [pts, ys]
 
 
