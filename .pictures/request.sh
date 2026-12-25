@@ -1,6 +1,11 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=3000
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/x3/out/t6.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hill_plants.gd' '--time=4' '--view=12m,62,35,-10,-14,12' '--view=40m,68,8,-8,-22,40' '--view=120m,75,-15,28,-38,120' '--view=60m,68,8,-8,-22,60')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v2/count.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--gpu-profile' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/less_painting.gd' '--places=/tmp/claude-0/s/327723596098/scratchpad/v2/count.json' '--out=/tmp/claude-0/s/327723596098/scratchpad/v2/count' '--rounds=2' '--frames=3')
+export T='2400'
+export QUIET='600'
+export VK_ADD_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
+export VK_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
+export VK_INSTANCE_LAYERS='VK_LAYER_dots'
+export DOTS='/tmp/dots.csv'
