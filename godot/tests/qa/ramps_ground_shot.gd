@@ -97,8 +97,8 @@ func _mark(F: Dictionary, r: Dictionary) -> void:
 	if r.has("ground"):
 		k["of"] = "pad"
 		f.ramps()._keep(k, r)
-		k["cart"] = r.met.get("cart", false)                        # (R2, 25 Dec: the mark as a click makes it since try 2)
-		k["ends"] = f.ramps()._ends_near(k)
+		if f.ramps()._entry_at(F.at):
+			k["entry"] = true
 	Ramps.add(k)
 
 

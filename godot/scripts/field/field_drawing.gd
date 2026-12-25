@@ -2796,7 +2796,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
 		var ys: PackedFloat32Array = lane_ys[pi]
-		var aslant: PackedFloat32Array = lane_tilt.get(pi, PackedFloat32Array())   # R2: where it comes up to a ramp's foot
 		var others := ~plots.path_bit(pi)
 		var prev_end := -1e9
 		var isle := isle_name(pts[0]) if pts.size() > 0 else ""
@@ -2826,12 +2825,10 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
-			var ta := 0.0 if stepped or aslant.is_empty() else aslant[i] * hw       # (so much higher at the side its normal points to)
-			var tb := 0.0 if stepped or aslant.is_empty() else aslant[i + 1] * hw
 			var up := Vector3.UP
 			if not stepped and absf(yb - ya) > 0.0005:
 				var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
-				up = Vector3(na.x, ta / hw, na.y).cross(along).normalized()
+				up = Vector3(na.x, 0, na.y).cross(along).normalized()
 				if up.y < 0.0:
 					up = -up
 			var look := 0
@@ -2856,7 +2853,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			elif stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
 			else:
-				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya - ta + 0.05), _v3(a + na * hw, ya + ta + 0.05), _v3(b + nb * hw, yb + tb + 0.05), _v3(b - nb * hw, yb - tb + 0.05), up)
+				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
 			if stone:
 				if prev_end > -1e8 and not (stepped and was_step) and absf(prev_end - ya) > 0.03 and (stepped or was_step):   # S3: the edge of the lane above the first step down
@@ -2883,7 +2880,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 					if plots.lane_at(c + n * 0.15) & others == 0 and not _on_pad(c):
 						var gl := minf(height(c.x + n.x * float(LaneStone.cfg.wall_out), c.y + n.y * float(LaneStone.cfg.wall_out)), height(c.x + n.x * 0.12, c.y + n.y * 0.12))
 						if not _paved_beside(beside, c + n * 0.3):
-							if hill and minf(ya + ta * side, yb + tb * side) + 0.05 - gl > float(LaneStone.cfg.wall_from):
+							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
 								kd = 2
 							elif not stepped and (look >= int(LS.get("kerb_from", 3)) or on_ramp):
 								kd = 1
@@ -2894,13 +2891,13 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 					var step_up := absf(ys[i + 1] - ys[i]) * 0.5 if stepped else 0.0
 					if E.pts.is_empty():
 						E.pts.append(o0)
-						E.top.append(ys[i] + ta * side + 0.05 + step_up)
-						E.bot.append(ys[i] + ta * side - 0.4)
+						E.top.append(ys[i] + 0.05 + step_up)
+						E.bot.append(ys[i] - 0.4)
 						var t3 := Vector2(b.y - a.y, a.x - b.x)
 						E.face = 1.0 if t3.dot(n) > 0.0 else -1.0
 					E.pts.append(o1)
-					E.top[-1] = maxf(E.top[-1], ys[i] + ta * side + 0.05 + step_up)
-					E.top.append(ys[i + 1] + tb * side + 0.05 + step_up)
+					E.top[-1] = maxf(E.top[-1], ys[i] + 0.05 + step_up)
+					E.top.append(ys[i + 1] + 0.05 + step_up)
 					var under: float = (minf(height(o0.x, o0.y), minf(height(o1.x, o1.y), minf(ya, yb))) if not hill else E.low) - float(LaneStone.cfg.sink)
 					E.bot[-1] = minf(E.bot[-1], under)
 					E.bot.append(under)
