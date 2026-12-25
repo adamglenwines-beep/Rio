@@ -324,7 +324,12 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 		return p
 	p.append(_line(r, s1) - f * (minf(back_at(r, r.s2), float(r.wide)) - less))
 	var s := float(r.s2)
-	while s > float(r.s0) + 0.05:
+	if r.has("ground"):                                        # (R2: at an angle to the wall behind: every place its back was measured at)
+		for i in range(r.back.size() - 1, 0, -1):
+			s = minf(float(r.s0) + i * float(r.step), float(r.s2))
+			p.append(_line(r, s) - f * (float(r.back[i]) - less))
+		s = 0.0
+	while s > float(r.s0) + 0.05 and not r.has("ground"):
 		p.append(_line(r, s) - f * (back_at(r, s) - less))
 		s -= 1.0
 	p.append(_line(r, r.s0) - f * (back_at(r, r.s0) - less))

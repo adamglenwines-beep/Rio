@@ -12,6 +12,7 @@ func run(m) -> void:
 	for i in 10:
 		await m.get_tree().process_frame
 	f = m.field
+	RampTool.RampGround.tell = QA.has("tell")
 	print("GROUND the town as it stands")
 	for s in f.services:
 		if s.has("pad_y") and not s.has("site"):

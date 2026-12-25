@@ -112,6 +112,8 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var b := Ramps.back_at(r, s)
 		var y := Ramps.surface(r, s, b)
 		var bare: bool = r.both or (s > float(r.s1) + 0.05 and float(ground.call(_at(r, s, b + 0.35))) < y - 0.1)
+		if land and not r.both:                                    # (R2: wherever it stands free of the piazza's wall, to the very foot)
+			bare = s > float(r.s1) + 0.05 and b < float(r.wide) + 0.02
 		if bare:
 			if land and not r.both and run.is_empty() and i > 0:      # R2: from where its landing leaves the piazza's wall
 				run.append([_at(r, cuts[i - 1], Ramps.back_at(r, cuts[i - 1])), Ramps.surface(r, cuts[i - 1], Ramps.back_at(r, cuts[i - 1]))])
@@ -148,7 +150,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var b := _at(r, s, Ramps.back_at(r, s) - (kerb - 0.12 if r.both else -0.04))
 		var past := s - (0.0 if toe else float(K.rib_deep))
 		var half := Ramps.back_at(r, s) * 0.5
-		var parts := 1 if not land else clampi(ceili(absf(Ramps.surface(r, past, 0.0) - Ramps.surface(r, past, half * 2.0)) / 0.05), 1, 6)   # (R2: where it lies aslant, stone by stone)
+		var parts := 1 if not land else clampi(ceili(absf(Ramps.surface(r, past, 0.0) - Ramps.surface(r, past, half * 2.0)) / 0.07), 1, 5)   # (R2: where it lies aslant, stone by stone)
 		for j in parts:
 			var mid := (float(j) + 0.5) / parts
 			sw.row(a.lerp(b, float(j) / parts), a.lerp(b, float(j + 1) / parts), (Ramps.height(r, past) if parts == 1 else Ramps.surface(r, past, mid * half * 2.0)) + float(K.rib_up), e, tint, float(K.toe) if toe else float(K.rib_deep), float(K.rib_high), K.lens, K.uneven, i + j * 100, 0.0)

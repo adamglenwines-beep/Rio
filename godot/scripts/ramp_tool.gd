@@ -375,7 +375,12 @@ func pins(s: Dictionary) -> Array:
 ## it is a ramp already, others = the ramps on open ground that stand.
 func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Dictionary:
 	var y := float(s.pad_y)
-	var r := RampGround.find([st[2], st[3], y + 0.05], open_world(s, st, others), how)
+	var t0 := Time.get_ticks_usec()
+	var W := open_world(s, st, others)
+	var t1 := Time.get_ticks_usec()
+	var r := RampGround.find([st[2], st[3], y + 0.05], W, how)
+	if RampGround.tell:
+		print("    the land looked at in %.1f ms, the ramp found in %.1f ms" % [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 	if not r.has("o"):
 		return r
 	if r.both:
@@ -876,7 +881,7 @@ func say(F: Dictionary) -> String:
 	if F.has("ramp"):
 		return str(words()["is_alone" if _alone(F.ramp) else "is"]) % Ramps.one_in(float(F.ramp.grade))
 	var r := offer(F)
-	return str(r.why) if r.has("why") else str(words()["can_alone" if _alone(r) else "can"]) % [float(r.long), Ramps.one_in(float(r.grade))]
+	return str(r.why) if r.has("why") else str(words()["can_lane" if r.has("unmet") else ("can_alone" if _alone(r) else "can")]) % [float(r.long), Ramps.one_in(float(r.grade))]
 
 
 ## R2: does a ramp end on bare ground, where no cart gets to its foot yet?
@@ -914,8 +919,8 @@ func click() -> void:
 				if _entry_at(F.at):
 					m["entry"] = true
 			Ramps.add(m)
-			t = str(words()["made_alone" if _alone(r) else "made"])
-	if not F.is_empty() and t in [str(words().undone), str(words().made), str(words().made_alone)]:
+			t = str(words()["made_lane" if r.has("unmet") else ("made_alone" if _alone(r) else "made")])
+	if not F.is_empty() and t in [str(words().undone), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
 		f.refresh(false)
