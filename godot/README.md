@@ -1179,21 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.393 · Start a quay, pier or breakwall before the stone is there
-**A quay, pier or breakwall can be started when the town is short of stone or wood.** (Chunk W1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
-
-- **How to start one:** draw it as always. When stone or wood is short the outline is amber (white: built at once; red: not allowed), and the tool says what is missing: "Needs 24 stone, Porto
-  Vecchio has 5. You can start it: the rest is carried here as the town gets it." Enter, or the last click, starts it. Its coin is paid at the start and may not be short. With enough in store
-  it is built at once, as before.
-- **On the shore:** stakes and a rope round what is still to come, a heap of stone and a pile of logs beside it, and the part that is paid for standing. It goes up in ten steps from its land end.
-- **Click it** for its card: how far it is, what was brought, what came yesterday, and if nothing came, why. "Take it away" gives back half of what was put in.
-- **Who gets materials first:** houses, their upgrades, and whatever you told the town to keep in store. What it can spare after that goes to the sites, the first begun first, at most 20 stone and 20 wood
-  a day for all of a town's sites together. A house you clicked "Upgrade" on while the town could not pay moves up by itself when it can: its stone was kept for it, so you need not click again.
-- **Until it is finished it does nothing:** no boats, no people, no calm water behind it, nothing may start from it or within 3 m of it. The day the last load comes in it works.
-- Saved and loaded with the game. The end of a day took 2.5% longer in the cloud on a day when a quay rises a step; other days cost nothing extra.
-- Numbers and words: `data/harbour_site.json` (`"on": false` brings back the refusal). Rules: `scripts/harbour_site.gd`; drawing: `scripts/harbour_site_view.gd`.
-- Picture: `docs/progress/plots-checks-cliffs/w1-started-short.jpg`. Tests: `tests/harbour_site_test.gd`, and by real mouse `tests/qa/harbour_sites.gd`.
-
 ## v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x
 **The game's speed is on the screen now: pause, 1x, 5x and 10x.** (Chunk U1 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 24 Dec: "mostly clear buttons for it".)
 
