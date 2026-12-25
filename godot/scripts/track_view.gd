@@ -693,25 +693,29 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 			var h := (y[k.x] + y[k.y]) * 0.5
 			up[k.x] = maxf(up[k.x], h)
 			up[k.y] = maxf(up[k.y], h)
-		var ends := {}
-		for way in N.ways:                                       # a head or a dot beside the edge of a quay lies on the quay, not cut in two by it
-			var r: PackedInt32Array = way.i
-			for fro: int in [0, r.size() - 1]:
-				var tip := r[fro]
-				if ends.has(tip):
+		var more := {}                                            # a head or a dot beside the edge of a quay lies on the quay, not cut in two by it: how much higher
+		for way in N.ways:
+			for tip: int in [way.i[0], way.i[-1]]:
+				if more.has(tip):
 					continue
-				ends[tip] = true
 				var h := up[tip]
 				for o: Vector2 in EDGES:
 					var hh := field.walk_y(at[tip] + o * float(X.edge_m))
 					if hh < up[tip] + float(X.edge_up):
 						h = maxf(h, hh)
-				if h - up[tip] < 0.02:
-					continue
-				var on := mini(int(X.edge_points), r.size())
-				for j in on:                                         # (and the line rises to it bit by bit)
-					var i := r[j if fro == 0 else fro - j]
-					up[i] = maxf(up[i], lerpf(h, y[tip], smoothstep(0.0, 1.0, float(j) / on)))
+				more[tip] = h - up[tip]
+		if more.values().max() > 0.02:
+			var less := 1.0 / float(X.edge_points)
+			for j in int(X.edge_points):                             # (and every line that comes there rises to it bit by bit)
+				for k: Vector2i in links:
+					var hx := float(more.get(k.x, 0.0))
+					var hy := float(more.get(k.y, 0.0))
+					if hx > hy + less:
+						more[k.y] = hx - less
+					elif hy > hx + less:
+						more[k.x] = hy - less
+		for i: int in more:
+			up[i] += float(more[i])
 	var lift := float(X.lift)
 	for i in at.size():
 		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
