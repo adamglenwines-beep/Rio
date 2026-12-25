@@ -69,6 +69,9 @@ static var level_at := Callable()     # W1: (Vector2) -> the height somebody the
 static var dry := Callable()          # (Vector2, Vector2) -> can one go straight from here to there?
 static var deck_at := Callable()      # (Vector2) -> the height of the planks under it, -INF where there are none
 static var round_it := Callable()     # (spot, its height, spot, its height) -> [the way round: PackedVector2Array, its effort] or []
+static var clear := Callable()        # (Vector2, Vector2) -> does the straight way go through no house or building?
+static var beside := Callable()       # (Vector2) -> the nearest dry spot to somebody who stands in the water; else the spot itself
+static var steepest := Callable()     # (PackedVector2Array) -> how steep a way over open ground gets, for a cart
 static var no_way := Callable()       # (Vector2, Vector2): told where there is no dry way, and people go straight as before
 
 
@@ -627,44 +630,76 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if net < 0 and int(best[net][0]) >= deck and at.distance_to(_p[best[net][0]]) < 3.0 and dry.call(at, _p[best[net][0]]) and absf(float(deck_at.call(at)) - _y[best[net][0]]) < 0.1:
 				return [best[net]]
 		for net in best.keys():
-			if not dry.call(at, _p[best[net][0]]):
-				best[net] = _dry_hook(at, y, best[net], net, most, off, mine)
-				if net < 0 and best[net].size() > 2:                 # (nobody wades to a pier)
-					best.erase(net)
-		if open.is_empty() and best.size() > 1 and best.values().any(func(b): return b.size() < 3):   # (a network that can only be waded to is left alone when there is another)
+			var p := _p[best[net][0]]
+			if not dry.call(at, p):
+				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, true)
+			elif net < 0:                                            # (a pier's way is new to the map: nobody goes through a house to it, nor a cart up to it where it is steep)
+				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, false) if not clear.call(at, p) else [best[net][0], best[net][1], false, PackedVector2Array(), steepest.call(PackedVector2Array([at, p]))]
+			if net < 0 and wet(best[net]):                           # (nobody wades to a pier)
+				best.erase(net)
+		if open.is_empty() and best.size() > 1 and best.values().any(func(b): return not wet(b)):   # (a network that can only be waded to is left alone when there is another)
 			for net in best.keys():
-				if best[net].size() > 2 and bool(best[net][2]):
+				if wet(best[net]):
 					best.erase(net)
 	var out: Array = best.values()
 	out.append_array(open)
 	return out
 
 
-## P1: the way on to a network of lanes that gets nobody wet: [point, effort], or [point, effort, true] when there is none and they wade as before.
-func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: float, mine: Dictionary) -> Array:
+## P1: is this one of hooks() only to be had by wading?
+static func wet(hk: Array) -> bool:
+	return hk.size() > 2 and bool(hk[2])
+
+
+## P1: may a cart that climbs no more than max_grade (-1 = somebody on foot) take this one of hooks()?
+static func takes(hk: Array, max_grade: float) -> bool:
+	return max_grade < 0.0 or hk.size() < 5 or float(hk[4]) <= max_grade + 0.0001
+
+
+## P1: the way on to a network of lanes that gets nobody wet, in the place of the easiest one (`was`), which does or goes through a house:
+## [point, effort, do they wade as before?, the spots between here and there, the steepest a cart meets]. It goes through no house or building, and
+## it opens no way to a cart where the old one had none (a lane point with steps on every side).
+func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: float, mine: Dictionary, go_round: bool) -> Array:
 	var climb := float(cfg.effort.climb)
+	var from: Vector2 = beside.call(at)                         # (a building that stands in the water: they wade to the dry spot beside it, and go on from there)
+	var pre := PackedVector2Array([from] if from != at else [])
+	var more := from.distance_to(at) * off
 	var list := []
-	for i in _points_near(at, most):
-		if (_net[i] if _net.size() > i else 0) != (net if net >= 0 else -1 - net) or (net < 0) != (i >= int(_kept.pier[0]) and i < int(_kept.pier[1])) or (_pz[i] >= 0 and not _grounds.is_empty()) or at.distance_to(_p[i]) > most:
+	for i in _points_near(from, most):
+		if (_net[i] if _net.size() > i else 0) != (net if net >= 0 else -1 - net) or (net < 0) != (i >= int(_kept.pier[0]) and i < int(_kept.pier[1])) or (_pz[i] >= 0 and not _grounds.is_empty()) or from.distance_to(_p[i]) > most:
 			continue
-		list.append([at.distance_to(_p[i]) * (1.0 if mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb, i])
+		list.append([more + from.distance_to(_p[i]) * (1.0 if mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb, i])
 	list.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	var best := []
+	var through := []                                          # dry, but through a house
 	for e in list:
-		if dry.call(at, _p[e[1]]):
-			best = [e[1], e[0]]
-			break
+		if dry.call(from, _p[e[1]]):
+			if clear.call(from, _p[e[1]]):
+				best = [e[1], e[0], pre]
+				break
+			if through.is_empty():
+				through = [e[1], e[0], pre]
 	var tries := 0
-	for e in list:                                             # a shorter way round, or the only one (on to a deck there is none but over its foot)
+	for e in list if go_round else []:                         # a shorter way round, or the only one (on to a deck there is none but over its foot)
 		if e[1] >= int(_kept.pier[2]) and e[1] < int(_kept.pier[1]):
 			continue
 		if tries >= 3 or (not best.is_empty() and float(e[0]) >= float(best[1])):
 			break
 		tries += 1
-		var r: Array = round_it.call(at, y, _p[e[1]], _y[e[1]])
-		if not r.is_empty() and (best.is_empty() or float(r[1]) < float(best[1])):
-			best = [e[1], r[1]]
-	return best if not best.is_empty() else [was[0], was[1], true]
+		var r: Array = round_it.call(from, y, _p[e[1]], _y[e[1]])
+		if not r.is_empty() and (best.is_empty() or more + float(r[1]) < float(best[1])):
+			best = [e[1], more + float(r[1]), pre + (r[0] as PackedVector2Array).slice(1, (r[0] as PackedVector2Array).size() - 1)]
+	if best.is_empty() and not through.is_empty() and net >= 0:
+		return [through[0], through[1], false, through[2], INF]
+	if best.is_empty():
+		return [was[0], was[1], true, PackedVector2Array(), INF]
+	var slope: float = steepest.call(PackedVector2Array([from]) + best[2] + PackedVector2Array([_p[best[0]]]))
+	if net >= 0:
+		var had := INF                                             # how steep it was for a cart to leave the old place on the lane
+		for s in _nb[int(was[0])][2]:
+			had = minf(had, maxf(0.0, s))
+		slope = maxf(slope, had)
+	return [best[0], best[1], false, best[2], slope]
 
 
 ## P1: of the ways on to open ground, those that are dry; all of them, if none is.
@@ -673,8 +708,13 @@ func _dry_open(at: Vector2, _y0: float, open: Array) -> Array:
 	return some if not some.is_empty() else open
 
 
-## P1: the spots between somebody's own place and the first place of the lanes, where the straight way is not dry.
-func between(at: Vector2, i: int) -> PackedVector2Array:
+## P1: the spots between somebody's own place and their first place of the lanes, where the straight way is not dry: what hooks() (hks) found.
+func between(at: Vector2, i: int, hks: Array) -> PackedVector2Array:
+	for h in hks:
+		if int(h[0]) == i and h.size() > 3:
+			if wet(h) or (not (h[3] as PackedVector2Array).is_empty() and not dry.call(at, h[3][0])):
+				no_way.call(at, _p[i])
+			return h[3]
 	if not dry.is_valid() or (_pz.size() > i and _pz[i] >= 0 and not _grounds.is_empty() and (_grounds[_pz[i]] as OpenGround).has(at)) or dry.call(at, _p[i]):
 		return PackedVector2Array()
 	var r: Array = round_it.call(at, y_of(at), _p[i], _y[i])
@@ -806,10 +846,10 @@ func _points_near(at: Vector2, most: float) -> PackedInt32Array:
 
 
 ## The least effort from a spot's hooks over an effort map (INF if none reaches).
-static func over(dist: PackedFloat64Array, hks: Array) -> float:
+static func over(dist: PackedFloat64Array, hks: Array, max_grade := -1.0) -> float:
 	var e := INF
 	for hk in hks:
-		if int(hk[0]) >= 0 and int(hk[0]) < dist.size():
+		if takes(hk, max_grade) and int(hk[0]) >= 0 and int(hk[0]) < dist.size():
 			e = minf(e, float(hk[1]) + dist[int(hk[0])])
 	return e
 
@@ -898,7 +938,7 @@ func spread(from: Array, max_grade := -1.0) -> Array:
 	var he := PackedFloat64Array()                           # the heap: effort, smallest first ...
 	var hp := PackedInt32Array()                             # ... and point
 	for a in from:
-		if a[0] >= 0 and a[1] < dist[a[0]]:
+		if a[0] >= 0 and a[1] < dist[a[0]] and takes(a, max_grade):
 			dist[a[0]] = a[1]
 			he.append(a[1])
 			hp.append(a[0])

@@ -370,7 +370,8 @@ func walk_facts() -> Dictionary:
 		var lanes := _hh_lanes()
 		var svs := _hh_services()
 		var pz := Households.piazzas_of(svs)
-		var key := Households.map_key(lanes, pz)
+		feet().look_walls()                                    # P1: and which houses by the sea it goes round
+		var key := hash([Households.map_key(lanes, pz), feet().solid_key])
 		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
 			_own_maps = {}
 			_land_ways = {}

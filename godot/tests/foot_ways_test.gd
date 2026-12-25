@@ -175,10 +175,125 @@ func _init() -> void:
 	ok(sea.size() == 2 and ft.no_way.size() == 1, "a trip with no dry way is kept, and written down")
 	ok(ft.dry(Vector2(60, -30), Vector2(64, -34)), "far from the sea every way is dry")
 
+	_row()
 	_quay()
 	print("Foot ways: %d checks, %d failed" % [n, bad])
 	f.free()
 	quit(1 if bad > 0 else 0)
+
+
+## How many of its steps of 20 cm go through a house or a building, other than the ones it starts and ends in.
+func through(p: PackedVector2Array, walls: Array) -> int:
+	var hits := 0
+	for w: PackedVector2Array in walls:
+		if Geometry2D.is_point_in_polygon(p[0], w) or Geometry2D.is_point_in_polygon(p[-1], w):
+			continue
+		for i in range(1, p.size()):
+			for k in ceili(p[i].distance_to(p[i - 1]) / 0.2):
+				if Geometry2D.is_point_in_polygon(p[i - 1].lerp(p[i], k * 0.2 / p[i].distance_to(p[i - 1])), w):
+					hits += 1
+	return hits
+
+
+## A store house on the beach behind a row of houses, beside a dock and a pier, as in Porto Vecchio of the late save: its old way on to the lanes went over
+## the water. The way that takes its place goes round the row, no cart drives where none did, and nobody lands inside the store house.
+func _row() -> void:
+	var store := Vector2(91.4078, -71.08656)
+	var foot := Vector2(68.8, -79.9)
+	f.plots.clear()
+	f.plots.add_path([Vector2(72, -58), Vector2(75, -58.2), Vector2(78, -58.6), Vector2(80.9, -58.8), Vector2(83.9, -58.5), Vector2(86.5, -57.4), Vector2(88.6, -55.4), Vector2(90.2, -52.9), Vector2(92.5, -47.3), Vector2(94.1, -41.6)], false)
+	f.plots.add_path([Vector2(72, -58), Vector2(65.9, -64.7), foot], false)
+	f.plots.generate()
+	f.services = [
+		{"kind": "dock", "at": Vector2(85.87926, -73.0135), "dir": Vector2(0.581635, -0.81345), "town": 0},
+		{"kind": "store_house", "at": store, "town": 0}]
+	var walls := []
+	f.plots.houses = []
+	for q in [[[80.5, -60.3], [85.7, -59.5], [88.3, -65.6], [81.5, -66.6]], [[85.7, -59.5], [89.6, -56.5], [95.1, -60.8], [88.4, -65.9]], [[89.6, -56.5], [92.9, -50.6], [99.0, -53.1], [94.8, -60.6]]]:
+		var poly: Array = q.map(func(e): return Vector2(e[0], e[1]))
+		walls.append(PackedVector2Array(poly))
+		f.plots.houses.append({"poly": poly, "m": (poly[0] + poly[1] + poly[2] + poly[3]) / 4.0, "pid": "row%d" % walls.size(), "kind": "row"})
+	Towns.set_radii(f.services)
+	lines = [Piers.line_of(f.services[0], PlotField.dock_length() - Piers.head())]
+	houses = []
+	f.walk_map()
+	var hh := f.households
+	var ft := f.feet()
+	walls.append(PackedVector2Array(PlotField.service_shape(f.services[1])))
+	ok(not ft.dry(store, foot), "the straight way from this store house to the lane's end goes through water")
+	ok(ft._solid.size() >= 4, "the row and the store house are known (%d)" % ft._solid.size())
+	ok(not ft.clear(store, Vector2(84.3, -58.4)) and ft.clear(store, Vector2(84.2, -70.8)), "through the row is not clear, along the beach is")
+	var hks := hh.hooks(store, hh.y_of(store))
+	ok(not hks.is_empty(), "it has a way on to the lanes")
+	for h in hks:
+		var line := PackedVector2Array([store]) + hh.between(store, h[0], hks) + PackedVector2Array([hh._p[h[0]]])
+		ok(through(line, walls) == 0 and walk(line)[0] <= 0.42, "the way on at %s goes through no house (%d) and no water (%.2f)" % [str(hh._p[h[0]].round()), through(line, walls), walk(line)[0]])
+	for to in [Vector2(94.1, -41.6), foot, Vector2(65.9, -64.7)]:
+		for grade in [-1.0, 0.2]:
+			for w: PackedVector2Array in [Movers.route(hh, store, to, grade), Movers.route(hh, to, store, grade)]:
+				if w.size() < 2:
+					ok(grade > 0.0, "there is a way on foot to %s" % str(to.round()))
+					continue
+				ok(through(w, walls) == 0, "%s to %s: through no house (%d)" % ["a cart" if grade > 0.0 else "on foot", str(to.round()), through(w, walls)])
+				ok(walk(w)[0] <= 0.42 and walk(w)[1] == "", "and dry: %.2f m" % walk(w)[0])
+	# a cart where there was none: the old place on the lane has steps on every side
+	var was := -1
+	for i in hh._p.size():
+		if hh._p[i].distance_to(foot) < 0.1:
+			was = i
+	var kept: PackedFloat32Array = hh._nb[was][2].duplicate()
+	var net: int = hh._net[was]
+	var with_cart: Array = hh._dry_hook(store, hh.y_of(store), [was, 1.0], net, 30.0, 2.0, {}, true)
+	for k in kept.size():
+		hh._nb[was][2][k] = 0.6
+	var none: Array = hh._dry_hook(store, hh.y_of(store), [was, 1.0], net, 30.0, 2.0, {}, true)
+	hh._nb[was][2] = kept
+	ok(not Households.wet(none) and Households.takes(none, -1.0) and not Households.takes(none, 0.2), "where a cart could not leave the old place, it does not get the new one")
+	ok(float(with_cart[4]) < float(none[4]), "(that is what makes the difference)")
+	# from a buoy
+	for at in [Vector2(86, -70), Vector2(100, -78), Vector2(95, -76), Vector2(80, -88)]:
+		var p := ft.step_out({"how": "buoy", "at": at}, {"from": Vector2(83.1, -59.9), "drop": store, "key": "b"})
+		ok(not walls.any(func(w): return Geometry2D.is_point_in_polygon(p, w)), "from a buoy at %s nobody lands inside a building: %s" % [str(at), str(p)])
+	# beside the way: never deeper than the limit
+	var worst := 0.0
+	var shore_way := PackedVector2Array()
+	var d0 := Vector2(0.581635, -0.81345)
+	for k in 60:                                                # a way along the water's edge, 0.3 m deep
+		for j in 400:
+			var q := Vector2(78.9, -63.25) - Vector2(0.81345, 0.581635) * (4.0 + k * 0.6) + d0 * j * 0.1
+			if -PlotField.height_raw(q.x, q.y) > 0.3:
+				if shore_way.is_empty() or shore_way[-1].distance_to(q) < 2.0:
+					shore_way.append(q)
+				break
+	var room := [PackedFloat32Array(), PackedFloat32Array()]
+	for i in shore_way.size():
+		room[0].append(0.75)
+		room[1].append(0.75)
+	ft.narrow(shore_way, room)
+	var held := 0
+	for i in shore_way.size():
+		var d := (shore_way[mini(i + 1, shore_way.size() - 1)] - shore_way[maxi(i - 1, 0)]).normalized()
+		for k in 2:
+			worst = maxf(worst, deep(shore_way[i] + Vector2(-d.y, d.x) * (1.0 if k == 0 else -1.0) * float(room[k][i])))
+			held += 1 if float(room[k][i]) < 0.7 else 0
+	ok(shore_way.size() > 8 and held > 0 and worst <= 0.42, "who keeps to one side at the water's edge gets no deeper either: %.2f m (%d places, held in at %d)" % [worst, shore_way.size(), held])
+
+	# a building that stands in the water: dry as far as the spot beside it, from near and from far
+	var wet_one := Vector2(102, -6)
+	f.services.append({"kind": "wood_store", "at": wet_one, "town": 0})
+	f.plots.add_path([Vector2(94.1, -41.6), Vector2(94.1, -20.7), Vector2(91.9, -6), Vector2(92, 12)], false)
+	f.plots.generate()
+	f.plots.houses = []
+	Towns.set_radii(f.services)
+	f.walk_map()
+	var edge := ft.beside(wet_one)
+	ok(deep(wet_one) > 0.4 and deep(edge) <= 0.42 and edge.distance_to(wet_one) < 12.0, "the wood store stands in %.2f m of water; dry ground is %.1f m from it" % [deep(wet_one), edge.distance_to(wet_one)])
+	for from in [Vector2(61.6, -114.5), Vector2(61.2, -108.4), store, Vector2(92, 12)]:
+		for w: PackedVector2Array in [f.track_way(from, wet_one), f.track_way(wet_one, from)]:
+			if w[0] == wet_one:
+				w.reverse()
+			var part := walk(w.slice(0, w.size() - 1))
+			ok(w[-2].distance_to(edge) < 0.1 and part[0] <= 0.42, "from %s they wade only the last bit: %.2f m deep before it" % [str(from), part[0]])
 
 
 ## The same at a quay with a pier from its edge, a breakwall and a boatyard: boats lie at the quay, never at a breakwall or on a boatyard's slip.

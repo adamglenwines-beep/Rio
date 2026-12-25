@@ -72,6 +72,9 @@ func _point_uses_here() -> void:
 		Households.deck_at = feet().deck_at
 		Households.dry = feet().dry                            # P1: nobody wades to a lane
 		Households.round_it = feet().round
+		Households.clear = feet().clear
+		Households.beside = feet().beside
+		Households.steepest = feet().steepest
 		Households.no_way = feet().note
 		Movers.across = feet().across
 

@@ -60,20 +60,20 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	var B := [-1, INF]
 	var be := INF
 	for hk in hh.own_hooks(Bs, b):
-		if dist[int(hk[0])] + float(hk[1]) < be:
+		if dist[int(hk[0])] + float(hk[1]) < be and Households.takes(hk, max_grade):
 			be = dist[int(hk[0])] + float(hk[1])
 			B = hk
 	if int(B[0]) < 0:
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])
-	rev.append_array(hh.between(b, j))                        # P1: round the water, where the straight way to the lane is not dry
+	rev.append_array(hh.between(b, j, Bs))                      # P1: round the water, where the straight way to the lane is not dry
 	var first := j
 	while j >= 0:
 		rev.append(hh._p[j])
 		first = j
 		j = prev[j]
-	var way_on := hh.between(a, first)
+	var way_on := hh.between(a, first, As)
 	way_on.reverse()
 	rev.append_array(way_on)
 	rev.append(a)

@@ -4,6 +4,11 @@
  "deepest": 0.4,
  "beside_about": "whoever goes over open ground keeps this far from the corners and sides of decks",
  "beside": 0.35,
+ "walls": {
+  "about": "where the straight way is not dry, the way that takes its place goes through no house or building, and nobody comes ashore in one: keep = metres kept from their walls; coast = only those within this many metres of the sea matter",
+  "keep": 0.5,
+  "coast": 45.0
+ },
  "short": {
   "about": "a crew and a store house beside each other on the beach: up to `most` metres apart and both within `coast` metres of the water, they go straight over the open ground where that is easier than by the lanes",
   "most": 30.0,
@@ -26,7 +31,7 @@
   "gap": 1.1
  },
  "round": {
-  "about": "the way round water, decks and dockhouses over open ground, where the straight way is not dry. cell = how finely the ground is looked at; beyond = how far to the side of the two ends it may go; most = squares looked at before it gives up; metre = what a metre over open ground costs beside a metre of lane (as off_lane in households.json); step = how much higher or lower the lane or paving may lie than the ground they step on to it from; steep = rises steeper than this (metres up per metre) are not climbed; tries = how many places of a lane are tried from one door before the next lane; far = the longest way over open ground where no lane joins two places at all",
+  "about": "the way round water, decks and dockhouses over open ground, where the straight way is not dry. cell = how finely the ground is looked at; beyond = how far to the side of the two ends it may go; most = squares looked at before it gives up; metre = what a metre over open ground costs beside a metre of lane (as off_lane in households.json); step = how much higher or lower the lane or paving may lie than the ground they step on to it from; steep = rises steeper than this (metres up per metre) are not climbed; tries = how many places of a lane are tried from one door before the next lane; far = the longest way over open ground where no lane joins two places at all; lane = a place too far from every lane (a boat far along the beach) looks this far for one over open ground; wade = from a building that stands in the water itself they wade to the nearest dry spot, looked for this far",
   "cell": 1.5,
   "beyond": 24.0,
   "most": 2600,
@@ -34,7 +39,9 @@
   "step": 0.6,
   "steep": 0.9,
   "tries": 12,
-  "far": 140.0
+  "far": 140.0,
+  "lane": 80.0,
+  "wade": 30.0
  },
  "ashore": {
   "about": "where a crew steps out. ramp = on the ramp beside its boat: metres down from the top, and to the side; beside = on a beach: metres between them and the side of the boat; buoy = a boat on a buoy or at anchor: they come ashore on the beach within this many metres of the boat, where the ground is between low and high over the sea and no steeper than steep; every = how finely such a place is looked for",
