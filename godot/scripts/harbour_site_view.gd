@@ -170,9 +170,9 @@ func draw(root: Node3D, s: Dictionary) -> void:
 		mark.name = "Mark"
 		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		mark.no_depth_test = true
-		mark.pixel_size = float(Upgrades.cfg.mark.size)
+		mark.pixel_size = float(HarbourSite.cfg.look.mark_size)
 		mark.font_size = 64
-		mark.outline_size = 16
+		mark.outline_size = 12
 		mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
 		var mid := HarbourSiteView.middle(s)
 		mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
@@ -319,7 +319,7 @@ func _tint(mb: MeshBuilder, s: Dictionary, p: Dictionary, ring: PackedVector2Arr
 	var box := Rect2(ring[0], Vector2.ZERO)
 	for q in ring:
 		box = box.expand(q)
-	var step := maxf(1.0, sqrt(box.get_area() / 900.0))
+	var step := maxf(1.0, sqrt(box.get_area() / 500.0))
 	var lift := func(q: Vector2) -> Vector3: return Vector3(q.x, maxf(PlotField.height(q.x, q.y), 0.0) + float(L.tint_up), q.y)
 	for i in ceili(box.size.x / step):
 		for j in ceili(box.size.y / step):
