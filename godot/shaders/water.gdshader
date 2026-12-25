@@ -52,7 +52,7 @@ vec3 net_rings(vec2 p, float rough_) {
 	float px = max(length(dFdx(p)), length(dFdy(p)));
 	px = min(px, 0.5);
 	vec3 sum = vec3(0.0);
-	uint here = 0u;                          // which of them touch this bit of sea: almost none do, so this first and the rest only for those (measured: 9 rings made a far view a third slower)
+	uint here = 0u;                          // which of them touch this bit of sea: almost none do, so this first and the rest only for those
 	for (int i = 0; i < ring_count; i++) {
 		vec2 q = p - rings[i].xy;
 		here |= dot(q, q) < ring_size[i].y ? 1u << uint(i) : 0u;
