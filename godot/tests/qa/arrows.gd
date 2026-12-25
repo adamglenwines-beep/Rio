@@ -99,7 +99,11 @@ func _shots() -> void:
 		if a.begins_with("--view="):
 			views.append(a.trim_prefix("--view=").split(","))
 	for h in QA.arg("hours", "10").split(","):
-		QA.prep(m, float(h))
+		if QA.has("bar"):                                         # with the bar, the banner and its key
+			m.sun_follows = false
+			m._set_time(float(h))
+		else:
+			QA.prep(m, float(h))
 		for look in QA.arg("looks", "new").split(","):
 			StoneRun.set_on("arrows", look == "new")
 			for key in QA.arg("goods").split(","):
