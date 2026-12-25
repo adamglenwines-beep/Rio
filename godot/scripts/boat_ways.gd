@@ -146,7 +146,7 @@ func _boats() -> Array:
 	for c in f.boats_node.get_children():
 		if c.is_queued_for_deletion() or not c.has_meta("home"):
 			continue
-		var z := Mooring.size_of("tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo")
+		var z := Mooring.size_of("tartana" if str(c.scene_file_path).contains("tartana") else "gozzo")
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
 		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
 		var sp := hm.spot(key_of(c))

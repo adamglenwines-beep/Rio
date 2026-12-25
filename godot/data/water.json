@@ -437,7 +437,7 @@
   "chop": 1.0
  },
  "sea1": {
-  "_about": "SEA1 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): clear water and gentler shallows at Cala del Ceppo only. on: the gentler floor (island files capraia_sea1*.bin, read at start; flags --sea1 / --nosea1) and the water's look (Test tools 'Clear sea at Cala'). at / area: the look is full within area[0] metres of at and gone by area[1]. shallow and deep: the water's own colour from body[0] to body[1] metres of depth; absorb: how fast red, green and blue fade per metre (lower = clearer). The net of light: caus_step: each far net this many times bigger than the one before; caus_swap: metres a screen dot covers where the first far net comes in; caus_gone: where the last has gone; caus_far: the far nets' strength; caus_deep: the nets reach this many times deeper than caustic_depth. flat: share of soft_flat used far off (lower keeps the floor's broad shapes). Colours and net from the test, kept as Adam asked.",
+  "_about": "SEA1 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): clear water and gentler shallows at Cala del Ceppo only. on: the gentler floor (island files capraia_sea1*.bin, read at start; flag --nosea1) and the water's look (Test tools 'Clear sea at Cala'). at / area: the look is full within area[0] metres of at and gone by area[1]. shallow and deep: the water's own colour from body[0] to body[1] metres of depth; absorb: how fast red, green and blue fade per metre (lower = clearer). The net of light: caus_step: each far net this many times bigger than the one before; caus_swap: metres a screen dot covers where the first far net comes in; caus_gone: where the last has gone; caus_far: the far nets' strength; caus_deep: the nets reach this many times deeper than caustic_depth. flat: share of soft_flat used far off (lower keeps the floor's broad shapes). Colours and net from the test, kept as Adam asked.",
   "on": true,
   "at": [
    75.0,
@@ -477,7 +477,7 @@
   "flat": 0.35
  },
  "sea2": {
-  "_about": "SEA2 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): boulders and weed on the sea floor at Cala, from two pictures made by tools/sea/cala_floor.py (kit/sea/cala_floor_c.png, _h.png, cala_floor.json), crisper than the test's (7.5 cm a dot, steeper boulder sides). K1's rocks carry on below the water in it. bright: the floor picture's brightness; sun: how much of its light comes from the sun on its slopes; keep: a rock cleared for something built leaves no floor higher than this under the water. on: Test tools 'Sea floor at Cala'; flags --sea2 / --nosea2.",
+  "_about": "SEA2 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): boulders and weed on the sea floor at Cala, from two pictures made by tools/sea/cala_floor.py (kit/sea/cala_floor_c.png, _h.png, cala_floor.json), crisper than the test's (7.5 cm a dot, steeper boulder sides). K1's rocks carry on below the water in it. bright: the floor picture's brightness; sun: how much of its light comes from the sun on its slopes; keep: a rock cleared for something built leaves no floor higher than this under the water. on: Test tools 'Sea floor at Cala'; flag --nosea2.",
   "on": true,
   "bright": 1.2,
   "sun": 0.9,

@@ -1179,6 +1179,46 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.375 · Starting a breakwall no longer stops the game
+**Starting to draw a breakwall no longer stops the game with an error.** (Chunk A10 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What went wrong:** right after the first click the wall that is being drawn has no length yet. The game worked out the way people walk
+  on to it all the same, found no spot to walk to, and asked for the first one: "Out of bounds get index '0'". It came in with v1.364's
+  slope on to a breakwall.
+- **Now** a wall that has no length has no way on to it, and a wall that has only just been begun has two spots at least. Nothing else about
+  breakwalls has changed.
+- **Checked:** a new rule test (`godot/tests/breakwall_start_test.gd`) begins a wall at 75 places on the test hillside, ten lengths from nothing to
+  9 m and two directions at each (1,500 walls; 9,150 in the first run), and from a quay, a lane and another wall at 1.0, 1.1, 1.2, 1.25 and 1.3 m. With the code of v1.374 it
+  stops at the first of them. With the real mouse (`godot/tests/qa/breakwater.gd`): the pointer held still on the first click, from the shore and
+  from a quay, then 0.1 m, 1.2 m and 1.3 m from it: 68 checks, no error.
+
+## v1.374 · Old switches out: rules only a data file could switch off
+- **Nothing new to see: old switches out, group J, rules only a data file could switch off** (chunk S1 of the plan, 2 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Fourteen rules of the game could be switched off, but only by editing a data file. Those fourteen lines are gone; the rules stay exactly as they are.
+- They are: food keeps for days, families come once a sunrise's worth, calm water behind breakwalls, work camps on other islands, the trade post, materials carried to a house first, families leave an unhappy town, a new town's well is free, a home costs stone and wood, the town is counted every day, a house has one storey more than its level, one level for the whole house, town levels, and town levels that count houses.
+- 212 lines went, 111 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- Two rule tests changed: one check of the old way went from the test for keeping food, and the test for families now counts a small town by today's rule.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.373 · Old switches out: start words that did nothing
+- **Nothing new to see: old switches out, group K, start words that did nothing any more** (chunk S1 of the plan, first of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- Nineteen words a script could add when starting the game are gone. Each asked for something that has long been on by itself, so nothing changes.
+- The words that switch those things **off** still work where they belong to a group that stays.
+- 67 lines went, 27 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- One more leftover inside the walking rules went as well (nothing could set it). Its sister stayed: a check compares the kept walking map with a fresh one through it.
+- **Checked at this step:** all 96 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.
+
+## v1.372 · The field in pieces: the drawing
+- **Nothing new to see: the inside of the code** (chunk F3, last of four pieces). The drawing (lanes, walls, piazzas, house feet, yards, building sites, and the colours and lines of a drawn plan) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_drawing.gd` (4,408
+  lines). What is left in `plot_field.gd` is 5,140 lines; it was 18,134. Moved, not rewritten: all 1,103 pieces of the old file are word for word in the new ones.
+- **Where things are now:** `field_base` (what several files share, and the list of what a lower file asks of a higher one), `field_harbour`, `field_screens`, `field_daily`, `field_drawing`, and `plot_field.gd` on top. It is still one object, class `PlotField`.
+- **Checked:** 96 of 96 rule tests, the scripted game with the same coin, goods, families and levels as before to the last number, and the picture check on the late save (25 changes, 3,217 houses, no fault).
+
+## v1.371 · The field in pieces: the daily rules
+- **Nothing new to see: the inside of the code** (chunk F3, third of four pieces). The daily rules (families, needs, trade, carrying, building works, day by day) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_daily.gd` (1,763 lines). Moved, not rewritten: all
+  1,103 pieces of the old file are word for word in the new ones.
+- **Checked:** 96 of 96 rule tests, the scripted game with the same coin, goods, families and levels as before to the last number, and the picture check on the late save (25 changes, 3,217 houses, no fault).
+
 ## v1.370 · The field in pieces: the screens
 - **Nothing new to see: the inside of the code** (chunk F3, second of four pieces). The screens (panels, cards, buttons, hints and words) moved out of `godot/scripts/plot_field.gd` into `godot/scripts/field/field_screens.gd` (3,113 lines). Moved, not rewritten: all 1,103 pieces of the
   old file are word for word in the new ones.

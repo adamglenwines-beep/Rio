@@ -117,7 +117,7 @@ func cistern_lines(s: Dictionary) -> String:
 	if not ids.is_empty() and Cisterns.on():
 		var by_level := {}
 		for id in ids:
-			var lv := households.house_level_of(str(id)) if Households.ladder() else 1
+			var lv := households.house_level_of(str(id))
 			by_level[lv] = int(by_level.get(lv, 0)) + 1
 		var parts := PackedStringArray()
 		var lvs := by_level.keys()
@@ -532,11 +532,7 @@ func promised_places(tid: int) -> Array:
 	for id in Upgrades.ready:
 		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
 			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			var times := maxi(1, int(Upgrades.ready[id].get("n", 1))) if not Households.ladder() else 1
-			var c2 := {}
-			for g in cost:
-				c2[g] = int(cost[g]) * times
-			out.append({"at": at_of[id], "cost": c2})
+			out.append({"at": at_of[id], "cost": cost})
 	for sv in services:
 		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
@@ -1372,7 +1368,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
 				body.text += "\nThat town has no stone to send: it needs quarry families."
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
-	elif Towns.is_well(str(s.kind)) and Play.on and bool(Towns.cfg.town_levels.on) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
+	elif Towns.is_well(str(s.kind)) and Play.on and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
 		title.visible = false
 		body.text = ""
 		body.visible = false
@@ -1380,8 +1376,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		HouseCard.well(self, int(s.get("town", 0)), picker_box)
 	elif Towns.is_well(str(s.kind)) and Play.on:                # each town's own numbers (T2)
 		body.text = town_lines(int(s.get("town", 0)))
-		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
-			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
+		body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
 	if s.kind == "pier":                                       # H1
 		var hb := harbour_of(s)
 		var docks := 0
@@ -1512,7 +1507,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if bool(Carrying.cfg.get("locks", true)) and Play.on:
 			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
-		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
+		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps, and steps can be made into a ramp for it (Logistics)." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	var store_mine := {}
@@ -1534,7 +1529,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
 		if store_links.is_empty():
 			body.text += "\nNo stall is within its reach."
-	if Calm.on() and str(s.kind) in ["dock", "pier", "breakwall"] and not s.has("site"):   # W1
+	if str(s.kind) in ["dock", "pier", "breakwall"] and not s.has("site"):   # W1
 		var cq: Vector2 = s.at
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
@@ -1717,7 +1712,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				TradePost.change_import(post, g, 1)
 				_fill_service_popup(s))
 			more.name = "ImportMore_" + str(g)
-	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and bool(Towns.cfg.town_levels.on):   # G8: spend a development point
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site"):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
 		for pk in Towns.cfg.perks.list:
 			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
@@ -2062,7 +2057,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var Fw: Dictionary = W.function_tab
 	var fams: Array = (fam_by_house.get(id, []) as Array).duplicate()
 	fams.sort_custom(func(a, b): return int(a.floor) < int(b.floor))
-	var level := int(households.house_level_of(id)) if Households.ladder() else int(hh.get("house_level", {}).get(id, 1))
+	var level := int(households.house_level_of(id))
 	var wp := work_place(h)
 	var eff := walk_effort(h.m, wp.at) if not wp.is_empty() else 0.0
 	var job := str(trade.get("jobs", {}).get(id, ""))
@@ -2207,9 +2202,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var tid := int(h.get("town", 0))
 	var use := str(h.get("use", "home"))
 	var fams: Array = fam_by_house.get(id, [])
-	var level := int(hh.get("house_level", {}).get(id, 1))
-	if Households.ladder():
-		level = int(households.house_level_of(id))
+	var level := int(households.house_level_of(id))
 	var top := Households.top_level()
 	var top_words := ""
 	if house_capped(id, level):
@@ -2303,7 +2296,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 		inp["next_needs"] = nn
 		# --- the cost, with what the town holds, and the boats
 		var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, level + 1), tid) if Towns.on else upgrade_cost_in(tid, level + 1)
-		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0))
 		var fc: Dictionary = fleet_cost(use, level + 1)
 		if int(fc.get("wood", 0)) > 0:
 			cost = cost.duplicate()
@@ -2380,10 +2373,7 @@ func house_lines(h: Dictionary) -> String:
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
 		if Upgrades.ready.has(id):                              # M6
-			if Households.ladder():                                # overnight 1: one house, one payment
-				t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
-			else:
-				t += "\nREADY TO UPGRADE to level %d: %d famil%s every need. Click Upgrade below; each family's bigger home takes %s from the town's stock." % [int(Upgrades.ready[id].level), int(Upgrades.ready[id].n), "y meets" if int(Upgrades.ready[id].n) == 1 else "ies meet", " and ".join(costs)]
+			t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
 		elif Upgrades.auto:
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:
@@ -3016,6 +3006,8 @@ func tool_hint() -> String:
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint()
 	elif tool == "zone":                                      # plot drawing
 		t = zd_hint()
 	elif tool == "approve":
@@ -3065,6 +3057,8 @@ func _status() -> void:
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint() + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	if Play.on:
