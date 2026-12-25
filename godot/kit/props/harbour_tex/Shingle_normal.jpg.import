@@ -3,28 +3,27 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6l7om634lbjy"
-path.s3tc="res://.godot/imported/Shingle_normal.jpg-24af8f715be886fec0bd22cbdf6d568a.s3tc.ctex"
+path="res://.godot/imported/Shingle_normal.jpg-24af8f715be886fec0bd22cbdf6d568a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://kit/props/harbour_tex/Shingle_normal.jpg"
-dest_files=["res://.godot/imported/Shingle_normal.jpg-24af8f715be886fec0bd22cbdf6d568a.s3tc.ctex"]
+dest_files=["res://.godot/imported/Shingle_normal.jpg-24af8f715be886fec0bd22cbdf6d568a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
