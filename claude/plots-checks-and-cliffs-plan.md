@@ -957,7 +957,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
 - Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
   timed taking turns.
 
-- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+- [x] v1.396 **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
   - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
     Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
   - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail

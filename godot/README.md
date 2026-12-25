@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.396 · Outside stairs with an aged iron rail, in a mix
+**Outside stairs with a rail, in a mix.** (Chunk X1 of `claude/plots-checks-and-cliffs-plan.md`; the look Adam picked from pictures.) For houses that stand higher than their lane.
+
+- **About half** of the houses with outside stairs now have worn stone slabs on a solid stone side, with an iron rail: grey, a little rusty, on the open side and round the landing. The others keep the plain stairs. A door more than
+  1.7 m up always has a rail, one under 80 cm never.
+- **They keep clear** of the middle of the lane, other doors, windows, drainpipes and the neighbours' steps: they go down the other way, get a shorter landing or are made narrower where the usual stairs do not fit.
+- **An extra door on an upper floor** is only made where its stairs have room; else the wall keeps its window. (Such stairs used to shut an alley.)
+- **What a house was given stays** when a neighbour builds beside it, and after a save and a load.
+- **Everybody who only passes**, mules and carts too, walks round the steps and not through them.
+- **Where to look:** high stairs are rare in a real town, because most houses stand level with their lane. Look on steep lanes, where two lanes meet at a point, and at doors on an upper floor.
+- **To compare:** Test tools, "Stairs with a rail" (or start with `--oldstairs`). Pictures: `docs/progress/plots-checks-cliffs/x1-stairs.jpg`. Numbers: `data/door_steps.json`; rules: `scripts/door_steps.gd`; drawing: `scripts/door_steps_view.gd`.
+- **Falls short:** on pale stone in full sun the plain stairs hardly stand out from the wall, and from the usual height the rail is only a fine line. In a very narrow lane with high stairs on both sides somebody may still walk through a step.
+
 ## v1.395 · Logistics: steps into ramps for carts
 **A Logistics button, with one tool: steps into a ramp for carts.** (Chunk R1 of `claude/plots-checks-and-cliffs-plan.md`; asked for by Adam.)
 
