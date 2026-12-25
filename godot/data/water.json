@@ -493,6 +493,13 @@
   "glint_rate": 0.9,
   "moon": [0.6, 0.55],
   "_foam": "the colour of the foam, in place of sea3.foam: a little blue, because the sun's warm light turned the small bits of it out at sea cream.",
-  "foam": [0.88, 0.96, 1.0]
+  "foam": [0.88, 0.96, 1.0],
+  "_weed_fray": "how far the edges of the dark sea grass on the sand are frayed (0 = the smooth patches of before).",
+  "weed_fray": 0.13,
+  "_rock": "rock on the sea floor: its colour; lump: metres a lump stands above the floor round it before rock breaks through its sand, and where it is mostly rock; steep: the same for a slope (rise over run); ragged: metres across one lump of the broken rock. (Until V12 every smooth lump over about 0.5 m was one even dark blob.)",
+  "rock": [0.36, 0.36, 0.28],
+  "lump": [0.6, 2.4],
+  "steep": [0.55, 1.25],
+  "ragged": 3.2
  }
 }

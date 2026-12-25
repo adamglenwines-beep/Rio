@@ -296,6 +296,11 @@ uniform float mend_glint_apart = 4.5;         // and never less than so many dot
 uniform float mend_glint_rate = 0.9;          // how often a place changes, times a second
 uniform vec2 mend_moon = vec2(0.6, 0.55);     // the moon's glints against the sun's: how bright (its light is dimmer already), and how many
 uniform vec2 mend_sheen = vec2(0.45, 0.25);   // how rough the sea is for the soft shine of lamps, the sun and the moon; and the share of it the sun and the moon get (their glints do the rest)
+uniform float mend_weed_fray = 0.28;          // how far the edges of the sea grass are frayed
+uniform vec3 mend_rock : source_color = vec3(0.36, 0.36, 0.28);   // rock on the sea floor
+uniform vec2 mend_lump = vec2(0.6, 2.4);      // metres a lump stands above the floor round it before rock breaks through its sand, and where it is mostly rock
+uniform vec2 mend_steep = vec2(0.55, 1.25);   // the same for a slope (rise over run)
+uniform float mend_ragged = 3.2;              // metres across one lump of the broken rock
 varying vec4 glint_two;                       // the two sizes of places: how much of a glint covers this dot of the screen, and how likely the place must be to show it
 varying vec4 glint_lie;                       // which way the sea leans here (long waves and part of the small ones), how many places count, how much the finer size counts
 
@@ -573,8 +578,30 @@ void fragment() {
 	vec3 rockc = floor_rock * (0.45 + 1.3 * rl);
 	float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile, fb).rgb, vec3(0.3, 0.5, 0.2)), 0.4, flat_k);
 	vec3 weedc = floor_weed * (0.5 + 1.4 * wl);
-	float weed = smoothstep(0.50, 0.56, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
+#ifndef OLD_SEA
+	wn1 += (rn - 0.47 + (wl - 0.4) * 0.5) * mend_weed_fray;      // V12: frayed edges, single tufts beside the patch and bare spots in it
+#endif
+#ifdef OLD_SEA
+	const vec2 weed_edge = vec2(0.50, 0.56);
+#else
+	const vec2 weed_edge = vec2(0.48, 0.57);
+#endif
+	float weed = smoothstep(weed_edge.x, weed_edge.y, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 	float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
+#ifndef OLD_SEA
+	// V12: every smooth lump and every slope was one even dark patch. Now rock only breaks through the sand there, in ragged pieces with sand between them, more of it
+	// the higher the lump or the steeper the slope, lighter on top and dark at its foot.
+	{
+		vec2 rq = fq / (mend_ragged * 5.0);
+		float broken = NOISE(rq + vec2(0.27, 0.63)).b * 0.55 + NOISE(rq * 2.7 + vec2(0.81, 0.12)).r * 0.30 + rl * 0.35;
+		float through = max(smoothstep(mend_lump.x, mend_lump.y, relief), smoothstep(mend_steep.x, mend_steep.y, steep));
+		broken = 0.5 + (broken - 0.54) * 2.2;
+		float up = broken - mix(1.2, 0.42, through);      // (never over 0 on flat floor)
+		rock = smoothstep(-0.02, 0.04, up);
+		rockc = mend_rock * (0.45 + 1.3 * rl) * mix(0.6, 1.3, smoothstep(0.02, 0.30, up));
+		sand *= 1.0 - 0.25 * smoothstep(-0.16, 0.0, up);
+	}
+#endif
 	rock = clamp(rock * smoothstep(0.3, 1.2, fdep), 0.0, 1.0);
 	fl = mix(sand, weedc, weed);
 	fl = mix(fl, rockc, rock);
