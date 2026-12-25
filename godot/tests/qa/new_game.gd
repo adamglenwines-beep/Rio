@@ -10,20 +10,18 @@ const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
-		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "sail_gozzo cfg", "sail_gozzo _hull", "sail_gozzo _fittings", "sail_gozzo _rig", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
-		"prop_kit lamp_glow", "game: mats", "net_show parts", "net_show _man_look", "net_show _net_look", "net_show _net_dry", "net_show _drop_look", "net_show _fish_look", "net_show _child_look", "net_show _oar_look", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
+		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
+		"prop_kit lamp_glow", "game: mats", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
-		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
-		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held", "hoist cfg", "hoist_man data", "hoist_man stuff", "hoist_show _files", "hoist_show _held", "hoist_show _parts"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
+		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm"],              # (D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
-	"counts up with every change, or measures time": ["map_layers version", "game: _faded", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
+	"counts up with every change, or measures time": ["map_layers version", "Field: _layers_v", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
-		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
-		"big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
+		"Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
 }
@@ -163,7 +161,7 @@ func _text(v, deep: int) -> String:
 			if v is RefCounted and v.get_script() != null and deep < 3:
 				var parts := PackedStringArray()
 				for q in v.get_property_list():
-					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE and not q.name in ["ms", "ms_parts"]:      # (those only say how long something took: the harbour's)
+					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE:
 						parts.append(q.name + "=" + _text(v.get(q.name), deep + 1))
 				return "{" + ", ".join(parts) + "}"
 			return v.get_class()
