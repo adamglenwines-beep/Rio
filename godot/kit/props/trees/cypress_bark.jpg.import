@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvieb3m8m570i"
-path="res://.godot/imported/cypress_bark.jpg-feae446a7666dea56dc311ee75da54d9.ctex"
+path.s3tc="res://.godot/imported/cypress_bark.jpg-feae446a7666dea56dc311ee75da54d9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees/cypress_bark.jpg"
-dest_files=["res://.godot/imported/cypress_bark.jpg-feae446a7666dea56dc311ee75da54d9.ctex"]
+dest_files=["res://.godot/imported/cypress_bark.jpg-feae446a7666dea56dc311ee75da54d9.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

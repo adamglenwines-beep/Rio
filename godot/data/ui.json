@@ -1168,7 +1168,6 @@
    "boat_built": "%s to the boatyard",
    "kept_out": "%s kept for tomorrow",
    "spoiled": "%s spoiled",
-   "unsold": "%s left unsold",
    "heap_full": "%s lost for want of room"
   }
  }

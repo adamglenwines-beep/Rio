@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/hill_grass.webp-795515a554d164ea7b86f18c990a7
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

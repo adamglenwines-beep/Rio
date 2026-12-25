@@ -279,7 +279,7 @@ func shop_front_for(h: Dictionary, sv: Dictionary, used: Dictionary) -> Dictiona
 		return {}
 	var pc: Vector2 = f.piazza
 	var walls := shop_walls(h, pc)
-	var lv := households.house_level_peek(house_id(h)) if Households.ladder() else 1
+	var lv := households.house_level_peek(house_id(h))
 	var res: Dictionary = ShopFronts.pick("osteria", house_id(h), walls, func(at: Vector2, r: float) -> bool: return shop_free(at, r, pc, h), clampi(lv, 1, 5), used, int(sv.get("look_try", 0)))
 	res["walls"] = walls
 	res["level"] = lv

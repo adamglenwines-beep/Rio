@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/gorgona_m.webp-c2a0af436065f3327c7b84c23344f7
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

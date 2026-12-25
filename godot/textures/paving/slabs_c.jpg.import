@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3ip7n0b3dwob"
-path="res://.godot/imported/slabs_c.jpg-c10fc4a1b84e66d4e810a7c2ade3f5bc.ctex"
+path.s3tc="res://.godot/imported/slabs_c.jpg-c10fc4a1b84e66d4e810a7c2ade3f5bc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/paving/slabs_c.jpg"
-dest_files=["res://.godot/imported/slabs_c.jpg-c10fc4a1b84e66d4e810a7c2ade3f5bc.ctex"]
+dest_files=["res://.godot/imported/slabs_c.jpg-c10fc4a1b84e66d4e810a7c2ade3f5bc.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

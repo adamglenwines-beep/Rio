@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.370 · The field in pieces: the screens"
+const VERSION := "v1.377 · Deeper, less blue shade by day"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -249,8 +249,8 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
-static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --sea2 / --nosea2)
-static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --sea1 / --nosea1)
+static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --nosea2)
+static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --nosea1)
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
@@ -321,9 +321,6 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 func _ready() -> void:
 	Props.lamp_points.clear()
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
-	if OS.get_cmdline_user_args().has("--livefish"):            # L2: live fish on for this run
-		LiveFish.ready()
-		LiveFish.cfg.on = true
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -512,14 +509,10 @@ func _ready() -> void:
 			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
-		if arg == "--basic":
-			_apply_lighting(false)
 		if arg == "--fulllight":
 			_apply_lighting(true)
 		if arg == "--stains":
 			walls_stained = true
-		if arg == "--paintedwalls":
-			walls_painted = true
 		if arg == "--nostains":
 			walls_stained = false
 			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
@@ -534,8 +527,6 @@ func _ready() -> void:
 		Engine.set_meta("sea2_set", true)
 		var w2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 		sea2_floor = bool(w2.get("sea2", {}).get("on", false)) if w2 is Dictionary else false
-		if "--sea2" in OS.get_cmdline_user_args():
-			sea2_floor = true
 		if "--nosea2" in OS.get_cmdline_user_args():
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
@@ -2491,8 +2482,6 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			rolling = false
 		if not bool(wcfg.get("depth", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nodepthsea"):
 			depth_sea = false
-		if OS.get_cmdline_user_args().has("--depthsea"):
-			depth_sea = true
 		if not bool(wcfg.get("floor", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nopaintedfloor"):
 			painted_floor = false
 		if not bool(wcfg.get("soft", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nosoftshore"):
@@ -2522,8 +2511,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
-		elif fv is Array and fv.size() == 3:
-			m.set_shader_parameter(key, Color(fv[0], fv[1], fv[2]))
+		elif fv is Array and fv.size() == 3:                 # (V1: bed_mean is a number to divide by, no colour: as a Color it would arrive as 0)
+			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean" else Color(fv[0], fv[1], fv[2]))
 		elif key == "floor_steps":
 			m.set_shader_parameter(key, int(fv))
 		else:
@@ -2776,10 +2765,6 @@ func _stone_switched(what: String) -> void:
 		field._boats_sig = ""
 		field._moored_sig = ""
 		field.services_changed()
-		field.refresh()
-	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
-		field.redraw_big_boats()
-		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
 	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
@@ -3856,13 +3841,18 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	if not lighting_full:                                # S1: darker shade by day (data/look.json s1)
-		var sh := Look.shade_step()
-		sun.light_energy *= lerpf(1.0, float(sh.sun), day)
-		fill.light_energy *= lerpf(1.0, float(sh.fill), day)
-		bounce.light_energy *= lerpf(1.0, float(sh.fill), day)
-		sun.shadow_blur = lerpf(1.4, float(sh.blur), day)
-	env.ssao_light_affect = (float(Look.cfg.s1.edges.light_affect) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
+	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
+	if not lighting_full:
+		sun.light_energy *= lerpf(1.0, sh.sun, day)
+		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
+		fill.light_energy *= lerpf(1.0, sh.fill, day)
+		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
+		sun.shadow_blur = lerpf(1.4, sh.blur, day)
+		env.ssao_intensity = lerpf(2.2, sh.strength, day)
+		env.ssao_radius = lerpf(1.2, sh.reach, day)
+		env.ssao_power = lerpf(1.5, sh.power, day)
+		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
+	env.ssao_light_affect = (float(sh.in_sun) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
@@ -3885,9 +3875,8 @@ func _apply_time() -> void:
 	elif lighting_full:
 		env.volumetric_fog_density = 0.004
 	var amb_day := Color(0.66, 0.64, 0.80)
-	if not lighting_full and Look.shade_step().has("shade_colour"):   # v1.282: the colour of shade by day (less violet)
-		var sc: Array = Look.shade_step().shade_colour
-		amb_day = Color(sc[0], sc[1], sc[2])
+	if not lighting_full:                                # v1.282: the colour of shade by day (less violet)
+		amb_day = sh.shade_colour
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -3896,7 +3885,7 @@ func _apply_time() -> void:
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
 	if not lighting_full:                                # S1
-		env.ambient_light_energy *= lerpf(1.0, float(Look.shade_step().ambient), day)
+		env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)
 	env.glow_intensity = base.glow + 0.55 * lamps
 	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 
@@ -4491,7 +4480,7 @@ func _ui() -> void:
 	row.add_child(bushes_btn)
 	shade_btn = Button.new()                                  # S1
 	shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
-	shade_btn.tooltip_text = "S1: how dark the shade is by day: as now, darker, darkest. Night and lamps stay the same"
+	shade_btn.tooltip_text = "S1: how dark the shade is by day. \"Deeper, less blue\" is the one in use (D8, 25 Dec 2026); \"softer (v1.282)\" is the one before it. Evenings, nights and lamps stay the same in all of them"
 	shade_btn.focus_mode = Control.FOCUS_NONE
 	shade_btn.pressed.connect(func():
 		Look.shade = (Look.shade + 1) % maxi(1, (Look.cfg.s1.steps as Array).size())
@@ -4752,8 +4741,6 @@ var _pal_n := 0
 ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
 ## a gozzo's 2.6 x 0.9 m.
 func _hull_half(boat: Node3D) -> Vector2:
-	if boat.has_meta("hull_half"):                             # T1: measured on the planking alone (big_boats.gd)
-		return boat.get_meta("hull_half")
 	var box := AABB()
 	var any := false
 	var todo: Array = [boat]

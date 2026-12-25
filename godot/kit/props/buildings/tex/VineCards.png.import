@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/VineCards.png-43d5065ceedfc8742dd9e5be9d72da7
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0hj6gm85p35y"
-path="res://.godot/imported/carob_bark_n.jpg-f6c9a37fa8bfe4a2ce810789f0ecddd1.ctex"
+path.s3tc="res://.godot/imported/carob_bark_n.jpg-f6c9a37fa8bfe4a2ce810789f0ecddd1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/props/trees/carob_bark_n.jpg"
-dest_files=["res://.godot/imported/carob_bark_n.jpg-f6c9a37fa8bfe4a2ce810789f0ecddd1.ctex"]
+dest_files=["res://.godot/imported/carob_bark_n.jpg-f6c9a37fa8bfe4a2ce810789f0ecddd1.s3tc.ctex"]
 
 [params]
 
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

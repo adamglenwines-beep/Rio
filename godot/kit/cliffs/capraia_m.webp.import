@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/capraia_m.webp-e9323ba2a38e4e04d85b325968dd64
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
