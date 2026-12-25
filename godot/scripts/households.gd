@@ -629,12 +629,20 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			var i: int = best[net][0]
 			if net < 0 and at.distance_to(_p[i]) < 3.0 and absf(float(deck_at.call(at)) - _y[i]) < 0.1 and _net.find(_net[i]) < pier0 and dry.call(at, _p[i]):
 				return [best[net]]
+		for net in best.keys():                                  # (somebody on the paving leaves it by its gates, not over its wall to a pier's way beyond)
+			if net < 0 and open.any(func(h): return _net[int(h[0])] == -1 - net):
+				best.erase(net)
 		for net in best.keys():
 			var p := _p[best[net][0]]
 			if not dry.call(at, p):
 				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, true)
-			elif net < 0:                                            # (a pier's way is new to the map: nobody goes through a house to it, nor a cart up to it where it is steep)
-				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, false) if not clear.call(at, p) else [best[net][0], best[net][1], false, PackedVector2Array(), steepest.call(PackedVector2Array([at, p]))]
+			elif net < 0 and not clear.call(at, p):                  # (a pier's way is new to the map: nobody goes through a house to it, nor a cart up to it where it is steep)
+				if best.size() > 1 or not open.is_empty():
+					best.erase(net)                                        # (they have their own lanes)
+					continue
+				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, false)
+			elif net < 0:
+				best[net] = [best[net][0], best[net][1], false, PackedVector2Array(), steepest.call(PackedVector2Array([at, p]))]
 			if net < 0 and wet(best[net]):                           # (nobody wades to a pier)
 				best.erase(net)
 		if open.is_empty() and best.size() > 1 and best.values().any(func(b): return not wet(b)):   # (a network that can only be waded to is left alone when there is another)
@@ -673,12 +681,12 @@ func _dry_hook(at: Vector2, y: float, was: Array, net: int, most: float, off: fl
 	var best := []
 	var through := []                                          # dry, but through a house
 	for e in list:
-		if dry.call(from, _p[e[1]]):
-			if clear.call(from, _p[e[1]]):
+		var free: bool = clear.call(from, _p[e[1]])                 # (asked first: it is the quicker question)
+		if (free or through.is_empty()) and dry.call(from, _p[e[1]]):
+			if free:
 				best = [e[1], e[0], pre]
 				break
-			if through.is_empty():
-				through = [e[1], e[0], pre]
+			through = [e[1], e[0], pre]
 	var tries := 0
 	for e in list if go_round else []:                         # a shorter way round, or the only one (on to a deck there is none but over its foot)
 		if e[1] >= int(_kept.pier[2]) and e[1] < int(_kept.pier[1]):

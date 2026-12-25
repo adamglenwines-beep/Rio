@@ -201,8 +201,8 @@ func steepest(way: PackedVector2Array) -> float:
 			var n := maxi(1, ceili(way[i].distance_to(way[i - 1])))
 			for k in range(1, n):
 				var q := way[i - 1].lerp(way[i], float(k) / n)
-				ys.append(maxf(_ground(q), deck_at(q)))
-		ys.append(maxf(_ground(way[i]), deck_at(way[i])))
+				ys.append(maxf(maxf(0.0, PlotField.height(q.x, q.y)), deck_at(q)))
+		ys.append(maxf(maxf(0.0, PlotField.height(way[i].x, way[i].y)), deck_at(way[i])))
 	var most := 0.0
 	var span := int(Households.cfg.effort.get("cart_span", 4.0))
 	for i in ys.size():
