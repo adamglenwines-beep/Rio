@@ -54,12 +54,6 @@
    "off": "--oldgozzo",
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
-  },
-  "big_boats": {
-   "on": true,
-   "off": "--oldbigboats",
-   "button": "New big boats",
-   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
   }
  }
 }
