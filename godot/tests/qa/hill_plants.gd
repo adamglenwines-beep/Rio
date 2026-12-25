@@ -74,7 +74,7 @@ static func count(m) -> void:
 		by[nm] = {"all": 0}
 		var groups := {}
 		if HillPlants.on():                                   # (without a window a MultiMesh does not say where its things are: asked once more)
-			for c in cover._cands[isle][2]:
+			for c in cover._cands[isle][3]:
 				if c.size() > 10:
 					cover._real_one(c, groups)
 		for key in groups:

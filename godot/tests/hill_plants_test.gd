@@ -29,9 +29,9 @@ func _init() -> void:
 	f.plots = Plots.new()
 	cover.field = f
 	for s in Island.isles:
-		_places(cover, (s.at as Vector2).snapped(Vector2(32, 32)), str(s.name))
-	_boulders(cover)
-	_town(cover)
+		await _places(cover, (s.at as Vector2).snapped(Vector2(32, 32)), str(s.name))
+	await _boulders(cover)
+	await _town(cover)
 	f.plots = null
 	f.free()
 	cover.free()
@@ -81,10 +81,10 @@ func _shapes() -> void:
 
 
 func _places(cover: GroundCover, mid: Vector2, nm: String) -> void:
-	cover._candidates(mid)
+	await cover._candidates(mid, 0)
 	var old: Array = cover._cand
-	var new := HillPlants.places(old, cover)
-	var again := HillPlants.places(old, cover)
+	var new: Array = await HillPlants.places(old, cover)
+	var again: Array = await HillPlants.places(old, cover)
 	ok(new.size() > 1000, "%s: plants there (%d)" % [nm, new.size()])
 	ok(new.size() <= old.size(), "%s: never more than before (%d, before %d)" % [nm, new.size(), old.size()])
 	# (the straw-coloured tufts show more than the thin ones before them: nearly half of their places stay bare, so that they do not look like dots)
@@ -124,14 +124,14 @@ func _places(cover: GroundCover, mid: Vector2, nm: String) -> void:
 ## in them too; stones and all others stay.
 func _boulders(cover: GroundCover) -> void:
 	TerraceWalls.boulders = {}
-	cover._candidates(Vector2(96, -32))
-	var free := HillPlants.places(cover._cand, cover)
+	await cover._candidates(Vector2(96, -32), 0)
+	var free = await HillPlants.places(cover._cand, cover)
 	var rocks := PackedVector3Array()
 	for what in ["agave", "thyme", "stone"]:
 		var p: Vector2 = free.filter(func(c): return c[2] == what)[9][0]
 		rocks.append(Vector3(p.x + 0.3, 1.1, p.y))
 	TerraceWalls.boulders = {Vector2.ZERO: rocks}
-	var left := HillPlants.places(cover._cand, cover)
+	var left = await HillPlants.places(cover._cand, cover)
 	TerraceWalls.boulders = {}
 	var off := func(c) -> float:                               # how far a plant's middle is from the nearest boulder's edge
 		var d := INF
@@ -158,8 +158,8 @@ func _town(cover: GroundCover) -> void:
 	Cliffs._works = PackedByteArray()
 	Cliffs._works.resize(int(r.size.x) * int(r.size.y) * 2)
 	DrawnGround.town(cover)
-	cover._candidates(Vector2(96, -32))
-	var list: Array = HillPlants.places(cover._cand, cover).filter(func(c): return c.size() > 10)
+	await cover._candidates(Vector2(96, -32), 0)
+	var list: Array = (await HillPlants.places(cover._cand, cover)).filter(func(c): return c.size() > 10)
 	cover._know_built()
 	var free := _stand(cover, list)
 	var spot := func(p: Vector2) -> Vector2i: return Vector2i(PlotField.map_spot(p) - r.position)

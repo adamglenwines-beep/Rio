@@ -64,16 +64,26 @@ static func kind(what: String) -> Dictionary:
 
 # ---------------------------------------------------------------- which plant takes which place
 
+## The side of the largest piece of ground plants are drawn with (V3's give_way looks for the pieces a lane crosses).
+static func widest() -> float:
+	var out := 0.0
+	for k in C().kinds:
+		out = maxf(out, float((C().kinds[k] as Dictionary).get("patch_m", 0.0)) if C().kinds[k] is Dictionary else 0.0)
+	return out
+
+
 ## The old places (GroundCover's candidates: spot, height, sort, size, colour, turn, how tall, shape, luck and, beside a cliff, how it is to stand) with the new
 ## plants on them. The stones stay as they are. A new one has a finished basis where the old one has a turn, and four things more at its end:
 ## its square of the town (DrawnGround.block), how far its foot reaches (metres), the piece of ground it is drawn with and the middle of that.
-static func places(old: Array, cover: GroundCover) -> Array:
+static func places(old: Array, cover: GroundCover, me := -1):       # (V3: a little in each picture; null: not wanted any more)
 	var W: Dictionary = C().which
 	var H: Dictionary = C().how_many
 	var out := []
 	var bushes := []
 	var rng := RandomNumberGenerator.new()
 	for cnd in old:
+		if me >= 0 and cover.field.pace.over() and await cover.field.pace.gone("plants", me):
+			return null
 		var p: Vector2 = cnd[0]
 		if cnd[2] == "stone":
 			out.append(cnd)
@@ -104,6 +114,8 @@ static func places(old: Array, cover: GroundCover) -> Array:
 		if cnd[2] == "bush":
 			bushes.append([e, what])
 	for b in bushes:                                          # company at their feet
+		if me >= 0 and cover.field.pace.over() and await cover.field.pace.gone("plants", me):
+			return null
 		_company(cover, b[0], b[1], H.company, W, out)
 	return _off_boulders(out)
 

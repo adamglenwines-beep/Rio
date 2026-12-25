@@ -25,7 +25,6 @@ var _cols := {}                       # C1: the colour of each piece, beside its
 static var _lines_kept := {}           # D2: see _lines_of
 static var _walled := {}               # D2: see walled
 static var boulders := {}              # X3: where the boulders at the walls' ends lie: `origin` -> PackedVector3Array of (x, half its width, z), for the hill plants
-static var boulders_made := 0          # X3: goes up when they are laid out anew
 var _plan = null                       # D2: a dictionary while only the walled squares are wanted, nothing is drawn then
 var _grid := []
 var _hidden_for := 0                   # D2: the town as it was at the last rehide
@@ -46,7 +45,6 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	_args = [parts, n, half]
 	_new = TerraceLook.on()
 	boulders[origin] = PackedVector3Array()                  # X3
-	boulders_made += 1
 	if _new:
 		var wi := Island.which_at(origin)
 		isle = str(Island.isles[wi].name) if wi >= 0 else ""
