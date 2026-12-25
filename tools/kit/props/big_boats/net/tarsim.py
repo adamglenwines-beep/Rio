@@ -16,14 +16,14 @@ def out(k,t):
     """metres of the after (0) or fore (1) half that are over the rail at t: exactly what runs through that man's hands (scripts/tar_net.gd man())"""
     u=t-LATE[k];a=ROUNDS*NPULL*2;o=a-nrun(ROUNDS*NROUND-np.clip((u-PAY)*PAYS,0,ROUNDS*NROUND))-.72
     return o-nrun(np.clip(u-HAUL,0,ROUNDS*NROUND))-1.35*sm(u,END-.1,END+.8)
-def let(t): return sm(t,OUT+.1,OUT+.8)*(1-sm(t,HAUL-2.6,HAUL-.1))        # the men have let go of the wings' ends
+def let(t): return sm(t,OUT+.1,OUT+.8)*(1-sm(t,HAUL-5,HAUL-.1))        # the men have let go of the wings' ends
 def slid(k,t): t=t-LATE[k];return sm(t,OUT+.1,DRIFT-.1)*(1-sm(t,IN+.1,IN+OUTS-.1))          # how far the poles are out
 R=RIG['poles'];FORE,AFT=np.array(R['fore']),np.array(R['aft'])
 def pole(k,t):
     """(butt, end) of a pole: it slides along the rail through a ring near its end and turns a little outward and up as it goes"""
     e=FORE if k else AFT;d=(FORE-AFT)/np.linalg.norm(FORE-AFT)*(1 if k else -1);u=slid(k,t);ring=e-d*.35;g=np.array([.26,.17,1.]) if k else np.array([.24,.13,-1.]);g/=np.linalg.norm(g)
     q=d*(1-u)+g*u;q/=np.linalg.norm(q);tip=ring+q*(.35+3.75*u);return tip-q*R['length'],tip
-def line(t): return 2.9-1.75*sm(t,IN+.4,HAUL-.8)                            # the lines from the poles' ends to the wings; taken in with the poles
+def line(t): return 2.9-1.75*sm(t,IN+.4,HAUL-1.6)                            # the lines from the poles' ends to the wings; taken in with the poles
 def flow(t): return .10+.30*sm(t,2,OUT)-.12*sm(t,DRIFT,IN)-.20*sm(t,IN-1,IN+2)
 def main():
     L=ctypes.CDLL(O+'tarnet.so');d=ctypes.c_double;A=lambda x:np.ascontiguousarray(x,float).ctypes.data_as(ctypes.POINTER(d))

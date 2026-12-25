@@ -4,6 +4,9 @@
    cc.sh builds it; tarsim.py says what happens when and keeps the result. */
 #include <math.h>
 #include <string.h>
+#define FAST 3.7   /* metres a second */
+#define OPENS .0012   /* how hard the net in the water keeps from folding up */
+#define ROUND .9   /* and how far it opens at least */
 #define NU 73
 #define NV 13
 #define N (NU*NV)
@@ -53,10 +56,13 @@ void step(D dt,D t,const D*h,const D*tip,D line,D flow,D bag,D let){
   for(int it=0;it<10;it++){
     for(int p=0;p<2;p++)for(int i=p;i+1<NU;i+=2)for(int j=0;j<NV;j++){int a=i*NV+j,b=a+NV;hold(a,b,du,.95,1);
       if(X[a][1]<0&&X[b][1]<0&&W[a]>0&&W[b]>0){D q=0;for(int c=0;c<3;c++)q+=(X[a][c]-X[b][c])*(X[a][c]-X[b][c]);if(q<.64*du*du)hold(a,b,.8*du,open_,0);}}   /* in the water it opens by itself, slowly */
+    for(int g=6;g<=18;g+=6)for(int i=0;i+g<NU;i++)for(int j=0;j<NV;j++){int a=i*NV+j,b=a+g*NV;if(X[a][1]<.05&&X[b][1]<.05&&W[a]>0&&W[b]>0){       /* and it does not fold up: a round belly, no point */
+      D q=0;for(int c=0;c<3;c+=2)q+=(X[a][c]-X[b][c])*(X[a][c]-X[b][c]);D want=ROUND*g*du;if(q<want*want)hold(a,b,want,OPENS,0);}}
     for(int i=0;i<NU;i++){D r=wide(arc(i))/(NV-1);for(int j=0;j+1<NV;j++)hold(i*NV+j,i*NV+j+1,r,.9,1);}
     for(int k=0;k<2;k++)for(int j=0;j<NV;j+=NV-1){int n=(k?NU-1:0)*NV+j;if(W[n]<=0)continue;D d[3],l=0;for(int c=0;c<3;c++){d[c]=X[n][c]-tip[k*3+c];l+=d[c]*d[c];}l=sqrt(l);D L=line+(j?1.1:0);if(l>L)for(int c=0;c<3;c++)X[n][c]-=d[c]*(1-L/l);}
     for(int n=0;n<N;n++)if(W[n]>0){D*x=X[n];if(x[1]<RAIL[1]+.02&&x[1]>-1.3){D q=half(x[1],x[2]);if(q>0&&x[0]<q+.05)x[0]=q+.05;}}
   }
+  for(int n=0;n<N;n++){D l=0;for(int c=0;c<3;c++)l+=(X[n][c]-Pp[n][c])*(X[n][c]-Pp[n][c]);l=sqrt(l);if(l>FAST*dt)for(int c=0;c<3;c++)X[n][c]=Pp[n][c]+(X[n][c]-Pp[n][c])*FAST*dt/l;}   /* no knot faster than this */
   for(int n=0;n<N;n++)for(int c=0;c<3;c++)V[n][c]=cl((X[n][c]-Pp[n][c])/dt,-3,3);
 }
 void get(D*o){memcpy(o,X,sizeof X);}

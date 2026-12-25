@@ -42,7 +42,7 @@ void vertex() {
 		// its own shape: it beats with its tail
 		vec3 p = VERTEX;
 		vec3 n = NORMAL;
-		float beat = sin(TIME * 0.0 + now.x * (38.0 + 12.0 * own) + own * 40.0) * busy;
+		float beat = sin(now.x * (38.0 + 12.0 * own) + own * 40.0) * busy;
 		float back = 0.35 - p.z;
 		float bend = (0.10 * beat + 0.05 * sin(own * 50.0)) * (back * back + 0.4 * (p.z - 0.1) * (p.z - 0.1));
 		p.x += bend;
@@ -57,7 +57,7 @@ void vertex() {
 			vec3 in_bag = bag + (vec3(rnd(own + 1.0), rnd(own + 2.0), rnd(own + 3.0)) - 0.5) * vec3(0.30, 0.34, 0.34);
 			at = mix(in_bag, CUSTOM0.xyz, w);
 			at.y = mix(in_bag.y, CUSTOM0.y, w * w) + 0.22 * w * (1.0 - w) * 4.0 * 0.5;
-			dive = mix(1.2 * (rnd(own + 4.0) - 0.5), 0.0, w);
+			dive = mix((1.35 - 0.6 * rnd(own + 4.0)) * (rnd(own + 8.0) > 0.4 ? 1.0 : -1.0), 0.0, smoothstep(0.2, 1.0, w));   // it hangs in the bag, head or tail down
 			roll += (1.0 - w) * 2.0 * (rnd(own + 6.0) - 0.5) + 0.25 * sin(now.x * 9.0 + own * 60.0) * (1.0 - w);
 			p *= smoothstep(49.8, 50.6, now.x);
 		}
@@ -78,7 +78,7 @@ void fragment() {
 	vec3 back = mix(vec3(0.045, 0.13, 0.17), vec3(0.012, 0.03, 0.045), smoothstep(0.35, 0.65, wave));
 	back = mix(back, vec3(0.014, 0.028, 0.06), kind);
 	float edge = smoothstep(0.52, 0.66, round_ + 0.05 * (wave - 0.5) * (1.0 - kind));
-	vec3 c = mix(mix(vec3(0.80, 0.80, 0.76), vec3(0.50, 0.57, 0.60), smoothstep(0.1, 0.45, round_)), back, edge);
+	vec3 c = mix(mix(vec3(0.60, 0.60, 0.56), vec3(0.34, 0.41, 0.44), smoothstep(0.1, 0.45, round_)), back, edge);
 	float eye = distance(vec2(UV.x * 2.2, round_), vec2(0.90 * 2.2, 0.60));
 	c = mix(c, vec3(0.75, 0.72, 0.55), smoothstep(0.075, 0.06, eye));
 	c = mix(c, vec3(0.01), smoothstep(0.045, 0.035, eye));

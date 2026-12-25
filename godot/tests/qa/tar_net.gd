@@ -46,7 +46,7 @@ func run(m) -> void:
 			else:
 				continue
 		var s: SailingBoat = boat.get_meta("sailing")
-		if s.net.busy() and s.net.at < want[n]:
+		if s.net.now() > TarNet.NONE and s.net.now() < want[n]:
 			_look(cam, boat, "close")
 			continue
 		var was := Engine.time_scale
@@ -68,7 +68,8 @@ func run(m) -> void:
 
 func _look(cam: Camera3D, boat: Node3D, v: String) -> void:
 	var e: Array = {"close": [Vector3(1.8, 0.6, -1.0), 60.0, -20.0, 17.0], "men": [Vector3(0.6, 1.0, -1.5), 35.0, -25.0, 7.0], "40m": [Vector3(2, 0, 0), 70.0, -30.0, 40.0],
-		"150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "low": [Vector3(1.5, 1.0, 0), 110.0, -5.0, 34.0], "deck": [Vector3(0.0, 0.9, -2.0), 205.0, -30.0, 8.0]}[v]
+		"150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "low": [Vector3(1.5, 1.0, 0), 110.0, -5.0, 34.0], "deck": [Vector3(0.0, 0.9, -2.0), 205.0, -30.0, 8.0],
+		"fish": [Vector3(0.0, 0.7, -2.0), 200.0, -38.0, 4.5], "bag": [Vector3(1.2, 0.8, -1.5), 75.0, -14.0, 6.0], "stern": [Vector3(0.0, 1.0, -3.2), 60.0, -25.0, 5.0]}[v]
 	var yaw := atan2(boat.transform.basis.z.x, boat.transform.basis.z.z)
 	var q := Basis(Vector3.UP, yaw + deg_to_rad(e[1])) * Basis(Vector3.RIGHT, deg_to_rad(e[2]))
 	cam.global_transform = Transform3D(q, boat.position + Basis(Vector3.UP, yaw) * (e[0] as Vector3) + q.z * e[3])
