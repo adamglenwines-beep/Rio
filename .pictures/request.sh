@@ -1,11 +1,5 @@
 AT='/home/user/wt/light'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3000
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v2/pav0.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--gpu-profile' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/less_painting.gd' '--places=/tmp/claude-0/s/327723596098/scratchpad/v2/m2/paving.json' '--out=/tmp/claude-0/s/327723596098/scratchpad/v2/pav0' '--samples=0' '--rounds=8' '--frames=3')
-export T='3000'
-export QUIET='600'
-export VK_ADD_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_INSTANCE_LAYERS='VK_LAYER_dots'
-export DOTS='/tmp/dots.csv'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/v2/m2/hA.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/m2/both.sh' 'quality0.json' '--towns=523,115')
