@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 // D1 (plots, checks and cliffs run): the broken blocks at the foot and at the edge of the sea cliffs (scripts/cliff_stone.gd), in the
 // colours and the light of the rock they fell from (cliff_solid.gdshader; numbers: data/cliff_look.json solid.look and solid.block).
+#include "res://shaders/picture_means.gdshaderinc"
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock_nrm : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -43,7 +44,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV / picture_m + vec2(lot, lot * 7.0) + COLOR.r * 3.7;
 	vec3 lum = vec3(0.3, 0.55, 0.15);
-	float g = dot(texture(rock_tex, uv).rgb, lum) / dot(textureLod(rock_tex, vec2(0.5), 20.0).rgb, lum);
+	float g = dot(texture(rock_tex, uv).rgb, lum) / dot(MEAN_ROCK_BLOCK, lum);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 c = mix(dark, pale, clamp(mix(greys.x, greys.y, lot) + (COLOR.r - 0.5) * faces, 0.0, 1.0));
 	c *= mix(1.0, clamp(g, 0.3, 1.7), grain);
