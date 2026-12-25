@@ -13,8 +13,6 @@ uniform sampler2D foam_age_tex : repeat_enable, filter_linear_mipmap_anisotropic
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
 #include "res://shaders/isles.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
-uniform float shore_on = 0.0;
-uniform float roll_on = 0.0;
 uniform int roll_count = 0;
 uniform vec4 roll_a[8];
 uniform vec4 roll_b[8];
@@ -82,9 +80,6 @@ vec2 bend(vec2 p) {
 }
 
 float shore(vec2 p) {
-	if (shore_on < 0.5) {
-		return 1000.0;
-	}
 	vec3 spot = isle_spot(p);
 	return spot.z > 0.5 ? textureLod(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw, 0.0).r : 1000.0;
 }
@@ -92,9 +87,6 @@ float shore(vec2 p) {
 // the water at a spot of the world: x, z = its slope, y = its height over still water. The waves slide the water as well as lifting it, so
 // the bit of water that is at p now is found by stepping back, as Sea.height_at does.
 vec3 water_at(vec2 p, vec2 eye) {
-	if (roll_on < 0.5) {
-		return vec3(0.0);
-	}
 	vec2 q = p;
 	float far = polish_on > 0.5 ? 1.0 - smoothstep(wave_far_from, wave_far_to, length(p - eye)) : 1.0;
 	vec2 g = abs(p - grid.xy) / grid.z;

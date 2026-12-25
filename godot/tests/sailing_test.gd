@@ -192,6 +192,11 @@ func _pause() -> void:
 func _drawn() -> void:
 	var holder := Node3D.new()
 	SailingBoat.all = true
+	SailingBoat.of(PropKit.add(holder, "tartana", Vector3.ZERO, 0.0, "Afloat"), "first")
+	for i in 400:                                             # the men's file is read beside the game: wait for it
+		if SailingBoat._read():
+			break
+		OS.delay_msec(10)
 	for id in BigBoats.KINDS:
 		var b := PropKit.add(holder, id, Vector3.ZERO, 0.0, "Afloat")
 		var s := SailingBoat.of(b, "test")

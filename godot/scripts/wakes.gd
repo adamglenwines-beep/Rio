@@ -7,7 +7,7 @@ extends Node3D
 
 const POINTS := 24                      # as in the shader
 ## what the strip needs of the sea's own numbers, by the same names
-const FROM_SEA := ["noise_tex", "foam_age_tex", "shore_tex", "shore_rect", "shore_on", "isle_n", "isle_home", "isle_box", "isle_shift", "roll_on", "roll_count", "roll_a", "roll_b",
+const FROM_SEA := ["noise_tex", "foam_age_tex", "shore_tex", "shore_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "roll_count", "roll_a", "roll_b",
 	"roll_calm_from", "roll_calm_to", "roll_shore_min", "roll_bump", "roll_bend", "polish_on", "set_dir", "set_k", "set_w", "set_amount", "set_from", "wave_far_from", "wave_far_to",
 	"sea3_foam", "sea3_air", "hull_tex", "hull_reach", "hull_low", "hull_high"]
 
