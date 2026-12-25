@@ -253,6 +253,7 @@ var _grounds := []                     # OpenGround, one for each piazza
 
 func _open_grounds(lanes: Array) -> void:
 	OpenGround.ready()
+	Ramps.ready()
 	var O := OpenGround.cfg
 	var n_lane := _p.size()
 	var add := func(at: Vector2, y: float, k: int) -> int:
@@ -279,9 +280,12 @@ func _open_grounds(lanes: Array) -> void:
 				i0 = i1
 				continue
 			var run := []                                          # the points of one stretch of this lane beside or on the paving, at its height
+			var level := float(z.get("level", O.level))
+			if L.get("led", false) or L.has("ground"):             # R2 (try 3): from a lane led to a ramp's foot people take the ramp, and step straight on to the paving only where that is a kerb high
+				level = minf(level, float(Ramps.cfg.open.kerb_over))
 			for i in range(i0, i1 + 1):
 				var far := INF
-				if i < i1 and _pz[i] != -2 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
+				if i < i1 and _pz[i] != -2 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= level:   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
 				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
 					run.append([i, far])

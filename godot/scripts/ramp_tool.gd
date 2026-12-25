@@ -808,6 +808,9 @@ func tidy() -> void:
 	_again = false
 	_orphan = false
 	var lost := ""
+	for m in Ramps.made:                                       # (try 3: the ends of lanes that have been deleted since count no more: a new lane that began near such a spot, at the ramp's foot, was drawn on under the ramp to the piazza)
+		if not (m.get("ends", []) as Array).is_empty():
+			m["ends"] = (m.ends as Array).filter(func(q): return f.plots.paths.any(func(p): return (p.pts[0] as Vector2).distance_to(q) < 0.3 or (p.pts[-1] as Vector2).distance_to(q) < 0.3))
 	var some := false
 	if Ramps.made.any(func(m): return str(m.of) == "pad"):     # R2: something has been built, moved or approved: they are looked at anew
 		var now := hash([f.services.map(func(s): return [s.kind, s.at, s.has("site"), s.get("dir"), s.get("face"), s.get("turn"), s.get("level"), s.get("poly"), s.get("pts")]), Play.fixed.keys(), f.yards.size(), SeaRocks.cleared.size()])

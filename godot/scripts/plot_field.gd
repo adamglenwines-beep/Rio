@@ -1470,7 +1470,7 @@ func _shape_piazzas() -> void:
 		var ents := piazza_ents(s)
 		if not Ramps.made.is_empty():
 			ents = ramps().with_came_in(s, ents)                   # R2 (try 3)
-		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
+		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1), int(e.get("lane", -1)), int(e.get("end", 0))]))   # (R2, try 3: and which lane it is: when one was deleted, the next to get its number was drawn on to that corner)
 		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
 			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
 			var poly: PackedVector2Array = s.piazza_poly
