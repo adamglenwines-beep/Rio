@@ -49,7 +49,7 @@ func _init() -> void:
 	Haul.cfg["cliff_grade"] = 0.0
 	var loose := Haul.land_effort(a, b, hf)
 	Haul.cfg["cliff_grade"] = 1.2
-	ok(not is_inf(loose), "without the cliff rule (--nocliffrule) the old search would have found a way over the top (effort %.0f)" % loose)
+	ok(not is_inf(loose), "without the cliff rule the search would have found a way over the top (effort %.0f)" % loose)
 	var near := Haul.land_effort(a, a + Vector2(-25, 15), hf)
 	ok(not is_inf(near) and near < 200.0, "on a plain, ways by land work as ever (25 m across the south-east plain: effort %.0f)" % near)
 	var csp: Array = I.springs(0)

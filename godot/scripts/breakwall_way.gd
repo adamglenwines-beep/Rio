@@ -62,6 +62,8 @@ static func find(pts: PackedVector2Array, side: float, half: float, top_out: flo
 			var back := (-d0).rotated(deg_to_rad(a) * hand)
 			var g := PackedFloat32Array()                         # under the piece from the wall's first point back to the land
 			for k in floori(float(C.reach) / step) + 1:
+				if k * step + a * float(C.turn_cost) - float(C.to_lane) >= least:   # V3 (25 Dec 2026): no spot this far out can beat the best one so far
+					break
 				var p := pts[0] + back * k * step
 				var spot: Array = on.call(p)
 				if spot.is_empty() and k > 0:
@@ -73,6 +75,8 @@ static func find(pts: PackedVector2Array, side: float, half: float, top_out: flo
 				if absf(y0 - top) > float(C.most_up):
 					break
 				if spot.is_empty() and (float(ground.call(p)) < float(C.dry) or a > 0.0 and k == 0):
+					continue
+				if spot.is_empty() and k * step + a * float(C.turn_cost) >= least:   # (V3: it cannot win any more, however near the lane is)
 					continue
 				var cost := k * step + a * float(C.turn_cost) + (-float(C.to_lane) if not spot.is_empty() else minf(float(near.call(p)), float(C.link_cost)))
 				if cost < least:
@@ -197,6 +201,7 @@ func all() -> Array:
 	if key == _for:
 		return _list
 	_for = key
+	var _fn := FreezeLog.now()
 	_list = []
 	var was := _kept
 	_kept = {}
@@ -206,6 +211,7 @@ func all() -> Array:
 		_kept[s.pts] = [mine, w]
 		_list.append([s, w])
 		s["land"] = outline(w)
+	FreezeLog.fine("  breakwalls: ways on to them", _fn)
 	return _list
 
 
@@ -213,7 +219,11 @@ func all() -> Array:
 func _near_by(s: Dictionary, before: Array) -> int:
 	var at0: Vector2 = s.pts[0]
 	var far := float(cfg().reach) + float(cfg().link) + 14.0
-	var sig := [f.houses_near(at0, far), Play.approved.size(), PlotField.hill, before.map(func(e): return [e[1].get("line"), e[1].get("ys")])]
+	var plots := []                                            # (V3: only the approved plots of() keeps off, not how many there are on the whole island)
+	for h in f.plots.houses:
+		if (h.poly[0] as Vector2).distance_to(at0) < float(cfg().reach) + 25.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h)):
+			plots.append(h.poly)
+	var sig := [f.houses_near(at0, far), plots, PlotField.hill, before.map(func(e): return [e[1].get("line"), e[1].get("ys")])]
 	for li in f.plots.lines.size():
 		var L: PackedVector2Array = f.plots.lines[li].pts
 		for i in range(0, L.size(), 4):
@@ -221,7 +231,8 @@ func _near_by(s: Dictionary, before: Array) -> int:
 				sig.append([L, f.lane_ys[li] if li < f.lane_ys.size() else null])
 				break
 	for o in f.services:
-		if (o.at as Vector2).distance_to(at0) < far + 30.0:
+		var flat: bool = Towns.has_piazza(str(o.kind)) or str(o.kind) in ["quay", "dock", "pier", "slipway", "breakwall", "dockhouse"]
+		if (o.at as Vector2).distance_to(at0) < (far + 30.0 if flat else float(cfg().reach) + 10.0):   # (V3: a plain building only stands in the way: PlotField.ground_blocks looks 8 m past the reach)
 			sig.append([o.at, o.kind, o.get("pad_y", 0.0), o.get("dir", 0), o.has("site"), o.get("poly"), o.get("lane_entries", [])])
 	return hash(sig)
 
@@ -243,7 +254,19 @@ func waits() -> bool:
 
 
 ## The way of a wall along these corners (one that stands, or one being drawn). before = the walls that stand already, as all() gives them.
-func of(pts: PackedVector2Array, before: Array) -> Dictionary:
+## A10: with the pointer still on the corner clicked last, the last run has no length, and a wall of one such run no way.
+func of(corners: PackedVector2Array, before: Array) -> Dictionary:
+	var held := f.quays().hold()                                # (V3)
+	var r := _of(corners, before)
+	f.quays().hold(held)
+	return r
+
+
+func _of(corners: PackedVector2Array, before: Array) -> Dictionary:
+	var pts := PackedVector2Array()
+	for q in corners:
+		if pts.is_empty() or q.distance_to(pts[-1]) > 0.02:
+			pts.append(q)
 	if pts.size() < 2 or not PlotField.hill:
 		return {}
 	var C := cfg()
@@ -251,13 +274,16 @@ func of(pts: PackedVector2Array, before: Array) -> Dictionary:
 	var half := float(Breakwall.cfg.width) * 0.5
 	var out := float(BreakwallStone.cfg.top_out)
 	var top := float(Breakwall.cfg.above_water)
+	var _fn := FreezeLog.now()
 	var side := f.wall_side(pts)
+	_fn = FreezeLog.fine("   wall: harbour side", _fn)
 	var solid: Array = f.ground_blocks(pts[0], float(C.reach) + 4.0)
 	for h in f.plots.houses:                                    # (and the plots that wait to be built)
 		if (h.poly[0] as Vector2).distance_to(pts[0]) < float(C.reach) + 25.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h)):
 			solid.append(PackedVector2Array(h.poly))
 	var ground := func(p: Vector2) -> float: return f.stand_height(p)
-	var blocked := func(p: Vector2) -> bool: return solid.any(func(b): return Geometry2D.is_point_in_polygon(p, PackedVector2Array(b)))
+	var walls := solid.map(func(b): return Mooring.boxed(PackedVector2Array(b)))                           # (V3: with the box round each, asked first)
+	var blocked := func(p: Vector2) -> bool: return Mooring.within(walls, p)
 	var r := {}
 	for b in before:                                            # it goes on from another wall
 		var e := along(b[1].line if not b[1].is_empty() else PackedVector2Array(b[0].pts), pts[0])
@@ -269,10 +295,12 @@ func of(pts: PackedVector2Array, before: Array) -> Dictionary:
 	if r.is_empty():
 		var q := f.quays().at(pts[0], 0.6)
 		r = find(pts, side, half, out, top, ground, _on, _near, blocked, ["quay", float(q.y_deck) + 0.05] if not q.is_empty() else [])
+	_fn = FreezeLog.fine("   wall: way found", _fn)
 	if r.is_empty():
 		return {}
 	r["side"] = side
 	_walked(r, half, out, blocked)
+	FreezeLog.fine("   wall: walked", _fn)
 	return r
 
 
@@ -310,7 +338,7 @@ func _walked(w: Dictionary, half: float, out: float, blocked: Callable) -> void:
 	var even := BreakwallStone.beside(line, mid)
 	var pts := []
 	var ys := []
-	var last := long - float(C.stop)
+	var last := maxf(long - float(C.stop), minf(long, 0.6))      # (A10: a wall just begun has two spots at least)
 	var s := 0.0
 	while s < last + 0.01:                                      # (its corners are rounded off by a point every metre or so: nobody falls in)
 		pts.append(at(even, s * _length(even) / long))

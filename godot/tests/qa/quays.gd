@@ -45,6 +45,7 @@ func run(main) -> void:
 	check(_stands() == was.stands, "the harbour is not the same after a save and a load")
 	await _take_away()
 	await _draw_out()
+	await _set_back()
 	await _no_way_on()
 	print("Drawn quays: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(0 if bad == 0 else 1)
@@ -190,14 +191,13 @@ func _draw_out() -> void:
 	var Q = f.quays()
 	await _look(Vector2(105, -30))
 	await _build("quay")
-	await _click(Vector2(119, -36))
-	check(Q.pts.is_empty(), "a quay cannot begin far out at sea")
+	await _click(Vector2(127, -36))                               # G7: far out at sea: the nearest place where a quay's edge may stand
+	check(Q.pts.size() == 1 and (Q.pts[0] as Vector2).distance_to(Vector2(127, -36)) > 3.0 and _may_stand(Q.pts[0]), "a click far out at sea counts as the nearest place that will do")
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
+	check(Q.pts.is_empty(), "Backspace takes the first click back too")
 	await _click(OUT[0])
 	if Q.curved:
 		await m.play("play_test")._in_press("Quay_straight")
-	await _click(Vector2(119, -36))
-	check(str(Q.plan.get("why", "")) != "", "an edge far out over the water is refused")
-	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	for q in OUT.slice(1):
 		await _click(q)
 	await m.play("play_test")._in_click(_at(OUT[3]), MOUSE_BUTTON_RIGHT)
@@ -219,6 +219,51 @@ func _draw_out() -> void:
 	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
 	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+
+
+## G7: two clicks far up on the land: the quay stands back from the water, on dry ground, with its edge as a low wall, and no boat ties up on the land.
+func _set_back() -> void:
+	var Q = f.quays()
+	f.remove_service(_quays()[0].at, _quays()[0])
+	await _look(Vector2(101, 12))
+	await _build("quay")
+	for q in [Vector2(94, 4), Vector2(94, 22)]:
+		await _click(q)
+	check(Q.pts.size() == 2 and Q.pts.all(func(p): return _may_stand(p) and PlotField.height_raw(p.x, p.y) > 0.3), "clicks far up on the land come down to where its edge may stand, still on dry ground")
+	check(Q.words(Q.plan).contains(str(HarbourMaster.cfg.words.room_dry)), "while it is drawn the game says that no boats can tie up there")
+	await m.play("play_test")._in_key(KEY_ENTER)
+	await _frames(6)
+	check(_quays().size() == 1, "a quay set back from the water can be built")
+	if _quays().is_empty():
+		return
+	var s: Dictionary = _quays()[0]
+	check(f.moorings().room_words(Q.hosts(s)) == str(HarbourMaster.cfg.words.room_dry), "and no boat ties up on dry land")
+	var foot := 0.0                                               # its edge stands over the ground before it: a low wall, never a hole
+	for i in s.pts.size() - 1:
+		for t: float in [0.1, 0.5, 0.9]:
+			var e: Vector2 = (s.pts[i] as Vector2).lerp(s.pts[i + 1], t)
+			foot = maxf(foot, float(s.y_deck) - PlotField.height_raw(e.x + 0.6, e.y))
+	check(foot > 0.0 and foot < 2.5, "a low wall in front of it (%.1f m at most)" % foot)
+	check(Q.joined(s), "the lane behind it leads on to it")
+	await _on_foot(Vector2(91.9, 0), Vector2(98.5, 12))
+	# and from the middle of its paving out over the water in front
+	await _build("quay")
+	for q in [Vector2(98.6, 13), Vector2(107, 13), Vector2(107, 24)]:
+		await _click(q)
+	check(str(Q.plan.get("why", "")) == "", "a quay may begin in the middle of one that stands, and go out from there")
+	await m.play("play_test")._in_key(KEY_ENTER)
+	await _frames(6)
+	check(_quays().size() == 2, "it is built")
+	if _quays().size() == 2:
+		check(Q.joined(_quays()[1]), "and people get on to it from the one behind")
+		f.remove_service(_quays()[1].at, _quays()[1])
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+
+
+## G7: may the edge of a quay stand here: not too high on the land, not too far out, not too deep?
+func _may_stand(p: Vector2) -> bool:
+	var h := PlotField.height_raw(p.x, p.y)
+	return h <= float(Quay.cfg.edge_land) + 0.02 and h >= -float(Quay.cfg.max_depth) and (h >= 0.0 or not is_inf(Quay._to_land(p, func(q: Vector2) -> float: return PlotField.height_raw(q.x, q.y)).x))
 
 
 ## People walk from a spot on a lane to one on a quay: by a short way, up and down its steps, never dropping or jumping.
@@ -265,7 +310,8 @@ func _no_way_on() -> void:
 	check(Q.joined(s), "a lane drawn to its edge leads on to it")
 	await _on_foot(Vector2(84, 10.6), Vector2(104, 14))
 	await _click(Vector2(104, 14))
-	check(str(f.note) == str(Quay.cfg.words.taken), "a new quay does not begin on one that stands")
+	check(Q.pts.size() == 1, "a new quay may begin on one that stands (G7)")
+	await m.play("play_test")._in_key(KEY_BACKSPACE)
 	await _look(Vector2(103, 0))
 	for q in [Vector2(102.4, 3.1), Vector2(102, -10)]:             # on along the shore, from close by its end
 		await _click(q)

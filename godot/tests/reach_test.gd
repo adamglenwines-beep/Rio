@@ -54,18 +54,10 @@ func _init() -> void:
 	var market := float(H.cfg.needs.market.reach)
 	var food := float(H.cfg.needs.food.reach)
 	for rise in [0.0, 6.0, 12.0]:
-		var got := {}
-		for mode in ["before R3", "after R3"]:
-			H.open_piazzas = mode == "after R3"
-			H.many_hooks = mode == "after R3"
-			var e: Dictionary = H.new().house_efforts(town(rise))
-			got[mode] = e
-			print("Reach test: lane climbing %d m, %s: the east home to the stalls %s (food reach %d, market reach %d); the west house to the chapel %s (reach was 260, now 300)" % [
-				int(rise), mode, show(e.food.east), int(food), int(market), show(e.chapel.west)])
-		H.open_piazzas = true
-		H.many_hooks = true
-		ok(is_inf(got["before R3"].food.east) and is_inf(got["before R3"].chapel.west), "climb %d m: before R3 both houses were cut off (the stalls joined the west lane only, the chapel the east lane only)" % int(rise))
-		ok(float(got["after R3"].food.east) <= food and float(got["after R3"].market.east) <= market, "climb %d m: the east home reaches the stalls (%s)" % [int(rise), show(got["after R3"].food.east)])
-		ok(float(got["after R3"].chapel.west) <= 300.0, "climb %d m: the west house reaches the chapel (%s)" % [int(rise), show(got["after R3"].chapel.west)])
+		var e: Dictionary = H.new().house_efforts(town(rise))
+		print("Reach test: lane climbing %d m: the east home to the stalls %s (food reach %d, market reach %d); the west house to the chapel %s (reach was 260, now 300)" % [
+			int(rise), show(e.food.east), int(food), int(market), show(e.chapel.west)])
+		ok(float(e.food.east) <= food and float(e.market.east) <= market, "climb %d m: the east home reaches the stalls (%s)" % [int(rise), show(e.food.east)])
+		ok(float(e.chapel.west) <= 300.0, "climb %d m: the west house reaches the chapel (%s)" % [int(rise), show(e.chapel.west)])
 	print("Reach tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
