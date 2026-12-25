@@ -1,5 +1,6 @@
 AT='/home/user/wt/haul'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=900
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/p2/t3/rule.log' 'godot' '--headless' '--path' 'godot' '-s' 'res://tests/beach_haul_test.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '800x450' '--fixed-fps' '12' '-s' 'res://tests/qa/haul_bench.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw2' '--ground=ramp' '--when=home' '--view=winch,close' '--from=1.5' '--to=18' '--fps=6')
+export QUIET='600'
