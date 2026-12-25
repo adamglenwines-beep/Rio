@@ -68,6 +68,7 @@ func boats() -> Array:
 	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
+	var ramps := PlotField.ramps_on and bool(PlotField.harbour_cfg().slipway.get("ramp_boats", true))
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
 		if h.kind == "annex" or not bs.has(hid):
@@ -76,7 +77,7 @@ func boats() -> Array:
 		var drop := _drop(hid, h)
 		for k in int(bs[hid]):
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
-			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
+			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and ramps and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
 		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
@@ -107,39 +108,9 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 	return best
 
 
-## V3 (25 Dec 2026): what refresh() will ask for, found out ahead a little at a time: the beaches and the places for buoys that were asked for the last
-## time. They hang only on the ground and what stands on it, so whoever calls refresh() in the meantime simply finds some of it done. False: broken off.
-func ahead(pace, me: int) -> bool:
-	if PlotField.land != "island":
-		return true
-	var g := _ground()
-	if g != _ground_sig:
-		var asked := [_beach.keys(), _buoys.keys()]
-		_new_ground(g)
-		_solids = _solid_things()
-		_lanes = f.boat_courses()
-		for tid in asked[0]:
-			if pace.over() and await pace.gone("harbour", me):
-				return false
-			if Towns.ids().has(tid):
-				beach(tid)
-		for k in asked[1]:
-			if pace.over() and await pace.gone("harbour", me):
-				return false
-			if Towns.ids().has(k[0]):
-				buoys(k[0], k[1])
-	return true
-
-
-func _new_ground(g: String) -> void:
-	_ground_sig = g
-	_beach = {}
-	_buoys = {}
-
-
 ## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
 func refresh() -> bool:
-	if PlotField.land != "island":
+	if not HarbourMaster.on() or PlotField.land != "island":
 		return false
 	var list := boats()
 	var g := _ground()
@@ -151,12 +122,11 @@ func refresh() -> bool:
 	_sig = sig
 	var t0 := Time.get_ticks_usec()
 	if g != _ground_sig:
-		_new_ground(g)
-	var _fn := FreezeLog.now()
+		_ground_sig = g
+		_beach = {}
+		_buoys = {}
 	_solids = _solid_things()
-	_fn = FreezeLog.fine("   harbour: what is solid", _fn)
 	_lanes = f.boat_courses()
-	_fn = FreezeLog.fine("   harbour: courses", _fn)
 	var t1 := Time.get_ticks_usec()
 	var W := world()
 	var kept := {}
@@ -165,7 +135,6 @@ func refresh() -> bool:
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
 	spots = HarbourMaster.allot(list, W, kept)
-	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
 		var mine := {}
@@ -352,7 +321,7 @@ func beach(tid: int) -> Array:
 func _free_beach(at: Vector2, d: Vector2) -> bool:
 	var k := float(HarbourMaster.cfg.beach.keep_off)
 	for q in HarbourMaster.hull(at, d, 7.1, 2.2, k, k) + [at, at + d * 2.0, at - d * 2.0]:
-		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or PlotField.valley_parts(q.x, q.y).y > 0.5:
+		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or not is_nan(f.court_at(q)) or PlotField.valley_parts(q.x, q.y).y > 0.5:
 			return false
 	for tid in Towns.ids():
 		if Towns.on_piazza(Towns.book(tid).at, at, 4.5):
@@ -414,16 +383,9 @@ func buoys(tid: int, big: bool) -> Array:
 	return out
 
 
-## V3: the days of the boats that are about to be drawn, found out ahead (Field._harbour_ahead): "key pick" -> what day_of says. For one set of places.
-var days := {}
-var days_v := -1
-
-
 ## A boat's day from this place: {"home", "yaw", "way": from its place to the fishing spot, "first": metres it goes before it turns,
 ## "spot", "ok"}. Its way keeps clear of decks, walls, rocks and the other boats' places.
 func day_of(key: String, pick: int) -> Dictionary:
-	if days_v == version and days.has([key, pick]):
-		return days[[key, pick]]
 	var sp := spot(key)
 	var S: Dictionary = Trades.cfg.boats.sail
 	var at: Vector2 = sp.at
