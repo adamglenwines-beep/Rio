@@ -1,5 +1,6 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-merge'
-LIMIT=1200
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/r2/me/loop.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/judge3/loop.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/v12b/bench/a2/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' 'res://tests/qa/sea_bench.tscn' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12b/bench/a2' '--only=cala66,cala100,calatarget,calaeast' '--takes=new:')
+export QUIET='300'

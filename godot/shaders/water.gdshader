@@ -223,6 +223,32 @@ uniform float sea2_sun = 0.85;
 uniform float sea2_keep = 0.8;
 uniform int sea2_ncut = 0;
 uniform vec4 sea2_cut[32];
+#ifndef OLD_FLOOR
+// V12b (26 Dec 2026): dark beds of stone at Cala, a real net of sunlight, shadows on the floor (data/sea_beds.json -> look; scripts/sea_beds.gd; Test tools
+// "Sea floor at Cala: dark beds"; --oldfloor sets OLD_FLOOR in this text). sea2_col and sea2_hgt are then the pictures of tools/sea/cala_beds.py.
+uniform sampler2D beds_light : repeat_disable, filter_linear_mipmap;   // from when and until when the sun reaches the spot; how it slopes
+uniform float beds_bright = 1.0;
+uniform float beds_sun = 0.8;                 // how much of the light on the floor comes from the sun (the rest from all of the sky)
+uniform float beds_shadow = 0.8;              // how dark the shadows of stones are (1 = no sun at all in them)
+uniform float beds_edge = 0.02;               // how soft their edges are, as a part of the day
+uniform float beds_soft = 0.1;                // the floor looks this much softer for each metre of water over it
+uniform float beds_deep = 0.4;                // over dark stone the water itself is darker too, for no light comes back up from there
+uniform float beds_rag = 3.0;                  // where the floor drops steeply, the pale water ends raggedly (metres up and down, times the slope)
+uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
+uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
+uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, a few moments of it on top of each other (tools/sea/caustics.py)
+uniform float net_tile = 8.0;                 // metres one copy covers
+uniform float net_steps = 16.0;               // how many moments
+uniform float net_most = 4.0;                 // what white stands for, times the plain light
+uniform float net_seconds = 20.0;             // once round them all
+uniform float net_wander = 1.6;               // how far one place may be ahead of another (in rounds), so that no two copies look alike
+uniform vec2 net_drift = vec2(0.03, 0.02);    // metres a second
+uniform vec2 net_amount = vec2(0.6, 0.4);     // how strong at Cala, and elsewhere
+uniform vec2 net_from = vec2(0.1, 0.9);       // it begins between these depths (metres)
+uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
+uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
+uniform float net_stone = 0.35;               // how much of it is left on dark stone
+#endif
 uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
@@ -595,6 +621,9 @@ void fragment() {
 	// what lies on the floor: pale sand and pebbles, dark sea-grass meadows, rock on lumps and drops
 	float wn1 = NOISE(fq / (weed_size * 6.0) + vec2(0.53, 0.29)).r * 0.65 + NOISE(fq / (weed_size * 1.7) + vec2(0.17, 0.71)).g * 0.35;
 	float rn = NOISE(fq * 0.31 + vec2(0.41, 0.07)).b;
+#ifndef OLD_FLOOR
+	fdep = max(fdep + clamp(steep - 0.25, 0.0, 1.0) * (rn - 0.47) * beds_rag, min(fdep, 0.3));      // V12b: (the smooth curve off the beach was the edge of a shelf, 2 m deep with 5 m beside it)
+#endif
 	vec3 fl;
 	// W2: the floor painted from ground pictures (gravel sand, pebbles at the edge, rock, sea grass)
 	float fb = min(fdep * blur_rate, blur_max);      // close-up: blur with depth
@@ -674,11 +703,18 @@ void fragment() {
 	rock = clamp(rock * smoothstep(0.3, 1.2, fdep), 0.0, 1.0);
 	fl = mix(sand, weedc, weed);
 	fl = mix(fl, rockc, rock);
+	float sunny = 1.0;                                    // V12b: how much of the sun reaches this bit of floor past the stones round it
+	float dark = 0.0;                                     // and how dark it is: 0 = pale sand, 1 = black
+	vec2 flat_q = fq;                                     // the plain floor here, without the stones on it
 	if (sea2_on > 0.5) {
 		vec2 cuv = (fq - sea2_rect.xy) / sea2_rect.zw;
 		if (cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
 			vec2 cgx = dFdx(cuv);
 			vec2 cgy = dFdy(cuv);
+#ifndef OLD_FLOOR
+			cgx *= 1.0 + beds_soft * fdep;                      // softer the deeper it lies
+			cgy *= 1.0 + beds_soft * fdep;
+#endif
 			vec2 up_uv = -ray_m / sea2_rect.zw;
 			float top = min(sea2_hmax, fdep);
 			float s_hit = 0.0;
@@ -699,14 +735,26 @@ void fragment() {
 				}
 			}
 			vec4 cc = textureGrad(sea2_col, qh, cgx, cgy);
+			vec3 sunv = normalize(sun_dir);
+#ifdef OLD_FLOOR
 			vec2 e = vec2(1.0 / float(textureSize(sea2_hgt, 0).x), 0.0);
 			float hx = (textureGrad(sea2_hgt, qh + e.xy, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.xy, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.z);
 			float hz = (textureGrad(sea2_hgt, qh + e.yx, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.yx, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.w);
 			vec3 nrm = normalize(vec3(-hx, 1.0, -hz));
-			vec3 sunv = normalize(sun_dir);
 			float flat_l = 1.0 - sea2_sun + sea2_sun * max(sunv.y, 0.0);
 			float lit = (1.0 - sea2_sun + sea2_sun * max(dot(nrm, sunv), 0.0)) / max(flat_l, 0.2);
 			fl = mix(fl, cc.rgb * lit * sea2_bright, cc.a);
+#else
+			// one lookup for the slope and the shadow (it was four for the slope alone): the sun runs along one arc, so two hours say when a spot is in the sun
+			vec4 li = textureGrad(beds_light, qh, cgx, cgy);
+			vec2 lean = (li.ba - 0.5) * 5.0;
+			float hour = acos(clamp(sunv.x, -1.0, 1.0)) / PI;
+			sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cc.a);
+			float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
+			float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
+			dark = (1.0 - smoothstep(0.03, 0.34, dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit)) * cc.a;
+			fl = mix(fl, cc.rgb * lit * beds_bright, cc.a);
+#endif
 			fdep = max(fdep - s_hit * cc.a, 0.05);
 			fq = wq;
 		}
@@ -728,6 +776,7 @@ void fragment() {
 		}
 	}
 	float sun_up = smoothstep(0.05, 0.3, sun_dir.y);
+#ifdef OLD_FLOOR
 	// caustics: the ripples gather sunlight into a moving net of bright lines on the floor
 	float c1 = texture(lace_tex, fq / caustic_tile + vec2(t * caustic_speed, t * caustic_speed * 0.6), fb * 0.7).r;
 	float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57), fb * 0.7).r;
@@ -756,6 +805,19 @@ void fragment() {
 	}
 	fl *= 1.0 - shadow_amount * shade * sun_up;
 	fl += fl * close_caus_amount * caus * sun_up * (1.0 - shade) * 2.0;
+#else
+	// the net of light: two moments of it, one melting into the other; every place a little ahead of or behind its neighbours
+	float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
+	float m0 = floor(moment);
+	vec2 nq = (flat_q + net_drift * t) / net_tile;
+	float wide = (1.0 + net_soft * fdep) / net_tile;
+	vec2 ngx = dFdx(uv) * wide;
+	vec2 ngy = dFdy(uv) * wide;
+	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
+	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, dark) * sun_up * sunny * (1.0 - shade);
+	fl *= 1.0 - shadow_amount * shade * sun_up;
+	fl *= max(1.0 + net, 0.0);
+#endif
 	// seen through the water: each colour fades at its own rate on the way down and back
 	fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
 	float s1b = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));
@@ -769,6 +831,9 @@ void fragment() {
 	if (sea3_on > 0.5) {
 		body = body3;
 	}
+#ifndef OLD_FLOOR
+	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up);
+#endif
 	col = fl * trans + body * (1.0 - trans);
 	col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
 	}
