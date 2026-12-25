@@ -2592,7 +2592,7 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what in ["gozzo", "net"] and field:                     # H1, H2: the fishing boats are drawn again
+	if what == "gozzo" and field:                              # H1: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		field._boats_sig = ""
@@ -2600,6 +2600,8 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
+	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
+		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2
 		if terrace_walls != null:
 			terrace_walls.again()

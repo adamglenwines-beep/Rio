@@ -161,7 +161,7 @@ func _text(v, deep: int) -> String:
 			if v is RefCounted and v.get_script() != null and deep < 3:
 				var parts := PackedStringArray()
 				for q in v.get_property_list():
-					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+					if int(q.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE and not q.name in ["ms", "ms_parts"]:      # (those only say how long something took: the harbour's)
 						parts.append(q.name + "=" + _text(v.get(q.name), deep + 1))
 				return "{" + ", ".join(parts) + "}"
 			return v.get_class()
