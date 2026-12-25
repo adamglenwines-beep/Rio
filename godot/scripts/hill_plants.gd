@@ -264,7 +264,7 @@ static func _shrub(b: Leaves, K: Dictionary, rng: RandomNumberGenerator) -> void
 		b.flat(b.near, at, out, wide, K.top, turn, heart, light)
 		if i % 2 == 0:
 			b.flat(b.some, at, out, wide * float(big[0]), K.top, turn, heart, light)
-		if i % 4 == 0:
+		if i % 2 == 0:                                        # (as many on the simplest one: from above a far bush is its top; with fewer it had a bite out of it)
 			b.flat(b.few, at, out, wide * float(big[1]), K.top, turn, heart, light)
 
 
