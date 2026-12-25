@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/tartana_half_n.webp-fe0f49d36587fd9edfef22cf0
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/leudo_c.webp-628974c97ee95d12f0b7b41acd6b4404
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
