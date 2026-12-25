@@ -1,5 +1,7 @@
-AT='/home/user/wt/steps'
+AT='/home/user/wt/v3'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/x12n-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/v3c-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-v3c'
+export J='4'
