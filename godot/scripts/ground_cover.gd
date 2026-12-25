@@ -68,7 +68,6 @@ func _ready() -> void:
 	for i in 4:
 		_meshes.scrub_new.append(_spiky(brng, i))
 		_meshes.bush_new.append(_spiky(brng, i + 1))
-	_meshes.merge(HillPlants.shapes())                        # X3: the real plants of the hills, by the names of their kinds
 	_meshes["stone"] = BreakwallStone.rock_meshes()
 	_stone_mat = BreakwallStone.rock_material().duplicate()
 	var SC: Array = HillGrass.cfg.stones.colour
@@ -140,6 +139,8 @@ func give_way() -> bool:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			outlines.append(Towns.piazza(s.at))
+	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
+		outlines.append(Ramps.shape(r, 0.0, 0.5))
 	for o in outlines:
 		if _is_new(o, was):
 			new.append([_box(o), PackedVector2Array(o)])
@@ -149,14 +150,13 @@ func give_way() -> bool:
 	if was.is_empty() or new.is_empty():
 		return false
 	var any: bool = field.trees != null and field.trees.give_way(new)
-	var piece := maxf(CHUNK, HillPlants.widest())             # (X3: the real plants are drawn with larger pieces of ground)
 	for isle in _isle_kept:
 		var nodes: Array = _isle_kept[isle][1][0]
 		var spots: Array = _isle_kept[isle][1][2]
 		for k in nodes.size():
 			var at: PackedVector2Array = spots[k]
 			var c := Vector2(nodes[k].position.x, nodes[k].position.z)
-			var chunk := Rect2(c, Vector2.ZERO).grow(piece * 0.5)
+			var chunk := Rect2(c, Vector2.ZERO).grow(CHUNK * 0.5)
 			for w in new:
 				if not chunk.intersects(w[0]):
 					continue
@@ -269,6 +269,9 @@ func _paint_wear() -> void:
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
+	Ramps.ready()
+	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
+		_stamp_poly(Array(Ramps.outer(r, float(Ramps.cfg.open.worn_foot), float(Ramps.cfg.open.beside))), float(Ramps.cfg.open.worn), 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
@@ -411,14 +414,14 @@ func _low_plants(mid: Vector2, W: Dictionary) -> bool:
 				continue
 			var y := _height(p.x, p.y)
 			if PlotField.hill:
-				if valley and y < float(P.min_height):                       # sand and shore
-					continue
 				var gx := _height(p.x + 0.6, p.y) - _height(p.x - 0.6, p.y)
 				var gz := _height(p.x, p.y + 0.6) - _height(p.x, p.y - 0.6)
 				var s := Vector2(gx, gz).length() / 1.2
 				if 1.0 - 1.0 / sqrt(1.0 + s * s) > float(P.max_steep):      # rock or a terrace wall
 					continue
 				if valley:
+					if y < float(P.min_height):                              # sand and shore
+						continue
 					if PlotField.valley_parts(p.x, p.y).y > 0.5:             # a worked terrace: a few weeds only
 						if k2 > float(P.on_terraces):
 							continue
@@ -468,12 +471,6 @@ func _bushes(mid: Vector2, W: Dictionary) -> bool:
 			if y < float(B.min_height):
 				why.low += 1
 				continue
-			# (X3: how bushy the drift is here is asked before how steep the ground is: it is quicker, and most tries end here. The same bushes.)
-			var patch := _noise_at(p.x * 0.022 + 0.31, p.y * 0.022 + 0.77) * 0.7 + _noise_at(p.x * 0.09 + 0.1, p.y * 0.09 + 0.4) * 0.3
-			var drift := smoothstep(float(B.patch) - float(B.get("patch_edge", 0.12)), float(B.patch) + float(B.get("patch_edge", 0.12)), patch)
-			if k > drift:
-				why.patch += 1
-				continue
 			var gx := _height(p.x + 0.8, p.y) - _height(p.x - 0.8, p.y)
 			var gz := _height(p.x, p.y + 0.8) - _height(p.x, p.y - 0.8)
 			var sl := Vector2(gx, gz).length() / 1.6
@@ -487,7 +484,8 @@ func _bushes(mid: Vector2, W: Dictionary) -> bool:
 			if valley and PlotField.valley_parts(p.x, p.y).y > 0.5:     # a worked terrace
 				why.terrace += 1
 				continue
-			var want := drift * lerpf(0.35, 1.0, smoothstep(float(B.steep_from), float(B.steep_thick), steep))
+			var patch := _noise_at(p.x * 0.022 + 0.31, p.y * 0.022 + 0.77) * 0.7 + _noise_at(p.x * 0.09 + 0.1, p.y * 0.09 + 0.4) * 0.3
+			var want := smoothstep(float(B.patch) - float(B.get("patch_edge", 0.12)), float(B.patch) + float(B.get("patch_edge", 0.12)), patch) * lerpf(0.35, 1.0, smoothstep(float(B.steep_from), float(B.steep_thick), steep))
 			if k > want:
 				why.patch += 1
 				continue
@@ -504,15 +502,8 @@ func _bushes(mid: Vector2, W: Dictionary) -> bool:
 ## D4: what a spot needs to know to stand on the ground as it is drawn (DrawnGround), the last of a candidate, only where the
 ## ground may give way beside the cliffs: its height (INF: not asked yet), how steep it may be, over how many metres, the lowest it may stand.
 func _stand(p: Vector2, what: String, far: float) -> void:
-	var how = beside(p, what, far)
-	if how != null:
-		(_cand.back() as Array).append(how)
-
-
-func beside(p: Vector2, what: String, far: float) -> Variant:
-	if not DrawnGround.near_cliff(p, far):
-		return null
-	return [INF, {"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]]
+	if DrawnGround.near_cliff(p, far):
+		(_cand.back() as Array).append([INF, {"plants": float(cfg.plants.max_steep), "bush": float(Look.cfg.b1.steep_to), "stone": 0.2}[what], far, {"plants": float(cfg.plants.min_height), "bush": float(Look.cfg.b1.min_height), "stone": 1.6}[what]])
 
 
 ## Its height, or NAN where the ground has given way too steeply for it or lies under the rock. Where the town is not near the answer never changes:
@@ -603,21 +594,14 @@ func _scatter() -> bool:
 			if not await _candidates(mid, me):
 				return false
 			FreezeLog.fine("  where plants could stand", _fn)
-			_cands[isle] = [mid, _cand, _strays(isle), [], 0]
-		var _rocks := hash(TerraceWalls.boulders)               # (only when they really lie elsewhere: the walls are built anew far more often)
-		if HillPlants.on() and ((_cands[isle][3] as Array).is_empty() or _cands[isle][4] != _rocks):      # X3: the real plants on those places, off the boulders
-			var real = await HillPlants.places(_cands[isle][1], self, me)
-			if real == null:
-				return false
-			_cands[isle][3] = real
-			_cands[isle][4] = _rocks
+			_cands[isle] = [mid, _cand, _strays(isle)]
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
 	var now_kept := {}
-	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), HillPlants.on(), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
+	var ground := hash([Cliffs._works_key, DrawnGround.gives, Levelling.pads, field.dug, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else [], field.services.map(func(sv): return sv.get("land", []))])
 	var n_all := 0
 	for isle in sums:
 		if field.pace.over() and await field.pace.gone("plants", me):
@@ -627,7 +611,7 @@ func _scatter() -> bool:
 		for line in plots.lines:
 			if PlotField.isle_at(line.pts[0]) == isle:
 				mine.append(line.pts)
-		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), _cands[isle][4], mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0]), _cands[isle][2].map(_wear_in)])
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			now_kept[isle] = was[isle]
 		else:
@@ -704,20 +688,14 @@ func _plant_isle(isle: int, me: int) -> Array:
 	var n := 0
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, spot, ...]
 	var hill_new := StoneRun.on("hill")
-	var real := HillPlants.on()                               # X3
-	if real:
-		_know_built()
 	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
-	for list in [_cands[isle][3 if real else 1]]:
+	for list in [_cands[isle][1]]:
 		for cnd in list:
 			if field.pace.over() and await field.pace.gone("plants", me):
 				return []
 			var p: Vector2 = cnd[0]
 			if cnd[2] == "stone" and not hill_new:
-				continue
-			if cnd.size() > 10:                                   # X3
-				_real_one(cnd, groups)
 				continue
 			var wear := wear_at(p)
 			if wear > 0.12 + 0.5 * cnd[8]:
@@ -781,117 +759,12 @@ func _plant_isle(isle: int, me: int) -> Array:
 		if key[2] == "stone":
 			mi.material_override = _stone_mat
 			mi.visibility_range_end = float(HillGrass.cfg.stones.range_m)
-		var K := HillPlants.kind(key[2]) if real else {}          # X3
-		if not K.is_empty():
-			mi.material_override = HillPlants.material()
-			mi.position = Vector3((key[0] + 0.5) * float(K.patch_m), 0, (key[1] + 0.5) * float(K.patch_m))
-			mi.visibility_range_end = float(K.range_m)
-			if bool(K.shadow):
-				_casters.append([mi, mi.position + Vector3(0, (arr[0] as Transform3D).origin.y, 0)])
-				_eye = Vector3.INF
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		nodes.append(mi)
 		spots.append(at)
 		n += mm.instance_count
 	return [nodes, n, spots]
-
-
-## X3: one of the real plants (HillPlants.places), if it can stand there now: nothing built or trodden where it grows or where its leaves reach; else
-## a smaller one, else none. Where the town is not near there is nothing to ask.
-func _real_one(cnd: Array, groups: Dictionary) -> void:
-	var p: Vector2 = cnd[0]
-	var size: float = cnd[3]
-	if DrawnGround.busy(cnd[10]):
-		var m := PlotField.map_spot(p) - _lo
-		var i := int(m.y / _cell) * _cells + int(m.x / _cell)  # (every place was found on the map, so it is on it)
-		if _built[i] & (3 if cnd[1] < 4.5 else 1):            # (what stands in the sea or beside it reaches no further up)
-			return
-		if _wear[i] > 0:                                      # else no lane, house or yard is near
-			var wear := _wear[i] / 255.0
-			var S: Dictionary = HillPlants.C().stand
-			if wear > lerpf(S.trodden_mid[0], S.trodden_mid[1], cnd[8]):
-				return
-			var less := 1.0 - float(S.shrink) * wear
-			var foot: float = cnd[11] * less
-			size *= less
-			if not _room(p, foot, float(S.trodden)):
-				size *= float(S.small)
-				if not _room(p, foot * float(S.small), float(S.trodden)):
-					return
-	var y: float = cnd[1]
-	if cnd[9] != null:
-		y = _beside_cliff(p, cnd[9])
-		if is_nan(y):
-			return
-	var arr = groups.get(cnd[12])
-	if arr == null:
-		arr = []
-		groups[cnd[12]] = arr
-	(arr as Array).append(Transform3D((cnd[5] as Basis) * size, Vector3(p.x, y - 0.02, p.y) - (cnd[13] as Vector3)))
-	(arr as Array).append(cnd[4])
-	(arr as Array).append(p)
-
-
-## Is there room for a plant this wide: no lane, house or yard under it?
-func _room(p: Vector2, r: float, trodden: float) -> bool:
-	for o: Vector2 in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
-		if wear_at(p + o) > trodden or field.plots.lane_at(p + o) != 0 or field.cut_at(p + o):
-			return false
-	return true
-
-
-## X3: where something is built, or within a metre or so (Cliffs.keep_clear knows: mills, kilns, store houses, 1; piers, ramps, quays, 2): on the
-## squares of the wear map, looked up once for every plant.
-var _built := PackedByteArray()
-var _built_key := 0
-func _know_built() -> void:
-	var r := PlotField.maps_rect()
-	var key := hash([Cliffs._works_key, Cliffs._works.size(), r, _cells, _cells_z])
-	if key == _built_key and _built.size() == _wear.size():
-		return
-	_built_key = key
-	_built = PackedByteArray()
-	_built.resize(_wear.size())
-	var wide := int(r.size.x)
-	var i := Cliffs._works.find(255)
-	while i >= 0:
-		var x := int((i / 2 % wide + 0.5) / _cell)
-		var z := int((i / 2 / wide + 0.5) / _cell)
-		for dz in [-1, 0, 1]:
-			for dx in [-1, 0, 1]:
-				if x + dx >= 0 and z + dz >= 0 and x + dx < _cells and z + dz < _cells_z:
-					_built[(z + dz) * _cells + x + dx] |= 2 - 1 * (i % 2)
-		i = Cliffs._works.find(255, i + 1)
-
-
-## X3: is this ground for a plant at all (the island's own, before any town)? As for the bushes: not the shore, not a worked terrace, not rock.
-func suits(p: Vector2) -> bool:
-	if not PlotField.on_maps(p) or _height(p.x, p.y) < float(Look.cfg.b1.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.5:
-		return false
-	return DrawnGround.steep(Vector2(_height(p.x + 0.8, p.y) - _height(p.x - 0.8, p.y), _height(p.x, p.y + 0.8) - _height(p.x, p.y - 0.8)).length() / 1.6) <= float(Look.cfg.b1.steep_to)
-
-
-## X3: only the plants near the camera cast a shadow (data/hill_plants.json far.shadow_m): looked at again when it has moved a few metres.
-var _casters := []                       # [their node, its place]
-var _eye := Vector3.INF
-func _process(_dt: float) -> void:
-	if _casters.is_empty():
-		return
-	var cam := get_viewport().get_camera_3d()
-	if cam == null or cam.global_position.distance_squared_to(_eye) < 16.0:
-		return
-	_eye = cam.global_position
-	var far := float(HillPlants.C().far.shadow_m)
-	var left := []
-	for c in _casters:
-		if not is_instance_valid(c[0]) or (c[0] as Node).is_queued_for_deletion():
-			continue
-		left.append(c)
-		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (c[1] as Vector3).distance_to(_eye) < far else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if (c[0] as GeometryInstance3D).cast_shadow != want:
-			(c[0] as GeometryInstance3D).cast_shadow = want
-	_casters = left
 
 
 # ---------------------------------------------------------------- the three shapes, built here
