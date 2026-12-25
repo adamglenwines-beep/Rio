@@ -328,7 +328,7 @@ func _list() -> void:
 			if men.size() > 2:
 				_fault(who, "has somebody aboard twice (%d)" % men.size(), hour)
 			if o.has("now") and o.id == b.get_instance_id() and dt > 0.0:
-				for q in [["yard", 0.55], ["open", 0.55], ["jib", 0.55], ["side", 1.4], ["sheet", 0.4], ["full", 1.35], ["flutter", 1.35], ["lean", 4.4], ["tiller", 24.5]]:
+				for q in [["yard", 0.58], ["open", 0.58], ["jib", 0.58], ["side", 1.4], ["sheet", 0.4], ["full", 1.35], ["flutter", 1.35], ["lean", 4.4], ["tiller", 24.5]]:
 					var d := absf(float(now[q[0]]) - float(o.now[q[0]])) / dt
 					if d > float(q[1]):
 						_fault(who, "%s jumps (%.2f a second; from %.2f to %.2f)" % [q[0], d, o.now[q[0]], now[q[0]]], hour)

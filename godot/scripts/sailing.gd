@@ -79,7 +79,7 @@ static func stand(W: Dictionary, fast := 1.0) -> Dictionary:
 	var room := (since + until) * float(C.share)                # how much there is for each of the two
 	if long > room:
 		long = maxf(room, 0.0)
-		most = clampf(long / fast / float(C.hoist_least), 0.0, 1.0)
+		most = clampf(long / fast / float(C.hoist_part), 0.0, 1.0)
 	var u := 1.0
 	var v := 1.0
 	if long <= 0.0:
@@ -131,7 +131,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	_yaw = yaw
 	seen = true
 	# the sail goes up and comes down
-	var step := 2.0 if at_once else real / float(C.hoist_least)
+	var step := 2.0 if at_once else real / float(C.hoist_part)
 	yard = move_toward(yard, S.yard, step)
 	open = move_toward(open, S.open, step)
 	jib = move_toward(jib, S.jib, step)

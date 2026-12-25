@@ -147,7 +147,7 @@ func _trip(kind: String, fast: float) -> void:
 		was = now
 		t += DT * fast
 	ok(set_ > (0.99 if fast < 5.0 else 0.4), "%s, %.0f times: the sail is set on the way (%.2f)" % [kind, fast, set_])
-	for e in [["yard", 0.55], ["open", 0.55], ["jib", 0.65], ["side", 1.4], ["sheet", 0.4], ["full", 1.3], ["flutter", 1.3], ["lean", 4.1], ["tiller", 24.1]]:
+	for e in [["yard", 0.58], ["open", 0.58], ["jib", 0.65], ["side", 1.4], ["sheet", 0.4], ["full", 1.3], ["flutter", 1.3], ["lean", 4.1], ["tiller", 24.1]]:
 		ok(float(top[e[0]]) <= float(e[1]), "%s, %.0f times: `%s` changes by %.2f a second at most (%.2f allowed)" % [kind, fast, e[0], top[e[0]], e[1]])
 	if fast == 1.0:
 		ok(tasks.has("haul") and tasks.has("gather") and tasks.has("rest"), "the second man hauls, rests and gathers")

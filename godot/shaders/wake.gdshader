@@ -197,13 +197,15 @@ void fragment() {
 	float back = smoothstep(0.92, 1.06, UV.y);
 	float band = mix(beam * 0.42, half_w * 0.62, sqrt(old));
 	float mid = exp(-pow((side + ragged * 0.3) / band, 2.0)) * back;
-	float inside = (1.0 - smoothstep(0.7, 1.0, (side + ragged * 0.4) / half_w)) * back;
+	float inside = (1.0 - smoothstep(0.35, 1.0, (side + ragged * 0.9) / half_w)) * back;
 	amt = max(amt, max(middle * mid * pow(left, 1.5), arms * arm * pow(left, 1.1)));
 	amt = max(amt, lace * inside * left);
-	soft = max(soft, (0.6 * mid + 0.55 * inside + 0.3 * arm) * pow(left, 1.6));
-	float hem = 1.0 - smoothstep(0.88, 1.0, abs(UV.x));
+	soft = max(soft, (0.75 * mid + 0.3 * inside + 0.35 * arm) * pow(left, 1.8));
+	float hem = 1.0 - smoothstep(0.7, 1.0, abs(UV.x));
 	amt = clamp(amt * mix(0.72, 1.2, n1.g) * force * hem * show, 0.0, most);
-	soft *= force * hem * show * mix(0.35, 1.25, smoothstep(0.3, 0.7, n1.b * 0.6 + n2.r * 0.4));
+	// the pale water lies in torn patches along the course, never as an even pane (that is what one sees of it from 150 m)
+	vec3 n3 = texture(noise_tex, vec2(along * 0.075, across * 0.21) + n1.rg * 0.10).rgb;
+	soft *= force * hem * show * mix(0.12, 1.5, smoothstep(0.36, 0.66, n3.r * 0.65 + n2.b * 0.35));
 	// foam that wears from thick white through lace to nothing, as all the sea's foam does
 	vec2 f = texture(foam_age_tex, vec2(along, across) / tile + (n1.gb - 0.5) * 0.12).rg;
 	float farf = smoothstep(0.14, 0.8, px);
