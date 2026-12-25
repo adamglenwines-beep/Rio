@@ -1424,8 +1424,6 @@ func run() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
-		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
-			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
 			PlotField.face_on = false
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and game.field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
@@ -1486,8 +1484,6 @@ func run() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), game.field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and game.field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			of("carts_and_mules")._cartroad_test()
-		if arg == "--olddockhouse":                           # plan H3: the dockhouse placed as before v1.200
-			PlotField.harbour_cfg().dockhouse.on_pier = false
 		if arg == "--noberths" and game.field:                     # plan H2: no berth and depth rule
 			game.field.berths_on = false
 		if arg == "--nopiers":                                # plan H1: no Pier tool
@@ -1628,12 +1624,10 @@ func run() -> void:
 			of("screens")._bar_test()
 		if arg == "--dockhousetest" and game.field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
 			of("piers_and_boats")._dockhouse_test()
-		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: an old save's shore dockhouse still counts
+		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: a dockhouse is where the boats come and go; saved, raised, taken away
 			of("piers_and_boats")._dockhouse_rules()
 		if arg == "--berthtest" and game.field:                    # plan H2 (v1.199): with --freshstart (the whole scripted game), under xvfb: berths and depth by input events
 			of("piers_and_boats")._berth_test()
-		if arg == "--oldroutetest" and game.field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
-			of("piers_and_boats")._oldroute_test()
 		if arg == "--dumprocks" and game.field:                    # SEA2: the sea rocks' places, for tools/sea/cala_floor.py
 			SeaRocks.place()
 			var rl := []
