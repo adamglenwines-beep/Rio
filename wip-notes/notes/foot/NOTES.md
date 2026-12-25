@@ -17,3 +17,9 @@ P1 notes (helper on wt-foot, /home/user/wt/foot)
 - 02:05: queued still: final2.sh (count d, one_map, cd), fresh.sh (whole click game), clk.sh (DOUBT), film2 (pics2). 97 tests pass; speed measured (m/final.out).
 - 02:35: NOT proof (present code gives the same 25 days without the switch, see ashore.sh): with only the buoy crew starting at home the click game reads as the base for 25 days (words 3321054203bc...). Queued: ramp2.sh (rd, feet-ramp, feet-e, onemap3), fresh.sh, film2 again (crew up the ramp).
 - 03:05: film and pictures committed (e34b979a). Left: fresh.sh result, all tests once more (m/t4.out), report.
+- 04:30: day 23 REFUTED: ashore.sh; first P1 code differs from day 23 with and without the buoy landing; present code from day 28, same with and without. Cause = replaced ways, which one not found.
+
+## 25 Dec 04:30 UTC, from the lead: why the scripted game differs from day 28 on (do not spend a run on this)
+Day 28 is the day the scripted town builds its FIRST DOCK ("day 28: Porto Vecchio builds a dock (60 coin) at (85.87926, -73.0135)"). Up to then every number of every day is the same as before P1 (compare
+$S/logs/d1-fresh.log with foot/m/fresh.log). From then on its crews land along the dock and not straight through the water: first food 32 of 38 families instead of 29, second food 8 of 12 instead of 10, needs 78 %
+instead of 77 %, rent 55 instead of 57. So it is what P1 is meant to do, and play is not harder in general; the ten days at the end come from what the script then builds in another order.

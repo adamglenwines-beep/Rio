@@ -55,3 +55,4 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - 25 Dec ~03:00: films and rows for the handover in out2/ (made with f/A.list, B.list, C.list; frames f/B, f/C). mk.sh dir fps name = mp4. Skipping (--draw=) is hardly quicker than drawing on the PC renderer: film from the start.
 - Closed net under water fades 2.6 times sooner than the open one (net_under.gdshader `dim`), else it stands there like a pale stick.
 - Timing (f/T.log, software renderer, 4 turns each): near 560/545 ms, 40 m 620/623, usual 737/792 with/without nets = no difference to be seen; script +0.29 ms (boats moved) +0.37 ms (on the water) a frame with all boats throwing.
+- 25 Dec 04:15: merged godot-v1 (switches out) and checked again; handed over.

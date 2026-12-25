@@ -96,6 +96,12 @@ All timings below are from the cloud machine, which has no graphics card. They s
   up. The bigger boats (tartane) still sail with nobody aboard. A boat that gets another berth while it is at sea still jumps to its new way.
 - **A very long flight of steps**, from a piazzetta high on a steep slope, can come down across another piazza below it, or end in the water.
 
+- **Quays:** one drawn against a standing dock cannot be taken away before the dock. "Take it away" beside a pier that lies at a slant may open the pier instead: click further along. A cart reaches a wall that starts from a quay
+  only if the quay has a way without steps. Seen from straight above, small chinks of water show between a breakwater's rocks.
+- **Piazzas:** large ones look a little bare without the pots, and a piazza cut deep into the hill has a smooth brown patch in its high wall.
+- **A quay, pier or breakwall begun short (v1.393):** a town that is short of stone can keep one waiting a long time, because houses come first. It goes up in ten steps, not smoothly. From 110 m the rope is a thin dashed line; the words over it do the work.
+- **House corners and window sides are dark in the sun.** That is an old fault, seen while the old switches went. Three lines in the plaster would light them; it changes how every house looks, so it is question QCORNERS.
+
 - **"Errors (329)" in Godot's debugger** were not errors but Godot's advice about coding style (391 lines for a late save here). They are switched off now, so whatever that list still shows is a real
   fault: please tell Claude. A late save played for five days in real frames shows none.
 
@@ -173,3 +179,17 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - Picking the same tool again also drops what is half drawn. No message says so.
 - E4: nothing changed. One house walks 140.1 m of 140 to water, round two stalls. You could move a stall, build a cistern, or allow 141 m.
 - Order: your six points on v1.339 (Part G) went out before the inside work of Part F.
+
+## How to switch off or go back
+- What has a switch is named in the last column of the table above. Test tools are in the Menu; a start word such as `--oldgozzo` goes in Godot under Project, Project Settings, Editor, "Main Run Args".
+- To undo one version, tell Claude its number: "put v1.367 back to how it was before". Each version is one commit, so one can go without the others.
+- To go back to the game as it was before this run: "put v1.339 back as a new version" (`10d8d9c`).
+
+## Questions (answer in chat with the number)
+1. **The terrace walls (v1.367): do they stay?** ([before beside now](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg)) [ ] stay [ ] lower and plainer [ ] back to v1.366
+2. **Drawing a plot: a point catches a lane from 2.5 m, at any zoom.** [ ] fine [ ] further (3.5 m) [ ] only when closer (1.5 m)
+3. **A shape in which no house fits stays on the ground until you bin it.** [ ] fine [ ] it should go by itself, with a word
+4. **The trading ship loads stone and roof tiles before salted fish,** so in a town that sells much stone the fish may never leave. [ ] leave it [ ] what is worth most first [ ] a share of each
+5. **One house by the shore lane walks 140.1 m to the well, and the limit is 140.** [ ] leave it [ ] allow 141 m
+6. **Old switches, groups L to Q** ([the list](../docs/reports/old-switches.md)): write the letters that may go: ______
+QCORNERS **House corners and the sides of windows are dark even in the sun.** [ ] leave it [ ] light them (three lines; every house looks a little different)

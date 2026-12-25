@@ -19,3 +19,11 @@ Checkout /home/user/wt/v3, branch wt-v3, base 64dad7f9 (S1's groups + U1). Saves
 - SAME PICTURE AS BEFORE: `lx.sh LOG --rounds=3 --digest` (light.gd with xvfb) prints a word per part after each change; `cmpw.sh LOG late|fresh` compares with the base's words (OLDW-*.w, made from the base's drawing code). boats_node drifts by itself.
 - Town = island in both saves (Porto Vecchio isle 0, Cala isle 1, outpost isle 2): marks go by island.
 - Code pattern: scripts/pace.gd (`if Pace.over(): if await Pace.gone(): return`), each step builds in locals, commits at its end.
+
+
+## State 25 Dec ~04:15 UTC (all committed on wt-v3 up to 762f069c or later; nothing half done)
+- Built: pace.gd (long steps stop and go on next frame), town_marks.gd (marks per island), planning quick ways (plots.gd), end of a day in parts (field_daily `_day_parts`), autosave written by a worker
+  (save_game `save_aside`), drawing begins a frame after the change (`_rest_in`), shape ticked: drawn once (`_zd_drawn_after`), plants of a neighbour island give way (ground_cover `_strays`), New game forgets the marks.
+- Tests: tests/pace_test.gd (21 checks), tests/qa/marks.gd (needs window: `QA=marks SLOT=fresh lx.sh LOG`): 1196 checks, 0 failed on fresh; late: only what base does too (a tick's plan is drawn with the next change).
+- Tools: `$V/both.sh NAME` words against base; `$V/table.sh` old/new taking turns -> T-*.log; `$V/checks.sh` tests, redraw check, stories, scripted game -> *.out. base overlay `$V/base` (delete at the end).
+- Left: read those results, whole-game timing if the queue allows, readme.md, StructuredOutput.
