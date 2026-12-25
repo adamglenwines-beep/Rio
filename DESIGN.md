@@ -525,10 +525,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
-- **Steps into ramps (Logistics, R1).** A click with the tool "Steps into a ramp" makes a public flight of steps a ramp that carts can take, and a second click gives the very
-  same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
-  than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). Where the quay lies askew to the piazza or lane the ramp comes from, its paving is carried on over the wedge of bare ground between them. A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
-  says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
 - **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
