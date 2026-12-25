@@ -4,6 +4,7 @@ extends RefCounted
 ## saved game's, so it is kept on its own (user://picture.json). Forward+ only: the browser version is left alone.
 
 const FILE := "user://picture.json"
+const SAMPLES := "rendering/anti_aliasing/quality/msaa_3d"
 static var cfg := {}
 static var level := ""
 
@@ -50,6 +51,19 @@ static func apply(vp: Viewport, env: Environment) -> void:
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = s
 	vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X}.get(int(L.msaa), Viewport.MSAA_4X)
+	# V2 (25 Dec 2026): Godot makes the drawing programs of every thing ready before it is first seen, but for the smoothing written in the project's
+	# settings, not for the one chosen here. While the two differed, each was made a second time in the middle of the first picture that needed
+	# it: a stop, the first time the soft dark in corners went off, and at each new kind of thing.
+	if int(ProjectSettings.get_setting(SAMPLES)) != vp.msaa_3d:
+		ProjectSettings.set_setting(SAMPLES, vp.msaa_3d)              # (for this session only: nothing is written to the project)
 	if env != null:
-		env.ssao_enabled = bool(L.contact_shade)
+		env.ssao_enabled = corners()
 		preload("res://scripts/soft_foot.gd").corners(env.ssao_enabled)      # V10: without it the foot of the walls makes its own shade close by too
+
+
+## Is the soft dark in corners drawn at this level? (V2: main.gd _corner_shade puts it off from high up as well.)
+static func corners() -> bool:
+	if not can():
+		return true
+	ready()
+	return bool(cfg.levels[level].contact_shade)
