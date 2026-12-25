@@ -1,0 +1,7 @@
+{
+	"about": "T2: the one wind of the whole game (scripts/wind.gd). Sails ask it, and later washing, awnings, trees and smoke (V7) should too. with_waves: it blows the way the biggest wave of the sea in use runs (water.json, rolling: the first wave of the preset), so that sea and sails agree; turn = degrees more than that (+ = towards the east). way = where it blows to, in degrees as water.json counts them (0 = north, 90 = east), used only if with_waves is off. gust: it is never quite even: amount = how much stronger and weaker it gets (share), seconds = how long its two breaths take, metres = how far apart two places are that feel different gusts.",
+	"with_waves": true,
+	"turn": 0.0,
+	"way": 7.0,
+	"gust": {"amount": 0.16, "seconds": [9.5, 4.1], "metres": 160.0}
+}

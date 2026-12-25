@@ -1179,6 +1179,187 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.410 · Sun shadows that follow the zoom
+(Chunk V4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+**Sun shadows that follow the zoom (V4).**
+
+- **What you see:** zoomed out to 100 to 150 m, houses, trees, rocks and boats now have shadows, by sun and by moon, up to the top of the picture. Until now they ended 110 m from the camera.
+- The shadows reach further as the camera goes up and shrink back as it comes down. Up to 30 m the lights keep the old settings.
+- **Late in the day** (from about half past four) the hill's own shadow lies over the main town from high up too, as it already did from closer. The orange glowing roofs seen from 150 m are now dusky.
+- **Switch:** Test tools, "Sun shadows follow the zoom". Start word for the old way: `--oldshadows`.
+- To pay for it, from high up the game draws one shadow map instead of four, thin parts of houses (shutters, gutters, pipes) throw no shadow, and each wall throws its shadow with one plain unseen sheet.
+- **Falls short:** from about 250 m the frame costs more than before (the old way drew almost no shadows from there). A nearly level view from high up keeps the four maps and saves less.
+- Code: `scripts/sun_reach.gd`, numbers `data/sun_shadows.json`, test `tests/sun_reach_test.gd`; pictures and times `tests/qa/sun_shadows.gd`.
+- Pictures: `docs/progress/plots-checks-cliffs/v4-from-150m.jpg`, `v4-zoom.jpg`, `v4-close-low-night.jpg`, `v4-zoom.mp4`.
+
+## v1.409 · Windows at night: rooms inside
+(Chunk V11 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+In the evening, close to a house, a lit window now shows a room behind the glass (kitchen, bedroom, parlour, dining room, nets for a fishing family, the osteria), and the room shifts as you move sideways.
+It throws warm light on its own sill and sides, on the shutters and flowers beside it and, from the ground floor, on the paving in front.
+The lamps come on window by window from about half past five, and families go to bed at different hours. At two in the morning only a window here and there is lit.
+Some windows are never lit, fishing families are up before the sun, and a house where nobody lives stays dark. (Before, every window glowed alike all night.)
+By day the panes are as dark as before.
+Switch: Test tools, "Windows at night: rooms inside" (start word for the old way: `--oldwindows`). Numbers: `data/window_lights.json`.
+Falls short: from far off (120 m) the town at night is darker than before, with fewer and dimmer windows.
+The light round a window only shows up to about 60 m from the camera. Beside a door lamp the lamp is far brighter than the window.
+
+## v1.408 · A finished ramp stays where it is when a lane reaches its foot
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`, mended after its judge.)
+
+- **A finished ramp stays just where it is.** In v1.405 a lane drawn to a ramp's foot could shift the ramp, make it jump or vanish, or add a second flight of steps beside it. Now the lane comes up to the ramp, and a second click gives back the very same steps. Tried with 28 ramps and lanes at many angles: right every time.
+- **Nothing can be built or drawn over a ramp**, and the game says why. Raise or lower the piazza and the ramp follows on the same side; if its foot then lies off its lane, the game says so.
+- The small deep pit between a ramp and the wall of a narrow piazza is paved over.
+- What falls short: on a steep hillside the lane itself may be too steep for carts, so they go another way, and the game does not say that this is why. On a high piazza the ramp stands out from the wall as a solid block.
+- Picture: `docs/progress/plots-checks-cliffs/r2-ramp-lane-and-back.jpg` (steps, ramp, a lane led to it, steps again).
+
+## v1.407 · The sailing gozzo gets the new gozzo's hull
+(Chunk T4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **The sailing gozzo is the same boat as the rowing gozzo now, with a mast.** The boats that sail your trade routes, carry founders to a new town and serve outposts have the new gozzo's hull: worn paint, real planks, seats, ribs and wooden pins for the oars. The old one was a plainer boat, always white and blue.
+- It has a mast that goes through the forward seat and is held there with an iron band, a long yard, a rudder hung on iron at the stern, a tiller over the after deck, and two oars laid along the sides. The sail has the shape it had; it is canvas sewn from strips now, with patches, and when the boat ties up it is rolled up along the yard as thick as it was, tied every half metre or so, and lies partly over the yard, so that you see pale cloth from every side.
+- **Every boat has its own colours**, from the same list as the fishing boats: yellow, red, blue, green and white. It keeps them with the sail up, tied up and at the other end of its route.
+- Goods stand on the floor boards between the seats, clear of the mast, the oars and the tiller: barrels upright, firewood in stacks across the boat.
+- The ropes stay a thin line from far away instead of flickering.
+- It is lighter to draw: 7,687 triangles in three parts, where the old one had about 28,000 in ten.
+- Nothing about routes, loads, speed, berths or prices has changed, and the tartana is still 13.1 m long. Nobody sits in the boat yet, and the sail is simply up at sea and rolled up at a berth.
+- Test tools: "New sailing gozzo" (on). Off, or `--oldsailgozzo`, gives the old boat.
+- What falls short: from the usual height the boat is a few dots and its colours can hardly be told apart; crates and barrels are a little smaller than on the old boat; on a beach it stands upright with its stern clear of the ground, as before.
+- Pictures: `docs/progress/plots-checks-cliffs/t4-sailing-gozzo.jpg` (before and now), `t4-side-by-side.jpg` (beside the rowing one), `t4-colours.jpg`.
+
+## v1.406 · He throws the net
+(Chunk H2 of `claude/plots-checks-and-cliffs-plan.md`. Adam saw try 5 and said "run with the net switched on - try 5 is a pass", so it is on when the game starts.)
+
+**What it does.** The man in a fishing gozzo no longer just rests on his oars at the fishing place. He lays them in, stands up, gathers the round net in folds over his left arm, turns back and throws. The net opens into
+a circle about 5 m across, lands with a ring of small splashes, sinks and leaves ripples. He waits with the line in his hand, hauls the net in hand over hand, lifts it over the side closed and dripping, and shakes the fish
+into the crate, which fills with each throw. Then he throws again, or sits down and takes the oars. The boat rocks with him. The child sits low, leans out of the way and watches.
+- On the late save seven boats made 13 throws in one fishing day. Neighbours never began within 3 seconds of each other.
+- A boat does not leave with its net in the water. If you speed the game up in the middle of a throw, he ends it at a natural pace and the boat comes home a little later.
+- **You see it at the normal speed only.** At "fast" and "fastest" a boat fishes for 14 and 7 seconds, and a throw needs about 35, so nobody begins one.
+- The night anchovy boats do the same by their lamp (Claude's pick).
+- It is only drawing. The catch, the landings and the coins are the same with it on and off.
+
+**The switch.** Test tools, "Net throwing" (on). `--nonet` starts the game with it off, and then the boats rest on their oars as before. It can be pressed at any time.
+
+Clip: `docs/progress/plots-checks-cliffs/H2-net.mp4` (close, then from 40 m, then from the usual height). Moment by moment: `h2-net-moments.jpg`. Also `h2-from-150m.jpg`, `h2-net-neighbours.jpg`, `h2-net-night.jpg`.
+They were filmed before the last savings: from the usual height the splash on the ring's edge is now a little smoother for half a second, and small ripples fade sooner.
+
+**What it costs** (late save, seven boats out and all throwing, on and off taking turns, 22 turns in three runs on the cloud's software graphics card; **not timed on the GTX 1050 Ti**)
+
+| From | Whole frame longer by | Painting work more by (last run, 6 turns) |
+|---|---|---|
+| 14 m | 5.7% (3.2, 8.7 and 4.6% in the three runs) | 2.4% |
+| 40 m | 2.1% | 4.0% |
+| usual height, 150 m | 18.2%: every second turn about 0, the others 33 to 41% | 0.5% |
+
+- **The usual height is over the 5% rule in the cloud, and the reason is not fully proven.** In the slow turns the graphics card's painting threads have no more to do than without the net. That is how a known fault of the cloud's
+  software card looks: it runs out of room for its translated shaders and translates some again every frame. A real card does that once. If the game feels slower with boats out fishing, press "Net throwing" off and compare.
+- Not drawing the drops from beyond 110 m took away one cause (345 ms a frame at that height in the cloud). At least one more is left.
+- Draw calls: at most 2 more. Triangles: 5,400 more close by, 2,200 more from the usual height. Memory: about the same (490 MB; graphics card 909 MB). The processor's part: 0.17 ms a frame more.
+
+**What was checked**
+- With `--nonet` every boat, man and oar is where it was in v1.401, in every frame of a whole day, at the normal speed (7,604 frames) and at "fastest" (1,901).
+- The scripted game gives the same words with the net on and off (every day's coin, goods, families and levels, and where the houses stand).
+- Pause at eight moments of the throw: everything stops and goes on without a jump. Also tried in the middle of a throw: a faster speed, the switch, saving and loading, a boat taken away, a new town after an old one.
+- Fishing days on the late save, in small steps: no fault at the normal speed (9,850 looks), at "fast" (3,284) and at "fastest" (2,463), nor with night boats and a ramp (9,850).
+- All 112 rule tests. The net has one of its own (3,489 checks): the parts join, his hands stay within 1.2 cm of the net or line, neighbours do not throw together, no boat leaves with its net in the water.
+- A new town after an old one: with the net on, 3 of the last 9 runs named one thing left over. Each time it was a stopwatch reading or a 0.4-second counter, nothing of the net. With it off there was none in 6 runs.
+- Mended in this check, among others: oars and fishing time had changed with the net off too; rings stayed on the water after switching off; a late boat jumped up its beach.
+
+**What still falls short**
+- When he gathers the net the second time (about half a minute in), his right hand strokes down it with open fingers, partly beside the net.
+- When he picks the net up, its top rises a hand's length towards his hands before they touch it.
+- When he bends to lay it down, the net puffs up between his arms for a third of a second and then whips down.
+- From the usual height you can see the circle and the ring on the water, but hardly the man.
+- If you go to "fastest" in the middle of a throw, the boat is late, and its man can be seen ashore with the fish before it is home. After loading a game, whoever was throwing begins afresh.
+- On the version it was joined to (v1.405): 117 rule tests, 12 stories, picture check 0 faults, clean start 0 left over, 13 throws in a fishing day without a fault, 9 with night boats, the scripted town the same.
+
+## v1.405 · A ramp may end on open ground or a path
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`; Adam, 25 Dec: "A ramp doesn't need a key floor at its base.")
+
+- **A ramp may end on open ground, a lane or a path (R2).** Until now the Logistics button (key J) made a ramp of a piazza's steps only where
+  they came down on a quay. Now it does so wherever they come down: on a beach, on a grassy slope, at the end of a lane.
+- The ramp climbs 1 in 5 where there is room and never steeper than 1 in 4. It goes straight on where that fits, or turns along the piazza's wall,
+  or at a slant towards the lane at the foot of the steps. Its foot lies on the ground as it slopes, and its walls go down to the ground.
+- People use it at once. Carts use it as soon as a lane or a quay reaches its foot. Until then the game says: "The ramp is made. Carts will use it
+  once a lane or path reaches its foot." Draw a lane to the foot (the lane jumps to it when you come near) and the two are joined.
+- If a lane met the old steps but cannot meet the ramp, the ramp is made all the same and the game says so: "The ramp is made. Now draw the lane on
+  to its foot: it does not reach it."
+- A second click gives the same steps back in the same place, also when lanes have been drawn since. Raise or lower the piazza and the ramp follows.
+- Where none fits, the game says what is in the way: water, a house, a door, a lane, ground too steep.
+- The rule is in `scripts/ramp_ground.gd`, its numbers and words in `data/ramps.json` ("open"); test: `tests/ramps_ground_test.gd`, and played in the
+  game: `tests/qa/ramps_ground.gd`.
+- **What falls short:** where a lane meets the old steps at a slant, it reaches the ramp by itself in about four places in ten; else you draw it on. A tree in the ramp's way disappears. On steep ground above the sea there is often no room.
+- Picture: `docs/progress/plots-checks-cliffs/r2-ramps-on-ground.jpg`.
+
+## v1.404 · Resource icons when you zoom out
+(Adam, in chat, 26 Dec: "make it so icons appear fade in to full when zoom out as far as your picture shows. fade in only start to come appear when about 200m zoomed out, regardless of what
+tool selected". Made in that chat, beside the run.)
+
+- **Zoom out and a round icon comes up at every resource spot**, whatever tool is chosen, or none. They begin at about 200 m of camera distance and are full at 430 m, and they come in smoothly
+  with the wheel. Point at one for its name, as before.
+- **Why they were gone:** since v1.282 (20 Dec) the clean view hid them together with the rings and signs while no building tool was chosen. Now it hides only the rings and signs, so close up
+  the town is as clean as it was.
+- **Four kinds had a blank disc: fish, vines, clay and olives** (21 of the 65 icons on the four islands). They have pictures now. Fish had one all along, under a name that fits no spot.
+- With a tool chosen, the word signs go while the icons come (from 235 to 270 m), so the two are not read over each other. Beyond 430 m the icons get smaller with the island, down to a bit under
+  half, so they do not pile up on it.
+- **Map panel:** the last tick now reads "Rings and signs only while a tool is chosen", and the game remembers it for the next start.
+- The discs are drawn twice as finely, with a smooth edge.
+- Numbers: `data/map_layers.json`. Code: `_map_fade()` and `map_disc()` in `scripts/main.gd`, `scripts/map_layers.gd`. The three new pictures (`ui/icons/grapes.png`, `clay.png`, `olives.png`) come from
+  `tools/kit/props/icons.py`. Check: `tests/map_icons_test.gd` (it also fails when a new kind of spot has no picture).
+- **Speed (in the cloud, not your PC):** 0.18 ms a frame while you zoom between 200 and 430 m, nothing otherwise.
+- Pictures: `docs/progress/map-icons/v1.404-zooming-out.jpg`.
+
+## v1.403 · The big boats sail, with a wake behind them
+(Chunk T2 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **What you see first:** a tartana or leudo leaves its berth with the sail rolled up; once clear, the yard is hoisted and the sail opens, and before the next berth it is gathered in again. About ten seconds each at normal speed.
+- Tied up means rolled up and nobody aboard, for every one of them.
+- When a turn takes the boat through the wind, the sail hangs slack and flaps, then fills on the other side. The ropes from the masthead to the rail on the sail's side are cast off for it, one after the other, and made fast at the mast.
+- One wind for the whole game (`data/wind.json`), blowing the way the big waves run. The sail lies on the side away from it, and the boat leans a few degrees while the sail is full.
+- Two men are aboard at sea: one at the tiller, one on the rope. A short wake of torn white foam follows the boat.
+- Drawing only: courses, hours, loads and prices are as they were.
+- **Look at:** a fishing tartana going out or coming home in the morning, a sea route with a tartana or leudo, or the trading ship.
+- **Switch off:** Test tools "New big boats" (`--oldbigboats`: the boats from before T1, which do not sail) and "Wakes" (`--nowakes`: no foam). Numbers: `data/big_boats.json`, blocks `sailing` and `wake`.
+- **Falls short:** close by the turn through the wind is clear; from 150 m one sees only the sail change its side. From there the rolled sail and the men are barely visible, and in the evening the wake is lost among the glitter of the sun.
+- **Falls short:** at the faster speeds a sail goes up in about three seconds, and on a short trip at the fastest speed it opens only part of the way. A frame is about 5% dearer with five big boats out (measured without drawing on a cloud machine, not on your PC).
+- **Seen, not mended:** as the trading ship comes in to the pier, its long bowsprit reaches over the pier's deck.
+- Pictures: `docs/progress/plots-checks-cliffs/T2-sailing.mp4` (one minute, both boats leaving, turning and coming in), `t2-sails.jpg`, `t2-wake.jpg`.
+
+## v1.402 · Real hill plants in place of the spiky clumps
+(Chunk X3 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+- **The spiky clumps on the hills are gone.** Rounded green bushes, rock rose with white flowers, yellow spurge and broom, straw-coloured tufts and a pale agave here and there grow in their place;
+  also mastic, myrtle, rosemary, everlasting, thyme and small weeds. The same kinds grow together. They cast shadows, stand still, and are in the same places every time a game is loaded.
+- **Fewer than before:** on the late game 4,840 plants on the main island (7,491 before), 2,929 on Giannutri (4,207), 5,060 on Palmaria (7,262), 4,080 on Gorgona (5,883). None grows on a lane, in a yard or
+  inside one of the boulders at the ends of terrace walls. Grass blades, stones, trees and vines are as they were.
+- **Switch it off:** Test tools, "Real hill plants"; or start the game with `--oldplants`.
+- **What falls short:** from your usual height they are small dark dots, and you do not see which plant is which; the broom is rare. They do not sway yet (the wind for plants, V7, is parked).
+- **Speed (in the cloud, not your PC):** a frame takes 4.5% less to 2.7% more, depending on the place; finding all places anew when the town grows is about a fifth quicker than in v1.395.
+- The leaves are one picture of our own, `textures/hill_leaves.webp`, drawn by `tools/textures/hill_leaves.py`. Numbers: `data/hill_plants.json`. Code: `scripts/hill_plants.gd`, `scripts/ground_cover.gd`,
+  `shaders/hill_plant.gdshader`. Checks: `tests/hill_plants_test.gd`, `tests/qa/hill_plants.gd`.
+- **Also mended: two small faults in v1.401's goods arrows.** The long white smear on the striped canopy beside the tavern is gone (a small white corner is left where the pergola touches it), and so is a white line three times too thick on the roof where a workshop meets its neighbour.
+- Pictures: `docs/progress/plots-checks-cliffs/x3-hill-plants.jpg` (old beside new), `x3-hill-plants-close.jpg`, `x3-hill-plants-islands.jpg`.
+
+## v1.401 · Clearer goods arrows
+(Chunk X4 of `claude/plots-checks-and-cliffs-plan.md`.)
+
+Show a good on the map (right-click fish, or the food picture, on the top bar) and look at the piazza.
+
+- **Fish starts at the boat**, where it really lands, and no longer at the fisherman's house.
+- **Trips that share a lane are one line.** Goods going both ways lie side by side; one way alone keeps to the middle. A round dot marks where a trip starts, a small head where the goods arrive, both outside the buildings.
+- **The lines lie on the ground**, on stairs, piers and paving, and go up a wall as a ramp. Where a house stands in front they show through faintly. A trip between two neighbours is a short arrow.
+- **The numbers no longer cover each other.** One that would is moved up. They follow the camera at once; only when two carriers pass each other do their numbers change places, in a quarter of a second or less.
+- Under the words "Showing fish on the map" there is now a small key: **The carry is: easy, long, hard** (green, yellow, red, as before).
+- A store house, workshop or tavern in use has one clean white line round it, in place of white patches on its roof. In a row of houses the line also runs where the house touches its neighbours.
+
+Nothing about the trips themselves changed: the same loads, hours and amounts. To see the old look: Menu, Test tools, "Clearer goods arrows", or start the game with `--oldarrows`.
+
+The white line goes round a simple shape of each building, kept in `godot/kit/outlines.res`. A new or changed building model works without it, but its line is then drawn round every tile and costs more. To make the shapes anew (about ten minutes): `godot --headless --path godot -s res://tools/bake_outlines.gd -- dump <folder>`, then `python3 tools/kit/outlines.py <folder>`, then the first line again with `pack` for `dump`.
+
+What falls short: a line can only show the way people walk. In the small second town wood and fuel still go straight through a row of houses, and goods for the store above Porto Vecchio's back row go all the way round by the piazza. From very far away the numbers stand in tall stacks.
+
 ## v1.400 · Shorter freezes after a change
 (Chunk V3 of `claude/plots-checks-and-cliffs-plan.md`.)
 

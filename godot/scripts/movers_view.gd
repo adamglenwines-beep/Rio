@@ -202,6 +202,15 @@ func _build() -> void:
 				if not walls.has(c):
 					walls[c] = []
 				walls[c].append(poly)
+	for r in field.ramps().on_ground():                       # R2: nor of a ramp down to open ground; who is on it keeps between its kerbs
+		var poly := Ramps.shape(r)
+		var box := Rect2(poly[0], Vector2.ZERO)
+		for q in poly:
+			box = box.expand(q)
+		box = box.grow(1.6)
+		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
+			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
+				walls.get_or_add(Vector2i(x, z), []).append(poly)
 	walls_now = walls
 	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
 	if FishingDay.on() and bool(FishTrips.cfg().others):
