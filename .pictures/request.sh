@@ -1,5 +1,6 @@
 AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-merge'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/h2p-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/logs/h2p-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/me/nd-slowa.log' 'godot' '--headless' '--fixed-fps' '12' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/net_day.gd' '--qaspeed=slow')
+export QUIET='900'
