@@ -26,6 +26,7 @@ var marks := Vector2.ZERO
 var leaned := 0.0
 var net: TarNet                         # T3-net: a fishing tartana's net: its hours, and what draws it (field_harbour.gd _tar_works)
 var _net_show: TarShow
+var catch := [0, false]                 # T3-net: how many fish this trip brings, and is a tuna among them (field_harbour.gd _show_catch)
 var children := []                      # T3-net: the two children of the two families aboard a fishing tartana
 var _fishes := false                    # whose boat it is: a fishing house's
 var _far := INF                         # T3-net: metres from the eye when it was last worked on
@@ -254,6 +255,8 @@ func fish(seen: bool) -> void:
 			_doing = play.doing
 			play.show(hand)
 			CrewPlay.steer(helmsman, 0.0, 0.0, 0.0)
+	if seen or not up:
+		_net_show.catch.show(net.now() if net != null and TarNet.on() else TarNet.NONE, int(catch[0]), int(floorf(float(catch[0]) * net.in_crates())) if net != null else 0, catch[1], at_work)
 	if up:
 		if seen:
 			_net_show.show(net.at)

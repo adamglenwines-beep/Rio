@@ -18,6 +18,7 @@ var men := []                            # [after, fore]
 var stands := []                         # for each man: [at the rail, where he belongs]
 var poles := []
 var lines := []                          # from the poles' ends to the wings
+var catch: TarCatch                      # the fish, the water off the net, the rings
 var ropes := []                          # through the men's hands while they run the poles out and in
 var _rig := {}
 var _from := [null, null]                # the pose each man had at tiller or ropes as he left: [rows, part]
@@ -44,6 +45,7 @@ static func ready() -> void:
 	_rope = StandardMaterial3D.new()
 	_rope.albedo_color = Color(L.rope[0], L.rope[1], L.rope[2])
 	_rope.roughness = 0.95
+	TarCatch.ready(file)
 	_stick = CylinderMesh.new()
 	_stick.top_radius = 1.0
 	_stick.bottom_radius = 1.0
@@ -78,6 +80,7 @@ func _init(node: Node3D, who: Array) -> void:
 			s.material_override = e[1]
 			e[0].append(s)
 			_add(s)
+	catch = TarCatch.new(boat, _add)
 	show(TarNet.NONE)
 
 
@@ -167,4 +170,5 @@ func ride(sea: Sea) -> void:
 		h.append((back * Vector3(g.x, sea.height_at(Vector2(g.x, g.z)), g.z)).y)
 	var w := Vector3(0.0, (h[1] - h[0]) / 5.5, (h[2] - h[3]) / 8.0)
 	w.x = (h[0] + h[1] + h[2] + h[3]) / 4.0 - w.y * 4.225
+	catch.ride(w)
 	net.set_instance_shader_parameter(&"water", w)

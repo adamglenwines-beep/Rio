@@ -590,7 +590,7 @@ func _sail_voyages() -> void:
 
 ## K4: put a boat's load on its deck (crates, stone, barrels; Cargo works out which and where).
 ## Rebuilt only when what is shown changes. An empty `cargo` clears the deck.
-func _show_cargo(boat: Node3D, model: String, cargo: Dictionary) -> void:
+func _show_cargo(boat: Node3D, model: String, cargo: Dictionary, fishes := false) -> void:
 	var sig := Cargo.signature(model, cargo)
 	if str(boat.get_meta("cargo_sig", "")) == sig:
 		return
@@ -605,10 +605,16 @@ func _show_cargo(boat: Node3D, model: String, cargo: Dictionary) -> void:
 	var hold := Node3D.new()
 	hold.name = "Cargo"
 	boat.add_child(hold)
-	for p in ps:
+	var instead: Dictionary = TarNet.cfg.fish.crates if fishes and model == "tartana" and not TarNet.cfg.is_empty() and TarNet.on() else {}
+	for i in ps.size():
+		var p: Dictionary = ps[i]
 		var cols := {}
 		for slot in p.get("colours", {}):
 			cols[slot] = Color(float(p.colours[slot][0]), float(p.colours[slot][1]), float(p.colours[slot][2]))
+		if instead.has(str(i)):                                # T3-net: not where the men stand at the rail with their net
+			var q: Array = instead[str(i)]
+			p.at = Vector3(q[0], q[1], q[2])
+			p.yaw = q[3]
 		PropKit.add(hold, str(p.prop), p.at, float(p.yaw), str(p.variant), cols, float(p.scale))
 
 
@@ -2577,6 +2583,9 @@ func _tar_works(net: TarNet, t: Transform3D, w: Dictionary, S: Dictionary, ph: f
 	var day := FishingDay.day_s() / _sea_fast
 	var until := float(S.back_from) - minf(float(S.get("turn", 0.0)), 0.4 * (float(S.back_from) - float(S.out_to)))
 	var there := str(w.state) == "fishing" and not bool(w.get("turning", false))
+	if str(w.state) == "moored":
+		net.sorted = -1.0                                      # home: every fish is in its crate
+	NetShow.tick(real)
 	net.soon = str(w.state) == "out" and (float(S.out_to) - ph) * day < float(TarNet.cfg.when.up)
 	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real)
 
@@ -2700,11 +2709,15 @@ func _show_catch(delta: float) -> void:
 			for i in bs.size():
 				var part := all / bs.size() + (1 if i < all % bs.size() else 0)
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), part) if own else part
+				var sb: SailingBoat = bs[i].get_meta(&"sailing") if bs[i].has_meta(&"sailing") else null
+				if sb != null and sb.net != null:                  # T3-net: the fish come up with the net; then they go from the deck into the crates
+					sb.catch = [0 if bool(L.get("landed", false)) else part, TarCatch.tuna(BoatWays.key_of(bs[i]), int(LiveFish.towns[tid].get("day", 0)), part)]
+					n = mini(n, int(floorf(part * sb.net.in_crates())))
 				if n > 0 and big.has(bs[i]):
 					var g := str(L.get("good", "fish"))
 					big[bs[i]][g] = int(big[bs[i]].get(g, 0)) + n
 	for boat in big:
-		_show_cargo(boat, BigBoats.kind_of(boat), big[boat])
+		_show_cargo(boat, BigBoats.kind_of(boat), big[boat], true)
 
 
 ## The pier a first click at `first` and a second at `to` would make, and whether it may be built:

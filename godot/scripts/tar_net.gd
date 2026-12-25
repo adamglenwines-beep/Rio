@@ -18,6 +18,7 @@ var _quiet := 1.0                        # how fast the quiet part runs
 static var room := Callable()            # field_harbour.gd tar_room(where, yaw, drift) -> bool: is there room for the net there
 var soon := false                        # it will be at its ground in a few seconds: the man at the ropes gets up (field_harbour.gd _tar_works)
 var hauled := false                      # its net lies as it falls at the end of a haul (else as it lies before a cast)
+var sorted := -1.0                       # seconds since the net was in and its fish began to go into the crates; -1: no fish on the deck
 var may := false                         # is there a net on this trip at all (asked once, when it comes to its ground)
 var _lies := false
 var _late := false                       # its net was not in when the boat had to leave
@@ -103,6 +104,21 @@ func go(left: float, real: float, may := true) -> void:
 	if at >= float(C.last):                                    # the net is in; the men still have to walk back (place())
 		at = float(C.last)
 		hauled = true
+		sorted = 0.0
+
+
+## How much of the catch is in the crates by now, 0 to 1: none before the net is in, then one fish after the other. A boat that did not work its net fills them as it fishes (1).
+func in_crates() -> float:
+	if busy():
+		return 0.0
+	if sorted < 0.0:
+		return 1.0
+	return clampf((sorted - float(cfg.sort.wait)) / float(cfg.sort.takes), 0.0, 1.0)
+
+
+## The second of the net's clock for what goes on after its end as well (the fish on the deck).
+func now() -> float:
+	return at if busy() else float(C.last) + sorted if sorted >= 0.0 else NONE
 
 
 ## The boat's yaw when it lies side-on to a wind that blows towards `wind`, its port side (the net's) to the wind.
@@ -125,6 +141,10 @@ func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float)
 		at += real
 		if at >= float(C.last) + float(cfg.when.home):
 			at = NONE
+	if sorted >= 0.0:
+		sorted += real
+		if sorted > float(cfg.sort.wait) + float(cfg.sort.takes) + 1.0:
+			sorted = -1.0
 	if fishing and not _lies:
 		_lies = true
 		_come(p, yaw, left + (gone if fresh else 0.0), fresh)
@@ -191,6 +211,7 @@ func behind() -> bool:
 func stop() -> void:
 	at = NONE
 	may = false
+	sorted = -1.0
 	_lies = false
 	_off = Vector2.ZERO
 	_turn = 0.0
@@ -198,7 +219,7 @@ func stop() -> void:
 
 ## The same work in a boat that was drawn again.
 func take_over(was: TarNet) -> void:
-	for k in ["at", "hauled", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
+	for k in ["at", "hauled", "sorted", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
 		set(k, was.get(k))
 
 

@@ -14,6 +14,23 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
+func _crates(b: Node3D, units: int) -> void:
+	var old := b.get_node_or_null("Cargo")
+	if old != null:
+		if int(old.get_meta("n")) == units:
+			return
+		b.remove_child(old)
+		old.free()
+	var hold := Node3D.new()
+	hold.name = "Cargo"
+	hold.set_meta("n", units)
+	b.add_child(hold)
+	var ps := Cargo.pieces("tartana", {"fish": units})
+	for i in ps.size():
+		var q: Array = TarNet.cfg.fish.crates.get(str(i), [ps[i].at.x, ps[i].at.y, ps[i].at.z, ps[i].yaw])
+		PropKit.add(hold, str(ps[i].prop), Vector3(q[0], q[1], q[2]), float(q[3]), str(ps[i].variant), {}, float(ps[i].scale))
+
+
 func _go() -> void:
 	var out := arg("out", "/tmp/tarnet")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -63,11 +80,17 @@ func _go() -> void:
 	var S := TarShow.new(b, [GozzoNew.clothes(5), GozzoNew.clothes(8)])
 	var t := float(arg("from", "-1.5"))
 	var n := 0
-	while t <= float(arg("to", "58.9")):
-		S.show(t)
+	var units := int(arg("fish", "12"))
+	Cargo.ready()
+	while t <= float(arg("to", "58.9")):                        # (after the end the clock goes on: the fish go into the crates)
+		var u := clampf((t - float(TarNet.C.last) - float(TarNet.cfg.sort.wait)) / float(TarNet.cfg.sort.takes), 0.0, 1.0)
+		S.show(minf(t, float(TarNet.C.last) + float(TarNet.cfg.when.home)))
+		S.catch.show(t, units, int(u * units), arg("tuna", "1") == "1", t < float(TarNet.C.last))
+		_crates(b, int(u * units))
 		for v in arg("view", "close").split(","):
 			var e: Array = {"close": [Vector3(1.8, 0.6, -1.0), 60.0, -20.0, 17.0], "men": [Vector3(1.0, 1.0, -1.5), 35.0, -22.0, 6.5], "above": [Vector3(3, 0, 0), 90.0, -55.0, 26.0],
-				"40m": [Vector3(2, 0, 0), 70.0, -30.0, 40.0], "150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "ways": [Vector3(0.2, 1.1, -2.2), 48.0, -32.0, 8.0], "deck": [Vector3(0.8, 0.9, -1.5), 215.0, -30.0, 6.0]}[v]
+				"40m": [Vector3(2, 0, 0), 70.0, -30.0, 40.0], "150m": [Vector3(2, 0, 0), 60.0, -42.0, 130.0], "ways": [Vector3(0.2, 1.1, -2.2), 48.0, -32.0, 8.0], "deck": [Vector3(0.8, 0.9, -1.5), 215.0, -30.0, 6.0], "fish": [Vector3(0.0, 0.7, -2.0), 200.0, -38.0, 4.0], "bag": [Vector3(1.2, 0.8, -1.5), 75.0, -14.0, 6.0],
+				"crates": [Vector3(0.0, 0.7, 0.3), 150.0, -38.0, 7.0], "stern": [Vector3(0.0, 1.0, -3.2), 60.0, -25.0, 4.5]}[v]
 			var q := Basis(Vector3.UP, deg_to_rad(e[1])) * Basis(Vector3.RIGHT, deg_to_rad(e[2]))
 			cam.global_transform = Transform3D(q, e[0] + q.z * e[3])
 			for i in 2:

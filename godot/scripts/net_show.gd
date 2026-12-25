@@ -169,11 +169,22 @@ func take_over(was: NetShow) -> void:
 	_draw()
 
 
-## Every frame the boat is out. left: real seconds until it has to leave its fishing place. True while he is on his feet with the net (or getting up).
-func go(state: String, left: float, settled: bool, seconds: float) -> bool:
+## The rings' clock: once a frame, whichever boat comes first (T3-net: a tartana's net makes rings as well).
+static func tick(seconds: float) -> void:
 	if _ticked != Engine.get_process_frames():
 		_ticked = Engine.get_process_frames()
 		_clock += seconds
+
+
+## T3-net: a round ring on the water at `where` of any boat (its own metres), so wide and so strong.
+static func ring_at(boat: Node3D, where: Vector2, wide: float, strong: float) -> void:
+	var p := boat.transform * Vector3(where.x, 0.0, where.y)
+	_rings.append([Vector2(p.x, p.z), _clock, wide, strong, Vector2.ZERO, Vector4.ZERO, float(NetThrow.cfg.water.lasts if wide > 1.0 else NetThrow.cfg.water.pull_lasts)])
+
+
+## Every frame the boat is out. left: real seconds until it has to leave its fishing place. True while he is on his feet with the net (or getting up).
+func go(state: String, left: float, settled: bool, seconds: float) -> bool:
+	tick(seconds)
 	throw.at = Vector2(_boat.position.x, _boat.position.z)
 	var was := throw.t
 	throw.go(state == "fishing" and may, left, settled and absf(_aim - _aimed) < deg_to_rad(float(NetThrow.cfg.boat.aim)) * 2.0, seconds)   # (the boat may still swing a little while he gets up)
