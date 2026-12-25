@@ -24,8 +24,9 @@
   "about_colours": "Weathered grey iron with a paler bloom here and there and rust in soft patches (shaders/rail_iron.gdshader). Only these rails: balconies keep the kit's black."
  },
  "stairs": {
-  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs. The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
+  "about": "X1: the stairs with a rail: worn slabs a little proud of a solid side in the house's own stone. slab = how thick a slab is; proud = how far it stands out over the side; lead = how far a tread reaches over the one below; two_slabs = the share of treads made of two slabs; plain_shapes = how many of the kit's three step shapes the plain stairs take in turn (two: each one more is another two things to draw for the graphics card). The landing, the tread, the riser and how far they stand out are the plain stairs' own (plots.json hill.steps). short_landing = the shorter landing that is tried where the usual one does not fit; steep_riser = the higher riser of a flight with a row less. narrowest = where the lane is too near, a flight is made less deep, down to this.",
   "slab": 0.085,
+  "plain_shapes": 2,
   "proud": 0.05,
   "lead": 0.035,
   "two_slabs": 0.45,
@@ -50,14 +51,15 @@
   "under": 0.1
  },
  "stone": {
-  "about": "The colour of the worn slabs under an island's own colour (level1_look.json colour), and how much one slab differs from the next.",
+  "about": "The colour of the worn slabs under an island's own colour (level1_look.json colour), and how much one slab differs from the next. brightest = no slab is lighter than this on an island of pale stone, or it glares in the sun.",
+  "brightest": 0.9,
   "slab": [0.94, 0.80, 0.585],
   "over": [1.1, 1.04, 0.93],
   "vary": [0.95, 1.07],
   "warm": 0.3
  },
  "room": {
-  "about": "What steps and rails keep clear of. lane_free = the middle of every lane, this wide, stays free (a mule with its load). door_clear = the ground in front of another door. pipe, shutter = half the width and how far from the wall a drainpipe and an open shutter come. Where the usual steps do not fit, these are tried in turn: the other way down, a shorter landing, the plain kind without a rail, one row less; what is least in the way is taken when nothing fits: no door is left without a way up.",
+  "about": "What steps and rails keep clear of. lane_free = the middle of every lane, this wide, stays free (a mule with its load). door_clear = the ground in front of another door. weights = how bad it is to stand in each (a lane, a door, a wall, other steps, a window, a drainpipe). Where the usual steps do not fit, these are tried in turn: the other way down, a shorter landing, the plain kind without a rail, one row less; what is least in the way is taken when nothing fits: no door is left without a way up.",
   "lane_free": 1.2,
   "door_clear": 0.8,
   "door_high": 2.1,

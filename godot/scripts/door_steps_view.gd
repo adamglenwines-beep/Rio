@@ -144,22 +144,56 @@ func plan() -> Array:
 		if a.at != b.at:
 			return a.at < b.at
 		return a.upf < b.upf)
-	var pave: Callable = f._pave_y
-	var none := func(_p: Vector2) -> float: return 99.0
+	_grid = grid
+	_steps_of = {}
+	var got := {}
 	for D in up:
-		var by := []
-		var free: bool = rails if D.kind != "low" else lows        # (with its switch off a flight goes where it always went)
-		if free:
-			by = about(grid, D.at).filter(func(t): return t.get("door", 0) != D.key and (t.what != "wall" or t.of != D.h.key))
-		var S := DoorSteps.fit(D, D.kind, by, pave, lane_away if free else none)
-		out.append([D, S])
-		for b in DoorSteps.blocks(D, S):
-			b.what = "steps"
-			var c := Vector2i(floori((b.c as Vector2).x / 8.0), floori((b.c as Vector2).y / 8.0))
-			if not grid.has(c):
-				grid[c] = []
-			grid[c].append(b)
+		got[D.key] = _fit(D)
+		_put_down(D, got[D.key])
+	# two neighbours who do not both fit as they chose: the one that is in the way chooses again, after the other
+	for round in 2:
+		for D in up:
+			if float(got[D.key].bad) <= 0.0:
+				continue
+			for E in up:
+				if E.key == D.key or (E.at as Vector2).distance_squared_to(D.at) > 64.0:
+					continue
+				var was := [_steps_of[D.key], _steps_of[E.key]]
+				_steps_of[D.key] = []
+				_steps_of[E.key] = []
+				var d := _fit(D)
+				_put_down(D, d)
+				var e := _fit(E)
+				if float(d.bad) + float(e.bad) < float(got[D.key].bad) + float(got[E.key].bad) - 0.05:
+					_put_down(E, e)
+					got[D.key] = d
+					got[E.key] = e
+				else:
+					_steps_of[D.key] = was[0]
+					_steps_of[E.key] = was[1]
+	for D in up:
+		out.append([D, got[D.key]])
 	return out
+
+
+var _grid := {}
+var _steps_of := {}                        # a door's own number -> the blocks of its way up
+
+func _put_down(D: Dictionary, S: Dictionary) -> void:
+	_steps_of[D.key] = DoorSteps.blocks(D, S)
+	for b in _steps_of[D.key]:
+		b.what = "steps"
+
+
+## One door's way up, given everything that stands about it and the ways up already chosen.
+func _fit(D: Dictionary) -> Dictionary:
+	if not StoneRun.on("lowstep" if D.kind == "low" else "stairs"):   # (with its switch off a flight goes where it always went)
+		return DoorSteps.fit(D, D.kind, [], f._pave_y, func(_p: Vector2) -> float: return 99.0)
+	var by := about(_grid, D.at).filter(func(t): return t.get("door", 0) != D.key and (t.what != "wall" or t.of != D.h.key))
+	for k in _steps_of:
+		if k != D.key and not (_steps_of[k] as Array).is_empty() and (_steps_of[k][0].c as Vector2).distance_squared_to(D.at) < 100.0:
+			by.append_array(_steps_of[k])
+	return DoorSteps.fit(D, D.kind, by, f._pave_y, lane_away)
 
 
 # ---------------------------------------------------------------- drawing
@@ -215,12 +249,13 @@ func draw(field, parent: Node3D) -> void:
 			HousePlants.no_doorstep(wall, D.bay)                    # (Adam, 25 Dec: no pots on these steps)
 			_low(slabs, rng, D, S, tint)
 		else:
+			HousePlants.no_doorstep(wall, D.bay)
 			f._dbg.append("steps%d %.0f,%.1f,%.0f,%.0f drop %.2f %s" % [(S.parts as Array).size() - 1, D.at.x, D.fy, D.at.y, rad_to_deg(atan2(D.out.x, D.out.y)), D.drop, S.kind])
 			_pots(parent, D, S)
 			if S.kind == "plain":
 				for k in (S.parts as Array).size():
 					var p: Dictionary = S.parts[k]
-					put.call(SP.landing if k == 0 else SP.steps[k % (SP.steps as Array).size()], (D.at as Vector2) + (D.dir as Vector2) * float(p.u), float(p.y), float(S.deep) / 0.925)                 # (the kit's pieces stand out 92.5 cm)
+					put.call(SP.landing if k == 0 else SP.steps[k % mini(int(DoorSteps.cfg.stairs.plain_shapes), (SP.steps as Array).size())], (D.at as Vector2) + (D.dir as Vector2) * float(p.u), float(p.y), float(S.deep) / 0.925)                 # (the kit's pieces stand out 92.5 cm)
 			else:
 				if not sides.has(of):
 					sides[of] = [[], []]
@@ -310,7 +345,9 @@ func _tint(stone: String) -> Color:
 	var t := Color(C.over[0], C.over[1], C.over[2])
 	if stone != "":
 		t = Look.level1_tint(stone, Origins.tint(stone, 1.0) * float(Lime.cfg.bare_shade))
-	return Color(float(C.slab[0]) * t.r / float(C.over[0]), float(C.slab[1]) * t.g / float(C.over[1]), float(C.slab[2]) * t.b / float(C.over[2]))
+	t = Color(float(C.slab[0]) * t.r / float(C.over[0]), float(C.slab[1]) * t.g / float(C.over[1]), float(C.slab[2]) * t.b / float(C.over[2]))
+	var most := maxf(t.r, maxf(t.g, t.b))
+	return t if stone == "" else t * minf(1.0, float(C.brightest) / most)
 
 
 ## One worn slab: at = its middle, size along, up and out.
@@ -469,6 +506,16 @@ func height(p: Vector2) -> float:
 			for i in _at.get(c + Vector2i(x, y), []):
 				best = maxf(best, DoorSteps.height(list[i][0], list[i][1], p))
 	return best
+
+
+## Is there a step within `r` of this spot?
+func on_steps(p: Vector2, r: float) -> bool:
+	if not is_finite(height(p)):
+		for o: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+			if is_finite(height(p + o)):
+				return true
+		return false
+	return true
 
 
 ## The ground the steps cover, for those who walk past.
