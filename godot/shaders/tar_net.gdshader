@@ -15,8 +15,8 @@ uniform float meshes = 4.0;
 uniform float deep = 0.55;
 instance uniform float moment = 0.0;             // which moment it is (seconds x 8)
 varying float under;
-varying float wet;
 varying float ball;
+varying float shut;                              // 1 = gathered to a bundle or lying in the heap: no meshes to be seen, only dark wet cord
 
 vec3 at(float i, float j, float f) {
 	return texelFetch(places, ivec2(int(clamp(i, 0.0, nu - 1.0) * nv + clamp(j, 0.0, nv - 1.0)), int(f)), 0).xyz;
@@ -33,9 +33,12 @@ vec3 knot(float i, float j) {
 void vertex() {
 	vec3 p = knot(VERTEX.x, VERTEX.y);
 	ball = UV2.x;
+	shut = 0.0;
 	vec3 n = normalize(NORMAL);
 	if (ball < 0.5) {
-		n = normalize(cross(knot(VERTEX.x + 1.0, VERTEX.y) - knot(VERTEX.x - 1.0, VERTEX.y), knot(VERTEX.x, VERTEX.y + 1.0) - knot(VERTEX.x, VERTEX.y - 1.0)) + vec3(0.0, 1e-5, 0.0));
+		vec3 a = knot(VERTEX.x + 1.0, VERTEX.y) - knot(VERTEX.x - 1.0, VERTEX.y), b = knot(VERTEX.x, VERTEX.y + 1.0) - knot(VERTEX.x, VERTEX.y - 1.0);
+		n = normalize(cross(a, b) + vec3(0.0, 1e-5, 0.0));
+		shut = p.y > 0.1 ? smoothstep(0.028, 0.010, length(cross(a, b))) : 0.0;
 	}
 	vec3 w = (MODEL_MATRIX * vec4(p, 1.0)).xyz;
 	if (ball > 0.5) {
@@ -71,7 +74,8 @@ void fragment() {
 		c = mix(c, cord_wide * 3.4, smoothstep(0.35, 0.9, max(px.x, px.y)));     // too fine to see: as much of it as is covered
 		float edge = smoothstep(1.6, 0.4, UV.y * (nv - 1.0) * meshes) * 0.9;     // the head rope
 		c = max(c, edge * (1.0 - smoothstep(0.35, 0.9, px.x) * 0.4));
-		ALBEDO = mix(sea, cord, fade * 0.8 + 0.2);
+		c = mix(c, 0.94, shut);
+		ALBEDO = mix(sea, cord * (1.0 + 0.6 * shut * sin(UV.x * 900.0) * sin(UV.y * 60.0)), fade * 0.8 + 0.2);
 		ALPHA = c * fade * (under > 0.0 ? 0.85 : 1.0);
 	}
 }

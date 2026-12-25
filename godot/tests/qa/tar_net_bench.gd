@@ -59,6 +59,7 @@ func _go() -> void:
 	hull.set_instance_shader_parameter(&"moves", Vector4(0, 0, 1, 1))
 	rig.set_instance_shader_parameter(&"sail", Vector4(1, -1, 0.8, 0.1))
 	rig.set_instance_shader_parameter(&"trim", Vector4(1, 0.7, 1, 0))
+	Rowing.ready()
 	var S := TarShow.new(b, [GozzoNew.clothes(5), GozzoNew.clothes(8)])
 	var t := float(arg("from", "-1.5"))
 	var n := 0
