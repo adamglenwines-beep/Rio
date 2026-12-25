@@ -36,7 +36,7 @@ func _init() -> void:
 		var half_l: float = PK.size(model).z * 0.5
 		for p in C.pieces(model, {"stone": 999}):
 			seen[str(p.at)] = true
-			ok(absf(p.at.x) < half_w - 0.3 and absf(p.at.z) < half_l - 0.5 and p.at.y >= (-0.16 if SailGozzo.has(model) else 0.0), "%s: the place %s is inside the hull" % [model, str(p.at)])   # T4: the new gozzo's floor lies under the waterline (tests/sail_gozzo_test.gd holds each piece against the hull itself)
+			ok(absf(p.at.x) < half_w - 0.3 and absf(p.at.z) < half_l - 0.5 and p.at.y >= 0.0, "%s: the place %s is inside the hull" % [model, str(p.at)])
 		ok(seen.size() == n, "%s: no two pieces share a place" % model)
 		ok(C.signature(model, {"stone": 3}) != C.signature(model, {"wood": 3}) and C.signature(model, {"stone": 3}) == C.signature(model, {"stone": 3}), "%s: the signature follows the load" % model)
 	for g in C.cfg.goods:
