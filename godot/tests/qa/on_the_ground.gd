@@ -6,7 +6,6 @@ extends RefCounted
 ## Needs a window (without one a MultiMesh does not tell where its things are), but draws nothing in it:
 ##   xvfb-run -a godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 320x200 -- --play --qasave=late --qa=res://tests/qa/on_the_ground.gd
 ## --banks=all: first lanes along the cliffs, as in bank_views.gd (the late save has none).
-## --isles: a short lane on every island that has none (X3), so that plants grow on all four.
 ## --off=0.05: another limit, in metres.   --every=N: all grass near cliffs, but only one in N of its other squares (4).
 const QA := preload("res://tests/qa/qa.gd")
 var G: Variant = load("res://scripts/drawn_ground.gd")     # not by its name, so that this file also runs on v1.371 with that one laid beside it
@@ -25,10 +24,6 @@ func run(main) -> void:
 	var cover: GroundCover = m.hill_grass.cover
 	if QA.arg("banks") != "":
 		load("res://tests/qa/bank_views.gd").new().lay(m)
-		for i in 5:
-			await m.get_tree().process_frame
-	if QA.has("isles"):                                       # X3: and a short lane on every island without one, so that plants grow on all four
-		load("res://tests/qa/hill_plants.gd").lanes(m)
 		for i in 5:
 			await m.get_tree().process_frame
 	G.town(cover)
