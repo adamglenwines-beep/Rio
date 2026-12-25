@@ -124,7 +124,8 @@ func clear() -> void:
 
 ## The figure standing at `where` ("man" or "woman", in moment `f` of the walk and `on_` of the way to the next) has `n` of a
 ## good with it. Gives the number of the hold for the shader; 0 = nothing in its hands.
-func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n: int, far: bool) -> int:
+## P2: from, k: he is only just lifting it, out of his boat: from there (k = 0) into his arms (k = 1).
+func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n: int, far: bool, from := Vector3.ZERO, k := 1.0) -> int:
 	if n <= 0 or _spots.is_empty():
 		return 0
 	var by_n = _here.get(good)
@@ -145,6 +146,8 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 		_boxes.append(H)
 		return H.hold
 	var at := where * spot(who, f, on_, H.way)
+	if k < 1.0:
+		at.origin = from.lerp(at.origin, k)
 	for q in H.parts:
 		if not _want.has(q[0]):
 			_want[q[0]] = []

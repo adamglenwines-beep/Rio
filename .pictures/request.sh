@@ -1,6 +1,6 @@
-AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/me/v12j.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/three/terraces.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/me/v12j/' '--hours=11.5,17.5' '--view=harbour,92,-74,180,-35,70' '--view=low,92,-74,150,-10,45' '--view=hill,44,8,60,-27,150')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--fixed-fps' '12' '-s' 'res://tests/qa/haul_bench.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw1' '--ground=ramp' '--when=home' '--view=close,left,usual' '--from=-1' '--to=18' '--fps=6')
+export QUIET='600'

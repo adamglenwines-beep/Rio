@@ -273,7 +273,7 @@ func _paint_wear() -> void:
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
 	Ramps.ready()
 	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
-		_stamp_poly(Array(Ramps.outer(r, float(Ramps.cfg.open.worn_foot), float(Ramps.cfg.open.beside))), float(Ramps.cfg.open.worn), 1.0, 1.0)
+		_stamp_poly(Array(Ramps.outer(r, 1.3, 0.6)), float(Ramps.cfg.open.worn), 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
