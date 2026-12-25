@@ -630,14 +630,14 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if net < 0 and at.distance_to(_p[i]) < 3.0 and absf(float(deck_at.call(at)) - _y[i]) < 0.1 and _net.find(_net[i]) < pier0 and dry.call(at, _p[i]):
 				return [best[net]]
 		for net in best.keys():                                  # (somebody on the paving leaves it by its gates, not over its wall to a pier's way beyond)
-			if net < 0 and open.any(func(h): return _net[int(h[0])] == -1 - net):
+			if net < 0 and not mine.is_empty() and open.any(func(h): return _net[int(h[0])] == -1 - net):
 				best.erase(net)
 		for net in best.keys():
 			var p := _p[best[net][0]]
 			if not dry.call(at, p):
 				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, true)
 			elif net < 0 and not clear.call(at, p):                  # (a pier's way is new to the map: nobody goes through a house to it, nor a cart up to it where it is steep)
-				if best.size() > 1 or not open.is_empty():
+				if not open.is_empty() or best.keys().any(func(k): return k >= 0 and not wet(best[k])):
 					best.erase(net)                                        # (they have their own lanes)
 					continue
 				best[net] = _dry_hook(at, y, best[net], net, most, off, mine, false)
