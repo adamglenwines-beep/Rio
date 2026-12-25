@@ -1,6 +1,5 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=1500
+AT='/home/user/wt/sails'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--fixed-fps' '12' '-s' 'res://tests/qa/haul_bench.gd' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/p2/f/rw1' '--ground=ramp' '--when=home' '--view=close,left,usual' '--from=-1' '--to=18' '--fps=6')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/fd/f95.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/fishing_day.gd' '--faults=12' '--qafaster=95:fast,400:slow')

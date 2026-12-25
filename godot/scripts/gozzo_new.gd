@@ -19,8 +19,6 @@ var _on := -1.0
 var _last := Vector2.INF
 var _yaw := 0.0
 var _dip := Vector2.ZERO
-var man_up := false                     # P2: he is on his feet beside the boat, or climbs in or out: drawn by BeachHaulShow
-var child_up := false
 var net: NetShow                       # H2: his round net (null: none, --nonet)
 var _day := -1.0                        # H2: where in the day the boat was last, and how fast the day runs (its parts a real second)
 var _runs := 0.0
@@ -192,14 +190,6 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	return rowing.surge()
 
 
-## P2: who of the two is drawn by BeachHaulShow now, at the boat on the beach.
-func up(him: bool, the_child: bool) -> void:
-	if him != man_up or the_child != child_up:
-		man_up = him
-		child_up = the_child
-		_show()
-
-
 ## The same crew in a boat that was drawn again while it was out.
 func take_over(was: GozzoNew) -> void:
 	var mine := rowing
@@ -224,11 +214,7 @@ func _show() -> void:
 	var going := net != null and rowing.aboard and not throws and rowing.out > 0.0 and rowing.out < 1.0     # the oars on their way in or out: his own movement, made beforehand
 	var sits := rowing.aboard and not throws and not going
 	man.visible = sits
-	child.visible = rowing.aboard and not child_up
-	if man_up:                                                 # P2: the oars stay behind in the boat
-		sits = false
-		going = false
-	man.visible = sits
+	child.visible = rowing.aboard
 	laid.visible = not sits and not going
 	if net != null:
 		net.put(rowing.out if going else -1.0, _dip)
