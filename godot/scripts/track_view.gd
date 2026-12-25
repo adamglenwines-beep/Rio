@@ -752,7 +752,13 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 	var marked := []
 	var heads := []
 	var dots := {}
-	var tips := (N.ways as Array).map(func(w): return at[w.i[-1]])
+	var tips := []                                              # where the heads lie as drawn, and the last bit of line behind them: no dot there
+	for w in N.ways:
+		var last: PackedInt32Array = w.i
+		var p := at[last[-1]]
+		var on := (p - at[last[maxi(0, last.size() - 4)]]).normalized()
+		p += Vector2(on.y, -on.x) * float(looks[Vector2i(last[-2], last[-1])][1])
+		tips.append([p, p - on * float(X.dot.clear)])
 	for way in N.ways:
 		var row: PackedInt32Array = way.i
 		var n := row.size()
@@ -778,11 +784,12 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 			var rise := clampf((mids[row[n - 1]].y - mids[back].y) / maxf(0.3, tip.distance_to(at[back])), -0.8, 0.8)
 			_head(top, mids[row[n - 1]], hd, rise, end[1], H, end[2], rim)
 			_head(marks, mids[row[n - 1]], hd, rise, end[1], H, Color(end[2], float(X.behind_heads)), Color(0, 0, 0, 0))
-		if not dots.has(row[0]) and not tips.any(func(q): return (q as Vector2).distance_to(at[row[0]]) < float(X.dot.clear)):   # (no dot under a head)
+		var sd := (at[row[1]] - at[row[0]]).normalized()
+		var spot := at[row[0]] + Vector2(sd.y, -sd.x) * float(first[1])
+		if not dots.has(row[0]) and not tips.any(func(q): return spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, q[0], q[1])) < float(X.dot.beside)):
 			dots[row[0]] = true
 			_kept_last.dots.append({"at": at[row[0]], "sea": sea})
 			var D: Dictionary = X.dot
-			var sd := (at[row[1]] - at[row[0]]).normalized()
 			var so := Vector3(sd.y, 0.0, -sd.x) * float(first[1])
 			_dot(top, mids[row[0]], so, float(D.radius) + float(D.rim), rim)
 			_dot(top, mids[row[0]], so, float(D.radius), first[2])
