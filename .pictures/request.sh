@@ -1,5 +1,5 @@
-AT='/home/user/wt/walls'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
-LIMIT=1500
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=3600
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/v10/judge2/ng.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3600' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge2/p12.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge2/go.sh' 'jpics.gd' 'p12' 'old,mended' '--hours=12,22')
