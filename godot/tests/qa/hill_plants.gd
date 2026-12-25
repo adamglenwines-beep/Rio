@@ -63,6 +63,7 @@ static func count(m) -> void:
 	var cover: GroundCover = m.hill_grass.cover
 	var by := {}
 	var bad := {}
+	var all := []
 	for isle in cover._isle_kept:
 		var nm := str(Island.isles[isle].name)
 		by[nm] = {"all": 0}
@@ -79,6 +80,7 @@ static func count(m) -> void:
 			for i in range(0, groups[key].size(), 2):
 				var t: Transform3D = groups[key][i]
 				var p := Vector2(t.origin.x, t.origin.z) + mid
+				all.append([key[2], p, t, groups[key][i + 1]])
 				var why := []
 				if m.field.plots.lane_at(p) != 0: why.append("lane")
 				if m.field.cut_at(p): why.append("yard")
@@ -96,6 +98,7 @@ static func count(m) -> void:
 			if mi.multimesh.mesh in cover._meshes.stone: stones += mi.multimesh.instance_count
 			else: old += mi.multimesh.instance_count
 		print("PLANTS on %s: %s (standing: %d plants, %d stones, %d pieces to draw)" % [nm, by[nm], old, stones, (cover._isle_kept[isle][1][0] as Array).size()])
+	print("PLANTS as one number (the same after every load): ", hash(all))
 	print("PLANTS where they should not be: ", bad.keys().map(func(k): return "%s %d %s" % [k, bad[k].size(), bad[k].slice(0, 5)]) if not bad.is_empty() else "none")
 
 
