@@ -63,7 +63,8 @@ words in chunk D1.
 - Each finished chunk is its own published version: bump `VERSION`, commit on `godot-v1`, push, then push `godot-v1:main`. Where a chunk
   below says "tools only", push it without a new version. Never force-push. Nothing half done on `godot-v1` or `main`.
 - Before the first change, write the starting commit in `PROGRESS.md` as the **rollback point**.
-- **Three real tries a chunk.** Then keep the part that works, mark the line `[part: why]` or `[skipped: why]`, and go on to the next
+- **Three real tries a chunk, never more, whatever the chunk says** (Adam, 26 Dec). Then keep or publish the part that works, show him, mark the line `[part: why]` or `[skipped: why]`,
+  and go on with other work. Another try only when he asks for one after seeing it. Go on to the next
   chunk that does not need it.
 - **Show Adam the first try** (Adam, 25 Dec, 6:19 pm: "Yes"). For every chunk he judges by eye (looks, boats, people, sea: H2, P2, T1 to T4, V4, V5, V10 to V14, X1 to X4), as soon
   as the first try works and **before** a second round of mending: put one sheet of pictures (old beside new, his usual height and close; a row of moments or a short clip for a
@@ -86,6 +87,26 @@ words in chunk D1.
     starts the run again after a real limit is known after the next one. Then write in `PROGRESS.md` when the run stopped, when it went on, and what started it, and tell him.
   - If a message comes while work is going on, change nothing and go on. When every box is ticked or marked, cancel what is still booked.
   - It is for the five-hour limit only. At the weekly limit, wait. Never buy or switch on extra usage. If there is no such tool, or it does not work, tell Adam and drop this.
+- **Do not leave a job waiting that could safely be worked on now** (Adam, 26 Dec, 2:33 am: "if it can work on something else simultaneously safely, please do that. [...] it would have been even
+  better if I didn't have to flag it"). Each time a helper ends, and each time you read this file again, go through **every** open box and start those that can run beside the ones in hand. Safe
+  means all four:
+  1. It needs no job that is still open (see under its title and in "The order").
+  2. It changes no part of the game that a job in hand is changing. Go by files and functions, not by titles. A shared working copy is no reason to wait: give it one of its own. Other lines of
+     one long file (`main.gd`) are no reason either: they are joined at the end.
+  3. The machine has room. Long runs and pictures go to GitHub's machines. When helpers begin to stand in line for memory or cores here, start no more until they do not.
+  4. Finished versions are still joined, checked and published one at a time, with nothing half done on `godot-v1` or `main`.
+  "The order" decides only between jobs that would get in each other's way. In the line "Where it is" in `PROGRESS.md`, give every waiting job its reason in a few words, so that Adam sees it without
+  asking.
+- **Four rules that save usage** (Adam, 26 Dec, 1:47 am: "I will go with whatever you recommend"). They hold for every helper, those at work now too, and belong in every brief. The numbers are
+  from `docs/reports/audit-2026-12-25/` and Claude's recount of its steps at the list prices:
+  1. **Never wait longer than 4½ minutes in one go.** Cut a longer wait into pieces with one short look between them (done or not, one line). After 5 minutes a helper's whole conversation is
+     read again at full price: that was more than half of what the net (H2) and V3 cost. Do **not** switch on the one-hour store for helpers as well (`subagentPromptCacheTtl`): both together
+     cost more than the short waits alone.
+  2. **Three tries at most** (above). P2, T3, V12b and V14 allowed four or five until now. The net's tries 3 to 5 were a third of its cost, for one point out of ten in how natural it looks.
+  3. **A fresh helper takes over at about 250,000 tokens.** At the next natural break the old one writes down what is done, what is left, what was tried and did not work, and where everything
+     lies, commits, and stops. The new one goes on from those notes.
+  4. **Count again before this session closes:** `tools/run/job_audit.py` over the last few large chunks, the result beside the first audit. The records are only on this machine. The script now
+     counts cheap re-reading at a twentieth of new reading, as the price list has it for Opus 5.6; the first audit used a tenth.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
@@ -625,7 +646,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     boat to the shore a little sooner.
   - A gozzo only. Tartane and leudi are not pulled up like this.
   - Far off, one simple pose is enough. Speed: the rule for H1.
-  - Up to **five** tries, looking at a clip each time from close and from Adam's usual height. If the ramp's winch is not good by then, let them pull it up the ramp by
+  - Up to **three** tries, looking at a clip each time from close and from Adam's usual height. If the ramp's winch is not good by then, let them pull it up the ramp by
     the rope and say so. If neither is good, keep P1, leave the glide, and give Adam the clip to judge.
   - **When:** after P1 and before T3. The rest of the run goes on if it is stuck.
   - *Done when* there is a clip of a beach and a ramp, morning and homecoming, with rows of pictures beside it; a count over a day on the late save finds no boat moving on land
@@ -679,7 +700,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
     game with gozzo, tartana and leudo side by side, close, in which neither big boat looks poorer than the gozzo; and the numbers of triangles and parts,
     old and new.
 
-- [ ] **T2 · They sail** (needs T1)
+- [x] v1.403 **T2 · They sail** (needs T1)
   - **The sail goes up and comes down.** Leaving: rolled up while it backs off its berth, then the long yard is hoisted and the sail opens. Arriving: it is
     gathered in before the berth. About 10 seconds each at normal speed. Never in one jump. **Tied up means rolled up**, for outpost boats and the
     trading ship too.
@@ -713,7 +734,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - **On routes, founding trips and outposts:** two men on a tartana, three on a leudo and on the trading ship. They are only drawn, belong to no family
     and take no work from the town.
   - **Drawing only.** The catch, the hours, the loads and the coin stay as they are.
-  - Up to **four** tries. If the net or the hoist is still not good, leave it off, keep T1 and T2, and give Adam the clip to judge.
+  - Up to **three** tries. If the net or the hoist is still not good, leave it off, keep T1 and T2, and give Adam the clip to judge.
   - *Done when* there is a clip of each, close and from his usual height, with rows of pictures beside it, and the checks of H1 (nobody in two places,
     the same fish) pass with tartane in the town.
 
@@ -790,6 +811,20 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
+- [ ] **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
+  its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
+  - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
+    foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
+  - Wanted: such a flight becomes a ramp like any other, on bare ground, on a lane, on a path or on paving that only touches part of its
+    foot. That message goes.
+  - The rest of R1 stays: 1 in 5 where there is room, never steeper than 1 in 4, else the tool says why; turning it back gives the same steps;
+    kept in the save; nothing daft. On open ground the foot meets the ground **as it lies there**, also where it slopes: no gap, no step up,
+    no foot buried in the ground; walls under its open sides down to the ground.
+  - Claude's picks, for him to change: people use it at once. Carts use it as soon as a lane, a path or paving that carts may use reaches its foot; until then the tool
+    says so in plain words and makes the ramp all the same. Drawing a lane to its foot joins the two.
+  - *Done when* the flight in his picture becomes a ramp and goes back; the same on bare sloping ground, at a lane, and at a quay (as before); a cart takes
+    one whose foot a lane reaches; people walk on it and not through it; rule tests cover each; pictures before and after by day.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff**
@@ -861,9 +896,21 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [-] PARKED **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
 - [-] PARKED **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
   prosperous painted houses, never on bare stone, with calm wall left between. The wall already knows where its windows are (the fitted stains use it).
-- [ ] **V10 · Plastered houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
+- [ ] **V10 · Houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
   see-through to the card.
-- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it).
+  - **It has a target picture since 26 Dec, 1:56 am: `docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg`.** Left: the game. Right: what Adam wants. He had Gemini change a mock-up of
+    Claude's: "I feel like the lines were too dark on the image that you mocked up. [...] This is much closer to the target. Well, actually, I guess this is the target." If a helper is on V10
+    already, hand it this now.
+  - **The dark at the join is what he marked down, so get that right first.** Measured on his picture: right where wall and ground meet they are 25 to 45% darker than without it, never more than
+    half. It fades out softly within about 20 to 30 cm, up the wall and out over the ground, is uneven, and has no hard edge. From his usual height it is a thin soft shade, never a drawn line.
+  - Row by row: **1** a paved lane between plastered houses: a low, uneven stain of damp and dirt on the plaster, a few blades of grass in a corner, dirt in the joints beside the wall; the paving
+    itself as it is. **2** a yard: the flat plain sand becomes earth and fine gravel, in sun and in shade, with more pebbles along the walls and one or two weeds in the corners. **3** a stone base
+    on a slope: pale grass tufts singly or in twos, small flat loose stones, darker soil at the wall. **4** the seafront from his usual height: hardly more than the soft shade.
+  - So it is for plastered walls, honey-stone bases and the bare ground of yards alike. Nothing in front of doors, on steps or on quays.
+  - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade, and he has seen it.
+- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it). Up to **three** tries.
+  - **Start it now, beside the jobs in hand** (Adam, 26 Dec, 2:33 am: "yes, please, if V11 can be added safely"). Its brief put it in V10's working copy (`wt/walls`), so it was waiting for V10: give
+    it one of its own, from the newest `godot-v1`. It meets V2 only in `_apply_time()` in `main.gd`, in other lines.
   1. First, windows light and go dark at their own times: some never lit, families to bed at different hours, a few warm shades. Seeded from the house.
   2. Then a room behind the glass of lit windows and shop fronts ("interior mapping"): walls, floor, ceiling and one flat layer of furniture that shift as he moves. The six rooms are
      there as pictures with their places in `atlas.json`; `mockup-town.js.txt` has the shader. Kitchen, bedroom and parlour for homes, by wealth; fisher's room for fishing houses;
@@ -879,7 +926,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   4. More mirror: `gloss` 0.15, towards 0.35. Soften the mirrored clouds in the same change, or grey smears appear.
   5. Keep: Cala's run from sand to turquoise to blue, the small ripples of v1.314, and how boats and piers sit in the water. Do not make the water clearer with real-life
      numbers: in a test Cala went emerald green. No single flat colour for the far floor: it wipes out the boulders.
-- [ ] **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **four** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
+- [ ] **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **three** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
   - **His words, on his target picture:** "I like the under water stones and their darker colour, and I've added Red to show the water effects." Then: "It also somehow
     looks more 3 dimensional."
   - **Look at these first, at full size:** `docs/reference/cala-sea-target.jpg` (the target, clean), `docs/reference/cala-sea-floor-key.jpg` (the target enlarged, with the
@@ -950,7 +997,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [ ] **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
   his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
-- [ ] **V14 · Sea, third part: a living shore.** Up to **five** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
+- [ ] **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
@@ -985,7 +1032,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - It stands out up to about 1.1 m from the wall. Check that it does not block a narrow lane, that a neighbour's step does not run into it, and that people going in and out
     walk up it and not through it (**not checked in the mock-up**).
   - *Done when* a sloping lane has them at every low door with none of the old kind left, and somebody is seen going up one.
-- [ ] **X3 · Real hill plants in place of the spiky clumps**
+- [x] v1.402 **X3 · Real hill plants in place of the spiky clumps**
   - Adam on the first picture: "Yes, but fewer plants". `2-plants-MAIN.jpg` is the thinner one: **about as many plants as today** on the main island (11,137 against 10,943 at v1.374; the first
     picture had about 18,300). Do not go above that.
   - Mastic, myrtle, rock rose, rosemary, tree spurge and broom as leaf pictures on a few cards, straw-coloured oat grass, everlasting, thyme, small weeds, and an agave now and then (about 1 bush in 20). The
@@ -997,7 +1044,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
   - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
   - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
-- [ ] **X4 · Clearer goods arrows** (needs P1)
+- [x] v1.401 **X4 · Clearer goods arrows** (needs P1)
   - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
     1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
     2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
@@ -1015,7 +1062,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
@@ -1038,6 +1085,15 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
+
+## To talk over with Adam later: not jobs (added 26 Dec, 2:02 am)
+"I don't want you to act on those yet. These are things we'll just discuss later on." **Do not build, plan, mock up or look into these.** They are not open boxes.
+- **An archway to walk through between houses.** "I'd like to create a archway to walk between houses."
+- **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block).
+- **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
+  Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
+  may be 90 m long at most, but there is no limit on how many.
+- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other."
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
