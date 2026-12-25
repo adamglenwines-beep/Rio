@@ -74,7 +74,7 @@ def build():
         for d in (1, -1): cleat(q, c*[d, 1, 1], way*[d, 1, 1], Z, .055, 114+i+d*.2)
     # ---- the rudder: three planks, its fore edge along the post, wider below; it turns about the axis
     zz = [LOW, LOW+.05, -.05, .12, .34, .56, .78, .97, 1.08, HEAD]; cw = [.262, .315, .318, .276, .220, .176, .146, .128, .120, .112]; tk = .021
-    fo = [min(max(back(z)+GAP-axis(z)[1], -.21), -.016) if z < .95 else -.030 for z in zz]
+    fo = [min(max(back(z)+GAP-axis(z)[1], -.21), -.016) if z < 1.05 else -.040 for z in zz]
     q = Pt('rudder', 'rudder', 1., 1, 1); G = [[axis(z)+AFT*a-X*tk*.72, axis(z)+AFT*(a+.012)-X*tk, axis(z)+AFT*(c-.05)-X*tk*.9, axis(z)+AFT*c-X*tk*.35, axis(z)+AFT*c+X*tk*.35, axis(z)+AFT*(c-.05)+X*tk*.9, axis(z)+AFT*(a+.012)+X*tk, axis(z)+AFT*a+X*tk*.72] for z, a, c in zip(zz, fo, cw)]
     lz = arc([axis(z) for z in zz]); ac = [[a, a+.012, c-.05, c] for a, c in zip(fo, cw)]
     q.grid([g[:4] for g in G], lz, ac, 121, lambda p: -X); q.grid([g[4:][::-1] for g in G], lz, ac, 121, lambda p: X)
@@ -89,9 +89,9 @@ def build():
     # pintles: a strap round the rudder with a pin, in an eye on the post; both of iron
     st = Pt('straps', 'iron', .8, 0, 1); ey = Pt('gudgeons', 'iron', .8, 0, 0)
     for i, z in enumerate((Z1, Z2)):
-        c = axis(z); w = float(np.interp(z, zz, cw)); [st.box(c+AFT*(w*.40)+X*d*(tk+.003), (AFT, AD, X*d), (w*.46, .017, .004), 128+i+d*.2, 1., ('d',)) for d in (1, -1)]
-        tube(st, [c-AD*.062, c+AD*.030], [.0125, .0125], 130+i, 6, Y, (1, 1)); st.box(c+AFT*.014, (AFT, X, AD), (.022, tk+.006, .017), 131+i, 1.)
-        e = c-AD*.036; tube(ey, [e-AD*.014, e+AD*.014], [.024, .024], 132+i, 8, Y, (1, 1)); b = back(e[2]); g_ = e[1]-b
+        c = axis(z); w = float(np.interp(z, zz, cw)); a = float(np.interp(z, zz, fo))+.004; b_ = w*.86; [st.box(c-AD*.020+AFT*(a+b_)/2+X*d*(tk+.003), (AFT, AD, X*d), ((b_-a)/2, .017, .004), 128+i+d*.2, 1., ('d',)) for d in (1, -1)]
+        tube(st, [c-AD*.062, c+AD*.030], [.0125, .0125], 130+i, 6, Y, (1, 1)); st.box(c-AD*.020+AFT*.014, (AFT, X, AD), (.022, tk+.006, .017), 131+i, 1.)
+        e = c-AD*.030; tube(ey, [e-AD*.014, e+AD*.014], [.024, .024], 132+i, 8, Y, (1, 1)); b = back(e[2]); g_ = e[1]-b
         ey.box(np.array([0, (b-.075+e[1]-.012)/2, e[2]]), (Y, X, Z), ((g_+.063)/2, .012, .013), 133+i, 1.)
         for d in (1, -1): ey.box((d*.049, b-.085, e[2]+.004), (Y, Z, X*d), (.075, .015, .004), 134+i+d*.2, 1., ('d',))
     # ---- the two oars, laid along the sides on the forward and the middle seat, blades to the bow, clear of mast, load and tiller
