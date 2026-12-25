@@ -1,5 +1,5 @@
 AT='/home/user/wt/sails'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=1800
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/newgame2.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/t2/out/prof4.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '2' 'PROF' 'godot' '--headless' '--fixed-fps' '10' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--nomovers' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/t2/prof.gd')
