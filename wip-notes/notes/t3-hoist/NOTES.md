@@ -1,3 +1,23 @@
+# T3-hoist, ROUTINE HELPER 2 (25 Dec 22:30 UTC): READ FIRST
+Done on 2759461e: farfull all pass (out/t2.out), scripted game old = new (out/fresh_old2.log c7ca3a93, houses 74c248fb), sheet and clip anew (mk2.py, clip2.py) committed 9bdbc5a2, readme.md.
+Running: timing tim2.sh on GitHub (out/r_tim3.log when back, ~40 min from 22:22). r_tim2 was cancelled (tim2.gd was not sent).
+Seen: in m1 frames 015-019 the red-capped man looks to walk in the air above the far rail.
+# T3-hoist, TRY 2 (fifth helper, 25 Dec, 22:00 UTC): READ THIS PART FIRST
+The judge's faults of try 1 are mended. What is new:
+- **Up from below deck, and down again.** At 6:00 the men come up one after another: on the leudo out of the little cabin before the tiller (slide pushed forward, two doors open), on the tartana out of the after part of the hatch; each walks to his post
+  (the third over the deck and the plank to the pier; the man at the tiller sits down). At 18:24, or 2.5 s after tying up in the dark, the same backwards. Rules: Hoist.up_way, numbers hoist.json "up", "mouth"; drawing HoistShow._who_goes, _up_and_down, _open, _mouth.
+- **The work begins at 6:12:36** (day[0] = 6.21), 9.45 s into the berth: Hoist.plan(stay, off, on, opens). 4 lifts still fit into the 72 s of the first boat. So every load hangs on the hoist before it is aboard.
+- _berthed (field_harbour.gd) gives "opens", "up", "down" in seconds of the game's day; came = also true for the evening berths. "tied_since": a boat that was seen coming in keeps its own beginning when E3 gives its leg another hour in the middle (the man on the plank jumped).
+- The hoist stays rigged: block and empty hook hang under the mast's head at sea and at a berth (nearer than 110 m), and are brought over to the side of the next pier in 2.5 s; after the last lift everybody stays where he is, coil too.
+  The hand line comes down to the man and goes up again when he lets it go. The plank is pushed out and drawn in (0.9 s).
+- Who sits and who stands is settled only while nobody looks (_settle).
+- tests/qa/hoist.gd --count reports every man who comes or goes out of nothing (within 1.45 m of nobody, and not at the way below deck) and every load that changes side without having hung. --turned: route 1 the other way round, so that it is loaded at a pier in the morning.
+  Films: --when=morning, --when=evening, view "up". Bench: the same words, --boat=tartana, views "up", "mouth", "walk" (white capsules stand for the town's walkers there).
+- Colours, seat and coil are in hoist.json. The two qa scripts have their .uid.
+Seen: out/s_m1.jpg (morning by day), s_m2.jpg (the same at 6:06), s_m3.jpg (home at night), s_m4.jpg (the end, he goes aboard, plank in), s_u1.jpg, s_u2.jpg, s_u3.jpg (bench).
+Left as they are, to be said to Adam: the hatch does not open (a pick); no hoist for the trading ship where a dockhouse stands (there is no deck in front of it); at 10x the men still come and go in one frame; tomorrow's loads stand on the pier from one frame to the next at 3:51, in the dark.
+
+--------------------------------------------------------------------------------
 # T3-hoist, ROUTINE HELPER (25 Dec 20:10 UTC): READ THIS FIRST
 Done: farfull (t1.out, all passed), day in numbers and save mid-lift (out/r_nums.log), scripted game old = new (out/fresh_old.log), films (out/v_*), sheet+clip committed c5c1d6e3, readme.md.
 Timing done (out/r_tim.log): within noise. Handed in.

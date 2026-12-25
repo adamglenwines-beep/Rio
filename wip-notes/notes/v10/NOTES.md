@@ -1,3 +1,9 @@
+# LAST STATE OF V10, 25 Dec 22:08 UTC: finished (third try, third helper). Everything below is history
+Looked at beside his picture and good: lane2 11.5 and 17.5 (h1), yard2 11.5, 17.5, night (g2, g4), ya, yb (f2), back40, town100 (g3), lane at night (g4), slope2 11.5 and 17.5 (g2, before the last change of the loose stones).
+Joins, all together: lane 53, 42, 32 % (his 49, 48, 45); slope 30, 35 (19, 33); seafront 11, 9, 25 (18, 14, 26). Redraw +5.2 % (ab11).
+i1 = slope2 with the last loose stones (less regular, no black sides, nearer the corner). g5 = a frame (--frames): not back yet; else start it again: ./o2.sh g5 --frames ; grep "QA frame" g5.log
+Runs on GitHub sometimes give up after ten minutes of silence ("GitHub started no run") and then run here with 9 GB, one after the other.
+
 # NEWEST, THIRD HELPER OF TRY 3, 25 Dec 21:13 UTC (above everything below)
 - Looked at d1, d3, d4: lane2 with lift 0.2 = 51 / 40 / 25 % (his 49 / 48 / 45); seafront 11, 9, 23 (18, 14, 26). Good. Lane grass in the sun was still pale lime, yard corner had no weeds and its pebbles lay evenly.
 - Done and committed: yards: a clump of weeds in the corners (plants.yard_nook), larger pebbles in heaps along the walls in the yard's shader (yard.heap); lane grass smaller, duller; joint moss less green;

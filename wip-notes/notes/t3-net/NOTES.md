@@ -157,3 +157,4 @@ moments (wings' ends, at 32 s, as they come back to the men; wanted < 4: begin e
 
 # Routine finished 25 Dec 19:35: sheet and film committed; readme.md written. CHECKS.md point 10: tests/qa/tar_net.gd's --film= clashes with the game's own --film flag (tests/play/flags.gd:1942); films were made with a copy using --tfilm= (t3-net/tar_film.gd).
 - 26 Dec routine helper (Sonnet) after try 2: farfull t3-nett2 all passed (t2.out), runs in logs/t3r, pictures out/{set,bag,walk2,old}, sheet committed; films out/f_*, timing logs/t3r/tvk.log pending.
+- 26 Dec routine after try 2 done: film + sheet committed (d6fb51ea), readme.md updated; timing logs/t3r/{tcpu,tvk}.log. Films: run ff.sh with 'bash' (not executable).

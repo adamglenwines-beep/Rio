@@ -599,15 +599,16 @@ func _led_here(m: Dictionary, q: Vector2) -> bool:
 	return _by_ramp(m, q, 0.0) and not (m.get("ends", []) as Array).any(func(p): return (p as Vector2).distance_to(q) < 0.5)
 
 
-## Does a lane, as it is laid, end at the foot of a ramp that stands? People then take the ramp, and do not step over the piazza's wall beside it (try 3).
-func is_led(li: int) -> bool:
+## Does a lane, as it is laid, end at the foot of a ramp that stands? Then where that foot is, and how far round it people take the ramp and do not step
+## over the piazza's wall (try 3); {} = no.
+func led_by(li: int) -> Dictionary:
 	var pts: PackedVector2Array = f.plots.lines[li].pts
 	for r in on_ground():
 		if not bool(f.plots.lines[li].closed) and pts.size() > 1 and (r.met.get("lanes", []) as Array).size() > 0:
 			var foot: Vector2 = r.mark.toe
 			if minf(pts[0].distance_to(foot), pts[pts.size() - 1].distance_to(foot)) < float(Ramps.cfg.open.led):
-				return true
-	return false
+				return {"at": foot, "far": foot.distance_to(r.mark.at) + float(Ramps.cfg.open.led_near)}
+	return {}
 
 
 func _by_ramp(m: Dictionary, q: Vector2, more: float) -> bool:

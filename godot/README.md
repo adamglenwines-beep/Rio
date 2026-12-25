@@ -1179,6 +1179,30 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.415 · The tartana works a net from two poles
+(Chunk T3 of `claude/plots-checks-and-cliffs-plan.md`, first half: the net. The cargo hoist follows.)
+
+- At its fishing place a tartana now lies side-on to the wind and works a big net, about a minute at normal speed. It comes round in a curve under sail, the two men walk to the rail and put the net over the side, and a poled line of floats shows where it is.
+- Then they haul it in hand over hand. The bag comes up last, dripping, with the silver fish in it. Each man takes one side of its neck, they heave it over the rail and hold it over the deck behind the hatch while the fish run out. The fish jump, tire, and go into the crates.
+- Two men and two children are aboard, the same people who carry the catch ashore. The catch, the hours and the coin did not change.
+- Come close to see it (10 to 25 metres). From 40 metres the poles and the round row of pale floats are small and faint; from your usual height you see only the boat lying still, side-on.
+- If you make the game faster while the net is out, a piece of the work is left out, so that the boat is still home at its hour.
+- A tartana with too little time or no room fishes without the net (one of the three in the late save). One that has rocks beside its place turns there on the spot before the net goes over.
+- To switch off: Test tools, "Tartana's net" (on by default), or start with --notarnet. Numbers: data/tar_net.json.
+- **Checked** on v1.414: 123 rule tests, 12 stories, the scripted game day for day as before, a whole fishing day without a fault. In the cloud the net costs about 0.2 ms a frame.
+- **Pictures:** `docs/progress/plots-checks-cliffs/t3-tartana-net.jpg`, film `T3-tartana-net.mp4`.
+
+## v1.414 · Ramps: a shorter walk at a lane's far end
+(Chunk R2 of `claude/plots-checks-and-cliffs-plan.md`; the last judge passed it, these are its small points.)
+
+- **Shorter walks:** where a lane from a ramp's foot runs right round the piazza and ends beside it on the other side, people step across there
+  again instead of walking all the way back to the ramp (81 to 93 m before, about 9.5 m now). Only near the ramp do they always take the ramp.
+- **A truer message:** when you raise a piazza and its ramp no longer fits, the game now says "The piazza has changed, and the ramp no longer fits
+  just where it was, so its steps are back. There is room for another ramp: click them again." It used to say the wall had moved.
+- **Numbers:** `led_near` in `data/ramps.json`.
+- **Checked:** 122 rule tests, 12 stories, the scripted game day for day as before, the ramps' own two played tests (159 and 184 checks).
+- **Still so:** at one narrow corner a few kerb stones at a ramp's foot lie half sunk, seen from close by; at one of 86 places people still hop 0.4 m off the piazza beside the ramp.
+
 ## v1.413 · Sea, first part: repairs
 (Chunk V12 of `claude/plots-checks-and-cliffs-plan.md`.)
 
