@@ -61,7 +61,7 @@ func step(items: Array, delta: float, C: Dictionary, big := 1.0) -> Dictionary:
 		if _was.has(it.id):
 			move.append(float(it.y) - float(_was[it.id]))
 	move.sort()
-	var all := move[move.size() / 2] if not move.is_empty() else 0.0
+	var all := (move[(move.size() - 1) / 2] + move[move.size() / 2]) * 0.5 if not move.is_empty() else 0.0
 	for it in items:
 		var band := float(it.h) * float(C.stubborn)
 		low[it.id] = clampf(float(_low.get(it.id, it.y)) + all, float(it.y) - band, float(it.y) + band) if _low.has(it.id) else float(it.y)
@@ -71,8 +71,8 @@ func step(items: Array, delta: float, C: Dictionary, big := 1.0) -> Dictionary:
 	for it in items:
 		var up := float(want[it.id])
 		if ups.has(it.id):                                      # one that was not there before stands in its place at once
-			var had := float(ups[it.id])
-			up = lerpf(had, up, 1.0 - exp(-delta / maxf(0.001, float(C.up_s) if up > had else float(C.down_s))))
+			var had := float(ups[it.id])                            # while things move evenly it is where it belongs; when two change places it glides there
+			up = move_toward(had, up, maxf(float(C.glide) * big, absf(up - had) * float(C.quick)) * delta)
 		now[it.id] = up
 		_was[it.id] = float(it.y)
 	ups = now

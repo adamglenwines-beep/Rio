@@ -19,8 +19,16 @@ func run(m_) -> void:
 		await _until(float(QA.arg("until")))
 	if QA.has("facts"):
 		await _facts()
+	if QA.has("parts"):
+		await _parts()
 	if QA.has("numbers"):
 		await _numbers()
+	if QA.has("detours"):
+		await _detours()
+	if QA.has("day"):
+		await _day()
+	if QA.has("film"):
+		await _film()
 	if QA.arg("goods") != "":
 		await _shots()
 	print("QA arrows: done")
@@ -149,3 +157,172 @@ func _numbers() -> void:
 			ups.sort()
 			print("QA arrows: numbers, %s, %s: in 100 places %d numbers seen, %d places where some cover each other, %d pairs; moved up at most %.1f times their height, half of them %.2f, nine in ten %.2f; %d microseconds (middle), %d at most" % [look, key, seen, bad, pairs, far, ups[ups.size() / 2] if ups else 0.0, ups[ups.size() * 9 / 10] if ups else 0.0, us[50], us[-1]])
 	m.get_viewport().disable_3d = false
+
+
+## Where the time of one making goes.
+func _parts() -> void:
+	var V: TrackView = f.track_view
+	var C: Dictionary = Track.cfg
+	for key in ["fish", "food"]:
+		Track.good = ""
+		Track.toggle(key)
+		V.build()
+		await m.get_tree().process_frame
+		var by := {}
+		for r in 9:
+			var t := Time.get_ticks_usec()
+			var at := [t]
+			var say := func(what: String) -> void:
+				(by.get_or_add(what, []) as Array).append(Time.get_ticks_usec() - at[0])
+				at[0] = Time.get_ticks_usec()
+			for tid in Towns.ids():
+				for g in Track.shown():
+					Track.marks(f.track_facts(tid, str(g)))
+			say.call("1 facts")
+			t = Time.get_ticks_usec()
+			for ln in V.last.lines:
+				V._effort(ln)
+			say.call("2 effort")
+			t = Time.get_ticks_usec()
+			var ends := V._in_use_roots()
+			say.call("3 which buildings")
+			t = Time.get_ticks_usec()
+			var trips := []
+			for ln in V.last.lines:
+				trips.append({"path": V._seen_part(ln, C), "n": int(ln.n), "effort": 1.0})
+			say.call("4 seen part")
+			t = Time.get_ticks_usec()
+			var N := Track.net(trips, C.clear.net)
+			say.call("5 net")
+			if QA.has("same"):
+				print("QA arrows: same? %s: points %d, ways %d: %s" % [key, N.at.size(), hash(trips.map(func(q): return q.path)), str(trips.map(func(q): return hash(q.path) % 1000))])
+			t = Time.get_ticks_usec()
+			var G := {"solid": TrackView._Paint.new(), "behind": TrackView._Paint.new(), "marks": TrackView._Paint.new()}
+			V._draw_net(N, false, C.clear, C.colours, G)
+			say.call("6 draw")
+			t = Time.get_ticks_usec()
+			for q in N.at:
+				f.walk_y(q)
+			say.call("7 of which heights (%d points)" % N.at.size())
+			t = Time.get_ticks_usec()
+			for e in ends:
+				for x in V._white_line(e):
+					x.queue_free()
+			say.call("8 white lines (%d)" % ends.size())
+			await m.get_tree().process_frame
+		for k in by:
+			(by[k] as Array).sort()
+			print("QA arrows: parts, %s: %s %.2f ms" % [key, k, by[k][by[k].size() / 2] / 1000.0])
+
+
+## A day of the live numbers at 5x: how many there are at each hour, and how they behave while the camera stands over the piazza.
+func _day() -> void:
+	m.get_viewport().disable_3d = true
+	var V: TrackView = f.track_view
+	Track.good = ""
+	Track.toggle(QA.arg("good", "fish"))
+	var v := QA.arg("view", "p,76,-66,200,-45,60").split(",")
+	QA.look(m, Vector3(float(v[1]), 6.0, float(v[2])), float(v[3]), float(v[4]), float(v[5]))
+	Growth.speed = "fast"
+	var had := {}
+	var said := -1
+	var most := 0
+	var jump := 0.0
+	var pairs := 0
+	var frames := 0
+	while f.live_hour() < float(QA.arg("to", "20")):
+		await m.get_tree().process_frame
+		frames += 1
+		var on: Array = V.numbers_on_screen.filter(func(q): return q.x > 0 and q.y > 0 and q.x < 1600 and q.y < 900)
+		most = maxi(most, on.filter(func(q): return not " " in str(q.id)).size())
+		pairs += NumberSpread.covered(on, V._spread.ups)
+		for q in on:
+			if had.has(q.id):
+				jump = maxf(jump, absf(float(V._spread.ups[q.id]) - float(had[q.id])))
+		had = V._spread.ups.duplicate()
+		var h := int(f.live_hour() * 4.0)
+		if h != said:
+			said = h
+			print("QA arrows: hour %.2f: at most %d moving numbers and %d in all on the screen, covering pairs %d in %d pictures, furthest a number moved in one %.1f px" % [f.live_hour(), most, on.size(), pairs, frames, jump])
+			most = 0
+			jump = 0.0
+			pairs = 0
+			frames = 0
+
+
+## Eight seconds while the camera turns and comes closer. --film --good=fish --path=x,z,yaw,pitch,dist,x,z,yaw,pitch,dist --frames=96 (with --fixed-fps 12)
+func _film() -> void:
+	var V: TrackView = f.track_view
+	QA.prep(m, float(QA.arg("hours", "10")))
+	Track.good = ""
+	Track.toggle(QA.arg("good", "fish"))
+	var a := QA.arg("path").split_floats(",")
+	var n := int(QA.arg("frames", "96"))
+	for look in QA.arg("looks", "new").split(","):
+		StoneRun.set_on("arrows", look == "new")
+		Growth.speed = "paused"
+		var clock := Coin.clock
+		QA.look(m, Vector3(a[0], maxf(0.0, PlotField.height(a[0], a[1])), a[1]), a[2], a[3], a[4])
+		await QA.snap(m, "")
+		Growth.speed = QA.arg("speed", "slow")
+		var had := {}
+		var pairs := 0
+		var jump := 0.0
+		for i in n:
+			var u := smoothstep(0.0, 1.0, float(i) / (n - 1))
+			var at := Vector2(lerpf(a[0], a[5], u), lerpf(a[1], a[6], u))
+			QA.look(m, Vector3(at.x, 6.0, at.y), lerpf(a[2], a[7], u), lerpf(a[3], a[8], u), lerpf(a[4], a[9], u))
+			await QA.snap(m, "%s/%s/f%04d.jpg" % [out, look, i], 1)
+			pairs += NumberSpread.covered(V.numbers_on_screen, V._spread.ups)
+			for q in V.numbers_on_screen:
+				if had.has(q.id):
+					jump = maxf(jump, absf(float(V._spread.ups[q.id]) - float(had[q.id])))
+			had = V._spread.ups.duplicate()
+		print("QA arrows: film %s: %d pictures, covering pairs %d, furthest a number moved up or down in one %.1f px" % [look, n, pairs, jump])
+		Coin.clock = clock
+
+
+## The walking ways behind the lines, for every good: how much longer than straight, how far through houses, and are they the same after the lines were made.
+func _detours() -> void:
+	var V: TrackView = f.track_view
+	var seen := {}
+	for key in Records.keys(Towns.ids()):
+		if not Track.can(str(key)):
+			continue
+		Track.good = ""
+		Track.toggle(str(key))
+		var before := {}
+		for tid in Towns.ids():
+			for h in f.track_facts(tid, str(key)).hauls:
+				before[[h.path[0], h.path[-1]]] = str(h.path)
+		V._kept_for = 0
+		V.build()
+		for tid in Towns.ids():
+			for h in f.track_facts(tid, str(key)).hauls:
+				if before.get([h.path[0], h.path[-1]], "") != str(h.path):
+					print("QA arrows: CHANGED BY DRAWING: %s %s" % [key, str(h.path)])
+		for ln in V.last.lines:
+			var p: PackedVector2Array = ln.path
+			var k := str(p)
+			if seen.has(k):
+				continue
+			seen[k] = true
+			var a := p[0]
+			var b := p[-1]
+			var inside := 0.0
+			var who := {}
+			for q in Track.even_points(p, 0.3):
+				for h in f.plots.houses:
+					if h.has("poly") and h.has("m") and (h.m as Vector2).distance_to(q) < 15.0 and (h.m as Vector2).distance_to(a) > 1.0 and (h.m as Vector2).distance_to(b) > 1.0 and Geometry2D.is_point_in_polygon(q, PackedVector2Array(h.poly)):
+						inside += 0.3
+						who[str((h.m as Vector2).round())] = true
+				for sv in f.services:
+					if not str(sv.kind) in ["pier", "dock", "quay", "breakwall", "slipway", "piazza"] and (sv.at as Vector2).distance_to(q) < 12.0 and (sv.at as Vector2).distance_to(a) > 1.0 and (sv.at as Vector2).distance_to(b) > 1.0 and Geometry2D.is_point_in_polygon(q, PackedVector2Array(PlotField.service_shape(sv))):
+						inside += 0.3
+						who["%s %s" % [sv.kind, str((sv.at as Vector2).round())]] = true
+			var straight := a.distance_to(b)
+			var long := Track.length_of(p)
+			if bool(ln.get("sea", false)) or long > straight * 1.5 + 5.0 or inside > 1.0:
+				print("QA arrows: way %s%s %s -> %s: %.0f m, straight %.0f m (%.1f times)%s" % [key, " by sea" if ln.get("sea", false) else "", str(a.round()), str(b.round()), long, straight, long / maxf(straight, 1.0), "; %.1f m through %s" % [inside, str(who.keys())] if inside > 0.0 else ""])
+	print("QA arrows: %d different ways looked at" % seen.size())
+	await m.get_tree().process_frame

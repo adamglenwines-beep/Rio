@@ -471,7 +471,6 @@ func _flat_mat(prio: int) -> StandardMaterial3D:
 
 var _kept := []                        # the nodes of the lines and of the white outlines, kept while the trips and the buildings stay the same
 var _kept_for := 0                     # what they were made for
-var _outline_of := []                  # the buildings the white outlines stand round
 var _badges := []                      # the numbers over places: [{"id", "node", "at", "wide", "high", "beside"}]
 var _spread := NumberSpread.new()
 var numbers_on_screen := []            # for tests: what the numbers were given last time (NumberSpread items)
@@ -491,12 +490,15 @@ func _clear_lines(C: Dictionary) -> void:
 		last.merge(_kept_last, true)
 		return
 	for n in _kept:
-		if is_instance_valid(n):
+		if is_instance_valid(n) and not n.has_meta("round"):
 			n.queue_free()
+	var had := {}                                              # a building's white line stays while that building is there and in use
+	for n in _kept:
+		if is_instance_valid(n) and n.has_meta("round"):
+			(had.get_or_add(n.get_meta("round"), []) as Array).append(n)
 	_kept = []
 	_kept_for = key
 	lines_made += 1
-	_outline_of = ends
 	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
 	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": []}
 	for sea in [false, true]:
@@ -521,7 +523,12 @@ func _clear_lines(C: Dictionary) -> void:
 		add_child(mi)
 		_kept.append(mi)
 	for r in ends:
-		_kept.append_array(_white_line(r))
+		var id: int = r.get_instance_id()
+		_kept.append_array(had[id] if had.has(id) else _white_line(r))
+		had.erase(id)
+	for id in had:
+		for n in had[id]:
+			n.queue_free()
 
 
 var _kept_last := {}
@@ -546,16 +553,48 @@ func _seen_part(ln: Dictionary, C: Dictionary) -> PackedVector2Array:
 	if bool(ln.get("sea", false)):
 		return p
 	p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
-	var total := Track.length_of(p)
-	if total < 1.0:
+	if Track.length_of(p) < 1.0:
 		return PackedVector2Array()
-	p = Track.cut(p, maxf(0.6, total - _stop_back(p, C)))
-	if ln.has("home"):                                         # fish: from the boat
-		return p
+	p = p.duplicate()                                           # (never turn the way itself round: the game keeps it for those who walk it)
 	p.reverse()
-	p = Track.cut(p, maxf(0.6, Track.length_of(p) - _stop_back(p, C)))
+	p = _outside(p, C)
 	p.reverse()
-	return p
+	return p if ln.has("home") else _outside(p, C)             # (fish: from the boat)
+
+
+## A way without its first part, as far as that lies in the building it starts from (or a hand's breadth, where there is none).
+func _outside(p: PackedVector2Array, C: Dictionary) -> PackedVector2Array:
+	var poly := _shape_at(p[0], float(C.head_gap))
+	var i := 0
+	var from := p[0]
+	if poly.is_empty():
+		from = p[0].move_toward(p[1], minf(float(C.head_gap), p[0].distance_to(p[1]) * 0.5))
+	else:
+		while i < p.size() - 1 and Geometry2D.is_point_in_polygon(p[i + 1], poly):
+			i += 1
+		if i >= p.size() - 1:                                    # it never comes out: only its last bit
+			i = p.size() - 2
+			from = p[i].lerp(p[i + 1], 0.5)
+		else:
+			from = p[i]
+			for q in poly.size():
+				var x = Geometry2D.segment_intersects_segment(p[i], p[i + 1], poly[q], poly[(q + 1) % poly.size()])
+				if x != null and (x as Vector2).distance_to(p[i]) >= from.distance_to(p[i]):
+					from = x
+	var out := PackedVector2Array([from])
+	out.append_array(p.slice(i + 1))
+	return out
+
+
+## The building (or house) a way ends in, `by` metres bigger, or nothing.
+func _shape_at(at: Vector2, by: float) -> PackedVector2Array:
+	for s in field.services:
+		if (s.at as Vector2).distance_to(at) < 1.0:
+			return PackedVector2Array(PlotField.service_shape(s, by))
+	for h in field.plots.houses:
+		if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(at) < 1.0:
+			return PackedVector2Array(_grown(h.poly, by))
+	return PackedVector2Array()
 
 
 ## Corners and colours of one kind of surface, put together quickly.
@@ -585,6 +624,17 @@ class _Paint:
 		put(m, c, k, gone)
 		put(m, d, k, gone)
 		idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+
+	func add(o: _Paint) -> void:
+		var first := at.size()
+		at.append_array(o.at)
+		off.append_array(o.off)
+		col.append_array(o.col)
+		if first == 0:
+			idx.append_array(o.idx)
+			return
+		for i in o.idx:
+			idx.append(first + i)
 
 	func add_to(mesh: ArrayMesh, mat: Material) -> void:
 		if idx.is_empty():
@@ -618,6 +668,8 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 		else:
 			for k in ["near_m", "most", "nearer"]:
 				m.set_shader_parameter(k, float(X[k]))
+			if what == "behind":
+				m.set_shader_parameter("behind", float(X.behind))
 		_mats[what] = m
 	return _mats[what]
 
@@ -631,141 +683,157 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 	var y := PackedFloat32Array()                               # how high the line lies: on the ground, stairs and paving, as people walk
 	for q in at:
 		y.append(float(Track.cfg.sea_y) if sea else maxf(0.0, field.walk_y(q)))
+	var mids := PackedVector3Array()
+	var up := y.duplicate()
 	if not sea:
-		var up := y.duplicate()
 		for k: Vector2i in links:                                 # over the edge of a step, not into it
-			up[k.x] = maxf(up[k.x], (y[k.x] + y[k.y]) * 0.5)
-			up[k.y] = maxf(up[k.y], (y[k.x] + y[k.y]) * 0.5)
-		y = up
-	var side := Track.aside(links, int(X.aside_times))
-	var wide := {}
-	var tint := {}
-	for k: Vector2i in links:
-		wide[k] = Track.line_width(int(links[k].n))
-		tint[k] = cols[Track.pace_of(float(links[k].effort), sea)]
-		_kept_last.flows.append({"a": at[k.x], "b": at[k.y], "n": int(links[k].n), "k": int(links[k].k), "effort": float(links[k].effort), "sea": sea, "pace": Track.pace_of(float(links[k].effort), sea)})
-	var rim := _col(X.rim)
+			var h := (y[k.x] + y[k.y]) * 0.5
+			up[k.x] = maxf(up[k.x], h)
+			up[k.y] = maxf(up[k.y], h)
 	var lift := float(X.lift)
+	for i in at.size():
+		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
+	var side := Track.aside(links, int(X.aside_times))
+	var looks := {}                                             # each stretch: [width, how far its middle lies aside, colour]
+	for k: Vector2i in links:
+		var L: Dictionary = links[k]
+		var w := Track.line_width(int(L.n))
+		var pace := Track.pace_of(float(L.effort), sea)
+		looks[k] = [w, float(side[k]) * (w * 0.5 + float(W.gap)), cols[pace]]
+		_kept_last.flows.append({"a": at[k.x], "b": at[k.y], "n": int(L.n), "k": int(L.k), "effort": float(L.effort), "sea": sea, "pace": pace})
+	var rim := _col(X.rim)
 	var solid: _Paint = G.solid
 	var behind: _Paint = G.behind
+	var marks: _Paint = G.marks
 	var B := _Paint.new()                                       # the lines themselves, over every pale edge
 	var top := _Paint.new()                                     # and over those the marks, dots and heads
+	var H: Dictionary = X.head
 	var done := {}
 	var marked := []
 	var heads := []
-	var dots := []
+	var dots := {}
 	for way in N.ways:
 		var row: PackedInt32Array = way.i
 		var n := row.size()
-		var mid := PackedVector3Array()
-		var dir := PackedVector2Array()
-		var w := PackedFloat32Array()
-		var o := PackedFloat32Array()
-		var c := PackedColorArray()
-		for i in n:                                               # at each point: which way on, how wide, how far aside, which colour
-			var a := row[maxi(0, i - 1)]
-			var b := row[mini(n - 1, i + 1)]
-			var d := (at[b] - at[a]).normalized()
-			if d == Vector2.ZERO:
-				d = (at[b] - at[row[i]]).normalized()
-			dir.append(d)
-			mid.append(Vector3(at[row[i]].x, y[row[i]] + lift, at[row[i]].y))
-			var before := Vector2i(a, row[i]) if i > 0 else Vector2i(row[0], row[1])
-			var after := Vector2i(row[i], b) if i < n - 1 else before
-			w.append((float(wide[before]) + float(wide[after])) * 0.5)
-			o.append((float(side[before]) + float(side[after])) * 0.5 * (w[i] * 0.5 + float(W.gap)))
-			c.append((tint[before] as Color).lerp(tint[after], 0.5))
-		var H: Dictionary = X.head
-		var from := -1
-		var left := func(i: int) -> Vector3: return Vector3(dir[i].y, 0.0, -dir[i].x)
-		for i in n - 1:                                           # the stretches nobody drew yet, each run of them with one more at either end
-			var k := Vector2i(row[i], row[i + 1])
-			var mine := not done.has(k)
-			done[k] = true
-			if mine and from < 0:
-				from = maxi(0, i - 1)
-			if from >= 0 and (not mine or i == n - 2):
-				_strip(solid, mid, left, w, o, c, from, mini(n - 1, i + 1), float(W.rim), rim, float(H.long) * 0.6)
-				_strip(B, mid, left, w, o, c, from, mini(n - 1, i + 1), 0.0, Color(0, 0, 0, 0), float(H.long) * 0.6)
-				from = -1
-		# the small marks: evenly along the way, on what it has to itself or what nobody marked yet; every other one goes when seen from far off
-		var M: Dictionary = X.marks
-		var every := float(M.every) * (3.0 if sea else 1.0)
-		var total := 0.0
-		for i in n - 1:
-			total += mid[i].distance_to(mid[i + 1])
-		var count := floori((total - every * 1.1) / every) if total > every * 1.1 else 0
-		var run := 0.0
-		var next := (total - every * (count - 1)) * 0.5 if count > 0 else INF
-		var said := 0
-		for i in n - 1:
-			var seg := mid[i].distance_to(mid[i + 1])
-			while said < count and next <= run + seg + 0.0001:
-				var u := clampf((next - run) / maxf(seg, 0.001), 0.0, 1.0)
-				var p := mid[i].lerp(mid[i + 1], u)
-				var d := dir[i].lerp(dir[i + 1], u).normalized()
-				var ww := lerpf(w[i], w[i + 1], u)
-				var oo := lerpf(o[i], o[i + 1], u)
-				said += 1
-				next += every
-				var spot := Vector2(p.x, p.z) + Vector2(d.y, -d.x) * oo
-				var near := false
-				for q in marked:
-					near = near or ((q[0] as Vector2).distance_to(spot) < every * 0.7 and (q[1] as Vector2).dot(d) > 0.3)
-				if near:
-					continue
-				marked.append([spot, d])
-				_mark(top, p, d, (mid[i + 1].y - mid[i].y) / maxf(0.1, dir[i].length() * seg), ww, oo, M, _col(X.mark), 0.0 if said % 2 == 1 else float(M.thin))
-				_mark(G.marks, p, d, (mid[i + 1].y - mid[i].y) / maxf(0.1, seg), ww, oo, M, Color(_col(X.mark), float(X.behind_marks)), 0.0 if said % 2 == 1 else float(M.thin))
-			run += seg
-		var e := n - 1                                            # the head where the goods arrive: its point stands where the line ends, outside the building
-		var hd := (at[row[e]] - at[row[maxi(0, e - 3)]]).normalized()
-		var head_at := Vector2(mid[e].x, mid[e].z)
-		if not heads.any(func(q): return (q[0] as Vector2).distance_to(head_at) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > 0.3):
-			heads.append([head_at, hd])
-			_kept_last.heads.append({"tip": head_at, "dir": hd, "at": head_at, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[e - 1], row[e])].effort), sea)})
-			var rise := (mid[e].y - mid[maxi(0, e - 2)].y) / maxf(0.3, Vector2(mid[e].x - mid[maxi(0, e - 2)].x, mid[e].z - mid[maxi(0, e - 2)].z).length())
-			_head(top, mid[e], hd, clampf(rise, -0.8, 0.8), o[e], H, c[e], rim)
-			_head(G.marks, mid[e], hd, clampf(rise, -0.8, 0.8), o[e], H, Color(c[e], float(X.behind_heads)), Color(0, 0, 0, 0))
-		var s0 := Vector2(mid[0].x, mid[0].z)
+		var i := 0
+		while i < n - 1:                                          # the stretches nobody drew yet
+			if done.has(Vector2i(row[i], row[i + 1])):
+				i += 1
+				continue
+			var j := i
+			while j < n - 1 and not done.has(Vector2i(row[j], row[j + 1])):
+				done[Vector2i(row[j], row[j + 1])] = true
+				j += 1
+			_stretch(maxi(0, i - 1), mini(n - 1, j + 1), i, j, row, mids, looks, X, sea, [solid, B, top, marks], rim, marked)
+			i = j
+		var first: Array = looks[Vector2i(row[0], row[1])]
+		var end: Array = looks[Vector2i(row[n - 2], row[n - 1])]
+		var tip := at[row[n - 1]]                                  # the head where the goods arrive: its point stands where the line ends, outside the building
+		var back := row[maxi(0, n - 4)]
+		var hd := (tip - at[back]).normalized()
+		if not heads.any(func(q): return (q[0] as Vector2).distance_to(tip) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > 0.3):
+			heads.append([tip, hd])
+			_kept_last.heads.append({"tip": tip, "dir": hd, "at": tip, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[n - 2], row[n - 1])].effort), sea)})
+			var rise := clampf((mids[row[n - 1]].y - mids[back].y) / maxf(0.3, tip.distance_to(at[back])), -0.8, 0.8)
+			_head(top, mids[row[n - 1]], hd, rise, end[1], H, end[2], rim)
+			_head(marks, mids[row[n - 1]], hd, rise, end[1], H, Color(end[2], float(X.behind_heads)), Color(0, 0, 0, 0))
 		if not dots.has(row[0]):
-			dots.append(row[0])
-			_kept_last.dots.append({"at": s0, "sea": sea})
+			dots[row[0]] = true
+			_kept_last.dots.append({"at": at[row[0]], "sea": sea})
 			var D: Dictionary = X.dot
-			var sd := Vector3(dir[0].y, 0.0, -dir[0].x) * o[0]
-			for r in [[top, float(D.radius) + float(D.rim), rim], [top, float(D.radius), c[0]], [G.marks, float(D.radius), Color(c[0], float(X.behind_heads))]]:
-				for q in 14:
-					(r[0] as _Paint).tri(mid[0], sd, sd + Vector3(cos(TAU * q / 14.0), 0.0, sin(TAU * q / 14.0)) * float(r[1]), sd + Vector3(cos(TAU * (q + 1) / 14.0), 0.0, sin(TAU * (q + 1) / 14.0)) * float(r[1]), r[2])
+			var sd := (at[row[1]] - at[row[0]]).normalized()
+			var so := Vector3(sd.y, 0.0, -sd.x) * float(first[1])
+			_dot(top, mids[row[0]], so, float(D.radius) + float(D.rim), rim)
+			_dot(top, mids[row[0]], so, float(D.radius), first[2])
+			_dot(marks, mids[row[0]], so, float(D.radius), Color(first[2], float(X.behind_heads)))
 	for q in marked:
 		_kept_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
-	for P in [B, top]:
-		var first := solid.at.size()
-		solid.at.append_array(P.at)
-		solid.off.append_array(P.off)
-		solid.col.append_array(P.col)
-		for i in P.idx:
-			solid.idx.append(first + i)
-	var g0 := behind.at.size()
-	behind.at.append_array(B.at)
-	behind.off.append_array(B.off)
-	for q in B.col:
-		behind.col.append(Color(q, float(X.behind)))
-	for i in B.idx:
-		behind.idx.append(g0 + i)
+	behind.add(B)                                               # (how faint: the shader knows)
+	solid.add(B)
+	solid.add(top)
 	_kept_last["links"].merge(links)
 
 
-## A band along part of a way (points from..to), `grow` wider at either side. flat: one colour, or (when it has no strength) the way's own at each
-## point. At the way's end it stops `back` short of it: under the head.
-func _strip(P: _Paint, mid: PackedVector3Array, left: Callable, w: PackedFloat32Array, o: PackedFloat32Array, c: PackedColorArray, from: int, to: int, grow: float, flat: Color, back: float) -> void:
-	for i in range(from, to + 1):
-		var l: Vector3 = left.call(i)
-		var short := Vector3(l.z, 0.0, -l.x) * back if i == mid.size() - 1 else Vector3.ZERO
-		var k := flat if flat.a > 0.0 else c[i]
-		var a := P.put(mid[i], l * (o[i] - w[i] * 0.5 - grow) + short, k)
-		P.put(mid[i], l * (o[i] + w[i] * 0.5 + grow) + short, k)
-		if i > from:
-			P.idx.append_array([a - 2, a - 1, a + 1, a - 2, a + 1, a])
+## Part of one way: the pale edge and the line from point a to point b of its row (one more at either end than what is new, so that nothing
+## gapes where it meets what is there), and the small marks on the new part, from i to j. P = [where the edges, the lines, the marks, the marks seen
+## through a house go].
+func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: PackedVector3Array, looks: Dictionary, X: Dictionary, sea: bool, P: Array, rim: Color, marked: Array) -> void:
+	var n := row.size()
+	var edge := float(X.width.rim)
+	var under := float(X.head.long) * 0.6                        # at its end the line stops short: under the head
+	var S: _Paint = P[0]
+	var B: _Paint = P[1]
+	var dirs := PackedVector3Array()
+	var ws := PackedFloat32Array()
+	var os := PackedFloat32Array()
+	var before: Array = looks[Vector2i(row[maxi(0, a - 1)], row[a])] if a > 0 else looks[Vector2i(row[0], row[1])]
+	for q in range(a, b + 1):                                 # at each point: which way on, how wide, how far aside, which colour
+		var here := row[q]
+		var after: Array = looks[Vector2i(here, row[q + 1])] if q < n - 1 else before
+		var d := mids[row[mini(n - 1, q + 1)]] - mids[row[maxi(0, q - 1)]]
+		d.y = 0.0
+		d = d.normalized()
+		var l := Vector3(d.z, 0.0, -d.x)
+		var w := (float(before[0]) + float(after[0])) * 0.25      # (half of the width)
+		var o := (float(before[1]) + float(after[1])) * 0.5
+		var c: Color = before[2] if before[2] == after[2] else (before[2] as Color).lerp(after[2], 0.5)
+		var short := d * -under if q == n - 1 else Vector3.ZERO
+		var m := mids[here]
+		var k := S.put(m, l * (o - w - edge) + short, rim)
+		S.put(m, l * (o + w + edge) + short, rim)
+		var e := B.put(m, l * (o - w) + short, c)
+		B.put(m, l * (o + w) + short, c)
+		if q > a:
+			S.idx.append_array([k - 2, k - 1, k + 1, k - 2, k + 1, k])
+			B.idx.append_array([e - 2, e - 1, e + 1, e - 2, e + 1, e])
+		dirs.append(d)
+		ws.append(w * 2.0)
+		os.append(o)
+		before = after
+	var M: Dictionary = X.marks                                # the small marks, evenly along; every other one goes when seen from far off
+	var every := float(M.every) * (3.0 if sea else 1.0)
+	var total := 0.0
+	for q in range(i, j):
+		total += mids[row[q]].distance_to(mids[row[q + 1]])
+	var count := floori(total / every - 0.4)
+	if count < 1:
+		return
+	var run := 0.0
+	var next := (total - every * (count - 1)) * 0.5
+	var said := 0
+	for q in range(i, j):
+		var p0 := mids[row[q]]
+		var p1 := mids[row[q + 1]]
+		var seg := p0.distance_to(p1)
+		while said < count and next <= run + seg + 0.0001:
+			var u := clampf((next - run) / maxf(seg, 0.001), 0.0, 1.0)
+			var d3 := dirs[q - a].lerp(dirs[q - a + 1], u).normalized()
+			var d := Vector2(d3.x, d3.z)
+			var o := lerpf(os[q - a], os[q - a + 1], u)
+			var w := lerpf(ws[q - a], ws[q - a + 1], u)
+			var p := p0.lerp(p1, u)
+			said += 1
+			next += every
+			var spot := Vector2(p.x, p.z) + Vector2(d.y, -d.x) * o
+			var near := false
+			for g in marked:
+				near = near or ((g[0] as Vector2).distance_squared_to(spot) < every * every * 0.5 and (g[1] as Vector2).dot(d) > 0.3)
+			if near:
+				continue
+			marked.append([spot, d])
+			var rise := (p1.y - p0.y) / maxf(0.1, Vector2(p1.x - p0.x, p1.z - p0.z).length())
+			var gone := 0.0 if said % 2 == 1 else float(M.thin)
+			_mark(P[2], p, d, rise, w, o, M, _col(X.mark), gone)
+			_mark(P[3], p, d, rise, w, o, M, Color(_col(X.mark), float(X.behind_marks)), gone)
+		run += seg
+
+
+## A round spot.
+func _dot(P: _Paint, at: Vector3, aside: Vector3, r: float, col: Color) -> void:
+	var mid := P.put(at, aside, col)
+	for q in 14:
+		P.put(at, aside + Vector3(cos(TAU * q / 14.0), 0.0, sin(TAU * q / 14.0)) * r, col)
+		P.idx.append_array([mid, mid + 1 + q, mid + 1 + (q + 1) % 14])
 
 
 ## A small dark arrow on the line. rise: how steep the way is there.
@@ -866,6 +934,7 @@ func _white_line(root: Node3D) -> Array:
 			gi = MultiMeshInstance3D.new()
 			(gi as MultiMeshInstance3D).multimesh = mm
 		gi.name = "InUse"
+		gi.set_meta("round", root.get_instance_id())
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		gi.extra_cull_margin = 1.0
 		gi.transform = root.global_transform

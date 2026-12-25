@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled, fog_disabled;
 stencil_mode read, write, compare_not_equal, 2;
 #include "res://shaders/arrows.gdshaderinc"
+uniform float behind = 0.42;                                  // how strong
 
 void vertex() {
 	POSITION = arrow_corner(VERTEX, CUSTOM0, MODELVIEW_MATRIX, PROJECTION_MATRIX);
@@ -11,5 +12,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = COLOR.rgb;
-	ALPHA = COLOR.a;
+	ALPHA = COLOR.a * behind;
 }

@@ -572,11 +572,17 @@ static func net(trips: Array, C: Dictionary) -> Dictionary:
 	var cells := {}
 	var ways := []
 	var links := {}
+	var same := {}                                            # (several goods may take exactly the same way)
 	var order := range(trips.size())
 	var weight := trips.map(func(t): return float(t.n) * length_of(t.path))
 	order.sort_custom(func(a, b): return weight[a] > weight[b] or (weight[a] == weight[b] and a < b))
 	for t in order:
 		if length_of(trips[t].path) < float(C.least):
+			continue
+		if same.has(trips[t].path):
+			var W0: Dictionary = ways[same[trips[t].path]]
+			_carry(links, W0.i, trips[t])
+			ways.append({"i": W0.i, "trip": t})
 			continue
 		var pts := even_points(trips[t].path, step)
 		var last := pts.size() - 1
@@ -653,20 +659,31 @@ static func net(trips: Array, C: Dictionary) -> Dictionary:
 		for j in range(had, at.size()):
 			(cells.get_or_add(Vector2i(floori(at[j].x / near), floori(at[j].y / near)), []) as Array).append(j)
 		for i in row.size() - 1:
-			var k := Vector2i(row[i], row[i + 1])
-			if not (k.y in nb[k.x]):
-				(nb[k.x] as Array).append(k.y)
-				(nb[k.y] as Array).append(k.x)
-			var L: Dictionary = links.get_or_add(k, {"n": 0, "k": 0, "ew": 0.0, "w": 0.0})
-			var w := maxf(1.0, float(trips[t].n))
-			L.n = int(L.n) + int(trips[t].n)
-			L.k = int(L.k) + 1
-			L.ew = float(L.ew) + float(trips[t].get("effort", 0.0)) * w
-			L.w = float(L.w) + w
+			if not (row[i + 1] in nb[row[i]]):
+				(nb[row[i]] as Array).append(row[i + 1])
+				(nb[row[i + 1]] as Array).append(row[i])
+		_carry(links, row, trips[t])
+		same[trips[t].path] = ways.size()
 		ways.append({"i": row, "trip": t})
 	for k in links:                                           # a stretch that several share: the average of its trips, by how much each carries
 		links[k]["effort"] = float(links[k].ew) / float(links[k].w)
 	return {"at": _eased(at, ways, trips, C), "ways": ways, "links": links}
+
+
+## One trip's goods along its row of points.
+static func _carry(links: Dictionary, row: PackedInt32Array, trip: Dictionary) -> void:
+	var w := maxf(1.0, float(trip.n))
+	var ew := float(trip.get("effort", 0.0)) * w
+	for i in row.size() - 1:
+		var k := Vector2i(row[i], row[i + 1])
+		var L = links.get(k)
+		if L == null:
+			links[k] = {"n": int(trip.n), "k": 1, "ew": ew, "w": w}
+			continue
+		L.n += int(trip.n)
+		L.k += 1
+		L.ew += ew
+		L.w += w
 
 
 ## Runs of points on another line shorter than `least` are taken off it (it only crosses there), and gaps shorter than `gap` between two runs are left out.
