@@ -1,7 +1,6 @@
-AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
-LIMIT=6000
+AT='/home/user/wt/v'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/jrun.sh' '--qasave=fresh' 'a b c' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge1/f1')
-export OLD='beside/godot'
-export QUIET='2400'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/v1/t2/runE1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v1/t2/shots.gd' '--sets=setsE.txt')
+export QUIET='220'
