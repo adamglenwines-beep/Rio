@@ -336,6 +336,14 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 	return p
 
 
+## R2 (25 Dec): its outline without hollow corners, for what asks "is this spot inside?" with Plots._inside (the plots' ground, the trodden
+## ground), which only knows such shapes: a ramp turned along a piazza's wall has a bent back.
+static func outer(r: Dictionary, foot := 0.0, out := 0.0) -> PackedVector2Array:
+	var p := Geometry2D.convex_hull(shape(r, 0.0, foot, out))
+	p.resize(p.size() - 1)                                     # (the first corner comes again as the last)
+	return p
+
+
 ## The height of its paving so many metres along it.
 static func height(r: Dictionary, s: float) -> float:
 	return lerpf(float(r.y), float(r.low), clampf((s - float(r.s1)) / float(r.long), 0.0, 1.0))

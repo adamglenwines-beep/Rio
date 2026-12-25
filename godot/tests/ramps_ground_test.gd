@@ -76,6 +76,7 @@ func sound(what: String, r: Dictionary, W: Dictionary) -> bool:
 			ok(what + ": no gap between its landing and the piazza", Quay.away(edge(), p) < 0.2, "%.2f" % Quay.away(edge(), p))
 	var w := Ramps.way(r)
 	for i in range(1, w[0].size() - 1):
+		ok(what + ": the plots and the plants know its ground", Plots._inside(Array(Ramps.outer(r, 0.1)), w[0][i]), "%s" % [w[0][i]])   # (its bent back: see outer)
 		ok(what + ": the way over it lies on it", absf(Ramps.y_at(r, w[0][i]) - float(w[1][i])) < 0.1, "%s" % [w[0][i]])
 	return true
 

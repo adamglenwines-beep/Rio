@@ -1527,7 +1527,7 @@ func _set_piazza_fronts() -> void:
 
 ## R2: the ground that ramps from a piazza take, with room to come to their foot: no plot is laid there.
 func _ramp_ground() -> Array:
-	return ramps().on_ground().map(func(r): return Ramps.shape(r, 0.0, 1.5, float(Ramps.cfg.open.beside)))
+	return ramps().on_ground().map(func(r): return Ramps.outer(r, 1.5, float(Ramps.cfg.open.beside)))
 
 
 ## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.

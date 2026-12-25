@@ -169,7 +169,9 @@ func _bare() -> void:
 	check(absf(f.walk_y(r.tip) - float(r.land)) < 0.03 and absf(Ramps.surface(r, r.s2, float(r.wide) * 0.5) - f.walk_y(r.tip)) < 0.12, "its foot comes down on the ground as it lies")
 	var draws: int = f.services_node.find_children("GroundRamp", "", true, false).size()
 	check(draws == 1, "it is drawn, once (%d)" % draws)
-	check(f.ground_cover.wear_at(Ramps._line(r, r.s2 - 1.0) - r.f * 1.2) > 0.9 if f.get("ground_cover") != null else true, "nothing grows on it")
+	for s: float in [r.s1, (r.s1 + r.s2) * 0.5, r.s2 - 0.4, r.s2 + 0.4]:
+		check(m.hill_grass.cover.wear_at(Ramps._line(r, s) - r.f * 1.2) > 0.9, "nothing grows %.1f m along it" % s)
+	check(m.hill_grass.cover.wear_at(Ramps._line(r, r.s2 - 1.0) - r.f * 1.2) > 0.9, "nothing grows on it")
 	var by := Ramps._line(r, (float(r.s1) + float(r.s2)) * 0.5)
 	var on_it: Array = f.walk_map().hooks(by + r.f * 1.0, f.walk_y(by + r.f * 1.0)).map(func(h): return f.walk_map()._p[int(h[0])])
 	check(on_it.all(func(p): return not Geometry2D.is_point_in_polygon(p, Ramps.shape(r))), "nobody beside it climbs over its wall: %s" % str(on_it))
