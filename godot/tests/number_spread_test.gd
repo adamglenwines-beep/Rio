@@ -96,5 +96,28 @@ func _init() -> void:
 			q.y -= 7.0
 		tilt.step(pair, 0.033, C)
 	ok(b0.keys().all(func(id): return absf(float(b0[id]) - float(tilt.ups[id])) < 0.5), "with the camera tilting they keep their places over their own spots (%s, %s)" % [str(b0), str(tilt.ups)])
+	# the camera zooms out, slowly and quickly, over a crowd: nobody lies over another on the way
+	for secs in [4.0, 1.0]:
+		for fps in [30.0, 10.0]:
+			var zoom := NumberSpread.new()
+			r.seed = 5
+			var spots := range(14).map(func(_i): return Vector2(r.randf_range(-400, 400), r.randf_range(-250, 250)))
+			var over := 0
+			for i in int(secs * fps):
+				var k := lerpf(1.6, 0.35, float(i) / (secs * fps))
+				var list := []
+				for q in 14:
+					list.append(num("n%d" % q, 800 + spots[q].x * k, 450 + spots[q].y * k))
+				over += mini(1, NumberSpread.covered(list, zoom.step(list, 1.0 / fps, C)))
+			ok(over <= int(fps * 0.1), "zooming out over 14 numbers in %.0f s at %d pictures a second: %d pictures with one over another" % [secs, fps, over])
+	# the camera jumps to another view: at once every number stands clear
+	var jump_to := NumberSpread.new()
+	var worst_jump := 0
+	for k in 30:
+		var list := []
+		for q in 12:
+			list.append(num("n%d" % q, r.randf_range(300, 900), r.randf_range(200, 600)))
+		worst_jump += NumberSpread.covered(list, jump_to.step(list, 0.033, C))
+	ok(worst_jump == 0, "after a jump of the camera none covers another in the very first picture (%d)" % worst_jump)
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)

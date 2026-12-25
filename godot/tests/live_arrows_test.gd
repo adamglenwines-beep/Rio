@@ -141,6 +141,7 @@ func _init() -> void:
 	ok(g[1] > g[0] and g[1] > g[2] and y[0] > 0.8 and y[1] > 0.7 and y[2] < 0.4 and rd[0] > rd[1] * 2.0, "green quick, yellow slow, red very slow")
 	ok(str(Track.icon_of("fish")) == "fish" and str(Track.icon_of("salted_fish")) == "salted_fish", "fish and salted fish have their own pictures")
 	_net()
+	_mends()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -223,3 +224,74 @@ func _net() -> void:
 	ok("%s: %s, %s, %s" % [K.text, K.quick, K.slow, K.very_slow] == "The carry is: easy, long, hard", "the words of the key")
 	for sh in ["arrows", "arrows_behind", "arrows_behind_marks", "in_use_mask", "in_use_line"]:
 		ok(ResourceLoader.exists("res://shaders/%s.gdshader" % sh), "the shader %s is there" % sh)
+
+
+## X4, second go (25 Dec 2026): what the judge found.
+func _mends() -> void:
+	var X: Dictionary = Track.cfg.clear
+	var least := float(X.net.least)
+	# a trip between two neighbours still has an arrow, and one shorter than anything breaks nothing
+	var a := Vector2(80, -60)
+	var b := Vector2(83, -60)
+	for p in [PackedVector2Array(), PackedVector2Array([Vector2(81.2, -60), Vector2(81.8, -60)])]:
+		var q := TrackView._long_enough(p, a, b, least)
+		ok(Track.length_of(q) >= least and (q[-1] - q[0]).normalized().dot(Vector2(1, 0)) > 0.99, "a trip with %.1f m of ground between its buildings is drawn %.2f m long, the right way" % [Track.length_of(p), Track.length_of(q)])
+		var N := Track.net([{"path": q, "n": 3, "effort": 3.0}], X.net)
+		ok((N.ways as Array).size() == 1, "and has its line")
+	ok((Track.net([{"path": PackedVector2Array([a, a + Vector2(0.6, 0)]), "n": 3, "effort": 1.0}], X.net).ways as Array).is_empty(), "a way of 0.6 m is no line")
+	var view := TrackView.new()
+	view._draw_net({"at": PackedVector2Array(), "ways": [], "links": {}}, false, X, Track.cfg.colours, {})
+	ok(true, "and no line at all is drawn without a word")
+	view.free()
+	# the ground jumps up 1.6 m and down again: the line is a ramp on both sides, never in the ground, never steep
+	var at := PackedVector2Array()
+	var up := PackedFloat32Array()
+	var links := {}
+	for i in 40:
+		at.append(Vector2(i * 0.8, 0))
+		up.append(2.0 + (1.6 if i > 15 and i < 24 else 0.0))
+		if i > 0:
+			links[Vector2i(i - 1, i)] = {}
+			links[Vector2i(i, i - 1)] = {}
+	var ground := up.duplicate()
+	TrackView._soft_rise(up, at, links, float(X.steep), int(X.soft_times))
+	var steepest := 0.0
+	var under := 0.0
+	for i in 40:
+		under = maxf(under, ground[i] - up[i])
+		if i > 0:
+			steepest = maxf(steepest, absf(up[i] - up[i - 1]) / 0.8)
+	ok(under <= 0.0 and steepest <= float(X.steep) + 0.02, "over a wall the line rises %.2f m a metre at most and is never in the ground" % steepest)
+	ok(up[5] == 2.0 and up[19] < 3.7, "and lies on the ground before and on the paving above (%.2f, %.2f)" % [up[5], up[19]])
+	var hill := PackedFloat32Array()
+	for i in 40:
+		hill.append(i * 0.8 * 0.5)
+	var was := hill.duplicate()
+	TrackView._soft_rise(hill, at, links, float(X.steep), int(X.soft_times))
+	ok(range(40).all(func(i): return absf(hill[i] - was[i]) < 0.001), "on a flight of steps up a slope it stays on the steps")
+	# the white line goes round a simple shape: a store house of 12,000 triangles, a wall with its window, a chimney
+	var root := Node3D.new()
+	PropKit.add(root, "store_house", Vector3.ZERO)
+	var S := InUseShape.of(root, X.in_use)
+	var full: AABB = (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_aabb()
+	var box := AABB(S.at[0], Vector3.ZERO)
+	for q in S.at:
+		box = box.expand(q)
+	ok((S.whole as Array).is_empty() and S.idx.size() / 3 < 2500, "the store house's shape for the white line has %d triangles (tools/bake_outlines.gd: run it again after changing a model)" % (S.idx.size() / 3))
+	ok(box.position.distance_to(full.position) < 0.25 and box.end.distance_to(full.end) < 0.25, "and is as big as the store house (%s, %s)" % [str(box), str(full)])
+	root.free()
+	root = Node3D.new()
+	for size in [Vector3(2.4, 2.9, 0.4), Vector3(0.9, 2.4, 0.9)]:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		root.add_child(mi)
+	S = InUseShape.of(root, X.in_use)
+	ok(S.at.size() == 8 and S.idx.size() == 36 and (S.whole as Array).size() == 1, "a piece of wall counts as a box, a chimney as itself")
+	var out_faces := 0                                          # (every triangle of the box looks outwards or inwards alike: it is a closed box)
+	for i in range(0, 36, 3):
+		var n3: Vector3 = (S.at[S.idx[i + 1]] - S.at[S.idx[i]]).cross(S.at[S.idx[i + 2]] - S.at[S.idx[i]])
+		out_faces += 1 if absf(n3.normalized().dot((S.at[S.idx[i]] + S.at[S.idx[i + 1]] + S.at[S.idx[i + 2]]).normalized())) > 0.1 and n3.length() > 0.1 else 0
+	ok(out_faces == 12, "with all its twelve triangles (%d)" % out_faces)
+	root.free()

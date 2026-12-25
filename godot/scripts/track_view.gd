@@ -552,14 +552,28 @@ func _seen_part(ln: Dictionary, C: Dictionary) -> PackedVector2Array:
 	var p: PackedVector2Array = ln.path
 	if bool(ln.get("sea", false)):
 		return p
+	var from := p[0]
+	var to := p[p.size() - 1]
 	p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
-	if Track.length_of(p) < 1.0:
+	if Track.length_of(p) >= float(C.clear.net.least):
+		p = p.duplicate()                                       # (never turn the way itself round: the game keeps it for those who walk it)
+		p.reverse()
+		p = _outside(p, C)
+		p.reverse()
+		if not ln.has("home"):                                  # (fish: from the boat)
+			p = _outside(p, C)
+	return _long_enough(p, from, to, float(C.clear.net.least))
+
+
+## A trip between two neighbours, with hardly any ground between them, still has its arrow: a short one from the one towards the other, over the gap.
+static func _long_enough(p: PackedVector2Array, from: Vector2, to: Vector2, least: float) -> PackedVector2Array:
+	if Track.length_of(p) >= least:
+		return p
+	if from.distance_to(to) < 0.2:
 		return PackedVector2Array()
-	p = p.duplicate()                                           # (never turn the way itself round: the game keeps it for those who walk it)
-	p.reverse()
-	p = _outside(p, C)
-	p.reverse()
-	return p if ln.has("home") else _outside(p, C)             # (fish: from the boat)
+	var mid := (p[0] + p[p.size() - 1]) * 0.5 if p.size() >= 2 else (from + to) * 0.5
+	var half := (to - from).normalized() * least * 0.55
+	return PackedVector2Array([mid - half, mid, mid + half])
 
 
 ## A way without its first part, as far as that lies in the building it starts from (or a hand's breadth, where there is none).
@@ -600,17 +614,14 @@ func _shape_at(at: Vector2, by: float) -> PackedVector2Array:
 ## Corners and colours of one kind of surface, put together quickly.
 class _Paint:
 	var at := PackedVector3Array()
-	var off := PackedFloat32Array()
+	var off := PackedColorArray()                                # (four plain numbers a corner; a "colour" because that goes in in one go)
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
 
 	## A corner: its place on the middle of the line, and how far from there it lies (near by). gone: see arrows.gdshaderinc.
 	func put(m: Vector3, o: Vector3, c: Color, gone := 0.0) -> int:
 		at.append(m)
-		off.append(o.x)
-		off.append(o.y)
-		off.append(o.z)
-		off.append(gone)
+		off.append(Color(o.x, o.y, o.z, gone))
 		col.append(c)
 		return at.size() - 1
 
@@ -619,17 +630,24 @@ class _Paint:
 			idx.append(put(m, o, k, gone))
 
 	func quad(m: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, k: Color, gone := 0.0) -> void:
-		var i := put(m, a, k, gone)
-		put(m, b, k, gone)
-		put(m, c, k, gone)
-		put(m, d, k, gone)
-		idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+		var i := at.size()
+		at.append_array(PackedVector3Array([m, m, m, m]))
+		off.append_array(PackedColorArray([Color(a.x, a.y, a.z, gone), Color(b.x, b.y, b.z, gone), Color(c.x, c.y, c.z, gone), Color(d.x, d.y, d.z, gone)]))
+		col.append_array(PackedColorArray([k, k, k, k]))
+		idx.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
 
-	func add(o: _Paint) -> void:
+	## What another has, too; one_colour: all of it in that colour.
+	func add(o: _Paint, one_colour = null) -> void:
 		var first := at.size()
 		at.append_array(o.at)
 		off.append_array(o.off)
-		col.append_array(o.col)
+		if one_colour == null:
+			col.append_array(o.col)
+		else:
+			var c := PackedColorArray()
+			c.resize(o.col.size())
+			c.fill(one_colour)
+			col.append_array(c)
 		if first == 0:
 			idx.append_array(o.idx)
 			return
@@ -643,7 +661,7 @@ class _Paint:
 		A.resize(Mesh.ARRAY_MAX)
 		A[Mesh.ARRAY_VERTEX] = at
 		A[Mesh.ARRAY_COLOR] = col
-		A[Mesh.ARRAY_CUSTOM0] = off
+		A[Mesh.ARRAY_CUSTOM0] = off.to_byte_array().to_float32_array()
 		A[Mesh.ARRAY_INDEX] = idx
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
@@ -679,13 +697,17 @@ const EDGES := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 
 ## One net of ways: its lines, small marks, heads and dots.
 func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
+	if (N.ways as Array).is_empty():
+		return
 	var at: PackedVector2Array = N.at
 	var links: Dictionary = N.links
 	var W: Dictionary = X.width
 	var cols := {"quick": _col(colours.quick), "slow": _col(colours.slow), "very_slow": _col(colours.very_slow)}
 	var y := PackedFloat32Array()                               # how high the line lies: on the ground, stairs and paving, as people walk
-	for q in at:
-		y.append(float(Track.cfg.sea_y) if sea else maxf(0.0, field.walk_y(q)))
+	y.resize(at.size())
+	y.fill(float(Track.cfg.sea_y) if sea else NAN)
+	if not sea:
+		_heights(y, at, N.ways)
 	var mids := PackedVector3Array()
 	var up := y.duplicate()
 	if not sea:
@@ -704,18 +726,9 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 					if hh < up[tip] + float(X.edge_up):
 						h = maxf(h, hh)
 				more[tip] = h - up[tip]
-		if more.values().max() > 0.02:
-			var less := 1.0 / float(X.edge_points)
-			for j in int(X.edge_points):                             # (and every line that comes there rises to it bit by bit)
-				for k: Vector2i in links:
-					var hx := float(more.get(k.x, 0.0))
-					var hy := float(more.get(k.y, 0.0))
-					if hx > hy + less:
-						more[k.y] = hx - less
-					elif hy > hx + less:
-						more[k.x] = hy - less
 		for i: int in more:
 			up[i] += float(more[i])
+		_soft_rise(up, at, links, float(X.steep), int(X.soft_times))
 	var lift := float(X.lift)
 	for i in at.size():
 		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
@@ -732,12 +745,14 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 	var behind: _Paint = G.behind
 	var marks: _Paint = G.marks
 	var B := _Paint.new()                                       # the lines themselves, over every pale edge
-	var top := _Paint.new()                                     # and over those the marks, dots and heads
+	var small := _Paint.new()                                   # over those the small marks,
+	var top := _Paint.new()                                     # and over those the dots and heads
 	var H: Dictionary = X.head
 	var done := {}
 	var marked := []
 	var heads := []
 	var dots := {}
+	var tips := (N.ways as Array).map(func(w): return at[w.i[-1]])
 	for way in N.ways:
 		var row: PackedInt32Array = way.i
 		var n := row.size()
@@ -750,20 +765,20 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 			while j < n - 1 and not done.has(Vector2i(row[j], row[j + 1])):
 				done[Vector2i(row[j], row[j + 1])] = true
 				j += 1
-			_stretch(maxi(0, i - 1), mini(n - 1, j + 1), i, j, row, mids, looks, X, sea, [solid, B, top, marks], rim, marked)
+			_stretch(maxi(0, i - 1), mini(n - 1, j + 1), i, j, row, mids, looks, X, sea, [solid, B, small], rim, marked)
 			i = j
 		var first: Array = looks[Vector2i(row[0], row[1])]
 		var end: Array = looks[Vector2i(row[n - 2], row[n - 1])]
 		var tip := at[row[n - 1]]                                  # the head where the goods arrive: its point stands where the line ends, outside the building
 		var back := row[maxi(0, n - 4)]
 		var hd := (tip - at[back]).normalized()
-		if not heads.any(func(q): return (q[0] as Vector2).distance_to(tip) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > 0.3):
+		if not heads.any(func(q): return (q[0] as Vector2).distance_to(tip) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > float(H.same_way)):
 			heads.append([tip, hd])
 			_kept_last.heads.append({"tip": tip, "dir": hd, "at": tip, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[n - 2], row[n - 1])].effort), sea)})
 			var rise := clampf((mids[row[n - 1]].y - mids[back].y) / maxf(0.3, tip.distance_to(at[back])), -0.8, 0.8)
 			_head(top, mids[row[n - 1]], hd, rise, end[1], H, end[2], rim)
 			_head(marks, mids[row[n - 1]], hd, rise, end[1], H, Color(end[2], float(X.behind_heads)), Color(0, 0, 0, 0))
-		if not dots.has(row[0]):
+		if not dots.has(row[0]) and not tips.any(func(q): return (q as Vector2).distance_to(at[row[0]]) < float(X.dot.clear)):   # (no dot under a head)
 			dots[row[0]] = true
 			_kept_last.dots.append({"at": at[row[0]], "sea": sea})
 			var D: Dictionary = X.dot
@@ -776,17 +791,78 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 		_kept_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
 	behind.add(B)                                               # (how faint: the shader knows)
 	solid.add(B)
+	solid.add(small)
+	marks.add(small, Color(_col(X.mark), float(X.behind_marks)))
 	solid.add(top)
 	_kept_last["links"].merge(links)
 
 
+## How high people walk at each point. Asking is most of the work, so only every other point is asked where the ground
+## between is as good as level or goes evenly up or down.
+func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array) -> void:
+	for w in ways:
+		var row: PackedInt32Array = w.i
+		var n := row.size()
+		for i in range(0, n, 2):
+			if is_nan(y[row[i]]):
+				y[row[i]] = maxf(0.0, field.walk_y(at[row[i]]))
+		for i in range(1, n, 2):
+			if is_nan(y[row[i]]):
+				var a := y[row[i - 1]]
+				var b := y[row[i + 1]] if i + 1 < n else INF
+				var before := y[row[maxi(0, i - 3)]] if i >= 3 else a * 2.0 - b
+				var after := y[row[i + 3]] if i + 3 < n and not is_nan(y[row[i + 3]]) else b * 2.0 - a
+				var even := absf(a - b) < 0.04 or (absf((a - before) - (b - a)) < 0.12 and absf((after - b) - (b - a)) < 0.12)
+				y[row[i]] = (a + b) * 0.5 if even else maxf(0.0, field.walk_y(at[row[i]]))
+
+
+## Where the ground jumps (the edge of a quay, the wall behind a piazza) the line comes up to it as a ramp and not as a zigzag: nowhere steeper than `steep`
+## metres a metre, and with a soft foot. It is only ever raised, so it never goes into the ground.
+static func _soft_rise(up: PackedFloat32Array, at: PackedVector2Array, links: Dictionary, steep: float, times: int) -> void:
+	var a := PackedInt32Array()
+	var b := PackedInt32Array()
+	var most := PackedFloat32Array()
+	for k: Vector2i in links:
+		if k.x < k.y or not links.has(Vector2i(k.y, k.x)):         # (each stretch once)
+			a.append(k.x)
+			b.append(k.y)
+			most.append(at[k.x].distance_to(at[k.y]) * steep)
+	var todo := true
+	var rounds := 0
+	while todo and rounds < 200:
+		todo = false
+		rounds += 1
+		for i in a.size():
+			var d := up[a[i]] - up[b[i]]
+			if d > most[i] + 0.001:
+				up[b[i]] = up[a[i]] - most[i]
+				todo = true
+			elif d < -most[i] - 0.001:
+				up[a[i]] = up[b[i]] - most[i]
+				todo = true
+	if rounds < 2:
+		return
+	for t in times:                                             # the foot of a ramp: no lower than halfway between the points beside it
+		var sum := PackedFloat32Array()
+		var n := PackedFloat32Array()
+		sum.resize(up.size())
+		n.resize(up.size())
+		for i in a.size():
+			sum[a[i]] += up[b[i]]
+			sum[b[i]] += up[a[i]]
+			n[a[i]] += 1.0
+			n[b[i]] += 1.0
+		for i in up.size():
+			if n[i] > 1.0:
+				up[i] = maxf(up[i], sum[i] / n[i])
+
+
 ## Part of one way: the pale edge and the line from point a to point b of its row (one more at either end than what is new, so that nothing
-## gapes where it meets what is there), and the small marks on the new part, from i to j. P = [where the edges, the lines, the marks, the marks seen
-## through a house go].
+## gapes where it meets what is there), and the small marks on the new part, from i to j. P = [where the edges, the lines and the marks go].
 func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: PackedVector3Array, looks: Dictionary, X: Dictionary, sea: bool, P: Array, rim: Color, marked: Array) -> void:
 	var n := row.size()
 	var edge := float(X.width.rim)
-	var under := float(X.head.long) * 0.6                        # at its end the line stops short: under the head
+	var under := float(X.head.long) * float(X.head.under)          # at its end the line stops short: under the head
 	var S: _Paint = P[0]
 	var B: _Paint = P[1]
 	var dirs := PackedVector3Array()
@@ -817,7 +893,9 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 		os.append(o)
 		before = after
 	var M: Dictionary = X.marks                                # the small marks, evenly along; every other one goes when seen from far off
-	var every := float(M.every) * (3.0 if sea else 1.0)
+	var dark := _col(X.mark)
+	var same := float(X.head.same_way)
+	var every := float(M.every) * (float(M.sea) if sea else 1.0)
 	var total := 0.0
 	for q in range(i, j):
 		total += mids[row[q]].distance_to(mids[row[q + 1]])
@@ -843,14 +921,15 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 			var spot := Vector2(p.x, p.z) + Vector2(d.y, -d.x) * o
 			var near := false
 			for g in marked:
-				near = near or ((g[0] as Vector2).distance_squared_to(spot) < every * every * 0.5 and (g[1] as Vector2).dot(d) > 0.3)
+				if (g[0] as Vector2).distance_squared_to(spot) < every * every * 0.5 and (g[1] as Vector2).dot(d) > same:
+					near = true
+					break
 			if near:
 				continue
 			marked.append([spot, d])
 			var rise := (p1.y - p0.y) / maxf(0.1, Vector2(p1.x - p0.x, p1.z - p0.z).length())
 			var gone := 0.0 if said % 2 == 1 else float(M.thin)
-			_mark(P[2], p, d, rise, w, o, M, _col(X.mark), gone)
-			_mark(P[3], p, d, rise, w, o, M, Color(_col(X.mark), float(X.behind_marks)), gone)
+			_mark(P[2], p, d, rise, w, o, M, dark, gone)
 		run += seg
 
 
@@ -914,58 +993,40 @@ func _in_use_roots() -> Array:
 	return out
 
 
-## One white line round a whole building: all its parts as one plain shape, seen first by the mask, then drawn eight times a few pixels to each side.
+## One white line round a whole building: a simple shape of it (InUseShape), seen first by the mask, then drawn eight times a few pixels to each side.
 func _white_line(root: Node3D) -> Array:
-	var at := PackedVector3Array()
-	var idx := PackedInt32Array()
-	var home := root.global_transform.affine_inverse()
-	for m in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if not mi.visible or mi.mesh == null or str(mi.name).begins_with("PLACEHOLDER"):
-			continue
-		var T := home * mi.global_transform
-		for s in mi.mesh.get_surface_count():
-			if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
-				continue
-			var A := mi.mesh.surface_get_arrays(s)
-			var first := at.size()
-			at.append_array(T * (A[Mesh.ARRAY_VERTEX] as PackedVector3Array))
-			if A[Mesh.ARRAY_INDEX] == null:
-				idx.append_array(PackedInt32Array(range(first, at.size())))
-				continue
-			for i in A[Mesh.ARRAY_INDEX]:
-				idx.append(first + i)
-	if idx.is_empty():
-		return []
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = at
-	arr[Mesh.ARRAY_INDEX] = idx
+	var S := InUseShape.of(root, Track.cfg.clear.in_use)
 	var out := []
-	for what in ["mask", "line"]:
+	var shapes: Array = S.whole
+	if not (S.idx as PackedInt32Array).is_empty():
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = S.at
+		arr[Mesh.ARRAY_INDEX] = S.idx
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		mesh.surface_set_material(0, _arrow_mat(what))
-		var gi: GeometryInstance3D
-		if what == "mask":
-			gi = MeshInstance3D.new()
-			(gi as MeshInstance3D).mesh = mesh
-		else:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mesh
-			mm.instance_count = 8
-			for i in 8:
-				mm.set_instance_transform(i, Transform3D.IDENTITY)
-			gi = MultiMeshInstance3D.new()
-			(gi as MultiMeshInstance3D).multimesh = mm
-		gi.name = "InUse"
-		gi.set_meta("round", root.get_instance_id())
-		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		gi.extra_cull_margin = 1.0
-		gi.transform = root.global_transform
-		add_child(gi)
-		out.append(gi)
+		shapes.append([mesh, Transform3D.IDENTITY])
+	for q in shapes:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = q[0]
+		mm.instance_count = 8
+		for i in 8:
+			mm.set_instance_transform(i, Transform3D.IDENTITY)
+		var line := MultiMeshInstance3D.new()
+		line.multimesh = mm
+		line.material_override = _arrow_mat("line")
+		var mask := MeshInstance3D.new()
+		mask.mesh = q[0]
+		mask.material_override = _arrow_mat("mask")
+		for gi: GeometryInstance3D in [mask, line]:
+			gi.name = "InUse"
+			gi.set_meta("round", root.get_instance_id())
+			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			gi.extra_cull_margin = 1.0
+			gi.transform = root.global_transform * (q[1] as Transform3D)
+			add_child(gi)
+			out.append(gi)
 	return out
 
 

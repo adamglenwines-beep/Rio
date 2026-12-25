@@ -781,28 +781,41 @@ static func _eased(at: PackedVector2Array, ways: Array, trips: Array, C: Diction
 ## How far to its left each stretch lies: 1 where goods go both ways on it, so the two lie side by side, 0 where one way has it to itself, and a
 ## soft change from the one to the other. {Vector2i(from, to): 0 to 1}.
 static func aside(links: Dictionary, times: int) -> Dictionary:
+	var keys := links.keys()
+	var now := PackedFloat32Array()
+	var any := false
+	for k: Vector2i in keys:
+		var both := links.has(Vector2i(k.y, k.x))
+		any = any or both
+		now.append(1.0 if both else 0.0)
+	if any:
+		var into := {}
+		var from := {}
+		for i in keys.size():
+			(from.get_or_add(keys[i].x, []) as Array).append(i)
+			(into.get_or_add(keys[i].y, []) as Array).append(i)
+		var beside := []                                        # the stretches before and after each, the way back left out
+		for k: Vector2i in keys:
+			var l := PackedInt32Array()
+			for i: int in into.get(k.x, []):
+				if keys[i].x != k.y:
+					l.append(i)
+			for i: int in from.get(k.y, []):
+				if keys[i].y != k.x:
+					l.append(i)
+			beside.append(l)
+		for it in times:
+			var nx := now.duplicate()
+			for i in keys.size():
+				var l: PackedInt32Array = beside[i]
+				var sum := now[i] * 2.0
+				for j in l:
+					sum += now[j]
+				nx[i] = sum / float(2 + l.size())
+			now = nx
 	var out := {}
-	var into := {}
-	var from := {}
-	for k: Vector2i in links:
-		out[k] = 1.0 if links.has(Vector2i(k.y, k.x)) else 0.0
-		(from.get_or_add(k.x, []) as Array).append(k)
-		(into.get_or_add(k.y, []) as Array).append(k)
-	for it in times:
-		var nx := {}
-		for k: Vector2i in out:
-			var sum: float = out[k] * 2.0
-			var cnt := 2.0
-			for l: Vector2i in into.get(k.x, []):
-				if l.x != k.y:
-					sum += out[l]
-					cnt += 1.0
-			for l: Vector2i in from.get(k.y, []):
-				if l.y != k.x:
-					sum += out[l]
-					cnt += 1.0
-			nx[k] = sum / cnt
-		out = nx
+	for i in keys.size():
+		out[keys[i]] = now[i]
 	return out
 
 
