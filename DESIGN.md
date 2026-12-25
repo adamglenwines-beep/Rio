@@ -410,6 +410,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
   `tools/island/cart_road_map.py`.
+- **What grows on the hills (X3, 25 Dec 2026, Adam's approved mock-up).** Low plants of the Ligurian coast instead of spiky clumps: mastic, myrtle, rock rose, rosemary, spurge, broom, everlasting,
+  thyme, straw tufts, now and then an agave. Few and in groups, with bare slope between; never on lanes, houses, plots, cliffs or boulders. They cast shadows and, for now, stand still. Numbers: `data/hill_plants.json`.
 - **Showing a good on the map (X4, v1.401).** A trip's line starts where the goods really start (fish: at the boat's landing
   place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
   lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
