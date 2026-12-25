@@ -104,6 +104,8 @@ func _shots() -> void:
 		if QA.has("bar"):                                         # with the bar, the banner and its key
 			m.sun_follows = false
 			m._set_time(float(h))
+			if QA.has("going"):
+				Growth.speed = "slow"
 		else:
 			QA.prep(m, float(h))
 		for look in QA.arg("looks", "new").split(","):

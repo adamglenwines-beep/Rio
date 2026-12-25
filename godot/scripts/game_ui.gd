@@ -1312,6 +1312,18 @@ func _track_key_show() -> void:
 		add_child(track_key_plate)
 	track_key_plate.visible = yes
 	track_key_plate.offset_top = track_banner.offset_top + track_banner.get_combined_minimum_size().y + 4.0
+	if paused_lbl != null:
+		paused_lbl.position.y = _under_track()
+
+
+## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
+func _under_track() -> float:
+	var y := float(cfg.sizes.bar_height) + 8.0
+	if track_banner != null and track_banner.visible:
+		y += track_banner.get_combined_minimum_size().y + 6.0
+		if track_key_plate != null and track_key_plate.visible:
+			y += track_key_plate.get_combined_minimum_size().y + 4.0
+	return y
 
 
 ## The Map layers picker: a button for every good the towns have records of; the one shown is lit.
@@ -1497,7 +1509,7 @@ func speed_show(afresh := false) -> void:
 	paused_lbl.visible = GameClock.paused()
 	if paused_lbl.visible:
 		paused_lbl.reset_size()
-		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, float(cfg.sizes.bar_height) + 8.0)
+		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, _under_track())
 
 
 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:
