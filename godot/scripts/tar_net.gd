@@ -33,6 +33,11 @@ var _off := Vector2.ZERO                 # how far it is from where the day's cl
 var _turn := 0.0
 var _at := Vector2.INF
 var _yaw := 0.0                          # as last drawn
+# try 2 (26 Dec)
+var own := 0.5                           # a number of this boat's own, 0 to 1 (field_harbour.gd _tar_net): two boats side by side do not do the same at the same second
+var cut := 99.0                          # real seconds since a piece was left out because the game was made faster (tar_show.gd goes over from the one to the other softly)
+var cut_from := 0.0                      # and the second at which it was left out
+var _arc := {}                           # its way in: it comes round in a curve while it still sails (_come_round())
 
 
 static func ready() -> void:
@@ -90,16 +95,34 @@ func go(left: float, real: float, may := true) -> void:
 		var P := plan(left)
 		if P.is_empty():
 			return
+		var full := float(C.back) - float(C.drift)
+		var slack := left - float(cfg.when.first) - float(cfg.when.spare) - long(1.0 - 0.5 * float(cfg.when.differ), full)
+		var wait := clampf(maxf(own * float(cfg.when.waits), _to_turn()), 0.0, maxf(0.0, slack))
+		P = plan(left - wait)
 		pace = P[0]
-		_quiet = (float(C.back) - float(C.drift)) / float(P[1])
-		at = -TO_NET - float(cfg.when.first)
+		_quiet = full / float(P[1])
+		if slack > 0.0:                                          # no two at the same pace, where there is time enough
+			pace *= 1.0 + float(cfg.when.differ) * (own - 0.5)
+			_quiet = full / minf(full + slack - wait, full * 2.0)
+		at = -TO_NET - float(cfg.when.first) - wait
 		hauled = false
+		cut = 99.0
 		return
 	if not busy():
 		return
 	if left < remains() - 0.5:                               # the game was made faster meanwhile: a little quicker, and no waiting with tight lines
 		pace = maxf(pace, float(cfg.when.fastest))
 		_quiet = maxf(_quiet, float(cfg.boat.hurry))
+		if left < remains() - 1.0:                             # and if even that is not enough, it leaves a piece out: the boat goes home at its own hour
+			var to := float(C.last) - maxf(left, 0.0) * pace
+			if to < float(C.back):
+				to = float(C.back)
+			elif float(C.last) - to < float(cfg.when.last_piece):
+				to = float(C.last)
+			if to > at + 0.5:
+				cut_from = at
+				cut = 0.0
+				at = to
 	at += real * (_quiet if at >= float(C.drift) and at < float(C.back) else pace)
 	if at >= float(C.last):                                    # the net is in; the men still have to walk back (place())
 		at = float(C.last)
@@ -129,14 +152,17 @@ static func side_on(wind: Vector2) -> float:
 ## Where the boat is drawn, and one frame of its work. t: where the day's clock has it; fishing: is it lying at its ground; left: real seconds until it turns
 ## for home, gone: since it came there; real: seconds of this frame (0 on pause). It turns side-on to the wind, the wind pushes it slowly sideways while the
 ## net is out, and afterwards it comes back to its course by degrees: no jump. Seen for the first time in the middle of it (a load), it goes on from there.
-func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float) -> Transform3D:
+func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float, fast := 1.0, spot := Vector2.INF) -> Transform3D:
 	var B: Dictionary = cfg.boat
 	var p := Vector2(t.origin.x, t.origin.z)
 	var yaw := atan2(t.basis.z.x, t.basis.z.z)
 	var fresh := _at == Vector2.INF or _at.distance_to(p) > 25.0
 	_at = p
+	cut += real
 	if fresh:
 		stop()
+	if spot != Vector2.INF and not fishing and gone < 0.0 and _come_round(p, yaw, left, gone * fast, fast, spot):
+		return _drawn(t)
 	if at >= float(C.last):
 		at += real
 		if at >= float(C.last) + float(cfg.when.home):
@@ -167,27 +193,77 @@ func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float)
 			if real <= 0.0:
 				_turn = angle_difference(yaw, _yaw)
 		_yaw = yaw + _turn
+	return _drawn(t)
+
+
+func _drawn(t: Transform3D) -> Transform3D:
 	if _off == Vector2.ZERO and _turn == 0.0:
 		return t
 	return Transform3D(Basis(Vector3.UP, _turn) * t.basis, t.origin + Vector3(_off.x, 0.0, _off.y))
 
 
+## Try 2: the last seconds of its way in. It comes round in a curve while it still sails, the man at the tiller, and lies side-on when it is there; before it turned on
+## the spot, with the net going over the side already. Worked out once as it begins; from then on only the day's clock says how far it is, so faster and slower need nothing more.
+## gone: seconds of the DAY until it is there (less than nothing). true: this is where it is drawn.
+func _come_round(p: Vector2, yaw: float, left: float, gone: float, fast: float, spot: Vector2) -> bool:
+	var B: Dictionary = cfg.boat
+	if _arc.is_empty():
+		if at > NONE or _off != Vector2.ZERO:
+			return false
+		var way := Wind.way().normalized()
+		var turn := angle_difference(yaw, side_on(way))
+		var takes := 1.5 * rad_to_deg(absf(turn)) / float(B.aim) * fast      # (a soft beginning and end: one and a half times as fast in the middle)
+		if absf(turn) < deg_to_rad(float(B.near)) or -gone > takes or -gone < takes * 0.8:
+			return false
+		var speed := p.distance_to(spot) / -gone
+		var way_in := PackedVector2Array([p])
+		for i in 40:
+			var u := (i + 0.5) / 40.0
+			var y := yaw + turn * smoothstep(0.0, 1.0, u)
+			way_in.append(way_in[-1] + Vector2(sin(y), cos(y)) * speed * lerpf(1.0, float(B.slows), u) * -gone / 40.0)
+		var ok := not plan(left + gone / fast).is_empty()
+		_most = float(B.most)
+		for share in [1.0, 0.5, 0.0]:
+			_most = float(B.most) * share
+			if not ok or not room.is_valid() or bool(room.call(way_in[-1], yaw + turn, _most)):
+				break
+			if share == 0.0:
+				ok = false
+		_arc = {"way": way_in, "yaw": yaw, "turn": turn, "takes": -gone, "ok": ok, "aim": yaw + turn}
+	if not _arc.ok:
+		return false
+	var u := clampf(1.0 + gone / float(_arc.takes), 0.0, 1.0)
+	var k := u * 40.0
+	var a := mini(int(k), 39)
+	_off = (_arc.way[a] as Vector2).lerp(_arc.way[a + 1], k - a) - p
+	_yaw = float(_arc.yaw) + float(_arc.turn) * smoothstep(0.0, 1.0, u)
+	_turn = angle_difference(yaw, _yaw)
+	return true
+
+
+## Seconds it still needs to lie side-on, as it begins (a boat that did not come round in a curve, _come_round).
+func _to_turn() -> float:
+	return maxf(0.0, rad_to_deg(absf(_aim - _aimed)) / float(cfg.boat.aim) + 1.5 - float(cfg.when.first)) if absf(_aim - _aimed) > 0.2 else 0.0
+
+
 ## It comes to its ground: which way it will lie, whether there is time and room, and how far it may drift.
 func _come(p: Vector2, yaw: float, left: float, fresh: bool) -> void:
 	var B: Dictionary = cfg.boat
-	_rest = Vector3(p.x, p.y, yaw) if fresh else Vector3(p.x + _off.x, p.y + _off.y, _yaw)
+	_down = Wind.way().normalized()
+	_rest = Vector3(p.x, p.y, yaw) if fresh else Vector3(p.x + _off.x, p.y + _off.y, _yaw if _off != Vector2.ZERO or _turn != 0.0 else yaw)
 	_aimed = 0.0
 	_drifted = 0.0
 	_since = 0.0
-	_down = Wind.way().normalized()
-	_aim = angle_difference(yaw, side_on(_down))
+	var came: bool = not _arc.is_empty() and bool(_arc.ok)
+	_arc = {}
+	_aim = angle_difference(_rest.z, side_on(_down))
 	_aim = signf(_aim) * maxf(0.0, absf(_aim) - deg_to_rad(float(B.near)))
 	may = not plan(left).is_empty()
-	if not may or not room.is_valid():
+	if not may or not room.is_valid() or came:                    # (asked for room before it came round)
 		return
 	may = false
 	for share in [1.0, 0.5, 0.0]:
-		if bool(room.call(p, yaw + _aim, float(B.most) * share)):
+		if bool(room.call(Vector2(_rest.x, _rest.y), _rest.z + _aim, float(B.most) * share)):
 			may = true
 			_most = float(B.most) * share
 			return
@@ -215,11 +291,13 @@ func stop() -> void:
 	_lies = false
 	_off = Vector2.ZERO
 	_turn = 0.0
+	_arc = {}
+	cut = 99.0
 
 
 ## The same work in a boat that was drawn again.
 func take_over(was: TarNet) -> void:
-	for k in ["at", "hauled", "sorted", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw"]:
+	for k in ["at", "hauled", "sorted", "pace", "_quiet", "may", "_lies", "_rest", "_aim", "_aimed", "_most", "_drifted", "_since", "_down", "_off", "_turn", "_at", "_yaw", "own", "cut", "cut_from", "_arc"]:
 		set(k, was.get(k))
 
 

@@ -140,6 +140,10 @@ func work(t: Transform3D, W: Dictionary, fast: float, eye: Vector3) -> float:
 
 ## The men: aboard while the boat is not tied up, each at his work. A faster game does not make them faster.
 func _crew(real: float, first: bool, far: float) -> void:
+	if _works and helmsman == null and crewed and _read():     # T3-net, try 2: first seen while the net is worked: its people are made all the same, or the children were missing
+		crewed = CrewPlay.crew().boats.has(rule.kind)
+		if crewed:
+			_board(float(Sailing.cfg().crew.seen))
 	for c: MeshInstance3D in children:                          # T3-net: they come and go with the men
 		c.visible = rule.aboard and TarNet.on()
 	if not rule.aboard or _works:
@@ -259,7 +263,8 @@ func fish(seen: bool) -> void:
 		_net_show.catch.show(net.now() if net != null and TarNet.on() else TarNet.NONE, catch[0], catch[1], net.in_crates() if net != null else 1.0, at_work)
 	if up:
 		if seen:
-			_net_show.show(net.at)
+			_net_show.far = _far
+			_net_show.show(net.at, net.cut, net.cut_from)
 	else:
 		var lay := 0 if not near else 2 if net.hauled else 1
 		if lay != _lay:

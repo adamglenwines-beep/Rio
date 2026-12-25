@@ -2576,6 +2576,7 @@ func _tar_net(boat: Node3D) -> TarNet:
 		TarShow.ready()                                        # (0.07 s once: now, as the boats are made, and not when the eye first comes near one)
 		TarNet.room = tar_room
 		sb.net = TarNet.new()
+		sb.net.own = sb._own
 	return sb.net
 
 
@@ -2588,7 +2589,8 @@ func _tar_works(net: TarNet, t: Transform3D, w: Dictionary, S: Dictionary, ph: f
 		net.sorted = -1.0                                      # home: every fish is in its crate
 	NetShow.tick(real)
 	net.soon = str(w.state) == "out" and (float(S.out_to) - ph) * day < float(TarNet.cfg.when.up)
-	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real)
+	var spot: Vector2 = S.get("spot", Vector2.INF) if str(w.state) == "out" else Vector2.INF
+	return net.place(t, there, (until - ph) * day, (ph - float(S.out_to)) * day, real, _sea_fast, spot)
 
 
 ## T3-net: may a tartana lie here with this yaw, its net out to port, and drift so many metres to starboard: deep water without rocks, piers and breakwalls,

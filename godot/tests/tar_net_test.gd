@@ -143,16 +143,33 @@ func _boat() -> void:
 		N.place(t, true, 68.0 - s, s, 0.05)
 		s += 0.05
 	var i := 0
-	while N.busy() and i < 2000:                                # the game is made five times faster: the boat waits for its net
+	while s < 68.0 and i < 2000:                                # the game is made five times faster: a piece is left out, and the boat leaves at its hour (try 2)
 		s += 0.25
-		N.place(t, s < 68.0, (68.0 - s) / 5.0, s, 0.05)
-		if s > 70.0 and i % 200 == 0:
-			ok("made faster: it waits until the net is in", N.behind())
+		N.place(t, s < 68.0, (68.0 - s) / 5.0, s, 0.05, 5.0)
 		i += 1
-	ok("made faster: the net is in %.0f real seconds later" % (i * 0.05), i * 0.05 < 34.0)
+	ok("made faster: the net is in when the boat has to leave", not N.busy() and N.hauled)
 	for k in 400:
 		N.place(t, false, 0.0, 0.0, 0.05)
 	ok("and then it is where it should be", not N.behind() and N._off == Vector2.ZERO)
+	for turn: float in [0.6, -1.4, 2.0, -2.7]:                  # it comes round in a curve while it still sails (try 2)
+		N = TarNet.new()
+		var came := Vector3.INF
+		var yaw := 0.0
+		var speed := 0.0
+		var spin := 0.0
+		s = -30.0
+		while s < 6.0:
+			var clock := Transform3D(Basis(Vector3.UP, y + turn), Vector3(100, 0, 50)) if s >= 0.0 else Transform3D(Basis(Vector3.UP, y + turn), Vector3(100, 0, 50) + Basis(Vector3.UP, y + turn).z * s * 1.4)
+			var o := N.place(clock, s >= 0.0, 68.0 - s, s, 0.05, 1.0, Vector2(100, 50) if s < 0.0 else Vector2.INF)
+			if came != Vector3.INF:
+				speed = maxf(speed, came.distance_to(o.origin) / 0.05)
+				spin = maxf(spin, rad_to_deg(absf(angle_difference(yaw, atan2(o.basis.z.x, o.basis.z.z)))) / 0.05)
+			came = o.origin
+			yaw = atan2(o.basis.z.x, o.basis.z.z)
+			if s >= 0.0 and s < 0.05:
+				ok("turned by %.0f degrees it lies side-on when it is there (%.1f off)" % [rad_to_deg(turn), rad_to_deg(angle_difference(yaw, y))], absf(angle_difference(yaw, y)) < 0.02)
+			s += 0.05
+		ok("and did not jump (%.1f m/s, %.0f degrees a second)" % [speed, spin], speed < 1.5 and spin < float(B.aim) + 2.0)
 	TarNet.room = Callable()
 
 

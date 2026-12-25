@@ -14,9 +14,12 @@ uniform float cord_wide = 0.1;
 uniform float meshes = 4.0;
 uniform float deep = 0.55;
 instance uniform vec3 water = vec3(0.0);         // how the water lies in the boat's own frame: height, and its slope to port and to the bow (tar_show.gd ride)
+instance uniform float faint = 0.0;              // 1 = not to be seen (while a piece is left out, tar_show.gd)
+uniform float patch = 0.5;                       // try 2: how dark the net under water lies there from afar, where its meshes are too fine to see
 instance uniform float moment = 0.0;             // which moment it is (seconds x 8)
 varying float under;
 varying float ball;
+varying float far_;                              // a cork drawn bigger than it is, because it is far away: paler as well
 varying float shut;                              // 1 = gathered to a bundle or lying in the heap: no meshes to be seen, only dark wet cord
 
 vec3 at(float i, float j, float f) {
@@ -44,6 +47,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(p, 1.0)).xyz;
 	if (ball > 0.5) {
 		float dot_ = 2.0 * distance(w, CAMERA_POSITION_WORLD) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		far_ = smoothstep(1.0, 2.5, cork_size.y * dot_ / cork_size.x);
 		w += mat3(MODEL_MATRIX) * NORMAL * max(cork_size.x, cork_size.y * dot_);
 		w.y += p.y < 0.2 ? 0.05 : 0.0;
 	}
@@ -67,8 +71,8 @@ void fragment() {
 	SPECULAR = 0.3;
 	float fade = exp(-under * deep);
 	if (ball > 0.5) {
-		ALBEDO = mix(sea, cork, fade);
-		ALPHA = fade;
+		ALBEDO = mix(sea, mix(cork, vec3(0.95, 0.88, 0.74), far_), fade);
+		ALPHA = fade * (1.0 - faint);
 	} else {
 		vec2 g = UV * vec2(nu - 1.0, nv - 1.0) * meshes;
 		vec2 r = vec2(g.x + g.y, g.x - g.y);             // meshes standing on a corner
@@ -79,8 +83,11 @@ void fragment() {
 		c = mix(c, cord_wide * 3.4, smoothstep(0.35, 0.9, max(px.x, px.y)));     // too fine to see: as much of it as is covered
 		float edge = smoothstep(1.6, 0.4, UV.y * (nv - 1.0) * meshes) * 0.9;     // the head rope
 		c = max(c, edge * (1.0 - smoothstep(0.35, 0.9, px.x) * 0.4));
+		float small = smoothstep(0.35, 0.9, max(px.x, px.y));
+		c = mix(c, max(c, patch), small * step(1e-4, under));
 		c = mix(c, 0.94, shut);
 		ALBEDO = mix(sea, cord * (1.0 + 0.6 * shut * sin(UV.x * 900.0) * sin(UV.y * 60.0)), fade * 0.8 + 0.2);
-		ALPHA = c * fade * (under > 0.0 ? 0.85 : 1.0);
+		ALBEDO *= 1.0 - 0.6 * small * step(1e-4, under);
+		ALPHA = c * mix(fade, sqrt(fade), small) * (under > 0.0 ? 0.85 : 1.0) * (1.0 - faint);
 	}
 }
