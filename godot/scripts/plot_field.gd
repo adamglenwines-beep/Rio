@@ -1144,10 +1144,11 @@ func breakwalls() -> BreakwallWay:
 
 ## Which side of a wall along these corners its harbour is on (BreakwallStone.harbour_side).
 func wall_side(pts: PackedVector2Array) -> float:
+	var walls := _calm_walls()                                  # (V3: asked once, not for every spot looked at)
 	return BreakwallStone.harbour_side(pts, func(q: Vector2) -> float:
 		if not quays().at(q).is_empty():                         # G5: boats lie at a quay, so that is the harbour (its paving is no shore)
 			return 0.0
-		return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+		return Calm.open_share(q, func(p: Vector2) -> bool: return height(p.x, p.y) > 0.0 or Mooring.within(walls, p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
 
 
 ## H1: when each fishing boat is out, and who is in it (scripts/fishing_day.gd).
@@ -3361,13 +3362,19 @@ func _grow_cottages() -> int:
 		var isle := Island.which((s.at as Vector2).x, (s.at as Vector2).y) if land == "island" else 0
 		var held := _water_held(_planned)
 		var wet := func(at: Array) -> Array:
+			var _f1 := FreezeLog.now()
 			var eff := water_efforts(at.map(func(q): return {"at": q, "y": lane_y_at(q), "town": tid}), held, true)
+			_f1 = FreezeLog.fine("   cottages: to water", _f1)
 			var res := []
 			for k in at.size():
 				res.append(float(eff[k]) <= Cisterns.reach() and str(water_by[k]) == Cisterns.KIND and owner_town(at[k], true) == tid
 					and (land != "island" or Island.which(at[k].x, at[k].y) == isle))
+			FreezeLog.fine("   cottages: whose", _f1)
 			return res
-		for c in Cottages.plan(s.at, room, pts, plots.half_w, height, keep, wet):
+		var _f0 := FreezeLog.now()
+		var L := Cottages.plan(s.at, room, pts, plots.half_w, height, keep, wet)
+		FreezeLog.fine("  cottages: planned", _f0)
+		for c in L:
 			var h := Cottages.plot(c, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size())
 			h["cist"] = s.at
 			Play.fixed[str(h.pid)] = h

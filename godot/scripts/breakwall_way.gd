@@ -62,6 +62,8 @@ static func find(pts: PackedVector2Array, side: float, half: float, top_out: flo
 			var back := (-d0).rotated(deg_to_rad(a) * hand)
 			var g := PackedFloat32Array()                         # under the piece from the wall's first point back to the land
 			for k in floori(float(C.reach) / step) + 1:
+				if k * step + a * float(C.turn_cost) - float(C.to_lane) >= least:   # V3 (25 Dec 2026): no spot this far out can beat the best one so far
+					break
 				var p := pts[0] + back * k * step
 				var spot: Array = on.call(p)
 				if spot.is_empty() and k > 0:
@@ -197,6 +199,7 @@ func all() -> Array:
 	if key == _for:
 		return _list
 	_for = key
+	var _fn := FreezeLog.now()
 	_list = []
 	var was := _kept
 	_kept = {}
@@ -206,6 +209,7 @@ func all() -> Array:
 		_kept[s.pts] = [mine, w]
 		_list.append([s, w])
 		s["land"] = outline(w)
+	FreezeLog.fine("  breakwalls: ways on to them", _fn)
 	return _list
 
 
@@ -256,7 +260,9 @@ func of(corners: PackedVector2Array, before: Array) -> Dictionary:
 	var half := float(Breakwall.cfg.width) * 0.5
 	var out := float(BreakwallStone.cfg.top_out)
 	var top := float(Breakwall.cfg.above_water)
+	var _fn := FreezeLog.now()
 	var side := f.wall_side(pts)
+	_fn = FreezeLog.fine("   wall: harbour side", _fn)
 	var solid: Array = f.ground_blocks(pts[0], float(C.reach) + 4.0)
 	for h in f.plots.houses:                                    # (and the plots that wait to be built)
 		if (h.poly[0] as Vector2).distance_to(pts[0]) < float(C.reach) + 25.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h)):
@@ -274,10 +280,12 @@ func of(corners: PackedVector2Array, before: Array) -> Dictionary:
 	if r.is_empty():
 		var q := f.quays().at(pts[0], 0.6)
 		r = find(pts, side, half, out, top, ground, _on, _near, blocked, ["quay", float(q.y_deck) + 0.05] if not q.is_empty() else [])
+	_fn = FreezeLog.fine("   wall: way found", _fn)
 	if r.is_empty():
 		return {}
 	r["side"] = side
 	_walked(r, half, out, blocked)
+	FreezeLog.fine("   wall: walked", _fn)
 	return r
 
 
