@@ -286,15 +286,17 @@ func _look_at(p: Vector2) -> int:
 
 ## The surface at a spot beside a wall: [what it is, its height, -1 where the lane's look tells how much dirt there is]. "" = nothing may lie here.
 func spot(p: Vector2) -> Array:
-	if _inside(p) or on_quay(p):
+	var q := _sq(p)                                           # (its square is worked out once, and an empty one asked no further)
+	if (_solid.has(q) and _inside(p)) or (_quays.has(q) and on_quay(p)):
 		return ["", 0.0, 0]
-	for y: Array in _yards.get(_sq(p), []):
-		if Geometry2D.is_point_in_polygon(p, y[0]):
-			return ["yard", float(y[1]) + 0.02, 0]
+	if _yards.has(q):
+		for y: Array in _yards[q]:
+			if Geometry2D.is_point_in_polygon(p, y[0]):
+				return ["yard", float(y[1]) + 0.02, 0]
 	for z: Vector2 in _piazzas:
 		if p.distance_squared_to(z) < 1600.0 and p.distance_to(z) <= Towns.rim(z, (p - z).angle()) + 0.1:
 			return ["piazza", PlotField.height(p.x, p.y) + 0.065, 0]
-	var y := _paving_y(p)
+	var y := _paving_y(p) if _paved.has(q) else NAN
 	if is_finite(y):
 		return ["paved", y + 0.036, -1]
 	var ns: Array = f.plots.nearest_sample(p) if _ways.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0))) else [-1, 0, 99.0]   # (which lane is nearest costs more than all the rest)
@@ -566,32 +568,52 @@ func _part(h: Dictionary) -> Dictionary:
 				corner.append(not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] - o * 0.15) and not _inside((e[1] as Vector2) + (w.dir as Vector2) * 0.6 * e[2] + o * 0.3))
 			else:
 				corner.append((walls[before].out as Vector2).dot(w.dir) < -0.2 if e[2] < 0.0 else o.dot(walls[after].dir) < -0.2)
-		for t in int(ceil(float(w.len) * Per_most)):
-			var u := rng.randf() * float(w.len)
+		var long := float(w.len)                                 # (looked up once for the wall: this is done for every stone)
+		var heap := float(Ch.together)
+		var gather := float(Ch.corner)
+		var c0: Array = Ch.colours[0]
+		var c1: Array = Ch.colours[1]
+		var reach := float(Ch.out)
+		var kind := ""
+		var share := 0.0
+		var broad := 1.0
+		var bright := 1.0
+		var Size: Array
+		var High: Array
+		for t in int(ceil(long * Per_most)):
+			var u := rng.randf() * long
 			var near := rng.randf()
 			near *= near
-			if not from.is_empty() and rng.randf() < float(Ch.together):
-				u = clampf(float(from.u) + rng.randfn(0.0, 0.16), 0.0, float(w.len))
+			if not from.is_empty() and rng.randf() < heap:
+				u = clampf(float(from.u) + rng.randfn(0.0, 0.16), 0.0, long)
 				near = clampf(float(from.near) + rng.randfn(0.0, 0.12), 0.0, 1.0)
 			from = {"u": u, "near": near}
 			var big := pow(rng.randf(), 1.5)
 			var end := rng.randf()                               # some gather at the corners of the house: rain washes them there
-			if rng.randf() < float(Ch.corner) and ((end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
-				u = pow(rng.randf(), 1.4) * minf(0.9, float(w.len) * 0.5) - 0.3      # (some lie past it)
+			if rng.randf() < gather and ((end < 0.5 and corner[0]) or (end >= 0.5 and corner[1])):
+				u = pow(rng.randf(), 1.4) * minf(0.9, long * 0.5) - 0.3      # (some lie past it)
 				near *= 0.5
-				u = u if end < 0.5 else float(w.len) - u
+				u = u if end < 0.5 else long - u
 				from.u = u
 			var dice := rng.randf()
 			var k := 0
 			while k < n - 1 and us[k + 1] < u:
 				k += 1
 			var s: Array = S[k] if u - us[k] < us[k + 1] - u else S[k + 1]
-			if not Per.has(s[0]) or maxf(soil[k], soil[k + 1]) <= 0.02 or dice > float(Per[s[0]]) / Per_most * maxf(float(s[4]), 0.7 if u < 0.6 or u > float(w.len) - 0.6 else 0.0):
+			if s[0] != kind:
+				kind = s[0]
+				share = float(Per.get(kind, 0.0)) / Per_most
+				if share > 0.0:
+					broad = float(WIDE[kind])
+					bright = float(Ch.light[kind])
+					Size = Ch.size[kind]
+					High = Ch.high[kind]
+			if share <= 0.0 or maxf(soil[k], soil[k + 1]) <= 0.02 or dice > share * maxf(float(s[4]), 0.7 if u < 0.6 or u > long - 0.6 else 0.0):
 				continue
-			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(float(Ch.high[s[0]][0]), float(Ch.high[s[0]][1])), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
-			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
+			var shape := [rng.randf_range(0.55, 0.95), rng.randf_range(High[0], High[1]), rng.randf() * TAU, rng.randf_range(-0.16, 0.16), rng.randf()]
+			var size := lerpf(Size[0], Size[1], big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
-			var out := (size * 0.5 + 0.06 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
+			var out := (size * 0.5 + 0.06 + near * reach) / broad      # as a share of the strip's width: past its edge the ground goes on as it was
 			var A: Array = outs[k]
 			var E: Array = outs[k + 1]
 			var at: Vector2 = (A[0] as Vector2).lerp(E[0], x).lerp((A[4] as Vector2).lerp(E[4], x), out)
@@ -599,16 +621,13 @@ func _part(h: Dictionary) -> Dictionary:
 			var y1 := lerpf(A[3], E[3], x)
 			var y2 := lerpf(A[5], E[5], x)
 			var y := lerpf(y0, y1, out / MID) if out < MID else lerpf(y1, y2, (out - MID) / (1.0 - MID))
-			if u < 0.0 or u > float(w.len):
-				at += dir * (u if u < 0.0 else u - float(w.len))
+			if u < 0.0 or u > long:
+				at += dir * (u if u < 0.0 else u - long)
 				if spot(at)[0] != s[0]:
 					continue
 			if s[0] == "earth":
 				y = _earth_y(at) + 0.008
-			var c0: Array = Ch.colours[0]
-			var c1: Array = Ch.colours[1]
 			var dark: float = float(shape[4]) * float(shape[4])
-			var bright: float = Ch.light[s[0]]
 			var up := Vector3.UP                                     # it lies as the ground slopes there
 			if s[0] != "yard":
 				var away: float = (float(A[5]) - float(A[1])) / maxf((A[0] as Vector2).distance_to(A[4]), 0.1)
