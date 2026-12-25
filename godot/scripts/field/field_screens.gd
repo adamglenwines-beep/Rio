@@ -12,7 +12,6 @@ var rows_btn: Button                          # Part B (v1.347): "Tidier rows"
 var grow_btn: Button
 var speed_btn: Button
 var hh_panel: Label
-var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var anywhere_btn: Button
 var jump_to := Callable()                    # supplied by main.gd: (Vector2) moves the camera there
 var forget_btn: Button
@@ -57,8 +56,6 @@ var lime_btn: Button
 var works_btn: Button
 var press_btn: Button
 var boats_btn: Button
-var isl_btn: Button
-var nat_btn: Button
 var psz_btn: Button
 var top_btn: Button
 var needs_btn: Button
@@ -2740,16 +2737,6 @@ func _ui() -> void:
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
-	isl_btn = _button(more_box, " Other islands dressed: %s " % ("on" if Island.dress_others else "off"), "V3: Giannutri and Palmaria get cliff rocks, rocks at the water's edge and terrace walls built of stones with vines, as Capraia has. Off = their bare ground and flat, dark terrace faces as before v1.125. Switching rebuilds the whole scene.", func():
-		Island.dress_others = not Island.dress_others
-		Island.reset()
-		if rebuild_hook.is_valid():
-			rebuild_hook.call())
-	nat_btn = _button(more_box, " Natural terraces: %s " % ("on" if Island.natural else "off"), "L3: terrace walls wander along the hill's contours, are lower on gentle ground, end raggedly and have more steps. Off = the even, ruled terraces. Switching rebuilds the whole scene and changes ground heights a little: do it before you start a town.", func():
-		Island.natural = not Island.natural
-		Island.reset()
-		if rebuild_hook.is_valid():
-			rebuild_hook.call())
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
