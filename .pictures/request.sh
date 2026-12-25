@@ -2,4 +2,4 @@ AT='/home/user/wt/haul'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/p2/r/day_redraw.log' 'godot' '--headless' '--path' 'godot' '--fixed-fps' '10' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/haul_day.gd' '--redraw')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/p2/r/feet.log' 'godot' '--headless' '--path' 'godot' '--fixed-fps' '5' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/dry_feet.gd')
