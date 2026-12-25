@@ -53,6 +53,9 @@ uniform vec2 clew_at;                                       // the free corner w
 uniform vec4 swing;                                         // the yard's and the canvas' angle with the sheet in and out: yard in, yard out, cloth in, cloth out
 uniform vec4 belly;                                         // depth of the belly in the middle, along the foot, along the leech; how far the foot is cut down
 uniform vec4 roll;                                          // the rolled-up canvas: radius, how much the ties pull it in, how far it hangs between them; ties along the yard
+uniform vec4 roll_shape = vec4(0.75, 0.55, 0.45, 0.0);      // T4, 25 Dec: its middle's place under the yard, in its own radius; how thick it is at the fore end and how much it grows from there; 0: towards the peak, 1: towards the middle, and thin again at the peak
+uniform vec3 roll_pale = vec3(0.0, 0.0, 1.0);               // T4, 25 Dec: the rolled canvas: bleached at least so far; how much softer its painted creases are; how bright
+const vec3 ROLL_MEAN = vec3(0.84, 0.82, 0.79);              // the rolled cloth's strip in the picture, without its creases
 uniform vec2 shake;                                         // flutter: metres at the edge, waves to the metre
 uniform vec3 jib_tack;                                      // the jib: its foot on the bowsprit, its head on the forestay, its free corner to port, its place on the bowsprit when down
 uniform vec3 jib_head;
@@ -100,7 +103,7 @@ vec3 on_yard(float y, vec3 h, vec3 along, vec3 down) {
 float hum(float x) { return sin(x) * 0.6 + sin(x * 2.3 + 1.7) * 0.4; }
 
 // A rolled-up sail in a cut across the roll: how far down and how far to the side its cloth is. n: which stretch between two ties, c: how far into it.
-vec2 rolled(float s, float t, vec4 r, float grows, float seed) {
+vec2 rolled(float s, float t, vec4 r, float grows, float seed, float lies) {
 	float u = s * r.w;
 	float n = floor(u + 0.0001);
 	float c = u - n;
@@ -108,7 +111,7 @@ vec2 rolled(float s, float t, vec4 r, float grows, float seed) {
 	float size = r.x * grows * mix(1.0 - r.y, 1.0, mid) * (0.9 + 0.2 * fract(sin((n + seed) * 12.9898) * 43758.5453) * mid);
 	float a = t * TAU + 0.5;
 	float folds = 1.0 + mid * (0.13 * sin(a * 3.0 + n * 2.1 + c * 2.0) + 0.08 * sin(a * 5.0 - n * 1.3 - c * 3.0));
-	return vec2(size * (0.75 + r.z * mid * (0.6 + 0.4 * fract(sin((n + seed) * 78.233) * 437.5453))) - cos(a) * size * folds * 1.05, sin(a) * size * folds * 0.86);
+	return vec2(size * (lies + r.z * mid * (0.6 + 0.4 * fract(sin((n + seed) * 78.233) * 437.5453))) - cos(a) * size * folds * 1.05, sin(a) * size * folds * 0.86);
 }
 
 // The ties are not all as far apart.
@@ -137,7 +140,7 @@ vec3 big_sail(float s, float t, vec3 h, vec3 along, vec3 down, vec3 side) {
 		float d = wc * clew_at.y * shake.y;
 		set += out_ * wild * shake.x * near * (sin(d * 1.0 - run * flog.x + s * 5.0) * 0.65 + sin(d * 1.9 - run * flog.y - s * 9.0) * 0.35);
 	}
-	vec2 r = rolled(s, t, roll, 0.55 + 0.45 * sqrt(s), 0.0);
+	vec2 r = rolled(s, t, roll, roll_shape.y + roll_shape.z * mix(sqrt(s), pow(max(sin(s * PI), 0.0), 0.6), roll_shape.w), 0.0, roll_shape.x);
 	vec3 up = on_yard(mix(laced.x, laced.y, s + uneven(s)), h, along, down) + down * (r.x - 0.012) + side * r.y;
 	float bunch = o * (1.0 - o);                              // half way it hangs in folds from the yard
 	return mix(up, set, o) + out_ * bunch * 0.7 * sin(s * roll.w * PI * 1.5 + t * 2.0) * t * min(1.0, s * 3.0);
@@ -158,7 +161,7 @@ vec3 jib(float s, float t) {
 	vec3 along = normalize(jib_down - jib_tack);
 	vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));
 	vec3 over = cross(side, along);
-	vec2 r = rolled(s, t, jib_roll, 0.5 + 0.7 * sqrt(max(0.0, sin(clamp(s, 0.02, 0.98) * PI))), 5.0);
+	vec2 r = rolled(s, t, jib_roll, 0.5 + 0.7 * sqrt(max(0.0, sin(clamp(s, 0.02, 0.98) * PI))), 5.0, 0.75);
 	vec3 rolled_up = mix(jib_tack, jib_down, s) + over * (jib_roll.x * 0.9 - r.x * 0.6) + side * r.y;
 	return mix(rolled_up, set, o) + out_ * o * (1.0 - o) * 0.4 * sin(s * 20.0 + t * 3.0) * t;
 }
@@ -315,7 +318,8 @@ void fragment() {
 	ROUGHNESS = cloth || rope ? 0.92 : 0.8;
 	SPECULAR = 0.25;
 	if (cloth) {
-		vec3 set = c.rgb * mix(dye, faded, c.a);
+		float up = 1.0 - open;
+		vec3 set = mix(c.rgb, ROLL_MEAN, roll_pale.y * up) * mix(dye, faded, max(c.a, roll_pale.x * up)) * mix(1.0, roll_pale.z, up);
 		set *= mix(mix(0.72, 1.0, smoothstep(0.03, 0.2, to)), 1.0, open);
 		tie *= step(0.5, v_data.w) * (1.0 - smoothstep(0.0, 0.06, v_data.z));
 		ALBEDO = mix(set, rope_colour * 0.9, tie);
