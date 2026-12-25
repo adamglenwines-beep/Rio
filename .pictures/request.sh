@@ -1,8 +1,5 @@
-AT='/home/user/wt/net'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-net'
-LIMIT=1500
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/net/last/tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/net/last/t'
-export J='2'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/sw17.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/boths.sh' 'sw17' '0' '--from=17' '--to=20' '--step=0.0167' '--view=q,88,0,-76,-34,-38,45')

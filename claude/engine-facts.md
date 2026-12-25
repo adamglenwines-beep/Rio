@@ -384,9 +384,6 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
   compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
 - So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
-- Seen again with the fisherman's net (H2, 25 Dec 2026), late save from 150 m: drawing the splash drops of 7 boats, a few dots, made a frame 345 ms longer, with the same work for the painting threads (1,833 and 1,834 ms).
-  With the drops not drawn, another view order still gave 330 to 400 ms more, all or nothing, again with the same painting work. What tips it over there was not found. `tests/qa/net.gd --why` and `--time` print the threads' work.
-- In a Godot shader `findLSB()` of a `uint` gives a `uint`: write `int(findLSB(x))`. A shader that does not compile is no error for `--check-only`; only a run that draws shows it.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
 - **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
@@ -410,15 +407,22 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
   the packing; nothing in the repo changes and the picture is the same to the last level.
 
-## A long movement played by the graphics card (24 Dec 2026, H2)
-- **A person and a cloth can play a movement of half a minute with no skeleton and no work in play:** where every point is at some 500 moments
-  goes into one picture of half floats, and the vertex shader reads four moments and runs a smooth curve through them. The script only sends which four
-  and how much each counts (8 numbers a boat a frame). Moments need not be evenly spaced: close together in the throw, far apart in the waiting.
-- Such a point's number goes into UV2; Godot's reduced versions (`generate_lods` on one pose) still fit, as they share the points.
-- `varying` values cannot be passed to a shader function as `out` arguments: give it plain variables and copy them after the call.
-- An include may not write to a varying inside its own function; declare them in the shader itself.
-- **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
-  `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
-- With the PC renderer `PROJECTION_MATRIX[1][1]` is below 0 in a shader (Vulkan's picture is upside down). Whoever works out how big something is
-  on the screen from it must take `abs()`: ours came out negative and the drops were never drawn.
-- **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
+## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
+- **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
+  that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
+  nothing and finds no corners: with and without SSAO the pictures were the same, bit for bit. With 4 samples or none it works. A GTX 1050 Ti has 2, so
+  there it shows. For pictures that have to do with shade set `get_viewport().msaa_3d = Viewport.MSAA_4X` first (as `tests/qa/less_painting.gd` does).
+- With SSAO on (or SSR, SDFGI, SSIL), Godot's first pass over the scene does not only find depths: it works out every dot's direction and roughness, so
+  it runs each material nearly whole, for everything that is not yet hidden at that moment. With SSAO off the first pass is depth only. So switching it
+  off saves more than the effect itself: 7 to 11 ms on a GTX 1050 Ti (measured 19 Dec 2026).
+- In that pass, in the colours and in the sun's shadows things are painted in the order: `render_priority` of the material (0, 1, 2 ...; below 0 comes
+  LAST for solid things), then shader, material and shape, and only among equals near before far. So what hides what is left to chance: the sea was
+  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) does not change the picture and makes no
+  more draw calls. Counted on the late save: 21 to 38 % fewer dots in the first pass from 40 to 200 m (1 to 5 % in a low view), 15 to 32 % fewer in the shadows.
+  **Not settled:** without a graphics card the painting threads worked 4 to 14 % less, and the other threads less too, but the whole picture took 5 to 6 %
+  LONGER (8 rounds in turns, from 200 m and low), all of it in the colour pass, whose dots are the same. Why is not known; it is not shader translation. Time it
+  on a real card. Off: `order`, `"on": false` in `godot/data/less_painting.json`.
+- In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
+- SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
+- A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes
+  (`set_shader_parameter` with the same value counts too). Lights with `sky_mode` "light only" do not set it off.
