@@ -229,7 +229,7 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 			e["sat"] = int(e.get("sat", 0)) + 1 if aboard and rest else 0   # (in the first look of a trip it has not moved a millimetre yet)
 			if aboard and rest and e.sat > 1 and (F.is_empty() or F.clock < float(_plan(b).leave) - 1.0 or F.clock > float(_plan(b).home) + 1.0):
 				_bad(now, "%s lies at its place with somebody aboard" % k)
-			if aboard and dry and not b.has_meta("haul"):         # (P2: they get up, climb out and in while it runs up or floats off: tests/qa/haul_day.gd counts that)
+			if aboard and dry:
 				_bad(now, "%s slides on the land with somebody aboard" % k)
 			var place := int(b.get_meta("crew").place)
 			for w in ["man", "child"]:
@@ -239,7 +239,7 @@ func _look(now: float, day: float, dt: float, counted: bool) -> void:
 					_note(b, w, now, day)
 					if aboard or away or dry:
 						_bad(now, "the %s of %s is ashore while %s" % [w, k, "aboard too" if aboard else "the boat is %s" % ("away" if away else "on its way over the land")])
-				if aboard and w == "child" and not b.get_meta("crew").child.visible and not b.get_meta("crew").child_up:
+				if aboard and w == "child" and not b.get_meta("crew").child.visible:
 					_bad(now, "%s without its %s" % [k, w])
 	for c in catch_:
 		var hid := str(c.id).trim_prefix("boat:").get_slice("#", 0)
