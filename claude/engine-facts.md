@@ -417,7 +417,11 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   off saves more than the effect itself: 7 to 11 ms on a GTX 1050 Ti (measured 19 Dec 2026).
 - In that pass, in the colours and in the sun's shadows things are painted in the order: `render_priority` of the material (0, 1, 2 ...; below 0 comes
   LAST for solid things), then shader, material and shape, and only among equals near before far. So what hides what is left to chance: the sea was
-  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) costs nothing and does not change the picture.
+  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) does not change the picture and makes no
+  more draw calls. Counted on the late save: 21 to 38 % fewer dots in the first pass from 40 to 200 m (1 to 5 % in a low view), 15 to 32 % fewer in the shadows.
+  **Not settled:** without a graphics card the painting threads worked 4 to 14 % less, and the other threads less too, but the whole picture took 5 to 6 %
+  LONGER (8 rounds in turns, from 200 m and low), all of it in the colour pass, whose dots are the same. Why is not known; it is not shader translation. Time it
+  on a real card. Off: the three numbers of `order` in `godot/data/less_painting.json` to 0.
 - In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
 - SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
 - A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes

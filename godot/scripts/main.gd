@@ -3744,7 +3744,7 @@ func _apply_time() -> void:
 
 
 ## V2 (25 Dec 2026): each change of the sky's numbers makes Godot draw the sky's light picture (what the sky throws on the town and the sea) anew, over
-## eight frames; as the hour moves four times a second it never came to rest. While no sky is in the picture and the sun is high, it now waits until the hour has moved a
+## eight frames; as the hour moves four times a second it was at it most of the time. While no sky is in the picture and the sun is high, it now waits until the hour has moved a
 ## little further (data/less_painting.json sky). As soon as the camera looks up far enough to see the sky, it is brought up to date at once.
 var sky_due := {}
 var _sky_new := false                 # there are newer numbers than the sky has

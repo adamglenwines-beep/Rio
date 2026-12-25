@@ -51,9 +51,10 @@ func run(main) -> void:
 					await m.get_tree().process_frame
 				if r == 0 and bool(p.get("shot", true)):
 					await QA.snap(m, "%s/%s-%s.png" % [out, p.name, w], 2)
-				var t := {"gpu": 0.0, "cpu": 0.0, "wall": 0.0}
+				var t := {"gpu": 0.0, "cpu": 0.0, "wall": 0.0, "sky": 0.0}
 				var n := 24 if w.begins_with("clock") else int(QA.arg("frames", "3"))
 				var painted := _painters()
+				var others := _painters(true)
 				for i in n:
 					if w.begins_with("clock") and i % 7 == 0:           # (0.015 hours: the step in which the game moves the sun)
 						m._set_time(m.time_h + 0.015)
@@ -62,7 +63,8 @@ func run(main) -> void:
 					t.wall += (Time.get_ticks_usec() - t0) / 1000.0 / n
 					t.gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp) / n
 					t.cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) / n
-				var parts := _parts() + ", Painters %.0f" % ((_painters() - painted) * 10.0 / n)
+					t.sky += _sky_time() / n
+				var parts := _parts() + ", Painters %.0f, Others %.0f, Sky mean %.1f" % [(_painters() - painted) * 10.0 / n, (_painters(true) - others) * 10.0 / n, t.sky]
 				print("LP %s %s %d: picture %.0f ms, processor %.1f ms, whole frame %.0f ms | %s | %s" % [p.name, w, r, t.gpu, t.cpu, t.wall, _dots(), parts])
 				_way(w, false)
 	m.get_tree().quit()
@@ -167,16 +169,22 @@ func _dots() -> String:
 	return "; ".join(out)
 
 
-## The time the painting threads of the drawing program have worked, in hundredths of a second (llvmpipe, without a graphics card only). The honest number for
-## how much there is to paint: the picture's own time also has the seconds in it in which that program translates shaders over again (engine-facts.md).
-func _painters() -> float:
+## How long the sky's light took in this picture (with --gpu-profile): the mean over all pictures counts, as it is made in eight of them and then rests.
+func _sky_time() -> float:
+	var at := _parts().find("Setup Sky ")
+	return _parts().substr(at + 10).to_float() if at >= 0 else 0.0
+
+
+## The time the painting threads of the drawing program have worked, in hundredths of a second (llvmpipe, without a graphics card only): how much there is to
+## paint. others: all the other threads instead. The picture's own time also has the waiting of one thread for another in it.
+func _painters(others := false) -> float:
 	var sum := 0.0
 	for t in DirAccess.get_directories_at("/proc/self/task"):
 		var f := FileAccess.open("/proc/self/task/%s/stat" % t, FileAccess.READ)
 		if f == null:
 			continue
 		var l := f.get_line()
-		if l.contains("(llvmpipe"):
+		if l.contains("(llvmpipe") != others:
 			var c := l.get_slice(") ", 1).split(" ")
 			sum += float(c[11]) + float(c[12])
 	return sum
