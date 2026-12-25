@@ -204,7 +204,7 @@ func _places_sig(list: Array, g: String) -> String:
 	var sig := g
 	for b in list:
 		sig += "%s%s%s;" % [b.key, b.kind, str(b.drop) if (b.key as String).begins_with("fish") else ""]
-	return sig
+	return sig + ("" if BeachHaul.on() else "glide")             # P2: off a beach the course begins elsewhere with the switch off
 
 
 func _kept() -> Dictionary:
@@ -372,6 +372,7 @@ func _solid_things() -> Array:
 			for k in 8:
 				c.append((r.p as Vector2) + Vector2.from_angle(k * TAU / 8.0) * (float(r.s) * 0.5 + 0.4))
 			out.append(HarbourMaster.solid(c))
+			out[-1]["top"] = float(r.top)                         # P2: a gozzo may turn over one that lies deep enough
 	return out
 
 
@@ -563,7 +564,9 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var lead := PackedVector2Array([at])
 	if sp.how == "beach":
 		out = sp.beach.dir
-		lead[0] = at + out * float(sp.beach.launch)
+		lead[0] = at + out * BeachHaul.launch(sp.beach)
+		if BeachHaul.on():                                      # P2: it backs off straight, and only then turns
+			lead.append(lead[0] + out * BeachHaul.backs(sp))
 	else:
 		for q in sp.way:
 			lead.append(q)
@@ -586,7 +589,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 		var pb := spot("visit:%d" % int(r.id))
 		if not pa.is_empty() and not pb.is_empty():
 			goods.append(course(int(r.id), pa, pb))
-	var hangs_on := hash([pick, sp, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig()])
+	var hangs_on := hash([pick, sp, lead, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig()])
 	if _known.has(key) and _known[key][0] == hangs_on and not Pace.old:
 		if _known[key][2] != null:
 			_grounds[key] = _known[key][2]
@@ -608,7 +611,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var first_ok := {}
 	var plan := {}
 	for go in [[true, 0.0], [true, 0.4], [true, -0.4], [true, 0.8], [true, -0.8], [true, 1.2], [true, -1.2], [true, 1.6], [true, -1.6], [false, 0.0]]:   # a way that also keeps off the others' places, if there is one
-		var dp := func(p: Vector2) -> bool: return p.distance_to(from) < 3.0 or deep.call(p, go[0])
+		var dp := func(p: Vector2) -> bool: return (p.distance_to(from) < 3.0 or deep.call(p, go[0])) and not (sp.how == "beach" and rock_in_turn(p, from))
 		plan = await BoatRoutes.plan_slowly(from, out.rotated(go[1]), dp, S, pick, f.sea_route, breathe, SeaLanes.ahead)
 		if plan.is_empty():
 			return {}
@@ -631,6 +634,16 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var day := {"home": lead[0], "yaw": float(sp.yaw), "way": way, "first": lead[0].distance_to(way[1]) if sp.how != "beach" and way.size() > 1 else 0.0, "spot": plan.spot if plan.ok else at, "ok": bool(plan.ok)}
 	_known[key] = [hangs_on, day, _grounds.get(key)]
 	return day
+
+
+## P2 (26 Dec 2026): would a gozzo that turns round after backing off its beach or ramp (at `from`) swing some part of its hull over a rock, with its middle at p?
+static func rock_in_turn(p: Vector2, from: Vector2) -> bool:
+	if not BeachHaul.on() or p.distance_to(from) > float(BeachHaul.cfg.glide.turns):
+		return false
+	for r in SeaRocks.standing():
+		if float(r.top) > -float(BeachHaul.cfg.glide.under) and (r.p as Vector2).distance_to(p) < float(r.s) * 0.5 + float(BeachHaul.cfg.glide.swings):
+			return true
+	return false
 
 
 var _grounds := {}                                            # each boat's course to its fishing, and for which set of places
@@ -699,7 +712,7 @@ func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 func _lead(sp: Dictionary) -> PackedVector2Array:
 	var c := PackedVector2Array([sp.at])
 	if sp.how == "beach":
-		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (float(sp.beach.launch) + 4.0))
+		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (BeachHaul.launch(sp.beach) + (BeachHaul.backs(sp) if BeachHaul.on() else 4.0)))
 	for q in sp.way:
 		c.append(q)
 	return c
