@@ -25,3 +25,10 @@ commits: X1 42f9cd0b, X2 4715b957 on 64dad7f9 (4715b957 = the final tree)
 - **"New game" left three things behind** (tests/qa/new_game.gd): the caches of door_steps_view (`_house_things`, `_grid`, `_steps_of`, `_fits`, `_lanes`) keep the old town. My mend is in $S/me/x12-mend.patch
   (scripts/new_game.gd strip(): `f.door_steps.clear()` + `f.door_steps.forget()`, forget() also empties `_grid`, `_steps_of`, `_lanes`; the loaded numbers and materials are named in KEPT of tests/qa/new_game.gd). Take it with `git apply`.
 - The two sheets are 854 and 774 KB: under 500 KB each, please (quality 82, or a little smaller).
+
+## Try 2 (25 Dec, 06:40 to 08:00 UTC): the judge's faults
+Done and committed on wt-steps (work commits on top of 4715b957): lane measured over the whole depth (lane_in, deep_of); low step on every floor; DoorSteps.kept (saved, "door_steps" in the save) keeps what a house was given;
+people, mules, carts led round steps (DoorSteps.past, view.round_them); upper doors only where steps have room (field_drawing._steps_have_room, plots.json upper_door); doors behind another building get nothing; New game clears it;
+trade goods redrawn by the switch; rail less blue in shade (metal, shine, in_shade); doors.gd counts on saves, --stay, --walkers.
+Scratch: x1x2/t2 (go.sh NAME script flags; map.gd/map.py = a map of a spot). Pictures p6 (fresh, all sheet views), p7, p8 (street 23 seed 77, rail). Sheets by sheet2.py.
+Final (07:40): commit ff8352ff. 104 rule tests, fresh start (same words as before), redraw check late, 12 stories, 0 clashes on 306 natural ways up. Lifted by hand: 51 of 759 still run into something; some walkers cross steps in lanes about 3.4 m wide.

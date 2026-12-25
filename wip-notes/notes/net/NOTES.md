@@ -67,3 +67,7 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - New: oars.py (path of the oars, laid in in 2.5 s; backwards = put out), oars_look.py; the movement has a fourth part (END..END+2.5). netsim: line held on the rail (over_rail in net.c), net lies on the water, star pose = how he comes up with it.
 - Order as before, then ./game.sh (moments, check, import, bake, net_test). Quick: ./stage.sh (OpenGL). On the real sea without the town: ./bench.sh name fps views --from= --to= (tests/qa/net_bench.gd; ON=1 goes on where it was).
 - Hard brown/blue edge at landing was the under-water picture's normals facing the wrong way (net_under.gdshader).
+- 25 Dec 07:00: try 3 done. Films and rows: out3/ (try 2: out2/). Frames: f/M1 (close, side 24/s), f/M2 (40m, 150m), f/M3 (man2), f/T1 and f/T2 (whole town). bench.sh costs ~0.4 s a picture and no big seat: use it first.
+- Mended after filming: net under water darkens at once (net_under), no moire far off (cords' `plain` by px), hand line fainter far off (thin() in net_cord.gdshaderinc), data/net.json depth 1.2.
+- Checks: 106 rule tests ok; net_day late save 1x: 12 throws, 0 faults, neighbours >= 3.2 s apart; 5x: 0 throws (14 s of fishing, a throw needs 35), 0 faults, no oars in for nothing.
+- Open: the net is a smooth oval in its last .4 s in the air; oars at faster speeds quicker (`within` 6 m); timing on a GTX 1050 Ti not measured.

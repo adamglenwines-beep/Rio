@@ -31,3 +31,5 @@ gets a seat at once; the whole game in the PC renderer needs 8.9 GB and waits lo
 
 ## 25 Dec, try 2 (after judge 1): work in v1/t2: shots.gd (judge's views, several versions of water.gdshader in one run: sets.txt), go.sh NAME --views= --sets=; pictures p_<set>
 - Measured (t2/cmp.py, time1.log): noise.png read anisotropic in ALL sea reads brings ripples and caps back (fine detail 84 -> 90-94 % of old, with caps read at full size) but costs +27 % at the open sea, +8 % at 150 m: too dear. Pebbles: gradients times 0.4 = about 80 % of the old detail, sparkle below old. Trying: a bias worked out once per dot from the slant (free on a card), caps read at full size. Roof rows: 4 pictures of bumps unpacked again (kind roof_bumps), committed.
+- 07:15: final: NOISE bias by slant (far_crisp 1.0), caps at full size, pebble_crisp 0.4, roof_bumps plain; time2.log: no dearer. Last: t2/fin.out (35 views with the final state, p_fin), alltests.out, new sheets + readme.md, commit, hand in.
+- 07:45: try 2 done, commit b7b23b81; merging with godot-v1 conflicts in water.gdshader, plaster.gdshader, stone_wall_04_c.jpg.import (see hand-in).
