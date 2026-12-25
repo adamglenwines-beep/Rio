@@ -44,6 +44,7 @@ var _came := false
 var _out_way := false                                      # he went back aboard: he has the way over the deck still before him when the boat leaves
 var _next := {}                                            # the berth the boat comes to: {"at", "side"}: looked at once, just before it is there
 
+var stays := []                                            # boards still aboard that the rules have delivered already
 var _ropes_off := []                                       # rails whose rope is unhooked for the plank
 var _rope_for := []
 var _pace := 0.0                                           # the game's speed this berth's show is played at: its clock is the game's seconds divided by it, so that
@@ -259,6 +260,8 @@ func stow(which: String, cargo: Dictionary, most := 4, turns := true) -> bool:
 		if is_instance_valid(e.node):
 			if str(e.get("is", "")) == "pier":
 				_leave(e.node)
+			elif _seen and e.node.visible and gs.is_empty():       # there was no time for it in a fast game: it goes when nobody looks
+				stays.append(e.node)
 			else:
 				(e.node as Node).queue_free()
 	list.clear()
@@ -455,6 +458,7 @@ func sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more := {})
 	var now := crew and sees(base.origin, planes, eye)
 	if not now:
 		_seen = false
+		_all_right()
 		if mate != null:
 			mate.visible = false
 		if sitter != null:
@@ -467,7 +471,19 @@ func sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more := {})
 		_seen = true
 		if not off.is_empty() or not put_on.is_empty():
 			mate_at = 0
-	_third(_sits and off.is_empty() and put_on.is_empty())
+	_third(_sits and off.is_empty() and put_on.is_empty() and stays.is_empty())
+
+
+## Nobody looks: what is aboard is what the rules say.
+func _all_right() -> void:
+	for n in stays:
+		if is_instance_valid(n):
+			n.queue_free()
+	stays.clear()
+	if off.is_empty():
+		for e in put_on:
+			if e.is == "boat":
+				e.node.visible = true
 
 
 ## The man at the tiller on his way over the deck: back from the pier when the boat has just left it, and to where the plank will be when it is all but there.
@@ -667,6 +683,8 @@ func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool,
 		_stand(W, base, W.k if _live and W.phase == "lift" else -1)
 	if not now or not day or not _read():
 		_seen = now and _seen
+		if not _seen:
+			_all_right()
 		_men_away()
 		if not now or not day:
 			_hoist_away()
