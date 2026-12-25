@@ -1,6 +1,6 @@
 AT='/home/user/wt/v3'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=4020
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/v3b-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/v3b-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4000' '/tmp/claude-0/s/327723596098/scratchpad/v3/pics/pfresh.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/pics/prun.sh' '--qasave=fresh' 'vulkan')
+export QUIET='2400'

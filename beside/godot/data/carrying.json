@@ -1,0 +1,44 @@
+{
+ "about": "C1: carrying on land. Every day each town has so much carrying work it can do. A working family carries its own goods with its own hands (own_work a day, for its own goods only). Families with no function are porters (porter_work each a day; a family that sells at a stall is busy). Each mule stable gives mules_per_stable mules (mule_work each a day). One unit of a good costs its weight times the distance factor: effort up to easy_effort counts as 1, twice that as 2, and so on. For mules the part over 1 counts only mule_slope_share (they are good on steps and long hauls). Mules are used first, then porters. Stored goods (stone, wood, fibre) that are not carried wait at the maker's and go first the next day, up to queue_days days' making; food and other daily goods cannot wait and are wasted. A house going up wants site_work a day from what is left over; with less it goes up more slowly (never under play.json home_cost.no_carrier_speed). A founding site's stone costs its weight per piece from the same left-over (never less than site_least pieces a day). on=false ('Carrying free'): nothing is limited, as before C1. C2: each cart shed gives carts_per_shed carts (cart_work each a day). A cart goes only along lanes no steeper than cart_grade (metres up per metre along; steeper lanes are built as steps), so it is used only where such a way joins the two ends; the distance it counts is along that way, and the part over 1 counts only cart_slope_share. Carts are used before mules. Where steps close the way, the cart stands idle for that delivery and the mule stable's and cart shed's pop-ups say how many deliveries that was.",
+ "on": true,
+ "own_work": 8,
+ "porter_work": 10,
+ "mule_work": 40,
+ "locks": true,
+ "locks_about": "Mules plan C1 (v1.191): a mule can be locked to one building (a store house, a stall, a maker's house) from that building's card. A locked mule carries only goods going into or out of that building, even when idle; the others roam to any job as before. Kept in the town's book (mule_locks). false (or --nomulelocks, or Test tools) = every lock is ignored: all mules roam.",
+ "order": {
+  "about": "Mules plan C2 (v1.193): on a day with too little carrying, the shared carriers (carts, roaming mules, porters) take jobs in a fixed order: 1 food on its way to the stalls (goods that meet a need in food_needs, from the maker or from a store house), 2 building materials to the town's stock (the stored goods in materials) and the work building sites want, 3 everything else. Yesterday's waiting stone or wood no longer goes before today's food. A family's own hands and a locked mule are outside the order: they carry only their own. On a day with enough carrying for all, nothing changes. on=false (or --nocarryorder, or Test tools) = as before v1.193: first come, first carried, house by house, and store houses last.",
+  "on": true,
+  "food_needs": ["food"],
+  "materials": ["stone", "wood", "clay", "tiles", "lime"]
+ },
+ "changeover": {
+  "about": "Carts plan D2 (v1.195): the store house is where a delivery changes carrier. Goods come down to a store house by mule or porter (or by cart, where a way with no steps joins them), and go on from it by cart where a way with no steps joins the store house to where they are going: to a stall (since C2), and now to a house going up. So the cart work left over at the end of the day counts for a building site only if a cart can get from a store house to it; before v1.195 it counted for every site, steps or not. on=false (or --nochangeover, or Test tools) = as before.",
+  "on": true
+ },
+ "mules_per_stable": 3,
+ "stables": {"about": "M1 (v1.206): how many mules live in each kind of stable. A town's mules are the sum over its built stables. mules_per_stable above is kept as the big stable's number for old tests.", "mule_stable": 3, "small_mule_stable": 1},
+ "cart_work": 120,
+ "carts_per_shed": 1,
+ "cart_grade": 0.2,
+ "cart_slope_share": 0.25,
+ "easy_effort": 80,
+ "mule_slope_share": 0.4,
+ "weights": {
+  "default": 0.5,
+  "stone": 2.0,
+  "wood": 1.5,
+  "fibre": 1.0,
+  "clay": 1.5,
+  "tiles": 1.5,
+  "lime": 1.5,
+  "grain": 1.0,
+  "flour": 1.0,
+  "salt": 1.0,
+  "salted_fish": 1.0,
+  "luxuries": 1.0
+ },
+ "queue_days": 3,
+ "site_work": 2,
+ "site_least": 2
+}
