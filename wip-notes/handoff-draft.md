@@ -67,6 +67,8 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.381 | D4, D5 | nothing hangs in the air by the cliffs any more, no cross-hatch on the cut banks ([before beside now](../docs/progress/plots-checks-cliffs/d4-floating.jpg)); no log pile in front of a woodcutter's house | none |
 | v1.382 | U2 | no palm grows up through a beached boat ([before beside now](../docs/progress/plots-checks-cliffs/u2-palm-and-boat.jpg)) | none |
 | v1.383 | U3 | the lamps by the doors light the lane and the wall at night ([before beside now](../docs/progress/plots-checks-cliffs/u3-door-lamps.jpg)); the three other islands' cliffs no longer glow at night | none in Test tools; `--nodoorlights`; numbers in `godot/data/door_lamps.json` |
+| v1.384 | S1, group E | the first house card, the old top bar and the old build bar can no longer be brought back; today's stay exactly as they were | none |
+| v1.385 | S1, group B | old ways of paving and old stalls can no longer be brought back | none |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 

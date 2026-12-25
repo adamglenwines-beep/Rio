@@ -41,11 +41,9 @@ var view := "houses"                        # houses / plots / uses
 var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
 var life_mi := MeshInstance3D.new()           # things in the yards built in code: pots, jars, washing (v1.32)
 var life_props := Node3D.new()                # and the ones from the prop kit
-var _planned := []                           # every plot of the plan, untouched (v1.34)
 var _empty := []                             # the planned plots not built yet, while the town grows
 var empty_mi := MeshInstance3D.new()          # their outlines on the ground
 var _replanned := true                       # did the last refresh work the plan out afresh?
-var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
@@ -109,7 +107,6 @@ var carrier_open := {}                       # {"tid", "carrier"} while such a c
 var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
-var _courses_sig := ""
 var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
 static var harbour := {}                     # data/harbour.json (B1)
 var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
@@ -134,7 +131,6 @@ var _pier_sig := "-"                          # which piers the sea lanes were l
 static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
-var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
@@ -276,7 +272,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func plan_stale() -> bool
 @abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
-@abstract func _draw_lanes() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _on_pad(p: Vector2) -> bool
 @abstract func _pad_at(p: Vector2) -> float

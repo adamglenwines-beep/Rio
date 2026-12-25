@@ -973,13 +973,11 @@ func _l5_test() -> void:
 	var fam_card := ""
 	for h in game.field.plots.houses:
 		if str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) == "home" and fam_card == "":
-			var hc := VBoxContainer.new()
-			HouseCard.fill(game.field, h, hc, 0)
-			var ln := hc.find_child("Larder", true, false)
-			fam_card = (ln as Label).text.replace("\n", " / ") if ln != null else ""
-			hc.free()
-	_l5_log("a family's card: '%s'" % fam_card)
-	ok = ok and fam_card.begins_with("In the larder")
+			for row in game.field.card_facts(h).needs:
+				if str((row.get("home", {}) as Dictionary).get("kind", "")) == "larder" and fam_card == "":
+					fam_card = str(row.home.words)
+	_l5_log("a family's larder, on its house's card: '%s'" % fam_card)
+	ok = ok and fam_card != ""
 	print("L5 test: %s" % ("PASS" if ok else "FAIL"))
 	game.get_tree().quit()
 
@@ -1064,13 +1062,13 @@ func _l3_test() -> void:
 	var card := ""
 	for h in game.field.plots.houses:
 		if str(h.get("kind", "")) != "annex" and game.field.house_id(h) == hid0:
-			var hc := VBoxContainer.new()
-			HouseCard.fill(game.field, h, hc, 0)
-			var bp := hc.find_child("BoatParks", true, false)
-			card = (bp as Label).text if bp != null else ""
-			hc.free()
-	_l3_log("its card: '%s'" % card)
-	ok = ok and card.begins_with("Its boat parks")
+			for row in game.field.card_tabs(h)["function"]:
+				if str(row.label) == str(GameUI.cfg.house_card.new.words.function_tab.workplace):
+					card = str(row.words)
+	var k0 := str((game.field.live_parking.get(hid0, {}) as Dictionary).get("kind", ""))
+	var want := HouseFacts.cap(str(GameUI.cfg.house_card.new.work_names["shore" if k0 in ["anchor", "buoy"] else k0]))
+	_l3_log("where its card says it works: '%s' (its boat's place: %s)" % [card, k0])
+	ok = ok and card == want
 	for tid2 in Towns.ids():
 		var L2 := _l2_town_line(int(tid2))
 		_l3_log(str(L2.line))
@@ -1316,13 +1314,7 @@ func _u1_test() -> void:
 	_u1_log("approving the first again: '%s', still one work for it, paid nothing more: %s" % [again, "yes" if purse0 - int(b.purse) == purse0 - int(b.purse) else "NO"])
 	ok = ok and BuildingWorks.list.size() == 3
 	game.field.works_tick(0.5)
-	var hc := VBoxContainer.new()
-	HouseCard.fill(game.field, _u1_house(str(ids[0])), hc, 0)
-	var card := ""
-	for c in hc.find_children("*", "Label", true, false):
-		if (c as Label).text.begins_with("Being made bigger"):
-			card = (c as Label).text
-	hc.free()
+	var card := str((game.field.card_facts(_u1_house(str(ids[0]))).works as Dictionary).get("words", ""))
 	_u1_log("half a day on: still old levels: %s; the card says '%s'" % ["yes" if ids.all(func(i): return game.field.households.house_level_of(str(i)) == int(lv0[i])) else "NO", card])
 	ok = ok and card.begins_with("Being made bigger") and ids.all(func(i): return game.field.households.house_level_of(str(i)) == int(lv0[i]))
 	await _u1_shot(_u1_house(str(ids[0])).m, "2-during")

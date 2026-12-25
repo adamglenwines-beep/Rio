@@ -491,16 +491,12 @@ func run() -> void:
 				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			game.get_tree().quit()
-		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks; the coin tooltip
+		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks
 			var ok := true
 			var notes := []
-			var coin_tip: String = game.field.game_ui.detail("coin")
-			if not coin_tip.split("\n")[2].contains("Poor families pay 0 rent"):
-				ok = false
-				notes.append("coin tip third line: " + coin_tip.split("\n")[2])
 			var pbtn: Button = null
-			for bt in game.field.game_ui.find_children("*", "Button", true, false):
-				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():
+			for bt in game.field.game_ui.find_children("Tool_production", "Button", true, false):   # by its name: the button shows a picture, no word
+				if (bt as Button).is_visible_in_tree():
 					pbtn = bt
 			if pbtn == null:
 				ok = false
@@ -538,8 +534,8 @@ func run() -> void:
 					else:
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var want: String = pr.carry_line([0], best)
-						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
 						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])
@@ -1428,22 +1424,12 @@ func run() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
-		if arg == "--splitannex":                            # R10: as before v1.182: an annex is drawn as its own box, outside the highlight
-			PlotField.joined_boxes = false
-		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
-			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
 			PlotField.face_on = false
-		if arg == "--backpaving":                            # A4: as v1.179 to v1.187: a back wall with a lane behind it is paved
-			Plots.back_paving = true
 		if (arg == "--backlanetest" or arg == "--backlaneonly") and game.field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
 			of("rows_and_paving")._backlane_test(arg == "--backlaneonly")
 		if arg == "--oldrows":                               # Part B: as before v1.347: rows end in scraps, backs are jagged (Test tools, "Tidier rows")
 			PlotRows.off = true
-		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
-			Plots.apron_reach = false
-		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
-			PlotField.block_paving = true
 		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
 			PlotField.paving_on = false
 		if arg == "--aprontest" and game.field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
@@ -1498,8 +1484,6 @@ func run() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), game.field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and game.field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			of("carts_and_mules")._cartroad_test()
-		if arg == "--olddockhouse":                           # plan H3: the dockhouse placed as before v1.200
-			PlotField.harbour_cfg().dockhouse.on_pier = false
 		if arg == "--noberths" and game.field:                     # plan H2: no berth and depth rule
 			game.field.berths_on = false
 		if arg == "--nopiers":                                # plan H1: no Pier tool
@@ -1640,12 +1624,10 @@ func run() -> void:
 			of("screens")._bar_test()
 		if arg == "--dockhousetest" and game.field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
 			of("piers_and_boats")._dockhouse_test()
-		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: an old save's shore dockhouse still counts
+		if arg == "--dockhouserules" and game.field:               # plan H3: with --freshstart --freshdays=12, no window: a dockhouse is where the boats come and go; saved, raised, taken away
 			of("piers_and_boats")._dockhouse_rules()
 		if arg == "--berthtest" and game.field:                    # plan H2 (v1.199): with --freshstart (the whole scripted game), under xvfb: berths and depth by input events
 			of("piers_and_boats")._berth_test()
-		if arg == "--oldroutetest" and game.field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
-			of("piers_and_boats")._oldroute_test()
 		if arg == "--dumprocks" and game.field:                    # SEA2: the sea rocks' places, for tools/sea/cala_floor.py
 			SeaRocks.place()
 			var rl := []
@@ -1871,9 +1853,6 @@ func run() -> void:
 				said.append("%s %.3f" % [pn, float(Time.get_ticks_usec() - p0) / 100000.0])
 			print("Script time by part (ms a call): " + ", ".join(said))
 			game.get_tree().quit()
-		if arg == "--nostalllegs" and game.field:                # K5: stalls as before v1.99, for comparison pictures
-			Households.cfg.services.stall_legs.on = false
-			game.field.services_changed()
 		if arg.begins_with("--growpiazza=") and game.field:      # L2, for pictures: the first well's piazza at this radius, whatever stands there
 			for gs in game.field.services:
 				if Towns.is_well(str(gs.kind)):

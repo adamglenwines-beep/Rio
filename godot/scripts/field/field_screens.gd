@@ -45,10 +45,8 @@ var _frame_n := 0
 var second_box: PanelContainer
 # Adam's bug 2 (v1.152): the Test tools switches' buttons are members, so each switch's handler can update its own
 # label (as locals they were captured by the handler while still empty, and the label update crashed).
-var lanes_btn: Button
 var routes_btn: Button
 var sroutes_btn: Button
-var legs_btn: Button
 var ft_btn: Button
 var lim_btn: Button
 var carry_btn: Button
@@ -60,7 +58,6 @@ var wb_btn: Button
 var chart_btn: Button
 var docks_btn: Button
 var rec_btn: Button
-var cargo_btn: Button
 var up_btn: Button
 var wl_btn: Button
 var lime_btn: Button
@@ -75,21 +72,18 @@ var pad_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
-var surf_btn: Button
 var ch_btn: Button                          # members, not locals: a local is copied into its handler before it is set (v1.196 fix)
 var co_btn: Button
 var lr_btn: Button
 var gozzo_btn: Button
 var pz_btn: Button
 var pzs_btn: Button
-var bk_btn: Button
 var pzt_btn: Button
 var sw_btn: Button
 var ml_btn: Button
 var cr_btn: Button
 var pier_btn: Button
 var berth_btn: Button
-var dockhouse_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
@@ -1265,8 +1259,8 @@ func _fill_picker() -> void:
 		if cid != _card_for:
 			card_tab = 0
 			_card_for = cid
-		picker.add_theme_stylebox_override("panel", HouseCard.frame_style(true))
-		HouseCard.fill(self, h, picker_box, card_tab)
+		picker.add_theme_stylebox_override("panel", HouseCardNew.frame_style())
+		HouseCardNew.fill(self, h, picker_box, card_tab)
 		if RealCarry.on and str(h.get("use", "home")) == "fishing" and h.has("pid"):   # RC4: where the catch goes
 			deliver_row(picker_box, h)
 		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
@@ -1274,8 +1268,7 @@ func _fill_picker() -> void:
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 		picker.visible = true
 		picker.reset_size()
-		if HouseCard.is_new():                                  # v1.286: once the wrapped lines know their width, fit the height again
-			_refit_card.call_deferred()
+		_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
 		return
 	var title := GameUI.style_label(Label.new(), "heading")
 	title.text = (Uses.cfg.uses[h.use].now as String).capitalize()
@@ -2382,26 +2375,6 @@ func house_lines(h: Dictionary) -> String:
 	return t
 
 
-## G7: the Wood hover panel.
-func wood_stock_lines() -> String:
-	var tid := Towns.active
-	var hc := Play.home_cost(Play.families(tid))
-	var t := "Wood%s\nIn stock: %d\nWoodcutter families bring it from the woods." % [(" of " + str(Towns.book().name)) if Towns.books.size() > 1 else "", int(Towns.book().stock.get("wood", 0))]
-	if hc.is_empty():
-		t += "\nThe first %d families bring their own stone and wood. After that every new home takes %s from the stock." % [int(Play.cfg.home_cost.free_families), _goods_words(Play.cfg.home_cost.goods)]
-	else:
-		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
-	for l in range(2, Households.top_level() + 1):
-		if true:
-			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(upgrade_cost_in(tid, l))]
-	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
-	if wood_lines() != "":
-		t += "\n\n" + wood_lines()
-	if upgrade_short.has(tid):
-		t += "\n" + str(upgrade_short[tid])
-	return t
-
-
 func _goods_words(goods: Dictionary) -> String:
 	var p := PackedStringArray()
 	for g in goods:
@@ -2539,12 +2512,6 @@ func _ui() -> void:
 		Play.colours = not Play.colours
 		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
 		refresh(false))
-	var card_btn: Array = [null]                              # house card run: the new house card, or the card as v1.282
-	card_btn[0] = _button(more_box, " New house card: %s " % ("on" if HouseCard.is_new() else "off"), "House card run (v1.285): the new, wider house card with the needs table. Off = the card exactly as v1.282. Flag --oldhousecard.", func():
-		HouseCard.new_on = 0 if HouseCard.is_new() else 1
-		(card_btn[0] as Button).text = " New house card: %s " % ("on" if HouseCard.is_new() else "off")
-		_fill_picker())
-	(card_btn[0] as Button).name = "NewCardSwitch"
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
 	Routes.ready()
 	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():
@@ -2553,10 +2520,6 @@ func _ui() -> void:
 	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
 		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
 		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
-	legs_btn = _button(more_box, " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off"), "K5: on a sloping piazza a stall stands level and gets longer legs. Off = it stands at the ground under its middle, as before v1.99.", func():
-		Households.cfg.services.stall_legs.on = not bool(Households.cfg.services.stall_legs.on)
-		legs_btn.text = " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off")
-		services_changed())
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	layers_btn = _button(more_box, " Layers drawn: everything ", "v1.273: builds the picture up one layer at a time: the land, then the sea, terraces, plants, trees, roads, houses and so on, back to everything. With the frame time shown you can read what each one costs. Only the drawing changes; the town lives on.", func():
@@ -2623,10 +2586,6 @@ func _ui() -> void:
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
 		repaint()
 		services_changed())
-	surf_btn = _button(more_box, " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled"), "Follow-on C: a lane starts as beaten earth and is paved as the houses along it rise (earth, rough stone, paving, cobbles; the piazza's own looks). All cobbled = as before v1.152. Numbers in data/play.json lane_surface; flag --plainlanes", func():
-		lanes_plain = not lanes_plain
-		surf_btn.text = " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled")
-		_draw_lanes())
 	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
 		Towns.natural_off = not Towns.natural_off
 		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
@@ -2665,10 +2624,6 @@ func _ui() -> void:
 		Towns.cfg.piazzetta["stalls"] = not bool(Towns.cfg.piazzetta.get("stalls", true))
 		pzs_btn.text = " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.stalls) else "off")
 		refresh(false))
-	bk_btn = _button(more_box, " No paving behind houses: %s " % ("off" if Plots.back_paving else "on"), "A4: a lane drawn behind a house never paves the ground at its back wall; only fronts and sides are paved out to a lane. Off = as v1.179 to v1.187", func():
-		Plots.back_paving = not Plots.back_paving
-		bk_btn.text = " No paving behind houses: %s " % ("off" if Plots.back_paving else "on")
-		refresh(true))
 	pzt_btn = _button(more_box, " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.get("total", true)) else "off"), "B3: a town level's piazza area is the total of the main piazza and the town's piazzettas. Off = the main piazza alone, as before v1.189", func():
 		Towns.cfg.piazza["total"] = not bool(Towns.cfg.piazza.get("total", true))
 		pzt_btn.text = " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.total) else "off")
@@ -2684,11 +2639,6 @@ func _ui() -> void:
 		berths_on = not berths_on
 		berth_btn.text = " Berths and water depth: %s " % ("on" if berths_on else "off")
 		docks_by_town()
-		_draw_preview())
-	dockhouse_btn = _button(more_box, " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off"), "Plan H3: the dockhouse is placed on a dock or pier and is where the harbour's boats come and go. Off = it is placed at the shore or on a dock's end, and boats use the dock's end, as before v1.200. Dockhouses already built stay", func():
-		harbour_cfg().dockhouse.on_pier = not dockhouse_fixed()
-		dockhouse_btn.text = " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off")
-		_ghost = {}
 		_draw_preview())
 	pier_btn = _button(more_box, " Pier tool: %s " % ("on" if Piers.on else "off"), "Plan H1: piers drawn like paths, from the Build menu's Harbour group. Off = the tool refuses to draw; piers already built stay", func():
 		Piers.cfg.on = not Piers.on
@@ -2731,16 +2681,6 @@ func _ui() -> void:
 	rec_btn = _button(more_box, " Production records: %s " % ("on" if Records.on else "off"), "P1: every rent day each town writes down what it made, used and holds of each good, and why makers stood idle. Off = nothing is written (the production screen then stays empty)", func():
 		Records.on = not Records.on
 		rec_btn.text = " Production records: %s " % ("on" if Records.on else "off"))
-	Cargo.ready()
-	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():
-		Cargo.cfg.on = not bool(Cargo.cfg.on)
-		cargo_btn.text = " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"))
-	lanes_btn = _button(more_box, " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"), "K2: founding, route and outpost boats and the trading ship follow a course over deep water round the islands. Off = straight lines, as before v1.96.", func():
-		SeaLanes.cfg.on = not bool(SeaLanes.cfg.on)
-		SeaLanes._paths = {}
-		_outpost_ab = {}
-		_courses_sig = ""
-		lanes_btn.text = " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"))
 	courses_btn = _button(more_box, " Show boat courses: off ", "K2: draws a pale line on the water along the course of every route, founding and outpost boat.", func():
 		show_courses = not show_courses
 		courses_btn.text = " Show boat courses: %s " % ("on" if show_courses else "off"))
@@ -3019,7 +2959,7 @@ func tool_hint() -> String:
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
 			t = quays().hint()
-		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
+		elif place_kind == "dockhouse" and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]

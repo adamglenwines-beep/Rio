@@ -78,7 +78,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Boats free | towns owning their boats; the boatyard (on = no boat is ever short) | v1.116 |
 | Boat routes | boat routes between towns | J4 |
 | Routes from store houses, at a set frequency | store-to-store routes and the sailing frequency | v1.97 |
-| Boats steer round land | sea lanes round the islands | v1.96 |
 | Sea chart | uncharted islands; exploring boats | v1.128 |
 | Building over water | buildings standing partly over shallow water | v1.129 |
 | Upgrades automatic | approving house upgrades by hand (on = automatic, as before) | v1.113 |
@@ -98,8 +97,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
 | Natural terraces | wandering terrace walls | v1.122 |
 | Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
-| Cargo on deck | goods drawn on boats | v1.98 |
-| Stall legs reach the ground | longer stall legs on slopes | v1.99 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
 | Frame time shown | (a view) the frame time on screen | v1.100 |
 
@@ -496,7 +493,6 @@ No new game numbers in this chunk.
 | Size of the squares the sea is cut into (smaller = closer to shore, slower to work out) | `sea_lanes.json` | `cell` | 5 m |
 | How deep the water must be to sail, and how much room each side | `sea_lanes.json` | `depth`, `keep` | 0.7 m · 4 m |
 | How far from a dock's end the nearest sailable water is looked for | `sea_lanes.json` | `snap` | 60 m |
-| Boats steer round land at all | `sea_lanes.json` | `on` | true |
 
 Knock-on: an outpost boat's reach and a founding boat's days are now counted along the course. The quarry camp on
 Palmaria is 357 m from Porto Vecchio's dock either way; Cala dello Spalmatoio is 678 m by sea (510 m straight), so
@@ -600,11 +596,9 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Market stalls stand on the paving with no pad under them (true gives the pads back) | `households.json` | `services.stall_pads` | false |
 | What the pad under a shrine or wood store is drawn in | `households.json` | `services.pad_material` | stone |
 | Crops inside whose marked area no vine rows are laid | `ground.json` | `vines.skip_in` | lemons |
 | Which picture each build card and house job shows | `ui.json` | `icons.cards`, `icons.jobs` | every stall, the osteria, the churches and the five new jobs have their own |
-| Width of the top-bar items with a name (coin, families) | `ui.json` | `icons.bar_item` | 112 px |
 
 ## G8 · Town levels, development points and perks (v1.87)
 | What it does | File | Key | Now |
@@ -622,7 +616,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 | Wood a woodcutter family adds to the stock a day (on top of the fuel it sells) | `trades.json` | `trades.woodcutter.makes` | 2 |
 | **What each house level asks for** | `households.json` | `levels.1/2/3.needs` | 1: water, food, fuel, shrine. 2: water, food, a second kind of food, fuel, chapel. 3: level 2 plus a third kind of food, church, clothing, wine at the osteria |
 | What moving up costs the town | `households.json` | `levels.2.upgrade`, `levels.3.upgrade` | 2 stone + 2 wood; 4 stone + 4 wood |
-| Width of the short top-bar items (stone, wood, the four needs: picture and number only) | `ui.json` | `icons.bar_short` | 92 px |
 
 ## G6 · Approval (v1.85)
 
@@ -707,7 +700,7 @@ key to rename and where.
 | What it does | File | Key | Now |
 |---|---|---|---|
 | The Build groups and what is in each | `ui.json` | `build_groups` | Town and water; Food and market; Work and stores; Faith; Harbour |
-| Size of a group's button | `ui.json` | `sizes.group_button`, `sizes.group_height` | 150 by 34 px |
+| Size of a group's button | `ui.json` | `bar.group_w`, `bar.group_h` | 60 by 40 px |
 | A second click this near a refused spot agrees to give up the approved plots in the way | `play.json` | `approve.take_again` | 3 m |
 | Clear ground a placed thing keeps round it (a plot touching it is "in the way") | `households.json` | `services.clear` | as before |
 

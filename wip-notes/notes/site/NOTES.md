@@ -3,3 +3,4 @@ rules scripts/harbour_site.gd, drawing scripts/harbour_site_view.gd, numbers and
 win.sh LOG script args = GL window; pic.sh NAME args = PC renderer; time.sh = day's end on the late save; msg.sh = commit.
 waited 60 min for the picture run at 14:20, killed for memory at 15:20 (not mine); again at 15:22 in 1280x720
 mending the doubts (doubt1): rules done and tested (q7), committed; looks being judged: g1 = GL pictures, then pic.sh p6 for the sheet (sheet.py)
+p6 = PC pictures queued 00:0x; then python3 sheet.py (run in site/), look, commit. t9/t9b = day timings with/without sites

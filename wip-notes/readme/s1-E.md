@@ -1,0 +1,8 @@
+- **Nothing new to see: old switches out, group E, cards, top bar and panels** (chunk S1 of the plan, 4 of eleven groups; the list is in `docs/reports/old-switches.md`). The game plays and looks as it did.
+- The first house card (the narrow dark one), the top bar with words, the build bar with words on every button and the old row of test switches across the screen can no longer be brought back.
+- Nothing on the screen changes: the words, places and pictures of every card, bar, tool and hover panel were compared with v1.364 in the late save (12,187 lines, 23 houses) and are the same.
+- 997 lines went, 97 came in their place (the remaining code joined up, and the checks that now look only at today's way).
+- The town card at the well keeps its own look, which came from the first house card.
+- Four checks inside the game (`--l3test`, `--l5test`, `--u1test`, `--carrycheck`) still looked for the old card or the old bar and could not pass since the new ones came; they now read today's. `--carrycheck` passes again; `--u1test` still fails, as in v1.364, for another reason (it does not wait until the materials are carried).
+- `--housecard` says of one fishing house that the People tab has not one block for each family; v1.364 says the same of the same house.
+- **Checked at this step:** all 102 rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, with the same pictures after each of its 25 changes; everything drawn, by day, from afar and by night, the same but for the buttons that went; Test tools opens and every button left in it works; none of the names that went is left.

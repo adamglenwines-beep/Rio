@@ -20,6 +20,7 @@ static func on_maps(p: Vector2) -> bool:
 
 
 var _click_pos := Vector2.ZERO
+var _planned := []                           # every plot of the plan, untouched (v1.34)
 var _grow_t := 0.0
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
@@ -44,7 +45,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -284,7 +285,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 	keep_heights = true
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
-		print("Plots: rules %d ms, the rest %d ms; " % [t1 - t0, Time.get_ticks_msec() - t1], plots.summary(), " yard rows ", plots.yard_rows.size())
+		print("Plots: rules %d ms, the rest %d ms; " % [t1 - t0, Time.get_ticks_msec() - t1], plots.summary())
 
 
 func _drop_steps() -> void:
@@ -1620,15 +1621,12 @@ func plot_town(h: Dictionary) -> int:
 func replan_plots() -> void:
 	var t0 := Time.get_ticks_msec()
 	var built: Array = plots.houses
-	var rows: Array = plots.yard_rows                         # plot drawing: the yards are drawn from the last whole plan, so they are kept with its houses
 	_set_piazza_fronts()
 	plots.fixed = _plan_fixed()
 	_ask_lines()
 	plots.yards_on = not zd_on()
 	plots.generate()
 	plots.yards_on = true
-	if zd_on():
-		plots.yard_rows = rows
 	_after_plan()
 	_planned = asked_only(plots.houses)
 	_plan_key_was = _plan_key()
@@ -1950,7 +1948,7 @@ func trade_ship_way(tid: int) -> Dictionary:
 		return {}
 	var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
 	var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
-	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+	if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir"):   # H3: the ship comes in to the dockhouse
 		out = (_dockhouse_of(tid).dir as Vector2).normalized()
 	var way := sea_path(berth, berth + out * float(S.from_distance)).duplicate()
 	way.reverse()
@@ -2032,7 +2030,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var on_deck := {}
-	if kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3: it stands on a dock or pier, not on the shore
+	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
 		on_deck = dockhouse_spot(clicked)
 		dry_dir = on_deck.get("dir", Vector2.ZERO)
 		dry_at = on_deck.get("at", at)
@@ -2993,10 +2991,9 @@ func _floors() -> void:
 		h.low_y = minf(low, height(h.c.x, h.c.y))
 
 
-## The ground as built: the courtyard paving where there is a courtyard, the hill elsewhere.
+## The height of the ground at a spot.
 func _ground_y(p: Vector2) -> float:
-	var c := court_at(p)
-	return height(p.x, p.y) if is_nan(c) else c
+	return height(p.x, p.y)
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -3299,7 +3296,7 @@ func _ground_under(pos: Vector2) -> bool:
 		_hover_ok = false
 		return false
 	var p: Vector3 = g
-	if tool == "place" and (place_kind in ["pier", "breakwall", "quay"] or (place_kind == "dockhouse" and dockhouse_fixed())) and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
+	if tool == "place" and place_kind in ["pier", "breakwall", "quay", "dockhouse"] and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
 		var ro: Vector3 = cam.project_ray_origin(pos)
 		var rd: Vector3 = cam.project_ray_normal(pos)
 		if rd.y < -0.01:
@@ -4582,8 +4579,7 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	var z: Dictionary = PlotDraw.zones[zid]
 	z.houses = keep
 	z["planning"] = true
-	var town_houses: Array = plots.houses                     # v1.310: the town's own houses and yards, put back at the end
-	var town_rows: Array = plots.yard_rows
+	var town_houses: Array = plots.houses                     # v1.310: the town's own houses, put back at the end
 	var faces := zd_faces(z)
 	var face: Dictionary = faces[int(z.face) % faces.size()] if not faces.is_empty() else {}
 	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": face}]
@@ -4651,7 +4647,6 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 				continue
 		z.wedges.append(q)
 	plots.houses = town_houses
-	plots.yard_rows = town_rows
 	z.erase("planning")
 	z["why"] = "" if n > 0 else Suggest.why_none(dry, steep)
 	if not keep.is_empty() or n > 0:
@@ -4989,7 +4984,6 @@ func zd_more(step: int) -> String:
 func _zd_pieces(zid: int) -> void:
 	var z: Dictionary = PlotDraw.zones[zid]
 	var town_houses: Array = plots.houses
-	var town_rows: Array = plots.yard_rows
 	z["planning"] = true
 	z.wedges = []
 	for pid in z.houses:
@@ -5016,7 +5010,6 @@ func _zd_pieces(zid: int) -> void:
 		if not plots._strips_put.has(w) and Geometry2D.is_point_in_polygon(PlotDraw.strip(w).c, z.poly):
 			z.wedges.append(w)
 	plots.houses = town_houses
-	plots.yard_rows = town_rows
 	z.erase("planning")
 
 
@@ -5113,7 +5106,6 @@ func _generate_near() -> void:
 			zone_w[str(w)] = true
 	var old_wedges := (plots.wedges as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
 	var old_strips := (plots.strips as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
-	var old_rows := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) != isle)
 	plots.fixed = plots.fixed + keep
 	var want_was := plots.want_line
 	plots.want_line = func(pts) -> bool:
@@ -5124,10 +5116,8 @@ func _generate_near() -> void:
 	plots.want_line = want_was
 	plots.plan_isle = -1
 	var mine_w := (plots.wedges as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle)
-	var mine_r := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) == isle)
-	plots.wedges = mine_w + old_wedges                        # paving and yards elsewhere: exactly as the last plan left them
+	plots.wedges = mine_w + old_wedges                        # paving elsewhere: exactly as the last plan left them
 	plots.strips = (plots.strips as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle) + old_strips
-	plots.yard_rows = mine_r + old_rows
 	for h in plots.houses:                                    # the kept ones are not stored plots: as they were
 		if bool(h.get("near_keep", false)):
 			h.erase("near_keep")
