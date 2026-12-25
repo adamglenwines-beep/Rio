@@ -1037,6 +1037,7 @@ func _process(delta: float) -> void:
 	if _tick > 0.5:
 		_tick = 0.0
 		update()
+		_track_key_show()                                       # X4: the lines come and go with the day
 	if Track.version != _track_seen:                         # plan T3
 		_track_show()
 	if map_tip and field.map_icon_query.is_valid():           # overnight 5: hover a map icon for its name
@@ -1257,7 +1258,60 @@ func _track_show() -> void:
 	track_banner.visible = Track.good != ""
 	if Track.good != "":
 		track_banner.text = str(Track.cfg.words.banner).replace("{good}", Records.name_of(Track.good).replace(" (placeholder)", ""))
+	_track_key_show()
 	_track_fill()
+
+
+## X4 (25 Dec 2026): what the lines' colours mean, on a small plate under the words that name the good shown: "The carry is: easy, long, hard".
+## Only while there is a line on the map. Words and sizes: data/track.json -> clear.key.
+var track_key_plate: PanelContainer
+
+func _track_key_show() -> void:
+	var yes := TrackView.clearer() and Track.good != "" and track_banner != null and field != null and field.track_view != null and not (field.track_view.last.get("lines", []) as Array).is_empty()
+	if track_key_plate == null:
+		if not yes:
+			return
+		var K: Dictionary = Track.cfg.clear.key
+		track_key_plate = PanelContainer.new()
+		track_key_plate.name = "TrackKey"
+		track_key_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		track_key_plate.z_index = -1
+		track_key_plate.anchor_left = 0.5
+		track_key_plate.anchor_right = 0.5
+		track_key_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.10, 0.17, 0.88)
+		sb.set_corner_radius_all(6)
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 4
+		track_key_plate.add_theme_stylebox_override("panel", sb)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", 7)
+		track_key_plate.add_child(row)
+		for what in ["text", "quick", "slow", "very_slow"]:
+			if what != "text":
+				var gap := Control.new()
+				gap.custom_minimum_size.x = 4
+				gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				row.add_child(gap)
+				var bar := ColorRect.new()
+				var c: Array = Track.cfg.colours[what]
+				bar.color = Color(c[0], c[1], c[2]).linear_to_srgb()   # (as the lines come out on the map)
+				bar.custom_minimum_size = Vector2(K.bar[0], K.bar[1])
+				bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				row.add_child(bar)
+			var lb := style_label(Label.new(), "quiet" if what == "text" else "text")
+			lb.text = str(K[what])
+			lb.add_theme_font_size_override("font_size", int(K.font))
+			lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(lb)
+		add_child(track_key_plate)
+	track_key_plate.visible = yes
+	track_key_plate.offset_top = track_banner.offset_top + track_banner.get_combined_minimum_size().y + 4.0
 
 
 ## The Map layers picker: a button for every good the towns have records of; the one shown is lit.
