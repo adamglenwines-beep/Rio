@@ -656,8 +656,6 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 		var P: Array = Array(o.pts)
 		var was := Vector2(INF, INF)
 		for k in P.size():
-			if o.has("ground") and k < P.size() - 1 or o.has("cut") and o.cut[k] == 1:   # R2: a ramp down to open ground is come on to at its foot only
-				continue
 			if (P[k] as Vector2).distance_to(at) <= reach and (was.distance_to(P[k]) >= 1.0 or k == P.size() - 1):
 				was = P[k]
 				goals.append([P[k], float(o.ys[k]) if k < (o.ys as Array).size() else 0.0, 0.0])
@@ -673,7 +671,7 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(ang) * (Towns.rim(s.at, ang) - float(F.paving))
 			if q.distance_to(at) <= reach:
 				goals.append([q, float(s.pad_y) + 0.05 if s.has("pad_y") else f.stand_height(q), 0.0])
-	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen, f.ramps().drawn_key()])
+	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen])
 	if _kept.has(at) and int(_kept[at][0]) == key:
 		return _kept[at][1]
 	var solid := []
@@ -682,9 +680,6 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 	for h in f.plots.houses:
 		if (h.poly[0] as Vector2).distance_to(at) < reach + 20.0 and _stands(h):
 			solid.append([_box(PackedVector2Array(h.poly), float(F.keep)), PackedVector2Array(h.poly)])
-	for r in f.ramps().on_ground():                            # R2: and round a ramp, not through it
-		if (r.top as Vector2).distance_to(at) < reach + 20.0:
-			solid.append([_box(Ramps.shape(r), float(F.keep) - 0.2), Ramps.shape(r)])
 	var keep := float(F.keep)
 	var blocked := func(p: Vector2) -> bool: return _in_walls(p, solid, keep)
 	var foot := at - (L.dir as Vector2) * float(cfg.deck.shoulder)
