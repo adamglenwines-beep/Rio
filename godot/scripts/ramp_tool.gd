@@ -343,16 +343,22 @@ func _edge(s: Dictionary) -> PackedVector2Array:
 	return out
 
 
-## The flight that a mark keeps in its place, as PlotField.pad_flights_all gives them; [] where the piazza stands too low now.
-func _pinned(s: Dictionary, m: Dictionary) -> Array:
-	var way: Vector2 = m["in"]
+## Where the way of a flight crosses the piazza's edge, or INF.
+func _edge_at(s: Dictionary, at: Vector2, way: Vector2) -> Vector2:
 	var top := Vector2.INF
 	var edge := _edge(s)
 	for i in edge.size():
-		var x = Geometry2D.segment_intersects_segment((m.at as Vector2) - way * 6.0, (m.at as Vector2) + way * 6.0, edge[i - 1], edge[i])
+		var x = Geometry2D.segment_intersects_segment(at - way * 6.0, at + way * 6.0, edge[i - 1], edge[i])
 		if x != null and (is_inf(top.x) or ((x as Vector2) - top).dot(way) > 0.0):
 			top = x
-	if not is_inf(top.x) and top.distance_to(m.at) < 0.1:         # (the edge where it was: the very same spot)
+	return top
+
+
+## The flight that a mark keeps in its place, as PlotField.pad_flights_all gives them; [] where the piazza stands too low now.
+func _pinned(s: Dictionary, m: Dictionary) -> Array:
+	var way: Vector2 = m["in"]
+	var top := _edge_at(s, m.at, way)
+	if not is_inf(top.x) and top.distance_to(m.get("on", m.at)) < 0.1:   # (the edge where it was: the very same spot, which may lie a little off the edge)
 		top = m.at
 	if is_inf(top.x) or float(s.pad_y) - f.quays().land_y(top + way * 1.3) < float(Ramps.cfg.least):
 		return []
@@ -625,6 +631,9 @@ func _offer_pad(head: Vector2) -> Dictionary:
 func _keep(m: Dictionary, r: Dictionary) -> void:
 	m["at"] = r.was.head
 	m["in"] = r.was["in"]
+	var s := _pad_of(m)
+	if not s.is_empty():
+		m["on"] = _edge_at(s, m.at, m["in"])
 	m["foot"] = r.tip
 	m["along"] = r.e
 	m["toe"] = Ramps._line(r, r.s2) - (r.f as Vector2) * float(r.wide) * 0.5

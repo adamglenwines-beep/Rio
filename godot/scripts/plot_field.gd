@@ -2970,10 +2970,16 @@ func _lane_heights() -> void:
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
 		var raw := PackedFloat32Array()
+		var led := false                                          # R2 (try 2): one that is led to a ramp's foot runs beside the piazza at the ground's height, and does not climb to its paving where only its edge touches it
+		for F in feet_:
+			led = led or not ln.closed and pts.size() > 2 and minf(pts[0].distance_to(F[0]), pts[pts.size() - 1].distance_to(F[0])) < float(Ramps.cfg.open.led)
 		var is_cart := bool(ln.get("cart", false))               # carts plan D1: a cart road rides the ground along its middle, smoothed over about 5 m
 		for i in pts.size():
 			var a := pts[i] - nrm[i] * hw
 			var b := pts[i] + nrm[i] * hw
+			if led and not is_cart and not _on_pad(pts[i]) and (_on_pad(a) or _on_pad(b)):
+				raw.append(maxf(height(pts[i].x, pts[i].y), maxf(height_raw(a.x, a.y), height_raw(b.x, b.y))))
+				continue
 			raw.append(height(pts[i].x, pts[i].y) if is_cart else maxf(height(pts[i].x, pts[i].y), maxf(height(a.x, a.y), height(b.x, b.y))))
 		var ys := PackedFloat32Array()
 		var n := raw.size()
@@ -3030,10 +3036,11 @@ func _lane_heights() -> void:
 			for at_end in [false, true]:
 				var e := pts[pts.size() - 1] if at_end else pts[0]
 				for F in feet_:
-					if e.distance_to(F[0]) > float(Ramps.cfg.open.led) or absf(float(F[2]) - float(lane_ys[li][-1 if at_end else 0])) > float(Ramps.cfg.open.join_up):
+					if e.distance_to(F[0]) > float(Ramps.cfg.open.led):
 						continue
 					var ys: PackedFloat32Array = (lane_ys[li] as PackedFloat32Array).duplicate()
-					var blend := mini(12, ys.size() - 1)
+					var up := absf(float(F[2]) - ys[ys.size() - 1 if at_end else 0])
+					var blend := mini(maxi(12, ceili(up / float(Ramps.cfg.open.led_grade) * 3.0)), ys.size() - 1)   # (its points lie half a metre apart; steepest in the middle, one and a half times)
 					for k in blend + 1:
 						var idx := (ys.size() - 1 - k) if at_end else k
 						ys[idx] = lerpf(float(F[2]), ys[idx], smoothstep(0.0, 1.0, float(k) / blend))
