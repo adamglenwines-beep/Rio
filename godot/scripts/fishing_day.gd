@@ -69,8 +69,7 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var haul := BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P) if b.has_meta("haul") else 0.0   # P2: seconds they need at the beach, each way
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul])
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on()])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
@@ -81,9 +80,9 @@ func _of(b: Node3D) -> Dictionary:
 	if b.has_meta("night"):
 		var N := _night(b)
 		var lands := float(_lands.get(hid, seconds(LiveFish.ready_hour(hid, "anchovies")) if NewTime.on else INF))
-		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides, haul)   # home when its fish lands, a little after dawn
+		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides)   # home when its fish lands, a little after dawn
 	else:
-		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides, haul)
+		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides)
 	if not D.is_empty():
 		D["way"] = FishTrips.cut(way, float(D.share))
 		D["spot"] = D.way[-1]

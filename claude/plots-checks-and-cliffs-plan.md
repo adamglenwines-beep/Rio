@@ -529,7 +529,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
     a test shows that no crew is ashore while its boat is at sea; and the late save with all its boats out is within the speed rule above,
     old and new taking turns.
 
-- [ ] **H2 · He throws the net and hauls it in, polished** (needs H1)
+- [x] v1.406 **H2 · He throws the net and hauls it in, polished** (needs H1)
   - **Adam wants a polished version, not a first go.** Take the time it needs. Up to **five** tries for this one.
   - **The net** (Claude's pick): the round throwing net of this coast, with lead weights round its edge. A record from Ameglia, near La
     Spezia, tells how it is used (https://sigecweb.beniculturali.it/sigec/item/print/ICCD5537527): gathered neatly over the left arm, the
