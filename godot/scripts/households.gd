@@ -17,6 +17,8 @@ extends RefCounted
 ##   supply (optional, v1.59): {need: {"house id/floor": where it came from}}. A need listed here
 ##   is met only for the families named (trades.gd works out who gets fish); reach alone is not enough.
 
+const RampGround := preload("res://scripts/ramp_ground.gd")   # R2
+
 static var cfg := {}
 static var on := false                # G3: house looks and growth follow the households (off = as before)
 
@@ -61,6 +63,7 @@ var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
 var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
 var _inner := PackedInt32Array()       # R1: the points of ramps between their head and their foot: nobody steps on or off there (_pz -2)
+var _ramped := []                       # R2: the outlines of ramps on open ground: nobody goes through one from the side, on the way from a lane or a door
 var _tips := PackedInt32Array()        # R1: their heads and feet: stepped on to only from about their own height (_pz -3), never from the quay below a head
 var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
 var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
@@ -184,10 +187,11 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 		_nb = _copied(_lanes_only[3])
 		_inner = _lanes_only[4]
 		_tips = _lanes_only[5]
+		_ramped = _lanes_only[6]
 	else:
 		_join_lanes(lanes)
 		if graph_keep:
-			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner, _tips]
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner, _tips, _ramped]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
@@ -249,6 +253,7 @@ var _grounds := []                     # OpenGround, one for each piazza
 
 func _open_grounds(lanes: Array) -> void:
 	OpenGround.ready()
+	Ramps.ready()
 	var O := OpenGround.cfg
 	var n_lane := _p.size()
 	var add := func(at: Vector2, y: float, k: int) -> int:
@@ -275,9 +280,12 @@ func _open_grounds(lanes: Array) -> void:
 				i0 = i1
 				continue
 			var run := []                                          # the points of one stretch of this lane beside or on the paving, at its height
+			var level := float(z.get("level", O.level))
+			if L.get("led", false) or L.has("ground"):             # R2 (try 3): from a lane led to a ramp's foot people take the ramp, and step straight on to the paving only where that is a kerb high
+				level = minf(level, float(Ramps.cfg.open.kerb_over))
 			for i in range(i0, i1 + 1):
 				var far := INF
-				if i < i1 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(z.get("level", O.level)):   # (Q2: a quay takes level ways only: its steps are ways of their own)
+				if i < i1 and _pz[i] != -2 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= level:   # (Q2: a quay takes level ways only: its steps are ways of their own)
 					far = G.away(_p[i])
 				if far <= float(O.reach) and not (L.has("only_ends") and i > i0 and i < i1 - 1):   # (R1: nobody steps off a ramp's side)
 					run.append([i, far])
@@ -380,7 +388,7 @@ func _join_far(lanes: Array) -> void:
 				break
 			n += (L.pts as Array).size()
 		for i in n:
-			if mine.has(_net[i]) or _p[i].distance_to(_piazzas[k].at) > 60.0 or not on_piazza(_p[i], k):
+			if _pz[i] == -2 or mine.has(_net[i]) or _p[i].distance_to(_piazzas[k].at) > 60.0 or not on_piazza(_p[i], k):
 				continue
 			var up := absf(_y[i] - G.y)
 			if not best.has(_net[i]) or up < float(best[_net[i]][0]):
@@ -398,7 +406,7 @@ func _join_far(lanes: Array) -> void:
 					own = true                                      # (or not joined at all yet: that is seen to above)
 					break
 				var up := absf(_y[i] - G.y)
-				if up <= low and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
+				if up <= (low if not lanes[li].get("led", false) else float(Ramps.cfg.open.kerb_over)) and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
 					pick = [up, i]
 			if not own and not pick.is_empty():
 				best["lane %d" % li] = pick
@@ -450,6 +458,13 @@ func _join_lanes(lanes: Array) -> void:
 	var steps := {}                                            # R1: the lanes that are a flight of steps
 	_inner = PackedInt32Array()
 	_tips = PackedInt32Array()
+	_ramped = []
+	for L in lanes:
+		if L.has("shape"):
+			var box := Rect2(L.shape[0], Vector2.ZERO)
+			for q in L.shape:
+				box = box.expand(q)
+			_ramped.append([box, L.shape])
 	for li in lanes.size():
 		if lanes[li].has("steps"):
 			steps[li] = true
@@ -475,19 +490,28 @@ func _join_lanes(lanes: Array) -> void:
 			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
 			if L.has("ramp"):                                        # R1: a cart takes a ramp made for it as it is, and the lane before it for its own slope
 				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
+			if L.has("cut") and (L.cut[i - 1] == 1 or L.cut[i] == 1):      # R2: that piece of it lies under a ramp
+				continue
 			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
+		if L.has("cut"):
+			for i in pts.size():
+				if L.cut[i] == 1:
+					_inner.append(first + i)
+					ends[first + i] = -1
 		if L.has("only_ends"):
 			for i in range(1, pts.size() - 1):
 				_inner.append(first + i)
 				ends[first + i] = -1
 			ends[first] = 1
-			ends[first + pts.size() - 1] = 1
-			_tips.append_array([first, first + pts.size() - 1])
+			ends[first + pts.size() - 1] = 2 if L.has("ground") else 1
+			_tips.append_array([first] if L.has("ground") else [first, first + pts.size() - 1])   # (R2: its foot on open ground is stepped on to like any place of a lane)
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
 	var join := float(cfg.effort.join)
 	var tip := float(cfg.effort.ramp_ends)
+	Ramps.ready()
+	var foot_up := float(Ramps.cfg.open.join_up)             # (R2)
 	var buckets := {}
 	for i in _p.size():
 		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
@@ -500,12 +524,25 @@ func _join_lanes(lanes: Array) -> void:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= (join if apart[i] + apart[j] == 0 else 0.05):
-						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > tip):
+						if not _ramped.is_empty() and through_ramp(_p[i], _p[j]):
+							continue                                       # R2
+						var foot := int(ends.get(i, 1)) == 2 or int(ends.get(j, 1)) == 2   # (R2: on open ground: joined to a lane a little higher or lower too, by its slope)
+						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (foot_up if foot else tip)):
 							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
 						var g := -1.0
+						if foot and absf(_y[i] - _y[j]) > tip:
+							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))
 						if not steps.is_empty() and (steps.has(lane_of[i]) or steps.has(lane_of[j])) and absf(_y[i] - _y[j]) > 0.3:
 							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))   # R1: beside a flight of steps down to a quay: carts went from the lane at its head to its foot
 						_link(i, j, g)
+
+
+## R2: does the straight way between two spots go through the side of a ramp on open ground? (Its own head and foot lie outside its outline.)
+func through_ramp(a: Vector2, b: Vector2) -> bool:
+	for R in _ramped:
+		if (R[0] as Rect2).intersects(Rect2(a, Vector2.ZERO).expand(b), true) and RampGround.crosses(R[1], a, b):
+			return true
+	return false
 
 
 ## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
@@ -630,6 +667,7 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 	var pier0: int = _kept.pier[0]                             # P1: the ways of piers are one more way on, and take no lane's place
 	var pier1: int = _kept.pier[1]
 	var tip := float(cfg.effort.ramp_ends)
+	var past := {}                                            # R2: network -> the nearest way on to it that goes through a ramp's side: only where there is no other
 	for i in _points_near(at, most):
 		var away := at.distance_to(_p[i])
 		if away > most:
@@ -642,7 +680,14 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 		if i >= pier0 and i < pier1:
 			net = -1 - net
 		if not best.has(net) or e < best[net][1]:
+			if not _ramped.is_empty() and through_ramp(at, _p[i]):
+				if not past.has(net) or e < past[net][1]:
+					past[net] = [i, e]
+				continue
 			best[net] = [i, e]
+	for net in past:
+		if not best.has(net):
+			best[net] = past[net]
 	if walk:                                                   # W1: a door a little way off steps on to the paving where it is nearest, if that is its nearest way on
 		for k in _grounds.size():
 			var G: OpenGround = _grounds[k]
