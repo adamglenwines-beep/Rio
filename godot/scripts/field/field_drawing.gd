@@ -1278,7 +1278,9 @@ func services_changed() -> void:
 				mb.merge(was[key][1])
 				continue
 		var own := MeshBuilder.new()
+		var _fn := FreezeLog.now()
 		var root := _draw_service(s, si, own)
+		FreezeLog.fine("  drawn: " + str(s.kind), _fn)
 		keep[root] = true
 		mb.merge(own)
 		if plain:
@@ -1316,7 +1318,9 @@ func services_changed() -> void:
 		mats["hut_roof"] = hr
 	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var _fn2 := FreezeLog.now()
 	_draw_reach()
+	FreezeLog.fine("  the reach view", _fn2)
 	_status()
 
 
@@ -2394,7 +2398,9 @@ func _draw_life() -> void:
 		var level_ok := Callable()
 		if hill:
 			level_ok = func(p: Vector2) -> bool: return cut_at(p)
+		var _fn := FreezeLog.now()
 		var things := YardLife.plan(plots, stretches, level_ok)
+		_fn = FreezeLog.fine("  yard things planned", _fn)
 		life_count = things.size()
 		var rng := RandomNumberGenerator.new()
 		var y_at := func(p: Vector2) -> float:
@@ -2806,6 +2812,7 @@ func _paved_beside(grid: Dictionary, p: Vector2) -> bool:
 
 
 func _draw_yards() -> void:
+	var _fn := FreezeLog.now()
 	var mb := MeshBuilder.new()
 	# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
 	# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
@@ -2829,12 +2836,16 @@ func _draw_yards() -> void:
 		em.albedo_color = Color(wc[0], wc[1], wc[2]).darkened(0.12)
 		em.roughness = 1.0
 		mats["yard_earth"] = em
+	_fn = FreezeLog.fine("  paving", _fn)
 	_draw_backyards(mb)
+	_fn = FreezeLog.fine("  back yards", _fn)
 	var ym := mats.duplicate()
 	for k in _lane_mats:
 		ym["lane_%d" % k] = _lane_mats[k]
 	yards_mi.mesh = mb.commit(ym)
+	_fn = FreezeLog.fine("  yards put in", _fn)
 	_draw_bases()
+	_fn = FreezeLog.fine("  bases", _fn)
 
 
 ## The plots as flat coloured slabs (shown when the houses are switched off).

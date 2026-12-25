@@ -266,11 +266,17 @@ func _refresh_rest(t0: int, t1: int) -> void:
 			if not _f2_skip("yards", _f2_key_yards()):
 				_draw_yards(), "yards"],
 		[func():
+			var _fh := FreezeLog.now()
 			_draw_plots()
+			_fh = FreezeLog.fine("  slabs", _fh)
 			_sync_houses()
+			_fh = FreezeLog.fine("  houses", _fh)
 			_draw_steps()
+			_fh = FreezeLog.fine("  door steps", _fh)
 			_draw_house_feet()
-			_draw_dressing(), "houses"],
+			_fh = FreezeLog.fine("  feet", _fh)
+			_draw_dressing()
+			FreezeLog.fine("  dressing", _fh), "houses"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				_draw_life(), "town life", "yard things"],

@@ -1251,7 +1251,9 @@ func shore_point(from: Vector2):
 ## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
+	var _fn := FreezeLog.now()
 	_draw_trade_props()
+	FreezeLog.fine("  trade props", _fn)
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
@@ -1372,7 +1374,9 @@ func _draw_boats_moored() -> void:
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
 	var hm := moorings()
+	var _fn := FreezeLog.now()
 	hm.refresh()
+	FreezeLog.fine("  the harbour master", _fn)
 	var sig := "%s%s%s%d" % [str(boats), str(kinds_shown), str(show_houses or view == "boxes"), hm.version]
 	if sig == _boats_sig:
 		return

@@ -465,7 +465,9 @@ func _scatter() -> void:
 	for isle in sums:
 		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
 		if not _cands.has(isle) or _cands[isle][0] != mid:
+			var _fn := FreezeLog.now()
 			_candidates(mid)
+			FreezeLog.fine("  where plants could stand", _fn)
 			_cands[isle] = [mid, _cand]
 	for isle in _cands.keys():
 		if not sums.has(isle):

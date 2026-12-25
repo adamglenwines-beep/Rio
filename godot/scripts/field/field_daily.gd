@@ -1031,7 +1031,9 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 			var _fa := Time.get_ticks_usec()
 			SaveGame.save(self, "auto")
 			FreezeLog.part("autosave", _fa)
+		_fn = FreezeLog.fine("autosave", _fn)
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+		_fn = FreezeLog.fine("routes of the day", _fn)
 		if route_said != "" or ship_note != "":
 			FreezeLog.cause("a ship or route's news")
 		if route_said != "" and ship_note == "":
@@ -1039,17 +1041,22 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		var ab := Towns.book()
 		note = "Rent day%s: %d coin came in, %d went on upkeep." % [(" in " + str(ab.name)) if Towns.ids().size() > 1 else "", int(ab.last_rent), int(ab.last_upkeep)]
 		var told := sites_day()
+		_fn = FreezeLog.fine("building sites of the day", _fn)
 		if ship_note != "":
 			told = ship_note
 			ship_note = ""
 			refresh(false)
+		_fn = FreezeLog.now()
 		var landed := voyages_day()                               # J3: boats that land today
+		_fn = FreezeLog.fine("voyages of the day", _fn)
 		if landed != "":
 			told = landed
 		var charted := charts_day()                               # X3: exploring boats reach an island
 		if charted != "" and told == "":
 			told = charted
+		_fn = FreezeLog.fine("charts of the day", _fn)
 		var camps := outposts_day()                               # J5: the outposts' boats come home
+		_fn = FreezeLog.fine("outposts of the day", _fn)
 		if camps != "" and told == "":
 			told = camps
 		if left_note != "":
@@ -1063,7 +1070,7 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		for ktid in Towns.ids():                                # issue 19: what is left keeps until it spoils
 			if trade_by.has(ktid):
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
-		_fn = FreezeLog.fine("routes, boats, outposts of the day", _fn)
+		_fn = FreezeLog.fine("what is left keeps", _fn)
 		records_day()                                           # P1: every town writes the day down
 		_fn = FreezeLog.fine("records", _fn)
 		var keep_note := note                                   # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
@@ -1598,7 +1605,9 @@ func _live_tick(new_day: bool) -> void:
 					if NewTime.foods().has(str(g)) and int(shp[g]) > 0:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
+			var _fn := FreezeLog.now()
 			var lp := live_plan(tid)
+			FreezeLog.fine("  live plan", _fn)
 			FreezeLog.part("live fish: the day's plan", _lp)
 			var _ln := Time.get_ticks_usec()
 			LiveFish.new_day(T, Records.today, lp)

@@ -31,22 +31,34 @@ func run(main) -> void:
 			Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
 			await _watch("the end of a day")
 		if _want(only, "family"):
+			await _frames(1)
+			FreezeLog.fine_parts = {}
+			var t1 := FreezeLog.now()
 			f.arrive({tid: 1})
-			await _watch("a family arrives")
+			await _watch("a family arrives", 0, t1)
 		if _want(only, "bigger"):
 			var h = _house_of(tid)
+			await _frames(1)
+			FreezeLog.fine_parts = {}
+			var t1 := FreezeLog.now()
 			households_up(h)
-			await _watch("a house goes up a level")
+			await _watch("a house goes up a level", 0, t1)
 		if _want(only, "trade"):
+			await _frames(1)
+			FreezeLog.fine_parts = {}
+			var t1 := FreezeLog.now()
 			_give(tid)
-			await _watch("a house's trade is changed")
+			await _watch("a house's trade is changed", 0, t1)
 		if _want(only, "lane"):
 			var lane := _free_lane(tid)
 			if not lane.is_empty():
 				f.set_tool("draw")
 				f.drawing = lane
+				await _frames(1)
+				FreezeLog.fine_parts = {}
+				var t1 := FreezeLog.now()
 				f.finish_path()
-				await _watch("a lane is drawn")
+				await _watch("a lane is drawn", 0, t1)
 				var li: int = f.plots.lines.size() - 1
 				if _want(only, "shape"):
 					var t0 := FreezeLog.now()
@@ -123,7 +135,7 @@ func _watch(what: String, n := 0, t0 := 0) -> void:
 
 
 func _made(parts: Dictionary) -> String:
-	var ks: Array = parts.keys().filter(func(k): return int(parts[k]) >= 1000)
+	var ks: Array = parts.keys().filter(func(k): return int(parts[k]) >= 3000)
 	ks.sort_custom(func(a, b): return int(parts[a]) > int(parts[b]))
 	return ", ".join(ks.map(func(k): return "%s %.0f" % [k, int(parts[k]) / 1000.0]))
 
