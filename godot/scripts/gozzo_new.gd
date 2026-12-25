@@ -19,8 +19,6 @@ var _on := -1.0
 var _last := Vector2.INF
 var _yaw := 0.0
 var _dip := Vector2.ZERO
-var man_up := false                     # P2: he is on his feet beside the boat, or climbs in or out: drawn by BeachHaulShow
-var child_up := false
 var net: NetShow                       # H2: his round net (null: none, --nonet)
 var _day := -1.0                        # H2: where in the day the boat was last, and how fast the day runs (its parts a real second)
 var _runs := 0.0
@@ -106,13 +104,23 @@ static func make(variant: String, colours: Dictionary) -> Node3D:
 		hull.set_instance_shader_parameter(k, Vector3(lin.r, lin.g, lin.b))
 	_mesh(hull, "OarsIn", parts.oars_in, float(L.lighter.crew)).set_meta("not_hull", true)
 	if variant == "Beached":                                 # as the old one lay: heeled a little, on the same rollers
-		var was: Node3D = (load("res://kit/props/boat/gozzo.glb") as PackedScene).instantiate()
-		hull.transform = (was.get_node("Beached/Beached_boat") as Node3D).transform
-		var rollers := was.get_node("Beached/Beached_rollers")
-		rollers.owner = null
-		rollers.reparent(root, false)
-		was.free()
+		ashore(root, hull)
 	return root
+
+
+## Hauled out: `boat` (a child of root) heeled a little, and the two rollers under it. (T4: the sailing gozzo lies the same way.)
+static func ashore(root: Node3D, boat_: Node3D) -> void:
+	var was: Node3D = (load("res://kit/props/boat/gozzo.glb") as PackedScene).instantiate()
+	boat_.transform = (was.get_node("Beached/Beached_boat") as Node3D).transform
+	var rollers := was.get_node("Beached/Beached_rollers")
+	rollers.owner = null
+	rollers.reparent(root, false)
+	was.free()
+
+
+## The one material of every new gozzo's hull (H2: a fishing boat's hull is a mesh of its own, NetShow; T4: the sailing ones wear it too).
+static func paint() -> ShaderMaterial:
+	return _paint
 
 
 ## The crew of a fishing boat: not aboard yet. place: whose boat it is, as a number; it picks their clothes and his way of rowing.
@@ -138,11 +146,6 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 		g.net = NetShow.rig(to, g, place)
 	to.set_meta("crew", g)
 	return g
-
-
-## The boats' paint (NetShow: a fishing boat's hull is a mesh of its own).
-static func paint() -> ShaderMaterial:
-	return _paint
 
 
 ## Whose clothes: red picks the shirt, green the trousers, blue the cap, as people.gdshader and the movers do ("look").
@@ -192,14 +195,6 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	return rowing.surge()
 
 
-## P2: who of the two is drawn by BeachHaulShow now, at the boat on the beach.
-func up(him: bool, the_child: bool) -> void:
-	if him != man_up or the_child != child_up:
-		man_up = him
-		child_up = the_child
-		_show()
-
-
 ## The same crew in a boat that was drawn again while it was out.
 func take_over(was: GozzoNew) -> void:
 	var mine := rowing
@@ -224,11 +219,7 @@ func _show() -> void:
 	var going := net != null and rowing.aboard and not throws and rowing.out > 0.0 and rowing.out < 1.0     # the oars on their way in or out: his own movement, made beforehand
 	var sits := rowing.aboard and not throws and not going
 	man.visible = sits
-	child.visible = rowing.aboard and not child_up
-	if man_up:                                                 # P2: the oars stay behind in the boat
-		sits = false
-		going = false
-	man.visible = sits
+	child.visible = rowing.aboard
 	laid.visible = not sits and not going
 	if net != null:
 		net.put(rowing.out if going else -1.0, _dip)
