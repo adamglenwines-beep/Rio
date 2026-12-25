@@ -71,3 +71,10 @@ from 40 m, and four seconds of two neighbours. The judge: look at the films that
 - Mended after filming: net under water darkens at once (net_under), no moire far off (cords' `plain` by px), hand line fainter far off (thin() in net_cord.gdshaderinc), data/net.json depth 1.2.
 - Checks: 106 rule tests ok; net_day late save 1x: 12 throws, 0 faults, neighbours >= 3.2 s apart; 5x: 0 throws (14 s of fishing, a throw needs 35), 0 faults, no oars in for nothing.
 - Open: the net is a smooth oval in its last .4 s in the air; oars at faster speeds quicker (`within` 6 m); timing on a GTX 1050 Ti not measured.
+
+## Try 4 (25 Dec, from ~07:00 UTC; second helper from 08:50, after a restart of the machine)
+- Judge's faults on try 3 and what was done: (1) after the shaking, two slow gathers instead of a whip: cast.py `e+...` keys, netsim holds 'r'19 -> 'l'19 -> 'r'R2; rigid() now follows only his turning
+  (the fist flipping over threw the whole net round: 6 m/s, now < 2.7); (2) disc(): leaves as a twisted bundle, opens slowly at first, lower path (GF 3.7), wavy edge to the last; (3) the throw: lunge on to the front foot,
+  arms carry on along the net's way, back to balance; (4) fall(): the line drops from the hand to the floor on the rail's side and along it to the coil; OVER(): over the seat close to the side; (5) foam on the net's own edge
+  (ring_shape: harmonics of the landed edge), thin and broken; (6) child leans (net_child.gdshader `lean`, moments.py `le`, data look.lean).
+- Order: poses -> dress (10 min) -> sim.sh (netsim against his clothes + checks) -> game.sh -> stage.sh/bench.sh. film.py has new cameras: fl (the flight from the side), lean, st.

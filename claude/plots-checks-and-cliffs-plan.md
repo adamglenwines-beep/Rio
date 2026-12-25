@@ -957,7 +957,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
 - Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
   timed taking turns.
 
-- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+- [x] v1.396 **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
   - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
     Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
   - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail
@@ -968,7 +968,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - Which way the stairs go down, their length and the pots on them stay as now.
   - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
   - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
-- [ ] **X2 · The low step at a door faces the lane**
+- [x] v1.397 **X2 · The low step at a door faces the lane**
   - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
     honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
     Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.

@@ -40,3 +40,5 @@ Three faults of the judge's second look, in bcfa91f5 and the commit after it; ju
 4. **Timing old against new:** the only fair way is one machine in turns: `$S/turns.sh`, see ENV.md, or a script of your own given to `$S/far.sh` (EXTRA for files it needs). Pictures: any command with "vulkan" through `$S/pl.sh` or `$S/pc.sh` goes there by
    itself, several at once.
 5. I bring the branch on to the newest version myself and run everything there again, so do not merge anything in.
+
+## Lead, 25 Dec 08:52 UTC: the machine was restarted and your forerunner (the checker) was cut off. His work is committed (last 2a0321be: paint one look a picture, pictures taken anew); runs he had going (boats/fin/go6.sh, why5.sh --turns) are lost. Read git log and boats/fin/ first, do only what is still missing, then hand in.

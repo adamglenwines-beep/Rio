@@ -37,3 +37,9 @@ Checkout /home/user/wt/v3, branch wt-v3, base 64dad7f9 (S1's groups + U1). Saves
 ## TRY 2 (25 Dec ~08:20 UTC, after the judge): quay and pier stops
 Judge: a quay/pier stops 4 times uncut (click 650 = _sync_pier_blocks/SeaLanes; boat_ways().look() 800; a piece of "buildings" 430-650; boats). Cistern with a crowded harbour 720 (Mooring.day_of, 10 directions of A*). Bush on a new lane for a moment.
 Plan: freezes.gd gets --only=quay,pier,wall,ramp,crowded; exact caches (SeaLanes paths kept across blocks when no looked-at square changed; a boat's tried ways kept while what they looked at is the same); day_of pauses; boat_ways by boat; quay drawing in pieces; bases awaited; plants under a new lane hidden at once.
+
+## Lead, 25 Dec 08:52 UTC: the machine was restarted and your forerunner (try 2's mender) was cut off. Committed up to a2e99602; uncommitted: tests/qa/marks.gd (harbour cases: quay, pier, breakwater built and taken away; its first run mk1.log was lost). Read git log/diff since a5bb21fe, go on from there: run marks, freezes with --only=quay,pier,wall,ramp,crowded old and new, all checks (farfull.sh), readme, commit, hand in. NOTE for a run under 5 minutes of silence rule: print a line per case.
+
+## Try 2, second mender (from 09:00 UTC)
+marks.gd now gives the harbour master the same book when drawing afresh (places hang on where boats lay before). Branch v3-old = base + timing marks + freezes.gd (for BESIDE=). Running: mk2-*.log (marks), tt-*.log (old/new times harbour only).
+Then (09:20): trees give way at once, buildings drawn before boats (_boats_aside hides a boat under a new quay), live plan waits for harbour master (_harbour_first). Marks 0 failed. Running: t3-* (full old/new table), farfull 'v3b', pics, mk4.

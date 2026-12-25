@@ -32,3 +32,7 @@ people, mules, carts led round steps (DoorSteps.past, view.round_them); upper do
 trade goods redrawn by the switch; rail less blue in shade (metal, shine, in_shade); doors.gd counts on saves, --stay, --walkers.
 Scratch: x1x2/t2 (go.sh NAME script flags; map.gd/map.py = a map of a spot). Pictures p6 (fresh, all sheet views), p7, p8 (street 23 seed 77, rail). Sheets by sheet2.py.
 Final (07:40): commit ff8352ff. 104 rule tests, fresh start (same words as before), redraw check late, 12 stories, 0 clashes on 306 natural ways up. Lifted by hand: 51 of 759 still run into something; some walkers cross steps in lanes about 3.4 m wide.
+
+## Judge, round 2 (25 Dec, 08:50 UTC)
+Scratch judge2/: loc.sh (own hillside streets, headless), cnt.sh (doors.gd counts), pc.sh / dp.sh (pictures), get.sh RUN NAME (fetch a GitHub run). Own seeds: 2024 natural = 163 ways up, 1 clash (street 45, a 5 cm step into an annex corner); lift seed 9; stay seed 9: 0 of 192 changed.
+Judge round 2 verdict (09:12 UTC): PASS, small points only. Redraw old commit against new, 6 turns on GitHub, late: 355.7 against 359.9 ms (+1.2%). 104 tests pass, redraw check 0 faults, switches leave nothing over.

@@ -8,3 +8,7 @@
 - All committed on wt-arrows. Built, tested, pictures made. Left: nothing. (tests4, look5, time6 are the last runs.)
 - Timing (GitHub, time3/time4), fresh start word c7ca3a93... same old and new. Sheets: x4/final.py -> docs/progress/plots-checks-cliffs/x4-arrows.jpg; film x4-arrows.mp4 from film2.
 - Detours: x4/det1.log (--detours).
+
+## Judge 1 (25 Dec, 09:25 UTC): scripts and pictures in x4/judge1 (j3.gd numbers, t2.gd times, t3.gd short trip and triangles, t4.gd heights, prim.gd triangles a frame)
+To mend: (1) track_view.gd:707 `more.values().max()` is null when no way of at least `least` metres is left: script error. (2) fuel line zigzags at (62,-61) and (72,-60). (3) white line round houses: 72,000 triangles x9.
+(4) first showing of clay, fibre, flour, wood, wine slower than old (t2.log).
