@@ -15,9 +15,8 @@ static func cfg() -> Dictionary:
 	return Towns.cfg.founding
 
 
-## Is this a town being founded? (W1: a quay, pier or breakwall that is still being built has a "site" too: HarbourSite.)
 static func is_site(s: Dictionary) -> bool:
-	return s.has("site") and not HarbourSite.is_one(s)
+	return s.has("site")
 
 
 static func new_site() -> Dictionary:

@@ -8,21 +8,6 @@ config/description="Small hand-built Ligurian test scene: piazza, lane and six h
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7")
 
-[debug]
-
-; A10 (25 Dec 2026): Godot's advice about coding style is left out of the debugger's list, where Adam saw it as "Errors (329)": none of it was
-; a fault. What is still listed there is a real error. (Godot's names; 0 = leave out, 1 = list it.)
-gdscript/warnings/unused_variable=0
-gdscript/warnings/unused_private_class_variable=0
-gdscript/warnings/unused_parameter=0
-gdscript/warnings/shadowed_variable=0
-gdscript/warnings/shadowed_variable_base_class=0
-gdscript/warnings/shadowed_global_identifier=0
-gdscript/warnings/confusable_local_declaration=0
-gdscript/warnings/static_called_on_instance=0
-gdscript/warnings/integer_division=0
-gdscript/warnings/incompatible_ternary=0
-
 [display]
 
 window/size/viewport_width=1600
@@ -45,6 +30,10 @@ textures/default_filters/anisotropic_filtering_level=3
 
 [shader_globals]
 
+roof_shade={
+"type": "float",
+"value": 1.0
+}
 roof_shade_k={
 "type": "vec4",
 "value": Vector4(0.22, 0.6, 0.8, 0.28)
@@ -55,6 +44,10 @@ roof_shade_col={
 }
 
 
+wall_paint={
+"type": "float",
+"value": 1.0
+}
 wall_broken={
 "type": "float",
 "value": 1.0

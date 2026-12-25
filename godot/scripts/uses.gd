@@ -8,6 +8,7 @@ extends RefCounted
 ## dead ends; everything else is homes. Upper floors are always homes.
 
 static var cfg := {}
+static var on := true            # uses on or off; kept while the scene is switched
 static var auto := true          # shops and workshops chosen automatically; off in the game (v1.58): the player chooses
 static var choices := []         # the player's own choices (v1.33): {"at": Vector2 (middle of the front), "use": String}
 static var piazza_touch := Callable()   # O1: (house) -> does it touch a piazza or piazzetta? Set by the field, which knows the piazzas
@@ -28,7 +29,7 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 	var out := {"home": 0, "shop": 0, "workshop": 0, "fishing": 0, "households": 0, "junctions": 0}
 	for h in houses:
 		h["use"] = "home"
-	if auto and not houses.is_empty():
+	if on and auto and not houses.is_empty():
 		# where lanes meet, where they simply stop, and how many lanes join each lane
 		var junctions := []
 		var dead_ends := []
@@ -116,13 +117,14 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 	# more, or the house can no longer take the use, the choice rests until one can.
 	refused = 0
 	out["chosen"] = 0
-	for c in choices:
-		var h = house_near(houses, c.at)
-		if h == null or can(h, c.use) != "":
-			refused += 1
-			continue
-		h.use = c.use
-		out.chosen += 1
+	if on:
+		for c in choices:
+			var h = house_near(houses, c.at)
+			if h == null or can(h, c.use) != "":
+				refused += 1
+				continue
+			h.use = c.use
+			out.chosen += 1
 	for h in houses:
 		var floors: int = h.get("floors", 1)
 		var uses := []

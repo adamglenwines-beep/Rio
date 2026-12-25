@@ -51,6 +51,32 @@ static func rock_map(isle: String, n: int) -> PackedByteArray:
 	return skin.cover if int(skin.n) == n and (skin.cover as PackedByteArray).size() == 2 * n * n else PackedByteArray()
 
 
+static var _hangs := {}                                     # island -> [half its width in metres, points to a side, rock_map]
+
+
+## Does the drawn ground give way so far here that a tree at the ground's true height would hang in the air? (Drawing only.)
+static func hangs(p: Vector2) -> bool:
+	if not on() or not solid() or PlotField.land != "island":
+		return false
+	var k := Island.which_at(p)
+	if k < 0:
+		return false
+	var s: Dictionary = Island.isles[k]
+	var nm := str(s.name)
+	if not _hangs.has(nm):
+		var n := 0
+		if ResourceLoader.exists(_file(nm)):
+			n = int(((load(_file(nm)) as Resource).get_meta("skin") as Dictionary).n)
+		_hangs[nm] = [Island.half if k == 0 else float(s.half), n, rock_map(nm, n)]
+	var m: PackedByteArray = _hangs[nm][2]
+	if m.is_empty():
+		return false
+	var n1: int = _hangs[nm][1]
+	var q := ((p - (s.at as Vector2)) / float(_hangs[nm][0]) * 0.5 + Vector2(0.5, 0.5)) * float(n1 - 1)
+	var i := clampi(roundi(q.x), 0, n1 - 1) + clampi(roundi(q.y), 0, n1 - 1) * n1
+	return m[i + n1 * n1] / 255.0 * 24.0 > float(S().plants.tree_sink)
+
+
 ## Load the skin of an island (nothing if there is none for it).
 func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 	cover = cover_
@@ -281,13 +307,6 @@ static func daylight(day: float, low: float) -> void:
 				_light(m)
 
 
-## The light of its own that the rock of the islands other than the home one has (main.gd _rock_fill: by day only).
-static func fill_other(v: float) -> void:
-	for m in mats.values():
-		if m != null:
-			m.set_shader_parameter("rock_fill_other", v)
-
-
 static func _light(m: ShaderMaterial) -> void:
 	var L: Dictionary = S().look
 	m.set_shader_parameter("own_light", Vector3(L.own_light[0], L.own_light[1], L.own_light[2]) * _day * (1.0 - float(L.low_less) * _low))
@@ -357,15 +376,13 @@ static func _in_works(p: Vector2, far: float, low: bool) -> bool:
 
 
 ## Take over what the ground knows (trodden places, dug-out yards), and hide what stands where the town now is.
-## `pace`: V3 (25 Dec 2026): a bush and a block at a time takes a quarter of a second for the whole coast: a part of it in each picture.
-func follow(ground: ShaderMaterial, pace = null) -> bool:             # (false: broken off)
-	var me: int = pace.begin("cliffs") if pace != null else 0
+func follow(ground: ShaderMaterial) -> void:
 	_in.visible = on()
 	if ground != null:
 		ground.set_shader_parameter("gives", 1.0 if on() else 0.0)      # without the rock (--oldcliffs, or its button) the ground stands where it is
 	var rocks: Array = mats.values() if solid() else [mat]
 	if rocks.is_empty() or rocks[0] == null or ground == null:
-		return true
+		return
 	if solid():
 		if not _grounds.has(ground):
 			_grounds.append(ground)
@@ -382,15 +399,10 @@ func follow(ground: ShaderMaterial, pace = null) -> bool:             # (false: 
 	var works := _works_key if solid() else 0
 	var trodden := 0 if cover == null else hash([cover._lo, cover._cells, cover._wear])
 	if works == _seen[0] and trodden == _seen[1]:            # nothing was built or trodden since: most calls end here
-		return true
+		return
 	var lie := 0 if cover == null else hash([cover._lo, cover._cells, cover._cells_z, cover._cell])
-	var same_works: bool = works == _seen[0]
-	var same_lie: bool = lie == _seen[2]
-	_seen = [-1, -1, -1]                                     # (V3: broken off in the middle: all of it is looked at again)
 	for b in _many:
-		if pace != null and pace.over() and await pace.gone("cliffs", me):
-			return false
-		if b.size() == 2 or not same_lie:
+		if b.size() == 2 or lie != _seen[2]:
 			b.resize(5)
 			b[2] = _squares(b[1], b[0].mesh)
 			b[3] = PackedByteArray()                             # what stands in the way in the sea
@@ -400,7 +412,7 @@ func follow(ground: ShaderMaterial, pace = null) -> bool:             # (false: 
 				b[4].fill(2)
 		var at: PackedInt32Array = b[2]
 		var hidden: PackedByteArray = b[4]
-		if b[3].size() != b[1].size() or not same_works:
+		if b[3].size() != b[1].size() or works != _seen[0]:
 			b[3] = _wet(b[1])
 		var wet: PackedByteArray = b[3]
 		for i in hidden.size():
@@ -414,7 +426,6 @@ func follow(ground: ShaderMaterial, pace = null) -> bool:             # (false: 
 				(b[0] as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
 		b[4] = hidden
 	_seen = [works, trodden, lie]
-	return true
 
 
 var _seen := [-1, -1, -1]                 # what stood in the sea, what was trodden and how that map lay when follow() last looked
