@@ -133,7 +133,6 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		R.why = str(T.first)
 		return R
 	_free_ends(R, W.stop)
-	_ends_down(R, W.ground)
 	var pts: Array = R.pts
 	var too_short := str(T.short) % [int(cfg.least_m), int(cfg.least_run)]
 	var S := stretches(pts.size(), R.turns)
@@ -187,9 +186,6 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 			askew = {}
 		else:
 			for i in [0, pts.size() - 1]:                           # nothing beyond its ends
-				if askew.has(i) and str(W.stop.call((pts[i] as Vector2) + (askew[i] as Vector2) * 0.6)) == "quay":
-					askew.erase(i)                                       # (G7: it sets out from the side of a quay that stands: that quay is where it ends)
-					continue
 				bars.append([pts[i], (pts[i] as Vector2) + (askew.get(i, (pts[maxi(i, 1) - 1] as Vector2).direction_to(pts[maxi(i, 1)]).orthogonal() * side) as Vector2) * 25.0])
 	var wedge := [0, 0]                                         # D3: a quay stands right beside this end, but its side runs off at an angle: so many steps of 5 degrees to it
 	if straight_in == Vector2.ZERO:
@@ -288,12 +284,12 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		if m[1]:                                                   # stopped by the hill: hardly any room, or a cliff
 			var foot := float(W.ground.call(from[i] + dirs[i] * float(m[0])))
 			var over := float(W.ground.call(from[i] + dirs[i] * (float(m[0]) + 2.0)))
-			if m[0] < float(cfg.thin) * 1.6 or (over - foot > float(cfg.cliff) * 2.0 and m[0] < float(cfg.room)):
+			if m[0] < float(cfg.thin) * 1.6 or over - foot > float(cfg.cliff) * 2.0:
 				steep += 1
-		if not m[1] and not (str(m[3]) in ["edge", "quay"]) and float(W.ground.call(from[i] + dirs[i] * maxf(m[0] - 0.3, 0.0))) < 0.0:   # (G7: against a cliff's foot it is not)
+		if not (str(m[3]) in ["edge", "quay"]) and float(W.ground.call(from[i] + dirs[i] * maxf(m[0] - 0.3, 0.0))) < 0.0:
 			adrift.append(i)
 	if inland > from.size() * 0.2:
-		R.why = str(T.inland) % float(cfg.edge_land)
+		R.why = str(T.inland)
 		return R
 	if steep > from.size() * float(cfg.steep):
 		R.why = str(T.steep)
@@ -343,10 +339,6 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		poly = _bare_ends_off(R, poly)
 		pts = R.pts
 	poly = tidy(poly, pts, float(cfg.simple))
-	if not _only_paved(R, poly):
-		R.why = str(T.steep)
-		return R
-	pts = R.pts
 	R.poly = Array(poly)
 	R.area = size(poly)
 	var open := 0                                              # rays that ended over water where no other part of the paving is: nothing behind it
@@ -369,8 +361,7 @@ static func _to_side(n: Vector2, along: Vector2, end: int) -> float:
 
 ## How far the paving goes from a spot on the edge: [metres, was it stopped by rising ground, metres to the land (INF = it met none),
 ## what stopped it]. g0 = the ground at that spot; most = metres at most (0 = none from here); wall = metres to a line it may not
-## cross. Land it meets from out over the water is paved for on_land metres at least (D3). Where the ground rises close behind the edge it
-## digs into the bank for `room` metres, as deep as cut_most (G7). exact = it stops just where the ground has
+## cross. Land it meets from out over the water is paved for on_land metres at least (D3). exact = it stops just where the ground has
 ## risen too far (D3: a bent quay's rays lie close together, and the back edge would go in and out like a saw); else at the last look
 ## before that, as a straight quay always has.
 static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary, most: float, wall := INF, exact := false) -> Array:
@@ -398,7 +389,7 @@ static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary
 					lo = mid
 			if st in ["lane", "piazza"] or rise < 0.0:
 				return [lo, false, shore, st]
-			return [maxf(rise, minf(lo, float(cfg.room))), true, shore, st]
+			return [rise, true, shore, st]
 		var g := float(W.ground.call(p))
 		if g >= 0.0 and is_inf(shore):
 			shore = lerpf(was, m, before / (before - g)) if before < g else m
@@ -413,7 +404,7 @@ static func _reach(a: Vector2, d: Vector2, g0: float, deck: float, W: Dictionary
 		if m >= end - 0.15:
 			break
 		m = minf(m + 0.35, end)
-	return [maxf(rise, minf(was, float(cfg.room))), true, shore, ""] if rise >= 0.0 else [most, false, shore, ""]   # G7: it digs itself `room` metres
+	return [rise, true, shore, ""] if rise >= 0.0 else [most, false, shore, ""]
 
 
 ## D3: narrow slots in the back of a bent quay's paving filled, where nothing stands in them and the ground is not above it.
@@ -460,38 +451,6 @@ static func _tongues_off(poly: PackedVector2Array, pts: Array) -> PackedVector2A
 	return poly
 
 
-## G7: the edge is only as long as the paving behind it: where the ground left a part of it bare, the longest whole stretch is kept. False
-## when hardly half of what was drawn is.
-static func _only_paved(R: Dictionary, poly: PackedVector2Array) -> bool:
-	var ring := Array(poly)
-	if ring.size() < 3:
-		return true                                               # (said below)
-	ring.append(ring[0])
-	var whole := length(R.pts)
-	var n := maxi(1, ceili(whole / 0.5))
-	var best := [0.0, 0.0]
-	var from := -1.0
-	for k in n + 1:
-		var s := whole * k / n
-		var q: Vector2 = _on_line(R.pts, s)[0]
-		if Geometry2D.is_point_in_polygon(q, poly) or on_edge(q, ring, 0.12):
-			if from < 0.0:
-				from = s
-			if s - from > best[1] - best[0]:
-				best = [from, s]
-		else:
-			from = -1.0
-	if best[0] <= 0.0 and best[1] >= whole - 0.01:
-		return true
-	if best[1] - best[0] < maxf(float(cfg.least_m), whole * 0.5):
-		return false
-	var cut := _between(R.pts, R.turns, best[0], best[1])
-	R.pts = cut[0]
-	R.turns = cut[1]
-	R.len = length(R.pts)
-	return true
-
-
 ## D3: where an end of a bent quay's edge has no paving beside it (a house stands close there), that bit of the edge is left off.
 static func _bare_ends_off(R: Dictionary, poly: PackedVector2Array) -> PackedVector2Array:
 	var off := [0.0, 0.0]
@@ -518,51 +477,12 @@ static func _bare_ends_off(R: Dictionary, poly: PackedVector2Array) -> PackedVec
 	return poly
 
 
-## G7: the nearest place to a spot where a quay's edge may stand: the spot itself where it may; from too far up the land down to the shore, and
-## from too far out, or over water that is too deep, in towards the land. The spot itself too when the shore is more than reach_in metres away.
-## (Down to ground of slide_to metres over the water, lower than the edge may stand: so there is room for a rise between two such clicks.)
-static func to_shore(p: Vector2, ground: Callable) -> Vector2:
-	ready()
-	var h := float(ground.call(p))
-	if h > float(cfg.edge_land):
-		var top := float(cfg.slide_to)
-		for r in range(1, int(cfg.reach_in) + 1):
-			var low := INF
-			var d := Vector2.ZERO                                    # (the way to the lowest of the first ring that comes down to it)
-			for k in 32:
-				var w := Vector2.from_angle(TAU * k / 32.0)
-				var g := float(ground.call(p + w * r))
-				if g <= top and g < low:
-					low = g
-					d = w
-			if d != Vector2.ZERO:
-				var a := r - 1.0
-				var b := float(r)
-				for i in 6:
-					var m := (a + b) * 0.5
-					if float(ground.call(p + d * m)) <= top:
-						b = m
-					else:
-						a = m
-				return p + d * b
-		return p
-	if h >= 0.0:
-		return p
-	var on := _to_land(p, ground, float(cfg.out_most) + float(cfg.reach_in))
-	if is_inf(on.x) or (h >= -float(cfg.max_depth) and on.distance_to(p) <= float(cfg.out_most)):
-		return p
-	var out := minf(on.distance_to(p), float(cfg.out_most) - 0.5)
-	while out > 0.0 and float(ground.call(on.move_toward(p, out))) < 0.1 - float(cfg.max_depth):
-		out -= 0.25
-	return on.move_toward(p, maxf(out, 0.0))
-
-
-## D3: the nearest land to a spot, at most out_most metres off (or `most`), or INF.
-static func _to_land(p: Vector2, land: Callable, most := -1.0) -> Vector2:
+## D3: the nearest land to a spot, at most out_most metres off, or INF.
+static func _to_land(p: Vector2, land: Callable) -> Vector2:
 	if float(land.call(p)) >= 0.0:
 		return p
 	var r := 1.0
-	while r <= (float(cfg.out_most) if most < 0.0 else most) + 0.01:
+	while r <= float(cfg.out_most) + 0.01:
 		var best := Vector2.INF                                   # (the highest of the first land met: the straightest way to it)
 		var high := 0.0
 		for k in 16:
@@ -633,28 +553,13 @@ static func _free_ends(R: Dictionary, stop: Callable) -> void:
 	for e in 2:
 		var E: Array = S[0] if e == 0 else S[-1]
 		var L := length(R.pts.slice(E[0], E[1] + 1))
-		while back[e] < minf(L - 0.5, float(cfg.trim)) and str(stop.call(_on_line(R.pts, back[e] if e == 0 else whole - back[e])[0])) != "":
+		while back[e] < minf(L - 0.5, 7.0) and str(stop.call(_on_line(R.pts, back[e] if e == 0 else whole - back[e])[0])) != "":
 			back[e] += 0.1
 	if back[0] > 0.0 or back[1] > 0.0:
 		var cut := _between(R.pts, R.turns, back[0], whole - back[1])
 		R.pts = cut[0]
 		R.turns = cut[1]
 		R.len = length(R.pts)
-
-
-## G7: an end drawn up on the land (from a lane down to the shore, say) is left off as far as the ground is too high for the edge.
-static func _ends_down(R: Dictionary, ground: Callable) -> void:
-	var whole := length(R.pts)
-	var back := [0.0, 0.0]
-	for e in 2:
-		while back[0] + back[1] < whole and float(ground.call(_on_line(R.pts, back[e] if e == 0 else whole - back[e])[0])) > float(cfg.edge_land):
-			back[e] += 0.25
-	if back[0] + back[1] <= 0.0 or back[0] + back[1] > whole - 0.5:   # (all of it: it is said to be too far inland below)
-		return
-	var cut := _between(R.pts, R.turns, back[0], whole - back[1])
-	R.pts = cut[0]
-	R.turns = cut[1]
-	R.len = length(R.pts)
 
 
 ## The part of the edge from s0 to s1 metres along it: [its points, its corners].

@@ -2,13 +2,15 @@ class_name RoofTiles
 extends RefCounted
 ## R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
 ## (branch test/cala-roofs, roof_test.gd mode 2 "ridged"), plus the flat painted roof (mode 1) used far off and
-## while the near one is still being built. Numbers in data/roofs.json.
+## while the near one is still being built. Numbers in data/roofs.json. Switch: Test tools "Tiled roofs",
+## flags --tiledroofs / --notiledroofs. Off = the roof exactly as before.
 ##
 ## How it is used: a house builder sets `near` and/or `far` to a fresh Sink before drawing its roof; every
 ## clay slope and ridge then goes there instead of into the old roof mesh (see House._roof_face and
 ## KitHouse.roof_polygon). The near (ridged) roof is costly, so it is built a few a frame (`pump`).
 
 static var cfg := {}
+static var on := false
 static var W := 0.34
 static var L := 0.50
 static var COVER := 0.80
@@ -77,6 +79,7 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
+	pale_on = (bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))
@@ -87,9 +90,15 @@ static func ready() -> void:
 	margin = float(cfg.get("margin", margin))
 	per_frame_ms = float(cfg.get("per_frame_ms", per_frame_ms))
 	var ua := OS.get_cmdline_user_args()
+	on = bool(cfg.get("on", false))
+	if "--tiledroofs" in ua:
+		on = true
+	if "--notiledroofs" in ua:
+		on = false
 	for a in ua:
 		if a.begins_with("--roofswap="):             # R2: pictures with the swap at another distance
 			far_from = float(a.trim_prefix("--roofswap="))
+			cfg["swap"] = true
 	_ks = PackedFloat64Array()
 	var m := 6
 	for i in m + 1:
@@ -142,13 +151,16 @@ static func material(k: int) -> ShaderMaterial:
 
 ## The five clay colours from a palette's three roof colours: the mock-up's five, moved by how far the palette's
 ## average is from the default palette's average (so the default palette gives exactly the mock-up's five).
-## RC1: the five clay colours in use (the paler ones).
+static var pale_on := false
+## RC1: the five clay colours in use (paler ones when Roof colour is set to paler).
 static func five() -> Array:
-	return cfg.get("colours_pale", [])
+	return cfg.get("colours_pale", cfg.get("colours", [])) if pale_on else cfg.get("colours", [])
 
 
-## RC1: any clay colour made paler and softer the same way (the spring hut's tiles).
+## RC1: any clay colour made paler and softer the same way, when the switch is on (the spring hut's tiles).
 static func pale_of(c: Color) -> Color:
+	if not pale_on:
+		return c
 	var P: Dictionary = cfg.get("pale", {})
 	return Color.from_hsv(c.h, c.s * float(P.get("less_colour", 0.86)), minf(1.0, c.v + float(P.get("lighter", 0.045))))
 
@@ -159,7 +171,7 @@ static func pale_of(c: Color) -> Color:
 static func set_islands() -> void:
 	var B: Dictionary = cfg.get("by_island", {})
 	var list: Array = []
-	if not B.is_empty():
+	if bool(B.get("on", false)) and not OS.get_cmdline_user_args().has("--oneroof"):
 		for S in Island.isles:
 			var g := float(B.get("grey", {}).get(str(S.name), 0.0)) * float(B.get("amount", 0.75))
 			var hf: Vector2 = S.half if S.half is Vector2 else Vector2(float(S.half), float(S.half))
@@ -205,15 +217,12 @@ static func takes(rmat: String) -> bool:
 
 
 ## One slope. `uv` is its outline in metres (u along the eave, v up the slope), `v3` the same corners in 3D.
-## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal. `thirds`: its triangles, corners by number (none given: a fan).
-static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float, thirds := []) -> void:
+## `o` is the eave's start in 3D, U along the eave, V up the slope, fn the slope's normal.
+static func slope(v3: Array, uv: Array, fn: Vector3, U: Vector3, V: Vector3, o: Vector3, seed_c: float) -> void:
 	var col := Color(seed_c, 0.0, 0.0, 1.0)
 	if far != null:
-		if thirds.is_empty():
-			for k in range(1, v3.size() - 1):
-				thirds.append([0, k, k + 1])
-		for t: Array in thirds:
-			far.t(v3[t[0]], v3[t[1]], v3[t[2]], fn, fn, fn, uv[t[0]], uv[t[1]], uv[t[2]], col, fn)
+		for k in range(1, v3.size() - 1):
+			far.t(v3[0], v3[k], v3[k + 1], fn, fn, fn, uv[0], uv[k], uv[k + 1], col, fn)
 	if near == null:
 		return
 	var s := near
@@ -417,20 +426,21 @@ static func slate(mb: MeshBuilder) -> void:
 			d.paint.c = cs
 
 
-## Hang a finished roof on its house. The near one shows only close up, the far one only far off.
+## Hang a finished roof on its house. With R2 the near one shows only close up, the far one only far off.
 static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "RoofTilesNear" if k == 2 else "RoofTilesFar"
 	mi.mesh = s.mesh(material(k))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-	# v1.278: no waiting margin on either. With one, a house first seen from just about far_from away showed neither
-	# roof (each waited for the camera to go well past the line). The two overlap by half a metre instead, and the
-	# far one shows from close up too until the near one is there (pump).
-	if k == 2:
-		mi.visibility_range_end = far_from + 0.5
-		var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
-		if f:
-			f.visibility_range_begin = far_from
+	if bool(cfg.get("swap", false)):
+		# v1.278: no waiting margin on either. With one, a house first seen from just about far_from away showed neither
+		# roof (each waited for the camera to go well past the line). The two overlap by half a metre instead, and the
+		# far one shows from close up too until the near one is there (pump).
+		if k == 2:
+			mi.visibility_range_end = far_from + 0.5
+			var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
+			if f:
+				f.visibility_range_begin = far_from
 	root.add_child(mi)
 	return mi
 
@@ -469,6 +479,10 @@ static func pump(ms := -2.0) -> void:
 		far = oldfar
 		bend(s, job[2])
 		attach(root, s, 2)
+		if not bool(cfg.get("swap", false)):            # R1: no far view yet: the flat roof only fills in until this is ready
+			var f := (root as Node).get_node_or_null("RoofTilesFar")
+			if f:
+				f.visible = false
 		built += 1
 		build_ms += (Time.get_ticks_usec() - t1) / 1000.0
 		if budget >= 0.0 and (Time.get_ticks_usec() - t0) / 1000.0 > budget:
