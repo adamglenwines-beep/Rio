@@ -1,0 +1,23 @@
+{
+ "about": "P2 (26 Dec 2026): the man and the child pull their gozzo up the beach in short heaves, bow first, and push it down again in the morning; on a boat ramp with a rope and a winch (rules: scripts/beach_haul.gd). Drawing only: the catch and the hour it lands do not depend on it. Metres and seconds of the normal game speed.",
+ "heave": {
+  "about": "One heave. metres = how far the boat goes each time: the same for every boat, because the movement of the feet was made for it. beach, ramp = seconds of one heave with the pause after it. pull = between these shares of that time the boat moves, on the beach; on a ramp it goes on while he turns the winch.",
+  "metres": 0.9, "beach": 1.45, "ramp": 1.8, "pull": [0.22, 0.72], "winch": [0.08, 0.92]
+ },
+ "times": {
+  "about": "What comes before and after the heaves. over = from the bow touching the shore until both have hold of the boat; end = taking the fish out until they walk off; hold = in the morning, taking hold; aboard = climbing in and sitting down; rope = on a ramp, taking the rope up to the winch and back.",
+  "over": 2.6, "end": 2.4, "hold": 1.2, "aboard": 3.8, "rope": 3.2
+ },
+ "boat": {
+  "about": "Where the boat meets the ground. keel = its waterline over the stones it lies on (rollers and all); half = metres from its middle to where the keel begins to rise, before and behind: it lies on those two places. run_up = it comes in with so much way on that its bow is lifted this high before it stops. dry = lifted this much on the whole, the swell no longer moves it.",
+  "keel": 0.42, "half": 2.0, "run_up": 0.12, "dry": 0.25
+ },
+ "child": {
+  "about": "He pushes at the bow while the stern is in deep water, and at the stern from the heave on at which the water there is no deeper than knee. behind = metres from the boat's middle to where he then stands.",
+  "knee": 0.35, "behind": 3.7
+ },
+ "rollers": {
+  "about": "The round logs the boat goes up on: how many, metres between them as they lie waiting, thick = half their thickness, and how far above the water's edge the lowest lies (metres along the beach).",
+  "count": 4, "apart": 1.5, "thick": 0.06, "above": 0.3
+ }
+}
