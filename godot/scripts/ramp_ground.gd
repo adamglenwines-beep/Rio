@@ -382,7 +382,9 @@ static func _earth(r: Dictionary, W: Dictionary) -> bool:
 		var m := ceili(bk / fine)
 		for j in m + 1:
 			var b := minf(bk * j / m, bk - 0.12)
-			if float(W.land.call(Ramps._line(r, s) - (r.f as Vector2) * b)) > Ramps.surface(r, s, b) + most:
+			var p := Ramps._line(r, s) - (r.f as Vector2) * b
+			var up := Ramps.surface(r, s, b) + most
+			if float(W.raw.call(p)) > up and float(W.land.call(p)) > up:   # (the bare ground first: that is quickly asked)
 				return true
 	return false
 

@@ -40,7 +40,7 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		var m := {}
 		for k in e:
-			if e[k] is Array and str(k) == "ends":                    # (R2: a list of spots)
+			if e[k] is Array and str(k) in ["ends", "came_in"]:       # (R2: lists of spots)
 				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
 			else:
 				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]

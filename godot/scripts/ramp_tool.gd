@@ -679,8 +679,8 @@ func _keep(m: Dictionary, r: Dictionary) -> void:
 	RampGround.keep(m, r)
 
 
-## Try 3: the lane that met those steps when the ramp was made: [where it crosses the piazza's ground, its way out, its number among such lanes], or
-## []. A lane that comes in moves the nearest corner of the piazza's edge to itself. Were it forgotten with the lane, the wall beside the ramp would
+## Try 3: the lane that met those steps when the ramp was made: [[where it crosses the piazza's ground, its way out], its number among such lanes],
+## the first empty where there was none. A lane that comes in moves the nearest corner of the piazza's edge to itself. Were it forgotten with the lane, the wall beside the ramp would
 ## move when the player deletes that lane, and the ramp no longer fitted there.
 func _came_in(s: Dictionary, head: Vector2) -> Array:
 	var ents := f.piazza_ents(s)
@@ -689,7 +689,7 @@ func _came_in(s: Dictionary, head: Vector2) -> Array:
 		var d := (ents[i].p as Vector2).distance_to(head)
 		if d < float(Ramps.cfg.open.pin) and (best < 0 or d < (ents[best].p as Vector2).distance_to(head)):
 			best = i
-	return [] if best < 0 else [ents[best].p, ents[best].out, best]
+	return [[], 0] if best < 0 else [[ents[best].p, ents[best].out], best]
 
 
 ## ... and it still counts for the piazza's shape while the ramp stands. ents = PiazzaShape.entries for that piazza; the list with those put back.
@@ -700,7 +700,7 @@ func with_came_in(s: Dictionary, ents: Array) -> Array:
 		var c: Array = m.came_in
 		if not ents.any(func(e): return (e.p as Vector2).distance_to(c[0]) < float(Towns.cfg.natural_piazza.get("entry_merge", 2.5))):
 			ents = ents.duplicate()
-			ents.insert(mini(int(c[2]), ents.size()), {"p": c[0], "out": c[1]})
+			ents.insert(mini(int(m.came_no), ents.size()), {"p": c[0], "out": c[1]})
 	return ents
 
 
@@ -1111,7 +1111,9 @@ func click() -> void:
 				var s := _pad_of(m)
 				if not s.is_empty():                                       # (try 3)
 					m["pad"] = s.at
-					m["came_in"] = _came_in(s, m.at)
+					var came := _came_in(s, m.at)
+					m["came_in"] = came[0]
+					m["came_no"] = came[1]
 				for old in Ramps.made.filter(func(x): return str(x.of) == "pad" and (x.at as Vector2).distance_to(F.at) < 0.3):
 					m["ends"] = old.get("ends", [])                          # (its steps were kept in their place, and the lanes that were there at first)
 					Ramps.made.erase(old)

@@ -24,6 +24,7 @@ var m
 var f
 var checks := 0
 var bad := 0
+var kept := 0
 var ear := Ear.new()
 
 
@@ -37,6 +38,7 @@ func run(main) -> void:
 	for i in PLACES.size():
 		made += int(await _one(PLACES[i], [0.4, -0.4, 0.0, 0.8][i % 4]))
 	check(made >= 12, "a ramp at twelve places or more (%d)" % made)
+	check(kept >= 6, "the lane that met the steps still counts for the piazza's shape (at %d places)" % kept)
 	OS.remove_logger(ear)
 	print("Lanes away from ramps: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(0 if bad == 0 else 1)
@@ -83,6 +85,12 @@ func _one(at: Vector2, way: float) -> bool:
 		await _delete(st[0] + st[3] * 6.0)
 		check(f.plots.paths.size() == had - 1, "%s: the lane is deleted" % name)
 		_stands(was, "%s: after the lane at the steps was deleted" % name)
+		kept += int(not (Ramps.made[0].get("came_in", []) as Array).is_empty()) if not Ramps.made.is_empty() else 0
+		Ramps.from_save(str_to_var(var_to_str(Ramps.to_save())))      # (as a save keeps it)
+		f.refresh()
+		f.finish_steps()
+		await _frames(2)
+		_stands(was, "%s: ... and as it comes back from a save" % name)
 	# one led to its foot
 	var r: Dictionary = f.ramps().on_ground()[0] if not f.ramps().on_ground().is_empty() else {}
 	if r.is_empty():
