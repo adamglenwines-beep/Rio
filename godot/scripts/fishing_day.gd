@@ -69,7 +69,7 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var haul := BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P) if b.has_meta("haul") else 0.0   # P2: seconds they need at the beach, each way
+	var haul := BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P) if false else 0.0   # P2: seconds they need at the beach, each way
 	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
