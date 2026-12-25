@@ -107,6 +107,36 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 	return best
 
 
+## V3 (25 Dec 2026): what refresh() will ask for, found out ahead a little at a time: the beaches and the places for buoys that were asked for the last
+## time. They hang only on the ground and what stands on it, so whoever calls refresh() in the meantime simply finds some of it done. False: broken off.
+func ahead(pace, me: int) -> bool:
+	if PlotField.land != "island":
+		return true
+	var g := _ground()
+	if g != _ground_sig:
+		var asked := [_beach.keys(), _buoys.keys()]
+		_new_ground(g)
+		_solids = _solid_things()
+		_lanes = f.boat_courses()
+		for tid in asked[0]:
+			if pace.over() and await pace.gone("harbour", me):
+				return false
+			if Towns.ids().has(tid):
+				beach(tid)
+		for k in asked[1]:
+			if pace.over() and await pace.gone("harbour", me):
+				return false
+			if Towns.ids().has(k[0]):
+				buoys(k[0], k[1])
+	return true
+
+
+func _new_ground(g: String) -> void:
+	_ground_sig = g
+	_beach = {}
+	_buoys = {}
+
+
 ## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
 func refresh() -> bool:
 	if PlotField.land != "island":
@@ -121,11 +151,12 @@ func refresh() -> bool:
 	_sig = sig
 	var t0 := Time.get_ticks_usec()
 	if g != _ground_sig:
-		_ground_sig = g
-		_beach = {}
-		_buoys = {}
+		_new_ground(g)
+	var _fn := FreezeLog.now()
 	_solids = _solid_things()
+	_fn = FreezeLog.fine("   harbour: what is solid", _fn)
 	_lanes = f.boat_courses()
+	_fn = FreezeLog.fine("   harbour: courses", _fn)
 	var t1 := Time.get_ticks_usec()
 	var W := world()
 	var kept := {}
@@ -134,6 +165,7 @@ func refresh() -> bool:
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
 	spots = HarbourMaster.allot(list, W, kept)
+	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
 		var mine := {}
@@ -382,9 +414,16 @@ func buoys(tid: int, big: bool) -> Array:
 	return out
 
 
+## V3: the days of the boats that are about to be drawn, found out ahead (Field._harbour_ahead): "key pick" -> what day_of says. For one set of places.
+var days := {}
+var days_v := -1
+
+
 ## A boat's day from this place: {"home", "yaw", "way": from its place to the fishing spot, "first": metres it goes before it turns,
 ## "spot", "ok"}. Its way keeps clear of decks, walls, rocks and the other boats' places.
 func day_of(key: String, pick: int) -> Dictionary:
+	if days_v == version and days.has([key, pick]):
+		return days[[key, pick]]
 	var sp := spot(key)
 	var S: Dictionary = Trades.cfg.boats.sail
 	var at: Vector2 = sp.at
