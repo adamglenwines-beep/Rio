@@ -483,6 +483,8 @@
   "rough": [0.55, 0.42],
   "_clear_sky": "how much of the clear sky, without its clouds, is added where the water is seen at a slant (nearly nothing from straight above).",
   "clear_sky": 0.3,
+  "_sky_most": "the share of that clear sky that no wave goes past (0 to 1). Lower: calmer, darker water along the waterfront; higher: pale bands on the steep waves.",
+  "sky_most": 0.15,
   "sheen": [0.45, 0.0],
   "_glints": "round sparks of the sun and the moon, only where their light falls. glints: how bright. glint_share: how many of the places hold one where the sea leans just right. glint_slope: how far from just right it may lean (higher = a wider field). glint_small: how many times the small waves count for that; they gather the glints in flocks. glint_size: half their width in metres, but never less than so many dots of the screen. glint_cell: metres from one place to the next close by; glint_apart: and never less than so many dots of the screen, so further off they lie further apart. glint_rate: how often a place changes, times a second. moon: the moon's against the sun's: how bright, and how many.",
   "glints": 22.0,
