@@ -1,5 +1,5 @@
 AT='/home/user/wt/ramp'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=1500
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/r2/t2b.log' 'xvfb-run' '-a' '-s' '-screen 0 1440x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'vulkan' '--rendering-method' 'forward_plus' '--resolution' '1440x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ramps_ground_shot.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/r2/t2b' '--only=slope,lane')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/r2/t2/turnsF.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'RampTime' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/home/user/wt/ramp/godot/tests/qa/ramps_ground_time.gd')
