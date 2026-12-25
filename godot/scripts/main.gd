@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.400 · Shorter freezes after a change"
+const VERSION := "v1.401 · Clearer goods arrows"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -790,7 +790,7 @@ func _churches(wall_shader: Shader) -> void:
 
 func _harbour() -> void:
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water_mat = water
 	_water_numbers(water)
@@ -1595,7 +1595,7 @@ func _valley_ground(mat: Material) -> void:
 	_valley_boulders()
 	# the sea, at height 0
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -1687,7 +1687,7 @@ func _island_ground(mat: Material) -> void:
 	_sea_rocks_draw()                                     # K1
 	_island_marks()
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -2350,6 +2350,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	SeaMend.numbers(m, wcfg)                                 # V12
 	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
 		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
 		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
@@ -2617,10 +2618,12 @@ func _stone_switched(what: String) -> void:
 		if field.movers:
 			field.movers.dirty = true
 		field.live_view._sig_ways = ""
-	if what == "softfoot" and field:                           # V10: only what lies at the foot of the walls
-		field._draw_house_feet()
 	if what == "weave":
 		_shore_switch()
+	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
+		for w in [water_mat, valley_water]:
+			if w:
+				(w as ShaderMaterial).shader = SeaMend.shader()
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()

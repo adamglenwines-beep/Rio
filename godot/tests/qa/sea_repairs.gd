@@ -1,0 +1,68 @@
+extends RefCounted
+const QA := preload("res://tests/qa/qa.gd")
+## V12 (25 Dec 2026): the repairs of the sea, from the places the plan names, by day, in the evening and at night.
+## --out=<dir>  --only=a,b (views)  --takes="name:number=value,number=value|name2:..." : the same view again with other numbers in the sea's shader
+## (new and old = the switch "Sea: repairs" on and off; without --takes one picture as the game starts). --view=name,x,z,yaw,pitch,dist[,hour] : one more view.
+## The sea's clock is set to the same moment for every picture, so old and new show the same waves. --samples=4 : the corner shade as his card draws it.
+
+const VIEWS := [
+	["cala66", 76, 72, 112, -52, 66, 12.0], ["cala100", 78, 78, 100, -48, 100, 12.0], ["cala150", 78, 78, 100, -48, 150, 12.0],
+	["porto100", 92, -74, 180, -48, 100, 12.0], ["porto40", 92, -74, 150, -40, 40, 12.0],
+	["gian150", 459, 79, 300, -52, 150, 12.0], ["gianbay", 528, 122, 48, -45, 120, 12.0], ["palm150", 424, -185, 270, -52, 150, 12.0], ["palmbay", 480, -300, 172, -45, 120, 12.0],
+	["gorg120", 18, -529, 45, -45, 130, 12.0],
+	["open", 170, 60, 250, -35, 90, 12.0],
+	["portolow", 92, -74, 150, -10, 45, 17.5], ["calalow", 84, 72, 160, -12, 40, 17.5], ["calaeve", 78, 78, 100, -48, 100, 17.5],
+	["portonight", 92, -74, 180, -35, 70, 21.5], ["calanight", 78, 78, 100, -48, 100, 21.5],
+]
+
+
+func run(m) -> void:
+	var out := QA.arg("out", "/tmp/sea_repairs")
+	var views := VIEWS.duplicate()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--view="):
+			var b: PackedStringArray = a.trim_prefix("--view=").split(",")
+			views.append([b[0], float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), float(b[6]) if b.size() > 6 else 12.0])
+	if QA.arg("only") != "":
+		views = views.filter(func(v): return v[0] in QA.arg("only").split(","))
+	views.sort_custom(func(a, b): return a[6] < b[6])
+	var takes := []
+	for tk in QA.arg("takes", "now:").split("|"):
+		var set := {}
+		for kv in tk.get_slice(":", 1).split(",", false):
+			set[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
+		takes.append([tk.get_slice(":", 0), set])
+	QA.prep(m, 12.0)
+	if QA.has("info") and m.field:
+		for s in m.field.services:
+			print("SEA %s town %s at %.0f,%.0f" % [s.kind, str(s.get("town", 0)), s.at.x, s.at.y])
+	if QA.arg("samples") != "":
+		m.get_viewport().msaa_3d = Viewport.MSAA_4X
+	for i in 10:
+		await m.get_tree().process_frame
+	Engine.time_scale = 0.0
+	var mat: ShaderMaterial = m.valley_water
+	for v in views:
+		if not is_equal_approx(m.time_h, v[6]):
+			m._set_time(v[6])
+		QA.look(m, Vector3(v[1], 0.0, v[2]), v[3], v[4], v[5])
+		for tk in takes:
+			_repairs(m, tk[0] != "old")
+			var was := {}
+			for p in tk[1]:
+				was[p] = mat.get_shader_parameter(p)
+				var w := str(tk[1][p]).split("/")
+				mat.set_shader_parameter(p, float(w[0]) if w.size() == 1 else (Vector2(float(w[0]), float(w[1])) if w.size() == 2 else Vector3(float(w[0]), float(w[1]), float(w[2]))))
+			Sea._clock = float(QA.arg("clock", "30"))
+			await QA.snap(m, "%s/%s%s.jpg" % [out, v[0], "" if tk[0] == "now" else "-" + tk[0]], 6)
+			print("SEA picture %s %s after %d s" % [v[0], tk[0], Time.get_ticks_msec() / 1000])      # (a run that says nothing for five minutes is stopped)
+			for p in was:
+				mat.set_shader_parameter(p, was[p])
+	print("SEA done, %d pictures" % (views.size() * takes.size()))
+	m.get_tree().quit()
+
+
+func _repairs(m, yes: bool) -> void:
+	if (StoneRun.cfg.switches as Dictionary).has("sea_mend") and StoneRun.on("sea_mend") != yes:
+		StoneRun.set_on("sea_mend", yes)
+		m._stone_switched("sea_mend")
