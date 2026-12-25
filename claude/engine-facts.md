@@ -336,7 +336,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - In the late save from 45 m over a harbour, the new boats' yard, sails and ropes cost 300 to 500 ms a frame, all or nothing: the same for one boat as for five, with an empty picture shader, with every corner folded into one point,
   without shadows; nothing with a plain material, nothing from 130 m, nothing in a small town.
 - The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
-  compiler (libLLVM) in most looks with the rigs in view and in none without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
+  compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
 - So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
 
 ## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
