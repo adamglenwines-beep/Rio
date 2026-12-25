@@ -56,5 +56,7 @@ func run(m) -> void:
 		if k >= views.size() and DisplayServer.get_name() != "headless":
 			m.get_viewport().get_texture().get_image().save_jpg("%s/%s/%05d.jpg" % [out, v[0], k / views.size()], 0.92)
 		k += 1
+		if k % 48 == 0:
+			print("QA haul town: %d pictures" % k)                    # (a run that says nothing for five minutes is stopped)
 	print("QA haul town: done, %d pictures" % k)
 	m.get_tree().quit()
