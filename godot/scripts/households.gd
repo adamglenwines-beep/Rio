@@ -654,6 +654,10 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if d <= most and (not best.has(net) or e < float(best[net][1])) and (_steps_on(at, y, k) or (open.is_empty() and not best.has(net))):
 				best.erase(net)
 				_open_hooks(at, y, k, open, off)
+	if not mine.is_empty() and not open.is_empty():            # R1: somebody on the paving goes on by its ways, not over its edge to a lane well above or below it
+		for net in best.keys():
+			if net >= 0 and absf(y - _y[best[net][0]]) > tip and open.any(func(h): return _net[int(h[0])] == net):
+				best.erase(net)
 	if dry.is_valid():                                         # P1: not through the sea: the next best place of that network, or the way round
 		open = _dry_open(at, y, open)
 		for net in best.keys():                                  # (somebody who stands on a deck, or at its foot, goes along it, where it leads to the lanes at all)
