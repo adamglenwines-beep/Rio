@@ -290,7 +290,7 @@ static func plot_town(h: Dictionary) -> int:
 static func home_cost(n_families: int) -> Dictionary:
 	ready()
 	var C: Dictionary = cfg.home_cost
-	if n_families < int(C.free_families):
+	if not bool(C.on) or n_families < int(C.free_families):
 		return {}
 	return C.goods
 
@@ -332,6 +332,8 @@ static func pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
 static func carry_speed(jobless: int) -> float:
 	ready()
 	var C: Dictionary = cfg.home_cost
+	if not bool(C.on):
+		return 1.0
 	return clampf(float(jobless) / maxf(1.0, float(C.carriers_wanted)), float(C.no_carrier_speed), 1.0)
 
 
@@ -403,7 +405,7 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 		var cost := (h.m as Vector2).distance_to(from) + float(Growth.cfg.jitter) * rng.randf()
 		var most := maxi(1, int(h.floors) - 1)
 		if cap.is_valid():
-			most = maxi(1, int(cap.call(h)))                          # H1: a level N house holds N families, whatever height the plan drew
+			most = maxi(1, int(cap.call(h))) if bool(cfg.levels_show.get("level_is_storeys", false)) else mini(most, maxi(1, int(cap.call(h))))   # H1: a level N house holds N families, whatever height the plan drew
 		if not slots.has(t):
 			slots[t] = []
 		for f in range(int(homes.get(plot_id(h), 0)), most):

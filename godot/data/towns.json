@@ -160,7 +160,8 @@
   "to": 19.0
  },
  "town_levels": {
-  "about": "G8: a town's level, Manor Lords-style (claude/town-levels.md). Each level asks for a number of families, a number of houses at level 2, 3 or more (a house at a higher level counts for the lower ones), and a landmark: any one of `kinds` standing in the town. A town never drops a level. Each new level gives points_per_level development points to spend on perks (below). The well is drawn at the look of the town's level. Not from the draft: piazza size (the piazza is a fixed round one for now). H1: the top levels move up a step: a Borgo also asks for families at house level 4, and a sixth level (Città) for level 4 and 5 families and a trade post. The well keeps its fifth look. X2: a level may ask for `portoro` pieces of Portoro in the town's stone on the day (the Borgo: its fountain); they are used up when the level is reached. Off with stone.json -> luxury.on. Overnight 2 (v1.156, Adam): the level2 to level5 numbers count HOUSES at that level or more (a house's level is its top family's), as Manor Lords counts burgage plots, not families. Retuned for the ladder (a level L house has only L-N+1 families at level N or more): Village 4 houses at 2+ (as before: early on one level 2+ family per house), Parish 8 at 2+ and 4 at 3+ (was 10 and 5 families), Borgo 10 at 3+ and 4 at 4+ (was 15 and 5), Citta 12 at 4+ and 4 at 5 (was 20 and 5).",
+  "about": "G8: a town's level, Manor Lords-style (claude/town-levels.md). Each level asks for a number of families, some of them at house level 2 or 3 (a family at a higher level counts for the lower ones), and a landmark: any one of `kinds` standing in the town. A town never drops a level. Each new level gives points_per_level development points to spend on perks (below). The well is drawn at the look of the town's level. on=false: no levels; the well's look follows look_families as before. Not from the draft: piazza size (the piazza is a fixed round one for now). H1: the top levels move up a step: a Borgo also asks for families at house level 4, and a sixth level (Città) for level 4 and 5 families and a trade post. The well keeps its fifth look. X2: a level may ask for `portoro` pieces of Portoro in the town's stone on the day (the Borgo: its fountain); they are used up when the level is reached. Off with stone.json -> luxury.on. Overnight 2 (v1.156, Adam): with count_houses the level2 to level5 numbers count HOUSES at that level or more (a house's level is its top family's), as Manor Lords counts burgage plots, not families. Retuned for the ladder (a level L house has only L-N+1 families at level N or more): Village 4 houses at 2+ (as before: early on one level 2+ family per house), Parish 8 at 2+ and 4 at 3+ (was 10 and 5 families), Borgo 10 at 3+ and 4 at 4+ (was 15 and 5), Citta 12 at 4+ and 4 at 5 (was 20 and 5). count_houses false = families as before (and the old numbers would then be wanted).",
+  "on": true,
   "points_per_level": 1,
   "levels": [
    {
@@ -234,7 +235,8 @@
     },
     "piazza": 700
    }
-  ]
+  ],
+  "count_houses": true
  },
  "perks": {
   "about": "G8: what a development point buys; each town chooses its own, one point each. effects: a key ending in _factor multiplies a number; yield:<trade> adds families fed by each house of that trade; less:<good> takes that much off what a new home or a bigger home costs; anything else adds. Keys read by the game: stone_cost_factor (stone a placed building costs), town_upkeep_factor (the town's running cost per family), arrival_wait_factor (the wait between new families).",

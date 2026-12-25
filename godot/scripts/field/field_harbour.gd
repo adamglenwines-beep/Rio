@@ -27,7 +27,6 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
-var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
 		return not Engine.has_meta("nonightboats")
@@ -210,6 +209,8 @@ func shipped_today(tid: int) -> Dictionary:
 
 func outposts_day() -> String:
 	Outposts.ready()
+	if not bool(Outposts.cfg.on):
+		return ""
 	var said := PackedStringArray()
 	var used := {}                                            # home town -> families already out at another camp
 	var camp_boats := {}
@@ -281,6 +282,7 @@ func _sail_outposts() -> void:
 		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		_show_cargo(node, model, oload)
+		BigBoats.stand(node, "berth" if str(w.state) in ["home", "camp"] else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -1064,13 +1066,6 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		var lip: Array = at_s.call(from if rise < 0.0 else to)   # the edge of the paving above the top step
 		var t := (line[n - 1] - line[n - 2]).normalized() * (1.0 if rise < 0.0 else -1.0)
 		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
-	if r.has("was"):                                           # R1: the player had its steps away: cross-ribs for hooves and wheels
-		var cs := RampStone.ribs(0.0 if r.has("slope") else float(C.start) + 0.4, cum[n - 1], func(d2: float) -> Array:
-			var c: Array = at_s.call(d2)
-			var i := clampi(cum.bsearch(d2), 1, n - 1)
-			return c + [lerpf(ys[i - 1], ys[i], clampf((d2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05])
-		for k in cs.size() - 1:
-			RampStone.rib(sw, cs[k], hw - 0.3, tint, 300 + k)
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
 		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
@@ -1390,12 +1385,6 @@ func quays() -> QuayTool:
 	if _quays == null:
 		_quays = QuayTool.new(self)
 	return _quays
-
-
-func ramps() -> RampTool:                                       # R1
-	if _ramps == null:
-		_ramps = RampTool.new(self)
-	return _ramps
 
 
 ## Q1: a quay was built or taken away: the ground is flat there, or as it was.
@@ -2065,7 +2054,7 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
-		if tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
+		if Calm.on() and tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
 			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
@@ -2238,7 +2227,7 @@ func has_trade_post(tid: int) -> bool:
 ## unsold goods is put by; when the ship is due it buys and sells. Returns the message, or "".
 func trade_post_day(tid: int) -> String:
 	TradePost.ready()
-	if not has_trade_post(tid):
+	if not bool(TradePost.cfg.on) or not has_trade_post(tid):
 		return ""
 	var b := Towns.book(tid)
 	var left := {}
@@ -2299,6 +2288,7 @@ func _sail_trade_ships() -> void:
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
 			sload[g] = 10
 		_show_cargo(node, "leudo", sload)
+		BigBoats.stand(node, "berth" if str(w.state) == "docked" else "sea")   # T1: tied up = the sail rolled up
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2309,6 +2299,18 @@ func _sail_trade_ships() -> void:
 			if is_instance_valid(_trade_ships[tid]):
 				_trade_ships[tid].queue_free()
 			_trade_ships.erase(tid)
+
+
+## T1 (Test tools "New big boats"): every tartana and leudo is drawn again, wherever it is.
+func redraw_big_boats() -> void:
+	for d: Dictionary in [_route_boats, _outpost_boats, _voyage_boats, _trade_ships]:
+		for k in d.keys():
+			if is_instance_valid(d[k]):
+				(d[k] as Node).queue_free()
+		d.clear()
+	_moored_sig = ""
+	_boats_sig = ""
+	_draw_boats()
 
 
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
@@ -2366,10 +2368,46 @@ func _sail_boats() -> void:
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			t.origin += t.basis.z * (boat.get_meta("crew") as GozzoNew).sail("turn" if bool(w.get("turning", false)) else str(w.state), w.at, float(w.yaw), boat.get_meta("home"), real)
+		BigBoats.stand(boat, "sea" if str(w.state) in ["out", "back"] else "berth")   # T1: a tartana sails out and home
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+
+
+## T1: the catch aboard each fishing tartana as crates of fish on its deck, as it goes up while the boat fishes; none once it has landed. The
+## same numbers as boats_catch() shows. Looked at twice a second; drawn again only when another crate is full (Cargo.signature).
+var _catch_t := 0.0
+func _show_catch(delta: float) -> void:
+	_catch_t -= delta
+	if _catch_t > 0.0 or not BigBoats.on():
+		return
+	_catch_t = 0.5
+	var by := {}
+	var big := {}                                              # boat -> what is aboard
+	for boat in boats_node.get_children():
+		if boat.has_meta("house") and not boat.is_queued_for_deletion():
+			(by.get_or_add(str(boat.get_meta("house")), []) as Array).append(boat)
+			if BigBoats.is_new(boat):
+				big[boat] = {}
+	if big.is_empty():
+		return
+	var hour := live_hour()
+	for tid in LiveFish.towns:
+		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
+			var bs: Array = by.get(str(L.house), [])
+			if not bs.any(func(b): return big.has(b)):
+				continue
+			var own := FishingDay.on()
+			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0)) if own else LiveFish.aboard(L, hour)
+			for i in bs.size():
+				var part := all / bs.size() + (1 if i < all % bs.size() else 0)
+				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), part) if own else part
+				if n > 0 and big.has(bs[i]):
+					var g := str(L.get("good", "fish"))
+					big[bs[i]][g] = int(big[bs[i]].get(g, 0)) + n
+	for boat in big:
+		_show_cargo(boat, BigBoats.kind_of(boat), big[boat])
 
 
 ## The pier a first click at `first` and a second at `to` would make, and whether it may be built:
@@ -2871,10 +2909,9 @@ func wall_finish() -> bool:
 ## W1: which squares of water near the wall being drawn would be calmer with it than without.
 func _wall_tint_make() -> void:
 	wall_tint = []
-	if wall_pts.size() < 2:
+	if not Calm.on() or wall_pts.size() < 2:
 		return
 	var t0 := Time.get_ticks_msec()
-	Calm.ready()
 	var C: Dictionary = Calm.cfg
 	var shapes := Breakwall.shapes(wall_pts, 0.5)
 	var lo := Vector2(INF, INF)
@@ -2959,7 +2996,7 @@ func _wall_preview(mb: MeshBuilder) -> void:
 					mb.quad("preview", Vector3(a.x - nn.x, ya, a.y - nn.y), Vector3(a.x + nn.x, ya, a.y + nn.y), Vector3(b.x + nn.x, yb, b.y + nn.y), Vector3(b.x - nn.x, yb, b.y - nn.y), Vector3.UP, Color(1, 1, 1, 0.7))
 		if way.is_empty() and good and (pts[-1] as Vector2).distance_to(pts[-2]) >= float(Breakwall.cfg.least_run) and not breakwalls().waits():
 			note = "Breakwall: %.0f m. %s" % [Breakwall.length(pts), breakwalls().words(way)]
-	if not wall_tint.is_empty():                              # W1: the water the wall would make calmer, tinted
+	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
 		var tc: Array = Calm.cfg.tint
 		var half := float(Calm.cfg.tint_cell) * 0.5
 		for c in wall_tint:
@@ -3138,8 +3175,9 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					o.row = float(LiveFish.cfg.parking.row_h)
 				else:
 					o.eff = eff.call(sp.land, drop)
-			o["calm"] = calm_at(sp.at)
-			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
+			if Calm.on():
+				o["calm"] = calm_at(sp.at)
+				o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
 			var one := LiveFish.pick_parking([o])
 			live_parking[hid] = one if not one.is_empty() else o
 			return live_parking[hid]
@@ -3166,10 +3204,11 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					continue
 				var along := maxf(0.0, ((sp as Vector2) - (L.at as Vector2)).dot(L.dir as Vector2))
 				opts.append({"kind": "berth", "at": sp, "eff": along + eff.call(L.at, drop), "row": 0.0, "claim": claim})
-	for o in opts:                                            # W1: boats unload faster in calm water
-		var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
-		o["calm"] = cb
-		o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
+	if Calm.on():                                             # W1: boats unload faster in calm water
+		for o in opts:
+			var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
+			o["calm"] = cb
+			o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
 	var best := LiveFish.pick_parking(opts)
 	if best.has("claim"):
 		taken[str(best.claim)] = true

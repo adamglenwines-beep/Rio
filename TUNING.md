@@ -223,7 +223,7 @@ All in `godot/data/haul.json`, under `dockhouse`.
 |---|---|---|---|
 | Needs and upgrade cost of levels 4 and 5 | `households.json` | `levels.4`, `levels.5` | see file |
 | Top house level allowed | `households.json` | `levels_most` | 99 (no cap) |
-| A house has level + 1 storeys; most storeys | `play.json` | `levels_show.max_floors` | 6 |
+| A house has level + 1 storeys; most storeys | `play.json` | `levels_show.level_is_storeys`, `max_floors` | true; 6 |
 | Foods that count as a delicacy | `households.json` | `needs.delicacy.goods` | shellfish, salted fish |
 | Town level at which the well counts as a piazza fountain; its reach | `households.json` | `needs.piazza.town_level`, `reach` | 3; 200 |
 | Price of luxuries; families one serves; stall cost | `trade_post.json`, `trades.json`, `coin.json` | `goods.luxuries.buy`, `goods.luxuries.serves`, `costs.luxury_stall` | 4; 4; 40 |
@@ -515,6 +515,7 @@ the way Adam plays: every plot is drawn with the Plots tool by real clicks. `too
 | From how many families a town costs more per family, and how much | `coin.json` | `upkeep.crowd_from`, `crowd_extra` | 20 families, 0.5 (12, 0.7) |
 | What the trading ship pays for one unit | `trade_post.json` | `goods.<good>.sell` | fish 0.5 · shellfish 0.75 · lemons 0.5 · wine 0.75 · clothing 1.5 · stone 1 · wood 0.5 (were 2, 3, 3, 5, 6, 2, 1) |
 | What a town pays the ship for stone | `trade_post.json` | `goods.stone.buy` | 4 (5) |
+| The town is worked out again every rent day | `play.json` | `day_turn` | true |
 | What the scripted player does, in order | `fresh_start.json` | `plan` | 92 steps |
 | How long the shapes are that the scripted player draws along a lane | `fresh_start.json` | `drawn.along_each`, `along_some`, `along_most`, `along_least` | 7 m for each house wanted, 14 to 34 m; none under 9 m |
 | How deep those shapes are | `fresh_start.json` | `drawn.deep` | 13 m (10 or 8 inside a sharp bend) |
@@ -611,6 +612,7 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 |---|---|---|---|
 | **What each town level asks for** (families; of them at house level 2 or more; at level 3; a landmark) | `towns.json` | `town_levels.levels` | Landing: start. Hamlet: 5 families, a shrine. Village: 12, 4 at level 2, a chapel. Parish: 25, 10 at level 2, 5 at level 3, a church. Borgo: 40, 15 at level 3, a dock |
 | Development points a new level gives | `towns.json` | `town_levels.points_per_level` | 1 |
+| Town levels on (false = the well's look goes by family count as before) | `towns.json` | `town_levels.on` | true |
 | **The perks and what each does** | `towns.json` | `perks.list` | Stonemasons (building stone x0.75), Good nets (+1 family per fishing and shellfish house), Tended terraces (+1 per lemon grower and winemaker), Seasoned timber (1 wood less per home and per upgrade), Word abroad (arrival wait x0.8), Thrifty council (town running cost x0.75) |
 
 ## G7 · Houses cost materials; house levels 2 and 3 (v1.86)
@@ -619,9 +621,11 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 | **Stone and wood a new home takes from the town's stock** | `play.json` | `home_cost.goods` | 1 stone, 2 wood |
 | A town's first families build for nothing (so it can get a quarry and a woodcutter going) | `play.json` | `home_cost.free_families` | 6 |
 | Families without work needed to carry materials at full speed; the slowest a site goes with none | `play.json` | `home_cost.carriers_wanted`, `no_carrier_speed` | 2; 35% |
+| Homes cost nothing (the switch) | `play.json` | `home_cost.on` | true |
 | Wood a woodcutter family adds to the stock a day (on top of the fuel it sells) | `trades.json` | `trades.woodcutter.makes` | 2 |
 | **What each house level asks for** | `households.json` | `levels.1/2/3.needs` | 1: water, food, fuel, shrine. 2: water, food, a second kind of food, fuel, chapel. 3: level 2 plus a third kind of food, church, clothing, wine at the osteria |
 | What moving up costs the town | `households.json` | `levels.2.upgrade`, `levels.3.upgrade` | 2 stone + 2 wood; 4 stone + 4 wood |
+| Storeys a house gains per level, and the tallest a house may get | `play.json` | `levels_show.storey_per_level`, `max_floors` | 1; 5 |
 | Width of the short top-bar items (stone, wood, the four needs: picture and number only) | `ui.json` | `icons.bar_short` | 92 px |
 
 ## G6 · Approval (v1.85)
@@ -639,7 +643,7 @@ All in `godot/data/approval.json`. Each town has its own score, 0 to 100.
 | Points lost when the purse is empty and upkeep is more than rent | `broke` | 5 |
 | **Under this approval nobody new comes** | `stop_below` | 35 |
 | **How fast families come**, as a multiple of the plain pace, at 35% and at 100% | `rate_low`, `rate_high` | 0.25 and 2.0 (160 s down to 20 s between families) |
-| **Families leave** a town held very low | `leave_below`, `leave_after_days`, `leave_each` | under 25% for 2 rent days running, 1 family a day |
+| **Families leave** a town held very low (set `leaving` to false to switch it off) | `leaving`, `leave_below`, `leave_after_days`, `leave_each` | on; under 25% for 2 rent days running, 1 family a day |
 | Under this the top bar shows approval in red | `low` | 35 |
 
 ## G5 · Church ladder (v1.84)
@@ -748,7 +752,7 @@ key to rename and where.
 | Loads: child, adult, mule, cart | `loads` | 1, 3, 12, 36 | none, 3, 8, 20 |
 | Boats: gozzo, tartana, leudo | `boats` | 24, 72, 144 on every trip | routes and founding 8, 20, 40; outposts 6, 12, 24 |
 | Spaces stone takes in a boat | `live_fish.json` `space.stone` | 2 | 1 |
-| Wait for the next family (after the first 4) | goes with `day.seconds` | 3.43 times longer | 40 s at the plain pace |
+| Wait for the next family (after the first 4) | `arrivals.by_day` | 3.43 times longer | 40 s at the plain pace |
 | Families with other food may buy fish from | `fish.others_from_hour` | 12:00 | 18:00 |
 | Fish spoils | `fish.spoil_hour` | 22:00 the day after landing | the end of that day |
 | Anchovy boats leave, share of the day | `fish.anchovy_boats.from` | 0.875 | 0.78 |
