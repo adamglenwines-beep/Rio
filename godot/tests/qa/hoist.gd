@@ -112,7 +112,9 @@ func _films(out: String) -> void:
 		m.get_viewport().disable_3d = true
 		while t < to:
 			await m.get_tree().process_frame
-			Coin.clock = 40.0 + fposmod(t, 60.0)                  # (so that the game's clock goes on: by it one sees that it is not paused)
+			var when := QA.arg("when", "")                           # --when=morning: t = 0 is the day's beginning; --when=evening: it comes home in the dark, empty
+			var start := {"morning": 0.0, "evening": 0.84 * day}.get(when, 40.0) as float
+			Coin.clock = start + (t if when == "evening" else (maxf(0.0, t) if when == "morning" else fposmod(t, 60.0)))   # (so that the game's clock goes on: by it one sees that it is not paused)
 			var dt: float = m.get_process_delta_time()
 			t += dt
 			f._sea_clock(dt)
@@ -130,7 +132,7 @@ func _films(out: String) -> void:
 			f.move_boat.call(node, tf)
 			SailingBoat.all = true
 			HoistShow.all = true
-			HoistShow.of(node, "qa:leudo").stow("on" if on else "off", cargo if t < stay or on else {})
+			HoistShow.of(node, "qa:leudo").stow("on" if on else "off", cargo if (t < stay or on) and QA.arg("when", "") != "evening" else {})
 			if f._sails(node, tf, doing == ""):
 				f._under_sail(node, "qa:leudo", tf, doing, (t if t < stay else t - stay) / day, -whole / day if t < stay else 0.0, 0.0 if t < stay else whole / day, c, 0.12, lane, lane)
 			if doing == "":
@@ -215,7 +217,7 @@ func _cost(node: Node3D, berth: Transform3D, cargo: Dictionary, stay: float) -> 
 func _look(v: String, h: HoistShow, berth: Transform3D, _stay: float) -> void:
 	var side: float = h.place.get("side", 1.0)
 	var V: Array = {"close": [128.0, -14.0, 13.0, Vector3(3.0 * side, 2.2, 2.0)], "deck": [150.0, -30.0, 9.0, Vector3(0.3 * side, 2.0, 2.6)], "pier": [60.0, -14.0, 8.0, Vector3(4.6 * side, 2.0, 2.6)],
-		"helm": [50.0, -20.0, 6.0, Vector3(0.0, 1.8, -5.9)], "tiller": [55.0, -22.0, 8.0, Vector3(0.0, 1.8, -5.6)], "walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
+		"helm": [50.0, -20.0, 6.0, Vector3(0.0, 1.8, -5.9)], "up": [205.0, -24.0, 11.0, Vector3(0.0, 1.6, -4.3)], "tiller": [55.0, -22.0, 8.0, Vector3(0.0, 1.8, -5.6)], "walk": [60.0, -20.0, 14.0, Vector3(2.4 * side, 1.6, -1.5)], "low": [115.0, -4.0, 30.0, Vector3(2.0 * side, 4.0, 1.0)], "40m": [120.0, -30.0, 40.0, Vector3(1.0 * side, 1.5, 1.0)], "150m": [120.0, -40.0, 150.0, Vector3(1.0 * side, 1.5, 1.0)]}[v]
 	QA.look(m, berth * (V[3] as Vector3), rad_to_deg(berth.basis.get_euler().y) + float(V[0]) * side, V[1], V[2], 45.0)
 
 
@@ -290,6 +292,13 @@ func _count() -> void:
 				p["import"] = {"salt": 5}
 			if (p.get("export", {}) as Dictionary).is_empty():
 				p["export"] = {"wine": 5}
+	if QA.has("turned"):                                       # the first route the other way round: its home is a pier with deep water, so it is loaded there in the morning
+		var r0: Dictionary = Routes.list.filter(func(r): return not Routes.is_land(r))[0]
+		var a = r0.from
+		r0.from = r0.to
+		r0.to = a
+		f.moorings().refresh()
+		await m.get_tree().process_frame
 	for r in Routes.list:
 		if not Routes.is_land(r):
 			print("QA hoist: route %d, %s, %s; berths %s, %s" % [int(r.id), r.boat, r.good, f.moorings().spot("route:%d" % int(r.id)).get("how", "-"), f.moorings().spot("visit:%d" % int(r.id)).get("how", "-")])
@@ -302,6 +311,8 @@ func _count() -> void:
 	var hist := {}
 	var us := 0
 	var said := false
+	var loads := {}                                            # load -> where it was in the frame before
+	var most := {}
 	while frames < 60000 and not (Records.today > from and Coin.clock >= t0):
 		await m.get_tree().process_frame
 		frames += 1
@@ -319,10 +330,12 @@ func _count() -> void:
 			var sails: bool = h._done == -2
 			var n: int = h.men() + (s.men() if s != null else 0)
 			var want := 3 if h.kind == "leudo" else 2
-			if not sails and (f.live_hour() < float(Hoist.cfg.day[0]) or f.live_hour() >= float(Hoist.cfg.day[1])) and not (n == 3 or n == 2) :
-				want = 0
 			var key := "%s %s %s: %d men" % [h.kind, e[0].get_slice(":", 0), "under way" if sails else "berth", n]
 			hist[key] = int(hist.get(key, 0)) + 1
+			if not sails and (h.below.size() > 0 or not h.walker.is_empty() or (h.mouth != null and h.mouth.visible)):
+				want = n                                           # (they are coming up, or going below: looked at one by one, further down)
+			if not sails and n == 0 and (f.day_phase() * day >= f._second_of(float(Hoist.cfg.day[1])) or f.day_phase() * day < 2.0):
+				want = 0
 			if n != want and frames > 10:
 				_fault(bad, e[0], "%s %d men instead of %d" % ["under way" if sails else "at its berth", n, want], ph)
 			var W := Hoist.at(h.plan, 0.0) if not h.plan.is_empty() else {}
@@ -332,15 +345,27 @@ func _count() -> void:
 				print("QA hoist: %.3f %.2f h %s (%s) %s | %s" % [ph, f.live_hour(), e[0], h.kind, now, _says(b) if QA.has("say") else "%d men" % n])
 			# does somebody come or go out of nothing? Every man's place now against the frame before.
 			var here := _where(h, s)
-			var old: Array = h.get_meta(&"qa_men") if h.has_meta(&"qa_men") else []
+			if h.has_meta(&"qa_men"):
+				var old: Array = h.get_meta(&"qa_men")
+				var step := maxf(1.45, 4.0 * m.get_process_delta_time() * (1.0 if f._sea_fast < 1.5 else 2.0))
+				for way in 2:
+					for p: Vector3 in [here, old][way]:
+						var near := INF
+						for q in [old, here][way]:
+							near = minf(near, p.distance_to(q))
+						if near > step and not _at_mouth(h, p):
+							_fault(bad, e[0], ["a man comes out of nothing", "a man vanishes"][way] + (" at a berth" if not sails else " at sea"), ph)
+							if QA.has("say"):
+								print("QA hoist: %.4f %s: %s, %s; %d men before, %d now, up %s bed %s" % [ph, e[0], ["comes", "vanishes"][way], str(p), old.size(), here.size(), str(h._up), str(h._bed)])
 			h.set_meta(&"qa_men", here)
-			if old.size() == here.size() and not h.has_meta(&"none"):
-				for p in here:
-					var near := INF
-					for q in old:
-						near = minf(near, p.distance_to(q))
-					if near > 2.0:
-						_fault(bad, e[0], "a man appears %.1f m from where anybody was" % near, ph)
+			# does a load get aboard, or ashore, without a lift?
+			for g in h.off + h.put_on:
+				var is_: String = g.is
+				var id_: int = g.node.get_instance_id()
+				if loads.has(id_) and loads[id_] != is_ and is_ != "hangs" and loads[id_] != "hangs" and h._last > 0.0 and not sails and f._sea_fast < 1.5:
+					_fault(bad, e[0], "a load goes from %s to %s without a lift" % [loads[id_], is_], ph)
+				loads[id_] = is_
+			most[e[0]] = maxi(int(most.get(e[0], 0)), here.size())
 		if QA.arg("saveat") != "" and not said and ph >= float(QA.arg("saveat")):
 			said = true
 			f.save_game("hoistmid")
@@ -365,6 +390,13 @@ func _count() -> void:
 		print("QA hoist: FAULT %s, first at %.3f, %d frames" % [k, bad[k][0], bad[k][1]])
 
 
+## Is this spot of a man (in the boat's frame) in the opening he comes up through from below deck?
+func _at_mouth(h: HoistShow, p: Vector3) -> bool:
+	var a: Array = Hoist.cfg.up[h.kind].tiller[0]
+	var b: Array = Hoist.cfg.up[h.kind].tiller[1]
+	return h.mouth != null and Vector2(p.x, p.z).distance_to(Vector2(a[0], (float(a[2]) + float(b[2])) * 0.5)) < 0.9
+
+
 func _fault(bad: Dictionary, who: String, what: String, ph: float) -> void:
 	var k := who + ": " + what
 	if not bad.has(k):
@@ -377,10 +409,13 @@ func _where(h: HoistShow, s: SailingBoat) -> Array:
 	var out := []
 	var inv := h.boat.global_transform.affine_inverse()
 	for x in [h.mate, h.guide, h.hand, h.helm, h.sitter] + ([s.helmsman, s.hand] if s != null else []):
-		if x != null and x.visible and s != null and x == s.helmsman and h.sits_at != Vector3.INF:
+		if x != null and x.visible and (x == h.helm or (s != null and x == s.helmsman)) and h.sits_at != Vector3.INF:
 			out.append(h.sits_at)                                # (he sits down or gets up: his node is not where he is)
+		elif x != null and x.visible and (x == h.helm or (s != null and x == s.helmsman)):
+			var seat := HoistShow.CrewPlay.station(h.kind, "tiller").origin
+			out.append(seat + Vector3(-0.17, 0.0, 1.37))          # (he sits beside the tiller, not where his node is)
 		elif x != null and x.visible:
 			out.append(inv * x.global_position)
-	if not h.walker.is_empty():
-		out.append(inv * (h.walker.at as Vector3))
+	for w in ([h.walker] if not h.walker.is_empty() else []) + h.below:
+		out.append(inv * (w.at as Vector3))
 	return out
