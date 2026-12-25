@@ -1,11 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3000
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v2/ship.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--gpu-profile' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/less_painting.gd' '--places=/tmp/claude-0/s/327723596098/scratchpad/v2/ship.json' '--out=/tmp/claude-0/s/327723596098/scratchpad/v2/ship' '--samples=4' '--rounds=1' '--frames=1')
-export T='3000'
-export QUIET='600'
-export VK_ADD_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_LAYER_PATH='/tmp/claude-0/s/327723596098/scratchpad/v2/layer'
-export VK_INSTANCE_LAYERS='VK_LAYER_dots'
-export DOTS='/tmp/dots.csv'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v10/o4.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/soft_foot.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v10/o4' '--how=old' '--hours=11.5' '--samples=4' '--only=lane2,yard2,slope2,back40,town100')
+export QUIET='1500'
