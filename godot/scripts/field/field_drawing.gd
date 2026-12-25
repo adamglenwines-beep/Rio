@@ -2448,9 +2448,15 @@ func _draw_life() -> void:
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
+## X1, X2 (25 Dec 2026): scripts/door_steps_view.gd draws them now; what follows here is the old way, for the switches in Test tools.
 func _draw_steps() -> void:
 	for c in step_kit.get_children():
 		c.queue_free()
+	door_steps.clear()
+	if hill and show_houses and DoorSteps.on():             # X1, X2: a rail on some of the stairs, low steps that face the lane
+		door_steps.draw(self, step_kit)
+		return
+	door_steps._cellars_back(self)
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var SP: Dictionary = Kit.pieces.get("steps", {})
@@ -2465,6 +2471,8 @@ func _draw_steps() -> void:
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
+			if DoorStepsView.keep:
+				door_steps.old_pieces.append([node, many[key][-1]])
 			if of_stone[0] != "":
 				if not customs.has(key):
 					customs[key] = []
