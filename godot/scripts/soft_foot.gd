@@ -199,7 +199,8 @@ static func _sq(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
 
 
-func _look_round(piazzas: Array) -> void:
+## here (try 3): the 4 m squares by painted houses; the paving anywhere else is left out, as nobody asks for it. Empty: all of it.
+func _look_round(piazzas: Array, here := {}) -> void:
 	_solid = {}
 	_paved = {}
 	_yards = {}
@@ -222,6 +223,8 @@ func _look_round(piazzas: Array) -> void:
 		var q := PackedVector2Array(h.poly)
 		_note(_solid, q, q)
 	for w in f.plots.wedges:
+		if not here.is_empty() and not here.has(_sq(((w[0] as Vector2) + (w[2] as Vector2)) * 0.5)):
+			continue
 		var q := PackedVector2Array(w)
 		var box := Rect2(q[0], Vector2.ZERO)
 		for p in q:
@@ -381,7 +384,7 @@ func _part(h: Dictionary) -> Dictionary:
 		for k in n + 1:
 			var u := us[k]
 			var at := _beside(w, u)
-			var s: Array = ends[i][0] if k == 0 else (ends[i][1] if k == n else spot(at))
+			var s: Array = ends[i][0] if k == 0 or (level and k < n) else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
 			if s[0] != "":
 				if int(s[2]) < 0 and look < 0:
@@ -722,6 +725,32 @@ func lies() -> bool:
 	return not _cells.is_empty() and is_instance_valid(root)
 
 
+## Everything that lies round the houses, as one number.
+func town() -> int:
+	_town = _squares()
+	return hash(_town)
+
+
+var _town := {}                          # worked out for town(), used by the drawing right after it
+
+
+## The 4 m squares within 9 m of a painted house's outline (a piece of paving is known by its middle; none reaches further from it than 8 m).
+func _by_painted(list: Array) -> Dictionary:
+	var out := {}
+	for h in list:
+		if f.house_bare(h):
+			continue
+		var box := Rect2(h.poly[0], Vector2.ZERO)
+		for p: Vector2 in h.poly:
+			box = box.expand(p)
+		var a := _sq(box.position - Vector2(9, 9))
+		var b := _sq(box.end + Vector2(9, 9))
+		for ix in range(a.x, b.x + 1):
+			for iz in range(a.y, b.y + 1):
+				out[Vector2i(ix, iz)] = true
+	return out
+
+
 ## What lies in each 8 m square, as one number: houses, paving, yards, and the lanes with their heights and looks. A house is looked at again only when
 ## a square within reach of its walls has another number: a new lane costs the houses beside it, not the town.
 func _squares() -> Dictionary:
@@ -775,7 +804,8 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 	var cell := float(cfg.cell)
 	var by := {}
 	var still := {}
-	var N := _squares()
+	var N := _town if not _town.is_empty() else _squares()
+	_town = {}
 	for h in list:
 		var id := str(h.m)
 		var bare: bool = f.house_bare(h)
@@ -785,7 +815,7 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			if f.pace.over() and await f.pace.gone("feet", me):
 				return false
 			if not looked:
-				_look_round(piazzas)
+				_look_round(piazzas, _by_painted(list))
 				looked = true
 			var foot := LaneStone.Foot.new(f._ground_y)
 			var part := {} if bare else _part(h)

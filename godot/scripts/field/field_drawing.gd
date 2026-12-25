@@ -2258,7 +2258,8 @@ func _draw_house_feet() -> void:
 				list.append(h)
 	var from := hash([_lane_looks, piazzas])
 	if soft:                                                  # V10: these lie on the paving and in the yards too
-		from = hash([from, plots.wedges, lane_ys, yards, quays().standing().map(func(q): return q.poly), Levelling.pads, plots.houses.map(func(h): return h.poly)])
+		soft_foot.f = self
+		from = hash([from, soft_foot.town(), Levelling.pads])  # (try 3: what lies in each square of the town is worked out once, for this question and for the drawing)
 	var sig := hash([list.map(func(h): return h.key), from, soft])
 	if house_feet != null and sig == _feet_sig:
 		return
@@ -2271,7 +2272,6 @@ func _draw_house_feet() -> void:
 		soft_foot.forget()
 	if soft:
 		_feet_sig = -1                                        # (begun, not done: if it is cut off, the next drawing goes on with what there is)
-		soft_foot.f = self
 		if not await soft_foot.draw(house_feet, list, piazzas, hash([piazzas, Levelling.pads]), me):
 			return
 	elif not list.is_empty():
