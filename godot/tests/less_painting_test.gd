@@ -54,8 +54,16 @@ func _init() -> void:
 		ok(most < 0.08 and was == 0.0, "from each hundredth further to the next little (%.3f at %.0f degrees)" % [most, tilt])
 	# the order: land hides the sea, the sea hides its bed; never below 0
 	ok(0 < LessPainting.order("ground") and LessPainting.order("ground") < LessPainting.order("sea") and LessPainting.order("sea") < LessPainting.order("sea_bed"), "ground, then sea, then sea bed")
+	# the sky: seen as soon as the upper edge of the picture reaches the horizon, and a little before
+	var fov := deg_to_rad(45.0)
+	ok(LessPainting.sky_in(deg_to_rad(9.0), fov) and LessPainting.sky_in(deg_to_rad(22.5), fov) and LessPainting.sky_in(deg_to_rad(-5.0), fov), "a low view has sky in it")
+	ok(not LessPainting.sky_in(deg_to_rad(34.0), fov), "his usual tilt has none")
+	for hour: float in [9.0, 12.0, 15.0, 22.0, 0.0, 2.0]:
+		ok(LessPainting.sky_step(hour) > 0.015 and LessPainting.sky_step(hour) <= 0.1, "at %.0f it waits longer than one step of the sun, and never long" % hour)
+	for hour: float in [5.0, 6.0, 7.5, 16.5, 17.5, 18.0, 19.0]:
+		ok(LessPainting.sky_step(hour) == 0.0, "at %.1f the colours change fast: every time" % hour)
 	LessPainting.on = false
-	ok(LessPainting.order("sea") == 0, "--allpainting: any order")
+	ok(LessPainting.order("sea") == 0 and LessPainting.sky_step(12.0) == 0.0, "--allpainting: any order, the sky every time")
 	ok(share(1500.0, 34.0) == 1.0, "--allpainting: the old way, always all of it")
 	print("Less painting: %d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)

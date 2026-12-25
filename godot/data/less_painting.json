@@ -11,5 +11,11 @@
   "ground": 1,
   "sea": 2,
   "sea_bed": 3
+ },
+ "sky": {
+  "about": "Whenever the sky's colours change, its light on the town and the sea is worked out anew, a piece a frame over eight frames; as the sun moves four times a second it never came to rest. every_hours: while no sky is in the picture and the sun stands high (or it is deep night), only when the hour has moved this far (0.05 = three minutes on the game's clock, about a second at normal speed). high_sun: from how high the sun stands that high (the sine of its height: 0.5 = from 8 am to 4 pm; below it the colours change too fast to wait, and it goes on as before). spare: how many degrees above the picture the horizon must be before the sky counts as out of the picture.",
+  "every_hours": 0.05,
+  "high_sun": 0.5,
+  "spare": 4.0
  }
 }

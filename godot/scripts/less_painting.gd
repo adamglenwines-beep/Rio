@@ -35,3 +35,15 @@ static func corner_share(dist: float, near: float) -> float:
 static func order(what: String) -> int:
 	ready()
 	return int(cfg.order[what]) if on else 0
+
+
+## How far the hour moves before the sky's light is worked out anew while no sky is in the picture. 0 = every time, as before: when the sun is low, too.
+static func sky_step(hour: float) -> float:
+	ready()
+	return float(cfg.sky.every_hours) if on and absf(sin((hour - 6.0) / 12.0 * PI)) > float(cfg.sky.high_sun) else 0.0
+
+
+## Is there sky in a picture that looks down this far (both in radians)?
+static func sky_in(down: float, fov: float) -> bool:
+	ready()
+	return down < fov * 0.5 + deg_to_rad(float(cfg.sky.spare))
