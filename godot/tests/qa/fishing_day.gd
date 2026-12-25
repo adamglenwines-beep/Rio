@@ -84,6 +84,10 @@ func run(m_) -> void:
 		var b: Dictionary = B[k]
 		print("Fishing day: %s (%s, %.0f m): leaves %s, at its ground %s, turns for home %s, home %s; fish lands %s (%s); man ashore %s, child %s; fastest %.2f m/s, on the way %s s out and %s s back at %s and %s m/s; fishes %s s; the most aboard %d" % [k, b.how, b.metres,
 			_c(b, "leaves"), _c(b, "there"), _c(b, "start"), _c(b, "home"), _c(b, "lands"), _apart(b), _c(b, "man"), _c(b, "child"), b.fast, _gap(b, "leaves", "there"), _gap(b, "start", "home"), _mean(b, "leaves", "there"), _mean(b, "start", "home"), _gap(b, "there", "start"), b.fish])
+	var by := {}                                               # how many for each boat
+	for e: String in faults:
+		by[e.get_slice("fish:", 1).get_slice(" ", 0)] = int(by.get(e.get_slice("fish:", 1).get_slice(" ", 0), 0)) + 1
+	print("Fishing day: faults by boat ", by)
 	for e in faults.slice(0, int(QA.arg("faults", "40"))):
 		print("Fishing day FAULT: ", e)
 	print("Fishing day: %d faults in %d looks" % [_n_faults, frames])

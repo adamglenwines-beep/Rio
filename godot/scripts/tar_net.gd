@@ -188,8 +188,9 @@ func place(t: Transform3D, fishing: bool, left: float, gone: float, real: float,
 	else:
 		_lies = _lies and fishing
 		if _off != Vector2.ZERO or _turn != 0.0:
-			_off = _off.move_toward(Vector2.ZERO, maxf(float(B.catch_up), _off.length() / float(B.home_in)) * real)
-			_turn = move_toward(angle_difference(yaw, _yaw), 0.0, deg_to_rad(float(B.aim)) * real)
+			# (as much faster as the game runs: it has to be on its course again before it is home)
+			_off = _off.move_toward(Vector2.ZERO, maxf(float(B.catch_up), _off.length() / float(B.home_in)) * real * maxf(fast, 1.0))
+			_turn = move_toward(angle_difference(yaw, _yaw), 0.0, deg_to_rad(float(B.aim)) * real * maxf(fast, 1.0))
 			if real <= 0.0:
 				_turn = angle_difference(yaw, _yaw)
 		_yaw = yaw + _turn
