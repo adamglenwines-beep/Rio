@@ -42,6 +42,12 @@
    "off": "--oldgozzo",
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
+  },
+  "plants": {
+   "on": true,
+   "off": "--oldplants",
+   "button": "Real hill plants",
+   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
   }
  }
 }
