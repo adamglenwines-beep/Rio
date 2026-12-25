@@ -652,6 +652,9 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		_rope_mat = ShaderMaterial.new()
 		_rope_mat.shader = load("res://shaders/rope.gdshader")
 		_rope_mat.set_shader_parameter("colour", Color(LC.colour[0], LC.colour[1], LC.colour[2]))
+		_rope_mat.set_shader_parameter("thick", float(LC.thick))
+		_rope_mat.set_shader_parameter("twist", load("res://kit/props/bigboats/sail_c.webp"))
+		_rope_mat.set_shader_parameter("gone", Vector2(float(LC.fades[0]), float(LC.fades[1])))
 		_float_mat = StandardMaterial3D.new()
 		_float_mat.albedo_color = Color(LC.float_colour[0], LC.float_colour[1], LC.float_colour[2])
 		_float_mat.roughness = 0.7
@@ -686,7 +689,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = _rope_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 140.0
+	mi.visibility_range_end = float(LC.fades[1]) + 2.0
 	mi.extra_cull_margin = 1.0
 	boat.add_child(mi)
 	if sp.how == "buoy":
@@ -698,20 +701,19 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float) -> void:
 	var b := (inv * tied) * k
 	var LC: Dictionary = HarbourMaster.cfg.line
-	var r := float(LC.thick) * 0.5 * k
-	var d := (b - a).normalized()
-	var s := d.cross(Vector3.UP).normalized() * r
-	var u := s.cross(d).normalized() * r
-	var n := 5
+	var n := 6
+	var row := []                                               # the middle of the rope and the way it runs there; the shader makes a strip of it that turns to the eye
+	for i in n + 1:
+		var u := float(i) / n
+		row.append([a.lerp(b, u) - Vector3.UP * float(LC.sag) * k * 4.0 * u * (1.0 - u), (b - a - Vector3.UP * float(LC.sag) * k * 4.0 * (1.0 - 2.0 * u)).normalized(), u])
 	for i in n:
-		var p := a.lerp(b, float(i) / n) - Vector3.UP * float(LC.sag) * k * 4.0 * (float(i) / n) * (1.0 - float(i) / n)
-		var q := a.lerp(b, float(i + 1) / n) - Vector3.UP * float(LC.sag) * k * 4.0 * (float(i + 1) / n) * (1.0 - float(i + 1) / n)
-		for e in [[s, u], [u, -s], [-s, -u], [-u, s]]:
-			for v in [p + e[0], q + e[0], q + e[1], p + e[0], q + e[1], p + e[1]]:
-				st.set_normal(((e[0] + e[1]) as Vector3).normalized())
-				st.set_custom(0, Color(b.x, b.y, b.z, float(i if v.distance_squared_to(p) < v.distance_squared_to(q) else i + 1) / n))
-				st.set_custom(1, Color(tied.x, tied.y, tied.z))
-				st.add_vertex(v)
+		for e in [[0, -1.0], [1, -1.0], [0, 1.0], [1, -1.0], [1, 1.0], [0, 1.0]]:
+			var v: Array = row[i + int(e[0])]
+			st.set_normal(v[1])
+			st.set_uv(Vector2(float(e[1]), float(v[2]) * a.distance_to(b) / k))
+			st.set_custom(0, Color(b.x, b.y, b.z, float(v[2])))
+			st.set_custom(1, Color(tied.x, tied.y, tied.z))
+			st.add_vertex(v[0])
 
 
 ## The buoys themselves: one small float for each boat that lies on one, all in one draw.

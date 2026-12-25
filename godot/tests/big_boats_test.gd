@@ -145,6 +145,29 @@ func _load() -> void:
 			ok(absf(p[0]) > float(H.width) * 0.5 or absf(float(p[2]) - float(H.centre[2])) > float(H.length) * 0.5, "%s: the place at %s is not on the hatch" % [id, str(p)])
 		ok(Cargo.pieces(id, {}).is_empty(), "%s: empty when empty" % id)
 		ok(Cargo.pieces(id, {"stone": 1}).size() == 1 and Cargo.pieces(id, {"stone": 999}).size() == (R.load as Array).size(), "%s: from one piece to all of them" % id)
+	# what lies on deck and what ties the boat is drawn like the boat: stone with a surface, a mooring line as fine as the rig's own ropes
+	var holder := Node3D.new()
+	var owns := {}
+	for p in Cargo.pieces("leudo", {"stone": 999}):
+		var block := PropKit.add(holder, str(p.prop), p.at, float(p.yaw), str(p.variant), {"Stone": Color(0.5, 0.47, 0.43)}, float(p.scale))
+		var mi: MeshInstance3D = block.find_children("*", "MeshInstance3D", true, false)[0]
+		var m := mi.get_active_material(0) as ShaderMaterial
+		ok(m != null and m.get_shader_parameter("stone_c") is Texture2D and m.get_shader_parameter("stone_n") is Texture2D, "a block of stone has the picture and the bumps of real stone")
+		owns[mi.get_instance_shader_parameter("own")] = true
+	ok(owns.size() == Cargo.pieces("leudo", {"stone": 999}).size(), "and no two on a deck are alike")
+	HarbourMaster.ready()
+	var b := PropKit.add(holder, "tartana", Vector3.ZERO, 0.0, "Afloat")
+	Mooring.new(null).tie(b, {"how": "buoy", "yaw": 0.0, "at": Vector2.ZERO, "kind": "tartana", "float": Vector2(0, 14), "id": {"host": "buoy"}})
+	var line: MeshInstance3D = b.get_node("MooringLine")
+	var A := line.mesh.surface_get_arrays(0)
+	var from := INF
+	var to := INF
+	for i in (A[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+		from = minf(from, A[Mesh.ARRAY_VERTEX][i].distance_to(BigBoats.bitt(b, true, 0.0)))
+		to = minf(to, A[Mesh.ARRAY_VERTEX][i].distance_to(Vector3(0, 0.1, 14)))
+		ok(absf(A[Mesh.ARRAY_TEX_UV][i].x) == 1.0, "each corner of a mooring line is on one of its two edges") if i < 2 else null
+	ok(from < 0.001 and to < 0.001, "it runs from the boat's bitt to the buoy")
+	holder.free()
 
 
 func _away() -> void:

@@ -52,12 +52,16 @@ uniform vec3 jib_clew;
 uniform vec3 jib_down;
 uniform vec4 jib_roll;                                      // radius, pulled in, hangs, ties
 uniform float jib_belly;
-uniform float shade_off = 0.3;                              // metres
+uniform float shade_off = 0.3;                              // metres the canvas stands further from the sun for its own shadow, at the least,
+uniform float shade_most = 2.5;                             // and at the most: the more the light grazes it, the more it needs
+const float SHADE_SHEET = 2048.0;                           // dots of the shadow picture for one part of the distance (project: 4096 for 2 by 2 parts)
+uniform vec2 graze = vec2(0.10, 0.38);                      // light that meets the canvas flatter than the first throws no shadow on it, steeper than the second a whole one
 
 varying flat int what;
 varying vec4 v_data;                                        // rope: (-, length so far, how thick, how plain); sail: (s, t, how far set, ties)
 varying vec3 v_uv2;
 varying float v_dim;
+varying vec3 v_cloth;                                       // the canvas' own direction, without the bumps
 varying vec2 v_rope;                                        // a rope's half width, and how far off its middle this is, in dots of the screen
 
 float ease(float x) { return x * x * (3.0 - 2.0 * x); }
@@ -174,11 +178,13 @@ void vertex() {
 	what = int(UV2.y + 0.5);
 	v_dim = 1.0;
 	v_rope = vec2(0.0);
+	v_cloth = vec3(0.0);
 	vec3 h, along, down, side;
 	yard_frame(h, along, down, side);
 	vec3 eye = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
 	bool flat_eye = PROJECTION_MATRIX[3][3] > 0.5;                   // (the sun looks at the shadows without perspective)
 	vec3 look = normalize((inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[2].xyz, 0.0)).xyz);
+	float shade_dot = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * SHADE_SHEET);   // metres of a dot of the shadow picture
 	float dot_ = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 	if (what == 2 || what == 3) {
 		float s = CUSTOM0.x, t = CUSTOM0.y;
@@ -198,18 +204,20 @@ void vertex() {
 			ps = jib(ss + e, t0);
 			pt = jib(ss, t0 + e);
 		}
-		if (flat_eye) {                                          // the sun sees the canvas a little further off than it is: it shades the deck, but not itself in teeth where light grazes it
-			VERTEX -= look * shade_off;
-		}
 		TANGENT = normalize(ps - p0);
 		vec3 dt = normalize(pt - p0);
 		NORMAL = normalize(cross(dt, TANGENT));
+		if (flat_eye) {                                          // the sun sees the canvas a little further off than it is, the more so the flatter light meets it: it shades the deck, but not itself in teeth and scales
+			float c = max(abs(dot(NORMAL, look)), 0.02);
+			VERTEX -= look * clamp(shade_dot * 3.5 * sqrt(1.0 - c * c) / c, shade_off, shade_most);
+		}
+		v_cloth = normalize(transpose(mat3(INV_VIEW_MATRIX)) * (mat3(MODEL_MATRIX) * NORMAL));
 		BINORMAL = dt;
 		v_data = vec4(s, t, what == 2 ? ease(clamp(sail.x * 1.4 - 0.4 * s, 0.0, 1.0)) : ease(trim.z), s * (what == 2 ? roll.w : jib_roll.w));
 	} else if (what == 4) {
 		vec3 mid = on_yard(CUSTOM0.x, h, along, down);
 		vec2 off = CUSTOM0.yz;
-		float far = flat_eye ? 0.0 : distance(eye, mid) * dot_ * 0.6;   // a thin end is no thinner than a dot either
+		float far = flat_eye ? shade_dot * 0.8 : distance(eye, mid) * dot_ * 0.6;   // a thin end is no thinner than a dot either, nor is its shadow: it broke up into dashes
 		vec2 way = NORMAL.yz;
 		VERTEX = mid + down * off.x + side * off.y + (down * way.x + side * way.y) * max(0.0, far - CUSTOM0.w);
 		if (flat_eye && UV2.x > 0.5) {                           // the lashings round the two spars throw no shadow: in grazing light it stood on the canvas as a row of teeth
@@ -231,11 +239,12 @@ void vertex() {
 		vec3 across = normalize(cross(way, to_eye) + vec3(0.00001));
 		float thick = CUSTOM2.x;
 		float far = distance(eye, mid);
-		float least_ = flat_eye ? 0.0 : far * dot_ * least;
+		float least_ = flat_eye ? shade_dot * 1.4 : far * dot_ * least;   // (its shadow is no thinner than a dot of the shadow picture, or it lies there as a dashed line)
 		float wide = max(thick, least_);
 		int when = int(CUSTOM2.z + 0.5);                       // 1 only with the sail set, 2 only with the jib set, 3 only with the sail rolled up
 		float seen = when == 1 ? smoothstep(0.45, 0.8, sail.x) : (when == 2 ? smoothstep(0.1, 0.35, trim.z) : (when == 3 ? 1.0 - smoothstep(0.0, 0.2, sail.x) : 1.0));
-		v_dim = seen * pow(thick / wide, rope_power) * (flat_eye ? 1.0 : 1.0 - smoothstep(rope_far.x, rope_far.y, far));
+		bool on_cloth = CUSTOM1.w > 5.5 && CUSTOM1.w < 6.5;      // the short cords that hang on the canvas: their shadows ran down it like drips
+		v_dim = flat_eye ? (on_cloth ? 0.0 : step(0.5, seen) * step(wide, thick * 1.3)) : seen * pow(thick / wide, rope_power) * (1.0 - smoothstep(rope_far.x, rope_far.y, far));   // a rope's shadow is only there where the shadow picture is fine enough for it (some 20 m): coarser, it lay on canvas and sea as a chain of dots
 		if (v_dim < 0.01) {
 			wide = 0.0;
 		}
@@ -291,4 +300,22 @@ void fragment() {
 		ROUGHNESS = 0.8;
 	}
 	NORMAL_MAP = n;
+}
+
+
+// The same light as Godot's own (Lambert, GGX, light through the canvas), but where light only grazes the canvas its shadow map counts for
+// nothing: there it holds little more than the canvas itself, seen edge on, which drew rows of scales and teeth on the sail.
+void light() {
+	float shade = ATTENUATION;
+	if ((what == 2 || what == 3) && LIGHT_IS_DIRECTIONAL) {
+		shade = mix(1.0, shade, smoothstep(graze.x, graze.y, abs(dot(normalize(v_cloth), LIGHT))));
+	}
+	float nl = max(dot(NORMAL, LIGHT), 0.0);
+	DIFFUSE_LIGHT += LIGHT_COLOR * shade * (vec3(nl) + (what == 2 || what == 3 ? BACKLIGHT * (1.0 - nl) : vec3(0.0))) / PI;
+	vec3 half_ = normalize(VIEW + LIGHT);
+	float nh = max(dot(NORMAL, half_), 0.0), nv = max(abs(dot(NORMAL, VIEW)), 0.0001), lh = max(dot(LIGHT, half_), 0.0);
+	float a = ROUGHNESS * ROUGHNESS;
+	float d = a / (nh * nh * (a * a - 1.0) + 1.0);
+	float f = mix(0.01, 0.5, pow(1.0 - lh, 5.0));            // (SPECULAR 0.25)
+	SPECULAR_LIGHT += LIGHT_COLOR * shade * SPECULAR_AMOUNT * nl * d * d / PI * f * 0.5 / max(mix(2.0 * nl * nv, nl + nv, a), 0.0001);
 }

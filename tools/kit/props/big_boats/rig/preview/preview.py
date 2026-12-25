@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(HERE, '..
 
 
 def build():
-    src = open(os.path.join(GAME, 'shaders/big_rig.gdshader')).read(); exe = os.path.join(DUMP, 'preview'); main = open(os.path.join(HERE, 'main.cpp')).read()
+    src = open(os.path.join(GAME, 'shaders/big_rig.gdshader')).read().split('void light()')[0]; exe = os.path.join(DUMP, 'preview'); main = open(os.path.join(HERE, 'main.cpp')).read()
     sets = []
     s = re.sub(r'//[^\n]*', '', src); s = re.sub(r'shader_type[^;]*;|render_mode[^;]*;', '', s)
     s = re.sub(r'uniform sampler2D (\w+)[^;]*;', r'static Tex \1;', s)

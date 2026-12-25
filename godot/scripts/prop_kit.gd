@@ -100,7 +100,34 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	inst.scale = Vector3.ONE * scale * (1.0 if big else BoatSizes.scale(id))   # (the new ones are made at their true size) B1: a shrunk boat model (boats.json sizes) is shrunk wherever it is drawn
 	inst.name = id
 	parent.add_child(inst, true)
+	if rough().props.has(id):                                # T1: no two blocks of stone on a deck are quite alike
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			mi.set_instance_shader_parameter("own", fposmod(at.x * 3.71 + at.z * 7.13 + at.y * 1.7, 1.0))
 	return inst
+
+
+## T1: the look of a quarried block of stone (data/rough_stone.json), and the material in one colour.
+static var _rough := {}
+static func rough() -> Dictionary:
+	if _rough.is_empty():
+		_rough = JSON.parse_string(FileAccess.get_file_as_string("res://data/rough_stone.json"))
+	return _rough
+
+
+static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial:
+	var key := "rough|" + m.albedo_color.to_html()
+	if not _mats.has(key):
+		var R := rough()
+		var w := ShaderMaterial.new()
+		w.resource_name = "Stone"
+		w.shader = load("res://shaders/rough_stone.gdshader")
+		w.set_shader_parameter("col", m.albedo_color)
+		w.set_shader_parameter("stone_c", load(R.colour))
+		w.set_shader_parameter("stone_n", load(R.bumps))
+		for k in ["tile", "deep", "uneven", "worn", "bright", "differ"]:
+			w.set_shader_parameter(k, float(R[k]))
+		_mats[key] = w
+	return _mats[key]
 
 
 static var _id := ""                     # the prop being painted (L2: which building's plaster)
@@ -119,7 +146,8 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 		if slot == "WaterMask":      # not for display: main.gd cuts the sea out inside the boat instead
 			mi.visible = false
 			continue
-		mi.set_surface_override_material(i, Weathering.material(_id, slot, _mat(slot, src, colours)))
+		var m := _mat(slot, src, colours)
+		mi.set_surface_override_material(i, _rough_mat(m) if slot == "Stone" and rough().props.has(_id) else Weathering.material(_id, slot, m))
 
 
 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D:
