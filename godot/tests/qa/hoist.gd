@@ -477,7 +477,7 @@ class Probe extends Node:
 						q._fault(bad, e[0], "a man walks beside the deck", ph)
 			if not HoistShow.crews.is_empty():
 				q._fault(bad, e[0], "those who walk were not drawn in this frame", ph)
-			if h.plank != null and h.plank.visible and h.place.has("plank") and h.walk.size() > 0 and h._last > 2.0 and h._done != -2:
+			if h.plank != null and h.plank.visible and h.place.has("plank") and h.walk.size() > 0 and h._last / maxf(1.0, h._pace) > 1.0 and h._done != -2:
 				var P: Dictionary = Hoist.cfg.walk.plank
 				var off := h.plank.global_position.distance_to(T * Vector3(float(P["in"]) * h.place.side, P.in_y, h.place.plank))
 				note("the plank's inner end from its spot on deck, metres", off)
