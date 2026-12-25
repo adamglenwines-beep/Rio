@@ -9,7 +9,7 @@ varying float depth_;
 varying vec3 at_;
 uniform vec3 tan_ : source_color = vec3(0.62, 0.47, 0.30);
 uniform float through = 1.0;
-uniform float murk = 0.8;                     // how fast it fades with the metres of water over it
+uniform float murk = 1.0;                     // how fast it fades with the metres of water over it
 uniform float seen = 260.0;
 varying vec3 eye_;                            // the eye, in the boat's frame
 
@@ -74,7 +74,7 @@ void fragment() {
 		c *= mix(1.0, clamp(0.50 + 0.72 * pleat + 0.16 * broken - 0.30 * smoothstep(0.80, 1.0, r) * (1.0 - pleat), 0.1, 1.15), smoothstep(0.3, 0.6, open_));
 	}
 	float dim = mix(2.6, 1.0, smoothstep(0.2, 0.5, open_));     // the closed net, hanging deep, is lost sooner than the open one, which lies just under the top
-	ALBEDO = tan_ * mix(vec3(0.88, 1.0, 0.97), vec3(0.34, 0.74, 0.86), clamp((water_ - 0.02) * 1.5 * dim, 0.0, 1.0)) * (1.0 - 0.45 * clamp(water_ * 1.5 * dim, 0.0, 1.0)) * mix(1.0, 0.66, wet.y);     // wet at once, and darker and bluer as it goes down
+	ALBEDO = tan_ * mix(vec3(0.88, 1.0, 0.97), vec3(0.26, 0.74, 0.98), clamp((water_ - 0.02) * 2.4 * dim, 0.0, 1.0)) * (1.0 - 0.45 * clamp(water_ * 1.5 * dim, 0.0, 1.0)) * mix(1.0, 0.66, wet.y);     // wet at once, and darker and bluer as it goes down
 	NORMAL = FRONT_FACING || kind > 0.5 ? NORMAL : -NORMAL;     // lit as the part above is
 	ROUGHNESS = 1.0;
 	ALPHA = c * through * exp(-water_ * murk * dim) * (spread ? smoothstep(-0.3, -0.1, depth_) : smoothstep(0.0, 0.04, depth_)) * (1.0 - smoothstep(0.6, 1.15, depth_));

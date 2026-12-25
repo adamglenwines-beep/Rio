@@ -50,9 +50,15 @@ def in_wood(L):
     o=0.
     for u in np.linspace(0,1,9): q=L[:-1]*(1-u)+L[1:]*u;h=np.interp(q[:,2],Zh,Hh);d=np.minimum(np.minimum(.535-q[:,2],h-q[:,0]),q[:,0]-(h-.065));d[(abs(q[:,1])>1.9)|(q[:,2]<-.05)]=-1;o=max(o,d.max())
     return o
+def in_hand(V,f,q):
+    c=HH[f][q][0];L=V[N:];a=L[:-1];d=L[1:]-a;u=np.clip(((c-a)*d).sum(1)/((d*d).sum(1)+1e-9),0,1);return min(np.linalg.norm(V[:N]-c,axis=1).min(),np.linalg.norm(a+d*u[:,None]-c,axis=1).min())
 def err(f,ks):
     w=hermite(f,ks);a=np.abs(np.tensordot(w,key[ks],1)-key[f]).max(1);b=np.linalg.norm(np.tensordot(w,nk[ks],1)-nk[f],axis=1)*nv[f]
-    if off_hand(np.tensordot(w,NX[ks][:,N:],1),f)>max(.018,off_hand(NX[f][N:],f)+.008): return 9.
+    if off_hand(np.tensordot(w,NX[ks][:,N:],1),f)>max(.016,off_hand(NX[f][N:],f)+.004): return 9.
+    if 4.2<f/FPS<C0+1.:                                              # a closed hand has a cord of the net or the line in it, played too
+        v=np.tensordot(w,NX[ks],1)
+        for q in 'lr':
+            if HH[f][q][2]<.05 and in_hand(v,f,q)>max(.016,in_hand(NX[f],f,q)+.004): return 9.
     if LAND<f/FPS<LIFT+2.8:                                          # and how deep the line would run in the wood of the rail
         if in_wood(np.tensordot(w,NX[ks][:,N:],1))>max(.008,in_wood(NX[f][N:])+.005): return 9.
     return max(a[:nh].max()/LIM[0],np.percentile(a[nh:],98)/LIM[1],np.percentile(b,97)/LIM[2],(np.linalg.norm(np.tensordot(w,line[ks],1)-line[f],axis=1)*lv[f]).max()/.14)
