@@ -18,8 +18,8 @@
   "bush_size": [0.8, 1.9]
  },
  "stand": {
-  "about": "How they stand. lean = how far a plant leans with the slope (0 = straight up, 1 = square to the ground), flat_lean = the same for the ones that lie on the ground. sunk = metres its foot is in the ground. foot = share of its own width that must be free: no lane, house, yard or building in it, or it does not grow there; small = before that it is tried this much smaller. trodden = how trodden the ground under its edge may be (0 to 1).",
-  "lean": 0.35, "flat_lean": 1.0, "sunk": 0.02, "foot": 0.7, "small": 0.6, "trodden": 0.8
+  "about": "How they stand. lean = how far a plant leans with the slope (0 = straight up, 1 = square to the ground), flat_lean = the same for the ones that lie on the ground, most = never more than this many degrees. sunk = metres its foot is in the ground. foot = share of its own width that must be free: no lane, house, yard or building in it, or it does not grow there; small = before that it is tried this much smaller. trodden = how trodden the ground under its edge may be (0 to 1).",
+  "lean": 0.35, "flat_lean": 1.0, "most": 30.0, "sunk": 0.02, "foot": 0.7, "small": 0.6, "trodden": 0.8
  },
  "light": {
   "about": "The leaves' colour and light. tint = times the picture's own colour (red, green, blue); grey = how much of the colour is taken out; through = the sun shining through a leaf from behind; cut = how solid the picture must be to count as leaf, thick = how much more of it counts with distance, so that a far plant does not thin out; thin_edge = a leaf picture seen from its narrow side is not drawn (not at all below the first number, wholly from the second).",

@@ -138,7 +138,7 @@ static func _entry(cover: GroundCover, p: Vector2, y: float, what: String, size:
 		var d := Vector3(cover._height(p.x - 0.5, p.y) - cover._height(p.x + 0.5, p.y), 1.0, cover._height(p.x, p.y - 0.5) - cover._height(p.x, p.y + 0.5)).normalized()
 		var up := Vector3.UP.lerp(d, float(S.flat_lean if K.make == "mat" else S.lean)).normalized()
 		if up.y < 0.9999:
-			b = Basis(Quaternion(Vector3.UP, up)) * b
+			b = Basis(Vector3(up.z, 0.0, -up.x).normalized(), minf(Vector3.UP.angle_to(up), deg_to_rad(float(S.most)))) * b
 	var side := float(K.patch_m)                              # the piece of ground it is drawn with, and which of its kind's shapes that uses
 	var cx := floori(p.x / side)
 	var cz := floori(p.y / side)
@@ -189,7 +189,7 @@ class Leaves:
 		var a := out.cross(Vector3.UP if absf(out.y) < 0.95 else Vector3.RIGHT).normalized().rotated(out, turn)
 		card(to, at - a.cross(out) * r, a.cross(out), a, r, r * 2.0, cell, heart, light, light)
 		for i in range(u2.size() - 4, u2.size()):              # it bends as a whole, more the higher it lies
-			u2[i] = Vector2(clampf(at.y, 0.0, 1.0), 0.0)
+			u2[i] = Vector2(clampf(minf(at.y, v[i].y), 0.0, 1.0), 0.0)
 
 	func mesh(copies: Array) -> ArrayMesh:
 		var a := []
