@@ -48,6 +48,17 @@ func run(main) -> void:
 	m.get_tree().quit()
 
 
+var _lit: Node3D = null
+
+
+## The day's clock stands at the boat's own fishing hours in a night film, and the field puts the lamp out again. (A named function: one without a name,
+## kept by the drawing engine, stops the game as it closes: claude/engine-facts.md.)
+func _lamp_on() -> void:
+	for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
+		if is_instance_valid(_lit) and _lit.has_node(nm):
+			_lit.get_node(nm).visible = true
+
+
 var _line := {}                         # the arguments of the film being made, if there are several
 
 
@@ -115,10 +126,9 @@ func _film(out: String) -> void:
 		b.set_meta("night", true)
 		f._rig_lampara(b)
 		m._set_time(21.5)
-		RenderingServer.frame_pre_draw.connect(func() -> void:   # (the day's clock stands at the boat's own fishing hours here, and the field puts the lamp out again)
-			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
-				if b.has_node(nm):
-					b.get_node(nm).visible = true)
+		_lit = b
+		if not RenderingServer.frame_pre_draw.is_connected(_lamp_on):
+			RenderingServer.frame_pre_draw.connect(_lamp_on)
 	var g: GozzoNew = b.get_meta("crew")
 	var F := LiveFish.fishing_hours()
 	print("QA net: %s; a boat fishes for %.0f s of real time at the slow speed; the day %s" % [b.name, (_phase(float(F.to)) - _phase(float(F.from))) * float(Coin.cfg.rent.every_seconds), str(F)])
