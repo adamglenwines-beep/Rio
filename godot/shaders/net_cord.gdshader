@@ -58,7 +58,7 @@ void fragment() {
 		ALPHA = 1.0;
 	} else if (kind < 2.5) {
 		ALBEDO = line_colour * mix(1.0, 0.7, w) * (0.8 + 0.2 * sin(UV.y * 260.0));
-		ALPHA = 1.0;
+		ALPHA = thin(-VERTEX.z, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
 	} else {
 		ALBEDO = mix(fish_side, fish_back, smoothstep(0.0, 0.012, COLOR.g));
 		ROUGHNESS = 0.25;

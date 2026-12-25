@@ -71,6 +71,12 @@ void shape(vec3 own, vec2 uv, vec2 uv2, float k, mat4 mv, mat4 proj, vec2 screen
 	deep = c.x > min(side_x, 1.08) || c.y < -0.45 ? sea_at(c) - c.y : -1.0;
 }
 
+// the hand line is drawn at least a dot wide; from far off, where it is much finer than that, it is fainter instead (else the net looks like a pan
+// with a handle from 150 m)
+float thin(float away, float proj_y, float high) {
+	return clamp(pow(line_half / (away / (abs(proj_y) * high * 0.5) * least_px), 0.65), 0.12, 1.0);
+}
+
 // how much of the light the cords stop here (0 to 1): knots in a slanting mesh, more of them the further from the horn. plain: 0 = as thin as they
 // are, 1 = as much as far_cover says, so that the open net can still be made out when a cord is much finer than a dot
 float cords(vec2 uv, float open_here, float plain) {
