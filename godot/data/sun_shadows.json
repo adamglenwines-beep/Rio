@@ -27,7 +27,8 @@
   "middle": 1.1
  },
  "one_map": {
-  "about": "From high up, near and far are much alike, and then one map for the whole picture looks the same as four rings and costs half (every house is drawn into it once instead of up to four times). It is used when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
+  "about": "From high up, near and far are much alike, and then one map for the whole picture looks the same as four rings and costs half (every house is drawn into it once instead of up to four times). It is used from over 'from' metres between the camera and the spot it looks at, when the reach is less than 'under' times the nearest ground; four rings come back over 'over' times.",
+  "from": 55.0,
   "under": 6.6,
   "over": 7.4
  },
