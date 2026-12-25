@@ -334,71 +334,17 @@ static func height(r: Dictionary, s: float) -> float:
 	return lerpf(float(r.y), float(r.low), clampf((s - float(r.s1)) / float(r.long), 0.0, 1.0))
 
 
-## ... and at a spot, -INF beside it. Behind its head it reaches on to where people come from, over its sill (see join): between a ramp and the
-## piazza's paving they sank to the bare ground.
+## ... and at a spot, -INF beside it. Behind its head it reaches a little on to where people come from: between a ramp and the piazza's paving
+## they sank to the bare ground for one step.
 static func y_at(r: Dictionary, p: Vector2) -> float:
 	var d := p - (r.o as Vector2)
 	var s := d.dot(r.e)
 	var b := -d.dot(r.f)
+	var over := float(r.get("reach", cfg.reach.pad))
 	var turned := int(r.turn) != 0
-	if s > float(r.s2) + 0.01 or b < 0.0 or s < float(r.s0) and turned:
+	if s < float(r.s0) - (0.0 if turned else over) or s > float(r.s2) + 0.01 or b < 0.0 or b > back_at(r, s) + (over if turned and s <= float(r.s1) + 0.01 else 0.02):
 		return -INF
-	var past := b - back_at(r, s) if turned else float(r.s0) - s      # so far behind its head
-	if past <= 0.0 or turned and s > float(r.s1) + 0.01:
-		return height(r, s) if past <= 0.02 and b <= back_at(r, s) + 0.02 else -INF
-	if not turned and b > float(r.wide) + 0.02:
-		return -INF
-	var j := sill_at(r, (s - float(r.s0)) / maxf(0.01, float(r.s1) - float(r.s0)) if turned else b / float(r.wide))
-	if past > maxf(float(r.get("reach", cfg.reach.pad)), j.x + 0.08):
-		return -INF
-	return lerpf(float(r.y), j.y, clampf(past / j.x, 0.0, 1.0)) if j.x > 0.01 else float(r.y)
-
-
-## Is a spot on the ramp itself, and not behind its head?
-static func on(r: Dictionary, p: Vector2) -> bool:
-	var d := p - (r.o as Vector2)
-	return d.dot(r.e) >= float(r.s0) and -d.dot(r.f) <= back_at(r, d.dot(r.e)) + 0.02 and y_at(r, p) > -INF
-
-
-## Its sill: a quay's back edge seldom runs along a round piazza or a lane, and a wedge of bare ground lay open between them, up to 0.9 m wide and
-## 1 m deep. r.sill = [how far behind its head the paving one comes from begins, the height there], for places from one end of its head
-## to the other. paved(Vector2) -> the height walked at there without the quay.
-static func join(r: Dictionary, paved: Callable) -> void:
-	var S: Dictionary = cfg.sill
-	var out := PackedVector2Array()
-	var n := 8
-	var turned := int(r.turn) != 0
-	var last := -1
-	for i in n + 1:
-		var u := float(i) / n
-		var s := lerpf(r.s0, r.s1, u)
-		var p := _line(r, s) - (r.f as Vector2) * (back_at(r, s) if turned else float(r.wide) * u)
-		var way: Vector2 = -(r.f as Vector2) if turned else -(r.e as Vector2)
-		var t := 0.0
-		var y := float(paved.call(p))
-		while y < float(r.y) - float(S.drop) and t < float(S.most):
-			t += 0.05
-			y = float(paved.call(p + way * t))
-		var found := y >= float(r.y) - float(S.drop)
-		if not found and last >= 0:                                # (nothing behind this end of it: as beside it)
-			out.append(out[last])
-		else:
-			out.append(Vector2(t, minf(y, r.y)) if found else Vector2(-1, r.y))
-		if found:
-			for k in range(last + 1, i):
-				out[k] = out[i]
-			last = i
-	if last >= 0:
-		r["sill"] = out
-
-
-## The same at one place along its head (0 = its one end, 1 = the other): [so far behind it, the height there].
-static func sill_at(r: Dictionary, u: float) -> Vector2:
-	if not r.has("sill"):
-		return Vector2(0.0, r.y)
-	var J: PackedVector2Array = r.sill
-	var k := clampf(u, 0.0, 1.0) * (J.size() - 1)
-	return J[floori(k)].lerp(J[ceili(k)], k - floorf(k))
+	return height(r, s)
 
 
 ## The way over it from the head to a little before its foot, as a short lane: [spots, heights].

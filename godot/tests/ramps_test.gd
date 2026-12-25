@@ -61,9 +61,6 @@ class OneRamp extends QuayTool:
 	func ways(_s: Dictionary) -> Array:
 		return [ramp]
 
-	func doors(_s: Dictionary) -> Array:
-		return [[ramp.top, 1.2, ramp.stone_way]] if ramp.has("stone_way") else []
-
 	func at(_p: Vector2, _near := 0.0) -> Dictionary:
 		return {}
 
@@ -93,10 +90,6 @@ func _heads() -> void:
 	var tried := 0
 	var sunk := 0
 	var least := INF
-	var sills := 0
-	var open_ := 0
-	var sunk2 := 0
-	var wedge := INF
 	for i in 25:
 		var o := Vector2.from_angle(PI * 0.5 + (i - 12) * 0.053)
 		s["lane_entries"] = [[at.x + o.x * 8.0, at.y + o.y * 8.0, o.x, o.y]]
@@ -125,61 +118,8 @@ func _heads() -> void:
 				least = minf(least, got - (Ramps.height(r, d) if turn == 0 else y))
 				sunk += 1 if got < (Ramps.height(r, d) if turn == 0 else y) - 0.02 else 0
 			f.services = [s]
-			# the quay's edge further off and askew: a wedge of bare ground between the two, which the ramp's sill goes over
-			for skew: float in [-0.35, 0.0, 0.35]:
-				var into := o.rotated(skew)
-				var e2 := into.orthogonal()
-				var h2 := head + o * 0.5
-				var W2 := {"poly": PackedVector2Array([h2 - e2 * 30.0, h2 + e2 * 30.0, h2 + e2 * 30.0 + into * 20.0, h2 - e2 * 30.0 + into * 20.0]), "solid": [], "sea": PackedVector2Array()}
-				var r2 := Ramps._fit([h2, into, y], turn, 1.9, 6.0, y - 1.2, W2)
-				if not r2.has("o"):
-					continue
-				Ramps.join(r2, f.paved_y)
-				var far := 0.0
-				for q: Vector2 in r2.get("sill", PackedVector2Array()):
-					far = maxf(far, q.x)
-				open_ += 1 if far > 0.12 else 0
-				sills += 1
-				r2["kind"] = "slope"
-				r2["was"] = {"kind": "stairs"}
-				Q.ramp = r2
-				f._quays = Q
-				f.services = []
-				f._walk_frame = -1
-				for i2 in 17:
-					var side2 := e2 * (i2 - 8) * 0.12
-					for k in 151:
-						var got := f.walk_y(h2 + side2 - into * k * 0.01)
-						wedge = minf(wedge, got - y)
-						sunk2 += 1 if got < y - 0.02 else 0
-				f.services = [s]
-	ok("wedges between a ramp and a piazza tried", sills >= 100 and open_ >= 60, "%d, %d of them wider than a hand" % [sills, open_])
-	ok("nobody sinks between a ramp and a piazza that lies askew to it", sunk2 == 0, "%d places, by %.2f m at most" % [sunk2, -wedge])
 	ok("many heads round a piazza tried", tried >= 40, str(tried))
 	ok("nobody sinks at the head of a ramp", sunk == 0, "%d places of %d, by %.2f m at most" % [sunk, tried * 201, -least])
-	# a ramp down from the level stone way to a lane: past its head one walks on the ramp, and not on the round end of the way that reaches over it
-	for turn: int in [0, 1, -1]:
-		var W3 := paving(40, 12)
-		var r3 := Ramps._fit([Vector2(20, 0), Vector2(0, 1), 30.0], turn, 1.9, 6.0, 28.8, W3)
-		var line := RampJoin.even(PackedVector2Array([Vector2(20, 0.05), Vector2(20, -4)]), 0.3)
-		var ys := PackedFloat32Array()
-		ys.resize(line.size())
-		ys.fill(29.95)
-		r3.merge({"kind": "slope", "was": {"kind": "way"}, "stone_way": {"line": line, "ys": ys, "steps": 0, "long": 4.05, "half": 1.21}})
-		Q.ramp = r3
-		f._quays = Q
-		f.services = []
-		f._walk_frame = -1
-		var off := 0.0
-		for i in 9:
-			for k in 31:
-				var p := Ramps._line(r3, k * 0.05) - (r3.f as Vector2) * (0.3 + i * 0.2)
-				off = maxf(off, absf(f.walk_y(p) - Ramps.height(r3, k * 0.05)))
-		ok("a ramp from a stone way, turn %d: feet on its stones, from its head on" % turn, off < 0.02, "%.2f m off" % off)
-		var low := INF
-		for k in 100:
-			low = minf(low, f.walk_y(Vector2(20, -k * 0.01)))
-		ok("a ramp from a stone way, turn %d: level up to its head" % turn, low > 29.98, "%.2f" % low)
 	f._quays = null
 	f.free()
 	Levelling.pads = []

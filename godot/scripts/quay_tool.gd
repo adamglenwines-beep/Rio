@@ -973,10 +973,8 @@ func steps_y(p: Vector2, y := -INF) -> float:
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
 		for w in ways(s):
-			if str(w.kind) == "slope":                              # R1: on the ramp its own height, and not that of the level way before it, whose round end reaches over it
+			if str(w.kind) == "slope":                              # R1
 				y = maxf(y, Ramps.y_at(w, p))
-				if Ramps.on(w, p):
-					return y
 			if str(w.kind) == "way" or str(w.kind) == "slope" and str(w.was.kind) == "way":
 				for e in doors(s):
 					var b := RampJoin.beside(e[2], p)
