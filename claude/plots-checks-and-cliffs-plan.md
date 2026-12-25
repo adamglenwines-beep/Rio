@@ -728,7 +728,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
 For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
 
 ## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
-- [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
+- [x] v1.393 **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
   11:16 pm). His words: "if dont have enough materials to build big harbour items, eg quay/pier, can commit and have materials
   delivered as available (just like manor lords does castles, but in this case teh quay)".
   - Today all three take the whole price at once and refuse when short (`check` in `scripts/quay_tool.gd`; the pier and breakwater
