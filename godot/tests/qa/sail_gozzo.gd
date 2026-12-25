@@ -26,7 +26,7 @@ func run(main) -> void:
 	f._moored_t = 1.0
 	f._draw_moored(0.0)
 	if QA.has("list"):
-		_list()
+		await _list()
 	elif QA.has("time"):
 		await _time()
 	else:
@@ -85,7 +85,7 @@ func _pictures(out: String) -> void:
 			var y := rad_to_deg(b.rotation.y)
 			var mid := Vector3(p.x, p.y + 0.6, p.z)
 			print("QA sail_gozzo: %s %s at %s, yaw %.0f" % [part[0], side, str(p), y])
-			var views := {"close": [mid + Vector3(0, 0.3, 0), y + 125.0, -24.0, 8.5], "bow": [mid, y + 35.0, -30.0, 8.0], "low": [mid + Vector3(0, 1.2, 0), y + 95.0, -5.0, 14.0],
+			var views := {"close": [mid + Vector3(0, 0.3, 0), y + 125.0, -24.0, 8.5], "bow": [mid, y + (-35.0 if what == "berth" else 35.0), -30.0, 8.0], "low": [mid + Vector3(0, 1.2, 0), y + 95.0, -5.0, 14.0],
 				"40m": [mid, y + 60.0, -30.0, 40.0], "120m": [mid, y + 60.0, -40.0, 120.0], "above": [mid, y + 100.0, -68.0, 9.0], "stern": [mid + Vector3(0, 0.2, 0) - b.basis.z.normalized() * 2.6, y + 150.0, -14.0, 4.6]}
 			if what == "beach":
 				views["beside"] = [mid + b.basis.x.normalized() * 2.1, y + 20.0, -26.0, 14.0]
@@ -95,10 +95,61 @@ func _pictures(out: String) -> void:
 				await QA.snap(m, "%s/%s%s-%s.jpg" % [out, side + "-" if side != "" else "", part[0], v])
 
 
-## A whole day looked through: does a boat keep its colours (tied up, under sail, at the other end), and are there several?
+## Two days looked through at fast speed: does a boat keep its colours (tied up, under sail, at the other end), and are there several?
+## Lines "T4 day ...": boat, colours seen, how it stood (sail up, rolled), and at how many places.
 func _list() -> void:
-	pass
+	Growth.speed = "fast"
+	var seen := {}
+	var from: int = Records.today
+	var frames := 0
+	while Records.today < from + 2 and frames < 9000:
+		await m.get_tree().process_frame
+		frames += 1
+		if frames % 5 != 1:
+			continue
+		for b: Node3D in m.field.find_children("*", "Node3D", true, false):
+			if not b.has_meta("sail_gozzo") or not b.is_visible_in_tree():
+				continue
+			var who := str(b.get_meta("route")) if b.has_meta("route") else str(b.name)
+			var s: Dictionary = seen.get_or_add(who, {"colours": {}, "sail": {}, "places": {}, "load": {}})
+			s.colours[str((b.get_node("Boat/Hull") as GeometryInstance3D).get_instance_shader_parameter("hull"))] = true
+			s.sail["up" if (b.get_node("Boat/Rig") as GeometryInstance3D).get_instance_shader_parameter("sail").x > 0.5 else "rolled"] = true
+			s.places["%d,%d" % [roundi(b.global_position.x / 20.0), roundi(b.global_position.z / 20.0)]] = true
+			s.load[str(b.get_node("Cargo").get_child_count()) if b.has_node("Cargo") else "0"] = true
+	for w in seen:
+		print("T4 day %s: colours %s, sail %s, places %d, load %s" % [w, seen[w].colours.keys(), seen[w].sail.keys(), seen[w].places.size(), seen[w].load.keys()])
 
 
+## Ten of them in view under sail, new and old in turns, from close by and from his usual height: lines "T4 time ..." (this machine's, only to compare).
 func _time() -> void:
-	pass
+	var t := {}
+	var sea := Vector2(620.0, 190.0)
+	for turn in int(QA.arg("turns", "4")):
+		for new in [true, false]:
+			_switch(new)
+			var put := []
+			for k in 10:
+				var at := sea + Vector2((k % 5) * 16 - 32, (k / 5) * 20 - 10)
+				put.append(PropKit.add(m.field, "gozzo_vela", Vector3(at.x, 0.0, at.y), 30.0 + k * 11, "Sailing"))
+			for v in [["near", 40.0], ["usual", 140.0]]:
+				QA.look(m, Vector3(sea.x, 2.0, sea.y), 120.0, -36.0, v[1])
+				for k in 5:
+					await m.get_tree().process_frame
+				var fr := []
+				for k in int(QA.arg("frames", "9")):
+					var t0 := Time.get_ticks_usec()
+					await RenderingServer.frame_post_draw
+					await m.get_tree().process_frame
+					fr.append((Time.get_ticks_usec() - t0) / 1000.0)
+				fr.sort()
+				var key := "%s %s" % [v[0], "new" if new else "old"]
+				(t.get_or_add(key, []) as Array).append(fr[fr.size() / 2])
+				if turn == 0:
+					print("T4 count %s: %d triangles, %d draw calls, pictures %.1f MB, meshes %.1f MB" % [key, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+						RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+						RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0])
+			for b in put:
+				b.free()
+	for k in t:
+		var a: Array = t[k]
+		print("T4 time %s: %s; mean %.1f ms" % [k, str(a.map(func(x): return snappedf(x, 0.1))), a.reduce(func(x, y): return x + y) / a.size()])

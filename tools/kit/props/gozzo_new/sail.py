@@ -57,7 +57,7 @@ def build():
     q = Pt('cheeks', 'fitting', 1.); c = FOOT+UP*MAST*hd; q.box(c+UP*.02, (UP, X, fw), (.135, .058, .050), 102, .9)
     ir = Pt('bands', 'iron', .8); [tube(ir, [FOOT+UP*(MAST*t-.014), FOOT+UP*(MAST*t+.014)], [r, r], 103+t, 9, fw, (1, 1)) for t, r in ((hd-.050, MR[1]*1.22), (.968, MR[1]*1.10))]
     # step on the floor: a block with the mast's foot let into it
-    q = Pt('step', 'fitting', 1.); f = on_mast(FLOOR+.05); q.box((0, f[1]+.01, FLOOR+.055), (Y, X, Z), (.19, .105, .040), 105, .93, ('d',))
+    q = Pt('step', 'fitting', 1.); f = on_mast(FLOOR+.05); q.box((0, f[1]+.01, FLOOR+.055), (Y, X, Z), (.165, .105, .040), 105, .93, ('d',))
     for d in (1, -1): q.box((0, f[1]+d*.105, FLOOR+.108), (X, Y, Z), (.075, .028, .022), 106+d*.3, .9, ('d',))
     # partner: a thick board across the seat, the mast through it, and wedges
     p = on_mast(SEAT+.02); q.box((0, p[1], SEAT+.018), (X, Y, Z), (.25, .135, .018), 107.4, .985, ('d',))
