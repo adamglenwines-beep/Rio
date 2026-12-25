@@ -103,12 +103,6 @@
    "off": "--oldshadows",
    "button": "Sun shadows follow the zoom",
    "tip": "V4: the shadows of the sun and the moon reach as far as you see, however high the camera is. Off = the old way: they end 110 m from the camera, so from high up most of the town has none"
-  },
-  "sea_mend": {
-   "on": true,
-   "off": "--oldsea",
-   "button": "Sea: repairs",
-   "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
   }
  }
 }
