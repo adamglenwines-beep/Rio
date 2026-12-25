@@ -1,0 +1,176 @@
+extends "res://tests/qa/stories.gd"
+## V3 (25 Dec 2026): how long does the game stand still after each kind of change? The late save is played in frames as in play, a change is made, and
+## the longest frame that follows is written down with what it was made of, in the game's own computing time (other programs on the machine do not count).
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/freezes.gd --qasave=late [--rounds=2] [--only=lane,shape]
+
+var rows := {}                     # what was done -> [[longest frame ms, all of the change's frames ms, the longest frame's pieces], ...]
+
+
+func run(main) -> void:
+	m = main
+	f = m.field
+	Play.ready()
+	Play.cfg["autosave"] = QA.has("withsave")
+	Growth.speed = "slow"
+	m.get_viewport().disable_3d = true
+	for tid in Towns.ids():
+		var b := Towns.book(tid)
+		b.purse = 9000
+		for g in ["stone", "wood", "lime"]:
+			b.stock[g] = 500
+	FreezeLog.fine_on = true
+	await _watch("", 40)
+	await _watch("nothing happens", 20)
+	var only := QA.arg("only")
+	var towns: Array = Towns.ids()
+	for r in int(QA.arg("rounds", "2")):
+		var tid: int = towns[r % towns.size()]
+		if _want(only, "day"):
+			Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.02
+			await _watch("the end of a day")
+		if _want(only, "family"):
+			f.arrive({tid: 1})
+			await _watch("a family arrives")
+		if _want(only, "bigger"):
+			var h = _house_of(tid)
+			households_up(h)
+			await _watch("a house goes up a level")
+		if _want(only, "trade"):
+			_give(tid)
+			await _watch("a house's trade is changed")
+		if _want(only, "lane"):
+			var lane := _free_lane(tid)
+			if not lane.is_empty():
+				f.set_tool("draw")
+				f.drawing = lane
+				f.finish_path()
+				await _watch("a lane is drawn")
+				var li: int = f.plots.lines.size() - 1
+				if _want(only, "shape"):
+					var t0 := FreezeLog.now()
+					await _draw_quick(_along(li, 4, 36, 1.0))
+					await _watch("a shape is ticked", 0, t0)
+					t0 = FreezeLog.now()
+					f.zd_approve(PlotDraw.all_houses())
+					await _watch("its plots are approved", 0, t0)
+				f.set_tool("select")
+		if _want(only, "building"):
+			f.set_tool("place")
+			var well: Vector2 = Towns.book(tid).at
+			for k in range(r * 7, 160):
+				var q: Vector2 = f.place_spot("shrine", well + Vector2.from_angle(k * 0.7) * (12.0 + k * 0.8))
+				if f.place_service("shrine", q, false, true) == "":
+					await _frames(2)
+					FreezeLog.fine_parts = {}
+					var t0 := FreezeLog.now()
+					f.place_service("shrine", q)
+					await _watch("a building is placed", 0, t0)
+					break
+			f.set_tool("select")
+	print("Freezes: %d towns, %d houses, %d lanes. Longest single frame after each change, in ms of the game's own computing (all its frames over the usual, together)" % [towns.size(), f.plots.houses.size(), f.plots.lines.size()])
+	for what in rows:
+		var L: Array = rows[what].map(func(x): return float(x[0]))
+		var A: Array = rows[what].map(func(x): return float(x[1]))
+		print("Freezes: %-28s longest %s   together %s" % [what, ", ".join(L.map(func(x): return "%.0f" % x)), ", ".join(A.map(func(x): return "%.0f" % x))])
+	if QA.has("digest"):
+		var o: Dictionary = f._f2_outputs()
+		o["day"] = str(var_to_str([f.hh, f.trade_by, f.lane_ys, f.use_counts]).hash())
+		for k in o:
+			print("DIGEST %s %s" % [k, str(o[k]).md5_text()])
+	m.get_tree().quit()
+
+
+func _want(only: String, what: String) -> bool:
+	return only == "" or what in only.split(",")
+
+
+## Frames go by until the town has been drawn again (or `n` frames); `t0`: when a change made between two frames began.
+func _watch(what: String, n := 0, t0 := 0) -> void:
+	var first := t0 if t0 > 0 else FreezeLog.now()
+	var all := []
+	var quiet := 0
+	var most := 0.0
+	var made := {}
+	if t0 == 0:
+		FreezeLog.fine_parts = {}
+	while (n > 0 and all.size() < n) or (n == 0 and (quiet < 6 or all.size() < 12) and all.size() < 900):
+		await m.get_tree().process_frame
+		var t := FreezeLog.now()
+		var ms := (t - first) / 1000.0
+		all.append(ms)
+		if ms > most and all.size() > (3 if what == "" else 0):
+			most = ms
+			made = FreezeLog.fine_parts
+		if QA.has("eachframe") and ms > 40.0:
+			print("   %s, frame %d: %.0f ms: %s" % [what, all.size(), ms, _made(FreezeLog.fine_parts)])
+		FreezeLog.fine_parts = {}
+		quiet = quiet + 1 if f._steps.is_empty() and not f.busy_ahead() else 0
+		first = FreezeLog.now()
+	if what == "":
+		return
+	var usual: Array = all.duplicate()
+	usual.sort()
+	var mid := float(usual[usual.size() / 2])
+	var sum := 0.0
+	for ms in all:
+		sum += maxf(0.0, ms - mid)
+	if not rows.has(what):
+		rows[what] = []
+	rows[what].append([most, sum, made])
+	print("Freeze: %-28s longest %5.0f ms, together %5.0f ms over the usual %.1f, %d frames | the longest: %s" % [what, most, sum, mid, all.size(), _made(made)])
+
+
+func _made(parts: Dictionary) -> String:
+	var ks: Array = parts.keys().filter(func(k): return int(parts[k]) >= 1000)
+	ks.sort_custom(func(a, b): return int(parts[a]) > int(parts[b]))
+	return ", ".join(ks.map(func(k): return "%s %.0f" % [k, int(parts[k]) / 1000.0]))
+
+
+func _house_of(tid: int) -> Dictionary:
+	for h in f.plots.houses:
+		if h.kind != "annex" and not h.has("cottage") and int(Play.home_town.get(f.house_id(h), -1)) == tid and f.households.house_level_of(f.house_id(h)) < 4:
+			return h
+	return {}
+
+
+## A house moves up, as when its builders are done.
+func households_up(h: Dictionary) -> void:
+	if h.is_empty():
+		return
+	var id: String = f.house_id(h)
+	f.households.house_levels[id] = f.households.house_level_of(id) + 1
+	f.refresh(false)
+
+
+func _give(tid: int) -> void:
+	for h in f.plots.houses:
+		if h.kind == "annex" or h.has("cottage") or int(Play.home_town.get(f.house_id(h), -1)) != tid or not str(h.use) in ["home", "woodcutter", "winemaker", "workshop"]:
+			continue
+		f.picked = h.m
+		f.choose_function("winemaker" if str(h.use) != "winemaker" else "woodcutter")
+		f.close_picker()
+		return
+
+
+## A straight lane of about 40 m from this town's own lanes out over free ground.
+func _free_lane(tid: int) -> Array:
+	var well: Vector2 = Towns.book(tid).at
+	var order := range(f.plots.lines.size())
+	order.sort_custom(func(a, b): return (f.plots.lines[a].pts[0] as Vector2).distance_to(well) < (f.plots.lines[b].pts[0] as Vector2).distance_to(well))
+	for li in order:
+		var L: Dictionary = f.plots.lines[li]
+		for i in [L.pts.size() - 1, 0, L.pts.size() / 2]:
+			for k in 16:
+				var to: Vector2 = L.pts[i] + Vector2.from_angle(TAU * k / 16.0) * 40.0
+				var ok := true
+				for t in range(3, 20):
+					var q: Vector2 = (L.pts[i] as Vector2).lerp(to, t / 19.0)
+					var y := PlotField.height(q.x, q.y)
+					ok = ok and y > 1.0 and absf(y - PlotField.height(L.pts[i].x, L.pts[i].y)) < 9.0 and f.plots.lane_dist(q) > (4.0 if t > 4 else 0.0)
+					for h in f.plots.houses:
+						ok = ok and (h.c as Vector2).distance_to(q) > 12.0
+					for s in f.services:
+						ok = ok and (s.at as Vector2).distance_to(q) > 16.0
+				if ok:
+					return [L.pts[i], (L.pts[i] as Vector2).lerp(to, 0.5), to]
+	return []

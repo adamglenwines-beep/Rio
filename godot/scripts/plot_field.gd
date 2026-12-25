@@ -104,7 +104,9 @@ func refresh(replan := true, by_parts := false) -> void:
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
+	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
 	sync_pads()
+	_fn = FreezeLog.fine("pads", _fn)
 	_route_obs = null
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
@@ -121,9 +123,11 @@ func refresh(replan := true, by_parts := false) -> void:
 		plots.fixed = _plan_fixed()                            # R1: approved and built plots are stored, never planned again (G1: and hand-made ones, and bare ground)
 		_fz = FreezeLog.part("houses", _fz)
 		_ask_lines()
+		_fn = FreezeLog.fine("before planning", _fn)
 		_generate_near()                                       # F4: only the island that was touched, when that is known
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
+		_fn = FreezeLog.fine("planning", _fn)
 		_planned = asked_only(plots.houses)
 		_plan_key_was = _plan_key()
 	if Play.on and _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
@@ -142,6 +146,7 @@ func refresh(replan := true, by_parts := false) -> void:
 			follow_plots(mv)
 			if not SaveGame.pending.is_empty():
 				SaveGame.moved = mv
+	_fn = FreezeLog.fine("cottages, families follow plots", _fn)
 	_owed = _owed or _replanned
 	_replanned = _owed
 	if Play.on:
@@ -149,6 +154,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
+	_fn = FreezeLog.fine("clear and water line", _fn)
 	var T4 := {"clear and water line": Time.get_ticks_usec() - _t4}
 	_usable = usable
 	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
@@ -183,6 +189,7 @@ func refresh(replan := true, by_parts := false) -> void:
 		_stand(plots.houses)
 	var t1 := Time.get_ticks_msec()
 	T4["houses copied"] = Time.get_ticks_usec() - _t4
+	_fn = FreezeLog.fine("settling", _fn)
 	if OS.get_cmdline_user_args().has("--f3time"):
 		print("Before the families' turn (ms, running): %s" % str(T4))
 	_fz = FreezeLog.part("the families' day", _fz)          # (settling the families on their plots)
@@ -209,9 +216,11 @@ func _walks_ahead() -> void:
 ## The rest of refresh(): what follows from the plan.
 func _refresh_rest(t0: int, t1: int) -> void:
 	var _fz := Time.get_ticks_usec()
+	var _fn := FreezeLog.now()
 	_lane_heights()
 	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
+	_fn = FreezeLog.fine("lane heights and floors", _fn)
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
@@ -222,6 +231,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 				h["near"] = near_dists(h.m)
 		use_counts = Uses.assign(plots.houses, plots.lines)
 		_fz = FreezeLog.part("houses", _fz)
+		_fn = FreezeLog.fine("trades given", _fn)
 		var lv_before := str(households.house_levels) if households != null else ""
 		_households_turn()
 		if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
@@ -231,7 +241,9 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
 	_fz = FreezeLog.part("the families' day", _fz)
+	_fn = FreezeLog.now()
 	_f2_begin()                                              # F2: each drawing step below skips itself when what it is drawn from is the same
+	_fn = FreezeLog.fine("marks", _fn)
 	_stage_new = _stage_new or _arrive_refresh               # v1.275: the houses are drawn a moment later: remember that a family came
 	if _settler_stage:
 		_settler_stage = false
@@ -246,7 +258,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 				_f2_restore_uphill()
 			_owed = false
 			_draw_preview(), "the uphill map"],
-		[func(): _draw_empty(), "houses"],
+		[func(): _draw_empty(), "houses", "empty plots"],
 		[func():
 			if not _f2_skip("lanes", _f2_key_lanes()):
 				_draw_lanes(), "lanes"],
@@ -261,9 +273,9 @@ func _refresh_rest(t0: int, t1: int) -> void:
 			_draw_dressing(), "houses"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
-				_draw_life(), "town life"],
-		[func(): _draw_boats(), "buildings"],
-		[func(): _draw_works(), "buildings"],                  # U1
+				_draw_life(), "town life", "yard things"],
+		[func(): _draw_boats(), "buildings", "boats"],
+		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
 				services_changed()
@@ -275,7 +287,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 		[func():
 			_f2_check()                                           # F2: --redrawcheck
 			_fill_picker()
-			_status(), "houses"],
+			_status(), "houses", "status"],
 	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
@@ -303,8 +315,15 @@ func finish_steps() -> void:
 func _one_step() -> void:
 	var st: Array = _steps.pop_front()
 	var since := Time.get_ticks_usec()
+	var _fn := FreezeLog.now()
 	(st[0] as Callable).call()
 	FreezeLog.part(str(st[1]), since)
+	FreezeLog.fine("step " + (str(st[2]) if st.size() > 2 else str(st[1])), _fn)
+
+
+## V3: is something still being worked out ahead of the next picture (a plan in pieces)? The timing script waits for it.
+func busy_ahead() -> bool:
+	return false
 
 
 func _some_steps() -> void:
@@ -332,7 +351,7 @@ func _ground_steps() -> void:
 		after_refresh.call()
 		return
 	for i in range(after_parts.size() - 1, -1, -1):
-		_steps.push_front([after_parts[i], "town life"])
+		_steps.push_front([after_parts[i], "town life", "ground %d" % i])
 
 
 var after_parts: Array = []               # after_refresh in pieces, set by main.gd
