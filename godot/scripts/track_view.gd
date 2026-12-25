@@ -382,7 +382,7 @@ func _outline_node(root: Node) -> int:
 	var n := 0
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if mi.visible and not str(mi.name).begins_with("PLACEHOLDER"):
+		if mi.visible and mi.layers != SunReach.SHEET and not str(mi.name).begins_with("PLACEHOLDER"):
 			mi.material_overlay = _outline_mat
 			_outlined.append(mi)
 			n += 1
@@ -686,6 +686,7 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 				m.set_shader_parameter("line", float(X.in_use.line))
 				m.set_shader_parameter("share", float(X.in_use.share))
 				m.set_shader_parameter("ground", float(X.in_use.ground))
+				m.set_shader_parameter("foot", float(X.in_use.foot))
 		else:
 			for k in ["near_m", "most", "nearer"]:
 				m.set_shader_parameter(k, float(X[k]))

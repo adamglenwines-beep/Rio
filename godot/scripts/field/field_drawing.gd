@@ -1509,7 +1509,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 			continue
 		var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
 		if pr.has("kit"):
-			Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
+			var part := Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
+			if part != null and part.layers == 1:
+				SunReach.twin(part)                              # V4: one piece for its shadow, once he is high up
 		else:
 			var variant: String = pr.get("variant", "")
 			var stock := 0
