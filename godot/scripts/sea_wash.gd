@@ -56,10 +56,9 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 			for i in s.pts.size() - 1:
 				_run(d, w, h, o, to_map.call(s.pts[i]), to_map.call(s.pts[i + 1]), float(Breakwall.cfg.width) * 0.5)
 		if str(s.kind) == "quay" and s.has("poly"):              # Q1: along every face that stands in the water
-			var ring := Quay.outline(s.poly)
-			for i in ring.size():
-				var a := ring[i]
-				var b := ring[(i + 1) % ring.size()]
+			for i in s.poly.size():
+				var a: Vector2 = s.poly[i]
+				var b: Vector2 = s.poly[(i + 1) % s.poly.size()]
 				if minf(PlotField.height_raw(a.x, a.y), PlotField.height_raw(b.x, b.y)) < 0.4:
 					_run(d, w, h, o, to_map.call(a), to_map.call(b), 0.1)
 	_img = Image.create_from_data(w, h, false, Image.FORMAT_R8, d)

@@ -77,7 +77,7 @@ static func collect(field: Node) -> Dictionary:
 		"plot_draw": PlotDraw.to_save(),                        # plot drawing: the zones and their planned houses
 		"cottages": Cottages.to_save(),                         # v1.217
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
-		"coin_clock": Coin.clock, "clock_owed": GameClock.to_save(),   # U1
+		"coin_clock": Coin.clock,
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
@@ -147,7 +147,6 @@ static func load_into_statics(slot: String) -> bool:
 		return false
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
-	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play
@@ -170,7 +169,6 @@ static func load_into_statics(slot: String) -> bool:
 	Towns._next = int(d.towns.next)
 	Towns.well_r = d.towns.well_r
 	Coin.clock = float(d.coin_clock)
-	GameClock.from_save(float(d.get("clock_owed", 0.0)))      # U1
 	Routes.list = d.routes.list
 	Routes._next = int(d.routes.next)
 	Voyages.list = d.voyages.list

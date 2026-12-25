@@ -72,7 +72,7 @@ static func arrival_seconds(n_families: int, approval: float, speed: String) -> 
 ## The first families never leave.
 static func day(book: Dictionary, approval: float, n_families: int) -> int:
 	ready()
-	if approval >= float(cfg.leave_below) or n_families <= int(Play.cfg.arrivals.first_families):
+	if not bool(cfg.leaving) or approval >= float(cfg.leave_below) or n_families <= int(Play.cfg.arrivals.first_families):
 		book["low_days"] = 0
 		return 0
 	book["low_days"] = int(book.get("low_days", 0)) + 1
@@ -89,5 +89,6 @@ static func lines(result: Dictionary, n_families: int) -> String:
 		t += "\n  %s%d  %s" % ["+" if int(p.points) >= 0 else "", int(p.points), str(p.text)]
 	var r := rate(n_families, float(result.score))
 	t += "\n" + ("Nobody new comes under %d%%." % int(cfg.stop_below) if r <= 0.0 else "Families come at %.1f times the plain pace." % r)
-	t += "\nUnder %d%% for %d rent days running, a family leaves each day." % [int(cfg.leave_below), int(cfg.leave_after_days)]
+	if bool(cfg.leaving):
+		t += "\nUnder %d%% for %d rent days running, a family leaves each day." % [int(cfg.leave_below), int(cfg.leave_after_days)]
 	return t

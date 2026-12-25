@@ -44,21 +44,13 @@ static func ready() -> void:
 		on = bool(cfg.on) and (bool(cfg.get("web", false)) or not OS.has_feature("web"))
 
 
-static func _on_pre_draw() -> void:
-	_pre = Time.get_ticks_usec()
-
-
-static func _on_post_draw() -> void:
-	_post = Time.get_ticks_usec()
-
-
 ## The log's file for this session, started once; older sessions' files beyond `keep` are deleted.
 static func start(version: String) -> void:
 	ready()
 	if not _hooked:
 		_hooked = true
-		RenderingServer.frame_pre_draw.connect(_on_pre_draw)      # A4: named functions, never "func(): ..." here. The drawing engine is taken down
-		RenderingServer.frame_post_draw.connect(_on_post_draw)    # after the scripts, and a nameless function it still holds then crashes the game while it closes
+		RenderingServer.frame_pre_draw.connect(func(): _pre = Time.get_ticks_usec())
+		RenderingServer.frame_post_draw.connect(func(): _post = Time.get_ticks_usec())
 	if not on or _file != "":
 		return
 	var folder := str(cfg.folder)
