@@ -23,3 +23,11 @@ gets a seat at once; the whole game in the PC renderer needs 8.9 GB and waits lo
 **From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
 `$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
 `HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
+
+## 25 Dec 06:20 UTC, judge 1 (all in v1/judge1: shots.gd, views.txt = 35 views, cmp.py, reg.py, worse.txt; p_old, p_new, p_try = pictures)
+- Old twice on two GitHub machines = the same bit for bit, so every difference old/new is the chunk's.
+- To mend: (1) far sea near the horizon lost its fine ripples and small white caps (noise.png's smaller copies): noise_tex in water.gdshader to filter_linear_mipmap_anisotropic brings most back (p_try, h1.jpg), time it;
+  (2) pebbles under water at 40 m smeared (cala40, dock40; g1.jpg): anisotropic on bed_tex does NOT help (p_try2); take the gradients smaller (about half; a number in data/water.json), bed_tex and peb_hgt.
+
+## 25 Dec, try 2 (after judge 1): work in v1/t2: shots.gd (judge's views, several versions of water.gdshader in one run: sets.txt), go.sh NAME --views= --sets=; pictures p_<set>
+- Measured (t2/cmp.py, time1.log): noise.png read anisotropic in ALL sea reads brings ripples and caps back (fine detail 84 -> 90-94 % of old, with caps read at full size) but costs +27 % at the open sea, +8 % at 150 m: too dear. Pebbles: gradients times 0.4 = about 80 % of the old detail, sparkle below old. Trying: a bias worked out once per dot from the slant (free on a card), caps read at full size. Roof rows: 4 pictures of bumps unpacked again (kind roof_bumps), committed.

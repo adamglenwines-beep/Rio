@@ -30,3 +30,13 @@ Three faults of the judge's second look, in bcfa91f5 and the commit after it; ju
 - rig/preview/preview.py leaves the shader's light() out.
 - Second commit acec89df: lines at the bow go from the bitt round the front of the stem (`BigBoats.round_stem(boat, x)`; under the bowsprit when they lead to starboard) and no longer through the planks; stone calmer (`strong`, `bright`).
 - All seen in the whole game at the end: m3/pc2 (sails, 8 headings) and m3/pc (stone, mooring lines), sheets S5, S8, S9.jpg, before/after cmp.jpg.
+
+## From the lead, 25 Dec 06:35 UTC, for whoever checks and finishes T1 (read this first: it saves you an hour)
+1. **First the white ball** (look 3, fault 1, big): `godot/shaders/big_rig.gdshader`, light(): `pow(1.0 - lh, 5.0)` -> `pow(clamp(1.0 - lh, 0.0, 1.0), 5.0)`, and `nh`, `lh` held at 1.0 at the most (`clamp(…, 0.0, 1.0)`).
+   Then look3/ball2.sh and look3/disc.py (48 views) on the real checkout. Look for the same mistake in the other new shaders (big_hull, rope, rough_stone, wake) and commit it on its own.
+2. The leudo's two thin stripes breaking into teeth from 80 m (small): mend it if it is simple (one mean colour once a stripe is thinner than about 1.5 dots, the broad green band stays), else leave it and say so.
+3. **All rule checks at once, 5 minutes, on GitHub's machines:** `bash $S/farfull.sh /home/user/wt/boats t1c > $S/boats/t1c.out 2>&1` (in the background; ends with "ALL DONE t1c"): rule tests, stories, scripted game, picture check, clean start,
+   late save in real frames. (Your branch stands on v1.37x: its words for the scripted game are b6e431e5… and 2bde04a4…; the clean start may name things that were mended later: only what is about the boats counts.)
+4. **Timing old against new:** the only fair way is one machine in turns: `$S/turns.sh`, see ENV.md, or a script of your own given to `$S/far.sh` (EXTRA for files it needs). Pictures: any command with "vulkan" through `$S/pl.sh` or `$S/pc.sh` goes there by
+   itself, several at once.
+5. I bring the branch on to the newest version myself and run everything there again, so do not merge anything in.

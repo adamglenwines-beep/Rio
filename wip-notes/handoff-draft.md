@@ -80,6 +80,7 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.394 | P1 | **boats' crews step out on to the pier, dock, quay or ramp they are tied up beside, and nobody wades through the sea.** Piers and docks are part of the walking map. Counted over a day of the late town: 16 people in deep water and 71 through a railing before, none now ([where they walk](../docs/progress/plots-checks-cliffs/p1-from-the-boat.jpg)) | a new game goes a little differently from the day its first dock stands; a boat at a pier may still sail while its crew carries |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
+| tools | C3 | picture runs on GitHub's free machines: **worth it** (the same 15 pictures in 7.5 minutes instead of 33, and they look the same); used from now on ([report](../docs/reports/pictures-on-github.md)) | your late town was sent there after a look inside; it holds only the game's own words |
 
 ## What got worse, or is still open
 - **The trading ship loads in a fixed order**, stone and roof tiles before salted fish. When a town sells a lot of stone, the fish may never leave. That was so before
@@ -103,7 +104,6 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - **Piazzas:** large ones look a little bare without the pots, and a piazza cut deep into the hill has a smooth brown patch in its high wall.
 - **A quay, pier or breakwall begun short (v1.393):** a town that is short of stone can keep one waiting a long time, because houses come first. It goes up in ten steps, not smoothly. From 110 m the rope is a thin dashed line; the words over it do the work.
 - **Nobody wades (v1.394), what is left:** the wood store at (102, -6) in your late town stands in 0.6 m of water, so its last steps are waded and carts no longer go there. A boat at a pier may sail while its crew is still carrying (T3). On a beach a crew can step through the end of its own boat (P2). A new game goes a little differently from the day its first dock stands, because the dry way along the dock is longer: in the scripted game from day 28; it is not harder in general (first food for 32 of 38 families instead of 29).
-- **House corners and window sides are dark in the sun.** That is an old fault, seen while the old switches went. Three lines in the plaster would light them; it changes how every house looks, so it is question QCORNERS.
 
 - **"Errors (329)" in Godot's debugger** were not errors but Godot's advice about coding style (391 lines for a late save here). They are switched off now, so whatever that list still shows is a real
   fault: please tell Claude. A late save played for five days in real frames shows none.
@@ -179,6 +179,8 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - Story 2 is measured without a well; stories 9 and 11 use the old rows.
 
 **Other**
+- Speed after taking the old switches out (S1): the same. A redraw of the whole late town 384 ms before, 387 ms after (one quiet machine in the cloud, six times each in turns).
+- An old fault in the walls' paint (house corners dark in the sun) shows only in the browser's renderer. In your PC renderer the pictures with and without it are the same, so there is nothing to decide.
 - Picking the same tool again also drops what is half drawn. No message says so.
 - E4: nothing changed. One house walks 140.1 m of 140 to water, round two stalls. You could move a stall, build a cistern, or allow 141 m.
 - Order: your six points on v1.339 (Part G) went out before the inside work of Part F.
@@ -197,4 +199,3 @@ All timings below are from the cloud machine, which has no graphics card. They s
 4. **The trading ship loads stone and roof tiles before salted fish,** so in a town that sells much stone the fish may never leave. [ ] leave it [ ] what is worth most first [ ] a share of each
 5. **One house by the shore lane walks 140.1 m to the well, and the limit is 140.** [ ] leave it [ ] allow 141 m
 6. **Old switches, groups L to Q** ([the list](../docs/reports/old-switches.md)): write the letters that may go: ______
-QCORNERS **House corners and the sides of windows are dark even in the sun.** [ ] leave it [ ] light them (three lines; every house looks a little different)

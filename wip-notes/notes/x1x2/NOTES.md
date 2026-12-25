@@ -18,3 +18,10 @@ To do: look, mend, final pictures old+new, tests (tests/door_steps_test.gd passe
 `$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
 `HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
 25 Dec, evening: looks are done (sheets in docs/progress/plots-checks-cliffs made by x1x2/sheet.py out of p2 and p3), fits are remembered between redraws (_fits, _house_things), readme.md written. Waiting: tests (testlogs, tests.out), GL timings (t-late.out, t-street.out). Left: split into two commits (index only), StructuredOutput.
+commits: X1 42f9cd0b, X2 4715b957 on 64dad7f9 (4715b957 = the final tree)
+
+## From the lead, 06:22 UTC 25 Dec (for whoever mends next; if nobody does, I bring it in myself)
+- Tried on today's code (v1.394): 106 of 106 rule tests, 12 of 12 stories, picture check 0 faults, scripted game the same word as v1.394, late save in real frames 0 script errors.
+- **"New game" left three things behind** (tests/qa/new_game.gd): the caches of door_steps_view (`_house_things`, `_grid`, `_steps_of`, `_fits`, `_lanes`) keep the old town. My mend is in $S/me/x12-mend.patch
+  (scripts/new_game.gd strip(): `f.door_steps.clear()` + `f.door_steps.forget()`, forget() also empties `_grid`, `_steps_of`, `_lanes`; the loaded numbers and materials are named in KEPT of tests/qa/new_game.gd). Take it with `git apply`.
+- The two sheets are 854 and 774 KB: under 500 KB each, please (quality 82, or a little smaller).

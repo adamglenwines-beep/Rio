@@ -13,3 +13,4 @@
 **From the lead, 25 Dec 05:45 UTC: runs now go to GitHub's machines.** `pl.sh` with vulkan does it by itself (same words, same folders, pictures and log come back at the end, no waiting in line, about 1 minute of setting up);
 `$S/far.sh LIMIT LOG cmd...` does it for anything else over two minutes: all rule tests (`LOGS=$S/logs/mine J=4 $S/far.sh 1200 $S/logs/mine.log bash tools/run/tests.sh`), scripted games, stories, the picture check. Several at once are fine.
 `HERE=1 $S/pl.sh ...` keeps a small scene here. How it works: the first part of $S/ENV.md. What still waits in line here may be stopped and started again that way.
+- [25 Dec 06:35] second mend (mend2/): on a ramp its own height (quay_tool steps_y, Ramps.on); sill over the wedge behind its head (Ramps.join, PlotField.paved_y, ramp_stone); measured with mend2/heads.gd (heads.sh NAME), pictures mend2/pics.sh; committed
