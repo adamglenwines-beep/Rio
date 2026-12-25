@@ -19,6 +19,10 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/mooring.json"))
 
 
+static func on() -> bool:
+	return StoneRun.on("mooring")
+
+
 ## Everybody's place. `kept` = {key: id} from before: a boat stays where it is while that still works.
 static func allot(boats: Array, W: Dictionary, kept := {}) -> Dictionary:
 	ready()

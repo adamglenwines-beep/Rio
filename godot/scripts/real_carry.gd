@@ -89,13 +89,16 @@ static func speed(who: String) -> float:
 	return float(cfg.speed.get("person" if who in ["child", "people"] else who, cfg.speed.person))
 
 
-## The switch pressed in mid-game: the clock keeps its hour (it counts seconds, and the day changes length).
+## The switch pressed in mid-game: the clock keeps its hour (it counts seconds, and the day changes length), and a speed
+## only the long day has goes back to x4.
 static func turn(to: bool) -> void:
 	apply()
 	var hour := NewTime.hour_at(Coin.clock)
 	on = to
 	apply()
 	Coin.clock = clampf(NewTime.real_at(hour), 0.0, float(Coin.cfg.rent.every_seconds) - 0.5)
+	if not on and Growth.speed == "fastest":
+		Growth.speed = "fast"
 	LiveFish.look_again()
 
 
