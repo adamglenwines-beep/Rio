@@ -918,7 +918,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
      armchairs and hanging electric lamps may be too modern for the game's time: replace them if so.
   3. By day the glass stays dark, with only a hint of the room close up. Nothing drawn beyond the distance where it can be seen.
   4. The soft glow the mock-up has on sills and paving is part of what he liked. It goes with U3's lamps: do not light the same ground twice.
-- [x] v1.413 **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
+- [ ] **V12 · Sea, first part: repairs.** (`shaders/water.gdshader`, `data/water.json`; read at v1.346, so check the places again.)
   1. The cream flecks go: `sea3.sparkle` makes them, they are added to EMISSION, and they shine even in shade. In their place small round glints, only where the sun falls.
   2. Darker sand under the shallows: they look yellow at Cala and milky at Porto Vecchio. Target: `docs/reference/cala-sea-target.jpg`.
      Here only the shared sand and Porto Vecchio; Cala's sand gets its final colour in V12b, together with the stones and the net.

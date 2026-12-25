@@ -528,9 +528,8 @@ func _hh_lanes() -> Array:
 		var cut := ramps().under_ramps(li)                       # R2: what of it lies under a ramp to open ground
 		if not cut.is_empty():
 			lanes[-1]["cut"] = cut
-		var led := ramps().led_by(li)                            # R2 (try 3): this near the ramp's foot people take the ramp
-		if not led.is_empty():
-			lanes[-1]["led"] = led
+		if ramps().is_led(li):                                   # R2 (try 3)
+			lanes[-1]["led"] = true
 	for r in ramps().on_ground():                             # R2: a ramp from a piazza down to the ground: entered at its head or its foot only
 		lanes.append({"pts": r.pts, "ys": r.ys, "closed": false, "cart": false, "ramp": _all_ramp((r.pts as Array).size()), "only_ends": true, "ground": true, "shape": Ramps.walled(r)})
 	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane

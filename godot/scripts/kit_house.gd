@@ -337,6 +337,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			cmi.mesh = cmb.commit(call)
 			cmi.position = Vector3(cen.x, 0, cen.y)
 			root.add_child(cmi)
+			SunReach.box(cmi)                              # V4
 		elif rect:
 			House._chimney(mb, rng, spec.w, spec.d, hgt, plain)
 		else:
@@ -350,6 +351,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	roof.mesh = mb.commit(all)
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	root.add_child(roof)
+	SunReach.twin(roof, false)                             # V4
 	if tiled:
 		RoofTiles.attach(root, far_sink, 1)
 		RoofTiles.later(root, func() -> void: draw_roof.call(MeshBuilder.new()))
