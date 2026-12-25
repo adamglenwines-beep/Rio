@@ -372,6 +372,7 @@ func _solid_things() -> Array:
 			for k in 8:
 				c.append((r.p as Vector2) + Vector2.from_angle(k * TAU / 8.0) * (float(r.s) * 0.5 + 0.4))
 			out.append(HarbourMaster.solid(c))
+			out[-1]["top"] = float(r.top)                         # P2: a gozzo may turn over one that lies deep enough
 	return out
 
 
