@@ -21,7 +21,7 @@
    "mipmaps/generate": true
   },
   "roof_bumps": {
-   "about": "V1, second try (25 Dec 2026): the bumps of the models' roofs with rows of tiles or slates, NOT packed. Packed as 'bumps' they keep their full strength in the smaller copies: from 40 m on the rows stood out dark and sparkled more than before V1. Like this they go flat with distance as they always did. Four small pictures, about 3 MB in all.",
+   "about": "V1, second try (25 Dec 2026): the bumps of the models' roofs with rows of tiles or slates, NOT packed. Packed as 'bumps' they keep their full strength in the smaller copies: from 40 m on the rows stood out dark and sparkled more than before V1. Like this they go flat with distance as they always did. Four small pictures, about 2.5 MB in all.",
    "compress/mode": 1,
    "compress/high_quality": false,
    "compress/normal_map": 0,
