@@ -1,6 +1,5 @@
-AT='/home/user/wt/sea'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v12/judge1/extra/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v12/judge1/extra' '--only=caopp-17,pow-17,pow-8,pow-155,gorg-17,gorg-8,sunlow-19,sunlow2-19,wide-12,night-22,night2-22,cl-10,ea-7' '--takes=new:|old:' '--view=caopp-17,78,78,280,-30,80,17' '--view=pow-17,92,-74,0,-30,60,17' '--view=pow-8,92,-74,0,-30,60,8' '--view=pow-155,88,-80,150,-42,40,15.5' '--view=gorg-17,18,-529,45,-45,130,17' '--view=gorg-8,18,-529,225,-35,130,8' '--view=sunlow-19,120,60,270,-8,60,19' '--view=sunlow2-19,120,60,90,-8,60,19' '--view=wide-12,150,0,270,-55,400,12' '--view=night-22,78,78,100,-48,100,22' '--view=night2-22,92,-74,150,-12,45,22' '--view=cl-10,60,150,330,-35,60,10' '--view=ea-7,92,-74,90,-10,50,7')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/rooms.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/j.gd' '--part=rooms' '--out=/tmp/claude-0/s/327723596098/scratchpad/v11/judge1/rooms')
