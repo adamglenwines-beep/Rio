@@ -84,7 +84,11 @@ func _go() -> void:
 	Cargo.ready()
 	while t <= float(arg("to", "58.9")):                        # (after the end the clock goes on: the fish go into the crates)
 		var u := clampf((t - float(TarNet.C.last) - float(TarNet.cfg.sort.wait)) / float(TarNet.cfg.sort.takes), 0.0, 1.0)
-		S.show(minf(t, float(TarNet.C.last) + float(TarNet.cfg.when.home)))
+		var cut := arg("cut")                                    # --cut=24:45 : the game is made faster at second 24 and the net's clock goes on at 45
+		if cut != "" and t >= float(cut.get_slice(":", 0)):
+			S.show(t - float(cut.get_slice(":", 0)) + float(cut.get_slice(":", 1)), t - float(cut.get_slice(":", 0)), float(cut.get_slice(":", 0)))
+		else:
+			S.show(minf(t, float(TarNet.C.last) + float(TarNet.cfg.when.home)))
 		S.catch.show(t, units, int(arg("tuna", "2")), u, t < float(TarNet.C.last))
 		_crates(b, int(u * units))
 		for v in arg("view", "close").split(","):
