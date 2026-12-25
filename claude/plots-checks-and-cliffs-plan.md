@@ -308,7 +308,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* no roof on a late save, on any island, reaches far past its walls; a rule test with two nearly straight walls, one
     with an eave and one without, passes; and there are pictures of his house before and after.
 
-- [x] v1.378 **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
+- [ ] **D7 · Honey stone under houses of every level, not only Level 1** (Adam, 24 Dec, 11:42 pm: "honey stone for all level of
   houses", after "This base looks terrible comparatively"). Small: do it straight after D6.
   - Picture: `docs/mockups/honey-base/1-painted-house-grey-base.png` (a painted house on grey rubble with a grey band, beside a
     Level 1 house in the stone he likes).
@@ -413,7 +413,7 @@ after**. If time runs short, these come before F3 (Claude's pick): they are thin
   - His last line: "add in ability to draw them out into water a little".
   - **Tell Adam how to draw a curve when the version is reported.**
 
-- [x] v1.379 **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
+- [ ] **G7 · Fewer limits on where a quay can be drawn** (Adam, straight to this run, 25 Dec, midnight: "Loosen restrictions around where a
   quay can be drawn, including further away from shore, and a tiny bit more info shallow water please"). Do it as soon as the chunk in hand
   is done.
   - Claude's reading, for him to change: a quay's edge may stand **further from the water on the land side**, and **a little further out**
@@ -507,7 +507,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
 ## Part S: the old switches go (added 24 Dec, during the run)
 Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
 
-- [ ] v1.373, v1.374, v1.380 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+- [ ] v1.373, v1.374 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
