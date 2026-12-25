@@ -1,6 +1,6 @@
 AT='/home/user/wt/walls'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
-LIMIT=1500
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/v10/marks11.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '-s' 'tests/qa/light.gd' '--' '--light=late' '--qasave=late' '--plotdraw' '--askplots' '--qa=res://tests/qa/marks.gd' '--rounds=1')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/v10/marks11.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/v10/ab8.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v10/ab.gd')
+export QUIET='900'
