@@ -329,7 +329,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				await _draw_life(), "town life", "yard things"],
-		[_boats_step, "buildings", "boats"],
 		[func(): _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
@@ -337,7 +336,9 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			else:                                                 # F2: what services_changed also does each time, which follows the day
 				kiln_smoke_update()
 				_draw_reach()
-				_status(), "buildings"],
+				_status()
+			_boats_aside(), "buildings"],
+		[_boats_step, "buildings", "boats"],                            # V3: after the buildings: a new quay is there at once, the boats find their places while it stands
 		[_ground_steps, "town life"],
 		[func():
 			_f2_check()                                           # F2: --redrawcheck

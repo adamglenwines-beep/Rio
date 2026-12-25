@@ -367,6 +367,35 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 		print("Trees standing: %d of %d, %d ms" % [shown, count, Time.get_ticks_msec() - t0])
 
 
+## V3 (25 Dec 2026): the trees that stand where a lane, a house, a quay or a piazza has just come go at once; rehide() looks at all of them later.
+## `new`: [[the box round it, its outline (none: a stretch of lane), its two ends, how far from the middle of the lane its edge is], ...]
+## (GroundCover.give_way). True: some went.
+func give_way(new: Array) -> bool:
+	var r := float(cfg().clear) * 0.8                         # (a little less than rehide() keeps clear: none goes that would come back)
+	var all: Rect2 = new[0][0]
+	for w in new:
+		all = all.merge(w[0])
+	all = all.grow(r)
+	var any := false
+	for b in _batches:
+		for i in b.at.size():
+			var p: Vector2 = b.at[i]
+			if not all.has_point(p):
+				continue
+			for w in new:
+				var hit: bool
+				if w[1].is_empty():
+					hit = w.size() > 2 and Geometry2D.get_closest_point_to_segment(p, w[2], w[3]).distance_to(p) < float(w[4]) + r
+				else:
+					hit = (w[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, w[1])
+				if hit:
+					for mm in b.mms:
+						(mm as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)))
+					any = true
+					break
+	return any
+
+
 ## The panel's on/off button.
 func add_button(box: Control) -> void:
 	btn = field._button(box, " Trees: on " if on else " Trees: off ", "Pines, olives, cypresses, figs and carobs. Turn off if the game runs slowly.", func():

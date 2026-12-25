@@ -128,12 +128,12 @@ var _given := {}                         # the shapes looked at last time
 func give_way() -> bool:
 	var was := _given
 	_given = {}
-	var new := []                                             # [box, outline; none: a lane, or a yard dug into the hill: the town's own maps know them]
+	var new := []                                             # [box, outline; none: a lane (then its two ends and half its width), or a yard dug into the hill: the town's own maps know them]
 	var half: float = field.plots.half_w + 0.5
 	for line in field.plots.lines:
 		if _is_new(line.pts, was):
 			for i in range(1, line.pts.size()):
-				new.append([Rect2(line.pts[i - 1], Vector2.ZERO).expand(line.pts[i]).grow(half), PackedVector2Array()])
+				new.append([Rect2(line.pts[i - 1], Vector2.ZERO).expand(line.pts[i]).grow(half), PackedVector2Array(), line.pts[i - 1], line.pts[i], field.plots.half_w])
 	var outlines := field.plots.houses.map(func(h: Dictionary): return h.poly)
 	outlines.append_array(field.quays().standing().map(func(q: Dictionary): return q.poly))
 	for s in field.services:
@@ -147,7 +147,7 @@ func give_way() -> bool:
 			new.append([_box(y.poly).grow(0.5), PackedVector2Array()])
 	if was.is_empty() or new.is_empty():
 		return false
-	var any := false
+	var any: bool = field.trees != null and field.trees.give_way(new)
 	for isle in _isle_kept:
 		var nodes: Array = _isle_kept[isle][1][0]
 		var spots: Array = _isle_kept[isle][1][2]

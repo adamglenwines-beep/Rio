@@ -1428,6 +1428,39 @@ func _boats_step() -> void:
 		if since != pace.drops():
 			return
 	_draw_boats()
+	for c in _aside:                                          # (one that stays where it was after all)
+		if is_instance_valid(c):
+			c.visible = true
+	_aside = []
+
+
+## V3 (25 Dec 2026): a quay, a pier or a breakwater has come where a boat lay. Until the harbour master has found it another place, which takes him a
+## moment, it is out of the picture: no hull sticks through the paving.
+var _aside := []
+
+func _boats_aside() -> void:
+	if land != "island" or not _step_runs or Pace.old:
+		return
+	var decks := []
+	for s in services:
+		if s.has("site"):
+			continue
+		match str(s.kind):
+			"quay":
+				if s.has("poly"):
+					decks.append(Mooring.boxed(PackedVector2Array(s.poly)))
+			"dock", "pier":
+				for q in Piers.shapes(Piers.line_of(s, PlotField.dock_length() - Piers.head()), 0.0):
+					decks.append(Mooring.boxed(PackedVector2Array(q)))
+			"breakwall":
+				if s.has("pts"):
+					for q in Breakwall.shapes(s.pts, 0.0):
+						decks.append(Mooring.boxed(PackedVector2Array(q)))
+	for from in [boats_node, moored_node]:
+		for c in from.get_children() if from != null else []:
+			if c is Node3D and c.visible and Mooring.within(decks, Vector2(c.position.x, c.position.z)):
+				c.visible = false
+				_aside.append(c)
 
 
 func _boats_now() -> String:

@@ -248,6 +248,12 @@ func _words() -> Dictionary:
 	var hm = f.moorings()
 	out["boats' places"] = hash(var_to_str(hm.spots))
 	out["boats' days"] = _sum(f.boats_node.get_children().filter(func(b): return not b.is_queued_for_deletion()).map(func(b): return var_to_str([b.get_meta("house", ""), b.get_meta("spot", null), b.get_meta("way", null), b.get_meta("sails", null)]))) if f.boats_node != null else 0
+	var hidden := 0                                            # (a boat is out of the picture only while its new place is looked for)
+	for from in [f.boats_node, f.moored_node]:
+		hidden += from.get_children().filter(func(b): return not b.is_queued_for_deletion() and not b.visible).size() if from != null else 0
+	if hidden > 0:
+		print("Marks: %d boats out of sight" % hidden)
+	out["boats out of sight"] = hidden
 	out["ways on to breakwaters"] = hash(var_to_str(f.breakwalls().all().map(func(e): return e[1])))
 	return out
 
