@@ -1435,7 +1435,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		field.after_parts = [func(): cover._paint_wear(), func(): await cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
+				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace)]
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1456,7 +1456,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.append(func(): trees.rehide())
+		field.after_parts.append(func(): await trees.rehide(field.pace))
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
@@ -2897,10 +2897,11 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 
 ## Hide crags that stand where the town is built (after every re-plan).
-func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
+func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
 	_crag_args = [cfg, cover]
 	for cl in cliffs:                                          # C2
-		cl.follow(field_mat)
+		if not await cl.follow(field_mat, pace):              # V3: broken off: the town has changed again
+			return
 	if crag_holder != null:
 		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
