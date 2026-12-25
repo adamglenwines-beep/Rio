@@ -228,7 +228,7 @@ func _top_bar() -> void:
 	if MapLayers.cfg.has("clean"):                           # v1.282: the clean view
 		var cc := CheckBox.new()
 		cc.text = str(MapLayers.cfg.clean.name)
-		cc.tooltip_text = "Resource and spring rings, signs and icons are only drawn while a building tool is chosen."
+		cc.tooltip_text = str(MapLayers.cfg.clean.tip)
 		cc.button_pressed = MapLayers.clean_on()
 		cc.focus_mode = Control.FOCUS_NONE
 		cc.name = "Layer_clean"
@@ -243,7 +243,7 @@ func _top_bar() -> void:
 		track_pick.custom_minimum_size.x = 260
 		lb.add_child(track_pick)
 	var ln := style_label(Label.new(), "quiet")
-	ln.text = "Zoom right out: resource spots turn into round icons; hover one for its name."
+	ln.text = str(MapLayers.cfg.note) % int(MapLayers.cfg.icons_from)
 	ln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ln.custom_minimum_size.x = 260
 	lb.add_child(ln)
@@ -1413,7 +1413,7 @@ func _bar_row(row: HBoxContainer) -> void:
 		if menu.visible:
 			_fill_saves())
 	_bar_style(menu_btn)
-	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
 		map_panel.visible = not map_panel.visible
 		if map_panel.visible:
 			_track_fill())
