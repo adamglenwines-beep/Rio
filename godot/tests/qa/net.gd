@@ -202,6 +202,8 @@ func _film(out: String) -> void:
 				if k > 0:
 					go.call(k)
 				await m.get_tree().process_frame
+			if n % 48 == 0:
+				print("QA net: played over, not drawn: %.0f s after %.0f s" % [t, (Time.get_ticks_msec() - began) / 1000.0])   # (hardly quicker than drawing)
 			n += 1
 			t += 1.0 / fps
 			if n == skip:
