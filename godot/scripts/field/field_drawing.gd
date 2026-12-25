@@ -1265,7 +1265,7 @@ func services_changed() -> void:
 	var stocks := {}
 	for st in trade.get("stalls", []):
 		stocks[int(st.service)] = int(st.stock)
-	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version]))   # (R1: a piazza's stairs may have become a ramp)
+	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", ""))]))
 	var was := _svc_kept
 	_svc_kept = {}
 	var keep := {}
@@ -1708,7 +1708,7 @@ func _burial() -> void:
 						while u <= float(w.len) - 1.0:
 							var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
 							var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
-							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d and _steps_have_room(h, w, u, over, UD):
+							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d:
 								best_d = absf(over)
 								up = f
 								up_u = u
@@ -1717,23 +1717,6 @@ func _burial() -> void:
 				if up > 0:
 					var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
 					_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
-
-
-## X1X2 (25 Dec 2026): could the steps to a door on an upper floor stand here, u metres along the wall? Not where the middle of the lane runs close
-## along the wall (they would shut the lane), nor behind a piece added to the house itself. over = the lane's height over that floor.
-func _steps_have_room(h: Dictionary, w: Dictionary, u: float, over: float, UD: Dictionary) -> bool:
-	var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
-	for x in plots.houses:
-		if str(x.get("kind", "")) == "annex" and x.has("owner") and plots.houses[int(x.owner)].key == h.key and Geometry2D.is_point_in_polygon(at + (w.out as Vector2) * 0.4, PackedVector2Array(x.poly)):
-			return false
-	if over > -float(UD.level):
-		return true
-	var need := float(UD.room_low if over >= -float(UD.low) else UD.room_stairs)
-	door_steps.f = self
-	for e: float in [-0.65, 0.0, 0.65]:
-		if door_steps.lane_away(at + (w.dir as Vector2) * e) < need:
-			return false
-	return true
 
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
@@ -2349,10 +2332,6 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
-		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
-			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
-			if not door_steps.on_steps(q, 0.3):
-				p = q
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
@@ -2484,15 +2463,9 @@ func _draw_life() -> void:
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
-## X1, X2 (25 Dec 2026): scripts/door_steps_view.gd draws them now; what follows here is the old way, for the switches in Test tools.
 func _draw_steps() -> void:
 	for c in step_kit.get_children():
 		c.queue_free()
-	door_steps.clear()
-	if hill and show_houses and DoorSteps.on():             # X1, X2: a rail on some of the stairs, low steps that face the lane
-		door_steps.draw(self, step_kit)
-		return
-	door_steps._cellars_back(self)
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var SP: Dictionary = Kit.pieces.get("steps", {})
@@ -2507,8 +2480,6 @@ func _draw_steps() -> void:
 			if not many.has(key):
 				many[key] = []
 			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
-			if DoorStepsView.keep:
-				door_steps.old_pieces.append([node, many[key][-1]])
 			if of_stone[0] != "":
 				if not customs.has(key):
 					customs[key] = []
@@ -2637,7 +2608,6 @@ func _draw_lanes() -> void:
 		var stairs := []                                        # S3: the lane's steps, for LaneStone
 		var was_step := false
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
-		var made := ramps().lane_ramp(pi)                        # R1: which of its pieces the player made a ramp of
 		for i in pts.size() - 1:
 			var a := pts[i]
 			var b := pts[i + 1]
@@ -2647,14 +2617,6 @@ func _draw_lanes() -> void:
 			var ya: float = ys[i]
 			var yb: float = ys[i + 1]
 			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE and not bool(plots.lines[pi].get("cart", false))   # carts plan D1: a cart road is never built as steps
-			var on_ramp := i < made.size() and made[i] == 1
-			if on_ramp:
-				stepped = false
-				if stone and (i == 0 or made[i - 1] == 0):          # its cross-ribs
-					var to := i
-					while to < made.size() and made[to] == 1:
-						to += 1
-					stairs.append_array(_lane_ribs(pts, nrm, ys, i, to))
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
@@ -2715,7 +2677,7 @@ func _draw_lanes() -> void:
 						if not _paved_beside(beside, c + n * 0.3):
 							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
 								kd = 2
-							elif not stepped and (look >= int(LS.get("kerb_from", 3)) or on_ramp):
+							elif not stepped and look >= int(LS.get("kerb_from", 3)):
 								kd = 1
 							elif stepped:
 								kd = 3
@@ -2761,18 +2723,6 @@ func _draw_lanes() -> void:
 		lm["lane_%d" % k] = lane_mats[k]
 	lanes_mi.mesh = mb.commit(lm)
 	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
-
-
-## R1: the cross-ribs of a lane's pieces from .. to - 1, as LaneStone.lane lays them.
-static func _lane_ribs(pts: PackedVector2Array, nrm: PackedVector2Array, ys: PackedFloat32Array, from: int, to: int) -> Array:
-	var cum := PackedFloat32Array([0.0])
-	for k in range(from, to):
-		cum.append(cum[-1] + pts[k].distance_to(pts[k + 1]))
-	return RampStone.ribs(0.0, cum[-1], func(d: float) -> Array:
-		var i := clampi(cum.bsearch(d), 1, cum.size() - 1)
-		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
-		var k := from + i - 1
-		return [pts[k].lerp(pts[k + 1], u), nrm[k].lerp(nrm[k + 1], u).normalized(), lerpf(ys[k], ys[k + 1], u) + 0.05])
 
 
 ## S2: one side of a lane, to be filled piece by piece (LaneStone.lane).
@@ -3296,8 +3246,6 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
-	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
-		ramps().preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -3861,7 +3809,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on) + str(Ramps.version)]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
 
 
 func _f2_key_yards() -> String:
@@ -3880,7 +3828,7 @@ func _f2_key_buildings() -> String:
 	var levels := []
 	for tid in Towns.ids():
 		levels.append([tid, Towns.book(tid).get("level", 0)])
-	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels)) + str(Ramps.version)]
+	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels))]
 
 
 func _f2_key_ground() -> String:

@@ -489,9 +489,6 @@ static func model_tint(src: StandardMaterial3D, col: Color) -> Color:
 	var mean := Color(1, 1, 1)
 	if src.albedo_texture:
 		var p := src.albedo_texture.resource_path
-		var known: Array = cfg.get("models", {}).get("clay", {}).get(p.get_file(), [])   # V1: written down, so that packing the picture for the card changes no roof
-		if not _tex_mean.has(p) and known.size() == 3:
-			_tex_mean[p] = Color(known[0], known[1], known[2])
 		if not _tex_mean.has(p):
 			var img := src.albedo_texture.get_image()
 			if img:

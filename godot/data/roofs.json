@@ -43,11 +43,6 @@
    "BldCoppo",
    "DockRoof"
   ],
-  "clay_about": "V1 (24 Dec 2026): how light each model's own picture of tiles counts, by the picture's file name. Until V1 the game read the one dot in its middle each time; packed for the graphics card that dot comes out slightly different, so the number read until then is written down here and the roofs keep their colour.",
-  "clay": {
-   "BldCoppo_c.jpg": [0.5529, 0.3412, 0.2431],
-   "dockhouse_DockRoof_c.jpg": [0.2431, 0.149, 0.0941]
-  },
   "shade": 0.85
  },
  "colours_pale": [
