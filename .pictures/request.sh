@@ -1,5 +1,8 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=3000
+AT='/home/user/wt/net'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-net'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/hitch.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v2/judge1/bothh.sh' 'hitch' '12')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/net/last/tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/net/last/t'
+export J='2'
+export QUIET='1500'
