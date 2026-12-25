@@ -1,6 +1,5 @@
-AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-boats'
-LIMIT=3000
+AT='/home/user/wt/v3'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/why9.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/boats/fin/why9.sh' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/boats/fin/why9.gd')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/v3/wh-late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'WHOLE' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v3/whole_tmp.gd' '--qasave=late')

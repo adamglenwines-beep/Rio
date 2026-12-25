@@ -6,7 +6,6 @@ extends Node3D
 ## on top and here and there a flight of steps. Numbers: data/ground.json -> terrace_walls.
 ## Pieces that would stand in a house, a yard or a lane are hidden again after every re-plan.
 
-static var on := true
 static var vines_on := true            # the vine rows (v1.49)
 var vcfg := {}                        # data/ground.json -> vines
 var _vine_holder := Node3D.new()
@@ -32,9 +31,9 @@ var _built := 0
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
 
-## L3: with natural terraces on, flights of steps come more often.
+## L3: on the islands' natural terraces flights of steps come more often.
 func _steps_every() -> float:
-	if PlotField.land == "island" and Island.natural and not Island.NT.is_empty() and bool(Island.NT.on):
+	if PlotField.land == "island" and not Island.NT.is_empty():
 		return float(Island.NT.steps_every)
 	return float(cfg.steps_every)
 
@@ -148,9 +147,8 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at, "feet": many[key].feet, "area": area.grow(4.0)})
 	if _new and not _flights.is_empty():
 		_stairs()
-	_walled.erase("%s %d %s" % [origin, n, Island.natural])    # (worked out afresh when the scene is built again)
+	_walled.erase("%s %d" % [origin, n])    # (worked out afresh when the scene is built again)
 	_built += 1
-	visible = on
 	rehide()
 	ms = Time.get_ticks_msec() - t0
 	print("Terrace walls: %d runs, %d caps, %d flights of steps, %d stretches of vine row in %d batches, %d ms" % [count.runs, count.caps, count.steps, count.vines, _batches.size(), ms])
@@ -158,7 +156,7 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 
 ## The terrace lines of this island. D2: asked for twice, by the ground's tiles (walled, below) and by the walls, and worked out once.
 func _lines_of(parts: PackedVector3Array, n: int, half: float) -> Array:
-	var key := "%s %d %s" % [origin, n, Island.natural]
+	var key := "%s %d" % [origin, n]
 	if _lines_kept.has(key):
 		var kept: Array = _lines_kept[key]
 		_lines_kept.erase(key)
@@ -231,7 +229,7 @@ func _lines_of(parts: PackedVector3Array, n: int, half: float) -> Array:
 ## D2, third try: the squares of ground (number in the 1 m grid) where a wall will really be drawn. Only there the ground's own steep faces
 ## look like masonry; elsewhere, where a step is too short or too low for a wall, they are hill. (A patch of painted wall lay there.)
 static func walled(parts: PackedVector3Array, n: int, half: float, at: Vector2) -> Dictionary:
-	var key := "%s %d %s" % [at, n, Island.natural]
+	var key := "%s %d" % [at, n]
 	if not _walled.has(key):
 		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
 		var t := TerraceWalls.new()
@@ -659,7 +657,7 @@ func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst:
 		d += float(vcfg.gap)
 		var pr := PlotField.valley_parts(at.x, at.y)
 		var k := pr.x / tst
-		if pr.y < (float(Island.NT.vines_tw) if PlotField.land == "island" and Island.natural and not Island.NT.is_empty() and bool(Island.NT.on) else float(vcfg.min_tw)) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
+		if pr.y < (float(Island.NT.vines_tw) if PlotField.land == "island" and not Island.NT.is_empty() else float(vcfg.min_tw)) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
 			continue
 		if rng.randf() < float(vcfg.missing):
 			continue

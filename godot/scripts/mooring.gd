@@ -4,6 +4,8 @@ extends RefCounted
 ## HarbourMaster (the rules), keeps what it said in the town's book, works out each boat's way to the open sea, and draws the
 ## ropes and buoys. Whoever draws or counts a boat asks spot(key). Numbers: data/mooring.json.
 
+const Pace := preload("res://scripts/pace.gd")
+
 var f: PlotField
 var spots := {}                         # boat key -> its place (HarbourMaster)
 var version := 0                        # goes up when any place changes
@@ -68,7 +70,6 @@ func boats() -> Array:
 	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
-	var ramps := PlotField.ramps_on and bool(PlotField.harbour_cfg().slipway.get("ramp_boats", true))
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
 		if h.kind == "annex" or not bs.has(hid):
@@ -77,7 +78,7 @@ func boats() -> Array:
 		var drop := _drop(hid, h)
 		for k in int(bs[hid]):
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
-			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and ramps and not f.night_house(h)))
+			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
 		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
@@ -108,33 +109,150 @@ func _drop(hid: String, h: Dictionary) -> Vector2:
 	return best
 
 
-## Work out every place again if a boat, a dock or the ground by the water changed. Returns true if any place did.
-func refresh() -> bool:
-	if not HarbourMaster.on() or PlotField.land != "island":
-		return false
-	var list := boats()
+## V3 (25 Dec 2026): what refresh() will ask for, found out ahead a little at a time (`breathe`: SeaLanes.ahead): the courses boats sail, the beaches and the
+## places for buoys that were asked for the last time. They hang only on the ground and what stands on it, so whoever calls refresh() in the
+## meantime simply finds some of it done. False: broken off.
+func ahead(breathe: Callable) -> bool:
+	if PlotField.land != "island":
+		return true
+	for e in f.boat_ends():
+		if e.size() < 3 and not await SeaLanes.ahead(e[0], e[1], breathe):
+			return false
 	var g := _ground()
+	if g != _ground_sig:
+		var asked := [_beach.keys(), _buoys.keys()]
+		_new_ground(g)
+		_solids = _solid_things()
+		_lanes = f.boat_courses()
+		for tid in asked[0]:
+			if await breathe.call():
+				return false
+			if Towns.ids().has(tid):
+				await _find_beach(tid, breathe)
+		for k in asked[1]:
+			if await breathe.call():
+				return false
+			if Towns.ids().has(k[0]):
+				await _find_buoys(k[0], k[1], breathe)
+	return true
+
+
+func _new_ground(g: String) -> void:
+	_ground_sig = g
+	_beach = {}
+	_buoys = {}
+
+
+## Every place as refresh() would give it, worked out ahead and put aside: [what it was worked out for, the places].
+var _next := []
+
+## V3: then those places, and the courses from them (nobody sees them before refresh() puts them in place).
+func places_ahead(breathe: Callable) -> bool:
+	if PlotField.land != "island":
+		return true
+	var list := boats()
+	var sig := _places_sig(list, _ground())
+	if sig == _sig:
+		return true
+	if await breathe.call():
+		return false
+	_solids = _solid_things()
+	_lanes = f.boat_courses()
+	var got := {}
+	var known := world()                                       # a beach or buoys nobody has asked for yet: noted, looked for a little at a time, and once more
+	var asked := {}
+	known["beach"] = func(tid: int) -> Array:
+		if not _beach.has(tid):
+			asked[tid] = true
+		return _beach.get(tid, [])
+	known["buoys"] = func(tid: int, big: bool) -> Array:
+		if not _buoys.has([tid, big]):
+			asked[[tid, big]] = true
+		return _buoys.get([tid, big], [])
+	while true:
+		asked.clear()
+		got = HarbourMaster.allot(list, known, _kept())
+		if asked.is_empty():
+			break
+		for k in asked:
+			if k is Array:
+				await _find_buoys(k[0], k[1], breathe)
+			else:
+				await _find_beach(k, breathe)
+			if _ground() != _ground_sig or await breathe.call():   # (the ground has changed meanwhile, or nobody wants it any more)
+				return false
+	_next = [sig, got]
+	var legs := []                                             # from where to where the courses go that course() and course_to() will ask for
+	for r in Routes.list:
+		var pa: Dictionary = got.get("route:%d" % int(r.id), {})
+		var pb: Dictionary = got.get("visit:%d" % int(r.id), {})
+		if not pa.is_empty() and not pb.is_empty():
+			legs.append([_off(pa), _off(pb)])
+	for s in f.services:
+		var pa: Dictionary = got.get("outpost:" + str(s.at), {})
+		if s.has("outpost") and not pa.is_empty():
+			var ab := f.outpost_ends(s)
+			if not ab.is_empty():
+				legs.append([_off(pa), ab[1]])
+	for e in legs:
+		if not await SeaLanes.ahead(e[0], e[1], breathe):
+			return false
+	return not await breathe.call()
+
+
+func _places_sig(list: Array, g: String) -> String:
 	var sig := g
 	for b in list:
 		sig += "%s%s%s;" % [b.key, b.kind, str(b.drop) if (b.key as String).begins_with("fish") else ""]
-	if sig == _sig:
-		return false
-	_sig = sig
-	var t0 := Time.get_ticks_usec()
-	if g != _ground_sig:
-		_ground_sig = g
-		_beach = {}
-		_buoys = {}
-	_solids = _solid_things()
-	_lanes = f.boat_courses()
-	var t1 := Time.get_ticks_usec()
-	var W := world()
+	return sig
+
+
+func _kept() -> Dictionary:
 	var kept := {}
 	for tid in Towns.ids():                                   # kept in the town's book until a dock, pier, ramp or breakwall changes
 		var bk := Towns.book(tid)
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
-	spots = HarbourMaster.allot(list, W, kept)
+	return kept
+
+
+## Has places_ahead() just found what refresh() will ask for? (V3; not when a boat has come while it was at it)
+func known() -> bool:
+	if PlotField.land != "island":
+		return true
+	var sig := _places_sig(boats(), _ground())
+	return sig == _sig or (not _next.is_empty() and _next[0] == sig)
+
+
+## Has a boat, a dock or the ground by the water changed since the places were given out? (V3)
+func changed() -> bool:
+	return PlotField.land == "island" and _places_sig(boats(), _ground()) != _sig
+
+
+## Work out every place again if so. Returns true if any place did change.
+func refresh() -> bool:
+	if PlotField.land != "island":
+		return false
+	var list := boats()
+	var g := _ground()
+	var sig := _places_sig(list, g)
+	if sig == _sig:
+		return false
+	_sig = sig
+	var t0 := Time.get_ticks_usec()
+	if g != _ground_sig:
+		_new_ground(g)
+	var t1 := t0
+	var _fn := FreezeLog.now()
+	if not _next.is_empty() and _next[0] == sig:
+		spots = _next[1]
+	else:
+		_solids = _solid_things()
+		_lanes = f.boat_courses()
+		t1 = Time.get_ticks_usec()
+		spots = HarbourMaster.allot(list, world(), _kept())
+	_next = []
+	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
 		var mine := {}
@@ -171,8 +289,15 @@ func room_words(hs) -> String:                                # one line, or eac
 			var r := HarbourMaster.room(h, W, _boat("g", "gozzo", 0, h.line.at, h.line.at), _boat("t", "tartana", 0, h.line.at, h.line.at))
 			n = [n[0] + r[0], n[1] + r[1]]
 		var w: Dictionary = HarbourMaster.cfg.words
-		_room = [key, str(w.room_none) if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
+		var none := str(w.room_dry if not all.is_empty() and all.all(_on_land) else w.room_none)
+		_room = [key, none if n[0] + n[1] == 0 else (str(w.room_small) % n[0] if n[1] == 0 else str(w.room_one if n[1] == 1 else w.room) % n)]   # (D3: "or 0 tartane" says little)
 	return _room[1]
+
+
+## G7: is the middle of this edge on the land?
+static func _on_land(h: Dictionary) -> bool:
+	var q: Vector2 = (h.line.at as Vector2) + (h.line.dir as Vector2) * float(h.line.len) * 0.5
+	return PlotField.height(q.x, q.y) >= 0.0
 
 
 ## Everything boats may tie up to.
@@ -269,8 +394,14 @@ func _centres(tid: int) -> Array:
 
 ## The empty, gentle beach near a town's harbour, as places for a gozzo drawn up with its bow to the sea.
 func beach(tid: int) -> Array:
-	if _beach.has(tid):
-		return _beach[tid]
+	if not _beach.has(tid):
+		_find_beach.call(tid, Callable())                       # (nothing to wait for: found at once)
+	return _beach[tid]
+
+
+## V3: the same a row at a time. `breathe` waits for the next picture when this one's time is up, and says true when the work is not wanted any more.
+func _find_beach(tid: int, breathe: Callable) -> void:
+	var g0 := _ground_sig
 	var B: Dictionary = HarbourMaster.cfg.beach
 	var out := []
 	var seen := {}
@@ -280,6 +411,8 @@ func beach(tid: int) -> Array:
 	for c: Vector2 in _centres(tid):
 		var n := int(far / step)
 		for iz in range(-n, n + 1):
+			if breathe.is_valid() and await breathe.call():
+				return
 			for ix in range(-n, n + 1):
 				var q := (c / step).round() * step + Vector2(ix, iz) * step
 				if seen.has(q) or q.distance_to(c) > far:
@@ -306,15 +439,15 @@ func beach(tid: int) -> Array:
 				if wet == 0.0 or not _free_beach(at, d):
 					continue
 				out.append({"at": at, "dir": d, "y": want, "launch": wet, "slope": (want + 0.45) / wet})
-	_beach[tid] = out
-	return out
+	if g0 == _ground_sig:                                     # (else the ground has changed while it waited)
+		_beach[tid] = out
 
 
 ## No lane, plot, house, piazza, yard or terrace under it or close to it.
 func _free_beach(at: Vector2, d: Vector2) -> bool:
 	var k := float(HarbourMaster.cfg.beach.keep_off)
 	for q in HarbourMaster.hull(at, d, 7.1, 2.2, k, k) + [at, at + d * 2.0, at - d * 2.0]:
-		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or not is_nan(f.court_at(q)) or PlotField.valley_parts(q.x, q.y).y > 0.5:
+		if f.plots.lane_at(q) != 0 or f.plots.enclosed_at(q) or f.cut_at(q) or PlotField.valley_parts(q.x, q.y).y > 0.5:
 			return false
 	for tid in Towns.ids():
 		if Towns.on_piazza(Towns.book(tid).at, at, 4.5):
@@ -327,9 +460,15 @@ func _free_beach(at: Vector2, d: Vector2) -> bool:
 
 ## Places for buoys near a town's harbour, the best first: rows set square to the wind, calm water and near before far.
 func buoys(tid: int, big: bool) -> Array:
+	if not _buoys.has([tid, big]):
+		_find_buoys.call(tid, big, Callable())
+	return _buoys[[tid, big]]
+
+
+## V3: the same a place at a time (how calm it is there takes looking far out in every direction).
+func _find_buoys(tid: int, big: bool, breathe: Callable) -> void:
+	var g0 := _ground_sig
 	var key := [tid, big]
-	if _buoys.has(key):
-		return _buoys[key]
 	var Y: Dictionary = HarbourMaster.cfg.buoy
 	var i := 1 if big else 0
 	var h := HarbourMaster.swing()
@@ -369,17 +508,52 @@ func buoys(tid: int, big: bool) -> Array:
 					continue
 				if HarbourMaster._hits(HarbourMaster.hull(at, h, z.x, z.y, 1.0, 1.0), keep):
 					continue
+				if breathe.is_valid() and await breathe.call():
+					return
 				var calm := {"calm": 0.0, "half": 1.0, "open": 2.0}.get(f.calm_at((at / 14.0).round() * 14.0), 2.0) as float   # (asked every 14 m: it looks far in every direction)
 				out.append({"at": at, "cost": d + calm * float(Y.calm_worth)})
 		out.sort_custom(func(x, y): return float(x.cost) < float(y.cost))
-	_buoys[key] = out
-	return out
+	if g0 == _ground_sig:                                     # (else the ground has changed while it waited)
+		_buoys[key] = out
+
+
+## V3: the days of the boats that are about to be drawn, found out ahead (Field._harbour_ahead): "key pick" -> what day_of says. For one set of places.
+var days := {}
+var days_v := -1
+
+
+## V3 (25 Dec 2026): an outline with the box round it, and whether a spot is within any of a list of them: most are ruled out by their boxes.
+static func boxed(poly: PackedVector2Array) -> Array:
+	var box := Rect2(poly[0], Vector2.ZERO) if poly.size() > 0 else Rect2()
+	for q in poly:
+		box = box.expand(q)
+	return [box.grow(0.01), poly]
+
+
+static func within(list: Array, p: Vector2) -> bool:
+	for o in list:
+		if (o[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, o[1]):
+			return true
+	return false
 
 
 ## A boat's day from this place: {"home", "yaw", "way": from its place to the fishing spot, "first": metres it goes before it turns,
 ## "spot", "ok"}. Its way keeps clear of decks, walls, rocks and the other boats' places.
 func day_of(key: String, pick: int) -> Dictionary:
+	if days_v == version and days.has([key, pick]):
+		return days[[key, pick]]
+	return day_slowly.call(key, pick, Callable())
+
+
+## V3: what a boat's day hangs on, and the day itself, for when it is asked for again: a new building on the land changes no boat's day.
+var _known := {}
+
+## V3: the same a little at a time ({}: not wanted any more).
+func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var sp := spot(key)
+	if _grounds_v != version:
+		_grounds = {}
+		_grounds_v = version
 	var S: Dictionary = Trades.cfg.boats.sail
 	var at: Vector2 = sp.at
 	var out: Vector2
@@ -401,34 +575,45 @@ func day_of(key: String, pick: int) -> Dictionary:
 	var houses := []
 	for s in f.services:
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
-			houses.append(PlotField.dockhouse_rect(s, 3.9))
+			houses.append(boxed(PackedVector2Array(PlotField.dockhouse_rect(s, 3.9))))
+	var blocks := f.sea_blocks()
+	var goods := []                                            # the ways of the boats that carry goods
+	for r in Routes.list:
+		var pa := spot("route:%d" % int(r.id))
+		var pb := spot("visit:%d" % int(r.id))
+		if not pa.is_empty() and not pb.is_empty():
+			goods.append(course(int(r.id), pa, pb))
+	var hangs_on := hash([pick, sp, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig()])
+	if _known.has(key) and _known[key][0] == hangs_on and not Pace.old:
+		if _known[key][2] != null:
+			_grounds[key] = _known[key][2]
+		return _known[key][1]
+	var shallow := -float(S.clear_depth)
 	var deep := func(p: Vector2, among: bool) -> bool:
-		if PlotField.height(p.x, p.y) > -float(S.clear_depth) or f.in_sea_block(p):
+		if PlotField.height(p.x, p.y) > shallow or within(blocks, p):
 			return false
 		for L in docks:
 			if Piers.dist(L, p) < 3.9:                              # half a boat's length off the deck, whichever way it points
 				return false
-		for o in houses:
-			if Geometry2D.is_point_in_polygon(p, PackedVector2Array(o)):
-				return false
+		if within(houses, p):
+			return false
 		if among:
 			for o in others:
 				if (o.c as Vector2).distance_to(p) < float(o.r) and Geometry2D.is_point_in_polygon(p, PackedVector2Array(o.p)):
 					return false
 		return true
-	if _grounds_v != version:
-		_grounds = {}
-		_grounds_v = version
 	var first_ok := {}
 	var plan := {}
 	for go in [[true, 0.0], [true, 0.4], [true, -0.4], [true, 0.8], [true, -0.8], [true, 1.2], [true, -1.2], [true, 1.6], [true, -1.6], [false, 0.0]]:   # a way that also keeps off the others' places, if there is one
 		var dp := func(p: Vector2) -> bool: return p.distance_to(from) < 3.0 or deep.call(p, go[0])
-		plan = BoatRoutes.plan(from, out.rotated(go[1]), dp, S, pick, f.sea_route)
-		if plan.ok and not _fished(key, from, plan) and not (FishingDay.on() and _in_way(key, from, plan)):
+		plan = await BoatRoutes.plan_slowly(from, out.rotated(go[1]), dp, S, pick, f.sea_route, breathe, SeaLanes.ahead)
+		if plan.is_empty():
+			return {}
+		if plan.ok and not _fished(key, from, plan) and not (FishingDay.on() and _in_way(key, from, plan, goods)):
 			break
-		if plan.ok and (first_ok.is_empty() or (FishingDay.on() and not first_ok.has("clear") and not _in_way(key, from, plan))):
+		if plan.ok and (first_ok.is_empty() or (FishingDay.on() and not first_ok.has("clear") and not _in_way(key, from, plan, goods))):
 			first_ok = plan                                          # H1: none is free of all: one that only crosses another's way, rather than one that lies in it
-			if FishingDay.on() and not _in_way(key, from, plan):
+			if FishingDay.on() and not _in_way(key, from, plan, goods):
 				first_ok["clear"] = true
 		plan = {"ok": false}
 	if not plan.ok:
@@ -440,7 +625,9 @@ func day_of(key: String, pick: int) -> Dictionary:
 		var more: PackedVector2Array = plan.get("way", PackedVector2Array([from, plan.spot]))
 		for i in range(1, more.size()):
 			way.append(more[i])
-	return {"home": lead[0], "yaw": float(sp.yaw), "way": way, "first": lead[0].distance_to(way[1]) if sp.how != "beach" and way.size() > 1 else 0.0, "spot": plan.spot if plan.ok else at, "ok": bool(plan.ok)}
+	var day := {"home": lead[0], "yaw": float(sp.yaw), "way": way, "first": lead[0].distance_to(way[1]) if sp.how != "beach" and way.size() > 1 else 0.0, "spot": plan.spot if plan.ok else at, "ok": bool(plan.ok)}
+	_known[key] = [hangs_on, day, _grounds.get(key)]
+	return day
 
 
 var _grounds := {}                                            # each boat's course to its fishing, and for which set of places
@@ -463,15 +650,13 @@ func _fished(key: String, from: Vector2, plan: Dictionary) -> bool:
 
 
 ## H1: each boat has hours of its own, so none may lie fishing in another's way: does this ground, or would this way pass by another's?
-func _in_way(key: String, from: Vector2, plan: Dictionary) -> bool:
+func _in_way(key: String, from: Vector2, plan: Dictionary, goods: Array) -> bool:
 	var w: PackedVector2Array = plan.get("way", PackedVector2Array([from, plan.spot]))
 	for k in _grounds:
 		if k != key and (_beside(_grounds[k], plan.spot) or _beside(w, _grounds[k][-1])):
 			return true
-	for r in Routes.list:                                      # nor in that of a boat that carries goods
-		var pa := spot("route:%d" % int(r.id))
-		var pb := spot("visit:%d" % int(r.id))
-		if not pa.is_empty() and not pb.is_empty() and _beside(course(int(r.id), pa, pb), plan.spot):
+	for way in goods:                                          # nor in that of a boat that carries goods
+		if _beside(way, plan.spot):
 			return true
 	return false
 
@@ -652,9 +837,6 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		_rope_mat = ShaderMaterial.new()
 		_rope_mat.shader = load("res://shaders/rope.gdshader")
 		_rope_mat.set_shader_parameter("colour", Color(LC.colour[0], LC.colour[1], LC.colour[2]))
-		_rope_mat.set_shader_parameter("thick", float(LC.thick))
-		_rope_mat.set_shader_parameter("twist", load("res://kit/props/bigboats/sail_c.webp"))
-		_rope_mat.set_shader_parameter("gone", Vector2(float(LC.fades[0]), float(LC.fades[1])))
 		_float_mat = StandardMaterial3D.new()
 		_float_mat.albedo_color = Color(LC.float_colour[0], LC.float_colour[1], LC.float_colour[2])
 		_float_mat.roughness = 0.7
@@ -676,28 +858,16 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 					up = float(Quay.cfg.berths.rope_up)
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
-			if BigBoats.is_new(boat):                              # T1: from one of its own bitts, on the side it is tied to
-				var side := (inv * Vector3(q.x, 0.0, q.y)).x
-				var bow := a.z > 0.0
-				a = BigBoats.bitt(boat, bow, side)
-				if bow:                                            # (not through the planks: round the stem)
-					var stem := BigBoats.round_stem(boat, side)
-					_rope(st, a * k, inv, stem, k, true)
-					a = stem
 			_rope(st, a * k, inv, Vector3(q.x, y + up, q.y), k)
 	else:
 		var a := Vector3(0, 0.9 if sp.kind == "gozzo" else 1.6, size_of(sp.kind).x * 0.46)
-		if BigBoats.is_new(boat):
-			var stem := BigBoats.round_stem(boat, 0.0)
-			_rope(st, BigBoats.bitt(boat, true, 0.0) * k, inv, stem, k, true)
-			a = stem
 		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
 	mi.mesh = st.commit()
 	mi.material_override = _rope_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = float(LC.fades[1]) + 2.0
+	mi.visibility_range_end = 140.0
 	mi.extra_cull_margin = 1.0
 	boat.add_child(mi)
 	if sp.how == "buoy":
@@ -706,24 +876,23 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 
 ## One rope from a on the boat to `tied` in the world. It hangs on the boat, but its far end stays where it is tied while the boat rides
 ## the swell (H1): each corner knows how far along the rope it is, and shaders/rope.gdshader does the rest.
-## aboard: both ends are on the boat, and `tied` is a place on it.
-func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float, aboard := false) -> void:
-	var b := (tied if aboard else inv * tied) * k
+func _rope(st: SurfaceTool, a: Vector3, inv: Transform3D, tied: Vector3, k: float) -> void:
+	var b := (inv * tied) * k
 	var LC: Dictionary = HarbourMaster.cfg.line
-	var sag := 0.0 if aboard else float(LC.sag)
-	var n := 1 if aboard else 6
-	var row := []                                               # the middle of the rope and the way it runs there; the shader makes a strip of it that turns to the eye
-	for i in n + 1:
-		var u := float(i) / n
-		row.append([a.lerp(b, u) - Vector3.UP * sag * k * 4.0 * u * (1.0 - u), (b - a - Vector3.UP * sag * k * 4.0 * (1.0 - 2.0 * u)).normalized(), u])
+	var r := float(LC.thick) * 0.5 * k
+	var d := (b - a).normalized()
+	var s := d.cross(Vector3.UP).normalized() * r
+	var u := s.cross(d).normalized() * r
+	var n := 5
 	for i in n:
-		for e in [[0, -1.0], [1, -1.0], [0, 1.0], [1, -1.0], [1, 1.0], [0, 1.0]]:
-			var v: Array = row[i + int(e[0])]
-			st.set_normal(v[1])
-			st.set_uv(Vector2(float(e[1]), float(v[2]) * a.distance_to(b) / k))
-			st.set_custom(0, Color(b.x, b.y, b.z, 0.0 if aboard else float(v[2])))
-			st.set_custom(1, Color(tied.x, tied.y, tied.z))
-			st.add_vertex(v[0])
+		var p := a.lerp(b, float(i) / n) - Vector3.UP * float(LC.sag) * k * 4.0 * (float(i) / n) * (1.0 - float(i) / n)
+		var q := a.lerp(b, float(i + 1) / n) - Vector3.UP * float(LC.sag) * k * 4.0 * (float(i + 1) / n) * (1.0 - float(i + 1) / n)
+		for e in [[s, u], [u, -s], [-s, -u], [-u, s]]:
+			for v in [p + e[0], q + e[0], q + e[1], p + e[0], q + e[1], p + e[1]]:
+				st.set_normal(((e[0] + e[1]) as Vector3).normalized())
+				st.set_custom(0, Color(b.x, b.y, b.z, float(i if v.distance_squared_to(p) < v.distance_squared_to(q) else i + 1) / n))
+				st.set_custom(1, Color(tied.x, tied.y, tied.z))
+				st.add_vertex(v)
 
 
 ## The buoys themselves: one small float for each boat that lies on one, all in one draw.

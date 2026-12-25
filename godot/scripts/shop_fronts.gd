@@ -9,7 +9,6 @@ class_name ShopFronts
 ## so it stays the same on a redraw, a load or a new day, and the town's other fronts are avoided where they can be.
 
 static var cfg := {}
-static var on := true
 
 
 static func ready() -> void:
@@ -17,13 +16,9 @@ static func ready() -> void:
 		return
 	var f := FileAccess.open("res://data/shop_fronts.json", FileAccess.READ)
 	if f == null:
-		cfg = {"on": false, "shops": {}}
-		on = false
+		cfg = {"shops": {}}
 		return
 	cfg = JSON.parse_string(f.get_as_text())
-	on = bool(cfg.get("on", true))
-	if "--noshopfronts" in OS.get_cmdline_user_args():
-		on = false
 
 
 ## A stable random number source for this house and level (and the "try another look" count).
