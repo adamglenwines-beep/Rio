@@ -30,7 +30,7 @@ void fragment() {
 	float b = texture(noise_tex, wp.xz * 0.6 + vec2(0.11, 0.42)).g;
 	vec3 e = texture(earth_tex, uv).rgb / 0.2140;                       // (1 = its middle grey)
 	e = mix(vec3(dot(e, vec3(0.3, 0.6, 0.1))), e, 0.4);                 // (its patches of red and grey only faintly)
-	vec3 col = colour * mix(vec3(1.0), e, punch) * mix(0.9, 1.1, a * 0.6 + b * 0.4);
+	vec3 col = colour * mix(vec3(1.0), e, punch) * mix(0.94, 1.06, a * 0.6 + b * 0.4);
 	float d = max(UV.x, 0.0);
 	float near = 1.0 - smoothstep(reach.x, reach.y, d + (b - 0.5) * 0.7);
 	col = mix(col, col * damp / colour, clamp(near * 0.35 + edge_dark * pow(clamp(1.0 - d / 0.3, 0.0, 1.0), 2.0), 0.0, 1.0));
