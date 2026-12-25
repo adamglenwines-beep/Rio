@@ -15,6 +15,7 @@ var hands: HandLoads = null            # E2: and what the people carry, in their
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
 
+var _by := {}                          # P2: [BeachHaulShow, "man" or "boy"] -> the frame in which it was last drawn walking from here
 var walkers := {}                      # kind -> {"frames": the walk in 16 moments, then standing, "stride"}: "man", "woman", "mule", "cart", and each as "_far" and "_shade"
 
 
@@ -202,6 +203,15 @@ func _build() -> void:
 				if not walls.has(c):
 					walls[c] = []
 				walls[c].append(poly)
+	for r in field.ramps().on_ground():                       # R2: nor of a ramp down to open ground; who is on it keeps between its kerbs
+		var poly := Ramps.shape(r)
+		var box := Rect2(poly[0], Vector2.ZERO)
+		for q in poly:
+			box = box.expand(q)
+		box = box.grow(1.6)
+		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
+			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
+				walls.get_or_add(Vector2i(x, z), []).append(poly)
 	walls_now = walls
 	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
 	if FishingDay.on() and bool(FishTrips.cfg().others):
@@ -442,14 +452,31 @@ func _process(_delta: float) -> void:
 		look = Color(g.look, mo[1])
 		var spot := Vector3(at.x, float(w.y), at.y)
 		var far := spot.distance_squared_to(eye) > near_sq
+		if g.has("by"):                                       # P2: the two who pulled their boat up: from there into their walk, and the child all the way as the child it was
+			var by: BeachHaulShow = g.by
+			var boy := str(g.kind) == "child"
+			if boy and spot.distance_squared_to(eye) < pow(float(BeachHaul.cfg.times.own_child), 2.0) or not boy and float(g.goes) < 1.0:
+				var name_ := "boy" if boy else "man"
+				var steps := float(w.walked) / (float(BeachHaulShow.parts[name_].stride)) + float(g.step)
+				var n := int(g.get("n", 0))
+				var fists := by.walk(name_, Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), spot), steps, bool(w.still), n > 0, float(g.goes), g.look)
+				if n > 0:
+					hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), n, false, fists, float(g.goes))
+				_by[[by, name_]] = Engine.get_process_frames()
+				_out["people"] = int(_out["people"]) + 1
+				continue
 		if str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq)
 		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart":
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
+	for q in _by.keys():
+		if _by[q] != Engine.get_process_frames():
+			(q[0] as BeachHaulShow).walked(q[1])
+			_by.erase(q)
 	loads.done()
 	hands.done()
-	_some = not put.is_empty()
+	_some = not put.is_empty() or not _by.is_empty()
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]
