@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/ci/pictures.py : one run of the game on one of GitHub's free machines (C3 of the plots, checks and cliffs run, 25 Dec 2026).
 
-  python3 tools/ci/pictures.py [--minutes 40] [--log FILE] [--take PATH]... [--scratch FOLDER] [--name WORD] -- command...
+  python3 tools/ci/pictures.py [--minutes 40] [--log FILE] [--take PATH]... [--scratch FOLDER] [--name WORD] [--beside VERSION] -- command...
 
 Run it from the root of a checkout. The game's folder goes there exactly as it stands (saved in git or not), the command runs there with the same
 words, in a folder of the same name, and whatever it writes (under --scratch, or new files in the checkout) comes back to the same places here.
@@ -11,6 +11,9 @@ command names, from this shell's XDG_DATA_HOME.
 Example, pictures in the PC renderer:
   python3 tools/ci/pictures.py --log /tmp/a.log --scratch /tmp/pics -- xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method \\
      forward_plus --rendering-driver vulkan --resolution 1600x900 --audio-driver Dummy -- --play --plotdraw --askplots --qa=res://tests/qa/doors.gd
+
+Old against new in one run (the only fair way to compare times): --beside COMMIT, or --beside FOLDER of another checkout. Its game is then there as
+beside/godot, so a script of your own can start `--path beside/godot` and `--path godot` in turns.
 
 How: a commit that lies on no branch of ours is pushed to the branch pictures/run; .github/workflows/pictures.yml starts there; the pictures hang on the
 run's page for three days (`--fetch RUN` brings them home once more). Nothing goes into godot-v1 or main. `--tidy` deletes the branch when the work is done.
@@ -102,6 +105,12 @@ def send(root, cmd, a):
     env = dict(os.environ, GIT_INDEX_FILE=tmp + '/index')
     shutil.copy(git('rev-parse', '--path-format=absolute', '--git-path', 'index'), tmp + '/index')
     git('add', '-A', '--', 'godot', 'tools', env=env)
+    if a.beside:                                             # another version, or another checkout as it stands, as beside/godot: old and new in one run
+        if os.path.isdir(a.beside):
+            e2 = dict(os.environ, GIT_INDEX_FILE=tmp + '/index2'); shutil.copy(git('-C', a.beside, 'rev-parse', '--path-format=absolute', '--git-path', 'index'), tmp + '/index2')
+            git('-C', a.beside, 'add', '-A', '--', 'godot', env=e2); other = git('-C', a.beside, 'write-tree', env=e2)
+        else: other = git('rev-parse', a.beside + '^{tree}')
+        git('read-tree', '--prefix=beside/godot/', other + ':godot', env=env)
     for src, dst in ((tmp + '/request.sh', '.pictures/request.sh'), (tmp + '/files.tar', '.pictures/files.tar'),
                      (os.path.join(HERE, 'pictures.yml') if os.path.exists(os.path.join(HERE, 'pictures.yml')) else os.path.join(HERE, '../../.github/workflows/pictures.yml'), '.github/workflows/pictures.yml'),
                      (os.path.join(HERE, 'pictures_there.sh'), 'tools/ci/pictures_there.sh')):
@@ -128,10 +137,10 @@ def send(root, cmd, a):
 
 
 def main():
-    ap = argparse.ArgumentParser(usage='pictures.py [--minutes N] [--log FILE] [--take PATH]... [--back FOLDER]... [--scratch FOLDER] [--name WORD] -- command...  |  pictures.py --fetch RUN  |  pictures.py --tidy')
+    ap = argparse.ArgumentParser(usage='pictures.py [--minutes N] [--log FILE] [--take PATH]... [--back FOLDER]... [--scratch FOLDER] [--name WORD] [--beside COMMIT or FOLDER] -- command...  |  pictures.py --fetch RUN  |  pictures.py --tidy')
     ap.add_argument('--minutes', type=int, default=40); ap.add_argument('--log'); ap.add_argument('--take', action='append', default=[]); ap.add_argument('--back', action='append', default=[])
     ap.add_argument('--scratch', default=os.environ.get('PICTURES_SCRATCH', '')); ap.add_argument('--name', default='pictures'); ap.add_argument('--env', action='append')
-    ap.add_argument('--tidy', action='store_true'); ap.add_argument('--fetch', type=int); ap.add_argument('cmd', nargs=argparse.REMAINDER)
+    ap.add_argument('--beside', default=''); ap.add_argument('--tidy', action='store_true'); ap.add_argument('--fetch', type=int); ap.add_argument('cmd', nargs=argparse.REMAINDER)
     a = ap.parse_args()
     if a.tidy: git('push', '-q', 'origin', '--delete', BRANCH, ok=False); return say('the branch', BRANCH, 'is gone')
     cmd = a.cmd[1:] if a.cmd[:1] == ['--'] else a.cmd

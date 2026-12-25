@@ -19,6 +19,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The repo's default branch is not `main`, so a workflow cannot be started by hand (`workflow_dispatch`); a push starts it. `pictures.py --tidy` deletes the branch when a piece of work is done.
 - **Anyone can see the repo and its runs.** No photos of other people, nothing from `Rio-reference`, and look inside a save before it goes there.
 - No timing from there is ever Adam's PC's. For old against new, time both in one run.
+- **Old against new, times:** `--beside COMMIT` (or `--beside FOLDER` of another checkout) puts that version there as `beside/godot`, imported as well, so one run on one quiet machine can start both in turns. The
+  same redraw timed six times differed by 2% there, and by up to 100% in a busy cloud session.
 - A picture run of the whole game takes 9.4 GB there as here; the machine has 16, so one such run a machine.
 
 ## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)
