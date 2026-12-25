@@ -195,7 +195,8 @@ func _lay(e: Array) -> void:
 		rng.seed = hash([k, "grass"])
 		var xf: Array[Transform3D] = []
 		var near_built := field.plots.lane_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) != 0 or cover.wear_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) > 0.0 \
-			or cover.wear_at(Vector2(x0, z0)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0)) > 0.0 or cover.wear_at(Vector2(x0, z0 + s)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0 + s)) > 0.0
+			or cover.wear_at(Vector2(x0, z0)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0)) > 0.0 or cover.wear_at(Vector2(x0, z0 + s)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0 + s)) > 0.0 \
+			or field.ramps().on_ground().any(func(r): return (r.top as Vector2).distance_to(Vector2(x0 + s * 0.5, z0 + s * 0.5)) < s + float(r.s2) + 3.0)   # (R2: a ramp is narrower than a square)
 		var mid := Vector3(x0 + s * 0.5, out.y, z0 + s * 0.5)
 		var most := float(G.max_steep)                        # (the same limit as a rise over a metre, squared: quicker to ask of every clump)
 		var steepest := 1.0 / ((1.0 - most) * (1.0 - most)) - 1.0
