@@ -10,9 +10,17 @@ class_name BoatRoutes
 ## mooring to the spot must be deep all the way, so the route keeps to water and off the shore.
 ## `pick` varies which way each boat goes. Returns {"ok", "spot"}.
 static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick := 0, route := Callable()) -> Dictionary:
+	return plan_slowly.call(home, out, deep, S, pick, route, Callable())     # (nothing to wait for: found at once)
+
+
+## V3 (25 Dec 2026): the same, a try at a time. `breathe` waits for the next picture when this one's time is up, and says true when the work is not
+## wanted any more ({} then). `ahead` (from, to, breathe) finds a course out a little at a time before `route` is asked for it.
+static func plan_slowly(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick: int, route: Callable, breathe: Callable, ahead := Callable()) -> Dictionary:
 	var fan: Array = S.fan
 	for share in S.distance_shares:
 		for i in fan.size():
+			if breathe.is_valid() and await breathe.call():
+				return {}
 			var ang := deg_to_rad(float(fan[(i + pick) % fan.size()]))
 			var spot: Vector2 = home + out.normalized().rotated(ang) * float(S.distance) * float(share) * (1.0 - float(S.spread) * (pick % 3))
 			if clear(home, spot, deep, minf(float(S.step), 1.0)):   # L3: every metre, so a thin deck is never jumped over
@@ -24,6 +32,8 @@ static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pic
 				var spot: Vector2 = home + out.normalized().rotated(ang) * float(S.distance) * float(share)
 				if not bool(deep.call(spot)):
 					continue
+				if breathe.is_valid() and (await breathe.call() or not await ahead.call(home, spot, breathe)):
+					return {}
 				var w: PackedVector2Array = route.call(home, spot)
 				if w.size() >= 2:
 					w[0] = home
