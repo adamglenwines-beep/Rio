@@ -381,7 +381,9 @@ vec2 glint_place(vec2 p, float size, mat2 dots, float r, float t) {
 	float wide = r * (0.45 + 0.55 * h.z + 1.1 * pow(h.w, 6.0));      // many small ones, a few big
 	float l = length(d);
 	float strong = 0.06 + 0.94 * pow(fract(h.x * 7.3 + h.w), 3.0);       // most of them faint, a few dazzling
-	float cover = (smoothstep(wide + 0.7, wide * 0.4, l) + 0.018 * smoothstep(wide * 3.0 + 1.0, 0.0, l)) * min(1.0, wide) * strong;      // a soft edge, and a breath of light round it
+	vec2 e = abs(p / size - id - 0.5);
+	float inside = smoothstep(0.5, 0.36, max(e.x, e.y));      // the breath of light ends before its square of the grid does
+	float cover = (smoothstep(wide + 0.7, wide * 0.4, l) + 0.018 * smoothstep(wide * 3.0 + 1.0, 0.0, l) * inside) * min(1.0, wide) * strong;      // a soft edge, and a breath of light round it
 	if (cover <= 0.0) {
 		return vec2(0.0, 1.0);
 	}
