@@ -41,7 +41,7 @@ static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
 	for key in cfg.look:
 		var v = cfg.look[key]
 		if not str(key).begins_with("_"):
-			m.set_shader_parameter(key, Vector2(v[0], v[1]) if v is Array else float(v))
+			m.set_shader_parameter(key, (Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector2(v[0], v[1])) if v is Array else float(v))
 
 
 ## The nets of light, one moment on top of the other, each with its smaller copies for far off.

@@ -234,6 +234,7 @@ uniform float beds_edge = 0.02;               // how soft their edges are, as a 
 uniform float beds_soft = 0.1;                // the floor looks this much softer for each metre of water over it
 uniform float beds_deep = 0.4;                // over dark stone the water itself is darker too, for no light comes back up from there
 uniform float beds_rag = 3.0;                  // where the floor drops steeply, the pale water ends raggedly (metres up and down, times the slope)
+uniform vec3 beds_blue = vec3(1.0);              // the water's own colour in Cala's shallows, times this
 uniform vec2 beds_pale = vec2(0.42, 0.6);      // how light the floor must be for no such darkening, and the curve down to black
 uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
 uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
@@ -366,6 +367,7 @@ uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture 
 #ifndef OLD_SEA
 uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
 uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
+uniform vec2 mend_weed_edge = vec2(0.48, 0.57);  // from where to where in the noise the sea grass begins
 uniform float mend_sky = 0.6;                 // how much of the clear sky lies on the water seen at a slant
 uniform float mend_sky_most = 0.15;           // the share of it that nowhere is passed
 uniform vec3 sky_clear : source_color = vec3(0.0);   // the clear sky's colour at this hour (main.gd, every frame)
@@ -680,7 +682,7 @@ void fragment() {
 #ifdef OLD_SEA
 	const vec2 weed_edge = vec2(0.50, 0.56);
 #else
-	const vec2 weed_edge = vec2(0.48, 0.57);
+	vec2 weed_edge = mend_weed_edge;
 #endif
 	float weed = smoothstep(weed_edge.x, weed_edge.y, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 	float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
@@ -706,6 +708,7 @@ void fragment() {
 	fl = mix(fl, rockc, rock);
 	float sunny = 1.0;                                    // V12b: how much of the sun reaches this bit of floor past the stones round it
 	float dark = 0.0;                                     // and how dark it is: 0 = pale sand, 1 = black
+	float on_stone = 0.0;                                 // how high up a stone it lies (metres)
 	vec2 flat_q = fq;                                     // the plain floor here, without the stones on it
 	if (sea2_on > 0.5) {
 		vec2 cuv = (fq - sea2_rect.xy) / sea2_rect.zw;
@@ -756,7 +759,8 @@ void fragment() {
 			dark = (1.0 - pow(clamp(dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit / beds_pale.x, 0.0, 1.0), beds_pale.y)) * cc.a;
 			fl = mix(fl, cc.rgb * lit * beds_bright, cc.a);
 #endif
-			fdep = max(fdep - s_hit * cc.a, 0.05);
+			on_stone = s_hit * cc.a;
+			fdep = max(fdep - on_stone, 0.05);
 			fq = wq;
 		}
 	}
@@ -815,7 +819,7 @@ void fragment() {
 	vec2 ngx = dFdx(uv) * wide;
 	vec2 ngy = dFdy(uv) * wide;
 	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
-	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, dark) * sun_up * sunny * (1.0 - shade);
+	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone))) * sun_up * sunny * (1.0 - shade);
 	fl *= 1.0 - shadow_amount * shade * sun_up;
 	fl *= max(1.0 + net, 0.0);
 #endif
@@ -833,6 +837,7 @@ void fragment() {
 		body = body3;
 	}
 #ifndef OLD_FLOOR
+	body *= mix(vec3(1.0), beds_blue, s1b * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep)));
 	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up);
 #endif
 	col = fl * trans + body * (1.0 - trans);

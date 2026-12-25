@@ -92,6 +92,12 @@ for r in ROCKS:
     near_rock = np.minimum(near_rock, np.hypot(XX - r['x'], ZZ - r['z']) - r['s'] * 0.42)
 near_rock = np.maximum(near_rock, 0)
 bed = np.minimum(bed, near_rock - 1.0 + 0.5 * wob)
+bed -= step(1.2, 1.9, noise(C['pockets'][0], 36)) * C['pockets'][1]        # small pockets of sand in the beds, so that none is one even carpet
+big_d = np.full((PX, PX), 1e3, np.float32)                    # sand round most of each single boulder, more to the north, where its shadow falls: so it is seen by itself
+for x, z, d, h in C['boulders']:
+    big_d = np.minimum(big_d, np.hypot(XX - x, ZZ - z + C['apart']) - d * 0.5 - C['apart'] * 0.6)
+bed = np.minimum(bed, big_d + 0.7 + 1.1 * noise(1.9, 37) + 0.3 * noise(0.6, 38))
+blocky = step(-0.5, 0.7, noise(6.0, 35))                      # here mostly blocks, there mostly weed with small stones in it
 inbed = bed > 0
 
 # ---- the stones
@@ -103,7 +109,7 @@ tint = [1.0]; filmy = [0.0]; warm = [0.0]
 used = np.zeros((PX, PX), bool)                               # the ground a stone stands on
 
 
-def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
+def stone(cx, cz, dia, high, spare=0.35, pale=1.0, crisp=11.0):
     """one boulder: a block cut by a few slanting faces, its corners rounded; it stands only if its foot does not cover too much of others"""
     r = dia * 0.5
     i, j = int((cz - Z0) / CELL), int((cx - X0) / CELL)
@@ -117,7 +123,7 @@ def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
     turn, squash = rng.uniform(0, math.pi), rng.uniform(0.66, 0.95)
     u = (xx * math.cos(turn) + zz * math.sin(turn)) / r
     v = (-xx * math.sin(turn) + zz * math.cos(turn)) / (r * squash)
-    n = int(rng.integers(6, 10))
+    n = int(rng.integers(6, 10)) if pale == 1.0 else int(rng.integers(5, 8))
     faces = []
     base = rng.uniform(0, 6.28)
     for m in range(n):                                        # the sides: each a slanting plane, some steep, some lying
@@ -128,7 +134,7 @@ def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
     faces.append(rng.uniform(0.82, 1.0) + (u * math.cos(t) + v * math.sin(t)) * rng.uniform(0.15, 0.6))      # the top, tilted: a sunlit side and a dark one
     t = rng.uniform(0, 6.28)
     faces.append(rng.uniform(0.9, 1.1) + (u * math.cos(t) + v * math.sin(t)) * rng.uniform(0.4, 0.8))        # and a slanting cut across it
-    s = 11.0
+    s = crisp
     f = -np.log(sum(np.exp(-s * np.clip(q, -1.5, 3)) for q in faces)) / s          # the lowest of them all, rounded
     f = np.clip(f, 0, 1.2)
     on = f > 0.02
@@ -145,7 +151,7 @@ def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
     f = f * (1 + 0.05 * grain[a0:a1, b0:b1] / max(dia, 1.0))
     top = on & (f > H[a0:a1, b0:b1])
     H[a0:a1, b0:b1] = np.where(top, f, H[a0:a1, b0:b1])
-    tint.append((rng.uniform(0.72, 1.28) if pale == 1.0 else pale * rng.uniform(0.92, 1.08)) * (0.72 if dia < 0.9 else 1.0)); filmy.append(rng.uniform(0.15, 1.0)); warm.append(rng.uniform(-1, 1))
+    tint.append((rng.uniform(0.72, 1.28) if pale == 1.0 else pale * rng.uniform(0.92, 1.08)) * (0.72 if dia < 0.9 else 1.0)); filmy.append(rng.uniform(0.15, 1.0) if pale == 1.0 else 1.0); warm.append(rng.uniform(-1, 1))
     which[a0:a1, b0:b1][top] = len(tint) - 1
     used[a0:a1, b0:b1] |= on & (f > 0.35 * h)
     return True
@@ -153,7 +159,12 @@ def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
 
 grain = noise(0.35, 41) * 0.7 + noise(0.16, 42) * 0.5
 count = []
-got = sum(stone(x, z, d, h, 0.6, C['pale']) for x, z, d, h in C['boulders'])
+got = 0
+for x, z, d, h in C['boulders']:
+    ok = any(stone(x, z, d * k, h, 0.6, C['pale'], 20.0) for k in (1.0, 0.94, 0.88, 0.8))      # (a little smaller where it would touch the open way)
+    got += ok
+    if not ok:
+        print('no room for the boulder at', x, z, ', %.1f m from the open way, %.1f m of water' % (strip[int((z - Z0) / CELL), int((x - X0) / CELL)], depth[int((z - Z0) / CELL), int((x - X0) / CELL)]))
 count.append('boulders %d of %d' % (got, len(C['boulders'])))
 area = float(inbed.sum()) * CELL * CELL
 ii, jj = np.nonzero(bed > 0.2)
@@ -166,6 +177,8 @@ for small, large, many in C['stones']:
         i, j = ii[k], jj[k]
         dia = small + (large - small) * rng.random() ** 1.6
         if bed[i, j] < dia * 0.35 and rng.random() < 0.75:    # big ones well inside, small ones up to the edge
+            continue
+        if rng.random() > (0.3 + 0.7 * blocky[i, j] if large > 1.3 else 1.0 - 0.45 * blocky[i, j]):
             continue
         got += stone(xs[j], zs[i], dia, rng.uniform(0.32, 0.58), 0.30)
     count.append('%.1f to %.1f m: %d' % (small, large, got))
@@ -184,7 +197,7 @@ col = np.array(C['sand'], np.float32) * sand_l[..., None]
 weed_c = np.array(C['weed'], np.float32) * (1 + 0.55 * noise(0.2, 61) + 0.45 * noise(0.6, 62))[..., None].clip(0.25, 2.6)
 # the ground of a bed: weed and small dark stones, thinning out raggedly at its edge
 tuft = noise(0.9, 63) * 0.55 + noise(0.3, 64) * 0.45
-under = step(-0.9, 0.7, bed + tuft * 0.9) * (free > 0) * step(0.9, 1.5, depth)
+under = step(-1.0, 0.7, bed + tuft * 1.0) * step(0.0, 1.0, free - 0.5 * np.abs(tuft)) * step(0.9, 1.5, depth)
 col = col * (1 - under[..., None]) + weed_c * under[..., None]
 picture = np.asarray(Image.open(G + 'textures/rock_pebble.png').convert('L')).astype(np.float32) / 255
 n = picture.shape[0]
@@ -197,17 +210,21 @@ gz, gx = np.gradient(ndimage.gaussian_filter(H, 0.06 / CELL), CELL)
 up = 1 / np.sqrt(1 + gx * gx + gz * gz)                       # 1 = lies level, 0 = stands upright
 st = np.array(C['stone'], np.float32) * (np.stack([1 + 0.07 * W, 1 + 0 * W, 1 - 0.07 * W], -1)) * (T * (1 + gr + 0.10 * noise(0.5, 65)))[..., None]
 fi = np.clip(Fi * step(0.45, 0.95, up) * step(-0.6, 1.4, noise(0.5, 66) * 0.7 + noise(0.2, 69) * 0.6), 0, 1) * 0.8
-st = st * (1 - fi[..., None]) + np.array(C['film'], np.float32) * (T * (1 + 0.8 * gr))[..., None] * fi[..., None]
+single = (which > 0) & (which <= got)                         # the big boulders: their tops are more ochre than green
+film = np.where(single[..., None], np.array(C['top'], np.float32), np.array(C['film'], np.float32))
+st = st * (1 - fi[..., None]) + film * (T * (1 + 0.8 * gr))[..., None] * fi[..., None]
 foot = np.clip(flare * 12, 0, 1) * (which == 0)                 # K1's rocks below the water: pale, no dark ring round them
-st = st * (1 - 0.8 * foot[..., None]) + col * (0.8 * foot)[..., None]
-st *= (0.62 + 0.38 * step(0.2, 0.9, up))[..., None]          # sides see less of the sky
+st = st * (1 - 0.93 * foot[..., None]) + col * (0.93 * foot)[..., None]
+st *= np.where(which > 0, 0.62 + 0.38 * step(0.2, 0.9, up), 1.0)[..., None]          # sides see less of the sky
+lean = up * (math.cos(math.radians(float(C['sun_tilt']))) - gz * math.sin(math.radians(float(C['sun_tilt']))))      # the sun stands in the south all day: the sides to the north are always darker
+st *= np.where(which > 0, C['north'] + (1 - C['north']) * step(0.45, 0.95, lean), 1.0)[..., None]
 cover = np.clip(np.maximum((which > 0) * 1.0, np.clip(flare * 12, 0, 1)), 0, 1)
 cover = ndimage.gaussian_filter(cover.astype(np.float32), 0.035 / CELL)
 col = col * (1 - cover[..., None]) + st * cover[..., None]
 # the soft dark of gaps and stones' feet: how far the floor lies below what is round it, near and a little further
 shut = np.clip(ndimage.gaussian_filter(H, 0.16 / CELL) - H, 0, None) * 3.2 + np.clip(ndimage.gaussian_filter(H, 0.45 / CELL) - H, 0, None) * 1.5 + np.clip(ndimage.gaussian_filter(H, 1.1 / CELL) - H, 0, None) * 0.5
 dark = 1 - (1 - C['gap']) * (1 - np.exp(-1.9 * shut))
-dark = np.where(flare > 0.02, np.maximum(dark, 0.8), dark)    # (not at the feet of the rocks that stand out)
+dark = np.where(flare > 0.02, np.maximum(dark, 0.93), dark)    # (not at the feet of the rocks that stand out)
 col *= dark[..., None]
 
 edge = np.minimum.reduce([XX - X0, X0 + SIZE - XX, ZZ - Z0, Z0 + SIZE - ZZ])
@@ -248,7 +265,7 @@ for s in range(STEPS - 1, -1, -1):
 first[none] = 0.5; last[none] = 0.5
 first = ndimage.gaussian_filter(first, 0.6); last = ndimage.gaussian_filter(last, 0.6)
 hz2, hx2 = np.gradient(ndimage.gaussian_filter(H, 0.07 / CELL).reshape(half, 2, half, 2).mean(axis=(1, 3)), c2)
-calm = 1 - 0.65 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(axis=(1, 3))     # (nor a shaded side)
+calm = 1 - 0.9 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(axis=(1, 3))     # (nor a shaded side)
 hx2 *= calm; hz2 *= calm
 sl = lambda g: np.clip(0.5 + g / 5.0, 0, 1)                   # slopes up to 2.5 up for 1 along
 
