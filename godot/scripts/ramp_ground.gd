@@ -20,7 +20,8 @@ static var tell := false                    # (a check script may ask what becam
 ## The same words for its parts as Ramps.find, and: "tilt" = metres up for each metre towards its open side, at its foot; "twist" = the last metres
 ## of it, over which it comes to that; "land" = the ground's height at the tip, the spot before its foot; "tip"; "met" = what Ramps' foot meets
 ## (see _met); "slant" = metres away from the wall for each metre along it.
-## how = the ramp that stands there already ({"turn", "slant", "clear"}): it stays that one as long as it fits, whatever comes beside it.
+## how = the ramp that stood there ({"turn", "slant", "clear"}) before its piazza was raised, lowered or made bigger: the same way again, else another
+## way on the same side; never to the other side of the steps (try 2, 25 Dec: it went there without a word). One whose piazza stays as it is: stand().
 static func find(T: Array, W: Dictionary, how := {}) -> Dictionary:
 	Ramps.ready()
 	var need := _reaching(W)
@@ -32,6 +33,8 @@ static func find(T: Array, W: Dictionary, how := {}) -> Dictionary:
 	var cost := INF
 	var bad := {}                                                # why not -> how often
 	var ways := _ways(T, W)
+	if not how.is_empty():
+		ways = ways.filter(func(w): return int(w[0]) == int(how.turn))
 	for c: float in Ramps.cfg.clear:                             # the widest that fits; a narrower one only where that is steeper than 1 in 5, or meets no lane
 		if not best.is_empty() and float(best.grade) <= float(Ramps.cfg.easy) + 0.0005 and not best.has("unmet"):
 			break
@@ -50,6 +53,41 @@ static func find(T: Array, W: Dictionary, how := {}) -> Dictionary:
 				cost = much
 				best = r
 	return best if not best.is_empty() else {"why": _why(bad)}
+
+
+## The ramp that stands there, just as it was made (try 2, 25 Dec: it was worked out anew each time, and a lane led to its foot pushed it 0.1 to 22 m
+## away). m = its mark, with the numbers keep() gave it; T, W as for find. {} = the piazza's edge or height is another one now: to be found anew.
+## {"why"} = something stands on it.
+static func stand(T: Array, W: Dictionary, m: Dictionary) -> Dictionary:
+	Ramps.ready()
+	if not m.has("long") or absf(float(T[2]) - float(m.y)) > 0.005 or (T[0] as Vector2).distance_to(m.at) > 0.01:
+		return {}
+	var r := _frame(T, int(m.turn), float(m.slant), float(m.clear), W.edge)
+	if absf(float(r.out) - float(m.out)) > float(Ramps.cfg.open.edge_moved):
+		return {}
+	if int(m.turn) != 0:
+		r["o"] = (r.o as Vector2) + (r.f as Vector2) * (float(m.out) - float(r.out))
+		r["out"] = float(m.out)
+	_length(r, float(m.long), float(m.low), float(m.tilt))
+	if _backs(r, W) != "":
+		return {}
+	_tip(r)
+	r["land"] = float(m.land)
+	r["deep"] = float(m.deep)
+	var body := Ramps.shape(r, 0.1)
+	for q: Array in W.get("solid", []) + W.get("walls", []):
+		if _touch(body, q[0], 0.0):
+			return {"why": str(Ramps.cfg.words.no_thing) % str(Ramps.cfg.words.get(str(q[1]), Ramps.cfg.words.building))}
+	r["met"] = _met(r, W)
+	r["old"] = W.old
+	return r
+
+
+## The numbers a mark keeps of a ramp, from which stand() makes the very same one again.
+static func keep(m: Dictionary, r: Dictionary) -> void:
+	for k in ["slant", "clear", "y", "out", "long", "low", "tilt", "land", "deep"]:
+		m[k] = float("%.4f" % float(r[k]))                       # (a round number, so that a save brings back the very same)
+	m["turn"] = int(r.turn)
 
 
 ## What the player is told when none fits: what is in the way most often; the ground itself only when nothing stands on it.
@@ -120,24 +158,8 @@ static func _cost(r: Dictionary) -> float:
 ## need = _reaching(W).
 static func _try(T: Array, turn: int, slant: float, clear: float, W: Dictionary, need: PackedInt32Array, most := INF) -> Dictionary:
 	var G: Dictionary = Ramps.cfg.open
-	var top: Vector2 = T[0]
-	var into: Vector2 = T[1]
 	var y := float(T[2])
-	var kerb := float(Ramps.cfg.kerb)
-	var w := clear + 2.0 * kerb
-	var r := {"turn": turn, "slant": slant, "top": top, "in": into, "y": y, "clear": clear, "wide": w, "both": turn == 0, "ground": true, "head": []}
-	if turn == 0:
-		r.merge({"e": into, "f": into.orthogonal(), "o": top + into.orthogonal() * w * 0.5, "s0": 0.0, "s1": 0.0})
-	else:
-		var run := into.orthogonal() * float(turn)
-		var e := (run + into * slant).normalized()
-		var f := (into - run * slant).normalized()
-		var c := 0.0                                                # as near to the piazza's wall as it goes: how far that comes out beside the landing and the ramp
-		for q: Vector2 in _dense(W.edge):
-			var d := q - top
-			if d.dot(e) > -w * 0.5 - 0.02 and d.dot(e) < float(G.most) and d.dot(into) > -6.0:
-				c = maxf(c, d.dot(f))
-		r.merge({"e": e, "f": f, "o": top + f * (c + w), "s0": -w * 0.5, "s1": w * 0.5})
+	var r := _frame(T, turn, slant, clear, W.edge)
 	# how long: at every length the ground at its foot, and so its slope
 	var by := 0.5
 	var easy := float(Ramps.cfg.easy)
@@ -195,6 +217,27 @@ static func _try(T: Array, turn: int, slant: float, clear: float, W: Dictionary,
 	return first if not first.is_empty() else {"bad": why}
 
 
+## Where it begins and which way it goes: its landing and its open side's line. "out" = how far the piazza's wall comes out beside it.
+static func _frame(T: Array, turn: int, slant: float, clear: float, edge: PackedVector2Array) -> Dictionary:
+	var top: Vector2 = T[0]
+	var into: Vector2 = T[1]
+	var w := clear + 2.0 * float(Ramps.cfg.kerb)
+	var r := {"turn": turn, "slant": slant, "top": top, "in": into, "y": float(T[2]), "clear": clear, "wide": w, "both": turn == 0, "ground": true, "head": [], "out": 0.0}
+	if turn == 0:
+		r.merge({"e": into, "f": into.orthogonal(), "o": top + into.orthogonal() * w * 0.5, "s0": 0.0, "s1": 0.0})
+	else:
+		var run := into.orthogonal() * float(turn)
+		var e := (run + into * slant).normalized()
+		var f := (into - run * slant).normalized()
+		var c := 0.0                                                # as near to the piazza's wall as it goes: how far that comes out beside the landing and the ramp
+		for q: Vector2 in _dense(edge):
+			var d := q - top
+			if d.dot(e) > -w * 0.5 - 0.02 and d.dot(e) < float(Ramps.cfg.open.most) and d.dot(into) > -6.0:
+				c = maxf(c, d.dot(f))
+		r.merge({"e": e, "f": f, "o": top + f * (c + w), "s0": -w * 0.5, "s1": w * 0.5, "out": c}, true)
+	return r
+
+
 ## Points on a shape's edge, no further apart than 0.3 m.
 static func _dense(poly: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -217,36 +260,66 @@ static func _foot(r: Dictionary, long: float, W: Dictionary) -> Vector3:
 	return Vector3((a + b) * 0.25 + m * 0.5 + float(Ramps.cfg.open.over), (a - b) / w, absf(m - (a + b) * 0.5))
 
 
+## Its length and how its foot lies.
+static func _length(r: Dictionary, long: float, low: float, tilt: float) -> void:
+	r.merge({"long": long, "s2": float(r.s1) + long, "low": low, "grade": (float(r.y) - low) / long, "tilt": tilt, "step": 0.5 if r.both else float(r.wide) / roundf(float(r.wide) / 0.5)}, true)
+	r["twist"] = clampf(absf(tilt) * float(Ramps.cfg.open.twist), 1.0, long * 0.85)
+
+
+## The spot before its foot where people and carts turn on to it.
+static func _tip(r: Dictionary) -> void:
+	r["tip"] = Ramps._line(r, float(r.s2) + float(Ramps.cfg.open.tip)) - (r.f as Vector2) * float(r.wide) * 0.5
+
+
+## How far its paving goes back towards the piazza's wall, from place to place. "" or the word for why not.
+static func _backs(r: Dictionary, W: Dictionary) -> String:
+	var G: Dictionary = Ramps.cfg.open
+	var w := float(r.wide)
+	var back := PackedFloat32Array()
+	if r.both:
+		for i in ceili(float(r.long) / 0.5) + 1:
+			back.append(w)
+		r["back"] = back
+		return ""
+	var gap := PackedFloat32Array()                              # so much open ground between it and the wall, from its landing on
+	var n0 := 0
+	for i in ceili((w + float(r.long)) / float(r.step) - 0.01) + 1:                # its landing reaches back to the piazza's wall, and the ramp where that is near
+		var s := minf(float(r.s0) + i * float(r.step), r.s2)
+		var d := Ramps._hit(Ramps._line(r, s) - (r.f as Vector2) * (w - 0.05), -(r.f as Vector2), w * 2.5, W.edge) - 0.05
+		if s <= float(r.s1) + 0.01:
+			if d == INF:
+				return "rises"
+			n0 = i + 1
+		gap.append(maxf(0.0, d))
+	var shut := n0                                               # (try 2: where the wall comes near again further on, what lies between is a deep three-cornered pit: paved over too)
+	for i in range(n0, gap.size()):
+		var most: float = Array(gap.slice(shut, i + 1)).max()
+		if gap[i] <= float(G.fill) or gap[i] <= float(G.fill_neck) and (most > gap[i] + float(G.fill) or i > n0 and shut == i and gap[i] <= gap[i - 1]):
+			if most <= float(G.fill_pit):
+				shut = i + 1
+	for i in gap.size():
+		back.append(w + (gap[i] if i < shut or gap[i] <= float(G.fill) else 0.0))
+	r["back"] = back
+	return ""
+
+
 ## The rest of it, once its length is known, and whether it can stand there: "" or the word for why not.
 static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32Array) -> String:
 	var G: Dictionary = Ramps.cfg.open
 	var low := _foot(r, long, W)
 	var w := float(r.wide)
-	r.merge({"long": long, "s2": float(r.s1) + long, "low": low.x, "grade": (float(r.y) - low.x) / long, "tilt": low.y, "step": 0.5 if r.both else w / roundf(w / 0.5)}, true)
-	r["twist"] = clampf(absf(low.y) * float(G.twist), 1.0, long * 0.85)
+	_length(r, long, low.x, low.y)
 	if absf(low.y) > float(G.tilt) or low.z > float(G.uneven):
 		return "slants"
-	var back := PackedFloat32Array()
-	if r.both:
-		for i in ceili(long / 0.5) + 1:
-			back.append(w)
-	else:
-		for i in ceili((w + long) / float(r.step) - 0.01) + 1:                      # its landing reaches back to the piazza's wall, and the ramp where that is near
-			var s := minf(float(r.s0) + i * float(r.step), r.s2)
-			var d := Ramps._hit(Ramps._line(r, s) - (r.f as Vector2) * (w - 0.05), -(r.f as Vector2), w * 2.5, W.edge) - 0.05
-			if s <= float(r.s1) + 0.01:
-				if d == INF:
-					return "rises"
-				back.append(w + maxf(0.0, d))
-			else:
-				back.append(w + (maxf(0.0, d) if d <= float(G.fill) else 0.0))
-	r["back"] = back
+	var bad := _backs(r, W)
+	if bad != "":
+		return bad
 	# the land under it and beside it
 	var e: Vector2 = r.e
 	var f: Vector2 = r.f
 	var end := float(r.s2)
-	var tip := Ramps._line(r, end + float(G.tip)) - f * w * 0.5
-	r["tip"] = tip
+	_tip(r)
+	var tip: Vector2 = r.tip
 	r["land"] = float(W.land.call(tip))
 	var deep := 0.0
 	var s := float(r.s0) + 0.1
@@ -264,11 +337,13 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 	r["deep"] = deep
 	if deep > float(G.wall_most):
 		return "falls"
-	for p: Vector2 in [tip, Ramps._line(r, end + 1.4) - f * w * 0.5, Ramps._line(r, end) + f * 0.8, Ramps._line(r, end) - f * (w + 0.8)]:
+	var far := Ramps._line(r, end + float(G.look)) - f * w * 0.5
+	for p: Vector2 in [tip, far, Ramps._line(r, end) + f * float(G.dry), Ramps._line(r, end) - f * (w + float(G.dry))]:
 		if float(W.raw.call(p)) < float(G.wet):
 			return "water"
-	if absf(float(W.land.call(Ramps._line(r, end + 1.4) - f * w * 0.5)) - float(r.low)) > 1.4 * float(G.before):   # (no drop and no wall before its foot)
-		return "falls" if float(W.land.call(Ramps._line(r, end + 1.4) - f * w * 0.5)) < float(r.low) else "ground"
+	var rise := float(W.land.call(far)) - float(r.low)
+	if absf(rise) > float(G.look) * float(G.before):          # (no drop and no wall before its foot)
+		return "falls" if rise < 0.0 else "ground"
 	# what stands there
 	var body := Ramps.shape(r, 0.1, float(G.free_foot))
 	for q: Array in W.get("solid", []):
@@ -285,11 +360,31 @@ static func _finish(r: Dictionary, long: float, W: Dictionary, need: PackedInt32
 		var word := _lane(r, W.lanes[i], W.edge)
 		if word != "":
 			return word
+	if _earth(r, W):
+		return "ground"
 	r["met"] = _met(r, W)
 	r["old"] = W.old
 	if not need.is_empty() and not (r.met.get("lanes", []) as Array).any(func(i): return need.has(i)):
 		return "unmet"
 	return ""
+
+
+## Does the land come up through its paving anywhere? Looked at closely, over its whole width with what is paved up to the piazza's wall, and to its
+## very foot. (Try 3: a mound 0.6 m high stood in the corner by the wall, between the places that were looked at. This comes last, because it takes longest.)
+static func _earth(r: Dictionary, W: Dictionary) -> bool:
+	var G: Dictionary = Ramps.cfg.open
+	var fine := float(G.look_every)
+	var n := ceili((float(r.s2) - float(r.s1)) / fine)
+	for i in n + 1:
+		var s := lerpf(r.s1, r.s2, float(i) / n)
+		var bk := Ramps.back_at(r, s)
+		var most := float(G.buried) if s < float(r.s2) - 0.3 else float(G.uneven)
+		var m := ceili(bk / fine)
+		for j in m + 1:
+			var b := minf(bk * j / m, bk - 0.12)
+			if float(W.land.call(Ramps._line(r, s) - (r.f as Vector2) * b)) > Ramps.surface(r, s, b) + most:
+				return true
+	return false
 
 
 static func _touch(a: PackedVector2Array, b: PackedVector2Array, far: float) -> bool:
@@ -353,7 +448,7 @@ static func _lane(r: Dictionary, L: Dictionary, edge: PackedVector2Array) -> Str
 		return "lane"                                              # (all of it)
 	var d := pts[out] - (r.o as Vector2)
 	var b := -d.dot(r.f)
-	if d.dot(r.e) > float(r.s2) - 0.8 and b > 0.0 and b < float(r.wide):
+	if d.dot(r.e) > float(r.s2) - float(Ramps.cfg.open.foot_side) and b > 0.0 and b < float(r.wide):
 		return ""
 	return "" if (to - from) * pts[out].distance_to(pts[clampi(to if out > to else from, 0, n - 1)]) <= float(Ramps.cfg.open.nib) else "lane"
 
@@ -363,7 +458,7 @@ static func _reaching(W: Dictionary) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for i in W.lanes.size():
 		for p: Vector2 in W.lanes[i].pts:
-			if p.distance_to(W.old) <= float(W.join) and absf(float(W.land.call(p)) - float(W.land.call(W.old))) < 1.0:
+			if p.distance_to(W.old) <= float(W.join) and absf(float(W.land.call(p)) - float(W.land.call(W.old))) < float(Ramps.cfg.open.join_up):
 				out.append(i)
 				break
 	return out
@@ -372,8 +467,8 @@ static func _reaching(W: Dictionary) -> PackedInt32Array:
 ## What its foot meets: {} = open ground only; else {"off": how far the nearest lane's edge or paving is from the middle of its foot, "cart": can a cart
 ## go on from there, "lanes": which lanes}.
 static func _met(r: Dictionary, W: Dictionary) -> Dictionary:
-	var all := Ramps.shape(r)
-	var foot: Vector2 = Ramps._line(r, float(r.s2) + 0.2) - (r.f as Vector2) * float(r.wide) * 0.5
+	var all := Ramps.walled(r)
+	var foot: Vector2 = Ramps._line(r, r.s2) - (r.f as Vector2) * float(r.wide) * 0.5
 	var out := {}
 	for i in W.lanes.size():
 		var L: Dictionary = W.lanes[i]
@@ -382,7 +477,7 @@ static func _met(r: Dictionary, W: Dictionary) -> Dictionary:
 			if d > float(W.join):
 				continue
 			var up := absf(float(W.land.call(p)) - float(r.land))
-			if up >= 1.0 or crosses(all, r.tip, p) or Geometry2D.is_point_in_polygon(p, all):
+			if up >= float(Ramps.cfg.open.join_up) or crosses(all, r.tip, p) or Geometry2D.is_point_in_polygon(p, all):
 				continue
 			if out.is_empty():
 				out = {"off": INF, "cart": false, "lanes": []}
@@ -392,7 +487,7 @@ static func _met(r: Dictionary, W: Dictionary) -> Dictionary:
 			out.cart = out.cart or cart_over(d, up)
 	for q: Array in W.get("quays", []):
 		var off := Quay.away(q[0], r.tip)
-		if off <= float(W.get("quay_reach", 3.0)) and absf(float(r.land) - float(q[1])) <= 0.28:
+		if off <= float(W.get("quay_reach", 3.0)) and absf(float(r.land) - float(q[1])) <= float(Ramps.cfg.open.quay_up):
 			if out.is_empty():
 				out = {"off": INF, "cart": false, "lanes": []}
 			out.off = minf(out.off, off)
@@ -402,4 +497,5 @@ static func _met(r: Dictionary, W: Dictionary) -> Dictionary:
 
 ## Does a cart get from the foot of a ramp to a lane's middle so far off, so much higher or lower? (Households joins the two the same way.)
 static func cart_over(d: float, up: float) -> bool:
-	return up <= 0.35 or up / maxf(d, 0.01) <= float(Ramps.cfg.easy)
+	Households.ready()
+	return up <= float(Households.cfg.effort.ramp_ends) or up / maxf(d, 0.01) <= float(Ramps.cfg.easy)
