@@ -26,7 +26,7 @@ t2=$(date +%s); tail -15 "$BACK/run.log"
 # everything newer than the start: under the folders of the request, and in the repo's own folder (not what Godot keeps for itself)
 for d in $ROOTS; do find "$d" -type f -newer "$RUNNER_TEMP/began" -not -path '*/shader_cache/*' -not -path '*/vulkan/*' -not -path '*/logs/godot*' -print0 2>/dev/null; done |
   while IFS= read -r -d '' f; do mkdir -p "$BACK/new$(dirname "$f")"; cp "$f" "$BACK/new$f"; done
-( cd "$HERE" && find . -type f -newer "$RUNNER_TEMP/began" -not -path './.git/*' -not -path './godot/.godot/*' -not -path './.pictures/*' -print0 ) |
+( cd "$HERE" && find . -type f -newer "$RUNNER_TEMP/began" -not -path './.git/*' -not -path './godot/.godot/*' -not -path './beside/*' -not -path './.pictures/*' -print0 ) |
   while IFS= read -r -d '' f; do mkdir -p "$BACK/repo/$(dirname "$f")"; cp "$HERE/$f" "$BACK/repo/$f"; done
 { echo "RC=$rc"; echo "SET_UP_S=$((T_IMPORT-T0))"; echo "PROGRAMS_S=$((T_PROGRAMS-T0))"; echo "RAN_S=$((t2-t1))"; echo "BEGAN=$t1"; echo "ENDED=$t2"; cat "$RUNNER_TEMP/memory" 2>/dev/null
   echo "CARDLESS=\"$(dpkg-query -W -f '${Version}' mesa-vulkan-drivers)\""; echo "PROCESSOR=\"$(awk -F: '/model name/{print $2; exit}' /proc/cpuinfo | xargs) x $(nproc)\""; } | tee "$BACK/measures.txt" >> "$GITHUB_STEP_SUMMARY"

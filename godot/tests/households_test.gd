@@ -79,7 +79,6 @@ func _init() -> void:
 	var townf := {"lanes": [a, far_b], "houses": [house("far_lane", 15, 43.0)], "services": [svc("fountain", 15, -3.0)]}
 	var rf: Array = hhf.evaluate(townf)
 	ok(not fam(rf, "far_lane").needs.water.met, "a fountain on a lane that does not join yours and is further than max_off_lane is out of reach")
-	H.open_piazzas = true
 	# 3b. issue 20: the same fountain as a piazza's well (edge_r): a door at the piazza's edge walks straight across
 	var hh3 = H.new()
 	var pw := svc("well", 15, 6.0, 0.5)
@@ -120,7 +119,7 @@ func _init() -> void:
 	ok(H.band_of(0.29) == "poor" and H.band_of(0.30) == "getting_by", "the poor band ends at 30%")
 	ok(H.band_of(0.79) == "getting_by" and H.band_of(0.80) == "prosperous", "prosperous starts at 80%")
 	var LK: Dictionary = H.cfg.shows.look                    # M5: what each band looks like
-	ok(str(LK[H.band_of(0.1)]) == "poor" and str(LK[H.band_of(0.5)]) == "middle" and str(LK[H.band_of(0.9)]) == "rich" and H.cfg.shows.has("wealth_on"), "a house under 30% is drawn poor, 30 to 79% middle, 80% and over rich, and the look has a switch")
+	ok(str(LK[H.band_of(0.1)]) == "poor" and str(LK[H.band_of(0.5)]) == "middle" and str(LK[H.band_of(0.9)]) == "rich", "a house under 30% is drawn poor, 30 to 79% middle, 80% and over rich")
 
 	# 6. every need met: the family moves up a level, and is judged by the new level's needs
 	ok(fam(r, "h").level == 1, "still level 1 with three needs met")

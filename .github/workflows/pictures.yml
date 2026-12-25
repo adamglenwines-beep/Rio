@@ -40,6 +40,7 @@ jobs:
           sparse-checkout: |
             godot
             tools
+            beside
             .pictures
           persist-credentials: false
 
@@ -93,6 +94,34 @@ jobs:
         with:
           path: godot/.godot
           key: ${{ steps.kept.outputs.cache-primary-key }}
+
+      # an older copy to compare with, when one was asked for (pictures.py --beside): beside/godot, imported in the same way
+      - name: The import of the copy beside it, if it was kept
+        id: kept2
+        if: hashFiles('beside/godot/project.godot') != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: beside/godot/.godot
+          key: pictures-beside-${{ env.GODOT_VERSION }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
+          restore-keys: pictures-beside-${{ env.GODOT_VERSION }}-
+
+      - name: Import of the copy beside it
+        id: import2
+        if: hashFiles('beside/godot/project.godot') != ''
+        run: |
+          t=$(date +%s)
+          timeout 1200 godot --headless --path beside/godot --import > "$RUNNER_TEMP/back/import-beside.log" 2>&1 || { tail -40 "$RUNNER_TEMP/back/import-beside.log"; exit 1; }
+          if [ -e tools/run/unpack_here.gd ]; then timeout 600 godot --headless --path beside/godot -s res://../../tools/run/unpack_here.gd >> "$RUNNER_TEMP/back/import-beside.log" 2>&1 || true; fi
+          echo "took=$(( $(date +%s) - t ))" >> "$GITHUB_OUTPUT"
+          echo "T_IMPORT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Keep that import too
+        if: hashFiles('beside/godot/project.godot') != '' && steps.kept2.outputs.cache-hit != 'true' && steps.import2.outputs.took > 40
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: beside/godot/.godot
+          key: ${{ steps.kept2.outputs.cache-primary-key }}
 
       - name: The run
         run: bash tools/ci/pictures_there.sh

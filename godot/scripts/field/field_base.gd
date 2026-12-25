@@ -11,12 +11,10 @@ var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
-var bases_mi := MeshInstance3D.new()
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
-var _kit_copies := {}
-var step_kit := Node3D.new()                # false = the stone drawn in code (v1.24)
+var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
+var trees: IslandTrees = null               # A3: set by main.gd: the trees, which plant date palms by this town's piazzas
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
-var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
 var mats := {}
 var cam: Camera3D
@@ -40,11 +38,9 @@ var view := "houses"                        # houses / plots / uses
 var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
 var life_mi := MeshInstance3D.new()           # things in the yards built in code: pots, jars, washing (v1.32)
 var life_props := Node3D.new()                # and the ones from the prop kit
-var _planned := []                           # every plot of the plan, untouched (v1.34)
 var _empty := []                             # the planned plots not built yet, while the town grows
 var empty_mi := MeshInstance3D.new()          # their outlines on the ground
 var _replanned := true                       # did the last refresh work the plan out afresh?
-var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
@@ -108,7 +104,6 @@ var carrier_open := {}                       # {"tid", "carrier"} while such a c
 var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
-var _courses_sig := ""
 var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
 static var harbour := {}                     # data/harbour.json (B1)
 var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
@@ -130,10 +125,8 @@ var pz_pts: Array = []                       # the corners clicked so far: none,
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
-static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
-var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
@@ -159,7 +152,6 @@ var wall_why := ""                          # L4: why the wall as drawn may not 
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
 var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
-static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
 ## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
 var cart_mode := false
 # ---------------------------------------------------------------- plot drawing (D1 to D5, 16 Dec 2026)
@@ -275,7 +267,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func plan_stale() -> bool
 @abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
-@abstract func _draw_lanes() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _on_pad(p: Vector2) -> bool
 @abstract func _pad_at(p: Vector2) -> float
@@ -367,7 +358,7 @@ static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> 
 ## door side is given in data (services.<kind>.door), but not one that faces something else by rule.
 static func faces_lane(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
-	return face_on and S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
+	return S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
 		and not Towns.is_well(kind) and not Towns.is_stall(kind) and not Towns.fronts(kind)
 
 
@@ -378,7 +369,7 @@ static func svc_half(kind: String) -> Array:
 
 
 ## R8: how far a placed thing is turned about the upright (radians), or NAN when it stands square to the map
-## as before v1.180. `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
+## (no lane beside it). `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
 static func svc_yaw(s: Dictionary) -> float:
 	return float(s.face) + int(s.get("turn", 0)) * PI * 0.5 if s.has("face") else NAN
 
