@@ -87,16 +87,6 @@ words in chunk D1.
     starts the run again after a real limit is known after the next one. Then write in `PROGRESS.md` when the run stopped, when it went on, and what started it, and tell him.
   - If a message comes while work is going on, change nothing and go on. When every box is ticked or marked, cancel what is still booked.
   - It is for the five-hour limit only. At the weekly limit, wait. Never buy or switch on extra usage. If there is no such tool, or it does not work, tell Adam and drop this.
-- **Do not leave a job waiting that could safely be worked on now** (Adam, 26 Dec, 2:33 am: "if it can work on something else simultaneously safely, please do that. [...] it would have been even
-  better if I didn't have to flag it"). Each time a helper ends, and each time you read this file again, go through **every** open box and start those that can run beside the ones in hand. Safe
-  means all four:
-  1. It needs no job that is still open (see under its title and in "The order").
-  2. It changes no part of the game that a job in hand is changing. Go by files and functions, not by titles. A shared working copy is no reason to wait: give it one of its own. Other lines of
-     one long file (`main.gd`) are no reason either: they are joined at the end.
-  3. The machine has room. Long runs and pictures go to GitHub's machines. When helpers begin to stand in line for memory or cores here, start no more until they do not.
-  4. Finished versions are still joined, checked and published one at a time, with nothing half done on `godot-v1` or `main`.
-  "The order" decides only between jobs that would get in each other's way. In the line "Where it is" in `PROGRESS.md`, give every waiting job its reason in a few words, so that Adam sees it without
-  asking.
 - **Four rules that save usage** (Adam, 26 Dec, 1:47 am: "I will go with whatever you recommend"). They hold for every helper, those at work now too, and belong in every brief. The numbers are
   from `docs/reports/audit-2026-12-25/` and Claude's recount of its steps at the list prices:
   1. **Never wait longer than 4½ minutes in one go.** Cut a longer wait into pieces with one short look between them (done or not, one line). After 5 minutes a helper's whole conversation is
@@ -811,7 +801,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
     steps stopped it; rule tests cover 1 in 5, 1 in 4 and refused; there are before and after pictures by day, from above and
     from the water; and the handoff says how many flights on a late save convert and how many are refused.
 
-- [x] v1.405 **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
+- [ ] **R2 · A ramp may end on open ground or a path, not only on a quay** (Adam, 25 Dec, playing R1: "A ramp doesn't need a key floor at
   its base. I'll often use it onto a key floor, but not always. Sometimes I'll just use it on to ground or a path, as in this image.")
   - Picture: `docs/mockups/ramp-button/2-ramp-to-open-ground.webp`: a flight from a piazza down to bare ground, with a paved way arriving at its
     foot. R1 refuses every such flight: "These steps lead down to open ground, where no cart goes. A ramp needs a quay at its foot."
@@ -907,10 +897,8 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
     itself as it is. **2** a yard: the flat plain sand becomes earth and fine gravel, in sun and in shade, with more pebbles along the walls and one or two weeds in the corners. **3** a stone base
     on a slope: pale grass tufts singly or in twos, small flat loose stones, darker soil at the wall. **4** the seafront from his usual height: hardly more than the soft shade.
   - So it is for plastered walls, honey-stone bases and the bare ground of yards alike. Nothing in front of doors, on steps or on quays.
-  - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade. Show it to him, but do not wait for his answer (see "Show Adam the first try").
-- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it). Up to **three** tries.
-  - **Start it now, beside the jobs in hand** (Adam, 26 Dec, 2:33 am: "yes, please, if V11 can be added safely"). Its brief put it in V10's working copy (`wt/walls`), so it was waiting for V10: give
-    it one of its own, from the newest `godot-v1`. It meets V2 only in `_apply_time()` in `main.gd`, in other lines.
+  - *Done when* a sheet shows the game's own four such places beside his picture, in sun and in shade, and he has seen it.
+- [ ] **V11 · Windows at night: rooms inside.** He chose "Rooms inside" from the mock-up in `docs/mockups/windows-at-night/` (`poster.jpg` shows it).
   1. First, windows light and go dark at their own times: some never lit, families to bed at different hours, a few warm shades. Seeded from the house.
   2. Then a room behind the glass of lit windows and shop fronts ("interior mapping"): walls, floor, ceiling and one flat layer of furniture that shift as he moves. The six rooms are
      there as pictures with their places in `atlas.json`; `mockup-town.js.txt` has the shader. Kitchen, bedroom and parlour for homes, by wealth; fisher's room for fishing houses;
@@ -1062,7 +1050,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
@@ -1090,10 +1078,6 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 "I don't want you to act on those yet. These are things we'll just discuss later on." **Do not build, plan, mock up or look into these.** They are not open boxes.
 - **An archway to walk through between houses.** "I'd like to create a archway to walk between houses."
 - **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block).
-- **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
-  Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
-  may be 90 m long at most, but there is no limit on how many.
-- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other."
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
