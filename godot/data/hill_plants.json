@@ -27,8 +27,8 @@
   "tint": [1.06, 1.0, 0.9], "grey": 0.2, "through": [0.17, 0.19, 0.08], "cut": 0.42, "thick": 0.3, "thin_edge": [0.04, 0.22]
  },
  "far": {
-  "about": "What they cost. copies = when the two simpler sets of leaves (fewer and bigger ones, in the same shape) take over: larger = sooner. shadow_m = a piece of ground whose middle is further from the camera than this casts none of its plants' shadows, and none does when the camera is more than shadow_up metres above it (one sees them no more from there, and they are dear). bigger = how much bigger the leaves of the two simpler sets are.",
-  "copies": [0.03, 0.085], "bigger": [1.22, 1.5], "shadow_m": 80.0, "shadow_up": 36.0
+  "about": "What they cost. copies = when the two simpler sets of leaves (fewer and bigger ones, in the same shape) take over: larger = sooner. shadow_m = a piece of ground whose middle is further from the camera than this casts none of its plants' shadows. bigger = how much bigger the leaves of the two simpler sets are.",
+  "copies": [0.03, 0.085], "bigger": [1.22, 1.5], "shadow_m": 80.0
  },
  "kinds": {
   "about": "Each kind. make: shrub (leaf pictures standing round a dark middle, `tops` lying on its round top), tuft (pictures standing crosswise), mat (rosettes lying flat), agave (real leaves). wide, high = metres at size 1 (from the middle, up); sides, tops, cards = how many leaf pictures; top_wide = how big those on the top are (share of wide; 0.42 where it is not said); upright = 0 spreading, 1 straight up; middle = colour of the dark middle; tint = times the colour of the whole plant, where the picture is too dark for it (rosemary is dusty, not black); side, top, cells = which of the 4 x 4 pictures (column, row). range_m = drawn up to here. shadow = casts one near by. patch_m = all of one kind on a piece of ground this wide are drawn in one order; shapes = how many different ones there are, each piece of ground uses one. As = the same plant as another kind, `times` as big (so it costs no drawing order of its own).",

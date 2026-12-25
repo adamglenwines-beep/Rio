@@ -703,15 +703,12 @@ func _process(_dt: float) -> void:
 		return
 	_eye = cam.global_position
 	var far := float(HillPlants.C().far.shadow_m)
-	# (and none from high up: a few such pieces close under the camera cost 370 of 1,040 ms a frame in the cloud, 25 Dec 2026, as the nearest shadow picture is
-	# only some metres wide there and every leaf fills it)
-	var high := float(HillPlants.C().far.shadow_up)
 	var left := []
 	for c in _casters:
 		if not is_instance_valid(c[0]) or (c[0] as Node).is_queued_for_deletion():
 			continue
 		left.append(c)
-		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (c[1] as Vector3).distance_to(_eye) < far and _eye.y - (c[1] as Vector3).y < high else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (c[1] as Vector3).distance_to(_eye) < far else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if (c[0] as GeometryInstance3D).cast_shadow != want:
 			(c[0] as GeometryInstance3D).cast_shadow = want
 	_casters = left
