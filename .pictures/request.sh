@@ -1,6 +1,5 @@
 AT='/home/user/wt/walls'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
-LIMIT=2400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v10/v1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/soft_foot.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v10/v1' '--how=new' '--hours=11.5' '--samples=4' '--only=lane2,yard2,slope2,slope,yard,back40')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/v10/ab5.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v10/ab.gd')
