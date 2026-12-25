@@ -2503,7 +2503,7 @@ func _sail_trade_ships() -> void:
 ## H2: is there open, deep water here for a round net of this radius: no rock, no breakwall or pier? Asked when a boat comes to its place.
 func net_room(p: Vector2, wide: float) -> bool:
 	for r in SeaRocks.all:
-		if absf(float(r.p.x) - p.x) < 9.0 and (r.p as Vector2).distance_to(p) < wide + float(r.s) * 0.6 and not SeaRocks.cleared.has(int(r.id)):
+		if absf(float(r.p.x) - p.x) < 9.0 and (r.p as Vector2).distance_to(p) < wide + float(r.s) * 0.6 and not SeaRocks.cleared.has(int(r.id)) and not SeaRocks.aside.has(int(r.id)):
 			return false
 	for i in 9:
 		var q := p + (Vector2.from_angle(TAU * i / 8.0) * wide if i < 8 else Vector2.ZERO)

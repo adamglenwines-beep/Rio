@@ -148,7 +148,7 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 		var turned: float = absf(angle_difference(b.rotation.y, float(W.yaw))) / dt
 		e["quickest turn deg/s"] = maxf(e.get("quickest turn deg/s", 0.0), rad_to_deg(turned))
 	if sails and at.distance_to(H.at) < 40.0:
-		for r in SeaRocks.standing():
+		for r in SeaRocks.seen():
 			if (r.p as Vector2).distance_to(at) < 12.0 and float(r.top) > -0.3:
 				var gap := _hull(at, bow, r.p) - float(r.s) * 0.5
 				if gap * 100.0 < float(e["rock cm"]):

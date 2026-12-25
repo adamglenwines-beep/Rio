@@ -49,7 +49,7 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		return {}
 	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
 	if not _paths.has(key):
-		_paths[key] = field.track_way(a, b)
+		_paths[key] = field.seen_way(a, b)
 	var p: PackedVector2Array = _paths[key]
 	var leg := maxf(0.0001, float(ld.arrive) - float(ld.left))
 	var u := clampf((hour - float(ld.left)) / leg, 0.0, 1.0)

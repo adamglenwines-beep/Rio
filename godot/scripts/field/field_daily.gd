@@ -704,24 +704,29 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
-		var pa := feet().past_bow(a)                              # P2: round the bow of a boat on its ramp, not through it
-		var pb := feet().past_bow(b)
-		var a1 := pa[-1] if not pa.is_empty() else a
-		var b1 := pb[-1] if not pb.is_empty() else b
-		var w := Movers.route(walk_map(), a1, b1)
-		w = feet().shorter(a1, b1, w) if w.size() >= 2 else feet().across(a1, b1)
-		if not pa.is_empty() or not pb.is_empty():
-			var all := PackedVector2Array([a]) if not pa.is_empty() else PackedVector2Array()
-			for i in pa.size() - 1:
-				all.append(pa[i])
-			all.append_array(w)
-			for i in range(pb.size() - 2, -1, -1):
-				all.append(pb[i])
-			if not pb.is_empty():
-				all.append(b)
-			w = all
-		_land_ways[key] = w
+		var w := Movers.route(walk_map(), a, b)
+		_land_ways[key] = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	return _land_ways[key]
+
+
+## P2 (27 Dec 2026): the way they are seen to walk: track_way (which the rules reckon with), but on a boat ramp from the side of the winch, and round the bow of the boat, not through it.
+func seen_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var a0 := feet().seen_to_land(a)
+	var b0 := feet().seen_to_land(b)
+	var pa := feet().past_bow(a0)
+	var pb := feet().past_bow(b0)
+	if pa.is_empty() and pb.is_empty():
+		return track_way(a, b)
+	var w := track_way(pa[-1] if not pa.is_empty() else a, pb[-1] if not pb.is_empty() else b)
+	var all := PackedVector2Array([a0]) if not pa.is_empty() else PackedVector2Array()
+	for i in pa.size() - 1:
+		all.append(pa[i])
+	all.append_array(w)
+	for i in range(pb.size() - 2, -1, -1):
+		all.append(pb[i])
+	if not pb.is_empty():
+		all.append(b0)
+	return all
 
 
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.

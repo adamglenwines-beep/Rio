@@ -2039,7 +2039,7 @@ func _sea_rocks_draw() -> void:
 	sea_rocks_node.name = "SeaRocks"
 	add_child(sea_rocks_node)
 	var by := {}
-	for r in SeaRocks.standing():
+	for r in SeaRocks.seen():
 		var k := int(r.k)
 		if not by.has(k):
 			by[k] = []
@@ -2691,7 +2691,7 @@ func _shore_switch() -> void:
 			if m == valley_water:
 				var cuts := []
 				for r in SeaRocks.all:
-					if int(r.get("spot", 0)) == 0 and SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
+					if int(r.get("spot", 0)) == 0 and (SeaRocks.cleared.has(int(r.id)) or SeaRocks.aside.has(int(r.id))) and cuts.size() < 32:
 						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
 				m.set_shader_parameter("sea2_ncut", cuts.size())
 				while cuts.size() < 32:

@@ -255,6 +255,7 @@ func refresh() -> bool:
 	for b in list:                                            # P1: where its people step out and get back in, beside their own boat
 		if spots.has(b.key):
 			spots[b.key]["land"] = f.feet().step_out(spots[b.key], b)
+	put_aside(list)
 	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
@@ -269,6 +270,22 @@ func refresh() -> bool:
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
 	ms_parts = [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0]
 	return true
+
+
+## P2 (27 Dec 2026): how far each gozzo of the fishing families backs off its beach, and the rocks that are not drawn because it turns there, or a boat ramp's boat does.
+func put_aside(list: Array) -> void:
+	var turns := []
+	if BeachHaul.on():
+		for b in list:
+			var sp: Dictionary = spots.get(b.key, {})
+			if str(sp.get("how", "")) == "beach" and str(b.key).begins_with("fish"):
+				var o := HarbourMaster.backs_off(b, sp.beach, world())
+				sp["astern"] = o.astern
+				turns.append_array(o.turns)
+		for s in f.services:
+			if str(s.kind) == "slipway" and not Founding.is_site(s):
+				turns.append_array(SeaRocks.ramp_water(s).map(func(q): return [q, false]))
+	SeaRocks.set_aside(turns)
 
 
 func world() -> Dictionary:
@@ -583,13 +600,15 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			houses.append(boxed(PackedVector2Array(PlotField.dockhouse_rect(s, 3.9))))
 	var blocks := f.sea_blocks()
+	if not SeaRocks.aside.is_empty():                         # P2: a rock that is not drawn, because a boat turns there, does not shut the way out of its place
+		blocks = blocks.filter(func(q): return not SeaRocks.aside.keys().any(func(id): return Geometry2D.is_point_in_polygon(SeaRocks.all[id].p, q[1])))
 	var goods := []                                            # the ways of the boats that carry goods
 	for r in Routes.list:
 		var pa := spot("route:%d" % int(r.id))
 		var pb := spot("visit:%d" % int(r.id))
 		if not pa.is_empty() and not pb.is_empty():
 			goods.append(course(int(r.id), pa, pb))
-	var hangs_on := hash([pick, sp, lead, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig()])
+	var hangs_on := hash([pick, sp, lead, S, others, docks, houses, blocks, goods, _grounds, Levelling.pads, FishingDay.on(), SeaRocks.sig(), SeaRocks.aside.keys()])
 	if _known.has(key) and _known[key][0] == hangs_on and not Pace.old:
 		if _known[key][2] != null:
 			_grounds[key] = _known[key][2]
@@ -640,7 +659,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 static func rock_in_turn(p: Vector2, from: Vector2) -> bool:
 	if not BeachHaul.on() or p.distance_to(from) > float(BeachHaul.cfg.glide.turns):
 		return false
-	for r in SeaRocks.standing():
+	for r in SeaRocks.seen():
 		if float(r.top) > -float(BeachHaul.cfg.glide.under) and (r.p as Vector2).distance_to(p) < float(r.s) * 0.5 + float(BeachHaul.cfg.glide.swings):
 			return true
 	return false

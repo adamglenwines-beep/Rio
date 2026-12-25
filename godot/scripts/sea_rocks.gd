@@ -16,6 +16,8 @@ static var cfg := {}
 static var on := false
 static var all := []          # every rock: {"p": Vector2, "y": float, "s": float, "yaw": float, "k": int, "top": float, "id": int}
 static var cleared := {}      # rock id -> why it went
+static var aside := {}       # P2 (27 Dec 2026): rock id -> true: not drawn, because a gozzo on a beach or a boat ramp backs off and turns there. A matter of looks only: the
+							 # rules (where boats, piers and quays may be, the ways by sea) still reckon with it, so the switch changes nothing in the game itself
 static var ignore := false    # true while a shut-in check runs: rocks do not count there
 static var _built := false
 static var redraw_due := false      # v1.273: was "changed", which from outside reads as Godot's own signal of that name: always true
@@ -167,13 +169,42 @@ static func place() -> void:
 
 ## A3 (v1.342): a new game: every rock is back.
 static func reset() -> void:
-	redraw_due = redraw_due or not cleared.is_empty()
+	redraw_due = redraw_due or not cleared.is_empty() or not aside.is_empty()
 	cleared = {}
+	aside = {}
 
 
 ## The rocks that stand now: all of them less those cleared for something built.
 static func standing() -> Array:
 	return all.filter(func(r): return not cleared.has(int(r.id)))
+
+
+## P2: those of them that are seen.
+static func seen() -> Array:
+	return all.filter(func(r): return not cleared.has(int(r.id)) and not aside.has(int(r.id)))
+
+
+## P2: where a gozzo that lives on this boat ramp is pushed off, backs away and turns round: no rock is seen there.
+static func ramp_water(s: Dictionary) -> Array:
+	var o: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var w := float(BeachHaul.cfg.glide.ramp_turns)
+	var k := float(BeachHaul.cfg.glide.swings)
+	return [PackedVector2Array(HarbourMaster.strip(s.at, s.at + o * w, 3.0, 0.0)), PackedVector2Array(HarbourMaster.strip(s.at + o * (w - k), s.at + o * (w + k), k * 2.0, 0.0))]
+
+
+## P2: the rocks that stand where these boats turn give way to them. turns: [[outline of the water, true = only those whose top a hull could touch], ...]. (Mooring.refresh)
+static func set_aside(turns: Array) -> void:
+	var now := {}
+	for r in all:
+		if cleared.has(int(r.id)):
+			continue
+		for t in turns:
+			if (not t[1] or float(r.top) > -float(BeachHaul.cfg.glide.under)) and _near_poly(r.p, float(r.s) * (0.5 if t[1] else 0.45), t[0]):
+				now[int(r.id)] = true
+				break
+	if now.hash() != aside.hash():
+		aside = now
+		redraw_due = true
 
 
 ## Where rocks would be in the way of something built in the sea or beside it: [shapes nothing may come up through, shapes of the
@@ -195,12 +226,7 @@ static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
 			if s.has("poly"):                                  # Q1: none under it, none where boats lie along it
 				return [Quay.parts(s.poly, 0.4), Quay.parts(s.poly, float(Piers.cfg.course_keep))]
 		"slipway":
-			if not BeachHaul.on():
-				return [[], [PlotField.service_shape(s, 2.0)]]
-			var o: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()       # P2: and the water its boat is pushed into, backs off over and turns round in
-			var w := float(BeachHaul.cfg.glide.ramp_turns)
-			var k := float(BeachHaul.cfg.glide.swings)
-			return [[], [PlotField.service_shape(s, 2.0), PackedVector2Array(HarbourMaster.strip(s.at, s.at + o * w, 3.0, 0.0)), PackedVector2Array(HarbourMaster.strip(s.at + o * (w - k), s.at + o * (w + k), k * 2.0, 0.0))]]
+			return [[], [PlotField.service_shape(s, 2.0)]]
 		"boatyard":                                            # S1 (v1.316): the water its boats are launched into and lie on
 			var B: Array = cfg.get("yard_clear", [16.0, 9.0])
 			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()

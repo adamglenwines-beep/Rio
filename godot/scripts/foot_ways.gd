@@ -838,9 +838,7 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 				if str(s.kind) == "slipway" and (s.at as Vector2).distance_to(sp.at) < 0.1:
 					var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 					var n := d.orthogonal() * float(A.ramp[1])
-					if BeachHaul.on():                               # P2: over the side where the winch stands
-						n *= signf(float(BeachHaul.cfg.winch.at[0]))
-					elif n.dot(drop - (s.at as Vector2)) < 0.0:
+					if n.dot(drop - (s.at as Vector2)) < 0.0:
 						n = -n
 					return (s.at as Vector2) + d * float(A.ramp[0]) + n
 		"beach":
@@ -860,6 +858,22 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 					if o.dot(out) > float(Piers.cfg.walk_width) * 0.5:
 						return (L.at as Vector2) + (L.dir as Vector2) * (float(L.walk) + 0.7) + out * (float(Piers.cfg.head_width) * 0.5 - 0.6)
 	return sp.land
+
+
+## P2 (27 Dec 2026): where they are seen to step out, when the rules have them step out at `p`: from a boat on a ramp, over the side where the winch stands. (The rules
+## reckon the way of the catch from `p`, as they did before there was a winch: a matter of looks must not change how long the fish is under way.)
+func seen_to_land(p: Vector2) -> Vector2:
+	if not BeachHaul.on():
+		return p
+	var A: Dictionary = cfg.ashore
+	for s in f.services:
+		if str(s.kind) == "slipway" and (s.at as Vector2).distance_to(p) < 2.5:
+			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var n := d.orthogonal() * float(A.ramp[1])
+			var foot := (s.at as Vector2) + d * float(A.ramp[0])
+			if minf(p.distance_to(foot + n), p.distance_to(foot - n)) < 0.1:
+				return foot + n * signf(float(BeachHaul.cfg.winch.at[0]))
+	return p
 
 
 ## P2 (26 Dec 2026): `p` is where the crew of a ramp's boat steps out: the points by which they get past its bow, between it and the winch, and only then
