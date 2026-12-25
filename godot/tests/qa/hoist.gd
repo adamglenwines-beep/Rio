@@ -5,7 +5,8 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   numbers: how many men are aboard or beside each boat at every moment (tartana 2, leudo and trading ship 3; nobody at a berth by night), who comes or
 ##   goes out of nothing, how the lifts go, and what it costs. No window needed:
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/hoist.gd --count --more [--qaspeed=slow] [--say]
-##   --saveat=0.4 (part of the day): saved there as "hoistmid" and everything that hangs, stands or walks written down; then --qasave=hoistmid --at: the same after loading
+##   --turned: route 1 the other way round, so that it is loaded at a pier in the morning.
+##   --saveat=0.4 (part of the day; --tomorrow: of the next one): saved there as "hoistmid" and everything that hangs, stands or walks written down; then --qasave=hoistmid --at: the same after loading
 ## Films, in a small new town with a dock (one leudo comes in, is unloaded and leaves), one picture a frame, --fixed-fps says how many a second:
 ##   far.sh ... godot --path godot --rendering-method forward_plus ... --fixed-fps 12 -- --play --qa=res://tests/qa/hoist.gd --out=DIR
 ##   [--plan=close:-8:12:1,40m:0:63:12 ...] view (close, deck, pier, walk, low, 40m, 150m) : from : to (seconds since it was tied up) : a picture every so many frames
@@ -313,7 +314,7 @@ func _count() -> void:
 	var said := false
 	var loads := {}                                            # load -> where it was in the frame before
 	var most := {}
-	while frames < 60000 and not (Records.today > from and Coin.clock >= t0):
+	while frames < 60000 and not (Records.today > from and f.day_phase() > maxf(0.16, t0 / day - floorf(t0 / day)) and f.day_phase() < 0.9):   # (a whole day and the next morning: only then do the boats put in by --more lie at home as they should)
 		await m.get_tree().process_frame
 		frames += 1
 		var ph: float = f.day_phase()
@@ -366,7 +367,7 @@ func _count() -> void:
 					_fault(bad, e[0], "a load goes from %s to %s without a lift" % [loads[id_], is_], ph)
 				loads[id_] = is_
 			most[e[0]] = maxi(int(most.get(e[0], 0)), here.size())
-		if QA.arg("saveat") != "" and not said and ph >= float(QA.arg("saveat")):
+		if QA.arg("saveat") != "" and not said and ph >= float(QA.arg("saveat")) and (Records.today > from or not QA.has("tomorrow")):
 			said = true
 			f.save_game("hoistmid")
 			Growth.speed = "paused"
