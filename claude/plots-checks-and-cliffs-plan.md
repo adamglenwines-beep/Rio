@@ -210,6 +210,27 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
     needs to add it by hand, and mark this `[part]`.
 
+- [ ] (tools only) **C3 · A trial: picture runs on GitHub's free machines** (tools only; added 25 Dec, 4:05 pm. Adam: "Yes please. Let's do a trial run of
+  that."). **Start it before any chunk that has not been started yet, beside those in hand.** It is small, and it must not hold them up.
+  - Why: the whole game in the PC renderer takes about 9 GB, so only one run fits on this machine at a time, and helpers have noted waits of 10 to 40
+    minutes. GitHub's standard Linux machine has 4 cores and 16 GB, costs nothing for a public repo, and a free account may have 20 going at once.
+    C2's tests run there already: v1.392's run began 2 seconds after it was made and had Godot, the game and the import ready 30 seconds later,
+    as Godot and the import were kept from earlier runs.
+  - Make one workflow of its own (`.github/workflows/pictures.yml`; leave `tests.yml` alone). It takes a commit, a picture script from `godot/tests/qa/` with
+    its words, and a time limit. It draws in the PC renderer (Forward+) without a graphics card, the way it is done here. If this session may not start a
+    workflow by hand, let a push to a branch named `pictures/...` start it, and delete that branch afterwards.
+  - The pictures come back as files of the run (an artifact), kept a few days. A run's log could be fetched from a cloud session on 25 Dec; try a
+    small file first. **Pictures never go into `godot-v1` by themselves**: the repo is about 2.7 GB already. The machine gets the right to read, no more.
+  - His late save is not in the repo. Begin with a town the scripts make. If the late save is wanted there, look inside it first for anything personal
+    (names, folders of his PC), because the repo and its runs are public. For the same reason nothing from `Rio-reference` goes there.
+  - Measure on one commit with the same views, here and there: (1) minutes from asking until the pictures are in hand, split into waiting, setting up and
+    drawing; (2) whether the pictures are alike enough to judge a look by; (3) the most memory used; (4) the same with three different runs at once.
+  - If the pictures are alike and come sooner than here with the queue counted in, use it from then on for still pictures, old beside new, and long scripted
+    games, and write how in `claude/engine-facts.md`. If not, take the workflow out again and say why.
+  - Not for speed. No timing from there is ever called his PC's.
+  - Three tries, then mark it `[skipped: why]` and go on.
+  - *Done when* `docs/reports/pictures-on-github.md` says in its first line, in plain words for Adam, whether it is worth it, with the numbers below.
+
 ## Part D: the look
 
 - [x] v1.366 **D1 · Cliffs of solid rock** (Adam's photos)
@@ -972,7 +993,7 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
     late save at 30 m, 60 m and 120 m.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
