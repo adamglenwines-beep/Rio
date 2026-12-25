@@ -62,8 +62,8 @@ for ang, half in SR['open']:
     a = math.radians(ang)
     along = (XX - SR['at'][0]) * math.cos(a) + (ZZ - SR['at'][1]) * math.sin(a)
     across = np.abs(-(XX - SR['at'][0]) * math.sin(a) + (ZZ - SR['at'][1]) * math.cos(a))
-    way_d = np.where(along > 0, across - max(half, C['clear_way']), np.hypot(along, across) - C['clear_way'])
-way_d -= np.clip(1.0 + wob, 0.25, 4) * C['wander'] * 0.6         # (its edge goes in and out too, but only away from the way)
+    strip = way_d = np.where(along > 0, across - max(half, C['clear_way']), np.hypot(along, across) - C['clear_way'])
+way_d -= np.clip(1.5 + 1.7 * noise(3.2, 13), 0.25, 5) * C['wander'] * 0.8         # (its edge goes in and out too, but only away from the way)
 free = np.minimum(lane_d + np.maximum(wob, -0.6) * C['wander'], way_d)       # the lane's edge wanders, K1's way is kept whole
 
 # ---- the beds: how far inside one (metres, over 0 = in it)
@@ -133,6 +133,8 @@ def stone(cx, cz, dia, high, spare=0.35, pale=1.0):
     f = np.clip(f, 0, 1.2)
     on = f > 0.02
     if not on.any():
+        return False
+    if strip[a0:a1, b0:b1][on].min() < 0.3:                   # never a corner of one in K1's open way
         return False
     if (used[a0:a1, b0:b1] & on).sum() > spare * on.sum():
         return False
