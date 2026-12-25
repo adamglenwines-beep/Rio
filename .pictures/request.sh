@@ -1,5 +1,5 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
-LIMIT=1500
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-arrows'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/x1x2/judge2/plate.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--nostages' '--qa=res://tests/qa/door_pictures.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x1x2/judge2/plate' '--qasave=late' '--views=t120,90,2,-35,200,-42,120,13,on+old;t40,89,1,-52,200,-40,40,13,on+old;t40b,95,1,-20,-60,-38,40,13,on;low15,86.7,0.6,-58.8,-10,-28,15,13,on+old;low5,86.7,0.3,-58.8,-10,-20,5,13,on+old;l3,96.5,0.3,-29.1,-65,-20,5,13,on;l4,80.6,0.3,-57.2,-150,-20,5,13,on;l5,554.7,0.3,103.4,15,-20,5,13,on;street,89,1.5,-54,140,-8,12,13,on;wf,100,2,-25,-90,-10,45,13,on+old;n5,86.7,0.3,-58.8,-10,-20,6,21.5,on;m9,86.7,0.3,-58.8,-10,-20,6,9,on' '--walk=wl,86.7,-58.8,-30,-18,6')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/x4/judge1/pb.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/arrows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/x4/judge1/pb' '--goods=wine,wood,stone,fuel' '--looks=old,new' '--hours=10' '--view=v60,78,-64,200,-45,60' '--view=v120,82,-50,200,-50,120' '--view=t60,532,120,20,-45,60')
