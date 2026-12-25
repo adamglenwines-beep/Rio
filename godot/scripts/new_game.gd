@@ -99,7 +99,6 @@ static func strip(f: PlotField) -> void:
 	f._breakwalls = null
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f._ramps = null                                           # R1
-	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
 	f.door_steps.forget()
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
