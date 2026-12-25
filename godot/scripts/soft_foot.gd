@@ -574,7 +574,7 @@ func _part(h: Dictionary) -> Dictionary:
 				continue
 			var size := lerpf(float(Ch.size[s[0]][0]), float(Ch.size[s[0]][1]), big)
 			var x := clampf((u - us[k]) / maxf(us[k + 1] - us[k], 0.01), 0.0, 1.0)
-			var out := (size * 0.4 + 0.02 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
+			var out := (size * 0.5 + 0.06 + near * float(Ch.out)) / float(WIDE[s[0]])      # as a share of the strip's width: past its edge the ground goes on as it was
 			var A: Array = outs[k]
 			var E: Array = outs[k + 1]
 			var at: Vector2 = (A[0] as Vector2).lerp(E[0], x).lerp((A[4] as Vector2).lerp(E[4], x), out)
@@ -586,7 +586,7 @@ func _part(h: Dictionary) -> Dictionary:
 			var c1: Array = Ch.colours[1]
 			var dark: float = float(shape[4]) * float(shape[4])
 			small.chip.append([Transform3D(Basis(Vector3.UP, shape[2]) * Basis(Vector3.RIGHT, shape[3]) * Basis.from_scale(Vector3(size, size * float(shape[1]), size * float(shape[0]))),
-				Vector3(at.x, y + size * float(shape[1]) * 0.22, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
+				Vector3(at.x, y + size * float(shape[1]) * 0.18, at.y)), Color(lerpf(c0[0], c1[0], dark), lerpf(c0[1], c1[1], dark), lerpf(c0[2], c1[2], dark))])
 	return {"v": V, "uv": UV, "uv2": UV2, "c": C, "i": I, "no_earth": no_earth, "small": small}
 
 
@@ -870,7 +870,7 @@ static func _stone_shape(rng: RandomNumberGenerator) -> ArrayMesh:
 			for q: Vector3 in ([t[0], t[1], t[2]] if (t[1] - t[0]).cross(t[2] - t[0]).dot(N) < 0.0 else [t[0], t[2], t[1]]):
 				v.append(q)
 				nr.append(N)
-				c.append(Color(t[3], t[3], t[3]) * (0.45 if q.y < 0.0 else 1.0))
+				c.append(Color(t[3], t[3], t[3]) * (0.6 if q.y < 0.0 else 1.0))
 				uv.append(Vector2.ZERO)
 	return _mesh_of(v, nr, c, uv)
 

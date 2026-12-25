@@ -64,11 +64,12 @@ void fragment() {
 	vec3 col;
 	float al;
 	if (on_wall > 0.5) {
-		float top = k.x * mix(0.14, 1.0, rough * rough) * mix(0.6, 1.0, much);      // how far up the stain reaches here
+		float ragged = smoothstep(0.30, 0.66, rough);
+		float top = k.x * mix(0.14, 1.0, ragged * ragged) * mix(0.6, 1.0, much);      // how far up the stain reaches here
 		float edge = 1.0 - d / top + (c - 0.5) * 0.5 + (b - 0.5) * 0.4;
 		al = smoothstep(0.0, 1.0, edge);
 		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.0, top * 0.6, d) * 0.35);      // single splashes above it
-		float green = smoothstep(0.44, 0.60, a * 0.45 + b * 0.55);
+		float green = smoothstep(0.42, 0.56, a * 0.45 + b * 0.55);
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
 		col = mix(mix(plaster, moss, green), mix(stone, moss, green * 0.5), st) * mix(0.9, 1.08, c);
 		al *= k.z;

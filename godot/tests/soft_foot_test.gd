@@ -184,6 +184,13 @@ func _init() -> void:
 			area += (fv[i + 1] - fv[i]).cross(fv[i + 2] - fv[i]).length() * 0.5
 		ok("the yard's floor knows its walls and has no hole", wrong < 0.01 and absf(area - size.x * size.y) < 0.01)
 	# how dark it may get: never half as bright in the picture (0.5 there is 0.22 of the light)
+	var near: Array = Soft.cfg.shade.near
+	ok("close by the game's own dark in corners does the work", near[0] < near[1] and near[2] <= 0.2 and near[3] <= 0.6 and near[4] >= 1.0)
+	Soft.corners(false)
+	var alone: Vector4 = Soft.material().get_shader_parameter("near")
+	Soft.corners(true)
+	var both: Vector4 = Soft.material().get_shader_parameter("near")
+	ok("without that dark the foot makes its own close by too", alone.z == 1.0 and alone.w == 1.0 and is_equal_approx(both.z, near[2]))
 	ok("never darker than Adam wants it", pow(float(Soft.cfg.shade.least), 1.0 / 2.2) > 0.55 and float(Soft.cfg.shade.reach) >= 0.2 and float(Soft.cfg.shade.reach) <= 0.35)
 	t.door_steps.at = Vector2(1.0, -0.2)
 	var c: Dictionary = s._part(h)
