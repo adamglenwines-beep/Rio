@@ -7,7 +7,7 @@ extends Node3D
 
 const POINTS := 24                      # as in the shader
 ## what the strip needs of the sea's own numbers, by the same names
-const FROM_SEA := ["noise_tex", "foam_age_tex", "shore_tex", "shore_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "roll_count", "roll_a", "roll_b",
+const FROM_SEA: Array[StringName] = ["noise_tex", "foam_age_tex", "shore_tex", "shore_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "roll_count", "roll_a", "roll_b",
 	"roll_calm_from", "roll_calm_to", "roll_shore_min", "roll_bump", "roll_bend", "polish_on", "set_dir", "set_k", "set_w", "set_amount", "set_from", "wave_far_from", "wave_far_to",
 	"sea3_foam", "sea3_air", "hull_tex", "hull_reach", "hull_low", "hull_high"]
 
@@ -18,6 +18,8 @@ var cfg := {}
 var wakes := {}                         # boat's instance id -> what is known of it (see _new)
 var _clock := 0.0                       # seconds, standing still on pause
 var _look := 0.0
+var _round := 1                         # goes up when all wakes are taken away: then everything that floats is looked at anew
+var _part := 0                          # which of the sea's slow numbers are handed on next
 var _turn := 0                          # counts frames: a trail is laid one frame in three, far from the eye one in nine
 
 
@@ -71,6 +73,7 @@ func _process(delta: float) -> void:
 	var fresh := _look <= 0.0
 	if fresh:                                                 # twice a second: which boats there are, and the sea's slow numbers
 		_look = 0.5
+		_part = (_part + 1) % 5
 		_find()
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3(0, 1e6, 0)
@@ -108,6 +111,7 @@ func _process(delta: float) -> void:
 func clear() -> void:
 	for id in wakes.keys():
 		_drop(id)
+	_round += 1
 
 
 func _drop(id: int) -> void:
@@ -118,6 +122,9 @@ func _drop(id: int) -> void:
 
 func _find() -> void:
 	for f in sea.floats:
+		if int(f.get("wake", 0)) == _round:                    # T2, 25 Dec: looked at already (most of what floats leaves none)
+			continue
+		f["wake"] = _round
 		if not is_instance_valid(f.node) or wakes.has((f.node as Node3D).get_instance_id()):
 			continue
 		var kind := BigBoats.kind_of(f.node)
@@ -184,7 +191,8 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 		_look_numbers(w)
 	var m: ShaderMaterial = w.mat
 	if made or fresh:
-		for k in FROM_SEA:
+		for i in range(0 if made else _part, FROM_SEA.size(), 1 if made else 5):   # (a fifth of them each time)
+			var k: StringName = FROM_SEA[i]
 			var v = sea.mat.get_shader_parameter(k)
 			if v != null:
 				m.set_shader_parameter(k, v)
