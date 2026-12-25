@@ -54,36 +54,18 @@
    "off": "--oldlowstep",
    "button": "Low step at doors",
    "tip": "X2: a door a little higher than its lane (5 to 62 cm) has one to three rows of worn stone that face the lane, with no pots on them. Off = the old way: a block with steps along the wall"
-  },
+   },
   "big_boats": {
    "on": true,
    "off": "--oldbigboats",
    "button": "New big boats",
-   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). They sail (T2): sail up and down, leaning, two men aboard. Off = the old models, with goods painted on their decks"
-   },
-  "plants": {
-   "on": true,
-   "off": "--oldplants",
-   "button": "Real hill plants",
-   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
   },
-  "arrows": {
+  "softfoot": {
    "on": true,
-   "off": "--oldarrows",
-   "button": "Clearer goods arrows",
-   "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
-  },
-  "wakes": {
-   "on": true,
-   "off": "--nowakes",
-   "button": "Wakes",
-   "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
-  },
-  "rooms": {
-   "on": true,
-   "off": "--oldwindows",
-   "button": "Windows at night: rooms inside",
-   "tip": "V11: at night windows light up and go dark at their own times, and behind the glass of a lit one there is a room: kitchen, bedroom, parlour, dining room, fishing room or osteria. Off = v1.404: every window glows alike all night"
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Off = the old way: a clean edge, flat yards"
   }
  }
 }
