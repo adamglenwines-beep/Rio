@@ -7,7 +7,7 @@ extends SceneTree
 ## The mesh carries lighter versions of itself for far off, made by Godot's own reduction. The mast, the posts and the rail stay in them (checked).
 
 const FINE_GONE := 0.035              # the same for the finest: net corks and their line, lashings (about 40 m off; thinner than a dot they break up into dots)
-const BAR_GONE := 0.010               # the two poles become one flat bar (about 15 m off): the groove between them broke up into a row of dark beads
+const BAR_GONE := 0.010               # the two poles become one flat bar (between 15 and 20 m off): the groove between them broke up into a row of dark beads
 const SMALL_GONE := 0.07              # how big a dot on the screen is, in metres at the boat, when the small things go
 
 

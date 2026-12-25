@@ -41,7 +41,7 @@ What keeps the sheets clean from far off (24 Dec):
   Through slits of a centimetre the dark behind showed as rows of dots from 30 m on, and the smaller copies of a picture cannot cure what is shape. The game draws at 0.77 of the size and sharpens (Quality), which makes
   such dots harder: judge them in the PC renderer only.
 - **Finest cords go first** (`FINE` in `pack.py`, `FINE_GONE` in `bake_big_boats.gd`): net corks and their line, lashings, the ropes over the leudo's hatch, from 3.5 cm a dot (about 40 m off).
-- **The two poles are one flat bar from about 15 m on** (`BAR_GONE` 1 cm a dot in `bake_big_boats.gd`): the groove between them broke up into dark beads. The bar is the piece `polebar`, which only
+- **The two poles are one flat bar from somewhere between 15 and 20 m on** (`BAR_GONE` 1 cm a dot in `bake_big_boats.gd`): the groove between them broke up into dark beads. The bar is the piece `polebar`, which only
   `boats.build(name, True)` makes; `bake.py` never sees it, `pack.py` gives it the first pole's paint (`bar`) and sorts it out of the near mesh (`CLASS`: 3 near only, 4 far only).
 - The tartana's hatch battens are low with sloping sides, and `lifted` in `pack.py` keeps the shade between the hatch boards and between the poles from going black: both bled into rows of dots.
 - `_m` (where there is paint) is as large as the colours and saved without loss; at half the size a pale ring stood round every chip.
