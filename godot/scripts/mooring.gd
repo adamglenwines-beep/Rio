@@ -563,7 +563,7 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 	var lead := PackedVector2Array([at])
 	if sp.how == "beach":
 		out = sp.beach.dir
-		lead[0] = at + out * float(sp.beach.launch)
+		lead[0] = at + out * BeachHaul.launch(sp.beach)
 	else:
 		for q in sp.way:
 			lead.append(q)
@@ -699,7 +699,7 @@ func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 func _lead(sp: Dictionary) -> PackedVector2Array:
 	var c := PackedVector2Array([sp.at])
 	if sp.how == "beach":
-		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (float(sp.beach.launch) + 4.0))
+		c.append((sp.at as Vector2) + (sp.beach.dir as Vector2) * (BeachHaul.launch(sp.beach) + 4.0))
 	for q in sp.way:
 		c.append(q)
 	return c
@@ -977,5 +977,6 @@ func ride(sea: Sea) -> void:
 			if rope != null and is_instance_valid(rope):
 				(rope as MeshInstance3D).set_instance_shader_parameter("lift", y)
 	for boat in f.boats_node.get_children():
-		if boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).man.visible and not out.call(boat.position):
+		if boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).rowing.aboard and not out.call(boat.position):
 			(boat.get_meta("crew") as GozzoNew).dip(sea, at3)
+	NetShow.feed(sea, at3)                                     # H2: the rings where the nets fall
