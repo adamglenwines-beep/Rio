@@ -407,6 +407,17 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
   the packing; nothing in the repo changes and the picture is the same to the last level.
 
+## Drawing programs are made ready ahead only if the project's smoothing is the one really used (V2, 25 Dec 2026; read in its source and counted)
+- Godot makes the drawing programs ("pipelines") of every mesh when it comes into the scene, all kinds that a frame may need, also the plain-depth one that is only used
+  while the corner shade is off. But it makes them for the edge smoothing in **`rendering/anti_aliasing/quality/msaa_3d` of the project settings**, not for `viewport.msaa_3d`.
+  The project says 4 samples, "Picture: smooth" sets 2: so every program made ahead was for nothing, and each was made a second time in the middle of the first
+  picture that needed it, while the picture waited. Late save: 155 of them at the first pictures, 2 more on seeing the next town, 33 when the shade went off for the first time.
+- `scripts/quality.gd` now sets the project setting too, for the session (Godot reads it anew every frame): 0 are made in a picture, in all three cases.
+- What still happens: from its first use Godot also makes a quicker variant of each, on other processor threads, and draws with the general one until it is there. Nothing waits
+  for it. Without a graphics card the same threads paint, so there the first such picture still takes about 700 ms longer.
+- To count: `RenderingServer.get_rendering_info(RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)` = made while a picture waited (should stay 0 in play); `..._SPECIALIZATION` = variants
+  in the background; `..._MESH`, `..._SURFACE` = made ahead.
+
 ## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
 - **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
   that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
