@@ -470,6 +470,11 @@ static func drop_door_links(path: PackedVector2Array, most: float) -> PackedVect
 	return p
 
 
+## X4: whether a fishing house's trip can be drawn from its boat: only when the boat lands somewhere else than at the house itself.
+static func from_boat(path: PackedVector2Array, land: Vector2) -> bool:
+	return not path.is_empty() and land.distance_to(path[0]) > 1.0
+
+
 ## X4: a way without its little hooks (past the foot of some stairs, round and back up them): where `long` metres of it bring one no further than `share`
 ## of that, the line goes straight across.
 static func no_hooks(path: PackedVector2Array, long: float, share: float) -> PackedVector2Array:

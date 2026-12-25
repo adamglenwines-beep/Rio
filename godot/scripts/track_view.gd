@@ -684,6 +684,7 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 			if what == "line":
 				m.set_shader_parameter("line", float(X.in_use.line))
 				m.set_shader_parameter("share", float(X.in_use.share))
+				m.set_shader_parameter("ground", float(X.in_use.ground))
 		else:
 			for k in ["near_m", "most", "nearer"]:
 				m.set_shader_parameter(k, float(X[k]))
@@ -1037,7 +1038,9 @@ func _white_line(root: Node3D) -> Array:
 		arr[Mesh.ARRAY_INDEX] = S.idx
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		shapes.append([mesh, Transform3D.IDENTITY])
+		shapes.append([mesh, Transform3D.IDENTITY, null])
+	var tiles := _near_roofs(root)
+	var stands := root.global_transform if root.is_inside_tree() else root.transform
 	for q in shapes:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1054,12 +1057,43 @@ func _white_line(root: Node3D) -> Array:
 		for gi: GeometryInstance3D in [mask, line]:
 			gi.name = "InUse"
 			gi.set_meta("round", root.get_instance_id())
+			gi.set_meta("tiles", tiles)
+			if q[2] != null:                                         # (the near and the far roof tiles take turns by distance)
+				gi.visibility_range_begin = (q[2] as GeometryInstance3D).visibility_range_begin
+				gi.visibility_range_end = (q[2] as GeometryInstance3D).visibility_range_end
 			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			gi.extra_cull_margin = 1.0
-			gi.transform = root.global_transform * (q[1] as Transform3D)
+			gi.transform = stands * (q[1] as Transform3D)
 			add_child(gi)
 			out.append(gi)
 	return out
+
+
+## The near roof tiles of a new house are made a few a frame (RoofTiles.pump), so its white line may be there before them. Made again then: the tiles
+## stand up in front of the plain roof, and a mask without them lets the line be painted all over that slope (X4, third go, 25 Dec 2026).
+func _roofs_came() -> void:
+	if RoofTiles.built == _roofs_seen:
+		return
+	_roofs_seen = RoofTiles.built
+	var again := {}
+	for n in _kept:
+		if is_instance_valid(n) and n.has_meta("round"):
+			var root = instance_from_id(int(n.get_meta("round")))
+			if is_instance_valid(root) and _near_roofs(root) > int(n.get_meta("tiles")):
+				again[root] = true
+	for root in again:
+		var id: int = root.get_instance_id()
+		for n in _kept.filter(func(k): return is_instance_valid(k) and k.has_meta("round") and int(k.get_meta("round")) == id):
+			_kept.erase(n)
+			n.queue_free()
+		_kept.append_array(_white_line(root))
+
+
+static func _near_roofs(root: Node) -> int:
+	return root.find_children("*RoofTilesNear*", "MeshInstance3D", true, false).size()
+
+
+var _roofs_seen := -1
 
 
 ## The numbers: once the camera and whatever carries a number have moved, each is put where it covers no other (NumberSpread has the rule).
@@ -1074,6 +1108,7 @@ func _process(delta: float) -> void:
 			numbers_on_screen = []
 			_spread = NumberSpread.new()
 		return
+	_roofs_came()
 	var C: Dictionary = Track.cfg
 	var size := get_viewport().get_visible_rect().size
 	var tall := tan(deg_to_rad(cam.fov * 0.5))

@@ -307,3 +307,36 @@ func _mends() -> void:
 		out_faces += 1 if absf(n3.normalized().dot((S.at[S.idx[i]] + S.at[S.idx[i + 1]] + S.at[S.idx[i + 2]]).normalized())) > 0.1 and n3.length() > 0.1 else 0
 	ok(out_faces == 12, "with all its twelve triangles (%d)" % out_faces)
 	root.free()
+	# X4, third go (25 Dec 2026): the near roof tiles stand up in front of the plain roof, so they are in the shape too, near and far by turns
+	var view2 := TrackView.new()
+	get_root().add_child(view2)
+	view2.set_process(false)
+	root = Node3D.new()
+	get_root().add_child(root)
+	var hung := func(name: String, a0: float, a1: float) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		(mi.mesh as BoxMesh).size = Vector3(4, 2, 4)
+		mi.name = name
+		mi.visibility_range_begin = a0
+		mi.visibility_range_end = a1
+		root.add_child(mi)
+	hung.call("RoofTilesFar", 0.0, 0.0)
+	view2._kept = view2._white_line(root)
+	ok(view2._kept.size() == 2, "a house whose near tiles are not made yet: a mask and a line")
+	RoofTiles.built += 1
+	(root.get_child(0) as GeometryInstance3D).visibility_range_begin = 90.0
+	hung.call("RoofTilesNear", 0.0, 90.5)
+	view2._roofs_came()
+	ok(view2._kept.size() == 4, "made again once the near tiles are there: both roofs are in it (%d)" % view2._kept.size())
+	ok(view2._kept.filter(func(n): return n.visibility_range_end == 90.5).size() == 2 and view2._kept.filter(func(n): return n.visibility_range_begin == 90.0).size() == 2, "each seen only when its own roof is")
+	var now := view2._kept.duplicate()
+	RoofTiles.built += 1
+	view2._roofs_came()
+	ok(view2._kept == now, "another house's tiles change nothing here")
+	view2.free()
+	root.free()
+	ok(float(X.in_use.nearer) > 0.0 and not (X.in_use.leave as Array).has("RoofTilesNear"), "no part that is seen is kept out of the mask")
+	# fish starts at the boat, but only when the boat lies somewhere else than in the house
+	var trip := PackedVector2Array([Vector2(10, 0), Vector2(30, 0)])
+	ok(Track.from_boat(trip, Vector2(14, -8)) and not Track.from_boat(trip, Vector2(10, 0)) and not Track.from_boat(PackedVector2Array(), Vector2(3, 3)), "a fishing house without a mooring keeps its own trip, from outside its wall")

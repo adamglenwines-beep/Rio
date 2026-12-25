@@ -4,7 +4,7 @@ extends RefCounted
 ## every roof tile, shutter and flower). Nothing is read back from the graphics card here; that would hold the picture up.
 ## - a building model or a loose thing: its simple shape from kit/outlines.res (made by tools/bake_outlines.gd);
 ## - a flat piece of a house's wall (a window with its frame, a shutter, a flower box): a plain box as big as it is;
-## - anything else (a roof, a chimney, a flight of steps): the thing itself, "whole".
+## - anything else (a roof with its near tiles, a chimney, a flight of steps): the thing itself, "whole".
 ## Numbers: data/track.json -> clear.in_use.
 
 const CORNERS := [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5]   # the twelve triangles of a box
@@ -28,7 +28,7 @@ static func ready() -> void:
 		_shapes = (load("res://kit/outlines.res") as Resource).get_meta("shapes")
 
 
-## {"at", "idx": the simple shapes together, in the building's own measure; "whole": [[mesh, where]]}. C = track.json clear.in_use.
+## {"at", "idx": the simple shapes together, in the building's own measure; "whole": [[mesh, where, the piece itself]]}. C = track.json clear.in_use.
 static func of(root: Node3D, C: Dictionary) -> Dictionary:
 	ready()
 	var box := PackedVector3Array()
@@ -56,7 +56,7 @@ static func of(root: Node3D, C: Dictionary) -> Dictionary:
 		var least := minf(s.x, minf(s.y, s.z))
 		var deep := s.x + s.y + s.z - least - maxf(s.x, maxf(s.y, s.z))
 		if least > thin or deep > float(C.flat) or (deep > float(C.arm[0]) and deep < float(C.arm[1]) and least < float(C.arm[2])):   # (a gutter's pipe that reaches out from the wall is no box, nor is wide paving)
-			whole.append([mi.mesh, T])
+			whole.append([mi.mesh, T, mi])
 			continue
 		var p := b.position
 		var e := b.end
