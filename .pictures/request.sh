@@ -1,5 +1,5 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=3000
+AT='/home/user/wt/ramp'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/p2/f/om.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--fixed-fps' '16' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/haul_town.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/p2/f/om' '--view=near,62,-14,11/usual,30,-42,70' '--boat=fish:87.6,-58.0:0' '--when=morn' '--nohaul' '--from=0' '--to=16')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/r2/judge2/p1.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/judge2/many.gd' '--seed=1234')
