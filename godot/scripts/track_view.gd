@@ -554,7 +554,8 @@ func _seen_part(ln: Dictionary, C: Dictionary) -> PackedVector2Array:
 		return p
 	var from := p[0]
 	var to := p[p.size() - 1]
-	p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
+	p = Track.no_hooks(Track.drop_door_links(p, float(C.door_link)), float(C.clear.hook[0]), float(C.clear.hook[1]))
+	p = Track.round_corners(p, float(C.corner))
 	if Track.length_of(p) >= float(C.clear.net.least):
 		p = p.duplicate()                                       # (never turn the way itself round: the game keeps it for those who walk it)
 		p.reverse()
@@ -934,6 +935,7 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 	var run := 0.0
 	var next := (total - every * (count - 1)) * 0.5
 	var said := 0
+	var others := marked.size()                               # (its own marks stand evenly apart: only those of other stretches can be near)
 	for q in range(i, j):
 		var p0 := mids[row[q]]
 		var p1 := mids[row[q + 1]]
@@ -949,7 +951,8 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 			next += every
 			var spot := Vector2(p.x, p.z) + Vector2(d.y, -d.x) * o
 			var near := false
-			for g in marked:
+			for o2 in others:
+				var g: Array = marked[o2]
 				if (g[0] as Vector2).distance_squared_to(spot) < every * every * 0.5 and (g[1] as Vector2).dot(d) > same:
 					near = true
 					break

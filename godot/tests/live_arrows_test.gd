@@ -239,6 +239,18 @@ func _mends() -> void:
 		var N := Track.net([{"path": q, "n": 3, "effort": 3.0}], X.net)
 		ok((N.ways as Array).size() == 1, "and has its line")
 	ok((Track.net([{"path": PackedVector2Array([a, a + Vector2(0.6, 0)]), "n": 3, "effort": 1.0}], X.net).ways as Array).is_empty(), "a way of 0.6 m is no line")
+	# a way that turns back to the foot of some stairs goes straight across; a street corner and a bend between two streets stay
+	var L := float(X.hook[0])
+	var sh := float(X.hook[1])
+	var hook := PackedVector2Array([Vector2(82, -60), Vector2(69, -61.2), Vector2(70.6, -59.5), Vector2(56, -62)])
+	var cutoff := Track.no_hooks(hook, L, sh)
+	var back := 0
+	for i in cutoff.size() - 1:
+		if cutoff[i + 1].x > cutoff[i].x + 0.01:
+			back += 1
+	ok(back == 0 and cutoff[0] == hook[0] and cutoff[-1] == hook[-1], "a hook of 2 m is left out, both ends stay: %s" % [cutoff])
+	for p in [PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(20, 20)]), PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(20, 4), Vector2(0, 4)])]:
+		ok(Track.no_hooks(p, L, sh) == p, "a corner and a bend stay as they are")
 	var view := TrackView.new()
 	view._draw_net({"at": PackedVector2Array(), "ways": [], "links": {}}, false, X, Track.cfg.colours, {})
 	ok(true, "and no line at all is drawn without a word")

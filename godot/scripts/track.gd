@@ -470,6 +470,35 @@ static func drop_door_links(path: PackedVector2Array, most: float) -> PackedVect
 	return p
 
 
+## X4: a way without its little hooks (past the foot of some stairs, round and back up them): where `long` metres of it bring one no further than `share`
+## of that, the line goes straight across.
+static func no_hooks(path: PackedVector2Array, long: float, share: float) -> PackedVector2Array:
+	var step := long / 6.0
+	for again in 4:
+		if path.size() < 4:
+			return path
+		var pts := even_points(path, step)
+		var gap := length_of(path) / maxf(1.0, pts.size() - 1)      # (the steps come out a little shorter or longer)
+		var at := -1
+		var best := long * share
+		for i in pts.size() - 6:
+			var d := pts[i].distance_to(pts[i + 6])
+			if d < best:
+				best = d
+				at = i
+		if at < 0:
+			return path
+		var out := cut(path, at * gap) if at > 0 else PackedVector2Array([path[0]])
+		var run := 0.0
+		out.append(pts[at + 6])
+		for i in path.size() - 1:
+			run += path[i].distance_to(path[i + 1])
+			if run > (at + 6) * gap + 0.01:
+				out.append(path[i + 1])
+		path = out
+	return path
+
+
 ## Live goods L1c: cut a way `at` metres along it; returns the part before.
 static func cut(path: PackedVector2Array, at: float) -> PackedVector2Array:
 	var out := PackedVector2Array([path[0]])
@@ -595,6 +624,9 @@ static func net(trips: Array, C: Dictionary) -> Dictionary:
 			var q := pts[i]
 			var d := (pts[mini(i + 1, last)] - pts[maxi(i - 1, 0)]).normalized()
 			dirs.append(d)
+			if had == 0:                                           # (nothing lies there yet)
+				hit.append(-1)
+				continue
 			var best := -1
 			var bd := near
 			var cx := floori(q.x / near)
