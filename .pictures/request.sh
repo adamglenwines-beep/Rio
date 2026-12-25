@@ -1,5 +1,6 @@
 AT='/home/user/wt/steps'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
-LIMIT=3000
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/v4/redraw_time.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA time: refresh' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/stone.gd' '--time')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v4/tm-9-3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sun_shadows.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v4/tm-9-3' '--hours=9' '--ways=old,new' '--time' '--at=a,72,-30,40,-32,40/70/100/150/250')
+export QUIET='900'
