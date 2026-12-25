@@ -382,7 +382,7 @@ func _outline_node(root: Node) -> int:
 	var n := 0
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if mi.visible and not str(mi.name).begins_with("PLACEHOLDER"):
+		if mi.visible and mi.layers != SunReach.SHEET and not str(mi.name).begins_with("PLACEHOLDER"):
 			mi.material_overlay = _outline_mat
 			_outlined.append(mi)
 			n += 1
