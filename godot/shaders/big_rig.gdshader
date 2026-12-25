@@ -263,42 +263,42 @@ void vertex() {
 	}
 }
 
+// One look into the colour picture and one into the bumps, whatever this is a dot of: with looks of their own for rolled cloth, rope and
+// lashings every dot of a sail near the eye paid for all of them where the drawing is done by the processor, a third of the whole picture's time.
 void fragment() {
-	vec3 n = vec3(0.5, 0.5, 1.0);
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.25;
-	if (what == 2 || what == 3) {
-		vec4 c = texture(colour, UV);
-		n = texture(bumps, UV).rgb;
-		vec3 set = c.rgb * mix(dye, faded, c.a);
-		if (v_data.z < 0.98) {                                  // rolled up: folds, and a tie round it every metre
-			vec2 q = vec2(v_data.w * 0.25, mix(bands.x + 0.004, bands.y - 0.004, v_data.y));
-			vec4 f = texture(colour, q);
-			vec3 up = f.rgb * mix(dye, faded, f.a);
-			float to = abs(fract(v_data.w + 0.5) - 0.5);
-			float tie = (1.0 - smoothstep(0.03, 0.045, to)) * step(0.5, v_data.w) * (1.0 - smoothstep(0.0, 0.06, v_data.z));
-			up = mix(up * mix(0.72, 1.0, smoothstep(0.03, 0.2, to)), rope_colour * 0.9, tie);
-			float open = smoothstep(0.0, 0.45, v_data.z);
-			set = mix(up, set, open);
-			n = mix(texture(bumps, q).rgb, n, open);
-		}
-		ALBEDO = set;
-		BACKLIGHT = set * through * v_data.z;
-	} else if (what == 1) {
-		vec2 q = vec2(v_data.y * 0.5, mix(bands.z + 0.004, 0.996, clamp(v_rope.y / max(v_rope.x, 0.001), -1.0, 1.0) * 0.5 + 0.5));
-		ALBEDO = rope_colour * mix(texture(colour, q).rgb, ROPE_MEAN, v_data.w) * 1.6;   // a rope a dot or two wide has one plain colour: its twist would make a dotted line of it
-		ALPHA = clamp(v_dim, 0.0, 1.0) * clamp(min(v_rope.x + 0.5 - abs(v_rope.y), v_rope.x * 2.0), 0.0, 1.0);
-	} else {
-		vec4 c = texture(colour, UV);
-		n = texture(bumps, UV).rgb;
-		ALBEDO = c.rgb * (UV2.x > 0.5 ? rope_colour * 1.5 : wood_colour * 1.6);
-		if (what == 4 && UV2.x < 0.5) {                          // the lashings that hold the canvas to the yard
-			float to = abs(fract(v_data.x + 0.5) - 0.5);
-			float tie = 1.0 - smoothstep(0.03, 0.045, to);
-			ALBEDO = mix(ALBEDO * mix(0.75, 1.0, smoothstep(0.04, 0.09, to)), rope_colour * texture(colour, vec2(UV.y * 9.0, bands.z + 0.02)).rgb * 1.5, tie);
-		}
-		ROUGHNESS = 0.8;
+	bool cloth = what == 2 || what == 3;
+	bool rope = what == 1;
+	bool yard = what == 4 && UV2.x < 0.5;
+	vec2 at = UV;
+	float open = cloth ? smoothstep(0.0, 0.45, v_data.z) : 1.0;     // 0: rolled up, with folds and a tie round it every metre
+	if (cloth && open < 0.5) {
+		at = vec2(v_data.w * 0.25, mix(bands.x + 0.004, bands.y - 0.004, v_data.y));
 	}
+	if (rope) {
+		at = vec2(v_data.y * 0.5, mix(bands.z + 0.004, 0.996, clamp(v_rope.y / max(v_rope.x, 0.001), -1.0, 1.0) * 0.5 + 0.5));
+	}
+	vec4 c = texture(colour, at);
+	vec3 n = texture(bumps, at).rgb;
+	float to = abs(fract((cloth ? v_data.w : v_data.x) + 0.5) - 0.5);   // how far from the nearest tie
+	float tie = 1.0 - smoothstep(0.03, 0.045, to);
+	ROUGHNESS = cloth || rope ? 0.92 : 0.8;
+	SPECULAR = 0.25;
+	if (cloth) {
+		vec3 set = c.rgb * mix(dye, faded, c.a);
+		set *= mix(mix(0.72, 1.0, smoothstep(0.03, 0.2, to)), 1.0, open);
+		tie *= step(0.5, v_data.w) * (1.0 - smoothstep(0.0, 0.06, v_data.z));
+		ALBEDO = mix(set, rope_colour * 0.9, tie);
+		BACKLIGHT = set * through * v_data.z;
+	} else if (rope) {
+		n = vec3(0.5, 0.5, 1.0);
+		ALBEDO = rope_colour * mix(c.rgb, ROPE_MEAN, v_data.w) * 1.6;   // a rope a dot or two wide has one plain colour: its twist would make a dotted line of it
+	} else {
+		ALBEDO = c.rgb * (UV2.x > 0.5 ? rope_colour * 1.5 : wood_colour * 1.6);
+		if (yard) {                                              // the lashings that hold the canvas to the yard
+			ALBEDO = mix(ALBEDO * mix(0.75, 1.0, smoothstep(0.04, 0.09, to)), rope_colour * ROPE_MEAN * 1.5, tie);
+		}
+	}
+	ALPHA = rope ? clamp(v_dim, 0.0, 1.0) * clamp(min(v_rope.x + 0.5 - abs(v_rope.y), v_rope.x * 2.0), 0.0, 1.0) : 1.0;
 	NORMAL_MAP = n;
 }
 
