@@ -52,7 +52,7 @@
  },
  "stone": {
   "about": "The colour of the worn slabs under an island's own colour (level1_look.json colour), and how much one slab differs from the next. brightest = no slab is lighter than this on an island of pale stone, or it glares in the sun.",
-  "brightest": 0.9,
+  "brightest": 0.94,
   "slab": [0.94, 0.80, 0.585],
   "over": [1.1, 1.04, 0.93],
   "vary": [0.95, 1.07],

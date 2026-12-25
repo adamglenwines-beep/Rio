@@ -87,7 +87,7 @@ func _note(where: String) -> void:
 					continue
 				var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(bay.u)
 				var fy: float = float(h.floor_y) + (gh + uh * (upf - 1) if upf > 0 else 0.0)
-				all.append({"where": where, "town": int(h.get("town", 0)), "at": at, "out": w.out, "fy": fy, "drop": fy - f._pave_y(at + (w.out as Vector2) * 1.15), "upf": upf, "seed": int(h.seed), "face": w.face, "kind": h.kind})
+				all.append({"where": where, "town": int(h.get("town", 0)), "at": at, "out": w.out, "fy": fy, "drop": fy - f._pave_y(at + (w.out as Vector2) * 1.15), "upf": upf, "seed": int(h.seed), "h": h, "face": w.face, "kind": h.kind})
 
 
 func _say(list: Array) -> void:

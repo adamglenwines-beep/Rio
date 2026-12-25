@@ -347,7 +347,8 @@ func _tint(stone: String) -> Color:
 		t = Look.level1_tint(stone, Origins.tint(stone, 1.0) * float(Lime.cfg.bare_shade))
 	t = Color(float(C.slab[0]) * t.r / float(C.over[0]), float(C.slab[1]) * t.g / float(C.over[1]), float(C.slab[2]) * t.b / float(C.over[2]))
 	var most := maxf(t.r, maxf(t.g, t.b))
-	return t if stone == "" else t * minf(1.0, float(C.brightest) / most)
+	var by := minf(1.0, float(C.brightest) / most) if stone != "" else 1.0
+	return Color(t.r * by, t.g * by, t.b * by)
 
 
 ## One worn slab: at = its middle, size along, up and out.
