@@ -983,7 +983,7 @@ func _play_tick(delta: float) -> void:
 			finish_rules()
 			_day_part()
 			continue
-		if _rules_wait():
+		if _rules_wait() or _live_plans_ahead():
 			break
 		var st := GameClock.next()
 		if st.is_empty():
@@ -1693,8 +1693,43 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 	FreezeLog.part("live fish", _lf)
 
 
+## V3 (25 Dec 2026): a lane or a building has changed, so every town's live fish needs a new plan: one town in each picture, before the rules' next step
+## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
+var _plans_for := ""
+var _plans_left := []
+var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
+
+func _live_plans_ahead() -> bool:
+	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not Play.on or not LiveFish.on() or not _day_parts.is_empty():
+		return false
+	var sig := _live_key()
+	if sig == _live_sig:
+		return false
+	if _plans_for != sig:
+		_plans_for = sig
+		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
+	var at := GameClock.due()
+	if _plans_left.is_empty() or at < 0.0:
+		return false
+	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
+	var tid = _plans_left.pop_front()
+	if LiveFish.towns.has(tid):
+		var _fn := FreezeLog.now()
+		LiveFish.set_plan(LiveFish.towns[tid], live_plan(tid))
+		FreezeLog.fine("live fish", _fn)
+	if _plans_left.is_empty():
+		_live_sig = sig
+		_plans_for = ""
+	live_planned = Engine.get_process_frames()
+	return true
+
+
+func _live_key() -> String:
+	return "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+
+
 func _live_tick(new_day: bool, only := -1) -> void:
-	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	var sig := _live_key()
 	var wait_sig := false
 	for tid in Towns.ids():
 		if only >= 0 and int(tid) != only:

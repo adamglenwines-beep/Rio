@@ -64,6 +64,12 @@ static func next() -> Dictionary:
 	return {"seconds": to - (k - 1.0) * st, "day_ends": ends}
 
 
+## V3 (25 Dec 2026): the moment next() would give if it were asked now, without taking it; -1 = none is due, or it ends the day.
+static func due() -> float:
+	var to := minf((floorf(_at / step() + 0.0001) + 1.0) * step(), day())
+	return -1.0 if _at + owed < to - 0.00001 or to >= day() - 0.00001 else to
+
+
 ## V3 (25 Dec 2026): the end of a day goes on, a part in each frame: the clock stands at the moment it began again, as every rule should see the same hour.
 static func stand() -> void:
 	Coin.clock = _at
