@@ -209,6 +209,7 @@ func _late(out: String) -> void:
 			var yaw := rad_to_deg(t.basis.get_euler().y)
 			print("QA sailing: late %s, %d %s %s at (%.0f, %.0f): %s, men %d" % [h, n, e[0], s.rule.kind, t.origin.x, t.origin.z, s.rule.says(), s.men()])
 			for v in [["close", yaw + 60.0, -16.0, 30.0], ["150m", 20.0, -42.0, 150.0]]:
+				m.get_viewport().disable_3d = false
 				QA.look(m, Vector3(t.origin.x, 3.0, t.origin.z), v[1], v[2], v[3], 45.0)
 				await QA.snap(m, "%s/%s-%d-%s-%s.jpg" % [out, h.replace(".", "_"), n, s.rule.kind, v[0]])
 			n += 1
