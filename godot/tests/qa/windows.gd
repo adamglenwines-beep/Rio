@@ -27,7 +27,7 @@ func run(m) -> void:
 		for g in n.find_children("*", "MeshInstance3D", true, false):
 			var a: AABB = (g as MeshInstance3D).global_transform * (g as MeshInstance3D).get_aabb()
 			b = a if b.size == Vector3.ZERO else b.merge(a)
-			if WindowRooms._surface((g as MeshInstance3D).mesh) >= 0:
+			if g.get_parent().get_meta("panes", []).has(g):
 				var e = (g as MeshInstance3D).get_instance_shader_parameter("evening")
 				var ins = (g as MeshInstance3D).get_instance_shader_parameter("inside")
 				var fw: Vector3 = (g as MeshInstance3D).global_transform.basis.z.normalized()

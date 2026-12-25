@@ -93,7 +93,7 @@
   "spread": 0.35,
   "warm": 0.5,
   "lamp": {"poor": 0.80, "middle": 0.95, "rich": 1.08},
-  "day_hint": 0.05,
+  "day_hint": 0.03,
   "day_m": 22.0,
   "room_m": 48.0,
   "flat_m": 72.0

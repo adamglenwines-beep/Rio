@@ -10,7 +10,6 @@ extends RefCounted
 
 const GLOW := "window_glow"                # the group of these lights
 static var mat: ShaderMaterial = null
-static var _glass := {}                    # mesh -> which of its surfaces is the glass (-1 = none)
 static var _kinds := {}                    # mesh -> what kind of opening it is (_kind below)
 static var _due := {}                      # quarter of an hour (0 to 95) -> the lights whose lamp begins to come up or go down in it, so that the others need not be asked
 static var _proto := {}                    # what all of these lights have in common, read once from the data
@@ -125,16 +124,6 @@ static func _hang(mi: MeshInstance3D, kind: String, floor: int, p: Dictionary, n
 			_due[q].append(l)
 
 
-static func _surface(m: Mesh) -> int:
-	if not _glass.has(m):
-		_glass[m] = -1
-		for i in m.get_surface_count():
-			var sm := m.surface_get_material(i)
-			if sm != null and sm.resource_name == "Glass":
-				_glass[m] = i
-	return _glass[m]
-
-
 ## Give every window of a house its room and its hours. facts: {seed, use, wealth, families, lived} (window_lights.gd). Nothing happens when they are the
 ## same as last time. A house whose family has changed is only told so again, not built again.
 static func dress(house: Node3D, facts: Dictionary) -> void:
@@ -147,17 +136,9 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 	var order: Array = WindowLights.cfg.rooms.order
 	var walls: Array = house.get_meta("info").walls
 	var panes := []                                           # [piece, wall, floor, kind, behind closed shutters]
-	var lamps := []                                           # for each wall: where along it the lamps beside doors hang
 	for wi in walls.size():
-		var at := []
-		lamps.append(at)
-		for c in (walls[wi].node as Node3D).get_children():
-			var mi := c as MeshInstance3D
-			if mi == null:
-				if c is OmniLight3D and not c.is_in_group(GLOW):
-					at.append((c as Node3D).position.x)
-				continue
-			if _surface(mi.mesh) < 0:
+		for mi in (walls[wi].node as Node3D).get_meta("panes", []):      # (kit.gd notes them down as it puts them up)
+			if not is_instance_valid(mi):
 				continue
 			var floor := 0 if mi.position.y < gh * 0.5 else 1 + int(round((mi.position.y - gh) / uh))
 			panes.append([mi, wi, floor, _kind(mi.mesh), _shut(walls[wi], mi.position.x, floor)])
@@ -173,7 +154,7 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 			mi.remove_meta("glow")
 		if p.on < 90.0 and not panes[i][4] and panes[i][3] != "door":      # (over a door the lamp beside it does this)
 			var near := 99.0
-			for x: float in lamps[panes[i][1]]:
+			for x: float in (walls[panes[i][1]].node as Node3D).get_meta("door_lamps", []):
 				near = minf(near, absf(x - mi.position.x))
 			_hang(mi, panes[i][3], panes[i][2], p, near)
 
