@@ -493,8 +493,6 @@ func _upgrades_first() -> void:
 	var b := Towns.book(0)
 	var need := float(Households.cfg.move_up_at)
 	Households.cfg.move_up_at = 0.0                            # (every family is content: all houses are ready)
-	var leave := int(Approval.cfg.leave_after_days)
-	Approval.cfg.leave_after_days = 999                        # (this town has no food: after three rounds of eight days nobody would be left to carry)
 	for way in ["clicked every day", "clicked once", "by themselves"]:
 		var own: bool = way == "by themselves"
 		for s in f.services.duplicate():
@@ -539,12 +537,10 @@ func _upgrades_first() -> void:
 			if went < 0 and BuildingWorks.list.size() > works:     # (clicked once: it moves up as the day ends)
 				went = d + 1
 			if say:
-				print("  upgrades %s, day %d: %d stone in store, %d in the breakwall, %d of %d houses being made bigger, kept for houses %s%s. %s" % [way, d + 1, int(b.stock.stone), int(_one("breakwall").site.stone), BuildingWorks.list.size(), Play.families(0),
-					str(f.houses_want(0)), " (nothing came: %s)" % _one("breakwall").site.why if str(_one("breakwall").site.why) != "" else "", said])
+				print("  upgrades %s, day %d: %d stone in store, %d in the breakwall, %d houses being made bigger, kept for houses %s. %s" % [way, d + 1, int(b.stock.stone), int(_one("breakwall").site.stone), BuildingWorks.list.size(), str(f.houses_want(0)), said])
 		check(takes > 1 and went == takes, "upgrades %s: a stone a day, %d wanted, a breakwall begun: the first house went up on day %d" % [way, takes, went])
 	Upgrades.auto = false
 	Households.cfg.move_up_at = need
-	Approval.cfg.leave_after_days = leave
 
 
 func _to_the_end() -> void:
