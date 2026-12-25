@@ -29,7 +29,7 @@ func run(m_) -> void:
 	for b: Node3D in f.boats_node.get_children():
 		if b.has_meta("ramp") or b.has_meta("haul"):
 			var D := f.fishing_day()._of(b)
-			print("Haul day: %s, %d m: %s late %s sooner %s" % [b.get_meta("place"), BoatRoutes.length(D.get("way", PackedVector2Array())), str(D.keys().filter(func(q): return D[q] is float).map(func(q): return "%s %.2f" % [q, D[q]])), str(f.fishing_day().waits(b)).left(80), str(f.fishing_day().sooner(b)).left(80)])
+			print("Haul day: %s, %d m: %s late %s sooner %s" % [b.get_meta("place", "ramp"), BoatRoutes.length(D.get("way", PackedVector2Array())), str(D.keys().filter(func(q): return D[q] is float).map(func(q): return "%s %.2f" % [q, D[q]])), str(f.fishing_day().waits(b)).left(80), str(f.fishing_day().sooner(b)).left(80)])
 	var last := Coin.clock
 	var start := Records.today
 	var redrawn := false
