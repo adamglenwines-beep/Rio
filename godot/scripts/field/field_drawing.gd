@@ -2317,6 +2317,10 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
+		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
+			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
+			if not door_steps.on_steps(q, 0.3):
+				p = q
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
