@@ -1,6 +1,7 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
-## V10 (25 Dec 2026): the soft foot of plastered houses. --info: what each painted house's walls stand on, headless.
+## V10 (25 Dec 2026): the soft foot of plastered houses. --info: what each painted house's walls stand on, and --time: what laying them costs, both
+## headless. --frames: a frame old and new in turns. --out=DIR [--how=old,new] [--hours=11.5,20.5] [--only=lane,front,...]: pictures; both need a window.
 
 ## Views: a wall of a house by where the house stands, how far along the wall, how far the camera stands beside straight-on, how it looks down, how far off.
 const WALLS := {
@@ -25,6 +26,8 @@ func run(m) -> void:
 		_info(f)
 	if QA.has("time"):
 		await _time(m, f)
+	if QA.has("frames"):
+		await _frames(m, f)
 	if QA.arg("out") != "":
 		await _shots(m, f)
 	m.get_tree().quit()
@@ -67,24 +70,57 @@ func _shots(m, f) -> void:
 			for v in WALLS:
 				if QA.arg("only") != "" and not v in QA.arg("only").split(","):
 					continue
-				var W: Array = WALLS[v]
-				var at := Vector3(W[0], 0, W[1])
-				var yaw := float(W[4])
-				if int(W[2]) >= 0:
-					var h: Dictionary = {}
-					for x in f.plots.houses:
-						if not x.has("cottage") and (h.is_empty() or (x.m as Vector2).distance_to(Vector2(W[0], W[1])) < (h.m as Vector2).distance_to(Vector2(W[0], W[1]))):
-							h = x
-					var w: Dictionary = f._wall(h, int(W[2]))
-					var p: Vector2 = (w.p as Vector2).lerp(w.q, float(W[3])) + (w.out as Vector2) * 0.4
-					at = Vector3(p.x, float(f._foot_y(p, w.face, h.floor_y)) + 0.35, p.y)
-					yaw += rad_to_deg(atan2(w.out.x, w.out.y))
-				else:
-					at.y = PlotField.height(at.x, at.z) + 1.0
-				QA.look(m, at, yaw, float(W[5]), float(W[6]))
+				var at := _go(m, f, v)
 				await QA.snap(m, "%s/%s-%s-%s.jpg" % [QA.arg("out"), v, hour, how], 6)
-				print("QA picture %s %s %s at %s yaw %.0f" % [v, hour, how, at, yaw])
+				print("QA picture %s %s %s at %s" % [v, hour, how, at])
 	print("QA soft foot: done")
+
+
+## The camera to one of the views. What it looks at.
+func _go(m, f, v: String) -> Vector3:
+	var W: Array = WALLS[v]
+	var at := Vector3(W[0], 0, W[1])
+	var yaw := float(W[4])
+	if int(W[2]) >= 0:
+		var h: Dictionary = {}
+		for x in f.plots.houses:
+			if not x.has("cottage") and (h.is_empty() or (x.m as Vector2).distance_to(Vector2(W[0], W[1])) < (h.m as Vector2).distance_to(Vector2(W[0], W[1]))):
+				h = x
+		var w: Dictionary = f._wall(h, int(W[2]))
+		var p: Vector2 = (w.p as Vector2).lerp(w.q, float(W[3])) + (w.out as Vector2) * 0.4
+		at = Vector3(p.x, float(f._foot_y(p, w.face, h.floor_y)) + 0.35, p.y)
+		yaw += rad_to_deg(atan2(w.out.x, w.out.y))
+	else:
+		at.y = PlotField.height(at.x, at.z) + 1.0
+	QA.look(m, at, yaw, float(W[5]), float(W[6]))
+	return at
+
+
+## A frame, old and new in turns, standing still: milliseconds (the middle one), draw calls, triangles, and the memory of textures and meshes.
+func _frames(m, f) -> void:
+	QA.prep(m, 11.5)
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for v in QA.arg("only", "lane,low,town100").split(","):
+		_go(m, f, v)
+		var ms := {"old": [], "new": []}
+		var said := {}
+		for r in 6:
+			for how in (["old", "new"] if r % 2 == 0 else ["new", "old"]):
+				StoneRun.set_on("softfoot", how == "new")
+				f._draw_house_feet()
+				for i in 4:
+					await m.get_tree().process_frame
+				for i in 8:
+					var t0 := Time.get_ticks_usec()
+					await m.get_tree().process_frame
+					ms[how].append((Time.get_ticks_usec() - t0) / 1000.0)
+				said[how] = "%d draw calls, %d thousand triangles, %.1f MB of picture memory" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0]
+			print("QA turn %s %d" % [v, r])
+		for how in ms:
+			(ms[how] as Array).sort()
+			print("QA frame %s %s %.1f ms (a quarter under %.1f, a quarter over %.1f), %s" % [v, how, ms[how][24], ms[how][12], ms[how][36], said[how]])
 
 
 ## What it costs to lay them (milliseconds, the middle one of nine), old and new in turns: all of it from nothing, and after one house has changed; and a redraw of the whole town.

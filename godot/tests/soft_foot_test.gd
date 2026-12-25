@@ -148,6 +148,22 @@ func _init() -> void:
 		if d.v[i].z < 0.0:
 			high = maxf(high, d.v[i].y)
 	ok("on a tall base the plaster above stays clean", high < 5.036 + float(Soft.cfg.wall.high) + 0.01 and high < 7.0)
+	# on a tall base the dirt reaches the corner of the leaning base, not only that of the plaster above it
+	h.faces = ["open", "party", "yard", "open"]
+	t.plots.wedges = []
+	t.yards = [{"poly": [Vector2(-9, -9), Vector2(16, -9), Vector2(16, 18), Vector2(-9, 18)], "y": 5.0}]
+	s._look_round([])
+	var tall: Dictionary = s._part(h, LaneStone.Foot.new(ground))
+	var far := Vector2(9.0, 9.0)
+	for i in tall.v.size():
+		if tall.uv2[i].x > 0.5 and tall.v[i].y < 5.05:
+			far = Vector2(minf(far.x, tall.v[i].x), minf(far.y, tall.v[i].z))
+	var stands: float = Soft._face(5.0, 7.0, 0.09, 0.32, false)
+	var both := false
+	for i in tall.v.size():
+		both = both or (tall.uv2[i].x > 0.5 and Vector2(tall.v[i].x, tall.v[i].z).distance_to(Vector2(-stands, -stands)) < 0.03)
+	ok("it reaches round the corner of a leaning base", stands > 0.15 and both and absf(far.x + stands) < 0.03 and absf(far.y + stands) < 0.03)
+	h.faces = ["lane", "party", "yard", "open"]
 	# a house is looked at again when something within reach changes, not for something far away
 	var was := Soft._near(h, s._squares())
 	ok("the same town, the same key", was == Soft._near(h, s._squares()))
