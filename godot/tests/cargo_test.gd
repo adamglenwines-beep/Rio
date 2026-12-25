@@ -45,5 +45,8 @@ func _init() -> void:
 			ok(str(C.cfg.goods[g].variant) in PK.variants(str(C.cfg.goods[g].prop)), "and its variant %s" % str(C.cfg.goods[g].variant))
 	ok(PK.pieces.has(str(C.cfg.default.prop)), "the default prop exists")
 	ok(C.pieces("gozzo_vela", {"amber": 2})[0].prop == str(C.cfg.default.prop), "an unknown good shows as the default crate")
+	C.cfg.on = false
+	ok(C.pieces("leudo", {"stone": 9}).is_empty(), "switched off: nothing is shown")
+	C.cfg.on = true
 	print("Cargo tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
