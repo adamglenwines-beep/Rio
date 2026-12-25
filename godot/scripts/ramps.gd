@@ -133,6 +133,8 @@ static func _why(tops: Array, low: float, W: Dictionary) -> String:
 		need = minf(need, long)
 		for turn: int in [0, 1, -1, 2]:
 			var r := _fit(T, turn, c, long, low, W)
+			if str(r.get("bad", "")) == "piazza":                    # (the player has just laid it there: said before anything else)
+				return str(w.no_thing) % str(w.piazza)
 			if str(r.get("bad", "")) != "room" and thing == "":
 				thing = str(w.no_shut) % str(r.shuts) if r.has("shuts") else str(w.no_thing) % str(w.get(str(r.bad), w.building))
 	if thing != "":

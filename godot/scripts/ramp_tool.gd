@@ -126,7 +126,7 @@ func world(s: Dictionary, but: Dictionary, out: Array, solid: Array) -> Dictiona
 		var rim := PackedVector2Array()
 		for k in 24:
 			rim.append((o.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * Towns.rim(o.at, TAU * k / 24.0))
-		things.append([rim, "piazza"])
+		things.push_front([rim, "piazza"])
 	var shut := func(r: Dictionary) -> String:
 		return OpenGround.shut_by({"y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks}, Ramps.shape(r), places + [[Ramps.way(r)[0][-1], "foot of the ramp"]])
 	return {"poly": PackedVector2Array(s.poly), "solid": things, "walls": walls, "posts": posts, "sea": PackedVector2Array(s.pts), "shut": shut}

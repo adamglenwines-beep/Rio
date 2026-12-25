@@ -1059,7 +1059,7 @@ func things(s: Dictionary) -> Array:
 		var beside := []
 		for w in slopes:
 			base.append(Ramps.shape(w))
-			beside.append(Ramps.shape(w, 0.0, 0.0, float(Ramps.cfg.beside)))
+			beside.append_array(Geometry2D.offset_polygon(Ramps.shape(w), float(Ramps.cfg.beside), Geometry2D.JOIN_MITER))
 		var way := _about(s, ws)
 		var stay := []
 		var moved := []

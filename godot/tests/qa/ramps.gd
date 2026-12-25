@@ -160,11 +160,11 @@ func _quay_steps() -> void:
 	check(not side and Array(route).any(func(p): return Geometry2D.is_point_in_polygon(p, shape)), "the cart takes the ramp from its head to its foot, not over its side")
 	for t in f.quays().things(q):
 		check(Geometry2D.intersect_polygons(PackedVector2Array(t.poly), shape).is_empty(), "no gear stands in the ramp")
-	var by := Ramps.shape(r, 0.0, 0.0, 1.19)
+	var by: PackedVector2Array = Geometry2D.offset_polygon(shape, 1.19)[0]
 	var now: Array = f.quays().things(q).map(func(t): return str(t))
 	for t in stood:
 		var bollard := str(t.props[0][0]) == "bollard_stone"
-		var clear := Array(t.poly).all(func(v): return Quay.away(shape, v) > 1.9)
+		var clear := Array(t.poly).all(func(v): return Quay.away(shape, v) > 2.4)
 		check(now.has(str(t)) or not bollard and not clear, "%s stays where it stood" % ("a bollard" if bollard else "gear out of the ramp's way"))
 	for t in f.quays().things(q):
 		check(Geometry2D.intersect_polygons(PackedVector2Array(t.poly), by).is_empty(), "1.2 m free between the ramp and %s" % str(t.props[0][0]))
@@ -323,7 +323,9 @@ func _piazzetta() -> void:
 				if str(w.kind) == "slope":
 					check(float(w.y) - float(w.low) > 0.3 and float(w.long) > 1.0 and float(w.grade) <= 0.2501, "a piazzetta at %d, %d: the ramp is still one: %.2f m down in %.2f m" % [x, z, w.y - w.low, w.long])
 					check(Array(Ramps.shape(w)).all(func(q): return not Towns.on_piazza(g.at, q)), "a piazzetta at %d, %d: the ramp does not lie on it" % [x, z])
-			gone += 1 if Ramps.made.size() < at.size() else 0
+			if Ramps.made.size() < at.size():
+				gone += 1
+				print("  a piazzetta at %d, %d: %s" % [x, z, str(f.game_ui.toast_label.text)])
 			f.remove_service(g.at, g)
 			f.refresh(false)
 			if Ramps.made.size() < at.size():
