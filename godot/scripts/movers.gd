@@ -60,16 +60,22 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	var B := [-1, INF]
 	var be := INF
 	for hk in hh.own_hooks(Bs, b):
-		if dist[int(hk[0])] + float(hk[1]) < be:
+		if dist[int(hk[0])] + float(hk[1]) < be and Households.takes(hk, max_grade):
 			be = dist[int(hk[0])] + float(hk[1])
 			B = hk
 	if int(B[0]) < 0:
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])
+	rev.append_array(hh.between(b, j, Bs))                      # P1: round the water, where the straight way to the lane is not dry
+	var first := j
 	while j >= 0:
 		rev.append(hh._p[j])
+		first = j
 		j = prev[j]
+	var way_on := hh.between(a, first, As)
+	way_on.reverse()
+	rev.append_array(way_on)
 	rev.append(a)
 	rev.reverse()
 	if not hh._grounds.is_empty():                            # W1: straight across where nothing stands between, no sharp corners, and not into the stall
@@ -120,6 +126,10 @@ static func _round_the_well(hh: Households, home: Vector2, well: Vector2, p: Pac
 			w.append(spot - out * 0.12)
 			return w
 	return p
+
+
+## P1: the way for somebody who goes there though no lane joins the two: over open ground, round the water. Set by the game.
+static var across := Callable()
 
 
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
@@ -210,7 +220,7 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 		var G: Dictionary = Gather.cfg.goods[str(gt.good)]
 		var p4: PackedVector2Array = way.call(gt.home, gt.spot, -1.0)
 		if p4.size() < 2:                                    # no lane that way: straight over the ground
-			p4 = _fine(PackedVector2Array([gt.home, gt.spot]))
+			p4 = _fine(across.call(gt.home, gt.spot) if across.is_valid() else PackedVector2Array([gt.home, gt.spot]))
 		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
 		tg["why"] = "gather"
 		tg["good"] = str(gt.good)
