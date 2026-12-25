@@ -76,10 +76,12 @@ func _changes(isle: int) -> Array:
 			f.set_tool("select")])
 	out.append(["a shape is ticked", func():
 		if laid.get(isle, false):
-			await _draw_quick(_along(f.plots.lines.size() - 1, 4, 36, 1.0))])
+			await _draw_quick(_along(f.plots.lines.size() - 1, 4, 36, 1.0))
+			f.refresh(false)])                                    # (a tick only plans: what else hangs on the plan has always followed with the next change)
 	out.append(["its plots are approved", func():
 		f.zd_approve(PlotDraw.all_houses())
-		f.set_tool("select")])
+		f.set_tool("select")
+		f.refresh(false)])
 	out.append(["a building is placed", func(): _put(isle)])
 	out.append(["a building is taken away", func():
 		if put.has(isle):
@@ -170,7 +172,7 @@ func _look(what: String, acts: Array, apart := 0) -> void:
 	f._f2_checking = false
 	await _frames(1)
 	var b := _words()
-	var bad := a.keys().filter(func(k): return a[k] != b.get(k))
+	var bad := a.keys().filter(func(k): return k != "day" and a[k] != b.get(k))   # ("day" is no picture: the rules' own sums, which go on each time they are asked)
 	checks += a.size()
 	failed += bad.size()
 	print("Marks: %-70s %s" % [what, "the same" if bad.is_empty() else "DIFFERS: " + ", ".join(bad)])
