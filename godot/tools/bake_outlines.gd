@@ -29,7 +29,8 @@ func _dump(to: String) -> void:
 			for p in S[k].get("props", []):
 				if p is Dictionary and p.has("prop"):
 					want[str(p.prop)] = true
-	want["doorstep_pots"] = true
+	for id in ["doorstep_pots", "balcony_pots", "dockhouse"]:     # what stands at houses, and the harbour's own building
+		want[id] = true
 	var list := []
 	var had := {}
 	for id: String in want:
@@ -56,14 +57,10 @@ func _dump(to: String) -> void:
 				var n := list.size()
 				FileAccess.open(to + "/%d.at" % n, FileAccess.WRITE).store_buffer(at.to_byte_array())
 				FileAccess.open(to + "/%d.idx" % n, FileAccess.WRITE).store_buffer(idx.to_byte_array())
-				list.append({"key": key, "name": "%s %s %s" % [id, v, mi.name], "size": size_of(mi)})
+				list.append({"key": key, "name": "%s %s %s" % [id, v, mi.name], "size": mi.get_aabb().size.length()})
 			root.free()
 	FileAccess.open(to + "/list.json", FileAccess.WRITE).store_string(JSON.stringify(list))
 	print("bake_outlines: %d shapes written to %s" % [list.size(), to])
-
-
-func size_of(mi: MeshInstance3D) -> float:
-	return mi.get_aabb().size.length()
 
 
 func _pack(from: String) -> void:
