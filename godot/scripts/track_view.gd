@@ -696,17 +696,22 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 		var ends := {}
 		for way in N.ways:                                       # a head or a dot beside the edge of a quay lies on the quay, not cut in two by it
 			var r: PackedInt32Array = way.i
-			for e: Array in [[r[0], r[1], r[mini(2, r.size() - 1)]], [r[-1], r[-2], r[maxi(0, r.size() - 3)]]]:
-				if ends.has(e[0]):
+			for fro: int in [0, r.size() - 1]:
+				var tip := r[fro]
+				if ends.has(tip):
 					continue
-				ends[e[0]] = true
-				var h := up[e[0]]
+				ends[tip] = true
+				var h := up[tip]
 				for o: Vector2 in EDGES:
-					var hh := field.walk_y(at[e[0]] + o * float(X.edge_m))
-					if hh < up[e[0]] + float(X.edge_up):
+					var hh := field.walk_y(at[tip] + o * float(X.edge_m))
+					if hh < up[tip] + float(X.edge_up):
 						h = maxf(h, hh)
-				for j in 3:                                          # (and the line rises to it over its last stretches)
-					up[e[j]] = maxf(up[e[j]], h - (h - y[e[0]]) * j / 3.0)
+				if h - up[tip] < 0.02:
+					continue
+				var on := mini(int(X.edge_points), r.size())
+				for j in on:                                         # (and the line rises to it bit by bit)
+					var i := r[j if fro == 0 else fro - j]
+					up[i] = maxf(up[i], lerpf(h, y[tip], smoothstep(0.0, 1.0, float(j) / on)))
 	var lift := float(X.lift)
 	for i in at.size():
 		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
