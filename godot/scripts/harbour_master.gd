@@ -227,12 +227,8 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 		var turn := a + float(BeachHaul.cfg.glide.astern)
 		var swings := float(BeachHaul.cfg.glide.swings)
 		lane = strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (turn + swings), float(b.bm) + 0.4, 0.0)
-		var from: Vector2 = (s.at as Vector2) + d * turn
-		var room := false                                       # to one side at least; Mooring finds the course itself
-		for go in [0.0, 0.7, -0.7, 1.4, -1.4]:
-			var e := d.rotated(go)
-			room = room or not _hits(strip(from - e * swings, from + e * float(BeachHaul.cfg.glide.turns), swings * 2.0, 0.0), W.solids)
-		if not room or not _wet((s.at as Vector2) + d * a, (s.at as Vector2) + d * (turn + swings), float(cfg.beach.keel), W):
+		if _hits(strip((s.at as Vector2) + d * (turn - swings), (s.at as Vector2) + d * (turn + swings), swings * 2.0, 0.0), W.solids) \
+				or not _wet((s.at as Vector2) + d * a, (s.at as Vector2) + d * (turn + swings), float(cfg.beach.keel), W):   # (farther out Mooring finds the course round what is there)
 			return {}
 	var far := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (float(cfg.beach.front) + float(cfg.beach.way_out)), float(b.bm) + 0.4, 0.0)   # no buoys straight ahead
 	if _hits(poly, W.solids) or _on_places(poly, taken, true) or _hits(lane, W.solids) or _on_places(far, taken, true):   # (v1.330: nor across another's way out: two beached boats sailed into each other)
