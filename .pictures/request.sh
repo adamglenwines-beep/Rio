@@ -1,5 +1,5 @@
-AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=1200
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/r2/t3/many.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/judge2/many.gd' '--seed=1234')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3400' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/r_tim.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/tim.sh')

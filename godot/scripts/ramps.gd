@@ -31,7 +31,7 @@ static func to_save() -> Array:
 	return made.map(func(m):
 		var out := {}
 		for k in m:
-			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else (m[k].map(func(p): return [p.x, p.y]) if m[k] is Array else m[k])
+			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else m[k]
 		return out)
 
 
@@ -40,10 +40,7 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		var m := {}
 		for k in e:
-			if e[k] is Array and str(k) == "ends":                    # (R2: a list of spots)
-				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
-			else:
-				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
+			m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
 		made.append(m)
 
 
@@ -329,7 +326,7 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 	var s := float(r.s2)
 	if r.has("ground"):                                        # (R2: at an angle to the wall behind: every place its back was measured at)
 		for i in range(r.back.size() - 1, 0, -1):
-			s = minf(float(r.s0) + i * float(r.step), minf(float(r.s2), s1))
+			s = minf(float(r.s0) + i * float(r.step), float(r.s2))
 			p.append(_line(r, s) - f * (float(r.back[i]) - less))
 		s = 0.0
 	while s > float(r.s0) + 0.05 and not r.has("ground"):
@@ -337,11 +334,6 @@ static func shape(r: Dictionary, less := 0.0, foot := 0.0, out := 0.0) -> Packed
 		s -= 1.0
 	p.append(_line(r, r.s0) - f * (back_at(r, r.s0) - less))
 	return p
-
-
-## R2 (try 2): the part of it nobody walks through the side of: all but its last stones, no more than a hand high, where a lane may begin under it.
-static func walled(r: Dictionary) -> PackedVector2Array:
-	return shape(r, 0.0, -float(cfg.open.lane_in) - 0.1)
 
 
 ## R2 (25 Dec): its outline without hollow corners, for what asks "is this spot inside?" with Plots._inside (the plots' ground, the trodden
@@ -383,18 +375,6 @@ static func y_at(r: Dictionary, p: Vector2) -> float:
 	if past > maxf(float(r.get("reach", cfg.reach.pad)), j.x + 0.08):
 		return -INF
 	return lerpf(float(r.y), j.y, clampf(past / j.x, 0.0, 1.0)) if j.x > 0.01 else float(r.y)
-
-
-## R2 (try 3): a box from above round every spot y_at knows a height for: the ramp, and what lies behind its head.
-static func box(r: Dictionary) -> Rect2:
-	var past := float(r.get("reach", cfg.reach.pad))
-	for j: Vector2 in r.get("sill", PackedVector2Array()):
-		past = maxf(past, j.x)
-	var p := shape(r)
-	var out := Rect2(p[0], Vector2.ZERO)
-	for q in p:
-		out = out.expand(q)
-	return out.grow(past + 0.15)
 
 
 ## Is a spot on the ramp itself, and not behind its head?
