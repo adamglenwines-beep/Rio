@@ -1,5 +1,5 @@
 AT='/home/user/wt/merge'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/r1a-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/logs/r1a-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/r1a-marks-late.log' 'xvfb-run' '-a' 'godot' '--rendering-method' 'gl_compatibility' '--path' 'godot' '-s' 'tests/qa/light.gd' '--' '--light=late' '--plotdraw' '--askplots' '--qa=res://tests/qa/marks.gd')
