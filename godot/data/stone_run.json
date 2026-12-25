@@ -43,11 +43,29 @@
    "button": "New gozzo",
    "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
   },
-  "arrows": {
+  "stairs": {
    "on": true,
-   "off": "--oldarrows",
-   "button": "Clearer goods arrows",
-   "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
+   "off": "--oldstairs",
+   "button": "Stairs with a rail",
+   "tip": "X1: about half of the outside stairs up to house doors have worn slabs on a solid stone side and an iron rail, grey and a little rusty; the others stay plain. Off = the old way: all plain"
+  },
+  "lowstep": {
+   "on": true,
+   "off": "--oldlowstep",
+   "button": "Low step at doors",
+   "tip": "X2: a door a little higher than its lane (5 to 62 cm) has one to three rows of worn stone that face the lane, with no pots on them. Off = the old way: a block with steps along the wall"
+   },
+  "big_boats": {
+   "on": true,
+   "off": "--oldbigboats",
+   "button": "New big boats",
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). Off = the old models, with goods painted on their decks"
+  },
+  "softfoot": {
+   "on": true,
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: dirt splashed on the foot of painted walls, a line of soil on the ground, weeds and grass in the corner. Off = the old way: a clean edge"
   }
  }
 }
