@@ -791,7 +791,7 @@ func _churches(wall_shader: Shader) -> void:
 
 func _harbour() -> void:
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water_mat = water
 	_water_numbers(water)
@@ -1598,7 +1598,7 @@ func _valley_ground(mat: Material) -> void:
 	_valley_boulders()
 	# the sea, at height 0
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	valley_water = water
 	_water_numbers(water)
@@ -1693,7 +1693,7 @@ func _island_ground(mat: Material) -> void:
 	_sea_rocks_draw()                                     # K1
 	_island_marks()
 	var water := ShaderMaterial.new()
-	water.shader = load("res://shaders/water.gdshader")
+	water.shader = SeaMend.shader()                        # V12
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water.render_priority = LessPainting.order("sea")           # V2: painted after the land that hides it, if the painting order is on (it is off in the data)
 	valley_water = water
@@ -2395,6 +2395,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	SeaMend.numbers(m, wcfg)                                 # V12
 	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
 		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
 		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
@@ -2535,6 +2536,8 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
+	if sky_mat:                                             # V12: the clear sky the water mirrors at a slant
+		valley_water.set_shader_parameter("sky_clear", (sky_mat.get_shader_parameter("hor_col") as Color).lerp(sky_mat.get_shader_parameter("top_col"), 0.45))
 	if not depth_ready:
 		return
 	if valley_sea == null:
@@ -2670,6 +2673,10 @@ func _stone_switched(what: String) -> void:
 		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
+	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
+		for w in [water_mat, valley_water]:
+			if w:
+				(w as ShaderMaterial).shader = SeaMend.shader()
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
