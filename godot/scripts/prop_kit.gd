@@ -81,11 +81,10 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	if not _scenes.has(id):
 		_scenes[id] = load("res://" + pieces[id].file)
 	var big := BigBoats.has(id)                               # T1: the new tartana or leudo in place of the old model
-	var sail := SailGozzo.has(id)                             # T4: the new sailing gozzo, on the same hull
-	var newer := big or sail or (id == "gozzo" and GozzoNew.on())    # H1: the new gozzo
+	var newer := big or (id == "gozzo" and GozzoNew.on())    # H1: the new gozzo
 	var half := id == "boat_frame" and variant == "Tartana" and BigBoats.half_ready()   # T1: the half-built tartana at the boatyard, of the same shape
 	newer = newer or half
-	var inst: Node3D = BigBoats.make_half() if half else BigBoats.make(id, variant, colours) if big else SailGozzo.make(variant, colours) if sail else (GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate())
+	var inst: Node3D = BigBoats.make_half() if half else BigBoats.make(id, variant, colours) if big else (GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate())
 	var vs := variants(id)
 	if vs.size() > 0 and not newer:
 		if variant == "" or not (variant in vs):
@@ -104,7 +103,6 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	if rough().props.has(id):                                # T1: no two blocks of stone on a deck are quite alike
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 			mi.set_instance_shader_parameter("own", fposmod(at.x * 3.71 + at.z * 7.13 + at.y * 1.7, 1.0))
-	SunReach.prop(inst)                                    # V4: what throws its shadow once he is high up
 	return inst
 
 

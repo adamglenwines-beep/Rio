@@ -138,7 +138,7 @@ func _init() -> void:
 		if not spots.has(b.key):
 			continue
 		var sp: Dictionary = spots[b.key]
-		var out := ft.step_out(sp, b)
+		var out := ft.seen_to_land(ft.step_out(sp, b))              # (P2: at a ramp, on the side where the winch stands)
 		var e: Array = kinds.get_or_add(str(sp.how), [0, 0.0, 0])
 		e[0] += 1
 		var hull := PackedVector2Array(HarbourMaster.hull(sp.at, Vector2(sin(sp.yaw), cos(sp.yaw)), b.ln, b.bm)) if sp.how != "ramp" else PackedVector2Array(HarbourMaster.hull((sp.at as Vector2) + d * 3.0, d, b.ln, b.bm))
@@ -149,13 +149,13 @@ func _init() -> void:
 			ok(near < 2.0, "%s (%s): they step out beside their own boat, %.1f m from it" % [b.key, sp.how, near])
 			ok(sp.how == "ramp" or not Geometry2D.is_point_in_polygon(out, hull), "%s (%s): and not into its hull" % [b.key, sp.how])
 		ok(deep(out) <= 0.05, "%s (%s): where it is dry" % [b.key, sp.how])
-		var way := f.track_way(out, store)
+		var way := f.seen_way(ft.step_out(sp, b), store)
 		var w := walk(way)
 		ok(w[0] <= float(FootWays.cfg.deepest) + 0.02, "%s (%s): nobody wades: %.2f m deep" % [b.key, sp.how, w[0]])
 		ok(w[1] == "", "%s (%s): through %s" % [b.key, sp.how, w[1]])
 		if sp.how in ["ramp", "beach"]:
 			ok(through(PackedVector2Array([out + (way[1] - out).limit_length(0.05)]) + way.slice(1), [hull]) == 0, "%s (%s): not across their own boat" % [b.key, sp.how])
-		var back_way := walk(f.track_way(store, out))
+		var back_way := walk(f.seen_way(store, ft.step_out(sp, b)))
 		ok(back_way[0] <= float(FootWays.cfg.deepest) + 0.02 and back_way[1] == "", "%s (%s): nor on the way back to the boat" % [b.key, sp.how])
 		ok(way[0].distance_to(out) < 0.05 and w[2] < 220.0, "%s (%s): from there to the store house, %.0f m" % [b.key, sp.how, w[2]])
 		if w[0] > 0.42:

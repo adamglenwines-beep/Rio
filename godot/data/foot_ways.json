@@ -46,6 +46,8 @@
  "ashore": {
   "about": "where a crew steps out. ramp = on the ramp beside its boat: metres down from the top, and to the side; beside = on a beach: metres between them and the side of the boat; buoy = a boat on a buoy or at anchor: they come ashore on the beach within this many metres of the boat, where the ground is between low and high over the sea and no steeper than steep; every = how finely such a place is looked for",
   "ramp": [1.0, 1.3],
+  "past_bow_about": "P2: on a ramp they step out on the side of the winch and go by these points (metres down from the top, and to the side) between the bow and the winch, not through their own boat",
+  "past_bow": [[-1.0, 1.15], [-2.3, 0.85]],
   "beside": 0.45,
   "buoy": 120.0,
   "row_about": "from a buoy they row to the beach: a metre of rowing counts as this much of a metre of carrying when they choose where",
