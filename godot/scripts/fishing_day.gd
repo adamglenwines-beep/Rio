@@ -132,8 +132,6 @@ func carry_on() -> void:
 		b.set_meta("sails", true)
 		if b.has_meta("crew") and o.has_meta("crew"):
 			(b.get_meta("crew") as GozzoNew).take_over(o.get_meta("crew"))
-		if o.has_meta("sailing") and b.has_meta("big_boat"):      # T2: a tartana with the same sail, and the same men at the same work
-			SailingBoat.of(b, BoatWays.key_of(b)).take_over(o.get_meta("sailing"))
 
 
 ## The clock in this trip's own seconds: a trip that began last evening goes on past the end of the day.

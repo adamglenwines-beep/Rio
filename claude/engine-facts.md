@@ -407,16 +407,6 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
   the packing; nothing in the repo changes and the picture is the same to the last level.
 
-## A step of a quarter in the cloud's frame times that is not the thing you are timing (measured 25 Dec 2026, X3)
-- In the cloud (the PC renderer drawn by the processor, llvmpipe) a frame of the late save from 120 m takes about 1.4 s in some places and about 1.9 s in others, and one more
-  shader in view can tip a place from the first to the second. The hill plants seemed 20 to 30% dearer in 3 of 8 places and no dearer in the other 5; one card of 30 cm with their
-  shader beside the old plants cost the same 0.4 s, and half of the plants, or the shader without its picture tricks, cost no less. In two places the old plants were in the slow
-  group already. The likely reason (not proven) is that the software renderer keeps only so many made-up shaders and makes them again every frame once there are more.
-- Later the same day a second look found most of the step in the leaf-shaped **shadows** of a few bushes nearer than 80 m (without them 1,873 ms, with them 2,331, no plants 1,948). Bushes further than 45 m
-  from the camera cast none since v1.403. At one of four places the step stays with no plant shadow at all: that one is the software renderer's.
-- So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
-  takes as many `--view=` as you like.
-
 ## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
 - **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
   that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
@@ -430,8 +420,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) does not change the picture and makes no
   more draw calls. Counted on the late save: 21 to 38 % fewer dots in the first pass from 40 to 200 m (1 to 5 % in a low view), 15 to 32 % fewer in the shadows.
   **Not settled:** without a graphics card the painting threads worked 4 to 14 % less, and the other threads less too, but the whole picture took 5 to 6 %
-  LONGER (8 rounds in turns, from 200 m and low), all of it in the colour pass, whose dots are the same. Why is not known; it is not shader translation. So it is off in the game; time it
-  on a real card before switching it on: `order`, `"on": false` in `godot/data/less_painting.json`.
+  LONGER (8 rounds in turns, from 200 m and low), all of it in the colour pass, whose dots are the same. Why is not known; it is not shader translation. Time it
+  on a real card. Off: `order`, `"on": false` in `godot/data/less_painting.json`.
 - In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
 - SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
 - A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes

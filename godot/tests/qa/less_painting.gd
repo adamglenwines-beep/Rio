@@ -91,9 +91,9 @@ func _way(w: String, on: bool) -> void:
 	match w:
 		"old", "clockold":
 			LessPainting.on = not on
-			_order(not on and bool(LessPainting.cfg.order.on))      # (back to what the data says)
+			_order(not on)
 		"order0":
-			_order(not on and bool(LessPainting.cfg.order.on))      # (back to what the data says)
+			_order(not on)
 		"full", "none":
 			if on:
 				before.corner = LessPainting.cfg.corner.duplicate(true)
