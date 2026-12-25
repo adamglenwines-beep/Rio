@@ -1,14 +1,14 @@
 # Plots, checks and cliffs run: the plan and checklist (Adam, 23 Dec 2026)
 
 This file is the whole brief for the run. Do the next unticked chunk, tick it off here with its version, and carry on until every
-box is ticked or marked. It gathers every review of 22 and 23 December and Adam's answers to them.
+box is ticked or marked. **A box with a dash, `[-]`, is parked: pass over it.** It gathers every review of 22 and 23 December and Adam's answers to them.
 Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed no game code). Fetch first and build on the newest
 `godot-v1`.
 
 **Adam is away for a day or two and wants as much of this done as possible.** Nobody is watching. Do not stop to ask.
 
 **There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
-Go straight on from one chunk to the next, through Part V, until every box in this file is ticked or marked.
+Go straight on from one chunk to the next, through Parts V and X, until every box in this file is ticked or marked.
 
 **PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
 
@@ -210,6 +210,27 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - If GitHub refuses a push that contains a workflow file, put the file in `tools/ci/`, say so in the handoff with the two steps Adam
     needs to add it by hand, and mark this `[part]`.
 
+- [x] (tools only) **C3 · A trial: picture runs on GitHub's free machines** (tools only; added 25 Dec, 4:05 pm. Adam: "Yes please. Let's do a trial run of
+  that."). **Start it before any chunk that has not been started yet, beside those in hand.** It is small, and it must not hold them up.
+  - Why: the whole game in the PC renderer takes about 9 GB, so only one run fits on this machine at a time, and helpers have noted waits of 10 to 40
+    minutes. GitHub's standard Linux machine has 4 cores and 16 GB, costs nothing for a public repo, and a free account may have 20 going at once.
+    C2's tests run there already: v1.392's run began 2 seconds after it was made and had Godot, the game and the import ready 30 seconds later,
+    as Godot and the import were kept from earlier runs.
+  - Make one workflow of its own (`.github/workflows/pictures.yml`; leave `tests.yml` alone). It takes a commit, a picture script from `godot/tests/qa/` with
+    its words, and a time limit. It draws in the PC renderer (Forward+) without a graphics card, the way it is done here. If this session may not start a
+    workflow by hand, let a push to a branch named `pictures/...` start it, and delete that branch afterwards.
+  - The pictures come back as files of the run (an artifact), kept a few days. A run's log could be fetched from a cloud session on 25 Dec; try a
+    small file first. **Pictures never go into `godot-v1` by themselves**: the repo is about 2.7 GB already. The machine gets the right to read, no more.
+  - His late save is not in the repo. Begin with a town the scripts make. If the late save is wanted there, look inside it first for anything personal
+    (names, folders of his PC), because the repo and its runs are public. For the same reason nothing from `Rio-reference` goes there.
+  - Measure on one commit with the same views, here and there: (1) minutes from asking until the pictures are in hand, split into waiting, setting up and
+    drawing; (2) whether the pictures are alike enough to judge a look by; (3) the most memory used; (4) the same with three different runs at once.
+  - If the pictures are alike and come sooner than here with the queue counted in, use it from then on for still pictures, old beside new, and long scripted
+    games, and write how in `claude/engine-facts.md`. If not, take the workflow out again and say why.
+  - Not for speed. No timing from there is ever called his PC's.
+  - Three tries, then mark it `[skipped: why]` and go on.
+  - *Done when* `docs/reports/pictures-on-github.md` says in its first line, in plain words for Adam, whether it is worth it, with the numbers below.
+
 ## Part D: the look
 
 - [x] v1.366 **D1 · Cliffs of solid rock** (Adam's photos)
@@ -269,7 +290,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a curved quay at Porto Vecchio stands with boats, a pier and a dockhouse on it, survives a save and a load, and is pictured
     beside `docs/mockups/stone-and-quay/6-wide-target-quay-ramp-MAIN.jpg`.
 
-- [ ] **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
+- [x] v1.381 **D4 · Two faults beside the new cliffs, found by Adam while playing v1.368** (added 24 Dec, 10:12 pm). Small: do it as soon as the chunk
   in hand is done, as a version of its own.
   - Adam: "Cliffs look great! Stone is incredible". **Leave the cliffs' shape, stone and colours as they are. Leave the dark grey slabs too
     (the broken blocks, `cliffs.gd _grow`): he likes them and wants nothing changed with them.**
@@ -290,7 +311,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - *Done when* a count over the late save on all four islands finds nothing more than 5 cm off the drawn ground, and pictures from his places,
     in the morning, at midday, in the evening and by moonlight, show no floating things and no hatch. Speed as before.
 
-- [ ] **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
+- [x] v1.381 **D5 · No log pile in front of a woodcutter's house** (added 24 Dec, 10:57 pm). Very small: do it between any two chunks, or in the same version as D4.
   - Adam, on a picture of Porto Vecchio in v1.368: "remove pile of logs from out the front of the woodcutters - this visual element not needed at front of
     house". There the pile lies on top of the outside staircase, across the door.
   - Cause, read in the code at v1.372, not tested: `_draw_trade_props` (`field_drawing.gd`) sets down what `props` in `godot/data/trades.json` names for each trade.
@@ -507,7 +528,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
 ## Part S: the old switches go (added 24 Dec, during the run)
 Adam, 24 Dec, 3:49 pm: "Add to end of repo run: clear the old, recommended 127 switches".
 
-- [ ] v1.373, v1.374, v1.380 so far **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
+- [x] v1.373, v1.374, v1.380, v1.384, v1.385, v1.386, v1.387, v1.388, v1.389, v1.390, v1.391 **S1 · Take out the 127 old switches that `docs/reports/old-switches.md` recommends: groups A to K** (that report's letters, not this
   plan's)
   - **Only groups A to K.** Leave L to Q ("in doubt") and "Should stay" alone, and every switch this run has added. "Pots by rule" (H) went in
     v1.355, so 126 are left.
@@ -535,7 +556,7 @@ Adam, 24 Dec, 10:29 pm, with a clip of Porto Vecchio on v1.368: "What do you thi
 crew leaves the pier by its side and wades across the bay. Adam: "bingo! well done / They should also be able to get out next to the pier or dock or
 quay or anything else in the game in this sort of category that i missed", then "Anything we approve, you could also add to the code roadmap repo run".
 
-- [ ] **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
+- [x] v1.394 **P1 · Crews step out on to what they are tied up beside, and nobody walks through the sea**
   - Picture: `docs/mockups/boat-to-shore/1-now-red-wanted-green-MAIN.jpg`. **Red, roughly the way they go now:** off the side of the pier, through the
     sea past the boat on the ramp, up the steps, over the piazza, to the store house. **Green, what is wanted:** along the pier to the shore, then the road.
   - **Cause, read in the code at v1.371 and seen in his clip, not tested:** the walking map (`_hh_lanes`) holds the lanes, piazzas, boat ramps' ways, quays'
@@ -550,8 +571,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     3. **Nobody crosses deep water, anywhere, on any trip.** That includes the straight cut to a lane and the straight-line fallback. Up to the knee
        (about 0.4 m, Claude's pick) at a beach is fine. The same goes for water carriers, sellers, porters, shoppers, gatherers and mules, who use the same ways.
     4. Where the way from a pier's foot crosses a lane's low wall, leave a small gap in the wall, as for ramps and quays (Claude's pick).
-    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start: that is being worked on with
-       Adam in another chat.**
+    5. The goods arrows use `track_way`, so they must follow the same ways. **Do not change how the arrows look or where they start here: that is X4, straight after this.**
   - **The hours:** a berth's trip already counts the length of the deck plus the walk from the pier's foot (`_live_park`), so times should change little. The
     drawn walk and the counted walk must be the same way. Nothing may be cut off from a drop-off that it reaches today: if a place has no dry way at all,
     keep it working and name it in the handoff.
@@ -708,7 +728,7 @@ within the speed rule above, old and new taking turns. Adam judges looks from pi
 For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
 
 ## Part W: starting a harbour build before the materials are in (added 24 Dec, during the run)
-- [ ] **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
+- [x] v1.393 **W1 · Commit a quay, pier or breakwater when short of materials, and have them delivered as they turn up** (Adam, 24 Dec,
   11:16 pm). His words: "if dont have enough materials to build big harbour items, eg quay/pier, can commit and have materials
   delivered as available (just like manor lords does castles, but in this case teh quay)".
   - Today all three take the whole price at once and refuse when short (`check` in `scripts/quay_tool.gd`; the pier and breakwater
@@ -765,7 +785,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
   - Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md` and `claude/README.md`.
 
 ## Part U: added late on 24 Dec (part of this run since 25 Dec, after Z1)
-- [ ] **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
+- [x] v1.392 **U1 · Game speed: pause, 1x, 5x and 10x** (Adam, 24 Dec, 11:09 pm). Buttons on the game screen, in easy reach, showing which is on.
   Pause stops time; 1x is today's normal speed; 5x and 10x run the whole game that much faster, with people, boats, carts and the rules
   keeping step (the same town after the same number of days at any speed).
   **Build on what is there** (Claude, read in the code at v1.372): the menu button "Families arrive: slow / fast / fastest / paused"
@@ -773,10 +793,10 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
   with Real carrying on). So this is mostly clear buttons for it in place of that misleading label, with 5x in place of 4x.
   **It should manage 10x** (Adam, 24 Dec, 11:10 pm): time it on a late save, and if it falls short, mend what holds it back, not only
   report it.
-- [ ] **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
+- [x] v1.382 **U2 · A palm grows up through a boat on the beach** (Adam, 24 Dec, 11:19 pm; seen at Porto Vecchio, v1.372). Palms are put
   outside the piazzas and by docks (`_palms` in `scripts/island_trees.gd`) and boats' places on the beach are chosen in `beach` in
   `scripts/mooring.gd`. Neither looks out for the other. Keep trees and boats' places clear of each other, for any tree.
-- [ ] **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
+- [x] v1.383 **U3 · The lamps beside house doors light the ground at night, like the kiln's fire does** (Adam, 24 Dec, 11:19 pm). Today the
   door lamp (`walllamp`, placed by `scripts/facade.gd`) only glows. Lamp lights are made once, at the start (`_lamp_lights` in
   `scripts/main.gd`), and only for lamps recorded with `Props.lamp_at`, which the door lamp is not. Lamps on houses built later
   need theirs when they are built. Real lights cost speed: time old against new as the run rules say (cloud times are not his),
@@ -790,6 +810,8 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - **His PC will not be on reliably for some days. Never wait for it, and never ask for a timing in the middle.** Build everything in the cloud. Time old and new
   taking turns there, only to see whether a new version does more work; never report those times as his. Write **one** speed check for him in the handoff, a few steps,
   with one line for each switch below, so that a single visit settles which looks stay on.
+- **V6, V7, V8 and V9 are PARKED** (Adam, 25 Dec, 1:58 pm: skip them for now, "if not yet started"). Do not start them, and take them out of any queue of helpers. A brief that is
+  written but not yet worked on does not count as started. If real work on one had already begun when you read this, finish that one and say so in the handoff.
 - V1 to V3 come first: they win back time that the looks then spend.
 - Each look has one switch in Test tools, on by default, and pictures old beside new: his usual height (100 to 150 m), 40 m, and **a low view along the
   waterfront**, morning, midday, evening and night where it matters. Up to three tries each, unless it says otherwise. One version each.
@@ -807,15 +829,15 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   pieces. The picture check (`tools/run/redraw_check.sh`) must find no old picture left standing.
 - [ ] **V4 · Sun shadows that follow the zoom.** They end 110 m from the camera, so from his height most of the town has none. The reach grows as he zooms out and shrinks as he
   comes in; close shadows stay as sharp as now. No visible jump.
-- [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind, the same patch across all of them. Gentle; none at night.
-- [ ] **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep
+- [ ] **V5 · Cloud shadows.** Large soft patches drifting slowly over land, roofs, trees **and** sea with the one wind (T2's; V7 is parked), the same patch across all of them. Gentle; none at night.
+- [-] PARKED **V6 · Shade that takes some colour from the sky.** Shade facing the sky a little cooler, undersides a little warmer. He found the midday shade too purple on 20 Dec, so keep
   it slight. Put two strengths side by side in the handoff; the weaker one is on.
   **On 25 Dec he asked for shade "without bringing back the blue tint" (D8).** So start from D8 and measure the shaded walls of the piazza: if even the weaker strength
   makes them bluer than D8 does, leave V6 off and show both in the handoff for him to choose.
-- [ ] **V7 · One wind.** Washing, awnings, trees and vines move gently, bent on the graphics card (his processor is old), all by one wind in data, the one T2's sails use.
+- [-] PARKED **V7 · One wind.** Washing, awnings, trees and vines move gently, bent on the graphics card (his processor is old), all by one wind in data, the one T2's sails use.
   Trunks, pegs and stems stay put, and nothing sways in step.
-- [ ] **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
-- [ ] **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
+- [-] PARKED **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
+- [-] PARKED **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
   prosperous painted houses, never on bare stone, with calm wall left between. The wall already knows where its windows are (the fitted stains use it).
 - [ ] **V10 · Plastered houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
   see-through to the card.
@@ -910,10 +932,70 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
-## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1, P1, P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, U1, U2, U3, V4 to V14 (V12b straight after V12), the handoff brought up to date.
+## Part X: approved mock-ups (added 25 Dec, during the run)
+Adam saw these as pictures made in a private copy of v1.374 and answered in chat on 25 Dec. Pictures and working code: `docs/mockups/approved-25-dec/`.
 
-- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes straight after P1; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
+**For all of Part X**
+- **The code in `code/` is a mock-up that draws the right picture, not finished work.** It was read against v1.374, no rule test has been run on it and it was never timed.
+  Take from it the shapes, sizes, colours and the way it is worked out; write it properly where it belongs, numbers in `data/`. `hooks.diff.txt` shows where it was hung in.
+  Copy nothing from it that only served the pictures (`lift`, `kinds`, `--stepmock`, `ghost` test prints). The files end in `.txt` so that Godot leaves them alone.
+- One switch in Test tools for each, on by default, and one version each. Up to three tries. The new pictures should match the MAIN ones; the light has changed since (D8), so judge
+  shape, stone and density, not the exact shade.
+- Drawing only, unless it says so. The speed rules of Part V count here too: no more draw calls than now for steps (batch them, as `put` in `_draw_steps` does today), and old and new
+  timed taking turns.
+
+- [ ] **X1 · Outside stairs: a mix of plain ones and new ones with an aged iron rail**
+  - Adam, choosing from three: "Mix 1 and 2 but can you make the iron rail colour just a little lighter? And or a little aged or rusted with a bit of patina".
+    Picture: `1-stairs-and-low-step-MAIN.jpg` (top left: a plain one on the left, a railed one on the right; bottom right: the rail).
+  - 1 is today's shape in honey stone, as D7 has made it. 2 is new: worn slabs a little proud of a solid stone side, the stone running into the house wall, no seams between steps, and a rail
+    on the open side and across the closed end of the landing.
+  - Which house gets which (Claude's pick): by the house's own seed, about half and half, never changing for that house; a door more than 1.7 m up always has the rail; none under 0.8 m.
+  - The rail: no longer the kit's black (0.07). A weathered grey about 0.29, a paler bloom here and there, and rust in soft patches, not all over (`rail_iron_mock.gdshader.txt`). Only these
+    rails: balconies stay as they are.
+  - Which way the stairs go down, their length and the pots on them stay as now.
+  - Code: `door_steps_mock.gd.txt`, mode 4, `n_high` branch.
+  - *Done when* a hillside street shows both kinds, no step or rail goes through a lane, a neighbour's door, a window or a drainpipe, and there are pictures from 5 m, 15 m and his usual height.
+- [ ] **X2 · The low step at a door faces the lane**
+  - He marked the old one down ("not of the polish of a AAA game"): a block 1.3 m wide with a step off to one side, along the wall. The new one: one to three rows of worn slabs in the house's
+    honey stone, facing the lane and wrapping round both ends, for doors up to 0.62 m above it. Higher doors are X1. Adam: "Yes, but no pots for now", so **no pots on these steps**.
+    Doors level with the lane (under 0.05 m) stay exactly as they are, pots too.
+  - Picture: same sheet, top right. Code: same file, the `low` branch.
+  - It stands out up to about 1.1 m from the wall. Check that it does not block a narrow lane, that a neighbour's step does not run into it, and that people going in and out
+    walk up it and not through it (**not checked in the mock-up**).
+  - *Done when* a sloping lane has them at every low door with none of the old kind left, and somebody is seen going up one.
+- [ ] **X3 · Real hill plants in place of the spiky clumps**
+  - Adam on the first picture: "Yes, but fewer plants". `2-plants-MAIN.jpg` is the thinner one: **about as many plants as today** on the main island (11,137 against 10,943 at v1.374; the first
+    picture had about 18,300). Do not go above that.
+  - Mastic, myrtle, rock rose, rosemary, tree spurge and broom as leaf pictures on a few cards, straw-coloured oat grass, everlasting, thyme, small weeds, and an agave now and then (about 1 bush in 20). The
+    same kinds grow together, smaller ones at the feet of some. **45 in 100 of today's bush places are left empty**, because a new bush is bigger.
+  - Triangles for each plant, today against new: bush 239 and 112, scrub 242 and 24, weed 30 and 7, tuft 39 and 9. Leaves with holes cost painting instead, and bushes and scrub now cast a
+    shadow: far ones need not. Mipmaps on, and the edge kept from thinning out with distance.
+  - The leaf picture is ours: drawn by `leaves.py.txt` into `hill_leaves_mock.png` (2048 px or less in the game, packed for the graphics card as in V1).
+  - The grass blades, stones, trees, vines and lemon trees stay as they are. Code: `plants_mock.gd.txt` (`switch`, with `fewer` on) and `hill_leaves_mock.gdshader.txt`; it goes into `scripts/ground_cover.gd`,
+    which D4 has changed since. Plants still keep off lanes, houses, plots and cliffs, and still go when something is built there. All islands.
+  - V7 (one wind) is parked, so these stand still like today's bushes. Leave them ready to be moved by it later.
+  - *Done when* the three views in the picture look like it on every island, none hangs in the air, and one line for its switch is in the speed check for his PC.
+- [ ] **X4 · Clearer goods arrows** (needs P1)
+  - Adam: "Yes, add to Code's list". `3-goods-arrows-MAIN.jpg`: today on the left, new on the right. What changes:
+    1. Fish starts at the boat's landing place, not at the fisherman's house (`landings` in the live plan).
+    2. Ways that nearly match (within 1.7 m) become one line, however many trips share it. Two directions on one way lie side by side; one alone keeps to the middle.
+    3. Lines lie on the ground (stairs and paving too) and show through roofs only faintly (about 0.4), so that he can still follow them.
+    4. A small head at each place the goods reach, a dot where they start, and the small marks spaced along the way without piling up. All of it grows a little with distance.
+    5. Lines start and stop outside the buildings.
+    6. The numbers over places, boats and carriers never cover each other: one that would is moved up. While the camera or a carrier moves they must glide, not jump (**the mock-up
+       was only looked at in still pictures**).
+    7. A small key for the colours: "The carry is: easy, long, hard". It belongs with the banner that names the good shown.
+    8. The white line round a building in use is one clean line of a few pixels round its whole shape (stencil; `outline_mask_mock` and `outline_line_mock`), not patches on its roof.
+  - Code: `track_new_mock.gd.txt`. Colours and what they mean stay. No trip, load or hour changes.
+  - The test town had only three fish trips. **Adam's complaint was five or six lines fanning out over a piazza**: try it on the late save, with fish and with "food".
+  - Where a line still makes a strange detour (in the picture it goes into the lane's mouth and back), that is the walking way itself: say in the handoff which ones are left after P1.
+  - *Done when* `track_test.gd` and `live_arrows_test.gd` pass with the new rules in them, redrawing the arrows takes no longer than now on the late save, and there are pictures from the
+    late save at 30 m, 60 m and 120 m.
+
+## The order
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
+
+- B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
   `godot-v1` or `main`, so that a cut-off at any moment loses nothing.
 - **Z1 is not the end.** It comes after T4 as a handoff on what is done so far. Then go straight on with U1 to U3 and Part V. Bring the handoff up
@@ -929,6 +1011,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - T1 is well understood after the gozzo: expect 80 to 90% of the ideal. T2: about 70 to 75%, the sail going through the wind being the hard part. T3: about 60%,
   and another round after Adam has watched it. 
 - T4: expect 85 to 90% in one or two tries. Where the mast meets the seat and how the rudder hangs on the stern are the likeliest snags.
+- X1 to X3: about 85 to 90% of the pictures at the first go, as the code that drew them is there. X4: about 80%; the moving numbers are the likeliest to need another try.
 - P1 is a rule more than a look: expect two or three tries. Paths round a dockhouse and over branching piers are the likeliest to need the extra one.
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
@@ -937,3 +1020,4 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
 review of how houses are varied (roofs, windows, floor heights), spray, live carrying of more goods, taking out old switches other than groups A to K (S1).
+Parked by Adam on 25 Dec: V6 (shade with sky colour), V7 (one wind for washing, awnings, trees and vines), V8 (chimney smoke and gulls), V9 (painted decoration).

@@ -60,6 +60,8 @@ var reach_note := ""                         # how many families have each need 
 var place_btn: Button
 var reach_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
+var _sites_due := false                      # W1: the day has ended: the harbour sites get theirs once the houses have had theirs
+var _sites_said := ""                       # W1: ... and what there is to tell of it
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
 var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
 var approval_by := {}                        # G6: town id -> Approval.score() result
@@ -192,6 +194,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
+@abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
 @abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
@@ -271,6 +274,12 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
 @abstract func works_spot(tid: int) -> Vector2
+@abstract func begin_site(placed: Dictionary) -> String
+@abstract func harbour_sites() -> HarbourSiteView
+@abstract func services_still() -> Array
+@abstract func pads_still() -> Array
+@abstract func site_foot(s: Dictionary) -> Vector2
+@abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
 @abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void

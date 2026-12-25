@@ -1108,14 +1108,18 @@ func cut_check() -> Array:
 
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
+var _cut_still := 0                        # `cut` as it is without what is laid of the quays still being built (W1): the plants and the trodden ground go by that
 func _cut_pads() -> void:
+	_cut_still = 0
 	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
-	for p in Levelling.pads:
+	for p in pads_still() + Levelling.pads.filter(func(q): return q.has("begun")):
+		if p.has("begun") and _cut_still == 0:
+			_cut_still = hash(cut)
 		var at: Vector2 = p.at
 		var m0 := map_spot(at)
 		if is_inf(m0.x):
@@ -1272,7 +1276,7 @@ func services_changed() -> void:
 	var stocks := {}
 	for st in trade.get("stalls", []):
 		stocks[int(st.service)] = int(st.stock)
-	var all := str(hash([Levelling.pads, hill, Palette.idx, str(mats.get("service_stone", ""))]))
+	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version]))   # (R1: a piazza's stairs may have become a ramp)
 	var was := _svc_kept
 	var now := {}
 	var keep := {}
@@ -1281,6 +1285,14 @@ func services_changed() -> void:
 		var s: Dictionary = services[si]
 		var plain: bool = not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) in ["breakwall", "quay"] or C.services[s.kind].has("harbour"))
 		var key := ""
+		var begun := HarbourSite.is_one(s)                      # W1: one still being built is drawn again only when more of it stands
+		if begun:
+			key = "begun|%s|%d|%s" % [all, si, harbour_sites().key(s)]
+			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
+				now[key] = was[key]
+				keep[was[key][0]] = true
+				harbour_sites().say(was[key][0], s)                # (how far it is changes each day)
+				continue
 		if plain:
 			var left := int(stocks.get(si, 0))
 			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
@@ -1370,6 +1382,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	services_node.add_child(root)
 	if S.has("smoke"):                  # smoke and fire glow, shown on days it burns (kiln_smoke.gd)
 		root.add_child(KilnSmoke.make(str(S.smoke)))
+	if HarbourSite.is_one(s):                              # W1: a quay, pier or breakwall still being built
+		harbour_sites().draw(root, s)
+		return root
 	if s.has("site"):                                      # a town being founded (T2)
 		_draw_town_site(root, s)
 		return root
@@ -2687,7 +2702,7 @@ func _draw_lanes() -> void:
 			return
 		var M: Dictionary = marks.by[isle_no]
 		var key := hash([M.ways, M.places, _f2_sig.look, surf_on, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
-			_lanes_joins, stone])
+			_lanes_joins, stone, Ramps.version])
 		if marks.same("lanes", isle_no, key):
 			continue
 		var piece := await _lanes_of(isle_no, me, by_lane, J)
@@ -2720,6 +2735,9 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		for sv in services:                                     # G5: nor where the slope of a breakwall does
 			if not (sv.get("land", []) as Array).is_empty() and isle_at(sv.at) == isle_no:
 				_note_beside(beside, PackedVector2Array(sv.land))
+		for q: PackedVector2Array in feet().gaps():             # P1: nor where the way from a pier's foot does
+			if isle_at(q[0]) == isle_no:
+				_note_beside(beside, q)
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
 				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
@@ -2736,6 +2754,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		var stairs := []                                        # S3: the lane's steps, for LaneStone
 		var was_step := false
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
+		var made := ramps().lane_ramp(pi)                        # R1: which of its pieces the player made a ramp of
 		for i in pts.size() - 1:
 			if i % 8 == 7 and pace.over() and await pace.gone("lanes", me):
 				return null
@@ -2747,6 +2766,14 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			var ya: float = ys[i]
 			var yb: float = ys[i + 1]
 			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE and not bool(plots.lines[pi].get("cart", false))   # carts plan D1: a cart road is never built as steps
+			var on_ramp := i < made.size() and made[i] == 1
+			if on_ramp:
+				stepped = false
+				if stone and (i == 0 or made[i - 1] == 0):          # its cross-ribs
+					var to := i
+					while to < made.size() and made[to] == 1:
+						to += 1
+					stairs.append_array(_lane_ribs(pts, nrm, ys, i, to))
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
@@ -2807,7 +2834,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 						if not _paved_beside(beside, c + n * 0.3):
 							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
 								kd = 2
-							elif not stepped and look >= int(LS.get("kerb_from", 3)):
+							elif not stepped and (look >= int(LS.get("kerb_from", 3)) or on_ramp):
 								kd = 1
 							elif stepped:
 								kd = 3
@@ -2857,6 +2884,18 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit(lm)
 	return mi
+
+
+## R1: the cross-ribs of a lane's pieces from .. to - 1, as LaneStone.lane lays them.
+static func _lane_ribs(pts: PackedVector2Array, nrm: PackedVector2Array, ys: PackedFloat32Array, from: int, to: int) -> Array:
+	var cum := PackedFloat32Array([0.0])
+	for k in range(from, to):
+		cum.append(cum[-1] + pts[k].distance_to(pts[k + 1]))
+	return RampStone.ribs(0.0, cum[-1], func(d: float) -> Array:
+		var i := clampi(cum.bsearch(d), 1, cum.size() - 1)
+		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
+		var k := from + i - 1
+		return [pts[k].lerp(pts[k + 1], u), nrm[k].lerp(nrm[k + 1], u).normalized(), lerpf(ys[k], ys[k + 1], u) + 0.05])
 
 
 ## S2: one side of a lane, to be filled piece by piece (LaneStone.lane).
@@ -3410,6 +3449,8 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
+	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
+		ramps().preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -3918,7 +3959,7 @@ func _f2_begin() -> void:
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
-		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
+		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
 
 
@@ -3949,8 +3990,9 @@ func _f2_skip(step: String, key: String) -> bool:
 	return false
 
 
-func _f2_key_uphill() -> String:
-	return "%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look]
+func _f2_key_uphill(all := true) -> String:
+	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -3974,15 +4016,15 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on) + str(Ramps.version)]
 
 
 func _f2_key_yards() -> String:
-	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
+	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:
@@ -3993,7 +4035,7 @@ func _f2_key_buildings() -> String:
 	var levels := []
 	for tid in Towns.ids():
 		levels.append([tid, Towns.book(tid).get("level", 0)])
-	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels))]
+	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels)) + str(Ramps.version)]
 
 
 func _f2_key_ground() -> String:
@@ -4001,7 +4043,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(yards))]
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards))]
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.

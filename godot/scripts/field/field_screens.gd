@@ -508,12 +508,13 @@ func promised_places(tid: int) -> Array:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			at_of[house_id(h)] = h.m
-	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
-			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
-			out.append({"at": at_of[id], "cost": cost})
+	for id in Upgrades.waiting:                                 # W1: those that were to move up and could not be paid yet
+		if int(house_town.get(id, 0)) == tid and at_of.has(id):
+			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in services:
-		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
+		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
+			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
+		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
 
@@ -679,6 +680,9 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			else:
 				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
 			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
+		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
+			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid)
 	Routes.ready()
@@ -1344,6 +1348,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Play.on and Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
 		body.text += "\nBelongs to %s." % str(Towns.book(int(s.get("town", 0))).name)
+	if HarbourSite.is_one(s):                                  # W1: a quay, pier or breakwall still being built: how far it is, and nothing else
+		_fill_site_popup(s, body)
+		return
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
@@ -1505,7 +1512,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if bool(Carrying.cfg.get("locks", true)) and Play.on:
 			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
-		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
+		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps, and steps can be made into a ramp for it (Logistics)." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	var store_mine := {}
@@ -1872,6 +1879,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 	picker.visible = true
 
 
+## W1: the card of a quay, pier or breakwall still being built.
+func _fill_site_popup(s: Dictionary, body: Label) -> void:
+	var b := Towns.book(int(s.get("town", 0)))
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	picker_box.add_child(body)
+	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
+		remove_service(s.at, s)
+		close_picker()))
+	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
+	picker.visible = true
+
+
 ## J4, K3: a town's boat routes and the "new route" picker, built into `parent`: on the dock's Routes page,
 ## and (A3) on the town card's Boats tab of a town with no dock, which sends by gozzo from its beach.
 func _routes_ui(parent: Control, s: Dictionary) -> void:
@@ -2154,10 +2173,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 ## arrows measure it): metres plus climb.
 func walk_effort(a: Vector2, b: Vector2) -> float:
 	var p := track_way(a, b)
-	var ys := PackedFloat32Array()
-	for q in p:
-		ys.append(maxf(0.0, height(q.x, q.y)))
-	return Track.effort_of(p, ys)
+	return Track.effort_of(p, feet().heights(p))              # (P1: over a deck at the height of its planks)
 
 
 ## House card run HC1: where the people of this house work: {"name", "at"}, or {} when they work at home.
@@ -2888,6 +2904,8 @@ func tool_hint() -> String:
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint()
 	elif tool == "zone":                                      # plot drawing
 		t = zd_hint()
 	elif tool == "approve":
@@ -2937,6 +2955,8 @@ func _status() -> void:
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
+	elif tool == "logistics":                                 # R1
+		t = ramps().hint() + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	if Play.on:

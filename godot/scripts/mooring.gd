@@ -165,6 +165,9 @@ func refresh() -> bool:
 		if str(bk.get("berths_for", "")) == _harbour_sig(tid):
 			kept.merge(bk.get("berths", {}))
 	spots = HarbourMaster.allot(list, W, kept)
+	for b in list:                                            # P1: where its people step out and get back in, beside their own boat
+		if spots.has(b.key):
+			spots[b.key]["land"] = f.feet().step_out(spots[b.key], b)
 	FreezeLog.fine("   harbour: places given", _fn)
 	var t2 := Time.get_ticks_usec()
 	for tid in Towns.ids():
@@ -217,7 +220,7 @@ static func _on_land(h: Dictionary) -> bool:
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
@@ -252,7 +255,7 @@ func _solid_things() -> Array:
 	var out := []
 	Breakwall.ready()
 	for s in f.services:
-		if s.has("site"):
+		if Founding.is_site(s):                                   # (W1: no boat lies where a quay, pier or breakwall is being built)
 			continue
 		match str(s.kind):
 			"dock", "pier":
