@@ -2,5 +2,5 @@ AT='/home/user/wt/v3'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-v3'
 LIMIT=6000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/s2.late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/srun.sh' 'late' '7' 'new whole' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '6000' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/s3.late.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v3/judge2/srun3.sh' 'late' '7' 'new whole' '--qasave=late')
 export QUIET='2400'
