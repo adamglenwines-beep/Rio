@@ -1,9 +1,9 @@
 extends RefCounted
 ## P2 (26 Dec 2026): a whole day of a saved town, for every gozzo that lives on a beach or a boat ramp. Read from what is really drawn, in small steps:
-##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/haul_day.gd [--qaramp] [--redraw]
+##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/haul_day.gd [--qaramp] [--redraw] [--beside=x,z]
 ## Faults: the boat moves on land and the man or the child is not drawn at it; one of the two drawn twice (in the boat, at the boat, ashore) or, from the second they
 ## get into the boat until the walkers set off, not at all; the boat or one of the two jumps; the hull over a rock or nearer than a hand to another boat.
-## --redraw: all boats are drawn again in the middle of a heave (as when somebody builds a house then). --qaspeed=fast: at a faster game speed.
+## --beside: the second beach boat gets the allowed beach place nearest to that spot (61.6,-118 = the rock south of the chapel). --redraw: all boats are drawn again in the middle of a heave (as when somebody builds a house then). --qaspeed=fast: at a faster game speed.
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f: PlotField
@@ -22,6 +22,8 @@ func run(m_) -> void:
 	Growth.speed = QA.arg("qaspeed", "slow")
 	if QA.has("qaramp"):
 		await _ramp()
+	if QA.arg("beside", "") != "":
+		await _beside()
 	var day := float(Coin.cfg.rent.every_seconds)
 	Coin.clock = day * 0.97
 	for b: Node3D in f.boats_node.get_children():
@@ -76,11 +78,15 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 	var land := d < float(H.P.touch) - 0.01 and at.distance_to(H.at + H.dir * d) < 0.3
 	var W: Dictionary = was.get(k, {})
 	var ashore := {}
+	var listed := {}
 	# (ashore: the two of them on foot in the town)
 	if crew != null:
 		for g in f.movers.guests:
 			if g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind in ["people", "child"]:
-				ashore["boy" if g.kind == "child" else "man"] = (g.w.at as Vector2)
+				listed["boy" if g.kind == "child" else "man"] = (g.w.at as Vector2)
+	for who in listed:                                        # (MoversView draws the list of the frame before: who has only just come on to it is not to be seen yet)
+		if (W.get("listed", {}) as Dictionary).has(who) or W.is_empty():
+			ashore[who] = listed[who]
 	var drawn := {}
 	for who in ["man", "boy"]:
 		var at_it := H._who.has(who) and (H._who[who] as Node3D).visible
@@ -146,7 +152,7 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 					e["boat when"] = "%.1f s, %.1f m out, %s" % [now, d, str(c.get_meta("place", c.name))]
 				if gap2 < 0.1:
 					_bad(now, k, "%.2f m from %s, %.1f m out" % [gap2, str(c.get_meta("place", c.name)), d])
-	was[k] = {"at": at, "y": b.position.y, "yaw": b.rotation.y, "man": drawn.man, "boy": drawn.boy, "shore_man": ashore.get("man", at), "shore_boy": ashore.get("boy", at)}
+	was[k] = {"at": at, "y": b.position.y, "yaw": b.rotation.y, "listed": listed, "man": drawn.man, "boy": drawn.boy, "shore_man": ashore.get("man", at), "shore_boy": ashore.get("boy", at)}
 
 
 ## How far a point is outside the boat's hull (below 0: inside it): 6.6 m long, half its width 1.06 in the middle, to a point at both ends.
@@ -198,3 +204,25 @@ func _ramp() -> void:
 		await m.get_tree().process_frame
 	LiveFish.towns.clear()
 	f._live_sig = ""
+
+
+func _beside() -> void:
+	var c := QA.arg("beside", "").split(",")
+	var want := Vector2(float(c[0]), float(c[1]))
+	var M = f.moorings()
+	var sp: Dictionary = M.spots["fish:91.7,-44.6:0"]
+	var others: Array = M.spots.values().filter(func(o): return o.key != sp.key)
+	var best := {}
+	for tid in Towns.ids():
+		for b in M.beach(tid):
+			if best.is_empty() or (b.at as Vector2).distance_to(want) < (best.at as Vector2).distance_to(want):
+				var q := HarbourMaster._on_beach({"ln": 6.6, "bm": 2.12}, b, M.world(), others)
+				if not q.is_empty():
+					best = q
+	sp.merge(best, true)
+	M.version += 1
+	print("Haul day: the boat lies at %s now" % sp.at)
+	f._boats_sig = ""
+	f._draw_boats()
+	for i in 10:
+		await m.get_tree().process_frame

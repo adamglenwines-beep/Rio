@@ -1686,14 +1686,20 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	var off := HS.launch as Array
 	if BeachHaul.on():                                         # P2: as far out as they push it, and room to come in with some way on
 		off = [float(HS.rest) + BeachHaul.afloat(BeachHaul.plan(BeachHaul.ground((s.at as Vector2) + dir * float(HS.rest), dir, _ramp_high(s))))] + off
-	for l in off:                                        # afloat at the first distance off the ramp where a course can be sailed
-		var p: Vector2 = (s.at as Vector2) + dir * float(l)
-		if height(p.x, p.y) < -float(B.depth):
-			var pl := BoatRoutes.plan(p, dir, deep, S, boats_node.get_child_count(), sea_route)
+	for strict in ([true, false] if BeachHaul.on() else [false]):   # P2: strict = it backs off straight, and turns where its hull swings over no rock; else as well as it can
+		for l in off:                                        # afloat at the first distance off the ramp where a course can be sailed
+			var p: Vector2 = (s.at as Vector2) + dir * float(l)
+			var from := p + dir * (float(BeachHaul.cfg.glide.astern) if strict else 0.0)
+			if plan.ok or height(p.x, p.y) >= -float(B.depth) or strict and not BoatRoutes.clear(p, from, deep, 1.0):
+				continue
+			var pl := BoatRoutes.plan(from, dir, (func(q: Vector2) -> bool: return deep.call(q) and not Mooring.rock_in_turn(q, from)) if strict else deep, S, boats_node.get_child_count(), sea_route)
 			if pl.ok:
 				launch = float(l)
 				plan = pl
-				break
+				if strict:
+					var way := PackedVector2Array([p])
+					way.append_array(pl.get("way", PackedVector2Array([from, pl.spot])))
+					plan["way"] = way
 	var home: Vector2 = (s.at as Vector2) + dir * launch
 	var boat := PropKit.add(boats_node, "gozzo", Vector3(home.x, 0.0, home.y), rad_to_deg(yaw), "Afloat",
 		{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})

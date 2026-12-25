@@ -422,13 +422,16 @@ func _from_the_boat(g: Dictionary) -> void:
 		var H: BeachHaulShow = b.get_meta("haul")
 		if not H.walks:                                          # (from now on they are drawn here, not at the boat)
 			H.walks = true
-			H._stop(null)
+			H.goes = Engine.get_process_frames()
 		var k := smoothstep(0.0, float(BeachHaul.cfg.times.joins), float(g.w.walked))
 		var from := H.leaves_from(g.kind == "child")
 		var at: Vector2 = from.lerp(g.w.at, k)
 		var w: Dictionary = (g.w as Dictionary).duplicate()
 		w.y = float(w.y) + H.high(at) - H.high(g.w.at)
 		w.at = at
+		var turns := smoothstep(0.0, float(BeachHaul.cfg.times.turns), float(g.w.walked))   # and he turns to his way as he takes his first steps, not at once
+		var faces := H.leaves_facing(g.kind == "child")
+		w.dir = faces.rotated(faces.angle_to(g.w.dir) * turns)
 		g.w = w
 		g.aside = float(g.aside) * k
 		return

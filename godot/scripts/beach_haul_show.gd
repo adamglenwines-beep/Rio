@@ -19,6 +19,7 @@ var P: Dictionary                      # BeachHaul.plan
 var ahead := 0.0                       # how much farther out than its course has it the boat is drawn, just before and after its time on land
 var there := true                       # is the boat where the day has it (or still on its way up, because it came late)
 var walks := false                     # its two people are on their way through the town already (LiveView): not drawn here too
+var goes := -1                         # the frame in which LiveView took them over: the walkers are drawn one frame later (MoversView), so until then they stay here
 var _d := INF                          # where its middle is now, metres out from where it rests
 var _who := {}                         # "man", "boy" -> MeshInstance3D
 var _log: MultiMeshInstance3D
@@ -132,7 +133,7 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 		_put(0.0, move)
 		if crew != null:
 			crew.sail("moored", afloat(), yaw, afloat(), real)
-		if have > 0.0 and after >= 0.0 and after < float(BeachHaul.cfg.times.lingers) and not walks:
+		if have > 0.0 and after >= 0.0 and after < float(BeachHaul.cfg.times.lingers) and not (walks and Engine.get_process_frames() > goes):
 			_draw({"part": "end", "t": BeachHaul.cfg.times.end, "heave": P.heaves, "d": 0.0, "moves": false, "tau": 99.0}, false, crew)   # the walkers of the town (P1) set off when their fish has landed, a blink later
 		else:
 			_stop(crew)
@@ -301,6 +302,13 @@ func leaves_from(boy: bool) -> Vector2:
 	var W: PackedVector2Array = parts["boy" if boy else "man"].clips[clip].where
 	var p := W[W.size() - 1]
 	return at + p.x * Vector2(cos(yaw), -sin(yaw)) - dir * p.y
+
+
+## Which way he faces there (data/beach_haul.json faces).
+func leaves_facing(boy: bool) -> Vector2:
+	var astern := boy and int(P.heaves) - int(P.astern) >= int(BeachHaul.cfg.child.least)
+	var F: Array = BeachHaul.cfg.faces["child_astern" if astern else ("child" if boy else "man")][0 if side > 0 else 1]
+	return (float(F[0]) * Vector2(cos(yaw), -sin(yaw)) - float(F[1]) * dir).normalized()
 
 
 ## The ground (or the ramp) there, as the boat's way has it.

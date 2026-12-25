@@ -14,15 +14,16 @@ static func ready() -> void:
 
 ## Is it done this way (Test tools, "Pull the boats up"; off with --nohaul: the boat glides, as in v1.405)?
 static func on() -> bool:
+	ready()
 	return StoneRun.on("beach_haul") and StoneRun.on("gozzo")
 
 
 ## How far out from its place on the beach a boat's course on the water begins (Mooring): where it floats free, and room to come in with some way on.
-static func launch(beach: Dictionary) -> float:
+static func launch(beach: Dictionary, height := Callable()) -> float:
 	if not on():
 		return float(beach.launch)
 	ready()
-	return maxf(float(beach.launch), afloat(plan(ground(beach.at, beach.dir, func(p: Vector2) -> float: return PlotField.height(p.x, p.y)))))
+	return maxf(float(beach.launch), afloat(plan(ground(beach.at, beach.dir, height if height.is_valid() else func(p: Vector2) -> float: return PlotField.height(p.x, p.y)))))
 
 
 ## The heights along the way: at = where the boat rests, dir = out to sea, height = (Vector2) -> metres over the sea. Each is the middle of three, so that
