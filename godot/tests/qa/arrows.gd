@@ -231,19 +231,25 @@ func _day() -> void:
 	Track.toggle(QA.arg("good", "fish"))
 	var v := QA.arg("view", "p,76,-66,200,-45,60").split(",")
 	QA.look(m, Vector3(float(v[1]), 6.0, float(v[2])), float(v[3]), float(v[4]), float(v[5]))
-	Growth.speed = "fast"
+	Growth.speed = QA.arg("speed", "fast")
 	var had := {}
 	var said := -1
 	var most := 0
 	var jump := 0.0
 	var pairs := 0
 	var frames := 0
+	var bare := 0                                                # the pairs there would be if no number were moved up
+	var all := [0, 0, 0]
 	while f.live_hour() < float(QA.arg("to", "20")):
 		await m.get_tree().process_frame
 		frames += 1
 		var on: Array = V.numbers_on_screen.filter(func(q): return q.x > 0 and q.y > 0 and q.x < 1600 and q.y < 900)
 		most = maxi(most, on.filter(func(q): return not " " in str(q.id)).size())
-		pairs += NumberSpread.covered(on, V._spread.ups)
+		var c := NumberSpread.covered(on, V._spread.ups)
+		var w := NumberSpread.covered(on, {})
+		pairs += c
+		bare += w
+		all = [all[0] + 1, all[1] + c, all[2] + w]
 		for q in on:
 			if had.has(q.id):
 				jump = maxf(jump, absf(float(V._spread.ups[q.id]) - float(had[q.id])))
@@ -251,11 +257,13 @@ func _day() -> void:
 		var h := int(f.live_hour() * 4.0)
 		if h != said:
 			said = h
-			print("QA arrows: hour %.2f: at most %d moving numbers and %d in all on the screen, covering pairs %d in %d pictures, furthest a number moved in one %.1f px" % [f.live_hour(), most, on.size(), pairs, frames, jump])
+			print("QA arrows: hour %.2f: at most %d moving numbers and %d in all on the screen, covering pairs %d (%d if none were moved) in %d pictures, furthest a number moved in one %.1f px" % [f.live_hour(), most, on.size(), pairs, bare, frames, jump])
 			most = 0
 			jump = 0.0
 			pairs = 0
+			bare = 0
 			frames = 0
+	print("QA arrows: day, speed %s: %d pictures, %d covering pairs, %d if none were moved" % [Growth.speed, all[0], all[1], all[2]])
 
 
 ## Eight seconds while the camera turns and comes closer. --film --good=fish --path=x,z,yaw,pitch,dist,x,z,yaw,pitch,dist --frames=96 (with --fixed-fps 12)
