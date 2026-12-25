@@ -1,5 +1,7 @@
 AT='/home/user/wt/sails'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=2400
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-net/fd/n5.log' 'godot' '--headless' '--fixed-fps' '5' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/fishing_day.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/logs/t3net.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t3net'
+export J='4'
