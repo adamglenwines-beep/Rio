@@ -206,8 +206,8 @@
    "ease_most": 0.7
   },
   "sea": {
-   "step": 10.0,
-   "near": 5.2,
+   "step": 14.0,
+   "near": 7.2,
    "along": 0.9,
    "stay": 1.0,
    "together": 30.0,

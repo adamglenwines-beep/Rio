@@ -718,7 +718,7 @@ func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: 
 		var more := {}                                            # a head or a dot beside the edge of a quay lies on the quay, not cut in two by it: how much higher
 		for way in N.ways:
 			for tip: int in [way.i[0], way.i[-1]]:
-				if more.has(tip):
+				if more.has(tip) or not _by_an_edge(at[tip], float(X.edge_m) + 1.0):
 					continue
 				var h := up[tip]
 				for o: Vector2 in EDGES:
@@ -829,6 +829,20 @@ func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array) -> voi
 					even = absf((a - before) - (b - a)) < 0.06 * half and absf((after - b) - (b - a)) < 0.06 * half and (absf(a - b) > 0.04 or absf(before - after) < 0.12)
 				y[row[i]] = (a + b) * 0.5 if even else maxf(0.0, field.walk_y(at[row[i]]))
 			apart = half
+
+
+## Is a quay, a piazza or a pier so near that its edge could be here? (A quick look; elsewhere nobody needs to feel round for one.)
+func _by_an_edge(p: Vector2, near: float) -> bool:
+	for s in field.quays().standing():
+		if (s.at as Vector2).distance_to(p) < float(s.far) + near:
+			return true
+	for P in Levelling.pads:
+		if (P.at as Vector2).distance_to(p) < float(P.r) + near:
+			return true
+	for s in field._walk_docks:
+		if (s.at as Vector2).distance_to(p) < (40.0 if str(s.kind) == "slipway" else float(s._line.len) + 4.0) + near:
+			return true
+	return false
 
 
 ## Where the ground jumps (the edge of a quay, the wall behind a piazza) the line comes up to it as a ramp and not as a zigzag: nowhere steeper than `steep`
