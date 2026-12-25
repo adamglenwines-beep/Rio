@@ -1268,9 +1268,7 @@ func shore_point(from: Vector2):
 ## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
-	var _fn := FreezeLog.now()
 	_draw_trade_props()
-	FreezeLog.fine("  trade props", _fn)
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
@@ -1387,59 +1385,12 @@ func night_house(h: Dictionary) -> bool:
 
 
 ## M1: the fishing families' boats, each at the place the harbour master gave it, and its day at sea from there.
-## V3 (25 Dec 2026): what the boats' step needs, a little at a time and out of sight: first what the harbour master asks about beaches and buoys, then
-## each boat's day (its way to the fishing grounds, tried in up to ten directions). _draw_boats then only puts the boats where they belong.
-## The game's rules may ask the harbour master in the meantime: he then does the rest at once.
-func _harbour_ahead() -> void:
-	var me := pace.begin("harbour")
-	var hm := moorings()
-	hm.days = {}
-	hm.days_v = -1
-	if not await hm.ahead(pace, me):
-		return
-	var _fn := FreezeLog.now()
-	hm.refresh()
-	FreezeLog.fine("  the harbour master", _fn)
-	if _boats_now() == _boats_sig:
-		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var pick := 0
-	var for_v := hm.version
-	hm._grounds = {}
-	hm._grounds_v = for_v
-	var made := {}
-	for h in plots.houses:                                   # (in the very order in which they are drawn: a boat keeps off the grounds of those before it)
-		if h.kind == "annex" or not boats.has(house_id(h)):
-			continue
-		for k in int(boats[house_id(h)]):
-			var key := "fish:%s:%d" % [house_id(h), k]
-			var sp := hm.spot(key)
-			if sp.is_empty():
-				continue
-			pick += 1
-			if sp.how == "ramp":
-				continue
-			if pace.over() and await pace.gone("harbour", me):
-				return
-			if hm.version != for_v:                              # the harbour changed while it was waiting: _draw_boats finds the days itself
-				return
-			made[[key, pick]] = hm.day_of(key, pick)
-	hm.days = made
-	hm.days_v = for_v
-
-
-func _boats_now() -> String:
-	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
-
-
 func _draw_boats_moored() -> void:
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
 	var hm := moorings()
-	var _fn := FreezeLog.now()
 	hm.refresh()
-	FreezeLog.fine("  the harbour master", _fn)
-	var sig := _boats_now()
+	var sig := "%s%s%s%d" % [str(boats), str(kinds_shown), str(show_houses or view == "boxes"), hm.version]
 	if sig == _boats_sig:
 		return
 	_boats_sig = sig

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.394 · Crews step out on to the pier, and nobody wades through the sea"
+const VERSION := "v1.392 · The game's speed on the screen: pause, 1x, 5x and 10x"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1432,10 +1432,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover._paint_wear(), func(): await cover.replant(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace)]
+				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -1456,7 +1456,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			field.after_refresh = func():
 				for part in field.after_parts:
 					(part as Callable).call()
-		field.after_parts.append(func(): await trees.rehide(field.pace))
+		field.after_parts.append(func(): trees.rehide())
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
@@ -2897,11 +2897,10 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 
 ## Hide crags that stand where the town is built (after every re-plan).
-func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
+func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
 	for cl in cliffs:                                          # C2
-		if not await cl.follow(field_mat, pace):              # V3: broken off: the town has changed again
-			return
+		cl.follow(field_mat)
 	if crag_holder != null:
 		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
