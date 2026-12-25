@@ -214,7 +214,7 @@ single = (which > 0) & (which <= got)                         # the big boulders
 film = np.where(single[..., None], np.array(C['top'], np.float32), np.array(C['film'], np.float32))
 st = st * (1 - fi[..., None]) + film * (T * (1 + 0.8 * gr))[..., None] * fi[..., None]
 foot = np.clip(flare * 12, 0, 1) * (which == 0)                 # K1's rocks below the water: pale, no dark ring round them
-st = st * (1 - 0.8 * foot[..., None]) + col * (0.8 * foot)[..., None]
+st = st * (1 - 0.93 * foot[..., None]) + col * (0.93 * foot)[..., None]
 st *= np.where(which > 0, 0.62 + 0.38 * step(0.2, 0.9, up), 1.0)[..., None]          # sides see less of the sky
 lean = up * (math.cos(math.radians(float(C['sun_tilt']))) - gz * math.sin(math.radians(float(C['sun_tilt']))))      # the sun stands in the south all day: the sides to the north are always darker
 st *= np.where(which > 0, C['north'] + (1 - C['north']) * step(0.45, 0.95, lean), 1.0)[..., None]
@@ -224,7 +224,7 @@ col = col * (1 - cover[..., None]) + st * cover[..., None]
 # the soft dark of gaps and stones' feet: how far the floor lies below what is round it, near and a little further
 shut = np.clip(ndimage.gaussian_filter(H, 0.16 / CELL) - H, 0, None) * 3.2 + np.clip(ndimage.gaussian_filter(H, 0.45 / CELL) - H, 0, None) * 1.5 + np.clip(ndimage.gaussian_filter(H, 1.1 / CELL) - H, 0, None) * 0.5
 dark = 1 - (1 - C['gap']) * (1 - np.exp(-1.9 * shut))
-dark = np.where(flare > 0.02, np.maximum(dark, 0.8), dark)    # (not at the feet of the rocks that stand out)
+dark = np.where(flare > 0.02, np.maximum(dark, 0.93), dark)    # (not at the feet of the rocks that stand out)
 col *= dark[..., None]
 
 edge = np.minimum.reduce([XX - X0, X0 + SIZE - XX, ZZ - Z0, Z0 + SIZE - ZZ])
@@ -265,7 +265,7 @@ for s in range(STEPS - 1, -1, -1):
 first[none] = 0.5; last[none] = 0.5
 first = ndimage.gaussian_filter(first, 0.6); last = ndimage.gaussian_filter(last, 0.6)
 hz2, hx2 = np.gradient(ndimage.gaussian_filter(H, 0.07 / CELL).reshape(half, 2, half, 2).mean(axis=(1, 3)), c2)
-calm = 1 - 0.65 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(axis=(1, 3))     # (nor a shaded side)
+calm = 1 - 0.9 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(axis=(1, 3))     # (nor a shaded side)
 hx2 *= calm; hz2 *= calm
 sl = lambda g: np.clip(0.5 + g / 5.0, 0, 1)                   # slopes up to 2.5 up for 1 along
 

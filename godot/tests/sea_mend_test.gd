@@ -39,6 +39,9 @@ func _init() -> void:
 	for key in mend:
 		if str(key).begins_with("_"):
 			continue
+		if key == "sky_high":                                  # (V12b: read by main.gd, which mixes the sky's colour for the shader)
+			ok("sky_high is a share", float(mend[key]) >= 0.0 and float(mend[key]) <= 1.0)
+			continue
 		ok("the shader knows mend.%s" % key, known.has(key))
 		var size: int = (mend[key] as Array).size() if mend[key] is Array else 0
 		ok("mend.%s has as many numbers as the shader wants" % key, size == int(kinds.get(known.get(key, ""), -1)))

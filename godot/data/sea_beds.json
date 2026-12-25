@@ -34,7 +34,7 @@
   "stones": [[2.2, 3.6, 3.2], [1.2, 2.2, 20.0], [0.6, 1.2, 60.0], [0.28, 0.6, 70.0]],
   "_colours": "colours as the picture holds them (0 to 1), before the water takes its share: sand and its lighter and darker drifts, stone, the yellow-green film on the tops, weed. gap: how dark it gets between the stones (1 = not at all).",
   "sand": [0.31, 0.47, 0.50],
-  "drift": 0.10,
+  "drift": 0.07,
   "stone": [0.31, 0.33, 0.27],
   "film": [0.58, 0.51, 0.33],
   "weed": [0.075, 0.115, 0.07],
