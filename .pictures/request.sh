@@ -1,5 +1,7 @@
-AT='/home/user/wt/ramp'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ramp'
-LIMIT=1500
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/r2/t4/ng.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/r2/t4/ng.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/v12q-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/v12q-stories-out.log'
+export T='1500'
