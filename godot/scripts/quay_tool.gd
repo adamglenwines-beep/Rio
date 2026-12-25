@@ -992,19 +992,36 @@ func _clear(p: Vector2, out: Vector2, long: float, half: float, solid: Array) ->
 	return not solid.any(func(b): return not Geometry2D.intersect_polygons(strip, PackedVector2Array(b)).is_empty())
 
 
+## V3 (25 Dec 2026): whoever asks for the heights of many spots one after the other, with nothing changing in between, holds the quays' ways meanwhile:
+## to look whether they are still right took longer than all the rest. Hands back whether they were held already (then the holder lets go of them).
+var _held := {}
+var _holding := false
+func hold(on := true) -> bool:
+	var was := _holding
+	_holding = on
+	if not on or not was:
+		_held = {}
+	return was
+
+
 ## The height people walk at on a quay's steps at a spot; beside them y (the height of the lane or ground there). D3: on a flight its own
 ## height and not the higher of the two: by the end of a lane they walked on level over the top steps, and then dropped.
 func steps_y(p: Vector2, y := -INF) -> float:
 	for s in standing():
 		if (s.at as Vector2).distance_to(p) > float(s.far) + 3.0:
 			continue
-		for w in ways(s):
+		var on: Array = _held.get(s.at, [])                    # [its ways, its doors]
+		if on.is_empty():
+			on = [ways(s), doors(s)]
+			if _holding:
+				_held[s.at] = on
+		for w in on[0]:
 			if str(w.kind) == "slope":                              # R1: on the ramp its own height too, and not that of the level way before it, whose round end reaches over it
 				if Ramps.on(w, p):
 					return Ramps.y_at(w, p)
 				y = maxf(y, Ramps.y_at(w, p))
 			if str(w.kind) == "way" or str(w.kind) == "slope" and str(w.was.kind) == "way":
-				for e in doors(s):
+				for e in on[1]:
 					var b := RampJoin.beside(e[2], p)
 					if b[1] < RampJoin.half_of(e[2]):
 						f.walk_steps = true
