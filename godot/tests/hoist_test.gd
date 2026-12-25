@@ -103,6 +103,39 @@ func _init() -> void:
 						ok(W.out[0] >= w0[1] + lead - 0.001 and W.out[1] == stay, said + ": he goes when his work is done")
 						ok(not came or m[0] / W["in"][1] < 2.4, said + ": he does not run there (%.1f m/s)" % (m[0] / maxf(0.01, W["in"][1])))
 						ok(m[1] / (stay - W.out[0]) < 2.4, said + ": he does not run back (%.1f m/s)" % (m[1] / (stay - W.out[0])))
+	# the morning: nobody and nothing moves before the men are at work, and the first boat (away after 72 s) still takes all four lifts
+	var opens := (float(C.day[0]) - 6.0) / 14.0 * 0.88 * 720.0
+	var P := Hoist.plan(72.0, 0, 4, opens)
+	ok(int(P.on) == 4 and float(P.parts[0].from) == opens and float(P.whole) <= 72.0, "72 s from the day's beginning: 4 lifts from %.1f s on, over at %.1f" % [opens, P.whole])
+	ok(int(Hoist.plan(60.0, 0, 4, opens).on) == 3, "60 s: three")
+	for t in [-1.0, 0.0, opens - 0.1]:
+		var B := Hoist.at(P, t)
+		ok(B.done == 0 and B.phase == "after" and B.k == 3, "at %.1f s nothing has been lifted" % t)
+	var hung := {}
+	var was := 0
+	for i in int(P.whole * 20.0) + 40:
+		var B := Hoist.at(P, i / 20.0)
+		if B.phase == "lift":
+			hung[B.k] = true
+		ok(B.done == was or (B.done == was + 1 and hung.has(4 - B.done)), "each load hangs on the hoist before it is aboard (%.2f s)" % (i / 20.0))
+		was = B.done
+	ok(was == 4, "all four aboard")
+	# the ways up from below deck
+	var v := float(C.walk.speed)
+	for kind in C.up:
+		if not C.up[kind] is Dictionary:
+			continue
+		for post in C.up[kind]:
+			for side in [1.0, -1.0]:
+				var way := Hoist.up_way(kind, post, side)
+				var before: Vector3 = Hoist.along(way, 0.0).at
+				ok(before.y < float(C.mouth[kind].hole[1]) - 1.72, "%s, %s: below deck he is out of sight" % [kind, post])
+				for i in range(1, 201):
+					var at: Vector3 = Hoist.along(way, Hoist.metres(way) * i / 200.0).at
+					ok(at.distance_to(before) < Hoist.metres(way) / 200.0 * 3.0 + 0.12, "%s, %s: no jump on his way up" % [kind, post])
+					before = at
+				if post != "plank":
+					ok(float(C.up.opens) + (1.0 if post == "hatch" else 2.0) * float(C.up.gap) + Hoist.metres(way) / v < opens + 2.0, "%s, %s: he is at his place when the work begins" % [kind, post])
 	print("hoist_test: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed else 0)
 

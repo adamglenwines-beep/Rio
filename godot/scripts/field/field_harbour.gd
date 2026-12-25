@@ -294,7 +294,11 @@ func _sail_outposts() -> void:
 		if str(w.state) == "out" or str(w.state) == "back":        # T3-hoist: its crew (no hoist: it is loaded and unloaded in the dark)
 			_berthed(node, "outpost:" + key, t)
 		else:
-			_berthed(node, "outpost:" + key, t, 0.0, 0.0, false)
+			var oday := float(Coin.cfg.rent.every_seconds)
+			if str(w.state) == "home" and phase < 0.5:
+				_berthed(node, "outpost:" + key, t, phase * oday, float(Outposts.cfg.sail.out[0]) * oday, false)
+			else:
+				_berthed(node, "outpost:" + key, t, (phase - float(hours[1] if str(w.state) == "home" else Outposts.cfg.sail.out[1])) * oday, 0.0, false, true)
 	for key in _outpost_boats.keys():
 		if not live.has(key):
 			if is_instance_valid(_outpost_boats[key]):
@@ -645,9 +649,30 @@ func _berthed(node: Node3D, key: String, t: Transform3D, since := INF, stay := 0
 		var b: SailingBoat = node.get_meta(&"sailing") if node.has_meta(&"sailing") else null
 		h.sea(t, b != null and b.rule.aboard, _sea_planes, _sea_eye, more)
 		return
-	var hour := live_hour()
-	var day: bool = (hour >= float(Hoist.cfg.day[0]) and hour < float(Hoist.cfg.day[1])) or (stay > 0.0 and since >= 0.0 and since < float(Hoist.cfg.below) * maxf(1.0, _sea_fast))   # (home in the dark: they make fast and go below)
-	h.berth(t, since, stay, _sea_fast, day, _sea_planes, _sea_eye, feet() if pier else null, came)
+	# all in seconds since the day began: the men come up at its beginning and go below when it is too dark to work; home in the dark they make fast and go below
+	var whole := float(Coin.cfg.rent.every_seconds)
+	var clock := day_phase() * whole
+	var bed := _second_of(float(Hoist.cfg.day[1]))
+	var now := {"opens": 0.0 if came else _second_of(float(Hoist.cfg.day[0])), "up": INF if came else clock, "down": clock - bed}
+	if came and since >= 0.0:
+		if h._done == -2:                                         # seen coming in: its show runs from this moment on, though the rules may give the leg another hour later (E3: a clear way)
+			node.set_meta(&"tied_since", clock if h._seen else INF)
+		var tied := float(node.get_meta(&"tied_since", INF))
+		if clock >= tied and clock - tied < since:
+			stay -= since - (clock - tied)
+			since = clock - tied
+		if clock - since >= bed:
+			now.down = since - float(Hoist.cfg.below)
+	if since < 0.0:                                            # (a load stands ready before dawn: the men sleep)
+		now.up = clock - whole
+		now.down = -INF
+	h.berth(t, since, stay, _sea_fast, clock < bed, _sea_planes, _sea_eye, feet() if pier else null, came, now)
+
+
+## How many seconds after the day's beginning it is this hour of the day (the turning round of Coin.hour, for the light part of the day).
+func _second_of(hour: float) -> float:
+	var D: Dictionary = Coin.cfg.day
+	return clampf(inverse_lerp(float(D.dawn_hour), float(D.dusk_hour), hour), 0.0, 1.0) * float(D.night_from) * float(Coin.cfg.rent.every_seconds)
 
 
 ## What HoistShow.sea wants to know of a leg: seconds since the boat left, seconds until it is there, and the berth it comes to.
@@ -2373,7 +2398,7 @@ func _sail_route_boats() -> void:
 		elif dawn or phase < float(S.out_from):
 			_berthed(node, "route:%d" % int(r.id), tf, -1.0 if dawn else day_phase() * rday, (float(S.out_from) + (0.0 if dawn else later)) * rday, pa.how == "deck")
 		else:
-			_berthed(node, "route:%d" % int(r.id), tf, (phase - float(S.back_to)) * rday, (1.0 - float(S.back_to)) * rday, pa.how == "deck")
+			_berthed(node, "route:%d" % int(r.id), tf, (phase - float(S.back_to)) * rday, (1.0 - float(S.back_to)) * rday, pa.how == "deck", true)
 	for id in _route_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_route_boats[id]):
