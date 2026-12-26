@@ -32,6 +32,9 @@ static func _put(parent: Node3D, kind: String, id: String, variant: String, at: 
 	n.visible = on
 	var far: float = cfg.range_m[kind]
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.layers == SunReach.SHEET:                      # V4: a shadow's twin: nobody may see it, and these throw no shadow
+			mi.visible = false
+			continue
 		(mi as MeshInstance3D).visibility_range_end = far
 		(mi as MeshInstance3D).visibility_range_end_margin = float(cfg.range_margin_m)
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
