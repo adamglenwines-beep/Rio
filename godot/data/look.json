@@ -168,13 +168,13 @@
  },
  "v5": {
   "about": "V5 (26 Dec 2026): the shadows of clouds that drift over land, houses, trees and sea (scripts/cloud_shadows.gd, shaders/cloud_shadow.gdshader; switch in Test tools 'Cloud shadows', start word --noclouds). Two copies of one picture of soft hills (textures/cloud_shadow.png) lie over the map and are mixed; where they are high together there is shade. They drift the way the wind blows (data/wind.json), by real seconds: at five or ten times the game's speed they go no faster.",
-  "dark": 0.33,
-  "dark_about": "How much of the light is taken away in the middle of a patch. What the eye sees is about half of it, because the picture is made brighter afterwards.",
+  "dark": 0.52,
+  "dark_about": "How much of the light is taken away in the middle of a patch. What the eye sees is about half of it, because the picture is made brighter afterwards. 26 Dec 2026 (Adam: stronger): 0.33 -> 0.52, and fewer patches (cover: begin 0.53 -> 0.57), so that the day as a whole stays as bright.",
   "deep": [0.007, 0.007, 0.007],
   "deep_about": "The near-black it goes towards (red, green, blue). Dots as dark as this are left alone and shade loses less than sunlit walls, as in nature: a cloud takes the sun away, not the light of the sky. Higher = shade under a cloud stays lighter, but black window holes turn grey.",
   "a": {"about": "The first copy. metres: how large one picture is on the map (its patches are a sixth to a quarter of that). turn: how far it is turned, in degrees, so that nothing lines up. speed: metres a second.", "metres": 1300.0, "turn": 17.0, "speed": 5.0},
   "b": {"about": "The second copy, smaller and a little slower, so that the patches slowly change their shape. share: how much of the mix it is.", "metres": 940.0, "turn": 71.0, "speed": 4.5, "share": 0.4},
-  "cover": {"about": "begin: how high the mix must be for the shade to begin (0 to 1; higher = fewer patches). soft: how much higher until it is full (higher = softer edges). spell: begin goes up and down by this much in spell_seconds, so that there are clearer and cloudier times.", "begin": 0.53, "soft": 0.17, "spell": 0.05, "spell_seconds": 540.0},
+  "cover": {"about": "begin: how high the mix must be for the shade to begin (0 to 1; higher = fewer patches). soft: how much higher until it is full (higher = softer edges). spell: begin goes up and down by this much in spell_seconds, so that there are clearer and cloudier times.", "begin": 0.57, "soft": 0.17, "spell": 0.05, "spell_seconds": 540.0},
   "sun": {"about": "They fade in after sunrise and out before sunset: none while the sun stands under 'from', all over 'to' (the sine of its height: 0 at 6 and 18 o'clock, 0.26 an hour later, 0.5 two hours later).", "from": 0.08, "to": 0.4},
   "far": {"about": "Between these distances from the camera, in metres, they fade away: out there a patch is thinner than a dot of the picture.", "from": 900.0, "to": 3200.0}
  }
