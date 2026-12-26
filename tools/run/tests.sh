@@ -26,7 +26,7 @@ T=${T:-300}
 IDLE=${IDLE:-60}
 if [ -z "$J" ]; then J=$(nproc 2>/dev/null || echo 2); [ "$J" -gt 4 ] && J=4; fi
 
-command -v "$GODOT" > /dev/null || { echo "tests.sh: there is no '$GODOT' here (set GODOT=<path to Godot 4.7.2>)"; exit 2; }
+command -v "$GODOT" > /dev/null || { echo "tests.sh: there is no '$GODOT' here (set GODOT=<path to Godot 4.8>)"; exit 2; }
 [ -d "$PROJECT/tests" ] || { echo "tests.sh: no $PROJECT/tests here: run it from the root of the repo"; exit 2; }
 if [ ! -f "$PROJECT/.godot/global_script_class_cache.cfg" ]; then
 	echo "tests.sh: the project was never imported here. First run:  $GODOT --headless --path $PROJECT --import"; exit 2

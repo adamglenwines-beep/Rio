@@ -1,0 +1,157 @@
+{
+ "about": "Outpost camp (depth run K5): one Blender-built model made the same way as the building packs (kit_buildings.json, kit_buildings2.json; tools/kit/props/BUILDINGS.md). Metres; +Y up; front faces +Z in Godot. It adds NO texture files: it reuses the textures of kit/props/buildings/, kit/props/dockhouse/ and textures/. Keep the imported materials. Contact shading is baked into the vertex colour (COLOR_0).",
+ "textured_slots": [
+  "BldCloth",
+  "BldEarth",
+  "BldFieldstone",
+  "BldFieldstoneGrey",
+  "BldIron",
+  "BldRope",
+  "BldRubble",
+  "BldSack",
+  "BldTimber",
+  "BldTimberDark"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldFieldstone": "rock_face_03",
+  "BldFieldstoneGrey": "rock_face_03",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldSack": "Fabric044",
+  "BldCloth": "Fabric044",
+  "BldEarth": "Ground067"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldFieldstone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldFieldstoneGrey": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldSack": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldCloth": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldEarth": {
+   "c": "kit/props/wells/tex/Paving_Earth_c.jpg",
+   "n": "kit/props/wells/tex/Paving_Earth_n.jpg",
+   "r": "kit/props/wells/tex/Paving_Earth_r.jpg"
+  }
+ },
+ "material_factors": {
+  "BldFieldstone": [
+   0.66,
+   0.57,
+   0.45
+  ],
+  "BldFieldstoneGrey": [
+   0.56,
+   0.54,
+   0.5
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldCloth": [
+   0.78,
+   0.2,
+   0.14
+  ],
+  "BldEarth": [
+   0.72,
+   0.64,
+   0.55
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldFieldstone": 0.9,
+  "BldFieldstoneGrey": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldSack": 0.9,
+  "BldCloth": 0.6,
+  "BldEarth": 2.0
+ },
+ "groups": {
+  "camp": {
+   "outpost_camp": {
+    "file": "kit/props/buildings/outpost_camp.glb",
+    "description": "Outpost work camp for a quarry rock or a wood across the sea: a levelled platform of packed earth, 5 x 4 m, edged with two courses of rough dry stone on a rubble base that goes 1.6 m into the ground; at the back a lean-to of four lashed poles with a roof of rough boards weighted with stones, against a low ragged dry-stone wall; under it two straw pallets with blankets, sacks, crates and a water barrel; at the front a ring of stones round a fire with a cooking tripod and an iron pot, two shovels, a bucket, a chopping block with an axe, a coil of rope and a drying line with two cloths.",
+    "pivot": "centre of the 5 x 4 m platform, at the level of its earth floor",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 5.11,
+     "d": 4.08,
+     "h": 4.16,
+     "min_y": -1.6,
+     "max_y": 2.56,
+     "aabb_godot": {
+      "min": [
+       -2.55,
+       -1.6,
+       -2.04
+      ],
+      "max": [
+       2.56,
+       2.56,
+       2.04
+      ]
+     }
+    },
+    "tris": 10188,
+    "file_kb": 809,
+    "materials": [
+     "BldRubble",
+     "BldEarth",
+     "BldFieldstone",
+     "BldFieldstoneGrey",
+     "BldTimber",
+     "BldRope",
+     "BldTimberDark",
+     "BldCloth",
+     "BldSack",
+     "BldIron"
+    ],
+    "notes": "The open front faces +Z in Godot; the shelter wall is at the back (-Z). The front-right quarter of the floor (x = 0.2 to 2.2, z = 0.3 to 1.8 in Godot) is left clear apart from the chopping block and bucket: the game stacks the day's stone or logs just in front of the platform. The roof's high edge is 2.5 m up.",
+    "plinth": "rubble base from y = -1.6 to 0 under the whole platform: set the pivot at the HIGHEST ground under the footprint and the base hides the slope",
+    "node": "outpost_camp.001"
+   }
+  }
+ }
+}
