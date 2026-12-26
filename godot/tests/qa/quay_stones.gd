@@ -1,7 +1,7 @@
 extends "res://tests/qa/harbour_sites.gd"
 ## K-quay (26 Dec 2026): a quay going up stone by stone, in the real game.
 ## Pictures: --out=<dir> [--at=0.1,0.3,0.5,0.75,1] [--quay=curve|long|short] [--views=main,low] [--old] [--hour=10]
-## Film: --out=<dir> --film=<seconds> [--from=0 --to=1] with --fixed-fps
+## Film: --out=<dir> --layfilm=<seconds> [--from=0 --to=1] with --fixed-fps
 ## Times, no window needed: --laytime=<turns>: what one drawing of a 90 m quay costs, the old way in ten steps and stone by stone.
 ## Check: --laycheck: does it follow the rules' number, stop when nothing comes, go on after a save and a load, and go away with the quay?
 
@@ -9,7 +9,7 @@ const SHAPES := {
 	"curve": [Vector2(103, 4), Vector2(107, 14), Vector2(106, 25), Vector2(101, 35)],
 	"short": [Vector2(103.5, 6), Vector2(106, 14)],
 }
-var VIEW := {"main": [Vector2(103, 19), 62.0, -30.0, 44.0], "low": [Vector2(105.5, 14), 100.0, -16.0, 19.0], "back": [Vector2(103, 17), -70.0, -32.0, 34.0]}
+var VIEW := {"main": [Vector2(103, 19), 62.0, -30.0, 44.0], "low": [Vector2(105.5, 14), 100.0, -16.0, 19.0], "film": [Vector2(104, 18), 78.0, -24.0, 27.0], "back": [Vector2(103, 17), -70.0, -32.0, 34.0]}
 
 
 func run(main) -> void:
@@ -82,7 +82,7 @@ func _stones() -> void:
 	Coin.clock = 60.0
 	if QA.arg("quay") in ["long", "beside"]:
 		s = _other(s, QA.arg("quay"))
-	if QA.arg("film") != "":
+	if QA.arg("layfilm") != "":
 		await _film(s)
 		return
 	for x in QA.arg("at", "0.08,0.28,0.5,0.75,1").split(","):
@@ -95,9 +95,8 @@ func _stones() -> void:
 		f.refresh(false)
 		f.finish_steps()
 		print("Share %s: drawn in %.1f ms" % [x, (Time.get_ticks_usec() - t) / 1000.0])
-		for q in f.services_node.get_children():
-			if s.has("site") and str(q.name).begins_with("quay"):
-				f.harbour_sites().say(q, s)
+		if s.has("site"):
+			f.harbour_sites().say(_root_of(s), s)
 		for i in 80:
 			f.harbour_sites().look()
 		await _frames(3)
@@ -239,11 +238,11 @@ func _mid(a: Array) -> String:
 	return "%.1f" % a[a.size() / 2]
 
 
-## --film=<seconds> --from= --to= --view= --out=<dir>: it goes up from one share of the work to another in that time (at normal speed), a picture a frame.
+## --layfilm=<seconds> --from= --to= --view= --out=<dir>: it goes up from one share of the work to another in that time (at normal speed), a picture a frame.
 func _film(s: Dictionary) -> void:
 	var from := float(QA.arg("from", "0"))
 	var to := float(QA.arg("to", "1"))
-	var secs := float(QA.arg("film"))
+	var secs := float(QA.arg("layfilm"))
 	s.site.stone = int(s.site.price.stone)
 	f._site_done(s)
 	s.laying = {"was": from, "t0": HarbourSite.now(), "secs": secs * (1.0 - from) / (to - from), "far_end": false}
