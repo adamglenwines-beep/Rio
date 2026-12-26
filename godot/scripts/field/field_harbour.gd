@@ -28,6 +28,8 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
+var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
+var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
@@ -809,110 +811,6 @@ func shore_snap(at: Vector2) -> Dictionary:
 	return best
 
 
-## KA5 (26 Dec 2026): how far a ramp's top stands out from the water's edge behind it, metres (0 = it stands at it, or on a quay).
-func ramp_out(at: Vector2, dir: Vector2) -> float:
-	var most := float(harbour_cfg().slipway.out.most) + 1.0
-	var d := 0.0
-	if not quays().at(at - dir * 0.9, 0.3).is_empty():
-		return 0.0
-	while d < most:
-		var p := at - dir * d
-		if height_raw(p.x, p.y) > 0.0:
-			return d if d > 0.3 else 0.0
-		d += 0.25
-	return 0.0
-
-
-## KA5: where the top of a ramp stands that is put at `p` on the water's edge, dir = the way out: on a quay at its edge; else so far out that the flat part
-## behind it ends about at the water's edge, or as much further as the way down to a lane or piazza right behind it needs. s = the ramp itself, if it stands.
-func ramp_spot(p: Vector2, dir: Vector2, s := {}) -> Vector2:
-	var O: Dictionary = harbour_cfg().slipway.out
-	if not hill or land != "island" or not quays().at(p - dir * 0.9, 0.3).is_empty():
-		return p
-	var best := p
-	var cost := INF
-	var out := float(O.least)
-	while out <= minf(float(O.most) + 0.01, cost):                # (nothing further out can be cheaper than what costs less than going there)
-		var at := p + dir * out
-		if not _ramp_room(at, dir, out, s):
-			break
-		if best == p:
-			best = at                                                # (it joins nothing: this is far enough)
-		if StoneRun.on("stone") or StoneRun.on("walk"):
-			var way := ramp_join_at(at, dir, s, true)
-			if float(way.get("flat", 0.0)) >= float(O.flat):
-				var aside := absf((-dir).angle_to((way.end.at as Vector2) - at)) + absf((-dir).angle_to(way.end["in"]))
-				if out + aside * float(O.straight) < cost:                 # (rather a little further out and straight than close in and bent)
-					cost = out + aside * float(O.straight)
-					best = at
-		out += float(O.step)
-	if best == p:                                              # hardly any room: as far as there is
-		out = float(O.least) - float(O.step)
-		while out > 0.2:
-			if _ramp_room(p + dir * out, dir, out, s):
-				return p + dir * out
-			out -= float(O.step)
-	return best
-
-
-## KA5: is there water to float off into in front of a ramp whose top stands at `at`, `out` metres from the shore, and does nothing stand where it and its flat part go?
-func _ramp_room(at: Vector2, dir: Vector2, out: float, s: Dictionary) -> bool:
-	var S: Dictionary = harbour_cfg().slipway
-	var d := 7.0
-	while d <= float(S.out.sea):
-		var q := at + dir * d
-		if height(q.x, q.y) > -0.5:
-			return false
-		d += 1.0
-	var side := dir.orthogonal() * float(S.join.half)
-	var own := PackedVector2Array([at - dir * out - side, at - dir * out + side, at + dir * 7.0 + side, at + dir * 7.0 - side])
-	for o in services:
-		if o == s or (o.at as Vector2).distance_to(at) > float(o.get("far", 60.0)) + 20.0 or Towns.has_piazza(str(o.kind)):
-			continue
-		var shapes := []
-		match str(o.kind):
-			"dock", "pier":
-				shapes = Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.2)
-			"breakwall":
-				shapes = Breakwall.shapes(o.pts, 0.2)
-			"quay":
-				shapes = Quay.parts(o.poly) if o.has("poly") else []
-			_:
-				shapes = service_shapes(o)
-		if shapes.any(func(q): return not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty()):
-			return false
-	return true
-
-
-## KA5: the ramps of an older save, whose top stands right at the water's edge, are moved out once, with everything that goes by where they stand
-## (their boat and its berth, winch, rope, the ways on to them). Where there is no room, or on a quay, they stay.
-func ramps_out() -> void:
-	if not services.any(func(s): return str(s.kind) == "slipway" and not s.has("out")):
-		return
-	var moved := false
-	var kept := Towns.ids().filter(func(t): return str(Towns.book(t).get("berths_for", "")) == moorings()._harbour_sig(t))
-	for s in services:
-		if str(s.kind) != "slipway" or s.has("out"):
-			continue
-		var dir: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var at: Vector2 = ramp_spot(s.at, dir, s) if ramp_out(s.at, dir) == 0.0 else s.at
-		s["out"] = at.distance_to(s.at) if at != s.at else ramp_out(at, dir)
-		if at != s.at:
-			Ramps.moved("way", s.at, at)
-			for tid in Towns.ids():                                    # (the boat that lives on it knows it by its place)
-				var berths: Dictionary = Towns.book(tid).get("berths", {})
-				for k in berths:
-					if str(berths[k].get("how", "")) == "ramp" and str(berths[k].get("ramp", "")) == str(s.at):
-						berths[k]["ramp"] = str(at)
-			s.at = at
-			moved = true
-	if moved:
-		for tid in kept:                                          # (every boat keeps its berth)
-			Towns.book(tid)["berths_for"] = moorings()._harbour_sig(tid)
-		_pier_sig = "-"
-		_sync_pier_blocks()
-
-
 ## How long a dock is, shore to the end of its head (B1).
 static func dock_length() -> float:
 	PropKit.ready()                                           # D3: a loaded save with a pier on a quay asks before anything is drawn
@@ -1146,9 +1044,7 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 					back = far
 					break
 				far += 0.2
-	var stands_out := ramp_out(s.at, d)                        # KA5
-	var most := stands_out + float(SL.out.land) if land == "island" else float(SL.landing_max)
-	while not met and back < most:
+	while not met and back < float(SL.landing_max):
 		var low := INF
 		for q: float in [-1.0, 0.0, 1.0]:
 			var p: Vector2 = (s.at as Vector2) - d * (back + 0.5) + side * q
@@ -1156,19 +1052,13 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 		if low >= deck - 0.1:
 			met = true
 			break
-		if back + 0.5 > stands_out and [-0.9, 0.0, 0.9].any(func(q: float) -> bool: return plots.lane_at((s.at as Vector2) - d * (back + 0.5) + side * q) != 0):   # KA5: never over a road
-			break
 		back += 0.5
 	back = maxf(back, 0.25 if not on_quay.is_empty() else 1.0)
 	var steps := 0
 	var y1 := deck
 	if not met:
 		var p: Vector2 = (s.at as Vector2) - d * back
-		while steps < 12:                                          # KA5: down until the ground is met, which may rise towards it
-			var q := p - d * float(C.step_tread) * (steps + 0.5)
-			if deck - (steps + 0.5) * float(C.step_rise) <= height_raw(q.x, q.y):
-				break
-			steps += 1
+		steps = clampi(roundi((deck - height_raw(p.x, p.y)) / float(C.step_rise)), 0, 12)
 		y1 = deck - steps * float(C.step_rise)
 	var a: Vector2 = (s.at as Vector2) + d * float(C.start)
 	var flat := back + float(C.start)
@@ -1177,21 +1067,7 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var ys := PackedFloat32Array()
 	for i in line.size():
 		ys.append(deck if line[i].distance_to(a) <= flat else lerpf(deck, y1, (line[i].distance_to(a) - flat) / maxf(0.01, long - flat)))
-	var out := {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
-	if steps < 2 and on_quay.is_empty() and _lip_open(out, height_raw):      # K5: at open ground the paving comes down to it (or up) over its last metre and a half, in place of a single step
-		var L := RampLip.cfg()
-		var g := 0.0
-		for q: float in [-0.6, 0.0, 0.6]:
-			var p := line[-1] + side * q - d * 0.1
-			g += height_raw(p.x, p.y) / 3.0
-		var to := clampf(g - 0.04, deck - float(L.fall[0]), deck + float(L.fall[1]))
-		var dip := minf(float(L.dip), back * 0.8)
-		var gone := 0.0
-		for i in line.size():
-			gone = line[i].distance_to(line[-1])
-			ys[i] = lerpf(deck, to, smoothstep(dip, 0.0, gone))
-		out.merge({"ys": ys, "steps": 0, "steps_from": long, "y2": deck, "lip": true}, true)
-	return out
+	return {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
 
 
 func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
@@ -1200,8 +1076,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	var near := []
 	for i in range(0, (r.line as PackedVector2Array).size(), 3):
 		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
-	var lip := bool(r.get("lip", false)) and _lip_open(r, func(x: float, z: float) -> float: return _ground_drawn(Vector2(x, z)))      # K5 (at a cliff the rock that is drawn can lie far off the ground of the rules)
-	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on(), lip])
+	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on()])
 	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
 		ramps_laid[s.at][1].free()
 		ramps_laid.erase(s.at)
@@ -1209,7 +1084,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 		var node := Node3D.new()
 		_hold_laid().add_child(node)
 		ramps_laid[s.at] = [key, node]
-		_lay_ramp(node, s, r, deck, lip)
+		_lay_ramp(node, s, r, deck)
 	var copy: Node3D = (ramps_laid[s.at][1] as Node3D).duplicate()
 	copy.name = "RampStone"
 	root.add_child(copy)
@@ -1218,29 +1093,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	root.set_meta("landing_met", str(r.kind) != "ground" or int(r.steps) == 0)
 
 
-## K5 (26 Dec 2026): does this ramp's own way (r, as _ramp_run gives it) end at open ground, at about its own height? Then its end is worn and the ground creeps over it
-## (scripts/ramp_lip.gd). ground = the height of the ground.
-func _lip_open(r: Dictionary, ground: Callable) -> bool:
-	if str(r.kind) != "ground" or land != "island" or not BoatRamp.on() or not StoneRun.on("softfoot"):
-		return false
-	var line: PackedVector2Array = r.line
-	var t := (line[-1] - line[-2]).normalized()
-	var o := t.orthogonal() * RampJoin.half_of(r)
-	var earth := 0
-	for u: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
-		var p := line[-1] + t * 0.4 + o * u
-		if not _lip_free(p):
-			return false
-		earth += 1 if absf(float(ground.call(p.x, p.y)) - float(r.ys[-1])) < 0.5 else 0
-	return earth >= 4
-
-
-## K5: is there nothing but ground at this spot: no lane, piazza, quay or building works?
-func _lip_free(p: Vector2) -> bool:
-	return plots.lane_at(p) == 0 and not _on_pad(p) and not cut_at(p) and quays().at(p, 0.1).is_empty()
-
-
-func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end := false) -> void:
+func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	LaneStone.ready()
 	BreakwallStone.ready()
 	var C := RampJoin.cfg()
@@ -1281,35 +1134,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 	if fresh:
 		BoatRamp.ready()
 		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
-	var end := line[n - 1]                                     # K5: the end at open ground: from the point `worn` on its paving is laid by RampLip
-	var on_way := (end - line[n - 2]).normalized()
-	var worn := n
-	var stops := [0.0, 0.0]                                    # (how far before the end the edging stones stop, on the side its normals point away from, and to)
-	var on_it := RampLip.stands(s.at, s.dir) if open_end else []
-	if open_end:
-		worn = n - 2
-		while worn > 0 and cum[worn - 1] > start - 0.01 and cum[n - 1] - cum[worn] < float(RampLip.cfg().back):
-			worn -= 1
-		for k in 2:
-			var free := INF                                            # (they stay beside the winch and the coil)
-			for q: Array in on_it:
-				if ((q[0] as Vector2) - end).dot(on_way.orthogonal() * (k * 2.0 - 1.0)) > hw * 0.6:
-					free = minf(free, (end - (q[0] as Vector2)).dot(on_way) - float(q[1]))
-			stops[k] = minf(RampLip.kerb_stops(s.at, k, end + on_way.orthogonal() * hw * (k * 2.0 - 1.0), on_way, ys[n - 1] + 0.05, _ground_drawn), minf(free, cum[n - 1] - cum[worn] - 0.1))
-			if float(stops[k]) < 0.25:
-				stops[k] = 0.0
-		if cum[worn] < start - 0.01:
-			worn = n
-			stops = [0.0, 0.0]
-		else:
-			RampLip.paving(mb, "lip", s.at, end, on_way, hw, cum[n - 1] - cum[worn], func(d2: float) -> float:
-				var at2 := clampf(cum[n - 1] + d2, cum[worn], cum[n - 1])
-				var i := clampi(cum.bsearch(at2), 1, n - 1)
-				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck, on_it)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
-			continue
-		if i >= worn:
 			continue
 		var a := line[i]
 		var b := line[i + 1]
@@ -1381,30 +1207,19 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			if on[i] == 1:
 				g = deck
 			E.pts.append(p)
-			E.top.append((ys[i] if on_it.is_empty() else lerpf(ys[i], deck - 0.05, RampLip.level(p, on_it))) + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
+			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
 			if i < n - 1:
 				E.kind.append(2 if ys[i] + 0.05 - g > float(LaneStone.cfg.wall_from) or ys[i + 1] - g > 0.3 else 1)
-		var k0 := 1 if sd > 0.0 else 0                             # K5: at a worn end they stop a little before it
-		if worn < n and float(stops[k0]) > 0.0:
-			var last := cum[n - 1] - float(stops[k0])
-			while E.pts.size() > 2 and cum[E.pts.size() - 2] > last - 0.12:
-				for list in ["pts", "top", "bot", "kind"]:
-					E[list].resize(E[list].size() - 1)
-			var w: int = E.pts.size() - 1
-			var u := clampf((last - cum[w - 1]) / maxf(0.001, cum[w] - cum[w - 1]), 0.0, 1.0)
-			E.pts[w] = (E.pts[w - 1] as Vector2).lerp(E.pts[w], u)
-			E.top[w] -= 0.03
 		var t3 := line[1] - line[0]
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
-		var m: int = E.pts.size()                                  # (K5: = n but at a worn end)
-		while i < m - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
 			i += 1
-		while i < m - 1:
+		while i < n - 1:
 			var j := i
-			while j < m - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
+			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
 			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
@@ -1453,12 +1268,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 	mb.quad("core", _v3(e0, eg), _v3(e1, eg), _v3(e1, top_at.call(length) - 0.02), _v3(e0, top_at.call(length) - 0.02), Vector3(d.x, 0, d.y), under)
 	var mi := MeshInstance3D.new()
 	mi.name = "Paving"
-	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core, "lip": _lane_floor(int(LaneStone.cfg.paving_levels[3]), {"at": s.at})})
+	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core})
 	node.add_child(mi)
-	if open_end:                                                # K5: single stones, weeds and grass before the end
-		var single := RampLip.stones(foot, s.at, end, on_way, hw, ys[n - 1] + 0.05, stops, _ground_drawn, tint, _lip_free)
-		if single != null:
-			node.add_child(single)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, 32.0)
 	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings
@@ -1706,6 +1517,12 @@ func quays() -> QuayTool:
 	if _quays == null:
 		_quays = QuayTool.new(self)
 	return _quays
+
+
+func terraces() -> TerraceTool:                                  # K7
+	if _terraces == null:
+		_terraces = TerraceTool.new(self)
+	return _terraces
 
 
 func ramps() -> RampTool:                                       # R1
@@ -3992,11 +3809,7 @@ func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
 	if b[1] > float(RampJoin.cfg().half) + 0.05:
 		return -INF
 	walk_steps = walk_steps or int(r.get("steps", 0)) > 0
-	var y := RampJoin.tread_y(r, b) + 0.05
-	var d := float(r.long) - float(b[0])
-	if bool(r.get("lip", false)) and d < float(RampLip.cfg().reach) + 0.5:   # KA5: the worn end has settled into the ground (RampLip.paving): people walked up to 14 cm over it
-		y = lerpf(RampLip.lies(y, height(p.x, p.y), d), float(harbour_cfg().deck_above_water), RampLip.level(p, RampLip.stands(s.at, s.dir)))
-	return y
+	return RampJoin.tread_y(r, b) + 0.05
 
 
 ## F3 (v1.213): what a house of this function needs, for its boats, to move up to `level` in town `tid`:
