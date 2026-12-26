@@ -18,12 +18,6 @@ static func isles() -> bool:
 	return StoneRun.on("sea_isles") and on()
 
 
-## Y4 (26 Dec 2026): a floor with depth: soft, pale and blue far down, the beds broken up, nets of light of two sizes in patches. It is worked out from the floors
-## above, so without Cala's beds it is off as well.
-static func deep() -> bool:
-	return StoneRun.on("sea_depth") and on()
-
-
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/sea_beds.json"))
@@ -32,7 +26,7 @@ static func ready() -> void:
 ## The pictures and numbers for the sea's material; called when it is made and at the press of the switch.
 static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
 	ready()
-	var name := ("cala_deep" if deep() else "cala_beds") if on() else "cala_floor"
+	var name := "cala_beds" if on() else "cala_floor"
 	if not FileAccess.file_exists("res://kit/sea/%s.json" % name):
 		return
 	var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/%s.json" % name))
@@ -54,23 +48,15 @@ static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
 		m.set_shader_parameter("isle_light", load("res://kit/sea/isle_stones_s.png"))
 	if not on():
 		return
-	m.set_shader_parameter("beds_light", load("res://kit/sea/%s_s.png" % name))
+	m.set_shader_parameter("beds_light", load("res://kit/sea/cala_beds_s.png"))
 	m.set_shader_parameter("net_stack", nets())
 	m.set_shader_parameter("net_tile", float(cfg.nets.tile))
 	m.set_shader_parameter("net_steps", float(cfg.nets.steps))
 	m.set_shader_parameter("net_most", float(cfg.nets.most))
-	m.set_shader_parameter("y4_cala", Vector3(cfg.cala.sand[0], cfg.cala.sand[1], cfg.cala.sand[2]))
-	for block in [cfg.look, cfg.depth]:                          # (depth: Y4)
-		for key in block:
-			var v = block[key]
-			if str(key).begins_with("_"):
-				continue
-			if not v is Array:
-				m.set_shader_parameter(key, float(v))
-			elif v.size() == 4:
-				m.set_shader_parameter(key, Vector4(v[0], v[1], v[2], v[3]))
-			else:
-				m.set_shader_parameter(key, Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector2(v[0], v[1]))
+	for key in cfg.look:
+		var v = cfg.look[key]
+		if not str(key).begins_with("_"):
+			m.set_shader_parameter(key, (Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector2(v[0], v[1])) if v is Array else float(v))
 
 
 ## V13: the plans of all islands (data/islands/<name>_beds.bin, tools/sea/isle_beds.py: a square a metre, how deep the stony floor lies under sand and how much weed

@@ -27,7 +27,7 @@ func _init() -> void:
 	ok("off: only its own word", SeaMend.words() == ["OLD_ISLES"] and SeaMend.shader().code.contains("\n#define OLD_ISLES\n"))
 	StoneRun.set_on("sea_isles", true)
 	StoneRun.set_on("sea_beds", false)
-	ok("without Cala's floor these are off too", SeaMend.words() == ["OLD_FLOOR", "OLD_ISLES", "OLD_DEPTH"] and not SeaBeds.isles())
+	ok("without Cala's floor these are off too", SeaMend.words() == ["OLD_FLOOR", "OLD_ISLES"] and not SeaBeds.isles())
 	StoneRun.set_on("sea_beds", true)
 	var code: String = (load(SeaMend.FILE) as Shader).code
 	for key in I.look:
@@ -35,7 +35,7 @@ func _init() -> void:
 			ok(key + " is a setting of the shader", code.contains(" " + key + " = "))
 	# never more lookups than over Cala's floor (14 steps, colour, light): the plan, 8 steps, light
 	var piece := code.substr(code.find("else if (fdep > isle_low"))
-	piece = piece.left(piece.find("// shadows of boats"))          # (Y4 has blocks of its own in it)
+	piece = piece.left(piece.find("#endif"))
 	ok("one plan, one light, one place that steps", piece.count("texture(") == 1 and piece.count("textureGrad(") == 2 and piece.contains("k < 8;"))
 	ok("a stone's top keeps its distance from the surface by itself", float(I.look.isle_full) >= float(I.tile.hmax))
 	# the pictures
