@@ -83,4 +83,5 @@ all loads of the next day: 23 arrows, 23 ways really gone, none missing and none
   without being counted as spoiled.
 - A boat route never sends more food than the town has. But with two store houses in one town it may take crates from the other store house than the one you chose.
 
-Pictures: goods-arrows.jpg (three moments), goods-destination.jpg (before and after a change of "Deliver to"), goods-arrows.mp4 (8 seconds).
+Pictures: goods-arrows.jpg (three moments), goods-destination.jpg (before and after a change of "Deliver to"), goods-arrows.mp4 (8 seconds),
+goods-arrows-behind.jpg and goods-arrows-behind.mp4 (where the line runs behind houses).
