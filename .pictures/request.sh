@@ -1,7 +1,7 @@
-AT='/tmp/claude-0/s/327723596098/scratchpad/l-harbour/ka4only'
+AT='/home/user/wt/sea'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/lharbka4-stories-out.log' 'bash' 'tools/run/stories.sh' '')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/lharbka4-stories-out.log'
-export T='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/lharbour4-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-lharbour4'
+export J='4'
