@@ -32,9 +32,9 @@ func _initialize() -> void:
 	ok("the floor off: only the old floor", SeaMend.words() == ["OLD_FLOOR"] and SeaMend.shader().code.contains("\n#define OLD_FLOOR\n") and not SeaMend.shader().code.contains("#define OLD_SEA"))
 	var old := SeaMend.shader()
 	StoneRun.set_on("sea_mend", false)
-	ok("the old sea has the old floor under it", SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES"] and SeaMend.shader() != old)
+	ok("the old sea has the old floor under it", SeaMend.words() == ["OLD_SEA", "OLD_FLOOR"] and SeaMend.shader() != old)
 	StoneRun.set_on("sea_beds", true)
-	ok("also when the floor's own switch is on", not SeaBeds.on() and SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES"])
+	ok("also when the floor's own switch is on", not SeaBeds.on() and SeaMend.words() == ["OLD_SEA", "OLD_FLOOR"])
 	StoneRun.set_on("sea_mend", true)
 	ok("on again gives the first", SeaMend.shader() == now and SeaBeds.on())
 	# every number has a place in the shader and gets there

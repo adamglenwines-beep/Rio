@@ -228,6 +228,34 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 		"beach": s, "id": {"how": "beach", "at": s.at}}
 
 
+## P2 (27 Dec 2026): how far a gozzo backs off this beach place of its before it turns round, and which rocks give way to it there: {"astern": metres, "turns": for
+## SeaRocks.set_aside}. Which place a boat gets does not hang on it: the switch "Pull the boats up" must not change where the catch comes ashore. As far as everywhere (data/beach_haul.json
+## glide.astern) if its whole hull has room to turn there; else the first other distance that has; else where only rocks are in the way (they are not
+## drawn then); else, between walls or on a shallow shore, as far as everywhere all the same.
+static func backs_off(b: Dictionary, s: Dictionary, W: Dictionary) -> Dictionary:
+	var C: Dictionary = BeachHaul.cfg.glide
+	var depth: Callable = W.depth
+	var d: Vector2 = s.dir
+	var at: Vector2 = s.at
+	var a := BeachHaul.launch(s, func(p: Vector2) -> float: return -float(depth.call(p)))
+	var swings := float(C.swings)
+	var high: Array = W.solids.filter(func(o): return float(o.get("top", 0.0)) > -float(C.under))
+	var walls: Array = high.filter(func(o): return not o.has("top"))
+	for solid_ in [high, walls]:
+		for more in [C.astern] + (C.less as Array):
+			var turn := at + d * (a + float(more))
+			var round_ := []                                      # the round its whole hull sweeps there
+			for k in 12:
+				round_.append(turn + Vector2.from_angle(k * TAU / 12.0) * swings)
+			var out := strip(at + d * float(b.ln) * 0.5, turn + d * swings, float(b.bm) + 0.4, 0.0)
+			if _hits(out, solid_) or solid_.any(func(o): return (o.c as Vector2).distance_to(turn) <= float(o.r) + swings and Plots._overlap(round_, o.p)) or not _wet(at + d * a, turn + d * swings, float(cfg.beach.keel), W):
+				continue
+			return {"astern": float(more), "turns": [] if solid_ == high else [[PackedVector2Array(out), true], [PackedVector2Array(round_), true]], "room": true}
+	var from := at + d * (a + float(C.astern))
+	return {"astern": float(C.astern), "room": false,
+		"turns": [[PackedVector2Array(strip(at + d * float(b.ln) * 0.5, from + d * swings, float(b.bm) + 0.4, 0.0)), true], [PackedVector2Array(strip(from - d * swings, from + d * swings, swings * 2.0, 0.0)), true]]}
+
+
 static func swing() -> Vector2:
 	ready()
 	var a := deg_to_rad(float(cfg.buoy.swing))

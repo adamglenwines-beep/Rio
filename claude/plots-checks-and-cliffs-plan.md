@@ -624,7 +624,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
     of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
 
-- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+- [x] v1.420 **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
   - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
     "yes to your version". Points marked (Claude's pick) were not in that description.
   - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a
@@ -719,7 +719,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
-- [ ] v1.415 so far **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
+- [x] v1.415, v1.419 **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
   - **The tartana fishes under sail.** In this way of fishing, called "a tartana" after the boat, one boat lay side-on to the wind with a large net stretched
     from two poles, one at the bow and one at the stern, and the wind on the sail pulled boat and net along (https://cris.unibo.it/handle/11585/153616).
     So: the poles go out, the net goes over the side, and the boat drifts slowly sideways, a few metres in all, with the net's lines tight. Then two men haul it
