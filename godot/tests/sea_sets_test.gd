@@ -13,7 +13,7 @@ func ok(cond: bool, what: String) -> void:
 		print("FAILED: ", what)
 
 
-## The shader's own number: the island's open sea has sets, the harbour of the first test town has none. The sea reads those once a frame (v1.273), and this whole test is one frame, so
+## The shader's own number: the island's open sea has sets, a sea with polish_on = 0 has none. The sea reads those once a frame (v1.273), and this whole test is one frame, so
 ## it is told that a new frame has begun (before A4 it was not, and every height came out with the sets on).
 func polish(m: ShaderMaterial, sea: Sea, on: bool) -> void:
 	m.set_shader_parameter("polish_on", 1.0 if on else 0.0)

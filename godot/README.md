@@ -1179,6 +1179,73 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.447 · A softer upper end for boat ramps
+**The upper end of a boat ramp is softer and less straight (chunk K5: "make the boat ramp lip softer please").**
+
+- The paving behind the slope no longer ends as a slab on a straight line. Its end runs in and out by up to 30 cm, the corners are worn, and it comes down to the ground.
+- Sand and grass come in between the outer stones, and a few single stones lie half sunk before it.
+- Where a ramp joins a quay, a lane or a piazza everything is as you approved it.
+- Not perfect: on a hillside the end is still fairly even. The single stones are a little pale close by. At the very end people walk up to 14 cm above the worn stones, for the last half metre. A lane drawn close past the ramp's side can leave a stone or a tuft on it until the game is loaded again; a lane that stops just before the end brings the straight edge back.
+
+Numbers: `lip` in `data/boat_ramp.json`. Code: `scripts/ramp_lip.gd`. Test: in `tests/boat_ramp_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/ramp-lip.jpg`.
+
+## v1.446 · The rope man has solid legs, new trousers and boots
+**The man who tosses the rope has solid legs, proper trousers and boots (chunk K1; you asked for this one first).** His legs were cut away inside loose tubes of cloth, so you could look into them.
+
+- He has full thighs, knees and calves now. The trousers reach his boots, with turned-up cuffs, back pockets, seams and folds at the knee and hip.
+- New brown lace-up boots, and a new shirt: the old one was torn at the armpits. The sleeves close round his arms.
+- His movement, hands and rope are as they were.
+- The same man tosses the rope on the leudo and the tartana, so he has the new clothes there too.
+- **One version, for you to judge.** Only the rope toss is done. Rowing, the net, hauling and the winch still have the old clothes: where he lets go of the oars and gets up, close by you see rolled-up trousers and black slippers become long trousers and boots. From the usual height you do not see it.
+- Not perfect: the jeans are a little bluer than in Gemini's picture in full sun, and the shirt is smoother.
+
+He is made by `tools/kit/people/legs/build.py`. Pictures: `docs/progress/adam-answers-2026-12-26/rope-man.jpg`, `rope-man.mp4`, `rope-man-switch.jpg`, `rope-man-game.jpg`. Test: `tests/toss_bones_test.gd`. The man as he was: start with `--pointtoss`.
+
+## v1.445 · Two groups of old switches are out
+**Two groups of old switches are out, as you ticked (chunk K2d).** Nothing changes in play.
+
+- Group L, looks that were turned down on 10 December: Lighting: new, Tone, PC water, Stains: fitted, See-through buildings.
+- Group Q, the first test field: the first test town, Crooked, Game rules, Growth, Households and Fountains anywhere.
+- About 5,500 lines and 13 pictures less. `main.gd` went from 4,622 to 2,921 lines.
+- The scripted game of 110 days gives the same town, coin and goods to the last number as before.
+- `tools/run/island_views.sh` now takes its pictures in the scripted game's first town; `fixed_views.sh` is gone.
+
+What is left: groups M to P (`docs/reports/old-switches.md`). Test: `tests/switches_gone_test.gd`.
+
+## v1.444 · Terrace walls that sit in the hill
+**The terrace walls keep their new look, a little weaker, and sit in the hill (chunk K2c, from your document).**
+
+- The stone is a little darker and browner, so it is closer to the soil. The heavy top row is hardly paler than the wall.
+- The dark lines under the top row and along the foot are softer.
+- Earth and grass come over the top and up the foot in places.
+- From 60 m off the walls slowly take on the ground's colour.
+- Shape, stones and places are the same.
+- Not perfect: in the evening the walls look a little reddish beside the blue-grey ground, and the boulders at their ends now stand out more than the walls do.
+
+Numbers: `blend`, `wall`, `top` and `shade` in `data/cliff_look.json`. Test: `tests/terrace_blend_test.gd`. Pictures: `docs/progress/judged-2026-12-26/terrace-walls-close.jpg`, `terrace-walls-far.jpg`.
+
+## v1.443 · The leudo and the tartana toss a rope
+**The leudo and the tartana, from your document (chunk K2b).**
+
+- **They rock less at a berth.** Tied up, they lean and lift about a third less than before. They are not dead still.
+- **Their men fade in and out** on deck, below and on the pier, instead of being there at once.
+- **They toss a rope too.** Coming alongside a quay with a bollard within 7 m, one of the crew stands at the bow with the coil and tosses the loop over the bollard, with the same movement as the man of the gozzo. The rope stays as her bow rope.
+- Not perfect: the man does not walk to the bow, he fades out at his post and in at the bow. Making fast on board is not really shown. The stern rope is simply there, as before. At piers, docks and buoys, and in a fast game, she is tied up as before.
+- No rule changed: goods and times are the same with and without the toss.
+
+Numbers: `rolling.bob.berth.big` in `data/water.json`, `big` in `data/toss.json`. Code: `scripts/big_toss.gd`. Tests: `tests/big_toss_test.gd`, `tests/hoist_fade_test.gd`. Pictures: `docs/progress/judged-2026-12-26/bigboats-toss-leudo.jpg`, `bigboats-toss-tartana.jpg`, `leudo-men-fade.jpg`.
+
+## v1.442 · A pause stops everything; clearer cloud shadows; the coin in your words
+Four small things you ticked in your document (chunk K2a).
+
+- **A pause now stops everything.** Cloud shadows, grass and bushes, the smoke and fire of the lime kiln and the flicker of lamps stand still with the sea. They ease to a stop in under half a second and go on from where they stood.
+- **Cloud shadows are clearly seen.** In full shade it is about 31 % darker than in the sun (it was 19 %). There are fewer of them, so that the day stays bright.
+- **The coin in your words.** Hover over the coin: "Yesterday: +13.", then "+30 exports", "-35 building upkeep", "-51 town upkeep (lanes, wells, watch)" and so on. The sums are the same.
+- **The crew fades ashore in about a second** at 1x (it was half a second), and the same when they go aboard in the morning. At 10x it is half a second as before.
+- Not perfect: while a cloud covers the whole view, it is 7 to 10 % darker than before. Close by, people look a little like a sieve while they fade, now for twice as long.
+
+Numbers: `v5` in `data/look.json`, `fade` in `data/berthing.json`. Pictures: `docs/progress/judged-2026-12-26/j1-pause.jpg`, `j2-cloud-shadows.jpg`, `j3-coin-hover.jpg`, `j4-fade-ashore.jpg`. Check that nothing moves in a pause: `tests/qa/pause_all.gd`.
+
 ## v1.441 · The rope man is drawn from bones
 **The rope man is drawn from bones (Y9, now on).** Adam: "everything approved to put in game". It was the only thing of this run that was built and still switched off.
 - He looks and moves as before, at the same seconds; a judge who did not know which was which could not tell the two apart.
