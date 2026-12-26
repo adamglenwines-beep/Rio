@@ -111,7 +111,8 @@ func look() -> void:
 				var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 				var long := (float(PlotField.harbour_cfg().deck_above_water) + float(cfg.deepest)) / tan(deg_to_rad(16.7)) - 0.1
 				var p := d.orthogonal() * 1.75
-				add.call([(s.at as Vector2) - d * 3.0 - p, (s.at as Vector2) - d * 3.0 + p, (s.at as Vector2) + d * long + p, (s.at as Vector2) + d * long - p], 0.0)
+				var back := maxf(3.0, f.ramp_out(s.at, d) + 0.5)       # (KA5: its flat part stands over the water)
+				add.call([(s.at as Vector2) - d * back - p, (s.at as Vector2) - d * back + p, (s.at as Vector2) + d * long + p, (s.at as Vector2) + d * long - p], 0.0)
 			"dockhouse":
 				_joints.append(s.at)
 				var r := PackedVector2Array(PlotField.dockhouse_rect(s, 0.0, 0.1))
@@ -325,53 +326,6 @@ func _at_joint(x: Vector2) -> bool:
 
 func _on_paving(x: Vector2) -> bool:
 	return f.quays().standing().any(func(q): return Quay.away(q.poly, x) < 0.3)
-
-
-## K7 (26 Dec 2026): a way that leaves the lanes and goes straight up or down a wall of one of the player's terraces is led round it: from its far end over open
-## ground to the place on the rest of the way that is least effort to get to. The flat is level with the hill at its two ends and at its back, so there is a way.
-func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
-	if not Terraces.some or way.size() < 2:
-		return way
-	var from := -1                                             # the last point before the first wall, the first after the last one
-	var to := -1
-	for i in way.size() - 1:
-		if _over_wall(way[i], way[i + 1]):
-			from = i if from < 0 else from
-			to = i + 1
-	if from < 0:
-		return way
-	if from == 0 and to < way.size() - 1:                      # it begins on the terrace: the same the other way round
-		var back := way.duplicate()
-		back.reverse()
-		back = round_terraces(back)
-		back.reverse()
-		return back
-	var ends := []
-	var far := 0.0
-	var gone := 0.0
-	for i in from + 1:
-		if i > 0:
-			gone += way[i - 1].distance_to(way[i])
-		ends.append([way[i], maxf(f.lane_y_at(way[i]), _ground(way[i])) if f.plots.lane_dist(way[i]) < 1.0 else _ground(way[i]), gone])
-	far = way[from].distance_to(way[to]) * 1.5 + float(cfg.round.beyond) * 1.5
-	var walls := _walls_in(Rect2(way[to], Vector2.ZERO).grow(far), way[0], way[to])
-	var keep := float(cfg.walls.keep)
-	var r := over_ground(way[to], ends, far, func(p: Vector2) -> bool: return _in_walls(p, walls, keep), int(cfg.round.most) * 2)
-	if r.is_empty():
-		return way
-	var on: PackedVector2Array = r.pts
-	on.reverse()
-	return way.slice(0, int(r.goal)) + on + way.slice(to + 1)
-
-
-## Does the straight way between two spots go over the face of one of his walls, beside the lanes (a lane has steps there)?
-func _over_wall(a: Vector2, b: Vector2) -> bool:
-	var n := ceili(a.distance_to(b) / 0.15)
-	for k in n + 1:
-		var p := a.lerp(b, float(k) / maxi(1, n))
-		if not Terraces.walls_at(p).is_empty() and Terraces.spot(p).y > float(cfg.round.steep) * 2.0 and f.plots.lane_dist(p) > f.plots.half_w + 0.3:
-			return true
-	return false
 
 
 ## Is the ground between two near spots too steep to climb?

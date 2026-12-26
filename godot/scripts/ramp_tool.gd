@@ -79,7 +79,19 @@ func of_quay(s: Dictionary, w: Dictionary, out: Array, touch: Dictionary, solid:
 				continue                                               # (all of its head against the lane or piazza it comes from)
 			tops.append([c[0], way, float(c[2]) + 0.05])
 			from[c[0]] = [c[3], float(c[2])]
-	var r := Ramps.find(tops, float(s.y_deck) - 0.03, world(s, w, out, solid))
+	var W := world(s, w, out, solid)
+	var r := {}
+	for h in s.get("held", []):                                # KA4: one that stood before the quay's outline was mended goes on as it went
+		if r.has("o") or not h.has("turn") or (h.top as Vector2).distance_to(head) > float(Ramps.cfg.slide) + 0.5:
+			continue
+		var c := QuayTool.held_at(h, at_)
+		if str(w.kind) == "stairs" and (h.top as Vector2).distance_to(head) < 0.1:
+			c = [h.top, Vector2.ZERO, float(w.head_y), from[head][0]]
+		if not c.is_empty():
+			r = Ramps.again([h.top, h["in"], float(c[2]) + 0.05], int(h.turn), float(h.clear), float(h.long), float(s.y_deck) - 0.03, W)
+			from[h.top] = [c[3], float(c[2])]
+	if not r.has("o"):
+		r = Ramps.find(tops, float(s.y_deck) - 0.03, W)
 	if not r.has("o"):
 		return r
 	r["reach"] = float(Ramps.cfg.reach["lane" if str(w.get("touch", "")).begins_with("l") else "pad"])

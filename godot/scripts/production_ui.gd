@@ -549,7 +549,7 @@ func fix_words(ids: Array, short: int, lost: int) -> Array:
 			job = str(m.job).replace(" (placeholder)", "").to_lower() if job == "" else job
 	var idle := 0
 	for w in Records.latest_idle_for(ids, good):
-		if str(w.get("key", w.get("good", ""))) == good and not bool(w.get("soft", false)) and str(w.get("reason", "")) in ["no_boat", "no_hull", "no_workers", "no_input", "no_press", "no_terrace"]:
+		if str(w.get("key", w.get("good", ""))) == good and not bool(w.get("soft", false)) and str(w.get("reason", "")) in ["no_boat", "no_hull", "no_workers", "no_input", "no_press"]:
 			idle += int(w.get("n", 0))
 	var per := int(round(float(amount) / float(fams))) if fams > 0 else 0
 	if lost >= short:                                       # enough is made; it does not reach the families

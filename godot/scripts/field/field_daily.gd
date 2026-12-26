@@ -716,7 +716,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
 		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = feet().round_terraces(feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b))
+		_land_ways[key] = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	return _land_ways[key]
 
 
@@ -2004,7 +2004,7 @@ func gatherers(tid: int) -> Array:
 	if land != "island":
 		return out
 	var work: Dictionary = trade_by.get(tid, {})
-	var res := Terraces.grounds()
+	var res := Island.resources()
 	for m in work.get("makers", []):
 		var g := str(m.get("good", ""))
 		if not Gather.has(g) or not m.has("at"):
@@ -2018,8 +2018,6 @@ func gatherers(tid: int) -> Array:
 				total = maxi(total, int(tr.n))
 		if total > 0:
 			out.append({"home": m.at, "spot": sp, "good": g, "n": total, "id": str(m.id)})
-			if Terraces.some:                                      # K7: round the walls of the player's terraces
-				out[-1]["way"] = track_way(m.at, sp)
 	return out
 
 
