@@ -464,24 +464,12 @@ func _quay_row() -> void:
 	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
-## A trade's tip; Y2 (26 Dec 2026): for a fishing family with the line on where its boat lies.
-static func use_tip(use: String) -> String:
-	var t := str(Uses.cfg.uses[use].get("tip", ""))
-	return t + (" " + Berthing.words("beach") if use == "fishing" else "")
-
-
-## Y2 (26 Dec 2026): what a dock, a pier, a quay or a slipway means for a fishing boat, as a line of its own in its tip.
-static func berth_tip(k: String) -> String:
-	var t := Berthing.words(k)
-	return "\n" + wrap_tip(t) if t != "" else ""
-
-
 ## B4: a tall card: the picture, the name, and what it costs as small badges along the bottom.
 func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
 	square_style(b, false, false)
@@ -980,7 +968,7 @@ func _fill_strip() -> void:
 				field.set_tool("use")
 				update()), t == "use")
 			for fn in field.function_list():
-				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), use_tip(str(fn))], func():
+				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), str(Uses.cfg.uses[fn].get("tip", ""))], func():
 					field.brush_use = fn
 					field.set_tool("paint")
 					update())

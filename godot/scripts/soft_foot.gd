@@ -54,6 +54,7 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("soil", v.call(cfg.ground.soil))
 		_mat.set_shader_parameter("joint_soil", v.call(cfg.ground.joint))
 		_mat.set_shader_parameter("k", Vector4(cfg.wall.high, cfg.shade.reach, cfg.wall.strong, cfg.ground.strong))
+		_mat.set_shader_parameter("damp", Vector4(cfg.wall.low, 1.0 / float(cfg.wall.along), cfg.wall.blotchy, 0.0))      # Y3
 		_mat.set_shader_parameter("far", Vector4(cfg.shade.far[0], cfg.shade.far[1], cfg.shade.far[2], 0.0))
 		_corners()
 		_mat.set_shader_parameter("gone", Vector2(cfg.fade, cfg.range))
@@ -293,7 +294,7 @@ func _look_at(p: Vector2) -> int:
 	if int(ns[0]) >= 0 and f._lane_looks.has(ns[0]):
 		var L: PackedInt32Array = f._lane_looks[ns[0]]
 		if not L.is_empty():
-			return L[mini(int(ns[1]), L.size() - 1)]
+			return L[mini(int(ns[1]), L.size() - 1)] % 10      # (Y3: the last figure is the look, the rest says which island's stone; every lane counted as the finest)
 	return 0
 
 
@@ -950,13 +951,15 @@ static func shapes() -> Dictionary:
 			_shapes[kind] = []
 			for i in 3:
 				rng.seed = hash([kind, i])
-				_shapes[kind].append(_stone_shape(rng) if kind == "chip" else (_leaves(rng, 12, 0.19, 0.0075, 0.75) if kind == "grass" else _leaves(rng, 13, 0.11, 0.011, 1.7)))
+				# (Y3, 26 Dec 2026: each of them is now a small group, a stone with two or three smaller ones beside it, a tuft of two or three plants: half as many have to be placed)
+				_shapes[kind].append(_stones(rng, 3 + i % 2) if kind == "chip" else (_leaves(rng, 24, 0.19, 0.0085, 0.85, 0.09) if kind == "grass" else _leaves(rng, 28, 0.12, 0.013, 1.6, 0.10)))
 	return _shapes
 
 
 ## Leaves that lean out from one point: thin and upright, or broad and low. UV.y = the height along the leaf (they sway a little), the colour from dark at
 ## the root to light at the tip.
-static func _leaves(rng: RandomNumberGenerator, n: int, high: float, wide: float, lean: float) -> ArrayMesh:
+## spread (Y3): so far from the middle they stand, metres, in three groups.
+static func _leaves(rng: RandomNumberGenerator, n: int, high: float, wide: float, lean: float, spread := 0.0) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var c := PackedColorArray()
@@ -968,7 +971,9 @@ static func _leaves(rng: RandomNumberGenerator, n: int, high: float, wide: float
 		var h := high * rng.randf_range(0.5, 1.15)
 		var l := lean * rng.randf_range(0.3, 1.1)
 		var w := wide * rng.randf_range(0.7, 1.3)
-		var p0 := out * 0.02 * rng.randf()
+		var p0 := out * 0.02 * rng.randf() + (Vector3(cos(i % 3 * 2.1), 0, sin(i % 3 * 2.1)) * spread * (0.35 + 0.65 * (i % 3) / 2.0) if spread > 0.0 else Vector3.ZERO)
+		if i % 3 == 2:
+			h *= 0.7                                          # (the furthest of the three is a smaller one)
 		var p1 := p0 + out * l * h * 0.4 + Vector3.UP * h * 0.6
 		var p2 := p0 + out * l * h + Vector3.UP * h * maxf(0.15, 1.0 - 0.45 * l)
 		var up := (Vector3.UP * 1.6 + out * 0.6).normalized()
@@ -984,6 +989,26 @@ static func _leaves(rng: RandomNumberGenerator, n: int, high: float, wide: float
 				c.append(t[3 + k])
 				uv.append(Vector2(0.5, t[6 + k]))
 	return _mesh_of(v, nr, c, uv)
+
+
+## Y3: a stone and a few smaller ones beside it, in the first one's measure.
+static func _stones(rng: RandomNumberGenerator, n: int) -> ArrayMesh:
+	var all := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var turn := rng.randf() * TAU
+	for i in n:
+		var one := _stone_shape(rng).surface_get_arrays(0)
+		var k: float = [1.0, 0.62, 0.45, 0.32][i]
+		var away: float = [0.0, 1.05, 1.5, 2.1][i] * rng.randf_range(0.85, 1.2)
+		turn += rng.randf_range(1.2, 2.6)
+		var to := Vector3(cos(turn) * away, -0.5 + 0.5 * k, sin(turn) * away)
+		for v: Vector3 in one[Mesh.ARRAY_VERTEX]:
+			all[0].append(v * k + to)
+		all[1].append_array(one[Mesh.ARRAY_NORMAL])
+		var light := rng.randf_range(0.85, 1.15)
+		for c: Color in one[Mesh.ARRAY_COLOR]:
+			all[2].append(Color(c.r * light, c.g * light, c.b * light))
+		all[3].append_array(one[Mesh.ARRAY_TEX_UV])
+	return _mesh_of(all[0], all[1], all[2], all[3])
 
 
 ## A flat stone: an uneven outline, one level top and low sides (try 3: facets that met in a point looked like a cut gem).
