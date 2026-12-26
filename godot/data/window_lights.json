@@ -20,14 +20,26 @@
   "owl": 25.6
  },
  "rooms": {
-  "about": "for each room: `last` = how long before (-) or after (+) the family's bedtime its light goes out, give or take `loose` hours; `first` = its light is not lit before this long ahead of bedtime (0 = from dusk on); A, B = how many metres behind the glass its two standing layers of furniture are, T = how high its table or bed is; far = the colour of the whole room seen from so far that it is one flat colour",
+  "about": "for each room: `last` = how long before (-) or after (+) the family's bedtime its light goes out, give or take `loose` hours; `first` = its light is not lit before this long ahead of bedtime (0 = from dusk on); second = the share of families, by how well off they are, whose room is the second of its two pictures (K8: from the second of Adam's two sheets); looks = the two pictures; A, B = how many metres behind the glass its two standing layers of furniture are, T = how high its table or bed is; far = the colour of the whole room seen from so far that it is one flat colour",
   "order": ["kitchen", "osteria", "dining", "fisher", "bedroom", "parlour"],
-  "kitchen": {"last": -0.6, "loose": 0.5, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [1.0, 0.43, 0.11]},
-  "osteria": {"last": 0.0, "loose": 0.0, "first": 0.0, "A": 1.4, "B": 2.4, "T": 0.76, "far": [1.1, 0.46, 0.12]},
-  "dining": {"last": -0.9, "loose": 0.5, "first": 0.0, "A": 1.5, "B": 2.6, "T": 0.76, "far": [1.0, 0.52, 0.17]},
-  "fisher": {"last": -0.4, "loose": 0.4, "first": 0.0, "A": 1.45, "B": 2.5, "T": 0.76, "far": [0.92, 0.52, 0.22]},
-  "bedroom": {"last": 0.2, "loose": 0.3, "first": 2.2, "A": 1.5, "B": 2.05, "T": 0.6, "far": [1.0, 0.45, 0.15]},
-  "parlour": {"last": 0.0, "loose": 0.4, "first": 0.0, "A": 1.55, "B": 2.5, "T": 0.76, "far": [1.0, 0.50, 0.14]}
+  "kitchen": {"last": -0.6, "loose": 0.5, "first": 0.0, "second": {"poor": 0.5, "middle": 0.5, "rich": 0.5}, "looks": [
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.0, 0.43, 0.11]},
+   {"A": 1.32, "B": 3.0, "T": 0.76, "far": [1.0, 0.43, 0.11]}]},
+  "osteria": {"last": 0.0, "loose": 0.0, "first": 0.0, "second": {"poor": 0.5, "middle": 0.5, "rich": 0.5}, "looks": [
+   {"A": 1.3, "B": 1.88, "T": 0.76, "far": [1.1, 0.46, 0.12]},
+   {"A": 1.6, "B": 2.9, "T": 0.76, "far": [1.1, 0.46, 0.12]}]},
+  "dining": {"last": -0.9, "loose": 0.5, "first": 0.0, "second": {"poor": 0.5, "middle": 0.5, "rich": 0.5}, "looks": [
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.0, 0.52, 0.17]},
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.0, 0.52, 0.17]}]},
+  "fisher": {"last": -0.4, "loose": 0.4, "first": 0.0, "second": {"poor": 0.5, "middle": 0.5, "rich": 0.5}, "looks": [
+   {"A": 1.3, "B": 2.5, "T": 0.76, "far": [0.92, 0.52, 0.22]},
+   {"A": 1.3, "B": 2.5, "T": 0.76, "far": [0.92, 0.52, 0.22]}]},
+  "bedroom": {"last": 0.2, "loose": 0.3, "first": 2.2, "second": {"poor": 0, "middle": 0.5, "rich": 0.8}, "looks": [
+   {"A": 1.5, "B": 1.88, "T": 0.6, "far": [1.0, 0.45, 0.15]},
+   {"A": 1.55, "B": 2.08, "T": 0.6, "far": [1.0, 0.45, 0.15]}]},
+  "parlour": {"last": 0.0, "loose": 0.4, "first": 0.0, "second": {"poor": 0, "middle": 0.35, "rich": 0.7}, "looks": [
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.0, 0.5, 0.14]},
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.0, 0.5, 0.14]}]}
  },
  "homes": {
   "about": "which rooms a home has, on the ground floor, on the first floor and higher up, by how well off the family is: one of the list, each as likely as the others",
