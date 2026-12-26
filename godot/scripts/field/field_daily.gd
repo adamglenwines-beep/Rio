@@ -484,16 +484,13 @@ func harbour_sites_day() -> void:
 			n = mini(n, floori(time / (Carrying.weight(good) * Carrying.factor(hard)) + 0.001))
 			return Carrying.move(tally, n, good, hard) if n > 0 else 0
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
-		var had := mine.map(func(s): return HarbourSite.share(s.site) > 0.0)
 		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(func(s): return str(Households.cfg.services[s.kind].name)),
 			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
-			if HarbourSiteView.by_stones(s):                      # K-quay: what comes now is laid from now on, on top of what is laid by now
-				HarbourSite.lay_from(s.site, float(HarbourSite.laid(s)[0]))
 			for g in loads[i]:
 				_into_site(s, g, int(loads[i][g]))
-			grew = grew or (HarbourSite.step(s.site) != steps[i] if not HarbourSiteView.by_stones(s) else (HarbourSite.share(s.site) > 0.0) != had[i])   # (K-quay: a quay's bed is dug with the first stone)
+			grew = grew or HarbourSite.step(s.site) != steps[i]
 			if HarbourSite.done(s.site):
 				_site_done(s)
 	if grew:
@@ -520,11 +517,9 @@ func site_foot(s: Dictionary) -> Vector2:
 ## W1: it has everything: from now on it is what it was to be, as if it had been built today.
 func _site_done(s: Dictionary) -> void:
 	s["paid"] = (s.site.price as Dictionary).duplicate()
-	if HarbourSiteView.by_stones(s):                         # K-quay: the stones that came last are still to be laid
-		s["laying"] = HarbourSite.last_part(float(s.get("area", 200.0)), float(HarbourSite.laid(s)[0]), bool(s.site.get("far_end", false)))
-	elif str(s.kind) == "quay":
-		quays().forget()
 	s.erase("site")
+	if str(s.kind) == "quay":
+		quays().forget()
 	sync_pads()                                               # (boats kept off it already)
 	var b := Towns.book(int(s.get("town", 0)))
 	var said := str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
