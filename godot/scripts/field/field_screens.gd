@@ -2155,7 +2155,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	fn.append({"label": str(Fw.now), "words": HouseFacts.cap(str(Uses.cfg.uses[use].now))})
 	if not wp.is_empty():
 		fn.append({"label": str(Fw.workplace), "words": HouseFacts.cap(str(wp.name)), "walk": {"effort": eff, "band": HouseFacts.walk_band(eff, -1.0)}})
-	elif job != "":
+	elif job != "" and not Trades.no_ground(use, h.get("near", {})):                    # (K7: a grower with nothing planted near him works nowhere: Idle, below)
 		fn.append({"label": str(Fw.workplace), "words": str(Fw.at_home)})
 	var fl: Dictionary = Trades.fleet_of(use, level, fams.size())
 	if not fl.is_empty():
