@@ -312,7 +312,7 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 		return deck + 0.004 - lerpf(0.0, 0.034, smoothstep(-0.02, 0.3, z)) - maxf(z, 0.0) * slope - groove(x) * smoothstep(0.3, 0.8, z)
 	var rows := PackedFloat32Array([-float(S.sill), 0.0])
 	while rows[rows.size() - 1] < length - 0.02:
-		var r := rng.randf_range(float(S.row[0]), float(S.row[1])) * (1.0 if rows[rows.size() - 1] < 5.0 else 1.25)
+		var r := rng.randf_range(float(S.row[0]), float(S.row[1])) * (1.0 if rows[rows.size() - 1] < 4.4 else 1.5)      # (bigger under water, where few see them)
 		if length - rows[rows.size() - 1] < r * 1.5:
 			r = length - rows[rows.size() - 1]
 		rows.append(rows[rows.size() - 1] + r)
