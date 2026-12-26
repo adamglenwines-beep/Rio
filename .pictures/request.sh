@@ -1,5 +1,7 @@
 AT='/home/user/wt/light'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/k2all-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/logs/k2all-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/k2all-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/k2all-stories-out.log'
+export T='1500'
