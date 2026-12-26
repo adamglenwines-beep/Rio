@@ -25,7 +25,7 @@ static func signature(tree: SceneTree, services: Array) -> String:
 	for s in services:
 		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
 			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSite.is_one(s) else HarbourSite.step(s.site) + 2])
-	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
+	return "%s/%d/%d/%d" % [SeaRocks.sig(), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
 
 
 ## rect: the shore map's (smallest x, z, 1 / width, 1 / depth). to_map: a spot's place in that map. Returns the
@@ -42,7 +42,7 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 	d.fill(255)
 	var o := Vector2(rect.x, rect.y)
 	if SeaRocks.on:
-		for r in SeaRocks.seen():
+		for r in SeaRocks.standing():
 			if float(r.top) > -0.35:                         # the ones that reach the surface
 				_round(d, w, h, o, to_map.call(r.p), float(r.s) * 0.40)
 	for b in boulders:
