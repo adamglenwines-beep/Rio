@@ -1,0 +1,101 @@
+{
+ "about": "T4 (26 Dec 2026): the sailing gozzo of routes, founding trips and outposts: the hull of the new rowing gozzo (kit/props/gozzo) with a mast, a long yard, a sail, a rudder and a tiller. Drawn by scripts/sail_gozzo.gd, its yard, sail and ropes by scripts/big_rig.gd as the tartana's are. Drawing only: berths, room, loads, speed and the tartana's length still read the old model's size (kit_boats.json gozzo_vela, 7.06 m). Test tools 'New sailing gozzo', --oldsailgozzo.",
+ "about_rig": "Where everything stands, metres in the boat's own frame: [x, y, z], y up from the water, bow at +z, port at +x. Written by tools/kit/props/gozzo_new/sail.py from the same numbers as the mast, the rudder and the cleats it makes: change them there. mast_foot, mast_head, yard_hangs, yard_fore_end, yard_peak, yard_length = as the old sailing gozzo had them; sheet, bitts (the cleats of the two ropes that hold the yard back), cleat (on the mast) = where the ropes are made fast; rudder_axis, tiller = for the day it steers.",
+ "rig": {
+  "length": 7.06,
+  "hull_length": 6.6,
+  "beam": 2.18,
+  "draught": 0.44,
+  "mast_foot": [0.0, -0.159, 1.452],
+  "mast_head": [0.0, 3.414, 1.891],
+  "mast_thick": [0.062, 0.04],
+  "yard_hangs": [0.0, 3.064, 1.995],
+  "yard_length": 7.0,
+  "yard_thick": 0.05,
+  "yard_fore_end": [0.0, 1.51, 3.45],
+  "yard_peak": [0.0, 6.62, -1.335],
+  "sheet": {
+   "port": [0.723, 0.661, -2.31],
+   "starboard": [-0.723, 0.661, -2.31]
+  },
+  "rudder_axis": [
+   [0.0, -0.233, -3.173],
+   [0.0, 1.2, -3.593]
+  ],
+  "tiller": {
+   "pivot": [0.0, 1.115, -3.568],
+   "length": 1.18,
+   "hand": [0.0, 1.177, -2.528]
+  },
+  "rope_man": {
+   "rope_from": [0.052, 3.106, 1.853],
+   "rope_to": [0.0, 1.05, 1.504]
+  },
+  "cleat": [0.0, 1.02, 1.519],
+  "braces": [0.602, 0.697, -2.64],
+  "stem": [1.26, 3.35],
+  "bitts": {
+   "stern": [0.602, 0.697, -2.64]
+  }
+ },
+ "about_sail": "The sail and the ropes, as in big_boats.json `about_sail`. clew, swing and belly are the old sail's shape, measured (tools: fit.py in the notes of T4; on average 11 cm from it, at most 20 cm, on a sail of 6 m). braced = how far along the yard the two ropes hold it that keep it back from the stern. stem = the turns of rope round the stem head that hold the yard's fore end: height, how far forward, half its thickness across and fore and aft. roll = the canvas rolled up along the yard: how thick (radius in metres), how much the ties pull it in, how far it hangs between them; roll_shape = how far its middle lies under the yard (in its own radius: smaller = the canvas lies more over the yard, and is seen from ahead and above too), how thick it is at the fore end and how much it grows from there, and 1 = thickest in the middle as the old boat's was (0 = towards the peak, as the tartana's). roll_pale = the rolled canvas stays pale in the shade too: how far it is bleached (0 to 1), how much softer its creases are painted (0 = as the tartana's, 1 = gone), how bright (1 = as painted).",
+ "sail": {
+  "dye": [0.8, 0.74, 0.62],
+  "faded": [0.93, 0.9, 0.82],
+  "drop": 0.9,
+  "bend": 0.03,
+  "laced": [0.036, 0.964],
+  "clew": [1.129, -2.756],
+  "swing": [2, 23, -8, 8],
+  "belly": [0.333, 0.03, 0.03, 0.01],
+  "roll": [0.195, 0.17, 0.2],
+  "roll_shape": [0.55, 0.42, 0.58, 1.0],
+  "roll_pale": [0.55, 0.48, 1.07],
+  "ties": 9,
+  "rows": 9,
+  "shake": [0.2, 1.6],
+  "ropes": [0.022, 0.019, 0.012],
+  "braced": 0.93,
+  "fast": {
+   "stem": [1.262, 3.352, 0.056, 0.052]
+  }
+ },
+ "about_states": "How the sail stands, as in big_boats.json `about_states`: berth = tied up or hauled out, sea = under way. As before the yard stays up when the sail is rolled up along it.",
+ "states": {
+  "berth": {
+   "open": 0,
+   "side": 1,
+   "full": 0,
+   "flutter": 0,
+   "yard": 1,
+   "sheet": 0.45,
+   "jib": 0
+  },
+  "sea": {
+   "open": 1,
+   "side": 1,
+   "full": 1,
+   "flutter": 0,
+   "yard": 1,
+   "sheet": 0.45,
+   "jib": 0
+  }
+ },
+ "about_look": "lighter: how soon the lighter versions of a part come (smaller = sooner). yard: the colour of the spar's wood, near the mast's. What is not here is as in big_boats.json `look`. colours: a boat with no colours of its own; otherwise each boat takes one of the fishing boats' (trades.json boats.hulls and trim), picked by whose boat it is and its number.",
+ "look": {
+  "lighter": {
+   "hull": 1.0,
+   "fittings": 1.0,
+   "rig": 1.0
+  },
+  "yard": [0.49, 0.42, 0.34]
+ },
+ "colours": {
+  "hull": [0.86, 0.84, 0.78],
+  "trim": [0.16, 0.36, 0.6]
+ },
+ "about_load": "Where goods stand in the boat, [x, y, z, degrees], filled in this order: on the floor boards between the seats, clear of the mast's foot, the oars, the water jar and the bailer; load_size: how big they are drawn (1 = as cargo.json says). load_turn: goods too long to stand as they are (the good or its model): turned by so many degrees, and drawn so much bigger or smaller again (both: one number, or one for each place: the bays in the middle have the most room).",
+ "load": [[0.0, -0.15, -0.55, 0], [0.0, -0.15, 0.28, 0], [0.0, -0.15, -1.16, 0], [0.0, -0.15, 0.92, 90], [0.0, -0.15, 1.96, 90]],
+ "load_size": 0.68,
+ "load_turn": {"firewood_stack": [[90, 90, 90, 90, 0], [1.26, 1.2, 1.28, 0.84, 1.02]], "tuna": [0, 0.8]}
+}
