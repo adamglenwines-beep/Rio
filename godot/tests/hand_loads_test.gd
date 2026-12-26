@@ -189,7 +189,8 @@ func _inside_out(mesh: ArrayMesh) -> int:
 ## The game's own view of the people: a fisher with two crates is drawn with them, and when nobody is left (a new game) nobody stays
 ## standing about, with or without a load (they did until v1.339).
 func _seen_in_the_game() -> void:
-	var was := MoversView.on
+	var was := [Play.on, MoversView.on]
+	Play.on = true
 	MoversView.on = false                                     # (the live carriers are drawn whether or not the others are)
 	var V := MoversView.new()
 	V.field = PlotField.new()
@@ -216,4 +217,5 @@ func _seen_in_the_game() -> void:
 			(x as Node).free()
 	V.field.free()
 	V.free()
-	MoversView.on = was
+	Play.on = was[0]
+	MoversView.on = was[1]

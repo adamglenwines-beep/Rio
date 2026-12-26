@@ -1,5 +1,5 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-lace'
-LIMIT=2400
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods-judge'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-lace/try1-near.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--fixed-fps' '30' '--' '--play' '--hard' '--only=near' '--view=near,84,64,20,-50,18' '--row=150' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-lace/try1')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/k-goods-judge/j2.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-goods-judge/j2.gd')

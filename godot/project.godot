@@ -106,3 +106,7 @@ wall_broken={
 "type": "float",
 "value": 1.0
 }
+wall_stains={
+"type": "float",
+"value": 0.0
+}
