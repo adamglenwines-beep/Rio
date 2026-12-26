@@ -766,7 +766,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
     picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
     triangles, old and new.
 
-- [ ] **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
+- [x] v1.425 **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
   - Adam: "Afterwards, add in a rope toss onto the bollard things at either the quay or harbour or pier, your choose. Just lock one boat typr for ot the moment and
     do a round one."
   - So: **one boat, one place, one round**, then into the game for him to try. No second round before he has answered.
@@ -1073,6 +1073,29 @@ Adam saw these as pictures made in a private copy of v1.374 and answered in chat
   - Where a line still makes a strange detour (in the picture it goes into the lane's mouth and back), that is the walking way itself: say in the handoff which ones are left after P1.
   - *Done when* `track_test.gd` and `live_arrows_test.gd` pass with the new rules in them, redrawing the arrows takes no longer than now on the late save, and there are pictures from the
     late save at 30 m, 60 m and 120 m.
+
+## Part Y: Adam's feedback on v1.417 to v1.422 (added 26 Dec, during the run; before Z1's last round)
+His answers came in a document and in the chat. "Great / agree - please do: 1 walls, 2 sea floor, 3 rocking, 5 soft cloth, 6 evening shades." Evening shadows (v1.410, v1.416): "Keep, looks good."
+**One version each, for this whole part and for T5 and V14 too** (Adam, 26 Dec): "Anything that you're working on, please show me a version 1 before proceeding to version 2, because
+I'll give you feedback and direction." So: build one version, put it in the game, show it in the chat with what is not right yet, go on with the next chunk. No second version before he has answered.
+
+- [ ] **Y1 · Boats lie quieter at a berth** (his words: "what jumped out was how much the boat was rocking"; "Keen to start with what's easy for now")
+  - Every boat rides the waves in full and leans 1.6 times as much as the water, tied up or not. A boat that is tied up (quay, pier, dock, buoy) gets a small share of that, and slower.
+  - At sea nothing changes. It must come to rest without a jump as it ties up. The hoist's plank, men and load follow by themselves. Calm water behind breakwalls comes with V14.
+- [ ] **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.
+  Fish doesn't unload until boat berthed")
+  - Seconds at the normal speed, from the bow touching or the boat arriving: pier and dock 0, quay 9.5, boat ramp 16, beach 20 whether steep or gentle.
+  - The catch comes ashore that much later in the day: a rule of the town, not only a picture. So it holds at every game speed and for boats that are not looked at.
+- [ ] **Y3 · The houses' foot, softer and uneven** (after v1.417; his picture is the target)
+  - The damp at the wall is wider and fainter (20 to 40 cm), creeps higher in some places and fades out in others. Weeds, tufts of moss and small stones along the seam, not everywhere.
+  - Where paving ends at the dirt: no hard straight edge; sand between the outer stones.
+- [ ] **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
+  - Deep stones lose their sharpness and colour with depth, shallow ones stay crisp. The two dark clumps less solid. The net of light in two or three sizes that move at their own pace, fading with depth and
+    distance. The foam at rocks and quays ragged, not an even halo. A touch more sky at low angles.
+- [ ] **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
+  - Finer ripples and sharper crests from high up; whitecaps in gusts with calmer, darker patches between them; glints in short streaks, not dots.
+  - The camera never dips under the surface.
+- Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.
 
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), the handoff brought up to date.
