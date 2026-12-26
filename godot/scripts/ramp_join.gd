@@ -11,9 +11,8 @@ static func cfg() -> Dictionary:
 ## A way from the ramp's top at `at` (dir = out to sea, deck = its height). targets: [{"kind", "at" (on the edge), "in" (the
 ## way in, unit), "y"}]. ground(Vector2) -> height; blocked(Vector2) -> true where a house or building stands.
 ## {} = none can be built; else {"kind", "line", "ys", "from_step" (its first point that is steps, or -1), "end": the target}
-## flat (KA5) = so many metres behind the ramp's top stay level if that can be done (the answer says it: "flat"), for its winch; only_flat = nothing else will do.
 ## half = half its width, if not the ramp's; inside = metres of it that lie on a quay's paving, and do not count to how far it may reach.
-static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0, inside := 0.0, flat := 0.0, only_flat := false) -> Dictionary:
+static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0, inside := 0.0) -> Dictionary:
 	var C := cfg()
 	var order := []
 	for t in targets:
@@ -26,17 +25,14 @@ static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground:
 			continue
 		order.append([d + turn / 25.0 + rad_to_deg(absf((-dir).angle_to(to))) / 30.0, t])
 	order.sort_custom(func(a, b): return a[0] < b[0])
-	for level: float in ([0.0] if flat <= 0.4 else [flat] if only_flat else [flat, 0.0]):
-		for i in mini(order.size(), 14):
-			var r := way(at, dir, deck, order[i][1], ground, blocked, half, maxf(level, 0.4))
-			if not r.is_empty():
-				if flat > 0.4:
-					r["flat"] = maxf(level, 0.4)
-				return r
+	for i in mini(order.size(), 14):
+		var r := way(at, dir, deck, order[i][1], ground, blocked, half)
+		if not r.is_empty():
+			return r
 	return {}
 
 
-static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: Callable, blocked: Callable, wide := -1.0, flat := 0.4) -> Dictionary:
+static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: Callable, blocked: Callable, wide := -1.0) -> Dictionary:
 	var C := cfg()
 	var half := wide if wide > 0.0 else float(C.half)
 	var a := at + dir * float(C.start)
@@ -51,20 +47,14 @@ static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: C
 	for i in range(1, n):
 		cum.append(cum[i - 1] + line[i].distance_to(line[i - 1]))
 	var long := cum[n - 1]
-	var level := float(C.start) + flat                         # level to a little behind the ramp's top (KA5: or as far as its winch needs)
+	var level := float(C.start) + 0.4                          # level to a little behind the ramp's top
 	var y1 := float(t.y)
 	var climbs := maxf(float(C.slope), float(C.rise_most) / float(C.tread_least))   # D3: the steepest it can climb: what cannot be done with that is not tried
 	if absf(y1 - deck) > maxf(0.0, long - level) * climbs + float(C.slope) * 0.3 + 0.03:
 		return {}
 	var ends := {}
-	var edges := []                                            # (KA5: its two sides at the point before)
 	for i in n:
 		var side := (line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal()
-		if flat > 0.4:                                         # KA5: no bend so tight that a side folds back on itself: the wall there would have a hole
-			var now := [line[i] + side * half, line[i] - side * half]
-			if i > 0 and (((now[0] as Vector2) - edges[0]).dot(line[i] - line[i - 1]) < 0.0 or ((now[1] as Vector2) - edges[1]).dot(line[i] - line[i - 1]) < 0.0):
-				return {}
-			edges = now
 		var up := -INF
 		for q: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			var p := line[i] + side * half * q

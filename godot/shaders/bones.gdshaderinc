@@ -5,7 +5,6 @@
 uniform sampler2D bones : filter_linear, repeat_disable;
 uniform sampler2D folds : filter_nearest, repeat_disable;
 uniform int fold_count = 0;
-uniform int fold_first = 0;                                                   // where the amounts of these folds begin in a row (a man of two pieces has two lots of folds)
 uniform int bone_count = 1;
 uniform vec3 about = vec3(0.0);
 uniform float dir_part = 0.03;
@@ -26,7 +25,7 @@ void bend(inout vec3 v, inout vec3 n, vec4 who, vec4 share, int cloth) {
 		vec3 dn = vec3(0.0);
 		for (int k = 0; k < fold_count; k++) {
 			if ((k & 3) == 0) {
-				much = told(bone_count * 2 + ((fold_first + k) >> 2), one);
+				much = told(bone_count * 2 + (k >> 2), one);
 			}
 			v += (texelFetch(folds, ivec2(k * 2, cloth), 0).xyz * 255.0 - 128.0) / 127.0 * much[k & 3];
 			dn += (texelFetch(folds, ivec2(k * 2 + 1, cloth), 0).xyz * 255.0 - 128.0) / 127.0 * much[k & 3];

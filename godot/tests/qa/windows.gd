@@ -57,11 +57,11 @@ func run(m) -> void:
 		for p in panes:
 			if WindowLights.lit({"on": p[2].x, "off": p[2].y, "up": p[2].z, "out": p[2].w}, h) > 0.5:
 				lit += 1
-				var r: String = order[int(p[3].x) / 2]
+				var r: String = order[int(p[3].x)]
 				by[r] = int(by.get(r, 0)) + 1
 		print("WINDOWS at %5.2f: %4d lit of %d (%d in a hundred) %s" % [h, lit, panes.size(), 100 * lit / maxi(1, panes.size()), str(by)])
 	for p in panes:                                             # where the osterias' shop fronts are, to look at them
-		if order[int(p[3].x) / 2] == "osteria" and p[4] == "shop":
+		if order[int(p[3].x)] == "osteria" and p[4] == "shop":
 			print("WINDOWS an osteria's front: --view=ost,%.1f,%.1f,%.1f,%.0f,-5,8" % [p[0].x, p[0].y, p[0].z, rad_to_deg(atan2(p[1].x, p[1].z)) + 15.0])
 	var views := []
 	for a in OS.get_cmdline_user_args():

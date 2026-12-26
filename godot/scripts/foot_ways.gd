@@ -111,8 +111,7 @@ func look() -> void:
 				var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 				var long := (float(PlotField.harbour_cfg().deck_above_water) + float(cfg.deepest)) / tan(deg_to_rad(16.7)) - 0.1
 				var p := d.orthogonal() * 1.75
-				var back := maxf(3.0, f.ramp_out(s.at, d) + 0.5)       # (KA5: its flat part stands over the water)
-				add.call([(s.at as Vector2) - d * back - p, (s.at as Vector2) - d * back + p, (s.at as Vector2) + d * long + p, (s.at as Vector2) + d * long - p], 0.0)
+				add.call([(s.at as Vector2) - d * 3.0 - p, (s.at as Vector2) - d * 3.0 + p, (s.at as Vector2) + d * long + p, (s.at as Vector2) + d * long - p], 0.0)
 			"dockhouse":
 				_joints.append(s.at)
 				var r := PackedVector2Array(PlotField.dockhouse_rect(s, 0.0, 0.1))

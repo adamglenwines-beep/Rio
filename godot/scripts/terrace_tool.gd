@@ -1,0 +1,562 @@
+class_name TerraceTool
+extends RefCounted
+## K7 (26 Dec 2026): the Terraces tool, for plot_field.gd: what the player clicks, the preview and its words, paying, building, taking back and pulling
+## down. Where a wall may run and what it does to the ground is scripts/terraces.gd; the height lines on the hill are scripts/terrace_view.gd; numbers
+## and words are in data/terraces.json. The mouse and the keys are plot_field.gd's: nothing here reads them.
+
+var f: PlotField
+var draft: Terraces.Draft = null            # the wall in hand, from its first click on
+var plan := {}                              # what it would be up to the pointer
+var town := 0                               # the town that pays for it
+var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], stone, parts (where that stone is from), town}]
+var picked := 0                             # the wall whose card is open
+var _near: Terraces.Draft = null            # the height line under the pointer
+var _near_for := -1                         # ... as the walls were then
+var _stop := []                             # what stands in the town: [middle, how far, Terraces.town_stop, for which town as it was]
+var _flat := {}                             # the preview's flat ground: {side, long, sheet}
+var _flat_at := 0
+var _later := false
+var _drawn: MeshBuilder = null               # the preview of the wall in hand as it was last drawn
+var _ghost: MeshBuilder = null               # ... kept after the click until the wall itself stands there (some tenths of a second), so that the hill is not bare in between
+var last := {}                              # for the timing notes: how long a look at the pointer took (ms)
+
+
+func _init(field: PlotField) -> void:
+	f = field
+	Terraces.ready()
+
+
+static func T() -> Dictionary:
+	return Terraces.cfg.tool
+
+
+static func say(what: String) -> String:
+	return str(Terraces.cfg.say[what])
+
+
+static func on() -> bool:
+	return PlotField.land == "island"
+
+
+static func metres(x: float) -> String:
+	return ("%.1f" % x).trim_suffix(".0")
+
+
+func in_hand() -> bool:
+	return f.tool == "terrace"
+
+
+func drawing() -> bool:
+	return in_hand() and draft != null
+
+
+## What the tool's row shows, in a word (it is laid out again when this changes).
+func ui_key() -> String:
+	return "%s%d" % [draft != null, built.size()] if in_hand() else ""
+
+
+func hint() -> String:
+	if not on():
+		return say("off")
+	return say("next") if draft != null else say("first") % metres(Terraces.H)
+
+
+# ---------------------------------------------------------------- where the pointer is
+
+## What stands in the town round a spot, gathered once and kept while neither the town nor the pointer goes far.
+func _stands(p: Vector2) -> Callable:
+	var far := float(Terraces.cfg.limits.most_long) + 30.0
+	var key := "%s|%d" % [f._zd_key(), f.plots.houses.size()]
+	if _stop.is_empty() or _stop[3] != key or (_stop[0] as Vector2).distance_to(p) > 40.0:
+		_stop = [p, far, Terraces.town_stop(f, p, far + 40.0), key]
+		_near = null
+	return _stop[2]
+
+
+## The height line nearest a spot, as a wall that would begin there. The same one again while the pointer goes along it: what stands in its way
+## is looked up once.
+func line_at(p: Vector2) -> Terraces.Draft:
+	var stop := _stands(p)
+	if _near_for != Terraces.version:                          # (a wall more or less)
+		_near_for = Terraces.version
+		_near = null
+	var s := Terraces.snap(p)
+	if s.is_empty():
+		return null
+	if _near != null and _near.from.isle == s.isle and _near.from.K == s.K:
+		var on_it := _near.place(s.at)
+		if on_it.z < 0.05 and on_it.y < 30.0:
+			return _near
+	_near = Terraces.Draft.new(s.at, stop, s.K)
+	return _near
+
+
+## Why no wall can begin at a spot, in words; "" = one can.
+func not_here(p: Vector2) -> String:
+	if not on():
+		return say("off")
+	if not f.charted_at(p):
+		return say("sea")
+	var d := line_at(p)
+	if d == null:
+		return say("not_here") % Terraces.word("off")
+	var on_it := d.place(Terraces.snap(p, d.from.K).get("at", p))
+	var why := d.blocked(int(on_it.x), roundi(on_it.y))
+	return say("not_here") % Terraces.word(why) if why != "" else ""
+
+
+# ---------------------------------------------------------------- clicks and keys
+
+func click() -> void:
+	if draft != null:
+		finish()
+		return
+	var why := not_here(f._hover)
+	if why != "":
+		_say(why)
+	else:
+		var s := Terraces.snap(f._hover)
+		draft = Terraces.Draft.new(s.at, _stands(s.at), s.K)
+		if draft.why != "":                                    # (just beside what is in the way: the pointer's spot was all right, its metre is not)
+			_say(say("not_here") % Terraces.word(draft.why))
+			draft = null
+		else:
+			town = f.owner_town(s.at, true)
+			f.note = ""
+	_redraw()
+
+
+## Enter, a right-click or the second click: build it, if it may be built. False when none was begun.
+func finish() -> bool:
+	if not drawing():
+		return false
+	draft = Terraces.Draft.new(draft.from.at, _stands(draft.from.at), draft.from.K)      # (looked at afresh: the town may have changed while he was drawing)
+	plan = draft.to(f._hover)
+	var why := build(plan)
+	if why != "" and not begun(plan):                          # (too short yet is no refusal: the row under the hint says so)
+		_say(why)
+	_redraw()
+	return true
+
+
+## Backspace: the first click is taken back.
+func undo() -> bool:
+	if not drawing():
+		return false
+	drop()
+	f.note = ""
+	_redraw()
+	return true
+
+
+## Esc: the wall in hand is given up; false when there is none (then the tool is put away).
+func again() -> bool:
+	if not undo():
+		return false
+	f.note = say("gave")
+	_redraw()
+	return true
+
+
+## Ctrl+Z: the first click, or the last wall that was built, all of its stone with it.
+func take_back() -> bool:
+	if not in_hand():
+		return false
+	if undo():
+		return true
+	while not built.is_empty():
+		var b: Dictionary = built.pop_back()
+		if not is_same(Terraces.wall(b.wall.id), b.wall):      # (pulled down since, or made longer)
+			continue
+		var held := Terraces.holds(b.wall, _stands(b.wall.line[0])) if (b.were as Array).is_empty() else _new_part_holds(b)
+		if held != "":
+			_say(say("holds") % Terraces.word(held))
+			built.clear()
+			return true
+		Terraces.put_back(b.wall, b.were)
+		_ghost = null
+		var book := Towns.book(b.town)
+		Origins.gain_parts(book, b.parts)
+		book.stock["stone"] = int(book.stock.get("stone", 0)) + int(b.stone)
+		Records.note(int(book.id), "stone", "back", int(b.stone))
+		_say(say("back") % int(b.stone))
+		_changed()
+		return true
+	return true
+
+
+## What stands on the part of a joined wall that would go ("" = nothing): the part that none of the walls it was joined from had raised.
+func _new_part_holds(b: Dictionary) -> String:
+	var rest: Dictionary = b.wall.duplicate()
+	rest["w"] = {}
+	for q in b.wall.w:
+		if not (b.were as Array).any(func(o): return float(o.w.get(q, 0.0)) >= float(b.wall.w[q]) - 0.01):
+			rest.w[q] = b.wall.w[q]
+	return Terraces.holds(rest, _stands(b.wall.line[0]))
+
+
+## Another tool, another game: nothing half drawn stays.
+func drop() -> void:
+	draft = null
+	plan = {}
+	_near = null
+	_stop = []
+	_flat = {}
+	_drawn = null
+	_ghost = null
+
+
+## TerraceView: every wall built so far is to be seen now.
+func stands() -> void:
+	if _ghost != null:
+		_ghost = null
+		f._draw_preview()
+
+
+## The tool is picked up or put away.
+func held(yes: bool) -> void:
+	if not yes:
+		built = []
+	if f.terrace_view != null:
+		f.terrace_view.show_lines(yes and on())
+
+
+# ---------------------------------------------------------------- building, paying, pulling down
+
+func _payer() -> String:
+	var n := str(Towns.book(town).name)
+	return n if n != "" else say("town")
+
+
+## Why this wall may not be built, in words ("" = it may).
+func check(P: Dictionary) -> String:
+	var L: Dictionary = Terraces.cfg.limits
+	if P.is_empty():
+		return say("next")
+	if not P.ok:
+		if float(P.get("asked", 0.0)) < float(L.least_long):
+			return say("further") % int(L.least_long)
+		if str(P.get("stops", "")) != "":
+			return say("no_room") % [int(L.least_long), Terraces.word(P.stops)]
+		return say("not_here") % Terraces.word(P.why)
+	if int(P.stone) <= 0:
+		return say("there")
+	var had := int(Towns.book(town).stock.get("stone", 0))
+	if int(P.stone) > had:
+		return say("short") % [_payer(), had, int(P.stone)]
+	return ""
+
+
+## Is the pointer still too near the first click?
+func begun(P: Dictionary) -> bool:
+	return not P.is_empty() and not P.ok and P.has("at") and float(P.asked) < float(Terraces.cfg.limits.least_long) and str(P.get("stops", "")) == ""
+
+
+## Is stone all that is missing?
+func short(P: Dictionary) -> bool:
+	return not P.is_empty() and P.ok and int(P.stone) > int(Towns.book(town).stock.get("stone", 0))
+
+
+static func good_for(deep: float) -> String:
+	var out := ""
+	for u in T().uses:
+		if deep >= float(u[0]):
+			out = str(u[1])
+	return out
+
+
+static func _span(D: Array) -> String:
+	var a := roundi(D[0])
+	var b := roundi(D[1])
+	return str(a) if a == b else "%d to %d" % [a, b]
+
+
+func words(P: Dictionary) -> String:
+	if P.is_empty() or not P.ok or int(P.stone) <= 0:
+		return check(P)
+	var cost := say("stone") % int(P.stone)
+	if not Terraces.joins(P).is_empty():
+		cost += ", " + say("joins")
+	var t := say("plan") % [P.long, _span(P.deep), cost, good_for((float(P.deep[0]) + float(P.deep[1])) * 0.5)]
+	if str(P.stops) != "":
+		t += " " + str(Terraces.cfg.say.stops_at.get(P.stops, say("stops") % Terraces.word(P.stops)))
+	elif float(P.asked) > float(Terraces.cfg.limits.most_long):
+		t += " " + say("longest") % int(Terraces.cfg.limits.most_long)
+	if short(P):
+		t += " " + check(P)
+	return t
+
+
+## Build it. Returns why not, or "".
+func build(P: Dictionary) -> String:
+	var t0 := Time.get_ticks_usec()
+	var why := check(P)
+	if why != "":
+		return why
+	var book := Towns.book(town)
+	var n := int(P.stone)
+	var parts := Origins.spend(book, n)
+	book.stock["stone"] = int(book.stock.get("stone", 0)) - n
+	Records.note(int(book.id), "stone", "building", n)
+	var were := Terraces.joins(P)
+	var w := Terraces.add(P, {"town": town, "paid": n})
+	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
+	built.append({"wall": w, "were": were, "stone": n, "parts": parts, "town": town})
+	draft = null
+	plan = {}
+	_flat = {}
+	_ghost = _drawn if in_hand() else null
+	_drawn = null
+	_say(say("built") % [P.long, n])
+	_changed()
+	return ""
+
+
+## What comes back when it is pulled down.
+static func back(w: Dictionary) -> int:
+	return int(floor(float(w.paid) * float(Coin.cfg.refund_share)))
+
+
+## Why a wall cannot be pulled down now, in words ("" = it can).
+func holds(w: Dictionary) -> String:
+	var mid: Vector2 = w.line[w.line.size() / 2]
+	var t := Terraces.holds(w, Terraces.town_stop(f, mid, float(w.len) * 0.5 + 20.0))
+	return say("holds") % Terraces.word(t) if t != "" else ""
+
+
+## Pull it down (its card, or the tool that takes things away). False when it has to stay.
+func pull_down(w: Dictionary) -> bool:
+	var why := holds(w)
+	if why != "":
+		_say(why)
+		return false
+	var n := back(w)
+	var book := Towns.book(int(w.town))
+	Terraces.remove(w.id)
+	if n > 0:
+		book.stock["stone"] = int(book.stock.get("stone", 0)) + n
+		Origins.gain(book, str(book.get("stone_origin", "plain")), n)
+		Records.note(int(book.id), "stone", "back", n)
+	picked = 0
+	_say(say("pulled") % n)
+	_changed()
+	return true
+
+
+## (The ground, its stones and its plants follow by themselves: TerraceView.)
+func _changed() -> void:
+	_redraw()
+
+
+## The card of a finished wall: [title, words, what comes back, why it must stay ("" = it may go)].
+func card(w: Dictionary) -> Array:
+	var long: float = maxf(1.0, w.len - 2.0 * Terraces.TAPER)
+	var D := Terraces.deep_of(w)
+	return [say("title"), "%s\n%s\n%s" % [say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)], say("bare") if str(w.crop) == "" else str(w.crop).capitalize(), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
+
+
+var said := ""                              # the last thing told (for the tests)
+func _say(t: String) -> void:
+	f.note = "" if in_hand() else t                            # (the row under the hint is for what the pointer is on)
+	said = t
+	if f.game_ui:
+		f.game_ui.toast(t)
+
+
+func _redraw() -> void:
+	f._draw_preview()
+	f._status()
+
+
+# ---------------------------------------------------------------- the preview
+
+static func _col(k: String) -> Color:
+	var c: Array = T()[k]
+	return Color(c[0], c[1], c[2], c[3])
+
+
+## Before the first click: the height line under the pointer lit up, red where nothing may stand, and a post as high as a wall. After it: the wall as a
+## band, the flat ground behind it as a pale sheet where it will be, and in words how long, how deep and what it costs.
+func preview(mb: MeshBuilder) -> void:
+	if _ghost != null:
+		mb.merge(_ghost)
+	if not on() or not f._hover_ok:
+		if draft != null:
+			_post(mb, draft.from.at, float(draft.from.K) * Terraces.H, _col("lit"))
+		return
+	var t0 := Time.get_ticks_usec()
+	if draft == null:
+		_look(mb)
+	else:
+		_drawn = MeshBuilder.new()
+		_wall(_drawn)
+		mb.merge(_drawn)
+	last["look"] = (Time.get_ticks_usec() - t0) / 1000.0
+	if f.game_ui and f.game_ui.strip_hint:
+		f.game_ui.strip_hint.text = f.tool_hint()
+
+
+func _look(mb: MeshBuilder) -> void:
+	f.note = not_here(f._hover)
+	var d := line_at(f._hover)
+	if d == null or not f.charted_at(f._hover):
+		return
+	var E: float = d.from.K * Terraces.H
+	var s: Vector2 = Terraces.snap(f._hover, d.from.K).get("at", d.from.at)
+	var on_it := d.place(s)
+	var mid := on_it.y if on_it.x < 0.5 else -on_it.y            # metres along: over 0 the one way, under 0 the other
+	var ahead := float(T().ahead)
+	var half := _thick(s, 4.4)
+	var lit := _col("lit")
+	var bad := _col("bad")
+	var a := mid - ahead
+	var pa := d.along_it(a)
+	while a < mid + ahead - 0.01:
+		var b := a + 1.0
+		var pb := d.along_it(b)
+		if pa.distance_to(pb) > 0.01:
+			var m := (a + b) * 0.5
+			var col := lit if d.blocked(0 if m >= 0.0 else 1, roundi(absf(m))) == "" else bad
+			col.a *= smoothstep(0.0, 0.35, 1.0 - absf(m - mid) / ahead)
+			_strip(mb, pa, pb, E + 0.12, E + 0.12, half, col)
+		a = b
+		pa = pb
+	_post(mb, s, E, lit if f.note == "" else bad)
+
+
+func _wall(mb: MeshBuilder) -> void:
+	var P := draft.to(f._hover)
+	plan = P
+	f.note = words(P)
+	var E: float = draft.from.K * Terraces.H
+	var ok := check(P) == ""
+	var col := _col("band") if ok else (_col("amber") if short(P) else (_col("lit") if begun(P) else _col("bad")))
+	_post(mb, draft.from.at, E, _col("lit"))
+	if not P.has("at"):
+		return
+	_post(mb, P.at, E, col)
+	if not P.ok:                                              # no wall: only the line to the pointer, in red
+		var s: float = minf(float(P.asked), float(Terraces.cfg.limits.most_long))
+		var a := 0.0
+		while a < s:
+			var b := minf(a + 1.0, s)
+			_strip(mb, draft.along_it(a if P.side == 0 else -a), draft.along_it(b if P.side == 0 else -b), E + 0.12, E + 0.12, _thick(P.at, 2.2), col)
+			a = b
+		return
+	# the band of the wall, and its top edge as a line
+	var line: PackedVector2Array = P.line
+	var acc := Terraces.lengths(line)
+	var long := acc[acc.size() - 1]
+	var top := func(s: float) -> float: return smoothstep(0.0, Terraces.TAPER, s) * smoothstep(0.0, Terraces.TAPER, long - s) * Terraces.H
+	var n := ceili(long / 0.75)
+	var pa := line[0]
+	var ya := 0.0
+	var half := _thick(P.at, 1.6)
+	var rim := col.lerp(Color.WHITE, 0.7)
+	rim.a = 1.0
+	for i in range(1, n + 1):
+		var s := long * i / n
+		var pb := Terraces.at_length(line, acc, s)
+		var yb: float = top.call(s)
+		if pa.distance_to(pb) > 1e-3:
+			mb.quad("preview", Vector3(pa.x, E, pa.y), Vector3(pb.x, E, pb.y), Vector3(pb.x, E + yb, pb.y), Vector3(pa.x, E + ya, pa.y), Vector3.UP, col.darkened(0.06 * (i % 2)))
+			_strip(mb, pa, pb, E + ya + 0.1, E + yb + 0.1, half, rim)
+		pa = pb
+		ya = yb
+	# the flat behind it: worked out as the ground itself will be, so it takes a moment and follows a little later than the line
+	var moved: bool = _flat.is_empty() or _flat.side != P.side or absf(_flat.long - float(P.long)) > float(T().snap)
+	var pale := _col("flat") if ok or short(P) else _col("bad")
+	if moved and Time.get_ticks_msec() - _flat_at >= int(T().look_every):
+		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new()}
+		for t in flat_of(P):
+			var c := []
+			for q in t:
+				c.append(Color(pale.r, pale.g, pale.b, pale.a * q[1]))
+			(_flat.sheet as MeshBuilder).tri3("preview", t[0][0], t[1][0], t[2][0], Vector3.UP, Vector3.UP, Vector3.UP, c[0], c[1], c[2])
+		_flat_at = Time.get_ticks_msec()
+	elif moved and not _later:
+		_later = true
+		f.get_tree().create_timer(float(T().look_every) / 1000.0).timeout.connect(func() -> void:
+			_later = false
+			if is_instance_valid(f) and drawing():
+				f._draw_preview())
+	if _flat.has("sheet"):
+		mb.merge(_flat.sheet)
+
+
+## The raised ground of a planned wall as triangles in the sea's metres, each corner [where, how full (0 to 1)], each cut to the band the wall raises.
+static func flat_of(P: Dictionary) -> Array:
+	var w := Terraces.shape(P)
+	var s: Dictionary = Island.isles[P.isle]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	var lo: float = P.K * Terraces.H                           # (from the wall's foot on: the few centimetres its face leans back are shown as flat too)
+	var hi: float = (P.K + 1) * Terraces.H
+	var out := []
+	for k in w.squares:
+		for c in [[k, k + 1, k + n + 1], [k, k + n + 1, k + n]]:
+			if not (w.w.has(c[0]) or w.w.has(c[1]) or w.w.has(c[2])):
+				continue
+			var poly := []                                     # (x, the hill's height, z), and how full
+			for q in c:
+				poly.append([Vector3(q % n + off.x, h[q], q / n + off.y), float(w.w.get(q, 0.0))])
+			for edge in [[lo, 1.0], [hi, -1.0]]:
+				var kept := []
+				for i in poly.size():
+					var a: Array = poly[i]
+					var b: Array = poly[(i + 1) % poly.size()]
+					var da: float = (a[0].y - edge[0]) * edge[1]
+					var db: float = (b[0].y - edge[0]) * edge[1]
+					if da >= 0.0:
+						kept.append(a)
+					if (da >= 0.0) != (db >= 0.0):
+						var t := da / (da - db)
+						kept.append([(a[0] as Vector3).lerp(b[0], t), lerpf(a[1], b[1], t)])
+				poly = kept
+				if poly.is_empty():
+					break
+			for i in poly.size():
+				var p: Vector3 = poly[i][0]
+				poly[i] = [Vector3(p.x, lerpf(p.y, hi, poly[i][1]) + 0.1, p.z), poly[i][1]]
+			for i in range(1, poly.size() - 1):
+				out.append([poly[0], poly[i], poly[i + 1]])
+	return out
+
+
+## Its outline while its card is open or the pointer would pull it down.
+func mark(mb: MeshBuilder, w: Dictionary, col: Color) -> void:
+	var line: PackedVector2Array = w.line
+	var acc := Terraces.lengths(line)
+	var long := acc[acc.size() - 1]
+	var E: float = w.K * Terraces.H
+	var n := ceili(long / 0.75)
+	var pa := line[0]
+	var ya := E + 0.15
+	var half := _thick(line[line.size() / 2], 2.0)
+	for i in range(1, n + 1):
+		var s := long * i / n
+		var pb := Terraces.at_length(line, acc, s)
+		var yb: float = E + 0.15 + smoothstep(0.0, Terraces.TAPER, s) * smoothstep(0.0, Terraces.TAPER, long - s) * Terraces.H
+		if pa.distance_to(pb) > 1e-3:
+			_strip(mb, pa, pb, ya, yb, half, col)
+		pa = pb
+		ya = yb
+
+
+## Half the width of a line that is about `px` points of the screen wide each side, wherever the camera is.
+func _thick(p: Vector2, px: float) -> float:
+	return clampf(px / f._zd_ppm(p), 0.05, 1.2)
+
+
+func _strip(mb: MeshBuilder, a: Vector2, b: Vector2, ya: float, yb: float, half: float, col: Color) -> void:
+	var n := (b - a).orthogonal().normalized() * half
+	mb.quad("preview", Vector3(a.x - n.x, ya, a.y - n.y), Vector3(a.x + n.x, ya, a.y + n.y), Vector3(b.x + n.x, yb, b.y + n.y), Vector3(b.x - n.x, yb, b.y - n.y), Vector3.UP, col)
+
+
+## A post as high as the wall will be.
+func _post(mb: MeshBuilder, p: Vector2, E: float, col: Color) -> void:
+	var c := Color(col.r, col.g, col.b, 1.0)
+	var wide := clampf(4.5 / f._zd_ppm(p), 0.1, 0.8)
+	mb.box("preview", Vector3(p.x, E + Terraces.H * 0.5, p.y), Vector3(wide, Terraces.H, wide), Basis(Vector3.UP, PI / 4), c.darkened(0.25))
+	mb.box("preview", Vector3(p.x, E + Terraces.H + wide, p.y), Vector3.ONE * wide * 2.4, Basis(Vector3.UP, PI / 4), c)

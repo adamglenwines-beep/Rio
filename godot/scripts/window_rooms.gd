@@ -29,9 +29,9 @@ static func material() -> ShaderMaterial:
 	var abt := []
 	var far := []
 	for r in WindowLights.cfg.rooms.order:
-		for R: Dictionary in WindowLights.cfg.rooms[r].looks:      # (K8: two pictures of each room)
-			abt.append(Vector3(R.A, R.B, R.T))
-			far.append(Vector3(R.far[0], R.far[1], R.far[2]))
+		var R: Dictionary = WindowLights.cfg.rooms[r]
+		abt.append(Vector3(R.A, R.B, R.T))
+		far.append(Vector3(R.far[0], R.far[1], R.far[2]))
 	mat.set_shader_parameter("abt", abt)
 	mat.set_shader_parameter("far_col", far)
 	var L: Dictionary = WindowLights.cfg.look
@@ -148,7 +148,7 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 		var mi: MeshInstance3D = panes[i][0]
 		var p := WindowLights.plan(facts, {"wall": panes[i][1], "floor": panes[i][2], "u": mi.position.x, "kind": panes[i][3], "main": i == main, "beds": beds})
 		mi.set_instance_shader_parameter("evening", Vector4(p.on, p.off, p.up, p.out))
-		mi.set_instance_shader_parameter("inside", Vector4(order.find(p.room) * 2 + p.look, p.curtain, p.seed, p.lamp))
+		mi.set_instance_shader_parameter("inside", Vector4(order.find(p.room), p.curtain, p.seed, p.lamp))
 		if mi.has_meta("glow"):                               # (another family: its lamps have other hours)
 			(mi.get_meta("glow") as Node).free()
 			mi.remove_meta("glow")

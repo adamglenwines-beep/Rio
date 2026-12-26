@@ -258,8 +258,6 @@ func _grows() -> void:
 		for t in 11:
 			for g in HarbourSite.GOODS:
 				s.site[g] = ceili(int(s.site.price[g]) * t * 0.1)
-			if HarbourSiteView.by_stones(s):                    # (K-quay: all that came is laid)
-				s.site["was"] = HarbourSite.share(s.site)
 			var root := Node3D.new()
 			f.add_child(root)
 			f.harbour_sites().draw(root, s)
@@ -267,11 +265,6 @@ func _grows() -> void:
 			var faces := 0
 			for mi in (b.find_children("*", "MeshInstance3D", true, false) if b else []):
 				faces += (mi.mesh as Mesh).get_faces().size() / 3
-			if HarbourSiteView.by_stones(s) and b:              # (K-quay: all of it is there and what is not laid yet is not drawn: count what is)
-				faces = 0
-				for mi in b.find_children("*", "MultiMeshInstance3D", true, false):
-					for i in mi.multimesh.instance_count:
-						faces += int(mi.multimesh.get_instance_custom_data(i).a <= float(HarbourSite.laid(s)[0]))
 			built.append(faces)
 			var marked := root.get_node_or_null("Marked") as MeshInstance3D
 			ropes.append((marked.mesh as Mesh).get_faces().size() / 3 if marked else 0)
@@ -378,7 +371,7 @@ func _one_more() -> void:
 	_stock(8, 0)
 	for s in f.services:                                        # (the three have to have had theirs, or nothing is left for this one)
 		if HarbourSite.is_one(s):
-			s.site["had"] = [s.site.stone, s.site.wood]
+			s.site["was"] = [s.site.stone, s.site.wood]
 			s.site.stone = s.site.price.stone
 			s.site.wood = s.site.price.wood
 	var P: Dictionary = f.quays().look([Vector2(103, -10), Vector2(103, -3)])
@@ -396,10 +389,10 @@ func _one_more() -> void:
 	var said: String = f.quays().build(P)
 	check(said == "" and HarbourSite.is_one(f.services[-1]), "a fourth is begun: " + said)
 	for s in f.services:
-		if HarbourSite.is_one(s) and s.site.has("had"):
-			s.site.stone = s.site.had[0]
-			s.site.wood = s.site.had[1]
-			s.site.erase("had")
+		if HarbourSite.is_one(s) and s.site.has("was"):
+			s.site.stone = s.site.was[0]
+			s.site.wood = s.site.was[1]
+			s.site.erase("was")
 	var s: Dictionary = f.services[-1]
 	if not HarbourSite.is_one(s):
 		return
