@@ -2,7 +2,7 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 const SF := preload("res://tests/qa/soft_foot.gd")       # (its views of single walls can be asked for here too)
 ## Y3 (26 Dec 2026): the foot of the houses and the ends of the paving. --find: walls with paving before them that ends in open earth close by (headless).
-## --out=DIR --only=a,b [--hours=11.5] [--samples=4] [--tag=new]: pictures of the places in VIEWS; also --view=name,x,z,yaw,pitch,dist (a spot on the ground).
+## --out=DIR --only=a,b [--hours=11.5] [--samples=4] [--tag=new] [--bare]: pictures of the places in VIEWS; also --view=name,x,z,yaw,pitch,dist (a spot on the ground).
 
 ## name: x, z, yaw, pitch, distance
 const VIEWS := {
@@ -113,12 +113,19 @@ func _shots(m, f) -> void:
 			QA.prep(m, float(hour))
 		first = false
 		m._set_time(float(hour))
-		for v in (only.split(",") if only != "" else views.keys()):
-			var W: Array = views.get(v, [])
-			if W.is_empty():
-				SF.new()._go(m, f, v)
-			else:
-				QA.look(m, Vector3(W[0], PlotField.height(W[0], W[1]) + 0.5, W[1]), W[2], W[3], W[4])
-			await QA.snap(m, "%s/%s-%s-%s.jpg" % [QA.arg("out"), v, hour, QA.arg("tag", "new")], 6)
-			print("QA picture %s %s" % [v, hour])
+		var at: Array = f.soft_foot.cfg.bare.at                # (KA1: --bare: every place without and with the foot of the bare stone houses)
+		for tag in (["old", "new"] if QA.has("bare") else [QA.arg("tag", "new")]):
+			if QA.has("bare"):
+				f.soft_foot.cfg.bare.at = [] if tag == "old" else at
+				f._feet_sig = 0
+				await f._draw_house_feet()
+			for v in (only.split(",") if only != "" else views.keys()):
+				var W: Array = views.get(v, [])
+				if W.is_empty():
+					SF.new()._go(m, f, v)
+				else:
+					QA.look(m, Vector3(W[0], PlotField.height(W[0], W[1]) + 0.5, W[1]), W[2], W[3], W[4])
+				await QA.snap(m, "%s/%s-%s-%s.jpg" % [QA.arg("out"), v, hour, tag], 6)
+				print("QA picture %s %s %s" % [v, hour, tag])
+		f.soft_foot.cfg.bare.at = at
 	print("QA paving edge: done")
