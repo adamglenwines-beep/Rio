@@ -1,5 +1,5 @@
 AT='/home/user/wt/plants'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
-LIMIT=2400
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old3.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old3.log' '--nohoist')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3300' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/r_tim5.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/tim2.sh')
