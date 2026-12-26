@@ -1347,7 +1347,7 @@ func sync_pads() -> void:
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
 		if str(s.kind) == "quay" and s.has("poly") and HarbourSite.is_one(s):   # W1: only where its paving is laid
-			var laid := HarbourSiteView.part(s)
+			var laid := HarbourSiteView.bed(s)
 			if not laid.is_empty():
 				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back), "begun": true})
 		elif str(s.kind) == "quay" and s.has("poly"):
@@ -2764,7 +2764,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			note = "Took the pier away: %s came back." % Piers.price(back)
 		else:
 			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
-	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
 		quays().forget()
@@ -3348,6 +3347,7 @@ func _process(delta: float) -> void:
 		_sail_outposts()
 		_draw_courses()
 		_build_sites(delta)
+		harbour_sites().look()                                 # K-quay
 		_draw_moored(delta)                                    # overnight 3
 		_draw_found_hints()                                    # overnight 4
 		MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
