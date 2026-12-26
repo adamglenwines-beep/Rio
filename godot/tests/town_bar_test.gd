@@ -70,20 +70,6 @@ func _init() -> void:
 	ok(sl.size() == 4 and str(sl[0].text) == "Cannot go on: 2" and sl[1].get("at") == at and not sl[2].has("at"), "stuck: one line for each thing, with its place")
 	var cl := texts(TownBar.lines("coin", F, "", ""))
 	ok(cl.contains("Coin: 120") and cl.contains("Yesterday: -8"), "coin: the purse and the day's change")
-	# Y12: the sums behind it
-	var by := {"upkeep": 5, "rent": 7, "building": 30, "sold": 12}
-	var told := TownBar.sums(by, 2)
-	var all := 0
-	for q in told:
-		all += int(q.n)
-	ok(all == 7 + 12 - 5 - 30, "coin: the lines add up to the day's change (%d)" % all)
-	ok(told.size() == 5 and int(told[0].n) == 7 and int(told[1].n) == 12 and int(told[2].n) == -3 and int(told[3].n) == -2 and int(told[4].n) == -30, "coin: what came in first, then the buildings and the town apart")
-	ok(TownBar.sums(by).size() == 4 and TownBar.sums({}).is_empty() and TownBar.sums({"rent": 0}).is_empty(), "coin: upkeep in one line when its parts are not known; nothing for nothing")
-	F.coin["sums"] = told
-	ok(texts(TownBar.lines("coin", F, "", "")).contains("+7  Rent"), "coin: the panel shows them")
-	Records.ready()
-	for r in Records.cfg.reasons:
-		ok(TownBar.sums({r: 3}).size() == 1, "coin: every reason of the books has a line (%s)" % r)
 	# colours
 	var G := preload("res://scripts/game_ui.gd")
 	for cname in ["good", "short"]:

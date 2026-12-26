@@ -33,10 +33,9 @@ uniform float wave_far_to = 1000.0;
 uniform vec3 sea3_foam : source_color = vec3(0.90, 0.94, 0.94);
 uniform vec3 sea3_air : source_color = vec3(0.45, 0.74, 0.72);
 uniform sampler2D hull_tex : repeat_disable, filter_linear;
-uniform float hull_reach[8];                              // (as in water.gdshader: eight kinds of hull, 16 rows of the picture each)
+uniform float hull_reach[6];
 uniform float hull_low = -0.6;
 uniform float hull_high = 0.9;
-uniform float hull_inset = 0.015;
 
 // where the sea's grid lies: its middle (x, z), how far it is stretched, the height of still water
 uniform vec4 grid = vec4(0.0, 0.0, 1.0, 0.0);
@@ -44,7 +43,6 @@ uniform vec3 grid_cells = vec3(1.0, 56.0, 1.07);          // water.json rolling.
 
 // the boat, every frame
 uniform vec4 boat = vec4(0.0, 0.0, 0.0, 1.0);             // its middle (x, z) and the way it points (x, z)
-uniform vec3 lies = vec3(0.0);                            // how it lies on the water: its roll, its pitch (radians) and its height, as water.gdshader has them
 uniform float strong = 0.0;                               // 0 lies still, 1 at full speed
 uniform float now = 0.0;                                  // seconds; stands still on pause
 uniform int kind = 0;                                     // its row in hull_tex
@@ -70,8 +68,6 @@ uniform vec2 gone = vec2(230.0, 330.0);
 uniform float nearer = 0.05;                              // it is drawn as if it lay so many metres nearer the eye, so that the sea does not cut through it
 
 varying vec2 at;
-varying float lifted;                                     // by what share of the way to the eye the strip is drawn nearer than it lies
-varying float high;                                       // the water's height there
 varying float across;                                     // metres from the middle line
 varying float half_w;
 varying float worn;                                       // 0 fresh, 1 gone
@@ -121,7 +117,7 @@ vec4 point(int i, vec2 stern) {
 }
 
 void vertex() {
-	float reach = hull_reach[clamp(kind, 0, 7)];
+	float reach = hull_reach[clamp(kind, 0, 5)];
 	vec2 h = boat.zw;
 	vec2 stern = boat.xy - h * reach;
 	vec2 mid;
@@ -162,42 +158,15 @@ void vertex() {
 	vec3 w = water_at(at, CAMERA_POSITION_WORLD.xz);
 	tilt = w.xz;
 	VERTEX = vec3(at.x, grid.w + w.y, at.y);
-	high = VERTEX.y;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	vec3 v = (VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 to = CAMERA_POSITION_WORLD - VERTEX;
 	float d = length(to);
 	float up = nearer * max(1.0, grid.z * 0.7) / clamp(to.y / d, 0.12, 1.0);
-	lifted = min(up / d, 0.2);
-	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - lifted), 1.0);
-}
-
-// Is this bit of the strip inside the boat? The strip lies a little nearer the eye than the sea, and a gozzo's floor lies lower than the water: without this, foam lay in the boat
-// (Adam, 26 Dec 2026). The same sum by which water.gdshader leaves the sea out of a hull.
-bool aboard(vec2 p, float y) {
-	int k = clamp(kind, 0, 7);
-	vec2 dv = p - boat.xy;
-	vec3 q = vec3(dv.x * boat.w - dv.y * boat.z, y - lies.z, dot(dv, boat.zw));
-	float c = cos(lies.y);
-	float s = sin(lies.y);
-	q = vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c);
-	c = cos(lies.x);
-	s = sin(lies.x);
-	q = vec3(q.x * c + q.y * s, -q.x * s + q.y * c, q.z);
-	if (q.y < hull_low || abs(q.z) > hull_reach[k]) {
-		return false;
-	}
-	float row = clamp((q.y - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(k) * 16.0;
-	float along_ = (q.z / hull_reach[k] * 0.5 + 0.5) * 63.0 + 0.5;
-	return abs(q.x) < textureLod(hull_tex, vec2(along_ / 64.0, row / 128.0), 0.0).r - hull_inset;
+	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - min(up / d, 0.2)), 1.0);
 }
 
 void fragment() {
-	vec3 lies_at = vec3(at.x, high, at.y);
-	vec3 seen_at = mix(lies_at, CAMERA_POSITION_WORLD, lifted);        // (foam outside the far planks must not show through them either)
-	if (aboard(lies_at.xz, lies_at.y) || aboard(seen_at.xz, seen_at.y)) {
-		discard;
-	}
 	float sd = shore(at);
 	float show = smoothstep(0.05, 0.8, sd) * (1.0 - smoothstep(gone.x, gone.y, distance(CAMERA_POSITION_WORLD.xz, at)));
 	float side = abs(across);
@@ -209,9 +178,9 @@ void fragment() {
 	float soft = 0.0;                                                 // bubbles under the surface: a pale tint
 	if (UV.y < 1.0) {
 		// along the hull: foam from the stem, along the planks, wider towards the stern
-		int k = clamp(kind, 0, 7);
+		int k = clamp(kind, 0, 5);
 		float row = clamp((0.05 - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(k) * 16.0;
-		float skin = textureLod(hull_tex, vec2(((1.0 - 2.0 * UV.y) * 0.5 + 0.5) * 63.0 / 64.0 + 0.5 / 64.0, row / 128.0), 0.0).r;
+		float skin = textureLod(hull_tex, vec2(((1.0 - 2.0 * UV.y) * 0.5 + 0.5) * 63.0 / 64.0 + 0.5 / 64.0, row / 96.0), 0.0).r;
 		float e = side - skin + ragged * 0.06;
 		float w0 = mix(0.35, 0.95, UV.y);
 		float stem = smoothstep(0.42, 0.05, UV.y) * force;             // white at the bow only when it goes fast
