@@ -20,7 +20,8 @@ func run() -> void:
 					sv["pad_y"] = Levelling.clamp_y(hs, Levelling.default_y(hs) + float(b[3].trim_prefix("pad")) if b[3].length() > 3 else Levelling.default_y(hs))
 				game.field.services.append(sv)
 			game.field.services_changed()
-			game.field.refresh(false)
+			if Households.on or Towns.on:
+				game.field.refresh(false)
 		if arg.begins_with("--placeat=") and game.field:         # place something through the game's own rules (for pictures): kind:x:z
 			var pb := arg.trim_prefix("--placeat=").split(":")
 			print("Place at: %s -> %s" % [arg, game.field.place_service(pb[0], Vector2(float(pb[1]), float(pb[2])))])
@@ -1130,7 +1131,7 @@ func run() -> void:
 				print("Switch test: filter 'sea' leaves %d switches, %d of them without 'sea'" % [shown, wrong])
 				tf.text = ""
 				tf.text_changed.emit("")
-			var skip := ["New game", "Quit", "Close", "Load", "Save", "Slot", "Autosave"]
+			var skip := ["Back to the town", "Paths and plots", "New game", "Game rules", "Quit", "Close", "Load", "Save", "Slot", "Autosave"]
 			var roots: Array = [game.field.game_ui.test_window] if game.field.game_ui.test_window != null else [game.field.get_node("PlotUI"), game.get_node("UI")]
 			var found := []
 			while not roots.is_empty():
