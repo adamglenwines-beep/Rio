@@ -1113,6 +1113,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Only the man who tosses the rope. His hands stay on the rope, his clothes keep their folds as well as can be, and the timing does not change.
   - The game goes on using the old way. The new one is behind a start word, until Adam has seen both side by side and says so. The hauling, the net and the bigger boats' crews are not touched.
   - Done when: old and new from close by, side by side, as pictures and a clip, with memory and time a picture for both, are in front of Adam. Then stop.
+  - **Adam, 26 Dec, late:** "Bollard approved / Fade ashore approved / Boat ramp approved / Actually, everything approved to put in game. I'll look at it in detail later". So the bones are on for this man (v1.441); second versions of anything wait for his closer look.
 - [x] v1.438 **Y10 · Lower mountains on Gorgona** (Adam, 26 Dec, with a picture: "add to the end of the run list, reducing the height of these mountains. I want to keep them impassable, so you have to sail from one landing
   site or town site to the other, but the height that they currently are looks a little bit unrealistic or comical"; one version, last before Z1's handoff)
   - Now: the top is 93 m on an island only 163 m across. Capraia, more than twice as long, is 74 m, Palmaria 40 m.
