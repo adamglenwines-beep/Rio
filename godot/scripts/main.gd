@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.418 · The sea floor at Cala"
+const VERSION := "v1.420 · They pull the gozzo up the beach"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2043,7 +2043,7 @@ func _sea_rocks_draw() -> void:
 	sea_rocks_node.name = "SeaRocks"
 	add_child(sea_rocks_node)
 	var by := {}
-	for r in SeaRocks.standing():
+	for r in SeaRocks.seen():
 		var k := int(r.k)
 		if not by.has(k):
 			by[k] = []
@@ -2633,13 +2633,19 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 	if what == "rooms":                                        # V11
 		WindowRooms.switched()
+	if what == "hoist" and field:                              # T3-hoist: every boat that carries goods is drawn again
+		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what in ["gozzo", "net", "tarnet"] and field:                     # H1, H2: the fishing boats are drawn again
+	if what in ["gozzo", "net", "tarnet", "beach_haul"] and field:                     # H1, H2: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
+		if what == "beach_haul":                                  # P2: and their courses begin elsewhere
+			field.moorings().refresh()
+			field._land_ways.clear()                                 # (the crew's way round the bow)
+			field.services_changed()                                 # and a ramp has its winch, or its old capstan
 		field._boats_sig = ""
 		field._draw_boats()
 	if what == "hill" and field:
@@ -2669,14 +2675,11 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds", "sea_waves"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
 				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
-		for sheet in find_children("*", "MeshInstance3D", true, false):
-			if sheet is Sea and (sheet as Sea).mat:
-				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
@@ -2702,7 +2705,7 @@ func _shore_switch() -> void:
 			if m == valley_water:
 				var cuts := []
 				for r in SeaRocks.all:
-					if int(r.get("spot", 0)) == 0 and SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
+					if int(r.get("spot", 0)) == 0 and (SeaRocks.cleared.has(int(r.id)) or SeaRocks.aside.has(int(r.id))) and cuts.size() < 32:
 						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
 				m.set_shader_parameter("sea2_ncut", cuts.size())
 				while cuts.size() < 32:

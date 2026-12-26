@@ -100,7 +100,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **V4, v1.416:** second round: the same shadows from high up with a quarter to 70% fewer drawings; the hillside behind the waterfront has some too.
 - **V10, v1.417:** soil, weeds, stones and a stain of damp where painted walls meet the ground, yards of earth and gravel. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
 - **V12b, v1.418:** dark beds of stone and weed round a lane of sand, a net of sunlight on the floor, depth. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer. At work: P2 and T3's cargo hoist (their visible faults are being mended, then out, no more judges), V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **T3, v1.419:** second half: hoist and crews on boats that carry goods. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
+- **P2, v1.420:** in heaves over rollers; up a ramp with a hand winch; in the morning they walk down from their door. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
+- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer: all four are in (v1.417 to v1.420). At work: V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

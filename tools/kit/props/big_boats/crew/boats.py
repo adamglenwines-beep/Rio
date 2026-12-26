@@ -24,6 +24,7 @@ WAYS=('tiller_net','haul_tiller','rope_net','haul_rope')          # (try 2: haul
 def mover(what,boat):
     import moves
     if what in WAYS: return way(boat,what)
+    if what=='guide': import hoist;return hoist.Guide()          # T3-hoist: the same for every boat, pier and hatch
     return dict(rope=moves.Rope,tiller=moves.Steer,net=moves.Net)[what](dict(rope=rope,tiller=tiller,net=net)[what](boat))
 def box(a,b):
     a,b=np.array(a,float),np.array(b,float);V=np.array([[x,y,z] for z in(a[2],b[2]) for y in(a[1],b[1]) for x in(a[0],b[0])]);T=[(0,2,3),(0,3,1),(4,5,7),(4,7,6),(0,1,5),(0,5,4),(2,6,7),(2,7,3),(0,4,6),(0,6,2),(1,3,7),(1,7,5)];return V,np.array(T)
@@ -40,3 +41,10 @@ def scenery(s,what,m,t):
         c,ax=m.stick(t);o=np.array([0,0,m.top]);s.tris(*stick(o,o+ax*m.g['length'],.035,.019),WOOD);s.tris(*stick(o-m.n*.9,o+m.n*.1,.05),WOOD);x=m.g['seat_x'];s.tris(*box((x-.35,-1.35,m.h-.05),(x+.10,-.2,m.h)),WOOD)
     if what=='net':
         s.tris(*box((-1.3,-.07,0),(1.3,0,m.g['rail'])),WOOD);p=m.at(0);s.tris(*stick(p,m.at(.75),.028),(120,140,90));s.tris(*stick(p,p+[0,-.35,-.9],.028),(120,140,90))
+    if what=='guide':                                      # the line to the load, the ring and the sling with a board of 1.0 m under it
+        import hoist
+        if m.H0-.4<t<m.A-.3: s.tris(*stick(m.at(-.1),m.at(3.),.009),(170,200,215))
+        if m.A-.3<t<m.D:
+            r=np.array([0,hoist.RING_Y,m.ring(t)]);s.tris(*stick(r+[0,0,-.16],r+[0,0,1.6],.012),(170,200,215));z=r[2]-1.10;s.tris(*box((-.5,r[1]-.5,z-.04),(.5,r[1]+.5,z)),WOOD)
+            for x in(-.45,.45):
+                for y in(-.45,.45): s.tris(*stick(r+[0,0,-.16],[x,r[1]+y,z],.01),(170,200,215))
