@@ -139,6 +139,7 @@ func _shot(name: String) -> Image:
 			await m.get_tree().process_frame
 		return null
 	m.get_viewport().disable_3d = false
+	print("Pause: picture ", name)
 	return await QA.snap(m, "%s/%s.png" % [out, name], 2)
 
 
@@ -219,6 +220,8 @@ func _film(v: Array) -> void:
 
 
 func _frame(path: String) -> void:
+	if path.ends_with("0.jpg"):
+		print("Pause: picture ", path.get_file())
 	await m.get_tree().process_frame
 	if not seen:
 		return
