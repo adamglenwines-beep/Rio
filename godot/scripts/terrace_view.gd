@@ -243,6 +243,7 @@ func _made() -> void:
 			_steps.append(["plants", func():
 				await cover.on_new_ground(r, _pace, J.turn)
 				_going = false])
+			_steps.append(["rings", func(): main.marks_on_new_ground(i, r)])
 			if field.trees != null:
 				_steps.append(["trees", func(): field.trees.on_new_ground(r)])
 			_steps.append(["the town", func(): field.on_new_ground(r)])
@@ -276,7 +277,7 @@ func _lines_step() -> void:
 			WorkerThreadPool.wait_for_task_completion(_lines_task)
 			_lines_task = -1
 			var M: Dictionary = _lines_map.making
-			_lines_map = {"tex": ImageTexture.create_from_image(Image.create_from_data(M.w, M.h, false, Image.FORMAT_R8, M.bytes)), "box": Vector4(M.from.x, M.from.y, M.w * M.cell, M.h * M.cell)}
+			_lines_map = {"tex": ImageTexture.create_from_image(Image.create_from_data(M.w, M.h, false, Image.FORMAT_RG8, M.bytes)), "box": Vector4(M.from.x, M.from.y, M.w * M.cell, M.h * M.cell)}
 			var L: Dictionary = Terraces.cfg.lines
 			var mat: ShaderMaterial = mats[0]
 			mat.set_shader_parameter("lines_may", _lines_map.tex)

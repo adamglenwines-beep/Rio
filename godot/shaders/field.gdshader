@@ -93,7 +93,7 @@ uniform float hill_far = 17.0;
 // C2: the new rock
 #include "res://shaders/cliff_rock.gdshaderinc"
 uniform float cliff_on = 0.0;        // 1 = rock wherever it is steep (v1.339); 2 = D1: rock only under the solid cliffs, grass and earth and stones elsewhere
-// K7: the height lines on the hill while the Terraces tool is in hand (scripts/terrace_view.gd show_lines). lines_may = the sea from above: 1 where the hill lets a wall run
+// K7: the height lines on the hill while the Terraces tool is in hand (scripts/terrace_view.gd show_lines). lines_may = the sea from above: r = 1 where the hill lets a wall run, g = 1 on the island's own old terraces (no lines there)
 uniform float lines_on = 0.0;
 uniform float lines_every = 2.4;
 uniform sampler2D lines_may : filter_linear, repeat_disable, hint_default_black;
@@ -347,13 +347,15 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 lines_glow = vec3(0.0);
 	if (lines_on > 0.0 && wp.y > 0.6) {
-		float may = smoothstep(0.35, 0.65, textureLod(lines_may, (wp.xz - lines_box.xy) / lines_box.zw, 0.0).r) * step(tilled, 0.02);
+		vec2 rule = textureLod(lines_may, (wp.xz - lines_box.xy) / lines_box.zw, 0.0).rg;
+		float may = smoothstep(0.35, 0.65, rule.r) * step(tilled, 0.02);
+		float old = smoothstep(0.2, 0.6, rule.g);
 		float hh = (wp.y - fell) / lines_every;
 		float px = max(fwidth(hh), 1e-5);
 		float ln = 1.0 - smoothstep(px * (lines_wide - 0.5), px * (lines_wide + 0.5), abs(fract(hh + 0.5) - 0.5));
-		ln *= smoothstep(0.32, 0.12, px) * step(tilled, 0.02) * step(1.2, wp.y - fell);      // (none where they would run together, and none on a flat)
+		ln *= smoothstep(0.32, 0.12, px) * step(tilled, 0.02) * step(1.2, wp.y - fell) * (1.0 - old);      // (none where they would run together, and none on a flat)
 		float show = lines_on * mix(0.55, 1.0, may);
-		c *= mix(1.0, mix(lines_dim.y, lines_dim.x, may), lines_on);
+		c *= mix(1.0, mix(lines_dim.y, lines_dim.x, max(may, old)), lines_on);
 		c = mix(c, mix(lines_bad, lines_good, may), ln * show);
 		lines_glow = mix(lines_bad * 0.35, lines_good * 0.5, may) * ln * show;      // seen in shade too
 	}

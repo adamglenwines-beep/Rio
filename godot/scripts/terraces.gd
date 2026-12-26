@@ -15,7 +15,7 @@ extends RefCounted
 
 static var cfg := {}
 static var H := 2.4
-static var LEAN := 0.24
+static var LEAN := 0.16
 static var TAPER := 3.0
 
 static var walls: Array = []
@@ -492,8 +492,8 @@ static func land_stop(i: int, p: Vector2) -> String:
 	return ""
 
 
-## The whole sea seen from above, one spot for each `cell` metres: 255 = the hill itself lets a wall run there, 0 = it does not (rock, too steep, too gentle,
-## the old terraces, the quarry, the shore). For the height lines on the hill while the tool is in hand. The town is not in it. {from, w, h, cell, bytes}.
+## The whole sea seen from above, two numbers for each spot of `cell` metres: 255 = the hill itself lets a wall run there, 0 = it does not (rock, too steep, too
+## gentle, the quarry, the shore); and 255 = the island's own old terraces, where no lines are drawn. For the height lines on the hill while the tool is in hand. The town is not in it. {from, w, h, cell, bytes}.
 ## Half a second's work: main.gd's island files are read first (map_ready), then it may be made beside the game.
 static func map_ready() -> void:
 	ready()
@@ -511,7 +511,7 @@ static func may_map() -> Dictionary:
 	var wide := int(box.size.x) / cell + 1
 	var high := int(box.size.y) / cell + 1
 	var out := PackedByteArray()
-	out.resize(wide * high)
+	out.resize(wide * high * 2)
 	var L: Dictionary = cfg.limits
 	var least := (H - LEAN) / float(L.most_deep)
 	var most := (H - LEAN) / float(L.least_deep)
@@ -519,16 +519,21 @@ static func may_map() -> Dictionary:
 		var s: Dictionary = Island.isles[i]
 		var h: PackedFloat32Array = s.h
 		var n: int = s.n
+		var tw: PackedFloat32Array = s.tw
 		var from: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
 		for z in range(4, n - 4, cell):
 			for x in range(4, n - 4, cell):
 				var k := z * n + x
 				if h[k] < float(L.foot):
 					continue
+				var to := (int((z + from.y - box.position.y) / cell) * wide + int((x + from.x - box.position.x) / cell)) * 2
+				if tw[k] > 0.0 or tw[k + 1] > 0.0 or tw[k + n] > 0.0 or tw[k - 1] > 0.0 or tw[k - n] > 0.0:
+					out[to + 1] = 255
+					continue
 				var slope := Vector2(h[k + 2] - h[k - 2], h[k + 2 * n] - h[k - 2 * n]).length() * 0.25
 				if slope < least or slope > most or land_stop(i, Vector2(x, z) + from) != "":
 					continue
-				out[int((z + from.y - box.position.y) / cell) * wide + int((x + from.x - box.position.x) / cell)] = 255
+				out[to] = 255
 	return {"from": box.position, "w": wide, "h": high, "cell": cell, "bytes": out}
 
 

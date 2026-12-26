@@ -1335,6 +1335,25 @@ func _island_boulders() -> void:
 		_chart_v = -1
 
 
+## K7: the player has built a terrace wall, or taken one away: the rings and tints that cross that ground lie on it again.
+var _mark_rings := {}                     # island -> [the drawn rings, what they were made of, their colours, the places]
+func marks_on_new_ground(i: int, r: Rect2) -> void:
+	if not _mark_rings.has(i) or not (_mark_rings[i][3] as Array).any(func(q): return r.grow(float(q.radius) + 1.0).has_point(q.at)):
+		return
+	var changed := false
+	var mb: MeshBuilder = _mark_rings[i][1]
+	for sort in mb.surf:
+		var v: PackedVector3Array = mb.surf[sort].v
+		for k in v.size():
+			if r.has_point(Vector2(v[k].x, v[k].z)):
+				var y := PlotField.height(v[k].x, v[k].z) + 0.12 if sort == "tint" else maxf(PlotField.height(v[k].x, v[k].z), 0.0) + 0.25
+				changed = changed or absf(y - v[k].y) > 1e-3
+				v[k].y = y
+		mb.surf[sort].v = v
+	if changed:
+		(_mark_rings[i][0] as MeshInstance3D).mesh = mb.commit(_mark_rings[i][2])
+
+
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always
 ## faces the camera, and a tint on the ground for woods (trees are parked).
 func _island_marks() -> void:
@@ -1410,6 +1429,7 @@ func _island_marks() -> void:
 	for k in mbs:
 		var mi := MeshInstance3D.new()
 		mi.mesh = (mbs[k] as MeshBuilder).commit(ring_mats)
+		_mark_rings[k] = [mi, mbs[k], ring_mats, list.filter(func(r): return float(r.radius) > 0.0 and maxi(Island.which_at(r.at), 0) == k)]
 		mi.name = "WoodsTint" if int(k) == 0 else "WoodsTint_%d" % int(k)
 		root.add_child(mi)
 		var kn := str(Island.isles[int(k)].name)
