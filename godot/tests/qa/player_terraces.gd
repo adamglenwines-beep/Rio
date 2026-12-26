@@ -56,6 +56,10 @@ func run(m_) -> void:
 	var shoot := func(name: String) -> void:
 		for v in QA.arg("cams", "a,60,-32,48;b,110,-24,30;c,60,-75,60").split(";"):
 			var b: PackedStringArray = v.split(",")
+			if b.size() > 5:                                   # (looking at another spot)
+				QA.look(m, Vector3(float(b[4]), PlotField.bare_height(float(b[4]), float(b[5])) + 1.0, float(b[5])), float(b[1]), float(b[2]), float(b[3]))
+				await QA.snap(m, "%s/%s_%s.jpg" % [out, name, b[0]], 5)
+				continue
 			QA.look(m, Vector3(at.x, PlotField.height(at.x, at.y), at.y), float(b[1]), float(b[2]), float(b[3]))
 			await QA.snap(m, "%s/%s_%s.jpg" % [out, name, b[0]], 5)
 	QA.look(m, Vector3(at.x, PlotField.height(at.x, at.y), at.y), 60.0, -32.0, 48.0)
@@ -64,6 +68,13 @@ func run(m_) -> void:
 	await frames(240 if quiet else 4)
 	if not quiet:
 		await shoot.call("0_before")
+	var ground := func() -> String:
+		var ys := PackedFloat32Array()
+		for q in 6000:
+			ys.append(PlotField.height(at.x - 40 + (q % 100) * 0.8, at.y - 40 + (q / 100) * 1.3))
+			ys.append(DrawnGround.at(Vector2(at.x - 40 + (q % 100) * 0.8, at.y - 40 + (q / 100) * 1.3)).x)
+		return str(hash(ys))
+	print("Terr at the start: %d walls, %d batches of their pieces, the ground there in one word %s" % [Terraces.walls.size(), V.walls[0]._own_nodes.size(), ground.call()])
 	var before := []
 	for q in 2000:
 		before.append(PlotField.height(at.x - 20 + (q % 50) * 0.8, at.y - 20 + (q / 50) * 1.0))
@@ -106,11 +117,14 @@ func run(m_) -> void:
 		if FreezeLog.fine_on:
 			var parts := FreezeLog.fine_parts.keys().filter(func(k): return FreezeLog.fine_parts[k] > 300).map(func(k): return "%s %.0f" % [k, FreezeLog.fine_parts[k] / 1000.0])
 			print("Terr parts: %s" % str(parts))
+		print("Terr   from %s to %s" % [w.line[0], w.line[-1]])
 		print("Terr wall %d on line %d: %.0f m, flat %.0f m2; the click %.1f ms; done after %d ms; longest pictures %s ms; %s" % [w.id, w.K, w.len, Terraces.area(w), click, all, str(by.slice(-4).map(func(x): return snappedf(x, 0.1))), str(took)])
 	print("Terr %d houses, %d buildings: none was moved, changed or built again: %s" % [m.field.house_nodes.size(), m.field.services.size(), stands.call() == was])
 	if not quiet:
 		await frames(8)
 		await shoot.call("1_walls")
+	if QA.arg("keep", "") != "":                              # save it, to be looked at with --qasave=
+		print("Terr %s: %d walls, %d batches of their pieces, the ground there in one word %s" % [SaveGame.save(m.field, QA.arg("keep", "")), Terraces.walls.size(), V.walls[0]._own_nodes.size(), ground.call()])
 	if QA.has("down"):
 		for id in ids:
 			Terraces.remove(id)
