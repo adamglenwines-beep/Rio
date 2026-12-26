@@ -5,7 +5,6 @@ shader_type spatial;
 // The panes of the kit are drawn in the measures of their own piece of wall: x = 0 is the middle of the window, y = 0 the floor, +z looks out.
 // Which room, when it is lit: scripts/window_rooms.gd. From flat_m metres on a pane is one flat colour and none of this is worked out.
 render_mode blend_mix, depth_draw_opaque, cull_back;
-global uniform float sea_now;                // the one clock of all that moves by itself (scripts/sea.gd, tick): it stands still in a pause
 
 uniform sampler2DArray rooms : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -178,7 +177,7 @@ void fragment() {
 			// by day only a hint of the room, and only close up
 			float hint = day * day_hint * (1.0 - smoothstep(day_m * 0.5, day_m, far));
 			room_c = mix(flat_c, c * candle * strength * mix(1.0, further, smoothstep(further_from, further_full, far)), nearby);
-			EMISSION = room_c * tone * power * (1.0 + 0.035 * sin(sea_now * 7.3 + seed * 40.0) * sin(sea_now * 3.1 + seed * 17.0)) + c * hint * (1.0 - light);
+			EMISSION = room_c * tone * power * (1.0 + 0.035 * sin(TIME * 7.3 + seed * 40.0) * sin(TIME * 3.1 + seed * 17.0)) + c * hint * (1.0 - light);
 		} else {
 			EMISSION = flat_c * tone * power;
 		}
