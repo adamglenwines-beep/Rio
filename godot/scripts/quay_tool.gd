@@ -223,7 +223,8 @@ func mend() -> bool:
 			continue
 		var far := float(s.far) + 14.0
 		var box := Rect2((s.at as Vector2) - Vector2.ONE * far, Vector2.ONE * far * 2.0)
-		var sig := hash([lanes.filter(func(l): return box.intersects(l[0])), things_.filter(func(o): return box.grow(20.0).has_point(o[0])), f.houses_near(s.at, far)])
+		var beside := Quay.box_of(PackedVector2Array(s.poly)).grow(Quay.REACH + 2.0)   # (houses come and go often: only those a gap can reach)
+		var sig := hash([lanes.filter(func(l): return box.intersects(l[0])), things_.filter(func(o): return box.grow(20.0).has_point(o[0])), f._standing.filter(func(h): return beside.has_point(h.poly[0])).map(func(h): return h.poly)])
 		if int(_mended.get(s.at, 0)) == sig:
 			continue
 		_mended[s.at] = sig
