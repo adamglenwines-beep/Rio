@@ -50,6 +50,13 @@
    "button": "Net throwing",
    "tip": "H2: the man in a fishing gozzo stands up at the fishing place, throws his round net and hauls it in. Off: he sits and rests on his oars"
   },
+  "tarnet": {
+   "on": true,
+   "off": "--notarnet",
+   "start": "--tarnet",
+   "button": "Tartana's net",
+   "tip": "T3: a fishing tartana lies side-on to the wind, its net goes out between two poles and two men haul it in. Off: it only drifts there"
+  },
   "stairs": {
    "on": true,
    "off": "--oldstairs",
@@ -86,17 +93,35 @@
    "button": "Clearer goods arrows",
    "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
   },
-  "hoist": {
-   "on": true,
-   "off": "--nohoist",
-   "button": "Leudo's hoist, crews",
-   "tip": "T3: at a pier a leudo loads and unloads with a rope from its own mast, and there are men aboard the boats that carry goods, tied up too. Off = nobody aboard a boat that is tied up, and its load comes and goes at once"
-  },
   "wakes": {
    "on": true,
    "off": "--nowakes",
    "button": "Wakes",
    "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+  },
+  "rooms": {
+   "on": true,
+   "off": "--oldwindows",
+   "button": "Windows at night: rooms inside",
+   "tip": "V11: at night windows light up and go dark at their own times, and behind the glass of a lit one there is a room: kitchen, bedroom, parlour, dining room, fishing room or osteria. Off = v1.404: every window glows alike all night"
+  },
+  "shadows": {
+   "on": true,
+   "off": "--oldshadows",
+   "button": "Sun shadows follow the zoom",
+   "tip": "V4: the shadows of the sun and the moon reach as far as you see, however high the camera is. Off = the old way: they end 110 m from the camera, so from high up most of the town has none"
+  },
+  "sea_mend": {
+   "on": true,
+   "off": "--oldsea",
+   "button": "Sea: repairs",
+   "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
+  },
+  "softfoot": {
+   "on": true,
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Off = the old way: a clean edge, flat yards"
   }
  }
 }
