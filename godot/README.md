@@ -1179,6 +1179,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.431 · The game no longer closes by itself when lanes or piers change
+**The game no longer closes by itself when lanes, piers or buildings change.** The fault came in with v1.394. When the walking map changes, all processors of the computer work out the ways side by side. One of their questions (how steep is the way from a door to the lane?) wrote every height down in one shared list, and two that write at the same moment break the game's memory. It was rare: nothing for dozens of long runs, then every time at the same day as soon as that list had to grow at the wrong moment.
+Now these questions work the height out and write nothing. The answers are the same: the scripted game gives the same town, coin and goods to the last number.
+Code: `height_afresh()` in `scripts/field/field_base.gd`, `scripts/foot_ways.gd`. Test: the last part of `tests/foot_ways_test.gd` fails if one of these questions ever writes again. What was measured: `claude/engine-facts.md`.
+
 ## v1.430 · A sea floor with depth
 ### The sea floor, with more depth (Y4)
 

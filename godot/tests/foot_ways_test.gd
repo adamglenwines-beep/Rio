@@ -365,4 +365,29 @@ func _quay() -> void:
 			if not Breakwall.shapes(f.services[2].pts, 0.15).any(func(q): return Geometry2D.is_point_in_polygon(p, PackedVector2Array(q))):
 				wet = maxf(wet, deep(p))
 	ok(wet <= float(FootWays.cfg.deepest) and e[2] > 20.0, "from the end of the breakwall they walk along it, %.2f m deep" % wet)
+	_writes_nothing(end, store)
 	print("Foot ways: at the quay: %d boats of %d" % [at_quay, spots.size()])
+
+
+## The questions that are asked on several processors at once (Households._ask_ahead) may not write down a single height: two that write at the same
+## moment break the game's memory, and it closed by itself (v1.394 to v1.430).
+func _writes_nothing(a: Vector2, b: Vector2) -> void:
+	var was := PlotField.keep_heights
+	PlotField.keep_heights = true
+	PlotField.height(1.0, 1.0)
+	var before := PlotField._heights.size()
+	var F := f.feet()
+	for k in 40:
+		var p := (a.lerp(b, k / 39.0) * 16.0).round() / 16.0                # (spots that height() would remember)
+		var q := p + Vector2(4.0, 2.5)
+		F.dry(p, q)
+		F.clear(p, q)
+		F.beside(p)
+		F.round(p, 1.0, q, 1.0)
+		F.deck_at(p)
+		F.steepest(PackedVector2Array([p, q]))
+	ok(PlotField._heights.size() == before, "what many threads ask at once writes down no height (%d new)" % (PlotField._heights.size() - before))
+	for k in 60:
+		var x := a.x + k * 0.75
+		ok(PlotField.height(x, a.y) == PlotField.height_afresh(x, a.y), "worked out afresh is the same height")
+	PlotField.keep_heights = was

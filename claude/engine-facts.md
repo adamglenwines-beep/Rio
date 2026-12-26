@@ -485,3 +485,10 @@ A real card has 2 samples and does both. What rests on the depth picture has to 
 ## A run in the cloud can hang as the game closes (seen 24 to 26 Dec 2026)
 With the software card (llvmpipe) a game that has made all its pictures sometimes does not end, or ends with an abort (rc 134; v1.339 always). The pictures are good. Give every run a time limit and judge it by its pictures and
 its own last line, not by the way it ended. Stop the `godot` process itself: its wrapper alone leaves it running.
+
+## Two processors that write into one Dictionary at the same moment close the game (found 26 Dec 2026)
+- `PlotField.height()` remembers every spot it is asked for in one Dictionary. `FootWays.steepest()` asked it from `Households._ask_ahead`, which works on all
+  processors at once. From v1.394 to v1.430 the game could therefore close by itself, without a message, when lanes, piers or buildings changed. It was rare: once in about 60 long runs.
+- Shown by a small script: 64 jobs that ask for remembered heights crash 8 times of 8, `height_afresh()` 0 of 8.
+- Rule: a function that runs in a `WorkerThreadPool` group task reads only, or takes a `Mutex` for what it writes. Look at what it *calls*, too. `tests/foot_ways_test.gd` watches this one.
+- Reading a data file the first time it is needed is writing as well: read it before the threads begin.
