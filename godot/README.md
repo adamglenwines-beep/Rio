@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.444 · Terrace walls that sit in the hill
+**The terrace walls keep their new look, a little weaker, and sit in the hill (chunk K2c, from your document).**
+
+- The stone is a little darker and browner, so it is closer to the soil. The heavy top row is hardly paler than the wall.
+- The dark lines under the top row and along the foot are softer.
+- Earth and grass come over the top and up the foot in places.
+- From 60 m off the walls slowly take on the ground's colour.
+- Shape, stones and places are the same.
+- Not perfect: in the evening the walls look a little reddish beside the blue-grey ground, and the boulders at their ends now stand out more than the walls do.
+
+Numbers: `blend`, `wall`, `top` and `shade` in `data/cliff_look.json`. Test: `tests/terrace_blend_test.gd`. Pictures: `docs/progress/judged-2026-12-26/terrace-walls-close.jpg`, `terrace-walls-far.jpg`.
+
 ## v1.443 · The leudo and the tartana toss a rope
 **The leudo and the tartana, from your document (chunk K2b).**
 
