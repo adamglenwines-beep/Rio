@@ -2751,14 +2751,9 @@ func _sail_boats() -> void:
 		var tar: TarNet = _tar_net(boat)                        # T3-net
 		if str(w.state) == "moored" and tar != null and tar.behind():
 			w["state"] = "back"
-		var tidies := float(S.get("rests", 0.0))                # Y2: at a quay without a toss it lies at its place, and its crew is still aboard for a while
-		var fast_at := float(S.back_to) + tidies * float(Berthing.cfg.tidies.rope) if tidies > 0.0 else 0.0
-		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
-		if tidies > 0.0:
-			w["state"] = "back"
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
-			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at
+			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
@@ -2788,12 +2783,11 @@ func _sail_boats() -> void:
 			boat.transform = t
 		if boat.has_meta(&"sailing"):
 			var sb: SailingBoat = boat.get_meta(&"sailing")
-			sb.stays = tidies > 0.0
 			if sb.net != null:
 				sb.fish(not sb.rests(t.origin, str(w.state) == "moored", _sea_planes))
 		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
 			var back := str(w.state) == "back"
-			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
+			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
 
 
@@ -2899,7 +2893,7 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 	var b := SailingBoat.of(node, key)
 	if b == null:
 		return
-	var W := {"tied": doing == "", "lying": doing == "fishing", "stays": b.stays}
+	var W := {"tied": doing == "", "lying": doing == "fishing"}
 	if doing == "out" or doing == "back":
 		var day := float(Coin.cfg.rent.every_seconds)
 		var asks := [from, to, course, gather, first, last, doing]
@@ -3798,20 +3792,6 @@ func fleet_dropped(tid: int, function: String, from: int, to: int) -> Dictionary
 		if Boatyard.on:
 			Boatyard.add(boat_book(tid), str(k), int(given[k]))
 	return given
-
-
-## Y2 (26 Dec 2026): seconds from the arrival of this house's boat until its fish is ashore (Berthing.wait), by where the harbour master put its boats. park: the kind of
-## place on a map without a harbour master.
-func berth_wait(hid: String, park := "") -> float:
-	if land != "island":
-		return Berthing.seconds(Berthing.old_kind(park))
-	var kinds := []
-	while true:
-		var sp := moorings().spot("fish:%s:%d" % [hid, kinds.size()])
-		if sp.is_empty():
-			break
-		kinds.append(Berthing.kind(sp))
-	return Berthing.wait(kinds, float(FishTrips.cfg().apart))
 
 
 ## L3 (v1.224): the spots a fishing house's boat may park at, and the quickest of them to the drop-off: anchored off

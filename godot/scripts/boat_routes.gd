@@ -146,7 +146,7 @@ static func ramp(phase: float, S: Dictionary) -> Dictionary:
 	var b0 := float(S.back_from)
 	var b1 := float(S.back_to)
 	var slide := share * (o1 - o0)
-	var haul := clampf(float(S.get("up_share", share)), 0.01, 0.9) * (b1 - b0)   # (Y2: hauling it up takes its own time)
+	var haul := share * (b1 - b0)
 	if phase < o0 or phase >= b1:
 		return {"u": 0.0, "phase": 0.0}
 	if phase < o0 + slide:
