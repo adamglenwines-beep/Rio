@@ -5,3 +5,11 @@ Files: godot/scripts/cloud_shadows.gd, shaders/cloud_shadow.gdshader, textures/c
 Runs: $S/v5/go.sh NAME args (late save, GitHub); sheets: sheet.py OUT COLS WIDTH pics.
 - p1 (first picture, dark 0.25): works on land, roofs, boats and sea; edges too ragged -> smoother picture, wider edges; far patches fade sooner.
 - p2: smoother, dark 0.29, 130/250/900 m, six moments. p3: 6:30, 7, 17, 17:36, 22 o'clock. t1: time without/with in turns.
+- t1: +0.7 % and +0.2 % a frame (cloud machine, software painting), 0 programs made. new_game.gd: PASS. p7: arrows and numbers are not darkened. c1: first clip (skip its first second: labels fade).
+- p4/p5 (dark 0.36, multiply): shade already dark fell by a third -> now it goes towards a near-black ("deep"), dark 0.33: 0.79 to 0.86 in full shade. p6 = that. p8/p9: crisper edges (soft 0.17). 
+Runs of several helpers (V4, V10, V5) sometimes hang when the game closes, after all is done: go.sh ends them after 240 s without a word; the pictures are there.
+- **26 Dec 02:00, important:** llvmpipe (the cloud's software Vulkan) supports 1 and 4 samples only (asked with python "vulkan": 0b101), the game's "smooth" picture asks for 2: then Godot's resolved depth picture is all 0
+  (bench.gd: --msaa=1 empty, 0 and 2 (=4X) right). All my pictures p1..p10, c1..c3 therefore placed everything at height 0 (cut line at the camera's height on tall houses). clouds.gd now sets 4X. A GTX 1050 Ti has 2, 4, 8.
+  ratio.py shows the shadow's shape alone: look at it for anything that stays white or a straight line at the horizon.
+- Sheet moved to render_priority 2: the big boats' sails and ropes (1) stayed bright before.
+- Side find: with the game's 2 samples the cloud's pictures have NO soft dark in corners (SSAO) either (bench.gd --opt=ssao-bare: 2 samples no change at all, 4 samples yes): matters for every picture judged in the cloud.

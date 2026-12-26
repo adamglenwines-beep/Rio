@@ -1,3 +1,11 @@
+LEAD 01:47: timing runs hung 15 minutes each as the game closed; turns.sh now ends a run as soon as its line has come. I stopped time_1 and started it again (v13/time_1.log and time_2.log, 3 rounds each, about 15 minutes). LEAD
+LEAD, 26 Dec 01:35: the waves and the foam (commit 7bdd4eaf) are published as v1.422: do NOT change them any more, nor time or film them. Foam measured: 23 % and 21 % solid. What is left of V13 is only the floors of the other islands; pictures, sheet (v13-floors.jpg), README text (v13/readme-floors.md) and timing are for the floors alone (old = --oldisles). V14 is being built at the same time in /home/user/wt/sails (waves at the shore): keep the floors' part of the shader in functions of your own. LEAD
+# SECOND HELPER, 26 Dec 01:25 UTC: the floors of all shores are built, tested and committed; everything below "First helper" is history
+- Floors: tools/sea/isle_beds.py (8 s; --look DIR = small pictures, --plan = only the plans) -> kit/sea/isle_stones_c/_s.png (one piece of 51.2 m, repeats) and data/islands/<name>_beds.bin (1 m squares, laid out like <name>_floor.bin). Shader block "else if (fdep > isle_low"
+  (OLD_ISLES), scripts/sea_beds.gd isles(), plans(); switch sea_isles, --oldisles. Numbers data/sea_beds.json -> isles.
+- Tries: i1 (too dark, edge at the drop one sharp line, stones on the drop like drips) ; i2 lighter, melts into the blue between 4.5 and 12 m ; i3 stones give way on steep drops: 0.7/1.6 took nearly all off Palmaria, now 1.5/3.2.
+- Whole game: out/g1 (new, oldwaves), out/g1m (foam numbers). Timing: time_1.log.
+# First helper
 # V13 notes (first helper, 26 Dec 00:05 to 01:02 UTC; handed over at 230,000 tokens). Waves and foam stand (try 2, plus three numbers changed at the end and the very last step not yet looked at); THE FLOORS OF THE OTHER ISLANDS ARE NOT BEGUN.
 ## Stands (wt-sea, commits 3170d962, 7a4fff54, b881510b and the one after)
 - Switch "sea_waves" (data/stone_run.json; button "Sea: calmer waves, lace foam"; start word --oldwaves) = word OLD_WAVES in shaders/water.gdshader (blocks #ifndef OLD_WAVES). Off with "Sea: repairs" off too (--oldsea sets all three words).
@@ -43,3 +51,4 @@
    - Adam is playing Cala now: leave it exactly as it is.
 3. DESIGN.md: a line on the calmer sea and the lace. readme text, CHECKS.md (draft there), speed (nothing timed yet).
 4. Boats at berths, crews' feet, ramps and beaches: all take Sea.height_at, so they bob about 0.6 of before; berths lie where calm_at is small, so little is seen there. Not looked at yet: a boat at its berth in Porto Vecchio, new beside old.
+# Handed in 01:36 UTC as ready for the routine (CHECKS.md). Foam in the whole game at the committed setting: cala66 27 %, porto40 20 % solid. The timing run (time_1.log, GitHub 51876501961, started 01:18) was still going.
