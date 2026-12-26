@@ -13,14 +13,13 @@ const KEPT := {
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
-		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)
 		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "sail_gozzo cfg", "sail_gozzo _hull", "sail_gozzo _fittings", "sail_gozzo _rig", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
 		"prop_kit lamp_glow", "game: mats", "net_show parts", "net_show _man_look", "net_show _net_look", "net_show _net_dry", "net_show _drop_look", "net_show _fish_look", "net_show _child_look", "net_show _oar_look", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
 		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
-		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held", "hoist cfg", "hoist_man data", "hoist_man stuff", "hoist_show _files", "Field: _late", "hoist_show _held", "hoist_show _parts"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
+		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
