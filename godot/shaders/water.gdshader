@@ -933,6 +933,7 @@ void fragment() {
 	vec3 la2 = vec3(0.5);
 	float lclk = 0.0;
 	float runs = 6.0;                                 // metres a second they make here
+	float line_ = 0.0;                                // the crest of a wave coming in (over 0) and the dip before it
 	hsum *= mix(live_still, 1.0, swell_in);
 	if (live > 0.0) {
 		la1 = NOISE(uv * 0.017 + vec2(0.13, 0.57)).rgb;
@@ -945,6 +946,7 @@ void fragment() {
 		float rise;
 		float tall = live * te.y * shore_size(m, la1.g) * mix(0.5, 1.15, shore_pick(la1, m)) * smoothstep(0.0, 2.0, sd);
 		float hh_ = live_shape((lclk - m) * shore_beat.y, rise) * tall;
+		line_ = hh_;
 		hsum = clamp(hsum + hh_, -1.0, 1.0);
 		slope -= gt * (rise * tall * live_tilt);
 	}
@@ -973,6 +975,11 @@ void fragment() {
 	}
 #endif
 
+#ifndef OLD_SHORE
+	// V14: over the pale floor the light of the swell hardly shows; a line of water standing up does: lighter on top, green-dark in the face that comes at the land
+	col *= 1.0 + live_show.x * max(line_, 0.0);
+	col *= mix(vec3(1.0), live_dip, min(live_show.y * max(-line_, 0.0), 1.0));
+#endif
 	// fine ripples, two layers drifting across each other; calmer where the sea is calm
 	// The second layer is the same picture turned by an odd angle and at a size that never lines
 	// up with the first, so the two do not weave into a tartan; and the strength comes and goes

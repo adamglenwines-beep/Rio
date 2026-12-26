@@ -3,6 +3,8 @@
 // time ARE the crests. All numbers: data/water.json -> live, each as live_<name>.
 uniform vec3 live_from = vec3(16.0, 38.0, 58.0);     // metres from land: all of a wave inside the first, none beyond the second; the calm behind walls and headlands reaches to the third
 uniform vec3 live_crest = vec3(1.0, 0.75, 1.5);      // how high the crest counts, how deep the dip before it, and how long the wave is there (seconds)
+uniform vec2 live_show = vec2(0.6, 1.3);             // over pale floor: how much lighter the top of a wave coming in is, how much of its dip's colour shows
+uniform vec3 live_dip = vec3(0.62, 0.82, 0.84);      // what the dip leaves of the light
 uniform float live_tilt = 0.5;                       // how much its sides lean (metres of height in the light)
 uniform vec2 live_part = vec2(0.36, 0.60);           // it breaks where the pattern is over the second number, not under the first: stretches with gaps
 uniform vec2 live_break = vec2(1.5, 0.5);            // metres of water in which the biggest wave begins to break, and in which it is all white
@@ -28,7 +30,7 @@ vec2 live_foam(float clk, float metres_s, float dep, float sd, float comes, vec3
 	float n = floor(clk);
 	float s = (clk - n) * shore_beat.y;
 	float big = shore_size(n, a1.g) * comes;
-	float here = smoothstep(live_part.x, live_part.y, shore_pick(a1, n) * 0.6 + shore_pick(a2.gbr, n) * 0.4 + 0.10 * (big - 0.6));
+	float here = smoothstep(live_part.x, live_part.y, shore_pick(a1, n) * 0.8 + shore_pick(a2.gbr, n) * 0.2 + 0.10 * (big - 0.6));
 	float broke = (1.0 - smoothstep(live_break.y, live_break.x, dep / max(big, 0.05))) * here;
 	float front = (1.0 - smoothstep(live_white.x * 0.35, live_white.x, s * metres_s)) * smoothstep(0.0, 0.12, s * metres_s) * live_white.y;
 	float age = s / live_white.w;

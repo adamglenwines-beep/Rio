@@ -158,7 +158,7 @@ func _follow(w: Dictionary, dt: float) -> void:
 			w.trail = bare(stern)
 			w.strong = 0.0
 		else:
-			want = strength(step.dot(w.head) / dt, cfg) * (1.0 - float(w.float.get("dry", 0.0)))
+			want = strength(step.dot(w.head) / dt, cfg) * float(cfg.kinds[w.kind].get("strong", 1.0)) * (1.0 - float(w.float.get("dry", 0.0)))
 			w.strong = lerpf(want, w.strong, exp(-dt / float(cfg.settle)))
 			var newest := Vector2(w.trail[0].x, w.trail[0].y)
 			w.run = fmod(w.run + _gap(w) * floorf(newest.distance_to(stern) / _gap(w) + 0.0001), 3000.0)
