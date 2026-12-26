@@ -1445,6 +1445,8 @@ func _fades(now: bool) -> void:
 			else:
 				m.visible = true
 				_going.append(m)
+	var toss: BigToss = boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null
+	var tosser := [mate, sitter] if kind == "leudo" else ([hand, b.hand] if b != null else [hand])       # (who is at the bow with the rope is not here)
 	for m in _there.keys():
 		if m is int:
 			if _afoot.has(m):
@@ -1455,7 +1457,7 @@ func _fades(now: bool) -> void:
 		elif not m.visible:
 			_there.erase(m)
 		else:
-			var much: float = _there[m]
+			var much: float = _there[m] * (toss.away if toss != null and m in tosser else 1.0)
 			if much != float(m.get_meta(&"fades", 1.0)):
 				m.set_meta(&"fades", much)
 				m.set_instance_shader_parameter(&"seen", much)
