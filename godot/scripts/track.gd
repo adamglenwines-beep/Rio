@@ -175,6 +175,9 @@ static func marks(F: Dictionary) -> Dictionary:
 			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false)), "kind": str(h.get("kind", ""))})
 			if h.has("home"):                                      # X4: fish starts at the boat; this is the house it belongs to
 				lines[-1]["home"] = h.home
+			for k in ["now", "key", "good", "town", "route"]:       # K3: which way it is, so that the map can ask whether something is on it now
+				if h.has(k):
+					lines[-1][k] = h[k]
 	var out := []
 	for k in order:                                           # L1b: neighbours of one kind share one picture, their numbers added up
 		var m: Dictionary = by[k]
