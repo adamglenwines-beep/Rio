@@ -304,7 +304,8 @@ func _look_at(p: Vector2) -> int:
 
 
 ## The surface at a spot beside a wall: [what it is, its height, -1 where the lane's look tells how much dirt there is]. "" = nothing may lie here.
-func spot(p: Vector2) -> Array:
+## measured = false (KA1): open earth comes back without its height (NAN), which costs more than the question what lies here.
+func spot(p: Vector2, measured := true) -> Array:
 	var q := _sq(p)                                           # (its square is worked out once, and an empty one asked no further)
 	if (_solid.has(q) and _inside(p)) or (_quays.has(q) and on_quay(p)):
 		return ["", 0.0, 0]
@@ -331,6 +332,8 @@ func spot(p: Vector2) -> Array:
 				if absf(float(ys[k + 1]) - float(ys[k])) / maxf(ab.length(), 0.01) > PlotField.STEP_GRADE:
 					return ["", 0.0, 0]                                # a lane of steps: each of them is its own stone
 				return ["paved", lerpf(float(ys[k]), float(ys[k + 1]), t) + 0.036, -1]
+	if not measured:
+		return ["earth", NAN, 0]
 	var gy := _earth_y(p)
 	return ["" if gy < 0.25 else "earth", gy, 0]
 
@@ -380,7 +383,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 	for i in cnt:
 		var w: Dictionary = f._wall(h, i)
 		walls.append(w)
-		ends.append([] if w.len < 0.5 or w.face == "party" else [spot(_beside(w, 0.0)), spot(_beside(w, float(w.len)))])
+		ends.append([] if w.len < 0.5 or w.face == "party" else [spot(_beside(w, 0.0), not bare), spot(_beside(w, float(w.len)), not bare)])
 	for i in cnt:
 		var w: Dictionary = walls[i]
 		if (ends[i] as Array).is_empty():
@@ -404,7 +407,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 		for k in n + 1:
 			var u := us[k]
 			var at := _beside(w, u)
-			var s: Array = ends[i][0] if k == 0 or (level and k < n) else (ends[i][1] if k == n else spot(at))
+			var s: Array = ends[i][0] if k == 0 or (level and k < n) else (ends[i][1] if k == n else spot(at, not bare))
 			var much := 0.0
 			if s[0] != "" and (not bare or s[0] in only):
 				if int(s[2]) < 0 and look < 0:
@@ -421,6 +424,9 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
 		if bare and not S.any(func(s: Array) -> bool: return s[2] > 0.0 or s[4] > 0.0):
 			continue
+		for s: Array in (S if bare else []):                     # (the open earth beside the paving: only here is its height wanted)
+			if is_nan(s[1]):
+				s[1] = _earth_y(_beside(w, s[3]))
 		var earthy := not bare and S.any(func(s: Array) -> bool: return s[0] == "earth")
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
