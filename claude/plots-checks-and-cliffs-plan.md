@@ -1007,7 +1007,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
     beds", with v1.374's floor behind it.
   - **Honest limit:** about three quarters of the target from his usual height. The rest is painted light that a moving picture will not match. The net and the shadows are the likeliest to need the extra tries.
     The movement has to be judged by Adam on his PC.
-- [ ] **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
+- [ ] v1.422 so far **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
   his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
 - [ ] **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
