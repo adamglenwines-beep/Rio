@@ -1,6 +1,6 @@
 extends RefCounted
 ## Y11 (26 Dec 2026): is there foam or water inside a boat under way? Looks down into boats that move, each once with the foam strip as it was before
-## (old) and once as it is (new). --who=sail_gozzo (or crew: the rowed ones, sailing: tartane and leudi), --pace=fastest, --shots=8, --dist=9 metres off, --out=<folder>
+## (old) and once as it is (new). --who=sail_gozzo (or crew: the rowed ones, sailing: tartane and leudi), --pace=fastest, --count=8, --dist=9 metres off, --out=<folder>
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -18,7 +18,7 @@ func run(m) -> void:
 	var shots := 0
 	var frames := 0
 	var seen := {}
-	while shots < int(QA.arg("shots", "8")) and frames < 6000:
+	while shots < int(QA.arg("count", "8")) and frames < 6000:
 		Growth.speed = QA.arg("pace", "fastest")
 		await m.get_tree().process_frame
 		frames += 1
