@@ -1,6 +1,6 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
-LIMIT=1020
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
+LIMIT=2340
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1000' '/tmp/claude-0/s/327723596098/scratchpad/v13/out/q1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v13/out/q1' '--only=gian40,palmbay,palm40,palm100,gorg66' '--takes=new:|oldisles:' '--view=gian40,527,177,48,-42,45,12' '--view=palm40,429,-245,270,-42,45,12' '--view=gorg66,46,-503,45,-52,66,12' '--view=gian100,527,177,48,-48,100,12' '--view=palm100,429,-245,270,-48,100,12' '--view=gianlow,527,177,48,-14,40,12' '--view=portolowmid,92,-74,150,-12,40,12' '--view=openhi,170,60,250,-40,140,12')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2300' '/tmp/claude-0/s/327723596098/scratchpad/t5/ff.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--fixed-fps' '12' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/toss_day.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t5/ff' '--hour=11' '--film=forty,-3,12.5')
+export T='2300'

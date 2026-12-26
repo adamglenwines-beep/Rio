@@ -27,7 +27,6 @@ static var _clock_frame := -1
 
 var mat: ShaderMaterial
 var rest_y := 0.0
-var _num := {}                       # V13: this sea's own numbers, as setup() put them together
 var strength := 1.0                  # this sea's own share of the wave heights (a harbour is calmer)
 var shore_min := 0.0                 # how much of the waves is left right at the shore
 var calm_from := 2.0
@@ -53,13 +52,7 @@ static func numbers() -> Dictionary:
 	if cfg.is_empty():
 		var all: Dictionary = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
 		cfg = all.get("rolling", {})
-		cfg["calmer"] = all.get("lace", {})
 	return cfg
-
-
-## V13: how much lower and rounder the waves are than the numbers in rolling.presets (data/water.json -> lace: height, sharp).
-static func calmer() -> Dictionary:
-	return numbers().get("calmer", {})
 
 
 ## Sea round one (22 Dec 2026): where the waves think a spot is. Moving it a few metres to and fro along slow curves
@@ -104,28 +97,11 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 			m.set_shader_parameter(key, float(look[key]))
 	m.set_shader_parameter("ripple_tex", load("res://textures/ripple_n.png"))
 	m.set_shader_parameter("lace_tex", load("res://textures/foam_lace.png"))
-	_num = c
-	set_waves()
-	bend_m = float(cfg.get("bend", 0.0))
-	mat.set_shader_parameter("roll_bend", bend_m if bend_on else 0.0)
-	mesh = _grid(cfg.get("mesh", {}))
-	material_override = mat
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	extra_cull_margin = 16000.0
-	position = Vector3(0, y, 0)
-
-
-## The waves from the numbers setup() put together: their heights, their shape and the sets. Called there, and again at the press of "Sea: calmer waves, lace foam" (V13).
-func set_waves() -> void:
-	var c := _num
 	strength = float(c.get("scale", 1.0))
 	shore_min = float(c.get("shore_min", 0.0))
 	calm_from = float(c.get("calm_from", 2.0))
 	calm_to = float(c.get("calm_to", 34.0))
 	var steep := float(c.get("steep", 0.7))
-	if SeaMend.lace():                                       # V13: lower and rounder; everything that asks for the water's height gets the same
-		strength *= float(calmer().get("height", 1.0))
-		steep *= float(calmer().get("sharp", 1.0))
 	var speed := float(c.get("speed", 1.0))
 	waves.clear()
 	var list: Array = c.get("waves", [])
@@ -153,6 +129,8 @@ func set_waves() -> void:
 	while a.size() < MAX_WAVES:
 		a.append(Vector4(0, 1, 1, 0))
 		b.append(Vector4(0, 0, 0, 1.0e6))
+	bend_m = float(cfg.get("bend", 0.0))
+	mat.set_shader_parameter("roll_bend", bend_m if bend_on else 0.0)
 	mat.set_shader_parameter("roll_count", waves.size())
 	mat.set_shader_parameter("roll_a", a)
 	mat.set_shader_parameter("roll_b", b)
@@ -191,6 +169,11 @@ func set_waves() -> void:
 			mat.set_shader_parameter(key, Color(v[0], v[1], v[2]))
 		else:
 			mat.set_shader_parameter(key, float(v))
+	mesh = _grid(cfg.get("mesh", {}))
+	material_override = mat
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	extra_cull_margin = 16000.0
+	position = Vector3(0, y, 0)
 
 
 ## Hand over the shore map, so height_at can calm the waves near land as the shader does.
