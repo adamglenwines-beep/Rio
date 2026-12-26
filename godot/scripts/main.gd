@@ -1745,9 +1745,6 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 				land = true
 	if not land:
 		return null
-	if TerraceLook.on():
-		out["walled"] = TerraceWalls.walled(parts, n, half, at)  # D2: where a wall will stand
-	out["hill"] = [parts, n, half, at]                       # D2: for the look of the ground where the terraces fade out
 	for iz in range(tz, z1):
 		for ix in range(tx, x1):
 			var k := iz * n + ix
@@ -1757,7 +1754,6 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 				var c := []
 				for kk in [k, k + 1, k + n + 1, k + n]:
 					c.append(Vector4(-half + (kk % n) + at.x, -half + (kk / n) + at.y, parts[kk].x / tst, parts[kk].y))
-				out["cell"] = k
 				_terrace_tri([c[0], c[1], c[2]], tst, out)
 				_terrace_tri([c[0], c[2], c[3]], tst, out)
 				continue
@@ -2760,7 +2756,7 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 			if nrm.length() < 1e-7:
 				continue
 			nrm = nrm.normalized()
-			var wall: bool = band[2] and (tw > 0.5 if not out.has("walled") else tw > 0.3 and out.walled.has(out.cell))      # (D2: a bank without a wall is hill, not masonry)
+			var wall: bool = band[2] and tw > 0.5
 			for i in range(1, pts.size() - 1):
 				for t in [0, i, i + 1]:
 					if wall:
@@ -2768,27 +2764,8 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 						out.wn.append(nrm)
 					else:
 						out.tv.append(pts[t])
-						# D2: where the terraces fade out into the hill the light goes over into the hill's own, corner by corner: with one
-						# light for each triangle the rock and the grass there met in hard diamonds and saw teeth. The shape stays as it is.
-						# A steep bank with no wall before it takes the hill's light too, or it lies there as a patch of bare rock.
-						var fade := (1.0 if band[2] and out.has("walled") and not out.walled.has(out.cell) else 1.0 - smoothstep(0.35, 0.8, poly[t].w)) if out.has("hill") and TerraceLook.on() else 0.0
-						out.tn.append(nrm if fade <= 0.0 else nrm.lerp(_hill_normal(out.hill, poly[t].x, poly[t].y), fade).normalized())
+						out.tn.append(nrm)
 						out.tc.append(Color(0.0 if band[2] else poly[t].w, 0.0, 0.0))
-
-
-## D2: which way the hill would face at (x, z) if it had no terraces, from its 1 m grid: [parts, n, half, at].
-func _hill_normal(g: Array, x: float, z: float) -> Vector3:
-	var parts: PackedVector3Array = g[0]
-	var n: int = g[1]
-	var fx := clampf(x - (g[3] as Vector2).x + float(g[2]), 1.0, n - 2.001)
-	var fz := clampf(z - (g[3] as Vector2).y + float(g[2]), 1.0, n - 2.001)
-	var k := int(fz) * n + int(fx)
-	var u := fx - int(fx)
-	var v := fz - int(fz)
-	var d := Vector2.ZERO
-	for c in [[k, (1.0 - u) * (1.0 - v)], [k + 1, u * (1.0 - v)], [k + n, (1.0 - u) * v], [k + n + 1, u * v]]:
-		d += Vector2(parts[c[0] - 1].x - parts[c[0] + 1].x, parts[c[0] - n].x - parts[c[0] + n].x) * float(c[1])
-	return Vector3(d.x, 2.0, d.y).normalized()
 
 
 ## The part of a polygon (corners as in _terrace_tri) on one side of a terrace line.
@@ -2848,8 +2825,17 @@ func _rock_look() -> void:
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain))
-		if TerraceLook.on():                       # C1, D2: the walls of single stones have their own material; the flat face, seen beside houses and far off, matches it
-			TerraceLook.flat_face(terrace_mat)
+		if TerraceLook.on():                       # C1: grey stone, paler than the soil; the flat face behind and far off matches it
+			var W: Dictionary = TerraceLook.cfg.wall
+			var wt := Vector3(W.tint[0], W.tint[1], W.tint[2])
+			terrace_mat.set_shader_parameter("tint", wt)
+			terrace_piece_mat.set_shader_parameter("tint", wt)
+			for m2: ShaderMaterial in [terrace_mat, terrace_piece_mat]:
+				m2.set_shader_parameter("fill", float(W.fill))
+			terrace_mat.set_shader_parameter("gain", float(W.flat))
+			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
+			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
+			terrace_piece_mat.set_shader_parameter("tex_scale", float(w.piece_scale))
 		else:
 			var pm: Array = w.piece_tint
 			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
@@ -3757,7 +3743,7 @@ func _apply_time() -> void:
 	fill.light_energy = base.fill * day
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
-		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
+		pass
 	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
 	if not lighting_full:
 		sun.light_energy *= lerpf(1.0, sh.sun, day)
@@ -3894,7 +3880,6 @@ func _set_time(h: float) -> void:
 
 
 func _process(delta: float) -> void:
-	Sea.beat(delta)                                      # the one clock of water, plants, smoke, clouds' shadows and lamps: still in a pause
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if field != null:
 		field.night_pump()                                # T8: the night's work, one town a frame (switch off by default)

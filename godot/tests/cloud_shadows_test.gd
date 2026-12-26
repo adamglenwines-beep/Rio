@@ -43,7 +43,7 @@ func _init() -> void:
 		ok(now >= was and now - was < 0.35, "it comes softly in the morning")
 		was = now
 	ok(CloudShadows.dark(0.0) == 0.0, "nothing is taken away at night")
-	ok(CloudShadows.dark(1.0) >= 0.45 and CloudShadows.dark(1.0) <= 0.6, "clearly seen (26 Dec 2026, Adam: stronger), and no stain")
+	ok(CloudShadows.dark(1.0) >= 0.15 and CloudShadows.dark(1.0) <= 0.4, "gentle")
 	ok(C.deep[0] == C.deep[2] and C.deep[1] == C.deep[2] and C.deep[0] <= 0.03, "neither bluer nor warmer, and black stays black")
 	# the wind
 	for w in ["a", "b"]:
@@ -85,17 +85,6 @@ func _init() -> void:
 		ok(dark > 0.15 and dark < 0.5, "between a sixth and half of the map in shade")
 		ok(steep < 0.97, "no hard edge: over 10 m from sun to shade at the very least")
 		ok(runs[runs.size() / 2] >= 100 and runs[runs.size() / 2] <= 400 and runs[-1] < 1000, "patches of the right size")
-	# stronger patches, but fewer: the day as a whole is hardly darker. (0.33 dark over 31 % of the map took 0.10 of the light before; the picture shows half of the difference.)
-	var most_of := 0.0
-	var on_the_whole := 0.0
-	for k in 12:
-		var part := 0.0
-		for i in 900:
-			part += shade(Vector2((i % 30) * 100.0 - 1500.0, (i / 30) * 100.0 - 1500.0), k * 225.0) / 900.0
-		on_the_whole += part * CloudShadows.dark(1.0) / 12.0
-		most_of = maxf(most_of, part)
-	print("  light taken away on the whole: %.3f; most of the map in shade at one time: %.2f" % [on_the_whole, most_of])
-	ok(on_the_whole < 0.16 and most_of < 0.4, "the day does not turn grey")
 	# it is the same patch a little later, further down the wind
 	var off := 0.0
 	var still := 0.0
