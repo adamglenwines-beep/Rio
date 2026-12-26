@@ -13,6 +13,12 @@
    "button": "New stonework",
    "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
   },
+  "toss": {
+   "on": true,
+   "off": "--notoss",
+   "button": "Rope tossed to the bollard",
+   "tip": "T5: a fishing gozzo that comes home to a quay with a bollard in reach glides in, and the man tosses a loop over the stone, pulls the boat in and makes fast. Off = v1.421: it is simply tied up when it is home"
+  },
   "walk": {
    "on": true,
    "off": "--oldwalk",
