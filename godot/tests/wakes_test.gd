@@ -28,7 +28,7 @@ func _init() -> void:
 		last = s
 	for k in C.kinds:
 		var K: Dictionary = C.kinds[k]
-		ok(k + ": long as asked, 15 to 25 m (a small boat's 6 to 12, V14)", (float(K.long) >= 15.0 and float(K.long) <= 25.0) if k != "gozzo" else (float(K.long) >= 6.0 and float(K.long) <= 12.0))
+		ok(k + ": long as asked, 15 to 25 m", float(K.long) >= 15.0 and float(K.long) <= 25.0)
 		ok(k + ": widest at its end", float(K.wide[1]) > float(K.wide[0]) and float(K.wide[0]) > float(K.beam))
 	# the points: always one gap apart, newest first, whatever the length of a step
 	for step: float in [0.05, 0.4, 0.9, 3.7, 14.0]:
