@@ -85,7 +85,11 @@ static func _load(name: String, stand_in: Dictionary) -> Dictionary:
 	if bytes.size() != m * m * 12:
 		push_error("Island file %s is %d bytes, expected %d" % [c.file, bytes.size(), m * m * 12])
 		return {}
-	var baked := _bake_natural(bytes.slice(0, m * m * 4).to_float32_array(), bytes.slice(m * m * 4, m * m * 8).to_float32_array(), m, cl, hw, float(name.hash() % 97))   # L3
+	var _flat := PackedFloat32Array()   # TRIAL
+	_flat.resize(m * m)
+	if NT.is_empty():
+		NT = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json")).terraces_natural
+	var baked := [bytes.slice(0, m * m * 4).to_float32_array(), _flat]
 	return {"name": name, "cfg": c, "half": hw, "cell": cl, "n": m, "stand_in": false,
 		"h": baked[0],
 		"tw": baked[1],

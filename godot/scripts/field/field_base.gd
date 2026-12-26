@@ -586,8 +586,11 @@ static func height_raw(x: float, z: float) -> float:
 
 
 static func valley_height(x: float, z: float) -> float:
+	if not PT.cells.is_empty() and land == "island":
+		return PT.apply(x, z, Island.parts(x, z).x)
 	var p := valley_parts(x, z)
 	return terraced(p.x, p.y) * p.z - (1.0 - p.z) * float(V.sea_depth)
+const PT := preload("res://scripts/pt_trial.gd")
 
 
 ## The valley in its parts: x = the smooth height before terraces, y = how much the ground is
@@ -597,6 +600,8 @@ static func valley_parts(x: float, z: float) -> Vector3:
 	if V.is_empty():
 		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
 	if land == "island":                           # the pre-made island: read from its file (scripts/island.gd)
+		if not is_nan(PT.phi):
+			return Vector3(Island.parts(x, z).x + PT.phi, PT.w_at(Vector2(x, z)), 1.0)
 		return Island.parts(x, z)
 	var axis: float = float(V.wind) * sin(z / float(V.wind_length))
 	var d := absf(x - axis)
