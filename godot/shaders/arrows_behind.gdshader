@@ -18,7 +18,8 @@ void vertex() {
 void fragment() {
 	vec2 f = arrow_flow(UV, vec2(row, UV2.y), grown);
 	vec3 c = mix(mix(COLOR.rgb, idle_colour.rgb, idle_colour.a), COLOR.rgb, f.y);
-	float m = f.x * behind_marks;
-	ALBEDO = mix(c, mark_colour.rgb, m);
-	ALPHA = COLOR.a * mix(behind, 1.0, m);
+	float b = COLOR.a * behind;
+	float k = f.x * behind_marks;                             // the mark lies over the finished band, as a layer of its own would: it takes the band's colour away as it darkens
+	ALPHA = 1.0 - (1.0 - b) * (1.0 - k);
+	ALBEDO = (c * b * (1.0 - k) + mark_colour.rgb * k) / max(ALPHA, 0.001);
 }
