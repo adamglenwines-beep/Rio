@@ -1,5 +1,5 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-lace'
-LIMIT=2400
+AT='/home/user/wt/foot'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-foot'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-lace/fin-palm.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--fixed-fps' '30' '--' '--play' '--hard' '--only=palm' '--view=palm,480,-304,180,-55,20' '--row=150' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-lace/fin')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/k-foot/ab3.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-foot/gh/ab.gd')
