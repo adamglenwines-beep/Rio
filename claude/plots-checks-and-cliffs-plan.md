@@ -1092,7 +1092,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [ ] **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
   - Deep stones lose their sharpness and colour with depth, shallow ones stay crisp. The two dark clumps less solid. The net of light in two or three sizes that move at their own pace, fading with depth and
     distance. The foam at rocks and quays ragged, not an even halo. A touch more sky at low angles.
-- [ ] **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
+- [x] v1.428 **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
   - Finer ripples and sharper crests from high up; whitecaps in gusts with calmer, darker patches between them; glints in short streaks, not dots.
   - The camera never dips under the surface.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.

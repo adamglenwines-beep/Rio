@@ -268,6 +268,8 @@ Built in **stages**, each unlocking bigger boats:
 3. breakwater;
 4. quay.
 
+- **The open sea has wind on it (Y5, 26 Dec 2026).** Adam: "it still looks a bit like a soft cloth". Out at sea the wind lies on the water in large patches that drift with it: small sharp waves, white caps in groups, short streaks of sun; calmer, darker water between them. The big waves keep their height and way, so boats ride as before. Numbers `data/water.json` open.
+  **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
 **The sea at the shore (V14, 26 Dec 2026):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
 others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
 Every boat that moves leaves the same kind of wake, a small one behind the small boats.

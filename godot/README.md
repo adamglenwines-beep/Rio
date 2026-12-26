@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.428 · Wind on the open sea
+Wind on the open sea, and a camera that stays above it (Y5)
+- From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.
+  Between the patches the water is calmer, darker and smoother.
+- The round white dots of sunlight ("confetti") are gone. The streaks sit on the tops of the small waves and move with them. They are thickest towards the sun.
+- The waves are no higher than before and run the same way: boats ride them as they did.
+- The camera no longer goes under the water when you zoom all the way in over the sea. It stays at least 1.6 m above the highest crest and does not bob. Zooming at sea now goes towards the water, not towards the sea floor.
+- To compare: Test tools, "Sea: wind on the open water", or start with --oldopen. The camera has no switch, as that was a fault.
+- For developers: numbers in data/water.json under "open", shader part shaders/open_sea.gdshaderinc, picture of the small waves made by tools/sea/wind_waves.py, tests open_sea_test and sea_camera_test.
+
 ## v1.427 · A living shore
 **Sea, third part: a living shore (V14).** Near land the swell now comes in as single waves, one every 6.8 seconds.
 - They turn to face the beach, because they run slower in shallow water. You see them as lines: lighter on top, darker before.
