@@ -7,9 +7,10 @@ extends RefCounted
 ## ground it is looking at, so it keeps working when the terrain changes.
 ## No drawing: it only reads meshes and returns a picture.
 
-## root: every MeshInstance3D under it is looked at, except `skip` nodes. origin: the map's corner with the smallest x and z. size: squares
+## root: every MeshInstance3D under it is looked at, except `skip` nodes and surfaces whose
+## material is in skip_mats. origin: the map's corner with the smallest x and z. size: squares
 ## across and down. cell: metres per square. Returns {tex, rect} for the shader, and `ms`.
-static func build(root: Node, water_y: float, origin: Vector2, size: Vector2i, cell: float, skip: Array = []) -> Dictionary:
+static func build(root: Node, water_y: float, origin: Vector2, size: Vector2i, cell: float, skip: Array = [], skip_mats: Array = []) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var w := size.x
 	var h := size.y
@@ -37,6 +38,9 @@ static func build(root: Node, water_y: float, origin: Vector2, size: Vector2i, c
 			continue
 		var plain := xf.is_equal_approx(Transform3D.IDENTITY)
 		for s in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(s)
+			if m in skip_mats:
+				continue
 			var arr := mi.mesh.surface_get_arrays(s)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			if not plain:

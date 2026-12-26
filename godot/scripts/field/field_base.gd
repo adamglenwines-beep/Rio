@@ -47,6 +47,7 @@ var _replanned := true                       # did the last refresh work the pla
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
@@ -61,6 +62,7 @@ var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
 var place_btn: Button
 var reach_btn: Button
+static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 var _sites_due := false                      # W1: the day has ended: the harbour sites get theirs once the houses have had theirs
 var _sites_said := ""                       # W1: ... and what there is to tell of it
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
@@ -86,8 +88,9 @@ var _arrivals := {}                          # the game (v1.58): families due to
 var brush_add := true                        # the approve brush: approve, or take back
 var approve_btn: Button
 var brush_btn: Button
+var play_btn: Button
 var more_btn: Button
-var more_box: VBoxContainer                  # the test tools, folded away
+var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var boxes_btn: Button
 var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
@@ -236,6 +239,8 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
+@abstract func live_replan(tid: int) -> void
+@abstract func live_spot(key: String, T: Dictionary)
 @abstract func haul_spot(tid: int) -> Vector2
 @abstract func land_effort_between(a: int, b: int) -> float
 @abstract func route_end(tid: int, store_key := "") -> Vector2
@@ -259,9 +264,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func remove_service(at: Vector2, that := {}) -> bool
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
-@abstract func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial
-@abstract func _ground_drawn(p: Vector2) -> float
-@abstract func cut_at(p: Vector2) -> bool
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
@@ -275,7 +277,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
-@abstract func _live_marks(F: Dictionary, tid: int) -> void
+@abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
 @abstract func works_spot(tid: int) -> Vector2
@@ -286,6 +288,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func site_foot(s: Dictionary) -> Vector2
 @abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
+@abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _on_pad(p: Vector2) -> bool
