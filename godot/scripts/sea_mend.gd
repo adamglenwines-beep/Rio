@@ -5,28 +5,20 @@ extends RefCounted
 ## the same text with OLD_SEA set, made here the first time it is asked for. Drawing only.
 
 const FILE := "res://shaders/water.gdshader"
-static var _made := {}                                       # the other ways of reading it, made when first asked for
+static var _old: Shader
 
 
 static func on() -> bool:
 	return StoneRun.on("sea_mend")
 
 
-## Which words are set in the shader's text: OLD_SEA = the sea before V12 (and then with the floor it had), OLD_FLOOR = the floor at Cala before V12b.
-static func words() -> Array:
-	return [] if SeaBeds.on() else (["OLD_FLOOR"] if on() else ["OLD_SEA", "OLD_FLOOR"])
-
-
 static func shader() -> Shader:
-	var w := words()
-	if w.is_empty():
+	if on():
 		return load(FILE)
-	var key := "+".join(w)
-	if not _made.has(key):
-		var sh := Shader.new()
-		sh.code = (load(FILE) as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define " + "\n#define ".join(w))
-		_made[key] = sh
-	return _made[key]
+	if _old == null:
+		_old = Shader.new()
+		_old.code = (load(FILE) as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define OLD_SEA")
+	return _old
 
 
 ## The numbers of data/water.json -> mend, each as mend_<name>.

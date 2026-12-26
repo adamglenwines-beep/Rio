@@ -98,11 +98,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **R2, v1.414:** R2's last judge passed it; three of its small points mended in v1.414.
 - **T3, v1.415:** first half done, the net: the tartana lies side-on to the wind, two men put a net out between two poles, haul it in and heave the bag of fish aboard. Passed its second judge.
 - **V4, v1.416:** second round: the same shadows from high up with a quarter to 70% fewer drawings; the hillside behind the waterfront has some too.
-- **V10, v1.417:** soil, weeds, stones and a stain of damp where painted walls meet the ground, yards of earth and gravel. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- **V12b, v1.418:** dark beds of stone and weed round a lane of sand, a net of sunlight on the floor, depth. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- **T3, v1.419:** second half: hoist and crews on boats that carry goods. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- **P2, v1.420:** in heaves over rollers; up a ramp with a hand winch; in the morning they walk down from their door. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer: all four are in (v1.417 to v1.420). At work: V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- Where it is: at work beside each other: V12b (the sea floor at Cala: first try being checked), V10 (third and last try, being checked), P2 and T3's cargo hoist (second tries, with their judges). Waiting, and why: V5 (cloud shadows on the sea: same shader as V12b); V13, V14 (same shader as V12b, one after the other); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

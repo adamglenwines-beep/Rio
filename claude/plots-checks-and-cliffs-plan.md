@@ -624,7 +624,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
     of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
 
-- [x] v1.420 **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
   - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
     "yes to your version". Points marked (Claude's pick) were not in that description.
   - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a
@@ -719,7 +719,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
-- [x] v1.415, v1.419 **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
+- [ ] v1.415 so far **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
   - **The tartana fishes under sail.** In this way of fishing, called "a tartana" after the boat, one boat lay side-on to the wind with a large net stretched
     from two poles, one at the bow and one at the stern, and the wind on the sail pulled boat and net along (https://cris.unibo.it/handle/11585/153616).
     So: the poles go out, the net goes over the side, and the boat drifts slowly sideways, a few metres in all, with the net's lines tight. Then two men haul it
@@ -896,7 +896,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [-] PARKED **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
 - [-] PARKED **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
   prosperous painted houses, never on bare stone, with calm wall left between. The wall already knows where its windows are (the fitted stains use it).
-- [x] v1.417 **V10 · Houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
+- [ ] **V10 · Houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
   see-through to the card.
   - **It has a target picture since 26 Dec, 1:56 am: `docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg`.** Left: the game. Right: what Adam wants. He had Gemini change a mock-up of
     Claude's: "I feel like the lines were too dark on the image that you mocked up. [...] This is much closer to the target. Well, actually, I guess this is the target." If a helper is on V10
@@ -926,7 +926,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   4. More mirror: `gloss` 0.15, towards 0.35. Soften the mirrored clouds in the same change, or grey smears appear.
   5. Keep: Cala's run from sand to turquoise to blue, the small ripples of v1.314, and how boats and piers sit in the water. Do not make the water clearer with real-life
      numbers: in a test Cala went emerald green. No single flat colour for the far floor: it wipes out the boulders.
-- [x] v1.418 **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **three** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
+- [ ] **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **three** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
   - **His words, on his target picture:** "I like the under water stones and their darker colour, and I've added Red to show the water effects." Then: "It also somehow
     looks more 3 dimensional."
   - **Look at these first, at full size:** `docs/reference/cala-sea-target.jpg` (the target, clean), `docs/reference/cala-sea-floor-key.jpg` (the target enlarged, with the
