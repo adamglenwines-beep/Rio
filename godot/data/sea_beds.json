@@ -44,42 +44,6 @@
   "shadow_long": 1.1,
   "seed": 41
  },
- "isles": {
-  "_about": "V13 (26 Dec 2026): the same dark beds with lanes of sand along every other shore: the rest of Capraia, Giannutri, Palmaria and Gorgona. Made by tools/sea/isle_beds.py (run it again after a change of tile or plan: 1 minute): one piece of stony floor that repeats without a seam, and for every island a coarse plan, a square a metre, that says where the sand covers it. Test tools 'Sea: floors of all islands'; --oldisles. Stone, film, weed and shadows have the colours and numbers of cala above.",
-  "tile": {
-   "_about": "metres: the side of the piece of floor; dots: of its picture; hmax: the highest a stone can be, metres; stones: [smallest, largest, how many a hundred square metres], big ones first; pale_share: how many of the biggest are pale with an ochre top.",
-   "metres": 51.2,
-   "dots": 1024,
-   "hmax": 2.6,
-   "stones": [[3.6, 5.0, 0.9], [2.2, 3.6, 3.4], [1.2, 2.2, 18.0], [0.6, 1.2, 60.0], [0.28, 0.6, 70.0]],
-   "pale_share": 0.75,
-   "seed": 71
-  },
-  "plan": {
-   "_about": "beach_least: a landing beach (where the game would draw a gozzo up, data/mooring.json beach) counts from this many metres on; front: metres of plain sand before it; lane: half the width of the lanes of sand that lead out from it, and of the one before a town's cove; every: metres from one lane to the next along a beach; wind: how far a lane winds aside, metres. size: about how large a bed is, metres; share: how much of the floor is bed off gentle shores and off steep ones; depth: beds begin between the first two depths and end between the last two (metres); edge: over how many metres a bed's edge runs out into the sand; buried: metres of sand over the stony floor where there is only sand.",
-   "beach_least": 8.0,
-   "front": 6.0,
-   "lane": [3.5, 8.0],
-   "every": 34.0,
-   "wind": 1.6,
-   "size": 8.0,
-   "share": [0.62, 0.78],
-   "depth": [1.4, 1.9, 15.0, 19.0],
-   "edge": 3.0,
-   "buried": 2.6,
-   "seed": 0
-  },
-  "look": {
-   "_about": "Settings of shaders/water.gdshader by the same name. isle_low: a stone's top lies at least this many metres under the water; isle_full: metres of water over that from which the stones have their full height; isle_weed: how high the weed stands where the plan has most of it, metres; isle_bright: brightness of the picture; isle_gone: the depths between which the beds melt into the blue; isle_steep: metres down for each metre out between which they give way to the plain drop (seen from above, stones on a wall look like drips); isle_foot: how dark the sand is at the foot of a stone (0 = not).",
-   "isle_low": 1.2,
-   "isle_full": 2.6,
-   "isle_weed": 0.4,
-   "isle_bright": 1.2,
-   "isle_gone": [4.5, 12.0],
-   "isle_steep": [1.5, 3.2],
-   "isle_foot": 0.35
-  }
- },
  "nets": {
   "_about": "the picture of the net of light (tools/sea/caustics.py): `steps` nets, the same water a moment later each time, going round in a loop. dots: the side of one, in dots; tile: metres it covers; waves: how many ripples bend the light; ripple: the shortest and longest of them, metres; quick_under: ripples shorter than this go round twice in a loop, the others once; throw: how many metres they bend it aside on average by the time it reaches the floor (more = lines cross and double, less = no net); soft: metres the lines are blurred (the sun is no point); most: the brightest the picture holds, times the light of a floor without ripples.",
   "dots": 256,
