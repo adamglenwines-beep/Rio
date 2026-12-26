@@ -127,7 +127,7 @@ void vertex() {
 	vec2 mid;
 	vec2 dir;
 	if (UV.y <= 1.0) {
-		mid = boat.xy + h * reach * (1.0 - 2.0 * UV.y) * 1.03;
+		mid = boat.xy + h * reach * mix(1.03, -1.0, UV.y);        // (it ends where the trail begins: 3 % past it, the two lay double, a pale bar behind the stern)
 		dir = h;
 		worn = 0.0;
 		force = strong;
