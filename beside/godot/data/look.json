@@ -1,0 +1,180 @@
+{
+ "about": "The rest of the Cala look, in the real game (roofs and shadows run, 17 Dec 2026). Most parts have their own switch in Test tools and a flag.",
+ "a1": {
+  "about": "A1: no haze by day, so colours are stronger. day_keep: how much of the haze is left in full daylight (0 = none, 1 = as before); it comes back at dusk and night as before. A trace is kept so far islands and the sea's edge still look far away.",
+  "day_keep": 0.12
+ },
+ "g1": {
+  "about": "G1: darker, grassier ground (the Cala test's ground, test/cala-look). Colours of the painted ground in shaders/field.gdshader: grass, dry grass, earth, scrub on slopes, terrace soil and its green, cliff rock (light and dark beds), sand; packed: a tint on trodden ground; patch: slow light and dark patches (0 = none). Not the piazza floor. The Cala test's colours were raised by (1.3, 1.2, 0.9) on grass, dry grass, earth, scrub and terraces, grass and scrub a little greener (rock 1.15, sand paler): the game's shade light is violet and the test's was grey, so the same numbers came out darker and bluer on screen (measured: test hillside (118, 111, 68); the test's numbers in the game (93, 101, 83)). dusk_keep: at dusk and night the ground goes this share of the way back to the old colours, so it never goes black.",
+  "grass": [
+   0.176,
+   0.207,
+   0.051
+  ],
+  "dry": [
+   0.351,
+   0.246,
+   0.095
+  ],
+  "earth": [
+   0.26,
+   0.156,
+   0.063
+  ],
+  "scrub": [
+   0.072,
+   0.106,
+   0.027
+  ],
+  "soil": [
+   0.351,
+   0.222,
+   0.09
+  ],
+  "green": [
+   0.117,
+   0.18,
+   0.036
+  ],
+  "rock_a": [
+   0.414,
+   0.339,
+   0.247
+  ],
+  "rock_b": [
+   0.196,
+   0.161,
+   0.127
+  ],
+  "sand": [
+   0.5,
+   0.44,
+   0.33
+  ],
+  "packed": [
+   0.78,
+   0.72,
+   0.62
+  ],
+  "patch": 1.0,
+  "old": {
+   "grass": [
+    0.3,
+    0.34,
+    0.17
+   ],
+   "dry": [
+    0.47,
+    0.42,
+    0.26
+   ],
+   "earth": [
+    0.4,
+    0.31,
+    0.21
+   ],
+   "scrub": [
+    0.15,
+    0.23,
+    0.12
+   ],
+   "soil": [
+    0.5,
+    0.41,
+    0.28
+   ],
+   "green": [
+    0.25,
+    0.38,
+    0.14
+   ],
+   "rock_a": [
+    0.57,
+    0.51,
+    0.43
+   ],
+   "rock_b": [
+    0.37,
+    0.33,
+    0.3
+   ],
+   "sand": [
+    0.7,
+    0.64,
+    0.52
+   ],
+   "packed": [
+    1,
+    1,
+    1
+   ],
+   "patch": 0.0
+  },
+  "dusk_keep": 0.5
+ },
+ "b1": {
+  "about": "B1: more bushes on the hillsides, no more trees (trees.json untouched). Low rounded Mediterranean scrub (lentisk, myrtle) in loose patches, thicker on steeper open ground, none on rock (steeper than steep_to), worked terraces, the shore (below min_height), lanes, plots, piazzas or anything built: they go when he builds, as the ground plants do. Placed round each town's middle out to extent metres. per_m2: tries a square metre; patch: how strongly they gather in patches (share of ground left bare); size: [smallest, largest]; range_pc / range_web: drawn to this distance. A few shapes (shapes), each used again and again, turned and scaled. Switch: Test tools 'Hill bushes'; flag --nobushes. Claude's picks, far below the Cala test's numbers.",
+  "on": true,
+  "per_m2": 0.3,
+  "extent": 240.0,
+  "fade": 40.0,
+  "steep_from": 0.02,
+  "steep_thick": 0.12,
+  "steep_to": 0.26,
+  "min_height": 2.0,
+  "patch": 0.5,
+  "size": [
+   0.8,
+   2.2
+  ],
+  "shapes": 4,
+  "range_pc": 260.0,
+  "range_web": 180.0,
+  "web_scale": 0.6,
+  "patch_edge": 0.06
+ },
+ "s1": {
+  "about": "S1: the shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). step: the one in use; steps: 0 softer (v1.282), the shade of before; 1 deeper, less blue (D8). Each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun (1 = as at night and before S1), and sets how soft a shadow's edge is (blur). Night and lamps are not touched. edges: soft dark edges in corners and under eaves in the sun (light_affect; PC renderer only), for a step without corners of its own. Test tools 'Shade' goes round the steps; flag --shade=0 or 1.",
+  "step": 1,
+  "steps": [
+   {
+    "name": "softer (v1.282)",
+    "about": "v1.282 (Adam, 20 Dec: the midday shadows were very dark and purple): a little under the light of before S1 (1.0), and shade_colour = the colour of the flat light by day, a neutral blue-grey instead of violet (0.66, 0.64, 0.80).",
+    "ambient": 0.92,
+    "fill": 0.85,
+    "sun": 1.02,
+    "blur": 1.2,
+    "shade_colour": [0.70, 0.72, 0.78]
+   },
+   {
+    "name": "deeper, less blue",
+    "about": "Adam, 25 Dec: 'shot 6' of the light mock-up (darker, less blue shade), its darkening taken back about an eighth of the way to the gentler version (measured on the shaded piazza) and its colours kept. ambient, fill, sun and blur as in the other steps; bounce: the warm light off the paving on its own (missing = fill). sun_colour: laid over the sun's own colour. corners: the soft dark in corners (SSAO): strength, reach in metres, power (how sharply it falls off), in_sun (how much of it shows in sunlight). colour: how strong all colours are (1.22 in the other steps). low_sun: when the sun is low the light goes back to the step numbered here, so mornings, evenings and nights stay as they were: all that step below 'from', all this one above 'to' (the sine of the sun's height: 0 at 6 am and 6 pm, 1 at noon).",
+    "ambient": 0.586,
+    "fill": 0.362,
+    "bounce": 0.85,
+    "sun": 1.081,
+    "blur": 1.2,
+    "shade_colour": [0.70, 0.68, 0.71],
+    "sun_colour": [1.0, 0.985, 0.96],
+    "corners": {"strength": 4.42, "reach": 1.0, "power": 1.79, "in_sun": 0.396},
+    "colour": 1.12,
+    "low_sun": {"step": 0, "from": 0.35, "to": 0.75}
+   }
+  ],
+  "edges": {
+   "light_affect": 0.25
+  }
+ },
+ "v5": {
+  "about": "V5 (26 Dec 2026): the shadows of clouds that drift over land, houses, trees and sea (scripts/cloud_shadows.gd, shaders/cloud_shadow.gdshader; switch in Test tools 'Cloud shadows', start word --noclouds). Two copies of one picture of soft hills (textures/cloud_shadow.png) lie over the map and are mixed; where they are high together there is shade. They drift the way the wind blows (data/wind.json), by real seconds: at five or ten times the game's speed they go no faster.",
+  "dark": 0.33,
+  "dark_about": "How much of the light is taken away in the middle of a patch. What the eye sees is about half of it, because the picture is made brighter afterwards.",
+  "deep": [0.007, 0.007, 0.007],
+  "deep_about": "The near-black it goes towards (red, green, blue). Dots as dark as this are left alone and shade loses less than sunlit walls, as in nature: a cloud takes the sun away, not the light of the sky. Higher = shade under a cloud stays lighter, but black window holes turn grey.",
+  "a": {"about": "The first copy. metres: how large one picture is on the map (its patches are a sixth to a quarter of that). turn: how far it is turned, in degrees, so that nothing lines up. speed: metres a second.", "metres": 1300.0, "turn": 17.0, "speed": 5.0},
+  "b": {"about": "The second copy, smaller and a little slower, so that the patches slowly change their shape. share: how much of the mix it is.", "metres": 940.0, "turn": 71.0, "speed": 4.5, "share": 0.4},
+  "cover": {"about": "begin: how high the mix must be for the shade to begin (0 to 1; higher = fewer patches). soft: how much higher until it is full (higher = softer edges). spell: begin goes up and down by this much in spell_seconds, so that there are clearer and cloudier times.", "begin": 0.53, "soft": 0.17, "spell": 0.05, "spell_seconds": 540.0},
+  "sun": {"about": "They fade in after sunrise and out before sunset: none while the sun stands under 'from', all over 'to' (the sine of its height: 0 at 6 and 18 o'clock, 0.26 an hour later, 0.5 two hours later).", "from": 0.08, "to": 0.4},
+  "far": {"about": "Between these distances from the camera, in metres, they fade away: out there a patch is thinner than a dot of the picture.", "from": 900.0, "to": 3200.0}
+ }
+}
