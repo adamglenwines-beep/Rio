@@ -30,8 +30,6 @@ var few := 0                           # S2: use only this many of the block sha
 var wet_y := -INF                      # S4: stones lower than this over the sea are dark and wet
 var wet_dark := 0.55
 var weed := Color(0, 0, 0, 0)          # Y6: under half that height they are more and more of this green
-var lay: QuayLaying = null              # K-quay (26 Dec 2026): each stone is given its turn, so that the work can be shown stone by stone (scripts/quay_laying.gd)
-var what := QuayLaying.WALL                    # ... and that goes by what it is
 var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from the datum up, then down (made as needed)
 var _rows_dn := PackedFloat32Array()
 
@@ -311,7 +309,7 @@ func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, 
 			col = col.lerp(weed * (1.0 + 1.0 * rng.randf()), clampf((wet_y * 0.75 - at.y + rng.randf_range(-0.25, 0.25)) / 0.5, 0.0, 0.5))
 		col.a = 1.0
 	(_col[si] as Array).append(col)
-	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0 if lay == null else lay.key(at, what)))
+	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))
 	count += 1
 
 
@@ -506,8 +504,6 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 					var basis := Basis(bx, Vector3.UP, bz).rotated(bz, tilt).rotated(bx.rotated(bz, tilt), nod)
 					var gap := float(W.gap) + (0.022 if not new else float(W.gap_vary)) * r * keep
 					_put(rn, c, basis.x, basis.y, basis.z, Vector3(maxf(0.08, l - gap), hs - gap * 0.6, dep), col, 1.0 if is_quoin else 0.0)
-					if lay != null:                                     # K-quay: the mortar behind this one stone, laid with it
-						_bed_stone(mid - tan * l * 0.5, mid + tan * l * 0.5, maxf(ys - hs * 0.5 - 0.02, tb), minf(ys + hs * 0.5 + 0.02, tt), tt, nrm, lean, s, l, tint_)
 					if new and rn.randf() < float(W.wedge.share) and s + l < end - 0.1:   # S1: a small wedge stone in the hole where the corners meet
 						var ws := rn.randf_range(float(W.wedge.size[0]), float(W.wedge.size[1]))
 						var e := (P[0] as Vector2) + tan * (s + l - sm)
@@ -521,7 +517,7 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 			prev = joints
 			y -= h
 			course += 1
-		if W.has("mortar") and lay == null:
+		if W.has("mortar"):
 			_bed_wall(F, acc, top_max, cap_h - lift, face, tint_, lean)
 	if with_cap:
 		caps(line, top, face, tint_, cap_depth, skip_cap)
@@ -535,8 +531,6 @@ func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_:
 		return
 	var W: Dictionary = w()
 	var K: Dictionary = W.cap
-	var was_what := what
-	what = QuayLaying.CAP
 	var r := roughness()
 	var dep0 := depth if depth > 0.0 else float(K.depth)
 	var faces := _faces(line, top, top)
@@ -590,36 +584,7 @@ func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_:
 				if W.has("mortar"):
 					_bed_cap(mid - tan * l * 0.5, mid + tan * l * 0.5, ty - slope_drop(slope, l), ty + slope_drop(slope, l), nrm, dep0, tint_, s)
 			s += l
-	what = was_what
 	_run += 1
-
-
-## K-quay: what _bed_wall lays in one sheet, for one stone alone: from a to b along the wall, between the heights lo and hi; tt = the wall's top there.
-func _bed_stone(a: Vector2, b: Vector2, lo: float, hi: float, tt: float, nrm: Vector2, lean: float, s: float, l: float, tint_: Color) -> void:
-	var W: Dictionary = w()
-	if _bed == null:
-		_bed = MeshBuilder.new()
-	var pd := float(W.proud) - float(W.mortar.behind)
-	var bt := float(W.batter) * lean
-	var ol := nrm * (pd + bt * maxf(0.0, tt - lo))
-	var oh := nrm * (pd + bt * maxf(0.0, tt - hi))
-	var from := tt if is_nan(datum) else datum
-	var A := Vector3(a.x + ol.x, lo, a.y + ol.y)
-	var B := Vector3(b.x + ol.x, lo, b.y + ol.y)
-	var C := Vector3(b.x + oh.x, hi, b.y + oh.y)
-	var D := Vector3(a.x + oh.x, hi, a.y + oh.y)
-	var n := Vector3(nrm.x, bt, nrm.y).normalized()
-	var ta := Vector2(s, from - lo)
-	var tc := Vector2(s + l, from - hi)
-	var k := lay.last                                           # (put in by hand, and not with quad(): there are thousands)
-	var o := _bed._s("bed")
-	if not o.has("k"):
-		o["k"] = PackedFloat32Array()
-	o.v.append_array(PackedVector3Array([A, B, C, A, C, D]))     # (seen from both sides: which way round does not matter)
-	o.n.append_array(PackedVector3Array([n, n, n, n, n, n]))
-	o.uv.append_array(PackedVector2Array([ta, Vector2(s + l, ta.y), tc, ta, tc, Vector2(s, tc.y)]))
-	o.c.append_array(PackedColorArray([tint_, tint_, tint_, tint_, tint_, tint_]))
-	o.k.append_array(PackedFloat32Array([k, k, k, k, k, k]))
 
 
 static func slope_drop(slope: float, l: float) -> float:
@@ -668,8 +633,6 @@ func _bed_cap(a: Vector2, b: Vector2, ya: float, yb: float, nrm: Vector2, dep: f
 	var W: Dictionary = w()
 	if _bed == null:
 		_bed = MeshBuilder.new()
-	if lay != null:
-		_bed.num = lay.last
 	var o := nrm * (float(W.proud) + float(W.cap.overhang) - 0.03)
 	var i := nrm * (float(W.proud) + float(W.cap.overhang) + 0.03 - dep)
 	var li := float(W.cap.lift) - 0.025
@@ -757,8 +720,6 @@ func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: floa
 	# what lies between the blocks, and the stair's look from far off
 	if _bed == null:
 		_bed = MeshBuilder.new()
-	if lay != null:
-		_bed.num = lay.last
 	var y0 := y - 0.035
 	var A := Vector3(a.x - na.x * half, y0, a.y - na.y * half)
 	var B := Vector3(a.x + na.x * half, y0, a.y + na.y * half)
@@ -816,8 +777,6 @@ func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void:
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "Stones%d" % i
 			mi.multimesh = mm
-			if lay != null:
-				mi.material_override = lay.material(material())
 			mi.position = mid - off
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(w().shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = float(w().range_m)
@@ -828,7 +787,6 @@ func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void:
 				var sh := MultiMeshInstance3D.new()
 				sh.name = "StoneShadows%d" % i
 				sh.multimesh = mm
-				sh.material_override = mi.material_override
 				sh.position = mi.position
 				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				sh.visibility_range_end = float(w().shadow_m)
@@ -836,10 +794,7 @@ func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void:
 	if _bed != null:
 		var bed := MeshInstance3D.new()
 		bed.name = "StoneBed"
-		if lay == null:
-			bed.mesh = _bed.commit({"bed": mortar_material(), "cap": cap_material()})
-		else:
-			bed.mesh = _bed.commit({"bed": lay.material(mortar_material()), "cap": lay.material(cap_material())})
+		bed.mesh = _bed.commit({"bed": mortar_material(), "cap": cap_material()})
 		bed.position = -off
 		parent.add_child(bed)
 		_bed = null

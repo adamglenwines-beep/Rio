@@ -9,12 +9,8 @@ extends "res://tests/qa/stories.gd"
 
 ## Not pressed, only looked at: how the button's words begin -> why. Keep it short.
 const LEAVE := {
-	"Paths and plots test": "leaves the game for the test field",
-	"< Back to the town": "leaves the test field",
-	"Crooked": "builds the whole scene again",
 	"Natural terraces": "builds the whole scene again",
 	"Other islands dressed": "builds the whole scene again",
-	"Game rules": "puts away the whole screen of the game, this window with it",
 	"Ground: island": "puts another land there, scene and all",
 	"Open the freeze log folder": "opens a window of the computer",
 }
