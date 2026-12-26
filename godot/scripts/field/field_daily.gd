@@ -709,6 +709,26 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return _land_ways[key]
 
 
+## P2 (27 Dec 2026): the way they are seen to walk: track_way (which the rules reckon with), but on a boat ramp from the side of the winch, and round the bow of the boat, not through it.
+func seen_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var a0 := feet().seen_to_land(a)
+	var b0 := feet().seen_to_land(b)
+	var pa := feet().past_bow(a0)
+	var pb := feet().past_bow(b0)
+	if pa.is_empty() and pb.is_empty():
+		return track_way(a, b)
+	var w := track_way(pa[-1] if not pa.is_empty() else a, pb[-1] if not pb.is_empty() else b)
+	var all := PackedVector2Array([a0]) if not pa.is_empty() else PackedVector2Array()
+	for i in pa.size() - 1:
+		all.append(pa[i])
+	all.append_array(w)
+	for i in range(pb.size() - 2, -1, -1):
+		all.append(pb[i])
+	if not pb.is_empty():
+		all.append(b0)
+	return all
+
+
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
@@ -1044,7 +1064,6 @@ func _households_turn() -> void:
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]   # M5
 			if int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
-	window_facts_all()                                       # V11: somebody has moved in or gone
 	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_fn = FreezeLog.fine("after needs", _fn)
 	_draw_ready_marks()                                      # M6
