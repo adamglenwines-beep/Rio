@@ -437,6 +437,9 @@ uniform float lace_thin = 0.35;               // how much of the water a thin th
 uniform float lace_rim = 0.40;                // the foam that is always there, right at the land or the rock
 uniform float lace_rise = 0.16;               // a wash comes up over this part of its beat (0 = it is there at once)
 uniform vec2 lace_gap = vec2(0.40, 0.56);     // where the soft noise is under the first number there is no foam, over the second all of it: patches with water between
+uniform vec2 lace_reach = vec2(1.6, 1.25);    // how much further than before V13 a wash runs: at the shore, and round rocks and walls (thinner, so there is no more white in all)
+uniform float lace_cove = 0.75;               // in a sheltered cove the wash runs this share of how far it runs on open coast
+uniform float lace_milk = 0.9;                // how milky the water is under and between the threads (bubbles below the surface)
 uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of a wash: metres wide, how thick
 #endif
 
@@ -446,6 +449,15 @@ varying vec2 rest;                    // where this bit of water sits when the s
 // sea round one: where the waves think a spot is (scripts/sea.gd bend() does the same sums)
 vec2 bend(vec2 p) {
 	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
+}
+
+// the bubbles under foam that covers `amt` of the water
+float lace_air(float amt) {
+#ifndef OLD_WAVES
+	return amt * lace_milk;
+#else
+	return amt * amt * 0.8;
+#endif
 }
 
 // foam left where `amt` (0 to 1) of it should cover: x = cover, y = how thick it is there. far: the picture is too small to see
@@ -904,7 +916,7 @@ void fragment() {
 		float up = smoothstep(0.0, 0.95, hsum) * lace_crest + max(lean, 0.0) * 0.3;
 		float down = smoothstep(0.05, -0.85, hsum) * lace_dip + max(-lean, 0.0) * 0.3;
 		col *= 1.0 + up * strong;
-		col += sea3_shallow * 0.30 * smoothstep(0.35, 1.0, hsum) * lace_crest * strong * rc;      // (light through the thin tops)
+		col += sea3_shallow * 0.16 * smoothstep(0.35, 1.0, hsum) * lace_crest * strong * rc;      // (light through the thin tops)
 		col *= vec3(1.0) - (vec3(1.0) - lace_dip_tint * 0.35) * down * strong;
 	}
 #else
@@ -1016,11 +1028,11 @@ void fragment() {
 		// in patches of one to five metres with plain water between.
 		float lump = smoothstep(lace_gap.x, lace_gap.y, a2.b * 0.62 + a1.b * 0.38 + 0.10 * (expo - 0.5));
 		float sde = sd + (a2.r - 0.5) * 2.2;
-		float reach = shore_w * big * (0.25 + 0.75 * sqrt(life)) * (0.55 + 0.45 * lump);
+		float reach = sea3_shore * mix(lace_cove, 1.0, expo) * lace_reach.x * big * (0.25 + 0.75 * sqrt(life)) * (0.5 + 0.5 * lump);
 		float comes = smoothstep(0.0, lace_rise, life);
-		float amt = (1.0 - smoothstep(reach * 0.15, reach, sde)) * comes * pow(1.0 - life, 0.8) * mix(0.55, 1.0, expo) * lace_most * (0.25 + 0.75 * lump);
+		float amt = (1.0 - smoothstep(reach * 0.15, reach, sde)) * comes * pow(1.0 - life, 0.8) * mix(0.85, 1.0, expo) * lace_most * (0.25 + 0.75 * lump);
 		float line = 1.0 - smoothstep(0.0, lace_front.x * (1.0 + life), abs(sde - reach * 0.82));
-		amt = max(amt, line * comes * (1.0 - smoothstep(0.25, 0.7, life)) * lump * lace_front.y * mix(0.4, 1.0, expo));
+		amt = max(amt, line * comes * (1.0 - smoothstep(0.25, 0.7, life)) * lump * lace_front.y * mix(lace_cove, 1.0, expo));
 		// the next one on its way in: single short crests
 		float fr = sde - shore_w * 1.7 * big * (1.0 - life);
 		float inb = smoothstep(-0.35, 0.0, fr) * (1.0 - smoothstep(0.0, 1.1, fr)) * smoothstep(0.25, 0.75, life) * smoothstep(0.45, 0.62, a2.g + 0.12 * expo) * expo;
@@ -1039,7 +1051,7 @@ void fragment() {
 #endif
 		if (amt > 0.01) {
 			fm = max(fm, foam_wear(uv / (sea3_tile * 0.62) + vec2(t * 0.003, a1.b * 0.3), amt, farf));
-			air = max(air, amt * amt * 0.8);
+			air = max(air, lace_air(amt));
 		}
 	}
 	// the wash round rocks, pier legs and walls: it bursts as each long wave arrives, spreads and wears away
@@ -1057,7 +1069,7 @@ void fragment() {
 			float lump = smoothstep(lace_gap.x, lace_gap.y, a2.b * 0.6 + a1.b * 0.4);
 			float wde = wd + (a2.r - 0.5) * 1.6;
 			float comes = smoothstep(0.0, lace_rise, life);
-			float reach = sea3_rock * big * (0.12 + 0.88 * sqrt(life)) * (0.5 + 0.5 * lump);
+			float reach = sea3_rock * lace_reach.y * big * (0.12 + 0.88 * sqrt(life)) * (0.5 + 0.5 * lump);
 			float amt = (1.0 - smoothstep(reach * 0.1, reach, wde)) * comes * pow(1.0 - life, 1.1) * lace_most * (0.35 + 0.65 * lump);
 			amt = max(amt, (1.0 - smoothstep(0.0, lace_front.x * 1.6, abs(wde - reach * 0.55))) * comes * (1.0 - smoothstep(0.12, 0.45, life)) * lump * lace_front.y);
 			amt = max(amt, (1.0 - smoothstep(0.0, 0.45, wde)) * lace_rim * (0.4 + 0.6 * lump));
@@ -1071,7 +1083,7 @@ void fragment() {
 #endif
 			if (amt > 0.01) {
 				fm = max(fm, foam_wear(uv / (sea3_tile * 0.5) + vec2(-t * 0.003, a1.b * 0.4), amt, farf));
-				air = max(air, amt * amt * 0.8);
+				air = max(air, lace_air(amt));
 			}
 		}
 	}
