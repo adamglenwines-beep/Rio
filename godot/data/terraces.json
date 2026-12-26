@@ -16,9 +16,9 @@
   },
   "cost": {"about": "stone_per_m = stone for a metre of wall (1 for 4 m; planting is free, no coin).", "stone_per_m": 0.25},
   "tool": {
-    "about": "The Terraces tool (scripts/terrace_tool.gd). ahead = metres of the height line that light up to each side of the pointer. look_every = the preview of the flat ground is worked out again at most this often while the mouse moves (milliseconds). snap = the wall is drawn again when its end has moved this far (metres). band, amber, flat, bad, lit = colours of the wall in the preview, of one there is no stone for, of the flat behind it, of what cannot be, and of the line under the pointer (red, green, blue, how solid). uses = what a flat is deep enough for: from this many metres on, in words.",
+    "about": "The Terraces tool (scripts/terrace_tool.gd). ahead = metres of the height line that light up to each side of the pointer. look_every = the preview of the flat ground is worked out again at most this often while the mouse moves (milliseconds). snap = the wall is drawn again when its end has moved this far (metres). band, amber, flat, bad, lit = colours of the wall in the preview, of one there is no stone for, of the flat behind it, of what cannot be, and of the line under the pointer (red, green, blue, how solid; as light, so they come out much paler on the screen than the numbers look: 0.2 is shown as 0.5). uses = what a flat is deep enough for: from this many metres on, in words.",
     "ahead": 16.0, "look_every": 30, "snap": 0.3,
-    "band": [0.98, 0.93, 0.80, 0.86], "amber": [1.0, 0.68, 0.18, 0.9], "flat": [1.0, 0.97, 0.86, 0.5], "bad": [0.95, 0.22, 0.12, 0.92], "lit": [1.0, 0.98, 0.86, 1.0],
+    "band": [0.21, 0.11, 0.05, 0.96], "amber": [1.0, 0.30, 0.01, 0.95], "flat": [1.0, 0.97, 0.84, 0.42], "bad": [0.95, 0.10, 0.04, 0.92], "lit": [1.0, 0.55, 0.03, 1.0],
     "uses": [[0.0, "a row of vines"], [3.0, "vines and trees"], [7.0, "vines, trees and houses"]]
   },
   "lines": {

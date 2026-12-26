@@ -388,7 +388,7 @@ func _look(mb: MeshBuilder) -> void:
 	var on_it := d.place(s)
 	var mid := on_it.y if on_it.x < 0.5 else -on_it.y            # metres along: over 0 the one way, under 0 the other
 	var ahead := float(T().ahead)
-	var half := _thick(s, 2.6)
+	var half := _thick(s, 4.4)
 	var lit := _col("lit")
 	var bad := _col("bad")
 	var a := mid - ahead
@@ -434,7 +434,7 @@ func _wall(mb: MeshBuilder) -> void:
 	var pa := line[0]
 	var ya := 0.0
 	var half := _thick(P.at, 1.6)
-	var rim := col.lerp(Color.WHITE, 0.45)
+	var rim := col.lerp(Color.WHITE, 0.7)
 	rim.a = 1.0
 	for i in range(1, n + 1):
 		var s := long * i / n
@@ -539,6 +539,6 @@ func _strip(mb: MeshBuilder, a: Vector2, b: Vector2, ya: float, yb: float, half:
 ## A post as high as the wall will be.
 func _post(mb: MeshBuilder, p: Vector2, E: float, col: Color) -> void:
 	var c := Color(col.r, col.g, col.b, 1.0)
-	var wide := clampf(3.0 / f._zd_ppm(p), 0.1, 0.8)
+	var wide := clampf(4.5 / f._zd_ppm(p), 0.1, 0.8)
 	mb.box("preview", Vector3(p.x, E + Terraces.H * 0.5, p.y), Vector3(wide, Terraces.H, wide), Basis(Vector3.UP, PI / 4), c.darkened(0.25))
 	mb.box("preview", Vector3(p.x, E + Terraces.H + wide, p.y), Vector3.ONE * wide * 2.4, Basis(Vector3.UP, PI / 4), c)
