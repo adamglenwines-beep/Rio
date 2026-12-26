@@ -11,6 +11,8 @@ var wide := {"boat": [], "shop": []}   # [how far the lowest corner of the sill 
 var bare_trades := 0                   # houses with a workshop's trade and no wide door
 var trade_houses := 0
 var stones_in := 0                     # stones of walls inside houses
+var by_pad := 0
+var deep := {}                         # stones more than 0.4 m inside a house, by whose wall it is
 var openings := {}                     # doors and windows with a wall's stones in them
 var houses_n := 0
 var cuts := [0, 0]
@@ -50,7 +52,8 @@ func run(main) -> void:
 			bins[0 if e[0] < 0.05 else (1 if e[0] <= HIGH else (2 if e[0] <= 1.2 else 3))] += 1
 		print("Big doors: %d of kind %s: %d on the ground, %d up to one low step (%.2f m) over it, %d hang up to 1.2 m, %d hang higher" % [L.size(), k, bins[0], bins[1], HIGH, bins[2], bins[3]])
 	print("Big doors: %d houses, %d with a workshop's trade, %d of those without a wide door" % [houses_n, trade_houses, bare_trades])
-	print("Walls: %d stones inside houses; openings with stones in them: %d %s; cut ground looked at %d, bare %d" % [stones_in, openings.size(), str(_kinds()), cuts[0], cuts[1]])
+	print("Walls: more than 0.4 m inside a house: %s" % str(deep))
+	print("Walls: %d stones inside houses; openings with stones in them: %d %s, %d of them with a piazza's; cut ground looked at %d, bare %d" % [stones_in, openings.size(), str(_kinds()), by_pad, cuts[0], cuts[1]])
 	m.get_tree().quit(0)
 
 
@@ -74,18 +77,28 @@ func _streets_too(n: int) -> void:
 		if QA.has("piazza"):
 			_piazza(lay)
 		_stand_all(lay)
+		await _frames(2)                                          # (what is no longer wanted is gone)
 		_look_at("%d %s" % [i, KINDS[i % KINDS.size()]])
-		await _frames(1)
 
 
 func _look_at(where: String) -> void:
 	houses_n += f.plots.houses.size()
 	var stones := []
+	var pads := {}                                             # the stones of piazzas' own walls
 	if QA.has("each"):
 		print("  %s: %d works of stone" % [where, StoneWall.drawn.size()])
 	for e in StoneWall.drawn:
 		if instance_from_id(e[0]) != null and (instance_from_id(e[0]) as Node).is_inside_tree():
 			stones.append_array(e[1])
+			if f.services_node.is_ancestor_of(instance_from_id(e[0])):
+				for t: Transform3D in e[1]:
+					pads[t.origin] = true
+			var of := "piazzas" if f.services_node.is_ancestor_of(instance_from_id(e[0])) else "yards and lanes"
+			for h in f.plots.houses:
+				var small: Array = Geometry2D.offset_polygon(PackedVector2Array(h.poly), -0.4)
+				for t: Transform3D in e[1]:
+					if absf(t.origin.x - h.c.x) < 9.0 and absf(t.origin.z - h.c.y) < 9.0 and t.origin.y > float(h.floor_y) + 0.15 and not small.is_empty() and Geometry2D.is_point_in_polygon(Vector2(t.origin.x, t.origin.z), small[0]):
+						deep[of] = int(deep.get(of, 0)) + 1
 	var grid := {}
 	for t: Transform3D in stones:
 		var c := Vector2i(floori(t.origin.x / 4.0), floori(t.origin.z / 4.0))
@@ -132,14 +145,22 @@ func _look_at(where: String) -> void:
 					if QA.has("each") and most >= 0.05:
 						print("  %s: a %s of the %s house at %.1f,%.1f hangs %.2f m at its low end, %.2f in the middle (floor %.2f, lane %d)" % [where, g, h.use, at.x, at.y, most, mid, h.floor_y, int(h.get("path", -1))])
 				var hits := 0
+				var of_pad := 0
 				for o: Vector3 in near:
 					var r := Vector2(o.x, o.z) - at
 					if absf(r.dot(w.dir)) < half + 0.1 and r.dot(w.out) < 0.25 and r.dot(w.out) > -0.6 and o.y > float(h.floor_y) + (0.95 if g == "window" else 0.12) and o.y < float(h.floor_y) + 2.5:
 						hits += 1
+						of_pad += int(pads.has(o))
+				by_pad += int(of_pad > 0)
+				if of_pad > 0 and QA.has("each"):
+					for sv in f.services:
+						if sv.has("pad_y") and (sv.at as Vector2).distance_to(at) < 25.0:
+							var R: float = Towns.rim(sv.at, (at - sv.at).angle()) + 1.0
+							print("    the piazza at %.2f, its edge %.2f m off, this opening %.2f m; the hill behind the edge %.2f" % [sv.pad_y, R, at.distance_to(sv.at), PlotField.height_raw(sv.at.x + (at - sv.at).normalized().x * (R + 0.3), sv.at.y + (at - sv.at).normalized().y * (R + 0.3))])
 				if hits > 0:
 					openings["%s %d %d %d" % [where, int(h.seed), i, int(bay.i)]] = g
 					if QA.has("each"):
-						print("  %s: %d stones in a %s of the %s house at %.1f,%.1f (floor %.2f)" % [where, hits, g, h.use, at.x, at.y, h.floor_y])
+						print("  %s: %d stones (%d of a piazza) in a %s of the %s house at %.1f,%.1f (floor %.2f)" % [where, hits, of_pad, g, h.use, at.x, at.y, h.floor_y])
 		if str(Uses.cfg.uses[h.use].ground) == "workshop" and str(h.get("kind", "")) != "annex":
 			trade_houses += 1
 			if not has_wide:

@@ -314,6 +314,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_fh = FreezeLog.fine("  slabs", _fh)
 			_sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
+		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
 		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
@@ -1317,6 +1318,7 @@ func sync_pads() -> void:
 	Levelling.ready()
 	_walk_frame = -1
 	Levelling.pads = []
+	fronts_changed()                                          # (KA7)
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
 			s["y"] = float(s.pad_y)
@@ -3088,6 +3090,9 @@ func walk_y(p: Vector2) -> float:
 ## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
 func paved_y(p: Vector2, lanes := true) -> float:
 	var y := _ground_y(p)
+	var ap := apron_y(p)                                       # KA7: the piazza's paving goes on up to the house
+	if is_finite(ap):
+		return ap + 0.05
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
 			y += 0.05
@@ -3235,6 +3240,9 @@ static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
 func _pave_y(p: Vector2) -> float:
 	if not hill:
 		return 0.0
+	var ap := apron_y(p)                                       # (KA7)
+	if is_finite(ap):
+		return ap
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < 4.5:
 		return maxf(lane_ys[ns[0]][ns[1]], height(p.x, p.y))
@@ -3243,6 +3251,7 @@ func _pave_y(p: Vector2) -> float:
 
 ## Each house's floor height, and which end of its front the door goes (the uphill end).
 func _floors() -> void:
+	fronts_changed()                                          # (KA7)
 	for h in plots.houses:
 		h["floor_y"] = 0.0
 		h["door_at"] = ""

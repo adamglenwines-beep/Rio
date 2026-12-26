@@ -676,10 +676,29 @@ func _build_sites(delta: float) -> void:
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
 			sites.remove_at(i)
+			_front_finished()
 		else:
 			_show_site(s)
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = false
+
+
+## KA7: a house has been finished: where it holds back the hill behind a piazza, that piazza's wall gives way to it now.
+func _front_finished() -> void:
+	var was := fronts_sig()
+	fronts_changed()
+	if fronts_sig() == was or _f2_sig.is_empty():
+		return
+	_steps.append_array([[fit_fronts, "the uphill map"], [func():
+		if not _f2_skip("buildings", _f2_key_buildings()):
+			await services_changed(), "buildings"]])
+
+
+## KA7: the houses are drawn: the hill is cut away up to those that hold it back (which of them are finished is known only now).
+func fit_fronts() -> void:
+	fronts_changed()
+	if fronts_sig() != _cut_fronts and not cut.is_empty():
+		await _uphill()
 
 
 ## For pictures (--stagedemo): the three newest houses shown part built, at three stages.
@@ -852,6 +871,103 @@ func floor_tracks_refresh() -> void:
 			floor_worn.erase(key)
 
 
+## KA7: the stretches of a levelled piazza's edge where a house holds the hill back (scripts/pad_fronts.gd). finished = only houses that stand
+## there complete (the wall stays until the house is up); else every house, for the height people and door steps stand at.
+var _fronts := {}                          # finished or not -> the piazza's middle -> its fronts, until houses or piazzas change
+var _fronts_for: Array = []
+var _fronts_memo := {}
+var _aprons := []                          # [the piazza's middle, from and to how far off it (squared), its fronts, its level]
+var _aprons_known := false
+var _cut_fronts := 0                       # how they stood when the hill was last cut away
+func pad_fronts(s: Dictionary, finished := true) -> Array:
+	if not hill or not s.has("pad_y") or s.has("site") or not Towns.has_piazza(str(s.kind)) or not piazza_model(s).is_empty():
+		return []
+	if not is_same(_fronts_for, plots.houses):
+		fronts_changed()
+	var by: Dictionary = _fronts.get_or_add(finished, {})
+	if by.has(s.at):
+		return by[s.at]
+	var C: Dictionary = Levelling.cfg
+	var F: Dictionary = C.fronts
+	var at: Vector2 = s.at
+	var y := float(s.pad_y)
+	var R := Levelling.radius(at) + 8.0
+	var houses := []
+	var sig := [at, y, R, Towns.shape_of(at)]
+	for h in plots.houses:
+		var up := float(h.get("floor_y", y)) - y
+		if h.has("cottage") or up < -float(F.low) or up > float(F.high_most) or (h.c as Vector2).distance_to(at) > R + float(h.get("r", 8.0)):
+			continue
+		if finished and (not house_nodes.has(h.key) or _site_for(house_id(h)) != null):
+			continue
+		houses.append([PackedVector2Array(h.poly), float(F.behind) if up <= float(F.high) else float(F.high_behind)])
+	sig.append(houses)
+	var no := hash(sig)
+	if _fronts_memo.has(no):                                   # (worked out again only where a house beside it is another)
+		by[at] = _fronts_memo[no]
+		return by[at]
+	var rim := func(a: float) -> float: return Towns.rim(at, a) + float(C.margin)
+	var out := []
+	if not houses.is_empty():
+		for f in PadFronts.find(at, rim, houses):
+			for i in range(0, (f.a as PackedFloat32Array).size(), 3):     # only where the hill stands high enough for a wall
+				var q := at + Vector2.from_angle(f.a[i]) * (float(rim.call(f.a[i])) + 0.3)
+				if Levelling.wants_wall(maxf(0.0, height_raw(q.x, q.y) - y)):
+					out.append(f)
+					break
+	by[at] = out
+	if _fronts_memo.size() > 60:
+		_fronts_memo = {}
+	_fronts_memo[no] = out
+	return out
+
+
+## KA7: houses, their floors or a piazza have changed, or a house has been finished.
+func fronts_changed() -> void:
+	_fronts = {}
+	_fronts_for = plots.houses
+	_aprons = []
+	_aprons_known = false
+
+
+## KA7: all of them as one number, for what is only drawn again when it changes.
+func fronts_sig() -> int:
+	var out := []
+	for s in services:
+		if s.has("pad_y"):
+			for f in pad_fronts(s):
+				out.append([s.at, f.a, f.t])
+	return hash(out)
+
+
+## KA7: the level of the paving between a piazza's edge and the house behind it, or INF elsewhere.
+func apron_y(p: Vector2) -> float:
+	if not _aprons_known or not is_same(_fronts_for, plots.houses):
+		fronts_changed()
+		_aprons_known = true
+		for s in services:
+			var fs := pad_fronts(s, false)
+			if fs.is_empty():
+				continue
+			var lo := INF
+			var hi := 0.0
+			for f in fs:
+				for i in (f.a as PackedFloat32Array).size():
+					lo = minf(lo, Towns.rim(s.at, f.a[i]))
+					hi = maxf(hi, float(f.t[i]))
+			_aprons.append([s.at, lo * lo * 0.98, (hi + 0.1) * (hi + 0.1), fs, float(s.pad_y)])
+	for A in _aprons:
+		var at: Vector2 = A[0]
+		var d2 := p.distance_squared_to(at)
+		if d2 < A[1] or d2 > A[2]:
+			continue
+		var a := (p - at).angle()
+		var i := PadFronts.which(A[3], a)
+		if i >= 0 and sqrt(d2) <= PadFronts.far(A[3][i], a) + 0.1 and sqrt(d2) >= Towns.rim(at, a):
+			return A[4]
+	return INF
+
+
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
 ## the land falls away or was cut into, an apron where the difference is small, and a flight of
 ## steps down the steepest drop.
@@ -878,9 +994,14 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		var c1 := Vector2(cos(TAU * (k + 1) / segs), sin(TAU * (k + 1) / segs)) * 2.75
 		pm.tri("piazza", _v3(at, y + 0.02) - off, _v3(at + c1, y + 0.02) - off, _v3(at + c0, y + 0.02) - off, Vector3.UP)
 		pm.tri("piazza", _v3(at, y + 0.02) - off, _v3(at + c0, y + 0.02) - off, _v3(at + c1, y + 0.02) - off, Vector3.UP)
-	for k in segs:
-		var a0 := TAU * k / segs
-		var a1 := TAU * (k + 1) / segs
+	var fronts := pad_fronts(s)                                # KA7: where a house holds the hill back
+	var legs := {}                                             # a corner of the rim -> the spot in a house where the wall that begins or ends there runs to
+	var turns := pad_turns(segs, fronts)
+	pad_walls[services.find(s)]["turns"] = turns
+	pad_walls[services.find(s)]["fronts"] = fronts
+	for k in turns.size() - 1:
+		var a0: float = turns[k]
+		var a1: float = turns[k + 1]
 		var d0 := Vector2(cos(a0), sin(a0))
 		var d1 := Vector2(cos(a1), sin(a1))
 		var dm := ((d0 + d1) * 0.5).normalized()
@@ -897,7 +1018,23 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		var rise := maxf(g0, g1) - y
 		rim_pt.append(at + d0 * R0)
 		rim_g.append(g0)
-		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
+		var fi := PadFronts.which(fronts, (a0 + a1) * 0.5)
+		if fi >= 0 and rise > 0.05:                              # KA7: a house stands here: the paving runs up to it and a little under it, and there is no wall
+			rim_kind.append(3)
+			var from: float = a0
+			while from < a1 - 0.0005:
+				var to := minf(a1, from + TAU / PadFronts.ROUND)
+				var e0 := Vector2.from_angle(from)
+				var e1 := Vector2.from_angle(to)
+				var t0 := maxf(PadFronts.far(fronts[fi], from) + float(C.fronts.paved_under), R0 - 0.2)
+				var t1 := maxf(PadFronts.far(fronts[fi], to) + float(C.fronts.paved_under), R1 - 0.2)
+				pm.quad("piazza", _v3(at + e1 * t1, y + 0.05) - off, _v3(at + e0 * t0, y + 0.05) - off, _v3(at + e0 * (Towns.rim(at, from) - 0.25), y + 0.05) - off, _v3(at + e1 * (Towns.rim(at, to) - 0.25), y + 0.05) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
+				from = to
+			if absf(angle_difference(a0, float(fronts[fi].a0))) < 0.001:
+				legs[k] = PadFronts.into(at, fronts[fi], a0, 1.0)
+			if absf(angle_difference(a1, float(fronts[fi].a1))) < 0.001:
+				legs[(k + 1) % (turns.size() - 1)] = PadFronts.into(at, fronts[fi], a1, -1.0)
+		elif drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			rim_kind.append(1)
 			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), back)
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
@@ -934,7 +1071,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
-	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
+	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs)
 	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
 		var node := Node3D.new()
 		node.name = "GroundRamp"
@@ -944,11 +1081,29 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 			_floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": at}))
 
 
+## KA7: the directions the levelled piazza's edge is cut at: 48 all round, and one at each end of a house that holds the hill back.
+func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array:
+	var ends := []
+	for f in fronts:
+		if float(f.a1) - float(f.a0) < TAU - 0.001:
+			ends.append_array([fposmod(float(f.a0), TAU), fposmod(float(f.a1), TAU)])
+	var out := []
+	for k in segs:
+		var a := TAU * k / segs
+		if not ends.any(func(e): return absf(angle_difference(e, a)) < 0.012):
+			out.append(a)
+	out.append_array(ends)
+	out.sort()
+	out.append(out[0] + TAU)
+	return PackedFloat32Array(out)
+
+
 ## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
 ## land where it falls away, a wall up to the cut hill, and a row of cap stones right round the rim.
 ## rim_pt = the rim's corners in order, rim_g = the ground outside each, rim_kind = what stands on the
-## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up); flights = [[top, out] ...].
-func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array) -> void:
+## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up, 3 a house); flights = [[top, out] ...].
+## legs = a corner where a stretch before a house begins or ends -> the spot in the house that the wall runs into (KA7).
+func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}) -> void:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
@@ -1034,7 +1189,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 				li += 1
 				if not skip.call(p - (p - at).normalized() * 0.5) and absf(height_raw(p.x, p.y) - rim_g[k]) < 0.6:
 					sw.loose(Vector3(p.x, height_raw(p.x, p.y), p.y), size, tint, li)
-	for run in runs.call(func(kd: int) -> bool: return kd != 2):     # the kerb: cap stones wherever no wall stands up
+	for run in runs.call(func(kd: int) -> bool: return kd < 2):     # the kerb: cap stones wherever no wall stands up
 		var line := PackedVector2Array()
 		var top := PackedFloat32Array()
 		for k in run:
@@ -1049,7 +1204,26 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			line.append(rim_pt[k])
 			bot.append(y)
 			top.append(rim_g[k] + 0.12)
+		if legs.has(run[0]) and legs.has(run[-1]) and (legs[run[0]] as Vector2).distance_to(legs[run[-1]]) < float(C.fronts.gap):   # KA7: straight across the gap between two houses
+			line = PackedVector2Array([legs[run[0]], legs[run[-1]]])
+			bot = PackedFloat32Array([y, y])
+			top = PackedFloat32Array([top[0], top[-1]])
+		else:
+			if legs.has(run[0]):
+				line.insert(0, legs[run[0]])
+				bot.insert(0, y)
+				top.insert(0, top[0])
+			if legs.has(run[-1]):
+				line.append(legs[run[-1]])
+				bot.append(y)
+				top.append(top[-1])
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
+	for k in legs:                                              # KA7: and where the hill is too low for a wall: a short low one closes the paving's end beside the house
+		var hill_up := rim_g[k] - y
+		if hill_up < float(C.fronts.from) or rim_kind[k] == 2 or rim_kind[(k - 1 + n) % n] == 2:
+			continue
+		var line := PackedVector2Array([legs[k], rim_pt[k]] if rim_kind[k] != 3 else [rim_pt[k], legs[k]])
+		sw.wall(line, PackedFloat32Array([y, y]), PackedFloat32Array([rim_g[k] + 0.12, rim_g[k] + 0.12]), -1.0, tint, true, float(C.wall_thick) * 0.5, Callable(), 0.4)
 	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)
@@ -1106,7 +1280,12 @@ func cut_check() -> Array:
 					continue
 				seen += 1
 				var ang := fposmod(atan2(w.y - at.y, w.x - at.x), TAU)
-				var k := int(ang / TAU * int(W.get("segs", 48))) % int(W.get("segs", 48))
+				var turns: PackedFloat32Array = W.get("turns", PackedFloat32Array([0.0, TAU]))
+				var k := maxi(0, turns.bsearch(ang if ang >= turns[0] else ang + TAU, false) - 1)
+				var fs: Array = W.get("fronts", [])                      # KA7: under the paving before a house, and under the house
+				var hi := PadFronts.which(fs, ang)
+				if hi >= 0 and d <= PadFronts.far(fs[hi], ang) + float(Levelling.cfg.fronts.cut_under) + 0.3:
+					continue
 				var walled := (W.get("rise", {}) as Dictionary).has(k)
 				R = Towns.rim(at, ang) + float(Levelling.cfg.margin)    # follow-on B
 				reach = R + float(Levelling.cfg.wall_thick) + 1.6 + 1.0
@@ -1126,6 +1305,7 @@ func cut_check() -> Array:
 var _cut_still := 0                        # `cut` as it is without what is laid of the quays still being built (W1): the plants and the trodden ground go by that
 func _cut_pads() -> void:
 	_cut_still = 0
+	_cut_fronts = fronts_sig()                                # (KA7)
 	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
@@ -1139,7 +1319,11 @@ func _cut_pads() -> void:
 		var m0 := map_spot(at)
 		if is_inf(m0.x):
 			continue
-		var pkey := hash([p, mr, m0])
+		var fronts := []                                           # KA7: and up to the houses that hold the hill back, and a little under them
+		for sv in services:
+			if sv.has("pad_y") and (sv.at as Vector2) == at:
+				fronts = pad_fronts(sv)
+		var pkey := hash([p, mr, m0, fronts])
 		if _pad_cells.has(pkey):
 			kept[pkey] = _pad_cells[pkey]
 			for c in _pad_cells[pkey]:
@@ -1167,6 +1351,20 @@ func _cut_pads() -> void:
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
 					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
+		for f in fronts:
+			var n: int = (f.a as PackedFloat32Array).size()
+			for i0 in range(0, n - 1, 24):
+				var i1 := mini(i0 + 24, n - 1)
+				var ring := []
+				for i in range(i0, i1 + 1):
+					ring.append(at + Vector2.from_angle(f.a[i]) * (Towns.rim(at, f.a[i]) + float(Levelling.cfg.margin) - 0.4))
+				for i in range(i1, i0 - 1, -1):
+					ring.append(at + Vector2.from_angle(f.a[i]) * (float(f.t[i]) + float(Levelling.cfg.fronts.cut_under)))
+				for c in _cut_cells(ring):
+					var w := Vector2((c % cells_x + 0.5) * CUT_CELL + mr.position.x, (c / cells_x + 0.5) * CUT_CELL + mr.position.y) - sh
+					if cut[c] == 0 and height_raw(w.x, w.y) > float(p.y) - 0.02:
+						cut[c] = 255
+						cells.append(c)
 		kept[pkey] = cells
 	_pad_cells = kept
 
@@ -1321,7 +1519,7 @@ func services_changed() -> void:
 			var M: Dictionary = marks.by.get(isle_at(s.at), {})
 			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
 				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), show_houses, Households.cfg.services.hash(),
-				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key()])]
+				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key(), pad_fronts(s)])]
 			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -1893,7 +2091,7 @@ func _stone_yards(H: Dictionary, mine: Array) -> void:
 			for p in line:
 				top.append(maxf(_ground_y(p) + float(H.wall_over), y + float(H.wall_min)))
 				bot.append(y - 0.2)
-			works.append([line, bot, top, face, true])
+			works.append_array(_clear_of_houses(line, bot, top, face, true, mid))
 			var out := PackedVector2Array()                      # the outer face, where the ground behind lies well below the wall's top
 			var ot := PackedFloat32Array()
 			var ob := PackedFloat32Array()
@@ -1910,11 +2108,43 @@ func _stone_yards(H: Dictionary, mine: Array) -> void:
 					ob.append(low - 0.3)
 				else:
 					if out.size() > 1:
-						works.append([out, ob, ot, -face, false])
+						works.append_array(_clear_of_houses(out, ob, ot, -face, false, mid))
 					out = PackedVector2Array()
 					ot = PackedFloat32Array()
 					ob = PackedFloat32Array()
-		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(works[0][0][0]), float(H.wall_thick) + 0.12)
+		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(isles[nm][0].poly[0]), float(H.wall_thick) + 0.12)
+
+
+## KA7: a yard's wall as the pieces of it that stand outside every house: one that runs into a neighbour stops at his wall (it came out in his doors
+## and windows), and goes on after it. mid = the yard's middle; the rest as in _stone_yards.
+func _clear_of_houses(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, caps: bool, mid: Vector2) -> Array:
+	var near := []
+	for h in plots.houses:
+		if (h.c as Vector2).distance_to(mid) < 24.0:
+			near.append_array(Geometry2D.offset_polygon(PackedVector2Array(h.poly), -0.12))
+	var inside := func(p: Vector2) -> bool: return near.any(func(q): return Geometry2D.is_point_in_polygon(p, q))
+	var out := []
+	var cur := [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array(), face, caps]
+	var cut_any := false
+	for i in line.size():
+		var steps := 1 if i == 0 else maxi(1, ceili(line[i].distance_to(line[i - 1]) / 0.2))
+		for k in range(1, steps + 1):
+			var u := float(k) / steps
+			var p := line[i] if k == steps else line[i - 1].lerp(line[i], u)
+			if inside.call(p):
+				cut_any = true
+				if (cur[0] as PackedVector2Array).size() > 1:
+					out.append(cur)
+				cur = [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array(), face, caps]
+			elif k == steps or (cur[0] as PackedVector2Array).is_empty() or near.any(func(q): return Geometry2D.is_point_in_polygon(line[i - 1].lerp(line[i], u + 1.0 / steps), q)):
+				cur[0].append(p)
+				cur[1].append(bot[i] if k == steps else lerpf(bot[i - 1], bot[i], u))
+				cur[2].append(top[i] if k == steps else lerpf(top[i - 1], top[i], u))
+	if not cut_any:
+		return [[line, bot, top, face, caps]]
+	if (cur[0] as PackedVector2Array).size() > 1:
+		out.append(cur)
+	return out
 
 
 func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
@@ -1987,6 +2217,9 @@ func _wall(h: Dictionary, i: int) -> Dictionary:
 func _foot_y(at: Vector2, face: String, fy: float) -> float:
 	if cut_at(at):
 		return fy
+	var ap := apron_y(at)                                      # KA7: the piazza's paving runs up to this wall
+	if is_finite(ap):
+		return ap
 	return _pave_y(at) if face == "lane" else _ground_y(at)
 
 
@@ -3593,6 +3826,9 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 ## KA6: the ground before a door in a house's front: the piazza's where the house stands at one, even when a higher lane passes close by; else as
 ## for every door (_pave_y).
 func door_ground(p: Vector2) -> float:
+	var ap := apron_y(p)                                       # (KA7)
+	if is_finite(ap):
+		return ap
 	for P in Levelling.pads:
 		if not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r) and height(p.x, p.y) == float(P.y):
 			var ns := plots.nearest_sample(p)
@@ -3603,9 +3839,13 @@ func door_ground(p: Vector2) -> float:
 
 ## KA6: where along a house's front no wide door may stand: [[from, to], ...] in metres from the wall's start, where the ground lies more than one low
 ## step under the floor (door_steps.json low_up_to), or stands over it (wide.over). Only for trades that have a wide door.
+var _hang_kept := {}                       # a house front's middle -> [how all stood, the answer]
 func no_wide_door(h: Dictionary) -> Array:
 	if not hill or str(Uses.cfg.uses[str(h.get("use", "home"))].get("ground", "")) == "":
 		return []
+	var sig := hash([h.m, h.floor_y, h.poly, _f2_sig.get("geo", ""), _f2_sig.get("lanes", ""), _f2_sig.get("places", "")])
+	if _hang_kept.has(h.m) and _hang_kept[h.m][0] == sig and not _f2_sig.is_empty():
+		return _hang_kept[h.m][1]
 	DoorSteps.ready()
 	var W: Dictionary = DoorSteps.cfg.wide
 	var w := _wall(h, 0)
@@ -3623,6 +3863,7 @@ func no_wide_door(h: Dictionary) -> Array:
 			out[-1][1] = snappedf((k + 1) * each, 0.01)
 		else:
 			out.append([snappedf(k * each, 0.01), snappedf((k + 1) * each, 0.01)])
+	_hang_kept[h.m] = [sig, out]
 	return out
 
 
@@ -4331,7 +4572,7 @@ func _f2_key_buildings() -> String:
 	var levels := []
 	for tid in Towns.ids():
 		levels.append([tid, Towns.book(tid).get("level", 0)])
-	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels)) + str(Ramps.version)]
+	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels)) + str(Ramps.version) + "/" + str(fronts_sig())]
 
 
 func _f2_key_ground() -> String:
