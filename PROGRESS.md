@@ -110,9 +110,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **Y1, v1.426:** tied-up boats lean about one degree in place of up to seven and settle in four seconds; first version, for Adam to look at
 - **V14, v1.427:** waves come in one by one, break in stretches, run up the sand and draw back; calmer in coves and behind breakwalls; small boats leave a wake; first version, for Adam to look at
 - **Y5, v1.428:** out at sea small sharp waves, white caps and streaks of sun in patches that drift with the wind; the camera stays above the water; first version, for Adam to look at
-- **Y2, v1.429:** fish is ashore only when the boat has berthed: pier and dock at once, quay 9.5 seconds, boat ramp 16, beach 20; first version, for Adam to look at
-- **Y4, v1.430:** stones crisp at the beach, softer and bluer with depth; the dark beds broken up with sand; the net of light in two sizes and in patches; first version, for Adam to look at
-- Where it is: At work: Y3 (walls: being tuned in the real game; Adam agrees with the direction). Adam approved Y1 and V14 (26 Dec). Waiting: Z1 (last of all, it checks everything at once). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- Where it is: At work: Y2 (berthing), Y3 (walls), Y4 (sea floor), each one version and then shown to Adam. Waiting: Z1 (last of all, it checks everything at once). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
