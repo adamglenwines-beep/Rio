@@ -243,7 +243,7 @@ static func _inner(of: PackedVector3Array) -> Array:
 ## The whole rope at a second of his movement, from the taking up of the coil until it is fast: where he holds it, where it flies, where it lies.
 func strands(c_: float, to_boat: Transform3D, fine: bool) -> Array:
 	var K: Dictionary = parts.marks
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var C: Dictionary = RopeToss.cfg.coil
 	var low := to_boat * stone
 	var H := hands(c_, low)
@@ -314,7 +314,7 @@ static func _hangs(axis: Vector3) -> Basis:
 
 ## The loop in his right hand: [how it hangs, where its middle is]. It lags behind while he swings it.
 static func _swung(c_: float, low: Vector3) -> Array:
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var now: Array = hands(c_, low)[1]
 	var way: Vector3 = (now[0] as Vector3) - (hands(maxf(0.0, c_ - 0.08), low)[1][0] as Vector3)
 	var x := (Vector3.UP + way / 0.08 * float(L.lags)).normalized()
@@ -326,7 +326,7 @@ static func _swung(c_: float, low: Vector3) -> Array:
 ## The rope between the coil and the loop.
 func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: float, u: float) -> Array:
 	var K: Dictionary = parts.marks
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var p := PackedVector3Array()
 	var g := PackedFloat32Array()
 	var grips := float(K.grip)
