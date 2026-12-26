@@ -24,7 +24,7 @@ static func signature(tree: SceneTree, services: Array) -> String:
 	var n := 0
 	for s in services:
 		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
-			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSite.is_one(s) else HarbourSite.step(s.site) + 2])
+			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSiteView.growing(s) else HarbourSiteView.step(s) + 2])
 	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
 
 
@@ -52,7 +52,7 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 			var p: Vector3 = (n as Node3D).global_position
 			_round(d, w, h, o, to_map.call(Vector2(p.x, p.z)), 0.16, 1.6)
 	for sv in services:
-		var s: Dictionary = sv if not HarbourSite.is_one(sv) else HarbourSiteView.part(sv)   # W1: only round what stands of it
+		var s: Dictionary = sv if not HarbourSiteView.growing(sv) else HarbourSiteView.part(sv)   # W1: only round what stands of it
 		if s.is_empty():
 			continue
 		if str(s.kind) == "breakwall" and s.has("pts"):
