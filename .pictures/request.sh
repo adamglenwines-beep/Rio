@@ -1,5 +1,5 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light-j'
-LIMIT=2400
+AT='/home/user/wt/sails'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails-j'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/j-light/f2old.log' 'env' 'RES=960x540' 'FPS=24' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/j-light/pic.sh' 'old' 'res://tests/qa/step_ashore.gd' 'f2old' '--lay=quay' '--reel=side:toss:-0.8:0.9:50:-18:7.5')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/dnotoss.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/big_toss_day.gd' '--notoss')
