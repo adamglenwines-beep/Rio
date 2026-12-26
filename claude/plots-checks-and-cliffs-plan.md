@@ -1138,7 +1138,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 ## Part K: Adam's answers to v1.441 (added 26 Dec, after the run had ended)
 His answers came in the document "Things to judge" and in the chat. **One version of each, then his feedback** still holds. Order: K1 first ("Can you do that as a priority?"), the rest side by side.
 
-- [ ] **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
+- [x] v1.446 **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
   the same man in the net throw, the hauling, the winch and the rowing follows after his feedback.
 - [x] v1.442 **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
 - [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
