@@ -19,6 +19,7 @@ func run(m) -> void:
 		for h in f.plots.houses:
 			if h.kind != "annex" and not h.has("cottage") and h.m.x > 480.0:
 				var id: String = f.house_id(h)
+				LaneStone.cfg.wall_from = 0.36                # (the lane there lies a hand over the ground and would get a low wall with caps: his street has none)
 				f.households.house_levels[id] = int(QA.arg("paint", "2"))
 		f.refresh()
 		for i in 60:
