@@ -1,6 +1,6 @@
 AT='/home/user/wt/sea'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
-LIMIT=2400
+LIMIT=540
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v13/out/f-porto40-new/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v13/out/f-porto40-new' '--row=96' '--only=porto40' '--view=openhi,170,60,250,-40,110,12' '--takes=new:')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '500' '/tmp/claude-0/s/327723596098/scratchpad/v13/bench/i1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' 'res://tests/qa/sea_bench.tscn' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/v13/bench/i1' '--noblock' '--only=cala100,porto100,gian40,palm40,gorg40,gian100,gorg66,gianbay' '--takes=new:|oldisles:' '--view=gian40,527,177,48,-42,45,12' '--view=palm40,429,-245,270,-42,45,12' '--view=gorg40,46,-503,45,-42,45,12' '--view=gian100,527,177,48,-48,100,12' '--view=gorg66,46,-503,45,-52,66,12')
+export QUIET='300'
