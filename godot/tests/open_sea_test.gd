@@ -45,13 +45,16 @@ func _initialize() -> void:
 	var w := img.get_width()
 	var seam := 0.0
 	var inside := 0.0
-	var high := 0
+	var top := 0.0
+	var deep := 0.0
 	for i in w:
 		seam += absf(img.get_pixel(i, 0).b - img.get_pixel(i, w - 1).b)
 		inside += absf(img.get_pixel(i, 300).b - img.get_pixel(i, 301).b)
 		for k in range(0, w, 16):
-			high += 1 if img.get_pixel(i, k).b > 0.5 else 0
+			var bent := img.get_pixel(i, (k + 2) % w).b + img.get_pixel(i, (k + w - 2) % w).b - 2.0 * img.get_pixel(i, k).b
+			top += bent * bent if bent < 0.0 and img.get_pixel(i, k).b > 0.6 else 0.0
+			deep += bent * bent if bent > 0.0 and img.get_pixel(i, k).b < 0.4 else 0.0
 	ok(seam < inside * 1.6, "no seam (%.1f at the edge, %.1f inside)" % [seam, inside])
-	ok(float(high) / (w * w / 16.0) < 0.49, "crests narrower than hollows (%.2f of it is high)" % (float(high) / (w * w / 16.0)))
+	ok(top > deep * 1.3, "the crests are sharper than the hollows (%.2f, %.2f)" % [top, deep])
 	print("open_sea_test: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
