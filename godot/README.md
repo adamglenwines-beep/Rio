@@ -1179,15 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.451 · A soft edge at Level 1 stone houses
-**Level 1 stone houses have the soft edge too (chunk KA1: "Soft edge level 1 is a go").**
-
-- Where a bare stone wall meets a paved lane it now has a soft shade at the join, dirt between the stones, a few weeds and a faint, uneven damp on the stone. Doorways, steps and quays stay clean. On open ground the houses keep the strip they had.
-- When a house goes up to Level 2 it changes over to the painted look cleanly.
-- Not perfect: in full sun the damp on pale stone is very faint, and from the usual height the change is slight. Drawing a whole town from nothing takes about 0.02 s longer on the cloud machine. It works at piazzas too, but no Level 1 house in either town stands at one, so nobody has seen that.
-
-Numbers: `bare` in `data/soft_foot.json`. Tests: `tests/soft_foot_test.gd`, `tests/qa/foot_upgrade.gd`. Pictures: `docs/progress/adam-answers-2026-12-26/ka1-stone-house-foot-close.jpg`, `ka1-stone-house-foot-your-town.jpg`, `ka1-stone-house-foot-usual-height.jpg`.
-
 ## v1.450 · A quay is built stone by stone
 **A quay is built stone by stone (chunk K4: "Please do your best version of 3 and then move ahead with it").** Three ways were tried in the game (`quay-three-ways.jpg`); this one was picked.
 

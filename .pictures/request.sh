@@ -1,6 +1,5 @@
-AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-ld-late'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/k3pub-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/k3pub-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/l-doors/time.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '5' 'TT' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--nostages' '--qa=/tmp/claude-0/s/327723596098/scratchpad/l-doors/time2.gd' '--qasave=late')
