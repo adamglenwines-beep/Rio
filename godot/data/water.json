@@ -232,7 +232,7 @@
    "zoom_at": 70.0
   },
   "pause": {
-   "_about": "Y7 (26 Dec 2026): the water stands still while the game is paused: swell, ripples, foam, the net of light, the sea washing up beaches, rocks and boat ramps, and the boats that lie or sail on it. eases = seconds in which it slows down when the pause starts and gathers way again when it ends (0 = at once).",
+   "_about": "Y7 (26 Dec 2026): the water stands still while the game is paused: swell, ripples, foam, the net of light, the sea washing up beaches, rocks and boat ramps, and the boats that lie or sail on it. Since 26 Dec 2026 also the clouds' shadows, grass, plants and bushes, smoke and fires, and the flicker of the lamps in the rooms. eases = seconds in which it slows down when the pause starts and gathers way again when it ends (0 = at once).",
    "eases": 0.4
   },
   "bob": {
@@ -244,9 +244,7 @@
     "follow": 0.75,
     "tip": 0.22,
     "slow": 0.6,
-    "settles": 4.0,
-    "big_about": "26 Dec 2026 (Adam, on the leudo at the quay: 'boat should rock a little less when berthed'): these take the place of the same ones above for a tartana and a leudo, which are far heavier than a gozzo.",
-    "big": {"follow": 0.5, "tip": 0.14}
+    "settles": 4.0
    }
   },
   "hulls": {

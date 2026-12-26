@@ -1,0 +1,7 @@
+{
+ "about": "A1 (carrying and markets run, v1.183): a market's daily selling cap per good. Rules in scripts/market.gd; a town's caps are kept in its book (book.caps = {good: whole number}). No entry = no limit, sold as before. 0 = that good is not sold at this market at all. What is not sold stays in the store house (or on the stall), so a boat route or the trade post can take it. A family that makes the good still feeds itself. Today a market is a town's piazza and its stalls. on = the whole rule (Test tools, 'Market selling caps'). first = the cap a first click on + gives; step = each further click; most = the highest cap.",
+ "on": true,
+ "first": 5,
+ "step": 1,
+ "most": 99
+}
