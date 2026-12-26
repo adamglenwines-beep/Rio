@@ -20,7 +20,7 @@ To make it again:
     python3 tools/island/make_island4.py tools/island/gorgona_source.json
     tools/cliffs/bake.sh gorgona                       (the rock on the steep ground; 3 minutes)
     godot --headless --path godot -s res://tools/bake_cliffs.gd   (only for the start flag --blockcliffs)
-    python3 tools/sea/isle_beds.py; python3 tools/sea/shore_waves.py; python3 tools/sea/lace_ways.py   (only if the coast or the sea floor changed; they come out the same if not)
+    python3 tools/sea/isle_beds.py; python3 tools/sea/shore_waves.py   (only if the coast or the sea floor changed; they come out the same if not)
     python3 tools/island/mountain_wall.py gorgona      (can anybody get over? tops and saddles)
     python3 tools/island/check_island.py gorgona
     python3 tools/island/island_size.py capraia gorgona
