@@ -5,7 +5,7 @@ extends RefCounted
 ##     every trip home of a day looked at from what is drawn: one man and one rope at every moment, no jump of the boat, home at its second. --midway: the clock is put into the middle of each toss,
 ##     as after a load; --redraw: every boat is drawn again in the middle of one; --pause, --quicker: the game stops for a while, or runs faster, in the middle of one.
 ##   ... --looks=name:view:second,.. --out=DIR   pictures of the first boat, the seconds rising, or walkers of a later hour stand in the way (view: near, side, low, forty, usual, stone; second of the movement, 10 = lies tied) at --hour=11
-##   ... --film=view,from,to --out=DIR --fixed-fps 12   every frame from one second to another
+##   ... --film=view,from,to --out=DIR   12 pictures a second, every frame from one second to another
 const QA := preload("res://tests/qa/qa.gd")
 const VIEWS := {"near": [Vector3(0.6, 1.2, 3.6), 118.0, 16.0, 7.5], "side": [Vector3(0, 1.0, 3.0), -100.0, 12.0, 8.5], "low": [Vector3(0, 1.2, 1.0), 105.0, 4.0, 16.0], "forty": [Vector3(0, 1.0, 2.0), 140.0, 30.0, 40.0],
 	"usual": [Vector3(0, 1.0, 2.0), 150.0, 42.0, 120.0], "stone": [Vector3(0, 1.3, 4.9), 60.0, 24.0, 3.4], "film": [Vector3(0.4, 1.2, 2.2), 122.0, 18.0, 10.5], "over": [Vector3(0, 0.8, 2.6), 160.0, 55.0, 7.0]}
@@ -307,6 +307,8 @@ func _pictures(mine: Array) -> void:
 		while Coin.clock < back - end + float(F[1]):
 			await m.get_tree().process_frame
 		m.get_viewport().disable_3d = false
+		if not QA.has("fixed-fps"):                             # (--fixed-fps hangs in the cloud's picture maker here: a frame that takes longer than 8/60 s counts as 8/60 s, so this makes 12 a second)
+			Engine.time_scale = 60.0 / 8.0 / 12.0
 		var i := 0
 		while Coin.clock < back - end + float(F[2]):
 			await m.get_tree().process_frame
@@ -314,6 +316,8 @@ func _pictures(mine: Array) -> void:
 			DirAccess.make_dir_recursive_absolute(QA.arg("out"))
 			m.get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [QA.arg("out"), F[0], i], 0.92)
 			i += 1
+			if i % 40 == 1:
+				print("Toss day: picture %d at second %.3f" % [i, Coin.clock - back + end])
 		print("Toss day: %d pictures" % i)
 		return
 	for s in QA.arg("looks").split(","):
