@@ -23,11 +23,11 @@ float live_shape(float v, out float s) {
 }
 
 // The foam of the wave that passed here last (x = how much of the water it covers) and how it lies (y = 1 at the white front).
-// clk: shore_clock with the raggedness; metres_s: how fast it runs here; dep: metres of water; sd: metres to land; E: how much of the swell comes in.
-vec2 live_foam(float clk, float metres_s, float dep, float sd, float E, vec3 a1, vec3 a2) {
+// clk: shore_clock with the raggedness; metres_s: how fast it runs here; dep: metres of water; sd: metres to land; comes: how much of the swell comes in.
+vec2 live_foam(float clk, float metres_s, float dep, float sd, float comes, vec3 a1, vec3 a2) {
 	float n = floor(clk);
 	float s = (clk - n) * shore_beat.y;
-	float big = shore_size(n, a1.g) * E;
+	float big = shore_size(n, a1.g) * comes;
 	float here = smoothstep(live_part.x, live_part.y, shore_pick(a1, n) * 0.6 + shore_pick(a2.gbr, n) * 0.4 + 0.10 * (big - 0.6));
 	float broke = (1.0 - smoothstep(live_break.y, live_break.x, dep / max(big, 0.05))) * here;
 	float front = (1.0 - smoothstep(live_white.x * 0.35, live_white.x, s * metres_s)) * smoothstep(0.0, 0.12, s * metres_s) * live_white.y;
