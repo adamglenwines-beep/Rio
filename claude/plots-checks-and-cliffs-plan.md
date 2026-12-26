@@ -1157,7 +1157,7 @@ Waiting for his photos, build nothing yet: stairs that cut into the next house; 
 ### From Adam's other chat (26 Dec, 10:39 pm). Nothing here is urgent: it must not disturb what is in hand
 If you already have any of this from Adam himself, it is the same thing: do it once.
 - [x] v1.448 **K8 · Rooms behind the windows from his two Gemini sheets** ("Use combo of these 2 gemini rooms images please"). One version, then his feedback.
-- [ ] **KA1 · The soft foot at Level 1 stone houses too** (Adam: "Soft edge level 1 is a go"). On open ground they have their strip of dirt, stones and grass. Where a bare stone wall meets **paving** there is nothing: `soft_foot.gd`
+- [x] v1.451 **KA1 · The soft foot at Level 1 stone houses too** (Adam: "Soft edge level 1 is a go"). On open ground they have their strip of dirt, stones and grass. Where a bare stone wall meets **paving** there is nothing: `soft_foot.gd`
   `draw()` gives a bare house an empty part, and `_foot_open()` stops the strip at paving. Give them what painted houses got in V10 and Y3: the soft shade at the join, dirt in the joints, a few weeds, a faint uneven damp on the stone.
   Not in front of doors, on steps or on quays. One version, then his feedback.
   **Start it only when no helper and no game run is waiting for memory or cores** (rule 3 of "Do not leave a job waiting").
@@ -1169,7 +1169,7 @@ If you already have any of this from Adam himself, it is the same thing: do it o
 
 **Two more, both "go"** (Adam, 26 Dec, 10:45 pm: "yes please, do best of 4 tries". He was asked: "Do you want me to add two things to Code's list: this joins and dirt job, to start after the quay and boat ramp jobs, and clearing finished
 copies off its disk?")
-- [ ] **KA2 · go · Finished copies off the disk** (Code told him that about 0.9 GB was left). Between two jobs, never while a helper or a game run uses the copy. For each working copy: is its job finished, and is **everything** in it committed and on
+- [x] (26 Dec: seven finished copies removed, all of it on GitHub first; about 17 GB free, it was 0.9; the rest go as their jobs end) **KA2 · go · Finished copies off the disk** (Code told him that about 0.9 GB was left). Between two jobs, never while a helper or a game run uses the copy. For each working copy: is its job finished, and is **everything** in it committed and on
   GitHub? Only then remove it, with its Godot cache and its test pictures. What is not on GitHub is pushed to the side branch first. Keep: the copies of jobs in hand, his saved towns, anything you are not sure of. Tell him how much is free afterwards.
 - [ ] **KA3 · go · Everything you walk on joins up, and softer dirt beside it.** After K4 and K5, which change the same code, and with room in memory (as KA1). His marked pictures and the save: Rio-reference `briefs/adam-marked-up-2026-12-26`.
   **Best of four tries**: his word for this one job, over the rule of three. Judge each beside his pictures in his own saved town, keep the best, show him that one. Stop sooner if one already matches.

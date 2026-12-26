@@ -16,3 +16,6 @@
 - Timing (KT, middle picture): nothing shown 3 -> 4 us; fish 146 -> 177; food 164 -> 447; wood 31 -> 42; dearest picture fish 31 -> 39 ms, food 38 -> 42.
 - Runs: d1 (destination pictures), f1 (film), lt (goods_live 8 days), farfull k-goodsf (full.out).
 Done: full checks k-goodsf all pass; pictures and film in docs. Handed in.
+
+## Mending after the judge (26 Dec)
+Behind-house marks blended as a layer, behind_marks 0.7; godot-v1 v1.448 merged (Play.on gone); full checks k-goodsm pass (k-goods-mend/full.out).
