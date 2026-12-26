@@ -146,7 +146,7 @@ func _without(parts: String) -> Shader:
 			"grass":
 				code = code.replace("wn1 += (rn - 0.47", "wn1 += 0.0 * (rn - 0.47")
 			"mirror":                                             # (as blurred as the old sea has it)
-				code = code.replace("mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), 0.7, foam)", "mix(rough, 0.7, foam)")
+				code = code.replace("mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam)", "mix(mix(rough, 0.02, fres), 0.7, foam)")
 		if part.begins_with("b"):                                 # b1, b2, ...: the piece of the file from the n-th "OLD_SEA" on read the old way (bA = all of them but the first, the settings; bZ = all: then it is the old sea word for word)
 			var bits := code.split("OLD_SEA")
 			code = bits[0]

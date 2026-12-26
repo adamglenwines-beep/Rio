@@ -75,7 +75,7 @@ func _ready() -> void:
 	cam.presets = PLOT_VIEWS
 	add_child(cam)
 	cam.make_current()
-	_apply_lighting()
+	_apply_lighting(false)
 	print("SEA bench ready after %d s" % (Time.get_ticks_msec() / 1000))
 	pics = load("res://tests/qa/sea_repairs.gd").new()      # (kept, or it stops at its first wait)
 	pics.run(self)
