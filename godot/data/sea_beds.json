@@ -49,7 +49,7 @@
   "_open": "open: pockets of sand of several sizes in the beds and bitten out of their edges: [metres across, from which part of a soft noise on, to which (higher = fewer), metres of bed they take away].",
   "open": [[7.0, 0.7, 1.5, 4.0], [2.6, 0.75, 1.5, 3.0]],
   "_thin": "thin: how unevenly a bed is grown: [metres from a thick place to a thin one, how much is left in the thinnest (1 = all)].",
-  "thin": [5.0, 0.15],
+  "thin": [5.0, 0.3],
   "_loose": "loose: single stones on the sand beside a bed: [metres out, tries a hundred square metres, how fast they get fewer with each metre, the biggest in metres].",
   "loose": [6.0, 14, 0.55, 1.7],
   "_tufts": "tufts: thin weed by itself on the sand beside a bed: [metres out, how much (0 to 1)].",
@@ -140,9 +140,11 @@
   "y4_veil": [2.2, 0.055],
   "y4_pale": [0.9, 1.05, 1.2],
   "_deep_dark": "y4_deep_dark: over a dark bed the water itself stays dark longer than its stones can be told apart, so that a deep bed is a soft blue shadow and not nothing: how fast that goes against y4_veil (1 = alike, 0 = never).",
-  "y4_deep_dark": 0.5,
+  "y4_deep_dark": 0.3,
+  "_shadow": "y4_shadow: a bed that has gone soft keeps its shadow: how much darker the water over it is for each metre of blur (up to half a metre). Without it, stones and the sand between them would run together into something too light.",
+  "y4_shadow": 3.0,
   "_low": "y4_low: so much more water to look through at a low look, on top of the true way. y4_wobble: metres of water down to which the ripples shift the floor more and more.",
-  "y4_low": 0.8,
+  "y4_low": 0.5,
   "y4_wobble": 9.0,
   "_net": "y4_net: the nets of light begin between the first two depths (metres); the small one is gone two metres under the third, both at the fourth. y4_web: the second net: how strong against the first, how many times larger, how many degrees it is turned, how much of its width is left along the wind (under 1 = drawn out).",
   "y4_net": [0.2, 0.8, 2.6, 8.0],
@@ -153,8 +155,9 @@
   "y4_far": [0.07, 0.22],
   "y4_flat": [0.12, 0.42],
   "_sky": "y4_sky: at a low look: how much more of the sky lies on the water, how much of the floor gives way to it (0 to 1), and how much the small ripples break that light up (0 = as from above).",
-  "y4_sky": [0.6, 0.5, 0.3],
-  "_isle": "y4_isle_open: how much more broken up by sand the beds of the other islands are than their plans say (0 = not).",
-  "y4_isle_open": 0.35
+  "y4_sky": [0.6, 0.25, 0.3],
+  "_isle": "y4_isle_open: how much more broken up by sand the beds of the other islands are than their plans say (0 = not). y4_isle_edge: how soft the edges of their stones get, metres of a stone's height for each metre of blur.",
+  "y4_isle_open": 0.2,
+  "y4_isle_edge": 0.9
  }
 }
