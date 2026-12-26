@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.448 · Rooms behind the windows from your two Gemini sheets
+**The rooms behind the lit windows are made from your two Gemini sheets (chunk K8: "Use combo of these 2 gemini rooms images please").**
+
+- Both sheets are used for every room: two kitchens, two fishing rooms, two osterias, two bedrooms, two dining rooms and two parlours. Which one a house gets differs from house to house, so neighbours look less alike.
+- They are cut from the full-size sheets. Go close to a lit window in the evening and move sideways: the room shifts behind the glass, and you see the floor under the tables.
+- What Gemini had wrong is mended: stairs on the ceilings, furniture painted on the floors, chairs and jars hanging in the air, electric lamps, leather booths, writing on the slates and daylight in a window.
+- The same windows are lit at the same hours as before. The stone fishing rooms are a little darker than the old white one, on purpose.
+- Not perfect: at the very closest zoom small things still look a little painted. The lamp often hangs just behind the middle bar of the window. Tables have chairs on the far side only, except in the dining rooms.
+- It takes 17 MB more on the graphics card. The speed on a real graphics card was not measured; on the cloud machine there was no difference.
+
+Made by `tools/windows/make_rooms.py`; which rooms go where: `data/window_lights.json`. Test: `tests/window_lights_test.gd`. Pictures: `docs/progress/adam-answers-2026-12-26/rooms-before-after.jpg`, `rooms-street.jpg`.
+
 ## v1.447 · A softer upper end for boat ramps
 **The upper end of a boat ramp is softer and less straight (chunk K5: "make the boat ramp lip softer please").**
 
