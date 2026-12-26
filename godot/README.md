@@ -1179,6 +1179,46 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.428 · Wind on the open sea
+Wind on the open sea, and a camera that stays above it (Y5)
+- From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.
+  Between the patches the water is calmer, darker and smoother.
+- The round white dots of sunlight ("confetti") are gone. The streaks sit on the tops of the small waves and move with them. They are thickest towards the sun.
+- The waves are no higher than before and run the same way: boats ride them as they did.
+- The camera no longer goes under the water when you zoom all the way in over the sea. It stays at least 1.6 m above the highest crest and does not bob. Zooming at sea now goes towards the water, not towards the sea floor.
+- To compare: Test tools, "Sea: wind on the open water", or start with --oldopen. The camera has no switch, as that was a fault.
+- For developers: numbers in data/water.json under "open", shader part shaders/open_sea.gdshaderinc, picture of the small waves made by tools/sea/wind_waves.py, tests open_sea_test and sea_camera_test.
+
+## v1.427 · A living shore
+**Sea, third part: a living shore (V14).** Near land the swell now comes in as single waves, one every 6.8 seconds.
+- They turn to face the beach, because they run slower in shallow water. You see them as lines: lighter on top, darker before.
+- They break in some stretches and not in others, and leave lace behind that wears away.
+- On sand a thin sheet of water runs up one to three metres with a white edge, draws back and leaves the sand dark. On rock the wet band climbs with each wave. The wash on boat ramps keeps the same time.
+- The water is calmer in coves and behind headlands, and behind breakwalls and quays you build (it reaches up to about 60 metres behind them, and also counts a half-built one as far as it stands).
+- Small boats leave a wake too now, rowed or under sail: the same strip of foam as the big ones, smaller.
+- Looks only: boats, depths, berths and where you can build are as before.
+- Test tools: "Sea: waves run up the shore". Start word for the old shore: `--oldshore`.
+- Numbers, each with a line in plain words: `data/water.json` -> `live`; the small boats' wake: `data/big_boats.json` -> `wake.kinds.gozzo`.
+- When each wave arrives, and how much of the swell gets in, is worked out once per island by `tools/sea/shore_waves.py`. Run it again after changing the first wave in `rolling`; `tests/shore_waves_test.gd` says so if you forget.
+
+## v1.426 · Boats lie quiet at a berth
+- Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
+  by about one degree where it was up to seven or more. At sea they ride the waves as before.
+- A boat settles in about four seconds as it ties up, and begins to rock again as it casts off, without a jump.
+- The leudo's plank, the men on it and the load on the rope move with the boat, so they are quieter too.
+- Numbers: `data/water.json`, block `bob`, `berth`: how much it goes up and down, how much it leans, how slowly, and how long it takes to settle.
+- What falls short: a tied-up boat is equally quiet everywhere. Water that is calmer behind a breakwall comes with the living shore.
+
+## v1.425 · A rope tossed on to a bollard
+- A fishing gozzo that has its berth at a stone quay now comes in slowly, and its man ties it up himself. A few metres off he leaves the oars, steps to the
+  bow and takes up a coil of rope with a loop in its end. He swings it twice and tosses it over the nearest bollard. The loop drops over the stone, he pulls
+  the boat in hand over hand and makes the rope fast. The boat then lies on that very rope, with a real loop round the stone. The child stays in its seat.
+- How to see it: lay a stone quay with a fishing house near it, about 4 metres out over the water (nearer in it is too shallow for a berth) and long enough,
+  as tartane and leudi choose their berths first. Watch at the normal speed when the boat comes home. At the faster speeds it is simply tied up.
+- The boat is home at the same second as before. Boats at docks, on beaches and on buoys are as before.
+- Test tools has a switch "Rope tossed to the bollard" (on). Starting the game with `--notoss` leaves it out. Numbers: `data/toss.json`.
+- What falls short: this is a first version for one kind of boat. Nothing is tossed in the morning: the rope simply goes when the boat leaves.
+
 ## v1.424 · Cloud shadows
 - By day, large soft shadows of clouds drift over the islands and the sea. One shadow lies over everything at once: hills, terraces, roofs, trees, boats
   and water all go a little darker together (about a sixth), and brighten again as it passes.
