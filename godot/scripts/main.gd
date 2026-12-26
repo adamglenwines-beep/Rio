@@ -2681,7 +2681,7 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_shore"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
