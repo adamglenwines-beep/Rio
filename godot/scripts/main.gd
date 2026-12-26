@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.452 · Goods arrows move and tell the truth"
+const VERSION := "v1.453 · You build the terraces yourself"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -80,6 +80,7 @@ var valley_sea: Sea                      # its moving surface
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
+var terraces: TerraceView                # K7: the terraces the player builds
 var terrace_walls_more := []             # V3: the same for each other island
 var chart_hide := {}                     # X3: island name -> [nodes hidden while it is uncharted]
 var chart_mat: ShaderMaterial = null
@@ -592,10 +593,14 @@ func _plot_field(wall_shader: Shader) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
+		if terraces != null:                                  # K7
+			terraces.setup(cover, field, gcfg)
 		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace), func(): await cover.plant()]   # (V3: the plants last: they take longest)
+				tw3.rehide()
+			if terraces != null:
+				terraces.rehide(), func(): await _crags_rehide(gcfg.crags, cover, field.pace), func(): await cover.plant()]   # (V3: the plants last: they take longest)
 		field.after_refresh = func():
 			for part in field.after_parts:
 				(part as Callable).call()
@@ -787,7 +792,13 @@ func _island_ground(mat: Material) -> void:
 		hf[k] = PlotField.terraced(p.x, p.y)
 	terrace_grid = [parts, n, half]
 	var rock := Cliffs.rock_map(str(Island.isles[0].name), n)    # D1
-	DrawnGround.know(0, hf, rock)                                # D4: what stands on the ground asks there how high it is drawn
+	terraces = TerraceView.new()                                 # K7: the walls the player builds, and this ground whenever they change it
+	terraces.main = self
+	terraces.name = "PlayerTerraces"
+	add_child(terraces)
+	var own: Dictionary = Terraces.cells.get(0, {})
+	var hf2 := terraces.know(0, {"hf": hf, "parts": parts, "n": n, "half": half, "at": Vector2.ZERO, "depth": depth, "rock": rock, "tiles": {}})
+	DrawnGround.know(0, hf2, rock, hf)                            # D4: what stands on the ground asks there how high it is drawn
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
 	terrace_mat = wall_mat
 	_rock_look()
@@ -810,7 +821,7 @@ func _island_ground(mat: Material) -> void:
 		while tx < n - 1:
 			var x1 := mini(tx + tile, n - 1)
 			var z1 := mini(tz + tile, n - 1)
-			var am := _island_tile(hf, parts, n, half, Vector2.ZERO, tx, tz, x1, z1, depth, mat, wall_mat, rock)
+			var am := _island_tile(hf, parts, n, half, Vector2.ZERO, tx, tz, x1, z1, depth, mat, wall_mat, rock, own)
 			if am == null:                                   # open sea: the one big sea bed below covers it
 				tx += tile
 				continue
@@ -823,12 +834,15 @@ func _island_ground(mat: Material) -> void:
 				near.add_child(g)
 				# the far copy: big squares, set a little lower so no gap shows beside a near tile
 				var f := MeshInstance3D.new()
-				f.mesh = _island_coarse(hf, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat, rock)
+				f.mesh = _island_coarse(hf2, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat, rock)
 				f.visibility_range_begin = beyond
 				far.add_child(f)
+				terraces.grounds[0].tiles[Vector2i(tx, tz)] = [g, f]      # K7
 			tx += tile
 		tz += tile
 	var t1 := Time.get_ticks_msec()
+	terraces.grounds[0]["walled"] = TerraceWalls.walled(parts, n, half, Vector2.ZERO) if TerraceLook.on() else {}
+	terraces.mats = [mat, wall_mat]
 	for i in range(1, Island.isles.size()):
 		_other_island(i, mat, wall_mat)
 	# one flat sea bed under everything, out to the horizon
@@ -868,7 +882,15 @@ func _island_ground(mat: Material) -> void:
 ## One square tile of an island's ground in full detail: the open ground as a grid, and the
 ## terraced ground cut into level strips and walls. `at` is the island's middle in the sea.
 ## Returns null where the whole tile is open sea.
-func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material, rock := PackedByteArray()) -> ArrayMesh:
+## K7: in two halves: what the tile is made of (this may be worked out on another thread) and the mesh made of it. `own` = the squares that the player's
+## terraces change (Terraces.cells of this island); `hf` is the ground before those, `walled` where the island's own terraces have walls.
+func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material, rock := PackedByteArray(), own := {}) -> ArrayMesh:
+	var walled := TerraceWalls.walled(parts, n, half, at) if TerraceLook.on() else {}      # D2: where a wall will stand
+	return island_tile_mesh(island_tile_parts(hf, parts, n, half, at, tx, tz, x1, z1, depth, rock, walled, own), mat, wall_mat)
+
+
+## [] where the whole tile is open sea.
+func island_tile_parts(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, rock: PackedByteArray, walled: Dictionary, own: Dictionary) -> Array:
 	var tst: float = PlotField.V.terrace_step
 	var w := x1 - tx + 1
 	var verts := PackedVector3Array()
@@ -895,14 +917,17 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 			if hf[k] > -depth + 0.02:
 				land = true
 	if not land:
-		return null
+		return []
 	if TerraceLook.on():
-		out["walled"] = TerraceWalls.walled(parts, n, half, at)  # D2: where a wall will stand
+		out["walled"] = walled
 	out["hill"] = [parts, n, half, at]                       # D2: for the look of the ground where the terraces fade out
 	for iz in range(tz, z1):
 		for ix in range(tx, x1):
 			var k := iz * n + ix
 			if hf[k] <= -depth + 0.02 and hf[k + 1] <= -depth + 0.02 and hf[k + n] <= -depth + 0.02 and hf[k + n + 1] <= -depth + 0.02:
+				continue
+			if own.has(k):
+				_own_terrace(k, own[k], parts, rock, n, half, at, out)
 				continue
 			if parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0:
 				var c := []
@@ -914,6 +939,18 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 				continue
 			var v := (iz - tz) * w + (ix - tx)
 			idx.append_array([v, v + 1, v + w + 1, v, v + w + 1, v + w])
+	return [verts, norms, cols, round_it, idx, out]
+
+
+func island_tile_mesh(made: Array, mat: Material, wall_mat: Material) -> ArrayMesh:
+	if made.is_empty():
+		return null
+	var verts: PackedVector3Array = made[0]
+	var norms: PackedVector3Array = made[1]
+	var cols: PackedColorArray = made[2]
+	var round_it: PackedByteArray = made[3]
+	var idx: PackedInt32Array = made[4]
+	var out: Dictionary = made[5]
 	var am := ArrayMesh.new()
 	if idx.size() > 0:
 		var arr := []
@@ -1001,23 +1038,28 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	near.name = "IslandGround_" + str(s.name)
 	add_child(near)
 	var rock := Cliffs.rock_map(str(s.name), n)                  # D1
-	DrawnGround.know(i, hf, rock)                                # D4
+	var own: Dictionary = Terraces.cells.get(i, {})              # K7
+	var hf2 := terraces.know(i, {"hf": hf, "parts": parts, "n": n, "half": half, "at": s.at, "depth": depth, "rock": rock, "tiles": {}, "near": near})
+	DrawnGround.know(i, hf2, rock, hf)                           # D4
 	var tile := int(Island.cfg.ground.tile)
 	var tz := 0
 	while tz < n - 1:
 		var tx := 0
 		while tx < n - 1:
-			var am := _island_tile(hf, parts, n, half, s.at, tx, tz, mini(tx + tile, n - 1), mini(tz + tile, n - 1), depth, mat, wall_mat, rock)
+			var am := _island_tile(hf, parts, n, half, s.at, tx, tz, mini(tx + tile, n - 1), mini(tz + tile, n - 1), depth, mat, wall_mat, rock, own)
 			if am != null and am.get_surface_count() > 0:
 				var g := MeshInstance3D.new()
 				g.mesh = am
 				near.add_child(g)
+				terraces.grounds[i].tiles[Vector2i(tx, tz)] = [g, null]
 				for si in am.get_surface_count():
 					other_tris += am.surface_get_array_len(si) / 3 if am.surface_get_array_index_len(si) == 0 else am.surface_get_array_index_len(si) / 3
 			tx += tile
 		tz += tile
 	var f := MeshInstance3D.new()
-	f.mesh = _island_coarse(hf, n, half, s.at, 0, 0, n - 1, n - 1, int(F.cell), float(F.drop), mat, rock)
+	f.mesh = _island_coarse(hf2, n, half, s.at, 0, 0, n - 1, n - 1, int(F.cell), float(F.drop), mat, rock)
+	terraces.grounds[i]["far"] = f
+	terraces.grounds[i]["walled"] = TerraceWalls.walled(parts, n, half, s.at) if TerraceLook.on() else {}
 	f.name = "IslandFar_" + str(s.name)
 	f.visible = false
 	add_child(f)
@@ -1293,6 +1335,25 @@ func _island_boulders() -> void:
 		_chart_v = -1
 
 
+## K7: the player has built a terrace wall, or taken one away: the rings and tints that cross that ground lie on it again.
+var _mark_rings := {}                     # island -> [the drawn rings, what they were made of, their colours, the places]
+func marks_on_new_ground(i: int, r: Rect2) -> void:
+	if not _mark_rings.has(i) or not (_mark_rings[i][3] as Array).any(func(q): return r.grow(float(q.radius) + 1.0).has_point(q.at)):
+		return
+	var changed := false
+	var mb: MeshBuilder = _mark_rings[i][1]
+	for sort in mb.surf:
+		var v: PackedVector3Array = mb.surf[sort].v
+		for k in v.size():
+			if r.has_point(Vector2(v[k].x, v[k].z)):
+				var y := PlotField.height(v[k].x, v[k].z) + 0.12 if sort == "tint" else maxf(PlotField.height(v[k].x, v[k].z), 0.0) + 0.25
+				changed = changed or absf(y - v[k].y) > 1e-3
+				v[k].y = y
+		mb.surf[sort].v = v
+	if changed:
+		(_mark_rings[i][0] as MeshInstance3D).mesh = mb.commit(_mark_rings[i][2])
+
+
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always
 ## faces the camera, and a tint on the ground for woods (trees are parked).
 func _island_marks() -> void:
@@ -1368,6 +1429,7 @@ func _island_marks() -> void:
 	for k in mbs:
 		var mi := MeshInstance3D.new()
 		mi.mesh = (mbs[k] as MeshBuilder).commit(ring_mats)
+		_mark_rings[k] = [mi, mbs[k], ring_mats, list.filter(func(r): return float(r.radius) > 0.0 and maxi(Island.which_at(r.at), 0) == k)]
 		mi.name = "WoodsTint" if int(k) == 0 else "WoodsTint_%d" % int(k)
 		root.add_child(mi)
 		var kn := str(Island.isles[int(k)].name)
@@ -1888,6 +1950,86 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 						var fade := (1.0 if band[2] and out.has("walled") and not out.walled.has(out.cell) else 1.0 - smoothstep(0.35, 0.8, poly[t].w)) if out.has("hill") and TerraceLook.on() else 0.0
 						out.tn.append(nrm if fade <= 0.0 else nrm.lerp(_hill_normal(out.hill, poly[t].x, poly[t].y), fade).normalized())
 						out.tc.append(Color(0.0 if band[2] else poly[t].w, 0.0, 0.0))
+
+
+## K7: one square metre of ground with the player's terraces in it: cut along each wall's foot, its top edge and where its flat ends, so that walls and flats
+## are true whatever the grid. The hill between them is left as it is. What is drawn is what Terraces.ground says.
+func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void:
+	var H := Terraces.H
+	var lean := Terraces.LEAN
+	var P := []
+	var cov := []                                               # how much bare earth there is before the cliffs
+	for kk in [k, k + 1, k + n + 1, k + n]:
+		P.append(Vector3(-half + (kk % n) + at.x, -half + (kk / n) + at.y, parts[kk].x))
+		cov.append(rock[kk] / 255.0 if not rock.is_empty() else 0.0)
+	var strips := []                                            # [from, to, what: 0 hill, 1 a wall's face, 2 its flat, the band]
+	var low := -1e9
+	for b in bands:
+		if b[0] - low > 1e-4:
+			strips.append([low, b[0], 0, null])
+		strips.append([b[0], b[0] + lean, 1, b])
+		strips.append([b[0] + lean, b[0] + H, 2, b])
+		low = b[0] + H
+	strips.append([low, 1e9, 0, null])
+	for tri in [[0, 1, 2], [0, 2, 3]]:
+		var lo := minf(minf(P[tri[0]].z, P[tri[1]].z), P[tri[2]].z)
+		var hi := maxf(maxf(P[tri[0]].z, P[tri[1]].z), P[tri[2]].z)
+		for S in strips:
+			if S[0] > hi or S[1] < lo:
+				continue
+			var what: int = S[2]
+			var E: float = S[3][0] if what > 0 else 0.0
+			var q: Vector4 = S[3][1] if what > 0 else Vector4.ZERO
+			var poly := []
+			for i in tri:
+				poly.append(Vector4(P[i].x, P[i].y, P[i].z, q[i]))
+			poly = _clip_k(_clip_k(poly, S[0], 1.0), S[1], -1.0)
+			if poly.size() < 3:
+				continue
+			# At a wall's end the ground bends between the corners (lower along the hill and less full at once): cut finer there. Only what an edge's own two
+			# ends say decides, so the triangle on its other side does the same and no gap opens.
+			var fine := []
+			for i in poly.size():
+				var c0: Vector4 = poly[i]
+				var c1: Vector4 = poly[(i + 1) % poly.size()]
+				fine.append(c0)
+				if what > 0 and absf((c1.w - c0.w) * (c1.z - c0.z)) * (H / lean if what == 1 else 1.0) > 0.04:
+					fine.append((c0 + c1) * 0.5)
+			if fine.size() > poly.size():
+				var mid := Vector4.ZERO
+				for c: Vector4 in fine:
+					mid += c / fine.size()
+				poly = [mid] + fine + [fine[0]]
+			var pts := []
+			var tw := 0.0
+			for c in poly:
+				var y: float = c.z
+				if what == 1:
+					y = lerpf(c.z, E + H * clampf((c.z - E) / lean, 0.0, 1.0), c.w)
+				elif what == 2:
+					y = lerpf(c.z, E + H, c.w)
+				pts.append(Vector3(c.x, y, c.y))
+				tw += c.w / poly.size()
+			var nrm := Vector3.ZERO
+			for i in range(1, pts.size() - 1):
+				nrm += (pts[i + 1] - pts[0]).cross(pts[i] - pts[0])
+			if nrm.length() < 1e-7:
+				continue
+			nrm = nrm.normalized()
+			var wall := what == 1 and tw > 0.3
+			for i in range(1, pts.size() - 1):
+				for t in [0, i, i + 1]:
+					if wall:
+						out.wv.append(pts[t])
+						out.wn.append(nrm)
+						continue
+					out.tv.append(pts[t])
+					var fade := 1.0 if what != 2 else 1.0 - smoothstep(0.35, 0.8, poly[t].w)      # (as in _terrace_tri: where the flat runs out the light goes over into the hill's)
+					out.tn.append(nrm if fade <= 0.0 else nrm.lerp(_hill_normal(out.hill, poly[t].x, poly[t].y), fade).normalized())
+					var u: float = poly[t].x - P[0].x
+					var v: float = poly[t].y - P[0].y
+					var g := Terraces.full(Vector4(cov[0], cov[1], cov[2], cov[3]), u, v)
+					out.tc.append(Color(poly[t].w * float(S[3][2]) / maxf(1.0 - g, 0.2) if what == 2 else 0.0, g, 0.0))
 
 
 ## D2: which way the hill would face at (x, z) if it had no terraces, from its 1 m grid: [parts, n, half, at].

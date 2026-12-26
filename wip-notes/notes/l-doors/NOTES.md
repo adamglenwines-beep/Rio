@@ -4,3 +4,8 @@
 - Adam's town: photo 16 = houses at 54.9,-69.1 (blue) and 59.3,-63.2 (green); photo 17 = 71.3,-59.2 (red) with its yellow neighbour; photo 18 not found yet
 - KA6 built: facade.gd _to_the_ground, field_drawing.gd no_wide_door/door_ground, sign in _draw_dressing, low step in door_steps_view.gd
 - KA7 plan: pad fronts (where houses stand behind the rim): no wall there, paving up to the fronts, hill cut 0.6 behind them, a short closing wall at the house's corner
+- 14:51 second helper took over (machine had restarted). KA6 60592a07, KA7 1438d086 + 21aa7f67 committed, full checks passed at 21aa7f67 (full2.out).
+- slab in doorways at 49.5,56.0 / 54.9,52.6 = flat face of an old terrace (plaster_tex material, ignored the cut map): new shaders/terrace_face.gdshader discards where cut. "boulder" = steep cap over a 1.94 m gap: levelling.json fronts.gap 1.3 -> 2.6. Pictures e0 (GL)
+- 2e69d64a terrace faces committed, full checks 3 passed. Then (uncommitted at 15:22): across-gap wall rewritten in _pad_stones (rim_kind 4). Waiting: pc3 (new) and po (old, l-doors/ov) PC pictures, then sheet for docs/progress/adam-answers-2026-12-26/, commit, farfull once more. Counts k10 in l-doors-far/ and town-k10.log
+- 16:00 final: 5a6de5ba (amended), full5.out running; waiting pc4 (new gap) + po (old) then sheet + commit of the pictures; ov/ and raw frames to delete
+- 16:35 gap wall as high as the hill behind (amended), full6 running, waiting for pc4 + po
