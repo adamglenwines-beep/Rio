@@ -11,6 +11,9 @@ extends RefCounted
 
 const Foot := preload("res://scripts/soft_foot.gd")
 
+static var hour := Vector3.ONE                 # the trodden ground's colour at this hour (Look.ground, "packed"): the sand follows it
+
+
 static func numbers() -> Dictionary:
 	Foot.ready()
 	return Foot.cfg.edge
@@ -22,8 +25,21 @@ static func set_up(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("sandy", 1.0)
 	m.set_shader_parameter("sand_far", near(-float(E.out), float(E.reach)))
 	m.set_shader_parameter("sand_gap", float(E.gap))
+	m.set_shader_parameter("sand_tex", load("res://textures/Ground081_c.jpg"))
+	m.set_shader_parameter("sand_tile", float(E.tile))
+	m.set_shader_parameter("g_packed", hour)
 	m.set_shader_parameter("sand_col", Color(E.colour[0], E.colour[1], E.colour[2]))
 	m.set_shader_parameter("sand_rise", Vector4(E.rise[0], E.rise[1], E.rise[2], E.ragged))
+
+
+## The hour changes the ground's colour: the sand's too. mats = the field's materials by name.
+static func at_hour(packed: Vector3, mats: Dictionary) -> void:
+	if packed.is_equal_approx(hour):
+		return
+	hour = packed
+	for k: String in mats:
+		if k.begins_with("floor_lane_"):
+			mats[k].set_shader_parameter("g_packed", packed)
 
 
 ## How near the edge a spot is that lies d metres inside it (less than nothing = outside).

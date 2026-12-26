@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/picture_means.gdshaderinc"
 // Piazza look run, PL3 (20 Dec 2026): the piazza's floor of slabs or cobbles. Grown from ground.gdshader
 // (the same names, so main.gd's parallax switch still reaches it). What is new:
 //  - map_tex: red = height, green = a grey that differs from stone to stone, blue = joint.
@@ -54,7 +55,10 @@ uniform float skirt_gap = 2.0;         // no ragged edge within this many metres
 uniform float sandy = 0.0;
 uniform float sand_far = 1.7;
 uniform float sand_gap = 0.04;
-uniform vec3 sand_col : source_color = vec3(0.7, 0.6, 0.45);
+uniform vec3 sand_col : source_color = vec3(0.74, 0.66, 0.52);      // the sand is the trodden ground beside it: its colour, its grain and its change with the hour (field.gdshader, `packed`)
+uniform sampler2D sand_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float sand_tile = 4.0;
+uniform vec3 g_packed = vec3(1.0);
 uniform vec4 sand_rise = vec4(0.1, 0.6, 1.05, 0.5);     // how high the sand stands inside, on the edge and at the outer side (1 = over the highest stone), and how ragged that is
 
 varying vec3 wpos;
@@ -191,7 +195,7 @@ void fragment() {
 				discard;
 			}
 			tex *= mix(1.0, 0.84, smoothstep(0.16, 0.02, stands - level) * smoothstep(0.35, 0.6, stands) * detail);      // (a soft shade where a stone goes under)
-			tex = mix(tex, sand_col, 0.28 * smoothstep(0.2, 1.2, q));                    // dust on the stones
+			tex = mix(tex, sand_col * g_packed, 0.28 * smoothstep(0.2, 1.2, q));                    // dust on the stones
 		}
 	}
 	// earth in the joints, and over the lower stones when there is more of it
@@ -207,7 +211,10 @@ void fragment() {
 	tex = mix(tex, tint * (1.0 + track_light), tr * track_smooth);                  // feet wear the stones pale and even
 	tex *= 1.0 - dirt * ed;                                                         // dirt gathers at the edge
 	tex = mix(tex, soil, e * step(0.001, earth_here));
-	tex = mix(tex, sand_col * (0.86 + 0.28 * texture(noise_tex, wpos.xz * 1.7).b), sand);      // Y3
+	vec3 ground = vec3(0.0);                                // Y3
+	if (sand > 0.0) {
+		ground = sand_col * g_packed * (0.9 + 0.2 * texture(noise_tex, wpos.xz * 0.8).r) * mix(vec3(1.0), texture(sand_tex, wpos.xz * 1.7 / sand_tile + vec2(0.4, 0.1)).rgb / MEAN_DRY, 0.55);
+	}
 	e = max(e, sand);
 	float grow = ed * weeds * smoothstep(0.3, 0.6, texture(noise_tex, wpos.xz * 0.37 + vec2(0.3, 0.8)).r) * max(max(m.b, e), strip * 0.6);
 	tex = mix(tex, weed_col * (0.7 + 0.6 * wn), clamp(grow, 0.0, 1.0));
@@ -218,6 +225,7 @@ void fragment() {
 	col *= mix(0.90, 1.08, b1 * 0.65 + b2 * 0.35);
 	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, b2) * 0.5);
 	col *= mix(1.0, COLOR.r, vertex_shade);
+	col = mix(col, ground, sand);
 	ALBEDO = col;
 	NORMAL_MAP = mix(nm, vec3(0.5, 0.5, 1.0), e * 0.8);
 	NORMAL_MAP_DEPTH = bump * (0.35 + 0.65 * detail) * (1.0 - 0.5 * tr);

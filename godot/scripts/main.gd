@@ -3797,6 +3797,8 @@ func _apply_time() -> void:
 		_rock_fill(day)
 	if field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
+		if field != null:
+			SandEdge.at_hour(field_mat.get_shader_parameter("g_packed"), field.mats)      # Y3: the sand between a lane's outer stones is that ground
 		if bed_mat != null:
 			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
