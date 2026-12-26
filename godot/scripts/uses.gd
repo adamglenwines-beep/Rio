@@ -32,7 +32,7 @@ static func assign(houses: Array) -> Dictionary:
 	out["chosen"] = 0
 	for c in choices:
 		var h = house_near(houses, c.at)
-		if h == null or can(h, c.use) != "":
+		if h == null or (can(h, c.use) != "" and not Trades.planted(c.use)):      # (K7: a grower whose terrace is gone stays one, and stands idle)
 			refused += 1
 			continue
 		h.use = c.use

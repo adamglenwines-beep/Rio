@@ -130,7 +130,7 @@
    "pick": "A lemon grower family (fruit store below, home above)",
    "now": "a lemon grower's house",
    "one": "lemon grower's house",
-   "tip": "Tends the lemon terraces and carries the fruit to the lemon stall. Feeds six families, itself included, fewer the further the house is from the terraces. Only near lemon terraces.",
+   "tip": "Tends lemon trees on a terrace near the house and carries the fruit to the lemon stall. Feeds six families, itself included, fewer the further the house is from the trees. Needs a terrace planted with lemons within 70 m: build one with the Terraces tool.",
    "colour_name": "lemon yellow",
    "brush": "lemon grower"
   },
@@ -145,7 +145,7 @@
    "pick": "A winemaker family (cellar below, home above)",
    "now": "a winemaker's house",
    "one": "winemaker's house",
-   "tip": "Works the vine terraces and makes wine in the cellar on the ground floor; carries it to the osteria. Wine for eight families, itself included, fewer the further the house is from the vines. Only near vine terraces.",
+   "tip": "Works the vines on a terrace near the house and makes wine in the cellar on the ground floor; carries it to the osteria. Wine for eight families, itself included, fewer the further the house is from the vines. Needs a terrace planted with vines within 70 m: build one with the Terraces tool.",
    "colour_name": "wine red",
    "brush": "winemaker"
   },
@@ -251,7 +251,7 @@
    "pick": "An olive grower family (oil store below, home above)",
    "now": "an olive grower's house",
    "one": "olive grower's house",
-   "tip": "Grows olives on the olive terraces and has them pressed at the town's olive press: oil for six families, itself included, carried to the oil stall. Only near the olive terraces; idle without an olive press in the town (one press serves three families).",
+   "tip": "Grows olives on a terrace near the house and has them pressed at the town's olive press: oil for six families, itself included, carried to the oil stall. Needs a terrace planted with olives within 70 m (build one with the Terraces tool), and an olive press in the town (one press serves three families).",
    "colour_name": "olive green",
    "brush": "olive grower"
   }

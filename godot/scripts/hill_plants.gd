@@ -165,7 +165,7 @@ static func _company(cover: GroundCover, bush: Array, own: String, M: Dictionary
 		var luck := rng.randf()
 		if not cover.suits(p):
 			continue
-		var e := _entry(cover, p, DrawnGround.at(p).x, what, size, turn, tall, luck, rng)
+		var e := _entry(cover, p, DrawnGround.at_bare(p).x, what, size, turn, tall, luck, rng)
 		e[9] = cover.beside(p, "bush", 0.8)
 		out.append(e)
 
