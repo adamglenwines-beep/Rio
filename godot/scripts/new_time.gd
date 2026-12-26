@@ -146,11 +146,6 @@ static func foods() -> Array:
 	return cfg.get("foods", ["fish"])
 
 
-## Is every food live (T5)? With Real carrying: when its own list (real_carry.json live_foods) has them all, as since K3 (26 Dec 2026).
+## Is every food live (T5)? Not with Real carrying: there the foods outside its list stay on the daily sum.
 static func all_live() -> bool:
-	if not on:
-		return false
-	if not RealCarry.on:
-		return true
-	var mine := foods()
-	return (cfg.get("foods", ["fish"]) as Array).all(func(g): return mine.has(g))
+	return on and not RealCarry.on

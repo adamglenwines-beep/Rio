@@ -127,14 +127,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **K2b, v1.443:** the bigger boats rock less at a berth, their men fade in and out, and one of them tosses the bow rope.
 - **K2c, v1.444:** the terrace walls a little weaker and blended into the hill.
 - **K2d, v1.445:** switch groups L and Q are gone; nothing changes in play.
-- **K1, v1.446:** solid legs, trousers, boots and shirt for the man who tosses the rope; one version for Adam to judge.
-- **K5, v1.447:** the boat ramp's upper end is worn, uneven and lies in the ground.
-- **K8, v1.448:** twelve rooms behind the lit windows, cut from Adam's two Gemini sheets at full size.
-- **KA10, v1.449:** the net of sunlight on the sea floor travels towards the shore.
-- **K4, v1.450:** a quay goes up stone by stone; best of three ways.
-- **KA1, v1.451:** bare stone houses get the soft foot where they meet paving.
-- **K3, v1.452:** goods arrows move and follow Deliver to; all food is really carried.
-- Where it is: Part K: K1 to K5, K8, KA1, KA2 and KA10 are out (v1.442 to v1.452); KA4 to KA7 and the terraces (K7) are being built, then KA3. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- Where it is: Part K: K2 is out (v1.442 to v1.445); next the rope man (K1), then arrows, quay, ramp lip, rooms, then KA1 to KA10. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
