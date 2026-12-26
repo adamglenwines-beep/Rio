@@ -979,8 +979,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		PropKit.add(root, H.dock.head[0], Vector3(0, deck, z), 0.0, H.dock.head[1])
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
-		var fresh := BoatRamp.on() and StoneRun.on("stone") and hill      # Y6: its own stones, laid with the paving behind it (_lay_ramp)
-		var slip: Node3D = PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0) if not fresh else null
+		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
 		if StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
 			_warm_setts(slip)
 		if BeachHaul.on():                                        # P2: a hand winch in the place of the capstan
@@ -991,9 +990,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			_ramp_stone(root, deck)
 		if land == "island" and hill:                             # R1: the sea washes up it
 			var SI: Dictionary = PropKit.pieces.get("slipway", {})
-			RampWash.add(root, deck - (0.03 if fresh else 0.0), tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
-		if fresh:                                                 # Y6: a bollard at each side of the landing and a coil of rope
-			BoatRamp.landing(root, deck, s.at)
+			RampWash.add(root, deck, tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
 
@@ -1067,7 +1064,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	var near := []
 	for i in range(0, (r.line as PackedVector2Array).size(), 3):
 		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
-	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on()])
+	var key := hash([r, s.dir, near, StoneWall.style])
 	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
 		ramps_laid[s.at][1].free()
 		ramps_laid.erase(s.at)
@@ -1119,12 +1116,6 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var y0 := float(r.y0)
 	var to := float(r.steps_to)
 	var y2 := float(r.y2)
-	var fresh := BoatRamp.on() and land == "island"               # Y6
-	var start := float(C.start)
-	var strips := []
-	if fresh:
-		BoatRamp.ready()
-		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
 			continue
@@ -1144,32 +1135,11 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			a = e[0]
 			na = e[1] * hw
 			ya = y2
-		if fresh and cum[i] < start - 0.01:                       # Y6: the slope begins at the ramp's own top: beside it the landing stands out over the water as before
-			if cum[i + 1] > start + 0.01:
-				var e: Array = at_s.call(start)
-				b = e[0]
-				nb = e[1] * hw
-				yb = y0
-				for sd: float in [-1.0, 1.0]:
-					strips.append([a, b, na * sd, nb * sd, ya, yb])
-				a = b
-				na = nb
-				ya = yb
-				b = line[i + 1]
-				nb = nrm[i + 1] * hw
-				yb = ys[i + 1]
-			else:
-				for sd: float in [-1.0, 1.0]:
-					strips.append([a, b, na * sd, nb * sd, ya, yb])
-				continue
 		if maxf(ya, yb) < deck + 0.012 and paved.call(a - na) and paved.call(a + na) and paved.call(b - nb) and paved.call(b + nb):
 			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
-	for q: Array in strips:                                      # (Y6)
-		var u := (float(BoatRamp.cfg.kerb["in"]) + 0.1) / hw
-		mb.quad("cobble", _v3(q[0] + q[2] * u, q[4] + 0.05), _v3(q[0] + q[2], q[4] + 0.05), _v3(q[1] + q[3], q[5] + 0.05), _v3(q[1] + q[3] * u, q[5] + 0.05), Vector3.UP)
 	var St: Dictionary = LaneStone.cfg.stairs
 	if steps > 0:
 		var tread := (to - from) / steps
@@ -1249,7 +1219,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		sw.wall(L, bt, tp, (1.0 if Vector2(d.y, -d.x).dot(out * sd) > 0.0 else -1.0), tint, false, 0.0, Callable(), 0.4)
 		# the landing's front beside the slab
 		var f0: Vector2 = line[0] + out * hw * sd
-		var f1: Vector2 = line[0] + out * (bw - 0.1 if not fresh else float(BoatRamp.cfg.kerb.out) - 0.06) * sd
+		var f1: Vector2 = line[0] + out * (bw - 0.1) * sd
 		var fb := maxf(minf(height_raw(f0.x, f0.y), height_raw(f1.x, f1.y)) - 0.4, low)
 		var ft := f1 - f0
 		sw.wall(PackedVector2Array([f0, f1]), PackedFloat32Array([fb, fb]), PackedFloat32Array([ys[0] + 0.05, ys[0] + 0.05]), 1.0 if Vector2(ft.y, -ft.x).dot(d) > 0.0 else -1.0, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
@@ -1263,8 +1233,6 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	node.add_child(mi)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, 32.0)
-	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings
-		BoatRamp.lay(node, s.at, d, deck, slope, length, tint, calm_at((s.at as Vector2) + d.normalized() * 7.0))
 
 
 ## Where stonework that is laid once and then copied is kept (never shown itself).
