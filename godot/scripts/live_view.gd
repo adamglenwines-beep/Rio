@@ -276,12 +276,7 @@ func _process(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
-	boats = [] if (not numbers if RealCarry.on else not live_good) else (field.boats_catch(Track.good) if not RealCarry.on else [])
-	if RealCarry.on and numbers:                              # K3: every catch that is shown: fish, tuna, anchovies
-		for g in Track.shown():
-			if NewTime.foods().has(str(g)):
-				boats.append_array(field.boats_catch(str(g)))
-	# v1.280: the catch aboard each fishing boat, going up as it fishes
+	boats = field.boats_catch("fish" if RealCarry.on else Track.good) if (numbers if RealCarry.on else live_good) else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
 	picks = []
 	for rn in field.runs_now():                               # RC5: the other goods' carriers can be clicked too
 		carriers.append({"tid": -1, "carrier": str(rn.id), "ld": rn, "back": false, "at": rn.at3, "run": rn})
