@@ -361,10 +361,13 @@ func build(P: Dictionary) -> String:
 	if short(P) != "":                                          # W1: marked out now, and finished as the stone comes
 		placed["site"] = HarbourSite.begin(c)
 		var store := f.works_spot(tid)
+		if QuayLaying.on():
+			HarbourSite.lay_from(placed.site, 0.0)
 		placed.site["far_end"] = (P.pts[-1] as Vector2).distance_to(store) < (P.pts[0] as Vector2).distance_to(store)
 		drop()
 		_say(f.begin_site(placed))
 		return ""
+<<<<<<< HEAD
 	var b := Towns.book(tid)
 	if Origins.on:
 		Origins.spend(b, int(c.stone))
@@ -373,6 +376,20 @@ func build(P: Dictionary) -> String:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
+=======
+	if Play.on:
+		var b := Towns.book(tid)
+		if Origins.on:
+			Origins.spend(b, int(c.stone))
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		b.purse = int(b.purse) - int(c.coin)
+		Records.note(int(b.id), "stone", "building", int(c.stone))
+		Records.note(int(b.id), "coin", "building", int(c.coin))
+		placed["paid"] = c.duplicate()
+		if QuayLaying.on() and bool(QuayLaying.cfg.at_once):   # K-quay: the rules have it finished, the stones are seen going in
+			var shop := f.works_spot(tid)
+			placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
+>>>>>>> wt-k-quay
 	f.services.append(placed)
 	f._save_services()
 	f.quays_changed()
@@ -495,9 +512,11 @@ func preview(mb: MeshBuilder) -> void:
 
 
 ## Its stonework, laid once and then copied until something about it or beside it changes.
-## W1: bare = the part that stands of one still being built: no ways on to it, and nothing on it yet.
+## W1: bare = one still being built: no ways on to it, and nothing on it yet.
+## K-quay (26 Dec 2026): stone by stone, while it is being laid: a second one is kept, in which each stone has its turn (QuayLaying). Returns that, or null.
 var _laid := {}
-func draw(root: Node3D, s: Dictionary, bare := false) -> void:
+var _laying := {}                           # a quay's spot -> [key, node, QuayLaying]
+func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> QuayLaying:
 	root.position = Vector3.ZERO
 	var W := world(s.at, float(s.far) + 3.0, s, false)
 	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 1.2)
@@ -506,37 +525,61 @@ func draw(root: Node3D, s: Dictionary, bare := false) -> void:
 		var t := (ring[(i + 1) % ring.size()] - ring[i]).normalized()
 		var p := ring[i] + Vector2(t.y, -t.x) * 0.4
 		near.append([snappedf(W.ground.call(p), 0.02), W.stop.call(p)])
-	var open := gaps(s) if not bare else []
-	var ds := doors(s) if not bare else []
-	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not bare else []
-	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not bare else []   # R1
+	var plain := bare or by_stones                               # (K-quay: its ways on to a lane or a ramp come when the last stone lies)
+	var open := gaps(s) if not plain else []
+	var ds := doors(s) if not plain else []
+	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not plain else []
+	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not plain else []   # R1
 	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes])
-	if _laid.has(s.at) and _laid[s.at][0] != key:
-		_laid[s.at][1].free()
-		_laid.erase(s.at)
-	if not _laid.has(s.at):
+	var kept := _laying if by_stones else _laid
+	if kept.has(s.at) and kept[s.at][0] != key:
+		kept[s.at][1].free()
+		kept.erase(s.at)
+	if not kept.has(s.at):
 		var node := Node3D.new()
 		f._hold_laid().add_child(node)
-		_laid[s.at] = [key, node]
 		LaneStone.ready()
+		kept[s.at] = [key, node, QuayLaying.new(s, W.ground) if by_stones else null]
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
-			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
+			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2])
 		for r in slopes:
 			RampStone.draw(node, r, W.ground, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 				f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 		for e in ds:                                             # Q2: its way to the lane
 			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO, "poly": PackedVector2Array(s.poly)}, e[2], float(s.y_deck) - 0.05)
-	root.add_child((_laid[s.at][1] as Node3D).duplicate())
+	var lay: QuayLaying = kept[s.at][2]
+	if lay != null and lay.left and float(HarbourSite.laid(s)[0]) > 0.02:   # (a saved game half way through it: all of it now)
+		lay.more(INF)
+	var copy := (kept[s.at][1] as Node3D).duplicate()
+	root.add_child(copy)
+	if lay != null:
+		lay.home = copy                                        # (what is made later is put there too)
 	if StoneRun.on("quay") and not bare:                        # Q2: what stands on it
-		for t in things(s):
+		var T := things(s)
+		var no := 0
+		for t in T:
 			for e in t.props:
-				PropKit.add(root, e[0], Vector3(e[2].x, float(s.y_deck) + float(e[4]), e[2].y), float(e[3]), str(e[1]))
+				var put := PropKit.add(root, e[0], Vector3(e[2].x, float(s.y_deck) + float(e[4]), e[2].y), float(e[3]), str(e[1]))
+				if by_stones and put:
+					QuayLaying.at_turn(put, 0.95 + 0.04 * no / T.size())
+			no += 1
+	return lay
+
+
+## K-quay: the last stone of it lies: the copy in which each stone has its turn is no longer wanted.
+func laid(s: Dictionary) -> void:
+	if _laying.has(s.at):
+		_laying[s.at][1].free()
+		_laying.erase(s.at)
 
 
 func forget() -> void:
 	for k in _laid:
 		_laid[k][1].free()
 	_laid = {}
+	for k in _laying:
+		_laying[k][1].free()
+	_laying = {}
 
 
 ## ---- Q3: boats at it

@@ -4,23 +4,54 @@ extends RefCounted
 ## for (the finished thing itself, cut at a share of its length), stakes with a rope round what is still to come, and heaps of the
 ## stone and timber that wait. Rules in scripts/harbour_site.gd, numbers in data/harbour_site.json.
 
+## K-quay (26 Dec 2026): a quay goes up stone by stone (scripts/quay_laying.gd): its stones are made once, and look() sets how far the work is, each frame.
+
 var f: PlotField
+var _work: Array = []                       # the quays being laid now: [the placed thing, its node, QuayLaying, the things on it that have a turn, its heaps, their size]
 
 
 func _init(field: PlotField) -> void:
 	f = field
 
 
-## The part that stands, as a placed thing of its own to be drawn; {} = nothing yet.
+## K-quay: is it shown stone by stone?
+static func by_stones(s: Dictionary) -> bool:
+	HarbourSite.ready()
+	return str(s.kind) == "quay" and QuayLaying.on()
+
+
+## K-quay: the ground of a quay that is being laid is dug level as soon as the first stone is there: {"poly"}, or {}.
+static func bed(s: Dictionary) -> Dictionary:
+	if not by_stones(s):
+		return part(s)
+	return {"poly": s.poly} if HarbourSite.share(s.site) > 0.0 else {}
+
+
+## Is less of it standing than it is to be? (K-quay: also one that counts as finished while its last stones go in)
+static func growing(s: Dictionary) -> bool:
+	return HarbourSite.is_one(s) or HarbourSite.still_laid(s)
+
+
+## In how many tenths of its length the wall along the water stands (a quay laid stone by stone), or how much of it all stands.
+static func step(s: Dictionary) -> int:
+	HarbourSite.ready()
+	if not by_stones(s):
+		return HarbourSite.step(s.site)
+	var R: Array = QuayLaying.cfg.risen
+	var n := float(HarbourSite.cfg.steps)
+	return floori(clampf((float(HarbourSite.laid(s)[0]) - float(R[0])) / (float(R[1]) - float(R[0])), 0.0, 1.0) * n + 0.0001)
+
+
+## The part that stands, as a placed thing of its own; {} = nothing yet. (Of a quay laid stone by stone: as far as its wall stands out of the water.)
 static func part(s: Dictionary) -> Dictionary:
-	var go := HarbourSite.stands(s.site)
+	var go := float(step(s)) / float(HarbourSite.cfg.steps)
 	if go <= 0.0:
 		return {}
 	var p := s.duplicate()
 	p.erase("site")
 	match str(s.kind):
 		"quay":
-			var c := HarbourSite.cut_quay(s, go, bool(s.site.get("far_end", false)))
+			var c := HarbourSite.cut_quay(s, go, bool((s.get("site", s.get("laying", {})) as Dictionary).get("far_end", false)))
 			if c.is_empty():
 				return {}
 			p.merge(c, true)
@@ -123,6 +154,8 @@ static func fall(q: Vector2) -> Vector2:
 ## What its drawing depends on: while this stays the same it is not drawn again.
 func key(s: Dictionary) -> String:
 	var W: Dictionary = s.site
+	if by_stones(s):                                             # K-quay: its stones and its heaps change by themselves (look())
+		return str(hash([s.kind, s.at, s.get("pts"), HarbourSite.share(W) > 0.0, W.get("far_end", false), PlotField.hill, f.plots.lines.size(), f.plots.lane_length()]))
 	var heaps := []
 	var waits := HarbourSite.heap(W)
 	for g in HarbourSite.GOODS:
@@ -156,14 +189,24 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	Breakwall.ready()
 	root.position = Vector3.ZERO
 	var p := part(s)
+	var stones := by_stones(s)
+	var lay: QuayLaying = null
+	if stones:
+		if HarbourSite.share(s.site) > 0.0:
+			var whole := Node3D.new()
+			whole.name = "Built"
+			root.add_child(whole)
+			lay = f.quays().draw(whole, s, true, true)
+		p = {}
 	if not p.is_empty():
 		var built := Node3D.new()
 		built.name = "Built"
 		root.add_child(built)
 		match str(s.kind):
-			"quay": f.quays().draw(built, p, true)
+			"quay": f.quays().draw(built, p, true)                     # (data/quay_build.json on = false)
 			"breakwall": f._draw_breakwall(built, p)
 			"pier": f._draw_harbour(built, p)
+<<<<<<< HEAD
 	_stakes(root, s, p)
 	var mark := Label3D.new()                                # how far it is, over it, as over a house that is ready to move up
 	mark.name = "Mark"
@@ -181,25 +224,107 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
 	root.add_child(mark)
 	say(root, s)
+=======
+	_stakes(root, s, p, lay)
+	if Play.on:
+		var mark := Label3D.new()                                # how far it is, over it, as over a house that is ready to move up
+		mark.name = "Mark"
+		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		mark.no_depth_test = true
+		mark.fixed_size = true                                     # (as large from far off as from near by: that it was begun is to be seen from anywhere)
+		mark.pixel_size = float(HarbourSite.cfg.look.mark_size)
+		mark.visibility_range_end = float(HarbourSite.cfg.look.mark_far)
+		mark.render_priority = 3
+		mark.outline_render_priority = 2
+		mark.font_size = 32                                      # (about as large as it is shown: a larger one shown small looks ragged)
+		mark.outline_size = 9
+		mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
+		var mid := HarbourSiteView.middle(s)
+		mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
+		root.add_child(mark)
+		say(root, s)
+>>>>>>> wt-k-quay
 	var waits := HarbourSite.heap(s.site)
 	var at := spots(s, 2)
 	var i := 0
+	if stones:                                                  # all three sizes of its heap: look() shows the one that fits
+		var heaps := []
+		for size in ([2, 3] if not at.is_empty() else []):
+			heaps.append(_heap(root, s, "stone", size, at[0]))
+		_begin(s, root, lay, heaps)
+		return
 	for g in HarbourSite.GOODS:
 		var size := _heap_size(int(waits.get(g, 0)))
 		if size > 0 and i < at.size():
-			var q: Vector2 = at[i]
-			var slope := HarbourSiteView.fall(q)
-			var where := Vector3(q.x, PlotField.height(q.x, q.y), q.y)
-			var heap: Node3D
-			var turn := rad_to_deg(atan2((start(s)[1] as Vector2).x, (start(s)[1] as Vector2).y)) + 80.0
-			if g == "stone":
-				heap = PropKit.add(root, "townsite_stone", where, turn, "Heap%d" % maxi(2, size), {}, float(HarbourSite.cfg.look.heap_scale))   # (the smallest reads as a boulder)
-			else:
-				heap = PropKit.add(root, "log_pile", where, turn, "Fill%d" % size)
-			if heap:                                                 # it lies on the ground as it slopes
-				var up := Vector3(-slope.x, 1.0, -slope.y).normalized()
-				heap.basis = Basis(Quaternion(Vector3.UP, up)) * heap.basis
+			_heap(root, s, g, size, at[i])
 			i += 1
+
+
+## A heap of what waits, as large as `size` says (1 to 3), on the ground at q.
+func _heap(root: Node3D, s: Dictionary, g: String, size: int, q: Vector2) -> Node3D:
+	var slope := HarbourSiteView.fall(q)
+	var where := Vector3(q.x, PlotField.height(q.x, q.y), q.y)
+	var heap: Node3D
+	var turn := rad_to_deg(atan2((start(s)[1] as Vector2).x, (start(s)[1] as Vector2).y)) + 80.0
+	if g == "stone":
+		heap = PropKit.add(root, "townsite_stone", where, turn, "Heap%d" % maxi(2, size), {}, float(HarbourSite.cfg.look.heap_scale))   # (the smallest reads as a boulder)
+	else:
+		heap = PropKit.add(root, "log_pile", where, turn, "Fill%d" % size)
+	if heap:                                                 # it lies on the ground as it slopes
+		var up := Vector3(-slope.x, 1.0, -slope.y).normalized()
+		heap.basis = Basis(Quaternion(Vector3.UP, up)) * heap.basis
+	return heap
+
+
+## ---- K-quay: stone by stone
+
+## Its stones have been drawn under `root`: from now on look() shows how far they are.
+func _begin(s: Dictionary, root: Node3D, lay: QuayLaying, heaps := []) -> void:
+	_work = _work.filter(func(w): return is_instance_valid(w[1]) and w[1] != root and not (w[1] as Node).is_queued_for_deletion() and w[0].at != s.at)
+	_work.append([s, root, lay, QuayLaying.turned(root), heaps, -1])
+	_show(_work[-1])
+
+
+## A quay the rules count as finished, whose last stones are still being laid.
+func draw_last(root: Node3D, s: Dictionary) -> void:
+	_begin(s, root, f.quays().draw(root, s, false, true))
+
+
+## Each frame: how far each quay is. When the last stone lies, the finished quay takes the place of the one in stones.
+func look() -> void:
+	for i in range(_work.size() - 1, -1, -1):
+		var w: Array = _work[i]
+		if not is_instance_valid(w[1]) or (w[1] as Node).is_queued_for_deletion():
+			_work.remove_at(i)
+			if not f.services.has(w[0]):                         # (taken away before it was finished)
+				f.quays().laid(w[0])
+			continue
+		if not HarbourSite.is_one(w[0]) and not HarbourSite.still_laid(w[0]):
+			_work.remove_at(i)
+			for c in (w[1] as Node).get_children():
+				c.free()
+			f.quays().draw(w[1], w[0])
+			f.quays().laid(w[0])
+			f._moored_sig = ""                                   # (now the boats may tie up to it)
+			continue
+		_show(w)
+
+
+func _show(w: Array) -> void:
+	var s: Dictionary = w[0]
+	var L := HarbourSite.laid(s)
+	if w[2] != null:
+		var lay: QuayLaying = w[2]
+		if lay.left:
+			lay.more(float(QuayLaying.cfg.each_frame_ms))
+		var grow := maxf(float(L[2]) * float(QuayLaying.cfg.settle), 0.0002)
+		lay.go(lerpf(float(L[3]), float(L[1]) + grow, float(L[4])), float(L[3]), float(L[1]), grow, w[3])      # (the last stone has come down when the time is up)
+	if not (w[4] as Array).is_empty() and HarbourSite.is_one(s):
+		var size := _heap_size(ceili(int(s.site.get("stone", 0)) - float(L[0]) * int(s.site.price.stone) - 0.001))
+		if size != int(w[5]):
+			w[5] = size
+			for k in 2:
+				(w[4][k] as Node3D).visible = size > 0 and maxi(2, size) == k + 2
 
 
 ## The corners of an outline where a stake must stand: where it turns by more than `turn` over `reach` metres to each side, the sharpest
@@ -236,7 +361,7 @@ static func corners(ring: PackedVector2Array, reach: float, turn: float, apart: 
 
 ## The founding site's stakes, with a thicker, paler rope, round the part that is still to come. Out in
 ## the water each stake stands on a thin pole. None stands against a lane's wall.
-func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
+func _stakes(root: Node3D, s: Dictionary, p: Dictionary, lay: QuayLaying = null) -> void:
 	var ring := HarbourSiteView.outline(s)
 	if ring.size() < 3:
 		return
@@ -259,7 +384,7 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
 		var n := maxi(1, roundi(long / float(L.stake_every)))
 		for k in n:
 			at.append(HarbourSite.cut_line(Array(run), float(k) / n)[-1] if k > 0 else run[0])
-	var top := func(q: Vector2) -> float: return maxf(PlotField.height(q.x, q.y), float(L.stake_top))
+	var top := func(q: Vector2) -> float: return maxf(PlotField.height(q.x, q.y) if lay == null else PlotField.height_raw(q.x, q.y), float(L.stake_top))   # (K-quay: its bed is dug: beside it the ground lies as it did)
 	var big := float(L.stake_size)
 	var ropes := MeshBuilder.new()
 	var n_at := at.size()
@@ -277,16 +402,33 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
 		var yb: float = top.call(b)
 		if tied[i] or tied[i - 1]:                                # (a stake no rope comes to is left out)
 			var yaw := rad_to_deg(atan2(-d.y, d.x))
-			PropKit.add(root, "townsite_stake", Vector3(a.x, ya, a.y), yaw, "Stake", {}, big)
-			var bed := PlotField.height(a.x, a.y)
+			var stake := PropKit.add(root, "townsite_stake", Vector3(a.x, ya, a.y), yaw, "Stake", {}, big)
+			var bed := PlotField.height(a.x, a.y) if lay == null else PlotField.height_raw(a.x, a.y)
+			if lay != null and stake:                              # K-quay: it is pulled out when the stones come to it
+				QuayLaying.at_turn(stake, _gone_at(s, lay, a), true)
 			if bed < 0.0:
 				var pole := PropKit.add(root, "dock_pile_shaft", Vector3(a.x, ya + 0.1, a.y), 0.0)
 				if pole:
 					pole.scale = Vector3(float(L.pole), maxf(0.2, ya + 0.4 - bed), float(L.pole))
+					if lay != null:
+						QuayLaying.at_turn(pole, _gone_at(s, lay, a), true)
 		if tied[i]:                                              # (the last stretch of rope before what stands is let go)
+			if lay != null:
+				ropes = MeshBuilder.new()
 			_rope(ropes, Vector3(a.x, ya + 0.76 * big, a.y), Vector3(b.x, yb + 0.76 * big, b.y))
-	if ropes.surf.is_empty():
-		return
+			if lay != null:
+				QuayLaying.at_turn(_marked(root, ropes), minf(_gone_at(s, lay, a), _gone_at(s, lay, b)), true)
+	if lay == null and not ropes.surf.is_empty():
+		_marked(root, ropes)
+
+
+## K-quay: when the stones come to a stake: the wall, where it stands at the water; the paving elsewhere.
+func _gone_at(s: Dictionary, lay: QuayLaying, q: Vector2) -> float:
+	var wet := PlotField.height_raw(q.x, q.y) < float(s.y_deck) - 0.4
+	return maxf(0.001, lay.number(lay.turn(Vector3(q.x, float(s.y_deck) - (0.8 if wet else 0.0), q.y), QuayLaying.WALL if wet else QuayLaying.PAVING)))
+
+
+func _marked(root: Node3D, ropes: MeshBuilder) -> MeshInstance3D:
 	var rope := StandardMaterial3D.new()
 	rope.vertex_color_use_as_albedo = true
 	rope.vertex_color_is_srgb = true
@@ -296,6 +438,7 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary) -> void:
 	mi.mesh = ropes.commit({"rope": rope})
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
+	return mi
 
 
 ## A rope from one stake to the next, hanging a little: a square strand.

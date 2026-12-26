@@ -1,6 +1,6 @@
 class_name SeaBeds
 extends RefCounted
-## V12b (26 Dec 2026): the sea floor at Cala: dark beds of stone with a lane of pale sand, the stones' shadows, and a real net of sunlight that wanders over it
+## V12b (26 Dec 2026): the sea floor at Cala: dark beds of stone with a lane of pale sand, the stones' shadows, and a real net of sunlight that runs over it (KA10: the way the waves go)
 ## (data/sea_beds.json; tools/sea/cala_beds.py and caustics.py make the pictures; Test tools "Sea floor at Cala: dark beds"; --oldfloor). Off = the floor of
 ## tools/sea/cala_floor.py. Drawing only: no depth, berth or boat's way is read from here.
 
@@ -95,18 +95,43 @@ static func plans(w: int, h: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## The nets of light, one moment on top of the other, each with its smaller copies for far off.
+## KA10 (26 Dec 2026): which way the net of light runs, all islands side by side as above (data/islands/<name>_lace.bin, tools/sea/lace_ways.py: a square every few metres,
+## metres a second to the east and south, 0 to 255 = -1 to 1).
+static func ways(w: int, h: int) -> ImageTexture:
+	ready()
+	var cell := int(cfg.ways.cell)
+	var img := Image.create(maxi(w / cell, 1), maxi(h / cell, 1), false, Image.FORMAT_RG8)
+	img.fill(Color8(128, 32, 0))                                  # (open sea, where no floor is seen: north, as the swell)
+	var mg := float(Island.sea.get("shore_margin", 32.0))
+	var lo := Vector2(-(Island.half + mg), -(Island.half + mg))
+	for isl: Dictionary in Island.isles:
+		var hw: float = float(isl.half) + mg
+		var side := int(round(2.0 * hw)) / cell
+		var path := "res://data/islands/%s_lace.bin" % str(isl.name)
+		if not FileAccess.file_exists(path):
+			continue
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.size() != side * side * 2:
+			push_warning("%s does not fit its island: run tools/sea/lace_ways.py again" % path)
+			continue
+		var to: Vector2 = (isl.at as Vector2) - Vector2(hw, hw) - lo + ((isl.shift[1] as Vector2) if Island.isles.size() > 1 else Vector2.ZERO)
+		img.blit_rect(Image.create_from_data(side, side, false, Image.FORMAT_RG8, bytes), Rect2i(0, 0, side, side), Vector2i((to / cell).round()))
+	return ImageTexture.create_from_image(img)
+
+
+## The nets of light, one moment on top of the other, each with its smaller copies for far off. Red: that moment, green: the next.
 static func nets() -> Texture2DArray:
 	if _nets == null:
 		ready()
 		var sheet: Image = (load("res://kit/sea/sea_net.png") as Texture2D).get_image()
 		if sheet.is_compressed():
 			sheet.decompress()
-		sheet.convert(Image.FORMAT_L8)
-		var side := sheet.get_width()
+		sheet.convert(Image.FORMAT_RG8)
+		var side := int(cfg.nets.dots)
+		var across := int(cfg.nets.across)
 		var all: Array[Image] = []
 		for i in int(cfg.nets.steps):
-			var one := sheet.get_region(Rect2i(0, i * side, side, side))
+			var one := sheet.get_region(Rect2i(i % across * side, i / across * side, side, side))
 			one.generate_mipmaps()
 			all.append(one)
 		_nets = Texture2DArray.new()
