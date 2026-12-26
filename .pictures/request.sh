@@ -1,6 +1,5 @@
 AT='/home/user/wt/sea'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
-LIMIT=900
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/y5/bench/q1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' 'res://tests/qa/sea_bench.tscn' '--' '--out=/tmp/claude-0/s/327723596098/scratchpad/y5/bench/q1' '--noblock' '--only=z0,z1,z2,y0,y1,y2' '--takes=before:|new:' '--view=o40,260,-60,215,-45,40' '--view=o100,260,-60,215,-48,100' '--view=o150,260,-60,215,-50,150' '--view=o150n,260,-60,20,-50,150' '--view=o300,260,-60,215,-48,300' '--view=o600,260,-60,215,-45,600' '--view=low,260,-60,190,-9,40' '--view=harb,96,-60,110,-20,110' '--view=e150,260,-60,215,-50,150,17.5' '--view=e600,260,-60,215,-45,600,17.5' '--view=elow,260,-60,250,-10,60,17.5' '--view=z0,260,-60,215,-50,150' '--view=z1,260,-60,215,-50,150.6' '--view=z2,260,-60,215,-50,151.2' '--view=y0,260,-60,215,-48,300' '--view=y1,260,-60,215,-48,301.2' '--view=y2,260,-60,215,-48,302.4' '--view=z0,260,-60,215,-50,150' '--view=z1,260,-60,215,-50,150.6' '--view=z2,260,-60,215,-50,151.2' '--view=y0,260,-60,215,-48,300' '--view=y1,260,-60,215,-48,301.2' '--view=y2,260,-60,215,-48,302.4')
-export QUIET='200'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/y5t1-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
