@@ -16,7 +16,7 @@ What is mended in all rooms:
   floors     the sheets have furniture and its shadows painted on most floors; here the clean ones, with a clean rug laid on
   grey       the grey behind the see-through layers is cut away, and the edge takes the colour of the thing itself
   corners    where two walls meet, both take the same light
-  furniture  tables stand on legs under their tops, nothing hangs in the air; the shapes seen at a slant on the second sheet's T layers are only used for their tops
+  furniture  tables stand on legs under their tops; of the layer from above only the table tops are used, the seats round them would hang in the air; the shapes seen at a slant on the second sheet's T layers are only used for their tops
   too new    tin lamp shades are lanterns, globes and bowls are oil lamps; writing on the slate is wiped off, daylight in windows is night, leather benches are panelling
   light      each room gets the brightness, and half of the colour, of the pictures it replaces (LIGHT), so that lit windows look as they did from outside
 """
@@ -364,10 +364,84 @@ def walls(n, room):
     return {k: part(n, room, k) for k in ["back", "left", "right", "floor", "ceil"]} | {k: clear(k) for k in "TAB"}
 
 
-def chairs(layer, xs, high=1.0, room="dining"):
-    q = cut(1, room, "B", (84, 92, 120, 160))
+def chairs(layer, xs, high=1.0, dark=.55):
+    q = shade(cut(1, "dining", "B", (84, 92, 120, 160)), dark)
     for i, x in enumerate(xs):
         stand(layer, q.transpose(Image.FLIP_LEFT_RIGHT) if i % 2 else q, x, 0, high)
+
+
+def shade(q, much):
+    """The same thing, darker or lighter."""
+    a = np.array(q).astype(np.float32)
+    a[..., :3] *= much
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), q.mode)
+
+
+def on_floor(P, q, x, z):
+    """A thing seen from above lies on the floor itself, with its shadow, not in the layer at table height."""
+    q = trim(q)
+    f = P["floor"]
+    X, Y = round(x * f.width - q.width / 2), round((1 - z / DEEP) * f.height - q.height / 2)
+    m = Image.new("L", f.size, 0)
+    m.paste(q.getchannel("A"), (X + 3, Y + 5))
+    f.paste((12, 8, 5), (0, 0), m.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * .7)))
+    f.paste(q.convert("RGB"), (X, Y), q.getchannel("A"))
+
+
+def table_top(P, n, room, box):
+    """Only the top of a table, cut straight along its edges: the sheets paint seats and benches round it, and those would lie in the air at table
+    height. Gives its two ends (0 to 1 across the room) and how far from the window its near and far edge are, metres."""
+    q = crop(n, room, "T", box).convert("RGBA")
+    b = at(n, "T", box)
+    q = q.resize((b[2] - b[0], b[3] - b[1]), Image.LANCZOS)
+    m = Image.new("L", q.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([1, 1, q.width - 2, q.height - 2], 4, fill=255)
+    q.putalpha(m.filter(ImageFilter.GaussianBlur(.8)))
+    P["T"].alpha_composite(q, (b[0], b[1]))
+    w, h = P["T"].size
+    return b[0] / w, b[2] / w, (1 - b[3] / h) * DEEP, (1 - b[1] / h) * DEEP
+
+
+def legs(P, D, ends, wood_from, high=.76, dark=.62):
+    """A plain table under a top: a rail and two legs in the near layer, the same, darker, in the far one. wood_from: a strip of the top's own wood
+    (sheet, room, box in T). The near layer is set at the table's near edge."""
+    px = R["A"][2] / WIDE
+    n, room, box = wood_from
+    x0, x1 = ends[0] * R["A"][2] + 4, ends[1] * R["A"][2] - 4
+    y0, y1 = R["A"][3] - high * px, R["A"][3]
+    for k, d, e in [("B", dark * .55, 8), ("A", dark, 0)]:
+        a, b = x0 + e, x1 - e
+        w = round(b - a)
+        rail, thick = round(.115 * px), round(.075 * px)
+        s = np.array(crop(n, room, "T", box).resize((w, rail), Image.LANCZOS)).astype(np.float32)
+        s *= (np.interp(np.arange(rail), [0, 2, 5, rail - 3, rail], [1.25, 1.2, .95, .85, .55]) * d)[:, None, None]
+        s = Image.fromarray(s.clip(0, 255).astype(np.uint8))
+        l = np.array(crop(n, room, "T", box).resize((round(y1 - y0), thick), Image.LANCZOS).transpose(Image.ROTATE_90)).astype(np.float32)
+        l *= np.interp(np.arange(thick), [0, 2, thick * .4, thick], [.75, 1.1, 1.0, .5])[None, :, None] * np.linspace(d, d * .7, len(l))[:, None, None]
+        m = Image.new("L", (thick, len(l)), 0)                                # they grow thinner towards the foot
+        ImageDraw.Draw(m).polygon([(0, 0), (thick - 1, 0), (thick * .80, len(l)), (thick * .20, len(l))], fill=255)
+        l = Image.fromarray(l.clip(0, 255).astype(np.uint8))
+        for x in (a + 5, b - 5 - thick):
+            P[k].paste(l, (round(x), round(y0)), m.filter(ImageFilter.GaussianBlur(.7)))
+        P[k].paste(s, (round(a), round(y0)))
+    D["A"] = round(ends[2] + .03, 2)
+
+
+def soften_glare(p, n, k, box, seen):
+    """A patch of painted daylight on a plain wall: from the wall's own brightness at its left (the columns `seen`) down to that at its right."""
+    b, s = at(n, k, box), at(n, k, (seen[0], box[1], seen[1], box[3]))
+    a = np.array(p).astype(np.float32)
+    q = a[b[1]:b[3], b[0]:b[2]]
+    paper = nd.gaussian_filter(nd.grey_closing(q, (9, 9, 1)), (5, 3, 0))      # the wall without the bars of the bed in front of it
+    left = nd.gaussian_filter1d(np.median(a[s[1]:s[3], s[0]:s[2]], axis=1), 12, axis=0)[:, None]
+    want = left * np.linspace(1, .74, q.shape[1])[None, :, None]
+    much = np.clip(np.linspace(0, 2.2, q.shape[1]), 0, 1)
+    much = (much * much * (3 - 2 * much))[None, :, None]                      # (it begins softly: no upright edge)
+    a[b[1]:b[3], b[0]:b[2]] = q * np.minimum(want / np.maximum(paper, 1), 1) ** much
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+JUG, POTS = (49, 51, 60.5, 64), (83, 51.5, 100, 63.5)                         # what stands on tables (sheet 2, kitchen, layer A)
 
 
 def build(room, v):
@@ -380,39 +454,39 @@ def build(room, v):
         if v == 0:
             P["floor"] = P["floor"].transpose(Image.FLIP_LEFT_RIGHT)
             P["ceil"] = ceiling(1, True, (158, 122, 80), "kitchen")
-            P["T"].alpha_composite(cut(1, "kitchen", "T", (70, 70, 200, 190)), at(1, "T", (70, 70, 0, 0))[:2])
-            stand(P["A"], cut(1, "kitchen", "A", (78, 84, 188, 161)), .505, 0, .93)
-            chairs(P["B"], [.40, .60])
+            legs(P, D, table_top(P, 1, "kitchen", (83.5, 104.8, 184.3, 156.3)), (1, "kitchen", (86, 149, 128, 155)), dark=.8)
+            stand(P["A"], shade(cut(2, "kitchen", "A", POTS), .8), .62, .755, .20)
+            chairs(P["B"], [.42, .60])
             stand(P["B"], cut(1, "kitchen", "B", (136, 90, 186, 160)), .88, 0, .95)
             lamp(P["A"], "lantern", .50, 1.45, .52)
-            D["A"] = 1.36
         else:
             P["ceil"] = ceiling(2, True, (150, 128, 100), "kitchen")
-            P["T"].alpha_composite(cut(2, "kitchen", "T", (45.5, 46, 108, 112), wipe=[(42, 91.5, 112, 101.5), (42, 106.5, 112, 112)]), at(2, "T", (45.5, 46, 0, 0))[:2])
+            table_top(P, 2, "kitchen", (44.2, 58.6, 106.6, 90.2))
             stand(P["A"], cut(2, "fisher", "A", (46, 62.3, 102, 93)), .515, 0, .76, 2.0)
             stand(P["A"], cut(2, "kitchen", "A", (49, 49, 76, 64)), .44, .76, .36)
             stand(P["B"], cut(2, "kitchen", "B", (50, 52, 106, 92)), .87, 0, 1.0)
             stand(P["B"], cut(2, "kitchen", "B", (9, 8, 56, 35)), .15, 0, .75)
             lamp(P["A"], "oil", .50, 1.42, .62)
-            D.update(A=1.32, B=3.0)
+            D.update(A=1.34, B=3.0)
     elif room == "fisher":
         P["floor"] = part(2, "fisher", "floor")
         P["ceil"] = ceiling(n, True, (104, 88, 64) if v == 0 else (98, 82, 62), "kitchen", True, .85)
         if v == 0:
             P["floor"] = P["floor"].transpose(Image.FLIP_LEFT_RIGHT)
-            P["T"].alpha_composite(cut(1, "fisher", "T", (26, 64, 172, 190)), at(1, "T", (26, 64, 0, 0))[:2])
-            lie(P["T"], cut(2, "fisher", "T", (101, 43, 133, 68)), .74, 2.75)
-            stand(P["A"], cut(1, "fisher", "A", (76, 84, 176, 161)), .48, 0, .95)
+            on_floor(P, cut(1, "fisher", "T", (26, 64, 92, 128), wipe=[(81, 104, 93, 129)]), .17, 1.75)
+            on_floor(P, cut(2, "fisher", "T", (101, 43, 133, 68)), .80, 1.5)
+            legs(P, D, table_top(P, 1, "fisher", (83, 108.6, 170, 153.6)), (1, "fisher", (118, 110, 134, 114)), dark=.62)
+            stand(P["A"], shade(cut(2, "kitchen", "A", JUG), .8), .60, .755, .27)
             stand(P["B"], cut(1, "fisher", "B", (26, 116, 90, 160)), .15, 0, .72)
             stand(P["B"], cut(1, "fisher", "B", (176, 104, 228, 160)), .86, 0, .95)
-            D["A"] = 1.30
         else:
-            P["T"].alpha_composite(cut(2, "fisher", "T", (18, 40, 132, 90), wipe=[(36, 93, 103, 110)]), at(2, "T", (18, 40, 0, 0))[:2])
-            P["T"].alpha_composite(cut(2, "fisher", "T", (40, 88, 122, 94), wipe=[(103, 90.5, 125, 110)]), at(2, "T", (40, 88, 0, 0))[:2])
+            on_floor(P, cut(2, "fisher", "T", (18, 40, 51, 72), wipe=[(41, 63, 52, 73)]), .17, 1.75)
+            on_floor(P, cut(2, "fisher", "T", (101, 43, 133, 68)), .80, 1.5)
+            table_top(P, 2, "fisher", (42.5, 64.6, 98.3, 90.2))
             stand(P["A"], cut(2, "fisher", "A", (46, 49, 102, 93)), .485, 0, 1.0)
             stand(P["B"], cut(2, "fisher", "B", (17, 66, 54, 92)), .15, 0, .72)
             stand(P["B"], cut(2, "fisher", "B", (90, 60, 134, 92)), .84, 0, .85)
-            D["A"] = 1.30
+            D["A"] = 1.33
         lamp(P["A"], "lantern", .50, 1.45, .52)
     elif room == "osteria":
         planks = boards()
@@ -421,14 +495,18 @@ def build(room, v):
         if v == 0:
             P["floor"] = planks
             P["ceil"] = ceiling(1, True, (150, 112, 74), "osteria")
-            P["T"].alpha_composite(cut(1, "osteria", "T", (54, 52, 222, 190)), at(1, "T", (54, 52, 0, 0))[:2])
-            t = cut(1, "osteria", "B", (102, 82, 178, 160))
-            stand(P["A"], t, .355, 0, .90, 1.30)
-            stand(P["A"], t.transpose(Image.FLIP_LEFT_RIGHT), .700, 0, .90, 1.30)
-            stand(P["B"], t, .525, 0, .90, 1.30)
+            for b in [(108.5, 84, 174.5, 128.5), (61, 117.5, 127, 159.5), (151, 117.5, 217, 159.5)]:
+                table_top(P, 1, "osteria", b)
+            t = cut(1, "osteria", "B", (102, 105.8, 178, 160))                # (without the top it was painted with: that is the layer from above)
+            stand(P["B"], t, .540, 0, .76, 1.24)
+            chairs(P["B"], [.17, .885], .98)
+            stand(P["A"], t, .359, 0, .76, 1.24)
+            stand(P["A"], t.transpose(Image.FLIP_LEFT_RIGHT), .702, 0, .76, 1.24)
+            stand(P["A"], shade(cut(2, "kitchen", "A", JUG), .85), .42, .755, .27)
+            stand(P["B"], shade(cut(2, "kitchen", "A", JUG), .75), .50, .755, .27)
             lamp(P["A"], "lantern", .30, 1.45, .52)
             lamp(P["A"], "lantern", .70, 1.45, .52)
-            D.update(A=1.30, B=1.88)
+            D.update(A=1.32, B=1.89)
         else:
             P["floor"] = planks.transpose(Image.FLIP_LEFT_RIGHT)
             P["ceil"] = ceiling(2, True, (140, 100, 64), "osteria")
@@ -455,10 +533,12 @@ def build(room, v):
             P["floor"] = boards()
             rug(P["floor"], r, .70, 1.65, 1.75, 1.05)
             P["ceil"] = ceiling(1, True, (172, 128, 94), "bedroom")
+            P["back"] = soften_glare(P["back"], 1, "back", (66, 14, 168, 113), (30, 60))
+            patch(P["back"], 1, "back", (150, 98, 165, 111), (146, 108, 169, 121), 4)
             patch(P["right"], 1, "right", (20, 30, 70, 110), (76, 40, 118, 106), 9)
             q = crop(1, "dining", "left", (66, 40, 97, 84)).resize((100, 128), Image.LANCZOS)
             P["right"].paste(q, tuple(at(1, "right", (80, 48, 0, 0))[:2]))
-            P["T"].alpha_composite(cut(1, "bedroom", "T", (58, 6, 232, 176), wipe=[(150, 0, 175, 120)]), at(1, "T", (58, 6, 0, 0))[:2])
+            P["T"].alpha_composite(cut(1, "bedroom", "T", (58, 6, 160, 134), wipe=[(150, 0, 160, 120)]), at(1, "T", (58, 6, 0, 0))[:2])
             stand(P["A"], cut(1, "bedroom", "A", (178, 92, 230, 161)), .78, 0, 1.05)
             stand(P["B"], cut(1, "bedroom", "B", (60, 88, 160, 160)), .418, 0, 1.12)
             stand(P["B"], cut(1, "bedroom", "B", (182, 106, 222, 160)), .77, 0, .80)
@@ -485,14 +565,12 @@ def build(room, v):
         P["ceil"] = part(1, "dining", "ceil")
         if v == 0:
             P["floor"] = checks()
-            P["T"].alpha_composite(cut(1, "dining", "T", (70, 74, 200, 186)), at(1, "T", (70, 74, 0, 0))[:2])
-            q = cut(1, "dining", "A", (72, 84, 188, 161))
-            q = tint(q, (168, 158, 136), 1.0, lambda r, g, b: (g > 68) & (g > r - 26) & (r > b + 14) & (g < 200))
-            stand(P["A"], q, .50, 0, .92)
+            table_top(P, 1, "dining", (77, 106.3, 186.6, 154.6))
+            stand(P["A"], shade(cut(2, "dining", "T", (38, 86, 116, 116)), 1.15), .503, 0, .77, 2.12)
             chairs(P["B"], [.385, .615])
             stand(P["B"], cut(1, "dining", "B", (204, 82, 252, 160)), .86, 0, 1.3)
             lamp(P["A"], "oil", .50, 1.42, .66)
-            D["A"] = 1.36
+            D["A"] = 1.41
         else:
             panes(P["back"], 2, "back", (28.7, 18.9, 59.5, 69.8), 3, 4)
             P["ceil"] = ceiling(1, False, (132, 129, 112), "dining")
@@ -515,9 +593,8 @@ def build(room, v):
         if v == 0:
             P["floor"] = herring.transpose(Image.FLIP_LEFT_RIGHT)
             rug(P["floor"], crop(1, "bedroom", "floor", (141, 119, 230, 171)), .50, 1.85, 3.0, 1.9)
-            P["T"].alpha_composite(cut(1, "parlour", "T", (78, 78, 192, 186)), at(1, "T", (78, 78, 0, 0))[:2])
-            stand(P["A"], cut(1, "parlour", "A", (78, 90, 188, 161)), .505, 0, .92)
-            chairs(P["B"], [.40, .60], 1.0, "parlour")
+            legs(P, D, table_top(P, 1, "parlour", (83.8, 105.6, 185, 156.6)), (1, "parlour", (86, 107, 122, 113)), dark=.8)
+            chairs(P["B"], [.42, .60])
         else:
             P["floor"] = herring
             P["ceil"] = ceiling(1, False, (82, 72, 54), "parlour")
@@ -526,12 +603,12 @@ def build(room, v):
             P["right"].paste(q, tuple(at(2, "right", (52, 28, 0, 0))[:2]))
             lie(P["T"], cut(2, "parlour", "T", (45, 60, 110, 91)), .513, 1.88, 1.95, 1.05)
             stand(P["A"], cut(1, "parlour", "A", (78, 90, 188, 161)), .513, 0, .92, 1.98)
-            stand(P["B"], cut(2, "parlour", "B", (44, 52, 77, 92)), .16, 0, 1.15)
+            stand(P["B"], shade(cut(2, "parlour", "B", (44, 52, 77, 92)), .62), .16, 0, 1.15)
             q = cut(2, "parlour", "A", (40, 43, 73, 93))
-            q = tint(q, (250, 226, 170), 1.0, lambda r, g, b: g > r + 14)
+            q = tint(q, (205, 168, 104), 1.0, lambda r, g, b: g > r + 14)
             stand(P["B"], q, .86, 0, 1.38)
+            D["A"] = 1.36
         lamp(P["A"], "oil", .50, 1.42, .64)
-        D["A"] = 1.36
     if room == "fisher":                                                      # (dark stone with a glaring patch: the large light and dark is evened out)
         for k in ["back", "left", "right", "floor"]:
             P[k] = even(P[k], .55)
