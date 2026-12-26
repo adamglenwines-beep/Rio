@@ -246,8 +246,8 @@ func _faster() -> void:
 			var r := _fish(place, 60.0, float(at), 12.5)
 			worst = maxf(worst, r.over)
 			ok(not r.busy and not r.jump, "a day made faster at %d s: he ends it (boat %d)" % [at, place])
-			ok(r.fast <= float(NetThrow.cfg.throwing.fastest) + 0.02, "and no faster than natural (%.2f)" % r.fast)
-		ok(worst < 26.0, "the boat waits for the net no longer than %.1f s" % worst)
+			ok(r.fast <= float(NetThrow.cfg.throwing.flat_out) + 0.02, "and no faster than the day runs, about (%.2f)" % r.fast)
+		ok(worst < 4.0, "the boat waits for the net no longer than %.1f s" % worst)
 	# the pause: nothing moves
 	var n := NetThrow.new(3, T)
 	n.t = 11.5
@@ -318,7 +318,7 @@ func _boat() -> void:
 		if secs > dt * 3.0 and w.state != "moored":
 			var d := Vector2(t.origin.x - was.origin.x, t.origin.z - was.origin.z).length()
 			step = maxf(step, d / dt)
-			turn = maxf(turn, rad_to_deg(absf(wrapf(atan2(t.basis.z.x, t.basis.z.z) - atan2(was.basis.z.x, was.basis.z.z), -PI, PI))) / dt)
+			turn = maxf(turn, 1.0 / k * rad_to_deg(absf(wrapf(atan2(t.basis.z.x, t.basis.z.z) - atan2(was.basis.z.x, was.basis.z.z), -PI, PI))) / dt)
 			if g.net.throw.wet():
 				wet_moves = maxf(wet_moves, d / dt)
 		was = t
