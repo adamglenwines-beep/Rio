@@ -22,7 +22,7 @@ func _init() -> void:
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
 	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, -99 if clearer() else _zoom_step()]   # L1c: and the zoom, a step at a time (X4: the clearer lines need no making again for that)
-	if Track.shows("fish") and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
+	if Track.shows("fish") and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
 		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
 		return
