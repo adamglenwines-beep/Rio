@@ -646,7 +646,6 @@ func _pictures() -> void:
 	await st._until_homes(7)
 	var b := Towns.book(0)
 	_stock(5, 0)
-	m.fader.instant = true
 	m.sun_follows = false
 	m._set_time(float(QA.arg("hour", "11.5")))
 	var frames := int(QA.arg("frames", "6"))

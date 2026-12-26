@@ -14,8 +14,6 @@ extends Camera3D
 ## almost straight down and TILT_FLATTEST, and the camera stays MIN_ABOVE above the ground.
 ## Movement is eased: `target`, `yaw`, `pitch` and `dist` are where the camera is heading;
 ## the cur_* values are where it is this frame.
-##
-## Buildings in the way are handled by scripts/view_fader.gd, not here.
 
 const TILT_STEEPEST := -88.0      # degrees: almost straight down
 const TILT_FLATTEST := -8.0       # degrees: the lowest the view can be laid
