@@ -1,12 +1,10 @@
 extends SceneTree
 ## v1.339: what the carts carry is seen in them. Run: godot --headless --path godot -s res://tests/cart_loads_test.gd
-var n := 0
 var bad := 0
 
 
 func check(ok: bool, what: String) -> void:
-	n += 1
-	print(("ok    " if ok else "FAIL: ") + what)
+	print(("ok    " if ok else "WRONG ") + what)
 	if not ok:
 		bad += 1
 
@@ -49,5 +47,5 @@ func _initialize() -> void:
 			was = much
 		check(CL.plan(g, 0).is_empty(), "%s: empty shows nothing; 3 sizes, each more than the last" % g)
 	check(looks.size() == CL.cfg.goods.size(), "no two goods look the same")
-	print("Cart load tests: %d checks, %d failed" % [n, bad])
+	print("cart_loads_test: %s" % ("all well" if bad == 0 else "%d wrong" % bad))
 	quit(1 if bad else 0)

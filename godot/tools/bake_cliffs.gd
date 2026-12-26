@@ -1,6 +1,5 @@
 extends SceneTree
-## C2 (stone and quay run): makes the skin of broken rock over the islands' steep ground: kit/cliffs/<island>_blocks.res. Since D1 (plots,
-## checks and cliffs run) it shows only with the start flag --blockcliffs; the cliffs of the game are made by tools/cliffs/bake.sh.
+## C2 (stone and quay run): makes the skin of broken rock over the islands' steep ground: kit/cliffs/<island>.res.
 ## Run: godot --headless --path godot -s res://tools/bake_cliffs.gd   (after changing data/cliff_look.json rock.shape or an island's ground)
 ## The skin follows the ground (PlotField.height_raw) and is pushed out of it in blocks: two sizes of cells, each block standing out by
 ## its own amount, with cracks between. Where a lower block stands out further than the one above there is a ledge. Where the ground is
@@ -64,7 +63,7 @@ func _isle(i: int) -> void:
 		x0 += tile
 	var r := Resource.new()
 	r.set_meta("skin", out)
-	ResourceSaver.save(r, "res://kit/cliffs/%s_blocks.res" % str(o.name), ResourceSaver.FLAG_COMPRESS)
+	ResourceSaver.save(r, "res://kit/cliffs/%s.res" % str(o.name), ResourceSaver.FLAG_COMPRESS)
 	print("%s: %d tiles, %d triangles, %d foot spots, %d ledges, %d ms" % [o.name, out.tiles.size(), tris, out.foot.size(), out.ledge.size(), Time.get_ticks_msec() - t0])
 
 

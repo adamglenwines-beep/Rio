@@ -187,7 +187,7 @@
         96
       ],
       "shows": "A tartana under sail, seen from the side: one mast",
-      "from": "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set"
+      "from": "godot/kit/props/boats/tartana.glb (Sailing)"
     },
     "leudo": {
       "file": "res://ui/icons/leudo.png",
@@ -196,8 +196,8 @@
         96,
         96
       ],
-      "shows": "A leudo hauled out on rollers, sail furled: a big hull, its mast and yard",
-      "from": "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out"
+      "shows": "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
+      "from": "godot/kit/props/boats/leudo.glb (Beached)"
     },
     "lime": {
       "file": "res://ui/icons/lime.png",
@@ -218,36 +218,6 @@
       ],
       "shows": "A stack of curved clay roof tiles",
       "from": "godot/kit/props/goods/roof_tile_stack.glb (Fill2)"
-    },
-    "grapes": {
-      "file": "res://ui/icons/grapes.png",
-      "master": "godot/ui/icons/master/grapes.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A bunch of dark grapes with two vine leaves",
-      "from": "new model: icon_models.grape_bunch()"
-    },
-    "clay": {
-      "file": "res://ui/icons/clay.png",
-      "master": "godot/ui/icons/master/clay.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A heap of brown clay with loose clods on it",
-      "from": "godot/kit/props/goods/clay_heap.glb (Fill2)"
-    },
-    "olives": {
-      "file": "res://ui/icons/olives.png",
-      "master": "godot/ui/icons/master/olives.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "An olive twig: narrow leaves, green olives and two ripe dark ones",
-      "from": "new model: icon_models.olive_twig()"
     }
   },
   "build_cards": {
