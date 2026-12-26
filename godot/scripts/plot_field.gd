@@ -106,8 +106,6 @@ func refresh(replan := true, by_parts := false) -> void:
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
 	lanes_behind = replan or _planned.is_empty()              # R2 (try 3): until the lanes are laid anew below, the ramps are taken as they stood
 	sync_pads()
-	if quays().mend():                                      # KA4: a small gap beside a quay that stands was paved
-		quays_changed()
 	_fn = FreezeLog.fine("pads", _fn)
 	_route_obs = null
 	_dbg = []
@@ -128,7 +126,6 @@ func refresh(replan := true, by_parts := false) -> void:
 		_fn = FreezeLog.fine("before planning", _fn)
 		_generate_near()                                       # F4: only the island that was touched, when that is known
 		lanes_behind = false                                   # R2 (try 3)
-		ramps_out()                                            # KA5
 		_walk_frame = -1                                       # (and who asked where one walks in between asks again)
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
@@ -317,6 +314,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_fh = FreezeLog.fine("  slabs", _fh)
 			_sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
+		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
 		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
@@ -630,13 +628,12 @@ func houses_near(at: Vector2, far: float) -> int:
 	return n
 
 
-## W2: what a ramp at this spot would join (own = that ramp, if it stands somewhere else now; only_flat = only with room for its winch) (a quay's own way to a lane: QuayTool.lane_way).
-func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary:
+## W2: what a ramp at this spot would join (a quay's own way to a lane: QuayTool.lane_way).
+func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
 	if not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
 		return {}
 	var C := RampJoin.cfg()
-	var out := ramp_out(at, dir)                               # KA5: what it stands out from the shore does not count
-	var within := float(C.within) + out
+	var within := float(C.within)
 	var targets := []
 	for s in services:
 		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
@@ -665,20 +662,20 @@ func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> D
 			var stepped := i > 0 and absf(lane_ys[li][i] - lane_ys[li][i - 1]) > 0.12
 			if not stepped:
 				targets.append({"kind": "lane", "at": pts[i] + n * plots.half_w, "in": -n, "y": float(lane_ys[li][i]), "of": pts[i]})
-	var stand := ramp_stand(at, within, own)
+	var stand := ramp_stand(at, within)
 	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
 		func(p: Vector2) -> float: return height_raw(p.x, p.y),
-		func(p: Vector2) -> bool: return stand.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(p, b[2])), -1.0, out, float(harbour_cfg().slipway.out.flat), only_flat)
+		func(p: Vector2) -> bool: return stand.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(p, b[2])))
 
 
 ## The houses and buildings a stone way within so many metres of a spot has to keep clear of: [[middle, half its size, outline], ...]
-func ramp_stand(at: Vector2, within: float, own := {}) -> Array:
+func ramp_stand(at: Vector2, within: float) -> Array:
 	var shapes := []
 	for h in _standing:
 		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
 			shapes.append(PackedVector2Array(h.poly))
 	for s in services:
-		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not is_same(s, own) and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
+		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall", "quay"]):
 			shapes.append(PackedVector2Array(service_shape(s)))
 	var out := []
 	for w: PackedVector2Array in shapes:
@@ -1321,6 +1318,7 @@ func sync_pads() -> void:
 	Levelling.ready()
 	_walk_frame = -1
 	Levelling.pads = []
+	fronts_changed()                                          # (KA7)
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
 			s["y"] = float(s.pad_y)
@@ -2265,9 +2263,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return "A %s stands at the water's edge: click on the shore." % str(Households.cfg.services[kind].name)
 		at = snap.at
 		extra = {"dir": snap.dir, "level": 1}
-		if kind == "slipway":                                   # KA5: its top stands out over the water
-			at = ramp_spot(snap.at, snap.dir)
-			extra["out"] = at.distance_to(snap.at)
 		if kind == "dockhouse":                                # at the end of a dock, if one is clicked
 			for s in services:
 				if str(s.kind) == "dock":
@@ -2318,8 +2313,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if at.distance_to(clicked) > 0.01:
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
 	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
-	if kind == "slipway" and extra.has("out"):                # KA5: with its flat part
-		own = service_shape({"kind": kind, "at": at, "dir": extra.dir, "out": extra.out})
 	dry_at = at
 	var begun := site_under(kind, at, extra.get("dir", Vector2.ZERO), own) if on_deck.is_empty() else ""   # W1: what is still being built lays its paving there later
 	if begun == "" and on_deck.is_empty() and bool(Households.cfg.services[kind].get("shore", false)):
@@ -2531,7 +2524,6 @@ func _update_ghost() -> void:
 	if place_kind == "slipway" and why == "" and ramp_joins_on() and hill:   # W2: will it join?
 		var snap := shore_snap(spot)
 		if snap.ok:
-			snap.at = dry_at                                       # (KA5: its place, as just worked out)
 			var way := ramp_join_at(snap.at, snap.dir)
 			var jk := str(way.get("kind", "ground"))
 			_ghost["joins"] = way
@@ -2739,7 +2731,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		note = "Took the pier away: %s came back." % Piers.price(back)
 	else:
 		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
-	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
 		quays().forget()
@@ -3099,6 +3090,9 @@ func walk_y(p: Vector2) -> float:
 ## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
 func paved_y(p: Vector2, lanes := true) -> float:
 	var y := _ground_y(p)
+	var ap := apron_y(p)                                       # KA7: the piazza's paving goes on up to the house
+	if is_finite(ap):
+		return ap + 0.05
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
 			y += 0.05
@@ -3246,6 +3240,9 @@ static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
 func _pave_y(p: Vector2) -> float:
 	if not hill:
 		return 0.0
+	var ap := apron_y(p)                                       # (KA7)
+	if is_finite(ap):
+		return ap
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < 4.5:
 		return maxf(lane_ys[ns[0]][ns[1]], height(p.x, p.y))
@@ -3254,6 +3251,7 @@ func _pave_y(p: Vector2) -> float:
 
 ## Each house's floor height, and which end of its front the door goes (the uphill end).
 func _floors() -> void:
+	fronts_changed()                                          # (KA7)
 	for h in plots.houses:
 		h["floor_y"] = 0.0
 		h["door_at"] = ""

@@ -196,7 +196,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
-@abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
 @abstract func pad_stairs(s: Dictionary) -> Array
@@ -237,8 +236,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
-@abstract func live_replan(tid: int) -> void
-@abstract func live_spot(key: String, T: Dictionary)
 @abstract func haul_spot(tid: int) -> Vector2
 @abstract func land_effort_between(a: int, b: int) -> float
 @abstract func route_end(tid: int, store_key := "") -> Vector2
@@ -278,7 +275,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
-@abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
+@abstract func _live_marks(F: Dictionary, tid: int) -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
 @abstract func works_spot(tid: int) -> Vector2
@@ -412,12 +409,6 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 		return service_square(s.pts[0], extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
 		return service_square(s.at, extra)
-	if str(s.kind) == "slipway" and s.has("dir") and float(s.get("out", 0.0)) > 0.0:   # KA5: from the water's edge out to its top
-		var r := float(Households.cfg.services.pad) + extra
-		var d: Vector2 = (s.dir as Vector2).normalized()
-		var foot: Vector2 = (s.at as Vector2) - d * (float(s.out) + r)
-		var side := d.orthogonal() * r
-		return [foot - side, foot + side, (s.at as Vector2) + d * r + side, (s.at as Vector2) + d * r - side]
 	if s.has("face"):
 		var hf := svc_half(str(s.kind))
 		return turned_rect(s.at, float(hf[0]) + extra, float(hf[1]) + extra, svc_yaw(s))

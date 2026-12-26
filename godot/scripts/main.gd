@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.452 · Goods arrows move and tell the truth"
+const VERSION := "v1.450 · A quay is built stone by stone"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -731,6 +731,8 @@ func _valley_ground(mat: Material) -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()       # dry-stone terrace walls: darker and warmer than house bases
+	wall_mat.shader = load("res://shaders/terrace_face.gdshader")   # KA7: gone where the hill is cut away
+	mats["terrace_face"] = wall_mat
 	terrace_mat = wall_mat
 	_rock_look()
 	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
@@ -789,6 +791,8 @@ func _island_ground(mat: Material) -> void:
 	var rock := Cliffs.rock_map(str(Island.isles[0].name), n)    # D1
 	DrawnGround.know(0, hf, rock)                                # D4: what stands on the ground asks there how high it is drawn
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
+	wall_mat.shader = load("res://shaders/terrace_face.gdshader")   # KA7: gone where the hill is cut away
+	mats["terrace_face"] = wall_mat
 	terrace_mat = wall_mat
 	_rock_look()
 	var near := Node3D.new()
