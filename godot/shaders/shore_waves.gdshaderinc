@@ -4,6 +4,8 @@
 // They are "global" because the sea, the ground, the rocks and the cliffs all read the same ones. shore_beat.z = 0: the shore of before V14.
 global uniform sampler2D shore_waves : repeat_disable, filter_linear;
 global uniform sampler2D shore_lace : repeat_enable, filter_linear_mipmap;      // how long each dot of foam lasts (textures/foam_age.png)
+global uniform sampler2D shore_low : repeat_disable, filter_linear;        // the beach's height without the ground's 1 m stairs (99: none here)
+global uniform float shore_even;       // metres: so far from it the real ground may lie
 global uniform vec4 shore_waves_at;     // the picture's place: smallest x, smallest z, 1 / width, 1 / depth
 global uniform vec4 shore_beat;         // the sea's clock (s), seconds between two waves, 1 = on, how unevenly one wave arrives along the shore (share of a beat)
 global uniform vec4 shore_run;          // the sheet on the sand: metres of height the biggest wave reaches on open coast, seconds up, seconds back, seconds until the sand is mostly dry
@@ -64,6 +66,8 @@ vec4 shore_up(float y, vec2 te, vec3 a1, vec3 a2, float steep) {
 
 // Sand and shingle: the colour with the damp, the sheet and its white edge laid on. rough: how blurred it shines.
 vec3 shore_on_sand(vec3 c, vec3 p, vec2 te, vec3 a1, vec3 a2, inout float rough_v, inout float shine) {
+	float low = textureLod(shore_low, shore_spot(p.xz).xy, 0.0).r;
+	p.y = mix(low, p.y, smoothstep(shore_even * 0.6, shore_even, abs(low - p.y)));      // (the ground falls in small stairs at the waterline: the sheet's edge must not follow them)
 	vec4 up = shore_up(p.y, te, a1, a2, 1.0);
 	c *= mix(vec3(1.0), shore_sheet.y * vec3(0.96, 1.0, 1.05), up.y);
 	float back = clamp((up.w - shore_run.y) / shore_run.z, 0.0, 1.0);
