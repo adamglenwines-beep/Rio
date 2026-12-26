@@ -21,7 +21,8 @@ static var TAPER := 3.0
 static var walls: Array = []
 static var some := false                 # is there any wall at all? (asked first by everybody, so that a town without walls pays nothing)
 static var version := 0                  # goes up with every change. 0: no wall was ever built in this game
-static var changed := []                 # what has changed since the drawing last looked: [island, Rect2i of its grid]
+static var turn := 0                     # the same, but never set back: for the drawing
+static var new_ground := []              # what has changed since the drawing last looked: [island, Rect2i of its grid]
 static var cells := {}                   # island -> {square of its grid -> [[E, Vector4 (how full at its corners k, k+1, k+n+1, k+n), how tilled], ...] from below}
 static var _by := {}                     # island -> {square -> [ids of the walls in it]}
 static var _box := Rect2()               # round all of them
@@ -39,13 +40,15 @@ static func ready() -> void:
 ## A new game, or before a saved one is read.
 static func reset() -> void:
 	for w in walls:
-		changed.append([w.isle, w.box])
+		new_ground.append([w.isle, w.box])
 	walls = []
-	cells = {}
+	for i in cells:                                            # (emptied, not thrown away: DrawnGround holds on to them)
+		(cells[i] as Dictionary).clear()
 	_by = {}
 	_box = Rect2()
 	some = false
 	version = 0
+	turn += 1
 	_next = 1
 
 
@@ -682,6 +685,11 @@ static func _chain(a: PackedVector2Array, b: PackedVector2Array) -> PackedVector
 
 # ---------------------------------------------------------------- what a wall raises
 
+## The squares of one island that walls have changed: always the same dictionary.
+static func of_isle(i: int) -> Dictionary:
+	return cells.get_or_add(i, {})
+
+
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
 	if at < 0:
@@ -699,7 +707,7 @@ static func _take(w: Dictionary) -> void:
 ## The squares of a wall, with those of the others in them, worked out again. What comes out does not depend on which wall was built first.
 static func _note(w: Dictionary, there: bool) -> void:
 	var by: Dictionary = _by.get_or_add(w.isle, {})
-	var grid: Dictionary = cells.get_or_add(w.isle, {})
+	var grid := of_isle(w.isle)
 	var n: int = Island.isles[w.isle].n
 	for k in w.squares:
 		var ids: Array = by.get_or_add(k, [])
@@ -733,7 +741,8 @@ static func _note(w: Dictionary, there: bool) -> void:
 		var r := Rect2(Vector2(o.box.position) + (s.at as Vector2) - Vector2(s.half, s.half), Vector2(o.box.size))
 		_box = r if _box.size == Vector2.ZERO else _box.merge(r)
 	version += 1
-	changed.append([w.isle, w.box])
+	turn += 1
+	new_ground.append([w.isle, w.box])
 
 
 ## How full the flat behind a wall is, at every corner of the grid it reaches (w.w), and the squares it changes (w.squares, w.box). It goes out from the
