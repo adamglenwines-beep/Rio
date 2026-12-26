@@ -1107,6 +1107,11 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [ ] **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
   berthing time")
   - About half a second in all, inside the 9.5 seconds. The fish is ashore at the same second as before.
+- [ ] **Y9 · A test: the rope toss kept as bones instead of finished points** (Adam, 26 Dec, evening: "ok - test rope toss, allowed up to 2 iterations, then pass to me for comment please"; at most two tries, straight after Y8)
+  - Why: a crew's movement is kept as where each of 5,700 points is at every moment, about 110 MB for all of them. How the bones turn, with the graphics card bending the body, could take under a tenth of that.
+  - Only the man who tosses the rope. His hands stay on the rope, his clothes keep their folds as well as can be, and the timing does not change.
+  - The game goes on using the old way. The new one is behind a start word, until Adam has seen both side by side and says so. The hauling, the net and the bigger boats' crews are not touched.
+  - Done when: old and new from close by, side by side, as pictures and a clip, with memory and time a picture for both, are in front of Adam. Then stop.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.
 
 ## The order
