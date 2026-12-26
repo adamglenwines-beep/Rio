@@ -1,6 +1,7 @@
 {
- "_about": "The sea and its shore (v1.39, shaders/water.gdshader, scripts/shore_map.gd). The game makes a top-down map of how far every spot of water is from the nearest land or object standing in it; cell is the size of one square of that map in metres, reach_x and reach_z how far it stretches. deep_at: metres out where the palette's deep colour is reached. lagoon_colour is mixed into the palette's shallow colour by lagoon_mix right at the shore. foam_width: metres of broken white where water touches land. wet_dark: how dark the damp sand above the water is (1 = no change; how high it reaches: soft.wet_height).",
+ "_about": "The sea and its shore (v1.39, shaders/water.gdshader, scripts/shore_map.gd). The game makes a top-down map of how far every spot of water is from the nearest land or object standing in it; cell is the size of one square of that map in metres (valley, town), reach_x and reach_z how far it stretches. deep_at: metres out where the palette's deep colour is reached. lagoon_colour is mixed into the palette's shallow colour by lagoon_mix right at the shore. foam_width: metres of broken white where water touches land. wet_dark: how dark the damp sand above the water is (1 = no change; how high it reaches: soft.wet_height). town: numbers the harbour of the piazza scene uses instead.",
  "cell_valley": 1.0,
+ "cell_town": 0.5,
  "deep_at": 46.0,
  "lagoon_colour": [
   0.3,
@@ -14,8 +15,12 @@
   0.95,
   0.95
  ],
+ "town": {
+  "_about": "The sheltered harbour of the piazza scene uses these in place of the numbers above: thinner foam.",
+  "foam_width": 0.32
+ },
  "waves": {
-  "_about": "Waves, surf and the sea bed (v1.40). bed_amount: how much of the pebbled sea bed shows at the water's edge (0 to 1), lost in the water colour by bed_reach metres out; bed_tile: metres one copy of the pebble picture covers. peak_glow: how much wave tops brighten. Breaking lines start break_reach metres from shore, break_length metres apart, one every break_period seconds, break_amount white. surf: how far the edge foam surges out, in foam widths, every surf_period seconds.",
+  "_about": "Waves, surf and the sea bed (v1.40). bed_amount: how much of the pebbled sea bed shows at the water's edge (0 to 1), lost in the water colour by bed_reach metres out; bed_tile: metres one copy of the pebble picture covers. peak_glow: how much wave tops brighten. Breaking lines start break_reach metres from shore, break_length metres apart, one every break_period seconds, break_amount white. surf: how far the edge foam surges out, in foam widths, every surf_period seconds. town: the harbour's own numbers.",
   "bed_amount": 0.75,
   "bed_reach": 5.0,
   "bed_tile": 3.0,
@@ -25,10 +30,17 @@
   "break_period": 5.5,
   "break_amount": 0.85,
   "surf": 1.3,
-  "surf_period": 3.4
+  "surf_period": 3.4,
+  "town": {
+   "bed_amount": 0.4,
+   "bed_reach": 2.5,
+   "break_amount": 0.3,
+   "break_reach": 5.0,
+   "surf": 0.6
+  }
  },
  "rolling": {
-  "_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. preset: which named sea is used (calm, middle, lively; flag --sea=name); a preset's numbers are laid over the ones here. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true). shade: how strongly crests lighten and troughs darken. rough and gloss: in the browser, how blurred and how strong the mirrored sky is. whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). look: the colour and surface of the rolling sea: zone_shallow: metres from land where turquoise gives way to the palette's shallow colour (the palette's deep colour is reached at deep_at, above); zone_wobble: metres the zone edges wander; deep_gain: the deep colour made richer; reef_amount and reef_reach: dark shapes of rock and weed through the shallows, and how far out; ripple_amount and ripple_tile: fine ripples and the metres one copy covers; lace_tile: metres one copy of the foam net covers; foam_spread: how many foam widths the net reaches out from land; crest_glint: a thread of light along wave tops. mesh: the grid the sea is drawn on. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg.",
+  "_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. preset: which named sea is used (calm, middle, lively; flag --sea=name); a preset's numbers are laid over the ones here. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true). shade: how strongly crests lighten and troughs darken. rough and gloss: in the browser, how blurred and how strong the mirrored sky is. whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). look: the colour and surface of the rolling sea: zone_shallow: metres from land where turquoise gives way to the palette's shallow colour (the palette's deep colour is reached at deep_at, above); zone_wobble: metres the zone edges wander; deep_gain: the deep colour made richer; reef_amount and reef_reach: dark shapes of rock and weed through the shallows, and how far out; ripple_amount and ripple_tile: fine ripples and the metres one copy covers; lace_tile: metres one copy of the foam net covers; foam_spread: how many foam widths the net reaches out from land; crest_glint: a thread of light along wave tops. mesh: the grid the sea is drawn on. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg. town: the sheltered harbour's own numbers: scale is its share of the wave heights, and a quay wall can take a little wave against it (shore_min).",
   "preset": "mixed",
   "bend": 5.0,
   "waves": [
@@ -242,10 +254,23 @@
    "high": 0.9,
    "inset": 0.015,
    "skins": ["HullPaint", "HullBottom"]
+  },
+  "town": {
+   "scale": 0.55,
+   "shore_min": 0.3,
+   "calm_from": 0.0,
+   "calm_to": 30.0,
+   "look": {
+    "zone_shallow": 9.0,
+    "zone_wobble": 4.0,
+    "reef_reach": 9.0,
+    "reef_amount": 0.35,
+    "foam_spread": 2.6
+   }
   }
  },
  "depth": {
-  "_about": "Ocean run W1: the rolling sea coloured by the real depth of the sea floor (the islands' depth files, tools/island/sea_floor.py). (The valley test ground has no depth map: there the colour goes by the distance from land.) The colour is the sea floor seen through the water: absorb is how fast red, green and blue light fade per metre, over path times the depth (down and back up at a slant). The floor is sand and pebbles (floor_sand), dark sea grass meadows (floor_weed, weed_amount, between the two weed_depth depths, patches about weed_size metres), and rock (floor_rock) where a lump stands rock_relief metres above the floor round it or the floor is steeper than rock_steep. The water's own colour goes from the palette's shallow to its deep (made richer by rolling.look.deep_gain) between the two body_depth depths, pushed deep_rich_mix of the way to deep_rich. far: metres of water between the islands. Waves break where their height (crest to trough, times break_scale) is more than break_ratio times the depth.",
+  "_about": "Ocean run W1: the rolling sea coloured by the real depth of the sea floor (the islands' depth files, tools/island/sea_floor.py). (The valley test ground and the first test town have no depth map: there the colour goes by the distance from land.) The colour is the sea floor seen through the water: absorb is how fast red, green and blue light fade per metre, over path times the depth (down and back up at a slant). The floor is sand and pebbles (floor_sand), dark sea grass meadows (floor_weed, weed_amount, between the two weed_depth depths, patches about weed_size metres), and rock (floor_rock) where a lump stands rock_relief metres above the floor round it or the floor is steeper than rock_steep. The water's own colour goes from the palette's shallow to its deep (made richer by rolling.look.deep_gain) between the two body_depth depths, pushed deep_rich_mix of the way to deep_rich. far: metres of water between the islands. Waves break where their height (crest to trough, times break_scale) is more than break_ratio times the depth.",
   "far": 24.0,
   "absorb": [
    0.75,
@@ -379,6 +404,13 @@
   "floor_steps": 6,
   "floor_reach": 12.0
  },
+ "pc": {
+  "_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
+  "rough": 0.25,
+  "gloss": 0.25,
+  "glow": 0.3,
+  "mirror": 1.0
+ },
  "wet_dark": 0.66,
  "sea3": {
   "_about": "Sea round one (22 Dec 2026, Adam: better ocean, waves and foam; looks only, no depth or rule changes). on: Test tools 'Sea: new foam and open sea', flag --nosea3 = the sea of v1.306. shallow, deep: the water's own colour from body[0] to body[1] metres of smoothed depth; _spread: metres the drop from turquoise to blue is smoothed over (colour only); soften: how far the sea floor's fading follows it. foam: fresh foam's colour; air: bubbly water round it; tile: metres a copy of the foam picture (tools/sea/foam_age.py) covers; caps: how many crests break out at sea; cap_life: seconds their foam lasts; shore, rock: metres the wash reaches at an exposed shore and round rocks and walls; beat: seconds between washes on the shore; gust: how much wind patches show; sparkle: the sun's glitter; chop: how strongly the small waves show as light and dark.",
@@ -456,10 +488,10 @@
   "_about": "V12 (25 Dec 2026): the repairs of the sea (Test tools 'Sea: repairs', flag --oldsea; shaders/water.gdshader, scripts/sea_mend.gd). Looks only.",
   "_sand": "the colour of the shared sand under the water, in place of depth.floor_sand (0.72, 0.70, 0.58). Cala's own sand is a picture (sea2) and stays.",
   "sand": [0.52, 0.505, 0.42],
-  "_mirror": "gloss: how much of the sky the water mirrors, looked at from above (in place of rolling.gloss 0.15; 0.5 is real water at twice this). metal: how much of the mirror takes on the water's own colour. rough: how blurred the mirrored sky is, looked at from above and at a slant (in place of rolling.rough 0.14: with that, mirrored clouds lay on the sea as grey smears; under 0.6 at a slant, whole waves turned pale grey low along the waterfront). sheen: how rough the sea is for the soft shine of lamps, the sun and the moon, and the share of it the sun and the moon get (their glints do the rest).",
+  "_mirror": "gloss: how much of the sky the water mirrors, looked at from above (in place of rolling.gloss 0.15; 0.5 is real water at twice this). metal: how much of the mirror takes on the water's own colour. rough: how blurred the mirrored sky is, looked at from above and at a slant (in place of rolling.rough 0.14: with that, mirrored clouds lay on the sea as grey smears; under 0.6 at a slant, whole waves turned pale grey low along the waterfront). rough_far: the same where only sky is seen in it, right along the water. sheen: how rough the sea is for the soft shine of lamps, the sun and the moon, and the share of it the sun and the moon get (their glints do the rest).",
   "gloss": 0.35,
   "metal": 0.1,
-  "rough": [0.6, 0.8],
+  "rough": [0.6, 0.8], "rough_far": 0.3,
   "_sky": "sky: how much of the clear sky, without its clouds, lies on the water seen at a slant, as on a flat sea: nearly nothing from above, more and more along the water (without it the bays looked green and flat from low down). sky_most: the share of it that is passed nowhere (0 to 1). (V12b: up from 0.6 and 0.15: low down the shallows were still a little green, and late in the day flat.) sky_high: which sky: 0 = its colour at the horizon, 1 = overhead.",
   "sky": 0.9,
   "sky_most": 0.25,

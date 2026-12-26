@@ -1,12 +1,17 @@
 extends Node3D
-## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
-## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
+## Borgo Godot test, V1: a small flat Ligurian scene (piazza, one lane, six houses).
+## Everything is built here in code at start-up; there is no generator and no gameplay.
+## To change a house, edit its entry in HOUSES below.
 
+const QUAY_Z := 14.0   # the paving ends here and the sea begins
 const VERSION := "v1.441 · The rope man is drawn from bones"
+const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
+static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
-static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
+static var _opened := false      # has the game been opened yet? (the first opening decides game or test scenes)
+var crooks := []                 # one entry per bent house: where it stands and how it bends
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -14,8 +19,74 @@ const GREEN := Color(0.25, 0.47, 0.27)
 const BROWN := Color(0.45, 0.31, 0.24)
 const TEAL := Color(0.22, 0.48, 0.50)
 
+var HOUSES := [
+	{   # A: coral red, back row left
+		"name": "A", "pos": Vector3(-9.25, 0, -13), "rot": 0.0, "w": 7.5, "d": 8.0, "floors": 3,
+		"tint": Color(0.80, 0.30, 0.22), "wear": 0.45, "trim": CREAM, "shutter": GREEN, "quoins": true, "seed": 11,
+		"sides": {"front": {"bays": 3, "gf": ["win", "door_arch", "win"], "balc": {1: [1]}}, "right": "blank"},
+		# v1.13: this house is now built entirely from the kit (its code-drawn twin stands by the kit test houses)
+		"kit": true, "wealth": "middle", "string_course": true, "plinth": true, "door": Color(0.20, 0.34, 0.24),
+		"faces": {"front": "piazza", "right": "party", "back": "back", "left": "side"},
+		"walls": {"front": {"ground": ["window", "archdoor", "window"], "balcony": {1: [1]}, "lamp": true, "ground_pots": false}},
+	},
+	{   # B: tall orange house beside the lane
+		"name": "B", "pos": Vector3(-2.5, 0, -13), "rot": 0.0, "w": 6.0, "d": 8.0, "floors": 4,
+		"tint": Color(0.91, 0.60, 0.30), "wear": 0.3, "trim": CREAM, "shutter": GREEN, "seed": 23, "door": Color(0.24, 0.42, 0.26),
+		"sides": {"front": {"bays": 2, "gf": ["door", "win"], "balc": {1: [1], 3: [0]}}, "left": "blank",
+			"right": {"bays": 3, "gf": ["win", "none", "win"], "skip": [[2, 1]]}},
+	},
+	{   # C: pale stone-coloured house with the shop
+		"name": "C", "pos": Vector3(7.7, 0, -13.5), "rot": 0.0, "w": 8.0, "d": 9.0, "floors": 3,
+		"tint": Color(0.84, 0.77, 0.68), "wear": 0.25, "trim": Color(0.74, 0.70, 0.64), "shutter": BROWN, "seed": 37,
+		"quoins": true, "flowerbox": 0.2,
+		"sides": {"front": {"bays": 3, "gf": ["shop", "shop", "door"], "balc": {1: [0, 1]}},
+			"left": {"bays": 3, "gf": ["none", "win", "door"], "skip": [[1, 0]]}},
+	},
+	{   # D: yellow house on the left of the piazza, stone ground floor, bougainvillea
+		"name": "D", "pos": Vector3(-16.5, 0, -4), "rot": 90.0, "w": 10.0, "d": 7.0, "floors": 3,
+		"tint": Color(0.92, 0.73, 0.38), "wear": 0.4, "trim": CREAM, "shutter": TEAL, "seed": 41,
+		"ground_tint": Color(0.86, 0.82, 0.74), "door": Color(0.25, 0.44, 0.46),
+		"sides": {"front": {"bays": 4, "gf": ["win", "door_arch", "arch", "win"], "balc": {1: [1, 2]}}},
+	},
+	{   # E: faded blue house on the right of the piazza (in shade most of the day)
+		"name": "E", "pos": Vector3(16.2, 0, -3.5), "rot": -90.0, "w": 9.0, "d": 7.0, "floors": 3,
+		"tint": Color(0.42, 0.66, 0.80), "wear": 0.6, "trim": CREAM, "shutter": GREEN, "seed": 53,
+		"sides": {"front": {"bays": 4, "gf": ["door", "win", "win", "door_arch"], "balc": {2: [1], 1: [3]}}},
+	},
+	{   # F: pink house closing the end of the lane
+		"name": "F", "pos": Vector3(2.1, 0, -25.5), "rot": 0.0, "w": 7.0, "d": 6.0, "floors": 3,
+		"tint": Color(0.86, 0.46, 0.44), "wear": 0.35, "trim": CREAM, "shutter": BROWN, "seed": 67,
+		"sides": {"front": {"bays": 3, "gf": ["win", "arch", "win"], "balc": {1: [1]}}},
+	},
+]
 
-# Building types the game places by name (data/households.json): the two harbour houses and the olive press.
+# Standalone houses that use the downloaded CC0 texture sets, for comparing with the drawn ones.
+# They stand in a row to the left of the piazza, facing the same way as the yellow house.
+var TEX_HOUSES := [
+	{   # T1: plastered_wall tinted coral, green painted-wood shutters, RoofingTiles012A
+		"name": "T1", "label": "T1\nplastered_wall (tinted)\nPaintedWood009A\nRoofingTiles012A",
+		"pos": Vector3(-54, 0, -17), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 71, "trim": CREAM,
+		"wall": "plastered_wall", "tint": Color(0.86, 0.42, 0.32), "gain": 1.75,
+		"shutter_tex": "PaintedWood009A", "roof_tex": "RoofingTiles012A", "quoins": true,
+		"sides": {"front": {"bays": 3, "gf": ["win", "door_arch", "win"], "balc": {1: [1]}}},
+	},
+	{   # T2: red_plaster_weathered as it comes, blue painted-wood shutters, RoofingTiles008
+		"name": "T2", "label": "T2\nred_plaster_weathered\nPaintedWood007A\nRoofingTiles008",
+		"pos": Vector3(-54, 0, -5), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 83, "trim": CREAM,
+		"wall": "red_plaster_weathered", "tint": Color(1, 1, 1), "gain": 1.0,
+		"shutter_tex": "PaintedWood007A", "roof_tex": "RoofingTiles008",
+		"sides": {"front": {"bays": 3, "gf": ["door", "win", "win"], "balc": {2: [1]}}},
+	},
+	{   # T3: Plaster003 tinted ochre over a Bricks078 rubble-stone ground floor, RoofingTiles006
+		"name": "T3", "label": "T3\nPlaster003 (tinted) + Bricks078\nPaintedWood003\nRoofingTiles006",
+		"pos": Vector3(-54, 0, 7), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 97, "trim": CREAM,
+		"wall": "Plaster003", "tint": Color(0.95, 0.78, 0.45), "gain": 1.15, "ground_wall": "Bricks078",
+		"shutter_tex": "PaintedWood003", "roof_tex": "RoofingTiles006", "string_course": true,
+		"sides": {"front": {"bays": 3, "gf": ["win", "arch", "door"], "balc": {1: [0]}}},
+	},
+]
+
+# Other building types, standing in a row to the right of the piazza and facing the sun.
 var EXTRA := [
 	{   # harbour-front tower house: boat stores below, four floors of rooms above
 		"name": "Harbour1", "pos": Vector3(53, 0, -9.5), "rot": 0.0, "w": 5.6, "d": 7.0, "floors": 5,
@@ -37,8 +108,107 @@ var EXTRA := [
 	},
 ]
 
+# Building-kit test (v1.10): the same house three times, facing the sea. "Drawn" builds its
+# front in code like the other houses; "Kit" and "Kit stretched" use the Blender window bay
+# (godot/kit/, made by tools/kit/make_bay.py). The stretched one is 7.7 m wide, so its three
+# 2.4 m bays are each stretched about 7%, the most the kit rules allow.
+const KIT_TINT := Color(0.80, 0.30, 0.22)
+var KIT_HOUSES := [
+	{"name": "K0", "label": "Drawn in code", "pos": Vector3(-38.5, 0, -24), "w": 7.2, "kit": false},
+	{"name": "K1", "label": "Kit (Blender)\n2.4 m bays", "pos": Vector3(-29.5, 0, -24), "w": 7.2, "kit": true},
+	{"name": "K2", "label": "Kit stretched 7%\n2.57 m bays", "pos": Vector3(-20.5, 0, -24), "w": 7.7, "kit": true},
+]
 
-# The ready-made views of the number keys (v1.18).
+# The same house three times, to show what wealth changes (v1.14): poor (under 30% of needs met),
+# middle (30 to 79%), rich (80% and over). Same width, floors, colours and seed.
+var WEALTH_ROW := [
+	{"wealth": "poor", "label": "Poor (needs under 30% met)\nrough plank shutters, one leaf askew, a slat missing\nplain surrounds, no plinth or string course\nfaded paint, worn plaster"},
+	{"wealth": "middle", "label": "Middle (30 to 79%)\nlouvred shutters, flat surrounds\nstring course, plinth, plain cornice"},
+	{"wealth": "rich", "label": "Rich (80% and over)\npediments over the windows, corner stones\ndentil cornice, more balconies and flowers\nfresh paint, clean plaster"},
+]
+const WEALTH_ROW_AT := Vector3(-62.0, 0, -62.0)
+
+# Kit-only street (v1.13), west of everything else. Row along the harbour front (z = 4, facing
+# the sea), a five-sided house on the bend, then two houses up the lane that runs inland.
+# "plot" is the land as the lane leaves it; its corners are rounded to 90/105/120/135 degrees.
+var KIT_STREET := [
+	{"name": "S1", "label": "Narrow tower house\n5 floors, middle\n4.6 m: one 2.4 + one 1.8 bay", "pos": Vector3(-82.8, 0, 0.25), "w": 4.6, "d": 7.5,
+		"floors": 5, "wealth": "middle", "seed": 211, "tint": Color(0.80, 0.34, 0.27), "trim": CREAM, "shutter": GREEN,
+		"ground_tint": Color(0.80, 0.76, 0.69), "faces": {"front": "harbour", "right": "side", "back": "back", "left": "party"}},
+	{"name": "S2", "label": "Merchant's house\n4 floors, rich\n7.5 m: three 2.4 bays", "pos": Vector3(-88.85, 0, 0.0), "w": 7.5, "d": 8.0,
+		"floors": 4, "wealth": "rich", "seed": 223, "tint": Color(0.91, 0.80, 0.56), "trim": Color(0.93, 0.90, 0.82), "shutter": Color(0.20, 0.40, 0.30),
+		"quoins": true, "faces": {"front": "harbour", "right": "party", "back": "back", "left": "party"}},
+	{"name": "S3", "label": "Fisherman's house\n3 floors, poor\n6.0 m: three 1.8 bays", "pos": Vector3(-95.6, 0, 0.5), "w": 6.0, "d": 7.0,
+		"floors": 3, "wealth": "poor", "seed": 227, "tint": Color(0.84, 0.56, 0.50), "trim": Color(0.86, 0.80, 0.72), "shutter": Color(0.36, 0.46, 0.36),
+		"faces": {"front": "harbour", "right": "party", "back": "back", "left": "party"}},
+	{"name": "S4", "label": "Five-sided house on the bend\n4 floors, rich\ncorners 120, 90, 90, 135, 105 degrees", "pos": Vector3(-102.0, 0, -0.5),
+		"plot": [Vector2(-4.75, 0.27), Vector2(-2.0, 4.5), Vector2(3.4, 4.5), Vector2(3.4, -3.5), Vector2(-0.63, -3.75)], "keep": 1,
+		"floors": 4, "wealth": "rich", "seed": 229, "tint": Color(0.90, 0.67, 0.33), "trim": CREAM, "shutter": TEAL, "quoins": true,
+		"faces": ["lane", "harbour", "party", "back", "side"]},
+	{"name": "S5", "label": "House with a shop\n3 floors, middle\n6.9 m", "pos": Vector3(-106.02, 0, -6.50), "rot": -60.0, "w": 6.9, "d": 7.0,
+		"floors": 3, "wealth": "middle", "seed": 233, "tint": Color(0.88, 0.52, 0.30), "trim": CREAM, "shutter": GREEN, "shop": true,
+		"faces": {"front": "lane", "right": "side", "back": "back", "left": "party"}},
+	{"name": "S6", "label": "Poor house up the lane\n4 floors, poor\n5.2 m", "pos": Vector3(-109.04, 0, -11.74), "rot": -60.0, "w": 5.2, "d": 7.0,
+		"floors": 4, "wealth": "poor", "seed": 239, "tint": Color(0.74, 0.79, 0.66), "trim": Color(0.84, 0.82, 0.74), "shutter": BROWN,
+		"faces": {"front": "lane", "right": "party", "back": "back", "left": "side"}, "walls": {"front": {"shrine": true}}},
+]
+
+var VIEWS := [
+	{"name": "overview", "target": Vector3(0, 3.5, -6), "yaw": 0.0, "pitch": -30.0, "dist": 48.0, "fov": 40.0},
+	{"name": "piazza", "target": Vector3(-1, 4.2, -7), "yaw": 14.0, "pitch": -2.0, "dist": 19.0, "fov": 58.0},
+	{"name": "lane", "target": Vector3(2.1, 3.4, -19), "yaw": 0.0, "pitch": -1.0, "dist": 9.5, "fov": 62.0},
+	{"name": "yellow-house", "target": Vector3(-13, 4.4, -4), "yaw": 72.0, "pitch": -4.0, "dist": 15.0, "fov": 50.0},
+	{"name": "three-quarter", "target": Vector3(0, 4, -7), "yaw": 38.0, "pitch": -17.0, "dist": 36.0, "fov": 42.0},
+	{"name": "texture-houses", "target": Vector3(-50.5, 5.0, -5), "yaw": 90.0, "pitch": -4.0, "dist": 24.0, "fov": 52.0},
+	{"name": "texture-close", "target": Vector3(-50.5, 4.6, -5), "yaw": 78.0, "pitch": -2.0, "dist": 10.0, "fov": 55.0},
+	{"name": "texture-vs-drawn", "target": Vector3(-30, 4.0, -4), "yaw": 22.0, "pitch": -20.0, "dist": 58.0, "fov": 42.0},
+	{"name": "other-buildings", "target": Vector3(55, 6.5, -8), "yaw": 0.0, "pitch": -7.0, "dist": 50.0, "fov": 50.0},
+	{"name": "church", "target": Vector3(39, 9.0, -8), "yaw": 20.0, "pitch": 4.0, "dist": 27.0, "fov": 58.0},
+	{"name": "church-portal", "target": Vector3(38, 3.6, -6), "yaw": 14.0, "pitch": 2.0, "dist": 9.5, "fov": 58.0},
+	{"name": "chapel", "target": Vector3(24.6, 3.0, -6), "yaw": 24.0, "pitch": -3.0, "dist": 13.0, "fov": 55.0},
+	{"name": "both-churches", "target": Vector3(32.5, 7.0, -7), "yaw": 6.0, "pitch": -4.0, "dist": 34.0, "fov": 55.0},
+	{"name": "harbour-houses", "target": Vector3(56, 6.5, -6), "yaw": -14.0, "pitch": 2.0, "dist": 20.0, "fov": 55.0},
+	{"name": "olive-press", "target": Vector3(73, 2.5, -6), "yaw": 16.0, "pitch": -5.0, "dist": 15.0, "fov": 52.0},
+	{"name": "pier", "target": Vector3(56, 0.5, 29), "yaw": 62.0, "pitch": -14.0, "dist": 30.0, "fov": 48.0},
+	{"name": "pier-walk", "target": Vector3(56, 1.5, 34), "yaw": 180.0, "pitch": -5.0, "dist": 19.0, "fov": 58.0},
+	{"name": "pier-from-sea", "target": Vector3(56, 3.5, 12), "yaw": -16.0, "pitch": -5.0, "dist": 46.0, "fov": 46.0},
+	{"name": "pier-head", "target": Vector3(55.5, 1.2, 40.5), "yaw": 130.0, "pitch": -12.0, "dist": 10.5, "fov": 55.0},
+	{"name": "breakwater", "target": Vector3(76, 0.5, 38), "yaw": -128.0, "pitch": -22.0, "dist": 44.0, "fov": 46.0},
+	{"name": "breakwater-walk", "target": Vector3(82.5, 1.6, 34), "yaw": 180.0, "pitch": -6.0, "dist": 17.0, "fov": 60.0},
+	{"name": "breakwater-rocks", "target": Vector3(84, 0.5, 30), "yaw": 118.0, "pitch": -9.0, "dist": 20.0, "fov": 52.0},
+	{"name": "dockhouse", "target": Vector3(132, 2.0, 18), "yaw": 180.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-sea", "target": Vector3(132, 2.0, 18), "yaw": 0.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-5", "target": Vector3(162.5, 6.0, 20), "yaw": 20.0, "pitch": -18.0, "dist": 34.0, "fov": 50.0},
+	{"name": "harbour-from-above", "target": Vector3(66, 0, 26), "yaw": 150.0, "pitch": -38.0, "dist": 78.0, "fov": 44.0},
+	{"name": "cobbles-close", "target": Vector3(3.5, 0.2, 5.0), "yaw": 28.0, "pitch": -13.0, "dist": 6.0, "fov": 55.0},
+	{"name": "stone-close", "target": Vector3(72.0, 1.5, -5.5), "yaw": 38.0, "pitch": -4.0, "dist": 5.5, "fov": 55.0},
+	{"name": "quay-wall", "target": Vector3(40.0, -0.2, 14.0), "yaw": 24.0, "pitch": -7.0, "dist": 8.0, "fov": 55.0},
+	{"name": "red-house-close", "target": Vector3(-9.2, 4.6, -9), "yaw": -18.0, "pitch": 2.0, "dist": 10.5, "fov": 50.0},
+	{"name": "kit-houses", "target": Vector3(-29.5, 4.8, -20), "yaw": 0.0, "pitch": -5.0, "dist": 30.0, "fov": 50.0},
+	{"name": "kit-vs-drawn", "target": Vector3(-34.0, 4.8, -20.5), "yaw": -24.0, "pitch": -3.0, "dist": 15.0, "fov": 52.0},
+	{"name": "kit-close", "target": Vector3(-29.5, 4.9, -20.5), "yaw": 16.0, "pitch": 1.0, "dist": 6.5, "fov": 52.0},
+	{"name": "kit-side", "target": Vector3(-29.5, 4.5, -20.5), "yaw": -62.0, "pitch": -2.0, "dist": 9.0, "fov": 52.0},
+	{"name": "house-a-before-after", "target": Vector3(-69.5, 4.8, -21.5), "yaw": 0.0, "pitch": -4.0, "dist": 22.0, "fov": 50.0},
+	{"name": "house-a-kit-close", "target": Vector3(-74.0, 4.2, -21.5), "yaw": 22.0, "pitch": 1.0, "dist": 10.0, "fov": 50.0},
+	{"name": "kit-street", "target": Vector3(-94.0, 6.0, 0.0), "yaw": -6.0, "pitch": -7.0, "dist": 40.0, "fov": 50.0},
+	{"name": "kit-street-harbour", "target": Vector3(-90.0, 4.0, 4.0), "yaw": 16.0, "pitch": 2.0, "dist": 17.0, "fov": 52.0},
+	{"name": "kit-street-bend", "target": Vector3(-103.5, 5.5, 2.5), "yaw": -34.0, "pitch": -2.0, "dist": 21.0, "fov": 50.0},
+	{"name": "kit-street-lane", "target": Vector3(-107.5, 4.6, -6.5), "yaw": -66.0, "pitch": -1.0, "dist": 19.0, "fov": 52.0},
+	{"name": "kit-street-wedge", "target": Vector3(-105.6, 1.6, -2.0), "yaw": -36.0, "pitch": -14.0, "dist": 9.5, "fov": 52.0},
+	{"name": "kit-street-above", "target": Vector3(-97.0, 2.0, -3.0), "yaw": -24.0, "pitch": -48.0, "dist": 52.0, "fov": 44.0},
+	{"name": "kit-fixings-harbour", "target": Vector3(-88.0, 2.6, 4.0), "yaw": -18.0, "pitch": -3.0, "dist": 11.0, "fov": 52.0},
+	{"name": "kit-fixings-lane", "target": Vector3(-109.0, 3.0, -8.5), "yaw": -78.0, "pitch": 0.0, "dist": 12.0, "fov": 52.0},
+	{"name": "kit-fixings-eaves", "target": Vector3(-96.0, 9.5, 4.0), "yaw": 30.0, "pitch": 12.0, "dist": 13.0, "fov": 50.0},
+	{"name": "kit-wealth", "target": Vector3(-62.0, 4.6, -58.5), "yaw": 0.0, "pitch": -3.0, "dist": 24.0, "fov": 50.0},
+	{"name": "kit-wealth-poor", "target": Vector3(-69.9, 4.4, -58.5), "yaw": 14.0, "pitch": 1.0, "dist": 9.5, "fov": 50.0},
+	{"name": "kit-wealth-rich", "target": Vector3(-54.1, 4.4, -58.5), "yaw": -14.0, "pitch": 1.0, "dist": 9.5, "fov": 50.0},
+	{"name": "kit-sampler", "target": Vector3(-89.5, 4.8, -52), "yaw": 0.0, "pitch": -3.0, "dist": 21.0, "fov": 50.0},
+	{"name": "kit-sampler-ground", "target": Vector3(-92.5, 1.9, -52), "yaw": -22.0, "pitch": -2.0, "dist": 8.5, "fov": 52.0},
+	{"name": "kit-sampler-upper", "target": Vector3(-96.0, 5.0, -52), "yaw": 20.0, "pitch": 4.0, "dist": 7.0, "fov": 52.0},
+	{"name": "kit-sampler-right", "target": Vector3(-85.5, 3.2, -52), "yaw": 24.0, "pitch": 2.0, "dist": 9.5, "fov": 52.0},
+]
+
+# Views of the path-drawing field (v1.18).
 var PLOT_VIEWS := [
 	{"name": "field", "target": Vector3(0, 0, -4), "yaw": 0.0, "pitch": -50.0, "dist": 92.0, "fov": 42.0},
 	{"name": "field-top", "target": Vector3(0, 0, -8), "yaw": 0.0, "pitch": -88.0, "dist": 118.0, "fov": 42.0},
@@ -47,7 +217,7 @@ var PLOT_VIEWS := [
 	{"name": "field-close", "target": Vector3(-6, 3, 6), "yaw": 24.0, "pitch": -14.0, "dist": 40.0, "fov": 46.0},
 	{"name": "field-street", "target": Vector3(0, 2.6, 8), "yaw": 80.0, "pitch": -3.0, "dist": 16.0, "fov": 60.0},
 ]
-var views := []                  # the list in use
+var views := []                  # the list in use: VIEWS in the town, PLOT_VIEWS in the field
 
 var mats := {}
 var env: Environment
@@ -56,6 +226,8 @@ var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
 var grade_tex: GradientTexture1D
+var tone_idx := 2                 # v1.55: Filmic is the default (Adam, 10 Dec); --tone=0 is ACES
+const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
 const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
 var base := {}
 var time_h := START_TIME
@@ -63,6 +235,7 @@ var time_playing := false
 var sun_follows := false         # F2: the sun follows the game's day clock (coin.json day.sun_follows; --fixedsun turns it off)
 var moon: DirectionalLight3D
 var sky_mat: ShaderMaterial
+var lamp_lights: Array[OmniLight3D] = []
 var time_slider: HSlider
 var time_label: Label
 const DEFAULT_TIME := 10.33      # the hour at which the sun sits where it always has in this scene
@@ -71,12 +244,16 @@ const DAY_SECONDS := 90.0        # how long a full 24 hours takes when playing
 var parallax_mats: Array[ShaderMaterial] = []
 var parallax_mode := 2
 const PARALLAX_NAMES := ["off", "simple", "deep"]
-var valley_water: ShaderMaterial          # the sea (recoloured by the palette)
+var water_mat: ShaderMaterial
+var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var wcfg := {}                    # data/water.json
 static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --nosea2)
 static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --nosea1)
+static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
-var valley_sea: Sea                      # its moving surface
+var town_sea: Sea                        # the harbour's sea
+var valley_sea: Sea                      # the valley's sea on the paths test
+var afloat_boats: Array = []             # kit boats on the water, handed to the sea so they ride it
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
@@ -98,9 +275,12 @@ static var crags_on := true
 var crag_xf := []                        # [MultiMesh, transforms, places] per shape, for hiding built-on ones
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
-var field_mat: ShaderMaterial            # the open ground
+var field_mat: ShaderMaterial            # the open ground of the paths test
 var bed_mat: ShaderMaterial              # V2: a copy of it for the flat sea bed far out, only while the painting order is on (data/less_painting.json); else null
 var shot_views := PackedStringArray()
+var lighting_full := false
+const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
+var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var bushes_btn: Button
 var shade_btn: Button
 var sea1_btn: Button
@@ -113,6 +293,7 @@ var newtime_btn: Button
 var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var cam: Camera3D
+var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
 var other_tris := 0
 var other_far_tris := 0
@@ -159,20 +340,80 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--bareopenings":
 			Kit.bare = true
+		if arg == "--householdson":              # v1.54: house looks and growth follow the households
+			Households.on = true
+		if arg == "--straight":
+			House.wonk = 0.0
+		if arg.begins_with("--crooked="):
+			House.wonk = float(arg.trim_prefix("--crooked="))
 	_materials()
 	_environment()
 	var wall_shader: Shader = load("res://shaders/plaster.gdshader")
+	var example := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--plots"):
+			plot_mode = true
+			example = arg.trim_prefix("--plots").trim_prefix("=")
+	# v1.58, the first playable: started with no flags (as the browser does) the game opens on
+	# the empty valley with the game rules on. Any flag keeps the test scenes; --play asks for the game.
 	var opening := not _opened
 	if opening:
 		_opened = true
-		PlotField.hill = true
-		# the game's map is the island (I1); --valley keeps the test valley, as does a missing island file
-		PlotField.land = "island" if Island.ready() and not OS.get_cmdline_user_args().has("--valley") else "valley"
-	views = PLOT_VIEWS
-	_plot_field(wall_shader)
+		if OS.get_cmdline_user_args().is_empty() or OS.get_cmdline_user_args().has("--play"):
+			Play.on = true
+			plot_mode = true
+			PlotField.hill = true
+			# the game's map is the island (I1); --valley keeps the test valley, as does a missing island file
+			PlotField.land = "island" if Island.ready() and not OS.get_cmdline_user_args().has("--valley") else "valley"
+	views = PLOT_VIEWS if plot_mode else VIEWS
+	if plot_mode:
+		_plot_field(wall_shader, example)
+	else:
+		_ground()
+		_pal_n = 0
+		for spec0 in HOUSES:
+			var spec: Dictionary = _pal(spec0)
+			if spec.get("kit", false):
+				_kit_house(spec, wall_shader).name = "House" + spec.name
+				continue
+			var wm := ShaderMaterial.new()
+			wm.shader = wall_shader
+			wm.set_shader_parameter("tint", spec.tint)
+			wm.set_shader_parameter("wear", spec.get("wear", 0.35))
+			wm.set_shader_parameter("base_y", 0.0)
+			wm.set_shader_parameter("top_y", House.height(spec))
+			if spec.has("ground_tint"):
+				wm.set_shader_parameter("ground_tint", spec.ground_tint)
+				wm.set_shader_parameter("ground_h", House.GF - 0.1)
+			wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+			wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+			wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+			var mi := House.build(spec, mats, wm)
+			mi.name = "House" + spec.name
+			mi.position = spec.pos
+			mi.rotation_degrees.y = spec.rot
+			add_child(mi)
+			_reg_crook(mi, spec)
+			_see_through(mi, KitHouse.footprint(spec), House.height(spec))
+		_props(wall_shader)
+		_texture_houses()
+		_extra_buildings(wall_shader)
+		_harbour()
+		_churches(wall_shader)
+		_kit_houses(wall_shader)
+		_kit_sampler(wall_shader)
+		_slope_test(wall_shader)
+		_kit_street(wall_shader)
+		_kit_wealth_row(wall_shader)
+		_prop_row()
+		_harbour_kit()
+		_prop_dressing()
+		_dockhouse_row()
+		_market()
 	_shore_bake()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
+	_lamp_lights()
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
 	cam.presets = views
@@ -185,6 +426,22 @@ func _ready() -> void:
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
 			cam.target = Vector3(at.x, PlotField.height(at.x, at.y), at.y)
+	fader.cam = cam
+	fader.cursor = plot_mode
+	add_child(fader)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--nofade":
+			fader.enabled = false
+		if arg == "--fade":
+			fader.enabled = true
+		if arg.begins_with("--mouse="):            # a pretend mouse position for screenshots: x,y in pixels
+			var mp := arg.trim_prefix("--mouse=").split(",")
+			fader.fixed_mouse = Vector2(float(mp[0]), float(mp[1]))
+		if arg.begins_with("--shots="):
+			fader.instant = true
+			if not "--mouse=" in " ".join(OS.get_cmdline_user_args()):
+				fader.cursor = false
+
 	cam.current = true
 	_island_views()
 	Coin.ready()
@@ -194,21 +451,21 @@ func _ready() -> void:
 	_ui()
 	if field and field.game_ui:                              # the game's screen (U1) asks for the test switches when wanted
 		field.game_ui.clock_text = func() -> String: 
-			var hr: float = field.day_hour()   # in the game the clock is the day (C1, F2)
+			var hr: float = field.day_hour() if Play.on else time_h   # in the game the clock is the day (C1, F2)
 			var ck := "%02d:%02d" % [int(hr), int(fmod(hr, 1.0) * 60.0)]
-			return (NewTime.month_words(Records.today) + "  " + ck) if NewTime.on else ck   # T4: the month half, no date
+			return (NewTime.month_words(Records.today) + "  " + ck) if NewTime.on and Play.on else ck   # T4: the month half, no date
 		field.game_ui.test_tools = func(on: bool) -> void:
 			var l := get_node_or_null("UI")
 			if l:
 				l.visible = on
 		field.game_ui.set_test(OS.get_cmdline_user_args().has("--testtools"))
-		# overnight 6: one Test tools window with tabs
-		var gu = field.game_ui
-		var make := func():
-			gu.build_test_window([get_node("UI"), field.old_panel], [field.draw_btn, field.delete_btn, field.approve_btn, field.use_btn, field.place_btn])
-			gu.set_test(OS.get_cmdline_user_args().has("--testtools"))
-		make.call_deferred()
-	if opening:                                  # the game opens looking at the valley mouth from above the sea
+		if Play.on:                                             # overnight 6: one Test tools window with tabs
+			var gu = field.game_ui
+			var make := func():
+				gu.build_test_window([get_node("UI"), field.old_panel], [field.draw_btn, field.delete_btn, field.approve_btn, field.use_btn, field.place_btn])
+				gu.set_test(OS.get_cmdline_user_args().has("--testtools"))
+			make.call_deferred()
+	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
 		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
 		if PlotField.land == "island" and start_isle > 0:        # --isle=name / --playisland=name: open on that island
@@ -221,10 +478,20 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
 			shot_views = arg.trim_prefix("--views=").split(",")
+		if arg.begins_with("--tone="):
+			tone_idx = int(arg.trim_prefix("--tone="))
+			_apply_lighting(lighting_full)
 		if arg.begins_with("--time="):
 			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
+		if arg == "--fulllight":
+			_apply_lighting(true)
+		if arg == "--stains":
+			walls_stained = true
+		if arg == "--nostains":
+			walls_stained = false
+			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
@@ -245,11 +512,26 @@ func _ready() -> void:
 	if not RS.is_empty():
 		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
 		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
+	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
+	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	if not plot_mode:
+		_palette_env()
+		# --colours=N in the town scene: press Colours N times, rebuilding each time, as a click would
+		if town_presses < 0:
+			town_presses = 0
+			for arg in OS.get_cmdline_user_args():
+				if arg.begins_with("--colours="):
+					town_presses = int(arg.trim_prefix("--colours="))
+		if town_presses > 0:
+			town_presses -= 1
+			Palette.next()
+			_rebuild.call_deferred()
+			return
 	if not OS.get_cmdline_user_args().is_empty():
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -267,11 +549,54 @@ func play(file: String) -> Object:
 	return _plays[file]
 
 
+## Remember how a house was bent, so things fixed to its walls can be bent the same way.
+func _reg_crook(mi: MeshInstance3D, spec: Dictionary) -> void:
+	if House.last_crook == null:
+		return
+	crooks.append({"xf": mi.transform, "inv": mi.transform.affine_inverse(), "c": House.last_crook,
+		"hw": spec.w * 0.5, "hd": spec.d * 0.5})
+
+
+## Lanterns, washing lines, climbers and pots near a wall move with that wall.
+## Anything more than about a metre and a half from every house is left alone.
+func _bend_props(mb: MeshBuilder) -> void:
+	if crooks.is_empty():
+		return
+	mb.max_edge = 1000.0
+	mb.warp_normals = false
+	mb.warp = func(p: Vector3) -> Vector3:
+		var out := p
+		for e in crooks:
+			var l: Vector3 = e.inv * p
+			var dx: float = maxf(absf(l.x) - e.hw, 0.0)
+			var dz: float = maxf(absf(l.z) - e.hd, 0.0)
+			var dist := sqrt(dx * dx + dz * dz)
+			if dist > 1.5:
+				continue
+			var wgt := 1.0 - smoothstep(0.5, 1.5, dist)
+			var moved: Vector3 = e.c.apply(l) - l
+			out += e.xf.basis * moved * wgt
+		return out
+
+
 func _tex(name: String) -> Texture2D:
 	return load("res://textures/" + name + ".jpg")
 
 
-## One of the EXTRA buildings as a mesh at its own origin (used by the
+## Standard material from a downloaded set, mapped in world space (no UVs needed).
+func _set_mat(set_name: String, scale: float, triplanar := true) -> StandardMaterial3D:
+	var m := _mat(true, 0.8)
+	m.albedo_texture = _tex(set_name + "_c")
+	m.normal_enabled = true
+	m.normal_texture = _tex(set_name + "_n")
+	if triplanar:
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(scale, scale, scale)
+	return m
+
+
+## One of the EXTRA buildings as a mesh at its own origin (used by the piazza scene, and by the
 ## game for the placeable buildings of B1: households.json services with `building`).
 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D:
 	var wm := ShaderMaterial.new()
@@ -298,6 +623,272 @@ func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> Me
 	var mi := House.build(spec, mats, wm)
 	mi.name = spec.name
 	return mi
+
+
+func _extra_buildings(wall_shader: Shader) -> void:
+	var tex_shader: Shader = load("res://shaders/plaster_tex.gdshader")
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	for spec in EXTRA:
+		var mi := _extra_one(spec, wall_shader, tex_shader)
+		mi.position = spec.pos
+		add_child(mi)
+		_reg_crook(mi, spec)
+
+	var pale := Color(0.66, 0.63, 0.58)
+	# harbour houses: boats hauled up, crates, washing between the two
+	Props.boat(mb, Vector3(52.2, 0, -2.2), deg_to_rad(18), Color(0.86, 0.84, 0.78), Color(0.75, 0.25, 0.22))
+	Props.boat(mb, Vector3(58.8, 0, -1.6), deg_to_rad(-25), Color(0.30, 0.50, 0.62), Color(0.92, 0.88, 0.78))
+	for k in 4:
+		mb.box("wood", Vector3(55.2 + (k % 2) * 0.7, 0.25 + (k / 2) * 0.5, -5.2), Vector3(0.62, 0.48, 0.5), Basis(Vector3.UP, rng.randf_range(-0.2, 0.2)), Color(0.64, 0.50, 0.33))
+	Props.barrel(mb, Vector3(61.6, 0, -5.4))
+	Props.pot_row(mb, rng, Vector3(60.2, 0, -5.6), Vector3(61.0, 0, -5.6), 3, Vector3.BACK)
+	Props.washing_line(mb, rng, Vector3(51.0, 9.6, -5.9), Vector3(61.0, 9.2, -5.9))
+	Props.lantern(mb, Vector3(55.8, 3.3, -6.0), Vector3.BACK)
+
+	# olive press: oil jars, barrels, a millstone leaning on the wall
+	for k in 5:
+		Props.jar(mb, Vector3(67.6 + k * 0.75 + rng.randf_range(-0.1, 0.1), 0, -5.2 + rng.randf_range(-0.2, 0.3)), rng.randf_range(0.85, 1.1))
+	Props.barrel(mb, Vector3(78.2, 0, -5.3))
+	Props.barrel(mb, Vector3(79.0, 0, -5.1), 0.9)
+	var ms := Vector3(75.3, 0.75, -5.75)
+	var lean := Basis(Vector3.RIGHT, deg_to_rad(-78))
+	for k in 20:
+		var a0 := TAU * k / 20.0
+		var a1 := TAU * (k + 1) / 20.0
+		var q0 := ms + lean * Vector3(cos(a0) * 0.75, 0, sin(a0) * 0.75)
+		var q1 := ms + lean * Vector3(cos(a1) * 0.75, 0, sin(a1) * 0.75)
+		var up := lean * Vector3.UP
+		mb.tri("stone", ms + up * 0.11, q0 + up * 0.11, q1 + up * 0.11, up, Color(0.62, 0.60, 0.57))
+		mb.quad("stone", q0 + up * 0.11, q1 + up * 0.11, q1 - up * 0.11, q0 - up * 0.11, lean * Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)), Color(0.55, 0.53, 0.50))
+	Props.lantern(mb, Vector3(74.6, 2.6, -6.0), Vector3.BACK)
+
+	for ap in [[56.0, 13.0], [73.0, 13.5]]:
+		_apron(mb, Vector3(ap[0], 0, -2.5), Vector2(ap[1], 7.0))
+	var mi2 := MeshInstance3D.new()
+	_bend_props(mb)
+	mi2.mesh = mb.commit(mats)
+	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(mi2)
+	for lab in [["Harbour-front houses\n(boat stores below)", Vector3(56, 20.5, -9.5)],
+			["Olive press\n(stone: Bricks078)", Vector3(73, 9.5, -9.5)]]:
+		var lb := Label3D.new()
+		lb.text = lab[0]
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 40
+		lb.outline_size = 14
+		lb.pixel_size = 0.02
+		lb.position = lab[1]
+		add_child(lb)
+
+
+func _wall_mat(wall_shader: Shader, tint: Color, wear: float, top: float) -> ShaderMaterial:
+	var wm := ShaderMaterial.new()
+	wm.shader = wall_shader
+	wm.set_shader_parameter("tint", tint)
+	wm.set_shader_parameter("wear", wear)
+	wm.set_shader_parameter("top_y", top)
+	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	return wm
+
+
+func _churches(wall_shader: Shader) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1212
+	var all := mats.duplicate()
+	var pebble := _mat(true, 0.85)
+	pebble.albedo_texture = load("res://textures/cobble.jpg")
+	pebble.albedo_color = Color(1.5, 1.5, 1.5)
+	pebble.uv1_triplanar = true
+	pebble.uv1_world_triplanar = true
+	pebble.uv1_scale = Vector3(1.4, 1.4, 1.4)
+	all["pebble"] = pebble
+	all["rubble"] = _set_mat("Bricks078", 0.45)
+	all["rubble"].albedo_color = Color(0.86, 0.84, 0.80)
+
+	# ---- level 2: parish church (front centre at PARISH)
+	var parish := Vector3(38.0, 0, -6.0)
+	var cream := Color(0.94, 0.84, 0.66)
+	var nave := {
+		"name": "ParishNave", "w": 9.3, "d": 16.0, "floors": 1, "height": 9.0, "roof": "gable", "pitch": 30.0,
+		"trim": Church.STONE, "seed": 131, "crook": 0.0, "chimney": false, "shutters": false, "trim_blank": false,
+		"sides": {"front": "blank", "back": "blank", "left": {"bays": 4, "gf": ["lancet", "lancet", "lancet", "lancet"]},
+			"right": {"bays": 4, "gf": ["lancet", "none", "none", "lancet"]}},
+	}
+	var nm := _wall_mat(wall_shader, cream, 0.3, 9.0)
+	var nmi := House.build(nave, mats, nm)
+	nmi.position = parish + Vector3(0, 0, -0.45 - 8.0)
+	add_child(nmi)
+	var mb := MeshBuilder.new()
+	Props.lamp_origin = parish
+	Church.build_parish(mb, rng)
+	Props.lamp_origin = Vector3.ZERO
+	var pm := all.duplicate()
+	pm["wall"] = _wall_mat(wall_shader, cream, 0.22, 30.0)
+	var pmi := MeshInstance3D.new()
+	pmi.mesh = mb.commit(pm)
+	pmi.position = parish
+	pmi.name = "ParishChurch"
+	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(pmi)
+
+	# ---- level 1: rustic chapel
+	var chapel := Vector3(24.6, 0, -6.0)
+	var slate := ShaderMaterial.new()
+	slate.shader = load("res://shaders/roof.gdshader")
+	slate.set_shader_parameter("tile_a", Color(0.40, 0.42, 0.45))
+	slate.set_shader_parameter("tile_b", Color(0.50, 0.51, 0.53))
+	slate.set_shader_parameter("tile_c", Color(0.33, 0.35, 0.39))
+	slate.set_shader_parameter("tile_w", 0.5)
+	slate.set_shader_parameter("tile_l", 0.34)
+	slate.set_shader_parameter("flat_tiles", 1.0)
+	var cm := mats.duplicate()
+	cm["slate"] = slate
+	var shell := {
+		"name": "Chapel", "w": 5.2, "d": 8.0, "floors": 1, "height": 3.9, "roof": "gable", "pitch": 34.0,
+		"trim": Color(0.66, 0.63, 0.58), "seed": 137, "chimney": false, "shutters": false, "mat_roof": "slate",
+		"door": Color(0.42, 0.32, 0.22), "flowerbox": 0.0,
+		"sides": {"front": {"bays": 1, "gf": ["chapel_door"]}, "back": "blank", "left": {"bays": 2, "gf": ["slitwin", "slitwin"]},
+			"right": {"bays": 2, "gf": ["slitwin", "slitwin"]}},
+	}
+	var sw := ShaderMaterial.new()
+	sw.shader = load("res://shaders/plaster_tex.gdshader")
+	sw.set_shader_parameter("gain", 1.1)
+	sw.set_shader_parameter("tex_scale", 0.45)
+	sw.set_shader_parameter("top_y", 3.9)
+	sw.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+	sw.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	_parallax(sw, "Bricks078", "")
+	sw.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+	var smi := House.build(shell, cm, sw)
+	smi.position = chapel + Vector3(0, 0, -4.0)
+	add_child(smi)
+	var mb2 := MeshBuilder.new()
+	if House.wonk > 0.0:   # the bellcote, porch and buttresses bend with the chapel they are built onto
+		var ck := Crook.for_house(shell, 3.9, House.wonk)
+		mb2.warp = func(q: Vector3) -> Vector3: return ck.apply(q - Vector3(0, 0, -4.0)) + Vector3(0, 0, -4.0)
+	Props.lamp_origin = chapel
+	Church.build_chapel_extras(mb2, rng, 5.2, 3.9, 34.0)
+	Props.lamp_origin = Vector3.ZERO
+	var cmi := MeshInstance3D.new()
+	cmi.mesh = mb2.commit(all)
+	cmi.position = chapel
+	cmi.name = "ChapelExtras"
+	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(cmi)
+
+	for lab in [["Church, level 1\n(rustic chapel)", chapel + Vector3(0, 10.0, -3)], ["Church, higher level", parish + Vector3(0, 16.5, 0)]]:
+		var lb := Label3D.new()
+		lb.text = lab[0]
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 40
+		lb.outline_size = 14
+		lb.pixel_size = 0.02
+		lb.position = lab[1]
+		add_child(lb)
+
+
+func _harbour() -> void:
+	var water := ShaderMaterial.new()
+	water.shader = SeaMend.shader()                        # V12
+	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	water_mat = water
+	_water_numbers(water)
+	_apply_lighting(lighting_full)
+	var qw := ShaderMaterial.new()
+	qw.shader = load("res://shaders/plaster_tex.gdshader")
+	qw.set_shader_parameter("gain", 0.95)
+	qw.set_shader_parameter("tex_scale", 0.4)
+	qw.set_shader_parameter("top_y", 50.0)
+	qw.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+	qw.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	_parallax(qw, "Bricks078", "")
+	qw.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+	var pw := _set_mat("Planks012", 0.55)
+	pw.albedo_color = Color(2.0, 2.15, 2.3)
+	pw.roughness = 0.9
+	var all := mats.duplicate()
+	all["water"] = water
+	all["quaywall"] = qw
+	all["pier_wood"] = pw
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 808
+	var s := 400.0
+	# the sea: one grid that follows the camera (scripts/sea.gd), not drawn inland of the quay
+	water.set_shader_parameter("clip_z", QUAY_Z - 0.5)
+	town_sea = Sea.new()
+	town_sea.name = "HarbourSea"
+	town_sea.setup(water, Pier.WATER_Y, true)
+	add_child(town_sea)
+	Pier.quay(mb, rng, -110.0, 130.0, QUAY_Z, 56.0)
+	Pier.build(mb, rng, 56.0, QUAY_Z)
+	var rock := _set_mat("rock_face_03", 0.22)
+	rock.albedo_color = Color(1.45, 1.7, 1.95)
+	rock.roughness = 0.95
+	all["rock"] = rock
+	var lg := _mat(true, 0.4)
+	lg.emission_enabled = true
+	lg.emission = Color(0.2, 0.9, 0.5)
+	all["lamp_green"] = lg
+	Breakwater.build(mb, rng, Vector3(84.0, 0, QUAY_Z), Vector3(84.0, 0, 36.0), Vector3(69.0, 0, 53.0))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(all)
+	mi.name = "Harbour"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(mi)
+
+
+func _texture_houses() -> void:
+	var sh: Shader = load("res://shaders/plaster_tex.gdshader")
+	var mb := MeshBuilder.new()
+	for spec in TEX_HOUSES:
+		var wm := ShaderMaterial.new()
+		wm.shader = sh
+		wm.set_shader_parameter("tint", spec.tint)
+		wm.set_shader_parameter("gain", spec.gain)
+		wm.set_shader_parameter("top_y", House.height(spec))
+		wm.set_shader_parameter("col_tex", _tex(spec.wall + "_c"))
+		wm.set_shader_parameter("nrm_tex", _tex(spec.wall + "_n"))
+		_parallax(wm, spec.wall, "")
+		wm.set_shader_parameter("rgh_tex", _tex(spec.wall + "_r"))
+		if spec.has("ground_wall"):
+			wm.set_shader_parameter("ground_h", House.GF - 0.1)
+			wm.set_shader_parameter("g_col_tex", _tex(spec.ground_wall + "_c"))
+			wm.set_shader_parameter("g_nrm_tex", _tex(spec.ground_wall + "_n"))
+			_parallax(wm, spec.ground_wall, "g_")
+			wm.set_shader_parameter("g_rgh_tex", _tex(spec.ground_wall + "_r"))
+		var hm := mats.duplicate()
+		hm["tex_shutter"] = _set_mat(spec.shutter_tex, 0.9)
+		hm["tex_roof"] = _set_mat(spec.roof_tex, 0.42, false)
+		spec["mat_shutter"] = "tex_shutter"
+		spec["mat_door"] = "tex_shutter"
+		spec["mat_roof"] = "tex_roof"
+		spec["shutter"] = Color(1, 1, 1)
+		spec["door"] = Color(0.92, 0.92, 0.92)
+		var mi := House.build(spec, hm, wm)
+		mi.name = "House" + spec.name
+		mi.position = spec.pos
+		mi.rotation_degrees.y = spec.rot
+		add_child(mi)
+		_reg_crook(mi, spec)
+		var lb := Label3D.new()
+		lb.text = spec.label
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 40
+		lb.outline_size = 14
+		lb.pixel_size = 0.011
+		lb.position = spec.pos + Vector3(0, House.height(spec) + 4.2, 0)
+		add_child(lb)
+		# paving apron and a few pots so each stands like the others
+		var front: Vector3 = spec.pos + Vector3(3.5, 0, 0)
+		_apron(mb, front + Vector3(2.0, 0, 0), Vector2(4.0, 8.4))
+	var mi2 := MeshInstance3D.new()
+	mi2.mesh = mb.commit(mats)
+	add_child(mi2)
 
 
 ## A paved forecourt: warm setts flush with the ground, framed by a thin pale stone kerb.
@@ -332,6 +923,11 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
+	Kit.ready()
+	var S: Dictionary = Kit.rules.get("stains", {})
+	if not S.is_empty():
+		wm.set_shader_parameter("stain_a", Vector4(float(S.sill_streaks), float(S.fitted_patches), float(S.rust), float(S.flaking)))
+		wm.set_shader_parameter("stain_b", Vector4(float(S.blank_wall), float(S.streak_length), float(S.brick_keeps_clear), 0.0))
 	return wm
 
 
@@ -411,9 +1007,255 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 	return out
 
 
+func _label(text: String, at: Vector3, px := 0.011) -> void:
+	var lb := Label3D.new()
+	lb.text = text
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.font_size = 40
+	lb.outline_size = 14
+	lb.pixel_size = px
+	lb.position = at
+	add_child(lb)
+
+
+# ---------------------------------------------------------------- slope test (v1.17)
+# A separate hill west of the kit street with two lanes climbing it side by side: one stepped
+# (steep) and one ramped (gentle). Kit houses step up both sides of each lane. Every house has
+# a level floor set at its door, which sits at the uphill end of its front; the downhill end
+# stands on an exposed rubble-stone base. See godot/README.md "Slope test (v1.17)".
+const SLOPE_AT := Vector3(-148.0, 0, 0)      # foot of the hill, midway between the two lanes
+const SLOPE_STEPS_X := -158.0
+const SLOPE_RAMP_X := -138.0
+const SLOPE_STEEP := 0.32                    # metres up per metre along: the stepped lane
+const SLOPE_GENTLE := 0.13                   # the ramped lane
+const SLOPE_LEN := 30.0
+const SLOPE_LANE_W := 3.0
+const SLOPE_DEPTH := 7.0                     # house depth, back from the lane
+var SLOPE_ROWS := [
+	{"lane": "steps", "side": -1, "houses": [
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.84, 0.56, 0.50), "shutter": Color(0.36, 0.46, 0.36)},
+		{"w": 4.8, "floors": 4, "wealth": "middle", "tint": Color(0.90, 0.67, 0.33), "shutter": GREEN},
+		{"w": 7.2, "floors": 3, "wealth": "rich", "tint": Color(0.80, 0.34, 0.27), "shutter": Color(0.20, 0.40, 0.30)},
+		{"w": 6.0, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.80, 0.56), "shutter": TEAL}]},
+	{"lane": "steps", "side": 1, "houses": [
+		{"w": 7.2, "floors": 4, "wealth": "middle", "tint": Color(0.88, 0.52, 0.30), "shutter": GREEN},
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.74, 0.79, 0.66), "shutter": BROWN},
+		{"w": 4.8, "floors": 4, "wealth": "middle", "tint": Color(0.86, 0.46, 0.44), "shutter": BROWN},
+		{"w": 6.0, "floors": 3, "wealth": "middle", "tint": Color(0.92, 0.73, 0.38), "shutter": TEAL}]},
+	{"lane": "ramp", "side": -1, "houses": [
+		{"w": 7.2, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.60, 0.30), "shutter": GREEN},
+		{"w": 4.8, "floors": 4, "wealth": "poor", "tint": Color(0.84, 0.77, 0.68), "shutter": BROWN},
+		{"w": 6.0, "floors": 3, "wealth": "rich", "tint": Color(0.86, 0.42, 0.32), "shutter": Color(0.20, 0.40, 0.30)},
+		{"w": 6.0, "floors": 4, "wealth": "middle", "tint": Color(0.93, 0.76, 0.42), "shutter": TEAL}]},
+	{"lane": "ramp", "side": 1, "houses": [
+		{"w": 6.0, "floors": 4, "wealth": "middle", "tint": Color(0.80, 0.30, 0.22), "shutter": GREEN},
+		{"w": 7.2, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.80, 0.56), "shutter": Color(0.36, 0.46, 0.36)},
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.84, 0.56, 0.50), "shutter": BROWN},
+		{"w": 4.8, "floors": 3, "wealth": "rich", "tint": Color(0.88, 0.52, 0.30), "shutter": TEAL}]},
+]
+
+
+## How steep the hill is at x: steep around the stepped lane, gentle around the ramp.
+func _slope_grade(x: float) -> float:
+	return lerpf(SLOPE_STEEP, SLOPE_GENTLE, smoothstep(SLOPE_STEPS_X + 8.6, SLOPE_RAMP_X - 8.6, x))
+
+
+## Height of the hill at a point (0 on the flat in front of it).
+func _slope_h(x: float, z: float) -> float:
+	return _slope_grade(x) * maxf(0.0, SLOPE_AT.z - z)
+
+
+func _slope_test(wall_shader: Shader) -> void:
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1717
+	var lm := mats.duplicate()
+	var rub := ShaderMaterial.new()                      # rubble stone for bases and retaining walls
+	rub.shader = load("res://shaders/plaster_tex.gdshader")
+	rub.set_shader_parameter("gain", 1.05)
+	rub.set_shader_parameter("tex_scale", 0.45)
+	rub.set_shader_parameter("top_y", 100.0)
+	rub.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+	rub.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	rub.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+	_parallax(rub, "Bricks078", "")
+	lm["rubble"] = rub
+	var z0 := SLOPE_AT.z
+	var x_min := SLOPE_STEPS_X - 15.0
+	var x_max := SLOPE_RAMP_X + 15.0
+	var z_top := z0 - SLOPE_LEN - 10.0
+
+	# ---- the hill: a grid of dry grass and earth, with rubble walls where it is cut off
+	var step := 2.0
+	var x := x_min
+	while x < x_max - 0.01:
+		var z := z0
+		while z > z_top + 0.01:
+			var p00 := Vector3(x, _slope_h(x, z), z)
+			var p10 := Vector3(x + step, _slope_h(x + step, z), z)
+			var p11 := Vector3(x + step, _slope_h(x + step, z - step), z - step)
+			var p01 := Vector3(x, _slope_h(x, z - step), z - step)
+			var nrm := (p10 - p00).cross(p01 - p00).normalized()
+			if nrm.y < 0.0:
+				nrm = -nrm
+			var g := rng.randf()
+			var col := Color(0.58, 0.56, 0.36).lerp(Color(0.50, 0.44, 0.33), g * 0.6)
+			mb.quad("stone", p00, p10, p11, p01, nrm, col)
+			z -= step
+		x += step
+	for sx in [x_min, x_max]:                            # side walls
+		var top := _slope_h(sx, z_top)
+		var nx := Vector3(signf(sx - SLOPE_AT.x), 0, 0)
+		mb.tri("rubble", Vector3(sx, 0, z0), Vector3(sx, 0, z_top), Vector3(sx, top, z_top), nx)
+	mb.quad("rubble", Vector3(x_min, 0, z_top), Vector3(x_max, 0, z_top),
+		Vector3(x_max, _slope_h(x_max, z_top), z_top), Vector3(x_min, _slope_h(x_min, z_top), z_top), Vector3(0, 0, -1))
+
+	# ---- the stepped lane: one stone step every half metre
+	var hw := SLOPE_LANE_W * 0.5
+	var tread := 0.5
+	var k := 0
+	while (k + 1) * tread <= SLOPE_LEN + 0.01:
+		var zc := z0 - (k + 0.5) * tread
+		var top_y := SLOPE_STEEP * (k + 0.5) * tread
+		var shade := Color(0.76, 0.73, 0.67).darkened(rng.randf() * 0.08)
+		mb.box("stone", Vector3(SLOPE_STEPS_X, top_y - 0.25, zc), Vector3(SLOPE_LANE_W, 0.5, tread), Basis.IDENTITY, shade)
+		k += 1
+	# ---- the ramped lane: cobbles on the slope, with a pale stone band across every 3 m
+	var r0 := Vector3(SLOPE_RAMP_X - hw, 0.02, z0)
+	var r1 := Vector3(SLOPE_RAMP_X + hw, 0.02, z0)
+	var up := Vector3(0, SLOPE_GENTLE * SLOPE_LEN, -SLOPE_LEN)
+	var rn := Vector3(0, 1, SLOPE_GENTLE).normalized()
+	mb.quad("cobble_warm", r0, r1, r1 + up, r0 + up, rn)
+	var bz := 3.0
+	while bz < SLOPE_LEN:
+		var by := SLOPE_GENTLE * bz
+		mb.box("stone", Vector3(SLOPE_RAMP_X, by, z0 - bz), Vector3(SLOPE_LANE_W, 0.08, 0.3),
+			Basis(Vector3.RIGHT, rn, Vector3.RIGHT.cross(rn)), Color(0.80, 0.76, 0.69))
+		bz += 3.0
+	# ---- a terrace wall closing the top of each lane
+	for lx in [SLOPE_STEPS_X, SLOPE_RAMP_X]:
+		var ty := _slope_h(lx, z0 - SLOPE_LEN)
+		mb.box("rubble", Vector3(lx, ty + 0.6, z0 - SLOPE_LEN - 0.3), Vector3(SLOPE_LANE_W + 0.4, 1.6, 0.6))
+
+	# ---- the houses
+	var seed_n := 301
+	for row in SLOPE_ROWS:
+		var steps: bool = row.lane == "steps"
+		var lx: float = SLOPE_STEPS_X if steps else SLOPE_RAMP_X
+		var grade: float = SLOPE_STEEP if steps else SLOPE_GENTLE
+		var side: float = row.side                       # -1: west of the lane, +1: east of it
+		var za := z0 - 1.0                               # downhill end of the next house
+		var count: int = row.houses.size()
+		for i in count:
+			var h: Dictionary = row.houses[i]
+			var w: float = h.w
+			var zb := za - w                             # uphill end
+			var z_door := zb + 1.45                      # the door bay is the uphill one
+			var floor_y := grade * (z0 - z_door)
+			var cx := lx + side * (hw + SLOPE_DEPTH * 0.5)
+			var spec := {
+				"name": "Slope%d" % seed_n, "pos": Vector3(cx, floor_y, (za + zb) * 0.5), "rot": -90.0 * side,
+				"w": w, "d": SLOPE_DEPTH, "floors": h.floors, "wealth": h.wealth, "seed": seed_n,
+				"tint": h.tint, "trim": CREAM, "shutter": h.shutter, "base_y": floor_y,
+				"walls": {"front": {"door_at": "last" if side < 0.0 else "first", "ground_pots": false}},
+			}
+			# west of the lane the house's right-hand end is uphill; east of it, its left-hand end
+			var down := "side" if i == 0 else "party"
+			var uphill := "side" if i == count - 1 else "party"
+			spec["faces"] = {"front": "lane", "back": "back",
+				"right": uphill if side < 0.0 else down, "left": down if side < 0.0 else uphill}
+			_kit_house(spec, wall_shader).name = spec.name
+			seed_n += 2
+			# rubble base under the level floor, down into the hill at the downhill end
+			var low := minf(_slope_h(cx - SLOPE_DEPTH * 0.5, za), _slope_h(cx + SLOPE_DEPTH * 0.5, za)) - 0.4
+			var bh := floor_y - low
+			mb.box("rubble", Vector3(cx, floor_y - bh * 0.5 - 0.005, (za + zb) * 0.5), Vector3(SLOPE_DEPTH + 0.14, bh, w + 0.14))
+			# doorstep: a stone landing at floor level, and on the steep lane a step down from it
+			var dx := lx + side * (hw - 0.45)
+			mb.box("stone", Vector3(dx, floor_y - 0.3, z_door), Vector3(0.9, 0.6, 1.7), Basis.IDENTITY, Color(0.80, 0.77, 0.71))
+			if steps:
+				mb.box("stone", Vector3(dx, floor_y - 0.3 - 0.14, z_door + 1.05), Vector3(0.9, 0.6, 0.4), Basis.IDENTITY, Color(0.76, 0.73, 0.67))
+			za = zb
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(lm)
+	mi.name = "SlopeTest"
+	add_child(mi)
+
+	_label("Stepped lane\nrises 32 cm per metre (about 18 degrees)\none step every half metre", Vector3(SLOPE_STEPS_X, 21.0, z0 - 12.0))
+	_label("Ramped lane\nrises 13 cm per metre (about 7 degrees)\ncobbles, no steps", Vector3(SLOPE_RAMP_X, 17.0, z0 - 12.0))
+	VIEWS.append_array([
+		{"name": "slope-both", "target": Vector3(SLOPE_AT.x, 4.0, -14.0), "yaw": 0.0, "pitch": -30.0, "dist": 64.0, "fov": 46.0},
+		{"name": "slope-steps", "target": Vector3(SLOPE_STEPS_X, 5.0, -14.0), "yaw": 0.0, "pitch": -24.0, "dist": 30.0, "fov": 50.0},
+		{"name": "slope-ramp", "target": Vector3(SLOPE_RAMP_X, 2.5, -14.0), "yaw": 0.0, "pitch": -24.0, "dist": 30.0, "fov": 50.0},
+		{"name": "slope-steps-walk", "target": Vector3(SLOPE_STEPS_X, 3.4, -8.0), "yaw": 0.0, "pitch": 5.0, "dist": 7.5, "fov": 62.0},
+		{"name": "slope-ramp-walk", "target": Vector3(SLOPE_RAMP_X, 2.2, -8.0), "yaw": 0.0, "pitch": 5.0, "dist": 7.5, "fov": 62.0},
+		{"name": "slope-above", "target": Vector3(SLOPE_AT.x, 3.0, -14.0), "yaw": 28.0, "pitch": -38.0, "dist": 62.0, "fov": 44.0},
+	])
+
+
+## Every bay of the kit on one free-standing wall (v1.12), laid out like tools/kit/preview.py.
+func _kit_sampler(wall_shader: Shader) -> void:
+	Kit.ready()
+	var origin := Vector3(-100.0, 0, -52.0)
+	var spec := {"tint": Color(0.90, 0.62, 0.40), "wear": 0.3, "trim": CREAM, "shutter": GREEN, "floors": 3,
+		"door": Color(0.22, 0.36, 0.25)}
+	var wm := _house_wall_mat(wall_shader, spec)
+	var km := _kit_mats(spec, wm)
+	var root := Node3D.new()
+	root.name = "KitSampler"
+	root.position = origin
+	add_child(root)
+	var rows := [
+		[["window_2400_ground", {}], ["door_2400_ground", {}], ["archdoor_2400_ground", {}], ["shop_2400_ground", {}],
+			["boat_2400_ground", {}], ["window_1800_ground", {"shut": "OC"}], ["door_1800_ground", {}],
+			["archdoor_1800_ground", {}], ["plain_2400_ground", {}]],
+		[["window_2400_upper", {"box": true}], ["balcony_2400_upper", {}], ["window_2400_upper", {"shut": "CC"}],
+			["plain_2400_upper", {}], ["window_2400_upper", {"shut": "CO"}], ["window_1800_upper", {"box": true}],
+			["balcony_1800_upper", {"shut": "OC"}], ["window_1800_upper", {"shut": "CC"}], ["plain_2400_upper", {}]],
+		[["windowsmall_2400_upper", {}], ["windowsmall_2400_upper", {"shut": "CC"}], ["window_2400_upper", {}],
+			["balcony_2400_upper", {"shut": "CC"}], ["windowsmall_2400_upper", {"shut": "OC"}],
+			["windowsmall_1800_upper", {}], ["plain_1800_upper", {}], ["windowsmall_1800_upper", {"shut": "CC"}],
+			["window_2400_upper", {"box": true, "shut": "OC"}]],
+	]
+	var pls := []
+	var v := 0.0
+	var width := 0.0
+	for r in rows.size():
+		var u := 0.0
+		var lh := 0.0
+		for cell in rows[r]:
+			var p: Dictionary = Kit.pieces[cell[0]]
+			var w: float = p.width
+			pls.append_array(Facade.expand_bay(cell[0], u + w * 0.5, v, 1.0, cell[1]))
+			var trim := "trim_%d" % int(round(w * 1000.0))
+			if r == 0:
+				pls.append({"piece": trim, "node": "String", "u": u + w * 0.5, "v": float(p.height), "sx": 1.0})
+			if r == rows.size() - 1:
+				pls.append({"piece": trim, "node": "Cornice", "u": u + w * 0.5, "v": v + float(p.height), "sx": 1.0})
+			u += w
+			lh = p.height
+		width = maxf(width, u)
+		v += lh
+	Kit.place_all(root, pls, km)
+	# a plain back and ends so the wall stands as a slab, and paving in front
+	var mb := MeshBuilder.new()
+	mb.box("wall", origin + Vector3(width * 0.5, v * 0.5, -0.85), Vector3(width, v, 0.6))
+	for ex in [-0.15, width + 0.15]:
+		mb.box("wall", origin + Vector3(ex, v * 0.5, -0.575), Vector3(0.3, v, 1.15))
+	mb.box("stone", origin + Vector3(width * 0.5, v + 0.05, -0.5), Vector3(width + 0.7, 0.1, 1.4), Basis.IDENTITY, CREAM)
+	_apron(mb, origin + Vector3(width * 0.5, 0, 2.6), Vector2(width + 1.5, 5.0))
+	var all := mats.duplicate()
+	all["wall"] = wm
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(all)
+	add_child(mi)
+	_label("Building kit: every bay (made in Blender)\nground: window, door, arched door, shop, boat store, narrow window, narrow door, narrow arch, plain\nabove: window box, balcony, shutters closed, plain, half open, narrow versions, small top-floor windows",
+		origin + Vector3(width * 0.5, v + 2.6, 0), 0.012)
+
+
 ## The path-drawing test (v1.18): an empty flat field, and the PlotField node that draws lanes
 ## and fills the plots beside them with kit houses. Rules: scripts/plots.gd, data/plots.json.
-func _plot_field(wall_shader: Shader) -> void:
+func _plot_field(wall_shader: Shader, example: String) -> void:
 	Kit.ready()
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shaders/field.gdshader")
@@ -648,14 +1490,14 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.lean_boat = func(boat: Node3D, lean: float) -> void:      # T2: a boat under sail leans away from the wind
 		if valley_sea:
 			valley_sea.set_float_lean(boat, lean)
-	if PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
+	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
 		Movers.ready()
 		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
 	if OS.get_cmdline_user_args().has("--movers"):         # follow-on D: the placeholder movers on
 		MoversView.on = true
 	field.map_icon_query = func(pos: Vector2) -> String: return map_icon_under(pos)   # overnight 5
 	field.reload = func():
-		if SaveGame.pending.is_empty():          # issue 12: a rebuild keeps the families' levels (a load has set its own)
+		if SaveGame.pending.is_empty() and Play.on:          # issue 12: a rebuild keeps the families' levels (a load has set its own)
 			SaveGame.keep_for_reload(field)
 		keep_time = time_h
 		keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
@@ -673,9 +1515,15 @@ func _plot_field(wall_shader: Shader) -> void:
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
 			Uses.choices.append({"at": Vector2(float(c[0]), float(c[1])), "use": c[2]})
-	for a in OS.get_cmdline_user_args():
+	for a in OS.get_cmdline_user_args():                 # --grow=N: growth on, N families, paused (v1.34)
+		if a.begins_with("--grow="):
+			Growth.on = true
+			Growth.families = int(a.trim_prefix("--grow="))
+			Growth.speed = "paused"
 		if a.begins_with("--growspeed="):                   # for timing checks: let it run
 			Growth.speed = a.trim_prefix("--growspeed=")
+	if example != "":
+		field.plots.load_example(example)
 	add_child(field)
 
 
@@ -1032,7 +1880,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 ## pictures (--views=) and for moving between islands: Tab / Shift+Tab, the sea key, and the
 ## small map (sea.json -> jump). --isle=name opens on that island.
 func _island_views() -> void:
-	if not (PlotField.hill and PlotField.land == "island") or Island.isles.size() <= 1:
+	if not (plot_mode and PlotField.hill and PlotField.land == "island") or Island.isles.size() <= 1:
 		return
 	var as_view := func(nm: String, v: Array) -> Dictionary:
 		return {"name": nm, "target": Vector3(v[0], v[1], v[2]), "yaw": float(v[3]), "pitch": float(v[4]), "dist": float(v[5]), "fov": float(v[6])}
@@ -1518,6 +2366,8 @@ func map_icon_under(pos: Vector2) -> String:
 func _water_numbers(m: ShaderMaterial) -> void:
 	if wcfg.is_empty():
 		wcfg = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
+		if OS.get_cmdline_user_args().has("--nopcwater"):
+			pc_water = false
 	if OS.get_cmdline_user_args().has("--nosea3") or not bool(wcfg.get("sea3", {}).get("on", true)):
 		sea3_look = false
 		Sea.bend_on = false
@@ -1547,8 +2397,6 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
-	for key in ["rough", "gloss"]:                           # (soft: the rolling sea is steep, and a sharp mirror shows the painted sky as hard-edged blots)
-		m.set_shader_parameter(key, float(wcfg.rolling[key]))
 	SeaMend.numbers(m, wcfg)                                 # V12
 	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
@@ -1588,12 +2436,18 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		else:
 			m.set_shader_parameter(sk, float(v))
 	for key in wcfg.waves:
-		if key != "_about":
+		if not key in ["_about", "town"]:
 			m.set_shader_parameter(key, float(wcfg.waves[key]))
+	if m == water_mat:
+		for key in wcfg.town:
+			if key != "_about":
+				m.set_shader_parameter(key, float(wcfg.town[key]))
+		for key in wcfg.waves.town:
+			m.set_shader_parameter(key, float(wcfg.waves.town[key]))
 
 
-## Work out where the water meets the land (scripts/shore_map.gd) and hand the map to the sea's
-## material. Run once the scene is built.
+## Work out where the water meets the land (scripts/shore_map.gd) for whichever sea is in the
+## scene, and hand the map to its water material. Run once the scene is built.
 func _shore_bake() -> void:
 	var sea := get_node_or_null("Sea")
 	if valley_water and sea:
@@ -1651,6 +2505,20 @@ func _shore_bake() -> void:
 			valley_sea.set_shore(r.img, r.rect)
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
+	if water_mat:
+		var cell := float(wcfg.cell_town)
+		var r := ShoreMap.build(self, Pier.WATER_Y, Vector2(-116.0, QUAY_Z - 2.0), Vector2i(int(256.0 / cell), int(64.0 / cell)), cell, [], [water_mat])
+		water_mat.set_shader_parameter("shore_tex", r.tex)
+		water_mat.set_shader_parameter("shore_rect", r.rect)
+		if town_sea:
+			town_sea.set_shore(r.img, r.rect)
+			for b in afloat_boats:
+				if is_instance_valid(b):
+					var hb := _hull_half(b)
+					town_sea.add_float(b, hb.x, hb.y)
+			afloat_boats.clear()
+		if OS.get_cmdline_user_args().has("--timing"):
+			print("Shore map (town): ", r.lines, " lines, ", r.ms, " ms")
 	_shore_switch()
 
 
@@ -1735,6 +2603,21 @@ func _depth_bake(w: int, h: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## The PC renderer's own water numbers (v1.41, water.json -> pc); off = the browser's.
+func _water_pc(on: bool) -> void:
+	if wcfg.is_empty():
+		return
+	for m in [water_mat, valley_water]:
+		if m:
+			# the rolling sea tilts the surface far more than the old ripples did, and a sharp mirror
+			# then shows the painted sky as hard-edged blots: it has its own, softer numbers
+			var roll: Dictionary = wcfg.get("rolling", {})
+			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else float(roll.rough))
+			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else float(roll.gloss))
+			m.set_shader_parameter("glow", float(wcfg.pc.glow) if on else 0.0)
+			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
+
+
 ## The stone and quay run: one of its switches was pressed in Test tools.
 ## L1: the hillside's switch, for the ground and the grass on it. The shrubs and stones follow at the next redraw.
 var hill_grass: HillGrass
@@ -1805,9 +2688,10 @@ func _stone_switched(what: String) -> void:
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
 	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
-		if valley_water:
-			valley_water.shader = SeaMend.shader()
-			SeaBeds.numbers(valley_water, wcfg)                # (the floor's pictures are others)
+		for w in [water_mat, valley_water]:
+			if w:
+				(w as ShaderMaterial).shader = SeaMend.shader()
+				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
 		for sheet in find_children("*", "MeshInstance3D", true, false):
 			if sheet is Sea and (sheet as Sea).mat:
 				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
@@ -1825,24 +2709,26 @@ func _stone_switched(what: String) -> void:
 
 ## Tell the seas and the ground which looks are on (some only where there is a depth map: the island; some switched in Test tools).
 func _shore_switch() -> void:
-	if valley_water:
-		var m := valley_water
-		m.set_shader_parameter("depth_on", 1.0 if depth_ready else 0.0)
-		m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_ready else 0.0)   # sea round one
-		m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
-		m.set_shader_parameter("sea3_weave", 1.0 if StoneRun.on("weave") else 0.0)   # F2
-		m.set_shader_parameter("sea1_on", 1.0 if sea1_look else 0.0)   # SEA1
-		m.set_shader_parameter("sea2_on", 1.0 if sea2_floor else 0.0)   # SEA2
-		var cuts := []
-		for r in SeaRocks.all:
-			if int(r.get("spot", 0)) == 0 and (SeaRocks.cleared.has(int(r.id)) or SeaRocks.aside.has(int(r.id))) and cuts.size() < 32:
-				cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
-		m.set_shader_parameter("sea2_ncut", cuts.size())
-		while cuts.size() < 32:
-			cuts.append(Vector4.ZERO)
-		m.set_shader_parameter("sea2_cut", cuts)
-		m.set_shader_parameter("soft_on", 1.0)
-		m.set_shader_parameter("polish_on", 1.0)
+	for m in [water_mat, valley_water]:
+		if m:
+			m.set_shader_parameter("depth_on", 1.0 if depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_ready and m == valley_water else 0.0)   # sea round one
+			m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
+			m.set_shader_parameter("sea3_weave", 1.0 if StoneRun.on("weave") else 0.0)   # F2
+			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
+			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and m == valley_water else 0.0)   # SEA2
+			if m == valley_water:
+				var cuts := []
+				for r in SeaRocks.all:
+					if int(r.get("spot", 0)) == 0 and (SeaRocks.cleared.has(int(r.id)) or SeaRocks.aside.has(int(r.id))) and cuts.size() < 32:
+						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
+				m.set_shader_parameter("sea2_ncut", cuts.size())
+				while cuts.size() < 32:
+					cuts.append(Vector4.ZERO)
+				m.set_shader_parameter("sea2_cut", cuts)
+			m.set_shader_parameter("soft_on", 1.0 if m == valley_water else 0.0)
+			m.set_shader_parameter("polish_on", 1.0 if m == valley_water else 0.0)
+	_water_pc(lighting_full and pc_water)
 	if field_mat:
 		var sw: Dictionary = wcfg.get("soft", {})
 		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", 0.0)))
@@ -2145,8 +3031,69 @@ func _valley_boulders() -> void:
 	add_child(mi)
 
 
+## Building-kit test: three copies of one house, see KIT_HOUSES.
+func _kit_houses(wall_shader: Shader) -> void:
+	Kit.ready()
+	var mb := MeshBuilder.new()
+	for k in KIT_HOUSES:
+		var spec := {
+			"name": k.name, "pos": k.pos, "rot": 0.0, "w": k.w, "d": 7.0, "floors": 3,
+			"tint": KIT_TINT, "wear": 0.45, "trim": CREAM, "shutter": GREEN, "seed": 131, "crook": 0.0,
+			"sides": {"front": {"bays": 3, "gf": ["win", "win", "win"]}},
+		}
+		if k.kit:
+			spec["kit_sides"] = ["front"]
+		var wm := _house_wall_mat(wall_shader, spec)
+		var mi := House.build(spec, mats, wm)
+		mi.name = "House" + k.name
+		mi.position = k.pos
+		add_child(mi)
+		if k.kit:
+			var km := _kit_mats(spec, wm)
+			var front := Node3D.new()
+			front.name = "KitFront" + k.name
+			front.position = k.pos + Vector3(-k.w / 2.0, 0, 3.5)
+			add_child(front)
+			var bays := 3
+			var bw: float = k.w / bays
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 7
+			var pls := []
+			for f in 3:
+				var v0 := 0.0 if f == 0 else House.GF + House.FL * (f - 1)
+				for b in bays:
+					var open := rng.randf() > 0.3
+					pls.append_array(Facade.expand_bay("window_2400_ground" if f == 0 else "window_2400_upper",
+						(b + 0.5) * bw, v0, bw / 2.4, {"shut": "OO" if open else "CC", "plinth": false}))
+			Kit.place_all(front, pls, km)
+		_label(k.label, k.pos + Vector3(0, House.height(spec) + 4.2, 0))
+		_apron(mb, k.pos + Vector3(0, 0, 3.5 + 2.2), Vector2(k.w + 1.2, 4.4))
+	# house A twice more for a before/after: as it was drawn in code, and built from the kit
+	var a_spec: Dictionary = HOUSES[0].duplicate(true)
+	a_spec.erase("kit")
+	a_spec["pos"] = Vector3(-65.0, 0, -25.5)
+	var awm := _house_wall_mat(wall_shader, a_spec)
+	var ami := House.build(a_spec, mats, awm)
+	ami.position = a_spec.pos
+	add_child(ami)
+	_reg_crook(ami, a_spec)
+	_label("House A drawn in code\n(before, v1.11)", a_spec.pos + Vector3(0, House.height(a_spec) + 4.2, 0))
+	_apron(mb, a_spec.pos + Vector3(0, 0, 4.0 + 2.2), Vector2(7.5 + 1.2, 4.4))
+	var k_spec: Dictionary = HOUSES[0].duplicate(true)
+	k_spec["pos"] = Vector3(-74.0, 0, -25.5)
+	k_spec["faces"] = {"front": "piazza", "right": "side", "back": "back", "left": "side"}
+	_kit_house(k_spec, wall_shader)
+	_label("House A from the kit\n(after, v1.13)", k_spec.pos + Vector3(0, House.height(k_spec) + 4.2, 0))
+	_apron(mb, k_spec.pos + Vector3(0, 0, 4.0 + 2.2), Vector2(7.5 + 1.2, 4.4))
+	var mi2 := MeshInstance3D.new()
+	mi2.mesh = mb.commit(mats)
+	add_child(mi2)
+
+
 ## A house built entirely from kit pieces (scripts/kit_house.gd), placed in the scene.
 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
+	if not plot_mode:
+		spec = _pal(spec)
 	if not spec.has("wear"):
 		# how worn the plaster is follows wealth (kit.json -> rules.house.wear)
 		var band: Array = Kit.rules.house.wear[spec.get("wealth", "middle")]
@@ -2159,10 +3106,464 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 		wm.set_shader_parameter("ground_h", House.GF - 0.1)
 	var km := _kit_mats(spec, wm)
 	var root := KitHouse.build(spec, mats, wm, km)
+	if not plot_mode:                                          # V11 (the town's own houses are told by plot_field.gd who lives there)
+		WindowRooms.dress(root, {"seed": int(spec.get("seed", 1)), "use": "osteria_house" if spec.get("shop", false) else "home", "wealth": str(spec.get("wealth", "middle")), "families": 1, "lived": true})
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
+	_see_through(root, KitHouse.footprint(spec), KitHouse.height(spec))
 	return root
+
+
+## Tell the see-through-buildings helper (scripts/view_fader.gd) about a building: its node,
+## its outline in its own coordinates (x, z) and the height of its walls.
+func _see_through(node: Node3D, outline: Array, wall_h: float) -> void:
+	var world := PackedVector2Array()
+	for q in outline:
+		var w: Vector3 = node.transform * Vector3((q as Vector2).x, 0, (q as Vector2).y)
+		world.append(Vector2(w.x, w.z))
+	fader.add(node, world, node.position.y + wall_h, node.position.y)
+
+
+## Three copies of one house, poor / middle / rich, side by side (v1.14). See WEALTH_ROW.
+func _kit_wealth_row(wall_shader: Shader) -> void:
+	Kit.ready()
+	var mb := MeshBuilder.new()
+	var w := 6.9
+	for i in WEALTH_ROW.size():
+		var r: Dictionary = WEALTH_ROW[i]
+		var spec := {
+			"name": "W" + r.wealth, "pos": WEALTH_ROW_AT + Vector3((i - 1) * (w + 1.0), 0, 0), "w": w, "d": 7.0, "floors": 3,
+			"wealth": r.wealth, "seed": 311, "tint": Color(0.86, 0.60, 0.42), "trim": CREAM, "shutter": GREEN,
+			"faces": {"front": "piazza", "right": "side", "back": "back", "left": "side"},
+			"walls": {"front": {"ground": ["window", "door", "window"]}},
+		}
+		if r.wealth == "rich":
+			spec["quoins"] = true        # three in four rich houses get corner stones; make sure this one does
+		var root := _kit_house(spec, wall_shader)
+		root.name = "Wealth" + r.wealth
+		_label(r.label, spec.pos + Vector3(0, KitHouse.height(spec) + 4.4, 0), 0.009)
+		_apron(mb, spec.pos + Vector3(0, 0, 3.5 + 2.2), Vector2(w + 1.0, 4.4))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	add_child(mi)
+
+
+## A short street built only from the kit (v1.13): four houses along the harbour front, one
+## five-sided house where the lane turns inland, and two more up the lane. See KIT_STREET.
+func _kit_street(wall_shader: Shader) -> void:
+	Kit.ready()
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9090
+	for spec in KIT_STREET:
+		if spec.has("plot"):
+			# a plot whose corners are not ones the kit has: round them to the nearest it does have
+			spec["footprint"] = KitHouse.snap_footprint(spec.plot, spec.get("keep", 0))
+		var root := _kit_house(spec, wall_shader)
+		root.name = "Street" + spec.name
+		var top := KitHouse.height(spec)
+		_label(spec.label, spec.pos + Vector3(0, top + 3.6, 0), 0.010)
+	# paving: the harbour front, and the lane running inland past the five-sided house
+	_apron(mb, Vector3(-92.2, 0, 7.4), Vector2(24.6, 6.6))
+	var d0 := Vector3(0.5, 0, 0.866)
+	var n0 := Vector3(-0.866, 0, 0.5)
+	var l0 := Vector3(-106.5, 0, -0.33) - d0 * 14.5
+	var l1 := Vector3(-106.5, 0, -0.33) + d0 * 5.4
+	mb.quad("cobble_warm", l0 + Vector3.UP * 0.02, l1 + Vector3.UP * 0.02, l1 + n0 * 3.4 + Vector3.UP * 0.02, l0 + n0 * 3.4 + Vector3.UP * 0.02, Vector3.UP)
+	mb.box("stone", (l0 + l1) * 0.5 + n0 * 3.4 + Vector3.UP * 0.015, Vector3(l0.distance_to(l1), 0.04, 0.3), Basis(d0, Vector3.UP, n0), Color(0.80, 0.76, 0.69))
+	# leftover wedges, filled by what they touch
+	var a := Vector3(-107.325, 0, -1.76)
+	var p0 := Vector3(-106.5, 0, -0.33)
+	var p4 := Vector3(-102.83, 0, -4.0)
+	var q := Vector3(-103.0, 0, -4.26)
+	Filler.wedge(mb, rng, [a, p0, p0.lerp(p4, 0.45), a.lerp(q, 0.45)], "lane")
+	Filler.wedge(mb, rng, [a.lerp(q, 0.45), p0.lerp(p4, 0.45), p4, q], "houses")
+	Filler.wedge(mb, rng, [Vector3(-80.5, 0, 4.0), Vector3(-76.6, 0, 4.0), Vector3(-80.5, 0, -3.5)], "piazza")
+	_label("Wedge between houses:\nsteps and wider lane in front, pots behind", Vector3(-108.3, 3.3, 0.3), 0.006)
+	_label("Wedge by open paving:\nsetts and a kerb", Vector3(-78.0, 1.9, 4.8), 0.007)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "KitStreetGround"
+	add_child(mi)
+	if OS.get_cmdline_user_args().has("--count"):
+		var n := 0
+		var tris := 0
+		for c in get_children():
+			if String(c.name).begins_with("Street"):
+				for m in c.find_children("*", "MeshInstance3D", true, false):
+					n += 1
+					for si in m.mesh.get_surface_count():
+						tris += m.mesh.surface_get_array_len(si)
+		print("Kit: street pieces ", n, " verts ", tris)
+
+
+## v1.62: the harbour kit (Blender-made wooden dock and shore pieces, branch kit-harbour) put
+## together once: the dock in the harbour basin between the pier and the breakwater, the shore
+## pieces along the quay west of the moored gozzi, on display only: nothing in the game uses it
+## yet. The dock is chained from its pieces as the game will do it: abutment at the quay face,
+## walkway sections joined at join_out, pier head, and a pile shaft hung under every pile down
+## to the sea bed.
+const HARBOUR_KIT_X := 72.0
+const HARBOUR_KIT_BED := -4.0
+
+func _harbour_kit() -> void:
+	var root := Node3D.new()
+	root.name = "HarbourKit"
+	add_child(root)
+	var z := QUAY_Z + 0.05
+	var x := HARBOUR_KIT_X
+	PropKit.add(root, "dock_abutment", Vector3(x, 0, z), 0.0)
+	var chain := [["dock_walk_2400", "A"], ["dock_walk_4800", "B"], ["dock_walk_2400", "C"], ["dock_walk_4800", "A"]]
+	for k in chain.size():
+		var id: String = chain[k][0]
+		var v: String = chain[k][1]
+		PropKit.add(root, id, Vector3(x, 0, z), 0.0, v)
+		var info: Dictionary = PropKit.pieces[id]
+		_harbour_shafts(root, Vector3(x, 0, z), info.variants[v].get("piles", []))
+		PropKit.add(root, "dock_rail_2400", Vector3(x, 0, z), 0.0, "Start" if k == 0 else "Run")
+		if k == 1 or k == 3:
+			PropKit.add(root, "dock_lamp", Vector3(x, 0, z + 1.2), 0.0)
+		z += float(info.length_m)
+	PropKit.add(root, "dock_head", Vector3(x, 0, z), 0.0, "Pergola")
+	_harbour_shafts(root, Vector3(x, 0, z), PropKit.pieces["dock_head"].get("piles", []))
+	var head_end := z + 4.8
+	for q in [Vector3(x + 4.5, 0, QUAY_Z + 6.0), Vector3(x - 4.2, 0, QUAY_Z + 11.0)]:
+		PropKit.add(root, "dock_mooring_pile", q, 0.0)
+		_harbour_shafts(root, q, PropKit.pieces["dock_mooring_pile"].get("piles", []))
+	_label("Harbour kit: wooden dock\n(abutment, walkways A B C, rails, lamps, pier head with pergola)", Vector3(x, 6.5, (QUAY_Z + head_end) * 0.5), 0.012)
+	# shore pieces along the quay further east
+	var sx := 6.0
+	PropKit.add(root, "slipway", Vector3(sx, 0, QUAY_Z + 0.05), 0.0)
+	PropKit.add(root, "gozzo", Vector3(sx, -3.0 * tan(deg_to_rad(16.7)) + 0.05, QUAY_Z + 3.0), 0.0, "Beached").rotation_degrees.x = 16.7
+	PropKit.add(root, "quay_steps_2400", Vector3(sx + 4.0, 0, QUAY_Z + 0.05), 0.0)
+	for k in 3:
+		PropKit.add(root, "quay_wall_2400", Vector3(sx + 6.4 + 2.4 * k, 0, QUAY_Z + 0.05), 0.0, ["A", "B", "C"][k])
+	PropKit.add(root, "beach_pebble_4800", Vector3(sx + 15.0, 0, QUAY_Z + 0.05), 0.0)
+	PropKit.add(root, "boulders_sea", Vector3(sx + 2.0, 0, QUAY_Z + 12.0), 30.0, "Small")
+	PropKit.add(root, "boulders_sea", Vector3(sx + 5.5, 0, QUAY_Z + 13.0), -50.0, "Medium")
+	PropKit.add(root, "boulders_sea", Vector3(sx + 9.5, 0, QUAY_Z + 12.0), 10.0, "Large")
+	PropKit.add(root, "rocks_strata", Vector3(sx + 15.5, 0, QUAY_Z + 14.0), 60.0, "Large")
+	PropKit.add(root, "rocks_strata", Vector3(sx + 20.0, 0, QUAY_Z + 11.0), -20.0, "Medium")
+	_label("Harbour kit: shore pieces\n(slipway with a beached gozzo, water steps, quay wall A B C,\npebble beach, sea boulders and rocks)", Vector3(sx + 9.0, 6.0, QUAY_Z + 6.0), 0.011)
+	VIEWS.append({"name": "harbour-kit", "target": Vector3(40.0, 0.5, QUAY_Z + 10.0), "yaw": 0.0, "pitch": -30.0, "dist": 70.0, "fov": 46.0})
+	VIEWS.append({"name": "harbour-kit-dock", "target": Vector3(x, 0.8, QUAY_Z + 12.0), "yaw": -55.0, "pitch": -14.0, "dist": 22.0, "fov": 50.0})
+	VIEWS.append({"name": "harbour-kit-shore", "target": Vector3(sx + 9.0, -0.3, QUAY_Z + 5.0), "yaw": -20.0, "pitch": -16.0, "dist": 26.0, "fov": 50.0})
+
+
+## Hang a stretched pile shaft under every pile point of a dock piece, down to the sea bed.
+func _harbour_shafts(root: Node3D, origin: Vector3, piles: Array) -> void:
+	for p in piles:
+		var top := origin + Vector3(p[0], p[1], p[2])
+		var s := PropKit.add(root, "dock_pile_shaft", top, 0.0)
+		if s:
+			s.scale = Vector3(1.0, maxf(0.1, top.y - HARBOUR_KIT_BED), 1.0)
+
+
+## Every prop of the prop kit (v1.15) set out in rows on empty ground, each with its name, so
+## they can be judged one by one. Fill levels and variants stand side by side.
+const PROP_ROW_AT := Vector3(30.0, 0, -58.0)
+const PROP_ROW_WIDTH := 30.0
+
+func _prop_row() -> void:
+	var root := Node3D.new()
+	root.name = "PropRow"
+	add_child(root)
+	var z0 := PROP_ROW_AT.z - 22.0
+	var rows := [0]
+	var z := _prop_block(root, ["street", "resources", "harbour", "boat", "goods"], z0, true, rows)
+	VIEWS.insert(VIEWS.size() - rows[0], {"name": "props-all", "target": Vector3(PROP_ROW_AT.x, 0.5, (z0 + z) * 0.5), "yaw": 0.0, "pitch": -40.0, "dist": 44.0, "fov": 46.0})
+	_label("Prop kit: every piece", Vector3(PROP_ROW_AT.x, 6.5, PROP_ROW_AT.z - 24.0), 0.016)
+	# v1.38: the plants pack and the textured props, on display only, in their own block beyond
+	# the first one (further from the town), so the longer list does not run into the churches.
+	var packs := ["plants", "textured"]
+	var length := _prop_block(root, packs, 0.0, false, [0])
+	var p0 := z0 - 8.0 - length
+	var before: int = rows[0]
+	var p1 := _prop_block(root, packs, p0, true, rows)
+	VIEWS.insert(VIEWS.size() - (rows[0] - before), {"name": "props-plants", "target": Vector3(PROP_ROW_AT.x, 0.5, (p0 + p1) * 0.5), "yaw": 0.0, "pitch": -40.0, "dist": 40.0, "fov": 46.0})
+	_label("Pot plants, balcony flowers and textured props (on display, not yet used)", Vector3(PROP_ROW_AT.x, 5.0, p0 - 2.0), 0.014)
+
+
+## One block of the prop display: every piece of the given groups, in labelled rows starting at
+## z and running towards the town. Returns where it ends. place = false only measures it.
+func _prop_block(root: Node3D, groups: Array, z: float, place: bool, rows: Array) -> float:
+	var items := []      # [id, variant, width, depth, height, group]
+	for g in groups:
+		for id in PropKit.ids(g):
+			var vs := PropKit.variants(id)
+			if id == "gozzo":
+				vs = ["Beached"]
+			if vs.is_empty():
+				vs = [""]
+			for v in vs:
+				var sz := PropKit.size(id, v)
+				if id == "gozzo":
+					sz = Vector3(sz.z, sz.y, sz.x)     # shown side-on
+				items.append([id, v, sz.x, sz.z, sz.y, g])
+	var i := 0
+	while i < items.size():
+		var j := i
+		var w := 0.0
+		var deep := 0.0
+		while j < items.size() and (j == i or (w + items[j][2] + 0.9 <= PROP_ROW_WIDTH and items[j][5] == items[i][5])):
+			w += items[j][2] + 0.9
+			deep = maxf(deep, items[j][3])
+			j += 1
+		z += deep * 0.5
+		var x := PROP_ROW_AT.x - w * 0.5
+		if place:
+			for k in range(i, j):
+				var it: Array = items[k]
+				var at := Vector3(x + (it[2] + 0.9) * 0.5, 0, z)
+				PropKit.add(root, it[0], at, 90.0 if it[0] == "gozzo" else 0.0, it[1])
+				var text: String = String(it[0]).replace("_", " ")
+				if it[1] != "":
+					text += "\n" + it[1]
+				_label(text, at + Vector3(0, it[4] + 0.5, 0), 0.006)
+				x += it[2] + 0.9
+			rows[0] += 1
+			VIEWS.append({"name": "props-row-%d" % rows[0], "target": Vector3(PROP_ROW_AT.x, 1.0, z), "yaw": 0.0, "pitch": -20.0, "dist": 18.0, "fov": 52.0})
+		z += deep * 0.5 + 3.4
+		i = j
+	return z
+
+
+## A small market set up on the piazza (v1.35), from the market pack (tools/kit/props/market.py).
+## Stalls stand round the fountain and face it. Each stall lists what is laid out on its table.
+const MARKET_TABLE_Y := 0.84
+const MARKET := [
+	# [stall, position, turned (degrees; 0 = front towards the sea), variant, colours, [[display, variant], ...]]
+	["stall_canopy", Vector3(-6.4, 0, -2.4), 90.0, "", {},
+		[["display_vegetables", "Fill2"], ["display_fruit", "Fill2"]]],
+	["stall_canopy", Vector3(6.5, 0, -2.2), -90.0, "", {"CanopyA": Color(0.17, 0.38, 0.35), "CanopyB": Color(0.90, 0.86, 0.74)},
+		[["display_wine_oil", "Fill2"], ["display_pottery", "Fill1"]]],
+	["stall_fish", Vector3(-1.7, 0, 3.5), 180.0, "Fill2", {}, []],
+	["stall_table", Vector3(2.0, 0, 3.6), 180.0, "Cloth", {},
+		[["display_bread", "Fill2"], ["display_focaccia_tex", "Fill1"]]],     # v1.46: the textured focaccia
+]
+
+func _market() -> void:
+	var root := Node3D.new()
+	root.name = "Market"
+	add_child(root)
+	for st in MARKET:
+		var at: Vector3 = st[1]
+		var turn := deg_to_rad(float(st[2]))
+		PropKit.add(root, st[0], at, st[2], st[3], st[4])
+		var shows: Array = st[5]
+		for i in shows.size():
+			var off := Vector3(-0.52 + 1.04 * i, MARKET_TABLE_Y + (0.008 if st[3] == "Cloth" else 0.0), 0.0)
+			PropKit.add(root, shows[i][0], at + off.rotated(Vector3.UP, turn), st[2], shows[i][1])
+	# the odds and ends: scales on the greengrocer's table, spare baskets, an umbrella over the fish, a hawker
+	PropKit.add(root, "scales", Vector3(-6.4, MARKET_TABLE_Y, -2.4) + Vector3(1.03, 0, -0.27).rotated(Vector3.UP, deg_to_rad(90.0)), 90.0)
+	PropKit.add(root, "linen_bolts_tex", Vector3(3.9, 0, 3.9), 168.0, "Fill2")      # v1.46: textured linen, by the bread table
+	PropKit.add(root, "basket_stack", Vector3(-7.1, 0, -4.4), 30.0)
+	PropKit.add(root, "basket_stack", Vector3(7.3, 0, -0.2), 200.0)
+	PropKit.add(root, "umbrella", Vector3(-1.7, 0, 4.35), 0.0, "", {"CanopyA": Color(0.80, 0.56, 0.16), "CanopyB": Color(0.92, 0.88, 0.76)})
+	PropKit.add(root, "hawker_cart", Vector3(-4.3, 0, -6.3), 150.0, "", {"CanopyA": Color(0.20, 0.33, 0.55), "CanopyB": Color(0.92, 0.88, 0.76)})
+	VIEWS.append_array([
+		{"name": "market", "target": Vector3(0.0, 1.0, -1.5), "yaw": 0.0, "pitch": -28.0, "dist": 21.0, "fov": 50.0},
+		{"name": "market-greengrocer", "target": Vector3(-6.0, 1.2, -2.4), "yaw": -70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
+		{"name": "market-fish-bread", "target": Vector3(0.2, 1.0, 3.2), "yaw": 180.0, "pitch": -18.0, "dist": 8.5, "fov": 50.0},
+		{"name": "market-wine-pots", "target": Vector3(6.2, 1.2, -2.2), "yaw": 70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
+		{"name": "market-from-lane", "target": Vector3(0.5, 1.4, -1.0), "yaw": 172.0, "pitch": -8.0, "dist": 15.0, "fov": 55.0},
+	])
+
+
+## v1.61: the dockhouse (Adam's harbour idea, 10 Dec), levels 1 to 5, on display only, standing in
+## the sea along the quay east of the breakwater. Each one's landward edge sits on the quay edge
+## (its pivot is at sea level, so its deck lands level with the quay). No gameplay yet.
+const DOCKHOUSE_AT := [100.0, 110.0, 124.5, 142.5, 162.5]
+
+func _dockhouse_row() -> void:
+	var root := Node3D.new()
+	root.name = "DockhouseRow"
+	add_child(root)
+	var tops := [5.5, 7.5, 11.0, 12.0, 19.5]
+	for i in DOCKHOUSE_AT.size():
+		var x: float = DOCKHOUSE_AT[i]
+		PropKit.add(root, "dockhouse", Vector3(x, Pier.WATER_Y, QUAY_Z), 180.0, "Level%d" % (i + 1))
+		_label("Dockhouse level %d" % (i + 1), Vector3(x, tops[i] + 2.0, QUAY_Z + 3.0), 0.016)
+	_label("Dockhouse, levels 1 to 5 (on display, not yet used)", Vector3(131.0, 3.0, QUAY_Z - 9.0), 0.018)
+
+
+## v1.63: the lateen boats (branch kit-boats, tools/kit/props/BOATS.md), on display in the
+## harbour: a leudo (15 m coastal trader) moored along the quay, a tartana (13.5 m fishing boat)
+## at anchor offshore, a sailing gozzo under sail, and one hauled out on the quay with its sail
+## furled. Nothing in the game uses them yet. The open sailing gozzo goes into the sea's boat
+## list so the water is cut out inside its hull, like the plain gozzi; the decked boats need not.
+func _lateen_boats(root: Node3D, wy: float, packed: Array[Vector4]) -> void:
+	var boats := [
+		["leudo", Vector3(22.0, wy, 17.6), 90.0, "Afloat", 7.6, 2.6],
+		["tartana", Vector3(30.0, wy, 44.0), 205.0, "Afloat", 6.8, 2.1],
+		["gozzo_vela", Vector3(44.0, wy, 60.0), 125.0, "Sailing", 3.3, 1.0],
+	]
+	for b in boats:
+		var n := PropKit.add(root, b[0], b[1], b[2], b[3])
+		if n == null:
+			continue
+		afloat_boats.append(n)
+		if b[0] == "gozzo_vela":
+			var yaw := deg_to_rad(b[2])
+			packed.append(Vector4(b[1].x, b[1].z, cos(yaw), sin(yaw)))
+	PropKit.add(root, "gozzo_vela", Vector3(56.5, 0, 9.0), 78.0, "Beached",
+		{"HullPaint": Color(0.86, 0.84, 0.78), "HullTrim": Color(0.16, 0.36, 0.30)})
+	VIEWS.append({"name": "boats-lateen", "target": Vector3(36.0, 2.0, 32.0), "yaw": 20.0, "pitch": -18.0, "dist": 62.0, "fov": 46.0})
+	VIEWS.append({"name": "boats-leudo", "target": Vector3(22.0, 2.5, 17.6), "yaw": 150.0, "pitch": -14.0, "dist": 24.0, "fov": 50.0})
+	VIEWS.append({"name": "boats-tartana", "target": Vector3(30.0, 3.0, 44.0), "yaw": 110.0, "pitch": -12.0, "dist": 28.0, "fov": 50.0})
+	VIEWS.append({"name": "boats-sailing", "target": Vector3(44.0, 2.0, 60.0), "yaw": 60.0, "pitch": -10.0, "dist": 16.0, "fov": 50.0})
+
+
+## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,
+## furniture on the piazza, a storage yard by the olive press. The older code-drawn props stay.
+func _prop_dressing() -> void:
+	var root := Node3D.new()
+	root.name = "PropDressing"
+	add_child(root)
+	var mb := MeshBuilder.new()
+	var wy := Pier.WATER_Y
+
+	# --- gozzi on the water, moored along the quay west of the pier ---
+	var white := Color(0.88, 0.87, 0.82)
+	var afloat := [
+		[Vector3(45.0, wy, 18.3), 4.0, {"HullPaint": white, "HullTrim": Color(0.12, 0.33, 0.58)}],
+		[Vector3(41.5, wy, 18.6), -7.0, {"HullPaint": Color(0.20, 0.42, 0.52), "HullTrim": Color(0.90, 0.86, 0.76)}],
+		[Vector3(35.6, wy, 18.2), 6.0, {"HullPaint": white, "HullTrim": Color(0.66, 0.20, 0.16)}],
+		[Vector3(48.6, wy, 27.5), 74.0, {"HullPaint": Color(0.84, 0.70, 0.36), "HullTrim": Color(0.16, 0.36, 0.30)}],
+	]
+	var packed: Array[Vector4] = []
+	for b in afloat:
+		afloat_boats.append(PropKit.add(root, "gozzo", b[0], b[1], "Afloat", b[2]))
+		var yaw := deg_to_rad(b[1])
+		packed.append(Vector4(b[0].x, b[0].z, cos(yaw), sin(yaw)))
+	_lateen_boats(root, wy, packed)
+	if water_mat:
+		water_mat.set_shader_parameter("boat_count", packed.size())
+		while packed.size() < 12:
+			packed.append(Vector4(0, -9999, 1, 0))
+		while packed.size() < 32:
+			packed.append(Vector4(0, -9999, 1, 0))
+		water_mat.set_shader_parameter("boats", packed)
+		Sea.numbers()
+		var hk := Sea.hull_kind(afloat_boats[0])                        # v1.313: the hull's own slices (sea.gd); this scene shows them all as gozzi
+		var tl := PackedVector4Array()
+		for i in 32:
+			tl.append(Vector4(hk, 0, 0, wy))
+		water_mat.set_shader_parameter("boat_tilt", tl)
+		water_mat.set_shader_parameter("hull_tex", Sea.hull_tex)
+		water_mat.set_shader_parameter("hull_reach", Sea.hull_reach)
+	# stern lines up to bollards on the quay
+	for k in 3:
+		var bp: Vector3 = afloat[k][0]
+		PropKit.add(root, "bollard_stone", Vector3(bp.x, 0.13, QUAY_Z - 0.45), 180.0, "Plain")
+		Pier.rope(mb, Vector3(bp.x, 0.5, QUAY_Z - 0.45), Vector3(bp.x, wy + 0.75, bp.z - 3.1), 0.3, 0.03)
+
+	# --- hauled out on the quay, with the day's gear around it ---
+	PropKit.add(root, "gozzo", Vector3(46.6, 0, 8.7), 100.0, "Beached", {"HullPaint": Color(0.72, 0.26, 0.20), "HullTrim": Color(0.92, 0.88, 0.78)})
+	PropKit.add(root, "net_rack", Vector3(38.2, 0, 9.6), 12.0)
+	PropKit.add(root, "net_heap", Vector3(41.2, 0, 10.9), 40.0)
+	PropKit.add(root, "lobster_pot", Vector3(47.9, 0, 11.3), 20.0)
+	PropKit.add(root, "lobster_pot", Vector3(48.7, 0, 11.7), -50.0)
+	PropKit.add(root, "lobster_pot", Vector3(48.2, 0, 12.2), 110.0)
+	PropKit.add(root, "eel_trap", Vector3(49.6, 0, 11.0), 70.0)
+	PropKit.add(root, "eel_trap", Vector3(49.9, 0, 11.7), 84.0)
+	PropKit.add(root, "fish_crate", Vector3(51.6, 0, 11.6), 8.0, "Full")
+	PropKit.add(root, "fish_crate", Vector3(52.3, 0, 11.5), -6.0, "Full")
+	PropKit.add(root, "fish_crate", Vector3(51.7, 0, 12.2), 96.0, "Empty")
+	PropKit.add(root, "fish_crate", Vector3(51.7, 0.16, 12.2), 84.0, "Empty")
+	PropKit.add(root, "rope_coil", Vector3(46.9, 0, 12.4), 0.0)
+	PropKit.add(root, "rope_coil", Vector3(42.9, 0, 12.6), 50.0)
+	PropKit.add(root, "grapnel", Vector3(45.2, 0, 11.0), 30.0)
+	PropKit.add(root, "mooring_post", Vector3(50.6, 0, 13.0), 180.0, "Roped")
+	PropKit.add(root, "oars_leaning", Vector3(53.0, 0, -5.7), 0.0)
+	PropKit.add(root, "handcart", Vector3(51.2, 0, 5.2), -62.0, "Empty")
+	PropKit.add(root, "fountain_basin", Vector3(47.2, 0, -3.6), 0.0)
+	PropKit.add(root, "barrel", Vector3(62.3, 0, -5.3), 0.0)
+
+	# --- the piazza: lamps, a well, café tables, benches facing the sea ---
+	for lp in [Vector3(-8.6, 0, 7.4), Vector3(8.6, 0, 7.4)]:
+		PropKit.add(root, "lamp_post", lp, 0.0)
+		Props.lamp_at(lp + Vector3(0, PropKit.size("lamp_post").y - 0.45, 0), 1.0, 10.0)
+	PropKit.add(root, "lamp_post_arm", Vector3(21.5, 0, 11.2), 180.0)
+	Props.lamp_at(Vector3(21.5, PropKit.size("lamp_post_arm").y - 0.6, 10.6), 1.0, 10.0)
+	PropKit.add(root, "well", Vector3(-9.3, 0, 3.4), 20.0)
+	PropKit.add(root, "cafe_set", Vector3(4.3, 0, -6.2), 25.0)
+	PropKit.add(root, "cafe_set", Vector3(9.4, 0, -6.4), -40.0)
+	PropKit.add(root, "bench_stone", Vector3(-4.6, 0, 11.3), 0.0)
+	PropKit.add(root, "bench_wood", Vector3(4.6, 0, 11.3), 0.0)
+	PropKit.add(root, "planter", Vector3(-1.6, 0, 11.6), 0.0)
+	PropKit.add(root, "planter", Vector3(1.6, 0, 11.6), 0.0)
+	PropKit.add(root, "handcart", Vector3(10.2, 0, -1.4), 38.0, "Loaded")
+	HousePlants.ready()                                  # v1.46: pots round the piazza (data/plants.json -> town)
+	for tp in HousePlants.cfg.get("town", []):
+		HousePlants._put(root, "yard", tp[0], tp[1], Vector3(tp[2], 0.0, tp[3]), HousePlants.colours(int(tp[2] * 7.0 + tp[3] * 13.0)), tp[4])
+	PropKit.add(root, "trough", Vector3(-9.6, 0, 9.0), 90.0)
+
+	# --- by the olive press: baskets and casks at the door ---
+	PropKit.add(root, "olive_basket", Vector3(76.1, 0, -5.4), 0.0)
+	PropKit.add(root, "olive_basket", Vector3(76.8, 0, -5.2), 40.0)
+	PropKit.add(root, "olive_basket", Vector3(76.4, 0, -4.7), 80.0)
+	PropKit.add(root, "lemon_basket", Vector3(77.6, 0, -5.4), 15.0)
+	PropKit.add(root, "wine_cask", Vector3(68.6, 0, -5.2), 90.0)
+	PropKit.add(root, "sack", Vector3(70.0, 0, -5.4), 10.0)
+
+	# --- storage yard east of the press: kerb, gate, stock on platforms at different fill levels ---
+	var yc := Vector3(95.0, 0, -4.0)
+	var kw := PropKit.size("store_kerb").x
+	for side in 4:
+		var along := Vector3.RIGHT if side % 2 == 0 else Vector3.BACK
+		var half := 6.0 if side % 2 == 0 else 4.5
+		var off := (Vector3.BACK * 4.5 if side == 0 else Vector3.FORWARD * 4.5) if side % 2 == 0 else (Vector3.RIGHT * 6.0 if side == 1 else Vector3.LEFT * 6.0)
+		var n := int(floor(half * 2.0 / kw))
+		for k in n:
+			var t := -half + (k + 0.5) * (half * 2.0 / n)
+			if side == 0 and absf(t) < 1.7:
+				continue      # the gateway, on the seaward side
+			PropKit.add(root, "store_kerb", yc + off + along * t, 0.0 if side % 2 == 0 else 90.0, "", {}, 1.0)
+	PropKit.add(root, "gate", yc + Vector3(0, 0, 4.5), 0.0, "Open")
+	var stock := [
+		["stone_stack", Vector3(-5.6, 0, -3.8), 0.0, "Fill2"], ["stone_stack", Vector3(-5.6, 0, -1.6), 0.0, "Fill0"],
+		["stone_block", Vector3(-3.6, 0, -1.4), 25.0, ""], ["rubble_heap", Vector3(-5.2, 0, 2.6), 0.0, "Fill1"],
+		["log_pile", Vector3(-0.6, 0, -4.2), 0.0, "Fill2"], ["plank_stack", Vector3(3.4, 0, -4.3), 0.0, "Fill1"],
+		["crate_stack", Vector3(5.9, 0, -0.8), 90.0, "Fill2"], ["barrel_group", Vector3(5.6, 0, 2.6), 90.0, "Fill1"],
+		["sack_pile", Vector3(2.6, 0, 3.4), 0.0, "Fill2"], ["wine_cask", Vector3(6.4, 0, -3.6), 90.0, ""],
+		["crate", Vector3(0.9, 0, 3.6), 30.0, "Open"], ["crate", Vector3(0.2, 0, 3.0), -15.0, "Closed"],
+		["lemon_basket", Vector3(-1.0, 0, 3.6), 0.0, ""],
+	]
+	for st in stock:
+		var at: Vector3 = yc + st[1] * 0.75
+		if st[0] in ["log_pile", "plank_stack", "sack_pile", "crate_stack"]:
+			PropKit.add(root, "stock_platform", at, st[2])
+			at.y += PropKit.size("stock_platform").y
+		PropKit.add(root, st[0], at, st[2], st[3])
+	_label("Storage yard\n(fill levels show stock)", yc + Vector3(0, 4.2, -4.5), 0.012)
+
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "PropRopes"
+	add_child(mi)
+	VIEWS.append_array([
+		{"name": "props-gozzi", "target": Vector3(40.5, 0.0, 16.5), "yaw": 172.0, "pitch": -18.0, "dist": 13.0, "fov": 52.0},
+		{"name": "props-gozzo-close", "target": Vector3(45.0, -0.6, 18.3), "yaw": 128.0, "pitch": -20.0, "dist": 8.0, "fov": 50.0},
+		{"name": "props-quay-gear", "target": Vector3(47.0, 0.6, 9.5), "yaw": 24.0, "pitch": -16.0, "dist": 15.0, "fov": 52.0},
+		{"name": "props-quay-from-sea", "target": Vector3(44.0, 1.5, 8.0), "yaw": -10.0, "pitch": -8.0, "dist": 30.0, "fov": 46.0},
+		{"name": "props-piazza", "target": Vector3(0.0, 1.2, 4.0), "yaw": 0.0, "pitch": -20.0, "dist": 24.0, "fov": 52.0},
+		{"name": "props-well", "target": Vector3(-9.3, 1.0, 5.5), "yaw": 30.0, "pitch": -10.0, "dist": 9.0, "fov": 52.0},
+		{"name": "props-yard", "target": Vector3(95.0, 0.6, -3.8), "yaw": 18.0, "pitch": -22.0, "dist": 17.0, "fov": 50.0},
+	])
+
+
+func _apron(mb: MeshBuilder, c: Vector3, size: Vector2) -> void:
+	var hx := size.x * 0.5
+	var hz := size.y * 0.5
+	var y := 0.02
+	mb.quad("cobble_warm", c + Vector3(-hx, y, hz), c + Vector3(hx, y, hz), c + Vector3(hx, y, -hz), c + Vector3(-hx, y, -hz), Vector3.UP)
+	var kerb := Color(0.80, 0.76, 0.69)
+	for sx in [-1.0, 1.0]:
+		mb.box("stone", c + Vector3(sx * hx, 0.015, 0), Vector3(0.3, 0.04, size.y + 0.3), Basis.IDENTITY, kerb)
+	mb.box("stone", c + Vector3(0, 0.015, hz), Vector3(size.x + 0.3, 0.04, 0.3), Basis.IDENTITY, kerb)
+	mb.box("stone", c + Vector3(0, 0.015, -hz), Vector3(size.x + 0.3, 0.04, 0.3), Basis.IDENTITY, kerb)
 
 
 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -2297,7 +3698,7 @@ func _environment() -> void:
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
-	_apply_lighting()
+	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
 var cloud_shadows: CloudShadows                          # V5 (26 Dec 2026): null without the PC renderer
@@ -2358,16 +3759,17 @@ func _apply_time() -> void:
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
 	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
-	sun.light_energy *= lerpf(1.0, sh.sun, day)
-	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
-	fill.light_energy *= lerpf(1.0, sh.fill, day)
-	bounce.light_energy *= lerpf(1.0, sh.bounce, day)
-	_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
-	corner_full = lerpf(2.2, sh.strength, day)
-	env.ssao_radius = lerpf(1.2, sh.reach, day)
-	env.ssao_power = lerpf(1.5, sh.power, day)
-	env.adjustment_saturation = lerpf(1.22, sh.colour, day)
-	env.ssao_light_affect = float(sh.in_sun) * day
+	if not lighting_full:
+		sun.light_energy *= lerpf(1.0, sh.sun, day)
+		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
+		fill.light_energy *= lerpf(1.0, sh.fill, day)
+		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
+		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
+		corner_full = lerpf(2.2, sh.strength, day)
+		env.ssao_radius = lerpf(1.2, sh.reach, day)
+		env.ssao_power = lerpf(1.5, sh.power, day)
+		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
+	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
 	_corner_shade()
 
 	var wind := Wind.way()                                   # V5: the sky's clouds run the way the wind blows, like their shadows (before: to the north-west)
@@ -2391,8 +3793,13 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
-	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
-	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
+	if lighting_full:
+		env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
+	var amb_day := Color(0.66, 0.64, 0.80)
+	if not lighting_full:                                # v1.282: the colour of shade by day (less violet)
+		amb_day = sh.shade_colour
+	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
+	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
 	if absf(day - _fill_day) > 0.001:
 		_rock_fill(day)
@@ -2404,9 +3811,10 @@ func _apply_time() -> void:
 			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
-	env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)                            # S1
+	if not lighting_full:                                # S1
+		env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)
 	env.glow_intensity = base.glow + 0.55 * lamps
-	env.tonemap_exposure = lerpf(1.25, 1.0, day)
+	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 
 	var lamp_mat: StandardMaterial3D = mats["lamp"]
 	lamp_mat.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
@@ -2417,6 +3825,9 @@ func _apply_time() -> void:
 	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
+	for l in lamp_lights:
+		l.visible = lamps > 0.01
+		l.light_energy = float(l.get_meta("energy")) * lamps
 	if is_inside_tree():
 		DoorLamps.light(get_tree(), lamps)                    # U3
 	if time_label:
@@ -2457,7 +3868,7 @@ func _sky_seen() -> bool:
 ## (scripts/less_painting.gd). corner_full: its strength at this hour, for a camera close by.
 var corner_full := 2.2
 func _corner_shade() -> void:
-	if env == null:
+	if env == null or lighting_full:
 		return
 	env.ssao_intensity = corner_full
 	if cam == null or not full_renderer:
@@ -2470,7 +3881,7 @@ func _corner_shade() -> void:
 
 
 func _rebuild() -> void:
-	if field and SaveGame.pending.is_empty():     # issue 12: a rebuild keeps the families' levels
+	if field and Play.on and SaveGame.pending.is_empty():     # issue 12: a rebuild keeps the families' levels
 		SaveGame.keep_for_reload(field)
 	keep_time = time_h
 	keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
@@ -2515,14 +3926,50 @@ func _process(delta: float) -> void:
 		_chart_look()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
-	elif sun_follows and field:               # F2: in the game the sun follows the day clock
+	elif sun_follows and Play.on and field:               # F2: in the game the sun follows the day clock
 		var h: float = Coin.hour(field.day_phase())
 		if absf(h - time_h) > 0.015:
 			_set_time(h)
 
 
-## The light as it is before the hour of the day has its say (_apply_time).
-func _apply_lighting() -> void:
+## A real light at every lamp, switched on at dusk.
+func _lamp_lights() -> void:
+	for lp in Props.lamp_points:
+		var l := OmniLight3D.new()
+		l.position = lp[0]
+		l.light_color = Color(1.0, 0.72, 0.40)
+		l.omni_range = lp[2]
+		l.omni_attenuation = 1.4
+		l.light_specular = 0.3
+		l.set_meta("energy", 2.6 * float(lp[1]))
+		l.visible = false
+		add_child(l)
+		lamp_lights.append(l)
+	_apply_time()
+
+
+## Two lighting set-ups. "Basic" is the original (and what the browser build uses).
+## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
+func _apply_lighting(full: bool) -> void:
+	_lighting_base(full)
+	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
+	if lighting_full:
+		env.tonemap_mode = TONES[tone_idx][1]
+		if TONES[tone_idx][0] == "AgX":
+			env.tonemap_exposure = 1.1
+			if "tonemap_agx_contrast" in env:
+				env.set("tonemap_agx_contrast", 1.3)
+	env.adjustment_color_correction = grade_tex
+	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
+		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
+	if plot_mode:
+		base.fog *= 0.4          # the field is looked at from further away than the town
+	_apply_time()
+
+
+func _lighting_base(full: bool) -> void:
+	full = full and full_renderer
+	lighting_full = full
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.66, 0.64, 0.80)
 	env.ambient_light_sky_contribution = 0.25
@@ -2533,20 +3980,171 @@ func _apply_lighting() -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
+	env.ssil_enabled = false
 	env.fog_aerial_perspective = 0.0
+	env.volumetric_fog_enabled = false
+	env.sdfgi_enabled = false
+	env.ssr_enabled = false
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.adjustment_saturation = 1.22
 	env.adjustment_contrast = 1.04
 	sun.light_energy = 1.7
+	sun.light_angular_distance = 0.0
+	_water_pc(full and pc_water)
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
-	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
-	env.adjustment_color_correction = grade_tex
-	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
-		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
-	base.fog *= 0.4
-	_apply_time()
+	if not full:
+		return
+	# real bounced light replaces most of the flat ambient and the two fake fill lights
+	env.sdfgi_enabled = true
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.25
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_bounce_feedback = 0.6
+	env.sdfgi_energy = 1.0
+	env.sdfgi_read_sky_light = true
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = 0.30
+	fill.light_energy = 0.06
+	bounce.light_energy = 0.0
+	sun.light_energy = 2.0
+	sun.light_angular_distance = 0.8   # softer shadow edges further from the caster
+	# contact shading: a tight dark line where things meet, plus a broader soft one
+	env.ssao_radius = 0.9
+	env.ssao_intensity = 2.6
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.12
+	env.ssil_enabled = true
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 1.0
+	env.ssr_enabled = true
+	env.ssr_max_steps = 96
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 2.5
+	env.ssr_depth_tolerance = 0.5
+	env.fog_density = 0.0022
+	# air: far things take on the sky's colour, plus a thin fog that catches the sun
+	env.fog_aerial_perspective = 0.6
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.004
+	env.volumetric_fog_albedo = Color(0.92, 0.95, 1.0)
+	env.volumetric_fog_anisotropy = 0.65
+	env.volumetric_fog_length = 160.0
+	env.volumetric_fog_gi_inject = 0.6
+	env.volumetric_fog_ambient_inject = 0.25
+	env.volumetric_fog_sky_affect = 0.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 6.0
+	env.tonemap_exposure = 1.0
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.08
+	env.glow_intensity = 0.25
+	if water_mat:
+		water_mat.set_shader_parameter("gloss", 0.35)
+
+
+func _ground() -> void:
+	var mb := MeshBuilder.new()
+	var s := 400.0
+	mb.quad("cobble", Vector3(-s, 0, QUAY_Z), Vector3(s, 0, QUAY_Z), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
+	var c := Vector3(0, 0, -2.5)
+	var pale := Color(0.86, 0.83, 0.76)
+	# round piazza: warm setts inside a pale stone ring, with pale bands running out
+	mb.lathe("cobble_warm", c, [Vector2(6.0, 0.025), Vector2(0.001, 0.025)], 48)
+	mb.lathe("stone", c, [Vector2(6.55, 0.0), Vector2(6.55, 0.035), Vector2(6.0, 0.035)], 48, pale)
+	for a in [0.0, 90.0, 180.0, 270.0, 45.0, 135.0]:
+		var dir := Vector3(cos(deg_to_rad(a)), 0, sin(deg_to_rad(a)))
+		var len := 7.0 if int(a) % 90 == 0 else 5.0
+		mb.box("stone", c + dir * (6.5 + len * 0.5) + Vector3.UP * 0.012, Vector3(len, 0.03, 0.42),
+			Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), pale)
+	# pale edging down the lane
+	for x in [0.9, 3.3]:
+		mb.box("stone", Vector3(x, 0.012, -15.8), Vector3(0.3, 0.03, 13.4), Basis.IDENTITY, pale)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "Ground"
+	add_child(mi)
+
+
+func _props(wall_shader: Shader) -> void:
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026
+	var X := Vector3.RIGHT
+	var Z := Vector3.BACK
+	Props.fountain(mb, Vector3(0, 0.03, -2.5))
+
+	# pots, lots of them, tucked along the house fronts (clear of the doors)
+	Props.pot_row(mb, rng, Vector3(-12.7, 0, -8.6), Vector3(-10.5, 0, -8.6), 6, Z)
+	Props.pot_row(mb, rng, Vector3(-7.9, 0, -8.6), Vector3(-5.8, 0, -8.6), 5, Z)
+	Props.pot_row(mb, rng, Vector3(-2.3, 0, -8.6), Vector3(0.2, 0, -8.6), 6, Z)
+	Props.pot_row(mb, rng, Vector3(11.2, 0, -8.6), Vector3(11.7, 0, -8.6), 2, Z)
+	Props.pot_row(mb, rng, Vector3(-12.6, 0, 0.8), Vector3(-12.6, 0, -1.5), 6, X)
+	Props.pot_row(mb, rng, Vector3(-12.6, 0, -6.7), Vector3(-12.6, 0, -8.6), 5, X)
+	Props.pot_row(mb, rng, Vector3(12.3, 0, -5.6), Vector3(12.3, 0, -1.5), 9, -X)
+	Props.pot_row(mb, rng, Vector3(0.75, 0, -11.5), Vector3(0.75, 0, -16.5), 6, X * 0.3)
+	Props.pot_row(mb, rng, Vector3(3.45, 0, -14.0), Vector3(3.45, 0, -17.5), 4, -X * 0.3)
+	Props.pot_row(mb, rng, Vector3(-0.8, 0, -22.2), Vector3(1.0, 0, -22.2), 4, Z)
+	# a few big feature pots on the piazza
+	for at in [Vector3(-5.6, 0, 3.4), Vector3(5.8, 0, 3.2), Vector3(-7.2, 0, -7.0), Vector3(7.0, 0, -6.8)]:
+		Props.pot(mb, rng, at, 2.0, 0.2)
+
+	Props.bench(mb, Vector3(-4.2, 0, 3.9), deg_to_rad(160))
+	Props.bench(mb, Vector3(4.4, 0, 3.9), deg_to_rad(200))
+	Props.bench(mb, Vector3(12.2, 0, -7.6), deg_to_rad(-90))
+
+	# (house A's lamp is now a kit piece, hung by the composer)
+	Props.lantern(mb, Vector3(-5.5 + 1.0, 3.0, -9.0), Z)
+	Props.lantern(mb, Vector3(3.7, 3.1, -10.2), -X)
+	Props.lantern(mb, Vector3(-13.0, 3.0, -1.5), X)
+	Props.lantern(mb, Vector3(12.7, 3.0, -1.4), -X)
+	Props.lantern(mb, Vector3(0.5, 3.1, -15.5), X)
+	Props.lantern(mb, Vector3(3.9, 3.0, -22.5), Z)
+
+	Props.washing_line(mb, rng, Vector3(0.5, 6.3, -11.2), Vector3(3.7, 6.5, -11.6))
+	Props.washing_line(mb, rng, Vector3(0.5, 5.4, -14.6), Vector3(3.7, 5.2, -14.2))
+	Props.washing_line(mb, rng, Vector3(0.5, 8.4, -16.2), Vector3(3.7, 8.2, -16.6))
+	Props.washing_line(mb, rng, Vector3(-13.0, 8.3, -2.0), Vector3(-6.0, 8.3, -9.0), true)
+	Props.washing_line(mb, rng, Vector3(0.4, 8.6, -9.0), Vector3(12.7, 8.4, -5.5), true)
+
+	Props.awning(mb, Vector3(6.36, 3.02, -8.92), Z, 5.5, Color(0.26, 0.50, 0.40), Color(0.92, 0.89, 0.80))
+	# crates of produce under the awning
+	for k in 5:
+		var at := Vector3(4.6 + k * 0.85, 0, -8.2)
+		mb.box("wood", at + Vector3(0, 0.3, 0), Vector3(0.7, 0.6, 0.5), Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), Color(0.66, 0.50, 0.32))
+		var fc: Color = [Color(0.90, 0.30, 0.20), Color(0.95, 0.70, 0.20), Color(0.45, 0.65, 0.25), Color(0.95, 0.85, 0.30), Color(0.60, 0.25, 0.45)][k]
+		for j in 9:
+			mb.blob("paint", at + Vector3(-0.22 + (j % 3) * 0.22, 0.64, -0.13 + (j / 3) * 0.13), Vector3(0.1, 0.09, 0.1), fc.darkened(rng.randf() * 0.12), rng, 5, 3)
+
+	Props.bougainvillea(mb, rng, Vector3(-12.2, 4.75, -4.0), X, 4.4, 1.7)
+	Props.bougainvillea(mb, rng, Vector3(-12.95, 8.6, -4.0), X, 1.3, 4.2)
+	Props.bougainvillea(mb, rng, Vector3(3.75, 5.6, -17.9), -X, 1.8, 3.0)
+
+	# garden walls closing the gaps behind the lane houses
+	var gw := ShaderMaterial.new()
+	gw.shader = wall_shader
+	gw.set_shader_parameter("tint", Color(0.82, 0.76, 0.66))
+	gw.set_shader_parameter("wear", 0.8)
+	gw.set_shader_parameter("top_y", 4.0)
+	gw.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+	gw.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+	gw.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	mb.box("wall", Vector3(0.3, 1.25, -19.75), Vector3(0.4, 2.5, 5.5))
+	mb.box("wall", Vector3(3.9, 1.25, -20.25), Vector3(0.4, 2.5, 4.5))
+	mb.box("stone", Vector3(0.3, 2.55, -19.75), Vector3(0.56, 0.12, 5.6), Basis.IDENTITY, CREAM)
+	mb.box("stone", Vector3(3.9, 2.55, -20.25), Vector3(0.56, 0.12, 4.6), Basis.IDENTITY, CREAM)
+
+	var all := mats.duplicate()
+	all["wall"] = gw
+	var mi := MeshInstance3D.new()
+	_bend_props(mb)
+	mi.mesh = mb.commit(all)
+	mi.name = "Props"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(mi)
 
 
 ## Four buttons in Test tools are made (_ui) before their settings are read. In a game just started they said "off" while the thing was on.
@@ -2562,7 +4160,7 @@ func _ui() -> void:
 	add_child(layer)
 	var label := Label.new()
 	var keys := "WASD: move · Q/E: turn · Middle-drag: turn and tilt · Right-drag: move · Wheel: zoom to the pointer"
-	label.text = VERSION + "\n" + "Build a village: draw a lane, approve plots, place a fountain. The panel on the right says what to do next. · " + keys + " · Buttons: views"
+	label.text = VERSION + "\n" + ("Build a village: draw a lane, approve plots, place a fountain. The panel on the right says what to do next. · " if Play.on else "Click: add a point to a path · ") + keys + " · Buttons: views" if plot_mode else VERSION + "\n" + keys + " · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -2575,9 +4173,19 @@ func _ui() -> void:
 	row.position = Vector2(14, 64)
 	row.custom_minimum_size = Vector2(620, 0)
 	layer.add_child(row)
-	# the game's own screen (U1): these are test switches, beside the goal card
-	label.visible = false
-	row.position = Vector2(346, 56)
+	if Play.on:                                              # the game's own screen (U1): these are test switches, beside the goal card
+		label.visible = false
+		row.position = Vector2(346, 56)
+	var mode_b := Button.new()
+	mode_b.text = " < Back to the town " if plot_mode else " Paths and plots test > "
+	mode_b.tooltip_text = "Switch between the town scene and the empty field for drawing paths (v1.18). What you drew is kept."
+	mode_b.focus_mode = Control.FOCUS_NONE
+	mode_b.pressed.connect(func():
+		plot_mode = not plot_mode
+		keep_time = time_h
+		keep_view = (PLOT_VIEWS if plot_mode else VIEWS)[0]
+		get_tree().reload_current_scene())
+	row.add_child(mode_b)
 	for i in views.size():
 		var b := Button.new()
 		b.text = " %d " % (i + 1)
@@ -2593,15 +4201,33 @@ func _ui() -> void:
 			cam.dist *= z[1]
 			cam._apply())
 		row.add_child(b2)
+	var fb := Button.new()
+	fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off "
+	fb.tooltip_text = "Buildings between the camera and what you are looking at turn into a faint ghost (v1.21)"
+	fb.focus_mode = Control.FOCUS_NONE
+	fb.pressed.connect(func():
+		fader.set_enabled(not fader.enabled)
+		fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off ")
+	row.add_child(fb)
+	if full_renderer:
+		var lb := Button.new()
+		lb.text = " Lighting: new " if lighting_full else " Lighting: old "
+		lb.tooltip_text = "Switch between the new full lighting and the original basic lighting"
+		lb.focus_mode = Control.FOCUS_NONE
+		lb.pressed.connect(func():
+			_apply_lighting(not lighting_full)
+			lb.text = " Lighting: new " if lighting_full else " Lighting: old ")
+		lb.name = "LightingToggle"
+		row.add_child(lb)
 	var trow := HBoxContainer.new()
 	trow.anchor_top = 1.0
 	trow.anchor_bottom = 1.0
 	trow.offset_left = 14
 	trow.offset_top = -52
 	trow.offset_bottom = -14
-	# above the game's tool bar
-	trow.offset_top = -232
-	trow.offset_bottom = -194
+	if Play.on:                                              # above the game's tool bar
+		trow.offset_top = -232
+		trow.offset_bottom = -194
 	layer.add_child(trow)
 	var play := Button.new()
 	play.text = " Play day "
@@ -2630,16 +4256,38 @@ func _ui() -> void:
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.pressed.connect(func(): _set_time(preset[1]))
 		trow.add_child(tb)
-	# F2: the sun follows the game's clock unless this is off
-	var follow := CheckBox.new()
-	follow.text = "Sun follows the game clock"
-	follow.tooltip_text = "On: the sun moves with the game's day. Off: it stays where these buttons put it."
-	follow.focus_mode = Control.FOCUS_NONE
-	follow.button_pressed = sun_follows
-	follow.add_theme_color_override("font_color", Color(1, 1, 1))
-	follow.toggled.connect(func(on: bool): sun_follows = on)
-	trow.add_child(follow)
+	if Play.on:                                              # F2: the sun follows the game's clock unless this is off
+		var follow := CheckBox.new()
+		follow.text = "Sun follows the game clock"
+		follow.tooltip_text = "On: the sun moves with the game's day. Off: it stays where these buttons put it."
+		follow.focus_mode = Control.FOCUS_NONE
+		follow.button_pressed = sun_follows
+		follow.add_theme_color_override("font_color", Color(1, 1, 1))
+		follow.toggled.connect(func(on: bool): sun_follows = on)
+		trow.add_child(follow)
 	_apply_time()
+	if full_renderer:
+		var tb2 := Button.new()
+		tb2.text = " Tone: %s " % TONES[tone_idx][0]
+		tb2.tooltip_text = "How bright light values are squeezed onto the screen: ACES, AgX or Filmic"
+		tb2.focus_mode = Control.FOCUS_NONE
+		tb2.pressed.connect(func():
+			tone_idx = (tone_idx + 1) % TONES.size()
+			_apply_lighting(lighting_full)
+			tb2.text = " Tone: %s " % TONES[tone_idx][0])
+		row.add_child(tb2)
+	var wb := Button.new()
+	var wi := 2
+	for i in WONK_LEVELS.size():
+		if is_equal_approx(WONK_LEVELS[i][1], House.wonk):
+			wi = i
+	wb.text = " Crooked: %s " % WONK_LEVELS[wi][0]
+	wb.tooltip_text = "How far the houses lean, wobble and sag: off (ruler-straight, as before), gentle, normal or storybook. Rebuilds the scene, which takes a moment."
+	wb.focus_mode = Control.FOCUS_NONE
+	wb.pressed.connect(func():
+		House.wonk = WONK_LEVELS[(wi + 1) % WONK_LEVELS.size()][1]
+		_rebuild())
+	row.add_child(wb)
 	var pb := Button.new()
 	pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode]
 	pb.tooltip_text = "Depth trick on paving and rubble stone: off, simple (offset limiting) or deep (occlusion)"
@@ -2774,6 +4422,15 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
+	var stb := Button.new()
+	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
+	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
+	stb.focus_mode = Control.FOCUS_NONE
+	stb.pressed.connect(func():
+		walls_stained = not walls_stained
+		RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
+		stb.text = " Stains: fitted " if walls_stained else " Stains: as before ")
+	row.add_child(stb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
@@ -2784,6 +4441,15 @@ func _ui() -> void:
 		HousePlants.show_all(get_tree())
 		plb.text = " Plants: on " if HousePlants.on else " Plants: off ")
 	row.add_child(plb)
+	if not plot_mode:
+		var cb := Button.new()
+		cb.text = " Colours: %s " % Palette.cur().name
+		cb.tooltip_text = "The town's colour palette (v1.44 here; v1.37 on the paths test). Steps through the palettes in data/palettes.json: house walls, shutters, trims, roofs, paving, sea, sky. The scene is rebuilt each time. " + str(Palette.cur().get("note", ""))
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.pressed.connect(func():
+			Palette.next()
+			_rebuild())
+		row.add_child(cb)
 	if crag_holder != null:
 		var cgb := Button.new()
 		cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off "
@@ -2804,7 +4470,25 @@ func _ui() -> void:
 			_vine_look()
 			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
 		row.add_child(vnb)
+	if full_renderer:
+		var pcb := Button.new()
+		pcb.text = " PC water: new " if pc_water else " PC water: old "
+		pcb.tooltip_text = "The PC renderer's water (v1.41): smoother reflected sky, the water's own colour lifted, a mirror at low angles. Old = v1.40"
+		pcb.focus_mode = Control.FOCUS_NONE
+		pcb.pressed.connect(func():
+			pc_water = not pc_water
+			_water_pc(lighting_full and pc_water)
+			pcb.text = " PC water: new " if pc_water else " PC water: old ")
+		row.add_child(pcb)
 	layer.name = "UI"
+
+
+## A town-scene house in the active palette's colours (v1.44). The paths test gives each house
+## a colour slot by its layout rules; here the houses are hand-placed, so they take slots in the
+## order they are built, which keeps neighbours apart. Houses with a photo wall (tint white)
+## and palettes without house colours ("Before") are left as they are.
+const PAL_SLOTS := 12
+var _pal_n := 0
 
 
 ## Issue 4: half the length (along the boat's z) and half the beam (x) of a boat, from its drawn
@@ -2849,7 +4533,21 @@ static var _fixed_before := []
 static var fixed_only := ""          # --fixedonly=a: do just that step and stay open (for pictures)
 
 
-## The active colour palette (v1.37, scripts/palette.gd, data/palettes.json):
+static var town_presses := -1
+
+func _pal(spec: Dictionary) -> Dictionary:
+	if spec.get("_pal", false) or not spec.has("tint") or spec.tint == Color(1, 1, 1) or not Palette.cur().has("tints"):
+		return spec
+	var s := spec.duplicate()
+	var look := Palette.look(_pal_n, PAL_SLOTS, int(spec.get("seed", 1)))
+	_pal_n += 1
+	for k in look:
+		s[k] = look[k]
+	s["_pal"] = true
+	return s
+
+
+## The active colour palette (v1.37, scripts/palette.gd, data/palettes.json) on the paths test:
 ## roof tiles, paving and sea here; sky and haze in _palette_sky, which runs with the clock.
 func _palette_env() -> void:
 	var p := Palette.cur()
@@ -2868,6 +4566,9 @@ func _palette_env() -> void:
 	if p.has("sea") and valley_water:
 		valley_water.set_shader_parameter("shallow", Palette.col(p.sea[0]))
 		valley_water.set_shader_parameter("deep", Palette.col(p.sea[1]))
+	if p.has("sea") and water_mat and p.has("tints"):       # the harbour too (v1.44); "Before" leaves it as it was
+		water_mat.set_shader_parameter("shallow", Palette.col(p.sea[0]))
+		water_mat.set_shader_parameter("deep", Palette.col(p.sea[1]))
 	_apply_time()
 
 

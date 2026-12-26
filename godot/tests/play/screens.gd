@@ -2,7 +2,7 @@ extends "res://tests/play/play_test.gd"
 ## The top bar, the build bar, house cards and clicks on the screen.
 
 
-## Check of the drawing tool without a person at the mouse (`-- --play --clicktest`): sends
+## Check of the drawing tool without a person at the mouse (`-- --plots --clicktest`): sends
 ## pretend mouse clicks at chosen spots on the ground and prints what the field made of them.
 func _click_test() -> void:
 	_testing = true

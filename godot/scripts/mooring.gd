@@ -67,8 +67,8 @@ func boats() -> Array:
 		if s.has("outpost") and not s.has("site") and int(s.outpost.workers) > 0 and centre.has(int(s.outpost.home)):
 			var h := int(s.outpost.home)
 			out.append(_cargo("outpost:" + str(s.at), str(s.outpost.boat), h, centre[h], centre[h]))
-	var bs: Dictionary = f.trade.get("boats", {})
-	var kinds: Dictionary = f.trade.get("boat_kinds", {})
+	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
+	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
@@ -403,7 +403,7 @@ func _centres(tid: int) -> Array:
 		if str(s.kind) in ["slipway", "boatyard"] and int(s.get("town", 0)) == tid and not s.has("site"):
 			out.append(s.at)
 	if out.is_empty():
-		var bs: Dictionary = f.trade.get("boats", {})
+		var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 		for h in f.plots.houses:
 			if int(h.get("town", 0)) == tid and bs.has(f.house_id(h)):
 				var sp = f.shore_point(h.m)
