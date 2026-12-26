@@ -92,7 +92,7 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 	for h in f.plots.houses:
 		if (h.poly[0] as Vector2).distance_squared_to(mid) > (far + 30.0) * (far + 30.0):
 			continue                                             # D3: (most are nowhere near; growing them all took half the time)
-		if not Play.on or h.has("pid") or h.has("of_pid") or Play.is_approved(h) or str(h.get("kind", "")) == "annex":
+		if h.has("pid") or h.has("of_pid") or Play.is_approved(h) or str(h.get("kind", "")) == "annex":
 			add.call(_grown(h.poly, keep), "house")
 	for id in Play.fixed:
 		if Play.fixed[id].has("poly"):
@@ -207,7 +207,7 @@ func hint() -> String:
 
 ## W1: what is short of stone for it, in words, when that is all that is missing: it may be begun then ("" = nothing is short).
 func short(P: Dictionary) -> String:
-	if not Play.on or P.is_empty():
+	if P.is_empty():
 		return ""
 	var b := Towns.book(f.owner_town(P.pts[0], true))
 	return HarbourSite.short_words(Quay.cost(float(P.area)), b.stock, str(b.name) if str(b.name) != "" else "the town")
@@ -218,13 +218,12 @@ func check(P: Dictionary, final := false) -> String:
 	if P.is_empty() or str(P.why) != "":
 		return str(P.get("why", Quay.cfg.words.first))
 	var c := Quay.cost(float(P.area))
-	if Play.on:
-		var b := Towns.book(f.owner_town(P.pts[0], true))
-		var who := str(b.name) if str(b.name) != "" else "The town"
-		if int(c.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
-			return str(Quay.cfg.words.stone) % [who, int(c.stone), int(b.stock.get("stone", 0))]
-		if int(c.coin) > int(b.purse):
-			return str(Quay.cfg.words.coin) % [who, int(c.coin), int(b.purse)]
+	var b := Towns.book(f.owner_town(P.pts[0], true))
+	var who := str(b.name) if str(b.name) != "" else "The town"
+	if int(c.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
+		return str(Quay.cfg.words.stone) % [who, int(c.stone), int(b.stock.get("stone", 0))]
+	if int(c.coin) > int(b.purse):
+		return str(Quay.cfg.words.coin) % [who, int(c.coin), int(b.purse)]
 	if final and f.sea_shut_by(Quay.parts(P.poly, float(Quay.cfg.boats_keep))):
 		return str(Quay.cfg.words.shut)
 	return ""
@@ -351,7 +350,7 @@ func build(P: Dictionary) -> String:
 	var why := check(P, true)
 	if why != "":
 		return why
-	var tid: int = f.owner_town(P.pts[0], true) if Play.on else 0
+	var tid: int = f.owner_town(P.pts[0], true)
 	var c := Quay.cost(float(P.area))
 	var fr := front(P.poly, P.pts, P.turns)
 	var mid: Vector2 = fr[0]
@@ -366,25 +365,21 @@ func build(P: Dictionary) -> String:
 		drop()
 		_say(f.begin_site(placed))
 		return ""
-	if Play.on:
-		var b := Towns.book(tid)
-		if Origins.on:
-			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-		b.purse = int(b.purse) - int(c.coin)
-		Records.note(int(b.id), "stone", "building", int(c.stone))
-		Records.note(int(b.id), "coin", "building", int(c.coin))
-		placed["paid"] = c.duplicate()
+	var b := Towns.book(tid)
+	if Origins.on:
+		Origins.spend(b, int(c.stone))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	b.purse = int(b.purse) - int(c.coin)
+	Records.note(int(b.id), "stone", "building", int(c.stone))
+	Records.note(int(b.id), "coin", "building", int(c.coin))
+	placed["paid"] = c.duplicate()
 	f.services.append(placed)
 	f._save_services()
 	f.quays_changed()
 	drop()
 	var said := str(Quay.cfg.words.built) % [float(P.area), int(c.stone), int(c.coin)]
 	_say(said)
-	if Households.on:
-		f.refresh(false)
-	else:
-		f.services_changed()
+	f.refresh(false)
 	if not joined(placed):
 		_say(said + " " + str(Quay.cfg.words.no_way))
 	return ""
