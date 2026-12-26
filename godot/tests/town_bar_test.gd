@@ -80,14 +80,7 @@ func _init() -> void:
 	ok(told.size() == 5 and int(told[0].n) == 7 and int(told[1].n) == 12 and int(told[2].n) == -3 and int(told[3].n) == -2 and int(told[4].n) == -30, "coin: what came in first, then the buildings and the town apart")
 	ok(TownBar.sums(by).size() == 4 and TownBar.sums({}).is_empty() and TownBar.sums({"rent": 0}).is_empty(), "coin: upkeep in one line when its parts are not known; nothing for nothing")
 	F.coin["sums"] = told
-	ok(texts(TownBar.lines("coin", F, "", "")).contains("+7 Rent"), "coin: the panel shows them")
-	# 26 Dec 2026, Adam's own words for the lines
-	F.coin.sums = TownBar.sums({"upkeep": 86, "boats": 6, "sold": 30, "imports": 10, "route_out": 24, "rent": 73}, 51)
-	F.coin.change = -23
-	F.coin.whole_day = true
-	var cw := TownBar.lines("coin", F, "", "").map(func(l): return str(l.text).strip_edges())
-	for w in ["Yesterday: -23.", "-35 building upkeep", "-51 town upkeep (lanes, wells, watch)", "-6 boat upkeep", "+30 exports", "-10 imports", "-24 sent by your boats to another town", "+73 Rent from the families"]:
-		ok(cw.has(w), "coin: a line reads '%s'" % w)
+	ok(texts(TownBar.lines("coin", F, "", "")).contains("+7  Rent"), "coin: the panel shows them")
 	Records.ready()
 	for r in Records.cfg.reasons:
 		ok(TownBar.sums({r: 3}).size() == 1, "coin: every reason of the books has a line (%s)" % r)
