@@ -70,6 +70,7 @@ uniform vec2 gone = vec2(230.0, 330.0);
 uniform float nearer = 0.05;                              // it is drawn as if it lay so many metres nearer the eye, so that the sea does not cut through it
 
 varying vec2 at;
+varying float lifted;                                     // by what share of the way to the eye the strip is drawn nearer than it lies
 varying float high;                                       // the water's height there
 varying float across;                                     // metres from the middle line
 varying float half_w;
@@ -167,7 +168,8 @@ void vertex() {
 	vec3 to = CAMERA_POSITION_WORLD - VERTEX;
 	float d = length(to);
 	float up = nearer * max(1.0, grid.z * 0.7) / clamp(to.y / d, 0.12, 1.0);
-	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - min(up / d, 0.2)), 1.0);
+	lifted = min(up / d, 0.2);
+	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - lifted), 1.0);
 }
 
 // Is this bit of the strip inside the boat? The strip lies a little nearer the eye than the sea, and a gozzo's floor lies lower than the water: without this, foam lay in the boat
@@ -191,7 +193,9 @@ bool aboard(vec2 p, float y) {
 }
 
 void fragment() {
-	if (aboard(at, high)) {
+	vec3 lies_at = vec3(at.x, high, at.y);
+	vec3 seen_at = mix(lies_at, CAMERA_POSITION_WORLD, lifted);        // (foam outside the far planks must not show through them either)
+	if (aboard(lies_at.xz, lies_at.y) || aboard(seen_at.xz, seen_at.y)) {
 		discard;
 	}
 	float sd = shore(at);
