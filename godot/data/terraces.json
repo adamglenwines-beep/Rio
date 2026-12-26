@@ -1,7 +1,7 @@
 {
   "about": "K7 (26 Dec 2026): terraces built by the player, one wall at a time (scripts/terraces.gd has the rules, scripts/terrace_view.gd draws them). A wall runs along a height line of the bare hill. Uphill of it everything that lies less than `height` metres above its foot is filled up level; nothing is ever dug away. height = how high every wall is, and how far apart the height lines are (metres). lean = metres of the hill's own height that the wall's face takes up, so that it leans back a little. taper = at each end the flat runs out into the hill over this many metres.",
   "height": 2.4,
-  "lean": 0.24,
+  "lean": 0.16,
   "taper": 3.0,
   "limits": {
     "about": "Where a wall may run, looked at every metre. least_deep / most_deep = how deep the flat ground behind it is (metres): less has no room for one row, more is gentle ground that needs no terrace. least_long / most_long = the wall between its two ends (metres), in one go; a longer one is joined on. foot = its foot is at least this high above the sea. front / behind = the strip that must be free runs from this far in front of the foot to this far behind the flat. turn / turn_over = it stops where the height line turns more than this many degrees within this many metres each way. rock_clear = metres it keeps from the cliffs' rock (ground of which rock covers more than rock_from of 255 parts), old_clear = from the terraces the island had, lane_clear = from a lane's edge, spring_clear = from a spring. keep_off = kinds of areas of the island it may not be built in. join = two walls on the same line this near (metres) become one.",

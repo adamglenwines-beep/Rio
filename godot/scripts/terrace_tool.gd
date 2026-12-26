@@ -11,6 +11,7 @@ var town := 0                               # the town that pays for it
 var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], stone, parts (where that stone is from), town}]
 var picked := 0                             # the wall whose card is open
 var _near: Terraces.Draft = null            # the height line under the pointer
+var _near_for := -1                         # ... as the walls were then
 var _stop := []                             # what stands in the town: [middle, how far, Terraces.town_stop, for which town as it was]
 var _flat := {}                             # the preview's flat ground: {side, long, sheet}
 var _flat_at := 0
@@ -63,7 +64,7 @@ func hint() -> String:
 ## What stands in the town round a spot, gathered once and kept while neither the town nor the pointer goes far.
 func _stands(p: Vector2) -> Callable:
 	var far := float(Terraces.cfg.limits.most_long) + 30.0
-	var key := "%s|%d|%d" % [f._zd_key(), Terraces.version, f.plots.houses.size()]
+	var key := "%s|%d" % [f._zd_key(), f.plots.houses.size()]
 	if _stop.is_empty() or _stop[3] != key or (_stop[0] as Vector2).distance_to(p) > 40.0:
 		_stop = [p, far, Terraces.town_stop(f, p, far + 40.0), key]
 		_near = null
@@ -74,6 +75,9 @@ func _stands(p: Vector2) -> Callable:
 ## is looked up once.
 func line_at(p: Vector2) -> Terraces.Draft:
 	var stop := _stands(p)
+	if _near_for != Terraces.version:                          # (a wall more or less)
+		_near_for = Terraces.version
+		_near = null
 	var s := Terraces.snap(p)
 	if s.is_empty():
 		return null
@@ -124,8 +128,7 @@ func click() -> void:
 func finish() -> bool:
 	if not drawing():
 		return false
-	_stop = []                                                 # (asked afresh: a family may have moved in while he was drawing)
-	draft = Terraces.Draft.new(draft.from.at, _stands(draft.from.at), draft.from.K)
+	draft = Terraces.Draft.new(draft.from.at, _stands(draft.from.at), draft.from.K)      # (looked at afresh: the town may have changed while he was drawing)
 	plan = draft.to(f._hover)
 	var why := build(plan)
 	if why != "" and not begun(plan):                          # (too short yet is no refusal: the row under the hint says so)
@@ -274,6 +277,7 @@ func words(P: Dictionary) -> String:
 
 ## Build it. Returns why not, or "".
 func build(P: Dictionary) -> String:
+	var t0 := Time.get_ticks_usec()
 	var why := check(P)
 	if why != "":
 		return why
@@ -284,8 +288,11 @@ func build(P: Dictionary) -> String:
 	Records.note(int(book.id), "stone", "building", n)
 	var were := Terraces.joins(P)
 	var w := Terraces.add(P, {"town": town, "paid": n})
+	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
 	built.append({"wall": w, "were": were, "stone": n, "parts": parts, "town": town})
-	drop()
+	draft = null
+	plan = {}
+	_flat = {}
 	_say(say("built") % [P.long, n])
 	_changed()
 	return ""
@@ -324,8 +331,6 @@ func pull_down(w: Dictionary) -> bool:
 
 ## (The ground, its stones and its plants follow by themselves: TerraceView.)
 func _changed() -> void:
-	_stop = []
-	_near = null
 	_redraw()
 
 
@@ -468,9 +473,8 @@ static func flat_of(P: Dictionary) -> Array:
 	var h: PackedFloat32Array = s.h
 	var n: int = s.n
 	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
-	var lo: float = P.K * Terraces.H + Terraces.LEAN
+	var lo: float = P.K * Terraces.H                           # (from the wall's foot on: the few centimetres its face leans back are shown as flat too)
 	var hi: float = (P.K + 1) * Terraces.H
-	var E: float = P.K * Terraces.H
 	var out := []
 	for k in w.squares:
 		for c in [[k, k + 1, k + n + 1], [k, k + n + 1, k + n]]:
@@ -496,7 +500,7 @@ static func flat_of(P: Dictionary) -> Array:
 					break
 			for i in poly.size():
 				var p: Vector3 = poly[i][0]
-				poly[i] = [Vector3(p.x, maxf(Terraces.lift(p.y, E, poly[i][1]), p.y) + 0.1, p.z), poly[i][1]]
+				poly[i] = [Vector3(p.x, lerpf(p.y, hi, poly[i][1]) + 0.1, p.z), poly[i][1]]
 			for i in range(1, poly.size() - 1):
 				out.append([poly[0], poly[i], poly[i + 1]])
 	return out
