@@ -15,3 +15,5 @@
 3. They are drawn from finished points today (own shaders: people/crew/haul/net): they move to bones_man.gdshader with a second surface and a second material. That also saves memory per movement (6 -> 1.7 MB for one like the toss).
 4. The picture legs_c/legs_n is shared, so it costs its 8.4 MB once.
 5. Rowing first: that is the man who becomes the rope man at second 0.
+- Checks: farfull klegs all PASS (141/141 rule tests, 12 stories, scripted game, picture check, clean start, real frames); after it only the test itself (feet), toss.json's limit for it, toss_day's view "rower" and pictures changed; toss_bones_test again 28/28.
+- Time (turns.sh, 40 men at once, processor doing the card's work, 5 pairs): v1.441 405-407 ms, now 511-514 ms a picture = 2.7 ms more a man there. Not timed on a real card.

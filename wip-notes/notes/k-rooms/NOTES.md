@@ -8,3 +8,5 @@ State 11:50: tool, shader, data (looks), test, first commit done; waits for the 
 11:55: first enlargements were garbage (ncnn borrows numpy memory; fixed). Sheets run again in 4 pieces: in/s1-0..2.png (rows y=0,500,1000, 400 high) and s2.png -> in/*-big.webp (x4, logs/*-b.out). Join with $K/join.py into docs/.../gemini-rooms-N-enlarged.webp (sheet 1 at 4000 wide, sheet 2 at 4608).
 12:12 all committed; left: town pictures (out/new) -> rooms-street.jpg, timing (logs/time.log), full.out
 12:20 only the timing (logs/time.log) is open; all checks passed, everything committed.
+15:xx second round (judge's faults): T = table tops only (table_top), legs(), on_floor(), soften_glare(); views j1 (sc.sh) and judge's m1; town again out/new2 -> rooms-street.jpg; full2.out
+All done 12:52: both sheets retaken (sheet.py, street.py), all checks passed (full2.out), committed.

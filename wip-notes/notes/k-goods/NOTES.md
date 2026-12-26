@@ -15,3 +15,4 @@
 - porters_most 12, 6, 4 made no difference to that.
 - Timing (KT, middle picture): nothing shown 3 -> 4 us; fish 146 -> 177; food 164 -> 447; wood 31 -> 42; dearest picture fish 31 -> 39 ms, food 38 -> 42.
 - Runs: d1 (destination pictures), f1 (film), lt (goods_live 8 days), farfull k-goodsf (full.out).
+Done: full checks k-goodsf all pass; pictures and film in docs. Handed in.

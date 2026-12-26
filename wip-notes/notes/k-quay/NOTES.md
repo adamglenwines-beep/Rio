@@ -5,3 +5,7 @@
 - 26 Dec: picked A, B and C taken out. farfull "kquay" all passed before the last small changes (label each day, foam only as far as the wall); "kquay2" = tests redraw newgame after them.
 - Film: --layfilm (not --film: tests/play/flags.gd takes that and ends the game).
 - Finished: film and pictures in docs/progress/adam-answers-2026-12-26/.
+- 26 Dec, after the judge: `clear` (fill stones 1 m behind the outline; checked by _check_rubble on three quays; neg.gd with clear=0 fails), `day_share` x daylight instead of day_secs (513 s of a 720 s day; live2.log), bank texture in metres along the bank, fill sinks before its turn. farfull "kquay3" all passed.
+- Film: film.sh NAME --view=film --layfilm=11 --from= --to= (four quarters g1f to g4f, 132 pictures of each but the last), 12 a second, crf until under 5.7 MB. ba.py = the sheet (final2, old2).
+- The --laycheck needs a window (gl.sh): without one the stones cannot be read back.
+- Left: a lane's end beside the quay hangs over a hole until the paving covers it (lane heights go by the quay's begun pad: plot_field.gd _lane_heights).

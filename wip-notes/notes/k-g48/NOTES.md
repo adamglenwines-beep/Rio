@@ -9,3 +9,6 @@
 - sea pictures alike too. Cause of fuller trees: meshoptimizer 1.1.1 (4.7.2 wrote "0.00" as error of the leaf cards' reduced copies). Committed the extra line in 252 models' .import so Adam's PC makes them anew; job adam.sh proves it. Left: turnsw, stream, more, two, adam -> report
 - 11:59: models: only the 7 TREES change for real, so only their .import (and their 21 pictures') are committed; adam2 checks. "two"/"stream" were re-started as two2/stream2 (4.7.2 hangs at closing in PC renderer; till.sh ends it). Sheets in docs/progress/adam-answers-2026-12-26/godot48-*.jpg (make < 450 KB). NEXT: report docs/reports/godot-4.8.md
 - two2: at 2 samples 4.8 mends the empty depth picture of the cloud's software renderer (GH-124449): cloud shadows lie right; 22 MB less. adam3 = the right simulation (only changed files written)
+- adam4: moved: 34 files, 7 models, 26 pictures, 28 s; back the same; fine. Only turnsw + stream2 are missing for the report
+- 12:57 report drafted (docs/reports/godot-4.8.md, @@STREAM@@ is still to fill in from log/q_base, q_uv, q_all .log), turnsw in
+- 13:40 report committed; last = final 4.8 tests. far.sh brings changed .import files BACK: git restore after a streaming run
