@@ -51,5 +51,18 @@ func _init() -> void:
 	var all := F.find(at, rim, ring)
 	ok(all.size() == 1 and absf(float(all[0].a1) - float(all[0].a0) - TAU) < 0.001, "houses all round it")
 	ok(F.which(all, -2.0) == 0 and F.far(all[0], -2.0) > 11.0, "and every direction finds them")
+	var long := house(at, 1.0, 12.5, 20.0)                      # a long house that leaves the edge behind it: the front stops in the middle of it
+	var f1 := F.find(at, rim, [[long, 2.4]])[0] as Dictionary
+	ok(F.midway(at, f1, f1.a0, [[long, 2.4]]) and F.midway(at, f1, f1.a1, [[long, 2.4]]), "a front that stops midway along a house")
+	var h1 := house(at, 1.0, 11.75, 8.0)
+	var f2 := F.find(at, rim, [[h1, 2.4]])[0] as Dictionary
+	ok(not F.midway(at, f2, f2.a0, [[h1, 2.4]]) and not F.midway(at, f2, f2.a1, [[h1, 2.4]]), "and one that stops at its corners")
+	f1["run0"] = 0.0
+	f1["run1"] = 1.5
+	ok(F.rise(f1, f1.a1) > 0.99 and F.rise(f1, 1.0) == 0.0 and F.rise(f1, f1.a0) == 0.0, "the paving rises only to the end where no wall stands")
+	# to the corner: such a front goes on along the house where it may, but not round it into a side lane
+	var whole := F.find(at, rim, [[long, 2.4, 4.5]], func(_p: Vector2) -> bool: return true)[0] as Dictionary
+	ok(absf((float(whole.a1) - float(whole.a0)) - 2.0 * atan(10.0 / 12.5)) < 0.01 and absf(F.far(whole, whole.a0) - Vector2(12.5, 10.0).length()) < 0.05, "on to the house's corners")
+	ok(F.find(at, rim, [[long, 2.4, 4.5]], func(_p: Vector2) -> bool: return false)[0].hash() == F.find(at, rim, [[long, 2.4]])[0].hash(), "not where a lane passes")
 	print("Fronts at a piazza: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
