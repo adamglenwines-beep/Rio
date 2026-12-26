@@ -247,6 +247,8 @@ A **Manor Lords-style hybrid**:
 - **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
+- **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
+  further out; a road behind it is met, never covered. On a quay it starts at the quay's edge. Older ramps move out once when a town is loaded, their boat with them (`harbour.json` slipway.out).
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2). Adam, 26 Dec: he likes the new walls but wants them a little weaker and blended into the landscape a little more. So: single stones in level rows,
   half as light again as the soil and leaning to its colour, a heavy top row only a little paler than the face, big stones along the foot, soft shade on the ground beside them, earth and grass creeping over top and foot in
