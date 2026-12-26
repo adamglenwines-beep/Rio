@@ -61,21 +61,13 @@
    "person",
    "child"
   ],
-  "porters_about": "K3 (26 Dec 2026): from the store houses to the stalls go all the people of the town without a trade of their own (the porters of the daily sum), at least live_fish.json porters (2) and at most porters_most. With two, the store house of a late town could not empty itself of all its foods in a day.",
-  "porters_most": 12,
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
  "live_foods": {
-  "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones.",
+  "about": "Fish only in this run (Adam, 21 Dec): the foods carried live, a crate at a time, by carriers you can see. Every other food (lemons, shellfish, bread, anchovies, tuna, salted fish) stays on the daily sum, exactly as in v1.297: a family the sum fed another food is fed, and is never called hungry for want of fish. Add a food here to carry it live by the same rules (the new time already knows how).",
   "foods": [
-   "fish",
-   "anchovies",
-   "tuna",
-   "shellfish",
-   "lemons",
-   "bread",
-   "salted_fish"
+   "fish"
   ]
  },
  "card": {
