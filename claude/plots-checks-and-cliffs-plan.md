@@ -766,7 +766,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
     picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
     triangles, old and new.
 
-- [ ] **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
+- [x] v1.425 **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
   - Adam: "Afterwards, add in a rope toss onto the bollard things at either the quay or harbour or pier, your choose. Just lock one boat typr for ot the moment and
     do a round one."
   - So: **one boat, one place, one round**, then into the game for him to try. No second round before he has answered.

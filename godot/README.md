@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.425 · A rope tossed on to a bollard
+- A fishing gozzo that has its berth at a stone quay now comes in slowly, and its man ties it up himself. A few metres off he leaves the oars, steps to the
+  bow and takes up a coil of rope with a loop in its end. He swings it twice and tosses it over the nearest bollard. The loop drops over the stone, he pulls
+  the boat in hand over hand and makes the rope fast. The boat then lies on that very rope, with a real loop round the stone. The child stays in its seat.
+- How to see it: lay a stone quay with a fishing house near it, about 4 metres out over the water (nearer in it is too shallow for a berth) and long enough,
+  as tartane and leudi choose their berths first. Watch at the normal speed when the boat comes home. At the faster speeds it is simply tied up.
+- The boat is home at the same second as before. Boats at docks, on beaches and on buoys are as before.
+- Test tools has a switch "Rope tossed to the bollard" (on). Starting the game with `--notoss` leaves it out. Numbers: `data/toss.json`.
+- What falls short: this is a first version for one kind of boat. Nothing is tossed in the morning: the rope simply goes when the boat leaves.
+
 ## v1.424 · Cloud shadows
 - By day, large soft shadows of clouds drift over the islands and the sea. One shadow lies over everything at once: hills, terraces, roofs, trees, boats
   and water all go a little darker together (about a sixth), and brighten again as it passes.
