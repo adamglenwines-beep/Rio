@@ -2,4 +2,4 @@ AT='/home/user/wt/sea'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/y10/isle.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--playtest' '--chart' '--playisland=gorgona' '--playisland=gorgona_west' '--gorgonatest')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/y10/dusk.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=fresh' '--qa=res://tests/qa/gorgona_look.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/y10/dusk' '--hours=16.8,17.4' '--only=adam,plain_se,sea_sw')
