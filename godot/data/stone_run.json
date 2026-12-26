@@ -13,12 +13,6 @@
    "button": "New stonework",
    "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
   },
-  "toss": {
-   "on": true,
-   "off": "--notoss",
-   "button": "Rope tossed to the bollard",
-   "tip": "T5: a fishing gozzo that comes home to a quay with a bollard in reach glides in, and the man tosses a loop over the stone, pulls the boat in and makes fast. Off = v1.421: it is simply tied up when it is home"
-  },
   "walk": {
    "on": true,
    "off": "--oldwalk",
@@ -153,17 +147,11 @@
    "button": "Sea: calmer waves, lace foam",
    "tip": "V13: an open sea of about 1.2 m from dip to crest in place of 2 m, with lighter crests and darker dips, and foam as broken lace in patches that comes up with each wave. Off = the waves and foam of v1.418 (also off with 'Sea: repairs' off)"
   },
-  "sea_isles": {
+  "sea_shore": {
    "on": true,
-   "off": "--oldisles",
-   "button": "Sea: floors of all islands",
-   "tip": "V13: under the water along every shore lie dark beds of stone and weed with lanes of pale sand between them, one lane out from every beach where a gozzo can land. Cala del Ceppo keeps its own floor. Off = the floor of v1.418 there (also off with 'Sea floor at Cala: dark beds' off)"
-  },
-  "clouds": {
-   "on": true,
-   "off": "--noclouds",
-   "button": "Cloud shadows",
-   "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
+   "off": "--oldshore",
+   "button": "Sea: waves run up the shore",
+   "tip": "V14: near land the waves turn to face the beach, break here and not there, run up the sand and draw back; calmer water in coves, behind headlands and behind breakwalls and quays you build. Off = the shore of v1.422 (also off with 'Sea: calmer waves, lace foam' off)"
   }
  }
 }
