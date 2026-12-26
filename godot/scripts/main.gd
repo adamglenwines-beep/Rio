@@ -1436,6 +1436,7 @@ func _island_marks() -> void:
 		chart_hide[kn] = (chart_hide.get(kn, []) as Array) + [mi]
 		_chart_v = -1
 		mi.set_meta("layer", "resources")                     # overnight 5: the rings and woods tint
+	terrace_icons()                                          # K7, step 4: (a loaded game has some already)
 	# a sign hides when the ground stands between it and the camera (checked four times a second)
 	var tick := Timer.new()
 	tick.wait_time = 0.25
@@ -1554,6 +1555,31 @@ func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: Strin
 	sp.visible = false
 	root.add_child(sp)
 	map_icons.append(sp)
+
+
+## K7, step 4: the player's planted terraces have an icon on the map as the island's own spots have. Walls planted alike that stand close to one
+## another (rows up a hill) share one, over the longest of them. Set again when a wall comes, goes or is replanted (scripts/terrace_view.gd).
+var _own_icons: Array = []
+func terrace_icons() -> void:
+	var root := get_node_or_null("IslandMarks") as Node3D
+	if root == null:
+		return
+	for sp in _own_icons:
+		map_icons.erase(sp)
+		(sp as Node).queue_free()
+	_own_icons = []
+	_faded = []
+	var left := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
+	left.sort_custom(func(a, b) -> bool: return float(a.len) > float(b.len) or (float(a.len) == float(b.len) and int(a.id) < int(b.id)))
+	var done := []                                            # [middle, crop]
+	for w in left:
+		var mid: Vector2 = w.line[w.line.size() / 2]
+		if done.any(func(d) -> bool: return d[1] == w.crop and mid.distance_to(d[0]) < float(Terraces.cfg.crops.one_icon)):
+			continue
+		done.append([mid, w.crop])
+		var c: Array = Island.cfg.marks.colours[w.crop]
+		_map_icon(root, {"kind": w.crop}, Vector3(mid.x, PlotField.height(mid.x, mid.y) + float(Island.cfg.marks.height), mid.y), Color(c[0], c[1], c[2]), str(Island.isles[w.isle].name))
+		_own_icons.append(map_icons[-1])
 
 
 ## Overnight 5: the name of the map icon under the mouse, or "".

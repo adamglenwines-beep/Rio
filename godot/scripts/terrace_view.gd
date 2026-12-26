@@ -253,6 +253,7 @@ func _made() -> void:
 					field.trees.on_new_ground(r)
 					field.trees.planted()])
 			_steps.append(["the town", func(): field.on_new_ground(r)])
+	_steps.append(["map icons", main.terrace_icons])            # K7, step 4
 
 
 # ---------------------------------------------------------------- the height lines while the tool is in hand

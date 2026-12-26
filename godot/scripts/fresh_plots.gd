@@ -22,6 +22,7 @@ var ms := 0                            # how long the drawing took, all told
 var say := false                       # --freshsay: a line for every shape
 var _empty_run := 0                    # shapes with no house, one after another
 var _tried := []                       # those shapes: nobody draws on the same ground twice
+var walls := 0                         # K7: terrace walls built
 
 
 ## Free places in a town: homes approved that nobody lives in yet.
@@ -393,6 +394,45 @@ func _click_round(spots: Array, dist: float) -> String:
 			var over: Control = f.get_viewport().gui_get_hovered_control()
 			return "a click with the Plots tool on the ground at (%.1f, %.1f) put no point there (point %d of %d; under the mouse: %s)" % [q.x, q.y, had + 1, spots.size(), str(over.name) if over != null else "nothing of the game's panels"]
 	return ""
+
+
+## K7, step 4: a terrace wall from one spot to another, planted with `crop`: the Terraces tool in hand, the crop's button, a click where it begins
+## and a click where it ends. "" or what the tool did not do.
+func wall(from: Vector2, to: Vector2, crop: String) -> String:
+	var play = m.play("play_test")
+	var cam = m.cam
+	var view := {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
+	var why := ""
+	var n := Terraces.walls.size()
+	for look in cfg.look_from:
+		why = ""
+		await play._wl_tool("terrace")
+		if f.tool != "terrace":
+			why = "the Terraces button does not take the Terraces tool (the tool in hand is '%s')" % f.tool
+			break
+		var button := "Terrace_" + str(Terraces.crop_of(crop).name)
+		if not await play._in_press(button) or f.terraces().crop != crop:
+			why = "the button '%s' does not choose what to plant" % button
+			break
+		await play._in_look((from + to) * 0.5, float(look))
+		for q in [from, to]:
+			clicks += 1
+			await play._in_click(play._in_at(q))
+		if Terraces.walls.size() > n:
+			break
+		why = "two clicks with the Terraces tool, at %s and (%.0f, %.0f), built no wall; the game says '%s'" % [_near([from]), to.x, to.y, f.terraces().said if f.terraces().said != "" else str(f.note)]
+		await play._in_key(KEY_ESCAPE)                         # (what is begun is given up, and he looks from another height)
+	for k in 2:
+		if f.tool == "terrace":
+			await play._in_key(KEY_ESCAPE)
+	if why == "" and f.tool == "terrace":
+		why = "Esc does not put the Terraces tool away"
+	cam.set_view(view)
+	if why != "":
+		broke = why
+	else:
+		walls += 1
+	return why
 
 
 ## Nothing being drawn and no shape picked: Esc, as often as it takes.

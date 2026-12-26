@@ -2,12 +2,15 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## Parts S, W, L and Q of the stone and quay run: a real late save (--qasave=<slot>) seen from Adam's views, and what a
 ## frame and a redraw of the whole town cost. --info: what stands where. --time: the timing. --only=a,b  --out=<dir>  --hour=
-## --view=name,x,z,yaw,pitch,dist : one more view.
+## --view=name,x,z,yaw,pitch,dist : one more view. --charted: every island charted.
 
 func run(m) -> void:
 	var out := QA.arg("out", "/tmp/stone")
 	var f = m.field
 	QA.prep(m, float(QA.arg("hour", "11.5")))
+	if QA.has("charted"):                                    # the other islands as they look once a boat has been there
+		for s in Island.isles:
+			Chart.see(str(s.name))
 	for i in 10:
 		await m.get_tree().process_frame
 	if QA.has("info"):
