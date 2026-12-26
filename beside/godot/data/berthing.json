@@ -1,0 +1,18 @@
+{
+ "about": "Y2 (26 Dec 2026): how long a fishing boat needs at its place before its fish is ashore, in seconds at the normal game speed (rules: scripts/berthing.gd). Adam: 'keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness): that gives incentive to build. Fish doesn't unload until boat berthed.'",
+ "seconds": {
+  "about": "Counted from the second the boat arrives: its bow touches the beach or the ramp, or it glides in to the quay with the oars laid in. pier = a pier or a dock. buoy = 0 because its catch is rowed ashore, which already takes much longer (live_fish.json parking.row_h).",
+  "pier": 0.0, "quay": 9.5, "ramp": 16.0, "beach": 20.0, "buoy": 0.0
+ },
+ "tidies": {
+  "about": "A boat at a quay whose rope is not tossed (no bollard in reach, or a tartana) comes to rest as it arrives; its crew stays aboard and tidies up for those seconds, then steps out. rope = after this share of them its rope is fast.",
+  "rope": 0.35
+ },
+ "words": {
+  "about": "The line in the Build menu's tips. %s = the seconds above, in whole ones for the beach and the ramp.",
+  "pier": "Fishing boats tie up here at once: their fish is ashore the moment they arrive.",
+  "quay": "A fishing boat ties up here in about %s seconds (on a beach %s), then its fish comes ashore.",
+  "ramp": "A fishing boat is hauled up here in about %s seconds (on a beach %s), then its fish comes ashore.",
+  "beach": "On a beach it takes %s seconds to haul the boat up before the fish comes ashore. At a pier or dock it takes none."
+ }
+}

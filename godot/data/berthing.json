@@ -8,10 +8,6 @@
   "about": "A boat at a quay whose rope is not tossed (no bollard in reach, or a tartana) comes to rest as it arrives; its crew stays aboard and tidies up for those seconds, then steps out. rope = after this share of them its rope is fast.",
   "rope": 0.35
  },
- "fade": {
-  "about": "Y8: at a quay or pier the crew fades out aboard in the last 'out' seconds before the fish is ashore, and in on the quay in the 'in' seconds after it; 'boards' = fading in aboard as the boat leaves in the morning. Real seconds, at every game speed; they are part of the berthing time and never add to it. joins = whoever sets off with the fish begins slowly, and has caught up with his way after so many metres. beside = so many metres the child stands beside the man at first (not inside him). off = the start word for the old way, without any of this.",
-  "out": 0.25, "in": 0.25, "boards": 0.25, "joins": 3.0, "beside": 0.65, "off": "--sharpstep"
- },
  "words": {
   "about": "The line in the Build menu's tips. %s = the seconds above, in whole ones for the beach and the ramp.",
   "pier": "Fishing boats tie up here at once: their fish is ashore the moment they arrive.",

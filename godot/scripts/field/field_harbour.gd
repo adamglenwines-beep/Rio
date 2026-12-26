@@ -2758,15 +2758,6 @@ func _sail_boats() -> void:
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
-		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last quarter of a second before they step ashore, and in as they leave
-			if real > 0.0:
-				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
-			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) - ph) * day_len / _step_fast)
-			if boat.has_meta("crew"):
-				(boat.get_meta("crew") as GozzoNew).fade(much)
-			elif boat.has_meta(&"sailing"):
-				(boat.get_meta(&"sailing") as SailingBoat).fade(much)
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
 			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at
@@ -2880,7 +2871,6 @@ func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
 var _sea_real := 0.0
 var _sea_game := 0.0
 var _sea_fast := 1.0
-var _step_fast := 1.0                    # Y8: the same, kept while the game is paused
 var _sea_secs := -1.0
 var _sea_eye := Vector3.ZERO
 var _sea_planes := []
