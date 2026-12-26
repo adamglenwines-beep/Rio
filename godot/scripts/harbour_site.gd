@@ -71,57 +71,9 @@ static func step(site: Dictionary) -> int:
 	return floori(share(site) * float(cfg.steps) + 0.0001)
 
 
-## The share of it that stands (a pier, a breakwall; of a quay, laid stone by stone, see laid()).
+## The share of it that stands.
 static func stands(site: Dictionary) -> float:
 	return float(step(site)) / float(cfg.steps)
-
-
-## ---- K-quay (26 Dec 2026): how much of a quay is to be SEEN laid. share() stays what the rules go by. What comes at dawn is laid stone by stone over
-## that day: "was" = the share that stood when it came, "t0" = when that was. A finished quay whose last stones are still being laid
-## has "laying": {"was", "t0", "secs", "far_end"}. Both are kept in the save; nothing changes them in between, so nothing is worked out again for them.
-
-static var _latest := 0.0                     # time never runs backwards here (the day's number and its clock do not change in the same moment)
-
-
-## Seconds at normal speed since the game began.
-static func now() -> float:
-	_latest = maxf(_latest, float(Records.today) * float(Coin.cfg.rent.every_seconds) + Coin.clock)
-	return _latest
-
-
-static func reset() -> void:
-	_latest = 0.0
-
-
-## So much of it stood when what is there now came.
-static func lay_from(site: Dictionary, was: float) -> void:
-	site["was"] = was
-	site["t0"] = now()
-
-
-## The last stones of a quay that the rules count as finished: `was` of it stood before.
-static func last_part(area: float, was: float, far_end: bool) -> Dictionary:
-	QuayLaying.ready()
-	var Q: Dictionary = QuayLaying.cfg
-	return {"was": was, "t0": now(), "secs": clampf(area * float(Q.per_m2), float(Q.whole_secs[0]), float(Q.whole_secs[1])) * (1.0 - was), "far_end": far_end}
-
-
-## [how much of it is laid by now, how much of it may be laid, how much is laid in a second, how much was laid when what came last came, 0 to 1 how far they are with that].
-static func laid(s: Dictionary) -> Array:
-	QuayLaying.ready()
-	var L: Dictionary = s.site if is_one(s) else s.get("laying", {})
-	if L.is_empty():
-		return [1.0, 1.0, 1.0, 1.0, 1.0]
-	var to := share(s.site) if is_one(s) else 1.0
-	var secs := maxf(1.0, float(QuayLaying.cfg.day_secs) if is_one(s) else float(L.secs))
-	var was := minf(float(L.get("was", to)), to)
-	var far := clampf((now() - float(L.get("t0", 0.0))) / secs, 0.0, 1.0)
-	return [lerpf(was, to, far), to, (to - was) / secs, was, far]
-
-
-## Is a quay that counts as finished still being laid?
-static func still_laid(s: Dictionary) -> bool:
-	return s.has("laying") and now() < float(s.laying.t0) + float(s.laying.secs)
 
 
 ## What lies there and is not built in yet: {good: n}.
