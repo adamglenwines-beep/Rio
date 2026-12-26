@@ -17,9 +17,9 @@ SHARE = 0.75                                                      # how much of 
 
 
 def nd_blur(a):
-    """The mean of each square of 64 dots."""
-    h, w = a.shape[0] // 64, a.shape[1] // 64
-    return a[:h * 64, :w * 64].reshape(h, 64, w, 64, 3).mean(axis=(1, 3))
+    """The mean of each square of 16 dots."""
+    h, w = a.shape[0] // 16, a.shape[1] // 16
+    return a[:h * 16, :w * 16].reshape(h, 16, w, 16, 3).mean(axis=(1, 3))
 
 
 def main(src, out, model, width):
@@ -39,7 +39,8 @@ def main(src, out, model, width):
             t = im[y0:y1, x0:x1]
             if t.max() < 24:                                      # (the black part of the sheet)
                 continue
-            m = ncnn.Mat(np.ascontiguousarray(t.transpose(2, 0, 1).astype(np.float32) / 255.0)).clone()
+            keep = np.ascontiguousarray(t.transpose(2, 0, 1).astype(np.float32) / 255.0)      # (ncnn only borrows it: it must live until the piece is done)
+            m = ncnn.Mat(keep)
             ex = net.create_extractor()
             ex.input("data", m)
             _, r = ex.extract("output")
