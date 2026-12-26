@@ -56,12 +56,6 @@ func run(main) -> void:
 		await _change("the lane is taken away", func():
 			f.plots.remove_path(f.plots.paths.size() - 1)
 			f.refresh())
-	await _change("terrace walls are built", func(): await _walls())         # K7: beside the houses, on the open hill, and one above the other
-	await _change("a day passes", func(): _day())
-	await _change("they are pulled down", func():
-		for w in Terraces.walls.duplicate():
-			f.terraces().pull_down(w)
-		f.terrace_view.all_now())
 	await _change("a day passes", func(): _day())
 	var worst := 0
 	for r in rows:
@@ -131,28 +125,3 @@ func _anywhere(kind: String) -> void:
 			if f.place_service(kind, (s.at as Vector2) + Vector2.from_angle(k * 0.7) * (18.0 + k)) == "":
 				f.refresh(false)
 				return
-
-
-## K7: six terrace walls where the hill has room for them, the first three as near to houses as they may stand.
-func _walls() -> void:
-	var T: TerraceTool = f.terraces()
-	T.town = 0
-	var spots := []
-	for h in f.plots.houses:
-		for k in 8:
-			spots.append((h.m as Vector2) + Vector2.from_angle(k * TAU / 8.0) * 14.0)
-	for w in 200:
-		spots.append(Vector2(-120 + (w * 37) % 240, -120 + (w * 61) % 240))
-	var near := 0
-	for i in spots.size():
-		if Terraces.walls.size() >= 6 or near >= 3 and i < spots.size() - 200:
-			continue
-		if not PlotField.height(spots[i].x, spots[i].y) > 1.5 or T.not_here(spots[i]) != "":
-			continue
-		var s := Terraces.snap(spots[i])
-		var d := Terraces.Draft.new(s.at, Terraces.town_stop(f, s.at, 90.0), s.K)
-		var P := d.to(Terraces.run(s, true, 24.0)[-1])
-		if P.ok and T.build(P) == "":
-			near += int(i < spots.size() - 200)
-	f.terrace_view.all_now()
-	print("Redraw check: %d terrace walls, %d of them beside houses" % [Terraces.walls.size(), near])

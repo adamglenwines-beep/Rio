@@ -1418,7 +1418,10 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
 	if str(s.kind) == "quay":                              # Q1
-		quays().draw(root, s)
+		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
+			harbour_sites().draw_last(root, s)
+		else:
+			quays().draw(root, s)
 		return root
 	if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
 		_draw_breakwall(root, s)
@@ -3673,12 +3676,6 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
-	if tool == "terrace":                                      # K7: the height line under the pointer, or the wall and its flat ground as they will be
-		terraces().preview(mb)
-	if terraces().picked > 0 and picker != null and picker.visible and Terraces.some:   # K7: the wall whose card is open
-		var tw := Terraces.wall(terraces().picked)
-		if not tw.is_empty():
-			terraces().mark(mb, tw, Color(1.0, 0.9, 0.2, 0.95))
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
@@ -3794,10 +3791,6 @@ func _draw_preview() -> void:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
 			_ribbon(mb, plots.lines[n.path].pts, hw, 0.1, Color(0.95, 0.15, 0.1, 0.6))
-		elif Terraces.some:                                     # K7
-			var tw := Terraces.wall_at(_hover)
-			if not tw.is_empty():
-				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
 	var ph = picked_house()
 	if ph != null:                                           # the house whose function is being chosen: a bright outline
 		var q: Array = whole_outline(ph)   # R10: round the house and its annexes together
@@ -4194,7 +4187,7 @@ func _f2_begin() -> void:
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
-		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
+		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
 
 
 func _f2_skip(step: String, key: String) -> bool:
