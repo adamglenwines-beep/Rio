@@ -256,9 +256,6 @@ A **Manor Lords-style hybrid**:
 - **The poorest houses on Capraia are bare honey stone** (v1.322 to v1.324): close-laid stones with filled joints, big corner stones, and a foot, chimney and roof edge that get better
   with wealth. Other islands keep their own stone colour. Looks only.
   (v1.378) The same honey stone stands under houses of every level and makes their outside stairs, on every island.
-- **Outside stairs in a mix** (X1, v1.396, the look Adam picked): about half of a town's outside stairs are worn slabs on a solid stone side with an aged iron rail, the rest plain. A door more than 1.7 m up always has a rail, one under 80 cm never.
-  They keep clear of the lane's middle, other doors and windows; an upper door is made only where its stairs have room. **A low step** (X2, v1.397) is one to three rows of worn honey stone that face the lane and go round both ends. `data/door_steps.json`.
-- **Painted houses sit in the ground** (V10, v1.417): a low uneven stain of damp on the wall, brown soil and a little grass along the seam, earth and gravel in the yards; nothing on a quay. `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
@@ -267,12 +264,6 @@ Built in **stages**, each unlocking bigger boats:
 2. slipway;
 3. breakwater;
 4. quay.
-
-- **The open sea has wind on it (Y5, 26 Dec 2026).** Adam: "it still looks a bit like a soft cloth". Out at sea the wind lies on the water in large patches that drift with it: small sharp waves, white caps in groups, short streaks of sun; calmer, darker water between them. The big waves keep their height and way, so boats ride as before. Numbers `data/water.json` open.
-  **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
-**The sea at the shore (V14, 26 Dec 2026):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
-others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
-Every boat that moves leaves the same kind of wake, a small one behind the small boats.
 
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
 Gozzi go bow in, side by side; tartane and leudi alongside in deeper water. When a pier is full: another dock, pier or quay in reach,
@@ -490,12 +481,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
 - **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
-  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
-- **Boats lie quiet at a berth (Y1, 26 Dec 2026).** Adam: "what jumped out was how much the boat was rocking". A boat that is tied up takes part in three quarters of the water's rise and fall, and leans only a little and slowly; at sea it rides the waves as before. Numbers: `data/water.json` bob.berth.
-- **A rope tossed on to a bollard (T5, 26 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
+- **A rope tossed on to a bollard (T5, 29 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
 - **The tartana works a net from two poles (T3, 26 Dec 2026).** At its fishing place it lies side-on to the wind; two men put a net out between two poles, haul it in, and heave a bag of fish over the rail; the fish run out on the deck and into the crates. Two families are aboard and the same people carry the catch ashore. Drawing and people only: the day's catch, hours and coin are unchanged. It is a thing to come close for: from the usual height only the boat lying still is seen. `scripts/tar_net.gd`, `data/tar_net.json`.
-- **The leudo unloads with its own mast (T3, v1.419).** A rope from the leaning mast lifts one board of goods at a time between the closed hatch and the pier; one man hauls, one hooks on, one stands ashore with a line and crosses on a plank. The trading ship does the same at the dock's end. At night nobody is on deck. Looks only: hours, loads and coin are unchanged. `godot/scripts/hoist.gd`, `godot/data/hoist.json`.
-- **They pull the gozzo up (P2, v1.420).** A gozzo that lives on a beach runs up bow first; man and child climb out, he pulls at the bow, the child pushes, and it moves only while they heave. On a boat ramp he winds it up with a hand winch. In the morning they push it down. `godot/scripts/beach_haul.gd`, `godot/data/beach_haul.json`.
+  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
 - **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
