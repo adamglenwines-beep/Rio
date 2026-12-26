@@ -1194,7 +1194,6 @@ func choose_function(use: String) -> String:
 func close_picker() -> void:
 	picked = null
 	popup_at = null
-	terraces().picked = 0
 	if picker:
 		picker.visible = false
 	_draw_preview()
@@ -1214,13 +1213,9 @@ func _fill_picker() -> void:
 	if picker == null:
 		return
 	if h == null:
-		if terraces().picked > 0 and not Terraces.wall(terraces().picked).is_empty():   # K7: a wall's card too
-			open_terrace(Terraces.wall(terraces().picked))
-			return
 		if carrier_open.is_empty():                              # RC5: a carrier's card stays open when the town is worked out again
 			picker.visible = false
 		return
-	terraces().picked = 0                                    # K7
 	carrier_open = {}
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
@@ -1248,54 +1243,10 @@ func _fill_picker() -> void:
 	_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
 
 
-## K7: the card of a terrace wall the player built: how long, how deep, what it cost, and a button to pull it down.
-func open_terrace(w: Dictionary) -> void:
-	if picker == null:
-		return
-	carrier_open = {}
-	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))
-	picker_box.custom_minimum_size.x = 0
-	_card_for = ""
-	for c in picker_box.get_children():
-		picker_box.remove_child(c)
-		c.queue_free()
-	terraces().picked = w.id
-	var C := terraces().card(w)
-	var mid := Terraces.at_length(w.line, Terraces.lengths(w.line), float(w.len) * 0.5)
-	popup_at = Vector3(mid.x, (w.K + 1) * Terraces.H + 1.0, mid.y)
-	popup_half = 4.0
-	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	picker.grow_horizontal = Control.GROW_DIRECTION_END
-	picker.grow_vertical = Control.GROW_DIRECTION_END
-	var title := GameUI.style_label(Label.new(), "heading")
-	title.text = str(C[0])
-	picker_box.add_child(title)
-	var body := GameUI.style_label(Label.new(), "text")
-	body.name = "TerraceWords"
-	body.text = str(C[1]) + ("\n" + str(C[3]) if str(C[3]) != "" else "")
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size = Vector2(300, 0)
-	picker_box.add_child(body)
-	var row := HBoxContainer.new()
-	picker_box.add_child(row)
-	var id: int = w.id
-	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():
-		if terraces().pull_down(Terraces.wall(id)):
-			close_picker())
-	down.name = "TerraceDown"
-	down.disabled = str(C[3]) != ""
-	GameUI.style_button(down)
-	GameUI.style_button(_button(row, " Close  (Esc) ", "Close this.", close_picker))
-	picker.visible = true
-	picker.reset_size()
-	_draw_preview()
-
-
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
-	terraces().picked = 0                                    # K7
 	carrier_open = {}
 	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))   # overnight 9: the house card has its own frame and width
 	picker_box.custom_minimum_size.x = 0
@@ -2840,8 +2791,6 @@ func tool_hint() -> String:
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint()
-	elif tool == "terrace":                                   # K7
-		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
 		t = zd_hint()
 	elif tool == "approve":
@@ -2860,7 +2809,7 @@ func tool_hint() -> String:
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
-		t = "Click a lane to delete it, or a placed thing or a terrace wall to take it away."
+		t = "Click a lane to delete it, or a placed thing to take it away."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
@@ -2891,8 +2840,6 @@ func _status() -> void:
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
-	elif tool == "terrace":                                   # K7
-		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint() + ("\n" + note if note != "" else "")
 	else:
