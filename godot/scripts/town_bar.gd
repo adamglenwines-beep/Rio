@@ -117,32 +117,6 @@ static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionar
 	return out
 
 
-## Y12 (26 Dec 2026, Adam: "hover to see the sums"): a day's coin, reason by reason, what came in first: [{"n": with its sign, "words"}]. by = the day's
-## entry in Records ("by"); town = the part of the upkeep that is the town's own (-1: not known, then upkeep is one line). They add up to the day's change.
-static func sums(by: Dictionary, town := -1) -> Array:
-	ready()
-	Records.ready()
-	var W: Dictionary = cfg.words.coin_by
-	var out := []
-	var left := by.duplicate()
-	for k in W.keys() + by.keys():                            # (a reason the words do not know yet still shows, by its words in the books)
-		if not left.has(k):
-			continue
-		var n := int(left[k])
-		left.erase(k)
-		if n == 0:
-			continue
-		var side := str(Records.cfg.reasons[k].side)
-		if k == "upkeep" and town >= 0 and town <= n:
-			if n > town:
-				out.append({"n": town - n, "words": str(cfg.words.coin_buildings)})
-			if town > 0:
-				out.append({"n": -town, "words": str(cfg.words.coin_town)})
-			continue
-		out.append({"n": n if side in ["made", "in"] else -n, "words": str(W.get(k, Records.cfg.reasons[k].words))})
-	return out
-
-
 static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Array:
 	ready()
 	var W: Dictionary = cfg.words
@@ -198,8 +172,6 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 		var c2: Dictionary = F.coin
 		add.call(str(W.coin) % [of, int(c2.purse)], "heading")
 		add.call(str(W.coin_day if bool(c2.whole_day) else W.coin_rent) % signed(int(c2.change)), "good" if int(c2.change) > 0 else ("short" if int(c2.change) < 0 else "text"))
-		for q in c2.get("sums", []):                           # Y12: what came in and what went out
-			add.call(str(W.coin_sum) % [signed(int(q.n)), str(q.words)])
 		add.call(str(W.to_production), "quiet", {"open": "coin"})
 	elif id in cfg.materials:
 		add.call(str(W.materials) % of, "heading")
