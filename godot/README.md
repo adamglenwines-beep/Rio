@@ -1179,6 +1179,10 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.433 · Dark gaps at the edge of the paving are closed
+**Dark gaps at the edge of the paving are closed (Y3).** In v1.432 one could look through between the outermost stones of a lane into a black gap, where the ground lies lower right beside the paving (at the west side of Porto Vecchio, for one). Now the sand is measured at the stones as well as further out, and it ends inside the ground. The look is the same otherwise.
+Numbers: `edge` in `data/soft_foot.json` (`gap`, `over`, `dip`). Code: `scripts/sand_edge.gd`. Picture: `docs/progress/plots-checks-cliffs/y3-gaps-closed.jpg`.
+
 ## v1.432 · The houses' foot, softer and uneven, with sand between the outer stones
 **The houses' foot, softer and uneven, with sand between the outer stones (Y3).** Where a painted wall meets the ground there is no thin dark line any more. It was made by two layers of dirt that lay over each other by a finger's breadth; now each stops where the other begins.
 The damp at the foot of the wall climbs unevenly: a hand high at most places, knee-high at some, hardly at all at others. It is olive and brown, darkest at the ground, and fades out upwards without an edge.
