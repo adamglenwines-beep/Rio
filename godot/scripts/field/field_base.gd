@@ -47,7 +47,6 @@ var _replanned := true                       # did the last refresh work the pla
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
-var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
@@ -62,7 +61,6 @@ var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
 var place_btn: Button
 var reach_btn: Button
-static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 var _sites_due := false                      # W1: the day has ended: the harbour sites get theirs once the houses have had theirs
 var _sites_said := ""                       # W1: ... and what there is to tell of it
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
@@ -88,9 +86,8 @@ var _arrivals := {}                          # the game (v1.58): families due to
 var brush_add := true                        # the approve brush: approve, or take back
 var approve_btn: Button
 var brush_btn: Button
-var play_btn: Button
 var more_btn: Button
-var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
+var more_box: VBoxContainer                  # the test tools, folded away
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var boxes_btn: Button
 var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
@@ -286,7 +283,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func site_foot(s: Dictionary) -> Vector2
 @abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
-@abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _on_pad(p: Vector2) -> bool
