@@ -1,5 +1,5 @@
 AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-l-yard'
-LIMIT=2400
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-l-two-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/l-joins/yard/logs/before-late.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x800' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/l-joins/yard/joins_shots.gd' '--list=/tmp/claude-0/s/327723596098/scratchpad/l-joins/yard/views-late.txt' '--out=/tmp/claude-0/s/327723596098/scratchpad/l-joins/yard/shots/before')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/l-joins/two/far/far.log' 'xvfb-run' '-a' '-s' '-screen 0 1120x700x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1120x700' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/l-joins/two/far/dirtfar.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/l-joins/two/far/o')
