@@ -515,8 +515,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   town is founded by boat, like one across the sea. So Gorgona's two plains are two towns that trade by
   boat only. Numbers and words in `data/plots.json` (`lane.cliff`) and `data/haul.json` (`cliff_grade`).
 - **Gorgona, the fourth island (ground made in v1.209; in the game since v1.210, at (-40, -560), 561 m
-  north-west of Capraia's middle).** From Adam's sketch: a wall
-  of high mountains nobody can cross, a small plain and a big plain with one spring each, joined only by
+  north-west of Capraia's middle).** From Adam's sketch: mountains
+  nobody can cross (since Y10, 26 Dec 2026, half as high as at first: tops up to 46 m, a wall of rock along both plains), a small plain and a big plain with one spring each, joined only by
   sea, level 1 resources only, and room for about two thirds of what Capraia holds. `tools/island/ISLAND4.md`.
 - **Cisterns (v1.208).** A cistern is a rainwater tank: it needs no spring, costs coin, stone and lime, and
   feeds the 8 nearest houses (by walking effort, within a well's reach) that no well reaches. Those houses

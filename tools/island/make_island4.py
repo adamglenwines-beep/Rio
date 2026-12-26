@@ -64,20 +64,16 @@ for x, z in src["springs"]:
     at = float(ndimage.map_coordinates(h, [[z + half], [x + half]], order=1)[0])
     h = h * (1 - w) + (at + (h - at) * 0.3) * w
 h = ndimage.gaussian_filter(h, 1.2)
-# ---- the mountains: high crests where the brown strokes are, a wall on every flank
+# ---- the mountains (Y10, 26 Dec 2026: half as high as before, a broad uneven back with several tops, and a wall of rock all along both feet)
+import mountains as mountain_shapes
 M = src["mountains"]
 dm = ndimage.distance_transform_edt(~mask("mountains")) * cell
-crest = M["low"] + (M["high"] - M["low"]) * sm(-1.2, 1.4, fbm([(22, 1.0), (9, 0.45)]))
-crest = ndimage.gaussian_filter(crest, 3)
+crest_noise = fbm([(22, 1.0), (9, 0.45)])                                         # (drawn in the old order, so that the foot, the plains and the knolls stay where they were)
 foot = M["foot"] + M["foot_wander"] * fbm([(8, 1.0)])
-t = np.clip(1 - dm / foot, 0, 1)
-mt = crest * t ** M["power"]
-mt *= 1 + 0.10 * fbm([(5, 1.0), (2.2, 0.5)]) * sm(0.05, 0.4, t)                 # gullies and ribs on the flanks
-mt += M["rough"] * fbm([(2.5, 1.0)]) * sm(0.25, 0.7, t)                           # broken rock high up
-mt = ndimage.gaussian_filter(np.maximum(mt, 0), 0.8)
-for x, z in src["springs"]:                                                       # a spring comes out at the mountain's foot: the foot stands back from it
-    mt *= sm(M["spring_clear"], M["spring_clear"] + 9.0, np.hypot(X - x, Z - z))
-mt *= sm(0, M["coast_cliff"], dc)                                                 # where a mountain meets the sea it is a cliff
+fbm([(5, 1.0), (2.2, 0.5)]); fbm([(2.5, 1.0)])
+t = np.clip(1 - dm / foot, 0, 1)                                                  # over 0 = mountain; the sea floor below its cliffs goes by this too
+clear = np.min([np.hypot(X - x, Z - z) for x, z in src["springs"]], axis=0)        # a spring comes out at the mountain's foot: the foot stands back from it
+mt = mountain_shapes.build(M, X, Z, cell, h, sd, foot - dm, clear, crest_noise)
 h = h + mt
 for k in src.get("knolls", []):                                                   # rock knolls at the quarry spots
     d = np.hypot(X - k[0], Z - k[1]) / k[2]
@@ -91,7 +87,8 @@ def beach_at(XX, ZZ):                                                           
     fx = np.clip((XX + half) / cell, 0, n - 1); fz = np.clip((ZZ + half) / cell, 0, n - 1)
     inside = (np.abs(XX) <= half) & (np.abs(ZZ) <= half)
     return ndimage.map_coordinates(beach_w, [fz, fx], order=1, mode="nearest") * inside
-h = np.where(beach_w > 0.02, h * (1 - beach_w * sm(8, 0, dc)) + np.minimum(h, 0.35 + 0.085 * dc) * beach_w * sm(8, 0, dc), h)
+soft_shore = beach_w * (1 - sm(0.3, 2.0, mt))                                     # Y10: the plains' beaches, not the mountain's ends (a lane could have crept up there)
+h = np.where(soft_shore > 0.02, h * (1 - soft_shore * sm(8, 0, dc)) + np.minimum(h, 0.35 + 0.085 * dc) * soft_shore * sm(8, 0, dc), h)
 h, floor_map, floor_n = sea_floor.apply(src, np.maximum(h, 0.05), sd, beach_at, side, half, cell, outline, ss)
 tw = np.zeros(X.shape)                                                            # no farm terraces on this island
 

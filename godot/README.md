@@ -1179,6 +1179,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.438 · Lower mountains on Gorgona
+**Lower mountains on Gorgona (Y10).** Sail towards Gorgona and you see a mountain half as high as before:
+the highest top is 46 m instead of 93 m, well below Capraia's 74 m. In place of one tall horn there is a broad,
+uneven back with three tops (46, 46 and 35 m), lower ground between them, valleys down to the sea, cliffs over
+the water, and grass, bushes and trees on top.
+You still cannot cross. A wall of rock 20 to 30 m high stands along both plains from shore to shore. A lane over
+it shows red ("A lane cannot climb a cliff"), no carrier, cart or walker finds a way, and a second town is founded
+by boat. The plains, coast, springs, landing places, fishing grounds, woods and quarry rocks stay where they were.
+One rule is stricter on every island: somebody on foot can no longer climb a rock wall slantwise in a zigzag.
+There is no switch for the old mountain. Adam has seen the level lines: "looks fine, leave as is".
+Falls short: there are brown, bare patches and notches in the grey rock that can look like holes, and thin level
+lines run across some rock faces (the old mountain had those too). The times were not measured on your PC.
+
+![Gorgona before and now](../docs/progress/plots-checks-cliffs/y10-gorgona.jpg)
+
 ## v1.437 · The crew fades from the boat on to the quay
 **At a quay or a pier the crew of a fishing boat fades from the boat to the quay (Y8).** Watch a boat that has just tossed its rope on to a bollard, at 1x speed, from close by.
 The man and child go in fine dots, for about a tenth of a second nobody is there, then they come the same way on the quay with crate and basket, and set off slowly.
