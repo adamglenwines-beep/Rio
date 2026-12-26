@@ -87,7 +87,8 @@ def beach_at(XX, ZZ):                                                           
     fx = np.clip((XX + half) / cell, 0, n - 1); fz = np.clip((ZZ + half) / cell, 0, n - 1)
     inside = (np.abs(XX) <= half) & (np.abs(ZZ) <= half)
     return ndimage.map_coordinates(beach_w, [fz, fx], order=1, mode="nearest") * inside
-h = np.where(beach_w > 0.02, h * (1 - beach_w * sm(8, 0, dc)) + np.minimum(h, 0.35 + 0.085 * dc) * beach_w * sm(8, 0, dc), h)
+soft_shore = beach_w * (1 - sm(0.3, 2.0, mt))                                     # Y10: the plains' beaches, not the mountain's ends (a lane could have crept up there)
+h = np.where(soft_shore > 0.02, h * (1 - soft_shore * sm(8, 0, dc)) + np.minimum(h, 0.35 + 0.085 * dc) * soft_shore * sm(8, 0, dc), h)
 h, floor_map, floor_n = sea_floor.apply(src, np.maximum(h, 0.05), sd, beach_at, side, half, cell, outline, ss)
 tw = np.zeros(X.shape)                                                            # no farm terraces on this island
 

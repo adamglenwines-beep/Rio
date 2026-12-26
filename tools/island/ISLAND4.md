@@ -18,6 +18,10 @@ Made 15 Dec 2026 from Adam's sketch of 14 Dec (`docs/progress/island4/adam-sketc
 To make it again:
 
     python3 tools/island/make_island4.py tools/island/gorgona_source.json
+    tools/cliffs/bake.sh gorgona                       (the rock on the steep ground; 3 minutes)
+    godot --headless --path godot -s res://tools/bake_cliffs.gd   (only for the start flag --blockcliffs)
+    python3 tools/sea/isle_beds.py; python3 tools/sea/shore_waves.py   (only if the coast or the sea floor changed; they come out the same if not)
+    python3 tools/island/mountain_wall.py gorgona      (can anybody get over? tops and saddles)
     python3 tools/island/check_island.py gorgona
     python3 tools/island/island_size.py capraia gorgona
     python3 tools/island/island_maps.py capraia giannutri palmaria gorgona
@@ -28,13 +32,14 @@ To make it again:
 
 - **Shape:** Adam's coast, about 234 m by 164 m, land 26,020 m2 (a little less than the traced 26,378
   because the generator rounds the coast's corners, as for every island). North is up.
-- **Mountains:** high crests where his brown strokes are, from the south-west coast to the north-east arm.
-  Crest heights wander between 42 and 70 m with broken rock on top; the highest point is 93 m. Every flank is
-  a wall: the mountain rises from the plain over about 23 m. Where a mountain meets the sea it drops into it
-  as a cliff, on the south-west and along the north coast.
-- **Nobody can cross:** `island_size.py` walks from the first spring over every square of land that is not
-  a cliff by the game's own test for a lane (ground steeper than `plots.json` `lane.round.max_grade`, 1.2).
-  The second spring cannot be reached. It still cannot if walkers managed ground half as steep again (1.8).
+- **Mountains (Y10, 26 Dec 2026: half as high as before; the first ones were a horn of 93 m on walls of 42 to 70 m):** a broad, uneven back
+  from the south-west coast to the north-east arm, along his brown strokes, with tops of @TOPS@ and saddles of @SADDLES@ between them. All
+  along both plains stands a wall of rock 21 to 30 m high; above it the slope leans back, and running water has cut valleys and ribs into
+  it. On the south-west and the north the slopes end in cliffs over the sea, 3 to 20 m high. The numbers are in `gorgona_source.json`
+  (mountains), the shapes in `mountains.py`.
+- **Nobody can cross:** `python3 tools/island/mountain_wall.py gorgona` looks at every spot, half a metre apart, with slanting steps:
+  @LANE@ By the walkers' and carriers' rule (no ground steeper than 1.2 m up per metre) somebody would have to
+  manage ground of @STEEP@ m up per metre. The game's own check of the same, in the game's own ground: `godot/tests/gorgona_test.gd`.
 - **Two plains,** each with one spring. They rise from the shore by 13.5 cm a metre, easing off inland, with
   a little unevenness. Along Adam's blue lines there are low banks 1.2 m high and about 9 m to each side:
   easy to walk over (a bank costs a walk about 20 effort of the 140 a family has for water).
@@ -94,8 +99,7 @@ is 67%, inside the 50 to 75% Adam asked for.
 
 ## What is a guess, what reads wrong
 
-- **Heights are Claude's picks.** The mountains are near-vertical walls 40 to 90 m high rising over 23 m.
-  On a height grid that is a very steep, stretched slope; how it looks in the game is not known until N2.
+- **Heights are Claude's picks** (Adam asked for lower ones on 26 Dec 2026: Y10).
 - **The blue lines were read as crests of low banks.** They could be stream gullies. At 1.2 m they are
   lower than the 2 to 3 m first thought of: higher banks made strips too steep for houses on the plains.
 - **The plains are almost all "sloping"** (82% between 0.08 and 0.36; 11% gentle; 7% steep but buildable),
@@ -104,7 +108,6 @@ is 67%, inside the 50 to 75% Adam asked for.
 - **Almost no cistern ground:** all the buildable ground is in reach of the two wells.
 - **The north-west plain is small** (about a fifth of the buildable ground). Its woods lie at the far
   south-west end of its strip of low ground.
-- Nothing has been seen in Godot yet.
 
 ## Anchovy ground (F4, v1.214)
 
