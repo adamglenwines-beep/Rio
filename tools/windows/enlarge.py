@@ -16,11 +16,18 @@ from PIL import Image
 SHARE = 0.75                                                      # how much of the enlarger's picture is taken; the rest is a plain enlargement, so that nothing looks painted
 
 
+def nd_blur(a):
+    """The mean of each square of 16 dots."""
+    h, w = a.shape[0] // 16, a.shape[1] // 16
+    return a[:h * 16, :w * 16].reshape(h, 16, w, 16, 3).mean(axis=(1, 3))
+
+
 def main(src, out, model, width):
     im = np.array(Image.open(src).convert("RGB"))
     net = ncnn.Net()
     net.opt.num_threads = 4
     net.opt.use_winograd_convolution = False                      # (less memory)
+    net.opt.use_fp16_packed = net.opt.use_fp16_storage = net.opt.use_fp16_arithmetic = net.opt.use_bf16_storage = False    # (half numbers overflow: white patches)
     net.load_param(model + "/realesrgan-x4plus.param")
     net.load_model(model + "/realesrgan-x4plus.bin")
     h, w, _ = im.shape
@@ -32,7 +39,8 @@ def main(src, out, model, width):
             t = im[y0:y1, x0:x1]
             if t.max() < 24:                                      # (the black part of the sheet)
                 continue
-            m = ncnn.Mat(np.ascontiguousarray(t.transpose(2, 0, 1).astype(np.float32) / 255.0))
+            keep = np.ascontiguousarray(t.transpose(2, 0, 1).astype(np.float32) / 255.0)      # (ncnn only borrows it: it must live until the piece is done)
+            m = ncnn.Mat(keep)
             ex = net.create_extractor()
             ex.input("data", m)
             _, r = ex.extract("output")
@@ -41,6 +49,10 @@ def main(src, out, model, width):
             a = r[(y - y0) * 4:(ye - y0) * 4, (x - x0) * 4:(xe - x0) * 4]
             big[y * 4:ye * 4, x * 4:xe * 4] = a * SHARE + big[y * 4:ye * 4, x * 4:xe * 4] * (1 - SHARE)
         print("row", y, "of", h, flush=True)
+    plain = np.array(Image.fromarray(im).resize((w * 4, h * 4), Image.BICUBIC)).astype(np.float32)
+    off = np.abs(nd_blur(big) - nd_blur(plain)).max()
+    print('largest difference in tone from the plain enlargement: %.1f of 255' % off)
+    assert off < 60, 'the enlarger went wrong'
     q = Image.fromarray(big.clip(0, 255).astype(np.uint8))
     if width:
         q = q.resize((width, round(h * width / w)), Image.LANCZOS)

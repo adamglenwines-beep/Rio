@@ -27,7 +27,6 @@ from scipy import ndimage as nd
 
 SRC = "docs/mockups/windows-at-night/"
 OUT = "godot/textures/windows/rooms.webp"
-DATA = "godot/data/window_lights.json"
 META = json.load(open(SRC + "atlas.json"))
 R = META["rect"]                                                              # how large each part is while we work on it: 155 dots a metre
 ROOMS = ["kitchen", "osteria", "dining", "fisher", "bedroom", "parlour"]      # the order of the rooms in data/window_lights.json
@@ -43,7 +42,9 @@ SHEET = {1: {"size": (2000, 1500), "room": (1000, 500), "back": (0, 0, 262, 160)
     "floor": (0, 93.5, 151, 131), "T": (152, 93.5, 150, 131), "ceil": (303, 93.5, 116, 90), "B": (420.5, 93, 150, 91.5)}}
 BEAMS = [0.115, 0.305, 0.495, 0.685, 0.875]                                   # how deep in the room the walls show the ends of beams (both sheets)
 # the light of the six pictures from V11 that Adam approved: red, green, blue, over back wall 0.4, side walls 0.3, floor 0.15, ceiling 0.15 (light() below)
-LIGHT = json.load(open(SRC + "light-of-v11.json"))
+V11 = json.load(open(SRC + "light-of-v11.json"))
+LIGHT = V11["light"]
+LIGHT["fisher"] = [.72 * q for q in LIGHT["fisher"]]                          # (it was whitewashed; now it is bare stone)
 
 
 # ---------------------------------------------------------------- light and paint
@@ -105,7 +106,7 @@ def cut(n, room, k, box, tol=9, wipe=(), size=None, turn=False):
     f = im.width / (box[2] - box[0])
     a = np.array(im).astype(np.float32)
     off = np.abs(a - GREY).max(axis=2)
-    bare = nd.gaussian_filter(off, f * .3) < tol
+    bare = nd.gaussian_filter(off, f * .4) < tol
     for w in wipe:
         x0, y0, x1, y1 = [int(round(v * f)) for v in (w[0] - box[0], w[1] - box[1], w[2] - box[0], w[3] - box[1])]
         bare[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = True
@@ -123,7 +124,7 @@ def cut(n, room, k, box, tol=9, wipe=(), size=None, turn=False):
         d, (iy, ix) = nd.distance_transform_edt(~deep, return_indices=True)
         near = (~deep) & (d < 3.0 * f)
         a[near] = a[iy[near], ix[near]]
-    al = nd.gaussian_filter((inside > .55 * f).astype(np.float32), f * .35)
+    al = ((nd.gaussian_filter((inside > .3 * f).astype(np.float32), f * .7) - .5) * 1.9 + .42).clip(0, 1)   # (a smooth line, no steps)
     q = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), "RGBA")
     sx, sy = dots(n, k)
     s = size or (1, 1)
@@ -255,7 +256,7 @@ def wood(n, room, size, across=True):
     return q if across else q.transpose(Image.ROTATE_90)
 
 
-def ceiling(n, beams, field, wood_of, boards=False, dark=0.62):
+def ceiling(n, beams, field, wood_of, boards=False, dark=0.40):
     """Plaster (the clean ceiling of sheet 1, in the colour `field`) or boards, and beams across it. n: whose wood."""
     w, h = R["ceil"][2], R["ceil"][3]
     if boards:
@@ -291,6 +292,14 @@ def ceiling(n, beams, field, wood_of, boards=False, dark=0.62):
             b *= np.interp(np.arange(len(b)), [0, 1.5, 4, len(b) - 5, len(b) - 2, len(b)], [.45, .8, 1.06, 1.0, .75, .4])[:, None, None]
             y = round(z * h - bw / 2)
             a[y:y + len(b)] = b
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def even(p, much):
+    """Takes out part of the large differences between light and dark, not the small ones."""
+    a = np.array(p).astype(np.float32)
+    low = nd.gaussian_filter(a.mean(axis=2), 60)
+    a *= ((low.mean() + 6) / (low + 6))[..., None] ** much
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
 
@@ -440,7 +449,7 @@ def build(room, v):
             patch(P["floor"], 2, "floor", (0, 105, 151, 131), (0, 62, 151, 107), 9)
             patch(P["floor"], 2, "floor", (0, 30, 151, 64), (0, 0, 151, 32), 9)
             rug(P["floor"], r, .68, 1.45, 1.9, 1.15)
-            P["ceil"] = ceiling(2, False, (172, 156, 126), "bedroom")
+            P["ceil"] = ceiling(2, False, (136, 122, 98), "bedroom")
             bed = cut(2, "bedroom", "T", (34, 22, 94, 59.5))
             lie(P["T"], bed, .415, 3.10, 1.84, 2.02)
             stand(P["B"], cut(2, "bedroom", "T", (34, 56, 94, 84)), .415, 0, .86, 1.90)
@@ -462,7 +471,7 @@ def build(room, v):
             D["A"] = 1.36
         else:
             panes(P["back"], 2, "back", (28.7, 18.9, 59.5, 69.8), 3, 4)
-            P["ceil"] = ceiling(1, False, (176, 172, 150), "dining")
+            P["ceil"] = ceiling(1, False, (132, 129, 112), "dining")
             lie(P["T"], cut(2, "dining", "T", (39, 58, 114, 91), wipe=[(39, 89, 114, 95)]), .50, 1.86, 2.15, 1.0)
             stand(P["A"], cut(2, "dining", "T", (38, 86, 116, 116)), .50, 0, .80, 2.25)
             q = cut(2, "dining", "B", (48, 54, 68, 92))
@@ -483,7 +492,7 @@ def build(room, v):
             chairs(P["B"], [.40, .60], 1.0, "parlour")
         else:
             P["floor"] = herring
-            P["ceil"] = ceiling(1, False, (168, 146, 108), "parlour")
+            P["ceil"] = ceiling(1, False, (100, 88, 66), "parlour")
             rug(P["floor"], crop(2, "bedroom", "floor", (72.5, 68, 141, 103)), .50, 1.85, 3.1, 1.9)
             q = crop(2, "dining", "left", (49, 25, 85, 52)).resize((200, 128), Image.LANCZOS)
             P["right"].paste(q, tuple(at(2, "right", (52, 28, 0, 0))[:2]))
@@ -495,6 +504,13 @@ def build(room, v):
             stand(P["B"], q, .86, 0, 1.38)
         lamp(P["A"], "oil", .50, 1.42, .64)
         D["A"] = 1.36
+    if room == "fisher":                                                      # (dark stone with a glaring patch: the large light and dark is evened out)
+        for k in ["back", "left", "right", "floor"]:
+            P[k] = even(P[k], .55)
+    if room == "bedroom" and v == 0:
+        P["back"] = even(P["back"], .35)
+    if room == "parlour" and v == 0:
+        P["ceil"] = P["ceil"].point(lambda q: q * .84)
     meet(P)
     match(P, room)
     return P, D
@@ -589,7 +605,9 @@ if __name__ == "__main__":
             l, rects = pack(P)
             tall.paste(l, (0, H * len(layers)))
             layers.append(l)
-            print(r, v + 1, "stands", D, "light", [round(float(q), 3) for q in mean_light(P)], "as before", LIGHT[r])
+            m = mean_light(P)
+            far = np.array(V11["far"][r]) * m / np.array(LIGHT[r]) * (.85 if r == "fisher" else 1)
+            print(r, v + 1, "A %(A)s B %(B)s T %(T)s" % D, "light", m.round(3).tolist(), "before", np.round(LIGHT[r], 3).tolist(), "far", far.round(2).tolist(), "(these go into data/window_lights.json)")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     tall.save(OUT, quality=90, method=5, exact=True)
     print("rects", json.dumps(rects), os.path.getsize(OUT) // 1024, "KB")
