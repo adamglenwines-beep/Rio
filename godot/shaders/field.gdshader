@@ -93,6 +93,15 @@ uniform float hill_far = 17.0;
 // C2: the new rock
 #include "res://shaders/cliff_rock.gdshaderinc"
 uniform float cliff_on = 0.0;        // 1 = rock wherever it is steep (v1.339); 2 = D1: rock only under the solid cliffs, grass and earth and stones elsewhere
+// K7: the height lines on the hill while the Terraces tool is in hand (scripts/terrace_view.gd show_lines). lines_may = the sea from above: r = 1 where the hill lets a wall run, g = 1 on the island's own old terraces (no lines there)
+uniform float lines_on = 0.0;
+uniform float lines_every = 2.4;
+uniform sampler2D lines_may : filter_linear, repeat_disable, hint_default_black;
+uniform vec4 lines_box = vec4(0.0, 0.0, 1.0, 1.0);    // where that picture begins, and how wide and long it is (metres)
+uniform vec3 lines_good : source_color = vec3(1.0, 0.93, 0.72);
+uniform vec3 lines_bad : source_color = vec3(0.80, 0.23, 0.14);
+uniform vec2 lines_dim = vec2(0.84, 0.66);
+uniform float lines_wide = 1.5;
 uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
@@ -336,9 +345,24 @@ void fragment() {
 	float bw = bump * tex_amount * ground_w * (1.0 - far) * smoothstep(0.6, 0.9, n.y) * (1.0 - 0.5 * worn);
 	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw + rock_bend * rock_w);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 lines_glow = vec3(0.0);
+	if (lines_on > 0.0 && wp.y > 0.6) {
+		vec2 rule = textureLod(lines_may, (wp.xz - lines_box.xy) / lines_box.zw, 0.0).rg;
+		float may = smoothstep(0.35, 0.65, rule.r) * step(tilled, 0.02);
+		float old = smoothstep(0.2, 0.6, rule.g);
+		float hh = (wp.y - fell) / lines_every;
+		float px = max(fwidth(hh), 1e-5);
+		float ln = 1.0 - smoothstep(px * (lines_wide - 0.5), px * (lines_wide + 0.5), abs(fract(hh + 0.5) - 0.5));
+		ln *= smoothstep(0.32, 0.12, px) * step(tilled, 0.02) * step(1.2, wp.y - fell) * (1.0 - old);      // (none where they would run together, and none on a flat)
+		float show = lines_on * mix(0.55, 1.0, may);
+		c *= mix(1.0, mix(lines_dim.y, lines_dim.x, max(may, old)), lines_on);
+		c = mix(c, mix(lines_bad, lines_good, may), ln * show);
+		lines_glow = mix(lines_bad * 0.35, lines_good * 0.5, may) * ln * show;      // seen in shade too
+	}
 	ALBEDO = c;
+	EMISSION = lines_glow;
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
-		EMISSION = c * rock_fill_other * rock_w;
+		EMISSION = lines_glow + c * rock_fill_other * rock_w;
 	}
 	ROUGHNESS = shore_rough;
 	SPECULAR = 0.5 * mix(1.0, 1.3, shore_shine);
