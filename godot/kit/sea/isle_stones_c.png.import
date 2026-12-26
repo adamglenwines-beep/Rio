@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtq71fegigjsc"
-path="res://.godot/imported/isle_stones_c.png-37f39a9dd8570286b4493574863a3a81.ctex"
+path.s3tc="res://.godot/imported/isle_stones_c.png-37f39a9dd8570286b4493574863a3a81.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://kit/sea/isle_stones_c.png"
-dest_files=["res://.godot/imported/isle_stones_c.png-37f39a9dd8570286b4493574863a3a81.ctex"]
+dest_files=["res://.godot/imported/isle_stones_c.png-37f39a9dd8570286b4493574863a3a81.s3tc.ctex"]
 
 [params]
 

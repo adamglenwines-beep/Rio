@@ -39,7 +39,8 @@ static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
 	if isles():
 		for key in cfg.isles.look:
 			if not str(key).begins_with("_"):
-				m.set_shader_parameter(key, float(cfg.isles.look[key]))
+				var n = cfg.isles.look[key]
+				m.set_shader_parameter(key, Vector2(n[0], n[1]) if n is Array else float(n))
 		m.set_shader_parameter("isle_tile", float(cfg.isles.tile.metres))
 		m.set_shader_parameter("isle_hmax", float(cfg.isles.tile.hmax))
 		m.set_shader_parameter("isle_buried", float(cfg.isles.plan.buried))
