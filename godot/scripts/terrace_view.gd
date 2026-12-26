@@ -1,0 +1,253 @@
+class_name TerraceView
+extends Node3D
+const Pace := preload("res://scripts/pace.gd")
+## K7: draws the terraces the player builds. The rules are scripts/terraces.gd; nobody has to tell this one that something changed: it looks at
+## Terraces.new_ground in every picture. Then, so that no picture has to wait:
+##   1. the tiles of ground a wall reaches are worked out beside the game, on the other processors (main.gd island_tile_parts);
+##   2. they are made into meshes and the wall's stones are laid, a little in each picture, and all of it is shown at once;
+##   3. what stands on that ground (plants, trees, the grass by the camera) is set again, only inside the piece that changed.
+## all_now() does the same at once (tests, a game being loaded).
+
+var main                                  # main.gd: makes the tiles
+var grounds := {}                         # island -> {hf (the ground without the player's terraces), now (with them), parts, n, half, at, depth, rock, walled, tiles: {corner -> [near, far]}, near, far}
+var mats := []                            # the ground's material and the walls'
+var walls := {}                           # island -> TerraceWalls with all his walls there
+var cover: GroundCover
+var field: PlotField
+var last := {}                            # for the timing notes: how long each part of the last change took (ms)
+var _gcfg := {}
+var _job := {}                            # being worked out: {ids, jobs, made, boxes, since}
+var _steps := []                          # what is still to do, in order: [what, Callable]
+var _set_up := false
+var _pace: Pace = Pace.new()              # the plants: too long for one picture
+var _going := false                       # they are being set
+var _seen := 0                            # Terraces.turn when last looked
+
+
+## main.gd hands over one island's ground as it builds it. Gives back its heights with the terraces that already stand.
+func know(i: int, G: Dictionary) -> PackedFloat32Array:
+	Terraces.ready()
+	var now: PackedFloat32Array = (G.hf as PackedFloat32Array).duplicate()
+	lift_corners(now, Island.isles[i].h, G.n, Terraces.of_isle(i), Terraces.of_isle(i))
+	G["now"] = now
+	grounds[i] = G
+	return now
+
+
+## The heights at the corners of these squares.
+static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int, grid: Dictionary, squares) -> void:
+	for k in squares:
+		for b in grid.get(k, []):
+			var q: Vector4 = b[1]
+			for e in [[k, q.x], [k + 1, q.y], [k + n + 1, q.z], [k + n, q.w]]:
+				if h[e[0]] > b[0] and h[e[0]] < b[0] + Terraces.H:
+					now[e[0]] = Terraces.lift(h[e[0]], b[0], e[1])
+
+
+## Once the plants and the town are there.
+func setup(cover_: GroundCover, field_: PlotField, gcfg: Dictionary) -> void:
+	cover = cover_
+	field = field_
+	_gcfg = gcfg
+	cover.terraces_rock = _in_rock
+	for i in grounds:
+		var W := TerraceWalls.new()
+		W.name = "PlayerWalls"
+		W.cfg = gcfg.terrace_walls
+		W.vcfg = gcfg.vines
+		W.mat = main.terrace_piece_mat
+		W.cover = cover
+		W.origin = grounds[i].at
+		(grounds[i].near as Node3D if grounds[i].has("near") else self).add_child(W)      # (with the island's near ground: gone when it is far off)
+		walls[i] = W
+	_set_up = true
+	_seen = Terraces.turn
+	Terraces.new_ground = []
+	var keys := {}
+	for i in walls:
+		keys = {}
+		for w in Terraces.walls:
+			if w.isle == i:
+				walls[i].own_lay(w, keys)
+		if not keys.is_empty():
+			walls[i].own_show(keys)
+
+
+## After every change to the town: pieces that stand where something is built now are hidden, as on the island's own walls.
+func rehide() -> void:
+	for i in walls:
+		if not (walls[i] as TerraceWalls).own.is_empty():
+			walls[i].rehide()
+
+
+func busy() -> bool:
+	return not _job.is_empty() or _going or not _steps.is_empty() or Terraces.turn != _seen
+
+
+func _process(_dt: float) -> void:
+	if not _set_up:
+		return
+	if not _job.is_empty():
+		if (_job.ids as Array).all(func(id: int) -> bool: return WorkerThreadPool.is_task_completed(id)):
+			_wait()
+			_made()
+		return
+	if _going or not _steps.is_empty():
+		var until := Time.get_ticks_usec() + int(float(Terraces.cfg.look.ms) * 1000.0)
+		while _going or not _steps.is_empty():
+			_one_step(until)
+			if Time.get_ticks_usec() >= until:
+				return
+		return
+	if Terraces.turn != _seen:                              # (a number: quicker to ask in every picture than a list)
+		_seen = Terraces.turn
+		_begin()
+
+
+func _exit_tree() -> void:
+	if not _job.is_empty():
+		_wait()
+		_job = {}
+
+
+func _wait() -> void:
+	for id in _job.ids:
+		WorkerThreadPool.wait_for_task_completion(id)
+
+
+## Everything at once.
+func all_now() -> void:
+	while _set_up and busy():
+		if _job.is_empty() and not _going and _steps.is_empty():
+			_seen = Terraces.turn
+			_begin()
+		if not _job.is_empty():
+			_wait()
+			_made()
+		while _going or not _steps.is_empty():
+			_one_step(0)
+
+
+## The next thing to do, or the next part of the plants, until `until` (0: to its end).
+func _one_step(until: int) -> void:
+	var t := Time.get_ticks_usec()
+	var s: Array = ["plants"] if _going else _steps.pop_front()
+	if _going:
+		_pace.share(until)
+	elif s[0] == "plants":
+		_going = true
+		_pace.share(until, s[1])
+	else:
+		(s[1] as Callable).call()
+	last[s[0]] = snappedf(float(last.get(s[0], 0.0)) + (Time.get_ticks_usec() - t) / 1000.0, 0.01)
+
+
+# ---------------------------------------------------------------- 1. the tiles
+
+func _begin() -> void:
+	var t0 := Time.get_ticks_usec()
+	var boxes := {}                                            # island -> [the pieces of its grid that changed]
+	for c in Terraces.new_ground:
+		if (c[1] as Rect2i).size != Vector2i.ZERO and grounds.has(c[0]) and not (boxes.get_or_add(c[0], []) as Array).has(c[1]):
+			boxes[c[0]].append(c[1])
+	Terraces.new_ground = []
+	last = {}
+	if boxes.is_empty():
+		return
+	var T := int(Island.cfg.ground.tile)
+	var jobs := []
+	for i in boxes:
+		var G: Dictionary = grounds[i]
+		var n: int = G.n
+		var grid := Terraces.of_isle(i)
+		var now: PackedFloat32Array = G.now
+		G.now = PackedFloat32Array()                           # (so that it is not copied when it is written to)
+		var squares := []
+		for r: Rect2i in boxes[i]:
+			for z in range(r.position.y, r.end.y + 1):
+				for x in range(r.position.x, r.end.x + 1):
+					now[z * n + x] = G.hf[z * n + x]
+			var about := r.grow(1)
+			for z in range(about.position.y, about.end.y):
+				for x in range(about.position.x, about.end.x):
+					if grid.has(z * n + x):
+						squares.append(z * n + x)
+		lift_corners(now, Island.isles[i].h, n, grid, squares)
+		G.now = now
+		var own := grid.duplicate()                            # the other processors get their own list: this one may change under way
+		for at: Vector2i in G.tiles:
+			var r := Rect2i(at, Vector2i(T, T))
+			if boxes[i].any(func(b: Rect2i) -> bool: return b.intersects(r)):
+				jobs.append([i, at, G.hf, G.parts, n, G.half, G.at, at.x, at.y, mini(at.x + T, n - 1), mini(at.y + T, n - 1), G.depth, G.rock, G.walled, own])
+	var made := []
+	made.resize(jobs.size())
+	var maker = main
+	var work := func(k: int) -> void:
+		var j: Array = jobs[k]
+		made[k] = maker.island_tile_parts(j[2], j[3], j[4], j[5], j[6], j[7], j[8], j[9], j[10], j[11], j[12], j[13], j[14])
+	_job = {"ids": range(jobs.size()).map(func(k: int) -> int: return WorkerThreadPool.add_task(work.bind(k), false, "terraces")), "jobs": jobs, "made": made, "boxes": boxes, "since": Time.get_ticks_usec()}
+	last["begin"] = (Time.get_ticks_usec() - t0) / 1000.0
+	last["tiles"] = jobs.size()
+
+
+# ---------------------------------------------------------------- 2. meshes and stones, then all of it at once
+
+func _made() -> void:
+	var J := _job
+	_job = {}
+	last["beside the game"] = (Time.get_ticks_usec() - int(J.since)) / 1000.0
+	var ready_ := []                                           # [node, its new mesh]
+	for k in J.jobs.size():
+		_steps.append(["meshes", func(): ready_.append([grounds[J.jobs[k][0]].tiles[J.jobs[k][1]][0], main.island_tile_mesh(J.made[k], mats[0], mats[1])])])
+	var F: Dictionary = Island.cfg.ground
+	var cc := int(F.coarse_cell)
+	for i in J.boxes:
+		var G: Dictionary = grounds[i]
+		if G.has("far"):                                       # another island: from far off it is one piece
+			var S: Dictionary = Island.sea.far
+			_steps.append(["far copies", func(): ready_.append([G.far, main._island_coarse(G.now, G.n, G.half, G.at, 0, 0, G.n - 1, G.n - 1, int(S.cell), float(S.drop), mats[0], G.rock)])])
+		else:
+			for at: Vector2i in G.tiles:
+				var r := Rect2i(at, Vector2i(int(F.tile), int(F.tile))).grow(cc + 1)
+				if J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects(r)):
+					_steps.append(["far copies", func(): ready_.append([G.tiles[at][1], main._island_coarse(G.now, G.n, G.half, G.at, at.x, at.y, mini(at.x + int(F.tile), G.n - 1), mini(at.y + int(F.tile), G.n - 1), cc, float(F.coarse_drop), mats[0], G.rock)])])
+	var keys := {}
+	for i in J.boxes:
+		var W: TerraceWalls = walls[i]
+		keys[i] = {}
+		for id in W.own.keys():
+			if Terraces.wall(id).is_empty():
+				W.own_drop(id, keys[i])
+		for w in Terraces.walls:
+			# (one beside or above it too: the ground at its foot is another)
+			if w.isle == i and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
+				_steps.append(["stones", func(): if not Terraces.wall(w.id).is_empty(): W.own_lay(w, keys[i])])
+	_steps.append(["shown", func():
+		for e in ready_:
+			(e[0] as MeshInstance3D).mesh = e[1]
+		for i in J.boxes:
+			DrawnGround.raised(i, grounds[i].now)
+			walls[i].own_show(keys[i])])
+	# ---- 3. what stands on it
+	for i in J.boxes:
+		var G: Dictionary = grounds[i]
+		for b: Rect2i in J.boxes[i]:
+			var r := Rect2(Vector2(b.position) + (G.at as Vector2) - Vector2(G.half, G.half), Vector2(b.size)).grow(1.5)
+			if main.hill_grass != null:
+				_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
+			_steps.append(["plants", func():
+				await cover.on_new_ground(r, _pace)
+				_going = false])
+			if field.trees != null:
+				_steps.append(["trees", func(): field.trees.on_new_ground(r)])
+			_steps.append(["the town", func(): field.on_new_ground(r)])
+
+
+## Is this spot inside one of the boulders at the ends of his walls?
+func _in_rock(p: Vector2, wide: float) -> bool:
+	for i in walls:
+		for id in walls[i].own:
+			for r: Vector3 in walls[i].own[id].rocks:
+				if Vector2(r.x, r.z).distance_to(p) < r.y + wide:
+					return true
+	return false
