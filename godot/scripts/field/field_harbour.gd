@@ -28,6 +28,8 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
+var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
+var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
@@ -1515,6 +1517,12 @@ func quays() -> QuayTool:
 	if _quays == null:
 		_quays = QuayTool.new(self)
 	return _quays
+
+
+func terraces() -> TerraceTool:                                  # K7
+	if _terraces == null:
+		_terraces = TerraceTool.new(self)
+	return _terraces
 
 
 func ramps() -> RampTool:                                       # R1

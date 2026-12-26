@@ -3676,7 +3676,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
-			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish()):
+			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
 			elif e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
@@ -3689,13 +3689,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_ENTER, KEY_KP_ENTER:
-				if not wall_finish() and not quays().finish():      # L4, Q1
+				if not wall_finish() and not quays().finish() and not terraces().finish():      # L4, Q1, K7
 					finish_path()
 			KEY_BACKSPACE:
-				if not wall_undo() and not quays().undo():          # L4, Q1
+				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if wall_again() or quays().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -3733,7 +3733,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if e.ctrl_pressed or e.meta_pressed:
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -3759,6 +3759,9 @@ func _click() -> void:
 	if tool == "logistics":                                   # R1
 		if ramps().on:
 			ramps().click()
+		return
+	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
+		terraces().click()
 		return
 	if tool == "suggest":                                     # P1: a plain click asks for that whole side
 		ask_click(_hover)
@@ -3838,6 +3841,10 @@ func _click() -> void:
 			plan_near = isle_at(n.point)                          # F4
 			plots.remove_path(n.path)
 			refresh()
+		else:                                                  # K7: a terrace wall of his
+			var tw := Terraces.wall_at(_hover)
+			if not tw.is_empty():
+				terraces().pull_down(tw)
 
 
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
@@ -3883,6 +3890,13 @@ func _click_use() -> void:
 				_fill_service_popup(dk2)
 			if game_ui:
 				game_ui.toast(note)
+			_status()
+			return
+		var tw := Terraces.wall_at(_hover) if _hover_ok else {}   # K7: a terrace wall of his, or its flat ground
+		if not tw.is_empty():
+			picked = null
+			note = ""
+			open_terrace(tw)
 			_status()
 			return
 		note = "No house or building there."
@@ -4233,6 +4247,7 @@ func cancel_path() -> void:
 func drop_half_done() -> void:
 	drawing = []
 	quays().drop()                                            # Q1
+	terraces().drop()                                         # K7
 	wall_pts = []
 	wall_tint = []
 	wall_why = ""
@@ -4267,6 +4282,7 @@ func set_tool(t: String) -> void:
 	drop_half_done()                                          # E1
 	tool = t
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
+	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()

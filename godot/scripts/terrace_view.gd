@@ -48,6 +48,7 @@ static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int,
 func setup(cover_: GroundCover, field_: PlotField, gcfg: Dictionary) -> void:
 	cover = cover_
 	field = field_
+	field.terrace_view = self
 	_gcfg = gcfg
 	cover.terraces_rock = _in_rock
 	for i in grounds:
@@ -87,6 +88,8 @@ func busy() -> bool:
 func _process(_dt: float) -> void:
 	if not _set_up:
 		return
+	if _lines_task >= 0 or _lines_now != (1.0 if _lines_want else 0.0):
+		_lines_step()
 	if not _job.is_empty():
 		if (_job.ids as Array).all(func(id: int) -> bool: return WorkerThreadPool.is_task_completed(id)):
 			_wait()
@@ -108,6 +111,8 @@ func _exit_tree() -> void:
 	if not _job.is_empty():
 		_wait()
 		_job = {}
+	if _lines_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_lines_task)
 
 
 func _wait() -> void:
@@ -241,6 +246,54 @@ func _made() -> void:
 			if field.trees != null:
 				_steps.append(["trees", func(): field.trees.on_new_ground(r)])
 			_steps.append(["the town", func(): field.on_new_ground(r)])
+
+
+# ---------------------------------------------------------------- the height lines while the tool is in hand
+
+var _lines_task := -1                     # where a wall may run, being worked out beside the game
+var _lines_map := {}                      # ... and what came out: {tex, box}: the hill itself never changes, so once is enough
+var _lines_want := false
+var _lines_now := 0.0
+
+
+## Shown or not. They come and go softly; the first time a moment later, when it is known where a wall may run.
+func show_lines(yes: bool) -> void:
+	if yes == _lines_want or mats.is_empty():
+		return
+	_lines_want = yes
+	if yes and _lines_map.is_empty() and _lines_task < 0:
+		Terraces.map_ready()
+		var out := {}
+		_lines_map = {"making": out}
+		_lines_task = WorkerThreadPool.add_task(func(): out.merge(Terraces.may_map()), false, "height lines")
+	_lines_step()
+
+
+## The next bit of their coming or going; at once where time stands still (pictures).
+func _lines_step() -> void:
+	if _lines_task >= 0:
+		if WorkerThreadPool.is_task_completed(_lines_task):
+			WorkerThreadPool.wait_for_task_completion(_lines_task)
+			_lines_task = -1
+			var M: Dictionary = _lines_map.making
+			_lines_map = {"tex": ImageTexture.create_from_image(Image.create_from_data(M.w, M.h, false, Image.FORMAT_R8, M.bytes)), "box": Vector4(M.from.x, M.from.y, M.w * M.cell, M.h * M.cell)}
+			var L: Dictionary = Terraces.cfg.lines
+			var mat: ShaderMaterial = mats[0]
+			mat.set_shader_parameter("lines_may", _lines_map.tex)
+			mat.set_shader_parameter("lines_box", _lines_map.box)
+			mat.set_shader_parameter("lines_every", Terraces.H)
+			mat.set_shader_parameter("lines_good", Color(L.good[0], L.good[1], L.good[2]))
+			mat.set_shader_parameter("lines_bad", Color(L.bad[0], L.bad[1], L.bad[2]))
+			mat.set_shader_parameter("lines_dim", Vector2(L.dim, L.dim_bad))
+			mat.set_shader_parameter("lines_wide", float(L.wide))
+	var to := 1.0 if _lines_want and _lines_map.has("tex") else 0.0
+	if _lines_now != to:
+		_lines_now = move_toward(_lines_now, to, 0.016 / maxf(float(Terraces.cfg.lines.fade), 0.01))
+		(mats[0] as ShaderMaterial).set_shader_parameter("lines_on", _lines_now)
+
+
+func lines_ready() -> bool:
+	return _lines_task < 0 and _lines_now == (1.0 if _lines_want else 0.0)
 
 
 ## Is this spot inside one of the boulders at the ends of his walls?

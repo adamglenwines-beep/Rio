@@ -104,6 +104,7 @@ static func strip(f: PlotField) -> void:
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
 	f.door_steps.forget()
+	f._terraces = null                                        # K7: a half-drawn wall, and what Ctrl+Z remembers
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level

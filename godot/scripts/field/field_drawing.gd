@@ -3673,6 +3673,12 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
+	if tool == "terrace":                                      # K7: the height line under the pointer, or the wall and its flat ground as they will be
+		terraces().preview(mb)
+	if terraces().picked > 0 and picker != null and picker.visible and Terraces.some:   # K7: the wall whose card is open
+		var tw := Terraces.wall(terraces().picked)
+		if not tw.is_empty():
+			terraces().mark(mb, tw, Color(1.0, 0.9, 0.2, 0.95))
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
@@ -3788,6 +3794,10 @@ func _draw_preview() -> void:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
 			_ribbon(mb, plots.lines[n.path].pts, hw, 0.1, Color(0.95, 0.15, 0.1, 0.6))
+		elif Terraces.some:                                     # K7
+			var tw := Terraces.wall_at(_hover)
+			if not tw.is_empty():
+				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
 	var ph = picked_house()
 	if ph != null:                                           # the house whose function is being chosen: a bright outline
 		var q: Array = whole_outline(ph)   # R10: round the house and its annexes together
