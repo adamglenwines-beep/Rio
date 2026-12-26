@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.429 · A good berth saves time
+**How long a boat takes to berth (Y2).** A fishing boat's fish is no longer ashore the moment the boat arrives. It has to berth first, and where it does so matters:
+- at a **pier** or a **dock**: at once, as before;
+- at a **quay**: 9.5 seconds (the man tosses his rope on to the bollard and makes fast; without a bollard in reach they tidy up and step out);
+- on a **slipway**: 16 seconds; on a **beach**: 20 seconds, steep or gentle.
+
+These are seconds at the normal speed, counted from the bow touching or the boat gliding in. It is a rule of the town, not only a picture: the fish lands that much later at every game speed, also where nobody looks. On a
+steep beach the two get their breath back between the heaves; on a very gentle one the boat runs up a little farther before it stops, so that they need fewer. In the morning nothing has changed.
+The tips of Dock, Pier, Quay and Slipway in the Build menu, and of Fishing among the trades, say how long it takes.
+A house with several boats lands its fish when the last of them has berthed. Boats at a buoy are as before: rowing the catch ashore already takes them longer than a beach.
+Numbers: `data/berthing.json`, `data/beach_haul.json` ("fits"); rules: `scripts/berthing.gd`; checks: `tests/berthing_test.gd`, `tests/qa/berthing.gd`.
+
 ## v1.428 · Wind on the open sea
 Wind on the open sea, and a camera that stays above it (Y5)
 - From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.

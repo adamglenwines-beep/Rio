@@ -1082,7 +1082,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [x] v1.426 **Y1 · Boats lie quieter at a berth** (his words: "what jumped out was how much the boat was rocking"; "Keen to start with what's easy for now")
   - Every boat rides the waves in full and leans 1.6 times as much as the water, tied up or not. A boat that is tied up (quay, pier, dock, buoy) gets a small share of that, and slower.
   - At sea nothing changes. It must come to rest without a jump as it ties up. The hoist's plank, men and load follow by themselves. Calm water behind breakwalls comes with V14.
-- [ ] **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.
+- [x] v1.429 **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.
   Fish doesn't unload until boat berthed")
   - Seconds at the normal speed, from the bow touching or the boat arriving: pier and dock 0, quay 9.5, boat ramp 16, beach 20 whether steep or gentle.
   - The catch comes ashore that much later in the day: a rule of the town, not only a picture. So it holds at every game speed and for boats that are not looked at.
