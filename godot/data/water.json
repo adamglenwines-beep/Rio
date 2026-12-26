@@ -234,14 +234,7 @@
   "bob": {
    "follow": 1.0,
    "tip": 1.6,
-   "max_tip_deg": 9.0,
-   "berth": {
-    "_about": "Y1 (26 Dec 2026): how a boat lies that is tied up at a quay, pier, dock or buoy. follow = how much of the water's rise and fall it takes part in (1 = all of it); tip = how much of the water's slope it leans by, lengthways and sideways (at sea that is 'tip' above); slow = the pace of that lean against the sea's own (1 = as fast, 0.5 = half as fast); settles = seconds in which it goes over from the open sea's rocking into this, and back when it casts off.",
-    "follow": 0.75,
-    "tip": 0.22,
-    "slow": 0.6,
-    "settles": 4.0
-   }
+   "max_tip_deg": 9.0
   },
   "hulls": {
    "_about": "The sea is left out inside every boat in the game (v1.167; redone in v1.313, when sea floor showed beside the hulls). Each frame the most boats nearest the camera (the shader holds 32) give the sea their place, heading, roll and pitch. Each kind of boat is cut into level slices once, from the triangles of its own hull skin (the materials named in skins), at the size it is drawn, from low to high metres over its waterline; the hole follows those slices in the boat's own tipped frame and stops inset metres inside the skin, so it can never reach past the hull.",
