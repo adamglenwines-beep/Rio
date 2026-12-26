@@ -471,7 +471,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	var left := INF
 	if bool(it.trip[2]):
 		left = (FishingDay.seconds(float(it.trip[1])) - Coin.clock) / fast
-	var much := StepAshore.ashore(float(was[1]), field._sea_real, left, fast)
+	var much := StepAshore.ashore(float(was[1]), field._sea_real, left)
 	_afoot[key] = [now, much]
 	g["seen"] = much
 	if g.kind == "child" and not bool(it.trip[2]):
