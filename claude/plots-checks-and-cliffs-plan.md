@@ -1138,21 +1138,77 @@ I'll give you feedback and direction." So: build one version, put it in the game
 ## Part K: Adam's answers to v1.441 (added 26 Dec, after the run had ended)
 His answers came in the document "Things to judge" and in the chat. **One version of each, then his feedback** still holds. Order: K1 first ("Can you do that as a priority?"), the rest side by side.
 
-- [ ] **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
+- [x] v1.446 **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
   the same man in the net throw, the hauling, the winch and the rowing follows after his feedback.
-- [ ] **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
-- [ ] **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
-- [ ] **K2c · Terrace walls**: the new look a little weaker and more blended into the hill.
-- [ ] **K2d · Old switches**: groups L and Q go.
+- [x] v1.442 **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
+- [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
+- [x] v1.444 **K2c · Terrace walls**: the new look a little weaker and more blended into the hill.
+- [x] v1.445 **K2d · Old switches**: groups L and Q go.
 - [ ] **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of
   where the goods are actually moving").
 - [ ] **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").
-- [ ] **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
+- [x] v1.447 **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
 - [ ] **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
 - [ ] **K7 · Terraces built by the player, first job** ("Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just flat. It could be for
   vines, lemons, olives ... even ... houses"; "the map would start empty without any terraces"). A terrace icon, contour lines over the ground, one wall drawn at a time. **Fertility is a later, separate job.**
 
 Waiting for his photos, build nothing yet: stairs that cut into the next house; drawing; roads and lanes.
+
+### From Adam's other chat (26 Dec, 10:39 pm). Nothing here is urgent: it must not disturb what is in hand
+If you already have any of this from Adam himself, it is the same thing: do it once.
+- [ ] **KA1 · The soft foot at Level 1 stone houses too** (Adam: "Soft edge level 1 is a go"). On open ground they have their strip of dirt, stones and grass. Where a bare stone wall meets **paving** there is nothing: `soft_foot.gd`
+  `draw()` gives a bare house an empty part, and `_foot_open()` stops the strip at paving. Give them what painted houses got in V10 and Y3: the soft shade at the join, dirt in the joints, a few weeds, a faint uneven damp on the stone.
+  Not in front of doors, on steps or on quays. One version, then his feedback.
+  **Start it only when no helper and no game run is waiting for memory or cores** (rule 3 of "Do not leave a job waiting").
+- **The rooms, full size:** `docs/mockups/windows-at-night/gemini-rooms-1-plain.jpg` and `gemini-rooms-2-grand.jpg`, 2304 x 1728 each, for the rooms job in hand ("Use combo of these 2 gemini rooms images please").
+  Seen while looking at them: the ceilings came back as stairs or floors in both (keep the game's); some bottles, wine racks, jars and small barrels hang in the air in the far layer; the grand sheet's leather booths, mirrored bar, electric lamps,
+  green desk lamp and swivel chair are later than 1850; its dining room has a window with daylight in it; the plain sheet's floors have shadows of furniture painted in.
+- **The daytime piazza picture in his Word document** (it stands there twice, without a note): he answered "Copy only edges and stairs, oh and roads - i don't love the current view of the dirt". So not its paving or walls. This is an
+  answer for the photo faults, not a go to build them.
+
+**Two more, both "go"** (Adam, 26 Dec, 10:45 pm: "yes please, do best of 4 tries". He was asked: "Do you want me to add two things to Code's list: this joins and dirt job, to start after the quay and boat ramp jobs, and clearing finished
+copies off its disk?")
+- [ ] **KA2 · go · Finished copies off the disk** (Code told him that about 0.9 GB was left). Between two jobs, never while a helper or a game run uses the copy. For each working copy: is its job finished, and is **everything** in it committed and on
+  GitHub? Only then remove it, with its Godot cache and its test pictures. What is not on GitHub is pushed to the side branch first. Keep: the copies of jobs in hand, his saved towns, anything you are not sure of. Tell him how much is free afterwards.
+- [ ] **KA3 · go · Everything you walk on joins up, and softer dirt beside it.** After K4 and K5, which change the same code, and with room in memory (as KA1). His marked pictures and the save: Rio-reference `briefs/adam-marked-up-2026-12-26`.
+  **Best of four tries**: his word for this one job, over the rule of three. Judge each beside his pictures in his own saved town, keep the best, show him that one. Stop sooner if one already matches.
+  - **In it:** pier and quay join without a seam; two flights that look like one count as one, so that they can become a ramp; the tangle of stairs at the piazza's corner; dirt with a hard edge over steps; lanes and piazzas that do not look
+    joined; the unclear preview when a road is drawn to a piazza.
+  - **Why it happens** (read in the code at v1.441, nothing was run): lane, piazza, quay and ramp each lay their own edge stones (`lane_stone.gd`, `_pad_stones()` in `field_drawing.gd`, `quay_stone.gd`, `ramp_join.gd`), each with its own list of
+    where to leave them out. No one place knows where two of them meet. And `plots.snap()` catches only other lanes (2.5 m), not the edge of an ordinary piazza or a quay.
+  - **Proposed:** one shared step before any stone is laid that finds every meeting place. Same height: no edge stones across it, and one paving runs over into the other. Different heights: one flight, side stones only on its outer sides.
+    The road tool catches on piazza and quay edges and shows the opening it will make before he clicks. You know the code better: take another way if it does the same.
+  - **Targets:** the big night picture for a road meeting a piazza (the road's outer wall runs on into the harbour wall in one line, nothing crosses the opening, slabs go over into cobbles bit by bit; **leave out** its street lamps, benches and beach
+    steps). The daytime piazza: "Copy only edges and stairs, oh and roads". The right half of the stairs picture for where steps meet dirt.
+  - **The dirt** ("i don't love the current view of the dirt"): the road's stones thin out into earth, the earth into grass, with pebbles and tufts, and no straight edge. No sheet of dirt over steps: it stops at their side, ragged. What draws that
+    sheet was not found.
+  - People, mules and carts still walk every join: the walking tests pass, and his saved town keeps its ways.
+
+**Five more, all "go"** (Adam, 26 Dec, 10:48 pm: "Go.", to a list of these five). One version of each, then his feedback. After the jobs already queued, and with room in memory (as KA1). His marked pictures and the save: Rio-reference
+`briefs/adam-marked-up-2026-12-26`. The causes were read in the code at v1.441; nothing was run.
+- [ ] **KA4 · go · Small gaps beside quays are filled.** "Quay should take the "rule" as a soft rule and allow higher building elevation if it would fill in small gaps like this". The paving stops where the ground stands more than `rise_stop` (0.45 m)
+  over the deck (`quay.json`). A small pocket shut in between the quay and a lane, piazza or steps is paved all the same; a real bank or a large open piece of ground stays as it is. After K4, before KA3.
+- [ ] **KA5 · go · The boat ramp further out.** "Boat ramp has gone too far over road and into ground area"; "Where blue line is at the moment should pretty much be down here. So the boat ramp extends out into water more". The landing runs back up to
+  `landing_max` (8 m) until it meets the ground (`harbour.json` slipway). Its inland edge belongs about where the water's edge is now, and the ramp reaches further into the water; the road behind it stays whole. Work out afresh where the boat
+  rests, floats free and is hauled, and where the winch stands. After K5, before KA3.
+- [ ] **KA6 · go · Big doors stand on the ground.** "These big doors don't make sense if they're not touching" (his note is cut off there). `facade.gd` gives a workshop its wide arched door without looking at the ground below. Only where the sill
+  meets the ground; just above it, a small stone step ("Would make sense if small stone step", a "Minor issue"); higher up, another bay or no big door.
+- [ ] **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
+- [ ] **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
+- [ ] **KA10 · go · The sunlight lace on the sea floor moves** (Adam, 26 Dec, 10:51 pm: "our sunlight lace doesn't move, it's static, but in real life it does have movement to it"; 10:58 pm: "yes, please add that sunlight lace improvement to
+  codes run somewhere"). Small: numbers of the sea floor only, so it can go in between two jobs, before KA9.
+  - **His clip:** `docs/reference/cala-light-lace-moving-2026-12-26.mp4`, 4.4 s, an AI film made from the game's own beach. "It's not perfect, but at least it shows you the sunlight lace". Take only how the lace moves; not its colours, foam or waves.
+  - **Why it looks still:** it does change, but one round of its 16 pictures takes 36 s (`net_seconds` in `data/sea_beds.json`), and the second, larger net 1.7 times that. Measured on `sea_net.png`: after 1 s it is still 96% alike, half different only
+    after about 4 s. In his clip the lines are half different after 0.5 to 1 s.
+  - **Try first:** a round of 5 to 8 s. The lines part and meet. **And the whole lace travels** (put right 11:05 pm, after 48 stills from the middle of his clip; the first note said to leave `net_drift` slow, which was wrong): it goes slantwise
+    towards the beach, about one mesh a second, roughly 0.7 m/s by the length of the gozzo (`net_drift` is 0.036 m/s now), while the stones under it stay where they are. Slower over the stones in the shallows, about 0.3 m/s. So let it travel the way the
+    waves go, the two nets at slightly different speeds. A line can mostly be followed for about a second while it bends, joins and fades; the lace as a whole stays equally bright, it does not flash. It is an AI film: trust the way it moves more than
+    the exact numbers. If the lines pulse as one picture melts into the next, make more moments (`nets.steps`, then
+    `tools/sea/caustics.py`). It still stands still in a pause (Y7). All islands. Show him a short clip beside his, from his usual height and from close by. One version, then his feedback.
+- [ ] **KA9 · go, the very last of all · Any placeable building can stand on a quay** (Adam, 26 Dec, 10:52 pm: "add something else to the codes run at the very end. The ability to put any placeable buildings on a key. So I can't place houses, but I
+  could place any of the placeable buildings."; "key" is taken as **quay**: he dictates). As the code reads at v1.441, only the dockhouse is placed on one. Houses stay off quays. The building stands flat on the deck, wholly on it, its door towards the paving;
+  people and carriers reach it; berths, ways, steps, ramps and piers stay free, and the ghost says why when it does not fit. A quay with a building on it cannot be taken away. A building that needs its own ground (a well on its spring, a mine)
+  keeps that rule: list those for him. After KA3 and KA4. One version, then his feedback.
 
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
@@ -1186,7 +1242,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.
-- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other."
+- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other." **Talked over since: it is job KA3 now, "go"** (Adam, 26 Dec, 10:45 pm).
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked

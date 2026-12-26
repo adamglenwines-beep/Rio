@@ -1065,7 +1065,21 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var ys := PackedFloat32Array()
 	for i in line.size():
 		ys.append(deck if line[i].distance_to(a) <= flat else lerpf(deck, y1, (line[i].distance_to(a) - flat) / maxf(0.01, long - flat)))
-	return {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
+	var out := {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
+	if steps < 2 and on_quay.is_empty() and _lip_open(out, height_raw):      # K5: at open ground the paving comes down to it (or up) over its last metre and a half, in place of a single step
+		var L := RampLip.cfg()
+		var g := 0.0
+		for q: float in [-0.6, 0.0, 0.6]:
+			var p := line[-1] + side * q - d * 0.1
+			g += height_raw(p.x, p.y) / 3.0
+		var to := clampf(g - 0.04, deck - float(L.fall[0]), deck + float(L.fall[1]))
+		var dip := minf(float(L.dip), back * 0.8)
+		var gone := 0.0
+		for i in line.size():
+			gone = line[i].distance_to(line[-1])
+			ys[i] = lerpf(deck, to, smoothstep(dip, 0.0, gone))
+		out.merge({"ys": ys, "steps": 0, "steps_from": long, "y2": deck, "lip": true}, true)
+	return out
 
 
 func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
@@ -1074,7 +1088,8 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	var near := []
 	for i in range(0, (r.line as PackedVector2Array).size(), 3):
 		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
-	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on()])
+	var lip := bool(r.get("lip", false)) and _lip_open(r, func(x: float, z: float) -> float: return _ground_drawn(Vector2(x, z)))      # K5 (at a cliff the rock that is drawn can lie far off the ground of the rules)
+	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on(), lip])
 	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
 		ramps_laid[s.at][1].free()
 		ramps_laid.erase(s.at)
@@ -1082,7 +1097,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 		var node := Node3D.new()
 		_hold_laid().add_child(node)
 		ramps_laid[s.at] = [key, node]
-		_lay_ramp(node, s, r, deck)
+		_lay_ramp(node, s, r, deck, lip)
 	var copy: Node3D = (ramps_laid[s.at][1] as Node3D).duplicate()
 	copy.name = "RampStone"
 	root.add_child(copy)
@@ -1091,7 +1106,29 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	root.set_meta("landing_met", str(r.kind) != "ground" or int(r.steps) == 0)
 
 
-func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
+## K5 (26 Dec 2026): does this ramp's own way (r, as _ramp_run gives it) end at open ground, at about its own height? Then its end is worn and the ground creeps over it
+## (scripts/ramp_lip.gd). ground = the height of the ground.
+func _lip_open(r: Dictionary, ground: Callable) -> bool:
+	if str(r.kind) != "ground" or land != "island" or not BoatRamp.on() or not StoneRun.on("softfoot"):
+		return false
+	var line: PackedVector2Array = r.line
+	var t := (line[-1] - line[-2]).normalized()
+	var o := t.orthogonal() * RampJoin.half_of(r)
+	var earth := 0
+	for u: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
+		var p := line[-1] + t * 0.4 + o * u
+		if not _lip_free(p):
+			return false
+		earth += 1 if absf(float(ground.call(p.x, p.y)) - float(r.ys[-1])) < 0.5 else 0
+	return earth >= 4
+
+
+## K5: is there nothing but ground at this spot: no lane, piazza, quay or building works?
+func _lip_free(p: Vector2) -> bool:
+	return plots.lane_at(p) == 0 and not _on_pad(p) and not cut_at(p) and quays().at(p, 0.1).is_empty()
+
+
+func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end := false) -> void:
 	LaneStone.ready()
 	BreakwallStone.ready()
 	var C := RampJoin.cfg()
@@ -1132,8 +1169,35 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	if fresh:
 		BoatRamp.ready()
 		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
+	var end := line[n - 1]                                     # K5: the end at open ground: from the point `worn` on its paving is laid by RampLip
+	var on_way := (end - line[n - 2]).normalized()
+	var worn := n
+	var stops := [0.0, 0.0]                                    # (how far before the end the edging stones stop, on the side its normals point away from, and to)
+	var on_it := RampLip.stands(s.at, s.dir) if open_end else []
+	if open_end:
+		worn = n - 2
+		while worn > 0 and cum[worn - 1] > start - 0.01 and cum[n - 1] - cum[worn] < float(RampLip.cfg().back):
+			worn -= 1
+		for k in 2:
+			var free := INF                                            # (they stay beside the winch and the coil)
+			for q: Array in on_it:
+				if ((q[0] as Vector2) - end).dot(on_way.orthogonal() * (k * 2.0 - 1.0)) > hw * 0.6:
+					free = minf(free, (end - (q[0] as Vector2)).dot(on_way) - float(q[1]))
+			stops[k] = minf(RampLip.kerb_stops(s.at, k, end + on_way.orthogonal() * hw * (k * 2.0 - 1.0), on_way, ys[n - 1] + 0.05, _ground_drawn), minf(free, cum[n - 1] - cum[worn] - 0.1))
+			if float(stops[k]) < 0.25:
+				stops[k] = 0.0
+		if cum[worn] < start - 0.01:
+			worn = n
+			stops = [0.0, 0.0]
+		else:
+			RampLip.paving(mb, "lip", s.at, end, on_way, hw, cum[n - 1] - cum[worn], func(d2: float) -> float:
+				var at2 := clampf(cum[n - 1] + d2, cum[worn], cum[n - 1])
+				var i := clampi(cum.bsearch(at2), 1, n - 1)
+				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck, on_it)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
+			continue
+		if i >= worn:
 			continue
 		var a := line[i]
 		var b := line[i + 1]
@@ -1205,19 +1269,30 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			if on[i] == 1:
 				g = deck
 			E.pts.append(p)
-			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
+			E.top.append((ys[i] if on_it.is_empty() else lerpf(ys[i], deck - 0.05, RampLip.level(p, on_it))) + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
 			if i < n - 1:
 				E.kind.append(2 if ys[i] + 0.05 - g > float(LaneStone.cfg.wall_from) or ys[i + 1] - g > 0.3 else 1)
+		var k0 := 1 if sd > 0.0 else 0                             # K5: at a worn end they stop a little before it
+		if worn < n and float(stops[k0]) > 0.0:
+			var last := cum[n - 1] - float(stops[k0])
+			while E.pts.size() > 2 and cum[E.pts.size() - 2] > last - 0.12:
+				for list in ["pts", "top", "bot", "kind"]:
+					E[list].resize(E[list].size() - 1)
+			var w: int = E.pts.size() - 1
+			var u := clampf((last - cum[w - 1]) / maxf(0.001, cum[w] - cum[w - 1]), 0.0, 1.0)
+			E.pts[w] = (E.pts[w - 1] as Vector2).lerp(E.pts[w], u)
+			E.top[w] -= 0.03
 		var t3 := line[1] - line[0]
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
-		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+		var m: int = E.pts.size()                                  # (K5: = n but at a worn end)
+		while i < m - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
 			i += 1
-		while i < n - 1:
+		while i < m - 1:
 			var j := i
-			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
+			while j < m - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
 			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
@@ -1266,8 +1341,12 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	mb.quad("core", _v3(e0, eg), _v3(e1, eg), _v3(e1, top_at.call(length) - 0.02), _v3(e0, top_at.call(length) - 0.02), Vector3(d.x, 0, d.y), under)
 	var mi := MeshInstance3D.new()
 	mi.name = "Paving"
-	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core})
+	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core, "lip": _lane_floor(int(LaneStone.cfg.paving_levels[3]), {"at": s.at})})
 	node.add_child(mi)
+	if open_end:                                                # K5: single stones, weeds and grass before the end
+		var single := RampLip.stones(foot, s.at, end, on_way, hw, ys[n - 1] + 0.05, stops, _ground_drawn, tint, _lip_free)
+		if single != null:
+			node.add_child(single)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, 32.0)
 	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings
@@ -1423,8 +1502,8 @@ func _draw_boats() -> void:
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}   # F2
+	var boats: Dictionary = trade.get("boats", {})
+	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {})   # F2
 	var sig := str(boats) + str(boat_kinds_shown) + str(show_houses or view == "boxes") + str(services.size())
 	if sig == _boats_sig:
 		return
@@ -1558,7 +1637,7 @@ func _harbour_ahead() -> void:
 	FreezeLog.fine("  the harbour master", _fn)
 	if _boats_now() == _boats_sig:
 		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
+	var boats: Dictionary = trade.get("boats", {})
 	var pick := 0
 	var for_v := hm.version
 	hm._grounds = {}
@@ -1632,12 +1711,12 @@ func _boats_aside() -> void:
 
 
 func _boats_now() -> String:
-	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
+	return "%s%s%s%d" % [str(trade.get("boats", {})), str(trade.get("boat_kinds", {})), str(show_houses or view == "boxes"), moorings().version]
 
 
 func _draw_boats_moored() -> void:
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
+	var boats: Dictionary = trade.get("boats", {})
+	var kinds_shown: Dictionary = trade.get("boat_kinds", {})
 	var hm := moorings()
 	var _fn := FreezeLog.now()
 	hm.refresh()
@@ -1859,7 +1938,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 
 func moored_boats() -> Array:
 	var out := []                                             # [{"town", "kind", "loaded"}]
-	if not Play.on or not Boatyard.on:
+	if not Boatyard.on:
 		return out
 	for tid in Towns.ids():
 		var b := boat_book(tid)
@@ -2294,15 +2373,14 @@ func raise_dockhouse(s: Dictionary) -> String:
 		return "the dockhouse is at its top level"
 	var c := int(LV[lv].coin)
 	var st := int(LV[lv].stone)
-	if Play.on and (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
+	if (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
 		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
-	if Play.on:
-		Coin.purse -= c
-		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
-		if Origins.on:
-			Origins.spend(Towns.book(), st)
-		Records.note(int(Towns.book().id), "coin", "building", c)
-		Records.note(int(Towns.book().id), "stone", "building", st)
+	Coin.purse -= c
+	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+	if Origins.on:
+		Origins.spend(Towns.book(), st)
+	Records.note(int(Towns.book().id), "coin", "building", c)
+	Records.note(int(Towns.book().id), "stone", "building", st)
 	s["level"] = lv + 1
 	_save_services()
 	services_changed()
@@ -2509,6 +2587,9 @@ func _sail_route_boats() -> void:
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		var rday := float(Coin.cfg.rent.every_seconds)             # T3-hoist: the crew, and the hoist at either pier
+		if lies_known:                                           # the bow rope is tossed ashore at a quay
+			var out_ := st == "out" or st == "fishing"
+			_tosses(node, pb if out_ else pa, ((float(S.out_to) if out_ else float(S.back_to)) - phase) * rday if out_ or st == "back" or phase >= float(S.back_to) else INF, tf)
 		if st == "out" and hoists:
 			_berthed(node, "route:%d" % int(r.id), tf, INF, 0.0, false, false, _sea_leg((phase - float(S.out_from)) * rday, (float(S.out_to) - phase) * rday, pb))
 		elif st == "back" and hoists:
@@ -2800,11 +2881,11 @@ func _sail_boats() -> void:
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
-		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last quarter of a second before they step ashore, and in as they leave
+		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last half second before they step ashore, and in as they leave
 			if _sea_fast > 0.01:
 				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
 			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast)
+			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast, _step_fast)
 			if boat.has_meta("crew"):
 				(boat.get_meta("crew") as GozzoNew).fade(much)
 			elif boat.has_meta(&"sailing"):
@@ -2841,6 +2922,8 @@ func _sail_boats() -> void:
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+		if boat.has_meta(&"big_boat"):                          # the bow rope of a fishing tartana is tossed ashore at a quay
+			_tosses(boat, moorings().spot(BoatWays.key_of(boat)), (float(S.back_to) - ph) * day_len if ph > float(S.back_from) and not (tar != null and tar.behind()) else INF, t)
 		if boat.has_meta(&"sailing"):
 			var sb: SailingBoat = boat.get_meta(&"sailing")
 			sb.stays = tidies > 0.0
@@ -2850,6 +2933,19 @@ func _sail_boats() -> void:
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## 26 Dec 2026: the toss of a tartana or a leudo (scripts/big_toss.gd) for one frame. sp: the berth she comes to or lies at; left: seconds of the game's day until she is there (below 0: since; INF: she lies
+## there from before, or leaves). Asked before the crews are drawn, for one of them does it.
+func _tosses(boat: Node3D, sp: Dictionary, left: float, t: Transform3D) -> void:
+	var B := BigToss.numbers()
+	if left < INF and left > float(B.ahead):
+		left = INF
+	var toss: BigToss = moorings().big_toss(boat, sp) if left < INF else (boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null)
+	if toss != null:
+		toss.go(left, _sea_fast, t, _sea_eye)
+	if boat.has_meta(&"sailing"):
+		(boat.get_meta(&"sailing") as SailingBoat).away(toss.away if toss != null else 1.0)
 
 
 ## T3-net: the net of a fishing tartana (scripts/tar_net.gd), or null. One that was put away (the switch) lets go of its boat at once.
@@ -3068,7 +3164,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 	out["len"] = Piers.length(n)
 	out["cost"] = Piers.cost(n, parent == null)
 	var L := {"at": at, "dir": dir, "walk": n * Piers.unit(), "len": Piers.length(n)}
-	if Play.on and land == "island" and not charted_at(at):
+	if land == "island" and not charted_at(at):
 		out.why = "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 		return out
 	if parent == null and dir.dot(sea) < 0.2:                  # along the shore or inland
@@ -3132,16 +3228,15 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		if shut:
 			out.why = str(Z.words.course)
 			return out
-	if Play.on:
-		var b := Towns.book(int(out.town))
-		var whose := "the town" if str(b.name) == "" else str(b.name)
-		out["short"] = HarbourSite.short_words(out.cost, b.stock, whose)   # W1: only stone or wood is short: it may be begun
-		if int(out.cost.wood) > int(b.stock.get("wood", 0)) and not HarbourSite.on():
-			out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
-		elif int(out.cost.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
-			out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
-		elif int(out.cost.coin) > int(b.purse):
-			out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
+	var b := Towns.book(int(out.town))
+	var whose := "the town" if str(b.name) == "" else str(b.name)
+	out["short"] = HarbourSite.short_words(out.cost, b.stock, whose)   # W1: only stone or wood is short: it may be begun
+	if int(out.cost.wood) > int(b.stock.get("wood", 0)) and not HarbourSite.on():
+		out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
+	elif int(out.cost.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
+		out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
+	elif int(out.cost.coin) > int(b.purse):
+		out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
 	return out
 
 
@@ -3151,34 +3246,30 @@ func place_pier(plan: Dictionary) -> String:
 		return str(plan.why)
 	var tid := int(plan.town)
 	var placed := {"kind": "pier", "at": plan.at, "y": 0.0, "dir": plan.dir, "n": int(plan.n), "from": str(plan.from), "town": tid, "level": 1}
-	if Play.on and str(plan.get("short", "")) != "":           # W1: marked out now, and finished as the materials come
+	if str(plan.get("short", "")) != "":           # W1: marked out now, and finished as the materials come
 		placed["site"] = HarbourSite.begin(plan.cost)
 		var said := begin_site(placed)
 		note = said
 		if game_ui:
 			game_ui.toast(said)
 		return ""
-	if Play.on:
-		var b := Towns.book(tid)
-		var c: Dictionary = plan.cost
-		b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
-		Records.note(int(b.id), "wood", "building", int(c.wood))
-		if int(c.stone) > 0:
-			if Origins.on:
-				Origins.spend(b, int(c.stone))
-			b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-			Records.note(int(b.id), "stone", "building", int(c.stone))
-		if int(c.coin) > 0:
-			b.purse = int(b.purse) - int(c.coin)
-			Records.note(int(b.id), "coin", "building", int(c.coin))
-		placed["paid"] = c.duplicate()
+	var b := Towns.book(tid)
+	var c: Dictionary = plan.cost
+	b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
+	Records.note(int(b.id), "wood", "building", int(c.wood))
+	if int(c.stone) > 0:
+		if Origins.on:
+			Origins.spend(b, int(c.stone))
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		Records.note(int(b.id), "stone", "building", int(c.stone))
+	if int(c.coin) > 0:
+		b.purse = int(b.purse) - int(c.coin)
+		Records.note(int(b.id), "coin", "building", int(c.coin))
+	placed["paid"] = c.duplicate()
 	services.append(placed)
 	_save_services()
 	_sync_pier_blocks()
-	if Households.on:
-		refresh(false)                                         # fishing houses near it land their catch
-	else:
-		services_changed()
+	refresh(false)                                             # fishing houses near it land their catch
 	return ""
 
 
@@ -3445,12 +3536,11 @@ func wall_check(pts: Array) -> String:
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
-	if Play.on:
-		var tid := owner_town(pts[0], true)
-		var b := Towns.book(tid)
-		var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
-		if need > int(b.stock.get("stone", 0)) and not HarbourSite.on():
-			return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
+	var tid := owner_town(pts[0], true)
+	var b := Towns.book(tid)
+	var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
+	if need > int(b.stock.get("stone", 0)) and not HarbourSite.on():
+		return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
 	if wall_shuts(pts):
 		return str(Breakwall.cfg.words.shut)
 	return ""
@@ -3458,7 +3548,7 @@ func wall_check(pts: Array) -> String:
 
 ## W1: what is short of stone for a wall along these corners, in words, when that is all that is missing ("" = nothing is).
 func wall_short(pts: Array) -> String:
-	if not Play.on or pts.size() < 2:
+	if pts.size() < 2:
 		return ""
 	var b := Towns.book(owner_town(pts[0], true))
 	return HarbourSite.short_words(Breakwall.cost(Breakwall.length(pts)), b.stock, str(b.name) if str(b.name) != "" else "the town")
@@ -3563,11 +3653,11 @@ func wall_finish() -> bool:
 			game_ui.toast(why)
 		_status()
 		return true
-	var tid := owner_town(wall_pts[0], true) if Play.on else 0
+	var tid := owner_town(wall_pts[0], true)
 	var len := Breakwall.length(wall_pts)
 	var c := Breakwall.cost(len)
 	var placed := {"kind": "breakwall", "at": wall_pts[0], "y": 0.0, "pts": wall_pts.duplicate(), "town": tid, "level": 1}
-	if Play.on and wall_short(wall_pts) != "":                 # W1: marked out now, and finished as the stone comes
+	if wall_short(wall_pts) != "":                 # W1: marked out now, and finished as the stone comes
 		placed["site"] = HarbourSite.begin(c)
 		placed["land"] = breakwalls().outline(breakwalls().of(PackedVector2Array(wall_pts), breakwalls().all()))   # (the slope up to it is kept free from the start)
 		wall_pts = []
@@ -3576,13 +3666,12 @@ func wall_finish() -> bool:
 		if game_ui:
 			game_ui.toast(note)
 		return true
-	if Play.on:
-		var b := Towns.book(tid)
-		if Origins.on:
-			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-		Records.note(int(b.id), "stone", "building", int(c.stone))
-		placed["paid"] = c.duplicate()
+	var b := Towns.book(tid)
+	if Origins.on:
+		Origins.spend(b, int(c.stone))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	Records.note(int(b.id), "stone", "building", int(c.stone))
+	placed["paid"] = c.duplicate()
 	services.append(placed)
 	_save_services()
 	_pier_sig = "-"
@@ -3595,10 +3684,7 @@ func wall_finish() -> bool:
 			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
-	if Households.on:
-		refresh(false)                                         # boats plan their courses round it
-	else:
-		services_changed()
+	refresh(false)                                             # boats plan their courses round it
 	return true
 
 
