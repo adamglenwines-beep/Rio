@@ -54,6 +54,7 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("soil", v.call(cfg.ground.soil))
 		_mat.set_shader_parameter("joint_soil", v.call(cfg.ground.joint))
 		_mat.set_shader_parameter("k", Vector4(cfg.wall.high, cfg.shade.reach, cfg.wall.strong, cfg.ground.strong))
+		_mat.set_shader_parameter("damp", Vector4(cfg.wall.low, 1.0 / float(cfg.wall.along), cfg.wall.blotchy, 0.0))      # Y3
 		_mat.set_shader_parameter("far", Vector4(cfg.shade.far[0], cfg.shade.far[1], cfg.shade.far[2], 0.0))
 		_corners()
 		_mat.set_shader_parameter("gone", Vector2(cfg.fade, cfg.range))
@@ -293,7 +294,7 @@ func _look_at(p: Vector2) -> int:
 	if int(ns[0]) >= 0 and f._lane_looks.has(ns[0]):
 		var L: PackedInt32Array = f._lane_looks[ns[0]]
 		if not L.is_empty():
-			return L[mini(int(ns[1]), L.size() - 1)]
+			return L[mini(int(ns[1]), L.size() - 1)] % 10      # (Y3: the last figure is the look, the rest says which island's stone; every lane counted as the finest)
 	return 0
 
 
