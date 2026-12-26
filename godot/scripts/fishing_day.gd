@@ -6,7 +6,7 @@ extends RefCounted
 
 var f: PlotField
 var version := 0                       # goes up when any boat's hours change (BoatWays lays the ways out again)
-var _lands := {}                       # house -> the second of the day its fish comes ashore
+var _lands := {}                       # house -> the second of the day its boat arrives (Y2: its fish is ashore when it has berthed: Berthing)
 var _lands_for := -1
 var _looked := []
 var _waiting := false                  # a boat at sea keeps its old hours until it is home
@@ -72,21 +72,31 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var haul := BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P) if b.has_meta("haul") else 0.0   # P2: seconds they need at the beach, each way
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul])
+	var slides := b.has_meta("ramp")
+	var haul := 0.0                                              # P2: seconds they need at the beach in the morning
+	var up := -1.0                                               # Y2: and coming home, from its place on the water until the fish is out
+	if b.has_meta("haul"):
+		haul = BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P)
+		up = BeachHaul.whole_home((b.get_meta("haul") as BeachHaulShow).P)
+	var berth := berth_of(b)                                     # Y2: seconds from its arrival until its fish is ashore
+	var tosses := b.has_meta("toss")
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul, up, berth, tosses])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
 	var who := hash(str(b.get_meta("place", hid)))
 	var metres := BoatRoutes.length(way)
-	var slides := b.has_meta("ramp")
+	var rests := maxf(0.0, berth - (float(FishTrips.cfg().slide) if slides else 0.0)) if up < 0.0 and not tosses else 0.0   # Y2: what is left of that when nothing is drawn for it: it lies at its place
 	var D := {}
 	if b.has_meta("night"):
 		var N := _night(b)
 		var lands := float(_lands.get(hid, seconds(LiveFish.ready_hour(hid, "anchovies")) if NewTime.on else INF))
-		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides, haul)   # home when its fish lands, a little after dawn
+		D = FishTrips.night(N.x, (day_s() + lands if lands < day_s() * 0.2 else N.y) + berth, metres, slides, haul, up, rests)   # home when its fish lands, a little after dawn
 	else:
-		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides, haul)
+		D = FishTrips.day((_lands[hid] if _lands.has(hid) else _usual(hid)) + berth, metres, who, _nth(b), slides, haul, up, rests)
+	if tosses and not D.is_empty() and RopeToss.pace(metres * float(D.share), float(D.home) - float(D.start), float(D.gather)) <= 0.0:   # Y2: too short a way home for the slow glide in: no toss, so it lies there and they tidy up
+		D.start -= berth
+		D.rests = berth
 	if not D.is_empty():
 		D["way"] = FishTrips.cut(way, float(D.share))
 		D["spot"] = D.way[-1]
@@ -98,7 +108,7 @@ func _of(b: Node3D) -> Dictionary:
 		if t > float(old.leave) and t < float(old.home):
 			for k in ["leave", "there", "way", "spot", "share", "slide", "gather", "pace"]:
 				D[k] = old[k]
-			D.start = float(D.home) - (float(old.home) - float(old.start))
+			D.start = float(D.home) - float(D.rests) - float(D.up) - (float(old.home) - float(old.rests) - float(old.up) - float(old.start))   # (the same time at the oars; Y2: and what its berth asks for now)
 			if float(D.start) < maxf(t, float(D.there)):
 				_waiting = true
 				return old
@@ -116,6 +126,13 @@ func _of(b: Node3D) -> Dictionary:
 	b.set_meta("trip_for", sig)
 	version += 1
 	return D
+
+
+## Y2: seconds from this boat's arrival until its fish is ashore, by where it lies.
+func berth_of(b: Node3D) -> float:
+	if f.land != "island":
+		return Berthing.seconds("ramp" if b.has_meta("ramp") else "")
+	return Berthing.seconds(Berthing.kind(f.moorings().spot(BoatWays.key_of(b))))
 
 
 ## The boats were drawn again (a house got a boat, lost one, was taken away): one that is out goes on from where it is, on the way it had, with

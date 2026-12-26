@@ -37,20 +37,13 @@ func run(m) -> void:
 			set[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
 		takes.append([tk.get_slice(":", 0), set])
 	QA.prep(m, 12.0)
-	for a in OS.get_cmdline_user_args():                       # V14: --wall=x,z/x,z/... : a breakwall that stands there from the start, to see the calm behind it
-		if a.begins_with("--wall="):
-			var pts := []
-			for q in a.trim_prefix("--wall=").split("/"):
-				pts.append(Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1))))
-			m.field.services.append({"kind": "breakwall", "at": pts[0], "pts": pts, "town": 0, "y": 0.0, "dir": Vector2(0, 1), "island": m.field.isle_name(pts[0])})
-			m.field._draw_breakwall(m.field, m.field.services[-1])
 	if QA.has("info") and m.field:
 		for s in m.field.services:
 			print("SEA %s town %s at %.0f,%.0f" % [s.kind, str(s.get("town", 0)), s.at.x, s.at.y])
 	if QA.arg("samples") != "":
 		m.get_viewport().msaa_3d = Viewport.MSAA_4X
 	m.get_viewport().disable_3d = true
-	for i in (60 if QA.arg("wall") != "" else 10):               # (V14: the calm behind a wall is worked out within 20 frames of its being there)
+	for i in 10:
 		await m.get_tree().process_frame
 	m.get_viewport().disable_3d = false
 	Engine.time_scale = 0.0
@@ -63,10 +56,9 @@ func run(m) -> void:
 			await _time(m, v[0], int(QA.arg("time", "3")))
 			continue
 		for tk in takes:
-			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves") and not str(tk[0]).begins_with("oldisles") and not str(tk[0]).begins_with("oldshore")))
+			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves") and not str(tk[0]).begins_with("oldisles")))
 			_switch(m, "sea_isles", not (str(tk[0]).begins_with("oldisles") or str(tk[0]).begins_with("oldwaves")))      # V13: "oldisles" = only the floors as in v1.418, "oldwaves" = all of V13 off
 			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
-			_switch(m, "sea_shore", not str(tk[0]).begins_with("oldshore"))    # V14: "oldshore" = v1.422's shore
 			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor
 			var was := {}
 			for p in tk[1]:
