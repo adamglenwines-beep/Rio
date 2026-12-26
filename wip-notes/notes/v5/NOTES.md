@@ -13,3 +13,5 @@ Runs of several helpers (V4, V10, V5) sometimes hang when the game closes, after
   ratio.py shows the shadow's shape alone: look at it for anything that stays white or a straight line at the horizon.
 - Sheet moved to render_priority 2: the big boats' sails and ropes (1) stayed bright before.
 - Side find: with the game's 2 samples the cloud's pictures have NO soft dark in corners (SSAO) either (bench.gd --opt=ssao-bare: 2 samples no change at all, 4 samples yes): matters for every picture judged in the cloud.
+- p11/p12 (4 samples): right: the shade lies on whole house fronts, hills, trees, boats, sails and sea with one edge. After them deep 0.015 -> 0.007 (black window holes had become a little lighter).
+- Running when I handed in, or just done: t3 (time), p13 (final numbers, 110 s), p14 (7, 17, 22 o'clock). c4 = the clip with 4 samples -> V5-clouds.mp4.

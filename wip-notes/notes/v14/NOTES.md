@@ -1,3 +1,16 @@
+# STATE, 26 Dec 02:18 (second helper, handing in): BUILT, all three tries used and looked at (t3 = first, f2/f2b = second, f3/f3b/p3 = third, the numbers that stand). What is left is in CHECKS.md.
+- After try 1 waves could not be seen: they broke only 1 to 5 m from land. Now break [3.4, 1.3] m of water, run 1.05, show/dip = the crest's light over pale floor.
+- Known weak points: from 100 m the crest line is quiet; what breaks further out is patches of 2 to 8 m, not long lines (live.part, and the 0.8/0.2 mix in shore_sea.gdshaderinc live_foam); calm behind a wall looked at only with try 1's numbers.
+- tests/qa/wakes_bench.gd and net_bench.gd draw no sea any more (also with --oldshore: older than V14). wakes.gd: use --looks=, not --shots= (the game itself takes --shots).
+- sea_repairs.gd: until 02:01 a take "oldshore" also switched the sea back to before V12; mended; w1's old pictures and o1 are therefore wrong, o2 is right.
+
+# SECOND HELPER, 26 Dec 01:50 (read this part first; the older one is below)
+- t1, t2 worthless (shaders did not compile). A headless run DOES compile shader text: godot --headless --path godot -s $S/v14/comp.gd says 'SHADER ERROR' for every shader of the shore and both words. Do that before each run.
+- Built since: calm behind breakwalls and quays (ShoreWaves.walls/segments/calm, water.json live.walls), ramps on the waves' clock (ramp_wash.gdshader), tests/shore_waves_test.gd (43 checks), the three older sea tests take the fourth word.
+- out/base is WRONG as 'before': its take was called 'old:' = the sea before V12. The right before is the take oldshore: (out/o1).
+- t3 = first good pictures: looks natural, no wave lines to be seen at that one moment (clock 30). f1 = film of it; w1 = a breakwall at Cala (sea_repairs.gd --wall=x,z/x,z).
+- Wakes plan: scripts/wakes.gd draws T2's strip for the kinds in data/big_boats.json wake.kinds; adding "gozzo" there (BigBoats.kind_of gives 'gozzo' or the file's name) gives all boats one kind of wake. To look at in tests/qa/wakes_bench.gd or in the game.
+
 # V14 notes, first helper (26 Dec, handed over at ~228,000 tokens): everything is BUILT up to the first run of the whole game, NOTHING NEW HAS BEEN LOOKED AT YET. Tries used: 0 of 3 (t1 is the first).
 Checkout /home/user/wt/sails, branch wt-sails, first commit "V14 in progress". Start = 4deb1ecd.
 ## How it works

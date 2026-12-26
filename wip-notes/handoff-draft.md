@@ -105,6 +105,7 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.420 | P2 | the gozzo is pulled up the beach in heaves, up a ramp with a hand winch; in the morning they walk down from their door and push it out | 16 to 20 s instead of 10 to 15; at fast speed the child changes place in one step; 10 beach places on Giannutri swing over a pier's edge; on Adam's word |
 | v1.421 | H2, P2 | two small repairs: a throw when the game is made faster in the middle of it; the child walks to the stern at the fast speed | nothing known |
 | v1.422 | V13, first part | calmer sea (1.2 m from dip to crest), the swell reads from above, foam like lace that comes with the wave | from high up a little like soft cloth; foam round the rocks thin |
+| v1.423 | V13 | second part: beds of stone and weed on the sea floor along all four islands, plain sand before every landing beach; none under steep cliffs. Fainter than Cala's; frame times in the cloud the same within a few per cent. |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 | tools | C3 | picture runs on GitHub's free machines: **worth it** (the same 15 pictures in 7.5 minutes instead of 33, and they look the same); used from now on ([report](../docs/reports/pictures-on-github.md)) | your late town was sent there after a look inside; it holds only the game's own words |

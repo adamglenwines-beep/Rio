@@ -52,3 +52,6 @@ LEAD, 26 Dec 01:35: the waves and the foam (commit 7bdd4eaf) are published as v1
 3. DESIGN.md: a line on the calmer sea and the lace. readme text, CHECKS.md (draft there), speed (nothing timed yet).
 4. Boats at berths, crews' feet, ramps and beaches: all take Sea.height_at, so they bob about 0.6 of before; berths lie where calm_at is small, so little is seen there. Not looked at yet: a boat at its berth in Porto Vecchio, new beside old.
 # Handed in 01:36 UTC as ready for the routine (CHECKS.md). Foam in the whole game at the committed setting: cala66 27 %, porto40 20 % solid. The timing run (time_1.log, GitHub 51876501961, started 01:18) was still going.
+# ROUTINE HELPER (Sonnet), 26 Dec ~02:00 UTC
+Checks v13t1 all passed (v13/t1.out). Sheets committed: docs/progress/plots-checks-cliffs/v13-floors.jpg, v13-floors-close.jpg (made by v13/floorsheet.py from out/p2, out/p3). readme-floors.md written. Timing: v13/time_isles.sh -> time_isles.log (lines V13F).
+Timing done 02:00: time_isles.log, palm40 +8% (980 -> 1061 ms), others within 5%.
