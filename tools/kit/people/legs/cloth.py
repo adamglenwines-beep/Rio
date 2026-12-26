@@ -19,7 +19,7 @@ def slope(hgt,P):
     gu=np.linalg.norm(np.gradient(P,axis=1),axis=2);gv=np.linalg.norm(np.gradient(P,axis=0),axis=2);gu=np.maximum(gf(gu,3),2e-4);gv=np.maximum(gf(gv,3),2e-4)
     x=-np.gradient(hgt,axis=1)/gu;y=np.gradient(hgt,axis=0)/gv;n=np.stack([x,y,np.ones_like(x)],2);return n/np.linalg.norm(n,axis=2,keepdims=True)
 def mix(a,b,k): return a+(b-a)*k[...,None]
-BASE,PALE,DEEP,THREAD=C3(56,71,94),C3(113,128,149),C3(24,33,50),C3(150,126,92)
+BASE,PALE,DEEP,THREAD=C3(58,68,85),C3(121,132,148),C3(22,28,40),C3(150,126,92)
 def leg_table(g,s):
     """places of one half of the trousers as a table of rows and columns (the columns that end at the fork are filled in above it)"""
     X=g['X'];T=np.zeros((G.H+G.P-1,G.N+1,3))
@@ -67,7 +67,7 @@ def denim(P,col,s,h,w):
     # slanting front pocket
     d=(z-.985)-(-a-.115)*.0;t=np.clip((a+.118)/.118,0,1);line=1.02-.115*t;dd=(z-line)*.72;f_=(a<0)*(a>-.118);hg-=f_*st(-.0006,.0006,dd)*.0014;dark+=f_*.8*bell(dd,.0008,.0016);fade+=f_*.22*bell(dd,-.003,.0022);lines[:]=np.maximum(lines,f_*(bell(dd,-.0045,.0006)+bell(dd,-.0105,.0006))*(np.sin(2*np.pi*a/.0042)>-.35))
     # colour
-    k=.20+fade;c=mix(np.broadcast_to(BASE,(h,w,3)),PALE,np.clip(k,0,1));c=mix(c,DEEP,np.clip(-k*1.3,0,.9));c=mix(c,DEEP*.75,np.clip(dark,0,1)*.62);c=mix(c,THREAD,np.clip(lines,0,1)*.42);hg+=lines*.00025
+    k=.17+fade*1.22;c=mix(np.broadcast_to(BASE,(h,w,3)),PALE,np.clip(k,0,1));c=mix(c,DEEP,np.clip(-k*1.3,0,.9));c=mix(c,DEEP*.75,np.clip(dark,0,1)*.62);c=mix(c,THREAD,np.clip(lines,0,1)*.42);hg+=lines*.00025
     # shade that never leaves: between the legs, behind the knee, under the turned-up end's edge
     sh=.34*st(.70,.86,z)*(bell(col,0,2.6)+bell(col,G.N,2.6))*(z<.90)+.16*bell(col,b,3)*bell(z,.51,.035)+.20*st(.175,.150,z)
     grime=np.clip(noise(h,w,34,30)*.5-.35,0,1)*.20+.16*st(.32,.16,z);c=c*(1-np.clip(sh,0,.6))[...,None];c=mix(c,C3(104,96,84),np.clip(grime,0,.4)*.6)
@@ -101,20 +101,20 @@ CREAM,LIGHT,SOIL,BLACK=C3(172,154,127),C3(196,180,152),C3(118,99,75),C3(53,50,57
 def linen(P,h,w,row,col,cols,sleeve,wrap=True):
     """his shirt: washed-out linen, a broad black stripe round the trunk, soiled where a man soils it"""
     x,y,z=P[...,0],P[...,1],P[...,2];xx=np.mgrid[:h,:w][1];yy=np.mgrid[:h,:w][0];cl=noise(h,w,26,30,wrap);k=.16*cl+.10*noise(h,w,9,11,wrap)+.055*rng.standard_normal((h,w))+.03*np.sin(xx*2*np.pi/3.)+.03*np.sin(yy*2*np.pi/3.);k+=.022*noise(h,w,1.,9,wrap)+.022*noise(h,w,9,1.,wrap)
-    fold=noise(h,w,50,10,wrap)*.8+noise(h,w,24,18,wrap)*.6;w2=noise(h,w,7,26,wrap)*bell(z,1.06,.07)+noise(h,w,14,14,wrap)*.5;fold=fold+.5*w2;fold=np.sign(fold)*np.abs(fold)**.85;hg=.0030*fold+.00006*np.sin(xx*2*np.pi/3.)+.00006*np.sin(yy*2*np.pi/3.);k+=.15*fold
+    fold=noise(h,w,50,10,wrap)*.8+noise(h,w,24,18,wrap)*.6;w2=noise(h,w,7,26,wrap)*bell(z,1.07,.05)*.45+noise(h,w,15,12,wrap)*.5;fold=fold+.5*w2;fold=np.sign(fold)*np.abs(fold)**.85;hg=.0030*fold+.00006*np.sin(xx*2*np.pi/3.)+.00006*np.sin(yy*2*np.pi/3.);k+=.15*fold
     soil=np.clip(noise(h,w,40,44,wrap)*.5-.18,0,1)*.62+np.clip(noise(h,w,7,9,wrap)*.4-.62,0,1)*.8+(0 if sleeve else .30*st(1.03,.96,z)+.18*bell(y,-.15,.05)*bell(z,1.05,.05))
     c=mix(np.broadcast_to(CREAM,(h,w,3)),LIGHT,np.clip(.25+k,0,1));c=mix(c,SOIL,np.clip(-.1-k*.8,0,1)*.5);c=mix(c,SOIL,np.clip(soil,0,.7)*.75)
     if not sleeve:
         zz=np.interp(row,np.arange(len(P_ROW)),P_ROW)+.0007*noise(h,w,3,9,wrap);b=st(1.129,1.132,zz)*st(1.2715,1.2685,zz);dk=mix(np.broadcast_to(BLACK,(h,w,3)),C3(88,82,84),np.clip(.16+.16*cl+.12*noise(h,w,3,3,wrap)+.10*rng.standard_normal((h,w))+.10*fold,0,1));c=mix(c,dk,b)
         d=(z-HEMZ);ln=bell(d,.017,.0007)*(np.sin(xx*2*np.pi/6.)>-.3);c=mix(c,SOIL,ln*.6);hg-=.0005*bell(d,.0175,.0015);hg+=.0006*st(.018,.016,d)
         for q in(cols/4,3*cols/4): d=(col-q)*.0205;u=(z<1.28)*1.;hg-=u*.0008*bell(d,0,.0012);hg+=u*.0006*bell(d,.004,.003);c=c*(1-u*.30*bell(d,0,.0014))[...,None]
-        c=c*(1-.22*st(1.20,1.30,z)*(bell(col,cols/4,3.2)+bell(col,3*cols/4,3.2))*(z<1.34))[...,None]
-    else: c=c*(1-.10*st(3.5,0,row)-.22*bell(row,.10,.10))[...,None];hg-=.0008*bell(row,.10,.10);hg+=.0005*bell(row,.45,.2)
+        c=c*(1-.16*bell(z,1.27,.035)*(bell(col,cols/4,3.)+bell(col,3*cols/4,3.)))[...,None]
+    else: c=c*(1-.10*st(3.5,0,row)-.13*bell(row,.10,.10))[...,None];hg-=.0008*bell(row,.10,.10);hg+=.0005*bell(row,.45,.2)
     return c,np.full((h,w),.93),hg
 HEMZ=.955;P_ROW=[]
 def edging(R,h,w,wrap=True):
     r=np.linspace(len(R)-1,0,h)[:,None]*np.ones(w);T=np.concatenate([R,R[:,:1]],1);P=spread(T,(r,np.ones((h,1))*np.linspace(0,R.shape[1],w)),h,w);xx=np.mgrid[:h,:w][1];k=.14*noise(h,w,8,22,True)+.08*noise(h,w,3,5,True)+.05*rng.standard_normal((h,w));m=len(R)
-    c=mix(np.broadcast_to(CREAM*.94,(h,w,3)),LIGHT,np.clip(.2+k,0,1));c=mix(c,SOIL,np.clip(-.05-k,0,1)*.7+.0*r);c=mix(c,SOIL,bell(r,m*.30,.10)*(np.sin(xx*2*np.pi/6.)>-.3)*.6);c=mix(c,C3(70,60,48),st(m-3.2,m-1.6,r)*.75*(m>8));return c,np.full((h,w),.93),.0006*noise(h,w,8,14,True)-.0004*bell(r,m*.30,.18),P
+    c=mix(np.broadcast_to(CREAM*.94,(h,w,3)),LIGHT,np.clip(.2+k,0,1));c=mix(c,SOIL,np.clip(-.05-k,0,1)*.7+.0*r);c=mix(c,SOIL,bell(r,m*.30,.10)*(np.sin(xx*2*np.pi/6.)>-.3)*.6);c=mix(c,C3(58,48,38),st(m-3.2,m-1.6,r)*.92*(m>8));return c,np.full((h,w),.93),.0006*noise(h,w,8,14,True)-.0004*bell(r,m*.30,.18),P
 def paint(g,cuffs,up,so,sh,edge,band):
     col=np.zeros((Hh,W,4),np.float32);nor=np.zeros((Hh,W,3),np.float32);nor[...]=[0,0,1];col[...,:3]=BASE;col[...,3]=.9*255
     def put(name,c,r,hg,P):

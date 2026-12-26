@@ -47,12 +47,15 @@ def main():
     g=Ga.build(J,Ga.Skin(B.V[B.low],B.N[B.low]));Wt=full(Ga.shares(g['X'],J,B.back),TB);bl,bn=D.posed(B.V[B.low],B.N[B.low],full(Ga.shares(B.V[B.low],J,B.back),TB),Ra,ta);X,_=D.run(g['X'],Wt,Ra,ta,D.trouser_threads(g),*D.trouser_room(g),lambda f:(bl[f],bn[f]),so,tf,name='trousers')
     # ---- shirt: over his bare trunk and arms and over the trousers
     nk=np.asarray(part['neck']['V']).reshape(5,20,3)[3];ac=np.arctan2(nk[:,0],nk[:,1]-nk[:,1].mean());i=np.argsort(ac);neck=lambda x:np.stack([np.interp((x+np.pi)%(2*np.pi)-np.pi,ac[i],nk[i,c],period=2*np.pi) for c in range(3)],1);arm=[]
-    for q in 'lr': p,e=J['upperarm_'+q],J['lowerarm_'+q];ax=(e-p)/np.linalg.norm(e-p);v=B.V[B.W[:,BI['upperarm_'+q]]>.4]-p;s=v@ax;m=np.abs(s-Sh.SLEEVE-.012)<.022;r=(v-np.outer(s,ax))[m];c=r.mean(0);arm.append((p+c,ax,np.linalg.norm(r-c,axis=1).max()))
+    for q in 'lr':
+        p,e=J['upperarm_'+q],J['lowerarm_'+q];ax=(e-p)/np.linalg.norm(e-p);v=B.V[B.W[:,BI['upperarm_'+q]]>.4]-p;s=v@ax;m=np.abs(s-Sh.SLEEVE-.012)<.022;r=(v-np.outer(s,ax))[m];c=r.mean(0);th=np.linalg.norm(r-c,axis=1).mean()
+        v=b['V']@G;m=(np.concatenate([np.full(len(x['V']),x['name'],object) for x in L])=='hands')&(np.abs((v-p-ax*Sh.SLEEVE)@ax)<.035)&(np.linalg.norm(v-p-ax*Sh.SLEEVE-c,axis=1)<.09);j=BI['upperarm_'+q];x=np.einsum('tba,tnb->tna',R[:,j],b['P'][:,m]@G-t[:,j][:,None])-p;x-=(x@ax)[...,None]*ax;c=x.mean((0,1));print('arm %s in its sleeve: thick %.0f mm, farthest from the middle %.0f mm'%(q,th*1e3,np.linalg.norm(x-c,axis=2).max()*1e3));arm.append((p+c,ax,max(th,np.percentile(np.linalg.norm(x-c,axis=2),97))-.004))
     cov=g['X'][:,2]>.86;gn=Ga.normals(g['X'],g['q']);sh=Sh.build(J,Ga.Skin(np.r_[B.V[B.high],g['X'][cov]],np.r_[B.N[B.high],gn[cov]]),neck,arm);Xs=sh['X'];ns=len(Xs);sn=Ga.normals(Xs,sh['q']);print('shirt faces out: trunk %.2f, sleeves %.2f'%tuple((((Xs[k]-Xs[k].mean(0)*[1,1,0]-[0,0,1]*Xs[k])*sn[k]).sum(1)>0).mean() if z else np.mean([((Xs[q]-Xs[q].mean(0))*sn[q]).sum(1).mean()>0 for q in sh['sleeve'][:,4]]) for k,z in((sh['body'][4],1),(None,0))));w=B.Wt[B.high][cKDTree(B.V[B.high]).query(Xs,k=10)[1]].mean(1);E=sh['E'];deg=np.bincount(E.ravel(),minlength=ns)[:,None]
     for _ in range(6): q=np.zeros_like(w);np.add.at(q,E[:,0],w[E[:,1]]);np.add.at(q,E[:,1],w[E[:,0]]);w=w*.4+q/deg*.6
     for s in(0,1):
         for j in range(1,Sh.Q): u=np.clip((j-Sh.Q+5)/3.,0,1);k=sh['sleeve'][s,j];w[k]*=1-u;w[k,6+s]+=u
-    w[np.arange(ns)[:,None],np.argsort(-w,1)[:,4:]]=0;w/=w.sum(1,keepdims=True);Ws=full(w,SB);bh,bhn=D.posed(B.V[B.high],B.N[B.high],full(B.Wt[B.high],SB),Ra,ta)
+    w[np.arange(ns)[:,None],np.argsort(-w,1)[:,4:]]=0;w/=w.sum(1,keepdims=True);Ws=full(w,SB);u=.7*np.clip((1.045-Xs[:,2])/.085,0,1)*(Xs[:,2]<1.05);Ws=Ws*(1-u[:,None])+Wt[cov][cKDTree(g['X'][cov]).query(Xs,k=24)[1]].mean(1)*u[:,None]      # the lower end lies on hip and thigh, and goes up with a lifted knee
+    Ws[np.arange(ns)[:,None],np.argsort(-Ws,1)[:,4:]]=0;Ws/=Ws.sum(1,keepdims=True);bh,bhn=D.posed(B.V[B.high],B.N[B.high],full(B.Wt[B.high],SB),Ra,ta)
     XS,_=D.run(Xs,Ws,Ra,ta,Sh.threads(sh),*Sh.free(sh),lambda f:(np.r_[bh[f],X[f][cov]],np.r_[bhn[f],Ga.normals(X[f],g['q'])[cov]]),so,tf,down=.00003,even=.05,name='shirt')
     T=np.concatenate([sh['q'][:,[0,1,2]],sh['q'][:,[0,2,3]]]);up=np.where(np.isin(np.arange(ns),sh['body'][:Sh.A0+2]),Xs[:,2]-Sh.HEM,1.);X=under.tuck(XS,T,up,X,cov)
     hem,h1=sh['body'][0],sh['body'][1]                       # the shirt's lower end is turned in: a rounded edge and a finger's breadth of the inside
@@ -76,7 +79,7 @@ def main():
             for i in range(k): z=[o_+(i+1)%k,o_+i,o_+n];z=z[::-1] if flip else z;Q.append(z);U.append([at(p[c-o_]) for c in z])
             w=np.vstack([w,w[:k].mean(0)]);n+=1
         V.append(p);W.append(w);tag.append(np.full(n,tg));parts.append([what,o_,n]);o_+=n
-    m=np.array([-1,1,1.]);one=lambda q:np.eye(nb)[no[q]];cu=[Ga.cuff(g['X'][g['leg'][s,0]],np.array([0,0,1.]),3+s) for s in(0,1)];up_,sole=Ga.boot();ed=[Ga.cuff(sh['X'][sh['ends'][s]],-arm[s][1],1+s,.76,.8) for s in(0,1)];nb_=Sh.neckband(sh)
+    m=np.array([-1,1,1.]);one=lambda q:np.eye(nb)[no[q]];cu=[Ga.cuff(g['X'][g['leg'][s,0]],np.array([0,0,1.]),3+s) for s in(0,1)];up_,sole=Ga.boot();ed=[Ga.cuff(sh['X'][sh['ends'][s]],-arm[s][1],1+s,.76,.8,.50) for s in(0,1)];nb_=Sh.neckband(sh)
     def turned(R_):                                          # does a ring of squares, laid as rows_q has it, face outward?
         q=Ga.rows_q(*R_.shape[:2]);x=R_.reshape(-1,3);j=3*R_.shape[1];c=q[j:j+R_.shape[1]];n=np.cross(x[c[:,2]]-x[c[:,0]],x[c[:,3]]-x[c[:,1]]);return ((x[c].mean(1)-x[c].mean((0,1)))*n).sum()<0
     for s,q in((0,'l'),(1,'r')):
