@@ -80,9 +80,9 @@ static func now() -> float:
 	return _clock
 
 
-## Y7: is the water to stand still? Only in the game itself: the scenes for looking at (no play) go on as they always did.
+## Y7: is the water to stand still?
 static func still() -> bool:
-	return Play.on and GameClock.paused()
+	return GameClock.paused()
 
 
 ## Y7: how fast the water's clock goes `delta` seconds later (0 to 1): it slows down to nothing within `eases` seconds of a pause and gathers way again after it.
@@ -99,8 +99,8 @@ static func tick(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"sea_now", _clock)
 
 
-## m: the water material. y: the height of still water. town: use the sheltered-harbour numbers.
-func setup(m: ShaderMaterial, y: float, town := false) -> void:
+## m: the water material. y: the height of still water.
+func setup(m: ShaderMaterial, y: float) -> void:
 	numbers()
 	mat = m
 	rest_y = y
@@ -117,12 +117,6 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 			look.merge(cfg.presets[preset].look, true)
 		else:
 			c[key] = cfg.presets[preset][key]
-	if town:
-		for key in cfg.get("town", {}):
-			if key == "look":
-				look.merge(cfg.town.look, true)
-			else:
-				c[key] = cfg.town[key]
 	for key in look:
 		if key != "_about":
 			m.set_shader_parameter(key, float(look[key]))

@@ -1,5 +1,5 @@
 {
- "_about": "Town colour palettes for the paths test (v1.37). 'default' is the one the game starts with; the Colours button steps through 'palettes' in order. tints are [r,g,b,weight]; accent is a rare odd-one-out wall colour; roof is the three tile colours; cobble is [tint, far colour]; sea is [shallow, deep]; sky is [top, horizon]; haze scales the fog (1 = unchanged). A palette may leave any of these out. Seven palettes, chosen as a starting point on 10 Dec 2026, not settled.",
+ "_about": "Town colour palettes (v1.37). 'default' is the one the game starts with; the Colours button steps through 'palettes' in order. tints are [r,g,b,weight]; accent is a rare odd-one-out wall colour; roof is the three tile colours; cobble is [tint, far colour]; sea is [shallow, deep]; sky is [top, horizon]; haze scales the fog (1 = unchanged). A palette may leave any of these out. Seven palettes, chosen as a starting point on 10 Dec 2026, not settled.",
  "default": "sheila",
  "vary": {
   "hue": 0.012,

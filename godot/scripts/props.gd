@@ -117,21 +117,6 @@ static func bench(mb: MeshBuilder, at: Vector3, yaw: float) -> void:
 		mb.box("iron", at + b * Vector3(sx, 0.7, -0.3), Vector3(0.06, 0.5, 0.06), b, Color(0.2, 0.2, 0.22))
 
 
-## Wall lantern on a bracket. `n` is the wall's outward normal.
-static func lantern(mb: MeshBuilder, at: Vector3, n: Vector3) -> void:
-	var side := n.cross(UP).normalized()
-	var b := Basis(side, UP, n)
-	var iron := Color(0.16, 0.16, 0.18)
-	mb.box("iron", at + n * 0.2, Vector3(0.03, 0.03, 0.4), b, iron)
-	mb.box("iron", at + n * 0.02, Vector3(0.1, 0.22, 0.04), b, iron)
-	var c := at + n * 0.38 - UP * 0.2
-	mb.box("iron", c + UP * 0.17, Vector3(0.03, 0.14, 0.03), b, iron)
-	mb.taper("iron", c + UP * 0.07, Vector2(0.24, 0.24), Vector2(0.06, 0.06), 0.1, b, iron)
-	mb.taper("lamp", c - UP * 0.17, Vector2(0.12, 0.12), Vector2(0.19, 0.19), 0.24, b, Color(1.0, 0.86, 0.55))
-	mb.box("iron", c - UP * 0.185, Vector3(0.14, 0.03, 0.14), b, iron)
-	lamp_at(c - UP * 0.25 + n * 0.15)
-
-
 ## Washing or bunting on a sagging line between two points.
 static func washing_line(mb: MeshBuilder, rng: RandomNumberGenerator, a: Vector3, b: Vector3, bunting := false) -> void:
 	var segs := 14
@@ -177,21 +162,6 @@ static func awning(mb: MeshBuilder, at: Vector3, n: Vector3, width: float, c1: C
 		var e: Vector3 = at + side * sgn * width * 0.5
 		mb.box("iron", e + drop * 0.5, Vector3(0.03, 0.03, drop.length()), Basis(side, drop.cross(side).normalized(), drop.normalized()),
 			Color(0.2, 0.2, 0.22))
-
-
-## A tumble of bougainvillea draped from a point down a wall.
-static func bougainvillea(mb: MeshBuilder, rng: RandomNumberGenerator, at: Vector3, n: Vector3, spread: float, drop: float) -> void:
-	var side := n.cross(UP).normalized()
-	var mag := [Color(0.80, 0.16, 0.50), Color(0.88, 0.24, 0.58), Color(0.70, 0.12, 0.44)]
-	for k in int(spread * drop * 34):
-		var u := rng.randf_range(-0.5, 0.5)
-		var v := pow(rng.randf(), 1.6)
-		var c := at + side * u * spread * (1.0 - v * 0.5) - UP * v * drop + n * rng.randf_range(0.1, 0.4)
-		var rad := rng.randf_range(0.10, 0.20)
-		if rng.randf() < 0.3:
-			mb.blob("paint", c, Vector3(rad, rad * 0.8, rad), LEAF.darkened(rng.randf() * 0.2), rng, 6, 4)
-		else:
-			mb.blob("paint", c, Vector3(rad, rad * 0.8, rad), mag[rng.randi() % 3], rng, 6, 4)
 
 
 ## Small open fishing boat hauled up on the paving. `yaw` turns it; bow points along local +x.
