@@ -1065,7 +1065,21 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 	var ys := PackedFloat32Array()
 	for i in line.size():
 		ys.append(deck if line[i].distance_to(a) <= flat else lerpf(deck, y1, (line[i].distance_to(a) - flat) / maxf(0.01, long - flat)))
-	return {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
+	var out := {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
+	if steps < 2 and on_quay.is_empty() and _lip_open(out, height_raw):      # K5: at open ground the paving comes down to it (or up) over its last metre and a half, in place of a single step
+		var L := RampLip.cfg()
+		var g := 0.0
+		for q: float in [-0.6, 0.0, 0.6]:
+			var p := line[-1] + side * q - d * 0.1
+			g += height_raw(p.x, p.y) / 3.0
+		var to := clampf(g - 0.04, deck - float(L.fall[0]), deck + float(L.fall[1]))
+		var dip := minf(float(L.dip), back * 0.8)
+		var gone := 0.0
+		for i in line.size():
+			gone = line[i].distance_to(line[-1])
+			ys[i] = lerpf(deck, to, smoothstep(dip, 0.0, gone))
+		out.merge({"ys": ys, "steps": 0, "steps_from": long, "y2": deck, "lip": true}, true)
+	return out
 
 
 func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
@@ -1074,7 +1088,8 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	var near := []
 	for i in range(0, (r.line as PackedVector2Array).size(), 3):
 		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
-	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on()])
+	var lip := bool(r.get("lip", false)) and _lip_open(r, func(x: float, z: float) -> float: return _ground_drawn(Vector2(x, z)))      # K5 (at a cliff the rock that is drawn can lie far off the ground of the rules)
+	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on(), lip])
 	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
 		ramps_laid[s.at][1].free()
 		ramps_laid.erase(s.at)
@@ -1082,7 +1097,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 		var node := Node3D.new()
 		_hold_laid().add_child(node)
 		ramps_laid[s.at] = [key, node]
-		_lay_ramp(node, s, r, deck)
+		_lay_ramp(node, s, r, deck, lip)
 	var copy: Node3D = (ramps_laid[s.at][1] as Node3D).duplicate()
 	copy.name = "RampStone"
 	root.add_child(copy)
@@ -1091,7 +1106,29 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	root.set_meta("landing_met", str(r.kind) != "ground" or int(r.steps) == 0)
 
 
-func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
+## K5 (26 Dec 2026): does this ramp's own way (r, as _ramp_run gives it) end at open ground, at about its own height? Then its end is worn and the ground creeps over it
+## (scripts/ramp_lip.gd). ground = the height of the ground.
+func _lip_open(r: Dictionary, ground: Callable) -> bool:
+	if str(r.kind) != "ground" or land != "island" or not BoatRamp.on() or not StoneRun.on("softfoot"):
+		return false
+	var line: PackedVector2Array = r.line
+	var t := (line[-1] - line[-2]).normalized()
+	var o := t.orthogonal() * RampJoin.half_of(r)
+	var earth := 0
+	for u: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
+		var p := line[-1] + t * 0.4 + o * u
+		if not _lip_free(p):
+			return false
+		earth += 1 if absf(float(ground.call(p.x, p.y)) - float(r.ys[-1])) < 0.5 else 0
+	return earth >= 4
+
+
+## K5: is there nothing but ground at this spot: no lane, piazza, quay or building works?
+func _lip_free(p: Vector2) -> bool:
+	return plots.lane_at(p) == 0 and not _on_pad(p) and not cut_at(p) and quays().at(p, 0.1).is_empty()
+
+
+func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end := false) -> void:
 	LaneStone.ready()
 	BreakwallStone.ready()
 	var C := RampJoin.cfg()
@@ -1132,8 +1169,35 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	if fresh:
 		BoatRamp.ready()
 		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
+	var end := line[n - 1]                                     # K5: the end at open ground: from the point `worn` on its paving is laid by RampLip
+	var on_way := (end - line[n - 2]).normalized()
+	var worn := n
+	var stops := [0.0, 0.0]                                    # (how far before the end the edging stones stop, on the side its normals point away from, and to)
+	var on_it := RampLip.stands(s.at, s.dir) if open_end else []
+	if open_end:
+		worn = n - 2
+		while worn > 0 and cum[worn - 1] > start - 0.01 and cum[n - 1] - cum[worn] < float(RampLip.cfg().back):
+			worn -= 1
+		for k in 2:
+			var free := INF                                            # (they stay beside the winch and the coil)
+			for q: Array in on_it:
+				if ((q[0] as Vector2) - end).dot(on_way.orthogonal() * (k * 2.0 - 1.0)) > hw * 0.6:
+					free = minf(free, (end - (q[0] as Vector2)).dot(on_way) - float(q[1]))
+			stops[k] = minf(RampLip.kerb_stops(s.at, k, end + on_way.orthogonal() * hw * (k * 2.0 - 1.0), on_way, ys[n - 1] + 0.05, _ground_drawn), minf(free, cum[n - 1] - cum[worn] - 0.1))
+			if float(stops[k]) < 0.25:
+				stops[k] = 0.0
+		if cum[worn] < start - 0.01:
+			worn = n
+			stops = [0.0, 0.0]
+		else:
+			RampLip.paving(mb, "lip", s.at, end, on_way, hw, cum[n - 1] - cum[worn], func(d2: float) -> float:
+				var at2 := clampf(cum[n - 1] + d2, cum[worn], cum[n - 1])
+				var i := clampi(cum.bsearch(at2), 1, n - 1)
+				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck, on_it)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
+			continue
+		if i >= worn:
 			continue
 		var a := line[i]
 		var b := line[i + 1]
@@ -1205,19 +1269,30 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			if on[i] == 1:
 				g = deck
 			E.pts.append(p)
-			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
+			E.top.append((ys[i] if on_it.is_empty() else lerpf(ys[i], deck - 0.05, RampLip.level(p, on_it))) + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
 			if i < n - 1:
 				E.kind.append(2 if ys[i] + 0.05 - g > float(LaneStone.cfg.wall_from) or ys[i + 1] - g > 0.3 else 1)
+		var k0 := 1 if sd > 0.0 else 0                             # K5: at a worn end they stop a little before it
+		if worn < n and float(stops[k0]) > 0.0:
+			var last := cum[n - 1] - float(stops[k0])
+			while E.pts.size() > 2 and cum[E.pts.size() - 2] > last - 0.12:
+				for list in ["pts", "top", "bot", "kind"]:
+					E[list].resize(E[list].size() - 1)
+			var w: int = E.pts.size() - 1
+			var u := clampf((last - cum[w - 1]) / maxf(0.001, cum[w] - cum[w - 1]), 0.0, 1.0)
+			E.pts[w] = (E.pts[w - 1] as Vector2).lerp(E.pts[w], u)
+			E.top[w] -= 0.03
 		var t3 := line[1] - line[0]
 		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
 		_lane_runs(E, 0)
 		var i := 0
-		while i < n - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
+		var m: int = E.pts.size()                                  # (K5: = n but at a worn end)
+		while i < m - 2 and on[i + 1] == 1 and ys[i + 1] < deck + 0.012:
 			i += 1
-		while i < n - 1:
+		while i < m - 1:
 			var j := i
-			while j < n - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
+			while j < m - 1 and E.kind[j] == E.kind[i] and on[j] == on[i]:
 				j += 1
 			lane_stone._run(sw, foot if on[i] == 0 else LaneStone.Foot.new(ground), E, i, j, E.kind[i], tint)
 			i = j
@@ -1266,8 +1341,12 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	mb.quad("core", _v3(e0, eg), _v3(e1, eg), _v3(e1, top_at.call(length) - 0.02), _v3(e0, top_at.call(length) - 0.02), Vector3(d.x, 0, d.y), under)
 	var mi := MeshInstance3D.new()
 	mi.name = "Paving"
-	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core})
+	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core, "lip": _lane_floor(int(LaneStone.cfg.paving_levels[3]), {"at": s.at})})
 	node.add_child(mi)
+	if open_end:                                                # K5: single stones, weeds and grass before the end
+		var single := RampLip.stones(foot, s.at, end, on_way, hw, ys[n - 1] + 0.05, stops, _ground_drawn, tint, _lip_free)
+		if single != null:
+			node.add_child(single)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, 32.0)
 	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings

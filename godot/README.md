@@ -1179,6 +1179,28 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.447 · A softer upper end for boat ramps
+**The upper end of a boat ramp is softer and less straight (chunk K5: "make the boat ramp lip softer please").**
+
+- The paving behind the slope no longer ends as a slab on a straight line. Its end runs in and out by up to 30 cm, the corners are worn, and it comes down to the ground.
+- Sand and grass come in between the outer stones, and a few single stones lie half sunk before it.
+- Where a ramp joins a quay, a lane or a piazza everything is as you approved it.
+- Not perfect: on a hillside the end is still fairly even. The single stones are a little pale close by. At the very end people walk up to 14 cm above the worn stones, for the last half metre. A lane drawn close past the ramp's side can leave a stone or a tuft on it until the game is loaded again; a lane that stops just before the end brings the straight edge back.
+
+Numbers: `lip` in `data/boat_ramp.json`. Code: `scripts/ramp_lip.gd`. Test: in `tests/boat_ramp_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/ramp-lip.jpg`.
+
+## v1.446 · The rope man has solid legs, new trousers and boots
+**The man who tosses the rope has solid legs, proper trousers and boots (chunk K1; you asked for this one first).** His legs were cut away inside loose tubes of cloth, so you could look into them.
+
+- He has full thighs, knees and calves now. The trousers reach his boots, with turned-up cuffs, back pockets, seams and folds at the knee and hip.
+- New brown lace-up boots, and a new shirt: the old one was torn at the armpits. The sleeves close round his arms.
+- His movement, hands and rope are as they were.
+- The same man tosses the rope on the leudo and the tartana, so he has the new clothes there too.
+- **One version, for you to judge.** Only the rope toss is done. Rowing, the net, hauling and the winch still have the old clothes: where he lets go of the oars and gets up, close by you see rolled-up trousers and black slippers become long trousers and boots. From the usual height you do not see it.
+- Not perfect: the jeans are a little bluer than in Gemini's picture in full sun, and the shirt is smoother.
+
+He is made by `tools/kit/people/legs/build.py`. Pictures: `docs/progress/adam-answers-2026-12-26/rope-man.jpg`, `rope-man.mp4`, `rope-man-switch.jpg`, `rope-man-game.jpg`. Test: `tests/toss_bones_test.gd`. The man as he was: start with `--pointtoss`.
+
 ## v1.445 · Two groups of old switches are out
 **Two groups of old switches are out, as you ticked (chunk K2d).** Nothing changes in play.
 

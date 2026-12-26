@@ -1138,7 +1138,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 ## Part K: Adam's answers to v1.441 (added 26 Dec, after the run had ended)
 His answers came in the document "Things to judge" and in the chat. **One version of each, then his feedback** still holds. Order: K1 first ("Can you do that as a priority?"), the rest side by side.
 
-- [ ] **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
+- [x] v1.446 **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
   the same man in the net throw, the hauling, the winch and the rowing follows after his feedback.
 - [x] v1.442 **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
 - [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
@@ -1147,7 +1147,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
 - [ ] **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of
   where the goods are actually moving").
 - [ ] **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").
-- [ ] **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
+- [x] v1.447 **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
 - [ ] **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
 - [ ] **K7 · Terraces built by the player, first job** ("Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just flat. It could be for
   vines, lemons, olives ... even ... houses"; "the map would start empty without any terraces"). A terrace icon, contour lines over the ground, one wall drawn at a time. **Fertility is a later, separate job.**

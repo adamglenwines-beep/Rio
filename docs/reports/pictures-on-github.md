@@ -38,5 +38,5 @@ changes.
 - Small tries that take a minute stay here.
 
 ## How it works
-`tools/ci/pictures.py` puts the game's folder as it stands, with the command, on the branch `pictures/run`. The push starts `.github/workflows/pictures.yml`. That machine may only read. `tools/ci/pictures_there.sh` runs the
+`tools/ci/pictures.py` puts the game's folder as it stands, with the command, on the branch `pictures/run2`. The push starts `.github/workflows/pictures.yml`. That machine may only read. `tools/ci/pictures_there.sh` runs the
 command with a time limit and gathers what it made. How to use it is in `claude/engine-facts.md`, "Runs on GitHub's machines". The branch is deleted at the end of a piece of work (`pictures.py --tidy`).
