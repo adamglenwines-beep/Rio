@@ -719,7 +719,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
-- [ ] v1.415 so far **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
+- [x] v1.415, v1.419 **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
   - **The tartana fishes under sail.** In this way of fishing, called "a tartana" after the boat, one boat lay side-on to the wind with a large net stretched
     from two poles, one at the bow and one at the stern, and the wind on the sail pulled boat and net along (https://cris.unibo.it/handle/11585/153616).
     So: the poles go out, the net goes over the side, and the boat drifts slowly sideways, a few metres in all, with the net's lines tight. Then two men haul it

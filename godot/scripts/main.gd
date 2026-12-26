@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.418 · The sea floor at Cala"
+const VERSION := "v1.419 · The leudo unloads with its own mast"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2633,6 +2633,8 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 	if what == "rooms":                                        # V11
 		WindowRooms.switched()
+	if what == "hoist" and field:                              # T3-hoist: every boat that carries goods is drawn again
+		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
