@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.422 · A calmer sea with foam like lace"
+const VERSION := "v1.416 · The town's shadows for less work"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2043,7 +2043,7 @@ func _sea_rocks_draw() -> void:
 	sea_rocks_node.name = "SeaRocks"
 	add_child(sea_rocks_node)
 	var by := {}
-	for r in SeaRocks.seen():
+	for r in SeaRocks.standing():
 		var k := int(r.k)
 		if not by.has(k):
 			by[k] = []
@@ -2396,7 +2396,14 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		else:
 			m.set_shader_parameter(key, float(fv))
 	SeaMend.numbers(m, wcfg)                                 # V12
-	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
+	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
+		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
+		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
+		m.set_shader_parameter("sea2_hgt", load("res://kit/sea/cala_floor_h.png"))
+		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
+		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
+		for key in ["bright", "sun", "keep"]:
+			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
 	m.set_shader_parameter("ripple_short_tex", load("res://textures/ripple_short_n.png"))
 	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
@@ -2494,7 +2501,6 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
-			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -2531,7 +2537,7 @@ func _floor_light() -> void:
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
 	if sky_due.has("hor_col"):                              # V12: the clear sky the water mirrors at a slant (the hour's own colours: V2 paints the sky itself less often)
-		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, float((wcfg.get("mend", {}) as Dictionary).get("sky_high", 0.45))))
+		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, 0.45))
 	if not depth_ready:
 		return
 	if valley_sea == null:
@@ -2634,19 +2640,13 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 	if what == "rooms":                                        # V11
 		WindowRooms.switched()
-	if what == "hoist" and field:                              # T3-hoist: every boat that carries goods is drawn again
-		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what in ["gozzo", "net", "tarnet", "beach_haul"] and field:                     # H1, H2: the fishing boats are drawn again
+	if what in ["gozzo", "net", "tarnet"] and field:                     # H1, H2: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
-		if what == "beach_haul":                                  # P2: and their courses begin elsewhere
-			field.moorings().refresh()
-			field._land_ways.clear()                                 # (the crew's way round the bow)
-			field.services_changed()                                 # and a ramp has its winch, or its old capstan
 		field._boats_sig = ""
 		field._draw_boats()
 	if what == "hill" and field:
@@ -2671,19 +2671,14 @@ func _stone_switched(what: String) -> void:
 		if field.movers:
 			field.movers.dirty = true
 		field.live_view._sig_ways = ""
-	if what == "softfoot" and field:                           # V10: only what lies at the foot of the walls
-		field._draw_house_feet()
-		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_shore"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what == "clouds" and cloud_shadows != null:             # V5
+		_apply_time()
+	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
-				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
-		for sheet in find_children("*", "MeshInstance3D", true, false):
-			if sheet is Sea and (sheet as Sea).mat:
-				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
@@ -2709,7 +2704,7 @@ func _shore_switch() -> void:
 			if m == valley_water:
 				var cuts := []
 				for r in SeaRocks.all:
-					if int(r.get("spot", 0)) == 0 and (SeaRocks.cleared.has(int(r.id)) or SeaRocks.aside.has(int(r.id))) and cuts.size() < 32:
+					if int(r.get("spot", 0)) == 0 and SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
 						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
 				m.set_shader_parameter("sea2_ncut", cuts.size())
 				while cuts.size() < 32:
@@ -3683,10 +3678,14 @@ func _environment() -> void:
 		l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY          # V2: the sky is told where the sun stands by _sky_paint
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
+	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
+		cloud_shadows = CloudShadows.new()
+		add_child(cloud_shadows)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
+var cloud_shadows: CloudShadows                          # V5 (26 Dec 2026): null without the PC renderer
 ## The rock of the islands other than the home one has a little light of its own, so that a cliff in shade is not a dark hole (V3; data/ground.json,
 ## rock.fill_other_islands): by day only. At night it glowed (seen in the pictures of U3, 25 Dec 2026).
 var _fill_day := 1.0
@@ -3735,6 +3734,8 @@ func _apply_time() -> void:
 		sun.look_at_from_position(dir * 40.0, Vector3.ZERO)
 	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
+	if cloud_shadows != null:
+		cloud_shadows.hour(hgt)                          # V5: none at night
 	moon.light_energy = 0.32 * night
 	moon.visible = night > 0.01
 	fill.light_energy = base.fill * day
@@ -3755,6 +3756,7 @@ func _apply_time() -> void:
 	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
 	_corner_shade()
 
+	var wind := Wind.way()                                   # V5: the sky's clouds run the way the wind blows, like their shadows (before: to the north-west)
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
 	var warm: float = 1.0 - smoothstep(0.25, 0.75, hgt)       # how golden the light is
@@ -3767,7 +3769,7 @@ func _apply_time() -> void:
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,
-		"cloud_offset": Vector2(time_h * 0.012, time_h * 0.004)}
+		"cloud_offset": wind * (time_h * -0.0126)}
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -3881,7 +3883,6 @@ func _process(delta: float) -> void:
 		var wt := SeaWash.build(get_tree(), field.services, shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 		if wt:
 			valley_water.set_shader_parameter("wash_tex", wt)
-			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1), wcfg.get("live", {}))   # V14: the calm behind them
 	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too
@@ -3892,8 +3893,6 @@ func _process(delta: float) -> void:
 	_sky_paint()
 	_far_islands()
 	_floor_light()
-	if valley_sea:
-		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
