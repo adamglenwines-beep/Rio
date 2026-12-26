@@ -59,6 +59,8 @@ func _initialize() -> void:
 	_floor(C, "cala_deep", 0.17)                             # Y4: the same beds, opened up: the same rules hold
 	_depth_look(now.code)
 	_nets()
+	_ways()
+	_clock()
 	print("Sea beds tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -169,13 +171,26 @@ func _depth(b: PackedByteArray, p: Vector2) -> float:
 func _nets() -> void:
 	var N: Dictionary = SeaBeds.cfg.nets
 	var sheet := _picture("sea_net.png")
-	sheet.convert(Image.FORMAT_L8)
+	sheet.convert(Image.FORMAT_RG8)
 	var side := int(N.dots)
 	var steps := int(N.steps)
-	ok("the sheet holds all moments", sheet.get_size() == Vector2i(side, side * steps))
+	var across := int(N.across)
+	ok("the sheet holds all moments", sheet.get_size() == Vector2i(side * across, side * steps / across))
 	ok("the stack too", SeaBeds.nets().get_layers() == steps and SeaBeds.nets().has_mipmaps())
-	var d := sheet.get_data()
 	var size := side * side
+	var d := PackedByteArray()                                   # (red of them all, one after the other)
+	var other := 0
+	var all: Array[PackedByteArray] = []
+	for s in steps:
+		all.append(sheet.get_region(Rect2i(s % across * side, s / across * side, side, side)).get_data())
+	for s in steps:
+		var one := PackedByteArray()
+		one.resize(size)
+		for i in range(0, size, 3):
+			one[i] = all[s][i * 2]
+			other += int(all[s][i * 2 + 1] != all[(s + 1) % steps][i * 2])
+		d.append_array(one)
+	ok("KA10: green is the moment after red, everywhere", other == 0)
 	var worst := 0.0
 	var gaps := []
 	for s in steps:
@@ -188,4 +203,73 @@ func _nets() -> void:
 		worst = maxf(worst, absf(sum / (size / 3.0) / 255.0 * float(N.most) - 1.0))
 		gaps.append(gap)
 	ok("a net makes the sand neither lighter nor darker on average (at most %.1f%% off)" % (worst * 100), worst < 0.03)
+	ok("KA10: one step of it is short, under 0.15 s, so the lines do not pulse as one moment melts into the next", float(SeaBeds.cfg.look.net_seconds) / steps < 0.15)
 	ok("it goes round without a jump", float(gaps[steps - 1]) < 1.35 * (gaps.slice(0, steps - 1).max() as float))
+
+
+## KA10: the way the net of light runs: a picture for every island that fits its map; where the net is seen it runs towards land, under a metre a second, and neighbours alike.
+func _ways() -> void:
+	var W: Dictionary = SeaBeds.cfg.ways
+	var cell := int(W.cell)
+	var mg := float(Island.sea.get("shore_margin", 32.0)) if Island.ready() else 32.0
+	var pk := Island.pack(1)
+	var all: Image = SeaBeds.ways(int(pk.size.x), int(pk.size.y)).get_image()
+	for isl: Dictionary in Island.isles:
+		var side := int(round(2.0 * (float(isl.half) + mg)))
+		var n := side / cell
+		var by := FileAccess.get_file_as_bytes("res://data/islands/%s_lace.bin" % str(isl.name))
+		ok("%s: a square of the ways lies on whole metres of its map" % isl.name, side % cell == 0 and by.size() == n * n * 2)
+		if by.size() != n * n * 2:
+			continue
+		var fp := "res://data/islands/%s_sea1_floor.bin" % str(isl.name)
+		if not FileAccess.file_exists(fp):
+			fp = "res://data/islands/%s_floor.bin" % str(isl.name)
+		var fl := FileAccess.get_file_as_bytes(fp)
+		var h := func(p: Vector2) -> float: return fl.decode_half((clampi(int(p.y), 0, side - 1) * side + clampi(int(p.x), 0, side - 1)) * 2)
+		var seen := 0
+		var in_ := 0
+		var fast := 0.0
+		var pull := 0.0
+		for z in range(1, n - 1):
+			for x in range(1, n - 1):
+				var p := Vector2(x + 0.5, z + 0.5) * cell
+				var d: float = h.call(p)
+				if d >= -0.3 or d < -6.0:
+					continue
+				var v := func(a: int, b: int) -> Vector2: return (Vector2(by[(b * n + a) * 2], by[(b * n + a) * 2 + 1]) - Vector2(127.5, 127.5)) / 127.5
+				var v0: Vector2 = v.call(x, z)
+				fast = maxf(fast, v0.length())
+				pull = maxf(pull, maxf(v0.distance_to(v.call(x + 1, z)), v0.distance_to(v.call(x, z + 1))) / cell)
+				seen += 1
+				var up := 0.0                                      # the floor rises that way, some metres on
+				for m in [6.0, 12.0, 20.0]:
+					up = maxf(up, float(h.call(p + v0.normalized() * m)) - d)
+				in_ += int(up > 0.2)
+		ok("%s: it runs in to the shore (%d of %d places)" % [isl.name, in_, seen], in_ > seen * 0.93)
+		ok("%s: at a walking pace at most (%.2f m a second)" % [isl.name, fast], fast > 0.5 and fast < 1.0)
+		var bent := pull * float(SeaBeds.cfg.look.net_fresh) * 0.5
+		ok("%s: before another piece takes over the net is pulled out of shape by two fifths at the very most (%.2f)" % [isl.name, bent], bent < 0.4)
+		var lo := Vector2(-(Island.half + mg), -(Island.half + mg))
+		var at: Vector2 = ((isl.at as Vector2) - Vector2.ONE * (float(isl.half) + mg) - lo + ((isl.shift[1] as Vector2) if Island.isles.size() > 1 else Vector2.ZERO)) / cell
+		var c := all.get_pixelv(Vector2i(at.round()) + Vector2i(n / 2, n / 2))
+		ok("%s: it lies in its place in the picture of all islands" % isl.name, c.r8 == by[(n / 2 * n + n / 2) * 2] and c.g8 == by[(n / 2 * n + n / 2) * 2 + 1])
+
+
+## KA10: the net goes by the sea's clock, which knows nothing of the game's speed: at 1x, 5x and 10x it runs alike, and it stands in a pause.
+func _clock() -> void:
+	Play.ready()
+	var was := Growth.speed
+	var went := {}
+	for sp in Play.cfg.arrivals.speeds:
+		Growth.speed = sp
+		for i in 30:
+			Sea.tick(1.0 / 30.0)                                  # (it comes to rest, or gathers way)
+		var t0 := Sea.now()
+		for i in 60:
+			Sea.tick(1.0 / 30.0)
+		went[sp] = Sea.now() - t0
+	Growth.speed = was
+	for sp in went:
+		var x := float(Play.cfg.arrivals.speeds[sp])
+		ok("at %.0fx the net's clock goes %.2f s in 2 s" % [x, went[sp]], is_equal_approx(went[sp], 2.0) if x > 0.0 else went[sp] == 0.0)
+	ok("all speeds were tried", went.size() >= 4)
