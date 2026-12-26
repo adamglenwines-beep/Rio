@@ -1228,7 +1228,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.
-- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other."
+- **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other." **Talked over since: it is job KA3 now, "go"** (Adam, 26 Dec, 10:45 pm).
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
