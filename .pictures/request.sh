@@ -1,6 +1,6 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1800
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/y2j-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/y2j-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/logs/y2/on_new_beach.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/y2/on.sh' 'new' 'beach')
+export VK_ICD_FILENAMES='/usr/share/vulkan/icd.d/lvp_icd.json'
