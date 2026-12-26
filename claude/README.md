@@ -3,6 +3,9 @@
 > **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
 > `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
 
+**Next run (23 Dec 2026):** `plots-checks-and-cliffs-plan.md`: Ctrl+Z and the other plot faults, how rows of houses fit together, checks that play
+Adam's way, cliffs of solid rock, bolder terrace walls, curved quays, and tidying the two giant files. It gathers every review of 22 and 23 December.
+
 **Newest (23 Dec 2026, stone and quay run):** `handoff-2026-12-23-stone-and-quay-run.md` (v1.313 to v1.336, finished: stone walls, lanes, stairs and breakwall; walking across piazzas; ramps that join; honey stone houses; hillside and plaster; one harbour master; the stone quay; the sea on the ramps; the new lemon; terraces and cliffs; the new man and woman). Its brief, every box ticked: `stone-and-quay-plan.md`. Pictures: `docs/progress/stone-and-quay/`.
 
 **Earlier (21 Dec 2026, real carrying run):** `handoff-2026-12-21-real-carrying-run.md` (v1.298 to v1.304, finished: one walking speed, a 12 minute day, loads, fish carriers you can watch and click, Deliver to, mules on a leg, all food on the map).

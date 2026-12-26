@@ -81,11 +81,11 @@ func _layer_of(o: Node, n: Node3D, v: String) -> String:
 		if v == "terrace_walls":
 			return "terraces"
 		return "houses" if nm.begins_with("@Node3D") else "marks"
-	if v in ["lanes_mi", "bases_mi", "steps_mi", "yards_mi", "base_kit", "step_kit", "rows_mi", "empty_mi"]:
+	if v in ["lanes_mi", "yards_mi", "base_kit", "step_kit", "empty_mi"]:
 		return "roads and yards"
 	if v in ["services_node", "works_node", "trade_props", "sites_node"]:
 		return "other buildings"
-	if v in ["life_mi", "life_props", "dress_mi", "pots_node", "live_view", "movers"]:
+	if v in ["life_mi", "life_props", "dress_mi", "live_view", "movers"]:
 		return "town life"
 	return "boats" if v in ["boats_node", "moored_node"] else "marks"
 

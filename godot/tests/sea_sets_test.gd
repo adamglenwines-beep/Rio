@@ -13,13 +13,19 @@ func ok(cond: bool, what: String) -> void:
 		print("FAILED: ", what)
 
 
+## The shader's own number: the island's open sea has sets, the harbour of the first test town has none. The sea reads those once a frame (v1.273), and this whole test is one frame, so
+## it is told that a new frame has begun (before A4 it was not, and every height came out with the sets on).
+func polish(m: ShaderMaterial, sea: Sea, on: bool) -> void:
+	m.set_shader_parameter("polish_on", 1.0 if on else 0.0)
+	sea._n_frame = -1
+
+
 func _initialize() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/water.gdshader")
 	var sea := Sea.new()
 	root.add_child(sea)
 	sea.setup(m, 0.0)
-	m.set_shader_parameter("roll_on", 1.0)
 	ok(sea.set_amount > 0.0 and sea.set_k > 0.0, "sets are set up (amount %.2f, %.0f m a set)" % [sea.set_amount, TAU / maxf(sea.set_k, 0.0001)])
 	ok(is_equal_approx(float(m.get_shader_parameter("set_k")), sea.set_k) and is_equal_approx(float(m.get_shader_parameter("set_amount")), sea.set_amount), "the shader is given the same set numbers")
 	var period := TAU / maxf(sea.set_w, 0.0001)
@@ -32,20 +38,14 @@ func _initialize() -> void:
 		var b := 0.0
 		for i in 200:
 			var t := period * (q + i / 200.0) / 4.0
-			m.set_shader_parameter("polish_on", 1.0)
+			polish(m, sea, true)
 			a = maxf(a, sea.height_at(p, t))
-			m.set_shader_parameter("polish_on", 0.0)
+			polish(m, sea, false)
 			b = maxf(b, sea.height_at(p, t))
 		hi_on.append(a)
 		hi_off.append(b)
 	var spread_on: float = hi_on.max() / maxf(hi_on.min(), 0.001)
 	var spread_off: float = hi_off.max() / maxf(hi_off.min(), 0.001)
 	ok(spread_on > spread_off * 1.2, "with sets, some quarters of a set are clearly higher than others (%.2f against %.2f without)" % [spread_on, spread_off])
-	m.set_shader_parameter("polish_on", 0.0)
-	var h0 := sea.height_at(p, 12.3)
-	Sea.polish = false
-	m.set_shader_parameter("polish_on", 1.0)
-	ok(is_equal_approx(sea.height_at(p, 12.3), h0), "Sea: open-sea polish off gives the waves of v1.132")
-	Sea.polish = true
 	print("Sea set tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

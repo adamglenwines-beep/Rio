@@ -1,0 +1,135 @@
+class_name NewGame
+extends RefCounted
+## A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
+## things first (forget), before it puts back what the save holds.
+##
+## A new feature that remembers something about the town adds itself HERE, in one of the three parts:
+##   forget()   what the rules scripts remember: call the script's own reset()
+##   FIELD      the town's own variables in plot_field.gd, by name: each goes back to what it is in a game just opened
+##   strip()    what stands in the scene, or is kept elsewhere, and was made for the old town
+## Not in the list: settings (the speed, the map layers, the Test tools' switches), loaded models and numbers, and things kept by what they
+## look like, which are looked up again by themselves.
+## The check is tests/qa/new_game.gd: it plays a town with every tool, starts a new game and names whatever was left behind.
+
+
+## 1. What the rules scripts remember.
+static func forget() -> void:
+	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
+	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
+	Growth.families = 0
+	Uses.choices = []                                         # the trades the player gave
+	Upgrades.reset()
+	Trades.reset()
+	Records.reset()
+	Routes.reset()
+	Voyages.reset()
+	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
+	BuildingWorks.reset()                                     # U1: houses being made bigger
+	LiveFish.reset()                                          # L2
+	Suggest.reset()                                           # P1: a new game has asked for no plots yet
+	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
+	DoorSteps.reset()                                         # X1X2: the steps each house was given
+	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
+	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
+	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
+	NetShow.reset()                                           # H2: the rings where nets fell
+	OpenGround.walled = {}
+	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
+	Ramps.reset()                                             # R1: the steps made into ramps
+	Plots.saved = []                                          # the lanes
+	PlotField.saved_services = []                             # what was placed
+	SaveGame.pending = {}
+	SaveGame.spots = {}
+	SaveGame.moved = {}
+	SaveGame.last_note = ""
+
+
+## 2. The town's own variables in plot_field.gd.
+const FIELD := [
+	# half done with a tool, and what the pointer was on
+	"drawing", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "_ghost", "_hover", "_hover_ok",
+	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
+	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
+	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
+	"_grow_warn",
+	# open cards and what was said
+	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "boat_plan", "route_pick",
+	"dock_tab", "note", "left_note", "ship_note", "reach_note",
+	# the town
+	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
+	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
+	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
+	"_works_done", "_night_trade", "night_hits", "night_runs",
+	# worked out from the old lanes, houses and piazzas, and kept until something changes
+	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
+	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig", "_carry",
+	"_carry_age", "_recut_memo", "_haul_spot_memo", "_way_cache", "_land_effort", "_land_ways",
+	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
+	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_aside",
+	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
+	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
+	# what the drawings were last made from: empty, so all of it is drawn afresh
+	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig",
+	"_pier_sig", "_cart_shade_for", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
+	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
+]
+
+
+## 3. What stands in the scene, or is kept elsewhere, and was made for the old town.
+static func strip(f: PlotField) -> void:
+	for boats in [f._voyage_boats, f._route_boats, f._outpost_boats, f._trade_ships]:
+		for id in boats:
+			if is_instance_valid(boats[id]):
+				(boats[id] as Node).queue_free()
+		boats.clear()
+	for s in f.sites:                                         # houses going up
+		(s.root as Node).queue_free()
+	f.sites = []
+	for n in ["works_node", "_found_hints", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
+		if f.get(n) != null:
+			(f.get(n) as Node).queue_free()
+			f.set(n, null)
+	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
+		f._moorings.buoy_node.queue_free()
+	f._moorings = null
+	f._ways = null                                              # E3: the ways its boats kept to
+	f._fishing = null                                           # H1: their hours at sea
+	f.quays().drop()
+	f.marks.forget()                                          # V3: what each island was last drawn from
+	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
+	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
+	f._breakwalls = null
+	f.feet().forget()                                          # P1: the ways over the old piers
+	f._ramps = null                                           # R1
+	RampWinch.clear()                                         # P2
+	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
+	f.door_steps.forget()
+	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
+	f.plots.clear()                                           # the lanes, and all that was planned along them
+	f.households = Households.new()                           # each family's level
+	if f.trees != null:
+		f.trees.new_town()                                     # T2: the date palms by the old piazzas and docks
+	if f.game_ui != null:
+		f.game_ui.new_town()                                   # open windows and the last message
+
+
+## A game just opened: what FIELD's variables are before anything has happened.
+static func remember(f: PlotField) -> void:
+	for n in FIELD:
+		f.at_start[n] = _copy(f.get(n))
+
+
+## "New game": the old town goes, and the empty island is worked out and drawn.
+static func start(f: PlotField) -> void:
+	f._drop_steps()                                           # drawing of the old town that was still waiting
+	forget()
+	strip(f)
+	for n in FIELD:
+		f.set(n, _copy(f.at_start[n]))
+	f.set_tool("select" if Play.on else "draw")               # the tool a game opens with
+	f.close_picker()
+	f.refresh()
+
+
+static func _copy(v):
+	return v.duplicate(true) if v is Array or v is Dictionary else v

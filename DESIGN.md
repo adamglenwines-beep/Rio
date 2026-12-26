@@ -187,6 +187,7 @@ A **Manor Lords-style hybrid**:
   above, where a balcony hides the wall right under it.
 - **Depth**: the camera's near plane moves out with distance; every wall-mounted part stands
   at least 3 cm clear of its wall; houses never intersect; covered walls get no openings.
+- **Shade by day is deep, but not blue** (v1.377, Adam's words: deeper and less blue). Numbers `godot/data/look.json`; Test tools "Shade" has the old, softer step.
 
 ## Sea and sky (v0.11)
 
@@ -227,11 +228,39 @@ A **Manor Lords-style hybrid**:
   stone way. Bollards and heaps of gear stand on it and are walked round.
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
+  (v1.357) Each stretch of the edge is drawn straight or curved, by two buttons or the key V. A curve runs smoothly through the clicks; a bend of 60°
+  or more stays a corner. What lies between the edge and the land is filled with stone and paved. Boats, piers, ramps, dockhouses,
+  foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
+  (v1.379, Adam 24 Dec 2026: "loosen restrictions around where a quay can be drawn") The edge may stand up to 16 m out from the land, in water up to 8 m deep, and on ground up to 1.65 m
+  over the sea. A click further up or further out counts as the nearest place that will do. Where the edge stands on dry land it gets a low wall and no boats tie up there.
+- **Breakwater** (v1.363 to v1.365): its rocks close all the way round the outer end. The land end comes down in a slope (0.13 to 0.185, so that a cart can take it) to the lane, the ground or
+  the quay it starts from; people, mules and carts can go along it. Where no slope fits it may still be built, and the game says that nobody can go out on it.
+- **Boats keep out of each other's way** (v1.362): each keeps 4 m or more to the right of its course, and leaves a little later or is home a little sooner if that keeps it clear of another.
+  What they catch and carry does not change. The water where the trading ship lies is always left free. Numbers `godot/data/sea_traffic.json`.
+- **The gozzo is rowed by a man with a child in the stern** (v1.368, approved by Adam 24 Dec 2026). Each boat has its own hours and is home at the very second its fish lands. Whoever is at sea
+  is not ashore as well. It is the standard for all boats: hull, wood and paint must bear looking at close up.
+- **The tartana and the leudo (T1, 25 Dec 2026; hulls, paint and deck gear approved by Adam from their pictures: keep them).** Built like the gozzo, real planks and worn paint. Tartana: blue with
+  pale trim, one tan lateen sail, a jib on a bowsprit, nets and poles on deck. Leudo: pale with green trim, red inside, a mast that leans forward, one pale sail, a bare deck that shows only the
+  goods really aboard. At a berth the yard is down and the sail rolled on it; hauled out, a boat leans with the beach on rollers and props. Numbers and colours: `data/big_boats.json`.
+- **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
+  aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
+  of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
-- **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
+- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
+  about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
+  Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
+  (v1.366, approved by Adam on 24 Dec 2026) **The cliffs are one solid mass, not a heap of boulders**: big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad smooth
+  faces beside rougher ones; warm grey with streaks that run down it; bushes in the cracks and over the top edge; broken rock only at the foot. Where rock ends it goes over into grass, soil and stones.
+  Looks only, on all four islands; `tools/cliffs/` makes them.
 - **The poorest houses on Capraia are bare honey stone** (v1.322 to v1.324): close-laid stones with filled joints, big corner stones, and a foot, chimney and roof edge that get better
   with wealth. Other islands keep their own stone colour. Looks only.
+  (v1.378) The same honey stone stands under houses of every level and makes their outside stairs, on every island.
+- **Outside stairs in a mix** (X1, v1.396, the look Adam picked): about half of a town's outside stairs are worn slabs on a solid stone side with an aged iron rail, the rest plain. A door more than 1.7 m up always has a rail, one under 80 cm never.
+  They keep clear of the lane's middle, other doors and windows; an upper door is made only where its stairs have room. **A low step** (X2, v1.397) is one to three rows of worn honey stone that face the lane and go round both ends. `data/door_steps.json`.
+- **Painted houses sit in the ground** (V10, v1.417): a low uneven stain of damp on the wall, brown soil and a little grass along the seam, earth and gravel in the yards; nothing on a quay. `data/soft_foot.json`.
+- **The houses' foot, second part (Y3, 26 Dec 2026).** Adam, with a target picture: no drawn line where wall and ground meet; an uneven stain of damp, small weeds, sand between the outer stones. The damp is a hand high at most places and
+  knee-high at some. Where paving ends at open ground, the trodden ground itself lies in the joints, then over the low stones. Lanes with edging stones keep them; piazzas, quays and steps stay clean. `scripts/sand_edge.gd`, `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
@@ -240,6 +269,12 @@ Built in **stages**, each unlocking bigger boats:
 2. slipway;
 3. breakwater;
 4. quay.
+
+- **The open sea has wind on it (Y5, 26 Dec 2026).** Adam: "it still looks a bit like a soft cloth". Out at sea the wind lies on the water in large patches that drift with it: small sharp waves, white caps in groups, short streaks of sun; calmer, darker water between them. The big waves keep their height and way, so boats ride as before. Numbers `data/water.json` open.
+  **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
+**The sea at the shore (V14, 26 Dec 2026):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
+others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
+Every boat that moves leaves the same kind of wake, a small one behind the small boats.
 
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
 Gozzi go bow in, side by side; tartane and leudi alongside in deeper water. When a pier is full: another dock, pier or quay in reach,
@@ -361,6 +396,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
   entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
   the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
+- **What stands on a piazza goes up and down with it (v1.356).** The well, the market stalls and a shrine on it stand on the piazza's level, whatever it is raised or
+  lowered to, and stay reachable (`data/levelling.json` `stands_within`).
+- **People walk on the steps that are drawn (v1.358).** `PlotField.walk_y` gives the height to stand at for every kind of ground: paving, a piazza's flights, a lane's treads,
+  a quay and its steps, a boat ramp. The flights' shape comes from one list (`pad_stairs`) that both the drawing and the walking read.
+- **No pot plants on a piazza (v1.355, Adam: clutter).** None on its paving, its steps or round its well. Pots stand at house
+  walls, on sills and balconies, and at shop fronts.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
@@ -383,6 +424,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
   `tools/island/cart_road_map.py`.
+- **What grows on the hills (X3, 25 Dec 2026, Adam's approved mock-up).** Low plants of the Ligurian coast instead of spiky clumps: mastic, myrtle, rock rose, rosemary, spurge, broom, everlasting,
+  thyme, straw tufts, now and then an agave. Few and in groups, with bare slope between; never on lanes, houses, plots, cliffs or boulders. They cast shadows and, for now, stand still. Numbers: `data/hill_plants.json`.
+- **Showing a good on the map (X4, v1.401).** A trip's line starts where the goods really start (fish: at the boat's landing
+  place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
+  lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
+  other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
   the stalls first, then building materials and houses going up, then everything else. The player cannot
   change it. A family's own hands and locked mules are outside the order.
@@ -423,6 +470,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **Drawing keeps to its share of a picture (V3, v1.400).** A change draws again only the island it stands on, and long work goes on over several pictures (`scripts/pace.gd`, `town_marks.gd`;
+  `data/play.json` "spread"). Whatever a drawing depends on must be in its key, or it stays old. No rule waits for a drawing. `--wholetown` draws all anew each time, for comparing.
+- **Nothing is painted that cannot be seen (V2, 26 Dec 2026).** The soft dark in corners fades out from 150 m and is no longer worked out from about 200 m; the sky's light on the town is made anew once a second while no sky shows. The game tells Godot the edge smoothing it really uses, so drawing programs are ready before they are needed. Numbers in `godot/data/less_painting.json`; `--allpainting` is the old way.
 - **The freeze log (v1.216).** A measuring tool, not a rule: the PC build writes a line for every slow frame and one
   a minute to a file in the user folder (Test tools opens it). `data/freeze_log.json`.
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
@@ -439,6 +489,17 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Anchovies and night fishing (v1.214).** Anchovy grounds lie off the coves; an anchovy family on a
   shore plot near one fishes at night from a gozzo with a lampara and brings its catch, a food of its
   own, to the anchovy stall at dawn.
+- **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
+  fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
+- **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
+  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
+- **A better berth saves time (Y2, 26 Dec 2026).** Adam: "that gives incentive to build. Fish doesn't unload until boat berthed". A fishing boat's catch is ashore only when it has berthed: at once at a pier or dock, after 9.5 seconds at a quay, 16 on a boat ramp, 20 on a beach, steep or gentle. It is a rule of the town, at every speed. Measured: an established town gets the same fish all the same; only a small young one feels it. Numbers: `data/berthing.json`.
+- **Boats lie quiet at a berth (Y1, 26 Dec 2026).** Adam: "what jumped out was how much the boat was rocking". A boat that is tied up takes part in three quarters of the water's rise and fall, and leans only a little and slowly; at sea it rides the waves as before. Numbers: `data/water.json` bob.berth.
+- **A rope tossed on to a bollard (T5, 26 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
+- **The tartana works a net from two poles (T3, 26 Dec 2026).** At its fishing place it lies side-on to the wind; two men put a net out between two poles, haul it in, and heave a bag of fish over the rail; the fish run out on the deck and into the crates. Two families are aboard and the same people carry the catch ashore. Drawing and people only: the day's catch, hours and coin are unchanged. It is a thing to come close for: from the usual height only the boat lying still is seen. `scripts/tar_net.gd`, `data/tar_net.json`.
+- **The leudo unloads with its own mast (T3, v1.419).** A rope from the leaning mast lifts one board of goods at a time between the closed hatch and the pier; one man hauls, one hooks on, one stands ashore with a line and crosses on a plank. The trading ship does the same at the dock's end. At night nobody is on deck. Looks only: hours, loads and coin are unchanged. `godot/scripts/hoist.gd`, `godot/data/hoist.json`.
+- **They pull the gozzo up (P2, v1.420).** A gozzo that lives on a beach runs up bow first; man and child climb out, he pulls at the bow, the child pushes, and it moves only while they heave. On a boat ramp he winds it up with a hand winch. In the morning they push it down. `godot/scripts/beach_haul.gd`, `godot/data/beach_haul.json`.
+- **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
   gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
@@ -498,7 +559,20 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   A lane that runs beside the paving, no more than 1 m higher or lower, always has its own step on to it (v1.336), so
   drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
-  harbour side, flat paving on top. The game finds the harbour side itself: the calmer water.
+  harbour side, flat paving on top. The game finds the harbour side itself: the calmer water, or the side of the quay it starts from.
+- **Steps into ramps (Logistics, R1).** A click with the tool "Steps into a ramp" makes a public flight of steps a ramp that carts can take, and a second click gives the very
+  same steps back; no cost. On a quay it runs straight out where there is room, else it turns along the back wall behind a level landing: 1 in 5, or as long as fits and never steeper
+  than 1 in 4, with 1.2 m of paving left beside it, bollards counted as in the way (none is ever moved; gear in the way is laid elsewhere). Where the quay lies askew to the piazza or lane the ramp comes from, its paving is carried on over the wedge of bare ground between them. A stepped lane keeps its line and slope and may become one where it is nowhere steeper than 1 in 4. Where there is no room the game
+  says why. When a ramp no longer fits, its steps come back and the game says so. Rule `godot/scripts/ramps.gd`, numbers and words `godot/data/ramps.json`.
+  **R2 (26 Dec 2026):** a piazza's flight may also come down on open ground, a slope or a lane: straight on, along the piazza's wall, or at a slant to the lane at its foot. The foot lies on the ground as it slopes. People use
+  it at once, carts as soon as a lane or a quay reaches its foot (the game says which). It follows the piazza when that is raised or lowered, and goes with it.
+- **A breakwall's land end comes down to the ground** (v1.364) in a slope a cart can take (0.13 to 0.185), to the lane, piazza or quay within 12 m or else to the open ground, so that people, mules and carts can go
+  out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
+- **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
+  Houses, their upgrades and what the player lets the town keep come first; the rest is carried there by the town's carriers, up to 20 of each material a day for all its sites together, the first begun
+  first. It goes up in tenths from its land end, inside stakes and a rope, and does nothing until it is whole; but nothing else may be laid over it and boats keep off it. Taking it away gives half of what was
+  put in back. With enough in store it is built at once. A house whose upgrade could not be paid keeps its stone and wood in the store until it can, unless it lacks lime, tiles or coin as
+  well; one the player clicked then moves up by itself. `harbour_site.gd`, `data/harbour_site.json`.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
@@ -514,6 +588,18 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
+  2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
+  quay, a breakwall) goes away when another tool is picked.
+- **One walking map (v1.353).** Everything that asks how people walk uses the same remembered map, made in one place from all the facts (lanes, piazzas and their levels, buildings,
+  quays, boat ramps), with one list of what makes it out of date. A new kind of thing that people can or cannot walk over adds itself there.
+- **On foot from the boat (P1).** Piers and docks are part of the walking map: along the planks, over branches and bends, round a dockhouse, and from the foot over the beach to the nearest
+  lane, piazza or quay. A crew steps out beside its own boat and gets back in there: on the deck, the quay, the ramp or the beach it lies at; from a buoy it comes ashore on the
+  beach near it. Nobody goes through water deeper than 0.4 m, over a deck's side or through a dockhouse, on any trip: they go round. The way that takes a wet one's place goes
+  through no house or building, and gives a cart no way it had not before. From a building that stands in the water they wade only to the dry spot beside it. Where there is no dry way at all
+  the trip goes on as it was, and is written down. Breakwalls and boatyards never hold a boat. Rules `godot/scripts/foot_ways.gd`, numbers `godot/data/foot_ways.json`.
+- **New game clears by one list (v1.342).** `new_game.gd` holds everything a new game must clear; a new feature adds itself there.
+- **What stands on a piazza goes up and down with it (v1.356):** the well, a shrine, stalls. A piazza can be lowered to 1.3 m over the sea. No pot plants on piazzas (v1.355).
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The
@@ -588,10 +674,16 @@ set of rules: it puts its numbers into the clock, the new time (which it switche
 what is seen and what is counted are the same thing. Off = v1.297.
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
-  (the wait grew with the day), the first four at the old quick pace. Speeds x1, x4, x10.
+  (the wait grew with the day), the first four at the old quick pace.
+- **Speeds: pause, 1x, 5x, 10x** (U1, 25 Dec 2026; they were x1, x4, x10): four buttons on a small plate beside the clock, under the right end of the
+  top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
+  (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
+  slower; nothing is skipped.
 - **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
+- **Light at night (v1.383):** the lamp beside a house door lights the wall and the paving round it from dusk to dawn, and the lime kiln's fire does the same. Lit windows only glow. The rock of every
+  island goes dark with the rest.
 - **Loads:** child 1, adult 3, mule 12, cart 36; gozzo 24, tartana 72, leudo 144 on every kind of trip. Stone takes 2 spaces.
 - **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
   town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave
@@ -603,6 +695,8 @@ what is seen and what is counted are the same thing. Off = v1.297.
   gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
   live, add it to `live_foods`.
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
+  What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
+  hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
@@ -761,3 +855,37 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
+- **The sea's repairs (V12, Dec 2026):** small round glints only where the sun or the moon really falls, darker sand under the shallows, broken rock instead of dark blobs on the
+  sea floor, an even blue seen low, no pale patches or grey smears. Numbers `godot/data/water.json` (`mend`).
+- **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
+  landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
+  sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
+  out of it. The other bays have the net, weaker; their beds and lanes came with V13.
+- **A sea floor with depth (Y4, Dec 2026):** stones at the beach are crisp; the farther down, and the lower one looks, the softer, bluer and paler they get, until a bed at 8 m is only a
+  blue shadow. The beds have sand between their stones. The net of sunlight has two sizes and comes in patches, strongest in 1 to 3 m of water and gone at 8 m, far off and at a low look. Numbers
+  `godot/data/sea_beds.json` (`depth`, `cala_deep`).
+- **A calmer sea, lace foam, floors for every shore (V13, Dec 2026):** the open sea is about 1.2 m from dip to crest on an ordinary day (it was 2 m), and from above its swell reads as broad, darker dips.
+  Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
+  stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.
+  Numbers `godot/data/water.json` (`lace`) and `godot/data/sea_beds.json` (`isles`).
+- **Cloud shadows (V5, Dec 2026):** by day large soft shadows of clouds, 100 to 400 m across, drift with the one wind over land, roofs, trees, boats and sea alike, about a sixth
+  darker; a quarter to a third of the map lies in shade. None at night; marks, arrows and numbers are never darkened. Numbers: `godot/data/look.json` (`v5`).
+- **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
+  none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
+- **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
+  there, loose flat stones on slopes; yards are earth and fine gravel. Drawing only, close by; from 100 m only a soft shade. Nothing on a quay. Rules
+  `godot/scripts/soft_foot.gd`, numbers `godot/data/soft_foot.json`.
+- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
+  families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
+  Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
+- **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
+  "A little less chaotic", not a grid: widths stay different.
+  - The last house of a row takes in the scrap beside it, and small gaps in a row close.
+  - At a sharp junction the corner house grows until it meets the rows on both sides, with walls square to both lanes. The tip in front of it is paved.
+  - Where two lanes come together slowly, the row ends in one house about as wide as the others, and the rest is paving.
+  - **Along a straight stretch of lane the backs stand on one straight line. The rows of two lanes run back until they meet, and share walls there.** What lies
+    between goes to the house that can reach it; what no house can take stays open ground. On a bend the line bends with the lane. Inside bends, large loops
+    and houses round a piazza stay as they were, and on steep ground some steps stay.
+  - Small loops keep their ring of houses along the road; the scraps in the middle go to the houses round them.
+  - Only planned houses change. **An approved or built house never moves, turns or changes shape.**
+  - Rules `godot/scripts/plot_rows.gd`, numbers `godot/data/plots.json` -> `rows`. The review with its pictures: `docs/progress/layout-review/`.

@@ -24,8 +24,8 @@ static func signature(tree: SceneTree, services: Array) -> String:
 	var n := 0
 	for s in services:
 		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
-			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site")])
-	return "%s/%d/%d/%d" % [SeaRocks.sig(), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
+			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSite.is_one(s) else HarbourSite.step(s.site) + 2])
+	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
 
 
 ## rect: the shore map's (smallest x, z, 1 / width, 1 / depth). to_map: a spot's place in that map. Returns the
@@ -42,7 +42,7 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 	d.fill(255)
 	var o := Vector2(rect.x, rect.y)
 	if SeaRocks.on:
-		for r in SeaRocks.standing():
+		for r in SeaRocks.seen():
 			if float(r.top) > -0.35:                         # the ones that reach the surface
 				_round(d, w, h, o, to_map.call(r.p), float(r.s) * 0.40)
 	for b in boulders:
@@ -51,14 +51,18 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 		if (n as Node3D).is_inside_tree() and not n.is_queued_for_deletion():
 			var p: Vector3 = (n as Node3D).global_position
 			_round(d, w, h, o, to_map.call(Vector2(p.x, p.z)), 0.16, 1.6)
-	for s in services:
+	for sv in services:
+		var s: Dictionary = sv if not HarbourSite.is_one(sv) else HarbourSiteView.part(sv)   # W1: only round what stands of it
+		if s.is_empty():
+			continue
 		if str(s.kind) == "breakwall" and s.has("pts"):
 			for i in s.pts.size() - 1:
 				_run(d, w, h, o, to_map.call(s.pts[i]), to_map.call(s.pts[i + 1]), float(Breakwall.cfg.width) * 0.5)
 		if str(s.kind) == "quay" and s.has("poly"):              # Q1: along every face that stands in the water
-			for i in s.poly.size():
-				var a: Vector2 = s.poly[i]
-				var b: Vector2 = s.poly[(i + 1) % s.poly.size()]
+			var ring := Quay.outline(s.poly)
+			for i in ring.size():
+				var a := ring[i]
+				var b := ring[(i + 1) % ring.size()]
 				if minf(PlotField.height_raw(a.x, a.y), PlotField.height_raw(b.x, b.y)) < 0.4:
 					_run(d, w, h, o, to_map.call(a), to_map.call(b), 0.1)
 	_img = Image.create_from_data(w, h, false, Image.FORMAT_R8, d)
