@@ -2409,7 +2409,22 @@ func _draw_dressing() -> void:
 			var stripe := Color(sc[0], sc[1], sc[2]).lerp(Color(0.75, 0.2, 0.15), 0.35 if int(h.seed) % 3 == 0 else 0.0)
 			var first := true
 			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [h.use, h.m.x, fy + 2.0, h.m.y, rad_to_deg(atan2(out.x, out.y))])
-			for bay in info.walls[0].bays:
+			var sign := func(at2: Vector2, edge: Color, up := 3.25) -> void:
+				var sp := _v3(at2 + out * 0.42, fy + up)
+				mb.box("stone", sp + out3 * -0.2 + Vector3(0, 0.26, 0), Vector3(0.03, 0.03, 0.7), basis, Color(0.1, 0.1, 0.1))
+				mb.box("wood", sp, Vector3(0.05, 0.42, 0.6), basis, edge.darkened(0.25))
+				mb.box("wood", sp, Vector3(0.07, 0.3, 0.46), basis, cream)
+			var fronts: Array = info.walls[0].bays
+			if fronts.any(func(b): return b.has("lost")) and not fronts.any(func(b): return b.ground in ["shop", "boat"]):
+				for bay in fronts:                            # KA6: no wide door, for want of ground under it: the trade hangs out its sign beside the house door
+					if bay.ground in ["door", "archdoor"]:
+						var side := 1.0 if int(bay.i) + 1 < fronts.size() else -1.0
+						for lamp in (info.walls[0].node as Node).get_children():      # on the side where no lamp hangs, low enough to clear a balcony
+							if lamp is MeshInstance3D and (lamp as MeshInstance3D).mesh == Kit.mesh("walllamp", "Lamp"):
+								side = -signf((lamp as Node3D).position.x - float(bay.u))
+						sign.call((w.p as Vector2) + dir * (float(bay.u) + side * (float(bay.w) * 0.5 - 0.08)), stripe, float(DoorSteps.cfg.wide.sign_up))
+						break
+			for bay in fronts:
 				var at: Vector2 = (w.p as Vector2) + dir * float(bay.u)
 				if bay.ground == "shop":
 					var bw: float = float(bay.w) - 0.3
@@ -2425,10 +2440,7 @@ func _draw_dressing() -> void:
 						mb.quad("cloth", a0, a1, b1, b0, (out3 * 0.4 + Vector3.UP).normalized(), c)
 						mb.quad("cloth", b0, b1, b1 + Vector3(0, -0.2, 0), b0 + Vector3(0, -0.2, 0), out3, c.darkened(0.08))
 					if first:                                 # one hanging sign per shop, by its first shop bay
-						var sp := _v3(at + dir * (float(bay.w) * 0.5) + out * 0.42, fy + 3.25)
-						mb.box("stone", sp + out3 * -0.2 + Vector3(0, 0.26, 0), Vector3(0.03, 0.03, 0.7), basis, Color(0.1, 0.1, 0.1))
-						mb.box("wood", sp, Vector3(0.05, 0.42, 0.6), basis, stripe.darkened(0.25))
-						mb.box("wood", sp, Vector3(0.07, 0.3, 0.46), basis, cream)
+						sign.call(at + dir * (float(bay.w) * 0.5), stripe)
 						first = false
 				elif bay.ground == "boat" and h.use == "workshop":
 					mb.box("wood", _v3(at + out * 0.1, fy + 2.9), Vector3(1.5, 0.34, 0.05), basis, Color(0.30, 0.24, 0.18))
@@ -2505,15 +2517,30 @@ func _draw_trade_props() -> void:
 		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
+		var low := INF
 		if door_steps.on_steps(p, 0.3):                        # X1X2 (25 Dec 2026): his goods stand at the other end of the wall where the steps to a door are
 			var q: Vector2 = (h.b as Vector2) - along * float(P[use].along) + outv * float(P[use].out)
-			if not door_steps.on_steps(q, 0.3):
+			if not door_steps.on_steps(q, 0.3) and not _before_a_door(h, q):
 				p = q
-		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
+			else:                                              # KA6: with a wide door's step at one end and the house door at the other: in front of the step
+				var o := p + outv * float(DoorSteps.cfg.wide.goods_out)
+				if not door_steps.on_steps(o, 0.3):
+					p = o
+					low = door_ground(o)
+		var y := minf(float(h.get("floor_y", 0.0)), low) if hill else 0.0
 		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
 			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
 			continue
 		PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(along.x, along.y)) + 90.0)
+
+
+## KA6: is this spot right in front of the house's own door?
+func _before_a_door(h: Dictionary, p: Vector2) -> bool:
+	if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
+		return false
+	var w := _wall(h, 0)
+	var u := (p - (w.p as Vector2)).dot(w.dir)
+	return (house_nodes[h.key].get_meta("info").walls[0].bays as Array).any(func(b): return b.ground in ["door", "archdoor"] and absf(float(b.u) - u) < 1.0)
 
 
 ## U1: scaffolding round each house being made bigger, on its walls open to the air (not a wall it shares).
@@ -3412,6 +3439,9 @@ func _sync_houses() -> void:
 			h.key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
 		h.key += " w:%s" % str(h.wealth)                       # winemaker looked like no change, and the house kept its old colour
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
+		var hang := no_wide_door(h)                              # KA6: drawn again when the ground under its wide door has become another
+		if not hang.is_empty():
+			h.key += " g%s" % str(hang)
 		if look_stone(h) != "" and _on_a_base(h):                # D7: drawn again when so much of its base comes to show that its foot goes
 			h.key += "B"
 		h.key += " t:%s" % str(h.use)
@@ -3539,6 +3569,9 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 			var wd: Dictionary = walls.get(wi, {})
 			wd["ground_pots"] = false
 			walls[wi] = wd
+		var hang := no_wide_door(h)
+		if not hang.is_empty():
+			walls[0]["hang"] = hang
 		if h.door_at != "":
 			walls[0]["door_at"] = h.door_at
 		for wi in h.buried:
@@ -3555,6 +3588,42 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 				walls[wi]["door_at"] = h.doors[wi]
 		spec.walls = walls
 	return spec
+
+
+## KA6: the ground before a door in a house's front: the piazza's where the house stands at one, even when a higher lane passes close by; else as
+## for every door (_pave_y).
+func door_ground(p: Vector2) -> float:
+	for P in Levelling.pads:
+		if not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r) and height(p.x, p.y) == float(P.y):
+			var ns := plots.nearest_sample(p)
+			var on_lane: bool = ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2
+			return maxf(float(P.y), lane_ys[ns[0]][ns[1]]) if on_lane else float(P.y)
+	return _pave_y(p)
+
+
+## KA6: where along a house's front no wide door may stand: [[from, to], ...] in metres from the wall's start, where the ground lies more than one low
+## step under the floor (door_steps.json low_up_to), or stands over it (wide.over). Only for trades that have a wide door.
+func no_wide_door(h: Dictionary) -> Array:
+	if not hill or str(Uses.cfg.uses[str(h.get("use", "home"))].get("ground", "")) == "":
+		return []
+	DoorSteps.ready()
+	var W: Dictionary = DoorSteps.cfg.wide
+	var w := _wall(h, 0)
+	var n := maxi(1, ceili(float(w.len) / float(W.every)))
+	var each := float(w.len) / n
+	var good := []
+	for k in n + 1:
+		var d: float = float(h.floor_y) - door_ground((w.p as Vector2) + (w.dir as Vector2) * k * each + (w.out as Vector2) * float(W.before))
+		good.append(d <= float(DoorSteps.cfg.low_up_to) and d >= -float(W.over))
+	var out := []
+	for k in n:
+		if good[k] and good[k + 1]:
+			continue
+		if not out.is_empty() and out[-1][1] == snappedf(k * each, 0.01):
+			out[-1][1] = snappedf((k + 1) * each, 0.01)
+		else:
+			out.append([snappedf(k * each, 0.01), snappedf((k + 1) * each, 0.01)])
+	return out
 
 
 ## A new family's house goes up in stages (C1): the finished one is hidden until then.
