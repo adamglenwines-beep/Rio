@@ -11,6 +11,10 @@ func run(m) -> void:
 	m.field.set_tool("select")
 	for i in 3:
 		await m.get_tree().process_frame
+	# The cloud's software renderer can only smooth edges with 4 samples, not with the 2 of "Picture: smooth" (measured 26 Dec 2026): with 2 its depth picture
+	# is empty, and the sheet takes everything to lie at the height of the sea. A real card has 2, 4 and 8. So here always 4.
+	m.get_viewport().msaa_3d = Viewport.MSAA_4X
+	ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_4X)
 	var out := QA.arg("out", "/tmp/v5")
 	DirAccess.make_dir_recursive_absolute(out)
 	var C: Dictionary = CloudShadows.cfg()
