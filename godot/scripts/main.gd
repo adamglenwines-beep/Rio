@@ -2633,8 +2633,6 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 	if what == "rooms":                                        # V11
 		WindowRooms.switched()
-	if what == "hoist" and field:                              # T3-hoist: every boat that carries goods is drawn again
-		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
