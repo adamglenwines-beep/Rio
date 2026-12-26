@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.455 · The boat ramp stands further out
+**The boat ramp stands further out (chunk KA5: "the boat ramp extends out into water more").**
+
+- The top of the slope is 2.5 to 5 m out over the water. The flat part behind it, with the winch, ends about at the water's edge or up to 2.5 m behind it. A road along the water runs past behind the ramp in one piece; it is no longer paved over.
+- The boat, its berth, the winch, the rope and the men's ways come with it. The ramp in your photo stands 3.25 m further out.
+- Ramps in a town that is loaded move out once, their boat with them, if there is water and room. Ramps on a quay stay at the quay's edge.
+- At the worn upper end people now walk at the height of the stones.
+- Not perfect: in a narrow cove or beside a pier there may be no room, and the ramp stands closer in, as before. Two ramps can be placed so close that they overlap. The preview of a ramp costs 4 to 12 ms on the cloud machine.
+
+Numbers: `slipway.out` in `data/harbour.json`. Test: `tests/ramp_out_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/boat-ramp-further-out.jpg`.
+
 ## v1.454 · Small gaps beside quays are paved
 **Small gaps beside quays are paved (chunk KA4: "allow higher building elevation if it would fill in small gaps like this").**
 
