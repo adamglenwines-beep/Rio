@@ -121,7 +121,7 @@ func _init() -> void:
 	_joins(AT, before)
 	_knolls()
 	_many()
-	print("terraces_test: %d checks passed, %d failed" % [good, fails])
+	print("Terraces tests: %d checks, %d failed" % [good + fails, fails])
 	quit(1 if fails > 0 else 0)
 
 
