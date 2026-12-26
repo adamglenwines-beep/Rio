@@ -91,7 +91,7 @@ func _process(_delta: float) -> void:
 			_show()
 	if not visible:
 		return
-	var now := Sea.now() + Sea.stood                            # the sea's own clock: the clouds keep the waves' time, not the day's; in a pause they go on (Y7)
+	var now := Sea.now()                                        # the sea's own clock: the clouds keep the waves' time, not the day's, and stand still with them in a pause
 	for w in ["a", "b"]:
 		var s := turn(w) * drift(w, now)
 		mat.set_shader_parameter("shift_" + w, Vector2(fposmod(s.x, 1.0), fposmod(s.y, 1.0)))

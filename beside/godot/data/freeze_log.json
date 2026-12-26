@@ -1,0 +1,12 @@
+{
+ "about": "Plan Q1 (v1.216): a log of every freeze, written while the game is played, to find what makes it slow on Adam's PC. A frame longer than limit_ms writes one line: the time, version, game day and speed, how long it took, what set it off, the redraws in it, the time in each part, and counts of what is in the game. Every every_s real seconds a plain line is written as well, freeze or not. Lines are kept in memory and written out every flush_s seconds and on quitting. folder: where the files go (the game's user folder; Test tools has a button that opens it); keep: how many sessions' files are kept. on: false, or the Test tools switch, = no log. The browser build has no log (web: false). Nothing is sent anywhere. cause_frames: a cause counts for a freeze this many frames after it (a redraw can come a frame later). Each freeze line also gives 'other game scripts' (the scripts outside the named parts) and 'drawing the picture' (the renderer's own time for the frame); 'the rest' is what is left (input, the engine).",
+ "on": true,
+ "web": false,
+ "limit_ms": 250,
+ "cause_frames": 3,
+ "every_s": 60,
+ "flush_s": 5,
+ "keep": 8,
+ "folder": "user://freeze_logs",
+ "parts": ["planning plots", "the families' day", "the uphill map", "lanes", "lane route", "yards", "buildings", "houses", "town life", "autosave", "loading"]
+}
