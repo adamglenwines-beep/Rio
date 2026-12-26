@@ -246,8 +246,9 @@ A **Manor Lords-style hybrid**:
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
-- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
-  about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
+- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2). Adam, 26 Dec: he likes the new walls but wants them a little weaker and blended into the landscape a little more. So: single stones in level rows,
+  half as light again as the soil and leaning to its colour, a heavy top row only a little paler than the face, big stones along the foot, soft shade on the ground beside them, earth and grass creeping over top and foot in
+  places, less contrast from afar, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
   Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
   (v1.366, approved by Adam on 24 Dec 2026) **The cliffs are one solid mass, not a heap of boulders**: big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad smooth
@@ -496,6 +497,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A better berth saves time (Y2, 26 Dec 2026).** Adam: "that gives incentive to build. Fish doesn't unload until boat berthed". A fishing boat's catch is ashore only when it has berthed: at once at a pier or dock, after 9.5 seconds at a quay, 16 on a boat ramp, 20 on a beach, steep or gentle. It is a rule of the town, at every speed. Measured: an established town gets the same fish all the same; only a small young one feels it. Numbers: `data/berthing.json`.
 - **Boats lie quiet at a berth (Y1, 26 Dec 2026; Adam approved it the same day).** Adam: "what jumped out was how much the boat was rocking". A boat that is tied up takes part in three quarters of the water's rise and fall, and leans only a little and slowly; at sea it rides the waves as before. Numbers: `data/water.json` bob.berth.
 - **A rope tossed on to a bollard (T5, 26 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
+- **The bigger boats toss their rope too (26 Dec 2026).** When a tartana or a leudo comes alongside a quay with a bollard within reach of her bow, one of her own crew does the same movement from her deck, and that rope stays her bow rope while she lies there. He fades out at his post and in at the bow, and back the same way. No bollard in reach, a pier, a buoy or a fast game: she is tied up as before.
 - **From the boat on to the quay (Y8, 26 Dec 2026).** At a quay or pier the crew fades away in the boat and fades in on the stone with the fish in hand, half a second, inside the berthing time. At a beach or a ramp they step out in plain sight. `data/berthing.json` fade.
 - **Boat ramps and bollards after Adam's pictures (Y6, 26 Dec 2026; first version).** Single worn stones between rows of big blocks, two timbers, a weedy wet foot, iron rings, a trestle winch; one kind of stone bollard with a waist everywhere. In the island's own warm stone. Looks only. `data/boat_ramp.json`.
 - **In a pause the sea stands still (Y7, 26 Dec 2026).** Everything about the water goes by one clock, `Sea.now()`, never by the shader's own time. **The inside of a boat is dry (Y11):** the sea and the foam are told how each hull really lies, on waves, ramp or beach.
@@ -624,12 +626,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   how quick the trip is, on the way walked, one way, metres plus climb: green under 120, yellow 120 to 180, red over
   180; a joined stretch takes the average of its trips weighted by what each carries. The places in use get a white
   outline, and a card says each trip in words.
-- **Moving arrows that tell the truth (K3, 26 Dec 2026).** The small arrows glide gently along each line, the way the goods go.
-  A way with goods on it at this moment is in full colour and glides; one where goods go today or tomorrow, but nothing is on
-  it just now, is pale and hardly moves. They come to rest in a pause, as the sea and the people do. The lines of the foods are
-  drawn from the carriers' own rules, played a day ahead (`LiveFish.flows`), never from a second reckoning: change "Deliver to"
-  and the arrow points to the new place at once, while the old one stays until the last load on it has arrived. No way there:
-  no arrow, but a red mark at the place where the goods are stuck.
 - **One picture, one number (v1.219).** A shown good's mark is its picture and one number, how many are there now,
   as Foundation does it. A red number means something is wrong, a plain 0 is normal; red is the trouble colour. Words go
   on the building's card. The food panel says how many families have food (every kind their level asks for) and need it,
@@ -698,18 +694,12 @@ what is seen and what is counted are the same thing. Off = v1.297.
 - **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
   town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave
   fullest goes first; one leaves part full only when nothing more is coming.* (`LiveFish._who`: nothing in it is about fish.)
-- **The player chooses** where each maker of a food delivers (store house, dockhouse, a stall that sells it), which stalls a store house
+- **The player chooses** where a fishing house delivers (store house, dockhouse, fish stall), which stalls a store house
   supplies, and which leg a mule works (by locking it to that house).
-- **All food is carried live (K3, 26 Dec 2026; fish alone before):** fish, tuna, anchovies, shellfish, lemons, bread and salted
-  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
-  starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
-  family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
-  The work of carrying it is taken off what the same people and mules can carry of the other goods that day (fish excepted).
-  Wood, wine, clothes, pottery, oil, cloth, luxuries and the building materials stay on the daily sum, worked out once a
-  sunrise: they have no larder at home and no stock of their own in each store house, which a live good needs.
-- **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
-  way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
-  No place is ever full; a market's daily limit stops loads to its stalls.
+- **How fish joins the other goods:** only fish is carried live (`live_foods`). Every other food, and stone, wood, cloth and
+  the rest, stay on the daily sum, worked out once a sunrise. A family is fed if it ate fish from its larder *or* the daily sum
+  gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
+  live, add it to `live_foods`.
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
   What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
