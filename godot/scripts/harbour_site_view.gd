@@ -280,6 +280,7 @@ func look() -> void:
 				c.free()
 			f.quays().draw(w[1], w[0])
 			f.quays().laid(w[0])
+			f._moored_sig = ""                                   # (now the boats may tie up to it)
 			continue
 		_show(w)
 

@@ -293,6 +293,15 @@ func _stones_of(root: Node) -> Array:
 	return out
 
 
+func _boats_at(s: Dictionary) -> int:
+	var ids: Array = f.quays().hosts(s).map(func(h): return str(h.id))
+	var n := 0
+	for k in f.moorings().spots:
+		var id = f.moorings().spots[k].get("id")
+		n += int(id is Dictionary and str(id.get("host", "")) in ids)
+	return n
+
+
 func _root_of(s: Dictionary) -> Node3D:
 	for c in f.services_node.get_children():
 		if c.has_meta("svc_at") and c.get_meta("svc_at") == s.at and str(c.get_meta("svc_kind")) == "quay" and not c.is_queued_for_deletion():
@@ -411,9 +420,16 @@ func _after_load(s: Dictionary, was: Dictionary) -> void:
 	Coin.clock = float(s.laying.secs) * 0.5
 	await _frames(1)
 	check(HarbourSite.still_laid(s), "half way")
+	var there := _boats_at(s)
 	Coin.clock = float(s.laying.secs) + 0.5
 	await _frames(2)
 	check(not HarbourSite.still_laid(s) and QuayLaying.turned(_root_of(s)).is_empty() and not f.quays()._laying.has(s.at), "all is laid: the finished quay stands there")
+	check(there == 0, "no boat ties up while stones go in (%d)" % there)
+	for i in 400:
+		if _boats_at(s) > 0:
+			break
+		await _frames(1)
+	check(_boats_at(s) > 0, "and boats come when it is done (%d)" % _boats_at(s))
 	var end := _stones_of(_root_of(s))
 	f.quays().forget()
 	var plain := Node3D.new()
