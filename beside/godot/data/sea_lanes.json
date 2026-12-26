@@ -1,0 +1,10 @@
+{
+ "about": "K2: boats steer round land (rules in scripts/sea_lanes.gd). The sea is a grid of `cell` metre squares over every island plus `margin` metres; a square can be sailed when the sea bed is at least `depth` metres under the water at its middle and `keep` metres to each side. A boat's course is the shortest way over such squares (A*, the standard game method), then straightened wherever a straight run stays on sailable squares. snap = how far (metres) from a dock's end or a landing the nearest sailable square is looked for. land_above = a course 'crosses land' if the ground anywhere along it is higher than this (metres; 0 is the water's surface): the tests use it. on=false gives the straight lines back.",
+ "on": true,
+ "cell": 5.0,
+ "margin": 140.0,
+ "depth": 0.7,
+ "keep": 4.0,
+ "snap": 60.0,
+ "land_above": -0.05
+}

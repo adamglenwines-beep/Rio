@@ -1,0 +1,36 @@
+{
+ "about": "Overnight 5 (v1.159): the Map layers button (top bar, next to Menu), like Manor Lords' overlay menu. Each layer and whether it is shown when the game opens. resources = the resource spots (rings, tints and their signs or icons); springs = the blue spring rings and their signs; reach = which needs each house reaches (as the old Reach view: all needs); courses = the courses the boats sail on the sea lanes. icons: zoomed out further than icons_from metres (camera distance) every resource spot shows as a round map icon instead of its sign, fully from icons_full; hover one for its name. Icon files where data/icons.json has a fitting one (by kind), else a coloured disc with the sign's letter.",
+ "layers": {
+  "resources": true,
+  "springs": true,
+  "reach": false,
+  "courses": false
+ },
+ "clean": {
+  "about": "v1.282, the clean view: while no building tool is chosen (the tool bar's plain 'look' state) the layers listed here are not drawn, so the town is seen without rings, signs and round icons over it. Choose any tool and they are back. on: false = always drawn, as before. The Map layers menu has a tick for it. Flags --cleanview / --nocleanview.",
+  "on": true,
+  "layers": ["resources", "springs"],
+  "name": "Only while a building tool is chosen"
+ },
+ "names": {
+  "resources": "Resource spots",
+  "springs": "Springs",
+  "reach": "Reach rings (who reaches what)",
+  "courses": "Boat courses and sea lanes"
+ },
+ "icons_from": 160.0,
+ "icons_full": 230.0,
+ "icon_px": 0.0007,
+ "icon_files": {
+  "stone": "res://ui/icons/stone.png",
+  "shellfish": "res://ui/icons/shellfish.png",
+  "woods": "res://ui/icons/fuel.png",
+  "lemons": "res://ui/icons/lemon_grower.png",
+  "fish": "res://ui/icons/fishing.png",
+  "spring": "res://ui/icons/water.png",
+  "fibre": "res://ui/icons/fibre_gatherer.png",
+  "anchovies": "res://ui/icons/anchovy.png"
+ },
+ "rich": "a rich spot",
+ "hover_px": 26
+}

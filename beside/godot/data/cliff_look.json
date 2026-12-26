@@ -1,0 +1,53 @@
+{
+ "about": "C1 and C2 (stone and quay run): how farm terraces and bare rock are drawn. Switch 'New cliffs and terraces' (data/stone_run.json cliffs, flag --oldcliffs). Drawing only: no rule reads this file, and the ground's heights stay as they are.",
+ "wall": {
+  "about": "The face of a terrace wall. tint = its colour times the stone picture (red, green, blue); grey and paler than the soil. own_stone = how much it leans to the island's own stone (data/stone.json; 0 to 1). vary = each two-metre piece is up to this much lighter or darker. fill = own light as a share of its colour, so a wall in shade is not black. flat = brightness of the plain face behind the pieces, seen only beyond their range.",
+  "tint": [0.98, 1.05, 1.13], "own_stone": 0.25, "vary": 0.09, "fill": 0.16, "flat": 0.9
+ },
+ "top": {
+  "about": "The top row of stones, uneven, standing a little above the soil behind. length, height, deep = one stone (smallest, largest; metres). under = how far it goes down behind the wall's edge; out = how far it stands over the face; missing = share of stones left out; light = brighter than the wall; min_height = no top row on walls lower than this; range_m = drawn up to here.",
+  "length": [0.32, 0.62], "height": [0.1, 0.3], "deep": [0.34, 0.5], "under": 0.3, "out": [0.03, 0.1], "missing": 0.07, "light": 1.22, "min_height": 0.45, "range_m": 420.0
+ },
+ "shade": {
+  "about": "The dark line where a wall meets the ground: a soft strip lying on the ground and going a little up the wall. out, up = its width on the ground and on the wall (metres); dark = strength at the foot (0 to 1); far_wide = this many times wider at far_m metres off, so it still shows; colour.",
+  "out": 0.95, "up": 0.75, "dark": 0.9, "far_wide": 1.9, "far_m": 180.0, "colour": [0.07, 0.055, 0.05]
+ },
+ "steps": {
+  "about": "The flights of steps up the walls: worn blocks as in the lanes' stairs (data/lane_look.json stairs). colour; half = half their width, out = how far their middle stands from the wall, tread = depth of a step (metres).",
+  "colour": [0.6, 0.585, 0.55], "half": 0.5, "out": 0.55, "tread": 0.3
+ },
+ "ends": {
+  "about": "Where a wall stops against rock or open hill: the last piece is this share of the full height, and a few loose stones lie there. stones = fewest, most; size = metres; spread = metres.",
+  "last": 0.62, "stones": [4, 8], "size": [0.14, 0.38], "spread": 1.1
+ },
+ "vines": {
+  "about": "One vine every step_m metres along a row, each a bush of leaf cards on a short stake. gap = metres between rows; from_edge, from_wall = metres kept clear of this wall's top and the next wall's foot; missing = share of vines not there; wide, tall = one bush; card = size of one spray of leaves; cards = how many; size = smallest, largest; tint = colour of the leaves times their picture; young = share that are small; shadow = they cast shadows; range_m = drawn up to here.",
+  "step_m": 1.0, "gap": 1.45, "from_edge": 0.85, "from_wall": 0.7, "missing": 0.12, "wide": 0.95, "tall": 0.62, "card": 0.52, "cards": 9, "size": [0.75, 1.15], "young": 0.12, "tint": [0.66, 0.78, 0.52], "stake": [0.36, 0.29, 0.21], "shadow": true, "range_m": 420.0
+ },
+ "soil": {
+  "about": "The level strips. dry = colour of the dry soil; grass = colour of the grass between the rows; grass_share = how much of the strip has it, in patches (0 to 1).",
+  "dry": [0.31, 0.215, 0.135], "grass": [0.27, 0.26, 0.11], "grass_share": 0.42
+ },
+ "rock": {
+  "about": "C2, the bare rock: a skin of broken rock laid over the steep ground and made beforehand by tools/bake_cliffs.gd into kit/cliffs/<island>.res (run that again after changing the numbers in shape). Drawing only: the heights the rules read are not touched.",
+  "shape": {
+   "about": "seed; cell = metres between the skin's points; steep = steepness (0 flat, 1 a wall) at which rock begins and is whole; deepest = no skin below this height (metres under the sea); terrace_clear = none within this many metres of a terrace; tile = the pieces' size. big, small = the two sizes of block: across, tall (metres), out = how far they stand out (metres). ledge = height of a ledge's face and how far it steps back (metres). split = how deep the cracks between big blocks go, split_wide = their width (share of a block); rough = small unevenness (metres); slant = how much a block's face leans.",
+   "seed": 77, "cell": 0.5, "steep": [0.17, 0.3], "deepest": -2.5, "terrace_clear": 2.5, "tile": 32.0,
+   "big": [4.6, 9.5, 1.3], "small": [1.9, 2.6, 0.5], "ledge": [4.2, 1.5], "split": 0.75, "split_wide": 0.11, "rough": 0.12, "slant": 0.7
+  },
+  "look": {
+   "about": "Colours: pale and dark = the two greys, warm = stains here and there (warm_by, 0 to 1); crack = darkness in the splits (0 to 1); grass = colour on level ledges, grass_from = how level (0 to 1) a ledge must be; detail = strength of the fine stone picture, bump = of its unevenness; facet = how sharp the blocks' faces look (0 smooth, 1 flat).",
+   "pale": [0.43, 0.405, 0.37], "dark": [0.235, 0.225, 0.215], "warm": [0.50, 0.37, 0.25], "warm_by": 0.3, "crack": 0.85, "grass": [0.25, 0.215, 0.115], "grass_from": 0.84, "detail": 0.9, "bump": 0.8, "facet": 0.85
+  },
+  "shrub": {
+   "about": "Shrubs on the ledges. each = how many at a spot, size = metres (about), spread = metres between them, sink = share of the size in the ground.",
+   "each": [1, 1], "size": [0.7, 1.7], "spread": 0.6, "sink": 0.12, "range_m": 300.0, "shadow": false
+  },
+  "stone": {
+   "about": "Fallen stones at the foot of the rock.",
+   "colour": [0.86, 0.85, 0.84],
+   "each": [3, 7], "size": [0.25, 1.1], "spread": 1.8, "sink": 0.2, "range_m": 300.0, "shadow": true
+  },
+  "range_m": 700.0
+ }
+}
