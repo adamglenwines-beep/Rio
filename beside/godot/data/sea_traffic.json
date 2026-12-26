@@ -1,0 +1,13 @@
+{
+ "about": "E3 (plots, checks and cliffs run): boats keep out of each other's way (rules: scripts/sea_traffic.gd, the town's boats: scripts/boat_ways.gd). Drawing only: no catch, load, price or trip changes. Every boat's ways of the day are laid out once, before it sails: each boat in turn tries a few ways and takes the first that meets nobody already placed. right = metres it keeps to the right of the middle of its course (a minus is to the left), tried in this order: far for routes, founding trips, outposts and the trading ship, near for the short trips of fishing boats. late = how much later a route boat may cast off, at either end, as a part of a day (the first that is clear is taken, the nearest to its usual turn first). wait = the same for a fishing boat, which only waits before it leaves or is home sooner: the hours it fishes, by which the rules count its catch, stay as they were. step = metres between two points of such a way; slope = how gently it moves over (metres to the side for each metre sailed); room = water kept between two hulls, metres; look = seconds of the slow day between two looks; again = in how many more rounds boats that still meet somebody look for another way; slice_ms = work done in one frame, in milliseconds.",
+ "on": true,
+ "right": {"far": [4.0, 8.0, 12.0, 0.0, -5.0, 16.0], "near": [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0]},
+ "late": [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09],
+ "wait": [0.0, 0.012, 0.024, 0.036, 0.05, 0.065, 0.08, 0.1],
+ "step": 6.0,
+ "slope": 0.25,
+ "room": 0.8,
+ "look": 0.5,
+ "again": 4,
+ "slice_ms": 1.5
+}

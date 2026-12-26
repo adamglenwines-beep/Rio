@@ -246,6 +246,12 @@ static func compose(run: Dictionary) -> Dictionary:
 	# ---- turn it into placements
 	var pls := []
 	var cornice: String = run.get("cornice", wealth)
+	# does this wall have any window or door? (the wall paint stains fronts and blank walls differently)
+	var any_open := false
+	for bay in bays:
+		any_open = any_open or bay.ground != "plain"
+		for k in bay.upper:
+			any_open = any_open or k != "plain"
 	var SH: Dictionary = R.shutters
 	for bay in bays:
 		var trim := "trim_%d" % int(round(float(bay.nominal) * 1000.0))
@@ -272,7 +278,7 @@ static func compose(run: Dictionary) -> Dictionary:
 			if f == floors - 1:
 				pls.append({"piece": trim, "node": Kit.pieces[trim].cornice[cornice], "u": bay.u, "v": v + (gh if f == 0 else uh), "sx": s})
 	pls.append_array(_fixings(run, bays, balc))
-	return {"placements": pls, "bays": bays, "mix": mix, "stretch": s, "ok": fitted.ok, "balconies": balc}
+	return {"placements": pls, "bays": bays, "mix": mix, "stretch": s, "ok": fitted.ok, "balconies": balc, "any_open": any_open}
 
 
 ## Small fixings hung on a finished wall: a lamp by the door, pots, washing lines, a shrine.

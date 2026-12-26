@@ -1,0 +1,470 @@
+{
+ "about": "Shrines pack (tools/kit/props/shrines.py, 19 Dec 2026): the wall shrine with the gozzo treatment, and three more kinds. One file, four top meshes. Pivot: middle of the back at the foot of the shelf; the back lies on the wall (z = 0 in Godot), the front faces +Z. Contact shading in the vertex colour (COLOR_0). Textures shared with the buildings packs, plus the painted mosaic ShrMosaic_c.jpg. Candle flames and the lamp use the LampGlow slot.",
+ "textured_slots": [
+  "BldCoppo",
+  "BldFieldstone",
+  "BldIron",
+  "BldPlasterWhite",
+  "BldStone",
+  "BldTimber",
+  "BldTimberDark",
+  "ShrBrick",
+  "ShrBrickRed",
+  "ShrFieldDamp",
+  "ShrFieldGrey",
+  "ShrFieldOchre",
+  "ShrFieldTan",
+  "ShrFresco",
+  "ShrLimestone",
+  "ShrMarbleGreen",
+  "ShrMarbleWhite",
+  "ShrMortar",
+  "ShrMosaic",
+  "ShrNicheBlue",
+  "ShrNicheRose",
+  "ShrPlasterBare",
+  "ShrPlasterCream",
+  "ShrRust",
+  "ShrSand",
+  "ShrSandPale",
+  "ShrStatue"
+ ],
+ "texture_sources": {
+  "BldPlasterWhite": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldFieldstone": "rock_face_03",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldIron": "Metal041B",
+  "BldBronze": "flat colour (bell bronze)",
+  "BldDark": "flat colour (dark inside)",
+  "ShrNicheBlue": "Plaster003",
+  "ShrNicheRose": "Plaster003",
+  "ShrPlasterBare": "Plaster003",
+  "ShrFieldTan": "rock_face_03",
+  "ShrFieldOchre": "rock_face_03",
+  "ShrFieldGrey": "rock_face_03",
+  "ShrFieldDamp": "rock_face_03",
+  "ShrSand": "rock_face_03",
+  "ShrSandPale": "rock_face_03",
+  "ShrBrickRed": "Bricks094",
+  "ShrPlasterCream": "Plaster003",
+  "ShrFresco": "painted by shrines.py (fresco)",
+  "ShrMortar": "Plaster003",
+  "ShrLimestone": "rock_face_03",
+  "ShrBrick": "Bricks094",
+  "ShrMarbleGreen": "Marble007",
+  "ShrMarbleWhite": "Marble007",
+  "ShrStatue": "Marble007",
+  "ShrRobe": "flat colour (painted robe)",
+  "ShrWax": "flat colour (candle wax)",
+  "LampGlow": "flat colour (flame; the game makes it glow)",
+  "ShrMosaic": "painted by shrines.py (tesserae)",
+  "ShrRust": "Metal041B",
+  "ShrFlowerPink": "flat colour (petals)",
+  "ShrFlowerLilac": "flat colour (petals)",
+  "ShrLavender": "flat colour (lavender)",
+  "ShrLeaf": "flat colour (leaves)",
+  "ShrMoss": "flat colour (moss)",
+  "ShrPotWhite": "flat colour (glazed pot)"
+ },
+ "material_factors": {
+  "BldPlasterWhite": [
+   1.0,
+   0.96,
+   0.88
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldFieldstone": [
+   0.66,
+   0.57,
+   0.45
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldBronze": [
+   0.42,
+   0.3,
+   0.13
+  ],
+  "BldDark": [
+   0.016,
+   0.014,
+   0.012
+  ],
+  "ShrNicheBlue": [
+   0.3,
+   0.48,
+   0.82
+  ],
+  "ShrNicheRose": [
+   1.0,
+   0.84,
+   0.72
+  ],
+  "ShrPlasterBare": [
+   0.74,
+   0.76,
+   0.76
+  ],
+  "ShrFieldTan": [
+   0.86,
+   0.66,
+   0.44
+  ],
+  "ShrFieldOchre": [
+   0.8,
+   0.58,
+   0.36
+  ],
+  "ShrFieldGrey": [
+   0.66,
+   0.63,
+   0.57
+  ],
+  "ShrFieldDamp": [
+   0.5,
+   0.52,
+   0.36
+  ],
+  "ShrSand": [
+   0.92,
+   0.72,
+   0.48
+  ],
+  "ShrSandPale": [
+   0.96,
+   0.84,
+   0.64
+  ],
+  "ShrBrickRed": [
+   1.0,
+   0.42,
+   0.22
+  ],
+  "ShrPlasterCream": [
+   0.9,
+   0.8,
+   0.64
+  ],
+  "ShrMortar": [
+   0.64,
+   0.56,
+   0.44
+  ],
+  "ShrLimestone": [
+   0.98,
+   0.93,
+   0.82
+  ],
+  "ShrMarbleGreen": [
+   0.55,
+   0.66,
+   0.58
+  ],
+  "ShrMarbleWhite": [
+   1.0,
+   0.98,
+   0.94
+  ],
+  "ShrStatue": [
+   0.88,
+   0.84,
+   0.76
+  ],
+  "ShrRobe": [
+   0.1,
+   0.22,
+   0.52
+  ],
+  "ShrWax": [
+   0.93,
+   0.88,
+   0.72
+  ],
+  "LampGlow": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "ShrRust": [
+   0.55,
+   0.33,
+   0.2
+  ],
+  "ShrFlowerPink": [
+   0.75,
+   0.06,
+   0.28
+  ],
+  "ShrFlowerLilac": [
+   0.5,
+   0.3,
+   0.72
+  ],
+  "ShrLavender": [
+   0.22,
+   0.14,
+   0.5
+  ],
+  "ShrLeaf": [
+   0.06,
+   0.15,
+   0.04
+  ],
+  "ShrMoss": [
+   0.17,
+   0.22,
+   0.09
+  ],
+  "ShrPotWhite": [
+   0.9,
+   0.88,
+   0.84
+  ]
+ },
+ "new_textures": [
+  "kit/props/buildings/tex/ShrMosaic_c.jpg",
+  "kit/props/buildings/tex/ShrFresco_c.jpg"
+ ],
+ "groups": {
+  "shrines": {
+   "shrines": {
+    "file": "kit/props/buildings/shrines.glb",
+    "file_kb": 3221,
+    "variants": {
+     "Shrine": {
+      "node": "Shrine",
+      "description": "Gable shrine: stone shelf and jambs, blue niche, tiled gable, praying Madonna, candles",
+      "size_m": {
+       "w": 0.76,
+       "d": 0.23,
+       "h": 1.03,
+       "min_y": -0.11,
+       "max_y": 0.92,
+       "aabb_godot": {
+        "min": [
+         -0.38,
+         -0.11,
+         -0.01
+        ],
+        "max": [
+         0.38,
+         0.92,
+         0.22
+        ]
+       }
+      },
+      "tris": 3760,
+      "materials": [
+       "ShrLimestone",
+       "ShrNicheBlue",
+       "ShrPlasterBare",
+       "BldPlasterWhite",
+       "BldTimber",
+       "BldTimberDark",
+       "BldCoppo",
+       "ShrStatue",
+       "ShrRobe",
+       "ShrWax",
+       "BldDark",
+       "LampGlow"
+      ]
+     },
+     "ShrineArch": {
+      "node": "ShrineArch",
+      "description": "Round-arched stone frame with a mosaic icon, iron cross, pink flowers and a brass oil lamp",
+      "size_m": {
+       "w": 0.58,
+       "d": 0.16,
+       "h": 1.0,
+       "min_y": -0.11,
+       "max_y": 0.89,
+       "aabb_godot": {
+        "min": [
+         -0.29,
+         -0.11,
+         -0.0
+        ],
+        "max": [
+         0.29,
+         0.89,
+         0.16
+        ]
+       }
+      },
+      "tris": 1662,
+      "materials": [
+       "ShrLimestone",
+       "ShrNicheRose",
+       "ShrMosaic",
+       "BldIron",
+       "BldCoppo",
+       "ShrLeaf",
+       "ShrFlowerPink",
+       "BldBronze",
+       "LampGlow"
+      ]
+     },
+     "ShrineMarble": {
+      "node": "ShrineMarble",
+      "description": "Green-and-white marble tabernacle, arched pediment, open iron door, standing Madonna, lavender",
+      "size_m": {
+       "w": 0.62,
+       "d": 0.28,
+       "h": 1.13,
+       "min_y": -0.14,
+       "max_y": 0.99,
+       "aabb_godot": {
+        "min": [
+         -0.31,
+         -0.14,
+         -0.0
+        ],
+        "max": [
+         0.31,
+         0.99,
+         0.28
+        ]
+       }
+      },
+      "tris": 3816,
+      "materials": [
+       "ShrMarbleWhite",
+       "ShrMarbleGreen",
+       "BldDark",
+       "ShrRust",
+       "ShrStatue",
+       "ShrRobe",
+       "ShrLeaf",
+       "ShrLavender"
+      ]
+     },
+     "ShrineBrick": {
+      "node": "ShrineBrick",
+      "description": "Old brick and rubble niche, carved lintel, mossy sill, praying Madonna, two white pots of flowers",
+      "size_m": {
+       "w": 0.64,
+       "d": 0.18,
+       "h": 0.89,
+       "min_y": -0.02,
+       "max_y": 0.87,
+       "aabb_godot": {
+        "min": [
+         -0.32,
+         -0.02,
+         -0.0
+        ],
+        "max": [
+         0.32,
+         0.87,
+         0.18
+        ]
+       }
+      },
+      "tris": 4136,
+      "materials": [
+       "BldFieldstone",
+       "ShrMoss",
+       "ShrBrick",
+       "BldStone",
+       "ShrStatue",
+       "ShrRobe",
+       "ShrPotWhite",
+       "ShrLeaf",
+       "ShrFlowerPink",
+       "ShrFlowerLilac"
+      ]
+     },
+     "ShrineRoadside": {
+      "node": "ShrineRoadside",
+      "description": "The freestanding roadside shrine for a basic town: sandy limestone pillar, arched niche with a red brick arch and quoins, painted saints above worn blue, statue, plastered panel, brick cornice, stone gable with brick coping, iron cross. 1.3 x 0.9 m, about 2.95 m to the cross; pivot at the middle of its foot",
+      "size_m": {
+       "w": 1.44,
+       "d": 0.92,
+       "h": 3.06,
+       "min_y": -0.02,
+       "max_y": 3.05,
+       "aabb_godot": {
+        "min": [
+         -0.72,
+         -0.02,
+         -0.46
+        ],
+        "max": [
+         0.72,
+         3.05,
+         0.46
+        ]
+       }
+      },
+      "tris": 20584,
+      "materials": [
+       "ShrMortar",
+       "ShrSand",
+       "ShrFieldTan",
+       "ShrSandPale",
+       "ShrFieldOchre",
+       "ShrBrickRed",
+       "ShrPlasterCream",
+       "ShrNicheBlue",
+       "ShrFresco",
+       "ShrPlasterBare",
+       "BldStone",
+       "BldIron",
+       "ShrStatue",
+       "ShrRobe",
+       "ShrPotWhite",
+       "ShrLeaf",
+       "ShrFlowerPink",
+       "BldDark"
+      ]
+     },
+     "ShrinePillar": {
+      "node": "ShrinePillar",
+      "description": "The pillar under a roadside shrine: hand-laid tan and grey stones, recessed mortar, two pale cap slabs, moss low down. 0.8 x 0.5 m, 1.68 m tall; pivot at the middle of its foot",
+      "size_m": {
+       "w": 0.9,
+       "d": 0.62,
+       "h": 1.69,
+       "min_y": -0.0,
+       "max_y": 1.68,
+       "aabb_godot": {
+        "min": [
+         -0.45,
+         -0.0,
+         -0.31
+        ],
+        "max": [
+         0.45,
+         1.68,
+         0.31
+        ]
+       }
+      },
+      "tris": 7208,
+      "materials": [
+       "ShrMortar",
+       "ShrFieldDamp",
+       "ShrFieldOchre",
+       "ShrFieldTan",
+       "ShrFieldGrey",
+       "ShrLimestone",
+       "ShrMoss"
+      ]
+     }
+    },
+    "description": "Wall shrines",
+    "pivot": "middle of the back, foot of the shelf"
+   }
+  }
+ }
+}

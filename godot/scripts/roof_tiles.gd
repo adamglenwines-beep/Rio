@@ -397,22 +397,24 @@ static func _skirt(s: Sink, a: Vector3, dir: Vector3, side: Vector3, up: Vector3
 
 ## The chimney's clay top in the roof's own colours, not bright orange.
 static func dull(mb: MeshBuilder) -> void:
-	if mb.surf.has("paint"):
-		var cs: PackedColorArray = mb.surf.paint.c
-		for i in cs.size():
-			if cs[i].r > cs[i].b * 1.8 and cs[i].r > 0.6:
-				cs[i] = Color(0.62, 0.42, 0.33)
-		mb.surf.paint.c = cs
+	for d in [mb.surf, mb.placed]:
+		if d.has("paint"):
+			var cs: PackedColorArray = d.paint.c
+			for i in cs.size():
+				if cs[i].r > cs[i].b * 1.8 and cs[i].r > 0.6:
+					cs[i] = Color(0.62, 0.42, 0.33)
+			d.paint.c = cs
 
 
 ## H3: the ridges and edges of a slate roof in slate, not in clay.
 static func slate(mb: MeshBuilder) -> void:
-	if mb.surf.has("paint"):
-		var cs: PackedColorArray = mb.surf.paint.c
-		for i in cs.size():
-			if cs[i].r > cs[i].b * 1.8 and cs[i].r > 0.5:
-				cs[i] = Color(0.33, 0.345, 0.37)
-		mb.surf.paint.c = cs
+	for d in [mb.surf, mb.placed]:
+		if d.has("paint"):
+			var cs: PackedColorArray = d.paint.c
+			for i in cs.size():
+				if cs[i].r > cs[i].b * 1.8 and cs[i].r > 0.5:
+					cs[i] = Color(0.33, 0.345, 0.37)
+			d.paint.c = cs
 
 
 ## Hang a finished roof on its house. The near one shows only close up, the far one only far off.
@@ -436,8 +438,16 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 
 
 ## A near roof to build later: `draw` re-draws the roof with `near` set. Until then the far roof shows.
-static func later(root: Node3D, draw: Callable) -> void:
-	queue.append([root, draw])
+static func later(root: Node3D, draw: Callable, warp := Callable()) -> void:
+	queue.append([root, draw, warp])
+
+
+## R3: a bent house (scripts/crook.gd) bends its roof's tiles too, corner by corner.
+static func bend(s: Sink, warp: Callable) -> void:
+	if not warp.is_valid():
+		return
+	for i in s.v.size():
+		s.v[i] = warp.call(s.v[i])
 
 
 ## Build queued near roofs for up to per_frame_ms (or all of them with ms < 0).
@@ -459,6 +469,7 @@ static func pump(ms := -2.0) -> void:
 		var s := near
 		near = null
 		far = oldfar
+		bend(s, job[2])
 		attach(root, s, 2)
 		built += 1
 		build_ms += (Time.get_ticks_usec() - t1) / 1000.0
