@@ -869,25 +869,7 @@ func _place_test() -> void:
 	say.call("shrine 6 m from the fountain", game.field.place_service("shrine", sp[0] + Vector2(6, 0)))
 	say.call("market stall", game.field.place_service("market_stall", sp[0] + Vector2(-6, 2)))
 	say.call("wood store", game.field.place_service("wood_store", sp[0] + Vector2(0, 7)))
-	PlotField.fountains_anywhere = true
-	say.call("fountain away from any spring, with 'anywhere' on", game.field.place_service("fountain", off))
-	PlotField.fountains_anywhere = false
 	if game.field.plots.houses.size() > 0:                     # v1.57: nothing is placed hard against a house
 		var hs: Dictionary = game.field.plots.houses[0]
 		say.call("wood store just outside a house wall (too close)", game.field.place_service("wood_store", (hs.a as Vector2) - (hs.back as Vector2) * 1.2))
-	if Growth.on and game.field._empty.size() > 0:             # and no house is built where a placed thing stands
-		var spot: Vector2 = game.field._empty[0].c
-		for e in game.field._empty:
-			if e.kind != "annex":
-				spot = e.c
-				break
-		say.call("shrine on an empty plot at %s" % spot, game.field.place_service("shrine", spot))
-		Growth.families += 400
-		game.field.refresh(false)
-		var clash := 0
-		for h in game.field.plots.houses:
-			for sv in game.field.services:
-				if Plots._overlap(h.poly, PlotField.service_square(sv.at)):
-					clash += 1
-		print("Place test: the town grown to full with %d things placed -> %d houses, %d plots kept empty for them, %d houses touching a placed thing" % [game.field.services.size(), game.field.plots.houses.size(), game.field.blocked, clash])
 	print("Place test: remove the nearest thing to the first spring -> %s; %d left" % [str(game.field.remove_service(sp[0])), game.field.services.size()])

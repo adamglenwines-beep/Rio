@@ -4,13 +4,12 @@ extends RefCounted
 ## where, and when the next family comes. Rules only: this file draws nothing and knows nothing
 ## about the scene. Numbers are in data/play.json. The brief is claude/playable-plan.md.
 ##
-## With play on, a house is built only on a plot the player has approved, and only when a
+## A house is built only on a plot the player has approved, and only when a
 ## family arrives to live in it. Families stay where they settled: approving another plot later
 ## moves nobody. A family whose plot disappears (its lane was deleted, something was placed on
 ## it) waits and takes the next free place.
 
 static var cfg := {}
-static var on := false               # the game rules; off = the test field as before
 static var approved := []            # spots (Vector2) the player approved: a plot is approved when one lies in it
 static var approved_town := []       # F1: for each of those spots, the town (id) the plot was approved for; it never changes
 static var fixed := {}               # R1 (v1.173): plot id -> the plot as it was planned when it was approved (its outline, front, facing, looks, and its added pieces in "annexes"). Saved with the game; the planner never plans these again
@@ -373,7 +372,7 @@ static func brush(planned: Array, at: Vector2, radius: float, add: bool, town_fo
 ## (optional): (plot) -> the most families that plot may hold now. `arrivals`: new families
 ## coming this time: a number (they come to town 0) or {town id: families} (F1). Families
 ## already housed stay put; waiting and new ones take the cheapest free places on their own
-## town's approved plots; those who find none wait. Returns what Growth.apply returns:
+## town's approved plots; those who find none wait. Returns
 ## {"houses": the plots built (copies, with "floors" as built, "families" and "town"), "empty": the rest}.
 static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals = 0) -> Dictionary:
 	ready()
