@@ -44,53 +44,6 @@
   "shadow_long": 1.1,
   "seed": 41
  },
- "cala_deep": {
-  "_about": "Y4 (26 Dec 2026): Cala's floor of now: the numbers of 'cala' above with these over them (tools/sea/cala_beds.py --deep makes kit/sea/cala_deep_*.png). Adam found the two dark beds 'less solid' wanted: the same beds in the same places, but opened up. Test tools 'Sea: a floor with depth' off = the pictures of 'cala'.",
-  "_open": "open: pockets of sand of several sizes in the beds and bitten out of their edges: [metres across, from which part of a soft noise on, to which (higher = fewer), metres of bed they take away].",
-  "open": [[7.0, 0.7, 1.5, 4.0], [2.6, 0.75, 1.5, 3.0]],
-  "_thin": "thin: how unevenly a bed is grown: [metres from a thick place to a thin one, how much is left in the thinnest (1 = all)].",
-  "thin": [5.0, 0.3],
-  "_loose": "loose: single stones on the sand beside a bed: [metres out, tries a hundred square metres, how fast they get fewer with each metre, the biggest in metres].",
-  "loose": [6.0, 14, 0.55, 1.7],
-  "_tufts": "tufts: thin weed by itself on the sand beside a bed: [metres out, how much (0 to 1)].",
-  "tufts": [3.0, 0.3]
- },
- "isles": {
-  "_about": "V13 (26 Dec 2026): the same dark beds with lanes of sand along every other shore: the rest of Capraia, Giannutri, Palmaria and Gorgona. Made by tools/sea/isle_beds.py (run it again after a change of tile or plan: 1 minute): one piece of stony floor that repeats without a seam, and for every island a coarse plan, a square a metre, that says where the sand covers it. Test tools 'Sea: floors of all islands'; --oldisles. Stone, film, weed and shadows have the colours and numbers of cala above.",
-  "tile": {
-   "_about": "metres: the side of the piece of floor; dots: of its picture; hmax: the highest a stone can be, metres; stones: [smallest, largest, how many a hundred square metres], big ones first; pale_share: how many of the biggest are pale with an ochre top.",
-   "metres": 51.2,
-   "dots": 1024,
-   "hmax": 2.6,
-   "stones": [[3.6, 5.0, 0.9], [2.2, 3.6, 3.4], [1.2, 2.2, 18.0], [0.6, 1.2, 60.0], [0.28, 0.6, 70.0]],
-   "pale_share": 0.75,
-   "seed": 71
-  },
-  "plan": {
-   "_about": "beach_least: a landing beach (where the game would draw a gozzo up, data/mooring.json beach) counts from this many metres on; front: metres of plain sand before it; lane: half the width of the lanes of sand that lead out from it, and of the one before a town's cove; every: metres from one lane to the next along a beach; wind: how far a lane winds aside, metres. size: about how large a bed is, metres; share: how much of the floor is bed off gentle shores and off steep ones; depth: beds begin between the first two depths and end between the last two (metres); edge: over how many metres a bed's edge runs out into the sand; buried: metres of sand over the stony floor where there is only sand.",
-   "beach_least": 8.0,
-   "front": 6.0,
-   "lane": [3.5, 8.0],
-   "every": 34.0,
-   "wind": 1.6,
-   "size": 8.0,
-   "share": [0.62, 0.78],
-   "depth": [1.4, 1.9, 15.0, 19.0],
-   "edge": 3.0,
-   "buried": 2.6,
-   "seed": 0
-  },
-  "look": {
-   "_about": "Settings of shaders/water.gdshader by the same name. isle_low: a stone's top lies at least this many metres under the water; isle_full: metres of water over that from which the stones have their full height; isle_weed: how high the weed stands where the plan has most of it, metres; isle_bright: brightness of the picture; isle_gone: the depths between which the beds melt into the blue; isle_steep: metres down for each metre out between which they give way to the plain drop (seen from above, stones on a wall look like drips); isle_foot: how dark the sand is at the foot of a stone (0 = not).",
-   "isle_low": 1.2,
-   "isle_full": 2.6,
-   "isle_weed": 0.4,
-   "isle_bright": 1.2,
-   "isle_gone": [4.5, 12.0],
-   "isle_steep": [0.9, 1.7],
-   "isle_foot": 0.35
-  }
- },
  "nets": {
   "_about": "the picture of the net of light (tools/sea/caustics.py): `steps` nets, the same water a moment later each time, going round in a loop. dots: the side of one, in dots; tile: metres it covers; waves: how many ripples bend the light; ripple: the shortest and longest of them, metres; quick_under: ripples shorter than this go round twice in a loop, the others once; throw: how many metres they bend it aside on average by the time it reaches the floor (more = lines cross and double, less = no net); soft: metres the lines are blurred (the sun is no point); most: the brightest the picture holds, times the light of a floor without ripples.",
   "dots": 256,
@@ -131,33 +84,5 @@
   "net_seconds": 36.0,
   "net_wander": 1.6,
   "net_drift": [0.03, 0.02]
- },
- "depth": {
-  "_about": "Y4 (26 Dec 2026): a sea floor with depth (each is a setting of shaders/water.gdshader by the same name; Test tools 'Sea: a floor with depth'; --flatfloor = without). The 'way' is how many metres of water the eye looks through to a spot of the floor: its depth, and more the lower one looks.",
-  "_soft": "y4_soft: from how many metres of way the floor gets softer, and how fast (blur in metres = the second number times the metres beyond the first, to the power 1.5).",
-  "y4_soft": [1.0, 0.022],
-  "_veil": "y4_veil: from how many metres of way light and dark grow alike, and how fast (what is left of the difference = e to the power of minus the second number times the metres beyond the first). y4_pale: what stones and weed melt into: the colour of the sand there, times this.",
-  "y4_veil": [2.2, 0.055],
-  "y4_pale": [0.9, 1.05, 1.2],
-  "_deep_dark": "y4_deep_dark: over a dark bed the water itself stays dark longer than its stones can be told apart, so that a deep bed is a soft blue shadow and not nothing: how fast that goes against y4_veil (1 = alike, 0 = never).",
-  "y4_deep_dark": 0.3,
-  "_shadow": "y4_shadow: a bed that has gone soft keeps its shadow: how much darker the water over it is for each metre of blur (up to half a metre). Without it, stones and the sand between them would run together into something too light.",
-  "y4_shadow": 3.0,
-  "_low": "y4_low: so much more water to look through at a low look, on top of the true way. y4_wobble: metres of water down to which the ripples shift the floor more and more.",
-  "y4_low": 0.5,
-  "y4_wobble": 9.0,
-  "_net": "y4_net: the nets of light begin between the first two depths (metres); the small one is gone two metres under the third, both at the fourth. y4_web: the second net: how strong against the first, how many times larger, how many degrees it is turned, how much of its width is left along the wind (under 1 = drawn out).",
-  "y4_net": [0.2, 0.8, 2.6, 8.0],
-  "y4_web": [0.7, 2.1, 34.0, 0.65],
-  "_gusts": "y4_gusts: the nets lie in patches that wander with the wind: about how many metres across (whole repeat of the noise), metres a second, how much of the nets is left where they are weakest, and how much stronger they are where they are strongest.",
-  "y4_gusts": [60.0, 0.5, 0.2, 1.35],
-  "_far": "y4_far: the nets fade away where a dot of the screen covers between so many metres; y4_flat: and at a look as low as this (0 = along the water, 1 = straight down).",
-  "y4_far": [0.07, 0.22],
-  "y4_flat": [0.12, 0.42],
-  "_sky": "y4_sky: at a low look: how much more of the sky lies on the water, how much of the floor gives way to it (0 to 1), and how much the small ripples break that light up (0 = as from above).",
-  "y4_sky": [0.6, 0.25, 0.3],
-  "_isle": "y4_isle_open: how much more broken up by sand the beds of the other islands are than their plans say (0 = not). y4_isle_edge: how soft the edges of their stones get, metres of a stone's height for each metre of blur.",
-  "y4_isle_open": 0.2,
-  "y4_isle_edge": 0.9
  }
 }
