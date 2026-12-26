@@ -265,6 +265,10 @@ Built in **stages**, each unlocking bigger boats:
 3. breakwater;
 4. quay.
 
+**The sea at the shore (V14, 26 Dec 2026):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
+others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
+Every boat that moves leaves the same kind of wake, a small one behind the small boats.
+
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
 Gozzi go bow in, side by side; tartane and leudi alongside in deeper water. When a pier is full: another dock, pier or quay in reach,
 then an empty beach, then neat rows of buoys in calm water. Cargo boats are never drawn up on a beach. Boats keep their place until
@@ -845,7 +849,13 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
   landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
   sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
-  out of it. The other bays have the net, weaker; their floors follow in V14.
+  out of it. The other bays have the net, weaker; their beds and lanes came with V13.
+- **A calmer sea, lace foam, floors for every shore (V13, Dec 2026):** the open sea is about 1.2 m from dip to crest on an ordinary day (it was 2 m), and from above its swell reads as broad, darker dips.
+  Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
+  stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.
+  Numbers `godot/data/water.json` (`lace`) and `godot/data/sea_beds.json` (`isles`).
+- **Cloud shadows (V5, Dec 2026):** by day large soft shadows of clouds, 100 to 400 m across, drift with the one wind over land, roofs, trees, boats and sea alike, about a sixth
+  darker; a quarter to a third of the map lies in shade. None at night; marks, arrows and numbers are never darkened. Numbers: `godot/data/look.json` (`v5`).
 - **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
   none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
 - **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and

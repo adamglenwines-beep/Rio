@@ -3,7 +3,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## T2: the wake of a tartana and a leudo, in a small new town with a dock (no save needed). Both boats go round a course on open water at the
 ## speeds the game gives them, stop for a while, and go on; the camera goes with them. A picture is kept of every `every`th frame.
 ##   pl.sh ... godot --path godot --rendering-method forward_plus ... --fixed-fps 12 -- --play --qa=res://tests/qa/wakes.gd --out=/tmp/x
-## --shots=close,behind,150m,shallow,stop  --hour=13 (or 19.6)  --kinds=tartana,leudo  --every=1  --nowakes
+## --looks=close,behind,150m,shallow,stop  --hour=13 (or 19.6)  --kinds=tartana,leudo  --every=1  --nowakes
 ## Speeds the game gives them (late save, 24 Dec): fishing tartana 1.55 m/s, tartana to an outpost up to 3.4, trading leudo up to 2.1. --v= any other.
 ## --speeds: no pictures: how fast the big boats of a late save go in a day (headless, --fixed-fps 10, --qasave=late).
 
@@ -29,7 +29,7 @@ func run(main) -> void:
 			await m.get_tree().process_frame
 		Growth.speed = "slow"
 		for k in QA.arg("kinds", "tartana,leudo").split(","):
-			for s in QA.arg("shots", "close,behind,150m,stop").split(","):
+			for s in QA.arg("looks", "close,behind,150m,stop").split(","):
 				await _film(k, s)
 	print("QA wakes: done")
 	m.get_tree().quit()
@@ -93,11 +93,11 @@ func _course(shot: String, t: float, v: float) -> Array:
 
 func _film(kind: String, shot: String) -> void:
 	var out := QA.arg("out", "/tmp/wakes")
-	var v := float(QA.arg("v", "1.55" if kind == "tartana" else "2.1"))
+	var v := float(QA.arg("v", {"tartana": "1.55", "leudo": "2.1"}.get(kind, "1.4")))
 	var c := _course(shot, 0.0, v)
-	var b := PropKit.add(f, kind, Vector3(c[0].x, 0.0, c[0].y), rad_to_deg(atan2(c[1].x, c[1].y)), "Sailing", {})
+	var b := PropKit.add(f, kind, Vector3(c[0].x, 0.0, c[0].y), rad_to_deg(atan2(c[1].x, c[1].y)), "Sailing" if kind in BigBoats.KINDS else "Afloat", {})   # (V14: --kinds=gozzo)
 	f.float_boat.call(b)
-	var long := 13.0 if kind == "tartana" else 19.0
+	var long: float = {"tartana": 13.0, "leudo": 19.0}.get(kind, 5.0)
 	var fps := float(QA.arg("fps", "12"))
 	var secs := float(QA.arg("secs", "14" if shot in ["stop", "close"] else "10"))
 	var every := int(QA.arg("every", "1"))
