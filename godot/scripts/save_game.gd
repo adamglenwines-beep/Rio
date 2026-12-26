@@ -90,7 +90,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
 		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
-		"growth": {"families": Growth.families, "speed": Growth.speed},
+		"growth": {"speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
 			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "boat_load": field.boat_load,
 			"well_looks": field.well_looks},
@@ -231,7 +231,6 @@ static func load_into_statics(slot: String) -> bool:
 	Upgrades.ready = {}
 	Upgrades.waiting = d.upgrades.get("waiting", {})
 	Uses.choices = d.uses
-	Growth.families = int(d.growth.families)
 	Growth.speed = str(d.growth.speed)
 	pending = d.field
 	spots = d.get("plot_spots", {})

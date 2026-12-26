@@ -34,9 +34,6 @@ static func on() -> bool:
 static func reset() -> void:
 	deliver = {}
 	towns = {}
-	_ahead = {}
-	_said = null
-	looked_ahead = 0
 	plans += 1
 
 
@@ -70,7 +67,6 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T.shopped = {}
 	T.ate = {}
 	T.erase("spoil_checked")
-	T.erase("capped")
 	T["changed"] = true
 	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
 		for ld in T.loads:
@@ -136,90 +132,11 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if bool(L.get("landed", false)):
 			landed[str(L.house)] = true
 	T.plan = plan.duplicate(true)
-	T["plan_no"] = int(T.get("plan_no", 0)) + 1
 	plans += 1
 	T["changed"] = true
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
 			L["landed"] = true
-
-
-## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
-## by one; before this their goods and loads were left under the old numbers, so that they came to lie in the wrong building. `instead` = the nearest
-## other of its kind (its number before the change), or -1: what lies in the old one goes there, and what is on its way to it turns round for it. With no
-## other a load goes back to where it came from, and what lay there is lost (counted as spoiled).
-static func place_gone(i: int, instead := -1) -> void:
-	var no := func(key: String) -> String:                     # the new name of a place, "" = the one that is gone
-		var kind := key.get_slice(":", 0)
-		if not kind in ["store", "stall"]:
-			return key
-		var rest := key.substr(kind.length() + 1)
-		var n := int(rest.get_slice("|", 0))
-		if n < i:
-			return key
-		return "" if n == i else kind + ":" + str(n - 1) + rest.substr(str(n).length())
-	for tid in towns:
-		var T: Dictionary = towns[tid]
-		var to_now := func(key: String) -> String:                # and for goods and loads: the one that stands in for it
-			var k: String = no.call(key)
-			if k == "" and instead >= 0:
-				return no.call("%s:%d" % [key.get_slice(":", 0), instead])
-			return k if k != "" else key.get_slice(":", 0) + ":gone"
-		var places := {}
-		for k in T.places:
-			var kn: String = to_now.call(str(k))
-			if kn.ends_with(":gone"):
-				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
-				continue
-			if not places.has(kn):
-				places[kn] = []
-			(places[kn] as Array).append_array(T.places[k])
-		T.places = places
-		for ld in T.loads + T.get("returns", []):
-			var back: bool = str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "out" and no.call(str(ld.to)) == ""
-			ld.to = "stall:gone" if back else to_now.call(str(ld.to))   # (who was going to shop there finds nothing)
-			ld.from = to_now.call(str(ld.from))
-		for what in ["waiting", "stuck"]:
-			var had: Dictionary = T.get(what, {})
-			var now := {}
-			for k in had:
-				if no.call(str(k)) != "":
-					now[no.call(str(k))] = had[k]
-			T[what] = now
-		var busy := {}
-		for k in T.busy:
-			var p := str(k).split(":")                              # ("mule:store:12:0": the mules of a store house)
-			if p.size() == 4 and p[0] == "mule" and p[1] == "store":
-				var kn: String = no.call("store:" + p[2])
-				if kn != "":
-					busy["mule:%s:%s" % [kn, p[3]]] = T.busy[k]
-			else:
-				busy[k] = T.busy[k]
-		T.busy = busy
-		var P: Dictionary = T.get("plan", {})                     # (the plan itself is made anew as soon as the day's sum has been; until then)
-		if P.is_empty():
-			continue
-		P["places"] = (P.get("places", []) as Array).map(func(k): return no.call(str(k))).filter(func(k): return k != "")
-		P["fallback"] = {}
-		for li in P.get("links", []):
-			li["from"] = no.call(str(li.from))
-			li["to"] = no.call(str(li.to))
-		P["links"] = (P.get("links", []) as Array).filter(func(li): return li.from != "" and li.to != "")
-		for L in P.get("landings", []):
-			L["to"] = to_now.call(str(L.get("to", ""))) if str(L.get("to", "")) != "" else ""
-			if str(L.to).ends_with(":gone"):
-				L["to"] = ""
-		for S in P.get("shoppers", []):
-			S["stall"] = no.call(str(S.stall))
-			if S.has("options"):
-				for o in S.options:
-					o["stall"] = no.call(str(o.stall))
-				S["options"] = (S.options as Array).filter(func(o): return o.stall != "")
-		P["shoppers"] = (P.get("shoppers", []) as Array).filter(func(S): return S.stall != "" or not (S.get("options", []) as Array).is_empty())
-		T["plan_no"] = int(T.get("plan_no", 0)) + 1
-		T["changed"] = true
-	_ahead = {}
-	plans += 1
 
 
 ## v1.280: the hours of a fishing boat's day. It is at its fishing spot from "from" to "to" and back at its mooring by
@@ -424,7 +341,7 @@ static func _step(T: Dictionary, t: float) -> void:
 			_larder_add(T, str(f), [[1, day] if lg == "fish" else [1, day, lg]])
 		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
-		_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
+		_put(T, "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])
 	# 1b. RC1: fish spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
 	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
 		T["spoil_checked"] = true
@@ -502,17 +419,18 @@ static func _who(T: Dictionary, cands: Array, n: int, coming: bool, t: float) ->
 	var best := {}
 	var fill := 0.0
 	var last_call := fposmod(t, 24.0) >= float(Coin.cfg.day.dusk_hour) - float(RealCarry.cfg.carriers.last_call_h)
-	var least := 1 << 30                                       # the least that anybody here takes in one go
-	for c in cands:
-		if int(c.room) > 0:
-			least = mini(least, int(c.room))
 	for c in cands:
 		var room := int(c.room)
 		if room <= 0 or float(T.busy.get(str(c.id), 0.0)) > t:
 			continue
 		var take := mini(room, n)
 		if take < room and not last_call:                    # part full: only when nothing more is coming, and nobody lighter could take it full
-			if coming or (least < room and least <= n):
+			if coming:
+				continue
+			var lighter := false
+			for o in cands:
+				lighter = lighter or (int(o.room) > 0 and int(o.room) < room and int(o.room) <= n)
+			if lighter:
 				continue
 		var f := float(take) / float(room)
 		if best.is_empty() or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > int(best.room)):
@@ -526,9 +444,6 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	var cands := []
 	for i in int(L.get("mules", 0)):
 		cands.append({"id": "m%d:%s" % [i + 1, str(L.house)], "kind": "mule", "room": load_of("mule")})
-	if str(L.get("crew", "")) == "porters":                    # K3: a boat route's load: nobody's own, so the town's porters take it
-		for i in int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0)):
-			cands.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
@@ -546,13 +461,6 @@ static func _store_legs(T: Dictionary, t: float) -> void:
 		pass
 
 
-static func _any_free(T: Dictionary, name: String, n: int, t: float) -> bool:
-	for i in n:
-		if float(T.busy.get(name % i, 0.0)) <= t:
-			return true
-	return false
-
-
 ## One look along the links: whoever goes is sent. Returns whether anybody was.
 static func _store_pass(T: Dictionary, t: float) -> bool:
 	var sent := false
@@ -561,84 +469,48 @@ static func _store_pass(T: Dictionary, t: float) -> bool:
 	var links: Array = (P.get("links", []) as Array).filter(func(l): return held(T, str(l.from)) > 0)   # nothing in a store house: nothing to send
 	if links.is_empty():
 		return false
-	var town_free := _any_free(T, "porter:%d", int(C.get("porter", 0)), t) or _any_free(T, "mule:town:%d", int(C.get("mule", 0)), t)   # K3: nobody of the town at hand: only looked for once
-	var cart_free := _any_free(T, "cart:%d", int(C.get("cart", 0)), t)
-	links = links.filter(func(l): return (bool(l.get("cart", false)) and cart_free) or (town_free if int(l.get("mules", 0)) <= 0 else _any_free(T, "mule:%s:%%d" % str(l.from), int(l.mules), t)))
-	if links.is_empty():
-		return false
 	if links.size() > 1:
 		var need := {}                                         # how short each stall is, worked out once
-		var wait := {}                                         # (K3: the families once, not once for each stall)
-		for S in P.get("shoppers", []):
-			if not T.shopped.has(str(S.fam)) and _larder_n(T, str(S.fam)) < int(cfg.larder):
-				wait[str(S.stall)] = int(wait.get(str(S.stall), 0)) + 1
 		for l in links:
 			if not need.has(str(l.to)):
-				need[str(l.to)] = held(T, str(l.to)) - int(wait.get(str(l.to), 0))
+				need[str(l.to)] = held(T, str(l.to)) - _waiters(T, str(l.to))
 		links.sort_custom(func(a, b): return int(need[str(a.to)]) < int(need[str(b.to)]))
 	var soon := t + float(RealCarry.cfg.carriers.coming_soon_h)
-	var more := {}                                             # the places to which more is on its way, or soon will be
-	for ld in T.loads:
-		more[str(ld.to)] = true
-	for L in P.get("landings", []):
-		if not more.has(str(L.to)) and ((not bool(L.get("landed", false)) and lands(L) <= soon) or held(T, "land:" + str(L.house)) > 0):
-			more[str(L.to)] = true
-	var town := []                                             # who of the town may carry from any store house that has no mules of its own
-	for i in int(C.get("porter", 0)):
-		town.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
-	for i in int(C.get("mule", 0)):                            # K3: the town's mules that are locked to nothing roam to this job as to any other
-		town.append({"id": "mule:town:%d" % i, "kind": "mule", "room": load_of("mule")})
 	for li in links:
 		var from := str(li.from)
 		var goods: Array = li.get("goods", ["fish"])
 		var n := 0
 		for g in goods:
 			n += held_food(T, from, str(g))
-		var cap := _cap_left(T, str(li.to), str(goods[0]), "sent")             # K3: no more than its market may sell in a day
-		n = mini(n, cap)
 		if n <= 0 or is_inf(float(li.eff)):
 			continue
-		var coming := more.has(from)
+		var coming := false
+		for L in P.get("landings", []):
+			if str(L.to) == from and (held(T, "land:" + str(L.house)) > 0 or (not bool(L.get("landed", false)) and lands(L) <= soon)):
+				coming = true
+		for ld in T.loads:
+			coming = coming or str(ld.to) == from
 		var cands := []
 		for i in int(li.get("mules", 0)):
 			cands.append({"id": "mule:%s:%d" % [from, i], "kind": "mule", "room": load_of("mule")})
 		if cands.is_empty():
-			cands = town
-		if bool(li.get("cart", false)) and int(C.get("cart", 0)) > 0:
-			cands = cands.duplicate()
+			for i in int(C.get("porter", 0)):
+				cands.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
+		if bool(li.get("cart", false)):
 			for i in int(C.get("cart", 0)):
 				cands.append({"id": "cart:%d" % i, "kind": "cart", "room": load_of("cart")})
 		var c := _who(T, cands, n, coming, t)
 		if c.is_empty():
 			continue
 		var items := []
-		var most := mini(int(c.room), cap)
 		for g in goods:
-			if _sum(items) < most:
-				items.append_array(_take(T.places[from], most - _sum(items), str(g)))
+			if _sum(items) < int(c.room):
+				items.append_array(_take(T.places[from], int(c.room) - _sum(items), str(g)))
 		if items.is_empty():
 			continue
-		_cap_note(T, str(li.to), str(goods[0]), "sent", _sum(items))
 		_send(T, items, from, str(li.to), float(li.eff), str(c.kind), str(c.id), t)
 		sent = true
 	return sent
-
-
-## K3 (26 Dec 2026): A1's cap: how many more crates this stall's market may get ("sent") or sell ("sold") today; no cap = as many as you like.
-static func _cap_left(T: Dictionary, stall: String, good: String, what: String) -> int:
-	var c: Dictionary = (T.plan.get("caps", {}) as Dictionary).get(stall + "|" + good, {})
-	if c.is_empty():
-		return 1 << 30
-	return maxi(0, int(c.most) - int(T.get("capped", {}).get("%s|%s|%s" % [what, str(c.market), str(c.good)], 0)))
-
-
-static func _cap_note(T: Dictionary, stall: String, good: String, what: String, n: int) -> void:
-	var c: Dictionary = (T.plan.get("caps", {}) as Dictionary).get(stall + "|" + good, {})
-	if c.is_empty():
-		return
-	var k := "%s|%s|%s" % [what, str(c.market), str(c.good)]
-	var all: Dictionary = T.get_or_add("capped", {})
-	all[k] = int(all.get(k, 0)) + n
 
 
 ## The shopping as it was before the new time (one stall, fish).
@@ -718,7 +590,6 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 			var fr := int(free.get(sk, 0)) - keep_for
 			if g != "":
 				fr = mini(fr, int(freeg.get(sk + "|" + g, 0)) - keep_for)
-			fr = mini(fr, _cap_left(T, sk, g, "sold"))
 			if fr <= 0:
 				continue
 			var wi := want.find(g)
@@ -739,7 +610,6 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 			freeg[sk2 + "|" + g2] = int(freeg.get(sk2 + "|" + g2, 0)) - 1
 			T.waiting[sk2 + "|" + g2] = int(T.waiting.get(sk2 + "|" + g2, 0)) + 1
 		T.shopped[f] = true
-		_cap_note(T, sk2, g2, "sold", 1)
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
 			"left": t, "arrive": t + _hours(float(pick.eff), "person", t), "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
 
@@ -863,8 +733,6 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 		return
 	var h := _hours(eff, who, t)
 	T.busy[carrier] = (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0   # busy until it is back
-	if _said != null:                                          # (K3: the day ahead is being written down)
-		_said.append([from, to, items.duplicate(true), t])
 	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": t + h, "eff": eff}
 	ld.merge(more)
 	T.loads.append(ld)
@@ -1046,130 +914,6 @@ static func ship(T: Dictionary, key: String, n: int) -> int:
 	return got
 
 
-## K3 (26 Dec 2026): where the live goods of a town go: the one thing the arrows on the map are drawn from (field_daily._live_marks). Nothing is guessed:
-## a copy of the town goes by these same rules through the rest of today and all of the next day, and every load it sends is written down (_ahead_go). So a
-## changed "Deliver to", a closed stall, a full day or a missing way shows as soon as the plan is made again. Loads already under way go on to where they set
-## out for, and have their arrow until they are there. Loads home from a stall are left out (tracking stops at the point of sale).
-## The day ahead takes a tenth of a second in a big town, so it is worked out a few thousandths a picture (look_ahead). Until it is ready the plan itself is
-## shown: each maker's goods to where they are to be taken, and of the ways seen before, those that the new plan still has.
-## Returns [{"from", "to" (place keys), "good", "n" (what goes that way in a day, or is on its way), "now" (on its way at this moment)}].
-static var _said = null                # where _send writes the loads of the day ahead
-static var _ahead := {}                # town id -> {"key": what it is worked out for, "flows": the answer (missing = not ready), "C", "stage", "today", "tomorrow"}
-static var looked_ahead := 0           # how often a day ahead was worked out (for the tests and timings)
-
-static func flows(tid: int) -> Array:
-	var T: Dictionary = towns.get(tid, {})
-	if T.is_empty() or (T.get("plan", {}) as Dictionary).is_empty():
-		return []
-	var A := _ahead_of(tid, T)
-	var out := {}
-	for f in (A.flows if A.has("flows") else _by_plan(T, A.get("before", []))):
-		if float(f.get("until", INF)) >= float(T.hour):         # (what only today still went that way, and has gone)
-			out["%s>%s|%s" % [f.from, f.to, f.good]] = (f as Dictionary).duplicate()
-	var planned := out.duplicate()
-	for ld in T.loads:
-		if str(ld.who) == "shopper":
-			continue
-		for b in ld.items:
-			var k := "%s>%s|%s" % [str(ld.from), str(ld.to), food_of(b)]
-			var f: Dictionary = out.get_or_add(k, {"from": str(ld.from), "to": str(ld.to), "good": food_of(b), "n": 0, "now": 0})
-			f.now = int(f.now) + int(b[0])
-			if not planned.has(k):
-				f.n = int(f.now)
-	return out.values()
-
-
-static func _ahead_of(tid: int, T: Dictionary) -> Dictionary:
-	var key := "%d|%s" % [int(T.day), str(T.get("plan_no", 0))]
-	var A: Dictionary = _ahead.get(tid, {})
-	if str(A.get("key", "")) != key:
-		A = {"key": key, "before": A.get("flows", A.get("before", [])), "stage": 0}
-		_ahead[tid] = A
-	return A
-
-
-## The ways the plan itself names.
-static func _by_plan(T: Dictionary, before: Array) -> Array:
-	var out := []
-	var links := {}
-	for L in T.plan.get("landings", []):
-		if not bool(L.get("there", false)) and str(L.get("to", "")) != "" and not is_inf(float(L.eff)) and int(L.n) > 0:
-			out.append({"from": "land:" + str(L.house), "to": str(L.to), "good": str(L.get("good", "fish")), "n": int(L.n), "now": 0})
-	for li in T.plan.get("links", []):
-		if not is_inf(float(li.eff)):
-			for g in li.get("goods", ["fish"]):
-				links["%s>%s|%s" % [li.from, li.to, g]] = true
-	for f in before:
-		if links.has("%s>%s|%s" % [f.from, f.to, f.good]):
-			out.append(f)
-	return out
-
-
-## Works on the towns' days ahead for at most `ms` thousandths of a second. Returns whether an answer has just come.
-static func look_ahead(ms: float) -> bool:
-	var end := Time.get_ticks_usec() + int(ms * 1000.0)
-	var came := false
-	for tid in towns:
-		var T: Dictionary = towns[tid]
-		if (T.get("plan", {}) as Dictionary).is_empty():
-			continue
-		var A := _ahead_of(tid, T)
-		while not A.has("flows"):
-			if Time.get_ticks_usec() >= end:
-				return came
-			_ahead_go(A, T)
-			came = came or A.has("flows")
-	return came
-
-
-## One bit of it: an hour of the copy's day.
-static func _ahead_go(A: Dictionary, T: Dictionary) -> void:
-	var was := plans
-	var dawn := float(Coin.cfg.day.dawn_hour)
-	if int(A.stage) == 0:
-		looked_ahead += 1
-		A["C"] = T.duplicate(true)
-		A.C["changed"] = true
-		A["today"] = []
-		A["tomorrow"] = []
-		A["hour"] = float(T.hour)
-		A.stage = 1
-	_said = A.today if int(A.stage) == 1 else A.tomorrow
-	A.hour = minf(float(A.hour) + 0.5, dawn + 24.0)
-	advance(A.C, float(A.hour))
-	_said = null
-	if float(A.hour) >= dawn + 24.0:
-		if int(A.stage) == 1:
-			var plan: Dictionary = (T.plan as Dictionary).duplicate(true)
-			for L in plan.get("landings", []):
-				L.erase("landed")
-			new_day(A.C, int(T.day) + 1, plan)
-			A.hour = dawn
-			A.stage = 2
-		else:
-			A["flows"] = _sums(A.today, A.tomorrow)
-			for k in ["C", "today", "tomorrow", "before"]:
-				A.erase(k)
-	plans = was                                              # (nobody else is to think that there is a new plan)
-
-
-static func _sums(today: Array, tomorrow: Array) -> Array:
-	var out := {}
-	for only_today in [false, true]:                           # what goes that way in a whole day; and what only today still does
-		var sums := {}
-		for s in (today if only_today else tomorrow):
-			for b in s[2]:
-				var k := "%s>%s|%s" % [s[0], s[1], food_of(b)]
-				var f: Dictionary = sums.get_or_add(k, {"from": s[0], "to": s[1], "good": food_of(b), "n": 0, "now": 0})
-				f.n = int(f.n) + int(b[0])
-				if only_today:
-					f["until"] = float(s[3])
-		for k in sums:
-			if not out.has(k):
-				out[k] = sums[k]
-	return out.values()
-
-
 ## The families that ate fish at the last meal.
 static func fed(T: Dictionary) -> Dictionary:
 	return T.get("fed", {})
@@ -1185,7 +929,6 @@ static func to_save() -> Dictionary:
 
 static func from_save(d) -> void:
 	towns = {}
-	_ahead = {}
 	plans += 1
 	deliver = {}
 	if d is Dictionary:

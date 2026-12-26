@@ -355,7 +355,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 					var by: Dictionary = Records.latest_by([tid], str(g))
 					var up := int(by.get("route_in", 0)) + int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
 					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
-					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.foods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
+					if up > 0:
 						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
 					if down > 0:
 						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
@@ -385,7 +385,7 @@ var _some := false                     # somebody was drawn in the last frame
 func _process(_delta: float) -> void:
 	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
-	visible = (on or not folk.is_empty()) and Play.on
+	visible = (on or not folk.is_empty())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
 	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
@@ -512,7 +512,7 @@ func _process(_delta: float) -> void:
 ## the day, from 6, 20 and 60 m.
 func _people_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	while field == null or not Play.on:
+	while field == null:
 		await get_tree().process_frame
 	for i in 60:
 		await get_tree().process_frame

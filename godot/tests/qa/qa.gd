@@ -40,8 +40,6 @@ static func prep(m, hour := 13.0) -> void:
 			for c in m.field.game_ui.get_children():
 				if c is CanvasItem or c is CanvasLayer:
 					c.visible = false
-	m.fader.instant = true
-	m.fader.cursor = false
 	m.sun_follows = false
 	m._set_time(hour)
 

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+global uniform float sea_now;                // the one clock of all that moves by itself (scripts/sea.gd, tick): it stands still in a pause
 // L1: clumps of dry grass near the camera (scripts/hill_grass.gd). NORMAL carries the way each blade is wide, UV.x which side of
 // it a corner is on, UV.y how high up the blade. The foot of a blade has the ground's own colour at that spot, worked out as
 // field.gdshader does; the tip is straw or green. Blades grow wider and sink with distance, so they melt into the ground.
@@ -47,7 +48,7 @@ void vertex() {
 	// wider with distance, so a blade never gets thinner than the picture can show; lower towards the end of the range
 	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away);
 	VERTEX.y *= mix(1.0, 0.12, smoothstep(range_m * 0.55, range_m * 0.97, d));
-	float t = TIME * 1.3 + root.x * 0.35 + root.z * 0.27;
+	float t = sea_now * 1.3 + root.x * 0.35 + root.z * 0.27;
 	VERTEX.x += sin(t) * 0.03 * up * up;
 	VERTEX.z += cos(t * 0.8) * 0.02 * up * up;
 	NORMAL = normalize((inverse(MODEL_MATRIX) * vec4(0.0, 1.0, 0.0, 0.0)).xyz + VERTEX * vec3(0.5, 0.0, 0.5));
