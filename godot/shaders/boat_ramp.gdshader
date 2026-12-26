@@ -7,7 +7,6 @@ shader_type spatial;
 uniform sampler2D col_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D wood_nrm : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform float tex_scale = 1.25;
 uniform vec3 tex_mean : source_color = vec3(0.5, 0.42, 0.32);

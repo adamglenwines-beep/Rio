@@ -43,7 +43,6 @@ static func material(calm := "", grain := 0.0) -> ShaderMaterial:
 		m.set_shader_parameter("col_tex", load(L.stone))
 		m.set_shader_parameter("nrm_tex", load(L.stone_n))
 		m.set_shader_parameter("wood_tex", load(L.wood))
-		m.set_shader_parameter("wood_nrm", load(L.wood_n))
 		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 		m.set_shader_parameter("tex_scale", 1.0 / float(L.stone_m))
 		m.set_shader_parameter("tex_mean", _col(L.stone_mean).linear_to_srgb())
@@ -315,7 +314,7 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 	var half := float(S.half)
 	var up := Vector3(0, 1, slope).normalized()
 	var y_at := func(x: float, z: float) -> float:              # the crowns of the stones: where the men's feet are (field_harbour.gd _ramp_high)
-		return deck + 0.012 - lerpf(0.0, 0.042, smoothstep(-0.02, 0.3, z)) - maxf(z, 0.0) * slope - groove(x) * smoothstep(0.3, 0.8, z)
+		return deck + 0.02 - lerpf(0.0, 0.05, smoothstep(-0.02, 0.3, z)) - maxf(z, 0.0) * slope - groove(x) * smoothstep(0.3, 0.8, z)
 	var rows := PackedFloat32Array([-float(S.sill), 0.0])
 	while rows[rows.size() - 1] < length - 0.02:
 		var r := rng.randf_range(float(S.row[0]), float(S.row[1])) * (1.0 if rows[rows.size() - 1] < 4.4 else 1.5)      # (bigger under water, where few see them)

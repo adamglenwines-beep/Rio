@@ -83,6 +83,8 @@ func _stone_round(w: Node3D) -> void:
 		sw.wall(PackedVector2Array([Vector2(2.5 * sd, 2.4), Vector2(2.5 * sd, 7.0)]), PackedFloat32Array([-0.7, -0.7]), PackedFloat32Array([1.2, 1.2]), -sd, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit({"cobble": StoneWall.floor_material(3, "cobbles")})
+	if _arg("noshade") != "":
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(mi)
 	sw.commit(w)
 

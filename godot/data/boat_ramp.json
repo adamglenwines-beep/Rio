@@ -13,15 +13,15 @@
  "bollards_about": "On the landing, one at each side: [to the side, down from the top]. coil = a coil of rope on the side without the winch.",
  "bollards": {"at": [2.13, 0.1], "coil": [-1.72, -0.78]},
  "wet_about": "How high over the sea the stones are wet and dark, for calm, half open and open water (the sea washes up further where it is open: harbour.json slipway.wash); weed = green and slippery up to this share of that; ragged = how uneven the upper edge is; dark = how dark wet stone is; olive, weed_col = the colours of the film and of the weed; specks = share of the lowest stones covered in barnacles.",
- "wet": {"high": {"calm": 0.34, "half": 0.42, "open": 0.52}, "weed": 0.6, "ragged": 0.2, "dark": 0.32, "olive": [0.30, 0.29, 0.13], "weed_col": [0.16, 0.20, 0.06], "specks": 0.5},
+ "wet": {"high": {"calm": 0.46, "half": 0.58, "open": 0.68}, "weed": 0.62, "ragged": 0.3, "dark": 0.32, "olive": [0.27, 0.26, 0.12], "weed_col": [0.16, 0.20, 0.06], "specks": 0.5},
  "look_about": "The pictures on it: stone (light and dark only), wood, and how large they lie; iron, rust = the colours of the iron; dirt = the colour in the joints; wood = [red, green, blue] on the wood's picture.",
- "look": {"stone": "res://kit/props/harbour_tex/QuayStone_color.jpg", "stone_n": "res://kit/props/harbour_tex/QuayStone_normal.jpg", "stone_m": 1.1, "stone_mean": [0.569, 0.518, 0.465], "wood": "res://kit/props/harbour_tex/dock_timber_albedo.jpg", "wood_n": "res://kit/props/harbour_tex/dock_timber_normal.jpg", "iron": [0.11, 0.085, 0.07], "rust": [0.24, 0.125, 0.075], "dirt": [0.45, 0.38, 0.29], "wood_tint": [0.92, 0.84, 0.76]},
+ "look": {"stone": "res://kit/props/harbour_tex/QuayStone_color.jpg", "stone_n": "res://kit/props/harbour_tex/QuayStone_normal.jpg", "stone_m": 1.1, "stone_mean": [0.569, 0.518, 0.465], "wood": "res://kit/props/harbour_tex/dock_timber_albedo.jpg", "iron": [0.11, 0.085, 0.07], "rust": [0.24, 0.125, 0.075], "dirt": [0.45, 0.38, 0.29], "wood_tint": [0.92, 0.84, 0.76]},
  "bollard_about": "A mooring bollard: a worn stone mushroom on a square foot. foot = [width, height] of the square slab; shape = its outline from the slab up: [metres from the middle, metres up]; tint = its colour; turns = turns of rope about its waist when it has one, rope = the rope's half thickness, tail = how far its loose end lies on the paving.",
  "bollard": {"foot": [0.58, 0.1], "shape": [[0.225, 0.095], [0.222, 0.13], [0.2, 0.175], [0.172, 0.23], [0.15, 0.29], [0.143, 0.36], [0.144, 0.43], [0.15, 0.455], [0.192, 0.48], [0.218, 0.52], [0.224, 0.565], [0.21, 0.615], [0.165, 0.657], [0.09, 0.68], [0.0, 0.685]], "sides": 20, "tint": [0.60, 0.56, 0.49], "turns": 4, "rope": 0.017, "tail": 1.35, "kinds": 3},
  "winch_about": "The hand winch: a wooden trestle on a frame, a drum of rope between two iron cheeks, and an iron crank with a wooden handle at each end (the man turns the one on his side). legs = how far the feet of the trestle stand apart; drum = [half its width, the wood's radius]; cheek = [radius, thickness] of the iron cheeks; rope = [half thickness, turns]; second = how far out the other handle is.",
  "winch": {"legs": 0.36, "drum": [0.21, 0.1], "cheek": [0.215, 0.022], "rope": [0.018, 11], "layers": 2, "second": 0.66, "tint": [0.86, 0.73, 0.62]},
  "wash_about": "The sea washing up it (data/harbour.json slipway.wash) over these darker stones: clearer water, so that the wet stones and the weed show through.",
- "wash": {"water_alpha": 0.13, "foam_amount": 0.85, "wet_dark": 0.6, "water": [0.45, 0.68, 0.62]},
- "far_about": "How soon it is drawn with fewer triangles as it gets smaller on the screen (Godot's own lighter versions of the mesh), and how far off it is drawn at all.",
- "far": {"seen": 900.0, "small": 90.0}
+ "wash": {"water_alpha": 0.07, "foam_amount": 0.85, "wet_dark": 0.6, "water": [0.45, 0.68, 0.62]},
+ "far_about": "seen = how many metres off it is drawn at all (its lighter versions for further off are made and chosen by Godot itself).",
+ "far": {"seen": 900.0}
 }

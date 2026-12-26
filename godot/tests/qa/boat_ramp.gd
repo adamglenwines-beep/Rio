@@ -41,7 +41,7 @@ func run(m_) -> void:
 	var n := 0
 	for one in QA.arg("view", VIEWS).split("/"):
 		var v := one.split(",")
-		if not at.has(v[1]):
+		if v.size() < 7 or not at.has(v[1]):
 			continue
 		var s: Dictionary = at[v[1]]
 		var d: Vector2 = (s.dir as Vector2).normalized()
@@ -54,8 +54,7 @@ func run(m_) -> void:
 			while Coin.clock < to:
 				await m.get_tree().process_frame
 			Engine.time_scale = 0.0
-		if v.size() > 7 and v[7] != "":
-			m._set_time(float(v[7]))
+		m._set_time(float(v[7]) if v.size() > 7 and v[7] != "" else 11.0)
 		var p: Vector2 = s.at + d * float(v[5])
 		QA.look(m, Vector3(p.x, float(v[6]), p.y), rad_to_deg(atan2(d.x, d.y)) + float(v[2]), -absf(float(v[3])), float(v[4]))
 		f.boats_node.visible = v.size() > 8 or not QA.has("noboats")
