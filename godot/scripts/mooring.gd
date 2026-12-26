@@ -324,7 +324,7 @@ static func _on_land(h: Dictionary) -> bool:
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and not HarbourSite.still_laid(s) and StoneRun.on("quay"):   # Q3: each straight run of its sea edge (K-quay: no boat ties up to a wall whose stones are still going in)
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
@@ -334,7 +334,7 @@ func hosts() -> Array:
 func _harbour_sig(tid: int) -> String:
 	var t := ""
 	for s in f.services:
-		if str(s.kind) in ["dock", "pier", "slipway", "breakwall", "dockhouse", "quay"] and not s.has("site") and int(s.get("town", 0)) == int(tid):
+		if str(s.kind) in ["dock", "pier", "slipway", "breakwall", "dockhouse", "quay"] and not s.has("site") and not HarbourSite.still_laid(s) and int(s.get("town", 0)) == int(tid):
 			t += "%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", ""))]
 	return t.md5_text()
 
@@ -343,7 +343,7 @@ func _harbour_sig(tid: int) -> String:
 func _ground() -> String:
 	var t := ""
 	for s in f.services:
-		t += "%s%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", "")), str(s.has("site"))]
+		t += "%s%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", "")), str(s.has("site") or HarbourSite.still_laid(s))]
 	var n := 0
 	for h in f.plots.houses:
 		if _stands(h):
