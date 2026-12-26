@@ -100,13 +100,30 @@ def dots(n, k, on=None):
     return R[on][2] / SHEET[n][k][2], R[on][3] / SHEET[n][k][3]
 
 
-def cut(n, room, k, box, tol=9, wipe=(), size=None, turn=False):
-    """A thing out of a see-through layer, without the grey; size: how many times as large (across, down). wipe: boxes in it that are cut away."""
+def cut(n, room, k, box, tol=9, wipe=(), size=None, turn=False, shade=None, shape=None):
+    """A thing out of a see-through layer, without the grey; size: how many times as large (across, down). wipe: boxes in it that are cut away.
+    shade: the soft shadow and glow round it goes too (the second sheet has much of that). shape: cut along these corners instead."""
+    shade = n == 2 if shade is None else shade
     im = crop(n, room, k, box)
     f = im.width / (box[2] - box[0])
     a = np.array(im).astype(np.float32)
     off = np.abs(a - GREY).max(axis=2)
     bare = nd.gaussian_filter(off, f * .4) < tol
+    if shade:
+        s = nd.gaussian_filter(a, (f * .35, f * .35, 0))
+        hi, lo = s.max(axis=2), s.min(axis=2)
+        w = int(f * 1.2) | 1
+        rough = nd.maximum_filter(hi, w) - nd.minimum_filter(hi, w)
+        soft = (hi - lo < 17) & (hi > 27) & (hi < 84) & (rough < 13)
+        lab, m = nd.label(soft | bare)
+        real = np.zeros(m + 1, bool)
+        real[np.unique(lab[bare])] = True
+        real[0] = False
+        bare |= nd.binary_dilation(real[lab], iterations=max(1, int(f * .4)), mask=(hi - lo < 24) & (hi > 27) & (hi < 90))
+    for y in range(len(bare) - int(3 * f), len(bare)):                        # (the black line below a cell)
+        if np.median(a[y].max(axis=1)) < 46:
+            bare[y:] = True
+            break
     for w in wipe:
         x0, y0, x1, y1 = [int(round(v * f)) for v in (w[0] - box[0], w[1] - box[1], w[2] - box[0], w[3] - box[1])]
         bare[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = True
@@ -123,8 +140,14 @@ def cut(n, room, k, box, tol=9, wipe=(), size=None, turn=False):
     if deep.any():
         d, (iy, ix) = nd.distance_transform_edt(~deep, return_indices=True)
         near = (~deep) & (d < 3.0 * f)
-        a[near] = a[iy[near], ix[near]]
-    al = ((nd.gaussian_filter((inside > .3 * f).astype(np.float32), f * .7) - .5) * 1.9 + .42).clip(0, 1)   # (a smooth line, no steps)
+        full = nd.gaussian_filter(a[iy, ix], (f * .7, f * .7, 0))
+        a[near] = full[near]
+    if shape:
+        m = Image.new("L", (a.shape[1] * 4, a.shape[0] * 4), 0)
+        ImageDraw.Draw(m).polygon([((x - box[0]) * f * 4, (y - box[1]) * f * 4) for x, y in shape], fill=255)
+        inside = np.array(m.resize((a.shape[1], a.shape[0]), Image.LANCZOS)) / 255.0
+        a = np.array(im).astype(np.float32)
+    al = inside if shape else ((nd.gaussian_filter((inside > .3 * f).astype(np.float32), f * .7) - .5) * 1.9 + .42).clip(0, 1)   # (a smooth line, no steps)
     q = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), "RGBA")
     sx, sy = dots(n, k)
     s = size or (1, 1)
@@ -166,7 +189,7 @@ def clear(k):
 def lamp(layer, kind, x, foot, high):
     """A hanging lamp with its chain up to the ceiling. kind: lantern (sheet 2) or oil (white glass shade, sheet 1)."""
     if kind == "lantern":
-        q = cut(2, "fisher", "A", (66, 12, 82, 43), 26)
+        q = cut(2, "fisher", "A", (66, 12, 84, 43), shape=[(74.5, 21.2), (80, 24.8), (79.3, 27), (78.9, 37.6), (80, 39.2), (80, 40.4), (71, 40.6), (70.7, 37.6), (70.6, 27), (70, 25.2)])
         rod = (30, 24, 20, 255)
     else:
         q = cut(1, "dining", "A", (110, 14, 150, 76), 22)
@@ -365,7 +388,7 @@ def build(room, v):
             D["A"] = 1.36
         else:
             P["ceil"] = ceiling(2, True, (150, 128, 100), "kitchen")
-            P["T"].alpha_composite(cut(2, "kitchen", "T", (42, 46, 112, 112), wipe=[(42, 91.5, 112, 101.5), (42, 106.5, 112, 112)]), at(2, "T", (42, 46, 0, 0))[:2])
+            P["T"].alpha_composite(cut(2, "kitchen", "T", (45.5, 46, 108, 112), wipe=[(42, 91.5, 112, 101.5), (42, 106.5, 112, 112)]), at(2, "T", (45.5, 46, 0, 0))[:2])
             stand(P["A"], cut(2, "fisher", "A", (46, 59, 102, 93)), .515, 0, .78, 2.0)
             stand(P["A"], cut(2, "kitchen", "A", (49, 49, 76, 64)), .44, .76, .36)
             stand(P["B"], cut(2, "kitchen", "B", (50, 52, 106, 92)), .87, 0, 1.0)
@@ -377,7 +400,8 @@ def build(room, v):
         P["ceil"] = ceiling(n, True, (104, 88, 64) if v == 0 else (98, 82, 62), "kitchen", True, .85)
         if v == 0:
             P["floor"] = P["floor"].transpose(Image.FLIP_LEFT_RIGHT)
-            P["T"].alpha_composite(cut(1, "fisher", "T", (26, 64, 210, 190), wipe=[(203, 0, 232, 232)]), at(1, "T", (26, 64, 0, 0))[:2])
+            P["T"].alpha_composite(cut(1, "fisher", "T", (26, 64, 172, 190)), at(1, "T", (26, 64, 0, 0))[:2])
+            lie(P["T"], cut(2, "fisher", "T", (101, 43, 133, 68)), .74, 2.75)
             stand(P["A"], cut(1, "fisher", "A", (76, 84, 176, 161)), .48, 0, .95)
             stand(P["B"], cut(1, "fisher", "B", (26, 116, 90, 160)), .15, 0, .72)
             stand(P["B"], cut(1, "fisher", "B", (176, 104, 228, 160)), .86, 0, .95)
@@ -478,9 +502,13 @@ def build(room, v):
             stand(P["B"], q, .39, 0, 1.05)
             stand(P["B"], q.transpose(Image.FLIP_LEFT_RIGHT), .61, 0, 1.05)
             stand(P["B"], cut(2, "dining", "B", (112, 48, 148, 92)), .87, 0, 1.25)
-            q = trim(cut(2, "dining", "A", (62, 12, 90, 42), 24))
-            ImageDraw.Draw(P["A"]).line([.50 * 745, 0, .50 * 745, 110], fill=(120, 88, 46, 255), width=3)
-            stand(P["A"], q, .50, 1.52, .62)
+            q = trim(cut(2, "dining", "A", (62, 12, 90, 42), shape=[(65.8, 30.2), (84.5, 30.2)] + [(75.15 + 9.2 * np.cos(i * np.pi / 16), 31.2 + 8.8 * np.sin(i * np.pi / 16)) for i in range(17)]))
+            d = ImageDraw.Draw(P["A"])                                        # (a glass bowl on three chains)
+            x, y = .50 * 745, R["A"][3] - 1.86 * 155
+            d.line([x, 0, x, y - 62], fill=(120, 88, 46, 255), width=3)
+            for e in (-42, 4, 42):
+                d.line([x, y - 62, x + e, y + 2], fill=(150, 112, 60, 255), width=2)
+            stand(P["A"], q, .50, 1.58, .28)
             D["A"] = 1.36
     else:
         herring = crop(2, "parlour", "ceil").resize((R["floor"][2], R["floor"][3]), Image.LANCZOS)
@@ -492,14 +520,14 @@ def build(room, v):
             chairs(P["B"], [.40, .60], 1.0, "parlour")
         else:
             P["floor"] = herring
-            P["ceil"] = ceiling(1, False, (100, 88, 66), "parlour")
+            P["ceil"] = ceiling(1, False, (82, 72, 54), "parlour")
             rug(P["floor"], crop(2, "bedroom", "floor", (72.5, 68, 141, 103)), .50, 1.85, 3.1, 1.9)
             q = crop(2, "dining", "left", (49, 25, 85, 52)).resize((200, 128), Image.LANCZOS)
             P["right"].paste(q, tuple(at(2, "right", (52, 28, 0, 0))[:2]))
             lie(P["T"], cut(2, "parlour", "T", (45, 60, 110, 91)), .513, 1.88, 1.95, 1.05)
             stand(P["A"], cut(1, "parlour", "A", (78, 90, 188, 161)), .513, 0, .92, 1.98)
-            stand(P["B"], cut(2, "parlour", "B", (46, 52, 74, 92)), .16, 0, 1.15)
-            q = cut(2, "parlour", "A", (40, 43, 68, 93))
+            stand(P["B"], cut(2, "parlour", "B", (44, 52, 77, 92)), .16, 0, 1.15)
+            q = cut(2, "parlour", "A", (40, 43, 73, 93))
             q = tint(q, (250, 226, 170), 1.0, lambda r, g, b: g > r + 14)
             stand(P["B"], q, .86, 0, 1.38)
         lamp(P["A"], "oil", .50, 1.42, .64)
@@ -508,7 +536,7 @@ def build(room, v):
         for k in ["back", "left", "right", "floor"]:
             P[k] = even(P[k], .55)
     if room == "bedroom" and v == 0:
-        P["back"] = even(P["back"], .35)
+        P["back"] = even(P["back"], .35).point(lambda q: q if q < 150 else 150 + (q - 150) * .35)      # (the glare beside the bed)
     if room == "parlour" and v == 0:
         P["ceil"] = P["ceil"].point(lambda q: q * .84)
     meet(P)

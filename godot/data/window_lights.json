@@ -39,7 +39,7 @@
    {"A": 1.55, "B": 2.08, "T": 0.6, "far": [0.96, 0.48, 0.14]}]},
   "parlour": {"last": 0.0, "loose": 0.4, "first": 0.0, "second": {"poor": 0, "middle": 0.35, "rich": 0.7}, "looks": [
    {"A": 1.36, "B": 2.5, "T": 0.76, "far": [0.96, 0.51, 0.14]},
-   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.01, 0.46, 0.14]}]}
+   {"A": 1.36, "B": 2.5, "T": 0.76, "far": [1.02, 0.46, 0.14]}]}
  },
  "homes": {
   "about": "which rooms a home has, on the ground floor, on the first floor and higher up, by how well off the family is: one of the list, each as likely as the others",
