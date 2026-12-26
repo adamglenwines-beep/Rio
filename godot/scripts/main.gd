@@ -731,6 +731,8 @@ func _valley_ground(mat: Material) -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()       # dry-stone terrace walls: darker and warmer than house bases
+	wall_mat.shader = load("res://shaders/terrace_face.gdshader")   # KA7: gone where the hill is cut away
+	mats["terrace_face"] = wall_mat
 	terrace_mat = wall_mat
 	_rock_look()
 	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
@@ -789,6 +791,8 @@ func _island_ground(mat: Material) -> void:
 	var rock := Cliffs.rock_map(str(Island.isles[0].name), n)    # D1
 	DrawnGround.know(0, hf, rock)                                # D4: what stands on the ground asks there how high it is drawn
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
+	wall_mat.shader = load("res://shaders/terrace_face.gdshader")   # KA7: gone where the hill is cut away
+	mats["terrace_face"] = wall_mat
 	terrace_mat = wall_mat
 	_rock_look()
 	var near := Node3D.new()

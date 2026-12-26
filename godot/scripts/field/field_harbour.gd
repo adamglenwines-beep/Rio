@@ -809,110 +809,6 @@ func shore_snap(at: Vector2) -> Dictionary:
 	return best
 
 
-## KA5 (26 Dec 2026): how far a ramp's top stands out from the water's edge behind it, metres (0 = it stands at it, or on a quay).
-func ramp_out(at: Vector2, dir: Vector2) -> float:
-	var most := float(harbour_cfg().slipway.out.most) + 1.0
-	var d := 0.0
-	if not quays().at(at - dir * 0.9, 0.3).is_empty():
-		return 0.0
-	while d < most:
-		var p := at - dir * d
-		if height_raw(p.x, p.y) > 0.0:
-			return d if d > 0.3 else 0.0
-		d += 0.25
-	return 0.0
-
-
-## KA5: where the top of a ramp stands that is put at `p` on the water's edge, dir = the way out: on a quay at its edge; else so far out that the flat part
-## behind it ends about at the water's edge, or as much further as the way down to a lane or piazza right behind it needs. s = the ramp itself, if it stands.
-func ramp_spot(p: Vector2, dir: Vector2, s := {}) -> Vector2:
-	var O: Dictionary = harbour_cfg().slipway.out
-	if not hill or land != "island" or not quays().at(p - dir * 0.9, 0.3).is_empty():
-		return p
-	var best := p
-	var cost := INF
-	var out := float(O.least)
-	while out <= minf(float(O.most) + 0.01, cost):                # (nothing further out can be cheaper than what costs less than going there)
-		var at := p + dir * out
-		if not _ramp_room(at, dir, out, s):
-			break
-		if best == p:
-			best = at                                                # (it joins nothing: this is far enough)
-		if StoneRun.on("stone") or StoneRun.on("walk"):
-			var way := ramp_join_at(at, dir, s, true)
-			if float(way.get("flat", 0.0)) >= float(O.flat):
-				var aside := absf((-dir).angle_to((way.end.at as Vector2) - at)) + absf((-dir).angle_to(way.end["in"]))
-				if out + aside * float(O.straight) < cost:                 # (rather a little further out and straight than close in and bent)
-					cost = out + aside * float(O.straight)
-					best = at
-		out += float(O.step)
-	if best == p:                                              # hardly any room: as far as there is
-		out = float(O.least) - float(O.step)
-		while out > 0.2:
-			if _ramp_room(p + dir * out, dir, out, s):
-				return p + dir * out
-			out -= float(O.step)
-	return best
-
-
-## KA5: is there water to float off into in front of a ramp whose top stands at `at`, `out` metres from the shore, and does nothing stand where it and its flat part go?
-func _ramp_room(at: Vector2, dir: Vector2, out: float, s: Dictionary) -> bool:
-	var S: Dictionary = harbour_cfg().slipway
-	var d := 7.0
-	while d <= float(S.out.sea):
-		var q := at + dir * d
-		if height(q.x, q.y) > -0.5:
-			return false
-		d += 1.0
-	var side := dir.orthogonal() * float(S.join.half)
-	var own := PackedVector2Array([at - dir * out - side, at - dir * out + side, at + dir * 7.0 + side, at + dir * 7.0 - side])
-	for o in services:
-		if o == s or (o.at as Vector2).distance_to(at) > float(o.get("far", 60.0)) + 20.0 or Towns.has_piazza(str(o.kind)):
-			continue
-		var shapes := []
-		match str(o.kind):
-			"dock", "pier":
-				shapes = Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.2)
-			"breakwall":
-				shapes = Breakwall.shapes(o.pts, 0.2)
-			"quay":
-				shapes = Quay.parts(o.poly) if o.has("poly") else []
-			_:
-				shapes = service_shapes(o)
-		if shapes.any(func(q): return not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty()):
-			return false
-	return true
-
-
-## KA5: the ramps of an older save, whose top stands right at the water's edge, are moved out once, with everything that goes by where they stand
-## (their boat and its berth, winch, rope, the ways on to them). Where there is no room, or on a quay, they stay.
-func ramps_out() -> void:
-	if not services.any(func(s): return str(s.kind) == "slipway" and not s.has("out")):
-		return
-	var moved := false
-	var kept := Towns.ids().filter(func(t): return str(Towns.book(t).get("berths_for", "")) == moorings()._harbour_sig(t))
-	for s in services:
-		if str(s.kind) != "slipway" or s.has("out"):
-			continue
-		var dir: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var at: Vector2 = ramp_spot(s.at, dir, s) if ramp_out(s.at, dir) == 0.0 else s.at
-		s["out"] = at.distance_to(s.at) if at != s.at else ramp_out(at, dir)
-		if at != s.at:
-			Ramps.moved("way", s.at, at)
-			for tid in Towns.ids():                                    # (the boat that lives on it knows it by its place)
-				var berths: Dictionary = Towns.book(tid).get("berths", {})
-				for k in berths:
-					if str(berths[k].get("how", "")) == "ramp" and str(berths[k].get("ramp", "")) == str(s.at):
-						berths[k]["ramp"] = str(at)
-			s.at = at
-			moved = true
-	if moved:
-		for tid in kept:                                          # (every boat keeps its berth)
-			Towns.book(tid)["berths_for"] = moorings()._harbour_sig(tid)
-		_pier_sig = "-"
-		_sync_pier_blocks()
-
-
 ## How long a dock is, shore to the end of its head (B1).
 static func dock_length() -> float:
 	PropKit.ready()                                           # D3: a loaded save with a pier on a quay asks before anything is drawn
@@ -1146,9 +1042,7 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 					back = far
 					break
 				far += 0.2
-	var stands_out := ramp_out(s.at, d)                        # KA5
-	var most := stands_out + float(SL.out.land) if land == "island" else float(SL.landing_max)
-	while not met and back < most:
+	while not met and back < float(SL.landing_max):
 		var low := INF
 		for q: float in [-1.0, 0.0, 1.0]:
 			var p: Vector2 = (s.at as Vector2) - d * (back + 0.5) + side * q
@@ -1156,19 +1050,13 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 		if low >= deck - 0.1:
 			met = true
 			break
-		if back + 0.5 > stands_out and [-0.9, 0.0, 0.9].any(func(q: float) -> bool: return plots.lane_at((s.at as Vector2) - d * (back + 0.5) + side * q) != 0):   # KA5: never over a road
-			break
 		back += 0.5
 	back = maxf(back, 0.25 if not on_quay.is_empty() else 1.0)
 	var steps := 0
 	var y1 := deck
 	if not met:
 		var p: Vector2 = (s.at as Vector2) - d * back
-		while steps < 12:                                          # KA5: down until the ground is met, which may rise towards it
-			var q := p - d * float(C.step_tread) * (steps + 0.5)
-			if deck - (steps + 0.5) * float(C.step_rise) <= height_raw(q.x, q.y):
-				break
-			steps += 1
+		steps = clampi(roundi((deck - height_raw(p.x, p.y)) / float(C.step_rise)), 0, 12)
 		y1 = deck - steps * float(C.step_rise)
 	var a: Vector2 = (s.at as Vector2) + d * float(C.start)
 	var flat := back + float(C.start)
@@ -3992,11 +3880,7 @@ func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
 	if b[1] > float(RampJoin.cfg().half) + 0.05:
 		return -INF
 	walk_steps = walk_steps or int(r.get("steps", 0)) > 0
-	var y := RampJoin.tread_y(r, b) + 0.05
-	var d := float(r.long) - float(b[0])
-	if bool(r.get("lip", false)) and d < float(RampLip.cfg().reach) + 0.5:   # KA5: the worn end has settled into the ground (RampLip.paving): people walked up to 14 cm over it
-		y = lerpf(RampLip.lies(y, height(p.x, p.y), d), float(harbour_cfg().deck_above_water), RampLip.level(p, RampLip.stands(s.at, s.dir)))
-	return y
+	return RampJoin.tread_y(r, b) + 0.05
 
 
 ## F3 (v1.213): what a house of this function needs, for its boats, to move up to `level` in town `tid`:
