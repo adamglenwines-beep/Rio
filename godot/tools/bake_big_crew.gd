@@ -8,12 +8,9 @@ extends "res://tools/bake_gozzo.gd"
 
 func _initialize() -> void:
 	var from := "/tmp/big_boats/crew.bin"
-	var to := "crew"                                          # T3-hoist, 26 Dec 2026: --to=hoist_man for the man who guides the load (moments.py guide -> crew_hoist.bin)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--from="):
 			from = a.trim_prefix("--from=")
-		if a.begins_with("--to="):
-			to = a.trim_prefix("--to=")
 	file = FileAccess.open(from, FileAccess.READ)
 	var n := file.get_32()
 	base = 4 + n
@@ -22,7 +19,7 @@ func _initialize() -> void:
 		"points": int(H.points), "moments": int(H.moments), "boats": H.boats, "steer": H.steer}
 	var res := Resource.new()
 	res.set_meta("crew", out)
-	print("saved ", ResourceSaver.save(res, "res://kit/props/bigboats/%s.res" % to, ResourceSaver.FLAG_COMPRESS))
+	print("saved ", ResourceSaver.save(res, "res://kit/props/bigboats/crew.res", ResourceSaver.FLAG_COMPRESS))
 	quit()
 
 
