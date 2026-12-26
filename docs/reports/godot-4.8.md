@@ -31,19 +31,23 @@ they went thin and ragged, and their shadows with them. 4.8 makes them properly.
 These were run without a picture on the screen, on a cloud machine with Linux. Yours will be other numbers, and I cannot promise the same share on Windows.
 "Removing many things at once is 220 times quicker", as the makers write, is true for a special case that our game does not have: we see the 14 % in the last line.
 
-**Drawing a frame is not faster.** With the PC renderer, again in turns (six each, drawn without a graphics card): the town from 150 m took 2 to 3 % longer in 4.8, a look over the hills to the sea 2 % longer, close by the same (under half a percent). That fits the fuller trees.
+**Drawing a frame is not faster.** With the PC renderer, again in turns (six each, drawn without a graphics card): the town from 150 m took 2 to 3 % longer in 4.8, a look over the hills to the sea 2 % longer, close by the same (under half a percent). That fits the fuller trees. (Measured with edges smoothed 4 times, at full size and at a fifth of it. Your setting is 2 times at 77 %, and that was not timed.)
 Starting the game was 12 % quicker here too (36.8 against 32.5 s). With the picture on, an ordinary moment of the day took the same in both (13.8 ms), the longest hitch was a fifth shorter (39 against 31 ms), and clearing the town 12 % quicker.
 
 **3. A cleaner list of errors.** 4.8 gives no error or warning that 4.7.2 does not give, in all of these: the scripted game of 110 days, the 12 stories, the redraw check, the late save played in real frames, a new game, and the picture runs.
 It gives fewer: two faults that 4.7.2 wrote thousands of times in the quick test window ("Too many instances using shader instance variables") are gone, and so is most of what was left over when the game closed.
 
-**4. For our own checks:** the cloud's pictures with your setting (edges smoothed 2 times) used to put the shadows of the clouds in the wrong place, a fault of drawing without a graphics card. In 4.8 this is right.
+**4. For our own checks, and perhaps for you:** in the cloud's pictures with your setting (edges smoothed 2 times) 4.7.2 left out the soft dark in the corners: under window sills, along the foot of walls, round market stalls. It also put the shadows of the clouds in the wrong place.
+In 4.8 both are right. The makers name the cause: a machine that can smooth less than it is asked to ([change 124449](https://github.com/godotengine/godot/pull/124449)). Your card should be able to do what we ask, so most likely nothing changes for you. **If corners look a little darker on your PC after the move, it is this.**
+It also means that the cloud pictures made with that setting until now showed the corners too light. With edges smoothed 4 times both versions have the soft dark.
+
+![The soft dark in the corners](../progress/adam-answers-2026-12-26/godot48-shade.jpg)
 
 ## What stays the same
 
 - **The game itself, to the last coin.** The scripted game of 110 days ended with the same check word in both for every day's coin, goods, families and levels, and for where the houses stand.
 - **All 141 rule tests** pass on both. All 12 stories pass on both.
-- **The picture.** 34 views, same save, same moment. 4.7.2 against itself was alike to the last dot in most views, so what is left is really 4.8. Apart from the trees it is a very fine grain: about one step in 255, on ground and stone, not to be seen with the eye. Sky, haze,
+- **The picture.** 34 views, same save, same moment, edges smoothed 4 times (for 2 times see point 4 above). 4.7.2 against itself was alike to the last dot in most views, so what is left is really 4.8. Apart from the trees it is a very fine grain: about one step in 255, on ground and stone, not to be seen with the eye. Sky, haze,
   sea near and far, water depth, window lights, glass, shadows, leaves near by and the crews in the boats are as they were.
 
 ![Eight views](../progress/adam-answers-2026-12-26/godot48-views.jpg)
@@ -51,10 +55,12 @@ It gives fewer: two faults that 4.7.2 wrote thousands of times in the quick test
 ## What gets worse
 
 - **The fuller trees cost a little drawing:** 2 to 8 % more triangles when many trees are far off, next to nothing in the town, and 2 to 3 % more time a frame in the cloud. What it is on your card, only your card can say.
-- **Memory:** 12 to 15 MB more of the PC's own memory. The graphics card's memory is the same (about 1 GB in this town, at 1280 x 720).
+- **Memory:** 12 to 15 MB more of the PC's own memory. The graphics card's memory is the same: 1.0 to 1.15 GB in this town at 1600 x 900, depending on how edges are smoothed.
 - **Alt + Enter** now switches the game between a window and the full screen. That is new in Godot.
 - **The editor looks a little different**: the tabs 2D, 3D, Script and Game are now panels that can be moved and closed, and the buttons above the Game tab are new.
 - **If you ever delete the folder `.godot`**, 4.8 adds a line to about 630 small `.import` files, and GitHub Desktop then shows them as changed. That is harmless: choose "Discard all changes".
+
+- **`project.godot` shows as changed in GitHub Desktop** once you have opened the game in the editor. 4.8 does this, and 4.7.2 does it too: Godot writes that file again in its own order and leaves our notes out. No setting is lost. It is harmless, but it can stop a pull (step 4 below).
 
 ## Risks
 
@@ -76,7 +82,7 @@ So: 4.8 can only help here, but do not move *for* this. The clean installation o
 ## Texture streaming: tried, and not worth it for us now
 
 Streaming keeps only the sharpness of each picture that is needed at the moment in the graphics card's memory. It is off unless we switch it on, and Godot calls it experimental. It takes a switch in the project's settings **and** every picture brought in anew in another form.
-I tried it on a copy, with the late save at 1600 x 900:
+I tried it on a copy, with the late save at 1600 x 900 and edges smoothed 4 times (not your 2 times at 77 %):
 
 | | Pictures in the card's memory | All of the card's memory |
 |---|---|---|
@@ -97,21 +103,26 @@ Your card has 4 GB and the game uses about 1. Godot's own advice is to leave str
 
 Tell Claude "move to 4.8" first. Claude then publishes a version that is made for it. After that, on your PC:
 
-1. Close Godot.
+1. Close Godot, the game and the editor.
 2. Go to <https://godotengine.org/download/archive/4.8-stable/> and download **Windows, x86_64, Standard** (not ".NET").
 3. Unpack the zip into a new folder, for example `Godot 4.8`, beside the folder of 4.7.2. **Do not delete 4.7.2.** Nothing is installed.
-4. GitHub Desktop: "Fetch origin", then "Pull origin".
+4. GitHub Desktop, in this order:
+   - Look at the list "Changes" on the left. If files stand there that you did not change yourself (`project.godot` is normal), right-click the list and choose **"Discard all changes"**. Your towns and your settings are kept somewhere else; nothing of yours is lost.
+   - "Fetch origin", then "Pull origin".
+   - If it refuses because files "would be overwritten", you have only missed the first point: cancel, discard, pull again.
 5. Start `Godot_v4.8-stable_win64.exe`. If Borgo is not in the list: "Import", choose `godot/project.godot` in the Rio folder.
 6. Open Borgo. If Godot offers to **upgrade the project's files**, choose to open it without that: Claude has done what is needed.
 7. Wait until the bar at the bottom right is done: 7 trees and 26 pictures, half a minute or so. Press F5.
 8. Look at the label at the top of the game, load your town, look at it from far and near, and fly about for ten minutes. If you like, write down "ms a frame" at the same place before and after (the button "Frame time shown").
 
-From then on always open the game with 4.8. If you open it by mistake with 4.7.2, nothing breaks.
+Afterwards GitHub Desktop will show `project.godot` as changed again. That is normal; leave it, and discard it before the next pull.
+
+From then on always open the game with 4.8. If you open it by mistake with 4.7.2, nothing breaks, but 4.7.2 writes "4.7" into `project.godot`, and 4.8 may then offer to upgrade the project. Close Godot and discard that change in GitHub Desktop, or open without upgrading.
 
 ## What you do to go back
 
 1. Tell Claude "back to 4.7.2". Claude undoes the version (one step).
-2. GitHub Desktop: if it shows changed files that you did not change, right-click, "Discard all changes". Then "Pull origin".
+2. Close Godot. GitHub Desktop: if it shows changed files that you did not change (`project.godot` is normal), right-click, "Discard all changes". Then "Fetch origin" and "Pull origin".
 3. Start the old `Godot_v4.7.2-stable_win64.exe` and press F5.
 
 Tried: a project opened, changed and saved by 4.8 opened in 4.7.2 without an error, and all 141 rule tests passed. A town saved in 4.8 was also loaded in 4.7.2, with all its houses.
@@ -125,7 +136,12 @@ Ready on the branch `wt-j-g48`, not published:
 - `tools/run/tests.sh`: the version in one message. `godot/project.godot`: "made for 4.8".
 - 33 `.import` files: the lines that 4.8 adds, for 5 pictures and for the seven trees with theirs. The trees' lines are also what makes your PC bring the trees in anew; without them you would get 4.8 but not the fuller trees.
 
-Still to do on the day: the link `/usr/local/bin/godot` in the cloud (left alone, as other work was using it), the README's line on the version, and `claude/engine-facts.md`.
+Still to do on the day: the link `/usr/local/bin/godot` in the cloud (left alone, as other work was using it), the README's two lines on the version, and `claude/engine-facts.md`. Also: bring the pictures and models added since v1.441 in once with 4.8 and commit the lines it adds to their `.import` files, or they show as changed on your PC.
+
+Two things to know:
+
+- `project.godot`: opened in a real window, both versions rewrite it, and git then refuses a pull that touches it (tried with a small copy; after discarding, the pull went through). If we publish the file in the form 4.8 writes, a second opening leaves it alone (tried on the same small copy). Our notes in it would have to move elsewhere.
+- Not only the trees get other reduced copies in 4.8: 143 of 2,288 model parts in 49 models do, among them the tartana, the gozzo, the dockhouse and the wells. Only the trees can be told apart by eye. Your PC keeps the old copies of the others until `.godot` is deleted; that does no harm.
 
 ## How it was tried
 
