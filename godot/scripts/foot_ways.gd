@@ -3,7 +3,7 @@ extends RefCounted
 ## P1 (24 Dec 2026): on foot from the boat. Piers and docks as ways of the walking map (plot_field.gd, _hh_lanes), and the one rule that nobody
 ## wades: dry() says whether somebody can go straight from one spot to another, round() finds the way round the water where not.
 ## Also where a crew steps out of its boat, for every kind of place a boat can lie (step_out). Rules only, no drawing. Numbers: data/foot_ways.json.
-## dry() and round() are asked by many threads at once (Households._ask_ahead), so they write nothing: what stands is gathered before, by look().
+## dry(), round(), clear(), beside() and steepest() are asked by many threads at once (Households._ask_ahead), so they write nothing: what stands is gathered before, by look().
 
 static var cfg := {}
 var f: PlotField
@@ -194,6 +194,7 @@ func beside(p: Vector2) -> Vector2:
 
 
 ## The steepest a way over open ground gets, over as much of it as a cart's length feels (households.json cart_span), for what a cart can climb.
+## (Asked by many threads at once too: height_afresh, never height.)
 func steepest(way: PackedVector2Array) -> float:
 	var ys := PackedFloat32Array()
 	for i in way.size():
@@ -201,8 +202,8 @@ func steepest(way: PackedVector2Array) -> float:
 			var n := maxi(1, ceili(way[i].distance_to(way[i - 1])))
 			for k in range(1, n):
 				var q := way[i - 1].lerp(way[i], float(k) / n)
-				ys.append(maxf(maxf(0.0, PlotField.height(q.x, q.y)), deck_at(q)))
-		ys.append(maxf(maxf(0.0, PlotField.height(way[i].x, way[i].y)), deck_at(way[i])))
+				ys.append(maxf(maxf(0.0, PlotField.height_afresh(q.x, q.y)), deck_at(q)))
+		ys.append(maxf(maxf(0.0, PlotField.height_afresh(way[i].x, way[i].y)), deck_at(way[i])))
 	var most := 0.0
 	var span := int(Households.cfg.effort.get("cart_span", 4.0))
 	for i in ys.size():
