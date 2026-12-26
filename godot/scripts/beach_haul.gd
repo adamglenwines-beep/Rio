@@ -71,53 +71,14 @@ static func pose(G: Dictionary, d: float) -> Dictionary:
 ## The whole haul for this ground: "heaves" = how many, "touch" = where its middle is when the bow has run up, "astern" = the heave from which on the
 ## child can stand behind it (= heaves: never).
 ## rest: on a boat ramp, how far below its top the boat rests (0: a beach). There he walks to the winch before the heaves ("there", seconds) and back ("back"; "after" = as much of it as does not fit into the piece in which he takes the fish out).
-## Y2 (26 Dec 2026): all = the seconds from the bow touching until the fish is out (Berthing: 20 on every beach, 16 on a ramp; below 0: no matter, each heave as long as it was
-## made). They pull a little slower or quicker ("one", within data/beach_haul.json fits), and what is left over they stand and get their breath back between the heaves ("rests", seconds
-## after each). Where even that is too short, on a very gentle beach, the boat runs up farther before it stops ("slid", metres), so that there are fewer heaves.
-static func plan(G: Dictionary, rest := 0.0, all := NAN) -> Dictionary:
+static func plan(G: Dictionary, rest := 0.0) -> Dictionary:
 	ready()
-	if is_nan(all):
-		all = Berthing.seconds("ramp" if rest > 0.0 else "beach")
-	var P := _plan(G, rest, 99)
-	var n := int(P.heaves)
-	if all > 0.0:
-		var F: Dictionary = cfg.fits
-		var pace := "pace_ramp" if rest > 0.0 else "pace"
-		while int(P.heaves) > 1 and all - _besides(P) < int(P.heaves) * _one(P) * float(F[pace][0]) - 0.001:
-			P = _plan(G, rest, int(P.heaves) - 1)
-		var have := all - _besides(P)
-		P["one"] = clampf(have / int(P.heaves), _one(P) * float(F[pace][0]), _one(P) * float(F[pace][1]))
-		var over := maxf(0.0, have - int(P.heaves) * float(P.one))
-		if over < 0.001:
-			P.one = have / int(P.heaves)
-		var sum := 0.0
-		for i in int(P.heaves):
-			P.rests.append(_rests(i, int(P.heaves)))
-			sum += P.rests[i]
-		for i in int(P.heaves):
-			P.rests[i] *= over / sum
-	P["slid"] = (n - int(P.heaves)) * float(cfg.heave.metres)
-	return P
-
-
-## How long a breather after one heave is beside the others: a longer one after every so many, a short one after the last.
-static func _rests(i: int, n: int) -> float:
-	var F: Dictionary = cfg.fits
-	return float(F.last) if i == n - 1 else (float(F.long) if (i + 1) % int(F.every) == 0 else 1.0)
-
-
-## Everything of the time on land coming home that is not heaves.
-static func _besides(P: Dictionary) -> float:
-	return float(cfg.times.over) + float(P.there) + float(P.after) + float(cfg.times.end)
-
-
-static func _plan(G: Dictionary, rest: float, most: int) -> Dictionary:
 	var ramp := rest > 0.0
 	var L := float(cfg.heave.metres)
 	var d := 0.0
 	while d < 16.0 and high(G, d - float(cfg.boat.half)) + float(cfg.boat.keel) > float(cfg.boat.run_up):
 		d += 0.1
-	var n := clampi(int(round(d / L)), 1, most)
+	var n := maxi(1, int(round(d / L)))
 	var astern := n
 	for i in range(n - 1, -1, -1):
 		if high(G, (n - i) * L + float(cfg.child.behind)) < -float(cfg.child.knee):
@@ -129,8 +90,7 @@ static func _plan(G: Dictionary, rest: float, most: int) -> Dictionary:
 		var W: Dictionary = cfg.winch
 		there = _long(winch_way(Vector2(W.leaves[0], rest + n * L - float(W.leaves[1])), true)) / float(W.walks)
 		back = _long(winch_way(Vector2(W.comes[0], rest - float(W.comes[1])), false)) / float(W.walks)
-	return {"heaves": n, "touch": n * L, "astern": n if ramp else astern, "ramp": ramp, "there": there, "back": back, "after": maxf(0.0, back - float(cfg.times.end) + float(cfg.winch.last)),
-		"one": float(cfg.winch.seconds if ramp else cfg.heave.beach), "rests": PackedFloat32Array(), "slid": 0.0}
+	return {"heaves": n, "touch": n * L, "astern": n if ramp else astern, "ramp": ramp, "there": there, "back": back, "after": maxf(0.0, back - float(cfg.times.end) + float(cfg.winch.last))}
 
 
 ## His way on a ramp between the boat (`b`, metres to the side of the ramp's middle and out from its top) and the winch, there or back, in small steps: round the
@@ -178,22 +138,17 @@ static func _long(p: PackedVector2Array) -> float:
 ## Seconds on land, coming home; or in the morning until they row.
 static func seconds(P: Dictionary, morning := false) -> float:
 	var T: Dictionary = cfg.times
-	if morning:
-		return int(P.heaves) * _one(P) + float(T.hold) + float(T.aboard)
-	var s := int(P.heaves) * float(P.one) + _besides(P)
-	for r: float in P.rests:
-		s += r
-	return s
+	var s := int(P.heaves) * _one(P)
+	s += float(T.hold) + float(T.aboard) if morning else float(T.over) + float(T.end)
+	return s + (0.0 if morning else float(P.there) + float(P.after))
 
 
-## Seconds of one heave as the movement was made (on a ramp: one turn of the crank, winch.seconds); so it is in the morning.
 static func _one(P: Dictionary) -> float:
 	return float(cfg.winch.seconds if P.ramp else cfg.heave.beach)
 
 
 ## What they do `t` seconds after the bow touched (or, in the morning, after they came to the boat): {"part": "over" / "heave" / "end", in the morning "hold" /
-## "heave" / "aboard", "t" = seconds into that part, "heave" = which one (0 = the first), "d" = where the boat's middle is, "moves" = is it moving,
-## "even" (home, in a heave) = how many heaves are done if the boat came up evenly, for a game too fast to see each}.
+## "heave" / "aboard", "t" = seconds into that part, "heave" = which one (0 = the first), "d" = where the boat's middle is, "moves" = is it moving}.
 static func at(P: Dictionary, t: float, morning := false) -> Dictionary:
 	var T: Dictionary = cfg.times
 	var L := float(cfg.heave.metres)
@@ -202,35 +157,14 @@ static func at(P: Dictionary, t: float, morning := false) -> Dictionary:
 	var before := float(T.hold) if morning else float(T.over) + float(P.there)
 	var start := 0.0 if morning else n * L
 	var way := 1.0 if morning else -1.0
-	if not morning and t >= before:
-		return _heaves(P, t - before)
 	if t < before:
 		return {"part": "hold" if morning else "over", "t": maxf(0.0, t), "heave": 0, "d": start, "moves": false}
 	var i := int((t - before) / one)
 	if i >= n:
-		return {"part": "aboard", "t": t - before - n * one, "heave": n, "d": start + way * n * L, "moves": false}
+		return {"part": "aboard" if morning else "end", "t": t - before - n * one - (0.0 if morning else float(P.after)), "heave": n, "d": start + way * n * L, "moves": false}
 	var u := (t - before) / one - i
 	var g := gone(u)
 	return {"part": "heave", "t": u * one, "heave": i, "d": start + way * (i + g) * L, "moves": g > 0.0 and g < 1.0}
-
-
-## Y2: coming home, `t` seconds after the first heave began. In a breather they stand as at the end of a heave and sway a little; "t" is always in seconds of the movement as made.
-static func _heaves(P: Dictionary, t: float) -> Dictionary:
-	var n := int(P.heaves)
-	var L := float(cfg.heave.metres)
-	var from := 0.0
-	var all := seconds(P) - _besides(P)
-	for i in n:
-		var r := float(P.rests[i]) if i < P.rests.size() else 0.0
-		if t < from + float(P.one) + r:
-			var u := (t - from) / float(P.one)
-			if u > 1.0:                                              # breathing: whole breaths, so that he is back where he was as the next heave begins
-				var x := (t - from - float(P.one)) / r
-				u = 1.0 - float(cfg.fits.sways) * 0.5 * (1.0 - cos(TAU * x * maxf(1.0, roundf(r / float(cfg.fits.breath))))) * minf(1.0, r / float(cfg.fits.breath))
-			var g := gone(u)
-			return {"part": "heave", "t": u * _one(P), "heave": i, "d": (n - i - g) * L, "moves": g > 0.0 and g < 1.0, "even": t / all * n}
-		from += float(P.one) + r
-	return {"part": "end", "t": t - all - float(P.after), "heave": n, "d": 0.0, "moves": false}
 
 
 ## How much of a heave's way is behind the boat at `u` (0 to 1) of its time: off quickly, slowing to a stop. The movement in the workshop uses the same.
@@ -244,31 +178,26 @@ static func gone(u: float) -> float:
 
 ## How far out the boat's place on the water lies, where its course begins and ends (metres from where it rests).
 static func afloat(P: Dictionary) -> float:
-	return float(P.touch) + float(P.slid) + float(cfg.glide.metres)
+	return float(P.touch) + float(cfg.glide.metres)
 
 
-## Seconds of the morning's time on land, until the boat is there and is rowed (FishTrips makes room for it). As it was before Y2, when coming home took as long.
+## Seconds from there until they walk off with the fish; the morning takes as long (FishTrips makes room for it).
 static func whole(P: Dictionary) -> float:
-	return maxf(int(P.heaves) * _one(P) + _besides(P) + float(cfg.glide.home), seconds(P, true) + float(cfg.glide.out))
-
-
-## Y2: seconds coming home from there until they walk off with the fish: the last metres on the water, and what a berth on a beach or a ramp takes.
-static func whole_home(P: Dictionary) -> float:
-	return seconds(P) + float(cfg.glide.home)
+	return maxf(seconds(P) + float(cfg.glide.home), seconds(P, true) + float(cfg.glide.out))
 
 
 ## Where the boat's middle is, `t` seconds after its time on land began: coming home that is at its place on the water, the bow touches a little later;
-## in the morning when they come to the boat. have = the seconds there are (whole() or whole_home(), or less on a short day: then all of it goes that much faster).
+## in the morning when they come to the boat. have = the seconds there are (whole(), or less on a short day: then all of it goes that much faster).
 ## gather = in the last seconds of its course the boat slows down, and in the first of the morning's it gathers way: it goes on
 ## meanwhile, so that it never stops on the water and starts again. (t below 0 coming home, and past `have` in the morning: how far it is by then.)
 ## Gives at()'s dictionary with "tau" = seconds since the bow touched (morning: since they came to the boat).
 static func whole_at(P: Dictionary, t: float, have: float, gather: float, morning := false) -> Dictionary:
 	ready()
-	var need := whole(P) if morning else whole_home(P)
+	var need := whole(P)
 	t *= need / maxf(0.001, have)
 	gather *= need / maxf(0.001, have)
 	var land := seconds(P, morning)
-	var X := float(cfg.glide.metres) + float(P.slid)
+	var X := float(cfg.glide.metres)
 	if morning:
 		var a := at(P, minf(t, land), true)
 		a["tau"] = t

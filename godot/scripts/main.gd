@@ -422,6 +422,8 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
+		if valley_sea:                                          # Y5: and never under the water, nor under the crests
+			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
 			cam.target = Vector3(at.x, PlotField.height(at.x, at.y), at.y)
 	fader.cam = cam
@@ -2495,6 +2497,7 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
+			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -2678,7 +2681,7 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
@@ -3890,6 +3893,7 @@ func _process(delta: float) -> void:
 		var wt := SeaWash.build(get_tree(), field.services, shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 		if wt:
 			valley_water.set_shader_parameter("wash_tex", wt)
+			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1), wcfg.get("live", {}))   # V14: the calm behind them
 	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too
@@ -3900,6 +3904,8 @@ func _process(delta: float) -> void:
 	_sky_paint()
 	_far_islands()
 	_floor_light()
+	if valley_sea:
+		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
