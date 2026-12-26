@@ -117,6 +117,7 @@ func clear() -> void:
 	super.clear()
 	_boxes = []
 	_shades = []
+	_faints = 0
 	if _room != int(Movers.cfg.per_trip.people):
 		_room = int(Movers.cfg.per_trip.people)
 		_here.clear()
@@ -125,7 +126,8 @@ func clear() -> void:
 ## The figure standing at `where` ("man" or "woman", in moment `f` of the walk and `on_` of the way to the next) has `n` of a
 ## good with it. Gives the number of the hold for the shader; 0 = nothing in its hands.
 ## P2: from, k: he is only just lifting it, out of his boat: from there (k = 0) into his arms (k = 1).
-func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n: int, far: bool, from := Vector3.ZERO, k := 1.0) -> int:
+## Y8: seen: how much of whoever carries it is there: near by it fades with him, from far it is there or not.
+func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n: int, far: bool, from := Vector3.ZERO, k := 1.0, seen_ := 1.0) -> int:
 	if n <= 0 or _spots.is_empty():
 		return 0
 	var by_n = _here.get(good)
@@ -141,6 +143,8 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 	if H.hold == 0:
 		return 0
 	seen[good] = int(seen.get(good, 0)) + 1
+	if far and seen_ < 0.5:
+		return H.hold
 	if far:                                                   # (so far off, its place in this moment of the walk will do)
 		_boxes.append(where * (_spots[who][H.way][f] as Transform3D) * (H.box as Transform3D))
 		_boxes.append(H)
@@ -149,12 +153,35 @@ func carry(where: Transform3D, who: String, f: int, on_: float, good: String, n:
 	if k < 1.0:
 		at.origin = from.lerp(at.origin, k)
 	for q in H.parts:
+		if seen_ < 1.0:
+			_faint(q[0], q[2], at * (q[1] as Transform3D), seen_)
+			continue
 		if not _want.has(q[0]):
 			_want[q[0]] = []
 		_want[q[0]].append(at * (q[1] as Transform3D))
+	if seen_ < 0.5:
+		return H.hold
 	_shades.append(at * (H.box as Transform3D))
 	_shades.append(H)
 	return H.hold
+
+
+var _faint_nodes: Array[MeshInstance3D] = []   # Y8: the pieces of a load that is only half there: a node each, for a quarter of a second
+var _faints := 0
+func _faint(mm: MultiMesh, like: GeometryInstance3D, at: Transform3D, much: float) -> void:
+	if _faints == _faint_nodes.size():
+		var made := MeshInstance3D.new()
+		made.name = "Faint%d" % _faints
+		made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(made)
+		_faint_nodes.append(made)
+	var mi := _faint_nodes[_faints]
+	_faints += 1
+	mi.mesh = mm.mesh
+	mi.material_override = like.material_override
+	mi.transform = at
+	mi.transparency = 1.0 - much
+	mi.visible = true
 
 
 ## Are the files of this load there? If not they are read in the background, and it is asked again in the next frame.
@@ -194,7 +221,7 @@ func _worked_out(good: String, lev: int) -> Dictionary:
 				(one.mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # (the simple shape throws it)
 		for one in _of[k]:
 			var sit := (q[1] as Transform3D) * (one.sit as Transform3D)
-			P.append([one.mm, sit])
+			P.append([one.mm, sit, one.mi])
 			var b := sit * (one.mm as MultiMesh).mesh.get_aabb()
 			box = b if P.size() == 1 else box.merge(b)
 	var side := Color(float(G.far[0][0]), float(G.far[0][1]), float(G.far[0][2])).srgb_to_linear()
@@ -207,6 +234,8 @@ func _worked_out(good: String, lev: int) -> Dictionary:
 
 func done() -> void:
 	super.done()
+	for i in range(_faints, _faint_nodes.size()):               # Y8
+		_faint_nodes[i].visible = false
 	if _simple.is_empty():
 		if _boxes.is_empty() and _shades.is_empty():
 			return
