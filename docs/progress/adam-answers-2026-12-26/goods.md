@@ -75,6 +75,12 @@ all loads of the next day: 23 arrows, 23 ways really gone, none missing and none
   got 104 families instead of 76, with 260 coin in the purse instead of 45. If the game feels too easy now, that is where it comes from.
 - Boats and the trading ship still take only what the daily sum leaves over. So food can spoil in a store house while a boat sails with little.
 - An arrow in full colour has goods on it now. A pale, slow one means: goods go this way today or tomorrow, but nobody is on it at this moment.
-- For goods on the daily sum the line from the maker to the store house is always pale, because nobody walks it.
+- For goods on the daily sum (wood, wine, pottery, oil ...) the line from the maker to the store house is always pale and hardly moves, because
+  nobody walks it. That does not mean that nothing is made or moved: the game counts it once a day.
+- **Your own saved town, first day after loading:** some families in Porto Vecchio (22 of 58) go hungry for that one day, because their larders hold
+  none of the newly carried foods yet. From the second day on nobody there is hungry.
+- More spoiled food is shown than before: 80 to 90 crates a day in the late town, where it was about 12. The other foods used to vanish in the daily sum
+  without being counted as spoiled.
+- A boat route never sends more food than the town has. But with two store houses in one town it may take crates from the other store house than the one you chose.
 
 Pictures: goods-arrows.jpg (three moments), goods-destination.jpg (before and after a change of "Deliver to"), goods-arrows.mp4 (8 seconds).
