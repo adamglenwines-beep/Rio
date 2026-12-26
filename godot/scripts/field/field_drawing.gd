@@ -4184,7 +4184,7 @@ func _f2_begin() -> void:
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
-		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
+		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill"))]}
 
 
 func _f2_skip(step: String, key: String) -> bool:
