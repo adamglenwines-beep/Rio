@@ -2491,6 +2491,7 @@ func _shore_bake() -> void:
 			var t0 := Time.get_ticks_msec()
 			var dtex := _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height())
 			valley_water.set_shader_parameter("depth_tex", dtex)
+			valley_water.set_shader_parameter("isle_plan", SeaBeds.plans(dtex.get_width(), dtex.get_height()))      # V13: beds and lanes along every shore
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
@@ -2669,7 +2670,7 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds", "sea_waves"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()

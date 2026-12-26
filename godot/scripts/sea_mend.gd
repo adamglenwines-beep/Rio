@@ -18,7 +18,7 @@ static func lace() -> bool:
 
 
 ## Which words are set in the shader's text: OLD_SEA = the sea before V12 (and then with the floor and the waves it had), OLD_FLOOR = the floor at Cala before V12b,
-## OLD_WAVES = the swell's look and the foam before V13.
+## OLD_WAVES = the swell's look and the foam before V13, OLD_ISLES = the floor of the other shores before V13.
 static func words() -> Array:
 	var w := []
 	if not on():
@@ -27,6 +27,8 @@ static func words() -> Array:
 		w.append("OLD_FLOOR")
 	if not lace():
 		w.append("OLD_WAVES")
+	if not SeaBeds.isles():
+		w.append("OLD_ISLES")
 	return w
 
 
