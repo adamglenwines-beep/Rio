@@ -1,0 +1,65 @@
+{
+ "about": "Live goods plan L5 (v1.226; drawing in scripts/live_view.gd): while fish is shown on the map and live fish is on, each load on its way is a plain block with the fish picture and its number on the same badge as the marks, badge_above metres over the ground and badge_beside units to the side, so the line and its chevrons stay visible. blocks = the block's size [x, y, z] in metres for a person, a mule, a cart and a shopper; colours the same. A shopper's badge shows only within shopper_close_m of the camera or with the mouse within hover_px of it. Loads within join_m going to the same place share one badge with the sum.",
+ "badge_above": 4.5,
+ "badge_beside": 70,
+ "shopper_close_m": 45.0,
+ "hover_px": 40,
+ "join_m": 3.0,
+ "blocks": {
+  "person": [
+   0.5,
+   1.7,
+   0.5
+  ],
+  "shopper": [
+   0.45,
+   1.6,
+   0.45
+  ],
+  "mule": [
+   0.7,
+   1.4,
+   1.8
+  ],
+  "cart": [
+   1.4,
+   1.2,
+   2.4
+  ],
+  "child": [
+   0.38,
+   1.15,
+   0.38
+  ]
+ },
+ "colours": {
+  "person": [
+   0.55,
+   0.35,
+   0.22
+  ],
+  "shopper": [
+   0.62,
+   0.42,
+   0.5
+  ],
+  "mule": [
+   0.42,
+   0.33,
+   0.27
+  ],
+  "cart": [
+   0.5,
+   0.38,
+   0.22
+  ],
+  "child": [
+   0.55,
+   0.35,
+   0.22
+  ]
+ },
+ "child_behind_m": 0.9,
+ "about_rc3": "RC3 (Real carrying): every fish carrier is drawn whether or not fish is shown on the map, as one of the game's walking figures (MoversView); numbers show only while fish is shown. A child is child_tall of a grown figure and walks child_behind_m metres behind its adult, never on top of them.",
+ "child_tall": 0.66
+}
