@@ -58,6 +58,8 @@ func _programs() -> int:
 func _clip(m, to: String) -> void:
 	var z: PackedStringArray = QA.arg("clip").split(",")
 	DirAccess.make_dir_recursive_absolute(to)
+	for i in 24:                                                # the marks of the map fade first, and what is made a few a frame gets done
+		await m.get_tree().process_frame
 	Sea._clock = float(QA.arg("clocks", "0"))
 	for i in int(z[0]) * int(z[1]):
 		await RenderingServer.frame_post_draw
