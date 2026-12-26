@@ -2494,6 +2494,7 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
+			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -2675,7 +2676,7 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds", "sea_waves"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_shore"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
@@ -3890,6 +3891,8 @@ func _process(delta: float) -> void:
 	_sky_paint()
 	_far_islands()
 	_floor_light()
+	if valley_sea:
+		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
