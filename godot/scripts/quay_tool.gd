@@ -213,7 +213,7 @@ func mend() -> bool:
 	var things_ := []
 	for o in f.services:
 		things_.append([o.at, hash([o.at, o.kind, o.has("site"), HarbourSite.still_laid(o), o.get("pad_y", 0.0), o.get("dir", 0), o.get("piazza_r", 0.0), o.get("poly", []).size(), o.get("lane_entries", [])])])
-	var all := hash([lanes, things_, Ramps.version])
+	var all := hash([lanes, things_, Ramps.version, f._standing.map(func(h): return h.poly[0])])
 	if int(_mended.get(0, 0)) == all:
 		return false
 	_mended[0] = all
@@ -223,7 +223,7 @@ func mend() -> bool:
 			continue
 		var far := float(s.far) + 14.0
 		var box := Rect2((s.at as Vector2) - Vector2.ONE * far, Vector2.ONE * far * 2.0)
-		var sig := hash([lanes.filter(func(l): return box.intersects(l[0])), things_.filter(func(o): return box.grow(20.0).has_point(o[0]))])
+		var sig := hash([lanes.filter(func(l): return box.intersects(l[0])), things_.filter(func(o): return box.grow(20.0).has_point(o[0])), f.houses_near(s.at, far)])
 		if int(_mended.get(s.at, 0)) == sig:
 			continue
 		_mended[s.at] = sig
@@ -231,6 +231,7 @@ func mend() -> bool:
 		var more := Quay.gaps_filled(poly, s.pts, float(s.y_deck), world(s.at, far, s))
 		if Quay.size(more) < Quay.size(poly) + float(Quay.cfg.gaps.least_m2):
 			continue
+		s["held"] = _to_hold(s)
 		if not s.has("bare"):
 			s["bare"] = s.poly
 		s.poly = Array(more)
@@ -239,6 +240,45 @@ func mend() -> bool:
 			s.far = maxf(float(s.far), (s.at as Vector2).distance_to(q))
 		grew = true
 	return grew
+
+
+## KA4: the steps and the ramps down on to a quay as they stand, written down before its outline is mended: they stay where they are and go the way they
+## went as long as that still fits (_held_steps, RampTool.of_quay). (With a gap beside its head paved there was room straight out for a ramp that
+## ran along the wall, and it turned by a quarter.)
+func _to_hold(s: Dictionary) -> Array:
+	var out := []
+	for w in ways(s):
+		var was: Dictionary = w.get("was", w)
+		if str(was.kind) == "steps":
+			out.append({"top": was.top, "in": (was["in"] as Vector2) * (1.0 if float(was.ys[0]) > float(s.y_deck) else -1.0), "off": was.off, "how": was.how, "from": was.pts[0]})
+		if str(w.kind) == "slope" and str(was.kind) in ["steps", "stairs"]:
+			out.append({"top": w.top, "in": w["in"], "turn": w.turn, "clear": w.clear, "long": w.long})
+	return out
+
+
+## Where a lane or piazza touches it, just at one of the spots written down: that one as _flight_at wants it.
+func _held_steps(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
+	for h in s.get("held", []):
+		if h.has("turn"):
+			continue
+		var c := held_at(h, at_)
+		if not c.is_empty() and (c[3] as Vector2).distance_to(h.from) < 0.8:       # (from the same lane: two may touch it there)
+			var out := _flight_at(s, at_, solid, float(h.off), h.how, [c])
+			if not out.is_empty():
+				return out
+	return {}
+
+
+## Its head among the places `at_` (as _touch gives them), the height and the spot before it from the nearest of them; [] = nothing touches the quay there now.
+static func held_at(h: Dictionary, at_: Array) -> Array:
+	var best := 0.4
+	var out := []
+	for c in at_:
+		var d := (c[0] as Vector2).distance_to(h.top)
+		if d < best:
+			best = d
+			out = [h.top, -(h["in"] as Vector2), c[2], c[3], c[4]]
+	return out
 
 
 static func _grown(poly: Array, by: float) -> Array:
@@ -944,7 +984,9 @@ func _on_from(s: Dictionary, T: Dictionary, solid: Array, gaps_too := false) -> 
 		var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
 		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y], "head": st[2], "head_y": float(T.of.pad_y)})
 	if down.is_empty():
-		var w := _flight(s, T.at if gaps_too else T.at.filter(func(c): return not c[5]), solid)
+		var w := _held_steps(s, T.at, solid)
+		if w.is_empty():
+			w = _flight(s, T.at if gaps_too else T.at.filter(func(c): return not c[5]), solid)
 		if not w.is_empty():
 			out.append(w)
 	return out
@@ -1055,8 +1097,8 @@ func _flight(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
 
 
 ## off = how ragged the edge may be under the head of the flight; how = [one step's height, its depth, half the width, metres to step
-## off at its foot].
-func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array) -> Dictionary:
+## off at its foot]. only = the places its head may be, if not every one (KA4).
+func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array, only := []) -> Dictionary:
 	var W: Dictionary = Quay.cfg.walk
 	var half := float(how[2])
 	var room := float(how[3])
@@ -1066,7 +1108,7 @@ func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array)
 	var mid := Vector2.ZERO
 	for c in at_:
 		mid += (c[0] as Vector2) / at_.size()
-	for c in at_:
+	for c in (at_ if only.is_empty() else only):
 		var dy := float(c[2]) - y
 		if dy > float(W.most) or dy < -float(W.below):
 			continue
@@ -1101,7 +1143,7 @@ func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array)
 				ys.append(maxf(float(c[2]), y) - absf(dy) * k / cuts)
 			pts.append(top + way * (long + 0.5))
 			ys.append(minf(float(c[2]), y))
-			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long, "half": half}
+			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long, "half": half, "off": off, "how": how}
 	return best
 
 

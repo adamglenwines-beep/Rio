@@ -132,6 +132,13 @@ static func find(tops: Array, low: float, W: Dictionary) -> Dictionary:
 	return best if not best.is_empty() else {"why": _why(tops, low, W)}
 
 
+## KA4: the same ramp as before, if it still fits.
+static func again(T: Array, turn: int, clear: float, long: float, low: float, W: Dictionary) -> Dictionary:
+	ready()
+	var r := _fit(T, turn, clear, long, low, W)
+	return r if r.has("o") or turn != 0 else _fit(T, 2, clear, long, low, W)
+
+
 ## Why there is no ramp: what is in the way of the shortest there could be, else how much of it there is room for.
 static func _why(tops: Array, low: float, W: Dictionary) -> String:
 	var w: Dictionary = cfg.words
