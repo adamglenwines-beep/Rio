@@ -7,3 +7,4 @@ State 11:50: tool, shader, data (looks), test, first commit done; waits for the 
   python3 tools/windows/make_rooms.py --sheet $K/w/new.jpg | tee $K/w/made.txt | python3 $K/putdata.py ; import ; sc.sh ; look. Old town pictures: out/old (same views in logs/old.out command).
 11:55: first enlargements were garbage (ncnn borrows numpy memory; fixed). Sheets run again in 4 pieces: in/s1-0..2.png (rows y=0,500,1000, 400 high) and s2.png -> in/*-big.webp (x4, logs/*-b.out). Join with $K/join.py into docs/.../gemini-rooms-N-enlarged.webp (sheet 1 at 4000 wide, sheet 2 at 4608).
 12:12 all committed; left: town pictures (out/new) -> rooms-street.jpg, timing (logs/time.log), full.out
+12:20 only the timing (logs/time.log) is open; all checks passed, everything committed.

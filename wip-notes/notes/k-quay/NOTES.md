@@ -4,3 +4,4 @@
 - tests/qa/quay_stones.gd; $S/k-quay/pic.sh NAME args (GitHub). Save kq-curve holds the town with a begun quay (xdg-k-quay).
 - 26 Dec: picked A, B and C taken out. farfull "kquay" all passed before the last small changes (label each day, foam only as far as the wall); "kquay2" = tests redraw newgame after them.
 - Film: --layfilm (not --film: tests/play/flags.gd takes that and ends the game).
+- Finished: film and pictures in docs/progress/adam-answers-2026-12-26/.
