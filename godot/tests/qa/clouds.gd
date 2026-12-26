@@ -78,6 +78,7 @@ func _clip(m, to: String) -> void:
 func _time(m, what: String) -> void:
 	var t := {"without": [], "with": []}
 	for turn in 6:
+		print("V5 turn %d" % turn)                               # (a run without a word for some minutes is taken for a hung one)
 		for way in (["without", "with"] if turn % 2 == 0 else ["with", "without"]):
 			StoneRun.set_on("clouds", way == "with")
 			m._apply_time()
