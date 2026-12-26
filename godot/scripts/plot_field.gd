@@ -99,9 +99,6 @@ func _ready() -> void:
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
 	_f2_no += 1
-	if _walk_due or not Terraces.some:                        # K7
-		_walk_due = false
-		walls_walk = Terraces.mark()
 	by_parts = by_parts and spread and _frames_up > 5
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
@@ -442,7 +439,7 @@ var _standing_no := 0                       # goes up whenever they are not the 
 
 func _walk_marks() -> int:
 	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no,
-		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {}), walls_walk])
+		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {})])
 
 
 ## The placed things as they matter for the walking map and the drawing: what comes to a quay, pier or breakwall still being built changes
@@ -481,7 +478,7 @@ func walk_facts() -> Dictionary:
 		var svs := _hh_services()
 		var pz := Households.piazzas_of(svs)
 		feet().look_walls()                                    # P1: and which houses by the sea it goes round
-		var key := hash([Households.map_key(lanes, pz), feet().solid_key] + ([walls_walk] if walls_walk > 0 else []))
+		var key := hash([Households.map_key(lanes, pz), feet().solid_key])
 		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
 			_own_maps = {}
 			_land_ways = {}
@@ -2939,56 +2936,6 @@ static func forget_heights() -> void:
 	_heights = {}
 
 
-## K7: the player has built a wall or taken one away, and the ground inside `r` has another height. A wall keeps off everything that stands, so nothing is
-## worked out anew; only where it is right beside a lane, a house or something placed, what is drawn at the edge of those is drawn again (over the next
-## pictures). Who is walking there gets his heights again.
-func on_new_ground(r: Rect2) -> void:
-	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
-	var by := r.grow(2.0)
-	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
-	var near: bool = placed or plots.houses.any(func(h): return by.grow(6.0).has_point(h.m))
-	var way := false
-	for L in plots.lines:
-		for p in L.pts:
-			if walk.has_point(p):
-				way = true
-				near = near or by.has_point(p)
-		if near and way:
-			break
-	if way:                                                   # over open ground beside a lane a cart may meet the wall now: the walking map asks how steep it is again. Working that out
-		_walk_due = true                                      # takes 0.4 s in a late town: it is done with the next change of the town, which has to work out as much anyway, not at the click
-		if movers:                                            # who is on his way gets the heights of his steps again
-			movers.dirty = true
-		if live_view != null:
-			live_view._sig_ways = ""
-	if near:
-		walls_near += 1
-		# Behind what is still waiting to be drawn, if anything is. The houses themselves are not among it: a wall never touches one.
-		_steps.append([func():
-			_lane_heights()
-			_f2_begin()                                       # (what each step below is drawn from, asked again)
-			var todo := [
-				[func(): _draw_empty(), "houses", "empty plots"],     # (a plot he has not approved may be built over: its outline lies on the new ground)
-				[func():
-					if not _f2_skip("lanes", _f2_key_lanes()):
-						await _draw_lanes(), "lanes"],
-				[func():
-					if not _f2_skip("yards", _f2_key_yards()):
-						await _draw_yards(), "yards"],
-				[func(): await _draw_house_feet(), "houses", "grass at the walls"],
-				[func():
-					if not _f2_skip("life", _f2_key_life()):
-						await _draw_life(), "town life", "yard things"]]
-			if placed:
-				todo.append([func():
-					if not _f2_skip("buildings", _f2_key_buildings()):
-						await services_changed(), "buildings"])
-			for i in todo.size():
-				_steps.insert(1 + i, todo[i]), "lanes", "a wall beside the town"])
-		if not (spread and _frames_up > 5):
-			finish_steps()
-
-
 ## The height of every lane's surface along its length. A lane is level from side to side, at
 ## the height of the highest ground under it (so it never sinks into the hill; on the low side
 ## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
@@ -2996,7 +2943,7 @@ var _lane_ys_key := 0
 var lane_ys_own := []                       # R2: the same as they would be without the ramps they come up to
 func _lane_heights() -> void:
 	var feet_ := ramps().lane_feet()                          # R2
-	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_, walls_near])      # v1.274: only again when a lane or a levelled piazza changes
+	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_])      # v1.274: only again when a lane or a levelled piazza changes
 	if key == _lane_ys_key and lane_ys.size() == plots.lines.size() and not _f2_checking:
 		return
 	_lane_ys_key = key

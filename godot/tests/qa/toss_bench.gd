@@ -2,7 +2,10 @@ extends SceneTree
 ## T5 (29 Dec 2026): the rope tossed on to a bollard, alone on a plain sea beside a piece of quay, under the game's sun: seconds instead of minutes. Pictures into --out:
 ##   godot --path godot -s res://tests/qa/toss_bench.gd -- --out=DIR --moments=2.8,3.4,4.52 [--aside=0,3,-2.5] [--views=near,low,forty] [--film=0,9.6,12]
 ## aside: how far to the boat's left the bollard stands. Needs the PC renderer (vulkan) for the look.
-const VIEWS := {"three": [Vector3(0, 0.85, 2.0), 55.0, 14.0, 3.0], "threeb": [Vector3(0, 0.85, 2.0), -75.0, 14.0, 3.0], "six": [Vector3(0, 0.85, 2.0), 55.0, 18.0, 6.0], "twelve": [Vector3(0, 0.85, 1.0), 55.0, 25.0, 12.0],      # Y9: the man himself, from 3, 6 and 12 m
+const HIM := ["three", "threeb", "six", "twelve", "front", "left", "right_", "behind", "legs", "legsf", "legsb", "legsl", "sleeve", "sleeve2", "sleeve3", "sleeve4"]      # (these look at him, wherever in the boat he is)
+const VIEWS := {"front": [Vector3.UP * 0.8, 180.0, 6.0, 2.6], "left": [Vector3.UP * 0.8, 90.0, 6.0, 2.6], "right_": [Vector3.UP * 0.8, -90.0, 6.0, 2.6], "behind": [Vector3.UP * 0.8, 0.0, 6.0, 2.6],      # his front, his sides, his back
+	"legs": [Vector3.UP * 0.4, 55.0, 20.0, 1.7], "legsf": [Vector3.UP * 0.4, 160.0, 25.0, 1.7], "legsb": [Vector3.UP * 0.4, -20.0, 20.0, 1.7], "legsl": [Vector3.UP * 0.4, -75.0, 20.0, 1.7], "sleeve": [Vector3.UP * 1.15, 40.0, 4.0, 1.25], "sleeve2": [Vector3.UP * 1.15, -40.0, 4.0, 1.25], "sleeve3": [Vector3.UP * 1.1, 125.0, -10.0, 1.25], "sleeve4": [Vector3.UP * 1.1, -125.0, -10.0, 1.25],
+	"three": [Vector3(0, 0.85, 2.0), 55.0, 14.0, 3.0], "threeb": [Vector3(0, 0.85, 2.0), -75.0, 14.0, 3.0], "six": [Vector3(0, 0.85, 2.0), 55.0, 18.0, 6.0], "twelve": [Vector3(0, 0.85, 1.0), 55.0, 25.0, 12.0],      # Y9: the man himself, from 3, 6 and 12 m
 	"near": [Vector3(0, 1.0, -1.6), 62.0, 16.0, 6.5], "right": [Vector3(0, 1.0, -1.6), -70.0, 14.0, 6.5], "top": [Vector3(0, 1.0, -1.2), 20.0, 62.0, 7.0], "stone": [Vector3(0, 1.5, 0.95), 140.0, 28.0, 2.6],
 	"hands": [Vector3(0, 0.9, 2.4), 50.0, 24.0, 3.0], "hands2": [Vector3(0, 0.9, 2.4), -60.0, 30.0, 3.0], "back": [Vector3(0, 1.0, -1.0), 200.0, 22.0, 7.0], "forty": [Vector3(0, 1.0, -2.0), 40.0, 28.0, 40.0]}
 
@@ -53,6 +56,10 @@ func _init() -> void:
 		mat.albedo_color = q[2]
 		b.material_override = mat
 		w.add_child(b)
+		if _arg("bare", "") != "" and q[0].z > 20.0:                              # (the water lies as high as his shins: a floor under his soles instead)
+			TossShow.ready()
+			b.position.y = float(TossShow.parts.floor) - 0.05
+			mat.albedo_color = Color(0.42, 0.44, 0.45)
 	var cam := Camera3D.new()
 	cam.fov = 45
 	w.add_child(cam)
@@ -86,6 +93,9 @@ func _init() -> void:
 			var boat := GozzoNew.make("Afloat", {})
 			w.add_child(boat)
 			var crew := GozzoNew.board(boat, 7)
+			if _arg("bare", "") != "":                                            # --bare=1: him alone, without the boat that hides his legs
+				for q in boat.find_children("*", "MeshInstance3D", true, false):
+					(q as MeshInstance3D).transparency = 1.0
 			var toss := TossShow.make(boat, sp, Vector2(x, 0.95), 1.2, look)
 			if toss == null:
 				print("Toss bench: a stone %.1f m aside is out of his reach" % x)
@@ -111,10 +121,10 @@ func _init() -> void:
 				toss.show(t, cam.global_position)
 				for v in _arg("views", "near").split(","):
 					var V: Array = VIEWS[v]
-					var to: Vector3 = V[0] + (Vector3(0, 0, boat.position.z) if (v.begins_with("hands") or v in ["three", "threeb", "six", "twelve"]) else Vector3.ZERO) + Vector3(0.0 if (v.begins_with("hands") or v in ["three", "threeb", "six", "twelve"]) else x * (0.5 if v != "stone" else 1.0), 0, 0)
-					if v in ["three", "threeb", "six", "twelve"]:                    # (these look at him, wherever in the boat he is)
+					var to: Vector3 = V[0] + (Vector3(0, 0, boat.position.z) if (v.begins_with("hands") or v in HIM) else Vector3.ZERO) + Vector3(0.0 if (v.begins_with("hands") or v in HIM) else x * (0.5 if v != "stone" else 1.0), 0, 0)
+					if v in HIM:
 						var mid := TossShow._middle(BeachHaulShow.moment(TossShow._clip, c))
-						to = Vector3(mid.x, 0.85, mid.y + boat.position.z)
+						to = Vector3(mid.x, V[0].y, mid.y + boat.position.z)
 					var yaw := deg_to_rad(180.0 - float(V[1]))
 					var p := deg_to_rad(float(V[2]))
 					cam.look_at_from_position(to + Vector3(sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)) * float(V[3]), to)
@@ -128,5 +138,9 @@ func _init() -> void:
 	if DisplayServer.get_name() != "headless" and _arg("memory", "") != "":
 		for bent: bool in [false, true]:
 			var P := TossShow.way(bent)
-			print("Toss bench: ", "bones" if bent else "points", " ", ["bones", "folds"].map(func(k): return P[k].get_image().get_data_size()) if bent else ["places", "turns"].map(func(k): return P[k].get_image().get_data_size()))
+			var l: Array = [P.bones, P.folds[0].folds, P.folds[1].folds] if bent else [P.places, P.turns]
+			print("Toss bench: ", "bones" if bent else "points", " ", l.map(func(x): return x.get_image().get_data_size()))
+			for i in (P.mesh as ArrayMesh).get_surface_count():
+				var pm := (P.mesh as ArrayMesh).surface_get_material(i) as ShaderMaterial
+				print("Toss bench: picture ", i, " ", ["colour", "bumps"].map(func(k): return (pm.get_shader_parameter(k) as Texture2D).get_image().get_data_size()))
 	quit()
