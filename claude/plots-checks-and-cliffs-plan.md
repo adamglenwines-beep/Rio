@@ -1156,6 +1156,7 @@ Waiting for his photos, build nothing yet: stairs that cut into the next house; 
 
 ### From Adam's other chat (26 Dec, 10:39 pm). Nothing here is urgent: it must not disturb what is in hand
 If you already have any of this from Adam himself, it is the same thing: do it once.
+- [ ] **K8 · Rooms behind the windows from his two Gemini sheets** ("Use combo of these 2 gemini rooms images please"). One version, then his feedback.
 - [ ] **KA1 · The soft foot at Level 1 stone houses too** (Adam: "Soft edge level 1 is a go"). On open ground they have their strip of dirt, stones and grass. Where a bare stone wall meets **paving** there is nothing: `soft_foot.gd`
   `draw()` gives a bare house an empty part, and `_foot_open()` stops the strip at paving. Give them what painted houses got in V10 and Y3: the soft shade at the join, dirt in the joints, a few weeds, a faint uneven damp on the stone.
   Not in front of doors, on steps or on quays. One version, then his feedback.
