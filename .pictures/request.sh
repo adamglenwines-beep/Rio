@@ -1,5 +1,7 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-kterr'
-LIMIT=3000
+AT='/home/user/wt/haul'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/k-terr/build/pf.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--fixed-fps' '20' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/terrace_tool.gd' '--do=film' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-terr/build/pf')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/ldoors-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/ldoors-stories-out.log'
+export T='1500'

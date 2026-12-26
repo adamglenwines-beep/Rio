@@ -29,9 +29,6 @@ var _plan = null                       # D2: a dictionary while only the walled 
 var _grid := []
 var _hidden_for := 0                   # D2: the town as it was at the last rehide
 var _built := 0
-var own := {}                         # K7: the player's walls: number of the wall -> {"many", "vines": as `many` in build(), "rocks": its boulders, "mark"}
-var _wall := {}                       # K7: the one that is being laid now (empty: the island's own terraces)
-var _own_nodes := {}                  # K7: piece and square of ground -> [node, batch]
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
 
@@ -70,19 +67,86 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	# ---- the vine rows: their own batches, material and distance
 	add_child(_vine_holder)
 	_vine_holder.name = "Vines"
-	for key in _vmany:
-		var made := _vine_batch(key, _vmany[key])
-		if not made.is_empty():
-			_vine_holder.add_child(made[0])
-			_batches.append(made[1])
-	_vmany = {}
+	if not _vmany.is_empty():
+		var vmat := ShaderMaterial.new()
+		vmat.shader = load("res://shaders/ground_plant.gdshader")
+		vmat.set_shader_parameter("sway", 0.0)
+		var vrange := float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
+		for key in _vmany:
+			var vmesh: Mesh = TerraceLook.vines()[int(key.get_slice("/", 0))] if _new else Kit.mesh("vine_row", key.get_slice("/", 0))
+			if vmesh == null:
+				continue
+			var vmm := MultiMesh.new()
+			vmm.transform_format = MultiMesh.TRANSFORM_3D
+			vmm.use_custom_data = _new
+			vmm.mesh = vmesh
+			vmm.instance_count = _vmany[key].xf.size()
+			for i in (vmm.instance_count if _new else 0):
+				vmm.set_instance_custom_data(i, _vmany[key].col[i])
+			var vmi := MultiMeshInstance3D.new()
+			vmi.multimesh = vmm
+			vmi.material_override = vmat
+			vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(vcfg.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			vmi.visibility_range_end = vrange
+			vmi.lod_bias = float(vcfg.lod_bias)
+			if _new:
+				vmi.material_override = TerraceLook.leaf_material()
+				vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(TerraceLook.cfg.vines.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				vmi.visibility_range_end = float(TerraceLook.cfg.vines.range_m)
+				vmi.lod_bias = 128.0
+			vmi.visibility_range_end_margin = float(vcfg.range_margin)
+			_vine_holder.add_child(vmi)
+			_batches.append({"mm": vmm, "xf": _vmany[key].xf, "at": _vmany[key].at})
+		_vmany = {}
 	_vine_holder.visible = vines_on
 	# ---- 3. one batch per piece and square of ground, so far ones are not drawn
+	var range_m := float(cfg.range_web if OS.has_feature("web") else cfg.range_pc)
 	for key in many:
-		var made := _batch(key, many[key])
-		if not made.is_empty():
-			add_child(made[0])
-			_batches.append(made[1])
+		var node: String = key.get_slice("/", 0)
+		var mesh: Mesh = null
+		if node.begins_with("Wall"):                       # D2
+			mesh = TerraceLook.walls()[int(node.trim_prefix("Wall"))]
+		elif node.begins_with("Rock"):
+			mesh = BreakwallStone.rock_meshes()[int(node.trim_prefix("Rock"))]
+		elif node == "Shade":
+			mesh = TerraceLook.shade()
+		else:
+			mesh = Kit.mesh("twall_steps" if node == "Flight" else "twall_2000", node)
+		if mesh == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = _new
+		mm.use_custom_data = _new and not node.begins_with("Rock")
+		mm.mesh = mesh
+		mm.instance_count = many[key].xf.size()
+		for i in (mm.instance_count if _new else 0):
+			mm.set_instance_color(i, many[key].col[i])
+			if mm.use_custom_data:
+				mm.set_instance_custom_data(i, many[key].cus[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if node == "Flight" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = float(cfg.cap_range) if node.begins_with("Cap") else range_m
+		mmi.lod_bias = float(cfg.lod_bias)
+		if node.begins_with("Wall"):
+			mmi.material_override = TerraceLook.wall_material()
+			mmi.lod_bias = 1.0
+		elif node.begins_with("Rock"):
+			mmi.material_override = BreakwallStone.rock_material()
+			mmi.visibility_range_end = float(TerraceLook.cfg.wall.end.rocks.range_m)
+			mmi.lod_bias = 1.0
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		elif node == "Shade":
+			mmi.material_override = TerraceLook.shade_material()
+			mmi.visibility_range_end = float(TerraceLook.cfg.shade.range_m)
+		mmi.visibility_range_end_margin = float(cfg.range_margin)
+		add_child(mmi)
+		var area := Rect2(many[key].at[0], Vector2.ZERO)
+		for p in many[key].at:
+			area = area.expand(p)
+		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at, "feet": many[key].feet, "area": area.grow(4.0)})
 	if _new and not _flights.is_empty():
 		_stairs()
 	_walled.erase("%s %d" % [origin, n])    # (worked out afresh when the scene is built again)
@@ -90,193 +154,6 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	rehide()
 	ms = Time.get_ticks_msec() - t0
 	print("Terrace walls: %d runs, %d caps, %d flights of steps, %d stretches of vine row in %d batches, %d ms" % [count.runs, count.caps, count.steps, count.vines, _batches.size(), ms])
-
-
-var _vmat: ShaderMaterial
-## The vines of one shape in one square of ground: [node, batch].
-func _vine_batch(key: String, m: Dictionary) -> Array:
-	if _vmat == null:
-		_vmat = ShaderMaterial.new()
-		_vmat.shader = load("res://shaders/ground_plant.gdshader")
-		_vmat.set_shader_parameter("sway", 0.0)
-	var vmesh: Mesh = TerraceLook.vines()[int(key.get_slice("/", 0))] if _new else Kit.mesh("vine_row", key.get_slice("/", 0))
-	if vmesh == null:
-		return []
-	var vmm := MultiMesh.new()
-	vmm.transform_format = MultiMesh.TRANSFORM_3D
-	vmm.use_custom_data = _new
-	vmm.mesh = vmesh
-	vmm.instance_count = m.xf.size()
-	for i in (vmm.instance_count if _new else 0):
-		vmm.set_instance_custom_data(i, m.col[i])
-	var vmi := MultiMeshInstance3D.new()
-	vmi.multimesh = vmm
-	vmi.material_override = _vmat
-	vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(vcfg.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	vmi.visibility_range_end = float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
-	vmi.lod_bias = float(vcfg.lod_bias)
-	if _new:
-		vmi.material_override = TerraceLook.leaf_material()
-		vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(TerraceLook.cfg.vines.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		vmi.visibility_range_end = float(TerraceLook.cfg.vines.range_m)
-		vmi.lod_bias = 128.0
-	vmi.visibility_range_end_margin = float(vcfg.range_margin)
-	return [vmi, {"mm": vmm, "xf": m.xf, "at": m.at}]
-
-
-## All pieces of one kind in one square of ground: [node, batch].
-func _batch(key: String, m: Dictionary) -> Array:
-	var node: String = key.get_slice("/", 0)
-	var mesh: Mesh = null
-	if node.begins_with("Wall"):                               # D2
-		mesh = TerraceLook.walls()[int(node.trim_prefix("Wall"))]
-	elif node.begins_with("Rock"):
-		mesh = BreakwallStone.rock_meshes()[int(node.trim_prefix("Rock"))]
-	elif node == "Shade":
-		mesh = TerraceLook.shade()
-	else:
-		mesh = Kit.mesh("twall_steps" if node == "Flight" else "twall_2000", node)
-	if mesh == null:
-		return []
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = _new
-	mm.use_custom_data = _new and not node.begins_with("Rock")
-	mm.mesh = mesh
-	mm.instance_count = m.xf.size()
-	for i in (mm.instance_count if _new else 0):
-		mm.set_instance_color(i, m.col[i])
-		if mm.use_custom_data:
-			mm.set_instance_custom_data(i, m.cus[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if node == "Flight" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = float(cfg.cap_range) if node.begins_with("Cap") else float(cfg.range_web if OS.has_feature("web") else cfg.range_pc)
-	mmi.lod_bias = float(cfg.lod_bias)
-	if node.begins_with("Wall"):
-		mmi.material_override = TerraceLook.wall_material()
-		mmi.lod_bias = 1.0
-	elif node.begins_with("Rock"):
-		mmi.material_override = BreakwallStone.rock_material()
-		mmi.visibility_range_end = float(TerraceLook.cfg.wall.end.rocks.range_m)
-		mmi.lod_bias = 1.0
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	elif node == "Shade":
-		mmi.material_override = TerraceLook.shade_material()
-		mmi.visibility_range_end = float(TerraceLook.cfg.shade.range_m)
-	mmi.visibility_range_end_margin = float(cfg.range_margin)
-	var area := Rect2(m.at[0], Vector2.ZERO)
-	for p in m.at:
-		area = area.expand(p)
-	return [mmi, {"mm": mm, "xf": m.xf, "at": m.at, "feet": m.feet, "area": area.grow(4.0)}]
-
-
-# ---------------------------------------------------------------- K7: the walls the player builds (scripts/terrace_view.gd says when)
-#
-# They are laid by the very same code as the island's own. What it asks of the ground (_parts) is answered so that the top edge of this one wall lies on a
-# whole step. All the player's walls of an island are in one TerraceWalls and share their batches, so ten walls cost hardly more to draw than one.
-
-## Lays one wall anew and remembers its pieces; own_show() puts them in the picture. The batches it was in or is in now are added to `keys`.
-func own_lay(w: Dictionary, keys: Dictionary) -> void:
-	own_drop(int(w.id), keys)
-	_new = true
-	isle = str(Island.isles[w.isle].name)
-	_wall = w
-	_vmany = {}
-	var many := {}
-	own[w.id] = {"many": many, "vines": _vmany, "rocks": PackedVector3Array(), "mark": own_mark(w)}
-	var line: PackedVector2Array = w.line
-	if float(w.built) < 1.0:
-		var acc := Terraces.lengths(line)
-		line = Terraces.piece(line, acc, 0.0, maxf(0.1, float(w.len) * float(w.built)))
-	var top := PackedVector2Array()                            # the wall's top edge: where the hill is LEAN higher than at its foot
-	var E: float = w.K * Terraces.H + Terraces.LEAN
-	for p in line:
-		for j in 4:
-			var g := Terraces.grad(w.isle, p)
-			var off := E - Terraces.hill(w.isle, p)
-			if absf(off) < 0.004:
-				break
-			p += (g * off / maxf(g.length_squared(), 0.02)).limit_length(0.6)
-		if top.is_empty() or top[top.size() - 1].distance_to(p) > 0.15:
-			top.append(p)
-	var was := vcfg
-	if str(w.crop) != "vines":
-		vcfg = {}
-	if top.size() > 1:
-		_lay(top, float(cfg.piece_len), Terraces.H, 1.0 - Terraces.LEAN / Terraces.H, float(cfg.chunk_m), RandomNumberGenerator.new(), many, [], [], 0.0)
-	vcfg = was
-	_flights = []                                              # (stairs between the player's terraces come later)
-	_wall = {}
-	_vmany = {}
-	_keys_of(int(w.id), keys)
-
-
-## What a wall was laid from: when it is something else, it has to be laid again.
-static func own_mark(w: Dictionary) -> int:
-	return hash([w.K, w.line, w.built, w.crop])
-
-
-func own_drop(id: int, keys: Dictionary) -> void:
-	_keys_of(id, keys)
-	own.erase(id)
-
-
-func _keys_of(id: int, keys: Dictionary) -> void:
-	for sort in ["many", "vines"]:
-		for key in own.get(id, {}).get(sort, {}):
-			keys[sort + ":" + key] = true
-
-
-func own_show(keys: Dictionary) -> void:
-	if _vine_holder.get_parent() == null:
-		add_child(_vine_holder)
-		_vine_holder.name = "Vines"
-	_vine_holder.visible = vines_on
-	for id_key: String in keys:
-		if _own_nodes.has(id_key):
-			(_own_nodes[id_key][0] as Node3D).visible = false
-			(_own_nodes[id_key][0] as Node3D).queue_free()
-			_own_nodes.erase(id_key)
-		var sort := id_key.get_slice(":", 0)
-		var key := id_key.trim_prefix(sort + ":")
-		var all := {}
-		for id in own:
-			var m = own[id][sort].get(key)
-			if m == null:
-				continue
-			if all.is_empty():
-				all = m.duplicate()                            # (its lists are not changed: they are added to below as new ones)
-				continue
-			for list in all:
-				all[list] = all[list] + m[list]
-		if all.is_empty():
-			continue
-		var made := _batch(key, all) if sort == "many" else _vine_batch(key, all)
-		if made.is_empty():
-			continue
-		if sort == "many":
-			add_child(made[0])
-		else:
-			_vine_holder.add_child(made[0])
-		_own_nodes[id_key] = made
-	_batches = _own_nodes.values().map(func(e): return e[1])
-	_built += 1
-	rehide()
-
-
-func _parts(p: Vector2) -> Vector3:
-	if _wall.is_empty():
-		return PlotField.valley_parts(p.x, p.y)
-	return Vector3(Terraces.hill(_wall.isle, p) - Terraces.LEAN, Terraces.spot(p).x, 1.0)
-
-
-## The ground at the top edge of a wall, `p` on the terrace line.
-func _edge(p: Vector2) -> float:
-	if _wall.is_empty():
-		return PlotField.height(p.x, p.y)
-	return lerpf(Terraces.hill(_wall.isle, p), (_wall.K + 1) * Terraces.H, Terraces.spot(p).x)      # (the edge is a line: a hand's breadth beside it the ground is a wall's height lower)
 
 
 ## The terrace lines of this island. D2: asked for twice, by the ground's tiles (walled, below) and by the walls, and worked out once.
@@ -381,8 +258,8 @@ func _corner(ix: int, iz: int, which: int, half: float) -> Vector2:
 ## The uphill direction of the smooth ground (before terracing), and its steepness in .length().
 func _grad(p: Vector2) -> Vector2:
 	var e := 0.5
-	return Vector2(_parts(Vector2(p.x + e, p.y)).x - _parts(Vector2(p.x - e, p.y)).x,
-		_parts(Vector2(p.x, p.y + e)).x - _parts(Vector2(p.x, p.y - e)).x) / (2.0 * e)
+	return Vector2(PlotField.valley_parts(p.x + e, p.y).x - PlotField.valley_parts(p.x - e, p.y).x,
+		PlotField.valley_parts(p.x, p.y + e).x - PlotField.valley_parts(p.x, p.y - e).x) / (2.0 * e)
 
 
 func _uphill(p: Vector2) -> Vector2:
@@ -446,7 +323,7 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		if slope < 0.02:
 			continue
 		var dn := -g / slope                                      # downhill
-		var parts := _parts(tm)
+		var parts := PlotField.valley_parts(tm.x, tm.y)
 		if parts.y < float(cfg.min_tw) or parts.z < 0.999:
 			continue
 		if _plan == null and not vcfg.is_empty() and bool(vcfg.on) and Kit.has("vine_row"):
@@ -456,7 +333,7 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 				_vines(a, b, tm, dn, slope, tst, wf, cell, rng)
 		var w := (1.0 - wf) * tst / slope                      # how far the wall face runs out, on plan
 		var bm := tm + dn * w
-		var y_top := _edge(tm)
+		var y_top := PlotField.height(tm.x, tm.y)
 		var y_foot := PlotField.height(bm.x, bm.y)
 		var hgt := y_top - y_foot
 		if hgt < float(cfg.min_height):
@@ -499,16 +376,16 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 ## [the edge on top, the ground at its foot (Vector3), out (Vector2), how much the ground in front rises or falls a metre].
 ## The foot is looked for: where the ground has fallen the whole face.
 func _joint(p: Vector2, way: Vector2, tst: float, wf: float) -> Array:
-	var k := roundf(_parts(p).x / tst)
+	var k := roundf(PlotField.valley_parts(p.x, p.y).x / tst)
 	var run := (1.0 - wf) * tst / maxf(_grad(p).length(), 0.08)
 	for i in 3:
-		var fallen := k - _parts(p + way * run).x / tst
+		var fallen := k - PlotField.valley_parts(p.x + way.x * run, p.y + way.y * run).x / tst
 		run = clampf(run * clampf((1.0 - wf) / maxf(fallen, 0.01), 0.5, 2.0), 0.08, 3.0)
 	var q := p + way * run
 	var r := p + way * (run + 0.05)
 	var foot := minf(PlotField.height(q.x, q.y), PlotField.height(r.x, r.y))
 	var far := p + way * (run + 1.0)
-	return [Vector3(p.x, _edge(p), p.y), Vector3(q.x, foot, q.y), way, clampf(PlotField.height(far.x, far.y) - foot, -0.5, 0.4)]
+	return [Vector3(p.x, PlotField.height(p.x, p.y), p.y), Vector3(q.x, foot, q.y), way, clampf(PlotField.height(far.x, far.y) - foot, -0.5, 0.4)]
 
 
 ## D2: one line's wall: stretches of single stones that share their joints, so that the wall and its top row run on without a step or a
@@ -639,7 +516,7 @@ func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void
 	var own := Origins.tint(Origins.of_island(isle), 1.0) if isle != "" else Color.WHITE
 	own = Color.WHITE.lerp(own / maxf(0.05, own.get_luminance()), float(R.own_stone))
 	var on := Vector2(-j.way.y, j.way.x)
-	var mine: PackedVector3Array = boulders.get(origin, PackedVector3Array()) if _wall.is_empty() else self.own[_wall.id].rocks
+	var mine: PackedVector3Array = boulders.get(origin, PackedVector3Array())
 	for k in rng.randi_range(int(R.number[0]), int(R.number[1])):
 		var size := rng.randf_range(R.size[0], R.size[1]) * (1.0 if k == 0 else rng.randf_range(0.35, 0.6))
 		var at: Vector2 = end if k == 0 else end + (j.way * rng.randf_range(-0.2, 1.0) + on * (1.0 if k == 1 else -1.0) * rng.randf_range(0.2, 0.7)).normalized() * float(R.size[1]) * rng.randf_range(0.5, 0.8)
@@ -659,10 +536,7 @@ func _rocks(i: Dictionary, j: Dictionary, cell: float, many: Dictionary) -> void
 		_add(many, "Rock%d" % kind, cell, at, Transform3D(b, Vector3(at.x, y, at.y) - b * bb.get_center()), Color(own.r * v, own.g * v, own.b * v), Color(0, 0, 0, 0),
 			[at + Vector2(size * 0.5, 0), at - Vector2(size * 0.5, 0), at + j.way * size * 0.5])
 		mine.append(Vector3(at.x, size * 0.5, at.y))           # X3: no plant grows inside it
-	if _wall.is_empty():
-		boulders[origin] = mine
-	else:
-		self.own[_wall.id].rocks = mine
+	boulders[origin] = mine
 
 
 ## D2: the squares of the ground's grid under one stretch, and one square round them.
@@ -704,12 +578,12 @@ func _trim(laid: Array, ends: Array) -> void:
 		while b > a and real.call(b) < full * float(E.cut):
 			b -= 1
 			laid[b] = {}
-		var few := b - a < int(E.shortest) if _wall.is_empty() else b - a < 1      # (K7: a wall he built is drawn, however short)
-		if _wall.is_empty() and not few and b - a < int(E.alone):                   # a short wall needs another one above or below it
+		var few := b - a < int(E.shortest)
+		if not few and b - a < int(E.alone):                   # a short wall needs another one above or below it
 			var m: Array = ends[(a + b) / 2]
 			var c := Vector2((m[0] as Vector3).x, (m[0] as Vector3).z)
 			var next := PlotField.V.terrace_step / maxf(_grad(c).length(), 0.1) as float
-			few = maxf(_parts(c + (m[2] as Vector2) * next).y, _parts(c - (m[2] as Vector2) * next).y) < 0.7
+			few = maxf(PlotField.valley_parts(c.x + m[2].x * next, c.y + m[2].y * next).y, PlotField.valley_parts(c.x - m[2].x * next, c.y - m[2].y * next).y) < 0.7
 		if few:
 			for j in range(a, b):
 				laid[j] = {}
@@ -736,7 +610,7 @@ func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst
 				return
 	var V: Dictionary = TerraceLook.cfg.vines
 	var width := wf * tst / slope
-	var level := roundf(_parts(tm).x / tst)
+	var level := roundf(PlotField.valley_parts(tm.x, tm.y).x / tst)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(roundf(tm.x * 10.0)), int(roundf(tm.y * 10.0)), "vines"])
 	var along := (b - a)
@@ -754,7 +628,7 @@ func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst
 			var tone := rng.randf_range(0.82, 1.12)
 			var warm := rng.randf_range(0.94, 1.14)
 			var kind := rng.randi() % TerraceLook.vines().size()
-			var pr := _parts(at)
+			var pr := PlotField.valley_parts(at.x, at.y)
 			var lv := pr.x / tst
 			if skip or pr.y < float(Island.NT.vines_tw) or pr.z < 0.999 or lv < level or lv - level > wf - 0.03:
 				continue
@@ -778,7 +652,7 @@ func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst:
 					return
 	var rows: Array = Kit.pieces["vine_row"].get("rows", ["VineA"])
 	var width := wf * tst / slope
-	var level := roundf(_parts(tm).x / tst)
+	var level := roundf(PlotField.valley_parts(tm.x, tm.y).x / tst)
 	var out := Vector3(dn.x, 0.0, dn.y)
 	var bx := Vector3.UP.cross(out)
 	var sx := a.distance_to(b) / 2.0 * float(vcfg.overlap)
@@ -786,7 +660,7 @@ func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst:
 	while d <= width - float(vcfg.from_wall):
 		var at := tm - dn * d
 		d += float(vcfg.gap)
-		var pr := _parts(at)
+		var pr := PlotField.valley_parts(at.x, at.y)
 		var k := pr.x / tst
 		if pr.y < (float(Island.NT.vines_tw) if PlotField.land == "island" and not Island.NT.is_empty() else float(vcfg.min_tw)) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
 			continue
