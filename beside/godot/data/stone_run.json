@@ -1,0 +1,53 @@
+{
+ "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
+ "switches": {
+  "weave": {
+   "on": true,
+   "off": "--oldweave",
+   "button": "Sea: small waves",
+   "tip": "F2: small waves of many directions, bent by slow noise, so the sea shows no cloth-like weave. Off = v1.313"
+  },
+  "stone": {
+   "on": true,
+   "off": "--oldstone",
+   "button": "New stonework",
+   "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
+  },
+  "walk": {
+   "on": true,
+   "off": "--oldwalk",
+   "button": "Open ground walking",
+   "tip": "W1: people cross piazzas in any direction, by the shortest clear way round wells, stalls and houses. Off = v1.319: by way of the middle and 16 places round the edge"
+  },
+  "level1": {
+   "on": true,
+   "off": "--oldlevel1",
+   "button": "Level 1 stone houses",
+   "tip": "H1 to H3: bare stone houses in honey stone on Capraia, with filled joints. Off = v1.312"
+  },
+  "hill": {
+   "on": true,
+   "off": "--oldhill",
+   "button": "New hillside and plaster",
+   "tip": "L1, L2: dry grass near the camera, spiky shrubs, half-buried stones, grass on the ground further off, and weathered plaster. Off = v1.324"
+  },
+  "mooring": {
+   "on": true,
+   "off": "--oldmooring",
+   "button": "New mooring",
+   "tip": "M1: one harbour master gives every boat its place: gozzi nose in at docks and piers, big boats alongside, then an empty beach, then rows of buoys. Off = v1.326"
+  },
+  "quay": {
+   "on": true,
+   "off": "--noquay",
+   "button": "Quay",
+   "tip": "Q1 to Q3: the Quay tool in Build, Harbour: draw a stone quay along the water. Off = the tool is not there; quays already built stay"
+  },
+  "cliffs": {
+   "on": true,
+   "off": "--oldcliffs",
+   "button": "New cliffs and terraces",
+   "tip": "C1, C2: grey dry-stone terrace walls with uneven tops, single vines on stakes, dry soil, and cracked grey rock. Off = v1.332"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+	"about": "V2: pots and plants by rule. Piazza: spots are tried every `spacing` metres round the rim, `inset` metres in from it. A spot is dropped if it is within `lane_clear` metres of a lane's middle (the routes stay open), within `wall_clear` of a house wall or inside a house (doors stay clear), within `thing_clear` of a stall or building, or if the ground there is more than `slope_most` metres above or below the piazza's middle (an unlevelled piazza on a slope). Of the spots left, the share `share` (by the town's level, 1 to 6) gets a pot; a spot next to a lane's mouth is tried first and gets a tall piece from `gate` when the town's level allows one. `pieces` lists what may stand at a level: [piece, variant, from level]. Steps: a levelled piazza's flight gets a small pot on every `steps.every`th tread, at alternate ends, `steps.inset` metres in from the edge, from town level `steps.from_level`. Well: from level `well.from_level`, `well.count` bowls stand round the well's foot at `well.r` metres. clay: pots are the colour of the town's clay (`aged` = how much darker the weathered parts are). on=false: no pots by rule and terracotta as it was before v1.124.",
+	"on": true,
+	"piazza": {
+		"spacing": 1.9,
+		"inset": 0.8,
+		"lane_clear": 2.6,
+		"wall_clear": 1.5,
+		"thing_clear": 2.4,
+		"slope_most": 0.45,
+		"share": [0.3, 0.5, 0.65, 0.8, 0.9, 1.0],
+		"gate": [["pot_tree", "Bay", 2], ["pot_tree", "Lemon", 3], ["urn_flowers", "Agave", 2], ["urn_flowers", "Pink", 5], ["urn_flowers", "Lilac", 5]],
+		"pieces": [
+			["pot_geranium", "Medium", 1], ["pot_geranium", "Large", 1], ["pot_herbs", "Rosemary", 1], ["pot_herbs", "Basil", 1], ["pot_succulents", "Aloe", 1],
+			["pot_herbs", "Lavender", 2], ["pot_succulents", "Agave", 2], ["pot_flowers", "Marguerite", 2], ["pot_flowers", "Petunia", 2],
+			["pot_cluster", "A", 2], ["pot_cluster", "B", 2], ["pot_flowers", "PetuniaPurple", 3], ["pot_ivy", "Tall", 3],
+			["pot_cluster", "C", 3], ["bowl_flowers", "Mixed", 4], ["pot_painted", "Blue", 4],
+			["bowl_flowers", "White", 5], ["pot_painted", "GreenTall", 5]
+		]
+	},
+	"steps": {"from_level": 1, "every": 2, "inset": 0.28, "pieces": [["pot_geranium", "Small"], ["pot_flowers", "Marigold"], ["pot_succulents", "Echeveria"], ["pot_geranium", "Small"]]},
+	"well": {"from_level": 4, "count": 4, "r": 3.15, "pieces": [["bowl_flowers", "Mixed"], ["bowl_flowers", "White"]]},
+	"clay": {"on": true, "aged": 0.22}
+}
