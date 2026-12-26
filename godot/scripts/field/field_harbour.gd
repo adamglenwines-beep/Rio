@@ -1173,12 +1173,19 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 	var on_way := (end - line[n - 2]).normalized()
 	var worn := n
 	var stops := [0.0, 0.0]                                    # (how far before the end the edging stones stop, on the side its normals point away from, and to)
+	var on_it := RampLip.stands(s.at, s.dir) if open_end else []
 	if open_end:
 		worn = n - 2
 		while worn > 0 and cum[worn - 1] > start - 0.01 and cum[n - 1] - cum[worn] < float(RampLip.cfg().back):
 			worn -= 1
 		for k in 2:
-			stops[k] = minf(RampLip.kerb_stops(s.at, k, end + on_way.orthogonal() * hw * (k * 2.0 - 1.0), on_way, ys[n - 1] + 0.05, _ground_drawn), cum[n - 1] - cum[worn] - 0.1)
+			var free := INF                                            # (they stay beside the winch and the coil)
+			for q: Array in on_it:
+				if ((q[0] as Vector2) - end).dot(on_way.orthogonal() * (k * 2.0 - 1.0)) > hw * 0.6:
+					free = minf(free, (end - (q[0] as Vector2)).dot(on_way) - float(q[1]))
+			stops[k] = minf(RampLip.kerb_stops(s.at, k, end + on_way.orthogonal() * hw * (k * 2.0 - 1.0), on_way, ys[n - 1] + 0.05, _ground_drawn), minf(free, cum[n - 1] - cum[worn] - 0.1))
+			if float(stops[k]) < 0.25:
+				stops[k] = 0.0
 		if cum[worn] < start - 0.01:
 			worn = n
 			stops = [0.0, 0.0]
@@ -1186,7 +1193,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			RampLip.paving(mb, "lip", s.at, end, on_way, hw, cum[n - 1] - cum[worn], func(d2: float) -> float:
 				var at2 := clampf(cum[n - 1] + d2, cum[worn], cum[n - 1])
 				var i := clampi(cum.bsearch(at2), 1, n - 1)
-				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn)
+				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck + 0.05, on_it)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
 			continue
@@ -1262,7 +1269,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			if on[i] == 1:
 				g = deck
 			E.pts.append(p)
-			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
+			E.top.append((ys[i] if on_it.is_empty() else lerpf(ys[i], deck, RampLip.level(p, on_it))) + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
 			E.bot.append(g - 0.4)
 			if i < n - 1:
 				E.kind.append(2 if ys[i] + 0.05 - g > float(LaneStone.cfg.wall_from) or ys[i + 1] - g > 0.3 else 1)

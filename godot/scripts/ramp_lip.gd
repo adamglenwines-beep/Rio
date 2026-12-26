@@ -26,6 +26,28 @@ static func lies(y: float, g: float, d: float) -> float:
 	return lerpf(y, clampf(g + float(L.proud), y - float(L.settle[0]), y + float(L.settle[1])), smoothstep(float(L.reach), 0.1, d))
 
 
+## What stands on the landing and wants level paving under it: [its place on the map, how far round it] for the winch, the man at its crank, the coil and the rings. top, dir: the ramp's.
+static func stands(top: Vector2, dir: Vector2) -> Array:
+	BoatRamp.ready()
+	var B: Dictionary = BoatRamp.cfg.bollards
+	var R: Array = BoatRamp.cfg.ring.at
+	var X := RampWinch.lies()
+	var w := X * Vector3(0, 0, -0.05)
+	var man := RampWinch.stands()
+	var out := []
+	for q: Array in [[Vector2(w.x, w.z), 0.62], [Vector2(man.x, man.z), 0.25], [Vector2(B.coil[0], B.coil[1]), 0.36], [Vector2(R[0], R[1]), 0.2], [Vector2(-float(R[0]), R[1]), 0.2]]:
+		out.append([top + dir.orthogonal() * (q[0] as Vector2).x + dir * (q[0] as Vector2).y, q[1]])
+	return out
+
+
+## Is p under one of those? 1 = right under it, 0 = a foot's length off or more.
+static func level(p: Vector2, on: Array) -> float:
+	var w := 0.0
+	for q: Array in on:
+		w = maxf(w, 1.0 - smoothstep(float(q[1]), float(q[1]) + 0.3, p.distance_to(q[0])))
+	return w
+
+
 ## The seed's own numbers of a ramp.
 static func phases(at: Vector2) -> Vector3:
 	var rng := RandomNumberGenerator.new()
@@ -45,8 +67,8 @@ static func kerb_stops(at: Vector2, side: int, p: Vector2, t: Vector2, y: float,
 
 
 ## The worn end of the paving. c = the middle of its old straight end, t = the way on past it, hw = half its width, back = so many metres before the end it begins (the plain paving
-## runs up to there), high = its height so many metres past the end (less than nothing: before it), stops = kerb_stops of the left (-) and right (+) side of t.orthogonal(). ground = the ground as it is drawn.
-static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vector2, hw: float, back: float, high: Callable, stops: Array, ground: Callable) -> void:
+## runs up to there), high = its height so many metres past the end (less than nothing: before it), stops = kerb_stops of the left (-) and right (+) side of t.orthogonal(). ground = the ground as it is drawn. flat = the landing's own height and on = stands(): under those it stays level.
+static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vector2, hw: float, back: float, high: Callable, stops: Array, ground: Callable, flat := 0.0, on := []) -> void:
 	var L := cfg()
 	var cell := float(L.cell)
 	var E := SandEdge.numbers()
@@ -70,13 +92,16 @@ static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vec
 			var u := (i - nx - over) * dx
 			var k := 0 if u < 0.0 else 1
 			var de := edge(u, hw, ph, soft) - s
-			var ds := hw - absf(u) + (maxf(0.0, -float(stops[k]) - s) * 1.6 if soft[k] else 9.0)
+			var ds := hw - absf(u) + (maxf(0.0, -float(stops[k]) - s) * 2.2 if soft[k] else 9.0)
+			var p := c + t * s + o * u
+			var under := level(p, on)
+			if under > 0.0:                                             # (the end keeps clear of what stands there)
+				de = maxf(de, 0.3 * under)
 			var d := minf(de, ds) if de > 0.0 or ds > 0.0 else -Vector2(de, ds).length()
 			if absf(u) > hw + 0.001 and (not soft[k] or s < -float(stops[k]) - cell):
 				d = -99.0                                               # (beside the edging stones, or beside a wall: no paving)
-			var p := c + t * s + o * u
 			var g := float(ground.call(p))
-			var top := lies(y, g, d)
+			var top := lerpf(lies(y, g, d), flat, under)
 			var h := top
 			if d < 0.0 and d > -90.0:
 				var w := clampf(-d / out, 0.0, 1.0)
