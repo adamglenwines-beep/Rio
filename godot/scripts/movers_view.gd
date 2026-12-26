@@ -15,7 +15,6 @@ var hands: HandLoads = null            # E2: and what the people carry, in their
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
 
-var _dim := []                         # Y8: [MultiMeshInstance3D, which one of it, how much of it is there]: who is not wholly there in this frame
 var _by := {}                          # P2: [BeachHaulShow, "man" or "boy"] -> the frame in which it was last drawn walking from here
 var walkers := {}                      # kind -> {"frames": the walk in 16 moments, then standing, "stride"}: "man", "woman", "mule", "cart", and each as "_far" and "_shade"
 
@@ -62,8 +61,7 @@ func _ready() -> void:
 
 ## One more person, mule or cart to draw. A person far off is the light figure; one nearby is the full one, with the light
 ## one's shadow.
-## seen: how much of it is there (Y8: somebody who fades in or out).
-func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void:
+func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool) -> void:
 	var kinds := [kind]
 	if walkers.has(kind) and walkers[kind].has("far"):
 		kinds = [kind + "_far"] if far else [kind, kind + "_shade"]
@@ -71,8 +69,6 @@ func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color
 		var key := [k, f]
 		if not put.has(key):
 			put[key] = []
-		if seen < 1.0:
-			_dim.append([_mm[k][f], put[key].size() / 2, seen])
 		put[key].append(where)
 		put[key].append(look)
 
@@ -398,9 +394,6 @@ func _process(_delta: float) -> void:
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
 	_out = {"people": 0, "mule": 0, "cart": 0}
-	for q in _dim:                                             # Y8: (those of the last frame are whole again unless told otherwise)
-		(q[0] as MultiMeshInstance3D).multimesh.set_instance_color(q[1], Color.WHITE)
-	_dim.clear()
 	loads.clear()
 	hands.clear()
 	var room_c := int(Movers.cfg.per_trip.cart)
@@ -444,7 +437,6 @@ func _process(_delta: float) -> void:
 		var kind: String = g.kind
 		var d: Vector2 = w.dir
 		var out_by := float(g.aside)
-		var seen := float(g.get("seen", 1.0))                 # Y8
 		if w.has("room"):                                     # W1: off the stalls and walls, as everybody else
 			var room: PackedFloat32Array = w.room[1 if bool(w.back) else 0]
 			out_by = minf(out_by, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
@@ -476,8 +468,8 @@ func _process(_delta: float) -> void:
 				_out["people"] = int(_out["people"]) + 1
 				continue
 		if str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
-			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
-		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
+			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq)
+		_put(put, kind, f, Transform3D(basis, spot), look, far)
 		if kind == "cart":
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
 	for q in _by.keys():
@@ -503,8 +495,6 @@ func _process(_delta: float) -> void:
 				mm.set_instance_transform(i, L[i * 2])
 				mm.set_instance_custom_data(i, L[i * 2 + 1])
 			mm.visible_instance_count = L.size() / 2
-	for q in _dim:                                             # Y8
-		(q[0] as MultiMeshInstance3D).multimesh.set_instance_color(q[1], Color(1.0, 1.0, 1.0, q[2]))
 	frame_us = Time.get_ticks_usec() - t0
 
 
