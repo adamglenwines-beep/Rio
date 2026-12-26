@@ -1,5 +1,5 @@
 AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/y13t1-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/y6/y13boy.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/boat_ramp.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/y6/y13boy' '--view=boy,house,62,22,4.5,2.6,0.8,,-8.5' '--reel=8' '--fps=12')
