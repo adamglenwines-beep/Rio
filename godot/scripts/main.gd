@@ -2673,6 +2673,8 @@ func _stone_switched(what: String) -> void:
 		field.live_view._sig_ways = ""
 	if what == "weave":
 		_shore_switch()
+	if what == "clouds" and cloud_shadows != null:             # V5
+		_apply_time()
 	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
@@ -3676,10 +3678,14 @@ func _environment() -> void:
 		l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY          # V2: the sky is told where the sun stands by _sky_paint
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
+	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
+		cloud_shadows = CloudShadows.new()
+		add_child(cloud_shadows)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
+var cloud_shadows: CloudShadows                          # V5 (26 Dec 2026): null without the PC renderer
 ## The rock of the islands other than the home one has a little light of its own, so that a cliff in shade is not a dark hole (V3; data/ground.json,
 ## rock.fill_other_islands): by day only. At night it glowed (seen in the pictures of U3, 25 Dec 2026).
 var _fill_day := 1.0
@@ -3728,6 +3734,8 @@ func _apply_time() -> void:
 		sun.look_at_from_position(dir * 40.0, Vector3.ZERO)
 	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
+	if cloud_shadows != null:
+		cloud_shadows.hour(hgt)                          # V5: none at night
 	moon.light_energy = 0.32 * night
 	moon.visible = night > 0.01
 	fill.light_energy = base.fill * day
@@ -3748,6 +3756,7 @@ func _apply_time() -> void:
 	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
 	_corner_shade()
 
+	var wind := Wind.way()                                   # V5: the sky's clouds run the way the wind blows, like their shadows (before: to the north-west)
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
 	var warm: float = 1.0 - smoothstep(0.25, 0.75, hgt)       # how golden the light is
@@ -3760,7 +3769,7 @@ func _apply_time() -> void:
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,
-		"cloud_offset": Vector2(time_h * 0.012, time_h * 0.004)}
+		"cloud_offset": wind * (time_h * -0.0126)}
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
