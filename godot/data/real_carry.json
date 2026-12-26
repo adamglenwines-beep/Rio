@@ -62,7 +62,7 @@
    "child"
   ],
   "porters_about": "K3 (26 Dec 2026): from the store houses to the stalls go all the people of the town without a trade of their own (the porters of the daily sum), at least live_fish.json porters (2) and at most porters_most. With two, the store house of a late town could not empty itself of all its foods in a day.",
-  "porters_most": 12,
+  "porters_most": 8,
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
