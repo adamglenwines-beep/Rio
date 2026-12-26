@@ -500,3 +500,9 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
   the shadows leave none, so the list can neither blame nor clear them.** `--accurate-breadcrumbs` makes the order exact, for a run that is meant to catch it.
 - Looked through for it: every loop in our shaders has a fixed end, and every count the game hands to them is held to the length of its list. Keep it so: no `while`, no count from the game without a limit.
 - The game's own diary (`user://freeze_logs`) tells whether it slowed down first. Here it did not: 28 ms a picture, steady memory, then nothing.
+
+## A person's movement kept as bones instead of finished points (Y9, a test, 26 Dec 2026)
+- A baked movement (a picture that says where each point is at each moment) of one man for 9.5 s is 6.2 MB. The same movement as bones that turn, bent by the vertex shader, is **0.59 MB**: 52 bones of the figure, 32 extra for the shirt, 32 for the
+  trousers and 8 recorded folds. 99 % of points within 11 mm, worst 43 mm. A blind judge could not tell them apart from 1.7 m.
+- Bones of the figure alone are not enough: loose trousers stay up to 154 mm off. Extra bones for the clothes cost less memory than more folds. Fit the skin first and alone, then the clothes. Put the kept moments closer together where he is swift.
+- Drawing one man took 8.5 ms in place of 6.5 with a processor standing in for a graphics card. **Not measured on a real card.** Off in the game; start word `--bonetoss`; tool `tools/kit/people/bones/pack_bones.py`.

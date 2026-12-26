@@ -1095,6 +1095,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [x] v1.428 **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
   - Finer ripples and sharper crests from high up; whitecaps in gusts with calmer, darker patches between them; glints in short streaks, not dots.
   - The camera never dips under the surface.
+- **Also answered in the chat, 26 Dec:** "Y1 V14 Walls look good - agree" (quiet boats, waves at the shore); "Berthing animations pass" (with the small wish that became Y8); level lines in Gorgona's rock: "looks fine, leave as is" (Y10).
 - **His answers, 26 Dec, 4:07 pm:** the berthing times (Y2) and the houses' foot (Y3) are good. The edging stones wait: "not sure because I also want to do a review of roads and lanes and junction points" (his review;
   nothing is built for it before he says so). Godot 4.8 is something he wants to talk about, not a job. And "Build" for the boat ramp, the bollards and the water in a pause:
 - [x] v1.436 **Y6 · A boat ramp like his picture, and new bollards** (one version)
@@ -1122,6 +1123,10 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Only Gorgona. The other islands' heights stay.
   - Done when: before and after from his own view, from low over the sea and from both plains, with the counts, are in front of Adam. The sheet also shows one lower and one higher shape as plain pictures, for him to choose
     from. Then stop.
+- [ ] **Y13 · The winch turns without stopping** (Adam, 26 Dec, late: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall")
+  - Only the boat ramp, coming home. The boat comes up in one even pull, the crank and the drum turn evenly, slower than now; from the bow touching until the fish is out it stays 16 s.
+  - The child keeps hold of the boat and his feet do not slide. The beach keeps its heaves. The morning is not changed.
+  - One version, then his word.
 - [x] v1.435 **Y11 · No water inside a moving boat** (Adam, 26 Dec, with a picture: "the sailing gozzo has water in its inside"; a fault, at once)
   - Done when: boats of every kind under way, looked into from above, are dry; before and after pictures.
 - [x] v1.435 **Y12 · Hovering the coin shows the sums** (Adam, 26 Dec: "Of those things you flagged, change only hover to see the sums"; at once)
