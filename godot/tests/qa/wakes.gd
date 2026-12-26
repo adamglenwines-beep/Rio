@@ -93,11 +93,11 @@ func _course(shot: String, t: float, v: float) -> Array:
 
 func _film(kind: String, shot: String) -> void:
 	var out := QA.arg("out", "/tmp/wakes")
-	var v := float(QA.arg("v", {"tartana": "1.55", "leudo": "2.1"}.get(kind, "1.4")))
+	var v := float(QA.arg("v", "1.55" if kind == "tartana" else "2.1"))
 	var c := _course(shot, 0.0, v)
-	var b := PropKit.add(f, kind, Vector3(c[0].x, 0.0, c[0].y), rad_to_deg(atan2(c[1].x, c[1].y)), "Sailing" if kind in BigBoats.KINDS else "Afloat", {})   # (V14: --kinds=gozzo)
+	var b := PropKit.add(f, kind, Vector3(c[0].x, 0.0, c[0].y), rad_to_deg(atan2(c[1].x, c[1].y)), "Sailing", {})
 	f.float_boat.call(b)
-	var long: float = {"tartana": 13.0, "leudo": 19.0}.get(kind, 5.0)
+	var long := 13.0 if kind == "tartana" else 19.0
 	var fps := float(QA.arg("fps", "12"))
 	var secs := float(QA.arg("secs", "14" if shot in ["stop", "close"] else "10"))
 	var every := int(QA.arg("every", "1"))
