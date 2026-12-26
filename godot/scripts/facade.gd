@@ -13,7 +13,6 @@ extends RefCounted
 ##   ground   optional fixed ground floor, one kind per bay: window door archdoor shop boat plain
 ##   balcony  optional fixed balconies: {floor: [bay, ...]}
 ##   door     optional: false = no door wanted, true = wanted even on a quiet wall
-##   hang     optional: stretches [from, to] of the wall where the ground is no place for a wide door (KA6)
 ## compose() returns {"placements": [...], "bays": [...], "mix": [...], "stretch": s}.
 
 const NARROW := 1.8
@@ -164,7 +163,6 @@ static func compose(run: Dictionary) -> Dictionary:
 				bays[i].ground = "window"
 			else:
 				bays[i].ground = "plain"
-		_to_the_ground(bays, run.get("hang", []))
 
 	# ---- upper floors: windows in columns, balconies by rule
 	var small_top: bool = floors >= int(R.upper.small_top_from_floors)
@@ -265,11 +263,7 @@ static func compose(run: Dictionary) -> Dictionary:
 			var p_closed: float = SH.ground_closed if f == 0 else SH.closed
 			opts["shut"] = "OO" if r < p_open else ("CC" if r < p_open + p_closed else ("OC" if rng.randf() < 0.5 else "CO"))
 			var box_chance: float = float(R.window_box[wealth]) * float(F.box) if f > 0 else float(R.window_box.ground)
-			if f == 0 and bay.has("was"):                    # KA6: the number is drawn for what the bay was, so nothing else of the front changes
-				var drawn: bool = str(bay.was) == "window" and rng.randf() < box_chance
-				opts["box"] = drawn and kind == "window"
-			else:
-				opts["box"] = kind in ["window", "windowsmall"] and rng.randf() < box_chance
+			opts["box"] = kind in ["window", "windowsmall"] and rng.randf() < box_chance
 			bay["box%d" % f] = opts.box
 			bay["shut%d" % f] = opts.shut
 			pls.append_array(expand_bay(id, bay.u, v, s, opts))
@@ -279,32 +273,6 @@ static func compose(run: Dictionary) -> Dictionary:
 				pls.append({"piece": trim, "node": Kit.pieces[trim].cornice[cornice], "u": bay.u, "v": v + (gh if f == 0 else uh), "sx": s})
 	pls.append_array(_fixings(run, bays, balc))
 	return {"placements": pls, "bays": bays, "mix": mix, "stretch": s, "ok": fitted.ok, "balconies": balc}
-
-
-## KA6 (27 Dec 2026, Adam's photo 16): a wide door or shop front stands on the ground, or one low stone step above it. Where the ground lies too far
-## below its bay it changes places with the nearest window or blank bay of the same width where the ground is right; where there is none a window comes
-## in its place (`lost` = what it was). `was` = what a changed bay would have been. Nothing else of the front is touched.
-static func _to_the_ground(bays: Array, hang: Array) -> void:
-	if hang.is_empty():
-		return
-	var bad := func(bay: Dictionary) -> bool:
-		var half := minf(float(bay.w) * 0.5, 1.0)
-		return hang.any(func(e): return float(bay.u) + half > float(e[0]) and float(bay.u) - half < float(e[1]))
-	for bay in bays:
-		if not str(bay.ground) in ["shop", "boat"] or bay.has("was") or not bad.call(bay):
-			continue
-		var to := {}
-		for o in bays:
-			if str(o.ground) in ["window", "plain"] and is_equal_approx(float(o.nominal), NORMAL) and not o.has("was") and not bad.call(o):
-				if to.is_empty() or absi(int(o.i) - int(bay.i)) < absi(int(to.i) - int(bay.i)):
-					to = o
-		if to.is_empty():
-			bay["lost"] = bay.ground
-		else:
-			to["was"] = to.ground
-			to.ground = bay.ground
-		bay["was"] = bay.ground
-		bay.ground = "window"
 
 
 ## Small fixings hung on a finished wall: a lamp by the door, pots, washing lines, a shrine.

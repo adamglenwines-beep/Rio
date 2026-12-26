@@ -28,6 +28,8 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
+var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
+var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
@@ -755,7 +757,7 @@ static func near_dists(at: Vector2) -> Dictionary:
 	var out := {}
 	if land != "island":
 		return out
-	for r in Island.resources():
+	for r in Terraces.grounds():                               # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
@@ -1596,6 +1598,12 @@ func quays() -> QuayTool:
 	return _quays
 
 
+func terraces() -> TerraceTool:                                  # K7
+	if _terraces == null:
+		_terraces = TerraceTool.new(self)
+	return _terraces
+
+
 func ramps() -> RampTool:                                       # R1
 	if _ramps == null:
 		_ramps = RampTool.new(self)
@@ -2418,6 +2426,23 @@ func dockhouse_level(tid: int) -> int:
 
 ## J4: the end of a rent day for the boat routes: yesterday's deliveries are used up, each
 ## sending town pays its boats, and the boats carry what waits. Returns a message, or "".
+## K3 (26 Dec 2026): how much of a live good a town's store houses and stalls hold now (a good on the daily sum: no limit): boats and the trading ship
+## take no more than that, so nothing is sent off that was not there.
+func live_held(tid: int, good: String) -> int:
+	if not RealCarry.on or not LiveFish.on() or not NewTime.foods().has(good) or not LiveFish.towns.has(tid):
+		return 1 << 30
+	var n := 0
+	var T: Dictionary = LiveFish.towns[tid]
+	for k in T.places:
+		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
+			n += LiveFish.held_food(T, str(k), good)
+	return n
+
+
+func _put_by(tid: int, good: String) -> int:
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
+
+
 func routes_day() -> String:
 	Routes.ready()
 	if not bool(Routes.cfg.on) or Routes.list.is_empty():
@@ -2434,11 +2459,14 @@ func routes_day() -> String:
 		var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 		for g in goods:
 			left[tid][g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: as the trade post
+			left[tid][g] = mini(int(left[tid][g]), maxi(0, live_held(tid, str(g)) - _put_by(tid, str(g))))   # K3: of a live good never more than really lies there, and what the trade post put by today is spoken for
 	var store_left := {}                                       # K3: what each store house has left, for store-to-store routes
 	for tid in Towns.ids():
 		store_left[tid] = {}
 		for st in trade_by.get(tid, trade if tid == Towns.active else {}).get("stores", []):
 			store_left[tid][str(st.get("key", ""))] = (st.get("left", {}) as Dictionary).duplicate()
+			for g in store_left[tid][str(st.get("key", ""))]:
+				store_left[tid][str(st.key)][g] = mini(int(store_left[tid][str(st.key)][g]), maxi(0, live_held(tid, str(g)) - _put_by(tid, str(g))))
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
@@ -2672,6 +2700,7 @@ func trade_post_day(tid: int) -> String:
 		if bool(Trades.cfg.goods.get(g, {}).get("kept", false)):   # S4: a good that keeps is in the stock, not left over
 			continue
 		left[g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: also what found no stall, or sits in a store house
+		left[g] = mini(int(left[g]), live_held(tid, str(g)))   # K3
 	if not TradePost.day(TradePost.of(b), left):
 		return ""
 	var said := TradePost.words(TradePost.visit(b))

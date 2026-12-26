@@ -192,7 +192,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	elif who == "cart":
 		key = "cart"
 	elif who == "mule":
-		key = "store_mule" if id.begins_with("mule:") else "boat_mule"
+		key = "town_mule" if id.begins_with("mule:town") else ("store_mule" if id.begins_with("mule:") else "boat_mule")
 	elif id.begins_with("p1:"):
 		key = "fisher"
 	var out := PackedStringArray([str(W.who[key])])
@@ -216,7 +216,8 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 
 ## RC4: a fishing house's chosen drop-off ("Deliver to"), as a LiveFish place key ("store:12", "stall:7"), or "" for
 ## the nearest (as before). Kept in LiveFish.deliver (house id -> the service's spot), saved with live fish.
-func deliver_key(hid: String) -> String:
+## K3: the same for every food carried live (`good`: a stall takes only its own; a store house takes all).
+func deliver_key(hid: String, good := "fish") -> String:
 	if not RealCarry.on:
 		return ""
 	for h in plots.houses:
@@ -227,26 +228,40 @@ func deliver_key(hid: String) -> String:
 					var k := str(services[i].kind)
 					if Trades.cfg.get("stores", {}).has(k):
 						return "store:%d" % i
-					if Towns.is_stall(k):
+					if Trades.sells(k) and _stall_takes(k, good):
 						return "stall:%d" % i
 	return ""
 
 
-## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first.
+## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
+static func _stall_takes(kind: String, good: String) -> bool:
+	return Trades.sells(kind) and (str(Trades.cfg.stalls[kind].good) == good or (Trades.cfg.stalls[kind].get("also", []) as Array).has(good))
+
+
+## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
+func live_good_of(use: String) -> String:
+	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
+	return g if RealCarry.on and LiveFish.on() and NewTime.foods().has(g) else ""
+
+
+## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
 func deliver_options(h: Dictionary) -> Array:
 	var out := []
 	var tid := int(h.get("town", 0))
+	var good := live_good_of(str(h.get("use", "home")))
+	if good == "":
+		return out
 	for i in services.size():
 		var sv: Dictionary = services[i]
 		if int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
 		var k := str(sv.kind)
-		if Trades.cfg.get("stores", {}).has(k) or k == "fish_stall":
+		if Trades.cfg.get("stores", {}).has(k) or _stall_takes(k, good):
 			var way := track_way(h.m, sv.at)                    # in reach along the lanes, as for the trade's own carrying
 			var ys := PackedFloat32Array()
 			for q in way:
 				ys.append(maxf(0.0, height(q.x, q.y)))
-			if Track.effort_of(way, ys) > float(Trades.cfg.trades.fishing.get("carry_reach", 220.0)):
+			if Track.effort_of(way, ys) > float(Trades.cfg.trades[str(h.use)].get("carry_reach", 220.0)):
 				continue
 			out.append({"at": sv.at, "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
 	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
@@ -264,13 +279,13 @@ func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
 			if (opts[i].at as Vector2).distance_to(LiveFish.deliver[hid]) < 0.5:
 				cur = i
 				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
-	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes its catch: a store house or a fish stall of its town. Click for the next one; after the last comes 'the nearest' again.", func():
+	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes what it brings: a store house or a stall of its town that sells it. Click for the next one; after the last comes 'the nearest' again.", func():
 		var nx := cur + 1
 		if nx >= opts.size():
 			LiveFish.deliver.erase(hid)
 		else:
 			LiveFish.deliver[hid] = opts[nx].at
-		_live_sig = ""
+		live_replan(int(h.get("town", 0)))
 		_fill_picker()))
 	b.name = "DeliverTo"
 
@@ -349,15 +364,15 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
 		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
-		_live_sig = ""                                         # RC4: the live carriers hear of it now, not at the next sunrise
 		refresh(false)
+		live_replan(tid)                                       # RC4: the live carriers hear of it now, not at the next sunrise
 		again.call()))
 	less.name = "MuleLess"
 	less.disabled = here <= 0
 	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
 		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
-		_live_sig = ""
 		refresh(false)
+		live_replan(tid)
 		again.call()))
 	more.name = "MuleMore"
 	more.disabled = free <= 0
@@ -541,12 +556,12 @@ func food_panel_lines(tid: int) -> Array:
 		if g == "about" or not Records.is_food(str(g)):
 			continue
 		var n := int(now.get(str(g), 0)) + (int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0)
-		if str(g) == "fish" and LiveFish.on() and LiveFish.towns.has(tid):   # L5: the fish in the town's stores and on its stalls now
-			n = 0
+		if is_live_food(str(g)) and LiveFish.towns.has(tid):     # L5: the fish in the town's stores and on its stalls now (K3: every live food)
+			n = int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0
 			var LT: Dictionary = LiveFish.towns[tid]
 			for pk in LT.places:
 				if str(pk).begins_with("store:") or str(pk).begins_with("stall:"):
-					n += LiveFish.held(LT, str(pk))
+					n += LiveFish.held_food(LT, str(pk), str(g))
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
@@ -582,6 +597,11 @@ func _place_name(at: Vector2) -> String:
 		if (sv.at as Vector2).distance_to(at) < 1.0:
 			return "the " + str(Households.cfg.services[str(sv.kind)].name).to_lower()
 	return "a house"
+
+
+## K3: is this good carried live, a crate at a time?
+func is_live_food(key: String) -> bool:
+	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.foods().has(key)))
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
@@ -679,20 +699,23 @@ func track_facts(tid: int, key: String) -> Dictionary:
 		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
 			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
 				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
-	if LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
-		_live_marks(F, tid)
+	if is_live_food(key) and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
+		_live_marks(F, tid, key)
 	Routes.ready()
 	for r in Routes.list:                                     # the routes that carry it from here, by sea or by land
-		if int(r.from) != tid or str(r.good) != key or int(r.get("last", 0)) <= 0:
+		if int(r.from) != tid or str(r.good) != key or (int(r.get("last", 0)) <= 0 and r.has("empty")):   # (K3: one just set up, that no boat has sailed yet, has its line too: its goods will go there)
 			continue
 		if Routes.is_land(r):
-			F.hauls.append({"path": track_way(route_end(int(r.from), str(r.get("from_store", ""))), route_end(int(r.to), str(r.get("to_store", "")))), "n": int(r.last)})
+			F.hauls.append({"path": track_way(route_end(int(r.from), str(r.get("from_store", ""))), route_end(int(r.to), str(r.get("to_store", "")))), "n": maxi(1, int(r.last))})
 		else:
 			var da = _dock_of(int(r.from))
 			var db = _dock_of(int(r.to))
 			if da != null and db != null:
 				var off := 5.0 + 3.0 * (int(r.id) % 3)
-				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": int(r.last), "sea": true})
+				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": maxi(1, int(r.last)), "sea": true, "route": int(r.id)})
+	for h in F.hauls:                                         # K3
+		h["good"] = key
+		h["town"] = tid
 	return F
 
 
@@ -1194,6 +1217,7 @@ func choose_function(use: String) -> String:
 func close_picker() -> void:
 	picked = null
 	popup_at = null
+	terraces().picked = 0
 	if picker:
 		picker.visible = false
 	_draw_preview()
@@ -1213,9 +1237,13 @@ func _fill_picker() -> void:
 	if picker == null:
 		return
 	if h == null:
+		if terraces().picked > 0 and not Terraces.wall(terraces().picked).is_empty():   # K7: a wall's card too
+			open_terrace(Terraces.wall(terraces().picked))
+			return
 		if carrier_open.is_empty():                              # RC5: a carrier's card stays open when the town is worked out again
 			picker.visible = false
 		return
+	terraces().picked = 0                                    # K7
 	carrier_open = {}
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
@@ -1233,7 +1261,7 @@ func _fill_picker() -> void:
 		_card_for = cid
 	picker.add_theme_stylebox_override("panel", HouseCardNew.frame_style())
 	HouseCardNew.fill(self, h, picker_box, card_tab)
-	if RealCarry.on and str(h.get("use", "home")) == "fishing" and h.has("pid"):   # RC4: where the catch goes
+	if live_good_of(str(h.get("use", "home"))) != "" and h.has("pid"):   # RC4: where the catch goes (K3: every live food)
 		deliver_row(picker_box, h)
 	if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
 		mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
@@ -1243,10 +1271,68 @@ func _fill_picker() -> void:
 	_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
 
 
+## K7: the card of a terrace wall the player built: how long, how deep, what it cost, and a button to pull it down.
+func open_terrace(w: Dictionary) -> void:
+	if picker == null:
+		return
+	carrier_open = {}
+	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))
+	picker_box.custom_minimum_size.x = 0
+	_card_for = ""
+	for c in picker_box.get_children():
+		picker_box.remove_child(c)
+		c.queue_free()
+	terraces().picked = w.id
+	var C := terraces().card(w)
+	var mid := Terraces.at_length(w.line, Terraces.lengths(w.line), float(w.len) * 0.5)
+	popup_at = Vector3(mid.x, (w.K + 1) * Terraces.H + 1.0, mid.y)
+	popup_half = 4.0
+	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	picker.grow_horizontal = Control.GROW_DIRECTION_END
+	picker.grow_vertical = Control.GROW_DIRECTION_END
+	var title := GameUI.style_label(Label.new(), "heading")
+	title.text = str(C[0])
+	picker_box.add_child(title)
+	var body := GameUI.style_label(Label.new(), "text")
+	body.name = "TerraceWords"
+	body.text = str(C[1]) + ("\n" + str(C[3]) if str(C[3]) != "" else "")
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(300, 0)
+	picker_box.add_child(body)
+	var id: int = w.id
+	var crops := HBoxContainer.new()                           # what grows on it: the one that does is lit, another is planted at a click
+	picker_box.add_child(crops)
+	for kind in Terraces.cfg.crops.order:
+		var K := Terraces.crop_of(str(kind))
+		var cb := _button(crops, " %s " % str(K.name), GameUI.wrap_tip(str(K.tip)), func():
+			terraces().plant(Terraces.wall(id), str(kind))
+			if not Terraces.wall(id).is_empty():
+				open_terrace(Terraces.wall(id)))
+		cb.name = "TerraceCrop_" + str(K.name)
+		GameUI.style_button(cb, str(w.crop) == str(kind))
+		cb.icon = load(str(K.icon))
+		cb.expand_icon = true
+		cb.add_theme_constant_override("icon_max_width", 24)
+		cb.custom_minimum_size = Vector2(98, 0)
+	var row := HBoxContainer.new()
+	picker_box.add_child(row)
+	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():
+		if terraces().pull_down(Terraces.wall(id)):
+			close_picker())
+	down.name = "TerraceDown"
+	down.disabled = str(C[3]) != ""
+	GameUI.style_button(down)
+	GameUI.style_button(_button(row, " Close  (Esc) ", "Close this.", close_picker))
+	picker.visible = true
+	picker.reset_size()
+	_draw_preview()
+
+
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
+	terraces().picked = 0                                    # K7
 	carrier_open = {}
 	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))   # overnight 9: the house card has its own frame and width
 	picker_box.custom_minimum_size.x = 0
@@ -1401,7 +1487,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var each_p := int(Trades.cfg.trades.olive_grower.press.each)
 		body.text = "Presses the olive growers' olives into oil. One press serves %d grower families.\n%s has %d olive grower famil%s and %d finished press%s (room for %d)." % [each_p, str(Towns.book(ptid).name), growers, "y" if growers == 1 else "ies", presses, "" if presses == 1 else "es", presses * each_p]
 		if growers == 0:
-			body.text += "\nNo olive growers yet: give a house near the olive terraces the function \"An olive grower family\"."
+			body.text += "\nNo olive growers yet: give a house near a terrace planted with olives the function \"An olive grower family\"."
 		if not bool(Trades.cfg.get("press_on", true)):
 			body.text += "\nThe press rule is switched off in Test tools: growers need no press."
 	if Works.is_works(str(s.kind)):               # S1
@@ -1478,9 +1564,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 			else:
 				off.append(sv.at)
 			s["off"] = off
-			_live_sig = ""                                       # RC4: at once
 			_save_services()
 			refresh(false)
+			live_replan(int(s.get("town", 0)))                   # RC4: at once
 			_fill_service_popup(s)), bool(l.on))
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), store_link_words(store_mine, l)]
@@ -1825,6 +1911,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		parent.add_child(rrow)
 		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
 			Routes.remove(int(r.id))
+			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
 		for by in [-1, 1]:
 			GameUI.style_button(_button(rrow, " − " if by < 0 else " + ", "Sail more often (costs more a day)." if by < 0 else "Sail less often (costs less a day).", func():
@@ -1923,6 +2010,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 			why_r = boat_free_why(from_t, str(route_pick.boat))
 		var sb2 := _button(parent, " Set up this route " if why_r == "" else " Cannot: %s " % why_r, "Starts a boat route from this town. The sending town pays the boat each day.", func():
 			Routes.add(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
+			track_view.look_now()                                  # K3
 			_fill_service_popup(s))
 		sb2.disabled = why_r != ""
 		sb2.name = "RouteAdd"
@@ -2019,6 +2107,8 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var one := ""
 		if job == "":
 			one = str(P.no_job)
+		elif Trades.no_ground(use, h.get("near", {})):
+			one = str(P.works_idle) % job
 		elif wp.is_empty():
 			one = str(P.works_home) % job
 		else:
@@ -2090,6 +2180,10 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(Fw.made), "words": str(Fw.warms) % (Trades.supplies("woodcutter", h.get("near", {})) * maxi(1, fams.size()))})
 	elif use == "quarry":
 		fn.append({"label": str(Fw.made), "words": str(Fw.stone) % (int(Trades.cfg.trades.quarry.yield) * maxi(1, fams.size()))})
+	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
+		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
+			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
+			break
 	return {"people": people, "function": fn, "facts": house_facts(h)}
 
 
@@ -2119,7 +2213,9 @@ func work_place(h: Dictionary) -> Dictionary:
 	if T.has("near"):                                          # a trade that works a resource: the nearest ground of it
 		var best := {}
 		var bd := INF
-		for r in Island.resources(str(T.near)):
+		if Trades.no_ground(use, h.get("near", {})):              # K7: nothing planted near enough: he works nowhere
+			return {}
+		for r in Terraces.grounds(str(T.near)):
 			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
 			if d < bd:
 				bd = d
@@ -2127,7 +2223,7 @@ func work_place(h: Dictionary) -> Dictionary:
 		if not best.is_empty():
 			var at: Vector2 = best.at
 			if Gather.has(str(T.get("good", ""))):
-				at = Gather.spot(h.m, str(T.good), Island.resources())
+				at = Gather.spot(h.m, str(T.good), Terraces.grounds())
 			else:
 				at = (best.at as Vector2) + ((h.m as Vector2) - (best.at as Vector2)).normalized() * float(best.get("radius", 0.0)) * 0.5
 			return {"name": str(T.get("near_name", "the " + str(T.near))), "at": at}
@@ -2193,6 +2289,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var wp := work_place(h)
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
+	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
+		walks.append({"key": "work", "name": str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -2791,6 +2889,8 @@ func tool_hint() -> String:
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint()
+	elif tool == "terrace":                                   # K7
+		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
 		t = zd_hint()
 	elif tool == "approve":
@@ -2809,7 +2909,7 @@ func tool_hint() -> String:
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
-		t = "Click a lane to delete it, or a placed thing to take it away."
+		t = "Click a lane to delete it, or a placed thing or a terrace wall to take it away."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
@@ -2840,6 +2940,8 @@ func _status() -> void:
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
+	elif tool == "terrace":                                   # K7
+		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint() + ("\n" + note if note != "" else "")
 	else:
