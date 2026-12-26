@@ -154,6 +154,7 @@ func _go() -> void:
 	mat.set_shader_parameter("shallow", Palette.col(Palette.cur().sea[0]))
 	mat.set_shader_parameter("deep", Palette.col(Palette.cur().sea[1]))
 	mm.depth_ready = true
+	mm.lighting_full = true
 	mm._shore_switch()
 	mat.set_shader_parameter("sea1_on", 0.0)
 	mat.set_shader_parameter("sea2_on", 0.0)

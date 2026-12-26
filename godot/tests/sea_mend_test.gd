@@ -54,7 +54,7 @@ func _init() -> void:
 	ok("the shared sand is darker and less yellow", mend.sand[0] < was[0] - 0.1 and mend.sand[1] < was[1] - 0.1 and mend.sand[0] - mend.sand[2] < was[0] - was[2])
 	ok("more mirror, and a softer one", float(mend.gloss) >= 0.3 and float(mend.rough[0]) > float(water.rolling.rough) + 0.2)
 	ok("no pale patches low along the water (26 Dec): the mirror is no sharper at a slant than from above, never sharp, and the sky's sheen leaves the big waves out",
-		float(mend.rough[1]) >= float(mend.rough[0]) and new_one.code.contains("float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz)"))
+		float(mend.rough[1]) >= float(mend.rough[0]) and float(mend.rough_far) >= 0.2 and new_one.code.contains("float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz)"))
 	ok("a glint fits in its place", float(mend.glint_size[0]) * 2.0 < float(mend.glint_cell) and float(mend.glint_size[1]) * 2.0 < float(mend.glint_apart))
 	ok("the run from sand to turquoise to blue is as it was", water.sea3.shallow == [0.13, 0.42, 0.44] and water.sea3.deep == [0.09, 0.25, 0.37] and water.sea3.body == [2.0, 20.0] and water.sea1.absorb == [0.45, 0.16, 0.12])
 	ok("so are the small ripples", water.sea3.ripples == [10.0, 24.0] and water.rolling.look.ripple_amount == 0.24)
