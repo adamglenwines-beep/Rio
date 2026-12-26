@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.430 · A sea floor with depth"
+const VERSION := "v1.433 · Dark gaps at the edge of the paving are closed"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2676,6 +2676,7 @@ func _stone_switched(what: String) -> void:
 		field.live_view._sig_ways = ""
 	if what == "softfoot" and field:                           # V10: only what lies at the foot of the walls
 		field._draw_house_feet()
+		field._draw_lanes()                                     # Y3: and the edges of the paving
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
@@ -3799,6 +3800,8 @@ func _apply_time() -> void:
 		_rock_fill(day)
 	if field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
+		if field != null:
+			SandEdge.at_hour(field_mat.get_shader_parameter("g_packed"), field.mats)      # Y3: the sand between a lane's outer stones is that ground
 		if bed_mat != null:
 			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground

@@ -259,6 +259,8 @@ A **Manor Lords-style hybrid**:
 - **Outside stairs in a mix** (X1, v1.396, the look Adam picked): about half of a town's outside stairs are worn slabs on a solid stone side with an aged iron rail, the rest plain. A door more than 1.7 m up always has a rail, one under 80 cm never.
   They keep clear of the lane's middle, other doors and windows; an upper door is made only where its stairs have room. **A low step** (X2, v1.397) is one to three rows of worn honey stone that face the lane and go round both ends. `data/door_steps.json`.
 - **Painted houses sit in the ground** (V10, v1.417): a low uneven stain of damp on the wall, brown soil and a little grass along the seam, earth and gravel in the yards; nothing on a quay. `data/soft_foot.json`.
+- **The houses' foot, second part (Y3, 26 Dec 2026).** Adam, with a target picture: no drawn line where wall and ground meet; an uneven stain of damp, small weeds, sand between the outer stones. The damp is a hand high at most places and
+  knee-high at some. Where paving ends at open ground, the trodden ground itself lies in the joints, then over the low stones. Lanes with edging stones keep them; piazzas, quays and steps stay clean. `scripts/sand_edge.gd`, `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 

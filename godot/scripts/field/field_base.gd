@@ -553,6 +553,13 @@ static func height(x: float, z: float) -> float:
 	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)   # L1: a levelled piazza is flat
 
 
+## The same height, worked out afresh: for work that runs on several processors at once (Households._ask_ahead). height() writes down every spot it is
+## asked for, and two that write at the same moment break the game's memory: it closed by itself (since v1.394, found 26 Dec 2026).
+static func height_afresh(x: float, z: float) -> float:
+	var g := valley_height(x, z) if hill and (land == "valley" or land == "island") else height_raw(x, z)
+	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)
+
+
 ## The ground as the land made it, before any levelling (L1).
 static func height_raw(x: float, z: float) -> float:
 	if not hill:

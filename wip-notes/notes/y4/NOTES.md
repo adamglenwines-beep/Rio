@@ -28,3 +28,5 @@ Speed (time_1.log, old 5076ad96 against the first build, 3 rounds, GitHub's mach
 ## routine helper (Sonnet), 26 Dec 03:37 UTC: started t1 (farfull y4t1), time2 (time_2.log), film k2
 - sheet y4-sea-floor.jpg made by y4/mk_sheet.py (w4 pictures), looked at. Left: film clip + moments sheet, readme speed line, commit, hand-in
 - t1 ALL DONE: 132/0 tests, stories 12/12, fresh PASS c7ca../74c2.., redraw 0 faults, clean start PASS; sheets committed; clip y4/Y4-floor.mp4 made. Waiting time_2.log
+- time_2.log (3 rounds): beach40 +6.5 % middle, cala66 +5.4 %; running time.sh 5 3 to confirm (time_3.log)
+- time_3.log (5 rounds, steady machine): all within +2.4 % (beach40). readme.md updated. ONLY hand-in left.
