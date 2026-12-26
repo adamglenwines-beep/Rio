@@ -54,6 +54,15 @@ func run(m_) -> void:
 	var still: Array = await frames(120)
 	still.sort()
 	print("Terr nothing going on: a picture takes %.1f ms in the middle, %.1f at most" % [still[60], still[-1]])
+	var stands := func() -> String:                            # every house, building and lane that is there, where it is
+		var all := []
+		for k in m.field.house_nodes:
+			var h: Node3D = m.field.house_nodes[k]
+			all.append([k, h.get_instance_id(), h.global_transform])
+		all.append(m.field.services.map(func(s): return [s.kind, s.at, s.get("y", 0.0), s.get("pad_y", 0.0)]))
+		all.append(m.field.lane_ys)
+		return var_to_str(all)
+	var was: String = stands.call()
 	var crops := QA.arg("crop", "").split(",")
 	var K: int = Terraces.snap(at).K
 	var ids := []
@@ -63,6 +72,8 @@ func run(m_) -> void:
 		if w.is_empty():
 			continue
 		ids.append(w.id)
+		FreezeLog.fine_on = QA.has("parts")
+		FreezeLog.fine_parts = {}
 		var click := (Time.get_ticks_usec() - t) / 1000.0
 		var took := {}
 		var by := []
@@ -73,7 +84,11 @@ func run(m_) -> void:
 		var all := Time.get_ticks_msec() - t0
 		by.append_array(await frames(60))
 		by.sort()
+		if FreezeLog.fine_on:
+			var parts := FreezeLog.fine_parts.keys().filter(func(k): return FreezeLog.fine_parts[k] > 300).map(func(k): return "%s %.0f" % [k, FreezeLog.fine_parts[k] / 1000.0])
+			print("Terr parts: %s" % str(parts))
 		print("Terr wall %d on line %d: %.0f m, flat %.0f m2; the click %.1f ms; done after %d ms; longest pictures %s ms; %s" % [w.id, w.K, w.len, Terraces.area(w), click, all, str(by.slice(-4).map(func(x): return snappedf(x, 0.1))), str(took)])
+	print("Terr %d houses, %d buildings: none was moved, changed or built again: %s" % [m.field.house_nodes.size(), m.field.services.size(), stands.call() == was])
 	if not quiet:
 		await frames(60)
 		await shoot.call("1_walls")

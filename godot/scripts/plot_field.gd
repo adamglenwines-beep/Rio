@@ -99,9 +99,9 @@ func _ready() -> void:
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
 	_f2_no += 1
-	if _walk_due:                                             # K7
+	if _walk_due or not Terraces.some:                        # K7
 		_walk_due = false
-		walls_walk += 1
+		walls_walk = Terraces.mark()
 	by_parts = by_parts and spread and _frames_up > 5
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
@@ -2945,7 +2945,8 @@ static func forget_heights() -> void:
 func on_new_ground(r: Rect2) -> void:
 	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
 	var by := r.grow(2.0)
-	var near: bool = services.any(func(s): return by.grow(8.0).has_point(s.at)) or plots.houses.any(func(h): return by.grow(6.0).has_point(h.m))
+	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
+	var near: bool = placed or plots.houses.any(func(h): return by.grow(6.0).has_point(h.m))
 	var way := false
 	for L in plots.lines:
 		for p in L.pts:
@@ -2958,9 +2959,32 @@ func on_new_ground(r: Rect2) -> void:
 		_walk_due = true                                      # takes 0.4 s in a late town: it is done with the next change of the town, which has to work out as much anyway, not at the click
 	if near:
 		walls_near += 1
-		_lane_heights()
-		_drop_steps()
-		_rest_drawing(0, 0)
+		# Behind what is still waiting to be drawn, if anything is. The houses themselves are not among it: a wall never touches one.
+		_steps.append([func():
+			_lane_heights()
+			_f2_begin()                                       # (what each step below is drawn from, asked again)
+			var todo := [
+				[func(): _draw_empty(), "houses", "empty plots"],     # (a plot he has not approved may be built over: its outline lies on the new ground)
+				[func():
+					if not _f2_skip("lanes", _f2_key_lanes()):
+						await _draw_lanes(), "lanes"],
+				[func():
+					if not _f2_skip("yards", _f2_key_yards()):
+						await _draw_yards(), "yards"],
+				[func(): await _draw_house_feet(), "houses", "grass at the walls"],
+				[func():
+					if not _f2_skip("life", _f2_key_life()):
+						await _draw_life(), "town life", "yard things"]]
+			if placed:
+				todo.append([func():
+					if not _f2_skip("buildings", _f2_key_buildings()):
+						await services_changed(), "buildings"])
+			for i in todo.size():
+				_steps.insert(1 + i, todo[i])
+			if movers:
+				movers.dirty = true, "lanes", "a wall beside the town"])
+		if not (spread and _frames_up > 5):
+			finish_steps()
 
 
 ## The height of every lane's surface along its length. A lane is level from side to side, at

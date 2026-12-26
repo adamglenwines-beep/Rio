@@ -1965,6 +1965,20 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 			poly = _clip_k(_clip_k(poly, S[0], 1.0), S[1], -1.0)
 			if poly.size() < 3:
 				continue
+			# At a wall's end the ground bends between the corners (lower along the hill and less full at once): cut finer there. Only what an edge's own two
+			# ends say decides, so the triangle on its other side does the same and no gap opens.
+			var fine := []
+			for i in poly.size():
+				var c0: Vector4 = poly[i]
+				var c1: Vector4 = poly[(i + 1) % poly.size()]
+				fine.append(c0)
+				if what > 0 and absf((c1.w - c0.w) * (c1.z - c0.z)) * (H / lean if what == 1 else 1.0) > 0.04:
+					fine.append((c0 + c1) * 0.5)
+			if fine.size() > poly.size():
+				var mid := Vector4.ZERO
+				for c: Vector4 in fine:
+					mid += c / fine.size()
+				poly = [mid] + fine + [fine[0]]
 			var pts := []
 			var tw := 0.0
 			for c in poly:

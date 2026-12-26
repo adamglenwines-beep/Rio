@@ -855,6 +855,11 @@ static func holds(w: Dictionary, stop: Callable) -> String:
 
 # ---------------------------------------------------------------- saving
 
+## A number for all the walls as they stand. 0: there is none.
+static func mark() -> int:
+	return hash(walls.map(func(w): return [w.isle, w.K, w.line])) if some else 0
+
+
 static func to_save() -> Dictionary:
 	return {"next": _next, "walls": walls.map(func(w):
 		return {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "paid": w.paid, "site": w.site, "town": w.town})}
