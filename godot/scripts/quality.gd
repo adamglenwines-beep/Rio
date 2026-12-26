@@ -58,7 +58,6 @@ static func apply(vp: Viewport, env: Environment) -> void:
 		ProjectSettings.set_setting(SAMPLES, vp.msaa_3d)              # (for this session only: nothing is written to the project)
 	if env != null:
 		env.ssao_enabled = corners()
-		preload("res://scripts/soft_foot.gd").corners(env.ssao_enabled)      # V10: without it the foot of the walls makes its own shade close by too
 
 
 ## Is the soft dark in corners drawn at this level? (V2: main.gd _corner_shade puts it off from high up as well.)
