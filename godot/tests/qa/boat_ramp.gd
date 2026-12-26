@@ -1,7 +1,7 @@
 extends RefCounted
 ## Y6 (26 Dec 2026): boat ramps and bollards in a saved town, seen from near and far. The late save has none, so this builds them by the game's own rules:
 ##   godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 24 -- --play --plotdraw --askplots --qasave=late
-##     --qa=res://tests/qa/boat_ramp.gd --out=DIR [--oldramp] [--noboats: boats only in the views with a second] [--view=name,ramp,yaw,pitch,metres,out,up[,hour[,second]]/...]
+##     --qa=res://tests/qa/boat_ramp.gd --out=DIR [--oldramp] [--noboats: boats only in the views with a second] [--reel=11 --fps=12: from the (one) view with a second on, every frame for 11 seconds; start godot with --fixed-fps 12] [--view=name,ramp,yaw,pitch,metres,out,up[,hour[,second]]/...]
 ## ramp: house (at the shore below a fishing house: its boat rests on it), piazza, lane, quay (each joined to one), yaw 0 = from the sea, out = the camera looks so far down the
 ## ramp, up = so high; second: the house's ramp at so many seconds before (-) or after its boat is home (these views last, seconds rising), else the clock of the day stands at --at=0.75.
 ## --time: no pictures; how long the ramps take to lay, a redraw of all buildings, and a frame at the harbour ("Y6 time ..." lines).
@@ -61,6 +61,12 @@ func run(m_) -> void:
 		m.get_viewport().disable_3d = false
 		if DisplayServer.get_name() != "headless":
 			await QA.snap(m, "%s/%02d_%s_%s.jpg" % [QA.arg("out", "/tmp"), n, v[0], v[1]], 5)
+			if QA.has("reel") and v.size() > 8:                       # every frame from this view's second on, for so many seconds
+				Engine.time_scale = 1.0
+				for i in int(float(QA.arg("reel", "11")) * float(QA.arg("fps", "12"))):
+					await m.get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					m.get_viewport().get_texture().get_image().save_jpg("%s/r%04d.jpg" % [QA.arg("out", "/tmp"), i], 0.92)
 		m.get_viewport().disable_3d = true
 		Engine.time_scale = 1.0
 		n += 1
