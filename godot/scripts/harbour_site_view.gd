@@ -271,6 +271,8 @@ func look() -> void:
 		var w: Array = _work[i]
 		if not is_instance_valid(w[1]) or (w[1] as Node).is_queued_for_deletion():
 			_work.remove_at(i)
+			if not f.services.has(w[0]):                         # (taken away before it was finished)
+				f.quays().laid(w[0])
 			continue
 		if not HarbourSite.is_one(w[0]) and not HarbourSite.still_laid(w[0]):
 			_work.remove_at(i)

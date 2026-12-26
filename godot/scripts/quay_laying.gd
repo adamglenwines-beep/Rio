@@ -221,6 +221,7 @@ func _settle(K: Array) -> void:
 	_sum[BINS] = 1.0
 
 
+## The share of the work done when the order has come to `turn_`.
 func number(turn_: float) -> float:
 	var x := clampf((turn_ - _from) / (_to - _from), 0.0, 1.0) * 512.0
 	var i := mini(int(x), 511)

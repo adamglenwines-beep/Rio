@@ -3,6 +3,7 @@ render_mode cull_disabled;
 // K-quay (26 Dec 2026): the earth and rubble tipped in behind a quay's wall while it is being built (scripts/quay_laying.gd). Every point knows when the fill
 // begins and ends to come up there (CUSTOM0.xy) and between which heights (zw); `lay_laid` = how far the work is. Under the finished paving it is not to be seen.
 uniform float lay_laid = 2.0;
+uniform float lay_upto = 2.0;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D pebbles : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 dark : source_color = vec3(0.36, 0.30, 0.23);
@@ -10,7 +11,7 @@ uniform vec3 light : source_color = vec3(0.62, 0.56, 0.46);
 varying vec3 wp;
 
 void vertex() {
-	float k = clamp((lay_laid - CUSTOM0.x) / max(0.0001, CUSTOM0.y - CUSTOM0.x), 0.0, 1.0);
+	float k = clamp((min(lay_laid, lay_upto) - CUSTOM0.x) / max(0.0001, CUSTOM0.y - CUSTOM0.x), 0.0, 1.0);
 	float lump = textureLod(noise_tex, VERTEX.xz * 0.21, 0.0).r - 0.5;
 	float up = CUSTOM0.w - CUSTOM0.z;
 	VERTEX.y = mix(CUSTOM0.z, CUSTOM0.w, k) + lump * min(up, 0.8) * 1.1 * k * (1.0 - k) * 2.0;
