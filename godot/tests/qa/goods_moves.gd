@@ -287,7 +287,7 @@ func _film() -> void:
 	var n := int(QA.arg("pictures", "96"))
 	for i in n:
 		if i % 4 == 0:
-			print("QA goods_moves: picture %d" % i)              # (a far machine stops a run that says nothing for long)
+			printerr("QA goods_moves: picture %d" % i)           # (at once: a far machine stops a run that says nothing for long)
 		if i == n * 3 / 4 and QA.has("pause"):
 			Growth.speed = "paused"
 		await QA.snap(m, "%s/f%04d.jpg" % [QA.arg("out", "/tmp/goods"), i], 1)
