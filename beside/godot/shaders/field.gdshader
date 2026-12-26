@@ -1,5 +1,5 @@
 shader_type spatial;
-// Open ground of the path-drawing test field: dry grass and bare earth, mottled with noise.
+// Open ground of the valley and the flat ground: dry grass and bare earth, mottled with noise.
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 // Hillside (v1.23): a top-down map of ground that has been dug out (back yards cut into the
 // hill); the ground is not drawn there.

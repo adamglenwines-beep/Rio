@@ -1,5 +1,5 @@
 {
- "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made. v1.57: a click on a house opens a picker instead of stepping through the uses; `pick` is the line in the picker, `now` completes 'This house is ...', `one` completes 'Not a ...', `tip` is the hover text, colour_name names the colour in the legend. boxes: the boxes view draws each house as a box `base` metres high plus per_floor for each storey; a placed service is `service` metres high. v1.59: `fishing` is a trade (rules and numbers in trades.json): the ground floor becomes a boat store (the wide arch), the family above fishes.",
+ "about": "What each plot is used for (v1.29); the player chooses, a house nobody chose for is a home. `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` say which houses can be one. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made. v1.57: a click on a house opens a picker instead of stepping through the uses; `pick` is the line in the picker, `now` completes 'This house is ...', `one` completes 'Not a ...', `tip` is the hover text, colour_name names the colour in the legend. boxes: the boxes view draws each house as a box `base` metres high plus per_floor for each storey; a placed service is `service` metres high. v1.59: `fishing` is a trade (rules and numbers in trades.json): the ground floor becomes a boat store (the wide arch), the family above fishes.",
  "uses": {
   "home": {
    "label": "Homes",
@@ -257,45 +257,15 @@
   }
  },
  "shop": {
-  "share": 0.2,
-  "junction_reach": 24.0,
   "min_front": 4.6,
-  "max_front_rise": 0.35,
-  "weights": {
-   "junction": 1.0,
-   "busy": 0.5,
-   "wedge": 1.2,
-   "jitter": 0.25,
-   "wealth": {
-    "poor": -0.25,
-    "middle": 0.0,
-    "rich": 0.2
-   }
-  }
+  "max_front_rise": 0.35
  },
  "workshop": {
-  "share": 0.1,
-  "dead_end_reach": 16.0,
   "min_front": 4.6,
-  "max_front_rise": 0.35,
-  "weights": {
-   "edge": 1.0,
-   "dead_end": 0.6,
-   "jitter": 0.25,
-   "wealth": {
-    "poor": 0.3,
-    "middle": 0.0,
-    "rich": -0.4
-   }
-  }
+  "max_front_rise": 0.35
  },
  "homes_per_floor": 1,
  "choice_reach": 3.0,
- "order": [
-  "home",
-  "shop",
-  "workshop"
- ],
  "boxes": {
   "base": 0.6,
   "per_floor": 0.45,
