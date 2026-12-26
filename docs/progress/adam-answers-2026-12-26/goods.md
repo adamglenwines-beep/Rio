@@ -11,16 +11,16 @@ house and stall act it out: the numbers do not wait for them.
 
 | Good | From, to | Who carries it | Where in the code |
 |---|---|---|---|
-| Fish | boat to store house or fish stall | the fisher and a child, or the mule you gave the house | live_fish.gd:445 |
-| Tuna (new) | boat to store house or fish stall | the same family, with the fish | field_daily.gd:1669, live_fish.gd:445 |
+| Fish | boat to store house or fish stall | the fisher and a child, or the mule you gave the house | live_fish.gd:525 |
+| Tuna (new) | boat to store house or fish stall | the same family, with the fish | field_daily.gd:1672, live_fish.gd:525 |
 | Anchovies (new) | boat to store house or anchovy stall | the anchovy fisher and a child | same |
 | Shellfish (new) | the house to store house or stall | one grown-up and a child of the house | same |
 | Lemons (new) | the house to store house or stall | the same | same |
 | Bread (new) | the baker's to store house or stall | the same | same |
-| Salted fish (new) | store house to its stall | the town's porters and mules | field_daily.gd:1808 |
-| All seven | store house to stall | the store house's own mules, else the town's porters and free mules, else a cart | live_fish.gd:477 |
-| All seven | stall to home | one person of the family, one crate | live_fish.gd:585 |
-| Food that came by boat from another town (new) | the quay to the store house or stall | the town's porters | field_daily.gd:1808 |
+| Salted fish (new) | store house to its stall | the town's porters and mules | field_daily.gd:1811 |
+| All seven | store house to stall | the store house's own mules, else the town's porters and free mules, else a cart | live_fish.gd:557 |
+| All seven | stall to home | one person of the family, one crate | live_fish.gd:665 |
+| Food that came by boat from another town (new) | the quay to the store house or stall | the town's porters | field_daily.gd:1811 |
 
 Before today that last food was lost for a live good: it was counted as arrived, but nobody ever ate it.
 
@@ -31,7 +31,7 @@ Before today that last food was lost for a live good: it was counted as arrived,
 | Wood for the stove, wine, clothes, pottery, oil, plain cloth, luxuries | maker to store house | nobody carries it | trades.gd:254 |
 | The same | store house to stall | people, mules and carts act it out | movers_view.gd:157 |
 | Stone, wood, clay, fibre, flour, grain, lime, salt, tiles | into the town's stock (one number for the whole town) | nobody, except pickers walking home | trades.gd:254 |
-| Building materials | store house to a house that is made **bigger** | **live**: the work waits for each load | building_works.gd:163, field_daily.gd:2246 |
+| Building materials | store house to a house that is made **bigger** | **live**: the work waits for each load | building_works.gd:163, field_daily.gd:2276 |
 | Building materials | store house to a new house, a quay, a pier or a breakwater | acted out, counted once a day | movers_view.gd:311 |
 | Goods between towns | by boat or by land | the boat sails; the goods change towns at the end of the day | routes.gd:264 |
 
@@ -46,12 +46,13 @@ The late town was played on by the game's own rules, and every load was written 
 
 - 8 days, all foods live: 77 of 77 families fed in Porto Vecchio and 20 of 20 in Cala, as with fish alone. Every crate is accounted for.
 - That needed more carriers: two porters a town could not empty the store house. Now everybody without a trade carries, and free mules help.
+- Carrying food is work: it is taken off what the same people and mules can carry of wood and wine that day.
 - The late town makes no anchovies, so one house was switched to them for the test. A boat with fish between the two towns was set up the same way.
 
 ## "Deliver to"
 
 It was on fishing houses only, and it was true that the arrows ignored it: they were drawn from the daily sum, while the fish went where you
-had said. Now the arrows are drawn from the carriers' own rules, played one day ahead (live_fish.gd:980, field_daily.gd:1912). The choice is on the card
+had said. Now the arrows are drawn from the carriers' own rules, played one day ahead (live_fish.gd:1060, field_daily.gd:1915). The choice is on the card
 of every house that makes a food (field_screens.gd:252).
 
 | What you do or what happens | The goods | The arrows |
@@ -70,6 +71,8 @@ all loads of the next day: 23 arrows, 23 ways really gone, none missing and none
 
 ## Good to know
 
+- **A new town does better than before.** Food in a store house is no longer lost for want of a carrier. Played by script for a hundred days the town
+  got 104 families instead of 76, with 260 coin in the purse instead of 45. If the game feels too easy now, that is where it comes from.
 - Boats and the trading ship still take only what the daily sum leaves over. So food can spoil in a store house while a boat sails with little.
 - An arrow in full colour has goods on it now. A pale, slow one means: goods go this way today or tomorrow, but nobody is on it at this moment.
 - For goods on the daily sum the line from the maker to the store house is always pale, because nobody walks it.
