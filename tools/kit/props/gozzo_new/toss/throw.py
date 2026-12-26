@@ -7,7 +7,7 @@ COIL=np.array([.20,-2.72,.775]);POST=np.array([0,-2.89,.885])            # where
 LEAD=np.array([-.12,-3.22,1.05])                                         # the rope comes in over the rail here, close beside the stem
 def pull_hand(i,q):
     """the i-th pull: he takes hold far forward and draws to his ribs"""
-    sg=1 if q=='l' else -1;return np.array([-.13+sg*.02,-2.86,1.09]),np.array([sg*.13-.05,-2.24,.93])
+    sg=1 if q=='l' else -1;return np.array([-.13+sg*.02,-2.86,1.09]),np.array([sg*.17-.03,-2.36,.84])
 def throw():
     B=Body();st={'l':[],'r':[]};hd={'l':[],'r':[]};he={'l':[],'r':[]};SEAT=gz.seat_z(1);m=M;z0=dict(side=0.,sside=0.)
     # round on his seat and up (as he does before he climbs out on a beach)
@@ -37,7 +37,7 @@ def throw():
         if i<m['pulls']-1: hd[q]+=[(t+P*1.12,'w',b+[0,.04,.0],(0,-1,.1),.5)]
         sg=1 if q=='l' else -1
         W(t,-2.16,.865,0,20,10,sg*12,0);W(t+P*.62,-2.00,.85,0,-1,4,-sg*8,0)
-    hd['l'].append((m['grip'],'c',(.16,-.38,-.24),(-.4,-1,.2),.1))
+    hd['l']+=[(m['grip']-.02,'w',COIL+[.02,.13,.075],(-.5,-1,.1),.1),(m['grip']+.10,'w',COIL+[.02,.12,.09],(-.4,-1,.1),.5)]   # he lays what is left of the coil down on the foredeck
     # a step to the stem; two turns round it and one tug
     st['r']+=[(m['fast']-.10,m['fast']+.22,(-.13,-2.08,FL),-6,.05,0)];f=m['fast'];st['l']+=[(f-.32,f-.04,(.11,-2.32,FL),2,.05,0)]
     for t,le,ti,tw in((f+.12,20,16,0),(m['turn1'],24,19,6),(m['turn2'],24,19,-6),(m['turn2']+.22,16,14,0),(m['end'],6,8,0)): B.put(t,hip=(0,-2.20 if t<m['end'] else -2.12,FL+(.86 if t<m['end'] else .90)),yaw=0,lean=le,tilt=ti,tw=tw,side=0.,sside=0.,look=(0,-2.95,.9) if t<m['end'] else (-.6,-6,1.2))

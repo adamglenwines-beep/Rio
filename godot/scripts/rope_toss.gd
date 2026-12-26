@@ -99,3 +99,25 @@ static func in_reach(stone: Vector2) -> bool:
 static func flight(from: Vector3, to: Vector3, u: float) -> Vector3:
 	var T := float(cfg.clip.lands) - float(cfg.clip.go)
 	return from.lerp(to, u) + Vector3.UP * (9.81 * T * T * 0.5 * u * (1.0 - u))
+
+
+## Metres still to go at a second of his movement (after the last pull at the oars).
+static func way_left(c: float) -> float:
+	ready()
+	return to_go(float(cfg.clip.end) - c, 0.0, 0.0, 0.0, float(cfg.run[0][1]))
+
+
+## How high over the paving the loop lies at rest: with the stone well to the boat's left or right a little higher or lower, for its neighbour's loop lies there too.
+static func rests_at(aside: float) -> float:
+	ready()
+	return float(cfg.loop.rest_up) + float(cfg.loop.tier) * (0.0 if absf(aside) < 1.0 else signf(aside))
+
+
+## A number that changes with the second of the movement: L = [[second, number], ..], softly from one to the next.
+static func curve(L: Array, c: float) -> float:
+	if c <= float(L[0][0]):
+		return float(L[0][1])
+	for i in range(1, L.size()):
+		if c < float(L[i][0]):
+			return lerpf(float(L[i - 1][1]), float(L[i][1]), smoothstep(float(L[i - 1][0]), float(L[i][0]), c))
+	return float(L[-1][1])
