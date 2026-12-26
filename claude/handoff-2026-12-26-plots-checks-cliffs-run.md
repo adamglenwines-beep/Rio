@@ -2,7 +2,7 @@
 
 Brief: `claude/plots-checks-and-cliffs-plan.md`. Every box is ticked, except four that you parked yourself (V6 to V9).
 **On your PC:** pull `godot-v1` in GitHub Desktop, open `godot/project.godot` in Godot, press F5. The label should say
-**v1.440 · The winch turns without stopping**. The first start is slow, as Godot brings in new models and pictures.
+**v1.441 · The rope man is drawn from bones**. The first start is slow, as Godot brings in new models and pictures.
 
 Unless it says "your PC", every timing below comes from a cloud machine without a graphics card. It compares old with new and does **not** say how fast the game runs for you. "Dearer" means that a picture takes longer to draw.
 
@@ -15,7 +15,7 @@ pieces every model is made of, and fewer is lighter.
 1. **A morning in the harbour, at 1x speed.** Load a town and stay close (20 to 40 m) from first light. The gozzi are rowed out and throw their nets, the tartane sail and
    haul a net, everybody comes home to a berth: at once at a pier, 9.5 s at a quay (with a rope tossed over the bollard), 16 s on a boat ramp, 20 s hauled up a beach. Only then is the fish ashore.
 2. **The sea and its shore at Cala** (the beach at the foot of the piazza), from 40 to 100 m, then low over the water: single waves that run up the sand, dark beds on the floor, wind in patches further out.
-3. **The two newest things, which wait for your answer.** A boat ramp in your harbour, from 10 to 40 m: single worn stones, two timbers, new bollards (question 7). Then the island of Gorgona from the sea: its mountains are half as high (question 9b).
+3. **The newest things (you approved them on 26 December; look closely when you like).** A boat ramp in your harbour, from 10 to 40 m: single worn stones, two timbers, new bollards (question 7). Then the island of Gorgona from the sea: its mountains are half as high (question 9b).
 4. **Your crossing at Porto Vecchio.** Draw the two lanes of your purple-line picture and a plot shape round them, and tick it. The backs of the rows stand on one line and
    the corner is one house ([picture](../docs/progress/plots-checks-cliffs/b4-adams-ground.jpg)). Then press Ctrl+Z after families moved in: nobody loses their home.
 5. **A curved quay, nearly anywhere.** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. Curved and Straight, or V, choose how the next
@@ -127,6 +127,7 @@ Also new to use: **Logistics (key J)**: a click on public steps makes them a ram
 | v1.438 | Y10 | **Gorgona's mountains are half as high**: top 46 m in place of 93, three tops, valleys, bushes; still no way across, by lane or on foot ([before, now, a lower and a higher shape](../docs/progress/plots-checks-cliffs/y10-gorgona.jpg)) (first version) | bare brown patches and notches in the rock can look like holes; level lines in the rock (you: "looks fine, leave as is"); the three tops read as one ridge from the south-west; whether a lonely lane can be drawn on top was not tried; no switch |
 | v1.439 | Y9 | **a test, off: the rope toss kept as bones**; a tenth of the memory (0.59 MB in place of 6.22) and a blind judge could not tell the two apart ([side by side](../docs/progress/plots-checks-cliffs/y9-rope-toss-bones.jpg), [film](../docs/progress/plots-checks-cliffs/y9-rope-toss-bones.mp4)). One try of the two you allowed | about 8.5 ms in place of 6.5 to draw him, in the cloud, not measured on your card; to see it, change `"bones": {"on": false` to `true` in `godot/data/toss.json` and back again afterwards; some skin shows through the back of his shirt near the end, in both ways |
 | v1.440 | Y13 | **the winch at a boat ramp turns without stopping**, more slowly, and the boat comes up in one even pull; still 16 seconds in all ([before and now, film](../docs/progress/plots-checks-cliffs/y13-winch.mp4)) (first version) | the child beside the boat gets his balance back with slightly quicker steps than before; beaches and the morning keep their heaves |
+| v1.441 | Y9 | **the rope man is drawn from bones**, now on (you, 26 Dec: "everything approved to put in game") | `"bones": {"on": true` to `false` in `godot/data/toss.json` |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 | tools | C3 | picture runs on GitHub's free machines: **worth it** (the same 15 pictures in 7.5 minutes instead of 33, and they look the same); used from now on ([report](../docs/reports/pictures-on-github.md)) | your late town was sent there after a look inside; it holds only the game's own words |
@@ -135,7 +136,7 @@ Also new to use: **Logistics (key J)**: a click on public steps makes them a ram
 - Terrace walls (v1.367): in the game, but not approved by you yet (question 10).
 - Leudo's hoist (v1.419): works only at some piers; swaying load and leaning man not made (question 8).
 - Rope toss (v1.425): one kind of boat only, as you asked (question 5).
-- Rope toss kept as bones (v1.439): a test, off, stopped for your word (question 9c).
+- Rope toss kept as bones: on for the man who tosses the rope (v1.441). The other crews keep the old way; nothing is planned for them.
 - A better order of painting (part of v1.411): built, but off, because no gain could be shown.
 - One house just too far from the well (E4): nothing changed (question 27).
 - Shade with sky colour, moving washing and trees, chimney smoke and gulls, painted decoration (V6 to V9): parked by you, not started.
@@ -331,7 +332,7 @@ pier can be placed on a finished quay; the shape of a planned house is partly hi
 - To undo one version, tell Claude its number: "put v1.367 back to how it was before". Each version is one commit, so one can go without the others.
 - To go back to the game as it was before this run: "put v1.339 back as a new version" (`10d8d9c`).
 
-- **The looks of 25 and 26 December are on by default** (only the rope toss as bones, v1.439, is off). These have a button in Menu, Test tools:
+- **The looks of 25 and 26 December are on by default** (the rope toss as bones too, since v1.441). These have a button in Menu, Test tools:
 
 | Button | Start word for the old way | Since |
 |---|---|---|
@@ -380,9 +381,11 @@ The game's own diary on your PC gives only a rough idea up to v1.422 (about 36 t
 You offered to let Claude use your PC for this. That would work too. Claude will ask you before it connects.
 
 ## Questions (answer in the chat with the number)
+**Your answer of 26 December, after this was written:** bollards, the fade ashore and the boat ramp are approved, and "everything approved to put in game. I'll look at it in detail later." So all first versions stay in the game as they are, and 7, 9b, 9c, 9d and 9e are closed unless you bring them up. The rest is there for when you look in detail; nobody works on it before you say so.
+
 Approved already, no answer needed: the new gozzo, the cliffs, the big boats' hulls, the net, evening shadows, quiet boats, waves at the shore, the foot of the houses, the berthing times, the berthing animations, the level lines in Gorgona's rock.
 
-**These matter most: 7 (the new boat ramp), 9b (Gorgona), 9c (the rope toss test), 26 (trading ship).** The numbers are the same as in the chat. 1, 4 and 19 are missing or closed because you have answered them.
+**Of what is left, these matter most: 9a (what else stops in a pause) and 26 (the trading ship).** The numbers are the same as in the chat. 1, 4 and 19 are missing or closed because you have answered them.
 
 **The newest, which hold up a second version**
 2. **The sea floor with depth** ([picture](../docs/progress/plots-checks-cliffs/y4-sea-floor.jpg)): [ ] the depth I missed [ ] go further

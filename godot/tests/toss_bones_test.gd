@@ -24,7 +24,7 @@ func ok(good: bool, what: String) -> void:
 
 func _initialize() -> void:
 	RopeToss.ready()
-	ok(not TossShow.bones(), "without the start word the game keeps the old way")
+	ok(TossShow.bones(), "without a start word he is drawn from bones")
 	TossShow.ready()
 	P = TossShow.way(false)
 	B = TossShow.way(true)

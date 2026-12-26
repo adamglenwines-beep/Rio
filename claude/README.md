@@ -3,7 +3,7 @@
 > **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
 > `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
 
-**Newest (26 Dec 2026, plots, checks and cliffs run):** `handoff-2026-12-26-plots-checks-cliffs-run.md` (v1.340 to v1.440, finished: undo and rows of houses, checks that play Adam's way, cliffs and terraces, curved quays, ramps, boats with crews,
+**Newest (26 Dec 2026, plots, checks and cliffs run):** `handoff-2026-12-26-plots-checks-cliffs-run.md` (v1.340 to v1.441, finished: undo and rows of houses, checks that play Adam's way, cliffs and terraces, curved quays, ramps, boats with crews,
 nets, sails and hoists, quicker building, the sea, its floor and its shore, light at night, the foot of the houses, boat ramps, a lower Gorgona). It ends with numbered questions to Adam; his answers decide what gets a second version. Its brief, `plots-checks-and-cliffs-plan.md`, is finished.
 Left for later on purpose: chunks V6 to V9 (parked) and the list "To talk over with Adam later" in that plan.
 
