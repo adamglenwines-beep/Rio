@@ -71,7 +71,9 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 			was = a
 			t += 1.0 / 60.0
 		ok(absf(float(was.d) - (float(P.touch) if morning else 0.0)) < 0.001, name + ": ends in the right place")
-		ok(stood == int(P.heaves), "%s: it stops after every heave (%d)" % [name, stood])
+		if ramp and not morning:
+			_winds(P)
+		ok(stood == (1 if ramp and not morning else int(P.heaves)), "%s: it stops after every heave, at the winch only at the end (%d)" % [name, stood])
 		ok(not back, name + ": never slips back")
 		ok(jump < 0.07, "%s: no jump (%.3f m in a sixtieth)" % [name, jump])
 		ok(rolled < 0.0001, name + ": a log goes no more than half as far as the boat")
@@ -89,6 +91,37 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 		for k in [-2.0, -1.0, 0.0, 1.0, 2.0]:
 			ok(float(q.y) - tan(float(q.pitch)) * k - 0.42 > BeachHaul.high(G, d + k) - 0.03, "%s: its keel is not in the ground at %.2f" % [name, d])
 		last = q
+
+
+## Y13: at the winch the boat comes up without a stop, evenly; the child steps along, his hands never farther from where his movement has them than they can reach.
+func _winds(P: Dictionary) -> void:
+	var T: Dictionary = BeachHaul.cfg.times
+	var from := float(T.over) + float(P.there)
+	var all := BeachHaul.seconds(P) - BeachHaul._besides(P)
+	var e := float(BeachHaul.cfg.winch.eases)
+	var least := INF
+	var most := 0.0
+	var far := 0.0
+	var quick := 0.0
+	var last := {}
+	for k in int(all * 60.0):
+		var t := k / 60.0
+		var a := BeachHaul.at(P, from + t)
+		ok(str(a.part) == "heave", "at the winch the whole time (%.2f)" % t)
+		if not last.is_empty():
+			var v := (float(last.d) - float(a.d)) * 60.0
+			if t > e + 0.02 and t < all - e - 0.02:
+				least = minf(least, v)
+				most = maxf(most, v)
+			far = maxf(far, absf(float(P.touch) - int(a.heave) * float(BeachHaul.cfg.heave.metres) - float(a.went) - float(a.d)))
+			var goes := (int(a.heave) - int(last.heave)) * BeachHaul._one(P) + float(a.t) - float(last.t)
+			ok(goes >= 0.0, "he never steps back (%.2f)" % t)
+			quick = maxf(quick, goes * 60.0 / BeachHaul._one(P) * float(BeachHaul.cfg.heave.beach))
+		last = a
+	print("  winch: %.1f s without a stop, %.3f to %.3f m a second; the child's hands reach %.0f cm at most; his movement at most %.2f times as quick as made" % [all, least, most, far * 100.0, quick])
+	ok(most - least < 0.001, "the boat goes at one speed")
+	ok(far < 0.155, "his hands reach the rail (%.3f m)" % far)
+	ok(quick < 2.3, "no hasty steps (%.2f)" % quick)
 
 
 ## The whole time on land with the last and first metres on the water, and which piece of the movement shows each of the two.

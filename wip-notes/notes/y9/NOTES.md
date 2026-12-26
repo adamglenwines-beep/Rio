@@ -12,3 +12,5 @@
 - table.txt = the count for 0/8/16 free bones and 0/4/8/16/32 folds.
 - Small scene pictures: y9/b.sh NAME WxH args (here, 1 to 2 s a picture); pair.py lays old above bones.
 - Not a fault of the new way: today's way squashes shoes/hands in swift turns; bones do not.
+## Routine after try 1 done (Sonnet helper, 26 Dec 08:25)
+farfull y9t1 all good (y9/t1.out); sheets committed (y9-rope-toss-bones.jpg, -in-game.jpg, .mp4); readme.md rewritten; speed2.log. Nothing left but the lead's merge.

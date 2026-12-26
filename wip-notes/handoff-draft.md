@@ -1,24 +1,25 @@
-# Handoff: the plots, checks and cliffs run (23 to DATE)
+# Handoff: the plots, checks and cliffs run (23 to 26 December 2026)
 
-Brief: `claude/plots-checks-and-cliffs-plan.md`. SUMMARY_OF_BOXES
+Brief: `claude/plots-checks-and-cliffs-plan.md`. Every box is ticked, except four that you parked yourself (V6 to V9).
 **On your PC:** pull `godot-v1` in GitHub Desktop, open `godot/project.godot` in Godot, press F5. The label should say
-**LASTVERSION**. The first start is slow, as Godot brings in new models and pictures.
+**v1.440 · The winch turns without stopping**. The first start is slow, as Godot brings in new models and pictures.
 
 All timings below are from the cloud machine, which has no graphics card. They show old against new, **not** what your PC will do.
 
-## Look at these first
-1. **Your crossing at Porto Vecchio.** Draw the two lanes of your purple-line picture and a plot shape round them, and tick it. The backs of the rows
-   stand on one line and the corner is one house. ([your picture beside the game](../docs/progress/plots-checks-cliffs/b4-adams-ground.jpg))
-2. **Undo in the Plots tool.** Approve a few houses, let families move in, press Ctrl+Z: nobody loses their home. Then raise more, undo, redo.
-3. **A quay, curved, and nearly anywhere (v1.379).** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. The buttons
-   Curved and Straight, or V, choose how the next stretch runs. A sharp turn stays a corner. Your first click may be anywhere near the shore, up on the beach or out on the water: it goes to the
-   nearest place that will do. To go out over the water, click at the shore, out on the water (16 m at most now), along, and back to the shore.
-   ([curved, before and after](../docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg), [further back and further out](../docs/progress/plots-checks-cliffs/g7-quays.jpg))
-1. **The terrace walls (v1.367). You wanted to judge these by playing.** Stand above Cala, where the terraces are: once close by (about 25 m), once from about 150 m, at midday and again in the evening (Test tools has the hour).
-   ([before beside now](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg), [beside the new cliffs](../docs/progress/plots-checks-cliffs/d2-with-the-new-cliffs.jpg)). Question 1 below: do they stay?
-4. **The west cliff** and the coast by Cala, wide and close (v1.366, you approved it from the picture). ([before beside now](../docs/progress/plots-checks-cliffs/cliffs-try4-before-after.jpg))
-5. **The breakwater** at both ends, and people on a piazza's steps. PICS
-6. **The fishing boats** in the morning: GOZZO_AND_NET
+**The whole run in one picture:** [the same places before the run and now](../docs/progress/plots-checks-cliffs/before-and-after-the-run.jpg).
+
+## Look at these five first
+1. **A morning in the harbour, at 1x speed.** Load a town and stay close (20 to 40 m) from first light. The gozzi are rowed out and throw their nets, the tartane sail and
+   haul a net, everybody comes home to a berth: at once at a pier, 9.5 s at a quay (with a rope tossed over the bollard), 16 s on a boat ramp, 20 s hauled up a beach. Only then is the fish ashore.
+2. **The sea and its shore at Cala** (the beach at the foot of the piazza), from 40 to 100 m, then low over the water: single waves that run up the sand, dark beds on the floor, wind in patches further out.
+3. **The foot of the houses along a lane**, from 10 to 25 m: soil, weeds, a soft uneven stain of damp, and sand between the outer paving stones.
+4. **Your crossing at Porto Vecchio.** Draw the two lanes of your purple-line picture and a plot shape round them, and tick it. The backs of the rows stand on one line and
+   the corner is one house ([picture](../docs/progress/plots-checks-cliffs/b4-adams-ground.jpg)). Then press Ctrl+Z after families moved in: nobody loses their home.
+5. **A curved quay, nearly anywhere.** Build menu, Harbour, Quay. Click along the water; the line bends through your clicks; Enter or a right-click builds it. Curved and Straight, or V, choose how the next
+   stretch runs; a sharp turn stays a corner. For one that stands out over the water: click at the shore, out on the water (16 m at most), along, and back to the shore ([picture](../docs/progress/plots-checks-cliffs/d3-quays-before-after.jpg)).
+
+Also new to use: **Logistics (key J)**: a click on public steps makes them a ramp for carts, another click gives the steps back; a ramp may end on a quay, a lane or open ground.
+**Space** stops the game; 1x, 5x and 10x are beside the clock. A quay, pier or breakwall can be begun before the stone is there.
 
 ## What was done
 | version | chunk | what | switch |
@@ -116,6 +117,12 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.430 | Y4 | a sea floor with depth: crisp at the beach, softer and bluer further down; beds broken up; net of light in patches (first version) | a gentle change; net faint in places; from low down a rather even blue, and Giannutri's bay a little less turquoise; foam at rocks and quays unchanged |
 | v1.431 | Y3 | **a crash mended:** since v1.394 the game could close by itself, without a word, when lanes, piers or buildings changed | nothing known; a test watches it now |
 | v1.432, v1.433 | Y3 | the foot of the houses: no thin dark line, damp that climbs unevenly, weeds and stones in small groups, sand over the outer stones where paving ends at open ground (first version; v1.433 closes dark gaps between those stones) | most lanes in your late town have edging stones or a low wall, so the sand shows mainly where a lane ends in open ground; the damp is quiet in the shade |
+| v1.434 | Y7 | **in a pause the sea stands still**: waves, foam, glints and the boats on them stop with the clock and go on from where they were (first version) | cloud shadows, plants and smoke still move: question 9a |
+| v1.435 | Y11, Y12 | **no water inside the boats** ([before and now](../docs/progress/plots-checks-cliffs/y11-dry-boats.jpg)); **point at the coin and see the sum** behind the day's gold, town by town ([picture](../docs/progress/plots-checks-cliffs/y12-coin-hover.jpg)) | what the towns earn is unchanged; the word "Cala dello Spalmatoio" is still cut off in the bar |
+| v1.436 | Y6 | **the boat ramp after your picture**, and new bollards on every quay ([before, now, your picture](../docs/progress/plots-checks-cliffs/y6-boat-ramp.jpg), [bollard](../docs/progress/plots-checks-cliffs/y6-bollard.jpg), [film](../docs/progress/plots-checks-cliffs/y6-ramp.mp4)); no sea in the stern of a boat drawn up a ramp or beach (first version) | warmer stone than your grey picture; darker than the old one at dusk; from 120 m it looks as before; `--oldramp` |
+| v1.437 | Y8 | **the crew fades from the boat on to the quay** in half a second, inside the 9.5 seconds ([film](../docs/progress/plots-checks-cliffs/y8-step-ashore.mp4), [moments](../docs/progress/plots-checks-cliffs/y8-step-ashore.jpg)) (first version) | made of fine dots from very close; hardly seen from the usual height; `--sharpstep` |
+| v1.438 | Y10 | **Gorgona's mountains are half as high**: top 46 m in place of 93, three tops, valleys, bushes; still no way across, by lane or on foot ([before, now, a lower and a higher shape](../docs/progress/plots-checks-cliffs/y10-gorgona.jpg)) (first version) | bare brown patches and notches in the rock can look like holes; level lines in the rock (you: "looks fine, leave as is"); the three tops read as one ridge from the south-west; whether a lonely lane can be drawn on top was not tried; no switch |
+| v1.439 | Y9 | **a test, off: the rope toss kept as bones**; a tenth of the memory (0.59 MB in place of 6.22) and a blind judge could not tell the two apart ([side by side](../docs/progress/plots-checks-cliffs/y9-rope-toss-bones.jpg), [film](../docs/progress/plots-checks-cliffs/y9-rope-toss-bones.mp4)). One try of the two you allowed | about 8.5 ms in place of 6.5 to draw him, in the cloud, not measured on your card; start word `--bonetoss`; some skin shows through the back of his shirt near the end, in both ways |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 | tools | C3 | picture runs on GitHub's free machines: **worth it** (the same 15 pictures in 7.5 minutes instead of 33, and they look the same); used from now on ([report](../docs/reports/pictures-on-github.md)) | your late town was sent there after a look inside; it holds only the game's own words |
@@ -130,21 +137,64 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - **Boats:** 4 overlaps a day are left in the late save, all where boats back out of Porto Vecchio's crowded berths. After a load the boats' ways are laid out in one go; that took half a second to a second in the cloud.
 - **Nobody walks out on a breakwater by themselves yet.** They can, but nothing calls them there. The people and the cart in the picture were sent by the check.
 - **The cliffs from close by:** the face right at the west cape is one large flat plane; the broken rock at the foot is a busy net of lines; in the evening the west face is a little pink. In the late save a picture of the west coast from
-  150 m took a fifth more work in the cloud than the old rock did (LATESAVE_SPEED); in a small town they are level.
+  150 m took a fifth to a third more work in the cloud than the old rock did; in a small town they are level.
 - **The terrace walls beside your target picture:** the target's walls are browner, and lower beside taller vines. It also has side walls and long stairs that close a block of terraces; the game has none. A piazza laid over terraces
   still shows the ground's bare steps.
-- **The gozzo:** from 150 m the two aboard are hard to make out, from 40 m they are clear. One gozzo brushes a tartana at its buoy for 3.5 seconds each morning in the late save. Nobody is seen while a boat slides down a beach or is hauled
-  up. The bigger boats (tartane) still sail with nobody aboard. A boat that gets another berth while it is at sea still jumps to its new way.
+- **The gozzo:** from 150 m the two aboard are hard to make out, from 40 m they are clear. One gozzo brushes a tartana at its buoy for 3.5 seconds each morning in the late save. The bigger boats have a helmsman and crew since v1.403. A boat that gets another berth while it is at sea still jumps to its new way.
 - **A very long flight of steps**, from a piazzetta high on a steep slope, can come down across another piazza below it, or end in the water.
 
 - **Quays:** one drawn against a standing dock cannot be taken away before the dock. "Take it away" beside a pier that lies at a slant may open the pier instead: click further along. A cart reaches a wall that starts from a quay
   only if the quay has a way without steps. Seen from straight above, small chinks of water show between a breakwater's rocks.
 - **Piazzas:** large ones look a little bare without the pots, and a piazza cut deep into the hill has a smooth brown patch in its high wall.
 - **A quay, pier or breakwall begun short (v1.393):** a town that is short of stone can keep one waiting a long time, because houses come first. It goes up in ten steps, not smoothly. From 110 m the rope is a thin dashed line; the words over it do the work.
-- **Nobody wades (v1.394), what is left:** the wood store at (102, -6) in your late town stands in 0.6 m of water, so its last steps are waded and carts no longer go there. A boat at a pier may sail while its crew is still carrying (T3). On a beach a crew can step through the end of its own boat (P2). A new game goes a little differently from the day its first dock stands, because the dry way along the dock is longer: in the scripted game from day 28; it is not harder in general (first food for 32 of 38 families instead of 29).
+- **Nobody wades (v1.394), what is left:** the wood store at (102, -6) in your late town stands in 0.6 m of water, so its last steps are waded and carts no longer go there. Near one pier on Giannutri a crew can step through the end of its own boat. A new game goes a little differently from the day its first dock stands, because the dry way along the dock is longer: in the scripted game from day 28; it is not harder in general (first food for 32 of 38 families instead of 29).
 
 - **"Errors (329)" in Godot's debugger** were not errors but Godot's advice about coding style (391 lines for a late save here). They are switched off now, so whatever that list still shows is a real
   fault: please tell Claude. A late save played for five days in real frames shows none.
+
+**The looks of 25 and 26 December: what is not right yet** (each is a first version, waiting for your word before a second)
+- **Houses' foot (v1.417, v1.433):** most lanes in your late town have edging stones or a low wall, so the sand shows mainly where a lane ends in open ground. The damp is quiet in the shade.
+- **Sea floor (v1.418, v1.423, v1.430):** a gentle change; the net of light is faint in places; from low down Cala is still a rather even blue; the beds at the other islands are fainter than Cala's; a few single dark blotches off Gorgona.
+- **Waves at the shore (v1.427):** from 100 m the line of a wave coming in is quiet; breaking shows as patches of 2 to 8 m; the wet band on rock hardly shows. There is less white than before round Giannutri and under Palmaria's cliffs.
+  From close by (20 m) the water's edge on the sand runs in 1 m steps. The ground itself has them, and the new white edge makes them easier to see. A half mend (only the outer edge gets rounder) is kept on the side branch, not in the game: question 9.
+- **Open sea (v1.428):** calm patches look like dark ovals from 300 to 600 m, with faint upright bands; at 17:30 from 150 m it is nearly plain dark blue; the ripples also show in the shallows; more white among the shore rocks at Porto Vecchio.
+- **Cloud shadows (v1.424):** very gentle. Look at tall house fronts under a cloud on your PC: they may stay too bright.
+- **Berthing (v1.429):** a weak reason to build so far, because an established town gets the same fish at any berth; only a young town feels it (6 of 9 families fed on day 5 in place of 8). With two boats, the first lies unattended for 10 to 20 s. On a beach the men stand behind the boat while the fish comes out.
+  What you see from close by is mostly this: the boat now reaches the shore when the fish used to land, and the fish comes after the berthing. The long tip of the Fishing brush runs off the right edge of a 1600-wide window, so its new sentence cannot be read there.
+- **Rope toss (v1.425):** one kind of boat only. From 120 m nothing of it is seen. In the morning the rope simply goes.
+- **Leudo's hoist (v1.419):** only at piers that reach water 3.5 m deep and have no dockhouse; the hatch stays shut; you wrote that the load does not sway, nobody leans, and the plank goes through the rail's rope: not touched, waiting for your word.
+- **Hauling the gozzo up (v1.420):** at 10 of 133 beach places, all near one pier on Giannutri, the hull swings over the pier's edge.
+- **The tartana's net (v1.415):** good from 10 to 25 m, nothing to see from 120 m; one boat turns 136° on the spot.
+- **Windows at night (v1.409):** the town is darker from 100 m than before, as families go to bed. **Sea repairs (v1.413):** the harbour at night is darker too.
+- **Evening shadows (v1.410):** the town from high up is duller from about 16:30, because the hill's shadow now lies on it. You said: keep.
+- **Ramps (v1.395 to v1.414):** 51 of 80 sloping places tried take one. On a steep hillside a lane may still be too steep for carts, and the game does not say so.
+
+**What it costs, in the cloud (no graphics card: your PC may differ)**
+- About the same or a few per cent dearer: waves (+1 to 4 % near a beach), soft foot (+0.4 to 1.4 %), clouds (about 1 %), sea floors (within 1 %), depth (0 to 2.6 %), rope toss (+3 to 5 % while one is tossed).
+- Clearly dearer in some views: the net throw from 150 m (+18 % while it lasts), close to a leudo at the hoist (+14 %), shadows in the morning from 150 m (+5 to 10 %) and from 250 m (+11 %), the hill over the harbour from 120 m (+20 % at one place).
+- **The game's own work beside the drawing** has about doubled in your late town: 1.4 ms a frame then, 2.9 ms now. Most of it is the boats that sail, work and lie at berths, and the waves at the shore. If the check on your PC shows it, that is the first place to save.
+- Cheaper: Gorgona in view (7 to 12 %), the big boats (a third to a quarter of the triangles), a zoomed-out town at 300 m (17 % less), and the standstill after building something (0.1 to 0.2 s in place of 1.4 to 3.5).
+- **On Adam's own PC** (GTX 1050 Ti, from the diaries the game keeps there, 24 to 26 December): while playing with 30 or more houses the average picture took about 36 ms in v1.372 (16 minutes), 37 in v1.401 (3 minutes), 38 to 40 in v1.403 (18 minutes) and 36 in v1.422 (7 minutes; 23 ms while it stood paused for two and a half hours). A rough comparison, because the views were not the same, but there is no sign of the game getting slower between v1.372 and v1.422. **Not known yet: v1.423 to v1.439 in a town**; the only play of v1.433 was an empty island (28 ms). **In the cloud, without a graphics card,** where every pixel of a new look costs far more than on a real card, the same late town was drawn 15 to 70 % slower in v1.432 than in v1.339, the game's own work per picture went from 12.6 to 18.5 ms, and a whole redraw from 430 to 297 ms (30 % quicker).
+
+**What each look costs, in the cloud** (each switched off in turn on the same late town, six machines; two of the seven views jumped about by up to 25 % and are left out, and gaps under about 5 % are no more than a hint):
+
+| Look | How much slower a picture is with it | Video memory |
+|---|---|---|
+| The new boats (gozzo, tartana, leudo) | 7 to 9 % with the harbour or town in view, nothing elsewhere | 165 MB |
+| The soft foot of the houses, damp and stones | 3 to 9 % | 2 MB |
+| The deeper shadows by day | up to 7 % | nothing |
+| The living shore | 4 % | nothing |
+| The clouds' shadows | 0 to 4 % | nothing |
+| All the other looks of the sea together | 2 to 6 % | 10 MB |
+| The open sea | 1 to 3 % | nothing |
+| The sea floor with depth | 1 to 3 % | nothing |
+| Lit rooms, hill plants, outside stairs, the boats' work at sea | nothing to be measured | boats' work 88 MB |
+
+No single look is to blame. If it has to be quicker one day, the boats' memory and the foot of the houses are the first two to look at. A real graphics card may put them in another order.
+
+**Small things seen in passing, older than this run, not touched:** big boats can swing round by up to 172° at a berth; faint round grey discs on the sea from 250 m; upright dark stripes in the other islands' cliffs
+seen from the sea; grey-brown blotches when the camera is very low over the water; long mooring ropes near (94, -117) that end at nothing; a hauled-out sailing gozzo stands with its stern off the ground; a shrine, mill, kiln or
+pier can be placed on a finished quay; the shape of a planned house is partly hidden on slopes.
 
 ## Claude's picks (say if you want any of them different)
 **Two answers you never gave (drawn plots)**
@@ -192,7 +242,7 @@ All timings below are from the cloud machine, which has no graphics card. They s
 - The trading ship's water is kept free every day, also on days it does not call.
 - He rows about 1.4 m a second (walking pace); they fish for about a minute; a family's second boat is home 9 to 24 seconds before the first.
 - While the man and the child are at sea, anybody else who walks for that house is drawn as a woman or another child, so nobody is in two places.
-- A boat on a beach or a ramp slides for 15 seconds with nobody in it. The bigger boats keep the new hours too, but get no crew.
+- The bigger boats keep the same hours as the gozzi.
 
 **What people carry**
 - Water: an empty bucket on the way to the well, a full one home. Buckets hang from the right hand, sacks and wood lie on the right shoulder, the rest is held in both arms.
@@ -225,19 +275,161 @@ All timings below are from the cloud machine, which has no graphics card. They s
 
 - **Where a crew steps out (P1):** at a pier, dock or quay on to the deck beside the boat; on a ramp up the ramp and round its building; on a beach beside the hull; from a mooring buoy at the water's edge near where they are going (the rowing ashore is not drawn).
 
+**Boats and berths (25 and 26 December)**
+- The day's landing hour is when the boat *arrives*; your 9.5, 16 or 20 seconds come after it. A family with several boats lands everything when its last boat is berthed. A mooring buoy counts as before.
+- On very gentle beaches the boat runs up 1 to 2 m further than before, so that hauling always takes 20 s.
+- Every berth is equally quiet: about 1° of lean, at piers, quays and buoys alike.
+- The rope toss, the net throw and the hoist show at normal speed only; faster, the boat is simply tied up. The rope goes from the bow to the nearest bollard.
+- The hoist works at piers only where the plank has room; loads left on the pier stay as long as you are looking.
+- No mooring posts where a quay's edge stands on dry land.
+
+**Ramps**
+- 1 in 5 where there is room, never steeper than 1 in 4. On a quay with a ramp, people and carts leave by its ways only. Nothing can be built over a ramp.
+- On open ground people use a ramp at once, carts as soon as a lane, path or quay reaches its foot.
+
+**Gorgona**
+- Its top is 46 m, well below Capraia's 74. The walls over both plains are 20 to 30 m. On every island nobody on foot climbs a rock wall in a zigzag any more: a lower mountain would have let them through.
+
+**Sea and shore**
+- 6.8 seconds between waves; they slow down and turn towards the beach sooner than real ones, because the shores are so steep. Breakwalls and quays calm the water behind them, piers do not.
+- The waves' directions and lengths are as they were, only their height is lower (0.61 of it).
+- The calm patches on the open sea are the darker ones. The view turns round a point on the water, so the camera stays above it.
+- No stones on the sea floor where it drops steeply, and plain sand before every landing beach. Deep beds stay as a soft blue shadow.
+
+**Houses, light and hills**
+- Sand lies only at the edge of lanes without edging stones, and stays off piazzas, quays, steps and walls with a top row.
+- The lights of windows at night are real small lights, 339 at most; each family has its own bedtime.
+- Outside stairs with an iron rail: about half of all, only where a flight has room.
+
+**Work**
+- Several versions went out on your word ("finish the current version of each and put into game") before a last judge had looked: v1.417 to v1.420. v1.422 to v1.439 are first versions, shown to you in the chat.
+- Order: your own requests always went before the rest of the list.
+
 ## How to switch off or go back
 - What has a switch is named in the last column of the table above. Test tools are in the Menu; a start word such as `--oldgozzo` goes in Godot under Project, Project Settings, Editor, "Main Run Args".
 - To undo one version, tell Claude its number: "put v1.367 back to how it was before". Each version is one commit, so one can go without the others.
 - To go back to the game as it was before this run: "put v1.339 back as a new version" (`10d8d9c`).
 
-## Questions (answer in chat with the number)
-1. **The terrace walls (v1.367): do they stay?** ([before beside now](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg)) [ ] stay [ ] lower and plainer [ ] back to v1.366
-2. **Drawing a plot: a point catches a lane from 2.5 m, at any zoom.** [ ] fine [ ] further (3.5 m) [ ] only when closer (1.5 m)
-3. **A shape in which no house fits stays on the ground until you bin it.** [ ] fine [ ] it should go by itself, with a word
-4. **The trading ship loads stone and roof tiles before salted fish,** so in a town that sells much stone the fish may never leave. [ ] leave it [ ] what is worth most first [ ] a share of each
-5. **One house by the shore lane walks 140.1 m to the well, and the limit is 140.** [ ] leave it [ ] allow 141 m
-6. **Old switches, groups L to Q** ([the list](../docs/reports/old-switches.md)): write the letters that may go: ______
+- **All the looks of 25 and 26 December are on by default**, each with a button in Menu, Test tools:
 
-<!-- facts for the end: net (H2) tries 1 to 4: 33 h by the clock (24 Dec 02:25 to 25 Dec 11:36 UTC, 7 h of it stopped by limits), 838,000 tokens written, 48 of about 560 units of the run; 70% of the working time was filming and waiting for it; half the usage was re-reading after waits of more than 5 minutes: since 25 Dec 13:10 helpers wait at most 270 s at a time. T2's judge: long mooring ropes near moored boats lie straight over the water and end at nothing beside the outpost boat's buoy at (94,-117), older than T2. -->
+| Button | Start word for the old way | Since |
+|---|---|---|
+| Net throwing | `--nonet` | v1.406 |
+| Tartana's net | `--notarnet` | v1.415 |
+| Pull the boats up | `--nohaul` | v1.420 |
+| Stairs with a rail | `--oldstairs` | v1.396 |
+| Low step at doors | `--oldlowstep` | v1.397 |
+| New big boats | `--oldbigboats` | v1.399 |
+| New sailing gozzo | `--oldsailgozzo` | v1.407 |
+| Real hill plants | `--oldplants` | v1.402 |
+| Clearer goods arrows | `--oldarrows` | v1.401 |
+| Leudo's hoist, crews | `--nohoist` | v1.419 |
+| Wakes | `--nowakes` | v1.403 |
+| Windows at night: rooms inside | `--oldwindows` | v1.409 |
+| Sun shadows follow the zoom | `--oldshadows` | v1.410 |
+| Sea: repairs | `--oldsea` | v1.413 |
+| Soft foot at plastered houses | `--oldfoot` | v1.417 |
+| Sea floor at Cala: dark beds | `--oldfloor` | v1.418 |
+| Sea: calmer waves, lace foam | `--oldwaves` | v1.422 |
+| Sea: floors of all islands | `--oldisles` | v1.423 |
+| Cloud shadows | `--noclouds` | v1.424 |
+| Rope tossed to the bollard | `--notoss` | v1.425 |
+| Sea: waves run up the shore | `--oldshore` | v1.427 |
+| Sea: wind on the open water | `--oldopen` | v1.428 |
+| Sea: a floor with depth | `--flatfloor` | v1.430 |
+| New boat ramp and bollards | `--oldramp` | v1.436 |
 
-<!-- T5 falls short, for part 3: the man and child step from the bow to the bollard's side in one moment, already with their crates (older rule P1); past 100 m only the boat's glide is seen; three gozzi side by side: a rope can pass close over the neighbour's bow. Frame while one tosses about +3 % without the picture; redraw the same. -->
+  "Sea: repairs" off also switches off everything newer in the sea. "Sea: calmer waves, lace foam" off also switches off the living shore and the open sea.
+  The fade at the quay has only its start word, `--sharpstep`.
+  Berthing times and quiet boats have no button; their numbers are in `godot/data/berthing.json` and `godot/data/water.json`.
+
+## Your PC went black on 26 December
+Windows' own list says that the graphics driver stopped and was started again (it did so in short flashes before, while Godot was bringing in new pictures). It is not a fault found in the game's code. You were given the link to NVIDIA's
+driver 582.78: a clean installation, and the card and its cable pressed home. If it happens again, tell Claude what was on the screen. Offered, not done: letting the processor, not the card, pack the pictures when Godot brings them in.
+
+## One speed check on your PC (about 10 minutes)
+Your PC has not been timed since the new stone, cliffs, quays, boats and sea went in. Everything above was timed in the cloud, without a graphics card.
+1. Load your latest town. Menu, Test tools, "Frame time shown: on". Write down the number at these places, at 1x speed, about 11 in the morning, after waiting five seconds:
+   a. the harbour from about 45 m, b. the whole town from about 150 m, c. the beach at Cala from about 60 m, d. the west cliff from about 150 m, e. the town from 150 m at 21:00.
+2. Stay at the place with the worst number and switch these off one at a time, each time writing down the number and switching it on again:
+   Sea: repairs · Sea: calmer waves, lace foam · Sea: floors of all islands · Cloud shadows · Sun shadows follow the zoom · Soft foot at plastered houses · Real hill plants · Windows at night: rooms inside · Leudo's hoist, crews
+3. Build a short lane and count how long the picture stands still. Zoom out once past 200 m (it may catch once, the first time only).
+4. Send Claude the numbers. Under 16.7 ms is 60 pictures a second, under 33 ms is 30.
+
+You offered to let Claude use your PC for this. That would work too. Claude will ask you before it connects.
+
+## Questions (answer in the chat with the number)
+Approved already, no answer needed: the new gozzo, the cliffs, the big boats' hulls, the net, evening shadows, quiet boats, waves at the shore, the foot of the houses, the berthing times.
+
+**These matter most: 7 (the new boat ramp), 9b (Gorgona), 9c (the rope toss test), 26 (trading ship).** The numbers are those of the list in the chat; 1 and 4 are answered ("Foot of houses good", "Berthing times good").
+
+**The newest, which hold up a second version**
+2. **The sea floor with depth** ([picture](../docs/progress/plots-checks-cliffs/y4-sea-floor.jpg)): [ ] the depth I missed [ ] go further
+3. **The open sea** ([picture](../docs/progress/plots-checks-cliffs/y5-open-sea.jpg), [film](../docs/progress/plots-checks-cliffs/Y5-sea.mp4)): [ ] right amount of wind [ ] calmer
+5. **The rope toss** ([film](../docs/progress/plots-checks-cliffs/T5-toss.mp4)): [ ] give it to the bigger boats too [ ] change the movement first
+6. **Cloud shadows** ([film](../docs/progress/plots-checks-cliffs/V5-clouds.mp4)): [ ] good [ ] stronger
+7. **The new boat ramp and bollards** (v1.436, [picture](../docs/progress/plots-checks-cliffs/y6-boat-ramp.jpg), [film](../docs/progress/plots-checks-cliffs/y6-ramp.mp4)): [ ] good as it is [ ] change: ______ (greyer stone? the bollard's square foot thicker, as in your picture?)
+8. **Leudo's hoist** ([film](../docs/progress/plots-checks-cliffs/t3-leudo-hoist.mp4)): sway of the load, a man who leans, the plank clear of the rail: [ ] do these [ ] fine as it is
+
+9. **The stepped edge of the water on the sand, from close by:** [ ] leave it [ ] round it off, inside and outside
+   - 9a. **In a pause, should the cloud shadows, plants and smoke stop too?** [ ] yes [ ] leave them moving
+   - 9b. **Gorgona's mountains** ([picture](../docs/progress/plots-checks-cliffs/y10-gorgona.jpg)): [ ] good [ ] lower [ ] higher
+   - 9c. **The rope toss kept as bones** (a test, off): [ ] show me in the game [ ] make it the normal way for this man [ ] the other crews too (about 90 of 110 MB by estimate) [ ] leave it
+   - 9d. **The fade at the quay** ([film](../docs/progress/plots-checks-cliffs/y8-step-ashore.mp4)): [ ] good [ ] slower [ ] change: ______
+
+**Older ones, no hurry**
+
+10. **Terrace walls** ([picture](../docs/progress/plots-checks-cliffs/d2-terrace-walls.jpg)): [ ] stay [ ] lower and plainer [ ] back to v1.366
+11. **Outside stairs with an iron rail** ([picture](../docs/progress/plots-checks-cliffs/x1-stairs.jpg)): [ ] good [ ] change: ______
+12. **Low step at doors** ([picture](../docs/progress/plots-checks-cliffs/x2-low-step.jpg)): [ ] good [ ] change: ______
+13. **Sails and ropes of the tartana and leudo** ([picture](../docs/progress/plots-checks-cliffs/t1-three-boats.jpg), [under sail](../docs/progress/plots-checks-cliffs/T2-sailing.mp4)): [ ] good [ ] change: ______
+14. **The sailing gozzo** ([picture](../docs/progress/plots-checks-cliffs/t4-sailing-gozzo.jpg)): [ ] good [ ] change: ______
+15. **The tartana's net** ([film](../docs/progress/plots-checks-cliffs/T3-tartana-net.mp4)): [ ] good [ ] change: ______
+16. **Goods arrows** ([picture](../docs/progress/plots-checks-cliffs/x4-arrows.jpg)): [ ] good [ ] change: ______
+17. **Hill plants** ([picture](../docs/progress/plots-checks-cliffs/x3-hill-plants.jpg)): [ ] good [ ] change: ______
+18. **Windows at night** ([picture](../docs/progress/plots-checks-cliffs/v11-evening.jpg)): [ ] good [ ] more lit [ ] fewer
+19. **Hauling the gozzo up** ([film](../docs/progress/plots-checks-cliffs/P2-haul.mp4)): [ ] good [ ] change: ______
+20. **Quays nearly anywhere** ([picture](../docs/progress/plots-checks-cliffs/g7-quays.jpg)): [ ] right [ ] too free [ ] still too strict
+21. **Speed buttons** ([picture](../docs/progress/plots-checks-cliffs/u1-speed-buttons.jpg)): [ ] good [ ] elsewhere: ______
+22. **A build begun short of stone waits behind the houses** ([picture](../docs/progress/plots-checks-cliffs/w1-started-short.jpg)): [ ] good [ ] it should get stone first
+23. **Ramps** ([picture](../docs/progress/plots-checks-cliffs/r2-ramps-on-ground.jpg)): [ ] good [ ] change: ______
+24. **Drawing a plot: a point catches a lane from 2.5 m.** [ ] fine [ ] further (3.5 m) [ ] closer (1.5 m)
+25. **A shape in which no house fits stays until you bin it.** [ ] fine [ ] it should go by itself, with a word
+26. **The trading ship loads stone and tiles before salted fish,** so the fish may never leave. [ ] leave it [ ] what is worth most first [ ] a share of each
+27. **One house walks 140.1 m to the well; the limit is 140.** [ ] leave it [ ] allow 141 m
+28. **Old switches, groups L to Q** ([the list](../docs/reports/old-switches.md)): letters that may go: ______
+
+**To talk over with you, nothing started:**
+- **Lanes, roads and where they meet**, together with the edging stones: you want to review these first. Nothing is built for it.
+- **Godot 4.8:** the game is on 4.7.2. Nothing was tried.
+- **Drawing people:** a picture marked up by you before anything is modelled; the line where water meets a hull or a stone, mirror images on the water, and spray. Ideas from the pages you sent, talked about only.
+- **What a small town earns.** You wrote that 2 gold a day is little; then you chose only the sums on hover. Rents are as they were.
+
+**To talk over some day, not jobs:** an archway between houses; gaps inside a ring of houses; upkeep or a limit for harbours and quays; roads, stairs and piazzas that join more smoothly.
+
+## How the work went
+**The time I told you on 26 December, and what it took** (counted from 02:47 UTC, when the table was made)
+
+| job | told: in the game after | real |
+|---|---|---|
+| Rope toss (T5) | 0.75 h | 0.05 h |
+| Quiet boats (Y1) | 1.25 h | 0.2 h |
+| Waves at the shore (V14) | 1.5 h | 0.45 h |
+| Berthing (Y2) | 2.25 h | 1.1 h |
+| Houses' foot (Y3) | 3 h | 1.8 h (v1.432 at 04:35), 2 h with the mended gaps |
+| Sea floor with depth (Y4) | 3.5 h | 1.1 h |
+| Open sea and camera (Y5) | 4 h | 0.7 h |
+| Your answers of that morning (Y6 to Y8, Y11, Y12) | not in the table | 05:06 to 07:42: 2.6 h for five jobs |
+| Gorgona and the rope test (Y10, Y9) | not in the table | 06:13 to 07:52 for Gorgona: 1.7 h; the rope test: 07:42 to 08:46: 1.1 h |
+| Last checks (Z1) | 5.5 h | Z1TIME |
+| This handoff | 6 h | HTIME |
+
+Why faster: one version each instead of two or three rounds, six jobs side by side, and picture runs on GitHub's machines (4 minutes in the middle case). In the four jobs before that, 41 % of the time was waiting for a command to finish,
+44 % thinking and writing, 15 % tests and the rest.
+
+**Where the usage goes, counted a second time** ([report](../docs/reports/audit-2026-12-25/README.md)). In the two big jobs of the first count, half of all usage was reading old conversations again at full price after a long wait
+(57 % for the net, 49 % for the speed job). In the six jobs since the rule "never wait longer than 4½ minutes" it was 0 to 30 %. The six together cost 14 units; the net alone cost 50. Most of the rest of that gain is "one version, then your word".
+
+**Carrying on by itself after a usage limit (the trial):** a message to myself was booked for five minutes after each reset, and moved on each time. Since the trial began no limit stopped the work, so it has shown that the message
+arrives and does no harm (04:47 UTC on 26 December), not yet that it saves a stopped run. Nothing extra was bought or switched on. The bookings are cancelled now.
+

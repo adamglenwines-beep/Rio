@@ -1179,6 +1179,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.440 · The winch turns without stopping
+**The winch at a boat ramp turns without stopping (Y13).** Adam: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall".
+- The man turns the crank evenly and the boat comes up in one steady pull, about 0.7 m a second; it only gets going and stops gently. Before, each turn was a quick pull and a pause.
+- From the bow touching until the fish is out it takes 16 seconds, as before, and the fish is ashore at the same second.
+- The child steps along beside the boat with his hands on its rail; his feet stand while he does not step.
+- A beach keeps its heaves (there they pull by hand), and so does the morning, when they push the boat down.
+- Numbers: `godot/data/beach_haul.json`, `winch`: `eases` (seconds to get going and to stop) and `steps` (how calm the child's steps are). `godot/scripts/beach_haul.gd` `_winds()`, `in_step()`.
+- Falls short: the child plays the part in which he gets his balance back about twice as quickly as it was made. Looks only, no difference in speed expected; not timed on Adam's PC.
+
+## v1.439 · A test, off: the rope toss kept as bones
+**A test: the man who tosses his rope, kept as bones (Y9).** Nothing changes in the game by itself: he is drawn exactly as before (compared picture by picture: no difference).
+- Until now his movement is kept as where each of his 4,500 points is at every moment: 6.2 MB for ten seconds of one man, about 110 MB for all such movements together. The test keeps how his bones turn and lets the graphics card bend him: 0.59 MB, a tenth.
+- Side by side: `docs/progress/plots-checks-cliffs/y9-rope-toss-bones.jpg` and `.mp4`. A judge who did not know which was which could not tell them apart in 38 pairs, from 1.7 to 6 m.
+- To see it: change `"bones": {"on": false` to `true` in `godot/data/toss.json`, and back again afterwards. (The start word `--bonetoss` alone opens the old test scene, not the game; from a command line use `-- --play --plotdraw --askplots --byhand --bonetoss`.)
+- 99 of 100 points are within 11 mm of where they were, the worst 43 mm for a moment, his shut fists at most 5.5 mm (2 mm was hoped for).
+- Falls short: drawing him takes about 8.5 ms in place of 6.5 on a machine without a graphics card (measured with forty of him); not measured on Adam's card. One such man shows at a time.
+- If every crew went this way it could save about 90 of the 110 MB: an estimate, tried on this one man only. The net's own cloth cannot go this way.
+- Seen on the way, in both ways and older than this test: at about 7.6 and 8.6 s some skin shows through the back of his shirt.
+
 ## v1.438 · Lower mountains on Gorgona
 **Lower mountains on Gorgona (Y10).** Sail towards Gorgona and you see a mountain half as high as before:
 the highest top is 46 m instead of 93 m, well below Capraia's 74 m. In place of one tall horn there is a broad,

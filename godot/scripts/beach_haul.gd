@@ -216,6 +216,8 @@ static func at(P: Dictionary, t: float, morning := false) -> Dictionary:
 
 ## Y2: coming home, `t` seconds after the first heave began. In a breather they stand as at the end of a heave and sway a little; "t" is always in seconds of the movement as made.
 static func _heaves(P: Dictionary, t: float) -> Dictionary:
+	if P.ramp:
+		return _winds(P, t)
 	var n := int(P.heaves)
 	var L := float(cfg.heave.metres)
 	var from := 0.0
@@ -231,6 +233,54 @@ static func _heaves(P: Dictionary, t: float) -> Dictionary:
 			return {"part": "heave", "t": u * _one(P), "heave": i, "d": (n - i - g) * L, "moves": g > 0.0 and g < 1.0, "even": t / all * n}
 		from += float(P.one) + r
 	return {"part": "end", "t": t - all - float(P.after), "heave": n, "d": 0.0, "moves": false}
+
+
+## Y13 (26 Dec 2026, Adam: "make winching animation continuous instead of spurts, but slow winching so it takes same time overall"): on a boat ramp the boat comes up in one even pull, in
+## the same time as the heaves and breathers took; it only gets going and stops gently. "heave" and "t" are the child's steps beside it (in_step), "went" = metres that the
+## boat had gone in his movement since that step began: what is missing to the real boat his hands make up for (BeachHaulShow._figure), his feet stand.
+static func _winds(P: Dictionary, t: float) -> Dictionary:
+	var n := int(P.heaves)
+	var L := float(cfg.heave.metres)
+	var all := seconds(P) - _besides(P)
+	if t >= all:
+		return {"part": "end", "t": t - all - float(P.after), "heave": n, "d": 0.0, "moves": false}
+	var e := minf(float(cfg.winch.eases), all * 0.4)
+	var v := 1.0 / (all - e)
+	var done := n * (v * t * t / (2.0 * e) if t < e else (v * (t - e * 0.5) if t < all - e else 1.0 - v * (all - t) * (all - t) / (2.0 * e)))
+	var i := mini(int(done), n - 1)
+	var u := in_step(done - i)
+	return {"part": "heave", "t": u * _one(P), "heave": i, "d": (n - done) * L, "moves": true, "even": done, "went": gone(u) * L}
+
+
+static var _steps := PackedFloat32Array()
+
+## Y13: which moment of the finished movement of one heave (0 to 1 of its time) goes with a boat that has come `f` (0 to 1) of a heave's way at an even speed. While the boat of the
+## movement goes, the two go together; the part in which that boat stands is played quicker, over winch.steps of the way.
+static func in_step(f: float) -> float:
+	const N := 200
+	if _steps.is_empty():
+		var S: Array = cfg.heave.pull
+		var raw := PackedFloat32Array()
+		for i in N:
+			var s := 1.0 - pow(1.0 - (i + 0.5) / N, 1.0 / 1.6)      # gone() the other way round
+			raw.append(lerpf(float(S[0]), float(S[1]), 0.5 - sin(asin(1.0 - 2.0 * s) / 3.0)))
+		var half := maxi(1, int(round(float(cfg.winch.steps) * N * 0.5)))
+		var even := PackedFloat32Array()
+		for i in 2 * N + 1:                                       # over two heaves, so that the one that begins with 0 is among them
+			var sum := 0.0
+			for k in range(-half, half):
+				sum += raw[posmod(i + k, N)] + floorf(float(i + k) / N)
+			even.append(sum / (2 * half))
+		var first := 0
+		while even[first + 1] <= 0.0:
+			first += 1
+		var from := first + (0.0 - even[first]) / (even[first + 1] - even[first])
+		for i in N + 1:
+			var x := from + i
+			_steps.append(clampf(lerpf(even[int(x)], even[int(x) + 1], x - int(x)), 0.0, 1.0))
+	var y := clampf(f, 0.0, 1.0) * (_steps.size() - 1)
+	var j := mini(int(y), _steps.size() - 2)
+	return lerpf(_steps[j], _steps[j + 1], y - j)
 
 
 ## How much of a heave's way is behind the boat at `u` (0 to 1) of its time: off quickly, slowing to a stop. The movement in the workshop uses the same.
@@ -324,7 +374,10 @@ static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: fl
 			var i := int(a.heave)
 			var from := float(P.touch) - i * L
 			if i < k:
-				return {"clip": "loop", "t": ht, "d": from, "back": 0.0, "aboard": 0.0}
+				var c := {"clip": "loop", "t": ht, "d": from, "back": 0.0, "aboard": 0.0}
+				if a.has("went"):
+					c["went"] = a.went
+				return c
 			if i < k + 2:
 				return {"clip": "astern", "t": ht + (i - k) * one, "d": float(P.touch) - k * L, "back": 0.0, "aboard": 0.0}
 			return {"clip": "loop", "t": ht, "d": from, "back": float(cfg.child.astern_by), "aboard": 0.0}
