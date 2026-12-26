@@ -704,6 +704,7 @@ what is seen and what is counted are the same thing. Off = v1.297.
   fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
+  The work of carrying it is taken off what the same people and mules can carry of the other goods that day (fish excepted).
   Wood, wine, clothes, pottery, oil, cloth, luxuries and the building materials stay on the daily sum, worked out once a
   sunrise: they have no larder at home and no stock of their own in each store house, which a live good needs.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its

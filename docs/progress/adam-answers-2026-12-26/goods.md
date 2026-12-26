@@ -76,3 +76,5 @@ all loads of the next day: 23 arrows, 23 ways really gone, none missing and none
 - Boats and the trading ship still take only what the daily sum leaves over. So food can spoil in a store house while a boat sails with little.
 - An arrow in full colour has goods on it now. A pale, slow one means: goods go this way today or tomorrow, but nobody is on it at this moment.
 - For goods on the daily sum the line from the maker to the store house is always pale, because nobody walks it.
+
+Pictures: goods-arrows.jpg (three moments), goods-destination.jpg (before and after a change of "Deliver to"), goods-arrows.mp4 (8 seconds).
