@@ -18,8 +18,6 @@ var embers: Node3D
 var glow: OmniLight3D
 var working := false
 var _t := 0.0
-var _full := 0                          # so many frames at full speed first: a plume that was there before is worked out in the first of them
-var _airs := 0.0                        # how many seconds the last puffs still have to go after it was let out
 
 
 static func ready() -> void:
@@ -209,31 +207,18 @@ func set_working(w: bool) -> void:
 	if w == working and puffs.emitting == w:
 		return
 	working = w
-	_full = 3 if w else 0
-	_airs = puffs.lifetime + 1.0
-	puffs.speed_scale = 1.0 if w else Sea.going()
 	puffs.emitting = w
 	embers.visible = w
 	glow.visible = w
-	set_process(true)
+	set_process(w)
 
 
 func _ready() -> void:
 	set_process(working)
 
 
-## In a pause smoke and fire stand still, with the water and in its own way (Sea.tick: they slow down and gather way again).
-func _process(_delta: float) -> void:
-	if _full > 0:
-		_full -= 1
-	else:
-		puffs.speed_scale = Sea.going()
-	if not working:                                          # only what is still in the air
-		_airs -= Sea.step()
-		if _airs <= 0.0:
-			set_process(false)
-		return
-	_t += Sea.step()
+func _process(delta: float) -> void:
+	_t += delta
 	var f := float(get_meta("flicker", 0.3))
 	var k := 1.0 + f * (sin(_t * 7.3) * 0.5 + sin(_t * 12.9 + 1.3) * 0.3 + sin(_t * 3.1) * 0.2)
 	glow.light_energy = float(get_meta("light_energy", 1.5)) * k

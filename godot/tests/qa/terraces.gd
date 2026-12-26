@@ -4,7 +4,6 @@ const QA := preload("res://tests/qa/qa.gd")
 ## cost to draw, and timings. Load a late save first with --qasave=<slot>.
 ## --view=name,x,z,yaw,pitch,dist (as often as wanted; x and z in the sea's metres)  --hours=11.5,17.5  --out=<dir>  --frames=N
 ## --scan=name,x,z,pitch,dist,count : the same spot from `count` sides  --pieces : how many wall pieces and triangles there are
-## --marks : beside each picture a second one, <name>_mark.png, with the walls in plain magenta: tools/check/wall_contrast.py measures with it how much the walls stand out from the ground
 ## --cost : draw calls and triangles of each view with the walls and without them  --turns=N : the frame time of each view with the walls and without, N times
 
 func run(m) -> void:
@@ -31,11 +30,6 @@ func run(m) -> void:
 			_look(m, v)
 			await QA.snap(m, "%s/%s_%s.%s" % [out, v[0], str(hour).replace(".", "h"), QA.arg("as", "jpg")], int(QA.arg("frames", "5")))
 			print("QA terraces: %s at %s" % [v[0], hour])
-			if QA.has("marks"):
-				var worn := _mark(walls)
-				await QA.snap(m, "%s/%s_%s_mark.png" % [out, v[0], str(hour).replace(".", "h")], int(QA.arg("frames", "5")))
-				for mi in worn:
-					mi.material_override = worn[mi]
 	if QA.has("cost"):
 		for v in views:
 			_look(m, v)
@@ -110,30 +104,3 @@ func _pieces(walls: Array) -> void:
 		for name in kinds:
 			print("QA pieces:   %s: %d batches, %d pieces of %d triangles" % [name, kinds[name][0], kinds[name][1], kinds[name][2]])
 	print("QA pieces: all together %d batches, %d pieces, %d triangles near" % sum)
-
-
-## Every stretch of wall in plain magenta, whatever the light; returns what they wore. The walls of single stones are put in their place by their
-## own shader, so their magenta is that shader with another colour.
-func _mark(walls: Array) -> Dictionary:
-	var worn := {}
-	var made := {}
-	var plain := StandardMaterial3D.new()
-	plain.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	plain.albedo_color = Color(1, 0, 1)
-	plain.disable_fog = true
-	for tw in walls:
-		for mi in tw.get_children():
-			if not mi is MultiMeshInstance3D or mi.multimesh.mesh == TerraceLook.shade():
-				continue
-			var was: Material = mi.material_override
-			var now: Material = plain
-			if was is ShaderMaterial and was.shader.resource_path.ends_with("terrace_wall.gdshader"):
-				if not made.has(was):
-					var sh := Shader.new()
-					sh.code = was.shader.code.replace("render_mode skip_vertex_transform", "render_mode unshaded, fog_disabled, skip_vertex_transform").replace("	ALBEDO = c;", "	ALBEDO = vec3(1.0, 0.0, 1.0);")
-					made[was] = was.duplicate()
-					made[was].shader = sh
-				now = made[was]
-			worn[mi] = was
-			mi.material_override = now
-	return worn

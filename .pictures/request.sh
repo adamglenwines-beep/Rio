@@ -1,5 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1500
+AT='/home/user/wt/merge'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48/xdg'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/k2all-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam3.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/adam.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam3')
+export QUIET='1700'
