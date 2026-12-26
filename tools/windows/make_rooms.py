@@ -389,7 +389,7 @@ def build(room, v):
         else:
             P["ceil"] = ceiling(2, True, (150, 128, 100), "kitchen")
             P["T"].alpha_composite(cut(2, "kitchen", "T", (45.5, 46, 108, 112), wipe=[(42, 91.5, 112, 101.5), (42, 106.5, 112, 112)]), at(2, "T", (45.5, 46, 0, 0))[:2])
-            stand(P["A"], cut(2, "fisher", "A", (46, 59, 102, 93)), .515, 0, .78, 2.0)
+            stand(P["A"], cut(2, "fisher", "A", (46, 62.3, 102, 93)), .515, 0, .76, 2.0)
             stand(P["A"], cut(2, "kitchen", "A", (49, 49, 76, 64)), .44, .76, .36)
             stand(P["B"], cut(2, "kitchen", "B", (50, 52, 106, 92)), .87, 0, 1.0)
             stand(P["B"], cut(2, "kitchen", "B", (9, 8, 56, 35)), .15, 0, .75)
@@ -487,7 +487,7 @@ def build(room, v):
             P["floor"] = checks()
             P["T"].alpha_composite(cut(1, "dining", "T", (70, 74, 200, 186)), at(1, "T", (70, 74, 0, 0))[:2])
             q = cut(1, "dining", "A", (72, 84, 188, 161))
-            q = tint(q, (214, 204, 180), 1.0, lambda r, g, b: (g > 68) & (g > r - 26) & (r > b + 14) & (g < 200))
+            q = tint(q, (168, 158, 136), 1.0, lambda r, g, b: (g > 68) & (g > r - 26) & (r > b + 14) & (g < 200))
             stand(P["A"], q, .50, 0, .92)
             chairs(P["B"], [.385, .615])
             stand(P["B"], cut(1, "dining", "B", (204, 82, 252, 160)), .86, 0, 1.3)
