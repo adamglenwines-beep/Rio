@@ -1154,6 +1154,18 @@ His answers came in the document "Things to judge" and in the chat. **One versio
 
 Waiting for his photos, build nothing yet: stairs that cut into the next house; drawing; roads and lanes.
 
+### From Adam's other chat (26 Dec, 10:39 pm). Nothing here is urgent: it must not disturb what is in hand
+If you already have any of this from Adam himself, it is the same thing: do it once.
+- [ ] **KA1 · The soft foot at Level 1 stone houses too** (Adam: "Soft edge level 1 is a go"). On open ground they have their strip of dirt, stones and grass. Where a bare stone wall meets **paving** there is nothing: `soft_foot.gd`
+  `draw()` gives a bare house an empty part, and `_foot_open()` stops the strip at paving. Give them what painted houses got in V10 and Y3: the soft shade at the join, dirt in the joints, a few weeds, a faint uneven damp on the stone.
+  Not in front of doors, on steps or on quays. One version, then his feedback.
+  **Start it only when no helper and no game run is waiting for memory or cores** (rule 3 of "Do not leave a job waiting").
+- **The rooms, full size:** `docs/mockups/windows-at-night/gemini-rooms-1-plain.jpg` and `gemini-rooms-2-grand.jpg`, 2304 x 1728 each, for the rooms job in hand ("Use combo of these 2 gemini rooms images please").
+  Seen while looking at them: the ceilings came back as stairs or floors in both (keep the game's); some bottles, wine racks, jars and small barrels hang in the air in the far layer; the grand sheet's leather booths, mirrored bar, electric lamps,
+  green desk lamp and swivel chair are later than 1850; its dining room has a window with daylight in it; the plain sheet's floors have shadows of furniture painted in.
+- **The daytime piazza picture in his Word document** (it stands there twice, without a note): he answered "Copy only edges and stairs, oh and roads - i don't love the current view of the dirt". So not its paving or walls. This is an
+  answer for the photo faults, not a go to build them.
+
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
 
