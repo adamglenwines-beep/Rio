@@ -1071,7 +1071,14 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
-	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs)
+	var ends := []                                             # KA7: both ends of every such house front: [the corner of the rim, the spot in the house, does the front end here]
+	for f in fronts:
+		for k in turns.size() - 1:
+			if absf(angle_difference(turns[k], float(f.a0))) < 0.001:
+				ends.append([k, PadFronts.into(at, f, turns[k], 1.0), false])
+			elif absf(angle_difference(turns[k], float(f.a1))) < 0.001:
+				ends.append([k, PadFronts.into(at, f, turns[k], -1.0), true])
+	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs, ends)
 	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
 		var node := Node3D.new()
 		node.name = "GroundRamp"
@@ -1101,9 +1108,9 @@ func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array:
 ## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
 ## land where it falls away, a wall up to the cut hill, and a row of cap stones right round the rim.
 ## rim_pt = the rim's corners in order, rim_g = the ground outside each, rim_kind = what stands on the
-## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up, 3 a house); flights = [[top, out] ...].
-## legs = a corner where a stretch before a house begins or ends -> the spot in the house that the wall runs into (KA7).
-func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}) -> void:
+## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up, 3 a house, 4 a narrow gap between two); flights = [[top, out] ...].
+## legs = a corner where a stretch before a house begins or ends -> the spot in the house that the wall runs into; ends = the same for both ends of every house front there (KA7).
+func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := []) -> void:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
@@ -1134,6 +1141,31 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			if p.distance_to(fl[0]) < half:
 				return true
 		return false
+	var shut := {}                                              # KA7: the corners at both sides of a narrow gap between two houses: one level wall straight across it
+	var across := []                                            # (over so short a way the hill's slope stood the one cap stone on end)
+	rim_kind = rim_kind.duplicate()
+	for from in ends:
+		if not from[2]:
+			continue
+		var gap := []
+		var e: int = from[0]
+		var to := []
+		while to.is_empty() and gap.size() < n:
+			gap.append(e)
+			e = (e + 1) % n
+			for x in ends:
+				if x[0] == e:
+					to = x
+		var kinds := gap.map(func(i: int) -> int: return rim_kind[i])
+		if to.is_empty() or not kinds.has(2) or kinds.has(1) or (from[1] as Vector2).distance_to(to[1]) > float(C.fronts.gap):
+			continue
+		var up := y + 0.3                                        # (as high as the hill anywhere behind it: else one looks over it into where the hill is cut away)
+		for i in gap:
+			rim_kind[i] = 4
+			up = maxf(up, rim_g[i])
+		shut[from[0]] = true
+		shut[e] = true
+		across.append([PackedVector2Array([from[1], to[1]]), up + 0.12])
 	var runs := func(want: Callable) -> Array:                  # the stretches of the rim that `want`, each as a list of corner numbers
 		var out := []
 		var start := -1
@@ -1204,24 +1236,20 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			line.append(rim_pt[k])
 			bot.append(y)
 			top.append(rim_g[k] + 0.12)
-		if legs.has(run[0]) and legs.has(run[-1]) and (legs[run[0]] as Vector2).distance_to(legs[run[-1]]) < float(C.fronts.gap):   # KA7: straight across the gap between two houses
-			line = PackedVector2Array([legs[run[0]], legs[run[-1]]])
-			bot = PackedFloat32Array([y, y])
-			var mid := (line[0] + line[1]) * 0.5
-			mid += (mid - (s.at as Vector2)).normalized() * 0.4
-			var hill_y := maxf(height_raw(mid.x, mid.y), y + 0.3) + 0.12
-			top = PackedFloat32Array([hill_y, hill_y])             # (level: over so short a way a slope stood its one cap stone on end)
-		else:
-			if legs.has(run[0]):
-				line.insert(0, legs[run[0]])
-				bot.insert(0, y)
-				top.insert(0, top[0])
-			if legs.has(run[-1]):
-				line.append(legs[run[-1]])
-				bot.append(y)
-				top.append(top[-1])
+		if legs.has(run[0]):
+			line.insert(0, legs[run[0]])
+			bot.insert(0, y)
+			top.insert(0, top[0])
+		if legs.has(run[-1]):
+			line.append(legs[run[-1]])
+			bot.append(y)
+			top.append(top[-1])
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
+	for g in across:
+		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for k in legs:                                              # KA7: and where the hill is too low for a wall: a short low one closes the paving's end beside the house
+		if shut.has(k):
+			continue
 		var hill_up := rim_g[k] - y
 		if hill_up < float(C.fronts.from) or rim_kind[k] == 2 or rim_kind[(k - 1 + n) % n] == 2:
 			continue
