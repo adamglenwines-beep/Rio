@@ -1086,7 +1086,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
   Fish doesn't unload until boat berthed")
   - Seconds at the normal speed, from the bow touching or the boat arriving: pier and dock 0, quay 9.5, boat ramp 16, beach 20 whether steep or gentle.
   - The catch comes ashore that much later in the day: a rule of the town, not only a picture. So it holds at every game speed and for boats that are not looked at.
-- [ ] v1.431 so far **Y3 · The houses' foot, softer and uneven** (after v1.417; his picture is the target)
+- [x] v1.431, v1.432 **Y3 · The houses' foot, softer and uneven** (after v1.417; his picture is the target)
   - The damp at the wall is wider and fainter (20 to 40 cm), creeps higher in some places and fades out in others. Weeds, tufts of moss and small stones along the seam, not everywhere.
   - Where paving ends at the dirt: no hard straight edge; sand between the outer stones.
 - [x] v1.430 **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")

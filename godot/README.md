@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.432 · The houses' foot, softer and uneven, with sand between the outer stones
+**The houses' foot, softer and uneven, with sand between the outer stones (Y3).** Where a painted wall meets the ground there is no thin dark line any more. It was made by two layers of dirt that lay over each other by a finger's breadth; now each stops where the other begins.
+The damp at the foot of the wall climbs unevenly: a hand high at most places, knee-high at some, hardly at all at others. It is olive and brown, darkest at the ground, and fades out upwards without an edge.
+Weeds stand along the wall in small tufts, more of them in poor lanes, none before doors. Loose stones lie in small groups.
+Where the paving of a lane, or the paving before a house, ends at open ground, there is no ruler's line any more: sand lies in the joints, then over the low stones, and the last stones lie singly in the ground. The sand is the trodden ground itself, with its colour and grain. Where the paving stands a hand over the ground, the sand makes a small bank down to it. Lanes with a row of edging stones keep it. Piazzas, quays and steps stay clean.
+Numbers: `data/soft_foot.json` (`edge`: the sand; `wall`: the damp; `plants`, `chips`). Switch: Test tools "Soft foot at plastered houses", or the start word `--oldfoot`.
+Code: `scripts/sand_edge.gd`, `scripts/soft_foot.gd`, `shaders/paving.gdshader`, `shaders/soft_foot.gdshader`. Tests: `tests/sand_edge_test.gd`, `tests/soft_foot_test.gd`. Pictures: `tests/qa/paving_edge.gd`.
+
 ## v1.431 · The game no longer closes by itself when lanes or piers change
 **The game no longer closes by itself when lanes, piers or buildings change.** The fault came in with v1.394. When the walking map changes, all processors of the computer work out the ways side by side. One of their questions (how steep is the way from a door to the lane?) wrote every height down in one shared list, and two that write at the same moment break the game's memory. It was rare: nothing for dozens of long runs, then every time at the same day as soon as that list had to grow at the wrong moment.
 Now these questions work the height out and write nothing. The answers are the same: the scripted game gives the same town, coin and goods to the last number.
