@@ -67,14 +67,6 @@ static func marked(of: String, at: Vector2, far := 1.0) -> Dictionary:
 	return best
 
 
-## KA5: the thing whose steps the player made into a ramp was moved: so is the mark.
-static func moved(of: String, from: Vector2, to: Vector2) -> void:
-	for m in made:
-		if str(m.of) == of and (m.at as Vector2).distance_to(from) < 0.3:
-			m.at = to
-			version += 1
-
-
 ## A slope as people say it: "5", "4.4".
 static func one_in(grade: float) -> String:
 	var n := snappedf(1.0 / maxf(grade, 0.001), 0.1)
@@ -130,13 +122,6 @@ static func find(tops: Array, low: float, W: Dictionary) -> Dictionary:
 						break
 					long -= float(cfg.shorter)
 	return best if not best.is_empty() else {"why": _why(tops, low, W)}
-
-
-## KA4: the same ramp as before, if it still fits.
-static func again(T: Array, turn: int, clear: float, long: float, low: float, W: Dictionary) -> Dictionary:
-	ready()
-	var r := _fit(T, turn, clear, long, low, W)
-	return r if r.has("o") or turn != 0 else _fit(T, 2, clear, long, low, W)
 
 
 ## Why there is no ramp: what is in the way of the shortest there could be, else how much of it there is room for.

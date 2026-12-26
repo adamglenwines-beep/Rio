@@ -24,6 +24,17 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/trades.json"))
 
 
+## K7: does this trade work a crop that grows on terraces (vines, lemons, olives)?
+static func planted(trade: String) -> bool:
+	ready()
+	return cfg.trades.get(trade, null) is Dictionary and bool(cfg.trades[trade].get("planted", false))
+
+
+## K7: such a grower with no planted terrace near enough to his house: he stands idle.
+static func no_ground(trade: String, near: Dictionary) -> bool:
+	return planted(trade) and float(near.get(cfg.trades[trade].near, INF)) > float(cfg.trades[trade].near_within)
+
+
 ## Can a house `shore` metres from the sea (INF = no sea on this ground) take this trade?
 ## "" if it can, otherwise the reason in plain words.
 static func can(trade: String, shore: float, near := {}) -> String:
@@ -33,6 +44,8 @@ static func can(trade: String, shore: float, near := {}) -> String:
 	var T: Dictionary = cfg.trades[trade]
 	if T.has("near"):                                        # woods or stone (A1): `near` = {kind: metres from the edge of the nearest such area}
 		var d := float(near.get(T.near, INF))
+		if bool(T.get("planted", false)) and d > float(T.near_within):
+			return str(T.none if is_inf(d) else T.far % int(round(d)))
 		if is_inf(d):
 			return "there is no %s on this ground" % str(T.near_name).trim_prefix("an ").trim_prefix("a ")
 		if d > float(T.near_within):
@@ -488,6 +501,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if fishers > 0:                                     # P3: who makes what, and where
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
 		if not T.has("feeds"):
+			continue
+		if h.has("near") and no_ground(fn, h.near):             # K7: his terrace was pulled down or planted with something else
+			out.goods[T.good].makers += fishers
+			if fishers > 0:
+				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers
+				out.why.append({"good": str(T.good), "reason": "no_terrace", "n": fishers, "at": h.at, "id": h.id,
+					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle)]})
 			continue
 		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
 			var hk := str(T.get("boat", "gozzo"))

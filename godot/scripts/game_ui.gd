@@ -914,7 +914,18 @@ func _fill_strip() -> void:
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
-		elif t == "terrace":                                   # K7: the keys of drawing a wall
+		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
+			for kind in Terraces.cfg.crops.order:
+				var C := Terraces.crop_of(str(kind))
+				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
+					field.terraces().choose(str(kind))
+					update())
+				cb.name = "Terrace_" + str(C.name)
+				cb.icon = load(str(C.icon))
+				cb.expand_icon = true
+				cb.add_theme_constant_override("icon_max_width", 26)
+				cb.custom_minimum_size = Vector2(112, 0)
+				style_button(cb, field.terraces().crop == str(kind))
 			if field.terraces().drawing():
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)

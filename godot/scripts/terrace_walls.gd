@@ -730,7 +730,7 @@ func _trim(laid: Array, ends: Array) -> void:
 
 ## C1: single vines on the level strip above one stretch of wall, in rows along it.
 func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst: float, wf: float, cell: float) -> void:
-	for kind in vcfg.get("skip_in", []):
+	for kind in vcfg.get("skip_in", []) if _wall.is_empty() else []:      # (K7: what grows on the player's own terraces is what he plants)
 		for r in Island.resources(str(kind)):
 			if tm.distance_to(r.at) <= float(r.radius):
 				return

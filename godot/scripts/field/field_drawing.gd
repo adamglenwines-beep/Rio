@@ -852,14 +852,6 @@ func floor_tracks_refresh() -> void:
 			floor_worn.erase(key)
 
 
-## KA4: the ground a levelled piazza's stonework stands on: the land as it was made, but where a quay's paving lies before it that paving, dug in as it
-## may be, so that its wall goes down to it. (They ended at the land that had been there: bare earth showed under them, or a wall up to a hill long gone.)
-func _land_before(at: Vector2, R: float) -> Callable:
-	if quays().standing().any(func(q): return (q.at as Vector2).distance_to(at) < float(q.far) + R + 4.0):
-		return quays().land_y
-	return func(p: Vector2) -> float: return height_raw(p.x, p.y)
-
-
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
 ## the land falls away or was cut into, an apron where the difference is small, and a flight of
 ## steps down the steepest drop.
@@ -873,7 +865,6 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
 		pm.quad("rubble", a - off, b - off, c - off, d - off, n, col)
 		pm.quad("rubble", d - off, c - off, b - off, a - off, -n, col)   # issue 1: the back face faces the other way (it was lit from behind and shone like the sea)
-	var land_ := _land_before(at, R)
 	StoneWall.ready()
 	var back := StoneWall.backing()                            # PL1: walls and kerb of separate stones (data/piazza_look.json)
 	var rim_pt := PackedVector2Array()                         # PL1: the rim's corners, the ground outside each, and what stands on each stretch
@@ -897,8 +888,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		var R1 := Towns.rim(at, a1) + margin
 		var ri0 := R0 - margin - 0.25
 		var ri1 := R1 - margin - 0.25
-		var g0: float = land_.call(Vector2(at.x + d0.x * (R0 + 0.3), at.y + d0.y * (R0 + 0.3)))
-		var g1: float = land_.call(Vector2(at.x + d1.x * (R1 + 0.3), at.y + d1.y * (R1 + 0.3)))
+		var g0 := height_raw(at.x + d0.x * (R0 + 0.3), at.y + d0.y * (R0 + 0.3))
+		var g1 := height_raw(at.x + d1.x * (R1 + 0.3), at.y + d1.y * (R1 + 0.3))
 		# PL1: the paving runs out to the cap stones
 		pm.quad("piazza", _v3(at + d1 * R1, y + 0.05) - off, _v3(at + d0 * R0, y + 0.05) - off, _v3(at + d0 * ri0, y + 0.05) - off, _v3(at + d1 * ri1, y + 0.05) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
 		two.call(_v3(at + d0 * ri0, y + 0.04), _v3(at + d1 * ri1, y + 0.04), _v3(at + d1 * R1, y + 0.04), _v3(at + d0 * R0, y + 0.04), Vector3.UP, back)
@@ -917,11 +908,11 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 			two.call(_v3(at + d0 * R0, g0 + 0.12), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(at + d0 * (R0 + t), g0 + 0.12), Vector3.UP, back)
 			var b0 := at + d0 * (R0 + t + 1.6)                      # a stony bank behind the wall covers the edge of the cut
 			var b1 := at + d1 * (R1 + t + 1.6)
-			two.call(_v3(at + d0 * (R0 + t), g0 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(b1, land_.call(b1) - 0.05), _v3(b0, land_.call(b0) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
+			two.call(_v3(at + d0 * (R0 + t), g0 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(b1, height_raw(b1.x, b1.y) - 0.05), _v3(b0, height_raw(b0.x, b0.y) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
 		else:                                                    # nearly level: an apron melts into the ground
 			rim_kind.append(0)
-			var e0: float = land_.call(Vector2(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4))) - 0.03
-			var e1: float = land_.call(Vector2(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4))) - 0.03
+			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
+			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
 	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps; else down the steepest side
 	for st in pad_stairs(s):                                   # (G1: one list of them, so that people walk on what is drawn)
@@ -963,11 +954,10 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var y := float(s.pad_y)
 	var n := rim_pt.size()
 	var sw := StoneWall.new(hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01)]))
-	var land_ := _land_before(at, Levelling.radius(at))
 	var foot: LaneStone.Foot = null
 	if StoneRun.on("stone"):                                    # S2: rows at the heights the lanes' walls use too, and dirt at the foot
 		sw.datum = y + 0.05
-		foot = LaneStone.Foot.new(land_)
+		foot = LaneStone.Foot.new(func(p: Vector2) -> float: return height_raw(p.x, p.y))
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
 	var half := float(C.step_width) * 0.5 - 0.1
 	var opens := []                                             # W2: where a ramp's way comes in
@@ -1079,7 +1069,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 				var p: Vector2 = ftop + fout * (j * tread) + fside * sd
 				line.append(p)
 				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
-				bot.append(minf(land_.call(p) - 0.4, y - j * rise - 0.3))
+				bot.append(minf(height_raw(p.x, p.y) - 0.4, y - j * rise - 0.3))
 			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
 	if foot != null:
 		foot.commit(root, sw, tint, off)

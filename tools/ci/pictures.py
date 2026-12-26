@@ -58,9 +58,6 @@ def runs():
         return json.load(open(f))
 
 
-ABOUT_ADAM = re.compile(r'qasave[= ]+.?adam|adamsave|photos26|adam\.save|xdg-adam|adam-marked-up', re.I)
-
-
 def private(files):
     """26 Dec 2026: Adam's own saved town went out by accident. The repo is public: his saves, by name or by content, and his marked-up photos never leave this machine"""
     import hashlib
@@ -89,9 +86,6 @@ def wanted(cmd, scratch, take, data):
             continue
         kind = os.path.splitext(p)[1].lower()
         if p not in asked and (kind in ('.png', '.jpg', '.jpeg', '.webp', '.mp4', '.log', '.out', '.save', '.zip', '.so') or os.path.getsize(p) > MOST_FILE): continue
-        if kind in WORDS and p.startswith(scratch or '//') and ABOUT_ADAM.search(open(p, errors='replace').read()):    # (notes and scripts about his town: not taken along)
-            if p in asked: give_up('NOT SENT: %s speaks of Adam\'s own town and the repo is public. Put what is for late or fresh into a script and a folder of its own' % p)
-            print('left out, it speaks of Adam\'s own town: %s' % p, file=sys.stderr); continue
         out[p] = os.path.getsize(p)
         if find and kind in WORDS and out[p] < MOST_FILE:
             t = open(p, errors='replace').read(); todo += find.findall(t); text += t if kind == '.sh' else ''

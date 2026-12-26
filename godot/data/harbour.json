@@ -80,8 +80,6 @@
    "bury": 0.05,
    "words": {"piazza": "The ramp will join the piazza.", "lane": "The ramp will join the lane.", "ground": "The ramp will stand on its own: build it within about 4 m of a piazza or a lane to join them."}
   },
-  "out_about": "KA5 (Adam, 26 Dec 2026: 'Boat ramp has gone too far over road and into ground area ... So the boat ramp extends out into water more'): on the open shore a ramp's top stands this many metres out from the water's edge, so that the flat part behind it ends about at the water's edge and a road there stays whole. least = always so far; most = further, up to this, where a lane or piazza lies right at the water and the way down to it needs the room; step = how finely that is tried. flat = metres behind the top that stay level, for the winch and the man at it. straight = a way that bends by one radian counts as so many metres further out when the place is chosen. land = the flat part runs on over the land for at most this many metres where nothing is joined; if the ground is not met by then it ends in steps. sea = the water in front of its foot must be open for so many metres from its top; where it is not (a narrow cove) the ramp stands as close in as it needs to. On a quay a ramp starts at the quay's edge, as before. A ramp of an older save is moved out when the game is loaded, if there is room.",
-  "out": {"least": 2.5, "most": 5.0, "step": 0.25, "flat": 2.1, "straight": 1.4, "land": 2.5, "sea": 16.0},
   "setts_about": "R1: the ramp's own stones made this much lighter and warmer (red, green, blue; 1 = as the kit's picture), to go with the paving it joins",
   "setts": [1.32, 1.18, 0.98],
   "wash": {
