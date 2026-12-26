@@ -56,14 +56,14 @@ vec4 shore_up(float y, vec2 te, vec3 a1, vec3 a2, float steep) {
 	float back = clamp((s - shore_run.y) / shore_run.z, 0.0, 1.0);
 	float edge = now_ * (s < shore_run.y ? 1.0 - up * up : 1.0 - back * sqrt(back));
 	float got = s < shore_run.y ? edge : now_;
-	float soft = 0.008 + 0.02 * steep;
-	float wet = (1.0 - smoothstep(got - soft, got + soft, y)) * exp(-max(s - shore_run.y, 0.0) / shore_run.w);
-	wet = max(wet, (1.0 - smoothstep(last - soft, last + soft, y)) * exp(-(s + shore_beat.y - shore_run.y) / shore_run.w));
-	return vec4(1.0 - smoothstep(edge - 0.006, edge + 0.004, y), wet, edge - y, s);
+	float soft_v = 0.008 + 0.02 * steep;
+	float wet_v = (1.0 - smoothstep(got - soft_v, got + soft_v, y)) * exp(-max(s - shore_run.y, 0.0) / shore_run.w);
+	wet_v = max(wet_v, (1.0 - smoothstep(last - soft_v, last + soft_v, y)) * exp(-(s + shore_beat.y - shore_run.y) / shore_run.w));
+	return vec4(1.0 - smoothstep(edge - 0.006, edge + 0.004, y), wet_v, edge - y, s);
 }
 
 // Sand and shingle: the colour with the damp, the sheet and its white edge laid on. rough: how blurred it shines.
-vec3 shore_on_sand(vec3 c, vec3 p, vec2 te, vec3 a1, vec3 a2, inout float rough, inout float shine) {
+vec3 shore_on_sand(vec3 c, vec3 p, vec2 te, vec3 a1, vec3 a2, inout float rough_v, inout float shine) {
 	vec4 up = shore_up(p.y, te, a1, a2, 1.0);
 	c *= mix(vec3(1.0), shore_sheet.y * vec3(0.96, 1.0, 1.05), up.y);
 	float back = clamp((up.w - shore_run.y) / shore_run.z, 0.0, 1.0);
@@ -78,7 +78,7 @@ vec3 shore_on_sand(vec3 c, vec3 p, vec2 te, vec3 a1, vec3 a2, inout float rough,
 		float w = 0.06 + 0.10 * (1.0 - amt);
 		c = mix(c, vec3(0.80, 0.85, 0.85), smoothstep(1.0 - amt - w, 1.0 - amt + w, f) * 0.92);
 	}
-	rough = mix(rough, mix(0.42, 0.12, up.x), up.y);
+	rough_v = mix(rough_v, mix(0.42, 0.12, up.x), up.y);
 	shine = up.y;
 	return c;
 }
