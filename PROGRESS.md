@@ -99,7 +99,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **T3, v1.415:** first half done, the net: the tartana lies side-on to the wind, two men put a net out between two poles, haul it in and heave the bag of fish aboard. Passed its second judge.
 - **V4, v1.416:** second round: the same shadows from high up with a quarter to 70% fewer drawings; the hillside behind the waterfront has some too.
 - **V10, v1.417:** soil, weeds, stones and a stain of damp where painted walls meet the ground, yards of earth and gravel. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer. Next out: V12b (the sea floor at Cala, joined and checked). At work: P2 and T3's cargo hoist (their visible faults are being mended, then out, no more judges), V5 (cloud shadows, first try). Waiting, and why: V13, V14 (same shader as V12b, one after the other); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **V12b, v1.418:** dark beds of stone and weed round a lane of sand, a net of sunlight on the floor, depth. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
+- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer. At work: P2 and T3's cargo hoist (their visible faults are being mended, then out, no more judges), V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

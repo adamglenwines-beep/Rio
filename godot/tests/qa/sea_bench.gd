@@ -42,7 +42,7 @@ func _ready() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		add_child(mi)
-	for b in [[70, -96, 16, 16, 10], [95, -87, 7, 6, 7], [108, 60, 6, 9, 6]]:       # blocks that throw shade on the sea
+	for b in [[70, -96, 16, 16, 10], [95, -87, 7, 6, 7], [108, 60, 6, 9, 6]].slice(0, 2 if pics_only_cala() else 3):       # blocks that throw shade on the sea
 		var bi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(b[2], b[3], b[4])
@@ -62,6 +62,13 @@ func _ready() -> void:
 	sea.setup(water, 0.0)
 	valley_sea = sea
 	add_child(sea)
+	_sea_rocks_draw()                                       # V12b: K1's rocks, and two gozzi afloat over Cala's floor, to measure by (one is 5.6 m long)
+	for b in [[88.0, 73.0, 60.0], [70.0, 86.0, 20.0]]:
+		var g := GozzoNew.make("Afloat", {})
+		add_child(g)
+		g.position = Vector3(b[0], 0.0, b[1])
+		g.rotation.y = deg_to_rad(b[2])
+		sea.add_float(g, 2.8, 0.95)
 	_shore_bake()
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
@@ -72,6 +79,11 @@ func _ready() -> void:
 	print("SEA bench ready after %d s" % (Time.get_ticks_msec() / 1000))
 	pics = load("res://tests/qa/sea_repairs.gd").new()      # (kept, or it stops at its first wait)
 	pics.run(self)
+
+
+## V12b: --noblock leaves out the block at Cala, which stands on one of the dark beds.
+func pics_only_cala() -> bool:
+	return OS.get_cmdline_user_args().has("--noblock")
 
 
 func _process(_d: float) -> void:

@@ -926,7 +926,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
   4. More mirror: `gloss` 0.15, towards 0.35. Soften the mirrored clouds in the same change, or grey smears appear.
   5. Keep: Cala's run from sand to turquoise to blue, the small ripples of v1.314, and how boats and piers sit in the water. Do not make the water clearer with real-life
      numbers: in a test Cala went emerald green. No single flat colour for the far floor: it wipes out the boulders.
-- [ ] **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **three** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
+- [x] v1.418 **V12b · Sea, the floor at Cala: dark stones, the net of light, and depth.** Straight after V12. Up to **three** tries. (Adam, 25 Dec, 12:30 to 12:44 am.)
   - **His words, on his target picture:** "I like the under water stones and their darker colour, and I've added Red to show the water effects." Then: "It also somehow
     looks more 3 dimensional."
   - **Look at these first, at full size:** `docs/reference/cala-sea-target.jpg` (the target, clean), `docs/reference/cala-sea-floor-key.jpg` (the target enlarged, with the
