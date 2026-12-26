@@ -2744,7 +2744,7 @@ func _sail_boats() -> void:
 		var toss: TossShow = boat.get_meta(&"toss") if boat.has_meta(&"toss") else null
 		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
 		if toss != null:
-			at_ph = toss.when(S, ph, day_len, BoatRoutes.length(course), (secs - was) / real if real > 0.0 and secs > was else 1.0)
+			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0)
 		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet

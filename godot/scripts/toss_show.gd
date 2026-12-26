@@ -9,6 +9,8 @@ extends RefCounted
 static var parts := {}                 # toss.res
 static var _coil: ArrayMesh            # the coil as it lies on the little foredeck while the boat is out: the same for every boat
 static var _clip := {}
+static var _sizes := PackedInt32Array()  # _draw: how long the strands were last time, and the triangles that go with them
+static var _corners := PackedInt32Array()
 
 var boat: Node3D
 var crew: GozzoNew
@@ -85,12 +87,16 @@ func at_rest(home: Transform3D) -> ArrayMesh:
 	return mesh
 
 
-## Once a frame, before the crew is told what to do. ph, S: the part of the day and the boat's hours; day_s: seconds of a day; fast: how many times the normal speed the day runs.
+## Once a frame, before the crew is told what to do. ph, S: the part of the day and the boat's hours; day_s: seconds of a day; course: its way home; fast: how many times the normal speed the day runs.
 ## Gives back the moment of the day at which the boat's course has it where it is now (it glides in slower than its course says).
-func when(S: Dictionary, ph: float, day_s: float, metres: float, fast: float) -> float:
-	var at := RopeToss.slowed(ph, S, day_s, metres)
+func when(S: Dictionary, ph: float, day_s: float, course: PackedVector2Array, fast: float) -> float:
 	c = -INF
-	if ph > float(S.back_from) and ph < float(S.back_to) and RopeToss.pace(metres, (float(S.back_to) - float(S.back_from)) * day_s, float(S.get("gather", 0.0))) > 0.0:
+	if ph <= float(S.back_from) or ph >= float(S.back_to):       # (not on its way home: nothing to work out)
+		_does = 0
+		return ph
+	var metres := BoatRoutes.length(course)
+	var at := RopeToss.slowed(ph, S, day_s, metres)
+	if RopeToss.pace(metres, (float(S.back_to) - float(S.back_from)) * day_s, float(S.get("gather", 0.0))) > 0.0:
 		c = float(RopeToss.cfg.clip.end) - (float(S.back_to) - ph) * day_s
 	if c < 0.0:
 		_does = 0
@@ -393,44 +399,54 @@ static func _natural(a: Vector3, b: Vector3, h: Vector3) -> Vector3:
 	return a.lerp(b, clampf((h.z - a.z) / (b.z - a.z), 0.0, 1.0)) if absf(b.z - a.z) > 0.05 else a
 
 
-## Puts strands into a mesh as shaders/rope.gdshader wants them (Mooring._rope). tied: the stone in the boat's space, and in the world.
+## Puts strands into a mesh as shaders/rope.gdshader wants them (Mooring._rope). tied: the stone in the boat's space, and in the world. (Written for speed: it is done every frame while he works.)
 static func _draw(mesh: ArrayMesh, S: Array, tied: Vector3, world: Vector3) -> void:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var uv := PackedVector2Array()
-	var c0 := PackedFloat32Array()
-	var c1 := PackedFloat32Array()
-	var ix := PackedInt32Array()
+	var c0 := PackedVector4Array()
+	var c1 := PackedVector3Array()
+	var sizes := PackedInt32Array()
 	for s in S:
 		var p: PackedVector3Array = s[0]
 		var g: PackedFloat32Array = s[1]
 		var long := 0.0
 		var k := p.size()
+		sizes.append(k)
 		var way := Vector3.FORWARD
 		for i in k:
-			var d := p[mini(i + 1, k - 1)] - p[maxi(i - 1, 0)]
+			var q := p[i]
+			var before := p[i - 1] if i > 0 else q
+			var d := (p[i + 1] if i < k - 1 else q) - before
 			if d.length_squared() > 0.0000001:
 				way = d.normalized()
-			if i > 0:
-				long += p[i].distance_to(p[i - 1])
-				var j := v.size()
-				ix.append_array([j - 2, j, j - 1, j, j + 1, j - 1])
-			v.append(p[i])
-			v.append(p[i])
+			long += q.distance_to(before)
+			v.append(q)
+			v.append(q)
 			n.append(way)
 			n.append(way)
 			uv.append(Vector2(-1.0, long))
 			uv.append(Vector2(1.0, long))
-			for e in 2:
-				c0.append_array([tied.x, tied.y, tied.z, g[i]])
-				c1.append_array([world.x, world.y, world.z])
+			var t := Vector4(tied.x, tied.y, tied.z, g[i])
+			c0.append(t)
+			c0.append(t)
+	c1.resize(v.size())
+	c1.fill(world)
+	if sizes != _sizes:                                          # (which corners make the triangles: the same from frame to frame most of the time)
+		_sizes = sizes
+		_corners = PackedInt32Array()
+		var j := 0
+		for k in sizes:
+			for i in range(1, k):
+				_corners.append_array([j + i * 2 - 2, j + i * 2, j + i * 2 - 1, j + i * 2, j + i * 2 + 1, j + i * 2 - 1])
+			j += k * 2
 	var A := []
 	A.resize(Mesh.ARRAY_MAX)
 	A[Mesh.ARRAY_VERTEX] = v
 	A[Mesh.ARRAY_NORMAL] = n
 	A[Mesh.ARRAY_TEX_UV] = uv
-	A[Mesh.ARRAY_CUSTOM0] = c0
-	A[Mesh.ARRAY_CUSTOM1] = c1
-	A[Mesh.ARRAY_INDEX] = ix
+	A[Mesh.ARRAY_CUSTOM0] = c0.to_byte_array().to_float32_array()
+	A[Mesh.ARRAY_CUSTOM1] = c1.to_byte_array().to_float32_array()
+	A[Mesh.ARRAY_INDEX] = _corners
 	mesh.clear_surfaces()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
