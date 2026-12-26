@@ -111,7 +111,7 @@
   "even": 7.0,
   "pace": [0.45, 0.95],
   "slow_to": 0.2,
-  "fast_from": 1.2
+  "fast_from": 1.0
  },
  "look": {
   "_about": "How the floor and the net look in the water (each is a setting of shaders/water.gdshader by the same name).",

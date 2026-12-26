@@ -257,6 +257,7 @@ uniform float net_stone = 0.35;               // how much of it is left on dark 
 // little differently, so a net that ran for ever would be pulled out of shape: after net_fresh seconds another piece of it takes over, in one place sooner than in
 // the next (`turn`), and as nothing else tells them apart nobody sees it. `to` turns metres into copies; `moment` is where it is in its round (0 to 1).
 float net_one(vec2 p, vec2 go, mat2 to, float clock_, float turn, float moment, vec2 gx, vec2 gy) {
+	go /= 1.0 + net_fresh * dot(go, net_apart);        // (or it would run slower to the north, where the turn comes later and later, and faster to the south)
 	float at = fract(moment) * net_steps;
 	float m0 = min(floor(at), net_steps - 1.0);
 	float c = clock_ / net_fresh + turn;
