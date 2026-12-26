@@ -553,7 +553,7 @@
   "still": 0.45,
   "walls": {
    "_about": "the calm behind breakwalls and quays built in play (scripts/shore_waves.gd calm(), on a thread). reach: metres behind a wall to which its calm goes; takes: the share of the swell a long wall keeps out right behind it; fan: waves come from so many degrees to either side; rays: how many lines are looked along.",
-   "reach": 45, "takes": 0.85, "fan": 60, "rays": 11
+   "reach": 75, "takes": 0.88, "fan": 60, "rays": 11
   },
   "land": {
    "_about": "the sheet of water that runs up the sand. run: metres of height the biggest wave reaches on open coast, seconds up, seconds back, seconds until the sand is mostly dry; sheet: how much the water hides the sand, what is left of the light of wet sand, how white its edge is, metres of height that are white at the edge; damp: what is left of the wide still damp band of before; colour: the sheet's.",

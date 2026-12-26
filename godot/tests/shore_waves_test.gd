@@ -110,7 +110,7 @@ func _walls(W: Dictionary, way: Vector2) -> void:
 	var behind: float = at.call(im, way * 8.0)
 	ok("right behind a long wall it is calm (%.2f)" % behind, behind < 0.35)
 	ok("further behind less so (%.2f, %.2f)" % [at.call(im, way * 22.0), at.call(im, way * 40.0)], at.call(im, way * 22.0) > behind and at.call(im, way * 40.0) > at.call(im, way * 22.0))
-	ok("beyond its reach nothing is changed", at.call(im, way * 60.0) == 1.0)
+	ok("beyond its reach nothing is changed", at.call(im, way * (float(W.reach) + 10.0)) == 1.0)
 	ok("before it, where the waves come from, nothing is changed (%.2f)" % at.call(im, way * -6.0), at.call(im, way * -6.0) > 0.98)
 	ok("past its end the swell comes in (%.2f)" % at.call(im, way * 8.0 + over * 50.0), at.call(im, way * 8.0 + over * 50.0) > 0.75)
 	ok("when a wave arrives is not changed", absf(im.get_pixelv(Vector2i(108, 92)).r - base.get_pixelv(Vector2i(108, 92)).r) < 0.05)
