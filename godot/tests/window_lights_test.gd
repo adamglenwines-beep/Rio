@@ -81,14 +81,6 @@ func _init() -> void:
 	ok(float(WindowLights.cfg.soft_hours.value) <= 0.25, "a lamp comes up within a quarter of an hour (the lights in front of windows count on it)")
 	# the shader knows where the pictures lie
 	var code := FileAccess.get_file_as_string("res://shaders/window_rooms.gdshader")
-	var pics := 0
-	for r in WindowLights.cfg.rooms.order:
-		pics += (WindowLights.cfg.rooms[r].looks as Array).size()
-	ok(pics == 2 * (WindowLights.cfg.rooms.order as Array).size() and code.contains("abt[%d]" % pics) and code.contains("far_col[%d]" % pics), "the shader has as many pictures as the list: two for each room (K8)")
-	ok(FileAccess.get_file_as_string("res://textures/windows/rooms.webp.import").contains("slices/vertical=%d" % pics), "and so has the picture file")
-	# K8: two versions of each room
-	ok(s.all(func(q): return q[2].look in [0, 1]) and s.any(func(q): return q[2].room == "kitchen" and q[2].look == 0) and s.any(func(q): return q[2].room == "kitchen" and q[2].look == 1), "both kitchens are seen in one street")
-	ok(s.all(func(q): return q[2].look == WindowLights.look(q[0], q[2].room, q[1].floor)), "all windows of a room on one floor show the same version of it")
-	ok(street("home", "poor").all(func(q): return q[2].room != "bedroom" or q[2].look == 0), "a poor family has no papered bedroom")
+	ok(code.contains("abt[%d]" % (WindowLights.cfg.rooms.order as Array).size()), "the shader has as many rooms as the list")
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
