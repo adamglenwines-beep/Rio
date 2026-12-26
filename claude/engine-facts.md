@@ -15,7 +15,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   --qasave=late --qa=res://tests/qa/terraces.gd --out=$S/pics --view=...`. All rule tests: `LOGS=$S/logs J=4 python3 tools/ci/pictures.py ... -- bash tools/run/tests.sh`.
 - Sent along: `godot/` and `tools/`, the scripts and text files under `--scratch` that the command names (and those they name), and the saves in your `XDG_DATA_HOME` that the command names. `--take PATH` for anything more.
 - Start several at once in the background; old beside new is two runs at the same time. Let each write into a folder of its own.
-- A run needs about a minute to set up, 2.5 when nothing was kept yet. What is kept (Godot, the import) is shared only between runs of the **same branch**, which is why all use `pictures/run`.
+- A run needs about a minute to set up, 2.5 when nothing was kept yet. What is kept (Godot, the import) is shared only between runs of the **same branch**, which is why all use `pictures/run2`.
 - The repo's default branch is not `main`, so a workflow cannot be started by hand (`workflow_dispatch`); a push starts it. `pictures.py --tidy` deletes the branch when a piece of work is done.
 - **Anyone can see the repo and its runs.** No photos of other people, nothing from `Rio-reference`, and look inside a save before it goes there.
 - No timing from there is ever Adam's PC's. For old against new, time both in one run.
