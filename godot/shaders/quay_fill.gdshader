@@ -15,6 +15,7 @@ void vertex() {
 	float lump = textureLod(noise_tex, VERTEX.xz * 0.21, 0.0).r - 0.5;
 	float up = CUSTOM0.w - CUSTOM0.z;
 	VERTEX.y = mix(CUSTOM0.z, CUSTOM0.w, k) + lump * min(up, 0.8) * 1.1 * k * (1.0 - k) * 2.0;
+	VERTEX.y -= (1.0 - smoothstep(0.0, 0.08, k)) * clamp(up - 0.5, 0.0, 0.35);      // (before its turn it lies deeper: the beach as drawn is here and there a little lower than its rule says)
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
