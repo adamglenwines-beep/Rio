@@ -96,6 +96,15 @@ func _settled(seconds: float) -> bool:
 	return phase == rest
 
 
+## T5: he has the oars in the boat now and leaves his seat, whatever was left of that.
+func settled() -> void:
+	aboard = true
+	rows = false
+	out = 0.0
+	weight = 0.0
+	phase = rest
+
+
 ## How far ahead of its place the boat is drawn, along its own length, in metres: it runs on after each pull.
 func surge() -> float:
 	return weight * float(cfg.surge.metres) * cos(TAU * (phase - float(cfg.surge.at)))

@@ -17,6 +17,7 @@ uniform vec2 plain = vec2(2.0, 6.0);                        // dots wide: one pl
 uniform float power = 0.75;                                 // how a widened rope pales (1 = as much as it was widened)
 uniform vec2 gone = vec2(100.0, 138.0);                     // metres from the eye
 instance uniform float lift = 0.0;
+instance uniform float bold = 0.0;                          // T5 (29 Dec 2026): a rope that is being thrown: never thinner than this many dots, and hardly paler (0 = like every other)
 
 varying float v_dim;
 varying float v_plain;
@@ -30,9 +31,9 @@ void vertex() {
 	float far = length(to_eye);
 	vec3 across = normalize(cross(way, to_eye / far) + vec3(0.00001));
 	float dot_ = far * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
-	float wide = max(thick, dot_ * least);
+	float wide = max(thick, dot_ * max(least, bold));
 	float dots = wide / dot_;
-	v_dim = pow(thick / wide, power) * (1.0 - smoothstep(gone.x, gone.y, far));
+	v_dim = pow(thick / wide, mix(power, 0.15, clamp(bold - least, 0.0, 1.0))) * (1.0 - smoothstep(gone.x, gone.y, far));
 	v_plain = 1.0 - smoothstep(plain.x, plain.y, thick / dot_);
 	v_rope = vec2(dots, UV.x * (dots + 2.0)) * 0.5;
 	at += across * dot_ * (dots + 2.0) * 0.5 * UV.x;
