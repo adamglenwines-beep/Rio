@@ -10,7 +10,6 @@ static var cfg := {}
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/berthing.json"))
-		cfg.fade["on"] = not OS.get_cmdline_user_args().has(str(cfg.fade.off))   # Y8
 
 
 ## What kind of place that is ("pier" (also a dock), "quay", "ramp", "beach", "buoy"), for a place of the harbour master's; "" = none.
