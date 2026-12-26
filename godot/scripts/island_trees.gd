@@ -150,7 +150,7 @@ func _add(list: Array) -> void:
 			b.turn.append(t[3])
 			b.slope.append(_slope(t[1]))
 			b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))      # D4: only there the height of the drawn ground depends on the town
-			b.y.append(DrawnGround.at_bare(t[1]).x)
+			b.y.append(DrawnGround.at(t[1]).x)
 		var M := meshes(key[1])
 		for part in ["trunk", "leaves", "far"]:
 			var mm := MultiMesh.new()
@@ -191,7 +191,7 @@ func _add(list: Array) -> void:
 
 
 func _slope(p: Vector2) -> float:
-	return Vector2(PlotField.bare_height(p.x + 1.2, p.y) - PlotField.bare_height(p.x - 1.2, p.y), PlotField.bare_height(p.x, p.y + 1.2) - PlotField.bare_height(p.x, p.y - 1.2)).length() / 2.4
+	return Vector2(PlotField.height_raw(p.x + 1.2, p.y) - PlotField.height_raw(p.x - 1.2, p.y), PlotField.height_raw(p.x, p.y + 1.2) - PlotField.height_raw(p.x, p.y - 1.2)).length() / 2.4
 
 
 func _one(rng: RandomNumberGenerator, kind: String, p: Vector2, sz: Array) -> Array:
@@ -215,7 +215,7 @@ func _fill(list: Array, rng: RandomNumberGenerator, r: Dictionary, F: Dictionary
 				if k <= 0.0:
 					break
 			var t := _one(rng, kind, p, F.get("size", C.size.get(kind, [1, 1])))
-			if p.distance_to(r.at) > rad or PlotField.bare_height(p.x, p.y) < float(C.min_height) or (kind != "olive" and _slope(p) > float(C.max_slope) * 1.3):
+			if p.distance_to(r.at) > rad or PlotField.height_raw(p.x, p.y) < float(C.min_height) or (kind != "olive" and _slope(p) > float(C.max_slope) * 1.3):
 				continue
 			list.append(t)
 
@@ -239,7 +239,7 @@ func _wild(list: Array, rng: RandomNumberGenerator) -> void:
 			while want > 0 and tries > 0:
 				tries -= 1
 				var p: Vector2 = s.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(s.half)
-				if PlotField.bare_height(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
+				if PlotField.height_raw(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
 					continue
 				var ok := true
 				for r in res:
@@ -348,56 +348,23 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 		for i in b.at.size():
 			if pace != null and pace.over() and await pace.gone("trees", me):
 				return
-			if _place(b, i):
+			var p: Vector2 = b.at[i]
+			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
+			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
+			var no := taken(p)
+			if not no and b.cliff[i]:
+				var here := DrawnGround.at(p)
+				y = here.x
+				no = _hangs(p, here)
+			if not no:
 				n += 1
+				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
+				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
+			for mm in b.mms:
+				(mm as MultiMesh).set_instance_transform(i, xf)
 	shown = n
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Trees standing: %d of %d, %d ms" % [shown, count, Time.get_ticks_msec() - t0])
-
-
-## One tree where it belongs now, or out of sight. True: it stands.
-func _place(b: Dictionary, i: int) -> bool:
-	var p: Vector2 = b.at[i]
-	var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
-	var y: float = b.y[i]                                  # D4: on the ground as it is drawn
-	var slope: float = b.slope[i]
-	var no := taken(p)
-	if not no and b.cliff[i]:
-		var here := DrawnGround.at(p)
-		y = here.x
-		no = _hangs(p, here)
-	if not no and Terraces.some:                           # K7: a terrace of the player's
-		var t := Terraces.spot(p)
-		var L: Dictionary = Terraces.cfg.look
-		no = t.x > float(L.trees_off) and not _crop(p)     # (his to plant: wild trees give way, those of an olive grove stay)
-		for o: Vector2 in [Vector2.ZERO, Vector2(0.7, 0), Vector2(-0.7, 0), Vector2(0, 0.7), Vector2(0, -0.7)]:
-			no = no or Terraces.spot(p + o).y > float(L.plants_steep)
-		if not no and t.x > 0.0:
-			y = DrawnGround.at(p).x
-			slope = t.y
-	if not no:
-		y -= minf(slope, 0.8) * 0.35 * float(b.size[i])
-		xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
-	for mm in b.mms:
-		(mm as MultiMesh).set_instance_transform(i, xf)
-	return not no
-
-
-static func _crop(p: Vector2) -> bool:
-	for kind in ["olives", "lemons"]:
-		for r in Island.resources(kind):
-			if p.distance_to(r.at) <= float(r.radius):
-				return true
-	return false
-
-
-## K7: the ground inside `r` has another height now.
-func on_new_ground(r: Rect2) -> void:
-	r = r.grow(1.0)
-	for b in _batches:
-		for i in b.at.size():
-			if r.has_point(b.at[i]):
-				_place(b, i)
 
 
 ## V3 (25 Dec 2026): the trees that stand where a lane, a house, a quay or a piazza has just come go at once; rehide() looks at all of them later.
@@ -449,9 +416,9 @@ func _palms(list: Array, rng: RandomNumberGenerator) -> void:
 	HarbourMaster.ready()
 	var low := float(HarbourMaster.cfg.beach.height) + 1.5
 	var ok_at := func(p: Vector2, done: Array) -> bool:
-		if PlotField.bare_height(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
+		if PlotField.height_raw(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
 			return false
-		if PlotField.bare_height(p.x, p.y) < low:
+		if PlotField.height_raw(p.x, p.y) < low:
 			if boats.is_empty():
 				boats.append(_boat_places())
 			for b: PackedVector2Array in boats[0]:
@@ -507,9 +474,9 @@ func _oleanders(list: Array, rng: RandomNumberGenerator) -> void:
 		while want > 0 and tries > 0:
 			tries -= 1
 			var p: Vector2 = s.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(s.half)
-			if PlotField.bare_height(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
+			if PlotField.height_raw(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
 				continue
-			var south := (PlotField.bare_height(p.x, p.y - 1.5) - PlotField.bare_height(p.x, p.y + 1.5)) / 3.0   # ground falling towards the south
+			var south := (PlotField.height_raw(p.x, p.y - 1.5) - PlotField.height_raw(p.x, p.y + 1.5)) / 3.0   # ground falling towards the south
 			if south < float(O.sunny):
 				continue
 			var ok := true

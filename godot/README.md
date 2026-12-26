@@ -1179,39 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.453 · You build the terraces yourself
-**You build the terraces yourself (chunk K7, first playable version: "Draw one wall at a time").**
-
-- **Terraces** is a new button beside Plots (key I). Lines appear on the hill, one for each height a wall can stand at. Cream: a wall can begin there. Red: it cannot (rock, too steep, too gentle, an old terrace, or no room for the shortest wall of 6 m).
-- Click where the wall begins, move along the hill, click again. You see the wall in brown and its flat ground in grey, with its length, the depth of the flat, the stone it costs and what it is deep enough for. Orange means too little stone.
-- Every wall is 2.4 m high. The ground behind it becomes flat. A wall costs 1 stone for 4 m. Start at the end of a wall to make it longer.
-- Backspace takes the first click back, Esc gives up, Ctrl+Z takes the last wall away while the tool is in hand. Click on a wall later to pull it down: half the stone comes back and the hill is as it was.
-- Lanes and houses can stand on the flat ground. Houses that stand already do not move.
-- **Not there yet:** planting vines, lemons and olives on your terraces, and the map without its old terraces. Both are being built. Until the old ones go, much of the hill is red.
-- Not perfect: the colours do not know about houses and lanes (the words do). Where a lane runs on the edge of a terrace, its own wall takes over and the change is abrupt. People may walk straight across a new wall until the next change in the town. A wall right beside a lane or house in a large town makes a short hitch (about 0.15 s on the cloud machine).
-
-Numbers and words: `data/terraces.json`. Code: `scripts/terraces.gd`, `terrace_view.gd`, `terrace_tool.gd`. Tests: `tests/terraces_test.gd`, `tests/terrace_ground_test.gd`, story 13. Pictures and film: `k7-terraces-*.jpg`, `k7-terraces-drawing.mp4` in `docs/progress/adam-answers-2026-12-26/`.
-
-## v1.452 · Goods arrows move and tell the truth
-**The goods arrows move, and they show where the goods really go (chunk K3: "Moving goods arrows sounds great. Add that in").**
-
-- Small arrows glide along each line the way the goods go, also where the line runs behind houses and roofs. A bright line has goods on it now. A pale, slow one is a way goods will go today or tomorrow, with nobody on it at this moment. In a pause they come to rest.
-- **You were right to doubt them: the arrows did not follow "Deliver to".** They were drawn from the daily sum. Now they are drawn from the carriers' own rules. Change "Deliver to" and the new arrow is there at once, also in a pause; the old one stays until the last load on its way has arrived. The choice is now on the card of every house that makes a food, not on fishing houses only.
-- **Are all goods live? All seven foods are now; before, only fish was.** Tuna, anchovies, shellfish, lemons, bread and salted fish are really carried, a few crates at a time. Wood, wine, clothes, pottery, oil, cloth and luxuries are still counted once a day, so their line from the maker to the store house is always pale. Making those live needs a new system. The whole table: `docs/progress/adam-answers-2026-12-26/goods.md`.
-- **The game plays differently:** a new town grows faster (104 families instead of 76 after a hundred days played by script), because food no longer gets lost for want of a carrier. Nothing was rebalanced. More spoiled food is counted. In a town saved before this version some families go hungry on the first day after loading (22 of 58 in yours), and none from the second day.
-- Not perfect: over bright roof tiles the arrows are fainter. With two store houses in one town, a boat may take crates from the other one than the one you chose.
-
-Numbers: `data/track.json`, `data/real_carry.json`. Tests: `tests/goods_destination_test.gd`, `tests/live_arrows_test.gd`, `tests/qa/goods_moves.gd`. Pictures and films: `goods-arrows.*`, `goods-arrows-behind.*`, `goods-destination.jpg` in `docs/progress/adam-answers-2026-12-26/`.
-
-## v1.451 · A soft edge at Level 1 stone houses
-**Level 1 stone houses have the soft edge too (chunk KA1: "Soft edge level 1 is a go").**
-
-- Where a bare stone wall meets a paved lane it now has a soft shade at the join, dirt between the stones, a few weeds and a faint, uneven damp on the stone. Doorways, steps and quays stay clean. On open ground the houses keep the strip they had.
-- When a house goes up to Level 2 it changes over to the painted look cleanly.
-- Not perfect: in full sun the damp on pale stone is very faint, and from the usual height the change is slight. Drawing a whole town from nothing takes about 0.02 s longer on the cloud machine. It works at piazzas too, but no Level 1 house in either town stands at one, so nobody has seen that.
-
-Numbers: `bare` in `data/soft_foot.json`. Tests: `tests/soft_foot_test.gd`, `tests/qa/foot_upgrade.gd`. Pictures: `docs/progress/adam-answers-2026-12-26/ka1-stone-house-foot-close.jpg`, `ka1-stone-house-foot-your-town.jpg`, `ka1-stone-house-foot-usual-height.jpg`.
-
 ## v1.450 · A quay is built stone by stone
 **A quay is built stone by stone (chunk K4: "Please do your best version of 3 and then move ahead with it").** Three ways were tried in the game (`quay-three-ways.jpg`); this one was picked.
 

@@ -36,7 +36,6 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
-	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
@@ -105,7 +104,6 @@ static func strip(f: PlotField) -> void:
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
 	f.door_steps.forget()
-	f._terraces = null                                        # K7: a half-drawn wall, and what Ctrl+Z remembers
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
 	f.households = Households.new()                           # each family's level
