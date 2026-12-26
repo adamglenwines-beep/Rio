@@ -24,7 +24,7 @@ static func signature(tree: SceneTree, services: Array) -> String:
 	var n := 0
 	for s in services:
 		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
-			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSite.is_one(s) else HarbourSiteView.step(s) + 2])
+			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSite.is_one(s) else HarbourSite.step(s.site) + 2])
 	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
 
 

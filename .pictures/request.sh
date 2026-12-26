@@ -1,5 +1,5 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-quay'
-LIMIT=1500
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-quay/final.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=kq-curve' '--qa=res://tests/qa/quay_stones.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-quay/final' '--at=0.1,0.3,0.5,0.75,1')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/d1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/goods_moves.gd' '--shots' '--good=bread' '--house=90.5,-7.5' '--to=stall:23' '--near=78,-68,200,-42,26' '--wide=80,-41,200,-62,72' '--until=11.9' '--later=1' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-goods/d1')
