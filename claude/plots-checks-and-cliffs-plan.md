@@ -1102,7 +1102,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
     a flat landing at the top with a stone bollard and an iron ring at each side, and the lower third dark, wet and green. A second picture has the hand winch and a coil of rope at the top.
   - Bollards like his third picture: a stone mushroom head, a waist worn by ropes, a square foot, some with a few turns of rope. On quays, ramps, and wherever the old ones stood.
   - Everything that works on a ramp today goes on working: the haul with the winch, the sea washing up it, its joining a piazza, lane or quay, the rope tossed on to a bollard.
-- [ ] **Y7 · Water that stops in a pause** (one version)
+- [x] v1.434 **Y7 · Water that stops in a pause** (one version)
   - In a pause the sea, foam, net of light and the sea on ramps stand still, and boats with them. No jump when the pause starts or ends.
 - [ ] **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
   berthing time")
@@ -1122,10 +1122,15 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Only Gorgona. The other islands' heights stay.
   - Done when: before and after from his own view, from low over the sea and from both plains, with the counts, are in front of Adam. The sheet also shows one lower and one higher shape as plain pictures, for him to choose
     from. Then stop.
+- [x] v1.435 **Y11 · No water inside a moving boat** (Adam, 26 Dec, with a picture: "the sailing gozzo has water in its inside"; a fault, at once)
+  - Done when: boats of every kind under way, looked into from above, are dry; before and after pictures.
+- [x] v1.435 **Y12 · Hovering the coin shows the sums** (Adam, 26 Dec: "Of those things you flagged, change only hover to see the sums"; at once)
+  - Only the hover panel. Not: other words on the bar, the count of houses, or the rents.
+  - Done when: the lines (rent, running the buildings, running the town, trade and the rest) add up to the change shown, by a count.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10, the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on

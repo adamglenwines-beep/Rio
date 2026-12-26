@@ -39,15 +39,20 @@ static func add(root: Node3D, deck: float, slope: float, length: float, calm: St
 
 
 static func _mat(calm: String) -> ShaderMaterial:
+	if BoatRamp.on():                                           # Y6: over the new ramp's darker stones the water is clearer
+		calm += "+"
 	if not _mats.has(calm):
 		var C: Dictionary = PlotField.harbour_cfg().slipway.wash
+		if calm.ends_with("+"):
+			BoatRamp.ready()
+			C = C.merged(BoatRamp.cfg.wash, true)
 		var w: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json")) as Dictionary).waves
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/ramp_wash.gdshader")
 		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 		m.set_shader_parameter("lace_tex", load(str(C.lace)))
 		m.set_shader_parameter("period", float(w.break_period))
-		m.set_shader_parameter("reach", float(C.reach) * float(C.calm.get(calm, 1.0)))
+		m.set_shader_parameter("reach", float(C.reach) * float(C.calm.get(calm.trim_suffix("+"), 1.0)))
 		for k in ["least", "up_share", "dry", "wet_dark", "water_alpha", "foam_amount", "foam_wide"]:
 			m.set_shader_parameter(k, float(C[k]))
 		m.set_shader_parameter("water", Color(C.water[0], C.water[1], C.water[2]))
