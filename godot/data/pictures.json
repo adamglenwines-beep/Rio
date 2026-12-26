@@ -54,8 +54,6 @@
   ["kit/sea/cala_floor_h.png", "plain_exact"],
   ["kit/sea/cala_beds_h.png", "plain_exact"],
   ["kit/sea/cala_beds_s.png", "plain"],
-  ["kit/sea/isle_stones_c.png", "colour"],
-  ["kit/sea/isle_stones_s.png", "plain"],
   ["kit/sea/sea_net.png", "plain_exact"],
   ["textures/foam_age.png", "plain_exact"],
   ["textures/noise.png", "plain"],

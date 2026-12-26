@@ -251,23 +251,6 @@ uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
 uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
 uniform float net_stone = 0.35;               // how much of it is left on dark stone
 #endif
-#ifndef OLD_ISLES
-// V13 (26 Dec 2026): dark beds of stone and weed with lanes of sand along every shore but Cala's own square (data/sea_beds.json -> isles; tools/sea/isle_beds.py;
-// scripts/sea_beds.gd; Test tools "Sea: floors of all islands"; --oldisles sets OLD_ISLES in this text). Read only where Cala's own picture is not.
-uniform sampler2D isle_plan : repeat_disable, filter_linear;             // laid out like depth_tex: how deep the stony floor lies under sand; how much weed
-uniform sampler2D isle_col : source_color, repeat_enable, filter_linear_mipmap;    // one piece of stony floor: colour, and height in the fourth channel
-uniform sampler2D isle_light : repeat_enable, filter_linear_mipmap;      // from when until when the sun reaches the spot; how it slopes
-uniform float isle_tile = 51.2;               // metres one piece covers
-uniform float isle_hmax = 2.6;                // metres that white stands for in its height
-uniform float isle_buried = 2.6;              // metres of sand over it where there is only sand
-uniform float isle_low = 1.2;                 // a stone's top lies at least so far under the water
-uniform float isle_full = 2.6;                // metres of water over that from which stones have their full height
-uniform float isle_weed = 0.55;               // how high the weed stands where there is most of it
-uniform float isle_bright = 1.0;
-uniform vec2 isle_gone = vec2(4.5, 12.0);     // the depths between which the beds melt into the blue
-uniform vec2 isle_steep = vec2(1.5, 3.2);      // how steep the floor may be, before the stones on it look like drips
-uniform float isle_foot = 0.35;               // how dark the sand is at the foot of a stone
-#endif
 uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
@@ -808,55 +791,6 @@ void fragment() {
 			fdep = max(fdep - on_stone, 0.05);
 			fq = wq;
 		}
-#ifndef OLD_ISLES
-		else if (fdep > isle_low && fdep < isle_gone.y) {
-			// V13: the other shores. The plan says how high the sand lies over the stony floor here; where it is low enough the line of sight steps down
-			// through the stones as it does at Cala, in 8 steps (2 + 8 lookups at most, 17 at Cala)
-			vec3 ps = isle_spot(fq);
-			vec2 plan = ps.z > 0.5 ? texture(isle_plan, (ps.xy - shore_rect.xy) * shore_rect.zw).rg * vec2(1.275, 1.0) : vec2(1.0, 0.0);
-			float bare = smoothstep(1.02, 1.2, plan.x);         // a lane or a landing beach: sand, and no weed on it
-			fl = mix(fl, sand, bare * (1.0 - rock));
-			if (plan.x < 0.97) {
-				float tall = isle_hmax * clamp((fdep - isle_low) / isle_full, 0.0, 1.0);        // (flat stones in shallow water)
-				float buried = plan.x * isle_buried * tall / isle_hmax;
-				vec2 iq = fq / isle_tile;
-				vec2 igx = dFdx(uv) * (1.0 + beds_soft * fdep) / isle_tile;
-				vec2 igy = dFdy(uv) * (1.0 + beds_soft * fdep) / isle_tile;
-				vec2 up_uv = -ray_m / isle_tile;
-				float s_hit = 0.0;
-				vec2 qh = iq;
-				vec4 cc = vec4(0.0);
-				for (int k = 0; k < 8; k++) {                     // (the last one is the floor itself)
-					float s_k = max(tall - buried, 0.0) * (1.0 - float(k) / 7.0);
-					vec2 q = iq + up_uv * s_k;
-					cc = textureGrad(isle_col, q, igx, igy);
-					if (k == 7 || cc.a * tall - buried >= s_k) {
-						s_hit = s_k;
-						qh = q;
-						break;
-					}
-				}
-				float out_of = cc.a * tall - buried;                // metres this bit stands out of the sand
-				float shown = smoothstep(-0.02, 0.05, out_of) * (1.0 - smoothstep(isle_gone.x, isle_gone.y, fdep)) * (1.0 - smoothstep(isle_steep.x, isle_steep.y, steep));      // (or a bed on a steep drop ends in one sharp line against the blue)
-				float grass = smoothstep(-0.12, 0.12, plan.y * isle_weed * (0.6 + wl) - cc.a * isle_hmax) * shown;       // weed over the low stones
-				vec3 sunv = normalize(sun_dir);
-				vec4 li = textureGrad(isle_light, qh, igx, igy);
-				vec2 lean = (li.ba - 0.5) * 5.0 * tall / isle_hmax;
-				float hour = acos(clamp(sunv.x, -1.0, 1.0)) / PI;
-				float cov = shown * (1.0 - 0.7 * grass);
-				sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cov);
-				float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
-				float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
-				vec3 on_it = mix(cc.rgb * lit * isle_bright, weedc * 1.3, grass);
-				dark = (1.0 - pow(clamp(dot(on_it, vec3(0.21, 0.72, 0.07)) / beds_pale.x, 0.0, 1.0), beds_pale.y)) * shown;
-				fl *= 1.0 - isle_foot * smoothstep(-0.35, 0.0, out_of) * (1.0 - shown) * smoothstep(0.95, 0.8, plan.x);
-				fl = mix(fl, on_it, shown);
-				on_stone = s_hit * shown;
-				fq += (qh - iq) * isle_tile;
-				fdep = max(fdep - on_stone, 0.05);
-			}
-		}
-#endif
 	}
 	// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 	float shade = 0.0;
