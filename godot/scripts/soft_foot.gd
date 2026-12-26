@@ -6,8 +6,6 @@ extends RefCounted
 ## On open earth lies the strip of dirt of the bare houses, laid from the same seed, only thinner. Drawing only. Numbers in data/soft_foot.json.
 ## Each house's foot is kept until the house or something close by changes, and houses are put together by squares of ground, so a house that goes
 ## up a level costs that one house and its square. (Used by preload, without a class_name, as TownMarks is.)
-## KA1 (26 Dec 2026): the houses of bare stone (level 1) get it too, but only where their walls meet paving: on open earth they keep the strip they had, and
-## their stone takes a fainter damp of its own (`bare` in the data), never the stain of the plaster.
 
 const MID := 0.45                         # the strip on the ground has a point here too, as a share of its width: open ground is rounded
 
@@ -57,9 +55,6 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("joint_soil", v.call(cfg.ground.joint))
 		_mat.set_shader_parameter("k", Vector4(cfg.wall.high, cfg.shade.reach, cfg.wall.strong, cfg.ground.strong))
 		_mat.set_shader_parameter("damp", Vector4(cfg.wall.low, 1.0 / float(cfg.wall.along), cfg.wall.blotchy, 0.0))      # Y3
-		_mat.set_shader_parameter("bare_stone", v.call(cfg.bare.stone))      # KA1
-		_mat.set_shader_parameter("bare_moss", v.call(cfg.bare.moss))
-		_mat.set_shader_parameter("bare_k", Vector2(cfg.bare.high, cfg.bare.strong))
 		_mat.set_shader_parameter("far", Vector4(cfg.shade.far[0], cfg.shade.far[1], cfg.shade.far[2], 0.0))
 		_corners()
 		_mat.set_shader_parameter("gone", Vector2(cfg.fade, cfg.range))
@@ -211,7 +206,7 @@ static func _sq(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
 
 
-## here (try 3): the 4 m squares by the houses; the paving anywhere else is left out, as nobody asks for it. Empty: all of it.
+## here (try 3): the 4 m squares by painted houses; the paving anywhere else is left out, as nobody asks for it. Empty: all of it.
 func _look_round(piazzas: Array, here := {}) -> void:
 	_solid = {}
 	_paved = {}
@@ -304,8 +299,7 @@ func _look_at(p: Vector2) -> int:
 
 
 ## The surface at a spot beside a wall: [what it is, its height, -1 where the lane's look tells how much dirt there is]. "" = nothing may lie here.
-## measured = false (KA1): open earth comes back without its height (NAN), which costs more than the question what lies here.
-func spot(p: Vector2, measured := true) -> Array:
+func spot(p: Vector2) -> Array:
 	var q := _sq(p)                                           # (its square is worked out once, and an empty one asked no further)
 	if (_solid.has(q) and _inside(p)) or (_quays.has(q) and on_quay(p)):
 		return ["", 0.0, 0]
@@ -332,8 +326,6 @@ func spot(p: Vector2, measured := true) -> Array:
 				if absf(float(ys[k + 1]) - float(ys[k])) / maxf(ab.length(), 0.01) > PlotField.STEP_GRADE:
 					return ["", 0.0, 0]                                # a lane of steps: each of them is its own stone
 				return ["paved", lerpf(float(ys[k]), float(ys[k + 1]), t) + 0.036, -1]
-	if not measured:
-		return ["earth", NAN, 0]
 	var gy := _earth_y(p)
 	return ["" if gy < 0.25 else "earth", gy, 0]
 
@@ -346,9 +338,8 @@ static func _earth_y(p: Vector2) -> float:
 
 # ---------------------------------------------------------------- one house
 
-## Everything along a house's walls: the mesh's points and triangles, and the plants and loose stones.
-## bare (KA1): a house of bare stone: only where paving lies before it (bare.at), and nothing at all along a wall that has none.
-func _part(h: Dictionary, bare := false) -> Dictionary:
+## Everything along a painted house's walls: the mesh's points and triangles, and the plants and loose stones.
+func _part(h: Dictionary) -> Dictionary:
 	var spots := {}                                              # try 3: walls with open earth before them: the places along them, and the ground across the strip at each, for the thin strip of earth
 	var strips := {}
 	var small := {"grass": [], "leafy": [], "chip": []}          # what stands and lies there: [place and size, colour]
@@ -364,10 +355,6 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 	var high := float(cfg.wall.high)
 	var most := float(B.batter_max)
 	var wealth := str(h.wealth)
-	var only: Array = cfg.bare.at if bare else []
-	var ledge := 0.004 if bare else 0.045                        # (with 4 cm more the dirt began that far from the bare stone, and a thin line of clean paving lay between)
-	var inside := -0.05 if bare else 0.0                         # (the strip on the ground begins 5 cm inside the wall, and the drawing leaves those 5 cm out)
-	var its_wall := 0.0 if bare else 1.0                         # (the points' alpha tells the drawing which kind of wall it is)
 	var P: Dictionary = cfg.plants
 	var P_most := float((P.clumps_per_m as Dictionary).values().max())
 	var P_door := float(P.door)
@@ -383,7 +370,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 	for i in cnt:
 		var w: Dictionary = f._wall(h, i)
 		walls.append(w)
-		ends.append([] if w.len < 0.5 or w.face == "party" else [spot(_beside(w, 0.0), not bare), spot(_beside(w, float(w.len)), not bare)])
+		ends.append([] if w.len < 0.5 or w.face == "party" else [spot(_beside(w, 0.0)), spot(_beside(w, float(w.len)))])
 	for i in cnt:
 		var w: Dictionary = walls[i]
 		if (ends[i] as Array).is_empty():
@@ -407,9 +394,9 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 		for k in n + 1:
 			var u := us[k]
 			var at := _beside(w, u)
-			var s: Array = ends[i][0] if k == 0 or (level and k < n) else (ends[i][1] if k == n else spot(at, not bare))
+			var s: Array = ends[i][0] if k == 0 or (level and k < n) else (ends[i][1] if k == n else spot(at))
 			var much := 0.0
-			if s[0] != "" and (not bare or s[0] in only):
+			if s[0] != "":
 				if int(s[2]) < 0 and look < 0:
 					look = _look_at(at)
 				if s[0] != its_kind:
@@ -422,12 +409,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				S.append([s[0], float(s[1]), much, u, much])
 			else:
 				S.append([s[0], float(s[1]), much * past_doors(u, gaps, true), u, much * past_doors(u, gaps)])
-		if bare and not S.any(func(s: Array) -> bool: return s[2] > 0.0 or s[4] > 0.0):
-			continue
-		for s: Array in (S if bare else []):                     # (the open earth beside the paving: only here is its height wanted)
-			if is_nan(s[1]):
-				s[1] = _earth_y(_beside(w, s[3]))
-		var earthy := not bare and S.any(func(s: Array) -> bool: return s[0] == "earth")
+		var earthy := S.any(func(s: Array) -> bool: return s[0] == "earth")
 		for k in range(1, n):                                    # a spot with nothing beside others that have a height takes theirs, so no strip dives
 			if S[k][0] == "":
 				S[k][1] = S[k - 1][1]
@@ -448,7 +430,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				slant[e] = 0.0
 		for k in [0, n]:                                         # (on a slope the ground at that corner is not that under the plaster's corner)
 			var e := 0 if k == 0 else 1
-			var t := _shift(S[k][1], fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]), ledge) if S[k][0] == "earth" else 0.0
+			var t := _shift(S[k][1], fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e])) if S[k][0] == "earth" else 0.0
 			if t != 0.0:
 				var y := _earth_y(_beside(w, S[k][3]) + (w.dir as Vector2) * t)
 				S[k][1] = clampf(y, float(S[k][1]) - 0.4, float(S[k][1]) + 0.4)
@@ -464,14 +446,14 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var u: float = s[3]
 			var c := p0 + dir * u
 			var gy: float = s[1]
-			var colour := Color(s[2], stone, 0.0, its_wall)
+			var colour := Color(s[2], stone, 0.0)
 			var e := 0 if k == 0 else 1
 			var turn := dir * float(slant[e]) if k == 0 or k == n else Vector2.ZERO
 			for r in tall:
 				var y := gy - 0.02 if r == 0 else (gy + high if r == tall - 1 else clampf(rows[r - 1], gy - 0.02, gy + high))
-				var at := c + o * _face(y, fy, lean, most, plinth, ledge)
+				var at := c + o * _face(y, fy, lean, most, plinth)
 				if turn != Vector2.ZERO:
-					at += dir * _shift(y, fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]), ledge)
+					at += dir * _shift(y, fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]))
 				V.append(Vector3(at.x, y, at.y))
 				UV.append(Vector2(u, y - gy))
 				UV2.append(Vector2(1.0, y - fy))
@@ -502,9 +484,9 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var s: Array = S[k]
 			var u: float = s[3]
 			var y: float = s[1]
-			var c := p0 + dir * u + o * maxf(inside, _face(y, fy, lean, most, plinth, ledge) - 0.05)
+			var c := p0 + dir * u + o * maxf(0.0, _face(y, fy, lean, most, plinth) - 0.05)
 			if k == 0 or k == n:
-				c += dir * _shift(y, fy, lean, next_lean[0 if k == 0 else 1], most, plinth, slant[0 if k == 0 else 1], o.dot(next_out[0 if k == 0 else 1]), ledge)
+				c += dir * _shift(y, fy, lean, next_lean[0 if k == 0 else 1], most, plinth, slant[0 if k == 0 else 1], o.dot(next_out[0 if k == 0 else 1]))
 			var wide: float = WIDE.get(s[0], 0.3)
 			var e := c + o * wide
 			var mid := c + o * wide * MID
@@ -545,7 +527,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var next: Array = ends[after][0]
 			var y := float(last[1]) if last[0] == "earth" else maxf(float(last[1]), float(next[1]))
-			var at: Vector2 = (w.q as Vector2) + o * maxf(inside, _face(last[1], fy, lean, most, plinth, ledge) - 0.05) + (w.dir as Vector2) * _shift(last[1], fy, lean, next_lean[1], most, plinth, slant[1], o.dot(next_out[1]), ledge)
+			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, _face(last[1], fy, lean, most, plinth) - 0.05) + (w.dir as Vector2) * _shift(last[1], fy, lean, next_lean[1], most, plinth, slant[1], o.dot(next_out[1]))
 			var o2: Vector2 = walls[after].out
 			var j := V.size()
 			var out := {"v": V, "uv": UV, "uv2": UV2, "c": C}
@@ -587,8 +569,6 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var want := float(P.clumps_per_m.get(s[0], 0.0)) * float(s[4]) * float(w.len) / tries
 			if gaps.any(func(g): return absf(u - float(g[0])) < float(g[1]) + P_door):
 				want = 0.0
-			elif bare and not s[0] in only:
-				want = 0.0
 			elif nook and s[0] == "yard":
 				want = P_nook
 			if dice >= want:
@@ -606,7 +586,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-1.0, 1.0) * minf(0.35, float(P.dry_share[place]) + 0.08), 0.0, 1.0)
 				var light := rng.randf_range(0.8, 1.2) * float(P.light[place])
 				var v := clampf(u + du, 0.05, float(w.len) - 0.05)
-				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth, ledge) - 0.03) + away)
+				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
 				var g := 0.0
 				if same and v >= us[k] and v <= us[k + 1]:       # (try 3: between two spots on the same ground its height is known)
 					var x := (v - us[k]) / maxf(us[k + 1] - us[k], 0.01)
@@ -625,7 +605,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 		# flat loose stones on earth and in yards, most of them close to the wall, some in a heap (they lie on the strip as it is drawn: no height is asked for anew)
 		var Per: Dictionary = Ch.per_m
 		var Per_most := 0.0                                      # (26 Dec: a wall with only paving before it is not looked at at all)
-		for x: Array in ([] if bare else S):                      # (KA1: on open earth a bare house has its own)
+		for x: Array in S:
 			Per_most = maxf(Per_most, float(Per.get(x[0], 0.0)))
 		if Per_most <= 0.0:
 			continue
@@ -714,19 +694,18 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 
 
 ## How far out a wall's face lies at height y: leaning out below the floor on its base, a low stone foot above it, then plaster.
-## ledge = how far the base stands out before the wall right under the floor (KA1: at a house of bare stone it is flush with the wall).
-static func _face(y: float, floor_y: float, lean: float, most: float, plinth: bool, ledge := 0.045) -> float:
+static func _face(y: float, floor_y: float, lean: float, most: float, plinth: bool) -> float:
 	if y < floor_y - 0.006:
-		return minf(most, lean * (floor_y - y)) + ledge
+		return minf(most, lean * (floor_y - y)) + 0.045
 	return 0.062 if plinth and y < floor_y + 0.644 else 0.014
 
 
 ## How much further along it a wall goes at an outward corner at height y, as far as the next wall's face there: slant = this wall's way against
 ## where that one looks (0: no such corner), same = how far both look the same way.
-static func _shift(y: float, floor_y: float, lean: float, its_lean: float, most: float, plinth: bool, slant: float, same: float, ledge := 0.045) -> float:
+static func _shift(y: float, floor_y: float, lean: float, its_lean: float, most: float, plinth: bool, slant: float, same: float) -> float:
 	if slant == 0.0:
 		return 0.0
-	return clampf((_face(y, floor_y, its_lean, most, plinth, ledge) - _face(y, floor_y, lean, most, plinth, ledge) * same) / slant, -0.5, 0.5)
+	return clampf((_face(y, floor_y, its_lean, most, plinth) - _face(y, floor_y, lean, most, plinth) * same) / slant, -0.5, 0.5)
 
 
 ## The spot on the ground a hand from a wall, `u` metres along it.
@@ -786,10 +765,12 @@ func town() -> int:
 var _town := {}                          # worked out for town(), used by the drawing right after it
 
 
-## The 4 m squares within 9 m of a house's outline (a piece of paving is known by its middle; none reaches further from it than 8 m).
-func _by_houses(list: Array) -> Dictionary:
+## The 4 m squares within 9 m of a painted house's outline (a piece of paving is known by its middle; none reaches further from it than 8 m).
+func _by_painted(list: Array) -> Dictionary:
 	var out := {}
 	for h in list:
+		if f.house_bare(h):
+			continue
 		var box := Rect2(h.poly[0], Vector2.ZERO)
 		for p: Vector2 in h.poly:
 			box = box.expand(p)
@@ -865,14 +846,14 @@ func draw(parent: Node3D, list: Array, piazzas: Array, sig: int, me: int) -> boo
 			if f.pace.over() and await f.pace.gone("feet", me):
 				return false
 			if not looked:
-				_look_round(piazzas, _by_houses(list))
+				_look_round(piazzas, _by_painted(list))
 				looked = true
 			var foot := LaneStone.Foot.new(f._ground_y)
-			var part := _part(h, bare)
+			var part := {} if bare else _part(h)
 			if not bare:                                     # (a thinner strip, and in place of its stones and weeds those of _part)
 				foot.light = float(cfg.ground.strip)
 				foot.per_m = {"loose_per_m": 0.0, "weeds_per_m": 0.0, "tufts_per_m": float(cfg.plants.pale_per_m), "twos": float(cfg.plants.pale_twos)}
-			f._earth_foot(foot, h, _solid, piazzas, {} if bare else part)
+			f._earth_foot(foot, h, _solid, piazzas, part)
 			for only in ["walls", "spots", "outs"]:          # (nobody else needs them)
 				part.erase(only)
 			made += 1

@@ -123,7 +123,7 @@ static func segments(services: Array, to_map: Callable) -> PackedVector2Array:
 	for sv in services:
 		if not str(sv.kind) in ["breakwall", "quay"]:
 			continue
-		var s: Dictionary = sv if not HarbourSite.is_one(sv) else HarbourSiteView.part(sv)
+		var s: Dictionary = sv if not HarbourSiteView.growing(sv) else HarbourSiteView.part(sv)
 		if s.is_empty():
 			continue
 		var ring := PackedVector2Array()

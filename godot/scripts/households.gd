@@ -20,6 +20,7 @@ extends RefCounted
 const RampGround := preload("res://scripts/ramp_ground.gd")   # R2
 
 static var cfg := {}
+static var on := false                # G3: house looks and growth follow the households (off = as before)
 
 var levels := {}                      # "house id/floor" -> the level that family has reached
 var house_levels := {}                # overnight 1, the ladder: house id -> the house's one level (its top family's)
@@ -1347,12 +1348,12 @@ static func why_not(need: String, entry: Dictionary, ctx: Dictionary) -> String:
 ## Where a new service would go, and whether it may. `springs`: the ground's springs (Vector2).
 ## Returns {"ok": bool, "at": Vector2 (moved onto the spring if it needs one), "why": String}.
 ## Houses and lanes are the caller's business; this knows only springs and other services.
-static func place_check(kind: String, at: Vector2, springs: Array, services: Array) -> Dictionary:
+static func place_check(kind: String, at: Vector2, springs: Array, services: Array, anywhere: bool) -> Dictionary:
 	ready()
 	if not cfg.services.has(kind):
 		return {"ok": false, "at": at, "why": "There is no such thing to place."}
 	var S: Dictionary = cfg.services[kind]
-	if S.needs_spring:
+	if S.needs_spring and not anywhere:
 		var best := -1
 		var bd := float(cfg.springs.snap)
 		for i in springs.size():
@@ -1514,6 +1515,13 @@ static func delicacy(had: Dictionary) -> Dictionary:
 static func family_floors(level: int) -> int:
 	ready()
 	return int(cfg.levels[str(level)].family_floors)
+
+
+## Does another family come? (G3, with growth on.) The first few come anyway; after that only
+## while the families already there are doing well enough on average.
+static func family_arrives(families: int, average_wealth: float) -> bool:
+	ready()
+	return families < int(cfg.shows.free_families) or average_wealth >= float(cfg.shows.arrive_wealth) - 0.00001
 
 
 ## The families as lines of text, one each, and a line of totals.
