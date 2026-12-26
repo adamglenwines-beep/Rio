@@ -1107,10 +1107,25 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [ ] **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
   berthing time")
   - About half a second in all, inside the 9.5 seconds. The fish is ashore at the same second as before.
+- [ ] **Y9 · A test: the rope toss kept as bones instead of finished points** (Adam, 26 Dec, evening: "ok - test rope toss, allowed up to 2 iterations, then pass to me for comment please"; at most two tries, straight after Y8)
+  - Why: a crew's movement is kept as where each of 5,700 points is at every moment, about 110 MB for all of them. How the bones turn, with the graphics card bending the body, could take under a tenth of that.
+  - Only the man who tosses the rope. His hands stay on the rope, his clothes keep their folds as well as can be, and the timing does not change.
+  - The game goes on using the old way. The new one is behind a start word, until Adam has seen both side by side and says so. The hauling, the net and the bigger boats' crews are not touched.
+  - Done when: old and new from close by, side by side, as pictures and a clip, with memory and time a picture for both, are in front of Adam. Then stop.
+- [ ] **Y10 · Lower mountains on Gorgona** (Adam, 26 Dec, with a picture: "add to the end of the run list, reducing the height of these mountains. I want to keep them impassable, so you have to sail from one landing
+  site or town site to the other, but the height that they currently are looks a little bit unrealistic or comical"; one version, last before Z1's handoff)
+  - Now: the top is 93 m on an island only 163 m across. Capraia, more than twice as long, is 74 m, Palmaria 40 m.
+  - Claude's pick: about half as high (45 to 50 m at the top), a broad, uneven back with several tops instead of one horn, steep rock at both feet. Not one height all along.
+  - **Nobody can walk or cart across, anywhere.** A count must show it: no way by land between the two springs by the game's own rule (steeper than 1.2 m up per metre for 4 m), no lane, no carrier, no person on foot, and
+    a second town is still founded by boat.
+  - The two plains, the coast, the springs, the fishing places, woods and quarry rock stay where they are. Rock faces, plants, sea floor, waves and shadows fit the new ground.
+  - Only Gorgona. The other islands' heights stay.
+  - Done when: before and after from his own view, from low over the sea and from both plains, with the counts, are in front of Adam. The sheet also shows one lower and one higher shape as plain pictures, for him to choose
+    from. Then stop.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.
 
 ## The order
-A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y8, the handoff brought up to date.
+A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10, the handoff brought up to date.
 
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
