@@ -112,6 +112,9 @@ func _init() -> void:
 				for v in _arg("views", "near").split(","):
 					var V: Array = VIEWS[v]
 					var to: Vector3 = V[0] + (Vector3(0, 0, boat.position.z) if (v.begins_with("hands") or v in ["three", "threeb", "six", "twelve"]) else Vector3.ZERO) + Vector3(0.0 if (v.begins_with("hands") or v in ["three", "threeb", "six", "twelve"]) else x * (0.5 if v != "stone" else 1.0), 0, 0)
+					if v in ["three", "threeb", "six", "twelve"]:                    # (these look at him, wherever in the boat he is)
+						var mid := TossShow._middle(BeachHaulShow.moment(TossShow._clip, c))
+						to = Vector3(mid.x, 0.85, mid.y + boat.position.z)
 					var yaw := deg_to_rad(180.0 - float(V[1]))
 					var p := deg_to_rad(float(V[2]))
 					cam.look_at_from_position(to + Vector3(sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)) * float(V[3]), to)
@@ -122,4 +125,8 @@ func _init() -> void:
 					root.get_texture().get_image().save_png("%s/%s_%s%s_%05.2f.png" % [_arg("out", "/tmp"), v, aside, "" if how == "now" else "_" + how, c])
 			boat.free()
 			stone.free()
+	if DisplayServer.get_name() != "headless" and _arg("memory", "") != "":
+		for bent: bool in [false, true]:
+			var P := TossShow.way(bent)
+			print("Toss bench: ", "bones" if bent else "points", " ", ["bones", "folds"].map(func(k): return P[k].get_image().get_data_size()) if bent else ["places", "turns"].map(func(k): return P[k].get_image().get_data_size()))
 	quit()
