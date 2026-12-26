@@ -2669,11 +2669,14 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
 				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
+		for sheet in find_children("*", "MeshInstance3D", true, false):
+			if sheet is Sea and (sheet as Sea).mat:
+				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
