@@ -1,6 +1,6 @@
 extends "res://tests/qa/harbour_sites.gd"
 ## K-quay (26 Dec 2026): a quay going up stone by stone, in the real game.
-## Pictures: --out=<dir> [--at=0.1,0.3,0.5,0.75,1] [--quay=curve|long|short] [--views=main,low] [--old] [--hour=10] [--layway=A]
+## Pictures: --out=<dir> [--at=0.1,0.3,0.5,0.75,1] [--quay=curve|long|short] [--views=main,low] [--old] [--hour=10]
 ## Film: --out=<dir> --film=<seconds> [--from=0 --to=1] with --fixed-fps
 ## Times, no window needed: --laytime=<turns>: what one drawing of a 90 m quay costs, the old way in ten steps and stone by stone.
 ## Check: --laycheck: does it follow the rules' number, stop when nothing comes, go on after a save and a load, and go away with the quay?
@@ -9,7 +9,7 @@ const SHAPES := {
 	"curve": [Vector2(103, 4), Vector2(107, 14), Vector2(106, 25), Vector2(101, 35)],
 	"short": [Vector2(103.5, 6), Vector2(106, 14)],
 }
-const VIEWS := {"main": [Vector2(103, 19), 62.0, -30.0, 44.0], "low": [Vector2(105.5, 14), 100.0, -16.0, 19.0], "back": [Vector2(103, 17), -70.0, -32.0, 34.0]}
+var VIEW := {"main": [Vector2(103, 19), 62.0, -30.0, 44.0], "low": [Vector2(105.5, 14), 100.0, -16.0, 19.0], "back": [Vector2(103, 17), -70.0, -32.0, 34.0]}
 
 
 func run(main) -> void:
@@ -80,6 +80,8 @@ func _stones() -> void:
 		return
 	Growth.speed = "paused"
 	Coin.clock = 60.0
+	if QA.arg("quay") in ["long", "beside"]:
+		s = _other(s, QA.arg("quay"))
 	if QA.arg("film") != "":
 		await _film(s)
 		return
@@ -96,8 +98,6 @@ func _stones() -> void:
 		for q in f.services_node.get_children():
 			if s.has("site") and str(q.name).begins_with("quay"):
 				f.harbour_sites().say(q, s)
-		if str(QuayLaying.cfg.way) == "C":
-			_gear(s, float(x))
 		for i in 80:
 			f.harbour_sites().look()
 		await _frames(3)
@@ -106,7 +106,7 @@ func _stones() -> void:
 		await _frames(2)
 		m.get_viewport().disable_3d = QA.has("dry")
 		for v in QA.arg("views", "main,low").split(","):
-			var V: Array = VIEWS[v]
+			var V: Array = VIEW[v]
 			QA.look(m, Vector3(V[0].x, 0.0, V[0].y), V[1], V[2], V[3])
 			await _frames(2)
 			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out", "/tmp"), v, x], 4)
@@ -139,6 +139,44 @@ func _longest() -> Dictionary:
 	return best
 
 
+## In place of the quay of the save: the longest there is room for, or a short one with a boat ramp and a pier as near as the game lets them stand.
+func _other(s: Dictionary, name: String) -> Dictionary:
+	f.remove_service(s.at, s)
+	var pts: Array = SHAPES.short
+	var P: Dictionary = _longest() if name == "long" else f.quays().look(pts, [])
+	var n := _of(P)
+	f.services.append(n)
+	if name == "beside":
+		Towns.book(0).purse = 9000
+		_stock(900, 900)
+		for kind in ["slipway", "pier"]:
+			var got := false
+			for d in range(3, 30):
+				for x in [104.0, 102.0, 100.0, 106.0, 98.0]:
+					var at := Vector2(x, 6.0 - d if kind == "pier" else 14.0 + d)
+					if not got and kind == "slipway" and f.place_service(kind, at, false, true) == "":
+						f.place_service(kind, at, false)
+						got = true
+					elif not got and kind == "pier":
+						var L: Dictionary = f.pier_plan(at, at + Vector2(11, 0))
+						if str(L.why) == "":
+							got = f.place_pier(L) == ""
+			print("Beside it: %s %s" % [kind, str(got)])
+	var mid := (P.pts[0] as Vector2).lerp(P.pts[-1], 0.5)
+	var r := clampf(Quay.length(P.pts) * 0.9, 24.0, 70.0)
+	VIEW = {"main": [mid, 62.0, -30.0, r * 1.5], "low": [mid, 100.0, -16.0, r], "back": [mid, -70.0, -32.0, r]}
+	return n
+
+
+func _of(P: Dictionary) -> Dictionary:
+	var fr: Array = f.quays().front(P.poly, P.pts, P.turns)
+	var far := 0.0
+	for q in P.poly:
+		far = maxf(far, (fr[0] as Vector2).distance_to(q))
+	return {"kind": "quay", "at": fr[0], "y": 0.0, "y_deck": f.quays().deck(), "dir": fr[1], "pts": P.pts, "turns": P.turns, "poly": P.poly, "far": far, "area": P.area, "town": 0,
+		"site": HarbourSite.begin(Quay.cost(P.area))}
+
+
 func _ms(what: Callable) -> float:
 	var t := Time.get_ticks_usec()
 	what.call()
@@ -151,12 +189,7 @@ func _laytime(turns: int) -> void:
 		print("LayTime: no place for a long quay")
 		return
 	var Q = f.quays()
-	var fr: Array = Q.front(P.poly, P.pts, P.turns)
-	var far := 0.0
-	for q in P.poly:
-		far = maxf(far, (fr[0] as Vector2).distance_to(q))
-	var s := {"kind": "quay", "at": fr[0], "y": 0.0, "y_deck": Q.deck(), "dir": fr[1], "pts": P.pts, "turns": P.turns, "poly": P.poly, "far": far, "area": P.area, "town": 0,
-		"site": HarbourSite.begin(Quay.cost(P.area))}
+	var s := _of(P)
 	print("LayTime: a quay of %.0f m, %.0f m2, from %s to %s" % [Quay.length(P.pts), P.area, str(P.pts[0]), str(P.pts[-1])])
 	var hold := Node3D.new()
 	f.add_child(hold)
@@ -206,51 +239,6 @@ func _mid(a: Array) -> String:
 	return "%.1f" % a[a.size() / 2]
 
 
-## Mock-up of the third way only: planks from the shore to the working edge and a tripod that sets the blocks.
-var _gear_node: Node3D
-func _gear(s: Dictionary, x: float) -> void:
-	if _gear_node:
-		_gear_node.free()
-	_gear_node = Node3D.new()
-	f.add_child(_gear_node)
-	if x >= 1.0 or x < 0.05:
-		return
-	var y := float(s.y_deck)
-	var line := Curve2D.new()
-	for p in s.pts:
-		line.add_point(p)
-	var long := line.get_baked_length()
-	var mb := MeshBuilder.new()
-	var wood := Color(0.42, 0.30, 0.19)
-	for u in [0.3, 0.6]:
-		var e := line.sample_baked(u * long)
-		var d := (line.sample_baked(u * long + 0.5) - e).normalized().orthogonal()
-		if not Geometry2D.is_point_in_polygon(e + d * 0.6, PackedVector2Array(s.poly)):
-			d = -d
-		var go := clampf(1.0 - x / 0.45, 0.0, 1.0)
-		for k in 2:
-			var a := e + d * (1.0 + 7.0 * go) + d.orthogonal() * (k * 0.3)
-			var b := e + d * 11.0 + d.orthogonal() * (k * 0.3)
-			var mid := (a + b) * 0.5
-			mb.box("w", Vector3(mid.x, y + 0.1, mid.y), Vector3(0.26, 0.06, a.distance_to(b)), Basis(Vector3.UP, atan2((b - a).x, (b - a).y)), wood)
-	var at := line.sample_baked(clampf((x - 0.35) / 0.4, 0.05, 0.95) * long)
-	var top := Vector3(at.x, y + 3.6, at.y)
-	for k in 3:
-		var a := TAU * k / 3.0 + 0.5
-		var foot := Vector3(at.x + cos(a) * 1.3, y - 0.2, at.y + sin(a) * 1.3)
-		var way := top - foot
-		var b := Basis(Quaternion(Vector3.UP, way.normalized()))
-		mb.box("w", (top + foot) * 0.5, Vector3(0.11, way.length(), 0.11), b, wood)
-	mb.box("w", top - Vector3(0, 1.1, 0), Vector3(0.03, 2.2, 0.03), Basis.IDENTITY, Color(0.8, 0.72, 0.5))
-	mb.box("w", top - Vector3(0, 2.4, 0), Vector3(0.6, 0.35, 0.35), Basis(Vector3.UP, 0.4), Color(0.62, 0.52, 0.40))
-	var m2 := StandardMaterial3D.new()
-	m2.vertex_color_use_as_albedo = true
-	m2.vertex_color_is_srgb = true
-	var mi := MeshInstance3D.new()
-	mi.mesh = mb.commit({"w": m2})
-	_gear_node.add_child(mi)
-
-
 ## --film=<seconds> --from= --to= --view= --out=<dir>: it goes up from one share of the work to another in that time (at normal speed), a picture a frame.
 func _film(s: Dictionary) -> void:
 	var from := float(QA.arg("from", "0"))
@@ -266,7 +254,7 @@ func _film(s: Dictionary) -> void:
 		f.harbour_sites().look()
 	await _frames(3)
 	QA.prep(m, float(QA.arg("hour", "10")))
-	var V: Array = VIEWS[QA.arg("view", "main")]
+	var V: Array = VIEW[QA.arg("view", "main")]
 	QA.look(m, Vector3(V[0].x, 0.0, V[0].y), V[1], V[2], V[3])
 	await _frames(20)
 	m.get_viewport().disable_3d = QA.has("dry")
@@ -454,5 +442,22 @@ func _after_load(s: Dictionary, was: Dictionary) -> void:
 	# with all its stone in store
 	s = await _place("curve", 100)
 	check(not s.has("site") and s.has("laying") and absf(_laid_of(s)) < 0.01, "with all its stone in store the rules have it finished, and it is laid stone by stone")
+	# other quays: a long one, a short one between a boat ramp and a pier
+	for name in ["long", "beside"]:
+		s = _other(s, name)
+		f.sync_pads()
+		var a := Node3D.new()
+		f.add_child(a)
+		var by: QuayLaying = f.quays().draw(a, s, true, true)
+		by.more(INF)
+		var all_turns := _turns(a)
+		var b := Node3D.new()
+		f.add_child(b)
+		f.quays().draw(b, s, true)
+		var one := _stones_of(a)
+		check(one == _stones_of(b) and one.size() > 100, "%s (%.0f m, %.0f m2): %d stones, the very ones of the finished quay" % [name, Quay.length(s.pts), float(s.area), one.size()])
+		check(all_turns[0] >= 0.0 and all_turns[-1] <= 1.0, "all of them have their turn (%.3f to %.3f)" % [all_turns[0], all_turns[-1]])
+		a.free()
+		b.free()
 	print("Stone by stone: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(0 if bad == 0 else 1)

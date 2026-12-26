@@ -26,13 +26,11 @@ var _s: Dictionary
 var _far_end := false
 var _line := Curve2D.new()
 var _low := PackedFloat32Array()          # for each metre of the edge: where the wall's stones begin
-var _deep := PackedFloat32Array()         # ... and how far the paving goes back there
 var _sum := PackedFloat32Array()          # the share of the work done before each turn
 var _from := 0.0
 var _to := 1.0
 var _mats := {}                           # a material -> its own copy that leaves out what is not laid
 var _now := [2.0, 2.0, 2.0, 0.01]         # what go() said last
-var _way := "A"
 var _tint: Color
 var _floor: Material
 var _ring: PackedVector2Array             # the outline, turned so that the quay runs from left to right; and by how much
@@ -50,9 +48,6 @@ var _rubble: StoneWall = null
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/quay_build.json"))
-		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--layway="):
-				cfg["way"] = a.trim_prefix("--layway=")
 
 
 static func on() -> bool:
@@ -63,7 +58,6 @@ static func on() -> bool:
 func _init(s: Dictionary, ground: Callable) -> void:
 	ready()
 	_s = s
-	_way = str(cfg.way)
 	y = float(s.y_deck)
 	_far_end = bool((s.get("site", s.get("laying", {})) as Dictionary).get("far_end", false))
 	_line.bake_interval = 0.5
@@ -78,10 +72,6 @@ func _init(s: Dictionary, ground: Callable) -> void:
 		if Geometry2D.is_point_in_polygon(p + out * 0.4, poly):
 			out = -out
 		_low.append(maxf(float(ground.call(p + out * 0.4)) - 0.35, -float(Quay.cfg.look.stone_down)))
-		var d := 1.0
-		while d < 24.0 and Geometry2D.is_point_in_polygon(p - out * d, poly):
-			d += 1.0
-		_deep.append(d)
 
 
 ## Before anything is asked: its outline and colours. How the work is shared out is worked out here from a spot every metre or so.
@@ -154,30 +144,6 @@ func _turn(u: float, d: float, at: Vector3, what: int, up: float) -> float:
 	var h := maxf(0.0, at.y - _low[_metre(u)])
 	var wob := fposmod(sin(at.x * 12.9898 + at.z * 78.233) * 43758.5453, 1.0)
 	var A: Dictionary = cfg.a
-	match _way:
-		"B":                                                   # whole bays, one after another
-			var n := maxf(2.0, roundf(long / 5.0))
-			var bay := minf(floorf(u * n), n - 1.0)
-			var v := u * n - bay
-			var t := 0.98
-			match what:
-				FOOT: t = 0.03 * v
-				WALL: t = 0.04 + 0.14 * h + 0.03 * v
-				BACK: t = 0.45 + 0.05 * v + 0.03 * h
-				FILL: t = 0.4 + 0.2 * up + 0.04 * v
-				PAVING: t = 0.66 + 0.2 * v + 0.03 * wob
-				CAP: t = 0.9 + 0.09 * v
-			return (bay + minf(t, 0.99)) / n
-		"C":                                                   # from the shore outwards, the wall last
-			var o := clampf(1.0 - d / _deep[_metre(u)], 0.0, 1.0)
-			match what:
-				BACK: return 0.02 + 0.03 * u + 0.01 * h
-				FILL: return 0.03 + 0.42 * o + 0.06 * up + 0.03 * sin(u * 23.0)
-				FOOT: return 0.4 + 0.03 * u
-				WALL: return 0.42 + 0.1 * h + 0.09 * u
-				PAVING: return 0.5 + 0.36 * o + 0.03 * u + 0.02 * wob
-				CAP: return 0.88 + 0.1 * u
-			return 0.98
 	var lead := minf(float(A.lead), float(A.lead_most) * long) / long          # (a course a metre higher is that much of the way behind)
 	var run := float(A.run)
 	match what:
