@@ -912,7 +912,6 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		_float_mat.roughness = 0.7
 	var k := 1.0 / boat.scale.x                                 # a shrunk model's children are shrunk with it
 	var inv := Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)).affine_inverse()
-	var toss: TossShow = null                                   # T5: a fishing gozzo with a bollard in reach: its rope is tossed on to it
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
@@ -927,10 +926,6 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 				if bo != Vector2.INF:
 					q = bo
 					up = float(Quay.cfg.berths.rope_up)
-					if sp.tie.size() == 1:
-						toss = TossShow.make(boat, sp, bo, y, _rope_mat)
-						if toss != null:
-							break
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
 			if BigBoats.is_new(boat):                              # T1: from one of its own bitts, on the side it is tied to
@@ -951,7 +946,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
-	mi.mesh = st.commit() if toss == null else toss.at_rest(Transform3D(Basis(Vector3.UP, float(sp.yaw)) * Basis.from_scale(boat.scale), Vector3(sp.at.x, 0.0, sp.at.y)))
+	mi.mesh = st.commit()
 	mi.material_override = _rope_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = float(LC.fades[1]) + 2.0

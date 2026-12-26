@@ -21,8 +21,6 @@ var _yaw := 0.0
 var _dip := Vector2.ZERO
 var man_up := false                     # P2: he is on his feet beside the boat, or climbs in or out: drawn by BeachHaulShow
 var child_up := false
-var lay_by := false                    # T5: the oars are to be laid in: he is about to toss his rope on to a bollard
-var tosser: MeshInstance3D             # T5: he, while he does (TossShow draws him)
 var net: NetShow                       # H2: his round net (null: none, --nonet)
 var _day := -1.0                        # H2: where in the day the boat was last, and how fast the day runs (its parts a real second)
 var _runs := 0.0
@@ -194,8 +192,6 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 		rowing.lay = net.throw.comes(left, _stay) if state == "out" else net.throw.lay
 	else:
 		rowing.lay = false                                      # (the switch was turned off in the middle of a throw)
-	if lay_by and state == "back":
-		rowing.lay = true
 	rowing.go(state, went, at.distance_to(home), seconds)
 	_show()
 	return rowing.surge()
@@ -264,7 +260,7 @@ func behind() -> bool:
 
 ## H2: is a man drawn in the boat, at the oars or on his feet with the net?
 func manned() -> bool:
-	return man.visible or net != null and net.man.visible or tosser != null and tosser.visible
+	return man.visible or net != null and net.man.visible
 
 
 ## H2: is he at his net, or was the boat kept by it?
