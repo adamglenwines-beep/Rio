@@ -12,3 +12,4 @@
 - adam4: moved: 34 files, 7 models, 26 pictures, 28 s; back the same; fine. Only turnsw + stream2 are missing for the report
 - 12:57 report drafted (docs/reports/godot-4.8.md, @@STREAM@@ is still to fill in from log/q_base, q_uv, q_all .log), turnsw in
 - 13:40 report committed; last = final 4.8 tests. far.sh brings changed .import files BACK: git restore after a streaming run
+- mend after the judge: report text (pull stops on project.godot, tried in k-g48/win/r), soft shade picture; checks: k-g48/full.out (4.7.2) and log/last2 (4.8)

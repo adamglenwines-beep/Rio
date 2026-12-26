@@ -1144,7 +1144,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
 - [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
 - [x] v1.444 **K2c · Terrace walls**: the new look a little weaker and more blended into the hill.
 - [x] v1.445 **K2d · Old switches**: groups L and Q go.
-- [ ] **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of
+- [x] v1.452 **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of
   where the goods are actually moving").
 - [x] v1.450 **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").
 - [x] v1.447 **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
