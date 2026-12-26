@@ -239,6 +239,8 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
+@abstract func live_replan(tid: int) -> void
+@abstract func live_spot(key: String, T: Dictionary)
 @abstract func haul_spot(tid: int) -> Vector2
 @abstract func land_effort_between(a: int, b: int) -> float
 @abstract func route_end(tid: int, store_key := "") -> Vector2
@@ -262,6 +264,9 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func remove_service(at: Vector2, that := {}) -> bool
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
+@abstract func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial
+@abstract func _ground_drawn(p: Vector2) -> float
+@abstract func cut_at(p: Vector2) -> bool
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
@@ -275,7 +280,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
-@abstract func _live_marks(F: Dictionary, tid: int) -> void
+@abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
 @abstract func works_spot(tid: int) -> Vector2
