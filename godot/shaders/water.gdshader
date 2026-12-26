@@ -251,6 +251,41 @@ uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
 uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
 uniform float net_stone = 0.35;               // how much of it is left on dark stone
 #endif
+#ifndef OLD_ISLES
+#ifndef OLD_DEPTH
+// Y4 (26 Dec 2026): a sea floor with depth (data/sea_beds.json -> depth; Test tools "Sea: a floor with depth"; --flatfloor sets OLD_DEPTH in this text). "way" is
+// how many metres of water the eye looks through to a spot of the floor: its depth, and more the lower one looks.
+uniform vec2 y4_soft = vec2(1.0, 0.022);      // from how many metres of water on the floor gets softer, and how fast
+uniform vec2 y4_veil = vec2(1.5, 0.16);       // from how many metres on light and dark grow alike, and how fast
+uniform vec3 y4_pale = vec3(0.9, 1.05, 1.2);  // what stones and weed melt into: the sand there, times this
+uniform vec3 y4_cala = vec3(0.31, 0.47, 0.50);    // the sand of Cala's own picture (data/sea_beds.json, cala: sand)
+uniform float y4_low = 0.8;                   // so much more water to look through at a low look (on top of the true way)
+uniform float y4_wobble = 9.0;                // metres of water down to which the ripples shift the floor more and more (4 before)
+uniform vec4 y4_web = vec4(0.8, 2.1, 34.0, 0.65);   // the second net of light: how strong, how much larger, degrees it is turned, how long it is drawn out with the wind
+uniform vec4 y4_net = vec4(0.2, 0.8, 2.6, 8.0);    // the nets begin between the first two depths; the small one is gone at the third + 2, both at the fourth
+uniform vec4 y4_gusts = vec4(60.0, 0.5, 0.1, 1.5);    // where the light gathers and where not: metres across, metres a second, least and most of the nets there
+uniform vec2 y4_far = vec2(0.07, 0.22);       // the nets fade where a dot of the screen covers this many metres
+uniform vec2 y4_flat = vec2(0.12, 0.42);      // and at a look as low as this (0 = along the water, 1 = straight down)
+uniform vec3 y4_sky = vec3(0.6, 0.5, 1.5);    // at a low look: more of the sky on the water, less of the floor, and that light more broken up by the ripples
+uniform float y4_isle_open = 0.35;            // how much more broken up the beds of the other islands are
+#endif
+
+// V13 (26 Dec 2026): dark beds of stone and weed with lanes of sand along every shore but Cala's own square (data/sea_beds.json -> isles; tools/sea/isle_beds.py;
+// scripts/sea_beds.gd; Test tools "Sea: floors of all islands"; --oldisles sets OLD_ISLES in this text). Read only where Cala's own picture is not.
+uniform sampler2D isle_plan : repeat_disable, filter_linear;             // laid out like depth_tex: how deep the stony floor lies under sand; how much weed
+uniform sampler2D isle_col : source_color, repeat_enable, filter_linear_mipmap;    // one piece of stony floor: colour, and height in the fourth channel
+uniform sampler2D isle_light : repeat_enable, filter_linear_mipmap;      // from when until when the sun reaches the spot; how it slopes
+uniform float isle_tile = 51.2;               // metres one piece covers
+uniform float isle_hmax = 2.6;                // metres that white stands for in its height
+uniform float isle_buried = 2.6;              // metres of sand over it where there is only sand
+uniform float isle_low = 1.2;                 // a stone's top lies at least so far under the water
+uniform float isle_full = 2.6;                // metres of water over that from which stones have their full height
+uniform float isle_weed = 0.55;               // how high the weed stands where there is most of it
+uniform float isle_bright = 1.0;
+uniform vec2 isle_gone = vec2(4.5, 12.0);     // the depths between which the beds melt into the blue
+uniform vec2 isle_steep = vec2(1.5, 3.2);      // how steep the floor may be, before the stones on it look like drips
+uniform float isle_foot = 0.35;               // how dark the sand is at the foot of a stone
+#endif
 uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
@@ -480,6 +515,13 @@ float roll_calm(vec2 p) {
 	return mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, sd));
 }
 
+#ifndef OLD_DEPTH
+// Y4: a step on the floor made at least `least` long, so that a picture looked up with it is blurred by so much
+vec2 at_least(vec2 g, float least) {
+	return g * sqrt(1.0 + least * least / max(dot(g, g), 1e-10));
+}
+#endif
+
 // W2: metres of water over the floor at a spot of the world (depth_far where no map covers it)
 float floor_depth(vec2 p) {
 	vec3 sp = isle_spot(p);
@@ -615,6 +657,9 @@ void fragment() {
 	float relief = 0.0;
 	float steep = 0.0;
 	vec2 fq = uv;                                     // the spot of sea floor seen here (W2: moved by the bend of light)
+#ifndef OLD_DEPTH
+	float slant = 1.0;                                // Y4: metres of water to look through for each metre down
+#endif
 	vec2 ray_m = vec2(0.0);                           // close-up: how far the line of sight moves sideways per metre down
 	float fdep = depth_far;                           // and the depth of water over it
 	float path = depth_path;
@@ -654,7 +699,12 @@ void fragment() {
 		if (hit_d < 0.0) {
 			hit = reach;                                // not met within reach: stop there (deep water)
 		}
+#ifndef OLD_DEPTH
+		fq = uv + per_m * hit + rs * ripple_shift * min(hit, y4_wobble);
+		slant = (1.0 + y4_low * (1.0 - ci) * (1.0 - ci)) / ct;
+#else
 		fq = uv + per_m * hit + rs * ripple_shift * min(hit, 4.0);
+#endif
 		vec3 fsp = isle_spot(fq);
 		fuv = (fsp.xy - shore_rect.xy) * shore_rect.zw;
 		fdep = fsp.z < 0.5 ? depth_far : (hit_d >= 0.0 ? max(-textureLod(depth_tex, fuv, 0.0).r, 0.0) : max(prev_g, dep));
@@ -759,13 +809,24 @@ void fragment() {
 	float sunny = 1.0;                                    // V12b: how much of the sun reaches this bit of floor past the stones round it
 	float dark = 0.0;                                     // and how dark it is: 0 = pale sand, 1 = black
 	float on_stone = 0.0;                                 // how high up a stone it lies (metres)
+#ifndef OLD_DEPTH
+	float way = fdep * slant;
+	float blur = max(way - y4_soft.x, 0.0);
+	blur = y4_soft.y * blur * sqrt(blur);                 // metres over which the floor is blurred
+	float clear = exp(-y4_veil.y * max(way - y4_veil.x, 0.0));     // how much of its light and dark is left
+	vec3 melt = sand;                                     // what stones and weed melt into, far down
+	float y4_steps = blur > 0.2 ? 7.0 : 14.0;             // (where all is soft, half the steps show the same)
+#endif
 	vec2 flat_q = fq;                                     // the plain floor here, without the stones on it
 	if (sea2_on > 0.5) {
 		vec2 cuv = (fq - sea2_rect.xy) / sea2_rect.zw;
 		if (cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
 			vec2 cgx = dFdx(cuv);
 			vec2 cgy = dFdy(cuv);
-#ifndef OLD_FLOOR
+#ifndef OLD_DEPTH
+			cgx = at_least(cgx, blur / sea2_rect.z);
+			cgy = at_least(cgy, blur / sea2_rect.z);
+#elif !defined(OLD_FLOOR)
 			cgx *= 1.0 + beds_soft * fdep;                      // softer the deeper it lies
 			cgy *= 1.0 + beds_soft * fdep;
 #endif
@@ -774,7 +835,14 @@ void fragment() {
 			float s_hit = 0.0;
 			vec2 qh = cuv;
 			for (int k = 0; k < 14; k++) {
+#ifndef OLD_DEPTH
+				float s_k = top * (1.0 - float(k) / y4_steps);
+				if (s_k <= 0.0) {
+					break;
+				}
+#else
 				float s_k = top * (1.0 - float(k) / 14.0);
+#endif
 				vec2 q = cuv + up_uv * s_k;
 				if (textureGrad(sea2_hgt, q, cgx, cgy).r * sea2_hmax >= s_k) {
 					s_hit = s_k;
@@ -808,12 +876,80 @@ void fragment() {
 			float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
 			dark = (1.0 - pow(clamp(dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit / beds_pale.x, 0.0, 1.0), beds_pale.y)) * cc.a;
 			fl = mix(fl, cc.rgb * lit * beds_bright, cc.a);
+#ifndef OLD_DEPTH
+			melt = mix(melt, y4_cala * beds_bright, cc.a);
+#endif
 #endif
 			on_stone = s_hit * cc.a;
 			fdep = max(fdep - on_stone, 0.05);
 			fq = wq;
 		}
+#ifndef OLD_ISLES
+		else if (fdep > isle_low && fdep < isle_gone.y) {
+			// V13: the other shores. The plan says how high the sand lies over the stony floor here; where it is low enough the line of sight steps down
+			// through the stones as it does at Cala, in 8 steps (2 + 8 lookups at most, 17 at Cala)
+			vec3 ps = isle_spot(fq);
+			vec2 plan = ps.z > 0.5 ? texture(isle_plan, (ps.xy - shore_rect.xy) * shore_rect.zw).rg * vec2(1.275, 1.0) : vec2(1.0, 0.0);
+#ifndef OLD_DEPTH
+			if (plan.x < 0.97) {                                // Y4: sand lies over parts of a bed (never less of it than the plan says)
+				plan.x += y4_isle_open * (smoothstep(0.42, 0.72, pn) + 0.6 * smoothstep(0.5, 0.68, rn));
+				plan.x = min(plan.x, 0.99);
+			}
+#endif
+			float bare = smoothstep(1.02, 1.2, plan.x);         // a lane or a landing beach: sand, and no weed on it
+			fl = mix(fl, sand, bare * (1.0 - rock));
+			if (plan.x < 0.97 && steep < isle_steep.y) {      // (on a steep drop nothing of the stones is seen: no steps there)
+				float tall = isle_hmax * clamp((fdep - isle_low) / isle_full, 0.0, 1.0);        // (flat stones in shallow water)
+				float buried = plan.x * isle_buried * tall / isle_hmax;
+				vec2 iq = fq / isle_tile;
+#ifndef OLD_DEPTH
+				vec2 igx = at_least(dFdx(uv), blur) / isle_tile;
+				vec2 igy = at_least(dFdy(uv), blur) / isle_tile;
+#else
+				vec2 igx = dFdx(uv) * (1.0 + beds_soft * fdep) / isle_tile;
+				vec2 igy = dFdy(uv) * (1.0 + beds_soft * fdep) / isle_tile;
+#endif
+				vec2 up_uv = -ray_m / isle_tile;
+				float s_hit = 0.0;
+				vec2 qh = iq;
+				vec4 cc = vec4(0.0);
+				for (int k = 0; k < 8; k++) {                     // (the last one is the floor itself)
+					float s_k = max(tall - buried, 0.0) * (1.0 - float(k) / 7.0);
+					vec2 q = iq + up_uv * s_k;
+					cc = textureGrad(isle_col, q, igx, igy);
+					if (k == 7 || cc.a * tall - buried >= s_k) {
+						s_hit = s_k;
+						qh = q;
+						break;
+					}
+				}
+				float out_of = cc.a * tall - buried;                // metres this bit stands out of the sand
+				float shown = smoothstep(-0.02, 0.05, out_of) * (1.0 - smoothstep(isle_gone.x, isle_gone.y, fdep)) * (1.0 - smoothstep(isle_steep.x, isle_steep.y, steep));      // (or a bed on a steep drop ends in one sharp line against the blue)
+				float grass = smoothstep(-0.12, 0.12, plan.y * isle_weed * (0.6 + wl) - cc.a * isle_hmax) * shown;       // weed over the low stones
+				vec3 sunv = normalize(sun_dir);
+				vec4 li = textureGrad(isle_light, qh, igx, igy);
+				vec2 lean = (li.ba - 0.5) * 5.0 * tall / isle_hmax;
+				float hour = acos(clamp(sunv.x, -1.0, 1.0)) / PI;
+				float cov = shown * (1.0 - 0.7 * grass);
+				sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cov);
+				float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
+				float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
+				vec3 on_it = mix(cc.rgb * lit * isle_bright, weedc * 1.3, grass);
+				dark = (1.0 - pow(clamp(dot(on_it, vec3(0.21, 0.72, 0.07)) / beds_pale.x, 0.0, 1.0), beds_pale.y)) * shown;
+				fl *= 1.0 - isle_foot * smoothstep(-0.35, 0.0, out_of) * (1.0 - shown) * smoothstep(0.95, 0.8, plan.x);
+				fl = mix(fl, on_it, shown);
+				on_stone = s_hit * shown;
+				fq += (qh - iq) * isle_tile;
+				fdep = max(fdep - on_stone, 0.05);
+			}
+		}
+#endif
 	}
+#ifndef OLD_DEPTH
+	// Y4: light and dark on the floor grow alike with the water in between
+	fl = mix(melt * y4_pale * mix(1.0, 0.8, smoothstep(0.0, 0.6, dark)), fl, clear);
+	dark *= clear;
+#endif
 	// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 	float shade = 0.0;
 	if (sun_dir.y > 0.05) {
@@ -861,6 +997,39 @@ void fragment() {
 	fl *= 1.0 - shadow_amount * shade * sun_up;
 	fl += fl * close_caus_amount * caus * sun_up * (1.0 - shade) * 2.0;
 #else
+#ifndef OLD_DEPTH
+	// Y4: two nets of light and what gathers them. The small one lives in the shallows; one larger, turned, drawn out along the crests and slower, a little deeper;
+	// neither lies evenly over the bay: ripples come in patches that wander with the wind, and only under them the light gathers. Gone deep down, far off and at a low look.
+	float net = 0.0;
+	float seen = smoothstep(y4_net.x, y4_net.y, fdep) * (1.0 - smoothstep(y4_net.z, y4_net.w, fdep)) * sun_up * sunny * (1.0 - shade)
+		* (1.0 - smoothstep(y4_far.x, y4_far.y, max(length(dFdx(uv)), length(dFdy(uv))) * 0.75))
+		* smoothstep(y4_flat.x, y4_flat.y, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y);
+	if (seen > 0.004) {
+		seen *= mix(net_amount.y, net_amount.x, s1w) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone)));
+		vec2 gust_at = flat_q + vec2(0.8, 0.6) * y4_gusts.y * t;
+		vec3 gn = NOISE(vec2(gust_at.x * 0.8 + gust_at.y * 0.6, (gust_at.y * 0.8 - gust_at.x * 0.6) * 1.7) / y4_gusts.x).rgb;
+		seen *= mix(y4_gusts.z, y4_gusts.w, smoothstep(0.34, 0.66, gn.r * 0.7 + gn.g * 0.3));
+		float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
+		float m0 = floor(moment);
+		float small = 1.0 - smoothstep(y4_net.z - 1.0, y4_net.z + 2.0, fdep);
+		float wide = (1.0 + net_soft * fdep);
+		if (small > 0.0) {
+			vec2 nq = (flat_q + net_drift * t) / net_tile;
+			vec2 ngx = dFdx(uv) * wide / net_tile;
+			vec2 ngy = dFdy(uv) * wide / net_tile;
+			net = (mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0) * small;
+		}
+		float turned = radians(y4_web.z);
+		mat2 web = mat2(vec2(cos(turned) * y4_web.w, -sin(turned)), vec2(sin(turned) * y4_web.w, cos(turned))) / (net_tile * y4_web.y);
+		float later = fract(t / (net_seconds * 1.7) + 0.4 + (gn.b - 0.5) * net_wander) * net_steps;
+		float l0 = floor(later);
+		vec2 wq = web * (flat_q - net_drift.yx * vec2(1.6, -1.2) * t) + vec2(0.37, 0.71);
+		vec2 wgx = web * dFdx(uv) * wide;
+		vec2 wgy = web * dFdy(uv) * wide;
+		net += (mix(textureGrad(net_stack, vec3(wq, l0), wgx, wgy).r, textureGrad(net_stack, vec3(wq, mod(l0 + 1.0, net_steps)), wgx, wgy).r, later - l0) * net_most - 1.0) * y4_web.x * smoothstep(0.4, 1.6, fdep);
+		net *= seen;
+	}
+#else
 	// the net of light: two moments of it, one melting into the other; every place a little ahead of or behind its neighbours
 	float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
 	float m0 = floor(moment);
@@ -870,6 +1039,7 @@ void fragment() {
 	vec2 ngy = dFdy(uv) * wide;
 	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
 	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone))) * sun_up * sunny * (1.0 - shade);
+#endif
 	fl *= 1.0 - shadow_amount * shade * sun_up;
 	fl *= max(1.0 + net, 0.0);
 #endif
@@ -1276,10 +1446,20 @@ void fragment() {
 	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
 	// the clear sky on the water: as much as a flat sea would mirror from this side, with only the small ripples in it. The big waves do not count: with them, each
 	// wave that leaned away lay there as a pale patch. Next to nothing from above, more and more along the water.
+#ifndef OLD_DEPTH
+	float lie = smoothstep(0.55, 0.12, to_eye.y) * (1.0 - foam);          // Y4: how low the look is
+	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz) * (1.0 + y4_sky.z * lie), 0.0, 1.0);
+#else
 	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz), 0.0, 1.0);
+#endif
 	float share = past * past;
 	share = 0.98 * share * share * past;
 	share *= mend_sky / (1.0 + share / mend_sky_most);
+#ifndef OLD_DEPTH
+	// Y4: at a low look a touch more sky, and the floor gives way under it, so that the wet surface parts from what lies below
+	share *= 1.0 + y4_sky.x * lie;
+	ALBEDO *= 1.0 - y4_sky.y * lie * smoothstep(0.0, 0.25, share);
+#endif
 	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));
 	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
 	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
