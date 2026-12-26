@@ -102,7 +102,7 @@ static func walls(services: Array, to_map: Callable, live: Dictionary) -> void:
 	if _base == null:
 		return
 	var segs := segments(services, to_map)
-	var sig := hash(segs)
+	var sig := hash(segs) if not segs.is_empty() else 0
 	if sig == _sig:
 		return
 	_sig = sig
