@@ -94,8 +94,6 @@ uniform float hill_far = 17.0;
 #include "res://shaders/cliff_rock.gdshaderinc"
 uniform float cliff_on = 0.0;        // 1 = rock wherever it is steep (v1.339); 2 = D1: rock only under the solid cliffs, grass and earth and stones elsewhere
 uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
-uniform float lines_on = 0.0;
-uniform float lines_every = 2.4;
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
@@ -338,19 +336,6 @@ void fragment() {
 	float bw = bump * tex_amount * ground_w * (1.0 - far) * smoothstep(0.6, 0.9, n.y) * (1.0 - 0.5 * worn);
 	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw + rock_bend * rock_w);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	if (lines_on > 0.0 && wp.y > 0.8) {
-		float nyy = normalize(wn).y;
-		float sl = sqrt(max(0.0, 1.0 / (nyy * nyy) - 1.0));
-		float hh = (wp.y - fell) / lines_every;
-		float px = fwidth(hh);
-		float dl = abs(fract(hh + 0.5) - 0.5);
-		float dt = abs(fract(hh * 2.0 + 0.5) - 0.5) * 0.5;
-		float ln = 1.0 - smoothstep(px * 0.8, px * 1.8, dl);
-		float th = (1.0 - smoothstep(px * 0.4, px * 1.2, dt)) * 0.35 * smoothstep(0.12, 0.04, px);
-		float bad = max(smoothstep(1.05, 1.2, sl), max(smoothstep(0.17, 0.13, sl) , smoothstep(0.3, 0.5, rock_here)));
-		vec3 lc = mix(vec3(1.0, 0.93, 0.72), vec3(0.85, 0.2, 0.12), bad);
-		c = mix(c * mix(0.8, 0.62, bad), lc, max(ln, th) * lines_on * mix(1.0, 0.6, bad));
-	}
 	ALBEDO = c;
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION = c * rock_fill_other * rock_w;
