@@ -1,0 +1,2250 @@
+{
+ "about": "Borgo building kit. 'dims', 'slots' and 'pieces' are written by tools/kit/make_kit.py; 'rules' is edited by hand and read by godot/scripts/facade.gd.",
+ "dims": {
+  "bay_widths": [
+   2.4,
+   1.8
+  ],
+  "ground_h": 3.3,
+  "upper_h": 2.95,
+  "wall_t": 0.45,
+  "reveal_window": 0.25,
+  "reveal_door": 0.42,
+  "max_stretch": 0.07,
+  "corner_leg": 0.3,
+  "corner_angles": [
+   90,
+   105,
+   120,
+   135
+  ],
+  "corner_angles_sharp": [
+   100,
+   112.5
+  ]
+ },
+ "slots": {
+  "Plaster": "the house's wall shader (limewash tint, wear)",
+  "Trim": "painted surrounds, string course, cornice, painted quoins",
+  "Sill": "stone window sills",
+  "Frame": "painted window and glazed-door frames",
+  "Glass": "window glass (lights up at dusk)",
+  "Interior": "the dark room behind an opening",
+  "Shutter": "the house's shutter colour",
+  "Iron": "hinges, railings, bars, brackets",
+  "Door": "painted timber doors (house door colour)",
+  "Stone": "door surrounds, steps, plinth, balcony slab and corbels",
+  "Terracotta": "pots, window boxes, roof-tile details",
+  "Plant": "leaves",
+  "Flower": "flowers (colour chosen per house)",
+  "Wood": "bare weathered timber",
+  "Cloth": "washing",
+  "Lamp": "lamp glass (glows at dusk)",
+  "Copper": "gutters and drainpipes (weathered copper or zinc)",
+  "Rubble": "rubble stone under hillside houses (the game's textured stone, v1.42)",
+  "Rock": "cliff rock pieces (v1.50); the game draws it with shaders/rock.gdshader",
+  "Leaf": "vine rows (v1.49): the colour is in the mesh; the game draws it with the ground plant shader"
+ },
+ "pieces": [
+  {
+   "id": "archdoor_1800_ground",
+   "file": "res://kit/archdoor_1800_ground.glb",
+   "width": 1.8,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Glass",
+    "Frame",
+    "Trim"
+   ],
+   "tris": 3027,
+   "kind": "archdoor",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "options": {
+    "plinth": "Plinth"
+   },
+   "opening": {
+    "half_width": 0.5,
+    "sill": 0.0,
+    "head": 2.4
+   }
+  },
+  {
+   "id": "archdoor_2400_ground",
+   "file": "res://kit/archdoor_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Glass",
+    "Frame",
+    "Trim"
+   ],
+   "tris": 3115,
+   "kind": "archdoor",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "options": {
+    "plinth": "Plinth"
+   },
+   "opening": {
+    "half_width": 0.6,
+    "sill": 0.0,
+    "head": 2.5
+   }
+  },
+  {
+   "id": "balcony_1800_upper",
+   "file": "res://kit/balcony_1800_upper.glb",
+   "width": 1.8,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "Balcony",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Frame",
+    "Glass",
+    "Iron",
+    "Trim"
+   ],
+   "tris": 2072,
+   "kind": "balcony",
+   "base": [
+    "Wall",
+    "Balcony"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_800x2300",
+     "at": [
+      0,
+      0.05
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.4,
+    "sill": 0.05,
+    "head": 2.35
+   }
+  },
+  {
+   "id": "balcony_2400_upper",
+   "file": "res://kit/balcony_2400_upper.glb",
+   "width": 2.4,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "Balcony",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Frame",
+    "Glass",
+    "Iron",
+    "Trim"
+   ],
+   "tris": 2120,
+   "kind": "balcony",
+   "base": [
+    "Wall",
+    "Balcony"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_1050x2300",
+     "at": [
+      0,
+      0.05
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.525,
+    "sill": 0.05,
+    "head": 2.35
+   }
+  },
+  {
+   "id": "base_2400",
+   "file": "res://kit/base_2400.glb",
+   "width": 2.4,
+   "height": 5.0,
+   "level": "any",
+   "nodes": [
+    "RunA",
+    "RunB",
+    "RunC",
+    "LaneA",
+    "LaneB",
+    "LaneC",
+    "Party",
+    "Band"
+   ],
+   "slots": [
+    "Rubble",
+    "Stone"
+   ],
+   "tris": 4564,
+   "kind": "base",
+   "ao_wall": false,
+   "runs": [
+    "RunA",
+    "RunB",
+    "RunC"
+   ],
+   "lane_runs": [
+    "LaneA",
+    "LaneB",
+    "LaneC"
+   ],
+   "band": "Band",
+   "party": "Party",
+   "drop": 5.0,
+   "top_out": 0.07
+  },
+  {
+   "id": "base_door",
+   "file": "res://kit/base_door.glb",
+   "width": 1.5,
+   "height": 1.5499999999999998,
+   "level": "any",
+   "nodes": [
+    "Door"
+   ],
+   "slots": [
+    "Stone",
+    "Interior",
+    "Wood",
+    "Iron"
+   ],
+   "tris": 1013,
+   "kind": "base_door",
+   "base": [
+    "Door"
+   ],
+   "needs": 1.58
+  },
+  {
+   "id": "base_quoins",
+   "file": "res://kit/base_quoins.glb",
+   "width": 0.6,
+   "height": 5.0,
+   "level": "any",
+   "nodes": [
+    "QuoinA",
+    "QuoinB",
+    "LaneQuoinA",
+    "LaneQuoinB"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 1232,
+   "kind": "base_quoins",
+   "ao_wall": false,
+   "course": 0.34
+  },
+  {
+   "id": "base_vent",
+   "file": "res://kit/base_vent.glb",
+   "width": 0.8,
+   "height": 0.56,
+   "level": "any",
+   "nodes": [
+    "Vent"
+   ],
+   "slots": [
+    "Stone",
+    "Interior",
+    "Iron"
+   ],
+   "tris": 238,
+   "kind": "base_vent",
+   "base": [
+    "Vent"
+   ],
+   "half_h": 0.29000000000000004
+  },
+  {
+   "id": "boat_2400_ground",
+   "file": "res://kit/boat_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround"
+   ],
+   "slots": [
+    "Plaster",
+    "Stone",
+    "Interior",
+    "Door",
+    "Iron"
+   ],
+   "tris": 1452,
+   "kind": "boat",
+   "base": [
+    "Wall",
+    "Surround"
+   ],
+   "opening": {
+    "half_width": 0.98,
+    "sill": 0.0,
+    "head": 2.33
+   }
+  },
+  {
+   "id": "corner_100_ground",
+   "file": "res://kit/corner_100_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 100,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_100_upper",
+   "file": "res://kit/corner_100_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 100,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_105_ground",
+   "file": "res://kit/corner_105_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 105,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_105_upper",
+   "file": "res://kit/corner_105_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 105,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_112_ground",
+   "file": "res://kit/corner_112_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 112.5,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_112_upper",
+   "file": "res://kit/corner_112_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 112.5,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_120_ground",
+   "file": "res://kit/corner_120_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 120,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_120_upper",
+   "file": "res://kit/corner_120_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 120,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_135_ground",
+   "file": "res://kit/corner_135_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 135,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_135_upper",
+   "file": "res://kit/corner_135_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 135,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_90_ground",
+   "file": "res://kit/corner_90_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 90,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_90_upper",
+   "file": "res://kit/corner_90_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 90,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "crag",
+   "file": "res://kit/crag.glb",
+   "width": 3.0,
+   "height": 3.0,
+   "level": "any",
+   "nodes": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC",
+    "RibA",
+    "RibB"
+   ],
+   "slots": [
+    "Rock"
+   ],
+   "tris": 456,
+   "kind": "crag",
+   "ao_wall": false,
+   "ledges": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC"
+   ],
+   "ribs": [
+    "RibA",
+    "RibB"
+   ]
+  },
+  {
+   "id": "door_1800_ground",
+   "file": "res://kit/door_1800_ground.glb",
+   "width": 1.8,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Frame",
+    "Glass",
+    "Wood",
+    "Trim"
+   ],
+   "tris": 2748,
+   "kind": "door",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "options": {
+    "plinth": "Plinth"
+   },
+   "opening": {
+    "half_width": 0.45,
+    "sill": 0.0,
+    "head": 2.6
+   }
+  },
+  {
+   "id": "door_1800_upper",
+   "file": "res://kit/door_1800_upper.glb",
+   "width": 1.8,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Wood"
+   ],
+   "tris": 2218,
+   "kind": "door",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "opening": {
+    "half_width": 0.45,
+    "sill": 0.0,
+    "head": 2.32
+   }
+  },
+  {
+   "id": "door_2400_ground",
+   "file": "res://kit/door_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Frame",
+    "Glass",
+    "Wood",
+    "Trim"
+   ],
+   "tris": 2760,
+   "kind": "door",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "options": {
+    "plinth": "Plinth"
+   },
+   "opening": {
+    "half_width": 0.52,
+    "sill": 0.0,
+    "head": 2.6
+   }
+  },
+  {
+   "id": "door_2400_upper",
+   "file": "res://kit/door_2400_upper.glb",
+   "width": 2.4,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Iron",
+    "Wood"
+   ],
+   "tris": 2218,
+   "kind": "door",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "opening": {
+    "half_width": 0.52,
+    "sill": 0.0,
+    "head": 2.32
+   }
+  },
+  {
+   "id": "drainpipe",
+   "file": "res://kit/drainpipe.glb",
+   "width": 0.2,
+   "height": 2.95,
+   "level": "any",
+   "nodes": [
+    "PipeGround",
+    "PipeUpper",
+    "PipeUpperTop"
+   ],
+   "slots": [
+    "Copper",
+    "Iron"
+   ],
+   "tris": 324,
+   "kind": "fixing",
+   "eave_out": 0.62,
+   "floors": {
+    "ground": "PipeGround",
+    "upper": "PipeUpper",
+    "top": "PipeUpperTop"
+   }
+  },
+  {
+   "id": "gutter",
+   "file": "res://kit/gutter.glb",
+   "width": 1.0,
+   "height": 0.1,
+   "level": "any",
+   "nodes": [
+    "Gutter"
+   ],
+   "slots": [
+    "Copper"
+   ],
+   "tris": 52,
+   "kind": "fixing",
+   "eave_out": 0.62,
+   "stretch": "free"
+  },
+  {
+   "id": "plain_1800_ground",
+   "file": "res://kit/plain_1800_ground.glb",
+   "width": 1.8,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Stone"
+   ],
+   "tris": 26,
+   "kind": "plain",
+   "base": [
+    "Wall"
+   ],
+   "options": {
+    "plinth": "Plinth"
+   }
+  },
+  {
+   "id": "plain_1800_upper",
+   "file": "res://kit/plain_1800_upper.glb",
+   "width": 1.8,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall"
+   ],
+   "slots": [
+    "Plaster"
+   ],
+   "tris": 2,
+   "kind": "plain",
+   "base": [
+    "Wall"
+   ]
+  },
+  {
+   "id": "plain_2400_ground",
+   "file": "res://kit/plain_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Stone"
+   ],
+   "tris": 26,
+   "kind": "plain",
+   "base": [
+    "Wall"
+   ],
+   "options": {
+    "plinth": "Plinth"
+   }
+  },
+  {
+   "id": "plain_2400_upper",
+   "file": "res://kit/plain_2400_upper.glb",
+   "width": 2.4,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall"
+   ],
+   "slots": [
+    "Plaster"
+   ],
+   "tris": 2,
+   "kind": "plain",
+   "base": [
+    "Wall"
+   ]
+  },
+  {
+   "id": "pots",
+   "file": "res://kit/pots.glb",
+   "width": 0.6,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "PotS",
+    "PotM",
+    "PotL",
+    "PotJar"
+   ],
+   "slots": [
+    "Terracotta",
+    "Plant",
+    "Flower",
+    "Wood"
+   ],
+   "tris": 1140,
+   "kind": "fixing",
+   "sizes": {
+    "PotS": 0.12,
+    "PotM": 0.17,
+    "PotL": 0.3,
+    "PotJar": 0.25
+   }
+  },
+  {
+   "id": "shop_2400_ground",
+   "file": "res://kit/shop_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "Surround",
+    "SurroundPoor",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Stone",
+    "Door",
+    "Glass",
+    "Trim"
+   ],
+   "tris": 2281,
+   "kind": "shop",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "opening": {
+    "half_width": 0.92,
+    "sill": 0.0,
+    "head": 2.47
+   }
+  },
+  {
+   "id": "shrine",
+   "file": "res://kit/props/buildings/shrines.glb",
+   "about": "v1.272: the shrines pack (tools/kit/props/shrines.py), with image textures and baked contact shading. Four kinds of wall shrine (wall_kinds); Facade picks one per house by its seed. ShrineRoadside is the freestanding shrine the player places in a basic town (households.json). ShrinePillar (a stone pillar for a wall shrine to hang on) is made but not used. The old flat-colour piece (fixings.py, res://kit/shrine.glb) is kept for the build-menu icon.",
+   "width": 0.62,
+   "height": 0.9,
+   "level": "any",
+   "nodes": [
+    "Shrine",
+    "ShrineArch",
+    "ShrineMarble",
+    "ShrineBrick",
+    "ShrineRoadside",
+    "ShrinePillar"
+   ],
+   "wall_kinds": [
+    "Shrine",
+    "ShrineArch",
+    "ShrineMarble",
+    "ShrineBrick"
+   ],
+   "slots": []
+  },
+  {
+   "id": "shutter_1000x1200",
+   "file": "res://kit/shutter_1000x1200.glb",
+   "width": 1.0,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 4768,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "shutter_1000x1600",
+   "file": "res://kit/shutter_1000x1600.glb",
+   "width": 1.0,
+   "height": 1.6,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 5248,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "shutter_1050x2300",
+   "file": "res://kit/shutter_1050x2300.glb",
+   "width": 1.05,
+   "height": 2.3,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 6192,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "shutter_760x1200",
+   "file": "res://kit/shutter_760x1200.glb",
+   "width": 0.76,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 4768,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "shutter_760x1600",
+   "file": "res://kit/shutter_760x1600.glb",
+   "width": 0.76,
+   "height": 1.6,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 5248,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "shutter_800x2300",
+   "file": "res://kit/shutter_800x2300.glb",
+   "width": 0.8,
+   "height": 2.3,
+   "level": "any",
+   "nodes": [
+    "ShutL_Open",
+    "ShutR_Open",
+    "ShutL_Closed",
+    "ShutR_Closed",
+    "ShutL_Open_Poor",
+    "ShutR_Open_Poor",
+    "ShutL_Closed_Poor",
+    "ShutR_Closed_Poor"
+   ],
+   "slots": [
+    "Shutter",
+    "Iron"
+   ],
+   "tris": 6192,
+   "kind": "shutter",
+   "leaf_nodes": "Shut{side}_{state}{suffix}",
+   "suffix": {
+    "poor": "_Poor",
+    "middle": "",
+    "rich": ""
+   }
+  },
+  {
+   "id": "steps",
+   "file": "res://kit/steps.glb",
+   "width": 1.3,
+   "height": 3.0,
+   "level": "any",
+   "nodes": [
+    "Landing",
+    "StepA",
+    "StepB",
+    "StepC",
+    "Threshold"
+   ],
+   "slots": [
+    "Stone",
+    "Rubble"
+   ],
+   "tris": 268,
+   "kind": "steps",
+   "ao_wall": false,
+   "landing": "Landing",
+   "steps": [
+    "StepA",
+    "StepB",
+    "StepC"
+   ],
+   "threshold": "Threshold"
+  },
+  {
+   "id": "trim_1800",
+   "file": "res://kit/trim_1800.glb",
+   "width": 1.8,
+   "height": 0.0,
+   "level": "any",
+   "nodes": [
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Trim"
+   ],
+   "tris": 272,
+   "kind": "trim",
+   "anchors": {
+    "String": "floor_line",
+    "CornicePoor": "wall_top",
+    "Cornice": "wall_top",
+    "CorniceRich": "wall_top"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   },
+   "string": "String"
+  },
+  {
+   "id": "trim_2400",
+   "file": "res://kit/trim_2400.glb",
+   "width": 2.4,
+   "height": 0.0,
+   "level": "any",
+   "nodes": [
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Trim"
+   ],
+   "tris": 320,
+   "kind": "trim",
+   "anchors": {
+    "String": "floor_line",
+    "CornicePoor": "wall_top",
+    "Cornice": "wall_top",
+    "CorniceRich": "wall_top"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   },
+   "string": "String"
+  },
+  {
+   "id": "twall_2000",
+   "file": "res://kit/twall_2000.glb",
+   "width": 2.0,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "RunA",
+    "RunB",
+    "RunC",
+    "CapA",
+    "CapB"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 1356,
+   "kind": "twall",
+   "ao_wall": false,
+   "runs": [
+    "RunA",
+    "RunB",
+    "RunC"
+   ],
+   "caps": [
+    "CapA",
+    "CapB"
+   ]
+  },
+  {
+   "id": "twall_steps",
+   "file": "res://kit/twall_steps.glb",
+   "width": 3.4,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "Flight"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 616,
+   "kind": "twall_steps",
+   "ao_wall": false,
+   "length": 3.3,
+   "out": 0.68
+  },
+  {
+   "id": "vine_row",
+   "file": "res://kit/vine_row.glb",
+   "width": 2.0,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "VineA",
+    "VineB",
+    "VineC",
+    "VineD"
+   ],
+   "slots": [
+    "Leaf"
+   ],
+   "tris": 192,
+   "kind": "vine_row",
+   "ao_wall": false,
+   "rows": [
+    "VineA",
+    "VineB",
+    "VineC",
+    "VineD"
+   ]
+  },
+  {
+   "id": "walllamp",
+   "file": "res://kit/walllamp.glb",
+   "width": 0.3,
+   "height": 0.4,
+   "level": "any",
+   "nodes": [
+    "Lamp"
+   ],
+   "slots": [
+    "Iron",
+    "Lamp"
+   ],
+   "tris": 176,
+   "kind": "fixing",
+   "reach": 0.42
+  },
+  {
+   "id": "washing",
+   "file": "res://kit/washing.glb",
+   "width": 2.4,
+   "height": 0.85,
+   "level": "any",
+   "nodes": [
+    "LineA",
+    "LineB"
+   ],
+   "slots": [
+    "Iron",
+    "Cloth",
+    "Wood"
+   ],
+   "tris": 618,
+   "kind": "fixing",
+   "span": 2.4,
+   "drop": 0.85,
+   "stretch": "free"
+  },
+  {
+   "id": "window_1800_ground",
+   "file": "res://kit/window_1800_ground.glb",
+   "width": 1.8,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 1620,
+   "kind": "window",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_760x1600",
+     "at": [
+      0,
+      1.0
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box760",
+     "at": [
+      0,
+      1.0
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.38,
+    "sill": 1.0,
+    "head": 2.6
+   },
+   "options": {
+    "plinth": "Plinth"
+   }
+  },
+  {
+   "id": "window_1800_upper",
+   "file": "res://kit/window_1800_upper.glb",
+   "width": 1.8,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim"
+   ],
+   "tris": 1596,
+   "kind": "window",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_760x1600",
+     "at": [
+      0,
+      0.85
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box760",
+     "at": [
+      0,
+      0.85
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.38,
+    "sill": 0.85,
+    "head": 2.45
+   }
+  },
+  {
+   "id": "window_2400_ground",
+   "file": "res://kit/window_2400_ground.glb",
+   "width": 2.4,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich",
+    "Plinth"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 1620,
+   "kind": "window",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_1000x1600",
+     "at": [
+      0,
+      1.0
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box1000",
+     "at": [
+      0,
+      1.0
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.5,
+    "sill": 1.0,
+    "head": 2.6
+   },
+   "options": {
+    "plinth": "Plinth"
+   }
+  },
+  {
+   "id": "window_2400_upper",
+   "file": "res://kit/window_2400_upper.glb",
+   "width": 2.4,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim"
+   ],
+   "tris": 1596,
+   "kind": "window",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_1000x1600",
+     "at": [
+      0,
+      0.85
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box1000",
+     "at": [
+      0,
+      0.85
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.5,
+    "sill": 0.85,
+    "head": 2.45
+   }
+  },
+  {
+   "id": "windowbox",
+   "file": "res://kit/windowbox.glb",
+   "width": 1.0,
+   "height": 0.4,
+   "level": "any",
+   "nodes": [
+    "Box1000",
+    "Box760"
+   ],
+   "slots": [
+    "Terracotta",
+    "Plant",
+    "Iron",
+    "Flower"
+   ],
+   "tris": 1160,
+   "kind": "windowbox"
+  },
+  {
+   "id": "windowsmall_1800_upper",
+   "file": "res://kit/windowsmall_1800_upper.glb",
+   "width": 1.8,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim"
+   ],
+   "tris": 1508,
+   "kind": "window_small",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_760x1200",
+     "at": [
+      0,
+      1.0
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box760",
+     "at": [
+      0,
+      1.0
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.38,
+    "sill": 1.0,
+    "head": 2.2
+   }
+  },
+  {
+   "id": "windowsmall_2400_upper",
+   "file": "res://kit/windowsmall_2400_upper.glb",
+   "width": 2.4,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Wall",
+    "SurroundPoor",
+    "Surround",
+    "SurroundRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Interior",
+    "Sill",
+    "Frame",
+    "Glass",
+    "Trim"
+   ],
+   "tris": 1508,
+   "kind": "window_small",
+   "base": [
+    "Wall"
+   ],
+   "wealth": {
+    "poor": [
+     "SurroundPoor"
+    ],
+    "middle": [
+     "Surround"
+    ],
+    "rich": [
+     "SurroundRich"
+    ]
+   },
+   "attach": {
+    "shutter": {
+     "piece": "shutter_1000x1200",
+     "at": [
+      0,
+      1.0
+     ]
+    },
+    "window_box": {
+     "piece": "windowbox",
+     "node": "Box1000",
+     "at": [
+      0,
+      1.0
+     ]
+    }
+   },
+   "opening": {
+    "half_width": 0.5,
+    "sill": 1.0,
+    "head": 2.2
+   }
+  }
+ ],
+ "rules": {
+  "about": "Hand-edited. Read by godot/scripts/facade.gd (the facade composer) and kit_house.gd. Chances are 0..1.",
+  "stretch": {
+   "max": 0.07,
+   "slack": 0.01,
+   "narrow_penalty": 0.06
+  },
+  "faces": {
+   "about": "What a wall looks onto. front walls get a door; quiet walls may have blind columns; party walls are plain.",
+   "piazza": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 1.0,
+    "box": 1.0
+   },
+   "lane": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 0.7,
+    "box": 1.0
+   },
+   "harbour": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 1.0,
+    "box": 0.6
+   },
+   "side": {
+    "front": false,
+    "column_chance": 0.6,
+    "balcony": 0.0,
+    "box": 0.5
+   },
+   "back": {
+    "front": false,
+    "column_chance": 0.7,
+    "balcony": 0.0,
+    "box": 0.3
+   },
+   "party": {
+    "front": false,
+    "column_chance": 0.0,
+    "balcony": 0.0,
+    "box": 0.0
+   }
+  },
+  "ground": {
+   "door_kinds": {
+    "poor": {
+     "door": 0.85,
+     "archdoor": 0.15
+    },
+    "middle": {
+     "door": 0.55,
+     "archdoor": 0.45
+    },
+    "rich": {
+     "door": 0.35,
+     "archdoor": 0.65
+    }
+   },
+   "shop_max": 2,
+   "boat_chance": 0.85,
+   "window_else_plain": {
+    "piazza": 0.9,
+    "lane": 0.8,
+    "harbour": 0.7,
+    "side": 0.5,
+    "back": 0.5
+   }
+  },
+  "upper": {
+   "small_top_from_floors": 4,
+   "balcony_first_floor": {
+    "poor": 0.2,
+    "middle": 0.6,
+    "rich": 0.9
+   },
+   "balcony_other_floor": {
+    "poor": 0.05,
+    "middle": 0.2,
+    "rich": 0.35
+   },
+   "balcony_second_same_floor": 0.08,
+   "balcony_stack": 0.6
+  },
+  "shutters": {
+   "about": "Per window: both leaves open, both closed, or one of each. Ground-floor windows are shut more often.",
+   "open": 0.6,
+   "closed": 0.26,
+   "half": 0.14,
+   "ground_open": 0.4,
+   "ground_closed": 0.48,
+   "ground_half": 0.12
+  },
+  "window_box": {
+   "poor": 0.08,
+   "middle": 0.28,
+   "rich": 0.45,
+   "ground": 0.0
+  },
+  "house": {
+   "about": "Decided once per house so every wall agrees.",
+   "quoins": {
+    "poor": 0.0,
+    "middle": 0.3,
+    "rich": 0.75
+   },
+   "string_course": {
+    "poor": 0.1,
+    "middle": 0.6,
+    "rich": 1.0
+   },
+   "plinth": {
+    "poor": 0.3,
+    "middle": 0.85,
+    "rich": 1.0
+   },
+   "cornice": {
+    "poor": "poor",
+    "middle": "middle",
+    "rich": "rich"
+   },
+   "wear": {
+    "poor": [
+     0.6,
+     0.9
+    ],
+    "middle": [
+     0.25,
+     0.5
+    ],
+    "rich": [
+     0.08,
+     0.22
+    ]
+   }
+  },
+  "wealth_bands": {
+   "about": "Share of household needs met.",
+   "poor_below": 0.3,
+   "rich_from": 0.8
+  },
+  "roof_shade": {
+   "about": "E1 (16 Dec 2026): shade under the roof edges, on every wall: a narrow dark line close under the roof (line_m metres, line strength 0..1) and a softer fade below it (fade_m metres, fade strength), multiplied by a warm dark brown (colour), put on last, once, over plaster, brick, stone and stains. It follows the roof's slope on a gable. Claude's picks.",
+   "line_m": 0.22,
+   "line": 0.6,
+   "fade_m": 0.8,
+   "fade": 0.28,
+   "colour": [0.42, 0.29, 0.21]
+  },
+  "stains": {
+   "about": "Wall stains that know where the openings are (v1.51). Each is a strength 0..1, scaled again by how worn the house is (rules.house.wear, so by wealth). sill_streaks = drip line under a sill and a streak from each end; fitted_patches = repainted panels under sills and on the piers between openings; rust = runs below a balcony; flaking = paint flaked to the paler coat at the foot, eaves, corners and edges of openings. blank_wall = how much of the general weathering a wall with no openings keeps. streak_length in metres. brick_keeps_clear = how strongly bare brick avoids windows and doors.",
+   "sill_streaks": 0.8,
+   "fitted_patches": 0.5,
+   "rust": 0.6,
+   "flaking": 0.7,
+   "blank_wall": 0.65,
+   "streak_length": 1.6,
+   "brick_keeps_clear": 0.2
+  },
+  "paint": {
+   "about": "Shutter and door paint by wealth: fade = chalky and sun-bleached (0 fresh .. 1), wear = how much has worn through to bare wood, trim_dirt = how much darker the trim is.",
+   "poor": {
+    "fade": 0.55,
+    "wear": 0.55,
+    "trim_dirt": 0.1
+   },
+   "middle": {
+    "fade": 0.15,
+    "wear": 0.22,
+    "trim_dirt": 0.03
+   },
+   "rich": {
+    "fade": 0.0,
+    "wear": 0.06,
+    "trim_dirt": 0.0
+   }
+  },
+  "fixings": {
+   "about": "Small things hung on a finished wall. Chances are 0..1. Nothing goes in front of a door or window: lamps and ground pots stand on the strip of wall between two bays, washing hangs below the sills between two windows, balcony pots stand to either side of the door, a shrine only goes on a blank bay.",
+   "lamp": {
+    "about": "One bracket lamp beside the front door.",
+    "chance": {
+     "piazza": 0.7,
+     "lane": 0.55,
+     "harbour": 0.5
+    },
+    "height": 2.5
+   },
+   "pots": {
+    "about": "Per strip of wall between two ground-floor bays, and per balcony.",
+    "ground": {
+     "poor": 0.22,
+     "middle": 0.4,
+     "rich": 0.55
+    },
+    "face": {
+     "piazza": 1.0,
+     "lane": 1.0,
+     "harbour": 0.5,
+     "side": 0.5,
+     "back": 0.3,
+     "party": 0.0
+    },
+    "beside_door": 1.6,
+    "second_pot": 0.4,
+    "max_per_wall": 4,
+    "sizes": {
+     "PotS": 0.3,
+     "PotM": 0.35,
+     "PotL": 0.2,
+     "PotJar": 0.15
+    },
+    "balcony": {
+     "poor": 0.5,
+     "middle": 0.7,
+     "rich": 0.85
+    }
+   },
+   "washing": {
+    "about": "Per pair of neighbouring windows on an upper floor.",
+    "chance": {
+     "poor": 0.3,
+     "middle": 0.14,
+     "rich": 0.03
+    },
+    "face": {
+     "piazza": 0.4,
+     "lane": 1.0,
+     "harbour": 0.7,
+     "side": 1.0,
+     "back": 1.3,
+     "party": 0.0
+    },
+    "below_sill": 0.13,
+    "max_per_wall": 2
+   },
+   "shrine": {
+    "about": "Per front, and only if it has a blank bay.",
+    "chance": {
+     "piazza": 0.5,
+     "lane": 0.5,
+     "harbour": 0.25
+    },
+    "height": 1.6
+   },
+   "drain": {
+    "about": "Gutter under every eave that is not a party wall; a drainpipe at one end of a wall.",
+    "gutter": true,
+    "pipe": {
+     "front": 0.8,
+     "other": 0.3
+    },
+    "pipe_from_corner": 0.15,
+    "gutter_rise": 0.09
+   }
+  }
+ }
+}

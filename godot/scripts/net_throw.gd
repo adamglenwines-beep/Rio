@@ -120,7 +120,7 @@ func go(fishing: bool, left: float, settled: bool, seconds: float) -> void:
 	if not fishing:
 		left = 0.0
 	if _back >= 0.0:
-		t -= seconds * _hurries(t - _back + (float(times.end) - float(times.lay) if _back > 0.0 else 0.0), left)
+		t -= seconds * _fastest()
 		if t <= _back:
 			t = float(times.lay)
 			if _back == 0.0:
@@ -204,12 +204,6 @@ func until_throw() -> float:
 	return (float(times.release) - t) / (rate * (_gather if t < float(times.release) else 1.0))
 
 
-## How fast he goes when so much of the clock has to be done in the time left: his own fastest, and more only when the game has been made faster in the
-## middle of a throw; then he works as much faster as everything else runs, so that he is not still hauling while his fish is carried ashore.
-func _hurries(todo: float, left: float) -> float:
-	return clampf(todo / maxf(left - _oars(), 0.2), _fastest(), float(cfg.throwing.flat_out))
-
-
 func _speed(left: float) -> float:
 	var W: Dictionary = cfg.throwing
 	var ends := float(times.end) - t
@@ -221,12 +215,12 @@ func _speed(left: float) -> float:
 		if t >= float(times.up) and t < float(times.gathered):    # still gathering: he lays it away again
 			_back = float(times.up)
 			return 0.0
-	var r := _hurries(ends, left) if short else rate
+	var r := _fastest() if short else rate
 	if t < float(times.release):
 		return r * (_gather if not short else 1.0)
 	if t > float(times.sunk) and t < float(times.haul):
 		if short:
-			return maxf(float(W.dull), r)
+			return float(W.dull)
 		if (ends + (_todo - 1) * _throw()) / rate + float(W.spare) + _oars() + (float(times.haul) - t) * (1.0 / _look - 1.0) / rate < left:
 			return r * _look
 	return r
