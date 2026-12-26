@@ -186,7 +186,8 @@ static func rent(fams: Array) -> int:
 static func rent_day(fams: Array, tid := -1) -> int:
 	var b := Towns.book(tid)
 	b.last_rent = rent(fams)
-	b.last_upkeep = upkeep(b.kept) + int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor", tid)))
+	b["last_town"] = int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor", tid)))   # Y12: the town's own part of it, for the coin's hover panel
+	b.last_upkeep = upkeep(b.kept) + int(b.last_town)
 	var before := int(b.purse)
 	b.purse = maxi(0, int(b.purse) + int(b.last_rent) - int(b.last_upkeep))
 	Records.note(int(b.id), "coin", "rent", int(b.last_rent))
