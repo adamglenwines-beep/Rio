@@ -2,6 +2,5 @@ node_modules/
 # Python cache files made when the kit scripts run (not source)
 tools/kit/__pycache__/
 tools/island/__pycache__/
-tools/cliffs/__pycache__/
 # the photo sets tools/paving/make_paving.py downloads (it fetches them again when missing)
 tools/paving/_download/

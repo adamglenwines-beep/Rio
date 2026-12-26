@@ -13,6 +13,7 @@ extends RefCounted
 ## the same wall looks the same after a redraw, a save and a load.
 
 static var cfg := {}
+static var on := true
 static var style := ""
 static var _meshes: Array = []
 static var _mat: ShaderMaterial
@@ -33,6 +34,7 @@ var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from t
 var _rows_dn := PackedFloat32Array()
 
 
+static var wear_on := true                       # PL4: edges and wear on the floor (piazza_look.json wear; --nopiazzawear)
 static var floor_kind := "slabs"                 # PL3: the piazza's floor, slabs or cobbles (piazza_look.json floors)
 
 
@@ -77,7 +79,7 @@ static func floor_material(lvl: int, kind := "", tread := false, town_stone := C
 	m.set_shader_parameter("earth_col", Color(F.earth_col[0], F.earth_col[1], F.earth_col[2]))
 	m.set_shader_parameter("vertex_shade", 1.0)
 	var W: Dictionary = cfg.wear
-	m.set_shader_parameter("wear", 1.0 if worn and not tread else 0.0)   # only a mesh that says how near its edge each point is (the piazza's own floor) can be worn
+	m.set_shader_parameter("wear", 1.0 if wear_on and worn and not tread else 0.0)   # only a mesh that says how near its edge each point is (the piazza's own floor) can be worn
 	for k in ["dirt", "edge_earth", "weeds", "track_w", "track_light", "track_smooth", "skirt_gap"]:
 		m.set_shader_parameter(k, float(W[k]))
 	m.set_shader_parameter("weed_col", Color(W.weed_col[0], W.weed_col[1], W.weed_col[2]))
@@ -88,11 +90,17 @@ static func ready() -> void:
 	if not cfg.is_empty():
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_look.json"))
+	on = bool(cfg.get("on", true))
 	style = str(cfg.wall.style)
 	floor_kind = str(cfg.get("floor", "slabs"))
+	wear_on = bool(cfg.wear.on)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--floor=") and cfg.floors.has(a.trim_prefix("--floor=")):
 			floor_kind = a.trim_prefix("--floor=")
+		if a == "--nopiazzawear":
+			wear_on = false
+		if a == "--oldpiazza":
+			on = false
 		if a.begins_with("--wallstyle=") and cfg.wall.styles.has(a.trim_prefix("--wallstyle=")):
 			style = a.trim_prefix("--wallstyle=")
 
@@ -609,16 +617,16 @@ func _bed_wall(F: Dictionary, acc: PackedFloat32Array, top_max: float, under: fl
 		var d := pd + bt * maxf(0.0, F.top[i] - y)
 		var p: Vector2 = fl[i] + (out_at.call(i) as Vector2) * d
 		if i == 0 and float(F.turn0) * face > 0.0:               # at an outside corner the two sheets meet
-			p -= (fl[1] - fl[0]).normalized() * d * minf(2.0, tan(deg_to_rad(absf(F.turn0)) * 0.5))
+			p -= (fl[1] - fl[0]).normalized() * d * tan(deg_to_rad(absf(F.turn0)) * 0.5)
 		if i == fl.size() - 1 and float(F.turn1) * face > 0.0:
-			p += (fl[i] - fl[i - 1]).normalized() * d * minf(2.0, tan(deg_to_rad(absf(F.turn1)) * 0.5))
+			p += (fl[i] - fl[i - 1]).normalized() * d * tan(deg_to_rad(absf(F.turn1)) * 0.5)
 		return Vector3(p.x, y, p.y)
 	for i in fl.size() - 1:
 		var t := (fl[i + 1] - fl[i]).normalized()
 		var n := Vector3(t.y * face, bt, -t.x * face).normalized()
 		var y0: float = F.top[i] - under * 0.5
 		var y1: float = F.top[i + 1] - under * 0.5
-		if (y0 - F.bot[i] < 0.03 and y1 - F.bot[i + 1] < 0.03) or not is_finite(F.bot[i]) or not is_finite(F.bot[i + 1]):
+		if y0 - F.bot[i] < 0.03 and y1 - F.bot[i + 1] < 0.03:
 			continue
 		var from := top_max if is_nan(datum) else datum
 		_bed.quad("bed", spot.call(i, F.bot[i]), spot.call(i + 1, F.bot[i + 1]), spot.call(i + 1, y1), spot.call(i, y0), n, tint_,

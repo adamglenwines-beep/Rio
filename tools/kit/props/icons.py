@@ -105,10 +105,10 @@ def bake_foreign():
             bpy.data.objects.remove(o, do_unlink=True)
 
 
-def cut_below(z, own=False):
+def cut_below(z):
     """Slice every imported mesh off below height z (hides piles and quay walls under the water)."""
     for o in bpy.data.objects:
-        if o.type != "MESH" or (o.get("icon_own") and not own):
+        if o.type != "MESH" or o.get("icon_own"):
             continue
         bm = bmesh.new()
         bm.from_mesh(o.data)
@@ -384,21 +384,15 @@ def b_stuck():
     IM.warning_sign()
 
 
-def big_boat(name, state, beached=False, az=70, el=16):
-    """T1: the new tartana or leudo, hull and rig as the game draws them (big_boats/rig/icon_boat.py says what to run first)."""
-    sys.path.insert(0, os.path.join(HERE, "big_boats", "rig"))
-    import icon_boat
-    icon_boat.build(name, state, beached, az, el)
-
-
 def b_tartana():
-    big_boat("tartana", "sea", az=70, el=16)
-    cut_below(-0.3, own=True)
-    water_tile(-3.0, 3.0, -8.4, 5.8, 0.0, 0.36)
+    imp("props/boats/tartana.glb", keep="Sailing")
+    cut_below(-0.6)
+    water_tile(-5.5, 5.5, -12.5, 9.0, 0.0, 0.5)
 
 
 def b_leudo():
-    big_boat("leudo", "berth", beached=True, az=62, el=12)   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
+    imp("props/boats/leudo.glb", keep="Beached")   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
+    cut_above(8.2)                                  # the top of the mast is cut off so the hull is big enough to read at bar size
 
 
 def b_lime():
@@ -407,19 +401,6 @@ def b_lime():
 
 def b_tiles():
     imp("props/goods/roof_tile_stack.glb", keep="Fill2")
-
-
-# v1.404: the round map icons of vines, clay and olives (data/map_layers.json), blank until then
-def b_grapes():
-    IM.grape_bunch()
-
-
-def b_clay():
-    imp("props/goods/clay_heap.glb", keep="Fill2")
-
-
-def b_olives():
-    IM.olive_twig()
 
 
 def _stall():
@@ -592,19 +573,13 @@ ICONS = {
     "stuck": ("A", b_stuck, 0, 8, "An orange three-cornered warning sign with a black mark",
               "new model: icon_models.warning_sign()", {}),
     "tartana": ("A", b_tartana, 70, 16, "A tartana under sail, seen from the side: one mast",
-                "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set", {}),
-    "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big hull with the foot of its mast and yard",
-              "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out", {"flip": True}),
+                "godot/kit/props/boats/tartana.glb (Sailing)", {}),
+    "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
+              "godot/kit/props/boats/leudo.glb (Beached)", {"flip": True}),
     "lime": ("A", b_lime, 38, 20, "A wooden bin heaped with white lime",
              "godot/kit/props/goods/lime_bin.glb (Fill2)", {}),
     "tiles": ("A", b_tiles, 40, 26, "A stack of curved clay roof tiles",
               "godot/kit/props/goods/roof_tile_stack.glb (Fill2)", {}),
-    # v1.404: round icons on the map
-    "grapes": ("A", b_grapes, 0, 62, "A bunch of dark grapes with two vine leaves", "new model: icon_models.grape_bunch()", {"roll": -12}),
-    "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
-             "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
-    "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",
-               {"roll": -24}),
     # G9 additions
     "anchovy_stall": ("B", b_anchovy_stall, -35, 24, "A market stall seen from the left: trays of silver anchovies on salt and heaped on the table, a lampara in front",
                       "godot/kit/props/market/stall_canopy.glb, buildings/display_anchovies.glb, buildings/lampara.glb", {}),

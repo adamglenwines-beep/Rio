@@ -26,16 +26,3 @@ ears, mane, tail, harness, simulated bags), `mats_m.py` and `mscene.py` (coat an
 `cart_build.py` (cart, harness, cover, loads from the game's own props), `mats_c.py` and `cscene.py` (wood, canvas), `cart_low.py` (light model and pictures,
 about 13 minutes), `cart_mend.py` (one hem of the canvas; work from copies named `cart_albedo0.png` and so on), `cart_frames.py`, `pack.py cart`, then
 `godot/tools/bake_people.gd -- cart`. The wheel is made as one third and copied, so that a stride can end where it began.
-
-## Something in their hands (23 Dec 2026, E2)
-
-`holds.py` works out how the arms go round a load: both arms in front, one arm up at the shoulder, one arm down with a bucket. The people's
-own models are not changed: the places of the arms go in a small picture, `godot/kit/people/holds.res`, which `godot/shaders/people.gdshader` uses
-only for somebody who carries. The hands' places are the numbers in `HOLDS` at its top (shares of the arm's length). After a new
-`people.res`, or to change a hold (needs `pip install numpy scipy`; a few seconds):
-
-    godot --headless --path godot -s res://tools/bake_holds.gd -- dump /tmp/holds
-    python3 tools/kit/people/new/holds.py /tmp/holds
-    godot --headless --path godot -s res://tools/bake_holds.gd -- pack /tmp/holds
-
-Which good is held how, and how big, is in `godot/data/hand_loads.json`; `godot/tests/hand_loads_test.gd` checks that the hands are at the load.

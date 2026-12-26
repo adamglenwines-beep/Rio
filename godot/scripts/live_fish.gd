@@ -18,7 +18,6 @@ extends RefCounted
 static var cfg := {}
 static var off := false                # --nolivefish
 static var towns := {}                 # town id -> T
-static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
 
 
 static func ready() -> void:
@@ -34,7 +33,6 @@ static func on() -> bool:
 static func reset() -> void:
 	deliver = {}
 	towns = {}
-	plans += 1
 
 
 ## How many of a good fit in one load of this carrier (goods take space: stone 2, every other good 1).
@@ -132,7 +130,6 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if bool(L.get("landed", false)):
 			landed[str(L.house)] = true
 	T.plan = plan.duplicate(true)
-	plans += 1
 	T["changed"] = true
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
@@ -157,42 +154,14 @@ static func fishing_hours() -> Dictionary:
 	return {"from": from, "to": to, "home": maxf(to, (hf + ht) * 0.5)}
 
 
-## The hour at which this fishing house's catch lands (before rowing it ashore from a buoy, or unloading in rough water): spread over the
-## houses between the first and the last hour, each always at its own.
-static func landing_hour(hid: String) -> float:
-	ready()
-	NewTime.ready()
-	var from := float(NewTime.cfg.landing.from) if NewTime.on else float(cfg.home_from)
-	var to := float(NewTime.cfg.landing.to) if NewTime.on else float(cfg.home_to)
-	return from + (to - from) * own_share(hid)
-
-
-## T5: the same for a food that is not fish (anchovies, landed a little after dawn): ready_at of time.json and up to half an hour more.
-static func ready_hour(hid: String, good: String) -> float:
-	NewTime.ready()
-	return float(NewTime.cfg.get("ready_at", {}).get(good, 9.0)) + 0.5 * own_share(hid)
-
-
-## The hour at which a landing's fish is ashore. Y2 (26 Dec 2026): not as its boat arrives (hour + row) but when it has berthed (scripts/berthing.gd).
-static func lands(L: Dictionary) -> float:
-	return float(L.ashore) if L.has("ashore") else float(L.hour) + float(L.get("row", 0.0))
-
-
-static func own_share(hid: String) -> float:
-	return float(abs(hash(hid)) % 101) / 100.0
-
-
 ## v1.280: the catch aboard a fishing boat at hour t. It goes up fish by fish while the boat is at its fishing spot,
 ## stays whole on the sail home, and is 0 once it has landed (from then on the fish is at its landing place). Only
 ## read for showing: the fish is counted as caught when it lands, as before.
-## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
-static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
+static func aboard(L: Dictionary, t: float) -> int:
 	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
 		return 0
-	if total < 0:
-		total = int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
-	if H.is_empty():
-		H = fishing_hours()
+	var total := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+	var H := fishing_hours()
 	var u := clampf((t - float(H.from)) / maxf(0.001, float(H.to) - float(H.from)), 0.0, 1.0)
 	if u <= 0.0 or u >= 1.0:
 		return 0 if u <= 0.0 else total
@@ -315,7 +284,7 @@ static func _next_event(T: Dictionary, t: float) -> float:
 	for L in T.get("plan", {}).get("landings", []):
 		if bool(L.get("landed", false)):
 			continue
-		var h := lands(L)
+		var h := float(L.hour) + float(L.get("row", 0.0))
 		for x in [h, h - soon]:
 			if x > after:
 				e = minf(e, x)
@@ -332,7 +301,7 @@ static func _step(T: Dictionary, t: float) -> void:
 	var day := int(T.day)
 	# 1. boats land where they park; the family keeps its own share first, the salting works takes its share
 	for L in P.get("landings", []):
-		if bool(L.get("landed", false)) or t < lands(L):
+		if bool(L.get("landed", false)) or t < float(L.hour) + float(L.get("row", 0.0)):
 			continue
 		L["landed"] = true
 		var own: Array = L.get("own", [])
@@ -486,7 +455,7 @@ static func _store_pass(T: Dictionary, t: float) -> bool:
 			continue
 		var coming := false
 		for L in P.get("landings", []):
-			if str(L.to) == from and (held(T, "land:" + str(L.house)) > 0 or (not bool(L.get("landed", false)) and lands(L) <= soon)):
+			if str(L.to) == from and (held(T, "land:" + str(L.house)) > 0 or (not bool(L.get("landed", false)) and float(L.hour) + float(L.get("row", 0.0)) <= soon)):
 				coming = true
 		for ld in T.loads:
 			coming = coming or str(ld.to) == from
@@ -929,7 +898,6 @@ static func to_save() -> Dictionary:
 
 static func from_save(d) -> void:
 	towns = {}
-	plans += 1
 	deliver = {}
 	if d is Dictionary:
 		for k in d:

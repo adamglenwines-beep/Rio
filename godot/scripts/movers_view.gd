@@ -1,7 +1,8 @@
 class_name MoversView
 extends Node3D
-## Follow-on D (v1.154): draws the movers (Movers has the rules): people, mules and carts (made by tools/bake_people.gd), one
-## MultiMesh for each moment of the walk. The day's trips are worked out again when the town changes (`dirty`) and the figures moved every frame from the hour of the day.
+## Follow-on D (v1.154): draws the movers (Movers has the rules). Since v1.278 people, mules and
+## carts (made by tools/bake_walkers.gd), one MultiMesh for each moment of the walk; before, plain blocks. The day's trips are worked out again when the
+## town changes (`dirty`) and the blocks moved every frame from the hour of the day.
 
 static var on := false                 # Menu: Movers (off by default until Adam has seen it); flag --movers
 
@@ -11,47 +12,65 @@ var trips: Array = []
 var _mm := {}                          # kind -> MultiMeshInstance3D
 var build_ms := 0
 var loads: CartLoads = null            # v1.339: what the carts carry, seen in them
-var hands: HandLoads = null            # E2: and what the people carry, in their hands
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
 
-var _by := {}                          # P2: [BeachHaulShow, "man" or "boy"] -> the frame in which it was last drawn walking from here
-var walkers := {}                      # kind -> {"frames": the walk in 16 moments, then standing, "stride"}: "man", "woman", "mule", "cart", and each as "_far" and "_shade"
+var walkers := {}                      # v1.278: kit/people/walkers.res: kind -> {"frames": the walk in 12 moments, then standing, "stride"}
+static var figures := true             # v1.278: off (flag --moverblocks) = the plain blocks
+static var detailed := true            # the new man and woman (kit/people/people.res); off (flag --oldpeople) = the plain ones of v1.278
+static var oldmule := false            # the low-poly mule and cart of v1.278 (flag --oldmule) in place of kit/people/mule.res and cart.res
 
 
 func _ready() -> void:
 	Movers.ready()
+	if OS.get_cmdline_user_args().has("--moverblocks"):
+		figures = false
+	if OS.get_cmdline_user_args().has("--oldpeople"):
+		detailed = false
+	if OS.get_cmdline_user_args().has("--oldmule"):
+		oldmule = true
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--peopleshots="):
 			_people_shots(a.trim_prefix("--peopleshots="))
-	var people: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
-	people = people.merged((load("res://kit/people/mule.res") as Resource).get_meta("people"))
-	people = people.merged((load("res://kit/people/cart.res") as Resource).get_meta("people"))
-	loads = CartLoads.new()
-	loads.name = "CartLoads"
-	add_child(loads)
+	var C: Dictionary = Movers.cfg
+	if figures and ResourceLoader.exists("res://kit/people/walkers.res"):
+		walkers = (load("res://kit/people/walkers.res") as Resource).get_meta("walkers")
+	var look := ShaderMaterial.new()
+	look.shader = load("res://shaders/walkers.gdshader")
+	if walkers.is_empty():
+		for kind in ["people", "mule", "cart"]:
+			var box := BoxMesh.new()
+			box.size = Vector3(float(C[kind].size[0]), float(C[kind].size[1]), float(C[kind].size[2]))
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(C[kind].colour[0], C[kind].colour[1], C[kind].colour[2])
+			mat.roughness = 0.9
+			_mm[kind] = [_drawn(kind, box, mat)]
+		return
 	var looks := {}
-	for kind in people:                                  # "man", "woman", "mule" and "cart": in full, and "_far" with few triangles
-		var m := ShaderMaterial.new()
-		m.shader = load({"mule": "res://shaders/mule.gdshader", "cart": "res://shaders/cart.gdshader"}.get(kind, "res://shaders/people.gdshader"))
-		m.set_shader_parameter("colour", load("res://kit/people/%s_c.webp" % kind))
-		m.set_shader_parameter("bumps", load("res://kit/people/%s_n.webp" % kind))
-		m.set_shader_parameter("woman", kind == "woman")
-		walkers[kind] = {"frames": people[kind].frames, "stride": people[kind].stride, "far": true}
-		walkers[kind + "_far"] = {"frames": people[kind].far, "stride": people[kind].stride}
-		walkers[kind + "_shade"] = {"frames": people[kind].far, "stride": people[kind].stride}   # throws the near one's shadow
-		looks[kind] = m
-		looks[kind + "_far"] = m
-		looks[kind + "_shade"] = m
-	hands = HandLoads.new()
-	hands.name = "HandLoads"
-	hands.wait = false
-	add_child(hands)
+	if detailed and ResourceLoader.exists("res://kit/people/people.res"):
+		var people: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
+		if oldmule == false and ResourceLoader.exists("res://kit/people/mule.res"):
+			people = people.merged((load("res://kit/people/mule.res") as Resource).get_meta("people"))
+			people = people.merged((load("res://kit/people/cart.res") as Resource).get_meta("people"))
+			loads = CartLoads.new()
+			loads.name = "CartLoads"
+			add_child(loads)
+		for kind in people:                                  # "man", "woman", "mule" and "cart": in full, and "_far" with few triangles
+			var m := ShaderMaterial.new()
+			m.shader = load({"mule": "res://shaders/mule.gdshader", "cart": "res://shaders/cart.gdshader"}.get(kind, "res://shaders/people.gdshader"))
+			m.set_shader_parameter("colour", load("res://kit/people/%s_c.webp" % kind))
+			m.set_shader_parameter("bumps", load("res://kit/people/%s_n.webp" % kind))
+			m.set_shader_parameter("woman", kind == "woman")
+			walkers[kind] = {"frames": people[kind].frames, "stride": people[kind].stride, "far": true}
+			walkers[kind + "_far"] = {"frames": people[kind].far, "stride": people[kind].stride}
+			walkers[kind + "_shade"] = {"frames": people[kind].far, "stride": people[kind].stride}   # throws the near one's shadow
+			looks[kind] = m
+			looks[kind + "_far"] = m
+			looks[kind + "_shade"] = m
 	for kind in walkers:
 		_mm[kind] = []
 		for f in walkers[kind].frames.size():
-			var mat: Material = looks[kind]
-			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], hands.dressed(mat, kind, f)))
+			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], looks.get(kind, look)))
 			var mi: MultiMeshInstance3D = _mm[kind][-1]
 			if walkers[kind].has("far"):                       # P1: in full only for the eye; its shadow comes from the light one
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -127,7 +146,7 @@ func _build() -> void:
 			await get_tree().process_frame
 			t0 = Time.get_ticks_usec()
 			town = field.households_town()
-		field.walk_map(hh)                                    # R3: movers cross the paving too (F1: the one walking map)
+		hh.set_lanes(town.lanes, Households.piazzas_of(town.services))   # R3: movers cross the paving too
 		var b := Towns.book(tid)
 		var work: Dictionary = field.trade_by.get(tid, {})
 		var idx := []                                         # the town's own list of placed things -> field.services
@@ -192,64 +211,30 @@ func _build() -> void:
 					if not walls.has(c):
 						walls[c] = []
 					walls[c].append(poly)
-	for poly: PackedVector2Array in field.door_steps.outlines():   # X2: nor of the steps at the doors; who lives there walks up the middle of them
-		var box := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			box = box.expand(q)
-		box = box.grow(0.8)
-		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
-			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
-				var c := Vector2i(x, z)
-				if not walls.has(c):
-					walls[c] = []
-				walls[c].append(poly)
-	for r in field.ramps().on_ground():                       # R2: nor of a ramp down to open ground; who is on it keeps between its kerbs
-		var poly := Ramps.shape(r)
-		var box := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			box = box.expand(q)
-		box = box.grow(1.6)
-		for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
-			for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
-				walls.get_or_add(Vector2i(x, z), []).append(poly)
 	walls_now = walls
-	var fishers := {}                                         # H1: where the houses stand whose man goes out in a new gozzo
-	if FishingDay.on() and bool(FishTrips.cfg().others):
-		for h in field.plots.houses:
-			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
-				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
-	var bent := {}                                            # X2: the ways that pass a door with steps, led round them, or begin or end at one, made to go up them
 	for t in fresh:
-		var home: Vector2 = t.path[0]
-		if not field.door_steps.list.is_empty():
-			var bkey := "%d %s" % [hash(t.path), t.kind]
-			if not bent.has(bkey):                                # first round the steps at the doors on the way, then up those at his own
-				bent[bkey] = field.door_steps.walked(t.path, t.cum, {"people": 0.3, "mule": 0.5, "cart": 0.75}[t.kind], t.kind == "people")
-				if PlotField.spread and Time.get_ticks_usec() - t0 > 6000:
-					spent += Time.get_ticks_usec() - t0
-					await get_tree().process_frame
-					t0 = Time.get_ticks_usec()
-			if not (bent[bkey] as Dictionary).is_empty():
-				t.path = bent[bkey].path
-				t.cum = bent[bkey].cum
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
-			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
-		t.merge(ys_of[key])                                       # "ys" and "treads" (G1)
+			var ys := PackedFloat32Array()
+			for q in (t.path as PackedVector2Array):
+				ys.append(field.walk_y(q))
+			var even := ys.duplicate()                           # a curb or a step is taken over a stride, not in a jump
+			for i in range(1, ys.size() - 1):
+				even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
+			ys_of[key] = even
+		t["ys"] = ys_of[key]
 		var rkey := "%d %s" % [key, t.kind]
-		if not room_of.has(rkey):
+		if not walkers.is_empty() and not room_of.has(rkey):
 			room_of[rkey] = _room(t.path, {"people": 0.32, "mule": 0.55, "cart": 0.8}[t.kind], walls)
 			if PlotField.spread and Time.get_ticks_usec() - t0 > 6000:
 				spent += Time.get_ticks_usec() - t0
 				await get_tree().process_frame
 				t0 = Time.get_ticks_usec()
 		t["room"] = room_of.get(rkey, [])
-		rng.seed = hash([home, snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
+		rng.seed = hash([t.path[0], snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
-		if fishers.has(home):                                # H1: from a fishing house: the man may be at sea in its boat
-			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
 		t["step"] = rng.randf()
@@ -268,11 +253,10 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		var d := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
 		var n := Vector2(-d.y, d.x)
 		var near: Array = walls.get(Vector2i(int(floor(p.x / 8.0)), int(floor(p.y / 8.0))), [])
-		var on_steps := is_finite(field.door_steps.height(p))      # X2: up the middle of his own steps
 		for side in 2:
 			var nn := n if side == 0 else -n
 			var got := 0.0
-			for a: float in [] if on_steps else [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
+			for a: float in [0.75, 0.5, 0.25, 0.0, -0.25, -0.5, -0.8]:
 				var q := p + nn * a
 				var free := true
 				for poly: PackedVector2Array in near:
@@ -296,7 +280,6 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		for i in range(o.size() - 2, -1, -1):
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
-	field.feet().narrow(path, out)                             # P1: and on the planks
 	return out
 
 
@@ -360,13 +343,9 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
-	for sv in field.services:                                  # W1: what came yesterday to a quay, pier or breakwall still being built
-		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and bool(H.get("sites", true)):
-			for g in sv.site.get("came", {}):
-				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
 	if bool(H.get("founding", true)):
 		for sv in field.services:
-			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
+			if sv.has("site") and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
 	return out
 
@@ -375,27 +354,22 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 ## or not the other people are switched on. [{"kind": people / child / mule / cart, "w": as Movers.where gives, "aside",
 ## "look", "tall", "who", "step"}]
 var guests: Array = []
-var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
-	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
-	HoistShow.crews.clear()
-	visible = (on or not folk.is_empty()) and Play.on
-	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
+	visible = (on or not guests.is_empty()) and Play.on
+	if not visible or field == null:
 		return
-	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
-		var _fn := FreezeLog.now()
+	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
 		_build()
-		FreezeLog.fine("who walks where today (first town)", _fn)
-	if trips.is_empty() and folk.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
+	if trips.is_empty() and guests.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
 	_out = {"people": 0, "mule": 0, "cart": 0}
-	loads.clear()
-	hands.clear()
+	if loads != null:
+		loads.clear()
 	var room_c := int(Movers.cfg.per_trip.cart)
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3.ZERO
@@ -410,29 +384,28 @@ func _process(_delta: float) -> void:
 		_out[kind] = int(_out[kind]) + 1
 		var d: Vector2 = w.dir
 		var at: Vector2 = w.at
+		var up := 0.0
 		var f := 0
 		var look: Color = t.look
 		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
-		var room: PackedFloat32Array = t.room[1 if bool(w.back) else 0]
-		at += Vector2(-d.y, d.x) * minf(float(t.aside), lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))   # each keeps to their own side of the lane, off the walls
-		if kind != "people":
-			basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
+		if walkers.is_empty():
+			up = float(Movers.cfg[kind].size[1]) * 0.5
 		else:
-			kind = t.who
-			basis = basis.scaled(Vector3.ONE * float(t.tall))
-		var mo := _moment(kind, bool(w.still), float(w.walked) / float(walkers[kind].stride) + float(t.step))
-		f = mo[0]
-		look = Color(t.look, mo[1])
-		var spot := Vector3(at.x, float(w.y), at.y)
-		var far := spot.distance_squared_to(eye) > near_sq
-		if t.kind == "people":                 # E2: what it has with it, and its arms round it
-			var has := Movers.carries(t, w, now)
-			if not has.is_empty():
-				look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(has[0]), int(has[1]), spot.distance_squared_to(eye) > hands.near_sq)
-		_put(put, kind, f, Transform3D(basis, spot), look, far)
-		if kind == "cart" and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
+			var room: PackedFloat32Array = t.room[1 if bool(w.back) else 0]
+			at += Vector2(-d.y, d.x) * minf(float(t.aside), lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))   # each keeps to their own side of the lane, off the walls
+			if kind != "people":
+				basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
+			else:
+				kind = t.who
+				basis = basis.scaled(Vector3.ONE * float(t.tall))
+			var mo := _moment(kind, bool(w.still), float(w.walked) / float(walkers[kind].stride) + float(t.step))
+			f = mo[0]
+			look = Color(t.look, mo[1])
+		var spot := Vector3(at.x, float(w.y) + up, at.y)
+		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		if kind == "cart" and loads != null and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
-	for g in folk:                                         # RC3: the live carriers
+	for g in guests:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
 		var d: Vector2 = w.dir
@@ -441,44 +414,28 @@ func _process(_delta: float) -> void:
 			var room: PackedFloat32Array = w.room[1 if bool(w.back) else 0]
 			out_by = minf(out_by, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
+		var up := 0.0
 		var f := 0
 		var look: Color = g.look
 		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
-		if kind in ["people", "child"]:
-			kind = str(g.who)
-			basis = basis.scaled(Vector3.ONE * float(g.tall))
+		if walkers.is_empty():
+			kind = "people" if kind == "child" else kind
+			up = float(Movers.cfg[kind].size[1]) * 0.5
 		else:
-			basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
-		var mo := _moment(kind, bool(w.still), float(w.walked) / (float(walkers[kind].stride) * float(g.tall)) + float(g.step))
-		f = mo[0]
-		look = Color(g.look, mo[1])
-		var spot := Vector3(at.x, float(w.y), at.y)
-		var far := spot.distance_squared_to(eye) > near_sq
-		if g.has("by"):                                       # P2: the two who pulled their boat up: from there into their walk, and the child all the way as the child it was
-			var by: BeachHaulShow = g.by
-			var boy := str(g.kind) == "child"
-			if boy and spot.distance_squared_to(eye) < pow(float(BeachHaul.cfg.times.own_child), 2.0) or not boy and float(g.goes) < 1.0:
-				var name_ := "boy" if boy else "man"
-				var steps := float(w.walked) / (float(BeachHaulShow.parts[name_].stride)) + float(g.step)
-				var n := int(g.get("n", 0))
-				var fists := by.walk(name_, Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), spot), steps, bool(w.still), n > 0, float(g.goes), g.look)
-				if n > 0:
-					hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), n, false, fists, float(g.goes))
-				_by[[by, name_]] = Engine.get_process_frames()
-				_out["people"] = int(_out["people"]) + 1
-				continue
-		if str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
-			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq)
-		_put(put, kind, f, Transform3D(basis, spot), look, far)
-		if kind == "cart":
+			if kind in ["people", "child"]:
+				kind = str(g.who)
+				basis = basis.scaled(Vector3.ONE * float(g.tall))
+			else:
+				basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
+			var mo := _moment(kind, bool(w.still), float(w.walked) / (float(walkers[kind].stride) * float(g.tall)) + float(g.step))
+			f = mo[0]
+			look = Color(g.look, mo[1])
+		var spot := Vector3(at.x, float(w.y) + up, at.y)
+		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
+		if kind == "cart" and loads != null:
 			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
-	for q in _by.keys():
-		if _by[q] != Engine.get_process_frames():
-			(q[0] as BeachHaulShow).walked(q[1])
-			_by.erase(q)
-	loads.done()
-	hands.done()
-	_some = not put.is_empty() or not _by.is_empty()
+	if loads != null:
+		loads.done()
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]
@@ -512,7 +469,7 @@ func _people_shots(dir: String) -> void:
 		await get_tree().process_frame
 		if not dirty and not _building:
 			break
-	print("People: %d trips" % trips.size())
+	print("People: %d trips, detailed %s" % [trips.size(), str(detailed)])
 	var cam := get_viewport().get_camera_3d()
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	for ph in [0.12, 0.3, 0.5]:
@@ -540,7 +497,7 @@ func _people_shots(dir: String) -> void:
 				await get_tree().process_frame
 				Coin.clock = ph * day_s
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s/new-%02d-%02dm.png" % [dir, int(ph * 100), int(d)])
+			get_viewport().get_texture().get_image().save_png("%s/%s-%02d-%02dm.png" % [dir, "new" if detailed else "old", int(ph * 100), int(d)])
 	get_tree().quit()
 
 

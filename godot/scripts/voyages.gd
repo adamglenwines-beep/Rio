@@ -136,13 +136,13 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 
 ## Where the boat is: `phase` = how far through today (0 dawn to 1 dusk). Returns
 ## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
-static func at(v: Dictionary, phase: float, course := PackedVector2Array()) -> Dictionary:
+static func at(v: Dictionary, phase: float) -> Dictionary:
 	var done := float(int(v.total) - int(v.days)) + clampf(phase, 0.0, 1.0)
 	var t := clampf(done / maxf(1.0, float(v.total)), 0.0, 1.0)
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
 	if v.has("path"):                                         # K2: along its course round the land
-		var w := SeaLanes.along(course if course.size() >= 2 else v.path, t)   # E3: to the side, where it would meet another boat
+		var w := SeaLanes.along(v.path, t)
 		return {"at": w.at, "heading": w.heading, "t": t}
 	return {"at": a.lerp(b, t), "heading": (b - a).normalized(), "t": t}
 
