@@ -1,5 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48/xdg'
-LIMIT=2400
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-klj'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/adam.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam2')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-lip-judge/p.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-lip-judge/m.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-lip-judge/p' '--at=a,64.7,-110/b,104.4,-22.2/c,49.6,-159.3/d,527.2,-187.2/e,543.6,-202.3/f,61.7,-150.1/g,524.5,-173.4/h,101.5,-60.5/i,70.6,-138.5/lane,97.4,30.4/piaz,69.8,-81.1/k,484.9,-144.6' '--view=n,a,150,36,5,0,1.1/n,b,150,36,5,0,1.1/s,c,205,20,5,0,1.1/n,d,170,38,6,0,1.1/s,e,240,25,5,0,1.1/n,f,150,36,5,0,1.1/n,g,190,36,5,0,1.1/s,h,100,20,4.5,0,1.1/n,i,150,36,5,0,1.1/top,k,150,45,7,0,1.5/n,lane,150,36,9,0,4/n,piaz,150,36,8,0,2/his,a,-42,36,15,1.5,1/his,d,-42,36,15,2,1/his,g,-150,40,18,1,1/his,e,-42,36,14,1,1/far,g,-30,45,45,1,1/kerb,a,95,14,3,0.8,1.2/kerb,d,265,14,3,0.8,1.2/dusk,a,150,25,6,0,1.1,18.3/dusk,d,150,25,6,0,1.1,18.3/night,g,150,36,8,0,1.1,22')
