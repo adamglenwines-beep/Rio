@@ -12,6 +12,7 @@ var bare_trades := 0                   # houses with a workshop's trade and no w
 var trade_houses := 0
 var stones_in := 0                     # stones of walls inside houses
 var by_pad := 0
+var hill_in := 0                      # doorways the hill shows in
 var deep := {}                         # stones more than 0.4 m inside a house, by whose wall it is
 var openings := {}                     # doors and windows with a wall's stones in them
 var houses_n := 0
@@ -52,6 +53,7 @@ func run(main) -> void:
 			bins[0 if e[0] < 0.05 else (1 if e[0] <= HIGH else (2 if e[0] <= 1.2 else 3))] += 1
 		print("Big doors: %d of kind %s: %d on the ground, %d up to one low step (%.2f m) over it, %d hang up to 1.2 m, %d hang higher" % [L.size(), k, bins[0], bins[1], HIGH, bins[2], bins[3]])
 	print("Big doors: %d houses, %d with a workshop's trade, %d of those without a wide door" % [houses_n, trade_houses, bare_trades])
+	print("Walls: doorways the hill shows in: %d" % hill_in)
 	print("Walls: more than 0.4 m inside a house: %s" % str(deep))
 	print("Walls: %d stones inside houses; openings with stones in them: %d %s, %d of them with a piazza's; cut ground looked at %d, bare %d" % [stones_in, openings.size(), str(_kinds()), by_pad, cuts[0], cuts[1]])
 	m.get_tree().quit(0)
@@ -144,6 +146,17 @@ func _look_at(where: String) -> void:
 					wide[g].append([most, mid, at])
 					if QA.has("each") and most >= 0.05:
 						print("  %s: a %s of the %s house at %.1f,%.1f hangs %.2f m at its low end, %.2f in the middle (floor %.2f, lane %d)" % [where, g, h.use, at.x, at.y, most, mid, h.floor_y, int(h.get("path", -1))])
+				if g != "window":                                      # does the hill show in the doorway?
+					var worst := 0.0
+					for u: float in [-0.8, 0.0, 0.8]:
+						for d: float in [-0.1, -0.25, -0.4]:
+							var q: Vector2 = at + (w.dir as Vector2) * u * half + (w.out as Vector2) * d
+							if not _is_cut(q):
+								worst = maxf(worst, PlotField.height_raw(q.x, q.y) - float(h.floor_y))
+					if worst > 0.1:
+						hill_in += 1
+						if QA.has("each"):
+							print("  %s: the hill shows %.2f m high in a %s of the %s house at %.1f,%.1f" % [where, worst, g, h.use, at.x, at.y])
 				var hits := 0
 				var of_pad := 0
 				for o: Vector3 in near:
@@ -218,3 +231,12 @@ func _ground(p: Vector2) -> float:
 			var ns: Array = f.plots.nearest_sample(p)
 			return maxf(float(P.y), f.lane_ys[ns[0]][ns[1]]) if ns[0] >= 0 and ns[2] < f.plots.half_w + 0.2 else float(P.y)
 	return f._pave_y(p)
+
+
+## Is the ground cut away at this spot (for yards, or a piazza)?
+func _is_cut(p: Vector2) -> bool:
+	var mr: Rect2 = f.maps_rect()
+	var q: Vector2 = f.map_spot(p)
+	if is_inf(q.x) or not mr.has_point(q) or f.cut.is_empty():
+		return false
+	return f.cut[int((q.y - mr.position.y) / f.CUT_CELL) * int(mr.size.x / f.CUT_CELL) + int((q.x - mr.position.x) / f.CUT_CELL)] > 0

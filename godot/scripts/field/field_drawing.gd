@@ -1207,7 +1207,10 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		if legs.has(run[0]) and legs.has(run[-1]) and (legs[run[0]] as Vector2).distance_to(legs[run[-1]]) < float(C.fronts.gap):   # KA7: straight across the gap between two houses
 			line = PackedVector2Array([legs[run[0]], legs[run[-1]]])
 			bot = PackedFloat32Array([y, y])
-			top = PackedFloat32Array([top[0], top[-1]])
+			var mid := (line[0] + line[1]) * 0.5
+			mid += (mid - (s.at as Vector2)).normalized() * 0.4
+			var hill_y := maxf(height_raw(mid.x, mid.y), y + 0.3) + 0.12
+			top = PackedFloat32Array([hill_y, hill_y])             # (level: over so short a way a slope stood its one cap stone on end)
 		else:
 			if legs.has(run[0]):
 				line.insert(0, legs[run[0]])
@@ -1351,20 +1354,31 @@ func _cut_pads() -> void:
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
 					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
+		var homes := []
+		if not fronts.is_empty():
+			for h in plots.houses:
+				if not h.has("cottage") and (h.c as Vector2).distance_to(at) < float(p.r) + 16.0:
+					homes.append(PackedVector2Array(h.poly))
+		var under := float(Levelling.cfg.fronts.cut_under)
+		var most := 0.0
 		for f in fronts:
-			var n: int = (f.a as PackedFloat32Array).size()
-			for i0 in range(0, n - 1, 24):
-				var i1 := mini(i0 + 24, n - 1)
-				var ring := []
-				for i in range(i0, i1 + 1):
-					ring.append(at + Vector2.from_angle(f.a[i]) * (Towns.rim(at, f.a[i]) + float(Levelling.cfg.margin) - 0.4))
-				for i in range(i1, i0 - 1, -1):
-					ring.append(at + Vector2.from_angle(f.a[i]) * (float(f.t[i]) + float(Levelling.cfg.fronts.cut_under)))
-				for c in _cut_cells(ring):
-					var w := Vector2((c % cells_x + 0.5) * CUT_CELL + mr.position.x, (c / cells_x + 0.5) * CUT_CELL + mr.position.y) - sh
-					if cut[c] == 0 and height_raw(w.x, w.y) > float(p.y) - 0.02:
-						cut[c] = 255
-						cells.append(c)
+			for t in (f.t as PackedFloat32Array):
+				most = maxf(most, t + under)
+		for iz in range(maxi(0, int((m0.y - most - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + most - mr.position.y) / CUT_CELL) + 1) if most > 0.0 else 0):
+			for ix in range(maxi(0, int((m0.x - most - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + most - mr.position.x) / CUT_CELL) + 1)):
+				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
+				var a := (w - at).angle()
+				var d := w.distance_to(at)
+				if cut[iz * cells_x + ix] != 0 or d > most or d < Towns.rim(at, a) + float(Levelling.cfg.margin) - 0.4 or height_raw(w.x, w.y) <= float(p.y) - 0.02:
+					continue
+				var i := PadFronts.which(fronts, a)
+				if i < 0:
+					continue
+				var t := PadFronts.far(fronts[i], a)
+				if d > t + under or (d > t + 0.1 and not homes.any(func(q): return Geometry2D.is_point_in_polygon(w, q))):
+					continue                                         # (behind the front only under the house itself: beside it there would be a hole)
+				cut[iz * cells_x + ix] = 255
+				cells.append(iz * cells_x + ix)
 		kept[pkey] = cells
 	_pad_cells = kept
 
