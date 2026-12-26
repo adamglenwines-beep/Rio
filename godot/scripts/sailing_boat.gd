@@ -14,6 +14,7 @@ static var _files := []
 static var _held := []
 static var clock := 0.0                # real seconds, standing still while the game is paused
 
+var stays := false                      # Y2: tied up at a quay, its crew still aboard
 var boat: Node3D
 var rule: Sailing
 var hull: MeshInstance3D

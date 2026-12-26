@@ -1589,6 +1589,7 @@ func live_plan(tid: int) -> Dictionary:
 					own.append("%s/%d" % [hid, f])
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
+		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour) + float(plan.landings[-1].row), berth_wait(hid, str(park.get("kind", ""))))   # Y2: that is when the boat arrives; its fish waits until it has berthed
 		first = false
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
@@ -1707,6 +1708,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		var hid := str(tr.id)
 		plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": [], "salted": 0, "to": to, "good": g,
 			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": LiveFish.ready_hour(hid, g)})
+		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour), berth_wait(hid))   # Y2: anchovies come by boat too; what has no boat waits for nothing
 	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
 	var reach := float(Households.cfg.needs.food.reach)
 	var by_fam := {}
@@ -1953,7 +1955,26 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
+
+
+## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a
+## place has changed.
+var _fish_berths_for := -1
+var _fish_berths_are := 0
+func _fish_berths() -> int:
+	if land != "island":
+		return 0
+	var M: Mooring = moorings()
+	if _fish_berths_for != M.version:
+		_fish_berths_for = M.version
+		var all := []
+		for k: String in M.spots:
+			if k.begins_with("fish:"):
+				all.append([k, Berthing.kind(M.spots[k])])
+		all.sort()
+		_fish_berths_are = hash(all)
+	return _fish_berths_are
 
 
 func _live_tick(new_day: bool, only := -1) -> void:

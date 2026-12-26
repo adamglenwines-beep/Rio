@@ -106,7 +106,15 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **V13, v1.422:** First part: waves 1.2 m instead of 1.9 m from dip to crest, the swell reads from above, foam as a broken web that comes with the wave. The second part, sea floors for the other islands, is being made.
 - **V13, v1.423:** V13's second part: beds of stone and weed along the shores of all four islands, plain sand before every landing beach; none under steep cliffs.
 - **V5, v1.424:** V5: large soft shadows of clouds drift with the wind over land, roofs, trees, boats and sea by day.
-- Where it is: At work: T5 (rope toss: joined and checked, waiting for its film and timing), V14 (living shore: being built). Waiting: Z1 (last of all).. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **T5, v1.425:** a fishing gozzo at a stone quay: the man tosses a loop over the bollard and pulls the boat in; first version, for Adam to look at
+- **Y1, v1.426:** tied-up boats lean about one degree in place of up to seven and settle in four seconds; first version, for Adam to look at
+- **V14, v1.427:** waves come in one by one, break in stretches, run up the sand and draw back; calmer in coves and behind breakwalls; small boats leave a wake; first version, for Adam to look at
+- **Y5, v1.428:** out at sea small sharp waves, white caps and streaks of sun in patches that drift with the wind; the camera stays above the water; first version, for Adam to look at
+- **Y2, v1.429:** fish is ashore only when the boat has berthed: pier and dock at once, quay 9.5 seconds, boat ramp 16, beach 20; first version, for Adam to look at
+- **Y4, v1.430:** stones crisp at the beach, softer and bluer with depth; the dark beds broken up with sand; the net of light in two sizes and in patches; first version, for Adam to look at
+- **Mended on the way to Y3, v1.431:** the game could close by itself, without a word, when lanes, piers or buildings changed (since v1.394; rare). Found by the "new game" check of Y3, where it happened every time: 24 of 24. Several processors wrote heights into one list at once. Mended, with a test that watches it; rule tests 136 of 136, stories 12 of 12, the scripted game the same to the last number.
+- **Y3, v1.432:** the thin dark line at the foot of the walls is gone, the damp climbs unevenly, weeds and loose stones stand in small groups, and where paving ends at open ground sand lies in the joints and over the outer stones. Adam agreed with the direction (26 Dec); his first look at the version in the game is still to come. A redraw of the whole town takes 1 to 2 % longer. Claude's picks: lanes with edging stones keep them; piazzas, quays and steps stay clean. Picture: `docs/progress/plots-checks-cliffs/y3-house-foot.jpg`.
+- Where it is: At work: Z1 (the last checks and the handoff). Waiting for Adam's word, nothing built: a second version of anything he has just been given, the boat ramp and the bollards from his pictures, water that stops in a pause. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late

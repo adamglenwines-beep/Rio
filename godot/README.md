@@ -1179,6 +1179,85 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.432 · The houses' foot, softer and uneven, with sand between the outer stones
+**The houses' foot, softer and uneven, with sand between the outer stones (Y3).** Where a painted wall meets the ground there is no thin dark line any more. It was made by two layers of dirt that lay over each other by a finger's breadth; now each stops where the other begins.
+The damp at the foot of the wall climbs unevenly: a hand high at most places, knee-high at some, hardly at all at others. It is olive and brown, darkest at the ground, and fades out upwards without an edge.
+Weeds stand along the wall in small tufts, more of them in poor lanes, none before doors. Loose stones lie in small groups.
+Where the paving of a lane, or the paving before a house, ends at open ground, there is no ruler's line any more: sand lies in the joints, then over the low stones, and the last stones lie singly in the ground. The sand is the trodden ground itself, with its colour and grain. Where the paving stands a hand over the ground, the sand makes a small bank down to it. Lanes with a row of edging stones keep it. Piazzas, quays and steps stay clean.
+Numbers: `data/soft_foot.json` (`edge`: the sand; `wall`: the damp; `plants`, `chips`). Switch: Test tools "Soft foot at plastered houses", or the start word `--oldfoot`.
+Code: `scripts/sand_edge.gd`, `scripts/soft_foot.gd`, `shaders/paving.gdshader`, `shaders/soft_foot.gdshader`. Tests: `tests/sand_edge_test.gd`, `tests/soft_foot_test.gd`. Pictures: `tests/qa/paving_edge.gd`.
+
+## v1.431 · The game no longer closes by itself when lanes or piers change
+**The game no longer closes by itself when lanes, piers or buildings change.** The fault came in with v1.394. When the walking map changes, all processors of the computer work out the ways side by side. One of their questions (how steep is the way from a door to the lane?) wrote every height down in one shared list, and two that write at the same moment break the game's memory. It was rare: nothing for dozens of long runs, then every time at the same day as soon as that list had to grow at the wrong moment.
+Now these questions work the height out and write nothing. The answers are the same: the scripted game gives the same town, coin and goods to the last number.
+Code: `height_afresh()` in `scripts/field/field_base.gd`, `scripts/foot_ways.gd`. Test: the last part of `tests/foot_ways_test.gd` fails if one of these questions ever writes again. What was measured: `claude/engine-facts.md`.
+
+## v1.430 · A sea floor with depth
+### The sea floor, with more depth (Y4)
+
+You said the floor at Cala was good but not great, and could not say what was missing. We think it was depth: the deep stones were as sharp and dark as the shallow ones, so the water looked like a thin sheet of tinted glass.
+
+- **The farther down, the softer.** Stones at the beach stay crisp. From about 3 m on they get softer, bluer and paler, and at 8 m a bed of stones is only a blue shadow. When you look low across the water you look through more of it, so they fade sooner.
+- **The two dark clumps are opened up.** They lie in the same places, with sand between the stones, single stones and thin weed at their edges. The sandy way in for the boats is as it was. The beds along the other islands are broken up by sand in the same way.
+- **The net of sunlight** has two sizes, each with its own pace and direction, and it comes in patches that wander with the wind. It is strongest in about 1 to 3 m of water, gone at 8 m, and gone far from the eye and at a low look.
+- **At a low look** there is a touch more sky on the water, and the floor gives way under it.
+- Looks only: depths, berths and boats' ways are as they were.
+- To compare: Test tools, "Sea: a floor with depth". Off is the floor of v1.424. Start word: `--flatfloor`.
+- Best seen at Cala del Ceppo around noon, from 40 to 100 m up. The numbers are in `data/sea_beds.json` under `depth` and `cala_deep`; the floor's pictures come from `python3 tools/sea/cala_beds.py --deep`.
+- Speed in the cloud, old and new taking turns: no difference at most places, 2.6 % at the most (Cala's beach from 40 m).
+
+## v1.429 · A good berth saves time
+**How long a boat takes to berth (Y2).** A fishing boat's fish is no longer ashore the moment the boat arrives. It has to berth first, and where it does so matters:
+- at a **pier** or a **dock**: at once, as before;
+- at a **quay**: 9.5 seconds (the man tosses his rope on to the bollard and makes fast; without a bollard in reach they tidy up and step out);
+- on a **slipway**: 16 seconds; on a **beach**: 20 seconds, steep or gentle.
+
+These are seconds at the normal speed, counted from the bow touching or the boat gliding in. It is a rule of the town, not only a picture: the fish lands that much later at every game speed, also where nobody looks. On a
+steep beach the two get their breath back between the heaves; on a very gentle one the boat runs up a little farther before it stops, so that they need fewer. In the morning nothing has changed.
+The tips of Dock, Pier, Quay and Slipway in the Build menu, and of Fishing among the trades, say how long it takes.
+A house with several boats lands its fish when the last of them has berthed. Boats at a buoy are as before: rowing the catch ashore already takes them longer than a beach.
+Numbers: `data/berthing.json`, `data/beach_haul.json` ("fits"); rules: `scripts/berthing.gd`; checks: `tests/berthing_test.gd`, `tests/qa/berthing.gd`.
+
+## v1.428 · Wind on the open sea
+Wind on the open sea, and a camera that stays above it (Y5)
+- From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.
+  Between the patches the water is calmer, darker and smoother.
+- The round white dots of sunlight ("confetti") are gone. The streaks sit on the tops of the small waves and move with them. They are thickest towards the sun.
+- The waves are no higher than before and run the same way: boats ride them as they did.
+- The camera no longer goes under the water when you zoom all the way in over the sea. It stays at least 1.6 m above the highest crest and does not bob. Zooming at sea now goes towards the water, not towards the sea floor.
+- To compare: Test tools, "Sea: wind on the open water", or start with --oldopen. The camera has no switch, as that was a fault.
+- For developers: numbers in data/water.json under "open", shader part shaders/open_sea.gdshaderinc, picture of the small waves made by tools/sea/wind_waves.py, tests open_sea_test and sea_camera_test.
+
+## v1.427 · A living shore
+**Sea, third part: a living shore (V14).** Near land the swell now comes in as single waves, one every 6.8 seconds.
+- They turn to face the beach, because they run slower in shallow water. You see them as lines: lighter on top, darker before.
+- They break in some stretches and not in others, and leave lace behind that wears away.
+- On sand a thin sheet of water runs up one to three metres with a white edge, draws back and leaves the sand dark. On rock the wet band climbs with each wave. The wash on boat ramps keeps the same time.
+- The water is calmer in coves and behind headlands, and behind breakwalls and quays you build (it reaches up to about 60 metres behind them, and also counts a half-built one as far as it stands).
+- Small boats leave a wake too now, rowed or under sail: the same strip of foam as the big ones, smaller.
+- Looks only: boats, depths, berths and where you can build are as before.
+- Test tools: "Sea: waves run up the shore". Start word for the old shore: `--oldshore`.
+- Numbers, each with a line in plain words: `data/water.json` -> `live`; the small boats' wake: `data/big_boats.json` -> `wake.kinds.gozzo`.
+- When each wave arrives, and how much of the swell gets in, is worked out once per island by `tools/sea/shore_waves.py`. Run it again after changing the first wave in `rolling`; `tests/shore_waves_test.gd` says so if you forget.
+
+## v1.426 · Boats lie quiet at a berth
+- Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
+  by about one degree where it was up to seven or more. At sea they ride the waves as before.
+- A boat settles in about four seconds as it ties up, and begins to rock again as it casts off, without a jump.
+- The leudo's plank, the men on it and the load on the rope move with the boat, so they are quieter too.
+- Numbers: `data/water.json`, block `bob`, `berth`: how much it goes up and down, how much it leans, how slowly, and how long it takes to settle.
+- What falls short: a tied-up boat is equally quiet everywhere. Water that is calmer behind a breakwall comes with the living shore.
+
+## v1.425 · A rope tossed on to a bollard
+- A fishing gozzo that has its berth at a stone quay now comes in slowly, and its man ties it up himself. A few metres off he leaves the oars, steps to the
+  bow and takes up a coil of rope with a loop in its end. He swings it twice and tosses it over the nearest bollard. The loop drops over the stone, he pulls
+  the boat in hand over hand and makes the rope fast. The boat then lies on that very rope, with a real loop round the stone. The child stays in its seat.
+- How to see it: lay a stone quay with a fishing house near it, about 4 metres out over the water (nearer in it is too shallow for a berth) and long enough,
+  as tartane and leudi choose their berths first. Watch at the normal speed when the boat comes home. At the faster speeds it is simply tied up.
+- The boat is home at the same second as before. Boats at docks, on beaches and on buoys are as before.
+- Test tools has a switch "Rope tossed to the bollard" (on). Starting the game with `--notoss` leaves it out. Numbers: `data/toss.json`.
+- What falls short: this is a first version for one kind of boat. Nothing is tossed in the morning: the rope simply goes when the boat leaves.
+
 ## v1.424 · Cloud shadows
 - By day, large soft shadows of clouds drift over the islands and the sea. One shadow lies over everything at once: hills, terraces, roofs, trees, boats
   and water all go a little darker together (about a sixth), and brighten again as it passes.

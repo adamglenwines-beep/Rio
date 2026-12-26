@@ -129,9 +129,11 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 	there = true
 	var o0 := float(S.out_from)
 	var b1 := float(S.back_to)
-	var span := float(S.out_to) - o0
-	var have := clampf(float(S.get("ramp_share", 0.0)), 0.0, 0.9) * span * day_s
-	var g := float(S.get("gather", 0.0)) * (1.0 - float(S.get("ramp_share", 0.0))) * span * day_s
+	var morning := ph < float(S.back_from)
+	var span := float(S.out_to) - o0 if morning else b1 - float(S.back_from)
+	var share := clampf(float(S.get("ramp_share" if morning else "up_share", S.get("ramp_share", 0.0))), 0.0, 0.9)   # (Y2: each way has its own time on land)
+	var have := share * span * day_s
+	var g := float(S.get("gather", 0.0)) * (1.0 - share) * span * day_s
 	var t0 := (ph - o0) * day_s
 	var t1 := have - (b1 - ph) * day_s                         # seconds since it was back at its place on the water
 	if ph < o0 or ph >= b1 or have <= 0.0:
@@ -151,7 +153,6 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 				_stop(crew)
 		return true
 	walks = false
-	var morning := ph < float(S.back_from)
 	var t := t0 if morning else t1
 	if t < -g or morning and t > have + g:
 		_winch(0.0, 1.0)
@@ -169,7 +170,7 @@ func go(S: Dictionary, ph: float, day_s: float, crew: GozzoNew, real: float, fas
 		there = false
 		return _pull(maxf(float(a.d), _d - real * float(BeachHaul.cfg.simple.catches_up)), crew, real, move)
 	if fast > float(BeachHaul.cfg.simple.speed) and str(a.part) == "heave":     # too quick to see the heaves: one long pull
-		var u := (float(a.heave) + float(a.t) / BeachHaul._one(P)) * float(BeachHaul.cfg.heave.metres)
+		var u := float(a.get("even", float(a.heave) + float(a.t) / BeachHaul._one(P))) * float(BeachHaul.cfg.heave.metres)
 		return _pull(u if morning else float(P.touch) - u, crew, real, move, morning)
 	_put(float(a.d), move)
 	_seat(crew, real)
