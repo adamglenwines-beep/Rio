@@ -9,3 +9,4 @@
 - 2e69d64a terrace faces committed, full checks 3 passed. Then (uncommitted at 15:22): across-gap wall rewritten in _pad_stones (rim_kind 4). Waiting: pc3 (new) and po (old, l-doors/ov) PC pictures, then sheet for docs/progress/adam-answers-2026-12-26/, commit, farfull once more. Counts k10 in l-doors-far/ and town-k10.log
 - 16:00 final: 5a6de5ba (amended), full5.out running; waiting pc4 (new gap) + po (old) then sheet + commit of the pictures; ov/ and raw frames to delete
 - 16:35 gap wall as high as the hill behind (amended), full6 running, waiting for pc4 + po
+- DONE 16:45: pictures committed, raw frames deleted. HEAD ready to hand over.
