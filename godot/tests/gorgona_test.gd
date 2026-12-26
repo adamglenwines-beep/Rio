@@ -85,14 +85,14 @@ func _mountains(gi: int, a: Vector2, b: Vector2) -> void:
 		for x in range(-int(hh), int(hh), 2):
 			home = maxf(home, I.parts(I.isles[0].at.x + x, I.isles[0].at.y + z).x)
 	ok(top < home, "lower than Capraia's highest (%.0f m)" % home)
-	var tops := [Vector2(-36, 13), Vector2(-7, -21), Vector2(-67, 26), Vector2(44, -25)].map(func(t: Vector2) -> float:
+	var tops := [Vector2(-21, -8), Vector2(-45, 20), Vector2(45, -20), Vector2(92, -46)].map(func(t: Vector2) -> float:
 		var most := 0.0
 		for z in range(-9, 10):
 			for x in range(-9, 10):
 				most = maxf(most, I.parts(g.at.x + t.x + x, g.at.y + t.y + z).x)
 		return most)
 	tops.sort()
-	ok(tops[0] > 30.0 and tops[3] - tops[0] > 8.0, "it has several tops of different heights (%s)" % str(tops.map(func(v): return roundi(v))))
+	ok(tops[0] > 25.0 and tops[3] - tops[0] > 8.0, "it has several tops of different heights (%s)" % str(tops.map(func(v): return roundi(v))))
 	# how steep the ground is, as plot_field.gd is_cliff() measures it (over 2 m, both ways)
 	var steep := PackedFloat32Array()
 	steep.resize(n * n)

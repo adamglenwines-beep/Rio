@@ -64,8 +64,8 @@ def build(M, X, Z, cell, plain, sd, u, clear, crest):
         skirt = np.clip(F["skirt"] * (1 + 0.8 * soft(5)), 0.0, 3 * F["skirt"])           # the wall stands out and back: bays with a slope of stones in them, and buttresses
         high = np.maximum(F["high"] + F["wander"] * (0.75 * soft(14) + 0.45 * soft(5)), F["least"])
         high = np.maximum(high, strong * M["wall"]["high"])
-        high = np.minimum(high, back * F["share"])                                      # never the whole of a low saddle: its back stays round
-        run = high / (F["steep"] + (M["wall"]["steep"] - F["steep"]) * strong)
+        high = np.minimum(high, np.maximum(back * F["share"], F["least"]))                # never the whole of a low saddle: its back stays round
+        run = high / (F["steep"] * (1 + F["steep_by"] * np.clip(soft(8), -1.5, 1.5)) * (1 - strong) + M["wall"]["steep"] * strong)
         a = np.clip(d - skirt, 0, None)
         up = F["skirt_rise"] * np.minimum(d, skirt)
         face = np.minimum(a / run, 1.0)
@@ -80,7 +80,7 @@ def build(M, X, Z, cell, plain, sd, u, clear, crest):
     land = flank(deep, M["wall"]); dc = np.maximum(sd, 0)
     bay = nd.gaussian_filter(np.maximum(sd, 0), 0.7)
     sea = flank(bay, M["sea"], near)
-    mt = _least(_least(land, back, M["rounding"]), sea, M["rounding"])
+    mt = _least(_least(land, back, M["rounding"]), sea, M["rounding"] * (1 - 0.9 * near))   # (a rounded corner where wall and sea cliff meet would be a way up)
     mt = np.where(region, np.maximum(mt, 0), 0.0)
     # running water
     W = M["water"]
@@ -90,7 +90,7 @@ def build(M, X, Z, cell, plain, sd, u, clear, crest):
         free = region * (sd > 0) * ramp(1.0, 5.0, deep)
         cut = z0 - _rain(wet, free.astype(float), cell, W["cut"], W["power"], int(W["steps"]))
         cut = np.clip(nd.gaussian_filter(cut, 0.7), 0, None)
-        most = W["deepest_wall"] + (W["deepest"] - W["deepest_wall"]) * ramp(0.8, 1.7, mt / np.maximum(M["wall"]["high"], 1.0))
+        most = W["deepest_wall"] + (W["deepest"] - W["deepest_wall"]) * ramp(W["from"][0], W["from"][1], deep)   # hardly at all in the walls over the plains
         cut = most * (1 - np.exp(-cut / most))
         mt = np.maximum(mt - cut * region, 0)
     slope = np.hypot(*np.gradient(mt, cell))
