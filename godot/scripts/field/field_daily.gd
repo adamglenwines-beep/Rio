@@ -2004,7 +2004,7 @@ func gatherers(tid: int) -> Array:
 	if land != "island":
 		return out
 	var work: Dictionary = trade_by.get(tid, {})
-	var res := Island.resources()
+	var res := Terraces.grounds()
 	for m in work.get("makers", []):
 		var g := str(m.get("good", ""))
 		if not Gather.has(g) or not m.has("at"):

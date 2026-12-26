@@ -1299,9 +1299,23 @@ func open_terrace(w: Dictionary) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(300, 0)
 	picker_box.add_child(body)
+	var id: int = w.id
+	var crops := HBoxContainer.new()                           # what grows on it: the one that does is lit, another is planted at a click
+	picker_box.add_child(crops)
+	for kind in Terraces.cfg.crops.order:
+		var K := Terraces.crop_of(str(kind))
+		var cb := _button(crops, " %s " % str(K.name), GameUI.wrap_tip(str(K.tip)), func():
+			terraces().plant(Terraces.wall(id), str(kind))
+			if not Terraces.wall(id).is_empty():
+				open_terrace(Terraces.wall(id)))
+		cb.name = "TerraceCrop_" + str(K.name)
+		GameUI.style_button(cb, str(w.crop) == str(kind))
+		cb.icon = load(str(K.icon))
+		cb.expand_icon = true
+		cb.add_theme_constant_override("icon_max_width", 24)
+		cb.custom_minimum_size = Vector2(98, 0)
 	var row := HBoxContainer.new()
 	picker_box.add_child(row)
-	var id: int = w.id
 	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():
 		if terraces().pull_down(Terraces.wall(id)):
 			close_picker())
@@ -1473,7 +1487,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var each_p := int(Trades.cfg.trades.olive_grower.press.each)
 		body.text = "Presses the olive growers' olives into oil. One press serves %d grower families.\n%s has %d olive grower famil%s and %d finished press%s (room for %d)." % [each_p, str(Towns.book(ptid).name), growers, "y" if growers == 1 else "ies", presses, "" if presses == 1 else "es", presses * each_p]
 		if growers == 0:
-			body.text += "\nNo olive growers yet: give a house near the olive terraces the function \"An olive grower family\"."
+			body.text += "\nNo olive growers yet: give a house near a terrace planted with olives the function \"An olive grower family\"."
 		if not bool(Trades.cfg.get("press_on", true)):
 			body.text += "\nThe press rule is switched off in Test tools: growers need no press."
 	if Works.is_works(str(s.kind)):               # S1
@@ -2093,6 +2107,8 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var one := ""
 		if job == "":
 			one = str(P.no_job)
+		elif Trades.no_ground(use, h.get("near", {})):
+			one = str(P.works_idle) % job
 		elif wp.is_empty():
 			one = str(P.works_home) % job
 		else:
@@ -2164,6 +2180,10 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(Fw.made), "words": str(Fw.warms) % (Trades.supplies("woodcutter", h.get("near", {})) * maxi(1, fams.size()))})
 	elif use == "quarry":
 		fn.append({"label": str(Fw.made), "words": str(Fw.stone) % (int(Trades.cfg.trades.quarry.yield) * maxi(1, fams.size()))})
+	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
+		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
+			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
+			break
 	return {"people": people, "function": fn, "facts": house_facts(h)}
 
 
@@ -2193,7 +2213,9 @@ func work_place(h: Dictionary) -> Dictionary:
 	if T.has("near"):                                          # a trade that works a resource: the nearest ground of it
 		var best := {}
 		var bd := INF
-		for r in Island.resources(str(T.near)):
+		if Trades.no_ground(use, h.get("near", {})):              # K7: nothing planted near enough: he works nowhere
+			return {}
+		for r in Terraces.grounds(str(T.near)):
 			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
 			if d < bd:
 				bd = d
@@ -2201,7 +2223,7 @@ func work_place(h: Dictionary) -> Dictionary:
 		if not best.is_empty():
 			var at: Vector2 = best.at
 			if Gather.has(str(T.get("good", ""))):
-				at = Gather.spot(h.m, str(T.good), Island.resources())
+				at = Gather.spot(h.m, str(T.good), Terraces.grounds())
 			else:
 				at = (best.at as Vector2) + ((h.m as Vector2) - (best.at as Vector2)).normalized() * float(best.get("radius", 0.0)) * 0.5
 			return {"name": str(T.get("near_name", "the " + str(T.near))), "at": at}
@@ -2267,6 +2289,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var wp := work_place(h)
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
+	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
+		walks.append({"key": "work", "name": str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
