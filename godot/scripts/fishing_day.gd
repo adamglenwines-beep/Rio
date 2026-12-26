@@ -178,7 +178,7 @@ func _night(b: Node3D) -> Vector2:
 ## A house whose fish has no landing today (or with live fish off): home between back_from and back_to of trades.json's day, or at the
 ## hour the rules would land it.
 func _usual(hid: String) -> float:
-	if Play.on and LiveFish.on():
+	if LiveFish.on():
 		return seconds(LiveFish.landing_hour(hid))
 	var S: Dictionary = Trades.cfg.boats.sail
 	return lerpf(float(S.back_from), float(S.back_to), LiveFish.own_share(hid)) * day_s()

@@ -60,86 +60,6 @@ static func snap_angle(deg: float, sharp := false) -> int:
 	return int(best)
 
 
-## Round a plot's corners to the angles the kit has corner pieces for, and move its walls as
-## little as possible to close the shape again. `keep` is the wall whose direction and start
-## stay where they are (the house front). Returns the new footprint (same number of corners).
-static func snap_footprint(plot: Array, keep := 0) -> Array:
-	Kit.ready()
-	var n := plot.size()
-	var allowed: Array = Kit.data.dims.corner_angles
-	var ang := []
-	for i in n:
-		ang.append(snap_angle(corner_angle(plot, i)))
-	# the corners of an n-sided shape add up to (n - 2) x 180: nudge the cheapest corner until they do
-	var want := (n - 2) * 180
-	var guard := 0
-	while guard < 24:
-		guard += 1
-		var total := 0
-		for a in ang:
-			total += a
-		if total == want:
-			break
-		var up := total < want
-		var best_i := -1
-		var best_cost := 1e9
-		for i in n:
-			var k := allowed.find(float(ang[i])) if allowed.find(float(ang[i])) >= 0 else allowed.find(ang[i])
-			var k2 := k + (1 if up else -1)
-			if k2 < 0 or k2 >= allowed.size():
-				continue
-			var cost := absf(float(allowed[k2]) - corner_angle(plot, i))
-			if cost < best_cost:
-				best_cost = cost
-				best_i = i
-				ang[i] = ang[i]
-		if best_i < 0:
-			return plot                                   # cannot be made from the allowed angles
-		var kk := allowed.find(float(ang[best_i])) if allowed.find(float(ang[best_i])) >= 0 else allowed.find(ang[best_i])
-		ang[best_i] = int(allowed[kk + (1 if up else -1)])
-	# wall directions: start from the kept wall and turn by (180 - corner) at each corner
-	var dirs := []
-	dirs.resize(n)
-	var d0: Vector2 = (plot[(keep + 1) % n] - plot[keep]).normalized()
-	var turn_sign := -1.0     # walls are walked so that each convex corner turns towards -Z (see footprint())
-	# work out which way this plot actually turns
-	var cr := 0.0
-	for i in n:
-		var e0: Vector2 = plot[(i + 1) % n] - plot[i]
-		var e1: Vector2 = plot[(i + 2) % n] - plot[(i + 1) % n]
-		cr += e0.cross(e1)
-	turn_sign = 1.0 if cr > 0.0 else -1.0
-	dirs[keep] = d0
-	for s in range(1, n):
-		var i := (keep + s) % n
-		var prev: Vector2 = dirs[(i - 1 + n) % n]
-		dirs[i] = prev.rotated(turn_sign * deg_to_rad(180.0 - float(ang[i])))
-	# lengths: as close to the plot's as possible while the walls still close up
-	var len0 := []
-	var r := Vector2.ZERO
-	var mxx := 0.0
-	var mxy := 0.0
-	var myy := 0.0
-	for i in n:
-		var l: float = (plot[(i + 1) % n] - plot[i]).length()
-		len0.append(l)
-		var d: Vector2 = dirs[i]
-		r += d * l
-		mxx += d.x * d.x
-		mxy += d.x * d.y
-		myy += d.y * d.y
-	var det := mxx * myy - mxy * mxy
-	var lam := Vector2((myy * r.x - mxy * r.y) / det, (-mxy * r.x + mxx * r.y) / det)
-	var out := []
-	out.resize(n)
-	var p: Vector2 = plot[keep]
-	for s in n:
-		var i := (keep + s) % n
-		out[i] = p
-		p += dirs[i] * (float(len0[i]) - (dirs[i] as Vector2).dot(lam))
-	return out
-
-
 static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, km: Dictionary) -> Node3D:
 	Kit.ready()
 	var root := Node3D.new()
@@ -303,7 +223,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			House._roof(m, spec, spec.w, spec.d, hgt)
 		else:
 			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s)
-	var tiled := not RoofTiles.cfg.is_empty() and rmat_s == "roof"      # (the first test town is built before their numbers are read, and keeps painted roofs)
+	var tiled := not RoofTiles.cfg.is_empty() and rmat_s == "roof"
 	if tiled:
 		RoofTiles.far = RoofTiles.Sink.new()
 	draw_roof.call(mb)

@@ -63,9 +63,8 @@ func _shots(dir: String) -> void:
 	for a in OS.get_cmdline_user_args():                 # tuning aids for pictures (v1.41): --water=name:value,... sets numbers
 		if a.begins_with("--water="):                    # on the water; --env=name:value,... sets numbers on the lighting
 			for kv in a.trim_prefix("--water=").split(","):
-				for m in [game.water_mat, game.valley_water]:
-					if m:
-						m.set_shader_parameter(kv.get_slice(":", 0), float(kv.get_slice(":", 1)))
+				if game.valley_water:
+					game.valley_water.set_shader_parameter(kv.get_slice(":", 0), float(kv.get_slice(":", 1)))
 		if a.begins_with("--env="):
 			for kv in a.trim_prefix("--env=").split(","):
 				game.env.set(kv.get_slice(":", 0), str_to_var(kv.get_slice(":", 1)))

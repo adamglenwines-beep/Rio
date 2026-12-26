@@ -142,7 +142,7 @@ uniform float crest_glint = 0.2;      // a thread of light along the wave tops
 
 // Ocean run W1: the sea by depth. depth_tex holds the sea floor's height (metres; under 0 is under
 // water) for every square of the shore map, laid out the same way (shore_rect, isle_spot), from each
-// island's depth file (tools/island/sea_floor.py). depth_on = 0 gives the look by distance above (the valley and the first test town).
+// island's depth file (tools/island/sea_floor.py). depth_on = 0 gives the look by distance above (the valley).
 // The colour is light off the sea floor seen through the water: each colour of light fades with
 // depth at its own rate (absorb; red goes first, so pale pebbles read turquoise in a metre or two),
 // mixed with the water's own colour (the palette's shallow, then its deep made richer).
@@ -291,7 +291,7 @@ uniform float floor_gone = 20.0;              // v1.273: metres of water from wh
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
-// Ocean run W3: open-sea polish (data/water.json -> rolling -> polish). polish_on = 0 in the harbour of the first test town.
+// Ocean run W3: open-sea polish (data/water.json -> rolling -> polish).
 // Sets: a slow swell of the swell. Every wave at least set_from metres long is lifted and lowered by
 // 1 + set_amount x sin(set_k x (set_dir . spot) - set_w x time): groups of higher waves pass, then calmer
 // ones. Only the height changes (not how far the water slides), so crests never fold. sea.gd does the same.
@@ -324,7 +324,7 @@ uniform float haze_glow = 0.45;
 uniform float haze_flatten = 0.7;
 uniform vec2 haze_steep = vec2(0.25, 0.6);    // and only where the sea is seen at a low slant (none looking down from above)             // how much of the waves' shape is left out of the light there
 uniform float wave_far_from = 400.0;
-// Soft shore (13 Dec 2026, data/water.json -> soft). soft_on = 0 in the harbour of the first test town.
+// Soft shore (13 Dec 2026, data/water.json -> soft).
 // Far off, the fine foam net and the pebble pictures turn into noise, so the shore swaps to a simpler
 // look by how many metres one dot of the screen covers (soft_far): a smooth foam band and flat sand.
 // The foam is calmer and less white, strongest where the coast is exposed (points and headlands) and

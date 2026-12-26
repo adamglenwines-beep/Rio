@@ -8,6 +8,12 @@ const GONE := {
 	"PC water": ["pc_water", "--nopcwater", "rough_far", "uniform float mirror", "uniform float glow;"],
 	"Stains": ["wall_stains", "walls_stained", "--nostains", "stain_a", "stain_b"],
 	"See-through buildings": ["ViewFader", "view_fader", "--nofade", "See-through buildings"],
+	"First test town": ["TEX_HOUSES", "KIT_HOUSES", "WEALTH_ROW", "_slope_test", "_harbour_kit", "town_sea", "plot_mode", "Back to the town", "\"--plots\""],
+	"Crooked": ["wonk", "last_crook", "class_name Crook", "--crooked=", "warp_normals"],
+	"Game rules": ["Play.on", "set_play", "Game rules: "],
+	"Growth": ["Growth.on", "Growth.families", "Growth.apply", "--grow="],
+	"Households": ["Households.on", "--householdson", " Households: on"],
+	"Fountains anywhere": ["fountains_anywhere", "\"anywhere\"", "Fountains: anywhere"],
 }
 ## [file, words]: what stands in the place of each switch.
 const KEPT := [
@@ -15,6 +21,10 @@ const KEPT := [
 	["res://scripts/main.gd", "sun.light_energy = 1.7"],
 	["res://shaders/plaster.gdshader", "ALBEDO"],
 	["res://shaders/water.gdshader", "polish_on"],
+	["res://scripts/main.gd", "\"name\": \"Press\""],               # the first town's buildings that the game places too
+	["res://scripts/main.gd", "\"name\": \"Harbour1\""],
+	["res://data/households.json", "\"building\": \"Press\""],
+	["res://scripts/main.gd", "has(\"--valley\")"],                 # the valley stays as a test ground
 ]
 var n := 0
 var bad := 0
