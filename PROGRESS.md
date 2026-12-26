@@ -127,7 +127,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **K2b, v1.443:** the bigger boats rock less at a berth, their men fade in and out, and one of them tosses the bow rope.
 - **K2c, v1.444:** the terrace walls a little weaker and blended into the hill.
 - **K2d, v1.445:** switch groups L and Q are gone; nothing changes in play.
-- Where it is: Part K: K2 is out (v1.442 to v1.445); next the rope man (K1), then arrows, quay, ramp lip, rooms, then KA1 to KA10. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **K1, v1.446:** solid legs, trousers, boots and shirt for the man who tosses the rope; one version for Adam to judge.
+- Where it is: Part K: K1 (v1.446) and K2 are out; next arrows, quay, ramp lip, rooms, then KA1 to KA10; terraces (K7) are being built. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
