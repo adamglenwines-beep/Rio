@@ -1035,6 +1035,13 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 		var run := quays().run_at(s.at)                          # (D3: where the edge bulges, as far in as its sides need)
 		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2) + (float(Quay.beside(run[0], run[1], float(C.half) * 2.0)[3]) if not run.is_empty() else 0.0)
 		met = true
+		if BoatRamp.on():                                         # Y6: where the edge runs aslant behind the ramp the paving goes back until it meets the quay on both sides, or a hole is left there
+			var far := back
+			while far < back + 2.6:
+				if [1.0, -1.0].all(func(q: float) -> bool: return Geometry2D.is_point_in_polygon((s.at as Vector2) - d * far + side * 0.96 * q, on_quay.poly)):
+					back = far
+					break
+				far += 0.2
 	while not met and back < float(SL.landing_max):
 		var low := INF
 		for q: float in [-1.0, 0.0, 1.0]:
@@ -1168,7 +1175,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
 	for q: Array in strips:                                      # (Y6)
-		var u := (float(BoatRamp.cfg.kerb["in"]) + 0.1) / hw
+		var u := (float(BoatRamp.cfg.kerb.out) - 0.05) / hw
 		mb.quad("cobble", _v3(q[0] + q[2] * u, q[4] + 0.05), _v3(q[0] + q[2], q[4] + 0.05), _v3(q[1] + q[3], q[5] + 0.05), _v3(q[1] + q[3] * u, q[5] + 0.05), Vector3.UP)
 	var St: Dictionary = LaneStone.cfg.stairs
 	if steps > 0:

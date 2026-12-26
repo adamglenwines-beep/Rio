@@ -306,7 +306,7 @@ func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, 
 	if at.y < wet_y:
 		col = col * lerpf(1.0, wet_dark, clampf((wet_y - at.y) / 0.35, 0.0, 1.0))
 		if weed.a > 0.0:
-			col = col.lerp(weed * (0.7 + 0.9 * rng.randf()), clampf((wet_y * 0.75 - at.y) / 0.5, 0.0, 0.6))
+			col = col.lerp(weed * (1.0 + 1.0 * rng.randf()), clampf((wet_y * 0.75 - at.y + rng.randf_range(-0.25, 0.25)) / 0.5, 0.0, 0.5))
 		col.a = 1.0
 	(_col[si] as Array).append(col)
 	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))

@@ -17,6 +17,12 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/boat_ramp.json"))
 
 
+## Half the width of the setts between the kerbs.
+static func half() -> float:
+	ready()
+	return float(cfg.setts.half)
+
+
 static func on() -> bool:
 	return StoneRun.on("boat_ramp")
 
@@ -309,10 +315,10 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 	var half := float(S.half)
 	var up := Vector3(0, 1, slope).normalized()
 	var y_at := func(x: float, z: float) -> float:              # the crowns of the stones: where the men's feet are (field_harbour.gd _ramp_high)
-		return deck + 0.004 - lerpf(0.0, 0.034, smoothstep(-0.02, 0.3, z)) - maxf(z, 0.0) * slope - groove(x) * smoothstep(0.3, 0.8, z)
+		return deck + 0.012 - lerpf(0.0, 0.042, smoothstep(-0.02, 0.3, z)) - maxf(z, 0.0) * slope - groove(x) * smoothstep(0.3, 0.8, z)
 	var rows := PackedFloat32Array([-float(S.sill), 0.0])
 	while rows[rows.size() - 1] < length - 0.02:
-		var r := rng.randf_range(float(S.row[0]), float(S.row[1])) * (1.0 if rows[rows.size() - 1] < 5.0 else 1.25)
+		var r := rng.randf_range(float(S.row[0]), float(S.row[1])) * (1.0 if rows[rows.size() - 1] < 4.4 else 1.5)      # (bigger under water, where few see them)
 		if length - rows[rows.size() - 1] < r * 1.5:
 			r = length - rows[rows.size() - 1]
 		rows.append(rows[rows.size() - 1] + r)
@@ -344,9 +350,11 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 	# what lies between them
 	var s := b.V.size()
 	var cols := [-half - 0.1, -0.35, -0.12, 0.0, 0.12, 0.35, half + 0.1]
-	var n := 16
-	for i in n + 1:
-		var z := lerpf(-float(S.sill), length, i / float(n)) if i != 1 else 0.0
+	var cuts := [-float(S.sill), 0.0, 0.1, 0.2, 0.32, 0.5, 0.8]          # (close together where the slope begins, or it would come up through the stones)
+	for i in 10:
+		cuts.append(lerpf(0.8, length, (i + 1) / 10.0))
+	var n := cuts.size() - 1
+	for z: float in cuts:
 		for c: float in cols:
 			b.put(Vector3(c, y_at.call(c, z) - float(S.deep) * 0.75, z), up, Color(tint.r, tint.g, tint.b, 0.0) * Color(0.55, 0.55, 0.55, 1.0), Vector3(0.5, 0.5, 0.5), 0.0)
 	for i in n:
@@ -421,6 +429,7 @@ static func _kerbs(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 			if z + l > end - float(K.long[0]) * 0.7:
 				l = end - z
 			var up := rng.randf_range(float(K.up[0]), float(K.up[1]))
+			up = lerpf(up, 0.06, smoothstep(3.9, 4.9, z))         # (under water they lie deeper, or one lone top looks out)
 			var a := Vector3(0, line.call(z), z)
 			var c := Vector3(0, line.call(z + l), z + l)
 			var way := (c - a).normalized()
