@@ -1,5 +1,7 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/z1-old.out' 'bash' 'tools/run/fresh_start.sh' '--old' '/tmp/claude-0/s/327723596098/scratchpad/logs/z1-old.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/logs/y2/on4_new_quay.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/y2/on.sh' 'new' 'quay')
+export QUIET='600'
+export VK_ICD_FILENAMES='/usr/share/vulkan/icd.d/lvp_icd.json'

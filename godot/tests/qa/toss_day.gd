@@ -184,7 +184,7 @@ func _look(b: Node3D) -> void:
 	var sits: bool = crew.man.visible or crew.net != null and (crew.net.man.visible or crew.net.oars.visible)
 	var line: Node3D = b.get_node_or_null("MooringLine")
 	var thrown: Node3D = b.get_node_or_null("TossRope")
-	var home: bool = line != null and line.visible and not (Coin.clock >= float(S.back_to) * day and Coin.clock < ends)
+	var home: bool = line != null and line.visible and not (Coin.clock >= float(S.back_to) * day and Coin.clock < ends - 0.01)
 	var on_foot: bool = f.movers.guests.any(func(g): return g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind == "people")
 	if not on_foot:
 		gone[k] = true
@@ -192,10 +192,9 @@ func _look(b: Node3D) -> void:
 	var tied := int(home) + int(thrown != null and thrown.visible)
 	if int(tosser) + int(sits) + int(on_foot and W.get("foot", false)) > 1:
 		_bad(k, "the man is drawn more than once: tossing %s, in the boat %s, on foot %s" % [tosser, sits, on_foot])
-	var turning := absf(Coin.clock - ends) < 0.02              # (the very second it is home: game and check may round it differently)
-	if not turning and not home and int(tosser) + int(sits) == 0:
+	if not home and int(tosser) + int(sits) == 0:
 		_bad(k, "nobody is in the boat while it is out")
-	if not turning and home and (tosser or sits):
+	if home and (tosser or sits):
 		_bad(k, "he is still in the boat although it is home")
 	if tied > 1:
 		_bad(k, "two ropes are drawn")
