@@ -2741,18 +2741,29 @@ func _sail_boats() -> void:
 		if course.size() < 2:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
+		var toss: TossShow = boat.get_meta(&"toss") if boat.has_meta(&"toss") else null
+		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
+		if toss != null:
+			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0)
+		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var tar: TarNet = _tar_net(boat)                        # T3-net
 		if str(w.state) == "moored" and tar != null and tar.behind():
 			w["state"] = "back"
+		var tidies := float(S.get("rests", 0.0))                # Y2: at a quay without a toss it lies at its place, and its crew is still aboard for a while
+		var fast_at := float(S.back_to) + tidies * float(Berthing.cfg.tidies.rope) if tidies > 0.0 else 0.0
+		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
+		if tidies > 0.0:
+			w["state"] = "back"
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
-			rope.visible = str(w.state) == "moored"
+			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
+			if toss != null:
+				toss.tell(str(w.state) == "moored")
 			crew.rowing.backs = on_land != null and str(w.state) == "out"   # P2: off a beach or a ramp he takes the oars at once and backs away with them
 			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
 			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
@@ -2760,9 +2771,13 @@ func _sail_boats() -> void:
 				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
 			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
 				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
-			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			var runs := crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			if tidies == 0.0:                                     # (Y2: it lies still at the quay while they tidy up)
+				t.origin += t.basis.z * runs
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
+			if toss != null:
+				toss.show(t, _sea_eye)
 		if tar != null:
 			_tar_boat = boat
 			t = _tar_works(tar, t, w, S, ph, real)
@@ -2775,11 +2790,12 @@ func _sail_boats() -> void:
 			boat.transform = t
 		if boat.has_meta(&"sailing"):
 			var sb: SailingBoat = boat.get_meta(&"sailing")
+			sb.stays = tidies > 0.0
 			if sb.net != null:
 				sb.fish(not sb.rests(t.origin, str(w.state) == "moored", _sea_planes))
 		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
 			var back := str(w.state) == "back"
-			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
+			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
 
 
@@ -2885,7 +2901,7 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 	var b := SailingBoat.of(node, key)
 	if b == null:
 		return
-	var W := {"tied": doing == "", "lying": doing == "fishing"}
+	var W := {"tied": doing == "", "lying": doing == "fishing", "stays": b.stays}
 	if doing == "out" or doing == "back":
 		var day := float(Coin.cfg.rent.every_seconds)
 		var asks := [from, to, course, gather, first, last, doing]
@@ -3784,6 +3800,20 @@ func fleet_dropped(tid: int, function: String, from: int, to: int) -> Dictionary
 		if Boatyard.on:
 			Boatyard.add(boat_book(tid), str(k), int(given[k]))
 	return given
+
+
+## Y2 (26 Dec 2026): seconds from the arrival of this house's boat until its fish is ashore (Berthing.wait), by where the harbour master put its boats. park: the kind of
+## place on a map without a harbour master.
+func berth_wait(hid: String, park := "") -> float:
+	if land != "island":
+		return Berthing.seconds(Berthing.old_kind(park))
+	var kinds := []
+	while true:
+		var sp := moorings().spot("fish:%s:%d" % [hid, kinds.size()])
+		if sp.is_empty():
+			break
+		kinds.append(Berthing.kind(sp))
+	return Berthing.wait(kinds, float(FishTrips.cfg().apart))
 
 
 ## L3 (v1.224): the spots a fishing house's boat may park at, and the quickest of them to the drop-off: anchored off
