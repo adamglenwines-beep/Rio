@@ -1097,7 +1097,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - The camera never dips under the surface.
 - **His answers, 26 Dec, 4:07 pm:** the berthing times (Y2) and the houses' foot (Y3) are good. The edging stones wait: "not sure because I also want to do a review of roads and lanes and junction points" (his review;
   nothing is built for it before he says so). Godot 4.8 is something he wants to talk about, not a job. And "Build" for the boat ramp, the bollards and the water in a pause:
-- [ ] **Y6 · A boat ramp like his picture, and new bollards** (one version)
+- [x] v1.436 **Y6 · A boat ramp like his picture, and new bollards** (one version)
   - His pictures (a stone ramp, made for this game by an image tool): irregular setts, low kerbs of big stones on both sides that follow the slope, sides of rough stone blocks, two timber runners with iron straps,
     a flat landing at the top with a stone bollard and an iron ring at each side, and the lower third dark, wet and green. A second picture has the hand winch and a coil of rope at the top.
   - Bollards like his third picture: a stone mushroom head, a waist worn by ropes, a square foot, some with a few turns of rope. On quays, ramps, and wherever the old ones stood.

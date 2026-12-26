@@ -1179,6 +1179,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.436 · A boat ramp like your picture, and new bollards
+**A boat ramp like his picture, and new bollards (Y6)**
+
+- The boat ramp is built of real stones now: uneven little paving stones, no two alike, between two rows of big worn blocks with
+  chipped corners. Every ramp gets its own stones from the place it stands on, so two ramps are never twins and one looks the same after a load.
+- Two old timbers with iron straps run down it. The boat's bottom slides on them; its keel hangs free in the groove that keels have worn between them.
+- The lower part is wet and dark, with an olive film and green weed further down, about as high as the sea washes. The sea washing over it is clearer, so the stones show through.
+- On the landing: a stone bollard and an iron ring at each side, and a coil of rope. The hand winch is a wooden trestle now, with a drum of rope and a crank at each end; the man turns the one on his side, as before.
+- All stone bollards of the island (on quays too) are worn stone mushrooms on a square foot, some with rope about the waist. The rope tossed from a boat lies round the new waist.
+- Nothing about how it works has changed: size, slope, price, where a ramp may stand, where the boat lies and where people walk.
+- Switch: Test tools, "New boat ramp and bollards" (on). Old look from the start: `--oldramp`.
+- Numbers: `data/boat_ramp.json` (and `new_stone` in `data/toss.json`). Drawing: `scripts/boat_ramp.gd`, `shaders/boat_ramp.gdshader`. His pictures: `docs/mockups/boat-ramp/`.
+- Checks: `tests/boat_ramp_test.gd`; pictures and timing in a saved town: `tests/qa/boat_ramp.gd`.
+- Also mended (Y11): a boat drawn up a ramp or a beach had sea water in its stern, because the sea was told only how the waves tip a boat, not how the slope does. `Sea.lies()` hands on the real tilt.
+- Falls short: at dusk the ramp is darker than the old one; where a quay's edge runs aslant behind a ramp a short piece has no edge stones (as before); from 100 m and more it looks as before. Not timed on his graphics card.
+
 ## v1.435 · Dry boats, and the coin's sums on hover
 **No water inside a moving boat (Y11).** Adam's picture showed a sailing gozzo with foam and pale water in it. The rowed gozzi had it too.
 - Why: since v1.427 the small boats leave a strip of foam behind them. The strip begins at the bow and lies a little nearer the eye than the sea; a gozzo's floor
