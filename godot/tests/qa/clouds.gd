@@ -16,8 +16,8 @@ func run(m) -> void:
 	var C: Dictionary = CloudShadows.cfg()
 	for t in QA.arg("cfg").split(",", false):
 		var kv := t.split(":")
-		if kv[0] == "dark":
-			C.dark = [float(kv[1]), float(kv[1]), float(kv[1])]
+		if kv[0] == "dark":                                       # (deep is given to the sheet once: not to be tried this way)
+			C.dark = float(kv[1])
 		else:
 			C.cover[kv[0]] = float(kv[1])
 	if QA.arg("goods") != "":                                  # the lines of a good on the map: the clouds must not touch them
@@ -42,6 +42,7 @@ func run(m) -> void:
 				for c in QA.arg("clocks", "0").split(","):
 					Sea._clock = float(c)
 					await QA.snap(m, "%s/%s-%s-%s-%s.jpg" % [out, p[0], h, way, c], 3)
+					print("V5 picture %s at %s, %s, %s s" % [p[0], h, way, c])
 			if QA.has("time"):
 				await _time(m, "%s at %s" % [p[0], h])
 	print("V5 programs made ", _programs())
@@ -60,6 +61,8 @@ func _clip(m, to: String) -> void:
 	Sea._clock = float(QA.arg("clocks", "0"))
 	for i in int(z[0]) * int(z[1]):
 		await RenderingServer.frame_post_draw
+		if i % 24 == 0:
+			print("V5 clip %s: picture %d" % [to.get_file(), i])
 		m.get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [to, i], 0.92)
 		await m.get_tree().process_frame
 

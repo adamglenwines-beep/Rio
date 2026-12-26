@@ -37,10 +37,9 @@ static func edge(clock: float) -> Vector2:
 	return Vector2(at, at + float(E.soft))
 
 
-## What is left of the light in full shadow.
-static func dark(much: float) -> Vector3:
-	var D: Array = cfg().dark
-	return Vector3.ONE - Vector3(float(D[0]), float(D[1]), float(D[2])) * much
+## How much of the light goes in full shadow. much: light() of the hour.
+static func dark(much: float) -> float:
+	return float(cfg().dark) * much
 
 
 func _init() -> void:
@@ -65,6 +64,8 @@ func _init() -> void:
 func again() -> void:
 	for w in ["a", "b"]:
 		mat.set_shader_parameter("turn_" + w, turn(w))
+	var D: Array = cfg().deep
+	mat.set_shader_parameter("deep", Vector3(float(D[0]), float(D[1]), float(D[2])))
 	mat.set_shader_parameter("share_b", float(cfg().b.share))
 	mat.set_shader_parameter("far", Vector2(float(cfg().far.from), float(cfg().far.to)))
 
@@ -79,7 +80,7 @@ func hour(sun_up: float) -> void:
 func _show() -> void:
 	visible = _ready_frames > 0 or (_light > 0.0 and StoneRun.on("clouds"))
 	if not StoneRun.on("clouds"):
-		mat.set_shader_parameter("dark", Vector3.ONE)
+		mat.set_shader_parameter("dark", 0.0)
 
 
 func _process(_delta: float) -> void:

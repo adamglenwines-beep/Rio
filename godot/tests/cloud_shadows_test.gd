@@ -42,9 +42,9 @@ func _init() -> void:
 		var now := CloudShadows.light(sin((6.0 + i * 0.25 - 6.0) / 12.0 * PI))
 		ok(now >= was and now - was < 0.35, "it comes softly in the morning")
 		was = now
-	ok(CloudShadows.dark(0.0) == Vector3.ONE, "nothing is taken away at night")
-	ok(CloudShadows.dark(1.0).x >= 0.6 and CloudShadows.dark(1.0).x <= 0.9, "gentle")
-	ok(is_equal_approx(CloudShadows.dark(1.0).x, CloudShadows.dark(1.0).z), "neither bluer nor warmer")
+	ok(CloudShadows.dark(0.0) == 0.0, "nothing is taken away at night")
+	ok(CloudShadows.dark(1.0) >= 0.15 and CloudShadows.dark(1.0) <= 0.4, "gentle")
+	ok(C.deep[0] == C.deep[2] and C.deep[1] == C.deep[2] and C.deep[0] <= 0.03, "neither bluer nor warmer, and black stays black")
 	# the wind
 	for w in ["a", "b"]:
 		var d := CloudShadows.drift(w, 10.0)
