@@ -50,7 +50,7 @@ func run(m) -> void:
 	if QA.arg("samples") != "":
 		m.get_viewport().msaa_3d = Viewport.MSAA_4X
 	m.get_viewport().disable_3d = true
-	for i in 10:
+	for i in (60 if QA.arg("wall") != "" else 10):               # (V14: the calm behind a wall is worked out within 20 frames of its being there)
 		await m.get_tree().process_frame
 	m.get_viewport().disable_3d = false
 	Engine.time_scale = 0.0
