@@ -336,6 +336,18 @@ static func _ground(p: Vector2) -> float:
 	return maxf(0.0, PlotField.valley_height(p.x, p.y))
 
 
+## Y10 (26 Dec 2026): is this square on a rock wall, steeper than a lane may cross (plots.json lane.round.max_grade)? Then nobody goes on from it. Before, only the
+## rise of each single step was looked at, so somebody could have climbed a wall slantwise, in a zigzag. (The ground a square to each side is looked up in `ys`,
+## which the search fills anyway, so this costs next to nothing.)
+func _is_wall(ys: Dictionary, c: Vector2i, a: Vector2, cell: float) -> bool:
+	for n: Vector2i in [c + Vector2i.LEFT, c + Vector2i.RIGHT, c + Vector2i.UP, c + Vector2i.DOWN]:
+		if not ys.has(n):
+			ys[n] = _ground(a + Vector2(n) * cell)
+	var dx: float = float(ys[c + Vector2i.RIGHT]) - float(ys[c + Vector2i.LEFT])
+	var dz: float = float(ys[c + Vector2i.DOWN]) - float(ys[c + Vector2i.UP])
+	return Vector2(dx, dz).length() > float(f.plots.cfg.lane.round.max_grade) * 2.0 * cell
+
+
 ## The least-effort way over open ground from a to one of some goals ([[spot, height, extra effort], ...]) that keeps dry, off the sides of decks, off what is
 ## `blocked` (Vector2 -> bool) and off what is too steep: {"goal": which, "pts": from a to that goal, "effort"}, or {}.
 func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), most := -1, step_up := -1.0) -> Dictionary:
@@ -390,6 +402,7 @@ func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), mo
 		var d := float(dist[c])
 		looked += 1
 		var p := a + Vector2(c) * cell
+		var wall := c != Vector2i.ZERO and _is_wall(ys, c, a, cell)
 		for dx in [-1, 0, 1]:
 			for dz in [-1, 0, 1]:
 				for g in by_cell.get(c + Vector2i(dx, dz), []):
@@ -399,7 +412,7 @@ func over_ground(a: Vector2, goals: Array, far: float, blocked := Callable(), mo
 						came[g] = c
 						came[[g]] = e
 						Households._push(heap, [e, 1, g])
-				if dx == 0 and dz == 0:
+				if wall or (dx == 0 and dz == 0):
 					continue
 				var n := c + Vector2i(dx, dz)
 				var q := a + Vector2(n) * cell

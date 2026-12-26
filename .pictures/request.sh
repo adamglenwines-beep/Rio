@@ -1,5 +1,6 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=1500
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/y6/rest2.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--fixed-fps' '24' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/boat_ramp.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/y6/rest2' '--view=rest,house,-42,34,12,2.6,0.4,,1')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/logs/y10/turns.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '3' 'Y10TIME' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'HERE' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=fresh' '--qa=/tmp/claude-0/s/327723596098/scratchpad/y10/time.gd')
+export QUIET='1500'

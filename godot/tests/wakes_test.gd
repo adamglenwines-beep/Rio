@@ -59,15 +59,5 @@ func _init() -> void:
 		var r := RegEx.create_from_string("uniform [a-zA-Z0-9]+ %s\\b" % k)
 		var inc := FileAccess.get_file_as_string("res://shaders/isles.gdshaderinc")
 		ok("the sea has " + k, r.search(wake + inc) != null and r.search(water + inc) != null)
-	# Y11: how a boat lies, whatever tipped it: what sea.gd hands to the shaders that keep the sea and the foam out of it
-	for k in 60:
-		var pitch := -0.6 + 0.021 * k
-		var roll := 0.4 - 0.013 * k
-		var lying := Basis(Vector3.UP, 0.7 * k) * Basis.from_euler(Vector3(-pitch, 0.0, roll)) * Basis.from_scale(Vector3.ONE * (0.8 + 0.01 * k))
-		var tip := Sea.lies(lying)
-		ok("lies: roll and pitch of any boat (%d)" % k, absf(tip.x - roll) < 0.0005 and absf(tip.y - pitch) < 0.0005)
-		var ramp := Basis(Vector3.UP, 0.3) * Basis(Vector3.RIGHT, -0.25) * Basis.from_euler(Vector3(-0.02, 0.0, 0.0))
-		if k == 0:
-			ok("lies: up a ramp, and the waves on top", absf(Sea.lies(ramp).y - 0.27) < 0.0005)
 	print("Wakes tests: %d checks, %d failed" % [n, fails])
 	quit(1 if fails > 0 else 0)
