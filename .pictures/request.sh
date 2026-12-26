@@ -1,7 +1,5 @@
-AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods'
+AT='/home/user/wt/sails'
+DATA=''
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/t2.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/kg'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/g8.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/big_toss_day.gd')
