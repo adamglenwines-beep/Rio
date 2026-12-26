@@ -1102,7 +1102,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
     a flat landing at the top with a stone bollard and an iron ring at each side, and the lower third dark, wet and green. A second picture has the hand winch and a coil of rope at the top.
   - Bollards like his third picture: a stone mushroom head, a waist worn by ropes, a square foot, some with a few turns of rope. On quays, ramps, and wherever the old ones stood.
   - Everything that works on a ramp today goes on working: the haul with the winch, the sea washing up it, its joining a piazza, lane or quay, the rope tossed on to a bollard.
-- [ ] **Y7 · Water that stops in a pause** (one version)
+- [x] v1.434 **Y7 · Water that stops in a pause** (one version)
   - In a pause the sea, foam, net of light and the sea on ramps stand still, and boats with them. No jump when the pause starts or ends.
 - [ ] **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
   berthing time")
