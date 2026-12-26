@@ -8,7 +8,8 @@ extends RefCounted
 ##   ... --reel=view,from,to --out=DIR --fixed-fps 12   every frame from one second to another
 const QA := preload("res://tests/qa/qa.gd")
 const VIEWS := {"near": [Vector3(0.6, 1.2, 3.6), 118.0, 16.0, 7.5], "side": [Vector3(0, 1.0, 3.0), -100.0, 12.0, 8.5], "low": [Vector3(0, 1.2, 1.0), 105.0, 4.0, 16.0], "forty": [Vector3(0, 1.0, 2.0), 140.0, 30.0, 40.0],
-	"usual": [Vector3(0, 1.0, 2.0), 150.0, 42.0, 120.0], "stone": [Vector3(0, 1.3, 4.9), 60.0, 24.0, 3.4], "film": [Vector3(0.4, 1.2, 2.2), 122.0, 18.0, 10.5], "over": [Vector3(0, 0.8, 2.6), 160.0, 55.0, 7.0]}
+	"usual": [Vector3(0, 1.0, 2.0), 150.0, 42.0, 120.0], "stone": [Vector3(0, 1.3, 4.9), 60.0, 24.0, 3.4], "film": [Vector3(0.4, 1.2, 2.2), 122.0, 18.0, 10.5], "over": [Vector3(0, 0.8, 2.6), 160.0, 55.0, 7.0],
+	"rower": [Vector3(0, 0.8, 1.0), 122.0, 20.0, 4.5]}                       # (rower: goes with the boat, for the change from the oars to the rope)
 var m
 var f: PlotField
 var day := 1.0
@@ -344,4 +345,6 @@ func _eye(b: Node3D, view: String) -> void:
 	if view == "stone":
 		var q := _stone(b)
 		at = Vector3(q.x, 1.6, q.y)
+	elif view == "rower":
+		at = b.global_transform * (V[0] as Vector3)
 	QA.look(m, at, rad_to_deg(float(sp.yaw)) + float(V[1]) + float(QA.arg("turn", "0")), -float(V[2]), V[3])
