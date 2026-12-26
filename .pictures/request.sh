@@ -1,6 +1,5 @@
-AT='/home/user/wt/rooms'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-rooms'
-LIMIT=3000
+AT='/home/user/wt/merge'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48/xdg'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/logs/s2-b.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/enl.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/in/s2.png' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/in/s2-big.webp')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/adam.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/adam2')

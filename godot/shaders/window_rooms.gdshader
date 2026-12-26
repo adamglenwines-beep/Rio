@@ -9,8 +9,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 uniform sampler2DArray rooms : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 glass : source_color = vec3(0.07, 0.08, 0.09);     // (a paint colour: Godot turns it into light, about 0.007, nearly black)
-uniform vec3 abt[12];            // for each picture (a room has two, K8): how far behind the glass the two standing layers are, how high the table is
-uniform vec3 far_col[12];        // for each picture: its colour seen from far away
+uniform vec3 abt[6];             // for each room: how far behind the glass the two standing layers are, how high the table is
+uniform vec3 far_col[6];         // for each room: its colour seen from far away
 uniform float hour = 12.0;
 uniform float lamps = 0.0;       // the old way (rooms_on = false): every window glows alike at night
 uniform float day = 1.0;
@@ -30,7 +30,7 @@ uniform float flat_m = 72.0;
 uniform bool rooms_on = true;
 
 instance uniform vec4 evening = vec4(99.0, 100.0, 99.0, 100.0);     // lit at, out at; in the morning lit at, out at
-instance uniform vec4 inside = vec4(0.0, 0.0, 0.5, 0.9);            // which picture (2 * room + version), which curtain, its own number from 0 to 1, how bright its lamps are
+instance uniform vec4 inside = vec4(0.0, 0.0, 0.5, 0.9);            // which room, which curtain, its own number from 0 to 1, how bright its lamps are
 
 varying vec2 at;                 // place on the pane, metres
 varying vec3 look;               // from the eye to the pane, in the wall's own directions (z: into the room)
@@ -101,7 +101,7 @@ void fragment() {
 			p.x += (s2 - 0.5) * 1.5;                                                        // the window is not always in the middle of its room
 			float cx = at.x;
 			float rx = rd.x;
-			if (seed > 0.5 && k / 2 != 1) {                                                     // half of the rooms the other way round
+			if (seed > 0.5 && k != 1) {                                                     // half of the rooms the other way round
 				rd.x = -rd.x;
 				p.x = -p.x;
 			}
