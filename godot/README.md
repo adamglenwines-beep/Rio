@@ -1183,7 +1183,7 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 **A test: the man who tosses his rope, kept as bones (Y9).** Nothing changes in the game by itself: he is drawn exactly as before (compared picture by picture: no difference).
 - Until now his movement is kept as where each of his 4,500 points is at every moment: 6.2 MB for ten seconds of one man, about 110 MB for all such movements together. The test keeps how his bones turn and lets the graphics card bend him: 0.59 MB, a tenth.
 - Side by side: `docs/progress/plots-checks-cliffs/y9-rope-toss-bones.jpg` and `.mp4`. A judge who did not know which was which could not tell them apart in 38 pairs, from 1.7 to 6 m.
-- To see it: in Godot, Project, Project Settings, Editor, "Main Run Args", put `-- --bonetoss`; take the word out again to go back. Or set `"bones": {"on": true` in `godot/data/toss.json`.
+- To see it: change `"bones": {"on": false` to `true` in `godot/data/toss.json`, and back again afterwards. (The start word `--bonetoss` alone opens the old test scene, not the game; from a command line use `-- --play --plotdraw --askplots --byhand --bonetoss`.)
 - 99 of 100 points are within 11 mm of where they were, the worst 43 mm for a moment, his shut fists at most 5.5 mm (2 mm was hoped for).
 - Falls short: drawing him takes about 8.5 ms in place of 6.5 on a machine without a graphics card (measured with forty of him); not measured on Adam's card. One such man shows at a time.
 - If every crew went this way it could save about 90 of the 110 MB: an estimate, tried on this one man only. The net's own cloth cannot go this way.
