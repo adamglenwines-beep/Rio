@@ -112,7 +112,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **Y5, v1.428:** out at sea small sharp waves, white caps and streaks of sun in patches that drift with the wind; the camera stays above the water; first version, for Adam to look at
 - **Y2, v1.429:** fish is ashore only when the boat has berthed: pier and dock at once, quay 9.5 seconds, boat ramp 16, beach 20; first version, for Adam to look at
 - **Y4, v1.430:** stones crisp at the beach, softer and bluer with depth; the dark beds broken up with sand; the net of light in two sizes and in patches; first version, for Adam to look at
-- **Y3, v1.431:** - **v1.431 (mended on the way to Y3):** the game could close by itself, without a word, when lanes, piers or buildings changed (since v1.394; rare). Found by the "new game" check of Y3, where it happened every time: 24 of 24. Several processors wrote heights into one list at once. Mended, with a test that watches it; rule tests 136 of 136, stories 12 of 12, the scripted game the same to the last number.
+- **Mended on the way to Y3, v1.431:** the game could close by itself, without a word, when lanes, piers or buildings changed (since v1.394; rare). Found by the "new game" check of Y3, where it happened every time: 24 of 24. Several processors wrote heights into one list at once. Mended, with a test that watches it; rule tests 136 of 136, stories 12 of 12, the scripted game the same to the last number.
 - Where it is: At work: Y3 (walls: done and checked, going in next as v1.432). Waiting: Z1 (last of all, it checks everything at once; it needs the last version).. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
