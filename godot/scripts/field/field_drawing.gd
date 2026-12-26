@@ -1875,10 +1875,12 @@ func _uphill() -> void:
 		marks.done("uphill", isle, kept[isle].key)
 	_cut_pads()
 	if mats.has("field"):
-		var img := Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut)
-		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
-		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
-		maps_to_shader(mats["field"])
+		var img := ImageTexture.create_from_image(Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut))
+		for m in [mats["field"], mats.get("terrace_face")]:       # (KA7: and the flat faces of the old terraces)
+			if m != null:
+				(m as ShaderMaterial).set_shader_parameter("cut_tex", img)
+				(m as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
+				maps_to_shader(m)
 
 
 func _uphill_id(h: Dictionary) -> String:
