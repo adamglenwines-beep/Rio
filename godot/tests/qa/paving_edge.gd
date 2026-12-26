@@ -6,7 +6,7 @@ const SF := preload("res://tests/qa/soft_foot.gd")       # (its views of single 
 
 ## name: x, z, yaw, pitch, distance
 const VIEWS := {
-	"street": [525.0, 101.4, -22, -42, 12.0], "street2": [531.0, 101.3, 25, -36, 8.0], "notch": [83.6, -58.3, 12, -42, 10.0], "notch2": [88.2, -56.8, -20, -40, 10.0],
+	"street": [525.0, 101.4, -22, -42, 12.0], "street2": [531.0, 101.3, 25, -36, 8.0], "end": [538.0, 103.6, -12, -42, 10.0], "bare": [91.4, 21.6, 112, -42, 11.0],
 	"east": [94.6, -36.5, 125, -40, 11.0], "street40": [525.0, 102.0, -25, -40, 40.0], "street100": [525.0, 102.0, -25, -45, 110.0], "low": [531.0, 101.6, 60, -12, 6.0],
 }
 
@@ -15,11 +15,11 @@ func run(m) -> void:
 	var f = m.field
 	for i in 10:
 		await m.get_tree().process_frame
-	if QA.has("paint"):                                      # every house painted (the row in the sun by a lane with open earth beside it is of bare stone in the late save)
+	if QA.has("paint") or QA.arg("paint") != "":                                      # every house painted (the row in the sun by a lane with open earth beside it is of bare stone in the late save)
 		for h in f.plots.houses:
 			if h.kind != "annex" and not h.has("cottage") and h.m.x > 480.0:
 				var id: String = f.house_id(h)
-				f.households.house_levels[id] = 2 + absi(hash(id)) % 2
+				f.households.house_levels[id] = int(QA.arg("paint", "2"))
 		f.refresh()
 		for i in 60:
 			await m.get_tree().process_frame
@@ -37,6 +37,14 @@ func _find(m, f) -> void:
 		if l.visible and sun == Vector3.ZERO:
 			sun = l.global_transform.basis.z
 	print("QA sun ", sun)
+	for isle in f.marks.by:                                  # the pieces of paving before houses that end at open earth
+		var M: Dictionary = f.marks.by[isle]
+		var beside: Dictionary = f._beside_lanes(true, M)
+		var met: Dictionary = f._met_edges(M.wedges)
+		for w in M.wedges:
+			var open: PackedByteArray = f._open_edges(w, beside, met, f.quays().standing())
+			if not open.is_empty():
+				print("QA open %s of %.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f look %d" % [open, w[0].x, w[0].y, w[1].x, w[1].y, w[2].x, w[2].y, w[3].x, w[3].y, f.soft_foot._look_at(w[0])])
 	for h in f.plots.houses:
 		if h.has("cottage"):
 			continue

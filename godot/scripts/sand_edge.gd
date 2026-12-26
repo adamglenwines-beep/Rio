@@ -108,9 +108,18 @@ static func lane(mb: MeshBuilder, P: Array, open: Array, ends: Array, hw: float,
 	for e: Array in P:
 		done.append(done[-1] + (e[2] as Vector2).distance_to(e[3]))
 	var whole := done[-1]
+	var left: PackedByteArray = open[0]
+	var right: PackedByteArray = open[1]
 	for q in P.size():
 		var e: Array = P[q]
 		var i: int = e[0]
+		if left[i] == 0 and right[i] == 0 and (done[q] >= reach or not ends[0]) and (whole - done[q + 1] >= reach or not ends[1]):      # (between houses: as before)
+			var na0: Vector2 = e[4] * hw
+			var nb0: Vector2 = e[5] * hw
+			var ya: float = e[6] + 0.05
+			var yb: float = e[7] + 0.05
+			mb.quad(e[1], _at(e[2] - na0, ya - e[8]), _at(e[2] + na0, ya + e[8]), _at(e[3] + nb0, yb + e[9]), _at(e[3] - nb0, yb - e[9]), e[10])
+			continue
 		var a: Vector2 = e[2]
 		var b: Vector2 = e[3]
 		var na: Vector2 = e[4]
@@ -126,9 +135,6 @@ static func lane(mb: MeshBuilder, P: Array, open: Array, ends: Array, hw: float,
 				continue
 			var most := 1.0 if o == 1 else kerbed
 			at[s] = [most - (0.0 if (before == i - 1 and open[s][before] > 0) or (q == 0 and ends[0]) else stop), most - (0.0 if (after == i + 1 and open[s][after] > 0) or (q == P.size() - 1 and ends[1]) else stop)]
-		if open[0][i] == 0 and open[1][i] == 0 and not first and not last:
-			mb.quad(e[1], _at(a - na * hw, e[6] - e[8] + 0.05), _at(a + na * hw, e[6] + e[8] + 0.05), _at(b + nb * hw, e[7] + e[9] + 0.05), _at(b - nb * hw, e[7] - e[9] + 0.05), e[10])
-			continue
 		var in_a := 0.0                                          # how near the lane's end, at both ends of this piece
 		var in_b := 0.0
 		if first:

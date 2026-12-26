@@ -2819,6 +2819,8 @@ func _draw_lanes() -> void:
 	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
 
 
+var _beside_kept := {}                                         # Y3: island -> what lies beside its lanes (_beside_lanes), as they were last drawn
+
 ## One island's lanes (null: not wanted any more).
 func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> MeshInstance3D:
 	var mb := MeshBuilder.new()
@@ -2832,6 +2834,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 	var looks := {}
 	var M: Dictionary = marks.by[isle_no]
 	var beside := {}
+	var qs := quays().standing()
 	var sandy := stone and hill and SoftFoot.on()             # Y3: sand between the outer stones where the paving ends at open ground
 	if stone:
 		beside = _beside_lanes(true, M)
@@ -2847,6 +2850,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		for r in ramps().on_ground():                            # R2: nor where a ramp comes down on open ground
 			if isle_at(r.top) == isle_no:
 				_note_beside(beside, Ramps.shape(r, 0.0, 0.6))
+		_beside_kept[isle_no] = beside                          # Y3: for the paving before the houses
 	for pi: int in M.lanes:
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
@@ -2954,7 +2958,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 								kd = 1
 							elif stepped:
 								kd = 3
-							if sandy and not stepped and kd < 2 and _earth_beside(c + n * 0.35, c, (ya + yb) * 0.5):
+							if sandy and not stepped and kd < 2 and _earth_beside(c + n * 0.35, (ya + yb) * 0.5, qs):
 								sides[0 if side > 0.0 else 1][i] = 1 + kd      # Y3: open earth lies here (2 = with edging stones before it)
 						if hill:
 							E.low = minf(E.low, gl)
@@ -2988,7 +2992,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				var i1 := b + nb * (side * (hw - 0.26))
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
 		if not pieces.is_empty():
-			var ends := [pieces[0][0] == 0 and _lane_ends(pts[0], pts[0] - pts[1], others, beside, lane_ys[pi][0]), pieces[-1][0] == pts.size() - 2 and _lane_ends(pts[-1], pts[-1] - pts[-2], others, beside, lane_ys[pi][-1])]
+			var ends := [pieces[0][0] == 0 and _lane_ends(pts[0], pts[0] - pts[1], others, beside, lane_ys[pi][0], qs), pieces[-1][0] == pts.size() - 2 and _lane_ends(pts[-1], pts[-1] - pts[-2], others, beside, lane_ys[pi][-1], qs)]
 			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_y)
 		if stone and pts.size() > 1:
 			for E in edges:
@@ -3034,47 +3038,61 @@ func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial:
 	return mats[key]
 
 
-## Y3: is there open earth at p, at about the height y of the paving that ends at c? (Whoever asks has made sure that no paving, lane or house is there.)
-func _earth_beside(p: Vector2, c: Vector2, y: float) -> bool:
-	if absf(_ground_y(p) - y) > 0.35 or cut_at(p) or _on_pad(p) or _on_pad(c):
+## Y3: is there open earth at p, at about the height y of the paving that ends beside it? qs = the quays that stand. (Whoever asks has made sure that no paving, lane or house is there.)
+func _earth_beside(p: Vector2, y: float, qs: Array) -> bool:
+	if absf(_ground_y(p) - y) > 0.35 or cut_at(p) or _on_pad(p):
 		return false
-	for q in quays().standing():
+	for q in qs:
 		if (q.poly[0] as Vector2).distance_squared_to(p) < 22500.0 and Geometry2D.is_point_in_polygon(p, PackedVector2Array(q.poly)):
 			return false
 	return true
 
 
 ## Y3: does a lane end at open earth here? way = on past its end.
-func _lane_ends(p: Vector2, way: Vector2, others: int, beside: Dictionary, y: float) -> bool:
+func _lane_ends(p: Vector2, way: Vector2, others: int, beside: Dictionary, y: float, qs: Array) -> bool:
 	var t := way.normalized()
 	var o := Vector2(-t.y, t.x) * plots.half_w * 0.6
 	for q: Vector2 in [p + t * 0.4, p + t * 0.4 + o, p + t * 0.4 - o]:
-		if plots.lane_at(q) & others != 0 or _paved_beside(beside, q) or not _earth_beside(q, p, y):
+		if plots.lane_at(q) & others != 0 or _paved_beside(beside, q) or not _earth_beside(q, y, qs):
 			return false
 	return true
 
 
-## Y3: which edges of a piece of paving before a house have open earth before them: 1 for each that has, all along.
-func _open_edges(w: Array, ys: Array, beside: Dictionary) -> PackedByteArray:
+## Y3: the middles of all the edges of the paving before houses: one met twice lies between two pieces and is no end of the paving (asked first: it settles most of them).
+func _met_edges(wedges: Array) -> Dictionary:
+	var out := {}
+	for w: Array in wedges:
+		for i in 4:
+			var k := Vector2i(((w[i] as Vector2) + w[(i + 1) % 4]) * 8.0)
+			out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
+## Y3: which edges of a piece of paving before a house have open earth before them, all along? [] = none, else 1 for each that has.
+func _open_edges(w: Array, beside: Dictionary, met: Dictionary, qs: Array) -> PackedByteArray:
 	var out := PackedByteArray()
-	out.resize(4)
 	var mid: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
 	for i in 4:
 		var a: Vector2 = w[i]
 		var b: Vector2 = w[(i + 1) % 4]
 		var ab := b - a
-		if ab.length_squared() < 0.04:
+		if ab.length_squared() < 0.04 or met[Vector2i((a + b) * 8.0)] > 1:
 			continue
 		var o := Vector2(ab.y, -ab.x).normalized()
 		if o.dot(a - mid) < 0.0:
 			o = -o
+		if plots.lane_at((a + b) * 0.5 + o * 0.45) != 0:
+			continue
 		var free := true
 		for f: float in [0.5, 0.12, 0.88]:
 			var p := a.lerp(b, f)
-			if plots.lane_at(p + o * 0.15) != 0 or _paved_beside(beside, p + o * 0.12) or plots.lane_at(p + o * 0.45) != 0 or not _earth_beside(p + o * 0.35, p, lerpf(ys[i], ys[(i + 1) % 4], f)):
+			if plots.lane_at(p + o * 0.15) != 0 or _paved_beside(beside, p + o * 0.12) or plots.lane_at(p + o * 0.45) != 0 or not _earth_beside(p + o * 0.35, _pave_y(p), qs):
 				free = false
 				break
-		out[i] = 1 if free else 0
+		if free:
+			if out.is_empty():
+				out.resize(4)
+			out[i] = 1
 	return out
 
 
@@ -3203,7 +3221,13 @@ func _draw_yards() -> void:
 		# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
 		# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
 		var built := _beside_lanes(false, M) if StoneRun.on("stone") and hill else {}
-		var beside := _beside_lanes(true, M) if StoneRun.on("stone") and hill and SoftFoot.on() else {}
+		var beside := {}                                      # Y3: the paving as well as the houses
+		if StoneRun.on("stone") and hill and SoftFoot.on():
+			beside = _beside_kept.get(isle, {})                 # (as the lanes found it: they are drawn afresh whenever any of it changes)
+			if beside.is_empty():
+				beside = _beside_lanes(true, M)
+		var met := _met_edges(M.wedges) if not beside.is_empty() else {}
+		var qs := quays().standing() if not beside.is_empty() else []
 		for w in M.wedges:
 			if pace.over() and await pace.gone("yards", me):
 				return
@@ -3215,13 +3239,19 @@ func _draw_yards() -> void:
 				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
 				if look > 0:
 					wm = "lane_%d" % look
+			var c0 := _v3(w[0], _pave_y(w[0]) + 0.036)            # (Y3: each corner's height is asked for once; it was up to twice)
+			var c1 := _v3(w[1], _pave_y(w[1]) + 0.036)
+			var c2 := _v3(w[2], _pave_y(w[2]) + 0.036)
+			var four: bool = (w[2] as Vector2).distance_to(w[3]) > 0.001
+			var c3 := _v3(w[3], _pave_y(w[3]) + 0.036) if four else c2
 			if not beside.is_empty() and wm != "cobble_warm":      # Y3: sand between its outer stones where it ends at open ground
-				var ys := [_pave_y(w[0]) + 0.036, _pave_y(w[1]) + 0.036, _pave_y(w[2]) + 0.036, _pave_y(w[3]) + 0.036]
-				SandEdge.piece(mb, wm, w, ys, _open_edges(w, ys, beside), _ground_y)
-				continue
-			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
-			if (w[2] as Vector2).distance_to(w[3]) > 0.001:
-				mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
+				var open := _open_edges(w, beside, met, qs)
+				if not open.is_empty():
+					SandEdge.piece(mb, wm, w, [c0.y, c1.y, c2.y, c3.y], open, _ground_y)
+					continue
+			mb.tri(wm, c0, c1, c2, Vector3.UP)
+			if four:
+				mb.tri(wm, c0, c2, c3, Vector3.UP)
 		_fn = FreezeLog.fine("  paving", _fn)
 		_draw_backyards(mb, mine)
 		_fn = FreezeLog.fine("  back yards", _fn)
