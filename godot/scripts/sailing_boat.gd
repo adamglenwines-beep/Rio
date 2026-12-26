@@ -37,6 +37,7 @@ var _helm := 1.0                        # how much of the rudder's angle the til
 var _works := false                     # the two men are at the net now (TarShow draws them)
 var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
+var _seen := 1.0                        # Y8: how much of its people is there (StepAshore.aboard)
 var _wait := 0                          # frames, seconds and seconds of the game's day it has let go by (far from the eye)
 var _side := 99                         # the side of the picture it is beyond (99 = it is in the picture)
 var _wait_real := 0.0
@@ -205,6 +206,7 @@ func _board(seen: float) -> void:
 		boat.add_child(m)
 	play = CrewPlay.new(rule.kind, _own * 6.0)
 	if not _fishes or not TarNet.on():
+		_tell_seen()
 		return
 	GozzoNew.ready()                                            # T3-net: the gozzo's sitting child, once on the hatch and once on the stern bench
 	TarNet.ready()
@@ -218,6 +220,20 @@ func _board(seen: float) -> void:
 		c.transform = Transform3D(turn, Vector3(S[0], S[1], S[2]) - turn * Vector3(TarNet.cfg.children.sits[0], TarNet.cfg.children.sits[1], TarNet.cfg.children.sits[2]))
 		c.visible = rule.aboard
 		children.append(c)
+	_tell_seen()
+
+
+## Y8: how much of its people is to be seen: they fade out as they step ashore and in as they come aboard.
+func fade(much: float) -> void:
+	if much != _seen:
+		_seen = much
+		_tell_seen()
+
+
+func _tell_seen() -> void:
+	for mi: MeshInstance3D in [helmsman, hand] + children:
+		if mi != null:
+			mi.set_instance_shader_parameter(&"seen", _seen)
 
 
 ## T3-net: the two families of a fishing tartana, [{"man", "child": their clothes}, ..]: the man at the tiller with one child, the man at the ropes with the other.

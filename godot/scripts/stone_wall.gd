@@ -29,6 +29,7 @@ var datum := NAN                       # S2: the world height the rows are count
 var few := 0                           # S2: use only this many of the block shapes (fewer batches), 0 = all
 var wet_y := -INF                      # S4: stones lower than this over the sea are dark and wet
 var wet_dark := 0.55
+var weed := Color(0, 0, 0, 0)          # Y6: under half that height they are more and more of this green
 var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from the datum up, then down (made as needed)
 var _rows_dn := PackedFloat32Array()
 
@@ -304,6 +305,8 @@ func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, 
 	(_xf[si] as Array).append(Transform3D(b, at))
 	if at.y < wet_y:
 		col = col * lerpf(1.0, wet_dark, clampf((wet_y - at.y) / 0.35, 0.0, 1.0))
+		if weed.a > 0.0:
+			col = col.lerp(weed * (1.0 + 1.0 * rng.randf()), clampf((wet_y * 0.75 - at.y + rng.randf_range(-0.25, 0.25)) / 0.5, 0.0, 0.5))
 		col.a = 1.0
 	(_col[si] as Array).append(col)
 	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))

@@ -1179,6 +1179,58 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.437 · The crew fades from the boat on to the quay
+**At a quay or a pier the crew of a fishing boat fades from the boat to the quay (Y8).** Watch a boat that has just tossed its rope on to a bollard, at 1x speed, from close by.
+The man and child go in fine dots, for about a tenth of a second nobody is there, then they come the same way on the quay with crate and basket, and set off slowly.
+- Before, they were gone in one picture and stood ashore in the next. The fade takes about half a second and is inside the berthing time: the fish is ashore at the same second as before.
+- The same goes for the four people of a tartana, for the crew coming aboard in the morning and for the walkers who come back to the quay.
+- The child now stands beside the man at first (before, he stood inside him). Beaches and boat ramps are as before.
+- Times are in `data/berthing.json` under `fade`. The old way: start word `--sharpstep`.
+- Falls short: the fade is made of dots, which show from very close; from his usual height (100 to 150 m) the people are so small that it is hardly to be seen at all.
+- Where a house has two tartanas and the second is home 9 s before the first, its people fade away and nobody appears ashore for about 1.5 s (as before, when they were simply gone).
+
+## v1.436 · A boat ramp like your picture, and new bollards
+**A boat ramp like his picture, and new bollards (Y6)**
+
+- The boat ramp is built of real stones now: uneven little paving stones, no two alike, between two rows of big worn blocks with
+  chipped corners. Every ramp gets its own stones from the place it stands on, so two ramps are never twins and one looks the same after a load.
+- Two old timbers with iron straps run down it. The boat's bottom slides on them; its keel hangs free in the groove that keels have worn between them.
+- The lower part is wet and dark, with an olive film and green weed further down, about as high as the sea washes. The sea washing over it is clearer, so the stones show through.
+- On the landing: a stone bollard and an iron ring at each side, and a coil of rope. The hand winch is a wooden trestle now, with a drum of rope and a crank at each end; the man turns the one on his side, as before.
+- All stone bollards of the island (on quays too) are worn stone mushrooms on a square foot, some with rope about the waist. The rope tossed from a boat lies round the new waist.
+- Nothing about how it works has changed: size, slope, price, where a ramp may stand, where the boat lies and where people walk.
+- Switch: Test tools, "New boat ramp and bollards" (on). Old look from the start: `--oldramp`.
+- Numbers: `data/boat_ramp.json` (and `new_stone` in `data/toss.json`). Drawing: `scripts/boat_ramp.gd`, `shaders/boat_ramp.gdshader`. His pictures: `docs/mockups/boat-ramp/`.
+- Checks: `tests/boat_ramp_test.gd`; pictures and timing in a saved town: `tests/qa/boat_ramp.gd`.
+- Also mended (Y11): a boat drawn up a ramp or a beach had sea water in its stern, because the sea was told only how the waves tip a boat, not how the slope does. `Sea.lies()` hands on the real tilt.
+- Falls short: at dusk the ramp is darker than the old one; where a quay's edge runs aslant behind a ramp a short piece has no edge stones (as before); from 100 m and more it looks as before. Not timed on his graphics card.
+
+## v1.435 · Dry boats, and the coin's sums on hover
+**No water inside a moving boat (Y11).** Adam's picture showed a sailing gozzo with foam and pale water in it. The rowed gozzi had it too.
+- Why: since v1.427 the small boats leave a strip of foam behind them. The strip begins at the bow and lies a little nearer the eye than the sea; a gozzo's floor
+  lies lower than the water outside, so the strip was drawn inside the boat. The sea itself was kept out all along.
+- Now the foam is left out wherever the hull is, by the same sum the sea uses, leaning and pitching with the boat (`aboard()` in `shaders/wake.gdshader`).
+- Also gone: a pale bar across the foam just behind the stern, on every moving boat (the strip lay double there).
+- `tests/qa/boat_dry.gd` looks down into boats under way, before and now (`--who=sail_gozzo`, `crew` or `sailing`). No switch: it was a fault.
+
+**Hovering the coin shows the sums (Y12).** Point at the coin in the top bar: under yesterday's change it lists what came in and what went out:
+rent from the families, running the buildings, running the town (lanes, wells, the watch), the trading ship, your boats, building, and so on.
+- The lines add up to the change shown. A line with nothing in it is left out.
+- If the purse was empty and not all the upkeep could be paid, buildings and town are one line, as nobody can say which was paid.
+- Nothing else about coin has changed: not the rents, not the words on the bar. Words: `data/ui.json` -> `coin_by`. Rules: `TownBar.sums()`.
+
+## v1.434 · Water stops in a pause
+**Water that stops in a pause (Y7).** Press pause with water in view, best at a boat ramp or a beach: the swell, ripples, foam,
+the net of light on the sea floor, the waves on beaches and rocks and the sea on a ramp all come to rest, and the boats lie quite still.
+- It slows down over the first 0.4 seconds of a pause and gathers way again over the first 0.4 seconds after it, so nothing jumps.
+- You can still move the camera in a pause. At 5x and 10x the water keeps its normal pace, as before.
+- There is no switch. `data/water.json` -> `rolling` -> `pause` -> `eases` is how long it takes to stop (0 = at once).
+- Falls short: the clouds' shadows still drift over the still water (the most noticeable), and smoke, grass, plants and the flicker of lamps
+  in windows go on in a pause, as before.
+- How: the sea has one clock (`Sea.tick()` in `scripts/sea.gd`) and everything that is water goes by it. Before, foam, ripples and ramps went
+  by Godot's own time, which cannot be stopped and started again every hour (the foam then jumped once; that is gone too).
+- Checks: `tests/sea_pause_test.gd` (rules); `tests/qa/sea_pause.gd` counts the dots of water that change in a pause.
+
 ## v1.433 · Dark gaps at the edge of the paving are closed
 **Dark gaps at the edge of the paving are closed (Y3).** In v1.432 one could look through between the outermost stones of a lane into a black gap, where the ground lies lower right beside the paving (at the west side of Porto Vecchio, for one). Now the sand is measured at the stones as well as further out, and it ends inside the ground. The look is the same otherwise.
 Numbers: `edge` in `data/soft_foot.json` (`gap`, `over`, `dip`). Code: `scripts/sand_edge.gd`. Picture: `docs/progress/plots-checks-cliffs/y3-gaps-closed.jpg`.

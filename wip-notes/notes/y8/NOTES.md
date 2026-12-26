@@ -50,3 +50,7 @@
 - haul_day: 3 faults, the same 3 with --sharpstep: older than Y8.
 - new_game.gd: PASS (ng3.log). toss_day 0 faults, berthing (quay, quay_here) 0 faults, the fish the same with and without --sharpstep (only "crew off the boat" is up to 0.5 s later, now the very moment the fish goes). step_ashore --pause: nobody changes.
 - READY for the routine helper: CHECKS.md (3 is done except berthing at fast and fastest). README.txt is a draft.
+
+# Routine helper (Sonnet, 26 Dec 06:00 to 07:00)
+- t1.out all green. Sheets and clip committed (2886e5c8). Timing turns.log: no difference of note. counts2 done (c2-*.log). counts3 = step_ashore with every fault listed (sa_all.gd), waiting.
+- readme.md written.

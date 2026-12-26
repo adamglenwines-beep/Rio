@@ -28,6 +28,7 @@ var _day := -1.0                        # H2: where in the day the boat was last
 var _runs := 0.0
 var _clock := -1.0                      # the same for the day itself: on its way down a ramp and out, the boat's own day runs faster than that
 var _ticks := 0.0
+var _seen := 1.0                        # Y8: how much of the crew is there (StepAshore.aboard)
 var _stay := INF                        # real seconds it will be at its fishing place
 
 
@@ -225,6 +226,16 @@ func take_over(was: GozzoNew) -> void:
 	if net != null and was.net != null:
 		net.take_over(was.net)
 	_show()
+
+
+## Y8: how much of the two is to be seen: they fade out as they step ashore and in as they come aboard. The oars stay as they are.
+func fade(much: float) -> void:
+	if much == _seen:
+		return
+	_seen = much
+	for mi: MeshInstance3D in [man, child, tosser, net.man if net != null else null]:
+		if mi != null:
+			mi.set_instance_shader_parameter(&"seen", much)
 
 
 ## The man's mesh for the moment he is in, and how far on he is to the next.

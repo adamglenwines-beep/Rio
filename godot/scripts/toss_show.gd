@@ -88,16 +88,17 @@ func at_rest(home: Transform3D) -> ArrayMesh:
 
 
 ## Once a frame, before the crew is told what to do. ph, S: the part of the day and the boat's hours; day_s: seconds of a day; course: its way home; fast: how many times the normal speed the day runs.
+## held: for so long (a part of the day) after it is home he stands as he ended (Y8: until the fish is sent off).
 ## Gives back the moment of the day at which the boat's course has it where it is now (it glides in slower than its course says).
-func when(S: Dictionary, ph: float, day_s: float, course: PackedVector2Array, fast: float) -> float:
+func when(S: Dictionary, ph: float, day_s: float, course: PackedVector2Array, fast: float, held := 0.0) -> float:
 	c = -INF
-	if ph <= float(S.back_from) or ph >= float(S.back_to):       # (not on its way home: nothing to work out)
+	if ph <= float(S.back_from) or ph >= float(S.back_to) + held:       # (not on its way home: nothing to work out)
 		_does = 0
 		return ph
 	var metres := BoatRoutes.length(course)
 	var at := RopeToss.slowed(ph, S, day_s, metres)
 	if RopeToss.pace(metres, (float(S.back_to) - float(S.back_from)) * day_s, float(S.get("gather", 0.0))) > 0.0:
-		c = float(RopeToss.cfg.clip.end) - (float(S.back_to) - ph) * day_s
+		c = float(RopeToss.cfg.clip.end) - maxf(0.0, float(S.back_to) - ph) * day_s
 	if c < 0.0:
 		_does = 0
 	elif _does == 0 and fast < float(RopeToss.cfg.clip.jump):   # (once begun he goes on, whatever the speed does; right after a load the clock has jumped, which is no speed: the next frame tells)
@@ -105,6 +106,11 @@ func when(S: Dictionary, ph: float, day_s: float, course: PackedVector2Array, fa
 	if crew.behind():                                          # it still waits for its net, or is behind its course because of it
 		_does = -1
 	return at
+
+
+## Y8: is the rope in his hands, or lying where he tossed it (so that it is drawn here)?
+func busy() -> bool:
+	return _does == 1 and c >= 0.0
 
 
 ## The same frame: what his crew does. moored: the boat is at its place.
@@ -243,7 +249,7 @@ static func _inner(of: PackedVector3Array) -> Array:
 ## The whole rope at a second of his movement, from the taking up of the coil until it is fast: where he holds it, where it flies, where it lies.
 func strands(c_: float, to_boat: Transform3D, fine: bool) -> Array:
 	var K: Dictionary = parts.marks
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var C: Dictionary = RopeToss.cfg.coil
 	var low := to_boat * stone
 	var H := hands(c_, low)
@@ -314,7 +320,7 @@ static func _hangs(axis: Vector3) -> Basis:
 
 ## The loop in his right hand: [how it hangs, where its middle is]. It lags behind while he swings it.
 static func _swung(c_: float, low: Vector3) -> Array:
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var now: Array = hands(c_, low)[1]
 	var way: Vector3 = (now[0] as Vector3) - (hands(maxf(0.0, c_ - 0.08), low)[1][0] as Vector3)
 	var x := (Vector3.UP + way / 0.08 * float(L.lags)).normalized()
@@ -326,7 +332,7 @@ static func _swung(c_: float, low: Vector3) -> Array:
 ## The rope between the coil and the loop.
 func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: float, u: float) -> Array:
 	var K: Dictionary = parts.marks
-	var L: Dictionary = RopeToss.cfg.loop
+	var L: Dictionary = RopeToss.loop()
 	var p := PackedVector3Array()
 	var g := PackedFloat32Array()
 	var grips := float(K.grip)
