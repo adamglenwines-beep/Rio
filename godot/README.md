@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.435 · Dry boats, and the coin's sums on hover
+**No water inside a moving boat (Y11).** Adam's picture showed a sailing gozzo with foam and pale water in it. The rowed gozzi had it too.
+- Why: since v1.427 the small boats leave a strip of foam behind them. The strip begins at the bow and lies a little nearer the eye than the sea; a gozzo's floor
+  lies lower than the water outside, so the strip was drawn inside the boat. The sea itself was kept out all along.
+- Now the foam is left out wherever the hull is, by the same sum the sea uses, leaning and pitching with the boat (`aboard()` in `shaders/wake.gdshader`).
+- Also gone: a pale bar across the foam just behind the stern, on every moving boat (the strip lay double there).
+- `tests/qa/boat_dry.gd` looks down into boats under way, before and now (`--who=sail_gozzo`, `crew` or `sailing`). No switch: it was a fault.
+
+**Hovering the coin shows the sums (Y12).** Point at the coin in the top bar: under yesterday's change it lists what came in and what went out:
+rent from the families, running the buildings, running the town (lanes, wells, the watch), the trading ship, your boats, building, and so on.
+- The lines add up to the change shown. A line with nothing in it is left out.
+- If the purse was empty and not all the upkeep could be paid, buildings and town are one line, as nobody can say which was paid.
+- Nothing else about coin has changed: not the rents, not the words on the bar. Words: `data/ui.json` -> `coin_by`. Rules: `TownBar.sums()`.
+
 ## v1.434 · Water stops in a pause
 **Water that stops in a pause (Y7).** Press pause with water in view, best at a boat ramp or a beach: the swell, ripples, foam,
 the net of light on the sea floor, the waves on beaches and rocks and the sea on a ramp all come to rest, and the boats lie quite still.

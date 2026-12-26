@@ -1122,9 +1122,9 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Only Gorgona. The other islands' heights stay.
   - Done when: before and after from his own view, from low over the sea and from both plains, with the counts, are in front of Adam. The sheet also shows one lower and one higher shape as plain pictures, for him to choose
     from. Then stop.
-- [ ] **Y11 · No water inside a moving boat** (Adam, 26 Dec, with a picture: "the sailing gozzo has water in its inside"; a fault, at once)
+- [x] v1.435 **Y11 · No water inside a moving boat** (Adam, 26 Dec, with a picture: "the sailing gozzo has water in its inside"; a fault, at once)
   - Done when: boats of every kind under way, looked into from above, are dry; before and after pictures.
-- [ ] **Y12 · Hovering the coin shows the sums** (Adam, 26 Dec: "Of those things you flagged, change only hover to see the sums"; at once)
+- [x] v1.435 **Y12 · Hovering the coin shows the sums** (Adam, 26 Dec: "Of those things you flagged, change only hover to see the sums"; at once)
   - Only the hover panel. Not: other words on the bar, the count of houses, or the rents.
   - Done when: the lines (rent, running the buildings, running the town, trade and the rest) add up to the change shown, by a count.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.
