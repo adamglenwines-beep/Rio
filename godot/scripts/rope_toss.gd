@@ -8,6 +8,18 @@ static var cfg := {}
 static var _way := PackedFloat32Array()    # metres still to go at each corner of cfg.run, without the first piece
 
 
+## The loop's numbers: with the new bollards (Y6) those of the new stone.
+static func loop() -> Dictionary:
+	if not BoatRamp.on():
+		return cfg.loop
+	if _loop.is_empty():
+		_loop = (cfg.loop as Dictionary).merged(cfg.new_stone, true)
+	return _loop
+
+
+static var _loop := {}
+
+
 static func ready() -> void:
 	if not cfg.is_empty():
 		return
@@ -110,7 +122,7 @@ static func way_left(c: float) -> float:
 ## How high over the paving the loop lies at rest: with the stone well to the boat's left or right a little higher or lower, for its neighbour's loop lies there too.
 static func rests_at(aside: float) -> float:
 	ready()
-	return float(cfg.loop.rest_up) + float(cfg.loop.tier) * (0.0 if absf(aside) < 1.0 else signf(aside))
+	return float(loop().rest_up) + float(loop().tier) * (0.0 if absf(aside) < 1.0 else signf(aside))
 
 
 ## A number that changes with the second of the movement: L = [[second, number], ..], softly from one to the next.
