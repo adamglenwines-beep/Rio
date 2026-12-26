@@ -1,5 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=4500
+AT='/home/user/wt/sea'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sea'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4500' '/tmp/claude-0/s/327723596098/scratchpad/z1/cost/c.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/z1/cost.sh' 'on1:' 'open:--oldopen' 'shore:--oldshore' 'on2:' 'floor:--flatfloor' 'stairs:--oldstairs --oldlowstep')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/y7/new.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/y7/pic.sh' 'new' 'new')
