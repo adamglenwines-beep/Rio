@@ -1,0 +1,880 @@
+class_name Terraces
+extends RefCounted
+## K7 (26 Dec 2026): the terraces the player builds. Rules only: nothing here draws (scripts/terrace_view.gd does). Numbers: data/terraces.json.
+##
+## The bare hill is never changed. The town keeps a list of walls, and the ground is worked out from the hill and that list, afresh each time: so taking a
+## wall away is taking it off the list. A wall runs along a height line of the bare hill, E = K x height (K a whole number). What lies uphill of it and
+## less than one height above it is filled up level. The flat ends by itself where the hill is that high, and there the next wall up may begin.
+##
+## The hill between the points of its 1 m grid is taken as the triangles it is drawn with (DrawnGround): the height line, the ground people and houses
+## stand on and the ground on the screen are then one and the same.
+##
+## A wall: {id, isle, K, line, built, crop, paid, site, town, ...}. line = its foot (PackedVector2Array in the sea's metres, the hill on its left as
+## TerraceWalls wants it), the two ends where it runs out (`taper`) included. built = 0 to 1, how much of it stands, from its first end.
+## crop = "" (bare), "vines", "lemons", "olives". len, w (corner of the grid -> how full the flat is there) and box are worked out, not saved.
+
+static var cfg := {}
+static var H := 2.4
+static var LEAN := 0.24
+static var TAPER := 3.0
+
+static var walls: Array = []
+static var some := false                 # is there any wall at all? (asked first by everybody, so that a town without walls pays nothing)
+static var version := 0                  # goes up with every change. 0: no wall was ever built in this game
+static var turn := 0                     # the same, but never set back: for the drawing
+static var new_ground := []              # what has changed since the drawing last looked: [island, Rect2i of its grid]
+static var cells := {}                   # island -> {square of its grid -> [[E, Vector4 (how full at its corners k, k+1, k+n+1, k+n), how tilled], ...] from below}
+static var _by := {}                     # island -> {square -> [ids of the walls in it]}
+static var _box := Rect2()               # round all of them
+static var _next := 1
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/terraces.json"))
+		H = float(cfg.height)
+		LEAN = float(cfg.lean)
+		TAPER = float(cfg.taper)
+
+
+## A new game, or before a saved one is read.
+static func reset() -> void:
+	for w in walls:
+		new_ground.append([w.isle, w.box])
+	walls = []
+	for i in cells:                                            # (emptied, not thrown away: DrawnGround holds on to them)
+		(cells[i] as Dictionary).clear()
+	_by = {}
+	_box = Rect2()
+	some = false
+	version = 0
+	turn += 1
+	_next = 1
+
+
+# ---------------------------------------------------------------- the ground
+
+## The ground at a spot where a wall has raised it; NAN where none has (then it is the hill's own height). Also asked by several threads at once
+## (Households._ask_ahead), so it only reads.
+static func ground(x: float, z: float) -> float:
+	if not _box.has_point(Vector2(x, z)):
+		return NAN
+	var i := Island.which(x, z)
+	var grid = cells.get(i)
+	if grid == null:
+		return NAN
+	var s: Dictionary = Island.isles[i]
+	var at: Vector2 = s.at
+	var fx: float = x - at.x + float(s.half)
+	var fz: float = z - at.y + float(s.half)
+	var n: int = s.n
+	var k := int(fz) * n + int(fx)
+	var bands = (grid as Dictionary).get(k)
+	if bands == null:
+		return NAN
+	var u := fx - int(fx)
+	var v := fz - int(fz)
+	var y := _tri(s.h, k, n, u, v)
+	for b in bands:
+		if y > b[0] and y < b[0] + H:
+			var w := full(b[1], u, v)
+			return lift(y, b[0], w) if w > 0.0 else NAN
+	return NAN
+
+
+## The rule itself. h = the hill, E = the wall's foot, w = how full the flat is there (0 to 1). The first LEAN metres of the hill are the wall's face.
+static func lift(h: float, E: float, w: float) -> float:
+	if h <= E or h >= E + H or w <= 0.0:
+		return h
+	return lerpf(h, E + H * minf(1.0, (h - E) / LEAN), w)
+
+
+## The hill at a spot of square k (u, v = 0 to 1 across it and down it): it is drawn as two triangles, k to k+n+1 is the side they share.
+static func _tri(h: PackedFloat32Array, k: int, n: int, u: float, v: float) -> float:
+	var a := h[k]
+	var c := h[k + n + 1]
+	if u >= v:
+		var b := h[k + 1]
+		return a + u * (b - a) + v * (c - b)
+	var d := h[k + n]
+	return a + v * (d - a) + u * (c - d)
+
+
+## How full the flat is there, from the four corners (x = k, y = k+1, z = k+n+1, w = k+n), over the same triangles.
+static func full(q: Vector4, u: float, v: float) -> float:
+	return q.x + u * (q.y - q.x) + v * (q.z - q.y) if u >= v else q.x + v * (q.w - q.x) + u * (q.z - q.w)
+
+
+## The bare hill, whatever was built on it: on island i (-1: the open sea).
+static func hill(i: int, p: Vector2) -> float:
+	var s: Dictionary = Island.isles[i]
+	var f: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
+	var n: int = s.n
+	f = f.clamp(Vector2.ZERO, Vector2(n - 1.001, n - 1.001))
+	return _tri(s.h, int(f.y) * n + int(f.x), n, f.x - int(f.x), f.y - int(f.y))
+
+
+## Uphill there: metres up for each metre along.
+static func grad(i: int, p: Vector2) -> Vector2:
+	return Vector2(hill(i, p + Vector2(0.7, 0)) - hill(i, p - Vector2(0.7, 0)), hill(i, p + Vector2(0, 0.7)) - hill(i, p - Vector2(0, 0.7))) / 1.4
+
+
+## What a spot is, for plants, trees and whoever keeps off terraces: x = how full the flat is there (0: no wall has touched it), y = metres down for each
+## metre along, z = how tilled it is (a bare flat is grass).
+static func spot(p: Vector2) -> Vector3:
+	if not some or not _box.has_point(p):
+		return Vector3.ZERO
+	var i := Island.which(p.x, p.y)
+	var grid = cells.get(i)
+	if grid == null:
+		return Vector3.ZERO
+	var s: Dictionary = Island.isles[i]
+	var f: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
+	var n: int = s.n
+	return spot_in(s.h, int(f.y) * n + int(f.x), n, f.x - int(f.x), f.y - int(f.y), (grid as Dictionary).get(int(f.y) * n + int(f.x)))
+
+
+static func spot_in(h: PackedFloat32Array, k: int, n: int, u: float, v: float, bands) -> Vector3:
+	if bands == null:
+		return Vector3.ZERO
+	var y := _tri(h, k, n, u, v)
+	for b in bands:
+		if y > b[0] and y < b[0] + H:
+			var w := full(b[1], u, v)
+			var g := Vector2(h[k + 1] - h[k], h[k + n + 1] - h[k + 1]).length() if u >= v else Vector2(h[k + n + 1] - h[k + n], h[k + n] - h[k]).length()
+			return Vector3(w, g * (lerpf(1.0, H / LEAN, w) if y < b[0] + LEAN else 1.0 - w), w * float(b[2]))
+	return Vector3.ZERO
+
+
+# ---------------------------------------------------------------- height lines
+
+## Three sides of a triangle a line can cross, each side known by a number: corner * 3 + 0 to the right, 1 down, 2 across (k to k+n+1).
+## A triangle is known by square * 2 + 0 (the upper right half) or 1.
+static func _side_at(h: PackedFloat32Array, n: int, e: int, E: float) -> Vector2:
+	var a := e / 3
+	var way: Vector2i = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)][e % 3]
+	var ha := h[a]
+	var hb := h[a + way.y * n + way.x]
+	return Vector2(a % n, a / n) + Vector2(way) * ((E - ha) / (hb - ha))
+
+
+static func _crossed(h: PackedFloat32Array, n: int, tri: int, E: float) -> Array:
+	var k := tri >> 1
+	var out := []
+	for e in [k * 3, (k + 1) * 3 + 1, k * 3 + 2] if tri & 1 == 0 else [k * 3 + 2, (k + n) * 3, k * 3 + 1]:
+		var a: int = e / 3
+		if (h[a] >= E) != (h[a + [1, n, n + 1][e % 3]] >= E):
+			out.append(e)
+	return out
+
+
+## The triangle on the other side of a side; -1 at the edge of the grid.
+static func _over(n: int, tri: int, e: int) -> int:
+	var k := e / 3
+	var both: Array
+	match e % 3:
+		0: both = [k * 2, (k - n) * 2 + 1 if k >= n else -1]
+		1: both = [k * 2 + 1, (k - 1) * 2 if k % n > 0 else -1]
+		_: both = [k * 2, k * 2 + 1]
+	var o: int = both[1] if both[0] == tri else both[0]
+	return -1 if o < 0 or (o >> 1) % n >= n - 1 or (o >> 1) / n >= n - 1 else o
+
+
+## The nearest height line to a spot: {isle, K, at, tri}; {} in the open sea or where there is none near.
+## `K`: that very line instead of the nearest.
+static func snap(p: Vector2, K := -1) -> Dictionary:
+	ready()
+	var i := Island.which(p.x, p.y)
+	if i < 0:
+		return {}
+	var h0 := hill(i, p)
+	if K < 0:
+		K = maxi(1, roundi(h0 / H))
+	var E := K * H
+	var q := p
+	for j in 40:                                               # up or down the slope to it
+		var off := E - hill(i, q)
+		if absf(off) < 0.02:
+			break
+		var g := grad(i, q)
+		q += (g * off / maxf(g.length_squared(), 0.01)).limit_length(0.8)
+	var s: Dictionary = Island.isles[i]
+	var n: int = s.n
+	var from: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	var f := q - from
+	var best := {}
+	var bd := 9.0
+	for iz in range(maxi(0, int(f.y) - 2), mini(n - 1, int(f.y) + 3)):
+		for ix in range(maxi(0, int(f.x) - 2), mini(n - 1, int(f.x) + 3)):
+			for t in 2:
+				var tri := (iz * n + ix) * 2 + t
+				var c := _crossed(s.h, n, tri, E)
+				if c.size() != 2:
+					continue
+				var m := Geometry2D.get_closest_point_to_segment(f, _side_at(s.h, n, c[0], E), _side_at(s.h, n, c[1], E))
+				if m.distance_squared_to(f) < bd:
+					bd = m.distance_squared_to(f)
+					best = {"isle": i, "K": K, "at": m + from, "tri": tri}
+	return best
+
+
+## The height line from a snapped spot on, for `most` metres: with the hill on its left (`left`) or on its right.
+static func run(from: Dictionary, left: bool, most: float) -> PackedVector2Array:
+	var s: Dictionary = Island.isles[from.isle]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var E: float = from.K * H
+	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	var out := PackedVector2Array([from.at])
+	var tri: int = from.tri
+	var c := _crossed(h, n, tri, E)
+	if c.size() != 2:
+		return out
+	# which of the two sides lies on: the hill on the left as TerraceWalls has it (d.x * up.y - d.y * up.x < 0)
+	var a := _side_at(h, n, c[0], E)
+	var d := _side_at(h, n, c[1], E) - a
+	var k0: int = tri >> 1
+	var up := Vector2.ZERO
+	for q in [k0, k0 + 1, k0 + n + 1] if tri & 1 == 0 else [k0, k0 + n + 1, k0 + n]:
+		up += (Vector2(q % n, q / n) - a) * (h[q] - E)
+	var e: int = c[1] if (d.x * up.y - d.y * up.x < 0.0) == left else c[0]
+	var first := e
+	var long := 0.0
+	while true:
+		var q := _side_at(h, n, e, E) + off
+		var step := out[out.size() - 1].distance_to(q)
+		if long + step >= most:
+			if step > 1e-6:
+				out.append(out[out.size() - 1].lerp(q, (most - long) / step))
+			break
+		if step > 1e-4:
+			out.append(q)
+			long += step
+		tri = _over(n, tri, e)
+		if tri < 0:
+			break
+		c = _crossed(h, n, tri, E)
+		e = c[1] if c[0] == e else c[0]
+		if e == first:                                         # all the way round a hilltop
+			break
+	return out
+
+
+static func lengths(line: PackedVector2Array) -> PackedFloat32Array:
+	var acc := PackedFloat32Array()
+	acc.resize(line.size())
+	for i in range(1, line.size()):
+		acc[i] = acc[i - 1] + line[i].distance_to(line[i - 1])
+	return acc
+
+
+static func at_length(line: PackedVector2Array, acc: PackedFloat32Array, s: float) -> Vector2:
+	var i := clampi(acc.bsearch(s), 1, line.size() - 1)
+	return line[i - 1].lerp(line[i], clampf((s - acc[i - 1]) / maxf(acc[i] - acc[i - 1], 1e-6), 0.0, 1.0))
+
+
+## A piece of a line, from s0 to s1 metres along it.
+static func piece(line: PackedVector2Array, acc: PackedFloat32Array, s0: float, s1: float) -> PackedVector2Array:
+	var out := PackedVector2Array([at_length(line, acc, s0)])
+	for i in line.size():
+		if acc[i] > s0 + 1e-3 and acc[i] < s1 - 1e-3:
+			out.append(line[i])
+	out.append(at_length(line, acc, s1))
+	return out
+
+
+## The nearest place on a line: [how far along it, how far away].
+static func near_on(line: PackedVector2Array, acc: PackedFloat32Array, p: Vector2) -> Vector2:
+	var best := Vector2(0, INF)
+	for i in range(1, line.size()):
+		var q := Geometry2D.get_closest_point_to_segment(p, line[i - 1], line[i])
+		var d := q.distance_squared_to(p)
+		if d < best.y:
+			best = Vector2(acc[i - 1] + line[i - 1].distance_to(q), d)
+	return Vector2(best.x, sqrt(best.y))
+
+
+# ---------------------------------------------------------------- where a wall may run
+
+## A wall being drawn: it begins at one spot, and to() says what it would be up to the pointer. What was looked at once along the line is kept, so
+## that a moving mouse costs next to nothing. `stop`: (spot) -> "" or the word for what stands there (town_stop; none: only the hill is asked).
+class Draft:
+	var from := {}                       # Terraces.snap
+	var stop := Callable()
+	var why := ""                        # why no wall can begin here ("": it can)
+	var _ways := []                      # the line both ways: [line, its lengths, {metre -> what is in the way there}, {metre -> how deep the flat is}]
+	var _own := {}                       # wall -> does it stand on this very line?
+
+	func _init(at: Vector2, stop_ := Callable(), K := -1) -> void:
+		stop = stop_
+		from = Terraces.snap(at, K)
+		if from.is_empty():
+			why = "off"
+			return
+		var L: Dictionary = Terraces.cfg.limits
+		for left in [false, true]:
+			var line := Terraces.run(from, left, float(L.most_long) + Terraces.TAPER + float(L.turn_over) + 1.0)
+			_ways.append([line, Terraces.lengths(line), {}, {}])
+		why = blocked(0, 0)
+
+	func at() -> Vector2:
+		return from.at
+
+	## What is in the way of the wall at `m` metres from its beginning, one way (0) or the other (1): "" = nothing.
+	func blocked(side: int, m: int) -> String:
+		var W: Array = _ways[side]
+		if not W[2].has(m):
+			W[2][m] = _look(side, m)
+		return W[2][m]
+
+	func _look(side: int, m: int) -> String:
+		var W: Array = _ways[side]
+		var L: Dictionary = Terraces.cfg.limits
+		if m > W[1][W[1].size() - 1]:
+			return "off"
+		var p := _point(side, float(m))
+		var i: int = from.isle
+		var E: float = from.K * Terraces.H
+		if E < float(L.foot):
+			return "low"
+		var over := float(L.turn_over)
+		if rad_to_deg(absf((p - _point(side, m - over)).angle_to(_point(side, m + over) - p))) > float(L.turn):
+			return "turn"
+		var g := Terraces.grad(i, p)
+		if g.length() < 0.02:
+			return "deep"
+		var up := g.normalized()
+		var hit := _taken(p - up * float(L.front), i, E, false)
+		if hit == "":
+			hit = _taken(p, i, E)
+		if hit != "":
+			return hit
+		var q := p                                             # up the slope to where the hill is as high as the flat
+		var deep := 0.0
+		while true:
+			var h := Terraces.hill(i, q)
+			if h >= E + Terraces.H - 0.005:
+				break
+			if deep > float(L.most_deep):
+				return "deep"
+			g = Terraces.grad(i, q)
+			var sl := g.length()
+			if sl > 0.03 and g.dot(up) > -0.5 * sl:
+				up = g / sl
+			var step := clampf((E + Terraces.H - h) / maxf(sl, 0.15), 0.1, 0.8)
+			q += up * step
+			deep += step
+			hit = _taken(q, i, E)
+			if hit != "":
+				return hit
+		if deep < float(L.least_deep):
+			return "steep"
+		W[3][m] = deep
+		return _taken(q + up * float(L.behind), i, E, false)
+
+	func _taken(p: Vector2, i: int, E: float, own := true) -> String:      # (own: ground that is raised; before and behind it only the town's things matter)
+		var t := Terraces.land_stop(i, p) if own else ""
+		if t != "":
+			return t
+		if Terraces.some:
+			for id in Terraces.walls_at(p):
+				var w := Terraces.wall(id)
+				if absf(w.K * Terraces.H - E) < 0.01 and not _same(w):
+					return "wall"
+		return stop.call(p) if stop.is_valid() else ""
+
+	func _same(w: Dictionary) -> bool:
+		if not _own.has(w.id):
+			_own[w.id] = false
+			for W in _ways:
+				for q in w.line:
+					if Terraces.near_on(W[0], W[1], q).y < 0.05:
+						_own[w.id] = true
+						return true
+		return _own[w.id]
+
+	## Along the line: under 0 it goes on the other way.
+	func _point(side: int, s: float) -> Vector2:
+		if s < 0.0:
+			side = 1 - side
+			s = -s
+		return Terraces.at_length(_ways[side][0], _ways[side][1], s)
+
+	## The wall up to the place on the line nearest to `p`:
+	## {ok, isle, K, line, long (without its two ends), len (with them), deep: [least, most], stone, at (where the pointer's post stands), stops (what it stops at, "" = nothing), why (why there is none)}
+	func to(p: Vector2) -> Dictionary:
+		if why != "":
+			return {"ok": false, "why": why}
+		var a := Terraces.near_on(_ways[0][0], _ways[0][1], p)
+		var b := Terraces.near_on(_ways[1][0], _ways[1][1], p)
+		var side := 0 if a.y <= b.y else 1
+		return along(side, a.x if side == 0 else b.x)
+
+	func along(side: int, s: float) -> Dictionary:
+		var L: Dictionary = Terraces.cfg.limits
+		var T := Terraces.TAPER
+		s = minf(s, float(L.most_long))
+		var stops := ""
+		var s0 := 0.0
+		for m in range(1, ceili(T) + 1):                       # its first end needs room behind the first click: else the wall begins a little later
+			if blocked(1 - side, m) != "":
+				s0 = T - m + 1.0
+				break
+		var s1 := s
+		for m in range(1, ceili(s + T) + 1):
+			var t := blocked(side, m)
+			if t != "":
+				s1 = minf(s, m - 1.0 - T)
+				if s1 < s:
+					stops = t
+				break
+		if s1 - s0 < float(L.least_long):
+			return {"ok": false, "why": stops if stops != "" else "short", "stops": stops, "at": _point(side, s), "side": side}
+		var line := PackedVector2Array()
+		if s0 < T:
+			line = Terraces.piece(_ways[1 - side][0], _ways[1 - side][1], 0.0, T - s0)
+			line.reverse()
+			line.remove_at(line.size() - 1)
+		line.append_array(Terraces.piece(_ways[side][0], _ways[side][1], maxf(0.0, s0 - T), s1 + T))
+		if side == 0:                                          # (that way the hill lies on the right)
+			line.reverse()
+		var deep := [INF, 0.0]
+		for m in range(ceili(s0), floori(s1) + 1):
+			var d: float = _ways[side][3].get(m, NAN)
+			if not is_nan(d):
+				deep = [minf(deep[0], d), maxf(deep[1], d)]
+		var plan := {"ok": true, "isle": from.isle, "K": from.K, "line": line, "long": s1 - s0, "len": s1 - s0 + 2.0 * T, "deep": deep, "stops": stops, "why": "", "at": _point(side, s1), "side": side}
+		plan["stone"] = Terraces.stone_for(Terraces.new_metres(plan))
+		return plan
+
+
+## What the hill itself says about a spot: "" = a terrace may be there.
+static func land_stop(i: int, p: Vector2) -> String:
+	var s: Dictionary = Island.isles[i]
+	var L: Dictionary = cfg.limits
+	var n: int = s.n
+	var f: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
+	var x := roundi(f.x)
+	var z := roundi(f.y)
+	var far := maxi(int(L.old_clear), int(L.rock_clear)) + 1
+	if x < far or z < far or x >= n - far or z >= n - far:
+		return "off"
+	var rock := rock_of(i)
+	if not rock.is_empty():
+		var r := int(L.rock_clear)
+		var from := int(L.rock_from)
+		for dz in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var k := (z + dz) * n + x + dx
+				if rock[k] > from or rock[n * n + k] > 0:      # (under the rock, or where the ground gives way to it; less is only bare earth before it)
+					return "rock"
+	var tw: PackedFloat32Array = s.tw
+	var o := int(L.old_clear)
+	for dz in [-o, 0, o]:
+		for dx in [-o, 0, o]:
+			if tw[(z + dz) * n + x + dx] > 0.0:
+				return "old"
+	for r in _areas(i):
+		if p.distance_squared_to(r[0]) < r[1]:
+			return r[2]
+	return ""
+
+
+static var _rocks := {}                  # island -> Cliffs.rock_map
+static func rock_of(i: int) -> PackedByteArray:
+	if not _rocks.has(i):
+		var s: Dictionary = Island.isles[i]
+		_rocks[i] = Cliffs.rock_map(str(s.name), int(s.n))
+	return _rocks[i]
+
+
+static var _keep := {}                   # island -> [[middle, how far squared, word], ...]: the quarry, the clay, the woods, the springs
+static func _areas(i: int) -> Array:
+	if not _keep.has(i):
+		var out := []
+		for kind in cfg.limits.keep_off:
+			for r in Island.resources(str(kind), i):
+				out.append([r.at, pow(float(r.radius), 2.0), str(kind)])
+		var springs := Island.springs()
+		Households.ready()
+		for q in Households.cfg.springs.get("island", []):
+			springs.append(Vector2(q[0], q[1]))
+		for q in springs:
+			out.append([q, pow(float(cfg.limits.spring_clear), 2.0), "spring"])
+		_keep[i] = out
+	return _keep[i]
+
+
+## What stands or is planned in the town within `far` metres of `mid`, for Draft: (spot) -> its word, "" = nothing. The list is QuayTool.world's (houses,
+## approved plots, piazzas, everything placed, lanes), and what is levelled, and the ramps down to open ground.
+static func town_stop(f: PlotField, mid: Vector2, far: float) -> Callable:
+	var world: Callable = f.quays().world(mid, far).stop
+	var more := []
+	for P in Levelling.pads:
+		var c: Vector2 = P.get("at", P.get("c", Vector2.INF))
+		if c.distance_to(mid) < far + 40.0:
+			more.append(P)
+	var ramps := f.ramps().on_ground().map(func(r): return Ramps.shape(r, 0.0, 0.5)).map(func(r): return PackedVector2Array(r))
+	var wide := f.plots.half_w + float(cfg.limits.lane_clear)
+	return func(p: Vector2) -> String:
+		var t: String = world.call(p)
+		if t != "":
+			return t
+		if f.plots.lane_dist(p) < wide:
+			return "lane"
+		if not more.is_empty() and absf(Levelling.apply(p.x, p.y, 1000.0) - 1000.0) > 0.001:
+			return "pad"
+		for r in ramps:
+			if Geometry2D.is_point_in_polygon(p, r):
+				return "ramp"
+		return ""
+
+
+## In plain words, for "It stops at ..." and "Not here: ...".
+static func word(what: String) -> String:
+	ready()
+	return str(cfg.words.get(what, "a " + what if what != "" else ""))
+
+
+# ---------------------------------------------------------------- the list
+
+static func wall(id: int) -> Dictionary:
+	for w in walls:
+		if w.id == id:
+			return w
+	return {}
+
+
+## Which walls raise the ground at a spot, or may (its square of the grid).
+static func walls_at(p: Vector2) -> Array:
+	var i := Island.which(p.x, p.y)
+	if not _by.has(i):
+		return []
+	var s: Dictionary = Island.isles[i]
+	var f: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
+	return _by[i].get(int(f.y) * int(s.n) + int(f.x), [])
+
+
+## The wall somebody points at: whose flat or face is there. {} = none.
+static func wall_at(p: Vector2) -> Dictionary:
+	var i := Island.which(p.x, p.y)
+	for id in walls_at(p):
+		var w := wall(id)
+		var h := hill(i, p)
+		if h > w.K * H - 0.05 and h < (w.K + 1) * H and spot(p).x > 0.0:
+			return w
+	return {}
+
+
+static func stone_for(metres: float) -> int:
+	return maxi(1, ceili(metres * float(cfg.cost.stone_per_m) - 0.01)) if metres > 0.5 else 0
+
+
+## How many metres of a planned wall are new: what already stands on the same line is not paid again.
+static func new_metres(plan: Dictionary) -> float:
+	var u := _joined(plan)
+	var had := 0.0
+	for w in u.with:
+		had += maxf(0.0, w.len - 2.0 * TAPER)
+	return u.len - 2.0 * TAPER - had
+
+
+## Build a planned wall (Draft.to). What stands on the same line within `join` metres becomes one wall with it: that one keeps its number and its crop.
+## Returns the wall. more: crop, town, paid, built.
+static func add(plan: Dictionary, more := {}) -> Dictionary:
+	ready()
+	var u := _joined(plan)
+	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "line": u.line, "built": 1.0, "crop": "", "paid": 0, "site": {}, "town": 0}
+	w.merge(more, true)
+	if not u.with.is_empty():
+		var old: Dictionary = u.with[0]
+		w.id = old.id
+		w.crop = old.crop
+		for o in u.with:
+			w.paid = int(w.paid) + int(o.paid)
+			_take(o)
+	else:
+		_next += 1
+	_put(w)
+	return w
+
+
+static func remove(id: int) -> void:
+	var w := wall(id)
+	if not w.is_empty():
+		_take(w)
+
+
+## Its crop, or how much of it stands (0 to 1).
+static func set_crop(id: int, crop: String) -> void:
+	_again(id, "crop", crop)
+
+
+static func set_built(id: int, share: float) -> void:
+	_again(id, "built", clampf(share, 0.0, 1.0))
+
+
+static func _again(id: int, what: String, to: Variant) -> void:
+	var w := wall(id)
+	if w.is_empty() or w[what] == to:
+		return
+	var i := walls.find(w)
+	_take(w)
+	w[what] = to
+	_put(w, i)
+
+
+## The line of a plan together with the walls it joins: {line, len, with: [walls, the oldest first]}.
+static func _joined(plan: Dictionary) -> Dictionary:
+	var line: PackedVector2Array = plan.line
+	var with := []
+	var going := true
+	while going:
+		going = false
+		for w in walls:
+			if w.isle != plan.isle or w.K != plan.K or with.has(w):
+				continue
+			var u := _union(plan, line, w.line)
+			if not u.is_empty():
+				line = u
+				with.append(w)
+				going = true
+	with.sort_custom(func(a, b): return a.id < b.id)
+	var acc := lengths(line)
+	return {"line": line, "len": acc[acc.size() - 1], "with": with}
+
+
+## Two pieces of the same height line as one, if they overlap or one ends within `join` metres of the other; else empty.
+static func _union(plan: Dictionary, a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array:
+	var gap := float(cfg.limits.join)
+	for turn in 2:
+		var la := lengths(a)
+		var lb := lengths(b)
+		var on := near_on(a, la, b[0])
+		if on.y < 0.05:                                        # b begins on a
+			var end := near_on(a, la, b[b.size() - 1])
+			if end.y < 0.05 and end.x > on.x:                  # and ends on it
+				return a
+			return _chain(piece(a, la, 0.0, on.x) if on.x > 0.01 else PackedVector2Array([a[0]]), b)
+		if a[a.size() - 1].distance_to(b[0]) < gap + 0.1:      # b begins a little further on
+			var from := _snap_on(plan, a[a.size() - 1])
+			if not from.is_empty():
+				var g := run(from, true, gap)
+				var lg := lengths(g)
+				var hit := near_on(g, lg, b[0])
+				if hit.y < 0.05:
+					return _chain(_chain(a, piece(g, lg, 0.0, hit.x)), b)
+		var c := a
+		a = b
+		b = c
+	return PackedVector2Array()
+
+
+static func _snap_on(plan: Dictionary, p: Vector2) -> Dictionary:
+	var s := snap(p, int(plan.K))
+	return s if not s.is_empty() and (s.at as Vector2).distance_to(p) < 0.05 else {}
+
+
+static func _chain(a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array:
+	var out := a.duplicate()
+	for p in b:
+		if out[out.size() - 1].distance_to(p) > 1e-3:
+			out.append(p)
+	return out
+
+
+# ---------------------------------------------------------------- what a wall raises
+
+## The squares of one island that walls have changed: always the same dictionary.
+static func of_isle(i: int) -> Dictionary:
+	return cells.get_or_add(i, {})
+
+
+static func _put(w: Dictionary, at := -1) -> void:
+	_weigh(w)
+	if at < 0:
+		walls.append(w)
+	else:
+		walls.insert(at, w)
+	_note(w, true)
+
+
+static func _take(w: Dictionary) -> void:
+	walls.erase(w)
+	_note(w, false)
+
+
+## The squares of a wall, with those of the others in them, worked out again. What comes out does not depend on which wall was built first.
+static func _note(w: Dictionary, there: bool) -> void:
+	var by: Dictionary = _by.get_or_add(w.isle, {})
+	var grid := of_isle(w.isle)
+	var n: int = Island.isles[w.isle].n
+	for k in w.squares:
+		var ids: Array = by.get_or_add(k, [])
+		if there:
+			ids.append(w.id)
+		else:
+			ids.erase(w.id)
+		if ids.is_empty():
+			by.erase(k)
+			grid.erase(k)
+			continue
+		var out := []
+		for id in ids:
+			var o := w if id == w.id else wall(id)
+			var q := Vector4(o.w.get(k, 0.0), o.w.get(k + 1, 0.0), o.w.get(k + n + 1, 0.0), o.w.get(k + n, 0.0))
+			var till := float(cfg.look.tilled if o.crop != "" else cfg.look.tilled_bare)
+			var same := false
+			for b in out:
+				if absf(b[0] - o.K * H) < 0.01:                # two on the same height, each on its own line: the fuller
+					b[1] = Vector4(maxf(b[1].x, q.x), maxf(b[1].y, q.y), maxf(b[1].z, q.z), maxf(b[1].w, q.w))
+					b[2] = maxf(b[2], till)
+					same = true
+			if not same:
+				out.append([o.K * H, q, till])
+		out.sort_custom(func(a, b): return a[0] < b[0])
+		grid[k] = out
+	some = not walls.is_empty()
+	_box = Rect2()
+	for o in walls:
+		var s: Dictionary = Island.isles[o.isle]
+		var r := Rect2(Vector2(o.box.position) + (s.at as Vector2) - Vector2(s.half, s.half), Vector2(o.box.size))
+		_box = r if _box.size == Vector2.ZERO else _box.merge(r)
+	version += 1
+	turn += 1
+	new_ground.append([w.isle, w.box])
+
+
+## How full the flat behind a wall is, at every corner of the grid it reaches (w.w), and the squares it changes (w.squares, w.box). It goes out from the
+## line over ground of the right height only: a knoll beside it that happens to be as high is not touched.
+static func _weigh(w: Dictionary) -> void:
+	var s: Dictionary = Island.isles[w.isle]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var E: float = w.K * H
+	var line: PackedVector2Array = w.line
+	var acc := lengths(line)
+	w["len"] = acc[acc.size() - 1]
+	if float(w.built) < 1.0:                                   # only its first part stands yet
+		line = piece(line, acc, 0.0, maxf(0.1, w.len * float(w.built)))
+		acc = lengths(line)
+	var long := acc[acc.size() - 1]
+	var from: Vector2 = Vector2(s.half, s.half) - (s.at as Vector2)
+	var pts := PackedVector2Array()                            # the line in the grid's own metres
+	for p in line:
+		pts.append(p + from)
+	var last := pts.size() - 1
+	var far := pow(float(cfg.limits.most_deep) + 2.0, 2.0)
+	var ws := {}                                               # corner -> how full
+	var seen := {}
+	var todo := []                                             # [square, the nearest corner of the line so far]
+	for i in last:
+		var m := (pts[i] + pts[i + 1]) * 0.5
+		todo.append([int(m.y) * n + int(m.x), i])
+	var squares := []
+	var next := 0
+	while next < todo.size():
+		var k: int = todo[next][0]
+		var j: int = todo[next][1]
+		next += 1
+		if seen.has(k) or k % n >= n - 1 or k / n >= n - 1:
+			continue
+		seen[k] = true
+		var a := h[k]
+		var b := h[k + 1]
+		var c := h[k + n + 1]
+		var d := h[k + n]
+		if maxf(maxf(a, b), maxf(c, d)) <= E or minf(minf(a, b), minf(c, d)) >= E + H:
+			continue
+		var any := false
+		for q in [k, k + 1, k + n + 1, k + n]:
+			var was = ws.get(q)
+			if was == null:
+				var p := Vector2(q % n, q / n)
+				var dj := pts[j].distance_squared_to(p)
+				while j < last and pts[j + 1].distance_squared_to(p) <= dj:
+					j += 1
+					dj = pts[j].distance_squared_to(p)
+				while j > 0 and pts[j - 1].distance_squared_to(p) < dj:
+					j -= 1
+					dj = pts[j].distance_squared_to(p)
+				was = 0.0
+				if dj < far:
+					var t := acc[j]
+					for e in [j - 1, j]:                       # between two points of the line
+						if e >= 0 and e < last:
+							var x := Geometry2D.get_closest_point_to_segment(p, pts[e], pts[e + 1])
+							if x.distance_squared_to(p) < dj:
+								dj = x.distance_squared_to(p)
+								t = acc[e] + pts[e].distance_to(x)
+					was = smoothstep(0.0, TAPER, t) * smoothstep(0.0, TAPER, long - t)
+				ws[q] = was
+			any = any or was > 0.0
+		if not any:
+			continue
+		squares.append(k)
+		for q in [k + 1, k - 1, k + n, k - n]:
+			if not seen.has(q):
+				todo.append([q, j])
+	var box := Rect2i()
+	for k in squares:
+		var r := Rect2i(k % n, k / n, 1, 1)
+		box = r if box.size == Vector2i.ZERO else box.merge(r)
+	for q in ws.keys():
+		if ws[q] <= 0.0:
+			ws.erase(q)
+	w["w"] = ws
+	w["squares"] = squares
+	w["box"] = box
+
+
+## Square metres of flat ground behind a wall.
+static func area(w: Dictionary) -> float:
+	var h: PackedFloat32Array = Island.isles[w.isle].h
+	var out := 0.0
+	for q in w.w:
+		if w.w[q] > 0.5 and h[q] > w.K * H + LEAN and h[q] < (w.K + 1) * H:
+			out += 1.0
+	return out
+
+
+## May it be pulled down? The word for what stands on its flat ("" = nothing does). `stop` = town_stop round it.
+## (A wall above it does not matter: that one stands on the hill itself, where this flat ends.)
+static func holds(w: Dictionary, stop: Callable) -> String:
+	var s: Dictionary = Island.isles[w.isle]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	for q in w.w:
+		if h[q] > w.K * H - LEAN and h[q] < (w.K + 1) * H:
+			var t: String = stop.call(Vector2(q % n, q / n) + off)
+			if t != "":
+				return t
+	return ""
+
+
+# ---------------------------------------------------------------- saving
+
+## A number for all the walls as they stand. 0: there is none.
+static func mark() -> int:
+	return hash(walls.map(func(w): return [w.isle, w.K, w.line])) if some else 0
+
+
+static func to_save() -> Dictionary:
+	return {"next": _next, "walls": walls.map(func(w):
+		return {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "paid": w.paid, "site": w.site, "town": w.town})}
+
+
+## (Before the scene is built again: main.gd makes the ground from the list. The island's own ground file never changes within a version.)
+static func from_save(d) -> void:
+	reset()
+	if not d is Dictionary or not (d as Dictionary).has("walls") or not Island.ready():
+		return
+	ready()
+	for o in d.walls:
+		var w: Dictionary = (o as Dictionary).duplicate(true)
+		w["isle"] = Island.index_of(str(w.isle))
+		w["line"] = PackedVector2Array(w.line)
+		if w.isle >= 0 and w.line.size() > 1:
+			_put(w)
+	_next = int(d.next)

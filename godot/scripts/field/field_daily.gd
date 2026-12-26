@@ -163,10 +163,10 @@ func households_town() -> Dictionary:
 		house_fn[house_id(h)] = str(h.get("use", "home"))         # F3
 		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_peek(house_id(h))})   # F3: the fishing house's boats follow its level
 	house_town = {}
-	if Play.on:                                              # F1: every house carries the town it was approved for
-		for k in houses.size():
-			houses[k]["town"] = int(plots.houses[_real[k]].get("town", 0))
-			house_town[houses[k].id] = int(houses[k].town)
+	# F1: every house carries the town it was approved for
+	for k in houses.size():
+		houses[k]["town"] = int(plots.houses[_real[k]].get("town", 0))
+		house_town[houses[k].id] = int(houses[k].town)
 	return {"lanes": W.lanes, "piazzas": W.piazzas, "walk_key": W.walk_key, "houses": houses, "services": (W.services as Array).duplicate()}
 
 
@@ -484,23 +484,15 @@ func harbour_sites_day() -> void:
 			n = mini(n, floori(time / (Carrying.weight(good) * Carrying.factor(hard)) + 0.001))
 			return Carrying.move(tally, n, good, hard) if n > 0 else 0
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
-		var had := mine.map(func(s): return HarbourSite.share(s.site) > 0.0)
 		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(func(s): return str(Households.cfg.services[s.kind].name)),
 			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
-			if HarbourSiteView.by_stones(s):                      # K-quay: what comes now is laid from now on, on top of what is laid by now
-				HarbourSite.lay_from(s.site, float(HarbourSite.laid(s)[0]))
 			for g in loads[i]:
 				_into_site(s, g, int(loads[i][g]))
-			grew = grew or (HarbourSite.step(s.site) != steps[i] if not HarbourSiteView.by_stones(s) else (HarbourSite.share(s.site) > 0.0) != had[i])   # (K-quay: a quay's bed is dug with the first stone)
+			grew = grew or HarbourSite.step(s.site) != steps[i]
 			if HarbourSite.done(s.site):
 				_site_done(s)
-		for i in mine.size():                                     # K-quay: how far it is, over it: nothing else of it has to be drawn again
-			if HarbourSite.is_one(mine[i]) and services_node != null:
-				for q in services_node.get_children():
-					if q.get_meta("svc_at", Vector2.INF) == mine[i].at and not q.is_queued_for_deletion():
-						harbour_sites().say(q, mine[i])
 	if grew:
 		sync_pads()
 		_lane_heights()
@@ -525,11 +517,9 @@ func site_foot(s: Dictionary) -> Vector2:
 ## W1: it has everything: from now on it is what it was to be, as if it had been built today.
 func _site_done(s: Dictionary) -> void:
 	s["paid"] = (s.site.price as Dictionary).duplicate()
-	if HarbourSiteView.by_stones(s):                         # K-quay: the stones that came last are still to be laid
-		s["laying"] = HarbourSite.last_part(float(s.get("area", 200.0)), float(HarbourSite.laid(s)[0]), bool(s.site.get("far_end", false)))
-	elif str(s.kind) == "quay":
-		quays().forget()
 	s.erase("site")
+	if str(s.kind) == "quay":
+		quays().forget()
 	sync_pads()                                               # (boats kept off it already)
 	var b := Towns.book(int(s.get("town", 0)))
 	var said := str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
@@ -670,7 +660,7 @@ func kiln_smoke_update(tid := -1) -> void:
 		var working := 0
 		if flag("--kilnsmoke"):
 			working = (by_town[t] as Array).size()
-		elif Play.on and int(t) >= 0 and Lime.on:
+		elif int(t) >= 0 and Lime.on:
 			var kl: Dictionary = Towns.book(int(t)).get("kiln_last", {})
 			if int(kl.get("made", 0)) > 0:
 				working = (Towns.book(int(t)).get("kept", []) as Array).count("lime_kiln") - int(kl.get("idle", 0))
@@ -866,16 +856,16 @@ func day_hour() -> float:
 func sells_direct(tid: int) -> bool:
 	Trades.ready()
 	var D: Dictionary = Trades.cfg.get("direct", {})
-	return bool(D.get("on", false)) and Towns.on and Play.on and int(Towns.book(tid).get("level", 1)) <= int(D.get("level", 1))
+	return bool(D.get("on", false)) and Towns.on and int(Towns.book(tid).get("level", 1)) <= int(D.get("level", 1))
 
 
-## One turn of the households (v1.54, only with "Households: on"): families with every need
+## One turn of the households (v1.54): families with every need
 ## met move up a level, and each house takes the look of its families' average wealth.
 ## The input of a town's day of trades (Trades.work), built in one place so the night's work (T8) and the day's
 ## own are made from exactly the same thing.
 func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
-	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if Play.on and LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {})
+	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
+		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on else {})
 
 
 ## All that a town's trades are worked out from, as one number (the walking map by the number it is known by).
@@ -890,7 +880,7 @@ func _trade_sig(w_in: Dictionary) -> int:
 ## will. At sunrise they are used only if what they were made from is exactly the same (else worked out again), so the
 ## game plays the same to the last coin and crate.
 func night_pump() -> void:
-	if not Households.on or not Play.on or not bool(NewTime.cfg.get("spread_night", {}).get("on", false)):
+	if not bool(NewTime.cfg.get("spread_night", {}).get("on", false)):
 		return
 	var h := day_hour()
 	var night_from := float(Coin.cfg.day.dusk_hour)
@@ -916,10 +906,6 @@ func night_pump() -> void:
 
 
 func _households_turn() -> void:
-	if not Households.on:
-		hh = {}
-		_households_panel()
-		return
 	var _t3 := Time.get_ticks_usec()
 	var T3 := {}
 	var _fn := FreezeLog.now()
@@ -928,90 +914,90 @@ func _households_turn() -> void:
 	_fn = FreezeLog.fine("town data", _fn)
 	trade = {}
 	trade_by = {}
-	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
-		var parts := []                                        # F1: each town works its own day, with its own houses, stalls and stores
-		_stock_fed = {}
-		var ids := Towns.ids() if Towns.on else [0]
-		for tid in ids:
-			var idx := []
-			var svs := []
-			for si in town.services.size():
-				if int(town.services[si].get("town", 0)) == tid:
-					idx.append(si)
-					svs.append(town.services[si])
-			var _tw := Time.get_ticks_usec()
-			var w_in := _trade_input(tid, town, svs)
-			var w: Dictionary = {}
-			var pre: Dictionary = _night_trade.get(tid, {})
-			if not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
-				w = (pre.w as Dictionary).duplicate(true)
-				night_hits += 1
-			else:
-				if not pre.is_empty() and OS.get_cmdline_user_args().has("--spreadwhy"):
-					var diff := []
-					for k in w_in:
-						if var_to_str(w_in[k]).hash() != int(pre.parts.get(k, 0)):
-							diff.append(k)
-					print("T8: night work not used for town %d: changed %s" % [tid, str(diff)])
-				w = Trades.work(w_in, households)
-			_night_trade.erase(tid)
-			T3["trades town %d" % tid] = Time.get_ticks_usec() - _tw
-			if Play.on and LiveFish.on():                          # L2: fish is live; the other foods stay on the daily sum
-				_live_join(tid, w)
-			var b := Towns.book(tid)
-			_stock_fed[tid] = 0
-			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
-				for h in town.houses:
-					if int(h.get("town", 0)) != tid:
-						continue
-					for f in int(h.get("home_floors", 1)):
-						var fk := "%s/%d" % [h.id, f]
-						if not w.supplied.food.has(fk) and int(_stock_fed[tid]) < int(b.food):
-							w.supplied.food[fk] = "the food they brought"
-							_stock_fed[tid] = int(_stock_fed[tid]) + 1
-			trade_by[tid] = w
-			parts.append([w, idx])
-		trade = Trades.merge(parts)
-		town["supply"] = {"food": trade.fed}
-		if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
-			town["supply"]["fuel"] = trade.supplied.get("fuel", {})
-		for need in trade.supplied:                            # G3 on: every other need a good meets (wine at the osteria)
-			if need != "food" and need != "fuel":
-				town["supply"][need] = trade.supplied[need]
-		var kinds := {}                                        # G7: how many kinds of food each family had today
-		for g in trade.get("had", {}):
-			if str(Trades.cfg.goods[g].get("need", "")) == "food":
-				for fk in trade.had[g]:
-					kinds[fk] = int(kinds.get(fk, 0)) + 1
-		for fk in trade.fed:                                   # food the settlers brought is one kind
-			if not kinds.has(fk):
-				kinds[fk] = 1
-		for want in [2, 3]:
-			var got := {}
-			if NewTime.all_live() and LiveFish.on():             # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
-				for ltid in LiveFish.towns:
-					var logs: Dictionary = LiveFish.towns[ltid].get("ate_log", {})
-					for fk in logs:
-						var lg: Array = logs[fk]
-						var u := {}
-						for i in range(maxi(0, lg.size() - want), lg.size()):
-							u[lg[i]] = true
-						if u.size() >= want:
-							got[fk] = "%d kinds of food over its last %d weeks" % [u.size(), want]
-			else:
-				for fk in kinds:
-					if int(kinds[fk]) >= want:
-						got[fk] = "%d kinds of food" % int(kinds[fk])
-			town["supply"]["food%d" % want] = got
-		town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
-		if Towns.on:
-			town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
-			for tid2 in Towns.ids():
-				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
-		households.pay_upgrade = _pay_upgrade
+	# fish reaches only those the trades supply (v1.59)
+	var parts := []                                        # F1: each town works its own day, with its own houses, stalls and stores
+	_stock_fed = {}
+	var ids := Towns.ids() if Towns.on else [0]
+	for tid in ids:
+		var idx := []
+		var svs := []
+		for si in town.services.size():
+			if int(town.services[si].get("town", 0)) == tid:
+				idx.append(si)
+				svs.append(town.services[si])
+		var _tw := Time.get_ticks_usec()
+		var w_in := _trade_input(tid, town, svs)
+		var w: Dictionary = {}
+		var pre: Dictionary = _night_trade.get(tid, {})
+		if not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
+			w = (pre.w as Dictionary).duplicate(true)
+			night_hits += 1
+		else:
+			if not pre.is_empty() and OS.get_cmdline_user_args().has("--spreadwhy"):
+				var diff := []
+				for k in w_in:
+					if var_to_str(w_in[k]).hash() != int(pre.parts.get(k, 0)):
+						diff.append(k)
+				print("T8: night work not used for town %d: changed %s" % [tid, str(diff)])
+			w = Trades.work(w_in, households)
+		_night_trade.erase(tid)
+		T3["trades town %d" % tid] = Time.get_ticks_usec() - _tw
+		if LiveFish.on():                          # L2: fish is live; the other foods stay on the daily sum
+			_live_join(tid, w)
+		var b := Towns.book(tid)
+		_stock_fed[tid] = 0
+		if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
+			for h in town.houses:
+				if int(h.get("town", 0)) != tid:
+					continue
+				for f in int(h.get("home_floors", 1)):
+					var fk := "%s/%d" % [h.id, f]
+					if not w.supplied.food.has(fk) and int(_stock_fed[tid]) < int(b.food):
+						w.supplied.food[fk] = "the food they brought"
+						_stock_fed[tid] = int(_stock_fed[tid]) + 1
+		trade_by[tid] = w
+		parts.append([w, idx])
+	trade = Trades.merge(parts)
+	town["supply"] = {"food": trade.fed}
+	if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
+		town["supply"]["fuel"] = trade.supplied.get("fuel", {})
+	for need in trade.supplied:                            # G3 on: every other need a good meets (wine at the osteria)
+		if need != "food" and need != "fuel":
+			town["supply"][need] = trade.supplied[need]
+	var kinds := {}                                        # G7: how many kinds of food each family had today
+	for g in trade.get("had", {}):
+		if str(Trades.cfg.goods[g].get("need", "")) == "food":
+			for fk in trade.had[g]:
+				kinds[fk] = int(kinds.get(fk, 0)) + 1
+	for fk in trade.fed:                                   # food the settlers brought is one kind
+		if not kinds.has(fk):
+			kinds[fk] = 1
+	for want in [2, 3]:
+		var got := {}
+		if NewTime.all_live() and LiveFish.on():             # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
+			for ltid in LiveFish.towns:
+				var logs: Dictionary = LiveFish.towns[ltid].get("ate_log", {})
+				for fk in logs:
+					var lg: Array = logs[fk]
+					var u := {}
+					for i in range(maxi(0, lg.size() - want), lg.size()):
+						u[lg[i]] = true
+					if u.size() >= want:
+						got[fk] = "%d kinds of food over its last %d weeks" % [u.size(), want]
+		else:
+			for fk in kinds:
+				if int(kinds[fk]) >= want:
+					got[fk] = "%d kinds of food" % int(kinds[fk])
+		town["supply"]["food%d" % want] = got
+	town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
+	if Towns.on:
+		town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
+		for tid2 in Towns.ids():
+			town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
+	households.pay_upgrade = _pay_upgrade
 	T3["before needs"] = Time.get_ticks_usec() - _t3
 	_fn = FreezeLog.fine("trades of the towns", _fn)
-	if Play.on and BuildingWorks.on() and SaveGame.pending.is_empty():
+	if BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
 			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
 				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
@@ -1035,31 +1021,31 @@ func _households_turn() -> void:
 		fams_by[ft].append(fam)
 	for tid in Towns.ids(false):
 		town_sum[tid] = Households.summary(fams_by.get(tid, []))
-		if Play.on:                                            # G6: each town's own approval
-			approval_by[tid] = Approval.score(approval_facts(tid))
-			Towns.book(tid)["approval"] = int(approval_by[tid].score)
-	if Play.on:                                               # G8: a town's level, from its families and buildings
-		for tid in Towns.ids():
-			var lv_was := int(Towns.book(tid).get("level", 1))
-			if Towns.raise(Towns.book(tid), town_counts(tid), town_kinds(tid)) > 0:
-				var lux_used := Origins.take_of(Towns.book(tid), str(Origins.cfg.get("luxury", {}).get("origin", "")), Towns.level_portoro(lv_was, int(Towns.book(tid).level)))   # X2: the Portoro goes into the fountain
-				if lux_used > 0:
-					Towns.book(tid).stock["stone"] = int(Towns.book(tid).stock.get("stone", 0)) - lux_used
-					Records.note(tid, "stone", "building", lux_used)
-					level_log.append("%s set %d pieces of Portoro into its fountain" % [str(Towns.book(tid).name), lux_used])
-				level_log.append("%s reached level %d (%s) with %s; the well's look goes to %d" % [str(Towns.book(tid).name), int(Towns.book(tid).level), Towns.level_name(int(Towns.book(tid).level)), str(town_counts(tid)), int(Towns.book(tid).level)])
-				note = "%s is now a %s (town level %d). It has a development point to spend: click its well." % [str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "The town", Towns.level_name(int(Towns.book(tid).level)), int(Towns.book(tid).level)]
-				if game_ui:
-					game_ui.toast(note)
+		# G6: each town's own approval
+		approval_by[tid] = Approval.score(approval_facts(tid))
+		Towns.book(tid)["approval"] = int(approval_by[tid].score)
+	# G8: a town's level, from its families and buildings
+	for tid in Towns.ids():
+		var lv_was := int(Towns.book(tid).get("level", 1))
+		if Towns.raise(Towns.book(tid), town_counts(tid), town_kinds(tid)) > 0:
+			var lux_used := Origins.take_of(Towns.book(tid), str(Origins.cfg.get("luxury", {}).get("origin", "")), Towns.level_portoro(lv_was, int(Towns.book(tid).level)))   # X2: the Portoro goes into the fountain
+			if lux_used > 0:
+				Towns.book(tid).stock["stone"] = int(Towns.book(tid).stock.get("stone", 0)) - lux_used
+				Records.note(tid, "stone", "building", lux_used)
+				level_log.append("%s set %d pieces of Portoro into its fountain" % [str(Towns.book(tid).name), lux_used])
+			level_log.append("%s reached level %d (%s) with %s; the well's look goes to %d" % [str(Towns.book(tid).name), int(Towns.book(tid).level), Towns.level_name(int(Towns.book(tid).level)), str(town_counts(tid)), int(Towns.book(tid).level)])
+			note = "%s is now a %s (town level %d). It has a development point to spend: click its well." % [str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "The town", Towns.level_name(int(Towns.book(tid).level)), int(Towns.book(tid).level)]
+			if game_ui:
+				game_ui.toast(note)
 	if _well_looks() != well_looks:                           # a town grew into its next well (W1)
 		services_changed.call_deferred()
-	if Play.on:                                               # goals (v1.60); each town has its own list (F1)
-		for tid in Towns.ids():
-			var reached := Coin.check_goals(fams_by.get(tid, []), tid)
-			if not reached.is_empty():
-				note = "Goal reached%s: %s" % [(" in " + str(Towns.book(tid).name)) if Towns.ids().size() > 1 else "", reached[-1]]
-				if game_ui:
-					game_ui.toast(note)
+	# goals (v1.60); each town has its own list (F1)
+	for tid in Towns.ids():
+		var reached := Coin.check_goals(fams_by.get(tid, []), tid)
+		if not reached.is_empty():
+			note = "Goal reached%s: %s" % [(" in " + str(Towns.book(tid).name)) if Towns.ids().size() > 1 else "", reached[-1]]
+			if game_ui:
+				game_ui.toast(note)
 	fam_by_house = {}
 	for fam in fams:
 		if not fam_by_house.has(fam.house):
@@ -1152,11 +1138,10 @@ func town_kinds(tid: int) -> Dictionary:
 	return out
 
 
-## The look of each town's well: its town level (G8), or by its families where the game rules
-## are off (F1): {place in services: 1 to 5}.
+## The look of each town's well: its town level (G8), or the one picked in Test tools: {place in services: 1 to 5}.
 func _well_looks() -> Dictionary:
 	Towns.ready()
-	if Play.on and Towns.look <= 0:
+	if Towns.look <= 0:
 		var by_level := {}
 		for i in Towns.wells(services):
 			by_level[i] = clampi(int(Towns.book(int(services[i].get("town", 0))).get("level", 1)), 1, (Towns.cfg.levels as Array).size())
@@ -1909,7 +1894,7 @@ func live_hour() -> float:
 ## L2: every rent day each town starts its live fish day; between, the hours move on; when the lanes or buildings
 ## change, the plan's ways are found again (loads on the road keep theirs).
 func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, this town alone)
-	if not Play.on or not LiveFish.on():
+	if not LiveFish.on():
 		return
 	var _lf := Time.get_ticks_usec()                          # L6: a named part of the freeze log
 	var _fn := FreezeLog.now()
@@ -1925,7 +1910,7 @@ var _plans_left := []
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
-	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not Play.on or not LiveFish.on() or not _day_parts.is_empty():
+	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
 		return false
 	var sig := _live_key()
 	if sig == _live_sig:
@@ -2029,7 +2014,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 ## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
 ## Returns whether the family moves up now (only when the works are switched off).
 func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> bool:
-	if not Play.on or not BuildingWorks.on():
+	if not BuildingWorks.on():
 		return true
 	BuildingWorks.start(hid, level, tid, cost, coin)          # U2: the goods paid for are set aside, to be carried there
 	Upgrades.ready.erase(hid)
@@ -2038,7 +2023,7 @@ func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> b
 
 ## U1: time passes for the builders; a house whose work is done moves up at once (one refresh).
 func works_tick(days: float) -> void:
-	if not Play.on or not BuildingWorks.on() or BuildingWorks.list.is_empty():
+	if not BuildingWorks.on() or BuildingWorks.list.is_empty():
 		return
 	_works_carry(days)                                         # U2: the materials are carried there first
 	if not BuildingWorks.tick(days).is_empty():
@@ -2128,7 +2113,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var hid := str(fam.house)
 	if not SaveGame.pending.is_empty():                        # v1.275: a save being loaded: the houses' levels are not back yet
 		return false
-	if Play.on and BuildingWorks.on() and BuildingWorks.has(hid):   # U1: being made bigger
+	if BuildingWorks.on() and BuildingWorks.has(hid):   # U1: being made bigger
 		if BuildingWorks.done(hid):
 			_works_done[hid] = true                              # the work is finished and paid for: the family moves up now
 			return true

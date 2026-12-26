@@ -158,15 +158,14 @@ func _init() -> void:
 
 	# 11. placing: a fountain needs a spring unless the setting says anywhere; things keep apart
 	var sp := [Vector2(10, 10), Vector2(80, 0)]
-	var pc: Dictionary = H.place_check("fountain", Vector2(40, 40), sp, [], false)
+	var pc: Dictionary = H.place_check("fountain", Vector2(40, 40), sp, [])
 	ok(not pc.ok, "a fountain far from every spring is refused")
-	pc = H.place_check("fountain", Vector2(13, 12), sp, [], false)
+	pc = H.place_check("fountain", Vector2(13, 12), sp, [])
 	ok(pc.ok and pc.at == Vector2(10, 10), "a click near a spring puts the fountain on it")
 	var placed := [{"kind": "fountain", "at": Vector2(10, 10), "y": 0.0}]
-	ok(not H.place_check("fountain", Vector2(11, 10), sp, placed, false).ok, "a spring takes one fountain")
-	ok(H.place_check("fountain", Vector2(40, 40), sp, placed, true).ok, "with 'anywhere' on, a fountain can go off the springs")
-	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed, false).ok, "a shrine on top of the fountain is refused")
-	ok(H.place_check("shrine", Vector2(16, 10), sp, placed, false).ok, "a shrine a few metres off is fine, and needs no spring")
+	ok(not H.place_check("fountain", Vector2(11, 10), sp, placed).ok, "a spring takes one fountain")
+	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed).ok, "a shrine on top of the fountain is refused")
+	ok(H.place_check("shrine", Vector2(16, 10), sp, placed).ok, "a shrine a few metres off is fine, and needs no spring")
 
 	# 12. the town in a few numbers, and what G3 hangs on them
 	hh = H.new()
@@ -179,19 +178,6 @@ func _init() -> void:
 	ok(is_equal_approx(sm.house_wealth["a"], 0.75) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families: %s" % str(sm.house_wealth))
 	ok(sm.bands.prosperous == 1 and sm.bands.getting_by == 1 and sm.bands.poor == 1, "one family has all it asks at level 1, the one above it is getting by (level 2 wants more), one is poor: %s" % str(sm.bands))
 	ok(H.family_floors(1) == 1 and H.family_floors(2) == 2, "one family floor at level 1, two at level 2")
-	ok(H.family_arrives(2, 0.0), "the first few families come whatever the town is like")
-	ok(not H.family_arrives(50, 0.2) and H.family_arrives(50, 0.6), "later ones come only when needs are being met")
-	# growth with a cap: a tall plot holds one family until its household is level 2
-	var G = load("res://scripts/growth.gd")
-	G.families = 3
-	var plan := [{"kind": "strip", "seed": 1, "m": Vector2(0, 0), "floors": 4, "key": "p0"}]
-	var grown: Dictionary = G.apply(plan, Vector2.ZERO, func(_h): return 1)
-	ok(grown.houses.size() == 1 and grown.houses[0].families == 1 and grown.houses[0].floors == 2, "capped at one family: ground floor and one floor")
-	grown = G.apply(plan, Vector2.ZERO, func(_h): return 2)
-	ok(grown.houses[0].families == 2 and grown.houses[0].floors == 3, "at level 2 the house takes a second family floor")
-	grown = G.apply(plan, Vector2.ZERO)
-	ok(grown.houses[0].families == 3, "with no cap the plot fills as before")
-
 	# 10. the report has a line per family and a total
 	var text: String = H.report(r)
 	ok(text.count("\n") == r.size(), "report: one line per family and one of totals")
