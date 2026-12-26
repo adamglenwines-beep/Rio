@@ -19,6 +19,7 @@ uniform float water_alpha = 0.34;
 uniform vec3 foam_col : source_color = vec3(0.93, 0.95, 0.93);
 uniform float foam_amount = 0.85;
 uniform float foam_wide = 0.16;              // metres of foam at the front edge
+global uniform float sea_now;                // Y7 (26 Dec 2026): the sea's own clock (scripts/sea.gd, tick), which stands still in a pause
 uniform float hold = -1.0;                   // for pictures: stop the clock at so many seconds
 varying vec3 at;                             // the middle of the ramp's water edge, the same for every spot of it
 varying vec2 here;
@@ -36,7 +37,7 @@ float rnd(float k) {
 }
 
 void fragment() {
-	float t = hold >= 0.0 ? hold : TIME;
+	float t = hold >= 0.0 ? hold : sea_now;
 	float n1 = textureLod(noise_tex, at.xz * 0.035 + vec2(t * 0.006, t * 0.004), 0.0).g;
 	float beat = t / period + n1 * 0.55;
 	float per = period;
