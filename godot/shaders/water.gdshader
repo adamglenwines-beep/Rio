@@ -439,6 +439,7 @@ uniform float lace_rise = 0.16;               // a wash comes up over this part 
 uniform vec2 lace_gap = vec2(0.40, 0.56);     // where the soft noise is under the first number there is no foam, over the second all of it: patches with water between
 uniform vec2 lace_reach = vec2(1.6, 1.25);    // how much further than before V13 a wash runs: at the shore, and round rocks and walls (thinner, so there is no more white in all)
 uniform float lace_cove = 0.75;               // in a sheltered cove the wash runs this share of how far it runs on open coast
+uniform float lace_milk = 0.9;                // how milky the water is under and between the threads (bubbles below the surface)
 uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of a wash: metres wide, how thick
 #endif
 
@@ -448,6 +449,15 @@ varying vec2 rest;                    // where this bit of water sits when the s
 // sea round one: where the waves think a spot is (scripts/sea.gd bend() does the same sums)
 vec2 bend(vec2 p) {
 	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
+}
+
+// the bubbles under foam that covers `amt` of the water
+float lace_air(float amt) {
+#ifndef OLD_WAVES
+	return amt * lace_milk;
+#else
+	return amt * amt * 0.8;
+#endif
 }
 
 // foam left where `amt` (0 to 1) of it should cover: x = cover, y = how thick it is there. far: the picture is too small to see
@@ -1041,7 +1051,7 @@ void fragment() {
 #endif
 		if (amt > 0.01) {
 			fm = max(fm, foam_wear(uv / (sea3_tile * 0.62) + vec2(t * 0.003, a1.b * 0.3), amt, farf));
-			air = max(air, amt * amt * 0.8);
+			air = max(air, lace_air(amt));
 		}
 	}
 	// the wash round rocks, pier legs and walls: it bursts as each long wave arrives, spreads and wears away
@@ -1073,7 +1083,7 @@ void fragment() {
 #endif
 			if (amt > 0.01) {
 				fm = max(fm, foam_wear(uv / (sea3_tile * 0.5) + vec2(-t * 0.003, a1.b * 0.4), amt, farf));
-				air = max(air, amt * amt * 0.8);
+				air = max(air, lace_air(amt));
 			}
 		}
 	}
