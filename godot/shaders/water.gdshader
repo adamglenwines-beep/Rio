@@ -601,7 +601,7 @@ void fragment() {
 		}
 	}
 	vec2 uv = wpos.xz;
-	float t = TIME;
+	float t = roll_time;                     // Y7 (26 Dec 2026): the sea's own clock for ripples, foam and light too, not TIME: it stands still in a pause
 	vec3 spot = isle_spot(uv);
 	float sd = spot.z > 0.5 ? texture(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw).r : 1000.0;
 	vec2 suv = (spot.xy - shore_rect.xy) * shore_rect.zw;
