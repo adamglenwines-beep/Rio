@@ -112,8 +112,34 @@ func _same(L: Dictionary) -> void:
 		l.sort()
 		print("Toss from bones: his %s (%d points): largest %.1f mm from where they were, 99%% under %.1f, half under %.1f" % [g, groups[g].size(), l[-1] * 1000.0, l[int(l.size() * 0.99)] * 1000.0, l[l.size() / 2] * 1000.0])
 		ok(groups[g].size() > 60 and l[-1] * 1000.0 < float(L[g][0]) and l[int(l.size() * 0.99)] * 1000.0 < float(L[g][1]), "his %s are where they were (%s)" % [g, L[g]])
+	_feet(L)
 	print("Toss from bones: his soles are at most %.1f mm higher or lower than they were (at %.2f s)" % [low * 1000.0, low_at])
 	ok(absf(low) * 1000.0 < float(L.soles), "his boots stand on the boards as before")
+
+
+## Where his feet stand: the old shoe's points that lie in each new boot at one moment must stay in it at every other (from the middle of the one to the middle of the other stays the same, seen from the foot).
+func _feet(L: Dictionary) -> void:
+	var most := 0.0
+	var when := 0.0
+	for q in ["l", "r"]:
+		var boot := _part("sole_" + q) + _part("upper_" + q)
+		var m := BeachHaulShow.moment(_clip(), 5.0)
+		var bones := _bones(5.0)
+		var now := boot.map(func(x): return _place(1, x, bones))
+		var shoe := range(int(P.points)).filter(func(p): return now.any(func(v: Vector3): return v.distance_squared_to(_was(p, m)) < 0.0004))
+		ok(shoe.size() > 30, "the old shoe lies in the new boot (%s)" % q)
+		var foot: int = S[1].who[boot[0] * 4]                                 # (the bone the boot hangs on: a foot that turns takes the way between the two middles with it)
+		var apart: Vector3 = (bones.bones[foot] as Transform3D).basis.inverse() * (_mean(now) - _mean(shoe.map(func(p): return _was(p, m))))
+		for j in 95:
+			var c := float(P.seconds) * j / 94.0
+			m = BeachHaulShow.moment(_clip(), c)
+			bones = _bones(c)
+			var d := (_mean(boot.map(func(x): return _place(1, x, bones))) - _mean(shoe.map(func(p): return _was(p, m))) - (bones.bones[foot] as Transform3D).basis * apart).length()
+			if d > most:
+				most = d
+				when = c
+	print("Toss from bones: his feet are at most %.1f mm from where they stood (at %.2f s)" % [most * 1000.0, when])
+	ok(most * 1000.0 < float(L.feet), "his feet stand where they stood")
 
 
 ## The rules of his clothes, at 95 moments of the movement.
