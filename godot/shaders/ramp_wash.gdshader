@@ -5,7 +5,6 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 // water.gdshader), drains back slower, and leaves dark wet stone that dries. Numbers: data/harbour.json slipway.wash.
 // UV.x = metres across, UV.y = metres up the ramp from the still water's edge.
 
-#include "res://shaders/shore_waves.gdshaderinc"
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D lace_tex : repeat_enable, filter_linear_mipmap;
 uniform float period = 5.5;                  // the sea's own: water.json waves.break_period
@@ -22,13 +21,10 @@ uniform float foam_wide = 0.16;              // metres of foam at the front edge
 uniform float hold = -1.0;                   // for pictures: stop the clock at so many seconds
 varying vec3 at;                             // the middle of the ramp's water edge, the same for every spot of it
 varying vec2 here;
-varying flat vec2 sea_here;                  // V14: when the waves arrive at this ramp, and how much of the swell comes in
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(0.0, 0.0, CUSTOM0.x, 1.0)).xyz;
 	here = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	vec3 ss = shore_spot(at.xz);
-	sea_here = ss.z > 0.5 ? textureLod(shore_waves, ss.xy, 0.0).rg : vec2(0.0, 1.0);
 }
 
 float rnd(float k) {
@@ -39,13 +35,6 @@ void fragment() {
 	float t = hold >= 0.0 ? hold : TIME;
 	float n1 = textureLod(noise_tex, at.xz * 0.035 + vec2(t * 0.006, t * 0.004), 0.0).g;
 	float beat = t / period + n1 * 0.55;
-	float per = period;
-	float big = 1.0;
-	if (shore_beat.z > 0.5) {                // V14: the same waves as on the beach beside it
-		beat = shore_clock(sea_here.x, textureLod(noise_tex, at.xz * 0.017 + vec2(0.13, 0.57), 0.0).r);
-		per = shore_beat.y;
-		big = mix(0.35, 1.0, sea_here.y);
-	}
 	float k = floor(beat);
 	float u = fract(beat);
 	float up = up_share;
@@ -56,16 +45,16 @@ void fragment() {
 	float fine = texture(noise_tex, here * 0.55 + vec2(k * 0.21, 0.0)).g - 0.5;
 	float lean = (rnd(k + 0.5) - 0.5) * 0.22;
 	float edge = 1.0 + n * 0.7 + lean * UV.x;
-	float R = big * reach * mix(least, 1.0, rnd(k));
+	float R = reach * mix(least, 1.0, rnd(k));
 	float front = R * h * edge + fine * 0.14;
 	// wet stone: as far as this wave has got, and what the last ones left, drying
 	float got = R * (u < up ? h : 1.0) * edge + fine * 0.14;
-	float wet = (1.0 - smoothstep(got - 0.05, got + 0.04, d)) * exp(-max(0.0, (u - up) * per - max(0.0, front - d) * 2.0) / dry * 0.6);
+	float wet = (1.0 - smoothstep(got - 0.05, got + 0.04, d)) * exp(-max(0.0, (u - up) * period - max(0.0, front - d) * 2.0) / dry * 0.6);
 	for (float j = 1.0; j < 5.0; j += 1.0) {
 		float nj = texture(noise_tex, vec2(UV.x * 0.16 + (k - j) * 0.37, (k - j) * 0.13)).r - 0.5;
 		float fj = texture(noise_tex, here * 0.55 + vec2((k - j) * 0.21, 0.0)).g - 0.5;
-		float gj = big * reach * mix(least, 1.0, rnd(k - j)) * (1.0 + nj * 0.7 + (rnd(k - j + 0.5) - 0.5) * 0.22 * UV.x) + fj * 0.14;
-		wet = max(wet, (1.0 - smoothstep(gj - 0.10, gj + 0.06, d)) * exp(-(j - up + u) * per / dry));
+		float gj = reach * mix(least, 1.0, rnd(k - j)) * (1.0 + nj * 0.7 + (rnd(k - j + 0.5) - 0.5) * 0.22 * UV.x) + fj * 0.14;
+		wet = max(wet, (1.0 - smoothstep(gj - 0.10, gj + 0.06, d)) * exp(-(j - up + u) * period / dry));
 	}
 	// it dries unevenly: the joints last
 	wet *= mix(0.75, 1.0, smoothstep(0.35, 0.65, texture(noise_tex, here * 1.7).b));

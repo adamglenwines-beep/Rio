@@ -265,10 +265,6 @@ Built in **stages**, each unlocking bigger boats:
 3. breakwater;
 4. quay.
 
-**The sea at the shore (V14, 26 Dec 2026):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
-others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
-Every boat that moves leaves the same kind of wake, a small one behind the small boats.
-
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
 Gozzi go bow in, side by side; tartane and leudi alongside in deeper water. When a pier is full: another dock, pier or quay in reach,
 then an empty beach, then neat rows of buoys in calm water. Cargo boats are never drawn up on a beach. Boats keep their place until
