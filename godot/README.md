@@ -1179,6 +1179,54 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.430 · A sea floor with depth
+### The sea floor, with more depth (Y4)
+
+You said the floor at Cala was good but not great, and could not say what was missing. We think it was depth: the deep stones were as sharp and dark as the shallow ones, so the water looked like a thin sheet of tinted glass.
+
+- **The farther down, the softer.** Stones at the beach stay crisp. From about 3 m on they get softer, bluer and paler, and at 8 m a bed of stones is only a blue shadow. When you look low across the water you look through more of it, so they fade sooner.
+- **The two dark clumps are opened up.** They lie in the same places, with sand between the stones, single stones and thin weed at their edges. The sandy way in for the boats is as it was. The beds along the other islands are broken up by sand in the same way.
+- **The net of sunlight** has two sizes, each with its own pace and direction, and it comes in patches that wander with the wind. It is strongest in about 1 to 3 m of water, gone at 8 m, and gone far from the eye and at a low look.
+- **At a low look** there is a touch more sky on the water, and the floor gives way under it.
+- Looks only: depths, berths and boats' ways are as they were.
+- To compare: Test tools, "Sea: a floor with depth". Off is the floor of v1.424. Start word: `--flatfloor`.
+- Best seen at Cala del Ceppo around noon, from 40 to 100 m up. The numbers are in `data/sea_beds.json` under `depth` and `cala_deep`; the floor's pictures come from `python3 tools/sea/cala_beds.py --deep`.
+- Speed in the cloud, old and new taking turns: no difference at most places, 2.6 % at the most (Cala's beach from 40 m).
+
+## v1.429 · A good berth saves time
+**How long a boat takes to berth (Y2).** A fishing boat's fish is no longer ashore the moment the boat arrives. It has to berth first, and where it does so matters:
+- at a **pier** or a **dock**: at once, as before;
+- at a **quay**: 9.5 seconds (the man tosses his rope on to the bollard and makes fast; without a bollard in reach they tidy up and step out);
+- on a **slipway**: 16 seconds; on a **beach**: 20 seconds, steep or gentle.
+
+These are seconds at the normal speed, counted from the bow touching or the boat gliding in. It is a rule of the town, not only a picture: the fish lands that much later at every game speed, also where nobody looks. On a
+steep beach the two get their breath back between the heaves; on a very gentle one the boat runs up a little farther before it stops, so that they need fewer. In the morning nothing has changed.
+The tips of Dock, Pier, Quay and Slipway in the Build menu, and of Fishing among the trades, say how long it takes.
+A house with several boats lands its fish when the last of them has berthed. Boats at a buoy are as before: rowing the catch ashore already takes them longer than a beach.
+Numbers: `data/berthing.json`, `data/beach_haul.json` ("fits"); rules: `scripts/berthing.gd`; checks: `tests/berthing_test.gd`, `tests/qa/berthing.gd`.
+
+## v1.428 · Wind on the open sea
+Wind on the open sea, and a camera that stays above it (Y5)
+- From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.
+  Between the patches the water is calmer, darker and smoother.
+- The round white dots of sunlight ("confetti") are gone. The streaks sit on the tops of the small waves and move with them. They are thickest towards the sun.
+- The waves are no higher than before and run the same way: boats ride them as they did.
+- The camera no longer goes under the water when you zoom all the way in over the sea. It stays at least 1.6 m above the highest crest and does not bob. Zooming at sea now goes towards the water, not towards the sea floor.
+- To compare: Test tools, "Sea: wind on the open water", or start with --oldopen. The camera has no switch, as that was a fault.
+- For developers: numbers in data/water.json under "open", shader part shaders/open_sea.gdshaderinc, picture of the small waves made by tools/sea/wind_waves.py, tests open_sea_test and sea_camera_test.
+
+## v1.427 · A living shore
+**Sea, third part: a living shore (V14).** Near land the swell now comes in as single waves, one every 6.8 seconds.
+- They turn to face the beach, because they run slower in shallow water. You see them as lines: lighter on top, darker before.
+- They break in some stretches and not in others, and leave lace behind that wears away.
+- On sand a thin sheet of water runs up one to three metres with a white edge, draws back and leaves the sand dark. On rock the wet band climbs with each wave. The wash on boat ramps keeps the same time.
+- The water is calmer in coves and behind headlands, and behind breakwalls and quays you build (it reaches up to about 60 metres behind them, and also counts a half-built one as far as it stands).
+- Small boats leave a wake too now, rowed or under sail: the same strip of foam as the big ones, smaller.
+- Looks only: boats, depths, berths and where you can build are as before.
+- Test tools: "Sea: waves run up the shore". Start word for the old shore: `--oldshore`.
+- Numbers, each with a line in plain words: `data/water.json` -> `live`; the small boats' wake: `data/big_boats.json` -> `wake.kinds.gozzo`.
+- When each wave arrives, and how much of the swell gets in, is worked out once per island by `tools/sea/shore_waves.py`. Run it again after changing the first wave in `rolling`; `tests/shore_waves_test.gd` says so if you forget.
+
 ## v1.426 · Boats lie quiet at a berth
 - Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
   by about one degree where it was up to seven or more. At sea they ride the waves as before.

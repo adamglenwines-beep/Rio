@@ -41,3 +41,7 @@ One white band 0.5 to 1.5 m wide lies ALL ALONG the beach at Cala, always in the
 8. An existing test may count words: sea_waves_test, sea_mend_test, sea_beds_test (SeaMend.words() now has a fourth word, OLD_SHORE).
 - The other helper (floors, /home/user/wt/sea) changes the same water.gdshader near depth_tex: V14's lines are only in OLD_SHORE blocks, so they join easily. Commits carry the two attribution lines (the session's rule).
 (If out/t2 is empty: the run was cut off with the first helper; start it again with the line in CHECKS.md, or: LIM=1000 bash /tmp/claude-0/s/327723596098/scratchpad/v14/pic.sh t2 --only=cala66,cala100,beach22,beach40,beachlow,pbeach40,porto40,gian40 --takes=new: $(cat /tmp/claude-0/s/327723596098/scratchpad/v14/views.txt))
+
+# ROUTINE HELPER (Sonnet), 26 Dec ~03:45: t1 all passed, pictures out/p4 p6 w5 wg2 wg3 f4, sheets committed (sheets.py). Only timing left: time.sh 4 3 -> time_3.log (time_2 died, far.sh code 98).
+
+# ROUTINE HELPER done: timing in time_2.log (4 turns, calc.py). Sheets v14-{shore,height,close,night,wakes}.jpg + V14-shore.mp4 committed (0533a20d).

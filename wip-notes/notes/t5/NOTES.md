@@ -70,3 +70,5 @@ OPEN, in this order:
   middle of a toss nobody tossed (the first frame after a load has the clock jump, counted as a speed): clip.jump. Now he goes on (day.sh k1 --keep=5; SLOT=t5mid day.sh k2 --loaded: 0 faults).
 - The faults "on foot true" after the clock is turned back are the check's own: there with --notoss as well; the check now waits until those walkers have left the list. --short --redraw --pause: 0; --short --quicker: 0.
 - Times (t.gd, headless, old and new in turns in one game, 6 rounds): NOTES of the answer. _draw made three times cheaper.
+
+## Fourth helper (routine, Sonnet, 26 Dec): all checks passed (t5/t1.out), times t5/tm.log, sheet redone and committed, readme.md written. Nothing left of CHECKS.md but whole frames with the picture drawn.

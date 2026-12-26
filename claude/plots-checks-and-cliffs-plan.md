@@ -1010,7 +1010,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [x] v1.422, v1.423 **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
   his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
-- [ ] **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
+- [x] v1.427 **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 
@@ -1082,17 +1082,17 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [x] v1.426 **Y1 · Boats lie quieter at a berth** (his words: "what jumped out was how much the boat was rocking"; "Keen to start with what's easy for now")
   - Every boat rides the waves in full and leans 1.6 times as much as the water, tied up or not. A boat that is tied up (quay, pier, dock, buoy) gets a small share of that, and slower.
   - At sea nothing changes. It must come to rest without a jump as it ties up. The hoist's plank, men and load follow by themselves. Calm water behind breakwalls comes with V14.
-- [ ] **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.
+- [x] v1.429 **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.
   Fish doesn't unload until boat berthed")
   - Seconds at the normal speed, from the bow touching or the boat arriving: pier and dock 0, quay 9.5, boat ramp 16, beach 20 whether steep or gentle.
   - The catch comes ashore that much later in the day: a rule of the town, not only a picture. So it holds at every game speed and for boats that are not looked at.
 - [ ] **Y3 · The houses' foot, softer and uneven** (after v1.417; his picture is the target)
   - The damp at the wall is wider and fainter (20 to 40 cm), creeps higher in some places and fades out in others. Weeds, tufts of moss and small stones along the seam, not everywhere.
   - Where paving ends at the dirt: no hard straight edge; sand between the outer stones.
-- [ ] **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
+- [x] v1.430 **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
   - Deep stones lose their sharpness and colour with depth, shallow ones stay crisp. The two dark clumps less solid. The net of light in two or three sizes that move at their own pace, fading with depth and
     distance. The foam at rocks and quays ragged, not an even halo. A touch more sky at low angles.
-- [ ] **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
+- [x] v1.428 **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
   - Finer ripples and sharper crests from high up; whitecaps in gusts with calmer, darker patches between them; glints in short streaks, not dots.
   - The camera never dips under the surface.
 - Not in this part, as he has not answered on them: the hoist's sway and settling load, the leaning man, the plank through the pier's rope.

@@ -177,13 +177,14 @@ func _look(b: Node3D) -> void:
 	var k := str(b.get_meta("place"))
 	var crew: GozzoNew = b.get_meta("crew")
 	var S := _hours(b)
-	var e: Dictionary = by.get_or_add(k, {"stone": _own(b, _stone(b)), "home s": snappedf(float(S.back_to) * day, 0.01), "tosses": 0, "seconds of it": 0.0, "biggest step": 0.0, "its speed at the end": 0.0})
+	var ends := (float(S.back_to) + float(S.get("rests", 0.0))) * day   # (Y2: a boat without a toss lies there for a while with its crew aboard)
+	var e: Dictionary = by.get_or_add(k, {"stone": _own(b, _stone(b)), "home s": snappedf(ends, 0.01), "tosses": 0, "seconds of it": 0.0, "biggest step": 0.0, "its speed at the end": 0.0})
 	var W: Dictionary = was.get(k, {})
 	var tosser: bool = "tosser" in crew and crew.tosser != null and crew.tosser.visible
 	var sits: bool = crew.man.visible or crew.net != null and (crew.net.man.visible or crew.net.oars.visible)
 	var line: Node3D = b.get_node_or_null("MooringLine")
 	var thrown: Node3D = b.get_node_or_null("TossRope")
-	var home: bool = line != null and line.visible
+	var home: bool = line != null and line.visible and not (Coin.clock >= float(S.back_to) * day and Coin.clock < ends)
 	var on_foot: bool = f.movers.guests.any(func(g): return g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind == "people")
 	if not on_foot:
 		gone[k] = true
@@ -191,9 +192,10 @@ func _look(b: Node3D) -> void:
 	var tied := int(home) + int(thrown != null and thrown.visible)
 	if int(tosser) + int(sits) + int(on_foot and W.get("foot", false)) > 1:
 		_bad(k, "the man is drawn more than once: tossing %s, in the boat %s, on foot %s" % [tosser, sits, on_foot])
-	if not home and int(tosser) + int(sits) == 0:
+	var turning := absf(Coin.clock - ends) < 0.02              # (the very second it is home: game and check may round it differently)
+	if not turning and not home and int(tosser) + int(sits) == 0:
 		_bad(k, "nobody is in the boat while it is out")
-	if home and (tosser or sits):
+	if not turning and home and (tosser or sits):
 		_bad(k, "he is still in the boat although it is home")
 	if tied > 1:
 		_bad(k, "two ropes are drawn")
@@ -212,8 +214,8 @@ func _look(b: Node3D) -> void:
 				e["home at"] = snappedf(now, 0.01)
 				if bool(W.tosser):
 					e["step of the boat as it is home"] = snappedf(step, 0.001)
-				if absf(now - float(S.back_to) * day) > dt + 0.02 and now > float(S.back_to) * day:
-					_bad(k, "home at %.2f and not at %.2f" % [now, float(S.back_to) * day])
+				if absf(now - ends) > dt + 0.02 and now > ends:
+					_bad(k, "home at %.2f and not at %.2f" % [now, ends])
 	if tosser and not W.get("tosser", false):
 		e.tosses += 1
 		e["he gets up at second"] = snappedf((b.get_meta("toss") as TossShow).c, 0.01)
