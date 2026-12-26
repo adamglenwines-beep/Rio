@@ -1,6 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48/xdg'
-LIMIT=3000
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/two2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/two.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/two2')
-export QUIET='1700'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/fp12.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/fp12.log')
