@@ -63,8 +63,8 @@ func _init() -> void:
 	for k in 60:
 		var pitch := -0.6 + 0.021 * k
 		var roll := 0.4 - 0.013 * k
-		var b := Basis(Vector3.UP, 0.7 * k) * Basis.from_euler(Vector3(-pitch, 0.0, roll)) * Basis.from_scale(Vector3.ONE * (0.8 + 0.01 * k))
-		var tip := Sea.lies(b)
+		var lying := Basis(Vector3.UP, 0.7 * k) * Basis.from_euler(Vector3(-pitch, 0.0, roll)) * Basis.from_scale(Vector3.ONE * (0.8 + 0.01 * k))
+		var tip := Sea.lies(lying)
 		ok("lies: roll and pitch of any boat (%d)" % k, absf(tip.x - roll) < 0.0005 and absf(tip.y - pitch) < 0.0005)
 		var ramp := Basis(Vector3.UP, 0.3) * Basis(Vector3.RIGHT, -0.25) * Basis.from_euler(Vector3(-0.02, 0.0, 0.0))
 		if k == 0:
