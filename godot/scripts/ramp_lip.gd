@@ -44,7 +44,7 @@ static func stands(top: Vector2, dir: Vector2) -> Array:
 static func level(p: Vector2, on: Array) -> float:
 	var w := 0.0
 	for q: Array in on:
-		w = maxf(w, 1.0 - smoothstep(float(q[1]), float(q[1]) + 0.3, p.distance_to(q[0])))
+		w = maxf(w, 1.0 - smoothstep(float(q[1]), float(q[1]) + 0.42, p.distance_to(q[0])))
 	return w
 
 
