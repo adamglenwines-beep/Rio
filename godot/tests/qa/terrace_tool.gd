@@ -308,13 +308,18 @@ func _do_time() -> void:
 	var T: TerraceTool = f.terraces()
 	var span := func(what: String, n: int, each: Callable) -> void:
 		var by := []
+		var worst := [0.0, 0]
 		for i in n:
 			var t := Time.get_ticks_usec()
 			each.call(i)
+			var own := (Time.get_ticks_usec() - t) / 1000.0
+			if own > worst[0]:
+				worst = [own, i]
 			await m.get_tree().process_frame
 			by.append((Time.get_ticks_usec() - t) / 1000.0)
+		var when := by.find(by.max())
 		by.sort()
-		print("Tool time %-46s middle %5.1f ms, longest %5.1f ms" % [what, by[by.size() / 2], by[-1]])
+		print("Tool time %-46s middle %5.1f ms, longest %5.1f ms (picture %d), the tool's own part at most %.1f ms (picture %d)" % [what, by[by.size() / 2], by[-1], when, worst[0], worst[1]])
 	var to := func(q: Vector2) -> void:
 		f._hover = q
 		f._hover_ok = true
