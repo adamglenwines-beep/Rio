@@ -124,7 +124,6 @@ static func stretches(n: int, turns) -> Array:
 
 ## What a quay along `raw` would be. deck = its height. W: "ground"(Vector2) -> height as the land and the piazzas are; "land" (if
 ## given) -> the same without anything built; "stop"(Vector2) -> what stands there: "" = nothing, "lane", "piazza", or a building's name.
-## "walls" (if given; KA4) -> what a small gap may be shut in by, see gaps_filled().
 ## {"why" ("" = it may be built), "pts" (its edge, ends trimmed to what stands beside it), "turns", "poly" (the paving), "area", "len", "side"}
 static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictionary:
 	ready()
@@ -348,10 +347,6 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		R.why = str(T.steep)
 		return R
 	pts = R.pts
-	var bare := poly
-	poly = gaps_filled(poly, pts, deck, W)                     # KA4
-	if poly != bare:
-		R["bare"] = Array(bare)                                   # (its outline without them)
 	R.poly = Array(poly)
 	R.area = size(poly)
 	var open := 0                                              # rays that ended over water where no other part of the paving is: nothing behind it
@@ -440,165 +435,6 @@ static func _slots_filled(poly: PackedVector2Array, pts: Array, deck: float, W: 
 			if not Geometry2D.is_polygon_clockwise(f) and size(f) > size(poly):
 				poly = f
 	return poly
-
-
-## KA4 (26 Dec 2026, Adam: "Quay should take the rule as a soft rule and allow higher building elevation if it would fill in small gaps like this"):
-## the scraps of ground left over between the paving and the lanes, piazzas, steps, houses and other quays beside it, paved too. All of them are made
-## bigger by half a `mouth` and laid together, and what lies between them is taken back again: that shuts every opening narrower than a mouth. A scrap
-## bigger than most_m2 is open ground and stays as it is.
-## W.walls(box) -> {"rings" (what shuts gaps in, made bigger: see laid_on()), "each" ([[outline, name, its box], ...]: all that stands there)}, all of it that lies in that box at least.
-const HAIR := 0.05
-const REACH := 10.0                                          # (no gap reaches further from the paving than this)
-static func gaps_filled(poly: PackedVector2Array, pts: Array, deck: float, W: Dictionary) -> PackedVector2Array:
-	var G: Dictionary = cfg.gaps
-	if not W.has("walls") or poly.size() < 3 or not bool(G.on):
-		return poly
-	var by := float(G.mouth) * 0.5
-	var fat := Geometry2D.offset_polygon(poly, by, Geometry2D.JOIN_ROUND)
-	if fat.is_empty():
-		return poly
-	var wide := box_of(poly).grow(REACH)
-	var walls: Dictionary = W.walls.call(wide)
-	var R := laid_on(walls.rings.filter(func(r): return wide.intersects(r.box)), fat[0])
-	var cut := [[poly, "", box_of(poly)]]
-	for e in walls.each:
-		if wide.intersects(e[2]):
-			cut.append(e)
-	for h: PackedVector2Array in R.holes:
-		if size(h) > float(G.most_m2):
-			for b in Geometry2D.offset_polygon(_facing(h), by + 0.02, Geometry2D.JOIN_SQUARE):
-				cut.append([b, "", box_of(b)])
-	var left := Geometry2D.intersect_polygons(PackedVector2Array([wide.position, Vector2(wide.end.x, wide.position.y), wide.end, Vector2(wide.position.x, wide.end.y)]), R.out)
-	var some: Array[PackedVector2Array] = []
-	for q in left:
-		some.append_array(Geometry2D.offset_polygon(_facing(q), -by, Geometry2D.JOIN_SQUARE))
-	for c in cut:
-		var next: Array[PackedVector2Array] = []
-		for q in some:
-			if box_of(q).intersects(c[2]):
-				for r in Geometry2D.clip_polygons(q, c[0]):
-					if not Geometry2D.is_polygon_clockwise(r) and size(r) >= float(G.least_m2):   # (what stands in the middle of one is found in _is_gap)
-						next.append(r)
-			else:
-				next.append(q)
-		some = next
-	var was := poly
-	var fair: Array[PackedVector2Array] = []                    # each by itself: the hairlines between them, along a lane's edge, are left as they are
-	for q in some:
-		for r in Geometry2D.offset_polygon(q, -HAIR, Geometry2D.JOIN_MITER):
-			for g in Geometry2D.offset_polygon(r, HAIR, Geometry2D.JOIN_MITER):
-				fair.append(g)
-	for q in fair:
-		if size(q) > float(G.most_m2) or not _is_gap(q, was, pts, deck, W, cut):
-			continue
-		var best := poly
-		for g in Geometry2D.offset_polygon(q, 0.03, Geometry2D.JOIN_MITER):
-			for r in Geometry2D.merge_polygons(poly, g):
-				if not Geometry2D.is_polygon_clockwise(r) and size(r) > size(best):
-					best = r
-		poly = best
-	return poly if poly == was else tidy(poly, pts, 0.06)
-
-
-## Is a scrap of ground beside the paving a gap to be paved: does it lie along the paving, is it shut in nearly all round, does nothing stand in it,
-## is it land, not more than rise_most over the deck (and beside a house, whose wall must not be dug bare, no more than rise_stop)?
-static func _is_gap(q: PackedVector2Array, poly: PackedVector2Array, pts: Array, deck: float, W: Dictionary, near: Array) -> bool:
-	var G: Dictionary = cfg.gaps
-	var beside := 0.0                                           # metres along the paving, along anything, and in all
-	var held := 0.0
-	var all := 0.0
-	var house := false
-	for i in q.size():
-		var a := q[i]
-		var b := q[(i + 1) % q.size()]
-		var n := maxi(1, ceili(a.distance_to(b) / 0.3))
-		for k in n:
-			var p := a.lerp(b, (k + 0.5) / n)
-			var m := a.distance_to(b) / n
-			all += m
-			if absf(PiazzaShape.edge_dist(poly, p)) < 0.08:
-				if on_edge(p, pts, 0.08) and p.distance_to(pts[0]) > 0.4 and p.distance_to(pts[-1]) > 0.4:
-					return false                                            # in front of it, on the sea's side
-				beside += m
-				held += m
-				continue
-			for c in near:
-				if str(c[1]) in ["", "slipway", "pier", "dock", "breakwall"] or not (c[2] as Rect2).grow(0.1).has_point(p) or absf(PiazzaShape.edge_dist(c[0], p)) > 0.08:
-					continue
-				held += m
-				house = house or str(c[1]) in ["house", "plot you approved"]
-				break
-	if beside < float(G.beside) or held < all * (1.0 - float(G.open)):
-		return false
-	var top := deck + (float(cfg.rise_stop) if house else float(G.rise_most))
-	var B := box_of(q)
-	for iy in int(B.size.y / 0.4) + 1:
-		for ix in int(B.size.x / 0.4) + 1:
-			var p := B.position + Vector2(ix + 0.5, iy + 0.5) * 0.4
-			if not Geometry2D.is_point_in_polygon(p, q):
-				continue
-			var g := float(W.ground.call(p))
-			if g > top or g < float(G.lowest) or str(W.stop.call(p)) != "" and absf(PiazzaShape.edge_dist(q, p)) > 0.1:
-				return false
-	return true
-
-
-static func box_of(poly: PackedVector2Array) -> Rect2:
-	var b := Rect2(poly[0], Vector2.ZERO)
-	for p in poly:
-		b = b.expand(p)
-	return b
-
-
-static func _facing(poly: PackedVector2Array) -> PackedVector2Array:
-	if not Geometry2D.is_polygon_clockwise(poly):
-		return poly
-	var r := poly.duplicate()
-	r.reverse()
-	return r
-
-
-## One more outline laid on those that lie there already: what it touches becomes one with it, holes and all. rings = [{"out" (an outline), "holes" (what
-## is left free inside it), "box"}, ...]. Changes `rings`; returns the one the new outline is now part of.
-static func laid_on(rings: Array, outline_: PackedVector2Array) -> Dictionary:
-	var cur := {"out": _facing(outline_), "holes": [], "box": box_of(outline_)}
-	var again := true
-	while again:                                               # (what it has become may touch what it did not touch before)
-		again = false
-		for r: Dictionary in rings.duplicate():
-			if not (r.box as Rect2).intersects(cur.box) or not _solid_both(r, cur):
-				continue
-			var holes := []
-			var out := PackedVector2Array()
-			for m in Geometry2D.merge_polygons(r.out, cur.out):
-				if Geometry2D.is_polygon_clockwise(m):
-					holes.append(m)
-				elif out.is_empty() or size(m) > size(out):
-					out = m
-			for two in [[r, cur], [cur, r]]:
-				for h in two[0].holes:
-					for m in Geometry2D.clip_polygons(h, two[1].out):
-						if not Geometry2D.is_polygon_clockwise(m):
-							holes.append(m)
-			for h in r.holes:
-				for k in cur.holes:
-					holes.append_array(Geometry2D.intersect_polygons(h, k))
-			rings.erase(r)
-			cur = {"out": out, "holes": holes.filter(func(h): return size(h) > 0.02).map(func(h): return _facing(h)), "box": box_of(out)}
-			again = true
-	rings.append(cur)
-	return cur
-
-
-## Do two of those overlap with more than their holes?
-static func _solid_both(a: Dictionary, b: Dictionary) -> bool:
-	var some := Geometry2D.intersect_polygons(a.out, b.out)
-	for h in a.holes + b.holes:
-		var next: Array[PackedVector2Array] = []
-		for q in some:
-			next.append_array(Geometry2D.clip_polygons(q, h))
-		some = next
-	return some.any(func(q): return not Geometry2D.is_polygon_clockwise(q) and size(q) > 0.0001)
 
 
 ## D3: a thin tongue of a bent quay's paving that runs up into the land by itself is left off (one ray from its edge came as far as a
