@@ -3,10 +3,11 @@
 Chunk F4 of `claude/plots-checks-and-cliffs-plan.md`, 23 December 2026. Read from the game at v1.346.
 **Brought up to date on 25 December 2026.** On 24 December you said yes to groups A to K. **They are gone**, one group in one version: K in v1.373, J in v1.374, I in v1.380, E in v1.384, B in v1.385, D in v1.386, G in v1.387, C in v1.388, F in v1.389, A in v1.390, H in v1.391.
 Everything looks and plays as it did; only the old ways, their buttons, start flags, data lines and help texts went. L to Q and "Should stay" are as they were.
+**On 26 December you ticked L and Q as well.** L has gone. M, N, O and P are as they were: you did not tick them.
 
 ## In short
 
-When something in the game changed, the old way often stayed behind a switch, so that you could compare. There were 224 of these switches on 23 December. **127 of them could go and have gone**, 56 are in doubt and 41 should stay.
+When something in the game changed, the old way often stayed behind a switch, so that you could compare. There were 224 of these switches on 23 December. **127 of them could go and went by 25 December; 5 more (L) went on 26 December.** 51 are in doubt and 41 should stay.
 
 **What it came to.** 5,083 lines went and 1,475 came in; most of the new ones are old lines moved one step to the left, now that nothing asks which way is on. "Pots by rule" (H) had gone before, in v1.355. Your yes to group C also answered three older questions: the piazza's new shape, lanes that meet a piazza at its corners, and no lanes over cliffs all stay for good.
 
@@ -16,11 +17,12 @@ On 15 December you said: "We have a lot of toggles now. I think a lot of them ca
 |---|---|---|
 | **Can go**: groups A to J | 108 | about 2,500 |
 | **Do nothing any more**: group K | 19 | about 40 |
-| **In doubt**: groups L to Q, one question for each group | 56 | about 3,400 if all of them go |
+| **Gone on 26 December**: group L | 5 | 590 went, 51 came in |
+| **In doubt**: groups M to Q, one question for each group | 51 | about 3,000 if all of them go |
 | **Should stay** | 41 | none |
 | **All** | **224** | |
 
-**What is left to answer:** groups L to Q, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
+**What is left to answer:** groups M to Q, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
 
 **Speed: the same.** Timed on 25 December on one quiet machine without a graphics card, v1.372 (before the first group) and v1.391 (after the last) in turns, six times each, your late town: a redraw of the whole
 town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both times. (Six other chunks went out in between, D4 to D8, G7, U2 and U3 among them, so the two numbers hold them too.) Those are not your PC's times.
@@ -41,7 +43,7 @@ town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both ti
 | **J** (gone in v1.374) | Old rules that only a line in a data file can bring back | 14 | about 20 | Nothing you can reach in the game. Someone who edits the data files could no longer switch these off. |
 | **K** (gone in v1.373) | Start flags that do nothing any more | 19 | about 40 | Nothing |
 
-## What stayed of groups A to K, and why
+## What stayed of the groups that went, and why
 
 The switches are gone, but these pieces of the old ways are still in the code, because something still needs them:
 
@@ -55,6 +57,7 @@ The switches are gone, but these pieces of the old ways are still in the code, b
 | "Softer (v1.282)" under Test tools, "Shade" (I) | The way back you asked for with chunk D8. |
 | `dressing.json`: `clay.on` (F) | It is a fact about the clay, not an old way. |
 | The older way boats lie, the dockhouse at the shore, the even terraces and the simpler sea colours (A, D, H, G) | The valley and the first test town have no harbour master and no map of the sea's depth. |
+| The place of every window in the wall pieces' models (L) | `tools/kit/make_kit.py` writes it. Nothing reads it any more. Taking it out means baking every wall piece again, for nothing you could see. |
 | Painted roofs (F) | Houses far away still wear them. |
 
 **How it was checked.** After each group: all rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, the same after each of its 25 changes; everything drawn, by day, from afar and by night; every button left in Test tools pressed; and a search for the names that went.
@@ -285,14 +288,11 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 `--paintedwalls`, `--nohaze`, `--newground`, `--bushes`, `--edges`, `--stonebumps`, `--stonemix`, `--tiledroofs`, `--paleroofs`, `--softcolours`, `--realcarry`, `--gather`, `--livefish`, `--cleanview`, `--sea1`, `--sea2`, `--searocks`, `--depthsea`, `--basic`.
 
-## In doubt
+### L · Looks you turned down on 10 December · gone on 26 December
 
-### L · Looks you turned down on 10 December
+**5 switches; 590 lines went and 51 came in.** These are not old ways but new work that is switched off. They were left in, in case you wanted another look.
 
-**5 switches, about 410 lines.** These are not old ways but new work that is switched off. They were left in, in case you wanted another look.
-
-- **My suggestion:** remove.
-- **Question:** Do you want to see any of them once more? If not, they can go.
+**What the game wears is what it wore:** the first kind of light, Filmic, the sea as it is, plain plaster, houses that stay solid. The numbers of the light are written once now, in `_apply_lighting` (`main.gd`).
 
 | Switch | Where | What it does | Since | Still used by |
 |---|---|---|---|---|
@@ -301,6 +301,8 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | PC water | button "PC water", `--nopcwater` | Clearer water that only shows with Lighting: new. | v1.41 | Nothing. |
 | Stains: fitted | button "Stains", `--stains`, `--nostains` | Stains on walls that follow the windows: streaks under sills, rust under balconies. | v1.51 | Nothing. |
 | See-through buildings | button "See-through buildings", `--fade`, `--nofade` | A building in front of what you look at turns into a faint ghost. | v1.21 | `qa.gd` has two lines for it. |
+
+## In doubt
 
 ### M · Rules for trade, carrying and boats
 
@@ -495,7 +497,7 @@ These change how the work is done, not what you see.
 
 - A script searched the game's code for every start flag, the data files for every on/off line, and the Test tools panel for every button. I then read what each of them does.
 - The search found **490 start flags, 443 on/off lines and 171 buttons**. Of these, 180 flags, 176 lines and 124 buttons belong to the 224 switches above. The other 310 flags, 267 lines and 47 buttons are left out as "not old switches": tests, pictures, views, tools, amounts, and lines that state a fact (such as "this workshop needs a spring").
-- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it goes with "Lighting: new" in group L).
+- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it went with "Lighting: new" in group L).
 - A second session then searched again by itself and held this page against that. It looked at every place where the game, its scripts and its tests use a switch from groups A to K. It tried two old ways in the game ("Old piazza walls" and "Stone that does not show"), and the first three faults under "Small faults found on the way". It also took four switches out of a copy: three rule tests then failed, and this page now names them (`town_bar_test`, `households_test`, `sea_sets_test`).
 
 **Where I am not sure**
@@ -556,6 +558,7 @@ Groups A, B and F take away most of the work for nothing.
 | H | `dressing_test`. |
 | I | None. |
 | J | `keeping_test`, `households_test`. |
+| L (gone) | `sea_mend_test` (the line about far blur), `sea_repairs.gd`, `qa.gd`, `harbour_sites.gd` and four benches: only lines that set a switch. New: `switches_gone_test`. |
 | K | The message of the check `--k1test`, and the "about" texts that name the flags. |
 
 ## The new switches of this run (added at its end)
