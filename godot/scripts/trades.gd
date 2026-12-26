@@ -644,10 +644,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				sd = store_eff[k][h.id]
 				store = k
 		var live := bool(town.get("live", {}).has(str(T.good)))   # L2: a live good is carried by its own loads, not out of the day's sum
-		if limited and spare > 0 and (store >= 0 or to >= 0) and not live:    # C1: what nobody carries is wasted today
-			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]),
-				[Carrying.key_house(h.id)] + ([Carrying.key_service(services[stores[store].service].at)] if store >= 0 else ([Carrying.key_service(services[stalls[to].service].at)] if to >= 0 else [])),
-				Carrying.klass(str(T.good), false, str(cfg.goods.get(str(T.good), {}).get("need", ""))))
+		var its := [sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]) if to >= 0 else -1.0,
+			[Carrying.key_house(h.id)] + ([Carrying.key_service(services[stores[store].service].at)] if store >= 0 else ([Carrying.key_service(services[stalls[to].service].at)] if to >= 0 else [])),
+			Carrying.klass(str(T.good), false, str(cfg.goods.get(str(T.good), {}).get("need", "")))]
+		if limited and spare > 0 and (store >= 0 or to >= 0) and live and bool(town.live[str(T.good)]):    # K3: its carriers' work counts
+			Carrying.also.callv([tally, spare, str(T.good)] + its)
+		elif limited and spare > 0 and (store >= 0 or to >= 0) and not live:    # C1: what nobody carries is wasted today
+			var got: int = Carrying.move.callv([tally, spare, str(T.good)] + its)
 			if got < spare:
 				G.no_stall += spare - got
 				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id, "left": spare - got,
@@ -720,10 +723,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				continue
 			for i in to_stalls.size():
 				var share := int(shares[i])
-				if limited and share > 0 and not bool(town.get("live", {}).has(str(good))):   # C1: from the store to the stall (L2: not a live good)
-					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)),
-						[Carrying.key_service(services[st.service].at), Carrying.key_service(services[stalls[to_stalls[i].stall].service].at)],
-						Carrying.klass(good, false, str(cfg.goods.get(good, {}).get("need", ""))))
+				var its := [float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)),
+					[Carrying.key_service(services[st.service].at), Carrying.key_service(services[stalls[to_stalls[i].stall].service].at)],
+					Carrying.klass(good, false, str(cfg.goods.get(good, {}).get("need", "")))]
+				if limited and share > 0 and bool(town.get("live", {}).get(str(good), false)):   # K3: its carriers' work counts
+					Carrying.also.callv([tally, share, good] + its)
+				elif limited and share > 0 and not bool(town.get("live", {}).has(str(good))):   # C1: from the store to the stall (L2: not a live good)
+					var got: int = Carrying.move.callv([tally, share, good] + its)
 					if got < share:
 						held += share - got
 						st["short"] = st.get("short", {})                # issue 15: what waited, by stall

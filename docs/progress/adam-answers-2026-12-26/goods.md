@@ -59,10 +59,10 @@ of every house that makes a food (field_screens.gd:252).
 | Change "Deliver to" | the next load goes to the new place | the new arrow is there at once |
 | Loads already on their way | they finish their trip to the old place | the old arrow stays until the last one is there |
 | The place is full | this cannot happen: a store house or stall takes any amount. A market with a daily limit gets no more than its limit | at limit 0 the arrow to it goes |
-| The place is pulled down | loads on their way turn to the nearest other store house; later loads go there too | the same |
+| The place is pulled down | what lay there and what is on its way goes to the nearest other store house (or stall of the same food); later loads too | the same, at once |
 | No way to walk there | the goods stay where they are | no arrow, and a red mark says why |
 | Two makers, two places | each to its own | each its own arrow |
-| A store house may not serve a stall | it sends nothing there | that arrow goes at once |
+| A store house may not serve a stall | it sends nothing more there | that arrow goes at once, or when the load already on its way is there |
 | A boat or land route is set up or stopped | it goes with the next boat | its line comes or goes at once |
 
 Tried on ten houses in the late town (fish, shellfish, lemons, bread): 30 checks of 30 right. Then all arrows of all foods were set against

@@ -67,7 +67,8 @@
   "last_call_h": 0.75
  },
  "live_foods": {
-  "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones.",
+  "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones. no_work = foods whose carrying is not taken off the day's carrying work (carrying.json) of the people and mules who carry it; fish has been so since it went live, and the island's coin and wood are weighed with that.",
+  "no_work": ["fish"],
   "foods": [
    "fish",
    "anchovies",

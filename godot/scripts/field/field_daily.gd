@@ -864,11 +864,12 @@ func sells_direct(tid: int) -> bool:
 ## met move up a level, and each house takes the look of its families' average wealth.
 ## The input of a town's day of trades (Trades.work), built in one place so the night's work (T8) and the day's
 ## own are made from exactly the same thing.
-func _live_goods() -> Dictionary:                               # K3: what is carried by its own loads takes no carrying work out of the day's sum
-	var out := {"fish": true}
+## K3: what is carried by its own loads, not by the day's sum: good -> is its carriers' work still taken off what they can carry that day?
+func _live_goods() -> Dictionary:
+	var out := {"fish": false}
 	if RealCarry.on:
 		for g in NewTime.foods():
-			out[str(g)] = true
+			out[str(g)] = not (RealCarry.cfg.live_foods.get("no_work", []) as Array).has(str(g))
 	return out
 
 

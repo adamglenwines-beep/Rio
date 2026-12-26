@@ -35,6 +35,8 @@ static func reset() -> void:
 	deliver = {}
 	towns = {}
 	_ahead = {}
+	_said = null
+	looked_ahead = 0
 	plans += 1
 
 
