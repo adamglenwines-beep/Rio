@@ -38,6 +38,16 @@
   "narrowest": 0.62,
   "into_ground": 0.5
  },
+ "wide": {
+  "about": "KA6: wide doors (the arched store door of a trade, and shop fronts) stand on the ground or on one low step (up to low_up_to over it, as other doors). Where the ground lies deeper, or stands more than `over` above the floor, the door goes to another place in the front, or a window comes instead. every = how closely the ground along the front is looked at; before = how far in front of the wall. pots_clear = pots beside the house door go when the step of a wide door comes this close to the middle of that door. step_from = the step is laid from this height at the lower end of the sill. goods_out = how much further out a trade's goods stand when that step has their place. sign_up = how high the trade's sign hangs beside the house door when no place is right for a wide door.",
+  "step_from": 0.12,
+  "goods_out": 0.55,
+  "sign_up": 2.62,
+  "every": 0.25,
+  "before": 0.6,
+  "over": 0.25,
+  "pots_clear": 1.05
+ },
  "low": {
   "about": "threshold_shadows = whether the flat stone at a door level with its lane throws a shadow (it lies a few cm high; nobody sees it). X2: the low step. riser = about how high a row is, most = how many rows at the most. first = how far the top row stands out from the wall, tread = how much further each next one does. half = half the length of the top row, wider = how much longer each next one is at each end. lens_top, lens = the lengths of the slabs. high_riser = the highest a row may be where there is room for fewer rows. tight = the shallower rows, [first, tread, wider], tried in turn where the lane is narrow or something stands beside the door.",
   "riser": 0.185,

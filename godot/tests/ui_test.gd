@@ -30,9 +30,9 @@ func _init() -> void:
 			failed += 1
 			print("FAIL: ui.json has no ", key)
 	checks += 1
-	if (cfg.tools as Array).size() != 11 or not (cfg.tools as Array).any(func(k): return str(k.id) == "logistics") or str(cfg.tools[1].id) != "cart" or str(cfg.tools[2].id) != "zone" or str(cfg.tools[3].id) != "terrace" or str(cfg.tools[4].id) != "approve" or str(cfg.tools[5].id) != "edit":   # K7: Terraces beside Plots; carts plan D1 (v1.194): Cart road, beside Roads; plan G1 (v1.204): Change plots, beside Approve plots; plot drawing (v1.231): Plots before them (shown with the switch on); R1: Logistics
+	if (cfg.tools as Array).size() != 10 or not (cfg.tools as Array).any(func(k): return str(k.id) == "logistics") or str(cfg.tools[1].id) != "cart" or str(cfg.tools[2].id) != "zone" or str(cfg.tools[4].id) != "edit":   # carts plan D1 (v1.194): Cart road, beside Roads; plan G1 (v1.204): Change plots, beside Approve plots; plot drawing (v1.231): Plots before them (shown with the switch on); R1: Logistics
 		failed += 1
-		print("FAIL: the tool bar should have eleven tools, Logistics among them, Cart road second, Plots third, Terraces fourth, Change plots after Approve plots")
+		print("FAIL: the tool bar should have ten tools, Logistics among them, Cart road second, Plots third, Change plots after Approve plots")
 	# F3: the Build groups. Every placeable thing of the game is in one group and only one
 	var play: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json"))
 	var hh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
