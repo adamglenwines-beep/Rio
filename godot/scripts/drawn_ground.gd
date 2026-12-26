@@ -21,6 +21,7 @@ class Isle:
 	var rock: PackedByteArray            # Cliffs.rock_map: how much is covered by rock, then how far the ground gives way
 	var sunk: PackedFloat32Array         # how far each point has given way (-1: not asked yet)
 	var cliffs := {}                     # square of BLOCK metres -> may the ground give way in it, or just beside it?
+	var bare: PackedFloat32Array         # K7: `top` without the player's terraces
 	var own := {}                        # K7: the squares the player's terraces change (Terraces.of_isle; the same dictionary)
 	var steps := {}                      # corner * 2 + which triangle -> the pieces of a terraced one, three corners each
 
@@ -46,7 +47,7 @@ static var _busy := {}                   # square of TOWN metres -> is anything 
 
 
 ## main.gd hands over what it has worked out for the ground's triangles, so that it need not be done twice.
-static func know(k: int, top: PackedFloat32Array, rock: PackedByteArray) -> void:
+static func know(k: int, top: PackedFloat32Array, rock: PackedByteArray, bare := PackedFloat32Array()) -> void:      # (bare: K7, when it is another)
 	if k == 0:
 		_isles = {}
 	_land = PlotField.land
@@ -60,6 +61,7 @@ static func know(k: int, top: PackedFloat32Array, rock: PackedByteArray) -> void
 	g.top = top
 	g.rock = rock
 	g.own = Terraces.of_isle(k)
+	g.bare = bare if not bare.is_empty() else top
 	_isles[k] = g
 	_forget(g)
 
@@ -150,8 +152,9 @@ static func _all() -> void:
 		top.resize(h.size())
 		for i in h.size():
 			top[i] = PlotField.terraced(h[i], tw[i])
+		var plain := top.duplicate()
 		TerraceView.lift_corners(top, h, Island.n if k == 0 else int(s.n), Terraces.of_isle(k), Terraces.of_isle(k))
-		know(k, top, Cliffs.rock_map(str(s.name), Island.n if k == 0 else int(s.n)))
+		know(k, top, Cliffs.rock_map(str(s.name), Island.n if k == 0 else int(s.n)), plain)
 
 
 ## The ground as drawn at a spot: x its height, y how steep it is there (metres down for a metre along), z how far it has given way, w how
@@ -178,20 +181,20 @@ static func on_grid(g: Isle, fx: float, fz: float, bare := false) -> Vector4:
 	var k := iz * g.n + ix
 	var n := g.n
 	var m := k + 1 if u >= v else k + n                       # the corner this triangle has for itself; it shares k and k + n + 1 with the other
-	if Terraces.some and g.own.has(k):
+	var tops := g.bare if bare else g.top
+	if not bare and Terraces.some and g.own.has(k):
 		var hill := Terraces._tri(g.h, k, n, u, v)
 		var slope := Vector2(g.h[k + 1] - g.h[k], g.h[k + n + 1] - g.h[k + 1]).length() if u >= v else Vector2(g.h[k + n + 1] - g.h[k + n], g.h[k + n] - g.h[k]).length()
-		if not bare:
-			for b in g.own[k]:                                 # (exactly as main.gd _own_terrace cuts it)
-				if hill > b[0] and hill < b[0] + Terraces.H:
-					var w := Terraces.full(b[1], u, v)
-					return Vector4(Terraces.lift(hill, b[0], w), slope * (lerpf(1.0, Terraces.H / Terraces.LEAN, w) if hill < b[0] + Terraces.LEAN else 1.0 - w), 0.0, 0.0)
+		for b in g.own[k]:                                     # (exactly as main.gd _own_terrace cuts it)
+			if hill > b[0] and hill < b[0] + Terraces.H:
+				var w := Terraces.full(b[1], u, v)
+				return Vector4(Terraces.lift(hill, b[0], w), slope * (lerpf(1.0, Terraces.H / Terraces.LEAN, w) if hill < b[0] + Terraces.LEAN else 1.0 - w), 0.0, 0.0)
 		return Vector4(hill, slope, 0.0, 0.0)
 	if g.tw[k] > 0.0 or g.tw[k + 1] > 0.0 or g.tw[k + n] > 0.0 or g.tw[k + n + 1] > 0.0:
 		return _stepped(g, k, u, v)
-	var a := g.top[k]
-	var b := g.top[m]
-	var c := g.top[k + n + 1]
+	var a := tops[k]
+	var b := tops[m]
+	var c := tops[k + n + 1]
 	var wa := 1.0 - maxf(u, v)
 	var wc := minf(u, v)
 	var wb := 1.0 - wa - wc

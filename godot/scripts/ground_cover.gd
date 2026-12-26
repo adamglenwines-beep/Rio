@@ -637,11 +637,13 @@ func _scatter() -> bool:
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			now_kept[isle] = was[isle]
 		else:
+			var turn := Terraces.turn
 			var made: Array = await _plant_isle(isle, me)
 			if made.is_empty():                                # V3: not wanted any more
 				_not_wanted(now_kept, was)
 				return false
 			now_kept[isle] = [key, made]
+			_isle_turn[isle] = turn
 		n_all += int(now_kept[isle][1][1])
 	count = n_all
 	_isle_kept = now_kept
@@ -657,22 +659,26 @@ func _scatter() -> bool:
 	var late: Array = _late if _late != null else []          # K7: walls that came or went while this was being done
 	_late = null
 	for r in late:
-		on_new_ground(r)
+		on_new_ground(r, null, Terraces.turn)
 	return true
 
 
 # ---------------------------------------------------------------- K7: the terraces the player builds
+var _isle_turn := {}                     # island -> Terraces.turn when its plants were set
 var _late = null                         # while plants are being set (_scatter): the ground that has changed meanwhile; else null
 
 ## The ground inside `r` has another height now (the sea's metres): the plants whose pieces of ground it touches are set again, and only those.
 ## (`pace`: scripts/terrace_view.gd's own, a little in each picture. The old ones stand until the new ones are ready.)
-func on_new_ground(r: Rect2, pace = null) -> void:
+## `turn`: Terraces.turn when it changed; plants set later than that are right already.
+func on_new_ground(r: Rect2, pace, turn: int) -> void:
 	if not on:
 		return
 	if _late != null:
 		_late.append(r)
 	for isle in _isle_kept.keys():
 		if not _cands.has(isle):
+			continue
+		if _isle_turn.get(isle, 0) >= turn:
 			continue
 		var kept: Array = _isle_kept[isle][1]
 		if not (kept[3] as Array).any(func(key: Array) -> bool: return _piece_of(key).intersects(r)) and not r.grow(200.0).has_point(_cands[isle][0]):

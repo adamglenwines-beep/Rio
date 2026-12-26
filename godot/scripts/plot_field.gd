@@ -2957,6 +2957,10 @@ func on_new_ground(r: Rect2) -> void:
 			break
 	if way:                                                   # over open ground beside a lane a cart may meet the wall now: the walking map asks how steep it is again. Working that out
 		_walk_due = true                                      # takes 0.4 s in a late town: it is done with the next change of the town, which has to work out as much anyway, not at the click
+		if movers:                                            # who is on his way gets the heights of his steps again
+			movers.dirty = true
+		if live_view != null:
+			live_view._sig_ways = ""
 	if near:
 		walls_near += 1
 		# Behind what is still waiting to be drawn, if anything is. The houses themselves are not among it: a wall never touches one.
@@ -2980,9 +2984,7 @@ func on_new_ground(r: Rect2) -> void:
 					if not _f2_skip("buildings", _f2_key_buildings()):
 						await services_changed(), "buildings"])
 			for i in todo.size():
-				_steps.insert(1 + i, todo[i])
-			if movers:
-				movers.dirty = true, "lanes", "a wall beside the town"])
+				_steps.insert(1 + i, todo[i]), "lanes", "a wall beside the town"])
 		if not (spread and _frames_up > 5):
 			finish_steps()
 

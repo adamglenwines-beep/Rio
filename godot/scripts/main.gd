@@ -798,7 +798,7 @@ func _island_ground(mat: Material) -> void:
 	add_child(terraces)
 	var own: Dictionary = Terraces.cells.get(0, {})
 	var hf2 := terraces.know(0, {"hf": hf, "parts": parts, "n": n, "half": half, "at": Vector2.ZERO, "depth": depth, "rock": rock, "tiles": {}})
-	DrawnGround.know(0, hf2, rock)                                # D4: what stands on the ground asks there how high it is drawn
+	DrawnGround.know(0, hf2, rock, hf)                            # D4: what stands on the ground asks there how high it is drawn
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
 	terrace_mat = wall_mat
 	_rock_look()
@@ -1040,7 +1040,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	var rock := Cliffs.rock_map(str(s.name), n)                  # D1
 	var own: Dictionary = Terraces.cells.get(i, {})              # K7
 	var hf2 := terraces.know(i, {"hf": hf, "parts": parts, "n": n, "half": half, "at": s.at, "depth": depth, "rock": rock, "tiles": {}, "near": near})
-	DrawnGround.know(i, hf2, rock)                               # D4
+	DrawnGround.know(i, hf2, rock, hf)                           # D4
 	var tile := int(Island.cfg.ground.tile)
 	var tz := 0
 	while tz < n - 1:

@@ -185,7 +185,7 @@ func _begin() -> void:
 	var work := func(k: int) -> void:
 		var j: Array = jobs[k]
 		made[k] = maker.island_tile_parts(j[2], j[3], j[4], j[5], j[6], j[7], j[8], j[9], j[10], j[11], j[12], j[13], j[14])
-	_job = {"ids": range(jobs.size()).map(func(k: int) -> int: return WorkerThreadPool.add_task(work.bind(k), false, "terraces")), "jobs": jobs, "made": made, "boxes": boxes, "since": Time.get_ticks_usec()}
+	_job = {"ids": range(jobs.size()).map(func(k: int) -> int: return WorkerThreadPool.add_task(work.bind(k), false, "terraces")), "jobs": jobs, "made": made, "boxes": boxes, "since": Time.get_ticks_usec(), "turn": Terraces.turn}
 	last["begin"] = (Time.get_ticks_usec() - t0) / 1000.0
 	last["tiles"] = jobs.size()
 
@@ -236,7 +236,7 @@ func _made() -> void:
 			if main.hill_grass != null:
 				_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
 			_steps.append(["plants", func():
-				await cover.on_new_ground(r, _pace)
+				await cover.on_new_ground(r, _pace, J.turn)
 				_going = false])
 			if field.trees != null:
 				_steps.append(["trees", func(): field.trees.on_new_ground(r)])
