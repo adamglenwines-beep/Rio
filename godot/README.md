@@ -1179,6 +1179,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.423 · A stony sea floor along every shore
+**The sea: a floor for the other shores (V13, second part).** Dark beds of stone and weed, with plain sand between, now lie along the shores of all four islands, not only at Cala del Ceppo.
+- Seen best off Palmaria, Gorgona and in Giannutri's bay. From 100 m up the difference is small in places; on Capraia outside Cala there is hardly any to see, because the shore drops away so fast.
+- In front of every beach where a gozzo can land there is plain sand, and a lane of sand leads out to deep water. No stone comes nearer than 1.2 m to the surface. Cala keeps the floor it had. Looks only: depths, berths and building are unchanged.
+- Test tools: "Sea: floors of all islands" switches the beds off (start word `--oldisles`); they are off too while "Sea floor at Cala: dark beds" is off. Numbers: `godot/data/sea_beds.json` (`isles`); `tools/sea/isle_beds.py` paints them again in seconds.
+- Falls short: the beds are fainter and plainer than Cala's; some read as single dark blotches (Gorgona), as a dark ring along the shore (Palmaria's west); under steep cliffs there are none.
+
 ## v1.422 · A calmer sea with foam like lace
 **The sea: calmer waves and foam like lace, and a floor for every shore (V13).** The open sea is calmer: about 1.2 m from dip to crest on an ordinary day instead of about 2 m. Boats still bob, about two thirds as much.
 - From above the swell can be read now: broad dark, bluer dips and lighter tops that come and go in patches.
