@@ -67,8 +67,8 @@ func boats() -> Array:
 		if s.has("outpost") and not s.has("site") and int(s.outpost.workers) > 0 and centre.has(int(s.outpost.home)):
 			var h := int(s.outpost.home)
 			out.append(_cargo("outpost:" + str(s.at), str(s.outpost.boat), h, centre[h], centre[h]))
-	var bs: Dictionary = f.trade.get("boats", {})
-	var kinds: Dictionary = f.trade.get("boat_kinds", {})
+	var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
+	var kinds: Dictionary = f.trade.get("boat_kinds", {}) if Play.on else {}
 	var reach := float(HarbourMaster.cfg.reach)
 	for h in f.plots.houses:
 		var hid := f.house_id(h)
@@ -324,7 +324,7 @@ static func _on_land(h: Dictionary) -> bool:
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
-		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and not HarbourSite.still_laid(s) and StoneRun.on("quay"):   # Q3: each straight run of its sea edge (K-quay: no boat ties up to a wall whose stones are still going in)
+		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
@@ -334,7 +334,7 @@ func hosts() -> Array:
 func _harbour_sig(tid: int) -> String:
 	var t := ""
 	for s in f.services:
-		if str(s.kind) in ["dock", "pier", "slipway", "breakwall", "dockhouse", "quay"] and not s.has("site") and not HarbourSite.still_laid(s) and int(s.get("town", 0)) == int(tid):
+		if str(s.kind) in ["dock", "pier", "slipway", "breakwall", "dockhouse", "quay"] and not s.has("site") and int(s.get("town", 0)) == int(tid):
 			t += "%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", ""))]
 	return t.md5_text()
 
@@ -343,7 +343,7 @@ func _harbour_sig(tid: int) -> String:
 func _ground() -> String:
 	var t := ""
 	for s in f.services:
-		t += "%s%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", "")), str(s.has("site") or HarbourSite.still_laid(s))]
+		t += "%s%s%s%s%s%s;" % [s.kind, str(s.at), str(s.get("n", "")), str(s.get("pts", "")), str(s.get("level", "")), str(s.has("site"))]
 	var n := 0
 	for h in f.plots.houses:
 		if _stands(h):
@@ -403,7 +403,7 @@ func _centres(tid: int) -> Array:
 		if str(s.kind) in ["slipway", "boatyard"] and int(s.get("town", 0)) == tid and not s.has("site"):
 			out.append(s.at)
 	if out.is_empty():
-		var bs: Dictionary = f.trade.get("boats", {})
+		var bs: Dictionary = f.trade.get("boats", {}) if Play.on else {}
 		for h in f.plots.houses:
 			if int(h.get("town", 0)) == tid and bs.has(f.house_id(h)):
 				var sp = f.shore_point(h.m)
@@ -895,7 +895,10 @@ var _float_mat: StandardMaterial3D
 var buoy_node: Node3D
 
 
-func _mats() -> void:
+## Tie a boat to its place: ropes to the deck, or one to its buoy. They hang on the boat and are hidden while it is out.
+func tie(boat: Node3D, sp: Dictionary) -> void:
+	if sp.is_empty() or not (sp.how in ["deck", "buoy"]):
+		return
 	var LC: Dictionary = HarbourMaster.cfg.line
 	if _rope_mat == null:
 		_rope_mat = ShaderMaterial.new()
@@ -907,39 +910,9 @@ func _mats() -> void:
 		_float_mat = StandardMaterial3D.new()
 		_float_mat.albedo_color = Color(LC.float_colour[0], LC.float_colour[1], LC.float_colour[2])
 		_float_mat.roughness = 0.7
-
-
-## The toss of a tartana or a leudo at this berth of hers (scripts/big_toss.gd): made as she comes to it, and kept until she goes to another. null: no quay, no bollard in reach.
-func big_toss(boat: Node3D, sp: Dictionary) -> BigToss:
-	if sp.get("how", "") != "deck" or not str((sp.get("id", {}) as Dictionary).get("host", "")).begins_with("quay") or not sp.has("tie") or not boat.has_meta(&"big_boat"):
-		return null
-	var ahead := Vector2(sin(float(sp.yaw)), cos(float(sp.yaw)))
-	var from := (sp.foot as Vector2) + (sp.tie[0][1] as Vector2)      # (the bow rope's place on the edge; a big boat's bowsprit reaches far beyond her bitt: straight across from that)
-	from -= ahead * ((from - (sp.at as Vector2)).dot(ahead) - BigBoats.bitt(boat, true, 0.0).z)
-	var bo: Vector2 = f.quays().bollard_near(from, float(Quay.cfg.berths.rope))
-	var key := [sp.at, sp.yaw, bo, RopeToss.on()]
-	var was: BigToss = boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null
-	if boat.has_meta(&"big_toss_at") and boat.get_meta(&"big_toss_at") == key:
-		return was
-	if was != null:
-		was.free_nodes()
-	_mats()
-	was = BigToss.fit(boat, sp, bo, float(PlotField.harbour_cfg().deck_above_water), _rope_mat) if bo != Vector2.INF else null
-	boat.set_meta(&"big_toss_at", key)
-	boat.set_meta(&"big_toss", was)
-	return was
-
-
-## Tie a boat to its place: ropes to the deck, or one to its buoy. They hang on the boat and are hidden while it is out.
-func tie(boat: Node3D, sp: Dictionary) -> void:
-	if sp.is_empty() or not (sp.how in ["deck", "buoy"]):
-		return
-	var LC: Dictionary = HarbourMaster.cfg.line
-	_mats()
 	var k := 1.0 / boat.scale.x                                 # a shrunk model's children are shrunk with it
 	var inv := Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)).affine_inverse()
 	var toss: TossShow = null                                   # T5: a fishing gozzo with a bollard in reach: its rope is tossed on to it
-	var big := big_toss(boat, sp)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
@@ -960,8 +933,6 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 							break
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
-			if big != null and e[0].z > 0.0:                       # (this rope is the one that was tossed)
-				continue
 			if BigBoats.is_new(boat):                              # T1: from one of its own bitts, on the side it is tied to
 				var side := (inv * Vector3(q.x, 0.0, q.y)).x
 				var bow := a.z > 0.0
@@ -986,8 +957,6 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 	mi.visibility_range_end = float(LC.fades[1]) + 2.0
 	mi.extra_cull_margin = 1.0
 	boat.add_child(mi)
-	if big != null:
-		big.rest_on(mi, Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)))
 	if sp.how == "buoy":
 		_buoy_ropes[sp.float] = mi
 

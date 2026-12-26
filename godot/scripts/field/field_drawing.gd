@@ -371,7 +371,7 @@ func _draw_ready_marks() -> void:
 	if _ready_marks != null:
 		_ready_marks.queue_free()
 		_ready_marks = null
-	if Upgrades.auto or Upgrades.ready.is_empty():
+	if not Play.on or Upgrades.auto or Upgrades.ready.is_empty():
 		_ready_seen = 0
 		return
 	var M: Dictionary = Upgrades.cfg.mark
@@ -400,7 +400,7 @@ func _draw_ready_marks() -> void:
 
 ## M4: is this house bare stone (level 1, lime on, Stone origins on)?
 func house_bare(h: Dictionary) -> bool:
-	return Origins.on and Lime.bare(int(h.get("level", 1)))
+	return Play.on and Origins.on and Lime.bare(int(h.get("level", 1)))
 
 
 ## M2: the roof of a house: slate if its town held slate the day it was built, else tiles.
@@ -413,7 +413,7 @@ func house_roof(h: Dictionary) -> String:
 
 ## M2: the stone a house shows ("" = none: Stone origins is off, or not a game).
 func look_stone(h: Dictionary) -> String:
-	return house_stone(h) if Origins.on else ""
+	return house_stone(h) if Play.on and Origins.on else ""
 
 
 ## M3: the clay a town's pots are made of: the clay bank nearest its first clay digger's house,
@@ -440,7 +440,7 @@ func clay_colour(tid: int) -> Color:
 
 ## M2: PropKit colours for a placed building: its stone parts tinted, its roof slate or tile.
 func building_colours(s: Dictionary) -> Dictionary:
-	if not (Origins.on) or not s.has("stone"):
+	if not (Play.on and Origins.on) or not s.has("stone"):
 		return {}
 	var L: Dictionary = Origins.cfg.looks
 	var out := {"_tint": Origins.tint(str(s.stone), float(L.building_mix)), "_slots": L.slots}
@@ -475,7 +475,7 @@ func _draw_edit() -> void:
 		edit_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(edit_mi)
 	var mb := MeshBuilder.new()
-	if tool == "edit" and PlotEdit.on():
+	if tool == "edit" and Play.on and PlotEdit.on():
 		for id in PlotEdit.bare:
 			_edit_outline(mb, PlotEdit.bare[id].poly, 0.07 if str(id) != PlotEdit.picked_bare else 0.16, 0.12, _edit_col("bare") if str(id) != PlotEdit.picked_bare else _edit_col("picked"))
 		var mine := edit_picked()
@@ -506,7 +506,7 @@ func _draw_edit() -> void:
 
 
 func stages_on() -> bool:
-	return bool(Play.cfg.building.on) and not flag("--nostages")
+	return Play.on and bool(Play.cfg.building.on) and not flag("--nostages")
 
 
 ## Start a building site on this house's plot (C1): the finished house is hidden until it is done.
@@ -1272,6 +1272,8 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 
 ## V2: the town's clay colour as PropKit slots for a pot there ({} when the rule is off).
 func pot_slots(at: Vector2) -> Dictionary:
+	if not Play.on:
+		return {}
 	return Dressing.clay_slots(clay_colour(owner_town(at)))
 
 
@@ -1320,7 +1322,7 @@ func services_changed() -> void:
 		elif not s.has("site") and Towns.has_piazza(str(s.kind)) and not s.has("house"):   # V3: a well and its paving too, until something on its island moves, grows or is built
 			var M: Dictionary = marks.by.get(isle_at(s.at), {})
 			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
-				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), show_houses, Households.cfg.services.hash(),
+				hash([M.get("geo", 0), M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), Play.on, show_houses, Households.cfg.services.hash(),
 				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key()])]
 			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
 				now[key] = was[key]
@@ -1418,10 +1420,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
 	if str(s.kind) == "quay":                              # Q1
-		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
-			harbour_sites().draw_last(root, s)
-		else:
-			quays().draw(root, s)
+		quays().draw(root, s)
 		return root
 	if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
 		_draw_breakwall(root, s)
@@ -1541,7 +1540,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 				if flag("--fullstalls"):                       # for pictures: every stall shown full
 					variant = pr.variant_by_stock[(pr.variant_by_stock as Array).size() - 1]
 			var pcols := building_colours(s)
-			if bool(pr.get("clay", false)):     # M3: the pots are the colour of the town's clay
+			if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
 				pcols = pcols.duplicate()
 				pcols["Terracotta"] = clay_colour(owner_town(s.at))
 			var pname: String = str(pr.prop)
@@ -1568,7 +1567,7 @@ func _draw_reach() -> void:
 	var eff := households.house_efforts(town)
 	var counts := Households.reach_counts(town, eff, V.needs)
 	for need in V.needs:
-		if need == "food":
+		if Play.on and need == "food":
 			reach_note += "\nfood (fish): %d of %d families fed" % [(trade.get("fed", {}) as Dictionary).size(), counts[need][1]]
 		else:
 			reach_note += "\n%s in reach: %d of %d families" % [need, counts[need][0], counts[need][1]]
@@ -1587,9 +1586,9 @@ func _draw_reach() -> void:
 		for k in show.size():
 			var need: String = show[k]
 			var yes: bool = eff[need][id] <= float(Households.cfg.needs[need].reach)
-			if need == "food":                      # fed, not merely near a stall (v1.59)
+			if Play.on and need == "food":                      # fed, not merely near a stall (v1.59)
 				yes = trade.get("fed", {}).has("%s/0" % id)
-			if need == "fuel" and wood_rules():
+			if Play.on and need == "fuel" and wood_rules():
 				yes = trade.get("supplied", {}).get("fuel", {}).has("%s/0" % id)
 			var c: Array = V.colours[need]
 			var at := Vector3(h.m.x + (k - (show.size() - 1) * 0.5) * size * 1.25, top, h.m.y)
@@ -2470,11 +2469,12 @@ func _draw_empty() -> void:
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
 		var col := plain
-		var own: Dictionary = _usable[int(h.owner)] if h.kind == "annex" and h.has("owner") and int(h.owner) < _usable.size() else h
-		if Play.is_approved(own):                        # approved, waiting for a family: filled
-			col = Color(yes[0], yes[1], yes[2], 0.95)
-			for k in range(1, q.size() - 1):
-				mb.tri("preview", _g3(q[0], 0.08), _g3(q[k], 0.08), _g3(q[k + 1], 0.08), Vector3.UP, Color(yes[0], yes[1], yes[2], float(yes[3])))
+		if Play.on:
+			var own: Dictionary = _usable[int(h.owner)] if h.kind == "annex" and h.has("owner") and int(h.owner) < _usable.size() else h
+			if Play.is_approved(own):                        # approved, waiting for a family: filled
+				col = Color(yes[0], yes[1], yes[2], 0.95)
+				for k in range(1, q.size() - 1):
+					mb.tri("preview", _g3(q[0], 0.08), _g3(q[k], 0.08), _g3(q[k + 1], 0.08), Vector3.UP, Color(yes[0], yes[1], yes[2], float(yes[3])))
 		for k in q.size():
 			var a: Vector2 = (q[k] as Vector2) + (cc - q[k]).normalized() * 0.25
 			var b: Vector2 = (q[(k + 1) % q.size()] as Vector2) + (cc - q[(k + 1) % q.size()]).normalized() * 0.25
@@ -2495,6 +2495,8 @@ func _draw_trade_props() -> void:
 	for c in trade_props.get_children():
 		c.queue_free()
 	trade_props.visible = show_houses and view != "boxes"
+	if not Play.on:
+		return
 	var P: Dictionary = Trades.cfg.get("props", {})
 	for h in plots.houses:
 		var use := str(h.get("use", "home"))
@@ -2772,12 +2774,14 @@ func _draw_steps() -> void:
 func _draw_lanes() -> void:
 	var me := pace.begin("lanes")
 	var LS: Dictionary = Play.cfg.get("lane_surface", {})      # follow-on C: dirt first, paving as the houses along a lane rise
+	var surf_on: bool = Play.on
 	var by_lane := {}                                          # lane -> [[front middle, house level], ...]
-	for h in plots.houses:
-		if str(h.get("kind", "")) != "annex" and h.has("path"):
-			if not by_lane.has(int(h.path)):
-				by_lane[int(h.path)] = []
-			by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
+	if surf_on:
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and h.has("path"):
+				if not by_lane.has(int(h.path)):
+					by_lane[int(h.path)] = []
+				by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
 	var stone: bool = StoneRun.on("stone")      # S2: edges and walls in separate stones, floors in worn cobbles
 	LaneStone.ready()
 	var J := {}
@@ -2793,13 +2797,13 @@ func _draw_lanes() -> void:
 	lane_stone.root.visible = stone
 	lanes_mi.mesh = null
 	for pi in _lane_looks.keys():
-		if pi >= plots.lines.size():
+		if not surf_on or pi >= plots.lines.size():
 			_lane_looks.erase(pi)
 	for isle_no in marks.by:                                  # V3: island by island, and only where something changed
 		if pace.over() and await pace.gone("lanes", me):
 			return
 		var M: Dictionary = marks.by[isle_no]
-		var key := hash([M.ways, M.places, _f2_sig.look, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
+		var key := hash([M.ways, M.places, _f2_sig.look, surf_on, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
 			_lanes_joins, stone, Ramps.version, SoftFoot.on()])
 		if marks.same("lanes", isle_no, key):
 			continue
@@ -2824,6 +2828,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 	var pale := Color(0.80, 0.76, 0.69)
 	var tread_col := Color(0.76, 0.73, 0.67)
 	var LS: Dictionary = Play.cfg.get("lane_surface", {})
+	var surf_on: bool = Play.on
 	var stone: bool = StoneRun.on("stone")
 	var lane_mats := {}
 	var looks := {}
@@ -2896,14 +2901,16 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				up = Vector3(na.x, ta / hw, na.y).cross(along).normalized()
 				if up.y < 0.0:
 					up = -up
-			var look := LaneSurface.look_at((a + b) * 0.5, by_lane.get(pi, []), LS)
-			lk[i] = look
-			if stone:                                         # S2: each island's lanes in its own stone: look + 10 for each island
-				lk[i] = look + 10 * (absi(hash(isle)) % 1000)
-				if not lane_mats.has(lk[i]):
-					lane_mats[lk[i]] = _lane_floor(int(LaneStone.cfg.paving_levels[look - 1]), {"at": pts[0]})
-			elif not lane_mats.has(look):
-				lane_mats[look] = _paving_mat(look, false)
+			var look := 0
+			if surf_on:
+				look = LaneSurface.look_at((a + b) * 0.5, by_lane.get(pi, []), LS)
+				lk[i] = look
+				if stone:                                         # S2: each island's lanes in its own stone: look + 10 for each island
+					lk[i] = look + 10 * (absi(hash(isle)) % 1000)
+					if not lane_mats.has(lk[i]):
+						lane_mats[lk[i]] = _lane_floor(int(LaneStone.cfg.paving_levels[look - 1]), {"at": pts[0]})
+				elif not lane_mats.has(look):
+					lane_mats[look] = _paving_mat(look, false)
 			var mc := (a + b) * 0.5
 			if stone and not stepped and absf(ya - _pad_at(mc)) < 0.15 and (_on_pad(mc + na * hw) or _on_pad(mc - na * hw)):
 				pass                                               # S2: across a levelled piazza its own floor is walked on; the lane is not drawn over it
@@ -2931,7 +2938,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				var t := (b - a).normalized() * (1.0 if ya > prev_end else -1.0)
 				mb.quad("stone", _v3(a - na * hw, lo), _v3(a + na * hw, lo), _v3(a + na * hw, hi), _v3(a - na * hw, hi), Vector3(-t.x, 0, -t.y), tread_col.darkened(0.22))
 			prev_end = yb
-			if i == pts.size() - 2:
+			if surf_on and i == pts.size() - 2:
 				lk[i + 1] = lk[i]
 				looks[pi] = lk                             # (a packed array is copied into the list, so it goes in when full)
 			for side: float in [1.0, -1.0]:
@@ -3410,16 +3417,18 @@ func _sync_houses() -> void:
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
 			h.key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
-		h.key += " w:%s" % str(h.wealth)                       # winemaker looked like no change, and the house kept its old colour
+		if Households.on:                                      # winemaker looked like no change, and the house kept its old colour
+			h.key += " w:%s" % str(h.wealth)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
 		if look_stone(h) != "" and _on_a_base(h):                # D7: drawn again when so much of its base comes to show that its foot goes
 			h.key += "B"
-		h.key += " t:%s" % str(h.use)
-		if Origins.on:                                    # M2: rebuilt when its stone or roof shows differently
-			h.key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
-		var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
-		if not ps.is_empty():
-			h.key += "p" + (ps.Terracotta as Color).to_html(false)
+		if Play.on:
+			h.key += " t:%s" % str(h.use)
+			if Origins.on:                                    # M2: rebuilt when its stone or roof shows differently
+				h.key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
+			var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
+			if not ps.is_empty():
+				h.key += "p" + (ps.Terracotta as Color).to_html(false)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -3453,7 +3462,7 @@ func _sync_houses() -> void:
 func window_facts(h: Dictionary, key: String) -> void:
 	var own: Dictionary = plots.houses[h.owner] if str(h.get("kind", "")) == "annex" and h.has("owner") else h
 	var n := (fam_by_house.get(house_id(own), []) as Array).size()
-	WindowRooms.dress(house_nodes[key], {"seed": int(h.seed), "use": str(h.get("use", "home")), "wealth": str(h.get("wealth", "middle")), "families": maxi(1, n), "lived": n > 0})
+	WindowRooms.dress(house_nodes[key], {"seed": int(h.seed), "use": str(h.get("use", "home")), "wealth": str(h.get("wealth", "middle")), "families": maxi(1, n), "lived": n > 0 or not Play.on})
 
 
 func window_facts_all() -> void:
@@ -3478,12 +3487,13 @@ func _drop_sites() -> void:
 ## V1: the shade the nearest neighbour of the same trade shows, for this house not to take as well (-1 = there is none).
 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int:
 	var avoid := -1
-	var near_d := float(Trades.cfg.colours.neighbour_m)
-	for k in want:
-		var o: Dictionary = want[k]
-		if k != key and o.get("use", "") == h.use and o.has("shade") and (o.m as Vector2).distance_to(h.m) < near_d:
-			near_d = (o.m as Vector2).distance_to(h.m)
-			avoid = int(o.shade)
+	if Play.on:
+		var near_d := float(Trades.cfg.colours.neighbour_m)
+		for k in want:
+			var o: Dictionary = want[k]
+			if k != key and o.get("use", "") == h.use and o.has("shade") and (o.m as Vector2).distance_to(h.m) < near_d:
+				near_d = (o.m as Vector2).distance_to(h.m)
+				avoid = int(o.shade)
 	return avoid
 
 
@@ -3502,13 +3512,13 @@ func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary:
 	var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
 	for k in look:
 		spec[k] = look[k]
-	# trade colours (v1.59): the function sets the wall colour
-	var tc := Trades.colour(h.use, int(h.seed), avoid)
-	h["shade"] = int(tc.get("shade", -1))
-	if tc.has("tint"):
-		spec["tint"] = tc.tint
-		if house_bare(h) and str(h.use) != "home":
-			spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
+	if Play.on:                         # trade colours (v1.59): the function sets the wall colour
+		var tc := Trades.colour(h.use, int(h.seed), avoid)
+		h["shade"] = int(tc.get("shade", -1))
+		if tc.has("tint"):
+			spec["tint"] = tc.tint
+			if house_bare(h) and str(h.use) != "home":
+				spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
 	var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
 	if ls != "":
 		spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
@@ -3871,7 +3881,7 @@ func _cart_shade_show() -> void:
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 	var P: Dictionary = plots.cfg.lane.get("paving", {})
-	if (r.pts as Array).size() < 2:
+	if not Play.on or (r.pts as Array).size() < 2:
 		return r
 	var line := Plots.smooth(r.pts, closed, 0.5)
 	for s in services:
@@ -4243,7 +4253,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Ramps.version)]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on) + str(Ramps.version)]
 
 
 func _f2_key_yards() -> String:

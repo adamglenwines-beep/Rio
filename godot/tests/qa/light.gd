@@ -21,6 +21,7 @@ func _initialize() -> void:
 			slot = a.trim_prefix("--light=")
 		if a.begins_with("--qa="):
 			what = a.trim_prefix("--qa=")
+	Play.on = true
 	Households.ready()
 	Towns.ready()
 	Uses.ready()

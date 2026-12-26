@@ -20,7 +20,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them. M3: pottery = pots bought at a pottery stall in reach; met only by what the potters bring. S2: oil = olive oil bought at an oil stall in reach; met only by what the olive growers bring. No level asks for it yet (it is for level 4, chunk H1). S5: cloth = plain cloth (PLACEHOLDER: the fibre) bought at a cloth stall in reach, out of the town's stock. H1: delicacy = the family had one of `goods` today; piazza = the town's well in reach and the town at town_level or more (its well is then a fountain on stone paving); luxury = bought at a luxury stall.",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them. M3: pottery = pots bought at a pottery stall in reach; met only by what the potters bring. S2: oil = olive oil bought at an oil stall in reach; met only by what the olive growers bring. No level asks for it yet (it is for level 4, chunk H1). S5: cloth = plain cloth (PLACEHOLDER: the fibre) bought at a cloth stall in reach, out of the town's stock. H1: delicacy = the family had one of `goods` today; piazza = the town's well in reach and the town at town_level or more (its well is then a fountain on stone paving); luxury = bought at a luxury stall.",
   "water": {
    "from": [
     "fountain",
@@ -262,8 +262,30 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the buildings in main.gd's EXTRA, by name, placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise). J6: near_kind (on a service) = it must stand within `within` metres of a placed thing of that kind belonging to the same town, and it is turned to face it (the trade post by its dock). min_y (on a service) = the lowest ground it may stand on, in place of building_min_y (the trade post stands at the water's edge).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise). J6: near_kind (on a service) = it must stand within `within` metres of a placed thing of that kind belonging to the same town, and it is turned to face it (the trade post by its dock). min_y (on a service) = the lowest ground it may stand on, in place of building_min_y (the trade post stands at the water's edge).",
   "door_about": "R8 (v1.180): each building's `door` is the side of its model the door is on, as [x, z] of the model: [0, 1] = the front (+z), [0, -1] the back, [1, 0] / [-1, 0] a side. A building with a door entry, placed within reach of a lane, is turned to the lane's angle with that side towards it.",
+  "order": [
+   "fountain",
+   "cistern",
+   "shrine",
+   "lighthouse",
+   "market_stall",
+   "wood_store",
+   "store_house",
+   "chapel",
+   "dock",
+   "pier",
+   "breakwall",
+   "quay",
+   "slipway",
+   "dockhouse",
+   "boat_house_tall",
+   "boat_house",
+   "olive_press",
+   "mule_stable",
+   "small_mule_stable",
+   "cart_shed"
+  ],
   "gap": 3.0,
   "pad": 1.6,
   "pad_material": "stone",
@@ -1974,8 +1996,9 @@
   }
  },
  "springs": {
-  "about": "Springs are fixed spots on each ground (x, z in metres). A fountain can only be built on one: a click within 'snap' metres of a spring puts it there. island: the port cove (town A's well) and Cala del Ceppo (town 2). Adam, 14 Dec: the two inland springs ([20,-64] at 18.5 m and [10,34] at 31.8 m) were taken out as too high to be usable.",
+  "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting). island: the port cove (town A's well) and Cala del Ceppo (town 2). Adam, 14 Dec: the two inland springs ([20,-64] at 18.5 m and [10,34] at 31.8 m) were taken out as too high to be usable.",
   "snap": 9.0,
+  "anywhere": false,
   "flat": [
    [
     14,
@@ -2081,12 +2104,14 @@
   "unmet_size": 0.7
  },
  "shows": {
-  "about": "G3: a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). M5: a plastered house's plaster wear, stains, shutter and door paint, surrounds and flowers follow its families' band (poor under 30% of needs met, middle 30 to 79%, rich 80% and over; `bands` above, `look` maps a band to the kit's poor / middle / rich). H1: grand_from = from this house level a house is always drawn with the rich look (its reward).",
+  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless). M5: a plastered house's plaster wear, stains, shutter and door paint, surrounds and flowers follow its families' band (poor under 30% of needs met, middle 30 to 79%, rich 80% and over; `bands` above, `look` maps a band to the kit's poor / middle / rich). H1: grand_from = from this house level a house is always drawn with the rich look (its reward).",
   "look": {
    "poor": "poor",
    "getting_by": "middle",
    "prosperous": "rich"
   },
+  "arrive_wealth": 0.5,
+  "free_families": 6,
   "grand_from": 5
  },
  "levels_before": {
