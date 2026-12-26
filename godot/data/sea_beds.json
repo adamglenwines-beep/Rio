@@ -92,17 +92,26 @@
   }
  },
  "nets": {
-  "_about": "the picture of the net of light (tools/sea/caustics.py): `steps` nets, the same water a moment later each time, going round in a loop. dots: the side of one, in dots; tile: metres it covers; waves: how many ripples bend the light; ripple: the shortest and longest of them, metres; quick_under: ripples shorter than this go round twice in a loop, the others once; throw: how many metres they bend it aside on average by the time it reaches the floor (more = lines cross and double, less = no net); soft: metres the lines are blurred (the sun is no point); most: the brightest the picture holds, times the light of a floor without ripples.",
+  "_about": "the picture of the net of light (tools/sea/caustics.py): `steps` nets, the same water a moment later each time, going round in a loop (`across` of them beside each other on the sheet). dots: the side of one, in dots; tile: metres it covers; waves: how many ripples bend the light; ripple: the shortest and longest of them, metres; rounds: each ripple goes round between so many and so many times in a loop (KA10: more = the lines change more within one round, and the longer that round can be); throw: how many metres they bend it aside on average by the time it reaches the floor (more = lines cross and double, less = no net); soft: metres the lines are blurred (the sun is no point); most: the brightest the picture holds, times the light of a floor without ripples.",
   "dots": 256,
   "tile": 4.4,
-  "steps": 16,
+  "steps": 64,
+  "across": 8,
   "waves": 60,
   "ripple": [0.518, 1.488],
-  "quick_under": 0.647,
+  "rounds": [1, 3],
   "throw": 0.11,
   "soft": 0.0324,
   "most": 4.0,
   "seed": 5
+ },
+ "ways": {
+  "_about": "KA10 (26 Dec 2026): which way the net of light runs over the floor: the way the waves go, slantwise in to every shore (tools/sea/lace_ways.py: run it again after a change). cell: metres a square; even: metres over which the way is evened out; pace: metres a second in the shallows and further out; slow_to, fast_from: metres of water up to which it is slow and from which it is quick. Measured in Adam's film: about one mesh a second.",
+  "cell": 4,
+  "even": 5.0,
+  "pace": [0.35, 0.75],
+  "slow_to": 0.4,
+  "fast_from": 2.4
  },
  "look": {
   "_about": "How the floor and the net look in the water (each is a setting of shaders/water.gdshader by the same name).",
@@ -122,15 +131,18 @@
   "beds_deep_gone": [5.0, 14.0],
   "_beds_blue": "over a pale floor the water at Cala is this many times more red, green and blue (it was a little too green), lost between the depths of beds_deep_gone.",
   "beds_blue": [0.95, 1.0, 1.12],
-  "_net": "net_amount: how strong the net of light is at Cala, and at the other islands; net_from: the depths (metres) between which it begins; net_to: and between which it is lost; net_soft: how much wider its lines are for each metre of water; net_stone: how much of it is left on dark stone and on the tops of stones; net_seconds: once round all its moments; net_wander: how far one place may be ahead of another, in rounds (so that no two copies look alike); net_drift: how fast it moves along, metres a second.",
+  "_net": "net_amount: how strong the net of light is at Cala, and at the other islands; net_from: the depths (metres) between which it begins; net_to: and between which it is lost; net_soft: how much wider its lines are for each metre of water; net_stone: how much of it is left on dark stone and on the tops of stones; net_seconds: once round all its moments; net_wander: how far one place may be ahead of another, in rounds (so that no two copies look alike); KA10 (26 Dec 2026, Adam's film docs/reference/cala-light-lace-moving-2026-12-26.mp4): it runs the way the waves go (ways, above); net_pace: how fast the small and the large net run, times that; net_fresh: after so many seconds another piece of the net takes over at each place (or it would be pulled out of shape), net_melt: over this part of that time, net_apart: how much sooner in one place than in another, in rounds of it for each metre to the east and to the south (a fifth of a round over 4 m).",
   "net_amount": [0.7, 0.4],
   "net_from": [0.1, 0.9],
   "net_to": [4.0, 12.0],
   "net_soft": 0.25,
   "net_stone": 0.35,
-  "net_seconds": 36.0,
-  "net_wander": 1.6,
-  "net_drift": [0.03, 0.02]
+  "net_seconds": 8.0,
+  "net_wander": 0.5,
+  "net_fresh": 6.0,
+  "net_melt": 0.2,
+  "net_apart": [0.03, 0.04],
+  "net_pace": [1.0, 1.12]
  },
  "depth": {
   "_about": "Y4 (26 Dec 2026): a sea floor with depth (each is a setting of shaders/water.gdshader by the same name; Test tools 'Sea: a floor with depth'; --flatfloor = without). The 'way' is how many metres of water the eye looks through to a spot of the floor: its depth, and more the lower one looks.",
