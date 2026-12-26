@@ -1166,6 +1166,25 @@ If you already have any of this from Adam himself, it is the same thing: do it o
 - **The daytime piazza picture in his Word document** (it stands there twice, without a note): he answered "Copy only edges and stairs, oh and roads - i don't love the current view of the dirt". So not its paving or walls. This is an
   answer for the photo faults, not a go to build them.
 
+**Two more, both "go"** (Adam, 26 Dec, 10:45 pm: "yes please, do best of 4 tries". He was asked: "Do you want me to add two things to Code's list: this joins and dirt job, to start after the quay and boat ramp jobs, and clearing finished
+copies off its disk?")
+- [ ] **KA2 · go · Finished copies off the disk** (Code told him that about 0.9 GB was left). Between two jobs, never while a helper or a game run uses the copy. For each working copy: is its job finished, and is **everything** in it committed and on
+  GitHub? Only then remove it, with its Godot cache and its test pictures. What is not on GitHub is pushed to the side branch first. Keep: the copies of jobs in hand, his saved towns, anything you are not sure of. Tell him how much is free afterwards.
+- [ ] **KA3 · go · Everything you walk on joins up, and softer dirt beside it.** After K4 and K5, which change the same code, and with room in memory (as KA1). His marked pictures and the save: Rio-reference `briefs/adam-marked-up-2026-12-26`.
+  **Best of four tries**: his word for this one job, over the rule of three. Judge each beside his pictures in his own saved town, keep the best, show him that one. Stop sooner if one already matches.
+  - **In it:** pier and quay join without a seam; two flights that look like one count as one, so that they can become a ramp; the tangle of stairs at the piazza's corner; dirt with a hard edge over steps; lanes and piazzas that do not look
+    joined; the unclear preview when a road is drawn to a piazza.
+  - **Why it happens** (read in the code at v1.441, nothing was run): lane, piazza, quay and ramp each lay their own edge stones (`lane_stone.gd`, `_pad_stones()` in `field_drawing.gd`, `quay_stone.gd`, `ramp_join.gd`), each with its own list of
+    where to leave them out. No one place knows where two of them meet. And `plots.snap()` catches only other lanes (2.5 m), not the edge of an ordinary piazza or a quay.
+  - **Proposed:** one shared step before any stone is laid that finds every meeting place. Same height: no edge stones across it, and one paving runs over into the other. Different heights: one flight, side stones only on its outer sides.
+    The road tool catches on piazza and quay edges and shows the opening it will make before he clicks. You know the code better: take another way if it does the same.
+  - **Targets:** the big night picture for a road meeting a piazza (the road's outer wall runs on into the harbour wall in one line, nothing crosses the opening, slabs go over into cobbles bit by bit; **leave out** its street lamps, benches and beach
+    steps). The daytime piazza: "Copy only edges and stairs, oh and roads". The right half of the stairs picture for where steps meet dirt.
+  - **The dirt** ("i don't love the current view of the dirt"): the road's stones thin out into earth, the earth into grass, with pebbles and tufts, and no straight edge. No sheet of dirt over steps: it stops at their side, ragged. What draws that
+    sheet was not found.
+  - People, mules and carts still walk every join: the walking tests pass, and his saved town keeps its ways.
+- **Not in KA3, still waiting for his "go", "talk" or "later":** small gaps beside quays; the boat ramp further out into the water; big doors high above the ground; stone steps running through doors; the odd bright square on the paving.
+
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
 
