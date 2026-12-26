@@ -3,8 +3,6 @@ render_mode cull_disabled;
 // H2: the child, who watches the net: crew.gdshader, and his head turns. UV2.x: which part of him, and behind the point how much a corner goes
 // with his head (0 to 0.9). look: how far to turn to his left (towards the water) and up, in radians.
 #include "res://shaders/clothes.gdshaderinc"
-#include "res://shaders/fades.gdshaderinc"
-instance uniform float seen : instance_index(10) = 1.0;                       // Y8: how much of him is there
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
 uniform vec3 neck = vec3(0.0);
@@ -38,7 +36,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (left_out(FRAGCOORD.xy, seen)) { discard; }
 	vec4 t = texture(colour, UV);
 	ALBEDO = clothed(t.rgb, int(tag + 0.5), pick, false);
 	ROUGHNESS = t.a;

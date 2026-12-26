@@ -6,6 +6,7 @@ extends RefCounted
 static var _at := {}                   # top of the ramp -> its drum with the crank (Node3D)
 static var _still: Mesh                # the posts
 static var _turns: Mesh                # drum, coils of rope and crank
+static var _new := false               # Y6: which of the two looks these are
 static var _slip := {}                 # the ramp's own mesh -> the same without its capstan
 
 
@@ -81,10 +82,15 @@ static func _without_capstan(m: Mesh) -> Mesh:
 
 
 static func _ready() -> void:
-	if _still != null:
+	if _still != null and _new == BoatRamp.on():
 		return
 	BeachHaulShow.ready()
 	var W: Dictionary = BeachHaul.cfg.winch
+	_new = BoatRamp.on()
+	if _new:                                                    # Y6 (26 Dec 2026): a trestle, a drum between iron cheeks and a crank at each end
+		_still = BoatRamp.trestle(float(W.axle))
+		_turns = BoatRamp.turning(float(W.arm), float(W.aside))
+		return
 	var h := float(W.axle)
 	var wood: Material = (BeachHaulShow._logs as PrimitiveMesh).material
 	var iron := StandardMaterial3D.new()

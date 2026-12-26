@@ -979,7 +979,8 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		PropKit.add(root, H.dock.head[0], Vector3(0, deck, z), 0.0, H.dock.head[1])
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
-		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
+		var fresh := BoatRamp.on() and StoneRun.on("stone") and hill      # Y6: its own stones, laid with the paving behind it (_lay_ramp)
+		var slip: Node3D = PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0) if not fresh else null
 		if StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
 			_warm_setts(slip)
 		if BeachHaul.on():                                        # P2: a hand winch in the place of the capstan
@@ -990,7 +991,9 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			_ramp_stone(root, deck)
 		if land == "island" and hill:                             # R1: the sea washes up it
 			var SI: Dictionary = PropKit.pieces.get("slipway", {})
-			RampWash.add(root, deck, tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
+			RampWash.add(root, deck - (0.03 if fresh else 0.0), tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
+		if fresh:                                                 # Y6: a bollard at each side of the landing and a coil of rope
+			BoatRamp.landing(root, deck, s.at)
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
 
@@ -1032,6 +1035,13 @@ func _ramp_run_new(s: Dictionary) -> Dictionary:
 		var run := quays().run_at(s.at)                          # (D3: where the edge bulges, as far in as its sides need)
 		back = maxf(0.25, Quay.away(on_quay.poly, s.at) + 0.2) + (float(Quay.beside(run[0], run[1], float(C.half) * 2.0)[3]) if not run.is_empty() else 0.0)
 		met = true
+		if BoatRamp.on():                                         # Y6: where the edge runs aslant behind the ramp the paving goes back until it meets the quay on both sides, or a hole is left there
+			var far := back
+			while far < back + 2.6:
+				if [1.0, -1.0].all(func(q: float) -> bool: return Geometry2D.is_point_in_polygon((s.at as Vector2) - d * far + side * 0.96 * q, on_quay.poly)):
+					back = far
+					break
+				far += 0.2
 	while not met and back < float(SL.landing_max):
 		var low := INF
 		for q: float in [-1.0, 0.0, 1.0]:
@@ -1064,7 +1074,7 @@ func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
 	var near := []
 	for i in range(0, (r.line as PackedVector2Array).size(), 3):
 		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
-	var key := hash([r, s.dir, near, StoneWall.style])
+	var key := hash([r, s.dir, near, StoneWall.style, BoatRamp.on()])
 	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
 		ramps_laid[s.at][1].free()
 		ramps_laid.erase(s.at)
@@ -1116,6 +1126,12 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var y0 := float(r.y0)
 	var to := float(r.steps_to)
 	var y2 := float(r.y2)
+	var fresh := BoatRamp.on() and land == "island"               # Y6
+	var start := float(C.start)
+	var strips := []
+	if fresh:
+		BoatRamp.ready()
+		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
 			continue
@@ -1135,11 +1151,32 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 			a = e[0]
 			na = e[1] * hw
 			ya = y2
+		if fresh and cum[i] < start - 0.01:                       # Y6: the slope begins at the ramp's own top: beside it the landing stands out over the water as before
+			if cum[i + 1] > start + 0.01:
+				var e: Array = at_s.call(start)
+				b = e[0]
+				nb = e[1] * hw
+				yb = y0
+				for sd: float in [-1.0, 1.0]:
+					strips.append([a, b, na * sd, nb * sd, ya, yb])
+				a = b
+				na = nb
+				ya = yb
+				b = line[i + 1]
+				nb = nrm[i + 1] * hw
+				yb = ys[i + 1]
+			else:
+				for sd: float in [-1.0, 1.0]:
+					strips.append([a, b, na * sd, nb * sd, ya, yb])
+				continue
 		if maxf(ya, yb) < deck + 0.012 and paved.call(a - na) and paved.call(a + na) and paved.call(b - nb) and paved.call(b + nb):
 			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
 		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
+	for q: Array in strips:                                      # (Y6)
+		var u := (float(BoatRamp.cfg.kerb.out) - 0.05) / hw
+		mb.quad("cobble", _v3(q[0] + q[2] * u, q[4] + 0.05), _v3(q[0] + q[2], q[4] + 0.05), _v3(q[1] + q[3], q[5] + 0.05), _v3(q[1] + q[3] * u, q[5] + 0.05), Vector3.UP)
 	var St: Dictionary = LaneStone.cfg.stairs
 	if steps > 0:
 		var tread := (to - from) / steps
@@ -1219,7 +1256,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 		sw.wall(L, bt, tp, (1.0 if Vector2(d.y, -d.x).dot(out * sd) > 0.0 else -1.0), tint, false, 0.0, Callable(), 0.4)
 		# the landing's front beside the slab
 		var f0: Vector2 = line[0] + out * hw * sd
-		var f1: Vector2 = line[0] + out * (bw - 0.1) * sd
+		var f1: Vector2 = line[0] + out * (bw - 0.1 if not fresh else float(BoatRamp.cfg.kerb.out) - 0.06) * sd
 		var fb := maxf(minf(height_raw(f0.x, f0.y), height_raw(f1.x, f1.y)) - 0.4, low)
 		var ft := f1 - f0
 		sw.wall(PackedVector2Array([f0, f1]), PackedFloat32Array([fb, fb]), PackedFloat32Array([ys[0] + 0.05, ys[0] + 0.05]), 1.0 if Vector2(ft.y, -ft.x).dot(d) > 0.0 else -1.0, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
@@ -1233,6 +1270,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	node.add_child(mi)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, 32.0)
+	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings
+		BoatRamp.lay(node, s.at, d, deck, slope, length, tint, calm_at((s.at as Vector2) + d.normalized() * 7.0))
 
 
 ## Where stonework that is laid once and then copied is kept (never shown itself).
@@ -2744,11 +2783,9 @@ func _sail_boats() -> void:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
 		var toss: TossShow = boat.get_meta(&"toss") if boat.has_meta(&"toss") else null
-		# Y8: the rules look twice a second whether a boat is home, and send the fish off then: until that moment its crew is still aboard, so that nobody is gone meanwhile (nothing in the rules waits for this)
-		var held := StepAshore.waits((float(S.back_to) + float(S.get("rests", 0.0))) * day_len) / day_len if on_land == null and not boat.has_meta("ramp") and float(S.back_to) < 2.0 else 0.0
 		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
 		if toss != null:
-			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0, held)
+			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0)
 		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
@@ -2757,22 +2794,12 @@ func _sail_boats() -> void:
 			w["state"] = "back"
 		var tidies := float(S.get("rests", 0.0))                # Y2: at a quay without a toss it lies at its place, and its crew is still aboard for a while
 		var fast_at := float(S.back_to) + tidies * float(Berthing.cfg.tidies.rope) if tidies > 0.0 else 0.0
-		tidies += held
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
-		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last quarter of a second before they step ashore, and in as they leave
-			if real > 0.0:
-				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
-			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast)
-			if boat.has_meta("crew"):
-				(boat.get_meta("crew") as GozzoNew).fade(much)
-			elif boat.has_meta(&"sailing"):
-				(boat.get_meta(&"sailing") as SailingBoat).fade(much)
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
-			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at and not (toss != null and toss.busy())
+			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
@@ -2883,7 +2910,6 @@ func tar_room(p: Vector2, yaw: float, drift: float) -> bool:
 var _sea_real := 0.0
 var _sea_game := 0.0
 var _sea_fast := 1.0
-var _step_fast := 1.0                    # Y8: the same, kept while the game is paused
 var _sea_secs := -1.0
 var _sea_eye := Vector3.ZERO
 var _sea_planes := []

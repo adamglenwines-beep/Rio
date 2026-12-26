@@ -82,10 +82,11 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 		_scenes[id] = load("res://" + pieces[id].file)
 	var big := BigBoats.has(id)                               # T1: the new tartana or leudo in place of the old model
 	var sail := SailGozzo.has(id)                             # T4: the new sailing gozzo, on the same hull
+	var post := id == "bollard_stone" and BoatRamp.on()        # Y6: the new bollard
 	var newer := big or sail or (id == "gozzo" and GozzoNew.on())    # H1: the new gozzo
 	var half := id == "boat_frame" and variant == "Tartana" and BigBoats.half_ready()   # T1: the half-built tartana at the boatyard, of the same shape
-	newer = newer or half
-	var inst: Node3D = BigBoats.make_half() if half else BigBoats.make(id, variant, colours) if big else SailGozzo.make(variant, colours) if sail else (GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate())
+	newer = newer or half or post
+	var inst: Node3D = BoatRamp.bollard(variant, at) if post else BigBoats.make_half() if half else BigBoats.make(id, variant, colours) if big else SailGozzo.make(variant, colours) if sail else (GozzoNew.make(variant, colours) if newer else _scenes[id].instantiate())
 	var vs := variants(id)
 	if vs.size() > 0 and not newer:
 		if variant == "" or not (variant in vs):
