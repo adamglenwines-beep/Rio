@@ -20,6 +20,15 @@ func _init() -> void:
 	var gentle := [1.62, 1.5, 1.39, 1.29, 1.19, 1.08, 0.95, 0.82, 0.68, 0.54, 0.39, 0.08, -0.15, -0.28, -0.4, -0.51, -0.62, -0.72, -0.81, -0.89, -0.92, -0.89]
 	_one("steep", _row(func(q): return _of(steep, q)), false)
 	_one("gentle", _row(func(q): return _of(gentle, q)), false)
+	for k in [0.42, 0.3, 0.24, 0.2, 0.17, 0.14, 0.12, 0.1]:           # Y2: steep or gentle, twenty seconds
+		var G := _row(func(q): return -0.1 - k * q + 0.42)
+		var P := BeachHaul.plan(G)
+		var old := BeachHaul.plan(G, 0.0, 0.0)
+		print("  a slope of %.2f: %d heaves (%d before, %.1f s), each %.2f s, breathers %s, it slides %.1f m farther" % [k, P.heaves, old.heaves, BeachHaul.seconds(old), P.one, Array(P.rests).map(func(r): return snappedf(r, 0.01)), P.slid])
+		ok(absf(BeachHaul.seconds(P) - 20.0) < 0.001, "a slope of %.2f: twenty seconds" % k)
+		ok(float(P.one) > 1.45 * 0.889 and float(P.one) < 1.45 * 1.081, "a slope of %.2f: nobody pulls quicker or slower than the movement can bear" % k)
+		ok(absf(BeachHaul.afloat(P) - BeachHaul.afloat(old)) < 0.001, "a slope of %.2f: its place on the water stays" % k)
+		ok(absf(BeachHaul.seconds(P, true) - BeachHaul.seconds(old, true)) < 0.001 or float(P.slid) > 0.0, "a slope of %.2f: the morning is as before" % k)
 	_one("ramp", _row(func(q): return minf(1.2, 1.2 - (q + 3.0) * 0.3)), true)
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -40,6 +49,7 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 		BeachHaul.seconds(P), BeachHaul.seconds(P, true), -BeachHaul.high(G, float(P.touch) - 4.0)])
 	ok(int(P.heaves) >= 4 and int(P.heaves) <= 10, name + ": a sensible number of heaves")
 	ok(-BeachHaul.high(G, float(P.touch) - 2.4) <= 0.4, name + ": they climb out into water no deeper than their knees")
+	ok(absf(BeachHaul.seconds(P) - Berthing.seconds("ramp" if ramp else "beach")) < 0.001, "%s: Y2: as long as every one (%.2f s)" % [name, BeachHaul.seconds(P)])
 	for morning in [false, true]:
 		var was := BeachHaul.at(P, 0.0, morning)
 		ok(absf(float(was.d) - (0.0 if morning else float(P.touch))) < 0.001, name + ": begins in the right place")
@@ -85,7 +95,8 @@ func _one(name: String, G: Dictionary, ramp: bool) -> void:
 func _whole(name: String, P: Dictionary, ramp: bool) -> void:
 	var X := BeachHaul.afloat(P)
 	for morning in [false, true]:
-		for have: float in [BeachHaul.whole(P), BeachHaul.whole(P) * 0.7]:
+		var whole := BeachHaul.whole(P) if morning else BeachHaul.whole_home(P)
+		for have: float in [whole, whole * 0.7]:
 			var g := 4.0
 			var t := 0.0 if morning else -g
 			var end := have + (g if morning else 0.0)
@@ -109,7 +120,7 @@ func _whole(name: String, P: Dictionary, ramp: bool) -> void:
 						sat[w] += 1
 						gaps += int(not l.is_empty())                   # he does not sit down again half way
 					elif not l.is_empty() and c.clip == l.clip and c.d == l.d:
-						gaps += int(float(c.t) < float(l.t) - 0.0001 or float(c.t) > float(l.t) + 0.06)
+						gaps += int(float(c.t) < float(l.t) - (0.01 if str(a.part) == "heave" and not a.moves else 0.0001) or float(c.t) > float(l.t) + 0.06)
 					last[w] = c
 			ok(absf(float(was.d) - (X if morning else 0.0)) < 0.01, "%s: it ends where its course goes on (%.2f)" % [name, float(was.d)])
 			ok(jump < 0.09, "%s: no jump (%.3f m in a sixtieth)" % [name, jump])

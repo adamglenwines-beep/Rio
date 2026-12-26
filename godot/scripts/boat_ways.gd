@@ -175,9 +175,10 @@ func _boats() -> Array:
 			b["lates"] = _lates(f.boat_turn(c), cfg.wait, most)
 			if c.has_meta("ramp"):                                # the first of the morning it slides down its ramp, the last it is hauled up
 				var share := clampf(float(S.get("ramp_share", 0.25)), 0.01, 0.9)
-				b["slide"] = [share * (o[1] - o[0]) + 0.01, share * (k[1] - k[0]) + 0.01]
+				var up := clampf(float(S.get("up_share", share)), 0.01, 0.9)   # Y2
+				b["slide"] = [share * (o[1] - o[0]) + 0.01, up * (k[1] - k[0]) + 0.01]
 				o[0] += share * (o[1] - o[0])
-				k[1] -= share * (k[1] - k[0])
+				k[1] -= up * (k[1] - k[0])
 			if FishingDay.on():                                   # H1: rowing at an even pace; home at its own second, so the hour it leaves is what can give way
 				b["gather"] = float(S.gather)
 				b["turn"] = float(S.turn)
