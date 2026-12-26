@@ -20,7 +20,7 @@ static func has(good: String) -> bool:
 
 
 ## Where a house's family picks this good: a spot inside the nearest ground of its resource, on the side nearest the
-## house. `resources` = Island.resources(): [{"kind", "at": Vector2, "radius"}]. Returns a Vector2, or null if the
+## house. `resources` = Terraces.grounds(): [{"kind", "at": Vector2, "radius"}]. Returns a Vector2, or null if the
 ## island has no such ground.
 static func spot(home: Vector2, good: String, resources: Array):
 	if not has(good):
@@ -36,6 +36,10 @@ static func spot(home: Vector2, good: String, resources: Array):
 		var d := maxf(0.0, c.distance_to(home) - rad)
 		if d < bd:
 			bd = d
+			var spots: Array = r.get("spots", [])                  # K7: a terrace the player planted says itself where one stands between its trees
+			if not spots.is_empty():
+				best = spots[absi(hash(home)) % spots.size()]
+				continue
 			var to_home := (home - c)
 			var reach := rad * (1.0 - clampf(float(G.inside), 0.0, 1.0))      # metres from the middle
 			var turn := (float(abs(hash(home)) % 101) / 100.0 - 0.5) * float(G.get("fan_deg", 90.0)) * PI / 180.0   # each house its own trees
