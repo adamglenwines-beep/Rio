@@ -1,6 +1,6 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
-LIMIT=2400
+AT='/home/user/wt/merge'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-merge'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v5/p3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/clouds.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v5/p3' '--hours=6.5,7,17,17.6,22' '--at=a,72,-30,40,-32,130' '--at=low,92,-74,180,-8,45')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/n_day.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--qa=res://tests/qa/hoist.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/n_day' '--plan=close:-1:30:3,low:12:14:2' '--way=on' '--when=morning' '--stay=72' '--hour=10')
 export QUIET='900'

@@ -93,6 +93,12 @@
    "button": "Clearer goods arrows",
    "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
   },
+  "hoist": {
+   "on": true,
+   "off": "--nohoist",
+   "button": "Leudo's hoist, crews",
+   "tip": "T3: at a pier a leudo loads and unloads with a rope from its own mast, and there are men aboard the boats that carry goods, tied up too. Off = nobody aboard a boat that is tied up, and its load comes and goes at once"
+  },
   "wakes": {
    "on": true,
    "off": "--nowakes",
@@ -117,11 +123,17 @@
    "button": "Sea: repairs",
    "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
   },
-  "clouds": {
+  "softfoot": {
    "on": true,
-   "off": "--noclouds",
-   "button": "Cloud shadows",
-   "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Off = the old way: a clean edge, flat yards"
+  },
+  "sea_beds": {
+   "on": true,
+   "off": "--oldfloor",
+   "button": "Sea floor at Cala: dark beds",
+   "tip": "V12b: under the water at Cala del Ceppo lie large dark beds of stone and weed with a winding lane of pale sand between them; the stones throw shadows, and a net of sunlight wanders over the sand, there and in the other bays. Off = the floor of v1.417 (also off with 'Sea: repairs' off)"
   }
  }
 }
