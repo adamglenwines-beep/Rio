@@ -157,6 +157,33 @@ func _init() -> void:
 				ok("loose stones lie in the yard, by its wall, on the ground", p.z > 8.0 and p.z < 9.1 and absf(p.y - 5.13) < 0.05)
 	ok("there are loose stones", lie.chip > 5)
 	ok("the same a second time", hash(s._part(h)) == hash(a))
+	# KA1: the same house of bare stone: only along the paving, nothing in the doorway, no loose stones (it has its own on open earth), and its stone is told apart
+	var r: Dictionary = s._part(h, true)
+	var bare_front := 0.0
+	var bare_door := 0.0
+	var bare_back := 0
+	var told := true
+	for i in r.v.size():
+		var v: Vector3 = r.v[i]
+		bare_front = maxf(bare_front, r.c[i].r)
+		bare_back += 1 if v.z > 0.5 else 0
+		if absf(v.x - 3.0) < 0.5:
+			bare_door = maxf(bare_door, r.c[i].r)
+		if r.uv2[i].x > 0.5:
+			told = told and r.c[i].a == 0.0
+	ok("bare stone gets it on paving, as much as a painted front", is_equal_approx(bare_front, front) and (r.i as PackedInt32Array).size() > 0)
+	ok("none in its doorway", bare_door == 0.0)
+	ok("nothing where no paving lies", bare_back == 0)
+	ok("its wall is told from a painted one", told and Array(a.c).all(func(c: Color) -> bool: return c.a == 1.0))
+	ok("no loose stones from here", r.small.chip.is_empty())
+	ok("its weeds stand on the paving, none at the door", (r.small.grass + r.small.leafy).all(func(e: Array) -> bool: return (e[0] as Transform3D).origin.z < 0.0 and absf((e[0] as Transform3D).origin.x - 3.0) > 0.6))
+	ok("the damp on bare stone is only a little darker", Soft.cfg.bare.stone.min() >= 0.6 and Soft.cfg.bare.moss.min() >= 0.55)
+	var kept_paving: Array = t.plots.wedges
+	t.plots.wedges = []
+	s._look_round([])
+	ok("a bare house with no paving before it is left as it was", (s._part(h, true).v as PackedVector3Array).is_empty() and (s._part(h, true).small.grass as Array).is_empty())
+	t.plots.wedges = kept_paving
+	s._look_round([])
 	# nothing on a quay
 	t.quay.list = [{"poly": [Vector2(-1, 8), Vector2(7, 8), Vector2(7, 9), Vector2(-1, 9)]}]
 	var sq := hash(s._squares())

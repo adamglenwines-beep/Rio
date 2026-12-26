@@ -236,42 +236,18 @@ uniform vec3 beds_blue = vec3(1.0);              // the water's own colour in Ca
 uniform vec2 beds_pale = vec2(0.42, 0.6);      // how light the floor must be for no such darkening, and the curve down to black
 uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
 uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
-uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, many moments of it on top of each other; red: that moment, green: the next (tools/sea/caustics.py)
+uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, a few moments of it on top of each other (tools/sea/caustics.py)
 uniform float net_tile = 8.0;                 // metres one copy covers
 uniform float net_steps = 16.0;               // how many moments
 uniform float net_most = 4.0;                 // what white stands for, times the plain light
 uniform float net_seconds = 20.0;             // once round them all
 uniform float net_wander = 1.6;               // how far one place may be ahead of another (in rounds), so that no two copies look alike
-uniform sampler2D net_ways : repeat_disable, filter_linear;   // KA10: which way the net runs here, laid out like depth_tex: metres a second to the east and south, -1 to 1 (tools/sea/lace_ways.py)
-uniform float net_fresh = 6.0;                // KA10: every so many seconds the net is taken up afresh at each place, not everywhere at once
-uniform float net_melt = 0.2;                 // over this part of that time the old one melts into the new one
-uniform vec2 net_apart = vec2(0.03, 0.04);    // how far apart in that the places are: rounds for each metre to the east and to the south
-uniform vec2 net_pace = vec2(1.0, 1.12);      // how fast the small and the large net run, times the way
+uniform vec2 net_drift = vec2(0.03, 0.02);    // metres a second
 uniform vec2 net_amount = vec2(0.6, 0.4);     // how strong at Cala, and elsewhere
 uniform vec2 net_from = vec2(0.1, 0.9);       // it begins between these depths (metres)
 uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
 uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
 uniform float net_stone = 0.35;               // how much of it is left on dark stone
-#ifndef OLD_FLOOR
-// KA10 (26 Dec 2026): one net of light that runs along `go` (metres a second) while its lines part and meet; 0 = as light as without it. Neighbouring places run a
-// little differently, so a net that ran for ever would be pulled out of shape: after net_fresh seconds another piece of it takes over, in one place sooner than in
-// the next (`turn`), and as nothing else tells them apart nobody sees it. `to` turns metres into copies; `moment` is where it is in its round (0 to 1).
-float net_one(vec2 p, vec2 go, mat2 to, float clock_, float turn, float moment, vec2 gx, vec2 gy) {
-	float at = fract(moment) * net_steps;
-	float m0 = min(floor(at), net_steps - 1.0);
-	float c = clock_ / net_fresh + turn;
-	float n = floor(c);
-	float f = c - n;
-	vec2 rg = textureGrad(net_stack, vec3(to * (p - go * (f - 0.5) * net_fresh) + fract(n * vec2(0.618, 0.755)), m0), gx, gy).rg;
-	float a = mix(rg.r, rg.g, at - m0) * net_most - 1.0;
-	float w = smoothstep(1.0 - net_melt, 1.0, f);
-	if (w > 0.0) {
-		rg = textureGrad(net_stack, vec3(to * (p - go * (f - 1.5) * net_fresh) + fract((n + 1.0) * vec2(0.618, 0.755)), m0), gx, gy).rg;
-		a = (a * (1.0 - w) + (mix(rg.r, rg.g, at - m0) * net_most - 1.0) * w) / sqrt(w * w + (1.0 - w) * (1.0 - w));      // (two nets half and half would be fainter than one)
-	}
-	return a;
-}
-#endif
 #endif
 #ifndef OLD_ISLES
 #ifndef OLD_DEPTH
@@ -1042,23 +1018,35 @@ void fragment() {
 		vec2 gust_at = flat_q + vec2(0.8, 0.6) * y4_gusts.y * t;
 		vec3 gn = NOISE(vec2(gust_at.x * 0.8 + gust_at.y * 0.6, (gust_at.y * 0.8 - gust_at.x * 0.6) * 1.7) / y4_gusts.x).rgb;
 		seen *= mix(y4_gusts.z, y4_gusts.w, smoothstep(0.34, 0.66, gn.r * 0.7 + gn.g * 0.3));
-		// KA10: both run the way the waves go, the large one a little faster; the light lies on what it falls on, stones too (fq), not on a plain floor under them
-		vec2 go = (textureLod(net_ways, suv, 0.0).rg * 255.0 - 127.5) / 127.5;
+		float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
+		float m0 = floor(moment);
 		float small = 1.0 - smoothstep(y4_net.z - 1.0, y4_net.z + 2.0, fdep);
 		float wide = (1.0 + net_soft * fdep);
 		if (small > 0.0) {
-			mat2 even = mat2(1.0) / net_tile;
-			net = net_one(fq, go * net_pace.x, even, t, dot(fq, net_apart), t / net_seconds + (pn - 0.5) * net_wander, even * dFdx(uv) * wide, even * dFdy(uv) * wide) * small;
+			vec2 nq = (flat_q + net_drift * t) / net_tile;
+			vec2 ngx = dFdx(uv) * wide / net_tile;
+			vec2 ngy = dFdy(uv) * wide / net_tile;
+			net = (mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0) * small;
 		}
 		float turned = radians(y4_web.z);
 		mat2 web = mat2(vec2(cos(turned) * y4_web.w, -sin(turned)), vec2(sin(turned) * y4_web.w, cos(turned))) / (net_tile * y4_web.y);
-		net += net_one(fq, go * net_pace.y, web, t, 0.5 + dot(fq, net_apart), t / (net_seconds * 1.7) + 0.4 - (pn - 0.5) * net_wander, web * dFdx(uv) * wide, web * dFdy(uv) * wide) * y4_web.x * smoothstep(0.4, 1.6, fdep);
+		float later = fract(t / (net_seconds * 1.7) + 0.4 + (gn.b - 0.5) * net_wander) * net_steps;
+		float l0 = floor(later);
+		vec2 wq = web * (flat_q - net_drift.yx * vec2(1.6, -1.2) * t) + vec2(0.37, 0.71);
+		vec2 wgx = web * dFdx(uv) * wide;
+		vec2 wgy = web * dFdy(uv) * wide;
+		net += (mix(textureGrad(net_stack, vec3(wq, l0), wgx, wgy).r, textureGrad(net_stack, vec3(wq, mod(l0 + 1.0, net_steps)), wgx, wgy).r, later - l0) * net_most - 1.0) * y4_web.x * smoothstep(0.4, 1.6, fdep);
 		net *= seen;
 	}
 #else
 	// the net of light: two moments of it, one melting into the other; every place a little ahead of or behind its neighbours
-	mat2 even = mat2(1.0) * ((1.0 + net_soft * fdep) / net_tile);
-	float net = net_one(fq, (textureLod(net_ways, suv, 0.0).rg * 255.0 - 127.5) / 127.5, mat2(1.0) / net_tile, t, dot(fq, net_apart), t / net_seconds + (pn - 0.5) * net_wander, even * dFdx(uv), even * dFdy(uv));
+	float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
+	float m0 = floor(moment);
+	vec2 nq = (flat_q + net_drift * t) / net_tile;
+	float wide = (1.0 + net_soft * fdep) / net_tile;
+	vec2 ngx = dFdx(uv) * wide;
+	vec2 ngy = dFdy(uv) * wide;
+	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
 	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone))) * sun_up * sunny * (1.0 - shade);
 #endif
 	fl *= 1.0 - shadow_amount * shade * sun_up;
