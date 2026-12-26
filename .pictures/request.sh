@@ -1,5 +1,6 @@
 AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-merge'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/p2j-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/logs/p2j-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/p2/j/bh1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/haul_town.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/p2/j/bh1' '--view=near,62,-14,11' '--boat=fish:87.6,-58.0:0' '--when=home' '--from=-21' '--to=-6')
+export QUIET='1500'
