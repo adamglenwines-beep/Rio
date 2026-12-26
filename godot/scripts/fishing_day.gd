@@ -132,7 +132,8 @@ func _of(b: Node3D) -> Dictionary:
 func berth_of(b: Node3D) -> float:
 	if f.land != "island":
 		return Berthing.seconds("ramp" if b.has_meta("ramp") else "")
-	return Berthing.seconds(Berthing.kind(f.moorings().spot(BoatWays.key_of(b))))
+	var sp: Dictionary = f.moorings().spot(BoatWays.key_of(b))
+	return Berthing.seconds("ramp" if sp.is_empty() and b.has_meta("ramp") else Berthing.kind(sp))   # (the boat of a boat ramp has no place of its own at the harbour master's)
 
 
 ## The boats were drawn again (a house got a boat, lost one, was taken away): one that is out goes on from where it is, on the way it had, with

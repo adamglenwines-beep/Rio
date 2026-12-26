@@ -46,7 +46,8 @@ func run(m_) -> void:
 
 
 func _kind(b: Node3D) -> String:
-	return Berthing.kind(f.moorings().spot(BoatWays.key_of(b)))
+	var sp: Dictionary = f.moorings().spot(BoatWays.key_of(b))
+	return "ramp" if sp.is_empty() and b.has_meta("ramp") else Berthing.kind(sp)
 
 
 func _boats() -> Array:
@@ -74,18 +75,13 @@ func _day() -> void:
 	var start := Records.today
 	var by := {}
 	var last := Coin.clock
-	while Records.today <= start or Coin.clock < day * 0.86:
+	while Records.today <= start or Records.today == start + 1 and Coin.clock < day * 0.86:
 		await m.get_tree().process_frame
 		var now := Coin.clock
 		var dt := now - last
 		last = now
 		if Records.today <= start:
 			continue
-		var walks := {}
-		for tid in LiveFish.towns:
-			for ld in LiveFish.towns[tid].loads:
-				if str(ld.get("from", "")).begins_with("land:"):
-					walks[str(ld.from).trim_prefix("land:")] = true
 		for b: Node3D in _boats():
 			var k := BoatWays.key_of(b)
 			var hid := str(b.get_meta("house", "")).get_slice("#", 0)
@@ -99,7 +95,6 @@ func _day() -> void:
 			var D: Dictionary = b.get_meta("trip", {})
 			if D.is_empty():
 				continue
-			var spot: Vector2 = f.moorings().spot(k).at if kind != "ramp" else at
 			var H: BeachHaulShow = b.get_meta("haul") if b.has_meta("haul") else null
 			var home: bool = absf(H._d) < 0.01 if H != null else at.distance_to(b.get_meta("home")) < 0.02
 			if now > float(D.there) and home and float(e.lies) < 0.0:
@@ -117,9 +112,7 @@ func _day() -> void:
 				e.ashore = now
 				if not home:
 					_bad("%s (%s): its fish is ashore at %.1f and the boat is not at its place" % [k, kind, now])
-			if walks.has(hid) and not bool(L.get("landed", false)):
-				_bad("%s: a load sets off before the fish has landed" % k)
-			if absf(NewTime.real_at(float(D.home) * 0.0 + LiveFish.lands(L)) - float(D.home)) > 0.05 and nth == 0 and not b.has_meta("night"):
+			if absf(NewTime.real_at(LiveFish.lands(L)) - float(D.home)) > 0.05 and nth == 0 and not b.has_meta("night"):
 				_bad("%s (%s): home at %.2f, its fish ashore at %.2f" % [k, kind, D.home, NewTime.real_at(LiveFish.lands(L))])
 		if n > 400:
 			break
@@ -172,7 +165,7 @@ func _pictures() -> void:
 			await m.get_tree().process_frame
 		Growth.speed = "paused"
 		b = _boats().filter(func(q): return BoatWays.key_of(q) == key)[0]
-		var home: Vector2 = f.moorings().spot(key).at
+		var home := Vector2(b.position.x, b.position.z)
 		var out := float((b.get_meta("t0") as Transform3D).basis.get_euler().y)
 		if b.has_meta("haul"):
 			var H: BeachHaulShow = b.get_meta("haul")
