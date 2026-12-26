@@ -49,8 +49,9 @@ func _init() -> void:
 	mesh = q
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/cloud_shadow.gdshader")
-	# after everything solid and see-through, before all that has an order of its own (marks, arrows, numbers begin at 1): first of the ones at 1
-	mat.render_priority = 1
+	# after everything solid (0) and the sails, ropes and nets of the big boats (1), before the lines, marks and numbers of the game (2 to 10): first of
+	# the ones at 2. (The bag of the tartana's net is at 2 as well and stays a touch brighter.)
+	mat.render_priority = 2
 	sorting_offset = -100000.0
 	material_override = mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
