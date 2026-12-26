@@ -88,25 +88,3 @@ estimates, because I work on several jobs at once.
 ## Doing it again for another job
 
 `python3 tools/run/job_audit.py JOB.json FOLDER` writes the list of steps and the sums. It reads the records of the helpers, which are only on the machine where the run took place, so it must be done **before that session ends**.
-
-## Counted again on 26 December
-
-The plan asked for a second count, to see whether the new rules work: no wait longer than 4½ minutes, a fresh helper before a conversation gets too long, one version and then your word. These are the six last jobs
-beside the two of the first audit. **All eight are counted with the same script and the same prices** (reading from the store now counts 0.05, not 0.1, as it does for the model in use since; so the first two rows are lower than above).
-
-| job | helpers | steps | thinking, writing (min) | commands, waiting (min) | units | read again at full price | how often | longest conversation |
-|---|---|---|---|---|---|---|---|---|
-| H2 (audit) | 13 | 956 | 164 | 1737 | 49.5 | 28.1 (57 %) | 120 | 367k |
-| V3 (audit) | 5 | 426 | 66 | 532 | 18.1 | 8.9 (49 %) | 42 | 366k |
-| T5 | 4 | 141 | 26 | 98 | 2.9 | 0.0 (0 %) | 0 | 304k |
-| V14 | 3 | 130 | 20 | 124 | 3.4 | 1.0 (30 %) | 6 | 275k |
-| Y5 | 2 | 62 | 11 | 44 | 1.3 | 0.0 (0 %) | 0 | 290k |
-| Y2 | 2 | 101 | 16 | 99 | 2.5 | 0.5 (21 %) | 5 | 366k |
-| Y4 | 2 | 75 | 11 | 101 | 1.7 | 0.5 (27 %) | 3 | 281k |
-| Y3 | 2 | 100 | 18 | 90 | 2.5 | 0.4 (16 %) | 2 | 342k |
-
-- **Reading again at full price went from about half of the usage to between nothing and a third.** What is left comes from a few waits just over five minutes, most of them behind GitHub's longer picture runs.
-- **A job of looks costs 1.3 to 3.4 units now; the net took 50.** That is not only the rules: the net was the hardest thing of the run, and it had five tries. The newest jobs had one or two.
-- **Conversations still get long**: the longest are 275,000 to 370,000 tokens, above the 250,000 at which a fresh helper should take over. This rule was kept only in part.
-- **Most of the clock is still waiting**, four fifths of it. The way to shorten it is to run jobs side by side, which is what was done: six at once on 26 December.
-- The living shore (V14) was handed over twice, so three helpers had to read their way in. That is the price of the rule about long conversations.

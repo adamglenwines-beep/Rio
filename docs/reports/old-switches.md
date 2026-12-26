@@ -557,35 +557,3 @@ Groups A, B and F take away most of the work for nothing.
 | I | None. |
 | J | `keeping_test`, `households_test`. |
 | K | The message of the check `--k1test`, and the "about" texts that name the flags. |
-
-## The new switches of this run (added at its end)
-
-Every new look of this run has one button in Test tools, so that you can compare and time it. All are on. When you are happy with a look, its old way can go: write its name.
-
-| Button in Test tools | Start word for the old way | Since |
-|---|---|---|
-| Net throwing | `--nonet` | v1.406 |
-| Tartana's net | `--notarnet` | v1.415 |
-| Pull the boats up | `--nohaul` | v1.420 |
-| Stairs with a rail | `--oldstairs` | v1.396 |
-| Low step at doors | `--oldlowstep` | v1.397 |
-| New big boats | `--oldbigboats` | v1.399 |
-| New sailing gozzo | `--oldsailgozzo` | v1.407 |
-| Real hill plants | `--oldplants` | v1.402 |
-| Clearer goods arrows | `--oldarrows` | v1.401 |
-| Leudo's hoist, crews | `--nohoist` | v1.419 |
-| Wakes | `--nowakes` | v1.403 |
-| Windows at night: rooms inside | `--oldwindows` | v1.409 |
-| Sun shadows follow the zoom | `--oldshadows` | v1.410 |
-| Sea: repairs | `--oldsea` | v1.413 |
-| Soft foot at plastered houses | `--oldfoot` | v1.417 |
-| Sea floor at Cala: dark beds | `--oldfloor` | v1.418 |
-| Sea: calmer waves, lace foam | `--oldwaves` | v1.422 |
-| Sea: floors of all islands | `--oldisles` | v1.423 |
-| Cloud shadows | `--noclouds` | v1.424 |
-| Rope tossed to the bollard | `--notoss` | v1.425 |
-| Sea: waves run up the shore | `--oldshore` | v1.427 |
-| Sea: wind on the open water | `--oldopen` | v1.428 |
-| Sea: a floor with depth | `--flatfloor` | v1.430 |
-| (none) the town drawn whole at every change, as before | `--wholetown` | v1.400 |
-| (none) the painting order of before | `--allpainting` | v1.411 |
