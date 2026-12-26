@@ -53,19 +53,22 @@ static func way(bent_: bool) -> Dictionary:
 	if _ways.has(bent_):
 		return _ways[bent_]
 	var P: Dictionary = (load("res://kit/props/gozzo/toss_bones.res" if bent_ else "res://kit/props/gozzo/toss.res") as Resource).get_meta("toss")
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/bones_man.gdshader" if bent_ else "res://shaders/toss_man.gdshader")
-	m.set_shader_parameter("colour", load("res://kit/people/man_c.webp"))
-	m.set_shader_parameter("bumps", load("res://kit/people/man_n.webp"))
-	if bent_:
-		for k in ["bones", "folds", "fold_count", "bone_count", "about"]:
-			m.set_shader_parameter(k, P[k])
-		m.set_shader_parameter("dir_part", float(P.dir))
-	else:
-		m.set_shader_parameter("places", P.places)
-		m.set_shader_parameter("turns", P.turns)
-		m.set_shader_parameter("points", int(P.points))
-	(P.mesh as ArrayMesh).surface_set_material(0, m)
+	for i in (P.mesh as ArrayMesh).get_surface_count():                       # 0: him; 1: his trousers and boots, with a picture of their own (tools/kit/people/legs)
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/bones_man.gdshader" if bent_ else "res://shaders/toss_man.gdshader")
+		m.set_shader_parameter("colour", load("res://kit/people/man_c.webp" if i == 0 else "res://kit/people/legs_c.webp"))
+		m.set_shader_parameter("bumps", load("res://kit/people/man_n.webp" if i == 0 else "res://kit/people/legs_n.webp"))
+		if bent_:
+			for k in ["bones", "bone_count", "about"]:
+				m.set_shader_parameter(k, P[k])
+			for k in ["folds", "fold_count", "fold_first"]:
+				m.set_shader_parameter(k, P.folds[i][k])
+			m.set_shader_parameter("dir_part", float(P.dir))
+		else:
+			m.set_shader_parameter("places", P.places)
+			m.set_shader_parameter("turns", P.turns)
+			m.set_shader_parameter("points", int(P.points))
+		(P.mesh as ArrayMesh).surface_set_material(i, m)
 	_ways[bent_] = P
 	return P
 
