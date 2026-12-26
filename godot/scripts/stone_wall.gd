@@ -17,8 +17,6 @@ static var style := ""
 static var _meshes: Array = []
 static var _mat: ShaderMaterial
 static var last_count := 0             # stones in the wall last committed (for checks)
-static var keep := false               # for checks without a window: remember every stone laid in `drawn`: [the number of the node it hangs on, places]
-static var drawn := []
 
 var _bed: MeshBuilder = null            # S1: the mortar behind the stones
 var _xf: Array = []                    # for each shape: its copies' transforms
@@ -783,11 +781,6 @@ func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: floa
 func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void:
 	var ms := meshes()
 	last_count = count
-	if keep:
-		var every := []
-		for list in _xf:
-			every.append_array(list)
-		drawn.append([parent.get_instance_id(), every])
 	for i in _xf.size():
 		var list: Array = _xf[i]
 		if list.is_empty():
