@@ -496,6 +496,11 @@ func harbour_sites_day() -> void:
 			grew = grew or (HarbourSite.step(s.site) != steps[i] if not HarbourSiteView.by_stones(s) else (HarbourSite.share(s.site) > 0.0) != had[i])   # (K-quay: a quay's bed is dug with the first stone)
 			if HarbourSite.done(s.site):
 				_site_done(s)
+		for i in mine.size():                                     # K-quay: how far it is, over it: nothing else of it has to be drawn again
+			if HarbourSite.is_one(mine[i]) and services_node != null:
+				for q in services_node.get_children():
+					if q.get_meta("svc_at", Vector2.INF) == mine[i].at and not q.is_queued_for_deletion():
+						harbour_sites().say(q, mine[i])
 	if grew:
 		sync_pads()
 		_lane_heights()

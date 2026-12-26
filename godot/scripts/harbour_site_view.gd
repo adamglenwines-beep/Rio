@@ -27,6 +27,11 @@ static func bed(s: Dictionary) -> Dictionary:
 	return {"poly": s.poly} if HarbourSite.share(s.site) > 0.0 else {}
 
 
+## Is less of it standing than it is to be? (K-quay: also one that counts as finished while its last stones go in)
+static func growing(s: Dictionary) -> bool:
+	return HarbourSite.is_one(s) or HarbourSite.still_laid(s)
+
+
 ## In how many tenths of its length the wall along the water stands (a quay laid stone by stone), or how much of it all stands.
 static func step(s: Dictionary) -> int:
 	HarbourSite.ready()
@@ -46,7 +51,7 @@ static func part(s: Dictionary) -> Dictionary:
 	p.erase("site")
 	match str(s.kind):
 		"quay":
-			var c := HarbourSite.cut_quay(s, go, bool(s.site.get("far_end", false)))
+			var c := HarbourSite.cut_quay(s, go, bool((s.get("site", s.get("laying", {})) as Dictionary).get("far_end", false)))
 			if c.is_empty():
 				return {}
 			p.merge(c, true)
