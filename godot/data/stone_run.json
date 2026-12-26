@@ -147,6 +147,12 @@
    "button": "Sea floor at Cala: dark beds",
    "tip": "V12b: under the water at Cala del Ceppo lie large dark beds of stone and weed with a winding lane of pale sand between them; the stones throw shadows, and a net of sunlight wanders over the sand, there and in the other bays. Off = the floor of v1.417 (also off with 'Sea: repairs' off)"
   },
+  "sea_depth": {
+   "on": true,
+   "off": "--flatfloor",
+   "button": "Sea: a floor with depth",
+   "tip": "Y4: the farther down, the softer, bluer and paler stones and weed get, and the more water you look through the sooner; the dark beds are broken up by sand; the net of sunlight has two sizes and comes in patches, gone in the deep, far off and at a low look. Off = the floor of v1.424 (also off with 'Sea floor at Cala: dark beds' off)"
+  },
   "sea_waves": {
    "on": true,
    "off": "--oldwaves",
@@ -164,6 +170,12 @@
    "off": "--noclouds",
    "button": "Cloud shadows",
    "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
+  },
+  "sea_shore": {
+   "on": true,
+   "off": "--oldshore",
+   "button": "Sea: waves run up the shore",
+   "tip": "V14: near land the waves turn to face the beach, break here and not there, run up the sand and draw back; calmer water in coves, behind headlands and behind breakwalls and quays you build. Off = the shore of v1.422 (also off with 'Sea: calmer waves, lace foam' off)"
   }
  }
 }
