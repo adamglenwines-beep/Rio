@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.440 · The winch turns without stopping
+**The winch at a boat ramp turns without stopping (Y13).** Adam: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall".
+- The man turns the crank evenly and the boat comes up in one steady pull, about 0.7 m a second; it only gets going and stops gently. Before, each turn was a quick pull and a pause.
+- From the bow touching until the fish is out it takes 16 seconds, as before, and the fish is ashore at the same second.
+- The child steps along beside the boat with his hands on its rail; his feet stand while he does not step.
+- A beach keeps its heaves (there they pull by hand), and so does the morning, when they push the boat down.
+- Numbers: `godot/data/beach_haul.json`, `winch`: `eases` (seconds to get going and to stop) and `steps` (how calm the child's steps are). `godot/scripts/beach_haul.gd` `_winds()`, `in_step()`.
+- Falls short: the child plays the part in which he gets his balance back about twice as quickly as it was made. Looks only, no difference in speed expected; not timed on Adam's PC.
+
 ## v1.439 · A test, off: the rope toss kept as bones
 **A test: the man who tosses his rope, kept as bones (Y9).** Nothing changes in the game by itself: he is drawn exactly as before (compared picture by picture: no difference).
 - Until now his movement is kept as where each of his 4,500 points is at every moment: 6.2 MB for ten seconds of one man, about 110 MB for all such movements together. The test keeps how his bones turn and lets the graphics card bend him: 0.59 MB, a tenth.

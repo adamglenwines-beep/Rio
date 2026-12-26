@@ -6,7 +6,7 @@ extends RefCounted
 ## turns to the eye, with the look of every other mooring rope (shaders/rope.gdshader), and the rope that is thrown ends in the very shape in which the boat then lies tied (strands()).
 ## Everything follows from the clock of the day: a load, a pause or another speed in the middle always end with one rope and one man.
 
-static var parts := {}                 # toss.res, or toss_bones.res with the start word --bonetoss (Y9)
+static var parts := {}                 # toss_bones.res, or toss.res with the start word --pointtoss (Y9)
 static var _ways := {}                 # Y9: false = him as finished points, true = him as bones; what has been read of the two
 static var _coil: ArrayMesh            # the coil as it lies on the little foredeck while the boat is out: the same for every boat
 static var _clip := {}
@@ -36,10 +36,10 @@ static func ready() -> void:
 	_clip = {"count": parts.count, "seconds": parts.seconds, "row": 0}
 
 
-## Y9 (26 Dec 2026, a test): is he bent by bones, or read from finished points as ever?
+## Y9 (26 Dec 2026, on since v1.441): is he bent by bones, or read from finished points as before?
 static func bones() -> bool:
 	var B: Dictionary = RopeToss.cfg.bones
-	return bool(B.on) or OS.get_cmdline_user_args().has(str(B.word))
+	return bool(B.on) and not OS.get_cmdline_user_args().has(str(B.word))
 
 
 ## Y9: which row of the bones it is at a second of the movement, with the part of the way to the next one (the rows lie close together where he is swift).

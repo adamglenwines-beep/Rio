@@ -840,7 +840,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
 
 ## Part Z: finish
 
-- [ ] **Z1 · Checks and handoff**
+- [x] **Z1 · Checks and handoff** (done 26 Dec 2026: `claude/handoff-2026-12-26-plots-checks-cliffs-run.md`)
   - The full rule tests, the scripted game his way and the old way, the ten stories, the picture check on a late save, and a late save in real
     frames (`--playtimes`). Speed: v1.339 against the last version, taking turns.
   - `claude/handoff-<date>-plots-checks-cliffs-run.md`, in plain words. Adam is not a developer. In it:
@@ -1123,7 +1123,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Only Gorgona. The other islands' heights stay.
   - Done when: before and after from his own view, from low over the sea and from both plains, with the counts, are in front of Adam. The sheet also shows one lower and one higher shape as plain pictures, for him to choose
     from. Then stop.
-- [ ] **Y13 · The winch turns without stopping** (Adam, 26 Dec, late: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall")
+- [x] v1.440 **Y13 · The winch turns without stopping** (Adam, 26 Dec, late: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall")
   - Only the boat ramp, coming home. The boat comes up in one even pull, the crank and the drum turn evenly, slower than now; from the bow touching until the fish is out it stays 16 s.
   - The child keeps hold of the boat and his feet do not slide. The beach keeps its heaves. The morning is not changed.
   - One version, then his word.
