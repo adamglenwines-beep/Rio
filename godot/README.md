@@ -1179,39 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.418 · The sea floor at Cala
-(Chunk V12b of `claude/plots-checks-and-cliffs-plan.md`.)
-
-**The sea floor at Cala: dark beds, a net of light, depth (V12b).** Under the clear water at Cala del Ceppo now lie large dark beds of stone and weed, with a winding lane of pale sand between them that leads from the landing beach to the open sea. Look at it from 60 to 150 m around midday.
-- Sunlight moves over the sand as a net of soft, rounded cells, five or six to a gozzo's length. The lines part, meet and wander; they do not slide along as one sheet. The other bays have the same net, weaker.
-- A few big boulders stand by themselves, with yellowish tops.
-- The stones have a sunny and a dark side, and shadows that follow the sun through the day. The deeper they lie, the bluer and fainter they get.
-- The sand is darker and turquoise instead of yellow, and a boat's shadow lies on the floor, away from its hull.
-- The way in for the gozzi stays plain sand, and every new stone lies at least 1.2 m under the water. Depths, berths and where you can build are as they were.
-- Test tools: "Sea floor at Cala: dark beds" switches back to the floor of before (start word `--oldfloor`). With "Sea: repairs" off, the old floor comes back too.
-- Seen low along the shore the whole sea has a little more of the sky's blue in it (`mend.sky` in `data/water.json`), which stays with the switch off.
-- The numbers are in `godot/data/sea_beds.json`; the pictures are painted by `tools/sea/cala_beds.py` and `tools/sea/caustics.py`.
-- Falls short: the beds read as two dark clumps more than as a winding lane, the big single boulders are hard to pick out from 100 m, the net is very fine from that height, and late in the afternoon the low view along the shore is dark and flat.
-- **Put in as it stands because Adam asked for it** (26 Dec); no judge has looked at it.
-- **Speed in the cloud, old and new taking turns three times:** the same within 1%, at Cala, over open sea and over the harbour.
-- **Pictures:** `docs/progress/plots-checks-cliffs/v12b-target-old-new.jpg`, `v12b-net-moments.jpg`, `v12b-other-bays.jpg`.
-
-## v1.417 · Painted houses sit in the ground
-(Chunk V10 of `claude/plots-checks-and-cliffs-plan.md`.)
-
-- Painted walls used to end in a clean, sharp edge on the ground. Now they sit in it, after Adam's picture (`docs/mockups/house-foot/`).
-- Seen first, close up: earth and fine gravel in the yards behind houses, in place of the flat sand, with a weed in the corners and small stones by the walls.
-- On a lane: a low, uneven, greenish stain of damp on the wall, brown soil in the joints beside it, a little grass here and there.
-- On a slope, where the honey-stone base meets open ground: darker soil, a few loose flat stones, pale tufts.
-- From high up (100 m and more) there is hardly any difference. Nothing is laid on a quay.
-- To switch it off: Test tools, "Soft foot at plastered houses" (or start with `--oldfoot`). The numbers are in `godot/data/soft_foot.json`.
-- Falls short of his picture: far fewer loose stones at the slope's corner; fewer and fainter pebbles and weeds in the yard; the grass in lanes is
-  hard to see; the yard's far wall is much darker at its foot than his (the game's own corner shade), and the stone foot on lanes in sun paler.
-- **Put in as it stands because Adam asked for it** (26 Dec: "put into game. I'll try ... and provide feedback"); the last judge had not finished.
-- **Speed in the cloud:** a frame in a lane +0.4%, low over the town +1.4%, from 100 m +1.1%; a whole redraw from nothing +4.6%, one changed house quicker than before.
-- **Checked:** 124 rule tests, 12 stories, the scripted game day for day as before, the picture check on the late save, a clean new game.
-- **Pictures:** `docs/progress/plots-checks-cliffs/v10-house-foot-target.jpg` (beside his picture), `v10-house-foot.jpg`.
-
 ## v1.416 · The town's shadows for less work
 (Chunk V4 of `claude/plots-checks-and-cliffs-plan.md`, second round: the same shadows for less work.)
 
