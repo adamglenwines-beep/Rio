@@ -461,6 +461,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   approved plot and curved edges are left out on purpose.
 - **Drawing keeps to its share of a picture (V3, v1.400).** A change draws again only the island it stands on, and long work goes on over several pictures (`scripts/pace.gd`, `town_marks.gd`;
   `data/play.json` "spread"). Whatever a drawing depends on must be in its key, or it stays old. No rule waits for a drawing. `--wholetown` draws all anew each time, for comparing.
+- **Nothing is painted that cannot be seen (V2, 26 Dec 2026).** The soft dark in corners fades out from 150 m and is no longer worked out from about 200 m; the sky's light on the town is made anew once a second while no sky shows. The game tells Godot the edge smoothing it really uses, so drawing programs are ready before they are needed. Numbers in `godot/data/less_painting.json`; `--allpainting` is the old way.
 - **The freeze log (v1.216).** A measuring tool, not a rule: the PC build writes a line for every slow frame and one
   a minute to a file in the user folder (Test tools opens it). `data/freeze_log.json`.
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
@@ -479,6 +480,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   own, to the anchovy stall at dawn.
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
+- **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
+- **The tartana works a net from two poles (T3, 26 Dec 2026).** At its fishing place it lies side-on to the wind; two men put a net out between two poles, haul it in, and heave a bag of fish over the rail; the fish run out on the deck and into the crates. Two families are aboard and the same people carry the catch ashore. Drawing and people only: the day's catch, hours and coin are unchanged. It is a thing to come close for: from the usual height only the boat lying still is seen. `scripts/tar_net.gd`, `data/tar_net.json`.
+  Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
+- **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
   boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
   gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
@@ -834,6 +839,20 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
   junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
   code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.
+- **The sea's repairs (V12, Dec 2026):** small round glints only where the sun or the moon really falls, darker sand under the shallows, broken rock instead of dark blobs on the
+  sea floor, an even blue seen low, no pale patches or grey smears. Numbers `godot/data/water.json` (`mend`).
+- **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
+  landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
+  sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
+  out of it. The other bays have the net, weaker; their floors follow in V14.
+- **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
+  none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
+- **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
+  there, loose flat stones on slopes; yards are earth and fine gravel. Drawing only, close by; from 100 m only a soft shade. Nothing on a quay. Rules
+  `godot/scripts/soft_foot.gd`, numbers `godot/data/soft_foot.json`.
+- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
+  families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
+  Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
 - **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**
   "A little less chaotic", not a grid: widths stay different.
   - The last house of a row takes in the scrap beside it, and small gaps in a row close.
