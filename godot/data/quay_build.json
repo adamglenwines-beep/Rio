@@ -1,0 +1,17 @@
+{
+ "about": "K-quay (26 Dec 2026, Adam: 'Quay stone by stone sounds great'): a quay goes up stone by stone (scripts/quay_laying.gd, shaders/quay_fill.gdshader). The rules' number, how much of it is brought, stays as it was (data/harbour_site.json); here is only how that is shown.",
+ "on": true,
+ "way": "A",
+ "pace_about": "day_secs = seconds (at normal speed) in which the masons lay what came at dawn: they are done by the evening. whole_secs = how long the last load, or a quay whose stone was all in store, takes them: so many seconds for each square metre of paving, but at least and at most so many for a whole one; the rules count it as finished all the while. at_once = a quay whose stone was all there is laid stone by stone too (false: it stands at once, as before). settle = seconds in which one stone comes down into its place, drop = from how high, metres, small = how big it is as it appears (1 = full size).",
+ "day_secs": 160.0, "per_m2": 0.35, "whole_secs": [60.0, 150.0], "at_once": true,
+ "settle": 0.8, "drop": 0.28, "small": 0.55, "slab_drop": 0.1,
+ "time_about": "time = the share of the whole work each part takes, whatever its number of stones: the wall along the water, the walls behind, the fill, the paving, the edge stones, what is left. ",
+ "time": {"wall": 0.4, "back": 0.06, "fill": 0.16, "paving": 0.26, "cap": 0.1, "late": 0.02},
+ "a_about": "The order, in shares of the work before the times above are laid over it. run = the wall goes along the whole edge in that much. lead = how many metres each course is ahead of the one a metre higher (the end of the wall is a flight of courses, as masons leave it), lead_most = but not more than this share of the length. fill = the fill follows that far behind the wall and takes fill_long to come up at one spot. paving, cap = how far behind they come; cap_run = the edge stones take that much from end to end.",
+ "a": {"run": 0.42, "lead": 3.0, "lead_most": 0.12, "fill": 0.1, "fill_long": 0.12, "back": 0.2, "paving": 0.3, "cap": 0.56, "cap_run": 0.4},
+ "risen_about": "from the first to the second of these shares of the work the wall along the water comes up out of it, from one end to the other: foam lies along it and the swell is calmed only so far.",
+ "risen": [0.05, 0.42],
+ "slab_about": "slab = the paving is laid in pieces so deep and so long, metres. fill_cell = the fill's surface has a point every so many metres; under = how far under the paving it ends; rubble = loose stones in it for each square metre and each layer, layer = metres of fill to a layer, layers_most; size = how big those stones are.",
+ "slab": [0.42, 0.45, 0.85], "fill_cell": 1.0, "under": 0.1, "rubble": 1.3, "layer": 0.4, "layers_most": 4, "size": [0.24, 0.5],
+ "colour_about": "colours of the fill: earth and small stones", "fill_dark": [0.36, 0.30, 0.23], "fill_light": [0.62, 0.56, 0.46], "rubble_light": 0.82
+}

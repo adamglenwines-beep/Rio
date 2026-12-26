@@ -5,7 +5,8 @@ extends RefCounted
 
 ## Draw it under `root` (at the origin). poly = the paving's outline, y = its height; ground(Vector2) -> the ground's height round it;
 ## stop(Vector2) -> what stands there ("lane" and "piazza" have cap stones of their own); floor_mat = the cobbles.
-static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, flights: Array, doors: Array, tint: Color, floor_mat: Material) -> void:
+## lay (K-quay, 26 Dec 2026): each stone is given its turn, and is left out until the work has come so far (QuayLaying).
+static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, flights: Array, doors: Array, tint: Color, floor_mat: Material, lay: QuayLaying = null) -> void:
 	Quay.ready()
 	StoneWall.ready()
 	var L: Dictionary = Quay.cfg.look
@@ -43,8 +44,12 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 	sw.few = 5
 	sw.wet_y = float(L.wet)
 	sw.wet_dark = float(L.wet_dark)
+	sw.lay = lay
 	var mb := MeshBuilder.new()
-	var tri := Geometry2D.triangulate_polygon(ring)
+	if lay != null:
+		lay.paving(mb, ring, y - 0.03)
+		lay.fill(tint)
+	var tri := Geometry2D.triangulate_polygon(ring) if lay == null else PackedInt32Array()
 	for i in range(0, tri.size(), 3):
 		var a := ring[tri[i]]
 		var b := ring[tri[i + 1]]
@@ -88,6 +93,7 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 		if k == 4:
 			pass
 		elif k == 1:
+			sw.what = "wall"
 			sw.wall(line, bot, top, 1.0, tint, true, float(L.cap_depth), skip, 0.4)
 			foot.along(line, 1.0)
 			for q in line.size() - 1:                          # a plain sheet behind the stones, down to the sea bed
@@ -96,6 +102,9 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				var b := line[q + 1] - out[(start + i0 + q + 1) % n] * 0.12
 				var ga := float(ground.call(line[q])) - 0.6
 				var gb := float(ground.call(line[q + 1])) - 0.6
+				if lay != null:                                    # (it goes up with the stones before it)
+					_core_rows(mb, lay, a, b, minf(ga, y - 0.2), minf(gb, y - 0.2), y - 0.06, o, dark)
+					continue
 				mb.quad("core", Vector3(a.x, minf(ga, y - 0.2), a.y), Vector3(b.x, minf(gb, y - 0.2), b.y), Vector3(b.x, y - 0.06, b.y), Vector3(a.x, y - 0.06, a.y), Vector3(o.x, 0, o.y), dark)
 		elif k == 0 or k == 5:                                   # flush: a row of edge stones, and the last of the paving lost in the ground
 			if k == 0:
@@ -107,8 +116,11 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				var a := line[q]
 				var b := line[q + 1]
 				var most := INF if k == 0 else y                  # (D3: under another quay's paving it lies flat)
+				if lay != null:
+					mb.num = lay.key(Vector3(a.x, y, a.y), "cap")
 				mb.quad("core", Vector3(a.x, y - 0.05, a.y), Vector3(b.x, y - 0.05, b.y), Vector3(b.x + ob.x, minf(float(ground.call(b + ob)), most) - 0.06, b.y + ob.y), Vector3(a.x + oa.x, minf(float(ground.call(a + oa)), most) - 0.06, a.y + oa.y), Vector3.UP, tint * Color(0.85, 0.82, 0.76))
 		else:                                                    # it holds the ground, a lane or the piazza back
+			sw.what = "back"
 			sw.wall(line, bot, top, -1.0, tint, k == 2, 0.0, Callable(), 0.2)
 			if k == 2:
 				var behind := PackedVector2Array()
@@ -119,11 +131,15 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				var o: Vector2 = out[(start + i0 + q) % n]
 				var a := line[q] + o * 0.1
 				var b := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.1
+				if lay != null:                                    # (the cut bank: it is there from the first day)
+					mb.num = 0.0
 				mb.quad("core", Vector3(a.x, y - 0.3, a.y), Vector3(b.x, y - 0.3, b.y), Vector3(b.x, top[q + 1] - 0.05, b.y), Vector3(a.x, top[q] - 0.05, a.y), Vector3(-o.x, 0, -o.y), dark)
 				var a2 := line[q] + o * 0.6                       # and the bank behind it, over the edge of the cut
 				var b2 := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.6
 				if str(stop.call(a2)) == "quay" or str(stop.call(b2)) == "quay":
 					continue                                        # (D3: another quay's paving, no bank)
+				if lay != null:
+					mb.num = lay.key(Vector3(a.x, y, a.y), "back")
 				mb.quad("core", Vector3(a.x, top[q] - 0.06, a.y), Vector3(b.x, top[q + 1] - 0.06, b.y), Vector3(b2.x, float(ground.call(b2)) - 0.05, b2.y), Vector3(a2.x, float(ground.call(a2)) - 0.05, a2.y), Vector3.UP, tint * Color(0.75, 0.72, 0.64))
 		i0 = i1
 	var core := StandardMaterial3D.new()
@@ -131,14 +147,40 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 	core.vertex_color_is_srgb = true
 	core.cull_mode = BaseMaterial3D.CULL_DISABLED
 	core.roughness = 1.0
-	var mi := MeshInstance3D.new()
-	mi.name = "QuayTop"
-	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
-	root.add_child(mi)
+	sw.what = "step"
 	for k in flights.size():
 		_steps(sw, flights[k], tint, k * 50)
+	var mi := MeshInstance3D.new()
+	mi.name = "QuayTop"
+	if lay == null:
+		mi.mesh = mb.commit({"floor": floor_mat, "core": core})
+	root.add_child(mi)
+	sw.what = "late"
 	foot.commit(root, sw, tint)
+	if lay != null:
+		var ends := lay.key(Vector3((s.pts[-1] as Vector2).x, y, (s.pts[-1] as Vector2).y), "late")
+		lay.settle()
+		lay.numbers(mb)
+		mi.mesh = mb.commit({"floor": lay.material(floor_mat), "core": lay.material(core)})
+		for c in root.get_children():                          # the dirt and the weeds along the walls' foot come last
+			if c != mi:
+				QuayLaying.at_turn(c, minf(lay.number(ends), 0.985))
+		lay.fill_done(root)
 	sw.commit(root, Vector3.ZERO, 32.0)
+
+
+## K-quay: the plain sheet behind the stones in rows, each with its turn: what lies under the lowest stones goes in before them.
+static func _core_rows(mb: MeshBuilder, lay: QuayLaying, a: Vector2, b: Vector2, ya: float, yb: float, top: float, o: Vector2, col: Color) -> void:
+	var rows := clampi(ceili((top - minf(ya, yb)) / 0.6), 1, 16)
+	for r in rows:
+		var f0 := float(r) / rows
+		var f1 := float(r + 1) / rows
+		var A := Vector3(a.x, lerpf(ya, top, f0), a.y)
+		var B := Vector3(b.x, lerpf(yb, top, f0), b.y)
+		var C := Vector3(b.x, lerpf(yb, top, f1), b.y)
+		var D := Vector3(a.x, lerpf(ya, top, f1), a.y)
+		mb.num = lay.key((C + D) * 0.5, "foot" if C.y < -float(Quay.cfg.look.stone_down) + 0.3 else "wall")
+		mb.quad("core", A, B, C, D, Vector3(o.x, 0, o.y), col)
 
 
 ## Q2: a flight of steps up to a lane or piazza, between two low walls of its own stone.
