@@ -225,6 +225,38 @@ static func side_by_side(p: Array, q: Array) -> bool:
 	return absf(wall.cross(off)) <= J and wall.dot(off) > 0.0
 
 
+## These four-cornered plots in rows, longest first: in a row, each one's right wall is the next one's left wall, from end to end. A row that
+## closes round a loop begins with the first plot given. A8 (v1.345): before, a row was put in order along the front of its first house, which
+## goes wrong once it has turned a quarter circle.
+static func rows(plots: Array) -> Array:
+	ready()
+	var next := {}
+	var has_left := {}
+	for i in plots.size():
+		for j in plots.size():
+			if i == j or has_left.has(j) or (plots[i].poly[1] as Vector2).distance_to(plots[j].poly[0]) > float(cfg.join_m):
+				continue
+			if side_by_side(plots[i].poly, plots[j].poly):
+				next[i] = j
+				has_left[j] = true
+				break
+	var out := []
+	var done := {}
+	for ring in [false, true]:                                # the rows with a beginning, then those that close
+		for i in plots.size():
+			if done.has(i) or (has_left.has(i) and not ring):
+				continue
+			var row := []
+			var k: int = i
+			while k >= 0 and not done.has(k):
+				done[k] = true
+				row.append(plots[k])
+				k = int(next.get(k, -1))
+			out.append({"row": row, "n": out.size()})
+	out.sort_custom(func(a, b): return a.row.size() > b.row.size() or (a.row.size() == b.row.size() and a.n < b.n))
+	return out.map(func(r): return r.row)
+
+
 ## Can these plots be merged into one? {"why": "" or the reason, "poly": the joined outline, "order": the
 ## plots from one end of the run to the other}. They must be four-cornered and stand side by side with
 ## shared walls; the joined plot must keep the limits.
@@ -235,15 +267,10 @@ static func merge_plan(plots: Array) -> Dictionary:
 	for h in plots:
 		if (h.poly as Array).size() != 4:
 			return {"why": say("merge_shape")}
-	var dir: Vector2 = plots[0].dir
-	var list := plots.duplicate()
-	list.sort_custom(func(x, y): return ((x.a as Vector2) + (x.b as Vector2)).dot(dir) < ((y.a as Vector2) + (y.b as Vector2)).dot(dir))
-	var J := float(cfg.join_m)
-	for i in list.size() - 1:
-		var p: Array = list[i].poly
-		var q: Array = list[i + 1].poly
-		if not side_by_side(p, q):
-			return {"why": say("merge_apart")}
+	var row := rows(plots)
+	if row.size() > 1:
+		return {"why": say("merge_apart")}
+	var list: Array = row[0]
 	var poly := [list[0].poly[0], list[-1].poly[1], list[-1].poly[2], list[0].poly[3]]
 	var why := limits_why(poly)
 	return {"why": why, "poly": poly, "order": list}

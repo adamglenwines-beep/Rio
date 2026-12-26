@@ -9,7 +9,6 @@ extends RefCounted
 ## for. Each courtyard with enough open ground gets a well.
 
 static var cfg := {}
-static var on := true            # things on or off; kept while the scene is switched
 
 
 static func ready() -> void:
@@ -24,7 +23,7 @@ static func ready() -> void:
 static func plan(plots: Plots, stretches: Array, level_ok: Callable) -> Array:
 	ready()
 	var out := []
-	if not on or plots._nx == 0:
+	if plots._nx == 0:
 		return out
 	# where houses stand, on the same raster as the lanes
 	var nx: int = plots._nx

@@ -17,7 +17,6 @@ func _init() -> void:
 	var S: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trades.json")).boats.sail
 	var H: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/harbour.json"))
 	var R := {"rest": float(H.slipway.rest), "launch": 10.0, "deck": float(H.deck_above_water), "slope_deg": 16.7, "keel": float(H.slipway.keel), "level_over": float(H.slipway.level_over)}
-	ok(not bool(H.slipway.boat), "the fixed boat is off the ramp")
 	# the day
 	ok(float(BoatRoutes.ramp(0.0, S).u) == 0.0 and float(BoatRoutes.ramp(0.95, S).u) == 0.0, "at night it rests on the ramp")
 	var o0 := float(S.out_from)

@@ -24,6 +24,9 @@ when a design decision changes.
   stage"). Do not spend work keeping old saves loading, do not hold a change back because of them, and do not list them as a
   risk. This overrides any "old saves must load" line in an older plan file. Saving and loading within the same version
   must still work.
+- **Never wait longer than 4½ minutes in one go** (26 Dec 2026; helpers too). Cut a longer wait into pieces with a short look between
+  them. After 5 minutes a helper's whole conversation is read again at full price: over half of what two large jobs cost
+  (`docs/reports/audit-2026-12-25/`).
 - Commit and push after each step, so any step can be rolled back. Each published version
   is its own commit or pair of commits.
 - Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
@@ -63,6 +66,9 @@ when a design decision changes.
 - Compare speed by running old and new versions taking turns on the same save; ignore gaps under the run-to-run noise.
 - If the game is too slow, cut visual detail before slowing the simulation.
 - Match the checks to the change: small changes get a quick check and one build; full test runs for big changes.
+- `tools/run/fresh_start.sh` plays a whole game the way Adam plays, drawing its plots with real clicks (`--old`: the old way, now and then);
+  `tools/run/stories.sh` plays all the short stories of the Plots tool. Run both for a change to plots, houses or lanes.
+- Before each release, run `tools/run/redraw_check.sh <slot>` on a late save (2 minutes): is every picture up to date, houses included?
 - Before each release, play a real late save in real frames (`--playtimes=<slot>`), with houses upgrading by themselves: no building
   works that were not there before the load, and a new house goes up in stages. Old against new cannot show a fault both have.
 - Keep this file to standing rules; put details in plan files.
