@@ -1,5 +1,6 @@
-AT='/home/user/wt/arrows'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/k-terr/xdg'
-LIMIT=1500
+AT='/tmp/claude-0/s/327723596098/scratchpad/j-steps/base'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps-j'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-terr/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-terr/trial.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-terr/p1')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-storiesrun.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-storiesrun.log'

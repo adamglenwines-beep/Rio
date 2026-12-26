@@ -1753,12 +1753,6 @@ func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, hal
 			var k := iz * n + ix
 			if hf[k] <= -depth + 0.02 and hf[k + 1] <= -depth + 0.02 and hf[k + n] <= -depth + 0.02 and hf[k + n + 1] <= -depth + 0.02:
 				continue
-			if at == Vector2.ZERO and PlotField.PT.cells.has(k):
-				var pp := []
-				for kk in [k, k + 1, k + n + 1, k + n]:
-					pp.append(Vector3(-half + (kk % n), -half + (kk / n), parts[kk].x))
-				PlotField.PT.cut(self, k, pp, out)
-				continue
 			if parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0:
 				var c := []
 				for kk in [k, k + 1, k + n + 1, k + n]:
