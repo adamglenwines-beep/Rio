@@ -281,9 +281,9 @@
     0.96,
     0.94,
     0.88,
-    0.55
+    0.38
    ],
-   "idle_marks": 0.55,
+   "idle_marks": 0.85,
    "look_s": 0.3,
    "eases_s": 0.8,
    "pause_stops": true,

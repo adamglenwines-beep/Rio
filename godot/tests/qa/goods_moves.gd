@@ -152,9 +152,68 @@ func _check() -> void:
 		_ok(missing.is_empty() and extra.is_empty(), "%s: %d arrows, %d ways really gone over the next day; ways without an arrow %s, arrows without a load %s" % [key, lines.size(), real.size(), str(missing), str(extra)])
 
 
+func _look(v: PackedStringArray) -> void:
+	QA.look(m, Vector3(float(v[0]), maxf(0.0, PlotField.height(float(v[0]), float(v[1]))), float(v[1])), float(v[2]), float(v[3]), float(v[4]))
+
+
+## --shots --good=fish --near=x,z,yaw,pitch,dist --wide=...: three moments of the gliding arrows, and "Deliver to" of --house changed: before, just after, later.
 func _shots() -> void:
-	pass
+	var out := QA.arg("out", "/tmp/goods")
+	QA.prep(m, float(QA.arg("light", "10")))
+	Track.good = ""
+	Track.toggle(QA.arg("good", "fish"))
+	for i in 5:
+		await m.get_tree().process_frame
+	for sv in f.services.size():
+		if str(f.services[sv].kind) in ["store_house", "dockhouse", "fish_stall"]:
+			print("QA goods_moves: %s %d at %s" % [f.services[sv].kind, sv, str(f.services[sv].at)])
+	for ln in f.track_view.last.lines:
+		print("QA goods_moves: line %s, %d now" % [str(ln.get("key", "")), int(ln.get("now", 0))])
+	Growth.speed = "slow"
+	_look(QA.arg("near").split(","))
+	await QA.snap(m, "")
+	for i in 40:                                                # (the pause is over: they glide)
+		await m.get_tree().process_frame
+	for k in 3:
+		await QA.snap(m, "%s/moves-%d.png" % [out, k], 1)
+		for i in int(QA.arg("apart", "7")):
+			await m.get_tree().process_frame
+	var hid := QA.arg("house", "83.1,-59.9")
+	_look(QA.arg("wide").split(","))
+	await QA.snap(m, "%s/to-0.png" % out)
+	print("QA goods_moves: before: arrows to %s" % str(_drawn(hid, "fish")))
+	for h in f.plots.houses:
+		if f.house_id(h) == hid and str(h.get("kind", "")) != "annex":
+			for o in f.deliver_options(h):
+				LiveFish.deliver[hid] = o.at
+				if f.deliver_key(hid) == QA.arg("to", "stall:1"):
+					break
+	f.live_replan(0)
+	for i in 6:
+		await m.get_tree().process_frame
+	await QA.snap(m, "%s/to-1.png" % out)
+	print("QA goods_moves: just after: arrows to %s" % str(_drawn(hid, "fish")))
+	Growth.speed = "fast"
+	var end := f.live_hour() + float(QA.arg("later", "2"))
+	m.get_viewport().disable_3d = true
+	while f.live_hour() < end:
+		await m.get_tree().process_frame
+	m.get_viewport().disable_3d = false
+	Growth.speed = "slow"
+	await QA.snap(m, "%s/to-2.png" % out)
+	print("QA goods_moves: later: arrows to %s" % str(_drawn(hid, "fish")))
 
 
+## --film --good=fish --near=x,z,yaw,pitch,dist --pictures=96 (with --fixed-fps 12): the camera stands still, the game goes on, and at three quarters it is paused.
 func _film() -> void:
-	pass
+	QA.prep(m, float(QA.arg("light", "10")))
+	Track.good = ""
+	Track.toggle(QA.arg("good", "fish"))
+	_look(QA.arg("near").split(","))
+	Growth.speed = "slow"
+	await QA.snap(m, "")
+	var n := int(QA.arg("pictures", "96"))
+	for i in n:
+		if i == n * 3 / 4 and QA.has("pause"):
+			Growth.speed = "paused"
+		await QA.snap(m, "%s/f%04d.jpg" % [QA.arg("out", "/tmp/goods"), i], 1)

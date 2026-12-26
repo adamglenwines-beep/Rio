@@ -707,16 +707,16 @@ func track_facts(tid: int, key: String) -> Dictionary:
 		_live_marks(F, tid, key)
 	Routes.ready()
 	for r in Routes.list:                                     # the routes that carry it from here, by sea or by land
-		if int(r.from) != tid or str(r.good) != key or int(r.get("last", 0)) <= 0:
+		if int(r.from) != tid or str(r.good) != key or (int(r.get("last", 0)) <= 0 and r.has("empty")):   # (K3: one just set up, that no boat has sailed yet, has its line too: its goods will go there)
 			continue
 		if Routes.is_land(r):
-			F.hauls.append({"path": track_way(route_end(int(r.from), str(r.get("from_store", ""))), route_end(int(r.to), str(r.get("to_store", "")))), "n": int(r.last)})
+			F.hauls.append({"path": track_way(route_end(int(r.from), str(r.get("from_store", ""))), route_end(int(r.to), str(r.get("to_store", "")))), "n": maxi(1, int(r.last))})
 		else:
 			var da = _dock_of(int(r.from))
 			var db = _dock_of(int(r.to))
 			if da != null and db != null:
 				var off := 5.0 + 3.0 * (int(r.id) % 3)
-				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": int(r.last), "sea": true, "route": int(r.id)})
+				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": maxi(1, int(r.last)), "sea": true, "route": int(r.id)})
 	for h in F.hauls:                                         # K3
 		h["good"] = key
 		h["town"] = tid
@@ -1926,6 +1926,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		parent.add_child(rrow)
 		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
 			Routes.remove(int(r.id))
+			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
 		for by in [-1, 1]:
 			GameUI.style_button(_button(rrow, " − " if by < 0 else " + ", "Sail more often (costs more a day)." if by < 0 else "Sail less often (costs less a day).", func():
@@ -2024,6 +2025,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 			why_r = boat_free_why(from_t, str(route_pick.boat))
 		var sb2 := _button(parent, " Set up this route " if why_r == "" else " Cannot: %s " % why_r, "Starts a boat route from this town. The sending town pays the boat each day.", func():
 			Routes.add(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
+			track_view.look_now()                                  # K3
 			_fill_service_popup(s))
 		sb2.disabled = why_r != ""
 		sb2.name = "RouteAdd"

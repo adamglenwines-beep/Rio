@@ -2353,6 +2353,10 @@ func live_held(tid: int, good: String) -> int:
 	return n
 
 
+func _put_by(tid: int, good: String) -> int:
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
+
+
 func routes_day() -> String:
 	Routes.ready()
 	if not bool(Routes.cfg.on) or Routes.list.is_empty():
@@ -2369,14 +2373,14 @@ func routes_day() -> String:
 		var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 		for g in goods:
 			left[tid][g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: as the trade post
-			left[tid][g] = mini(int(left[tid][g]), live_held(tid, str(g)))   # K3: of a live good never more than really lies there
+			left[tid][g] = mini(int(left[tid][g]), maxi(0, live_held(tid, str(g)) - _put_by(tid, str(g))))   # K3: of a live good never more than really lies there, and what the trade post put by today is spoken for
 	var store_left := {}                                       # K3: what each store house has left, for store-to-store routes
 	for tid in Towns.ids():
 		store_left[tid] = {}
 		for st in trade_by.get(tid, trade if tid == Towns.active else {}).get("stores", []):
 			store_left[tid][str(st.get("key", ""))] = (st.get("left", {}) as Dictionary).duplicate()
 			for g in store_left[tid][str(st.get("key", ""))]:
-				store_left[tid][str(st.key)][g] = mini(int(store_left[tid][str(st.key)][g]), live_held(tid, str(g)))
+				store_left[tid][str(st.key)][g] = mini(int(store_left[tid][str(st.key)][g]), maxi(0, live_held(tid, str(g)) - _put_by(tid, str(g))))
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)

@@ -1955,6 +1955,7 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 				h["home"] = hm
 		keep.append(h)
 	F.hauls = keep
+	F.idle = F.idle.filter(func(q): return str(q.reason) != "nothing_to_sell" or not q.has("at") or not F.hauls.any(func(h): return (h.path[-1] as Vector2).distance_to(q.at) < 1.0))   # (the day's sum gave this stall nothing, but the carriers do bring it some: no red mark)
 
 
 ## K3: where a place of the live rules stands ("store:12", "stall:7", "land:<house>", "home:<family>"), or null.
