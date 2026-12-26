@@ -18,6 +18,10 @@ Made 15 Dec 2026 from Adam's sketch of 14 Dec (`docs/progress/island4/adam-sketc
 To make it again:
 
     python3 tools/island/make_island4.py tools/island/gorgona_source.json
+    tools/cliffs/bake.sh gorgona                       (the rock on the steep ground; 3 minutes)
+    godot --headless --path godot -s res://tools/bake_cliffs.gd   (only for the start flag --blockcliffs)
+    python3 tools/sea/isle_beds.py; python3 tools/sea/shore_waves.py   (only if the coast or the sea floor changed; they come out the same if not)
+    python3 tools/island/mountain_wall.py gorgona      (can anybody get over? tops and saddles)
     python3 tools/island/check_island.py gorgona
     python3 tools/island/island_size.py capraia gorgona
     python3 tools/island/island_maps.py capraia giannutri palmaria gorgona
@@ -28,13 +32,15 @@ To make it again:
 
 - **Shape:** Adam's coast, about 234 m by 164 m, land 26,020 m2 (a little less than the traced 26,378
   because the generator rounds the coast's corners, as for every island). North is up.
-- **Mountains:** high crests where his brown strokes are, from the south-west coast to the north-east arm.
-  Crest heights wander between 42 and 70 m with broken rock on top; the highest point is 93 m. Every flank is
-  a wall: the mountain rises from the plain over about 23 m. Where a mountain meets the sea it drops into it
-  as a cliff, on the south-west and along the north coast.
-- **Nobody can cross:** `island_size.py` walks from the first spring over every square of land that is not
-  a cliff by the game's own test for a lane (ground steeper than `plots.json` `lane.round.max_grade`, 1.2).
-  The second spring cannot be reached. It still cannot if walkers managed ground half as steep again (1.8).
+- **Mountains (Y10, 26 Dec 2026: half as high as before; the first ones were a horn of 93 m on walls of 42 to 70 m):** a broad, uneven back
+  from the south-west coast to the north-east arm, along his brown strokes, with tops of 46, 46 and 35 m (and lower ones of about 30 m to the west and on the north-east arm) and saddles of 41 and 32 m between them. All
+  along both plains stands a wall of rock 21 to 30 m high; above it the slope leans back, and running water has cut valleys and ribs into
+  it. On the south-west and the north the slopes end in cliffs over the sea, 3 to 20 m high. The numbers are in `gorgona_source.json`
+  (mountains), the shapes in `mountains.py`.
+- **Nobody can cross:** `python3 tools/island/mountain_wall.py gorgona` looks at every spot, half a metre apart, with slanting steps:
+  every way a lane could take
+  has 7.0 m or more of cliff on end, and 14.5 m in all (the game refuses 4 m on end). By the walkers' and carriers' rule (no ground steeper than 1.2 m up per metre) somebody would have to
+  manage ground of 1.99 m up per metre. The game's own check of the same, in the game's own ground: `godot/tests/gorgona_test.gd`.
 - **Two plains,** each with one spring. They rise from the shore by 13.5 cm a metre, easing off inland, with
   a little unevenness. Along Adam's blue lines there are low banks 1.2 m high and about 9 m to each side:
   easy to walk over (a bank costs a walk about 20 effort of the 140 a family has for water).
@@ -53,8 +59,8 @@ To make it again:
 `python3 tools/island/check_island.py gorgona`:
 
 ```
-== Gorgona ==  half 132, cell 1, grid 265 x 265; gorgona.bin is 842700 bytes (right size); gorgona.json is 3224 bytes
-land 26020 m2 in 1 piece(s); highest point 92.9 m at [-24, 11]; terraced ground 0 m2; land touches the edge of the grid: no
+== Gorgona ==  half 132, cell 1, grid 265 x 265; gorgona.bin is 842700 bytes (right size); gorgona.json is 3404 bytes
+land 26020 m2 in 1 piece(s); highest point 46.3 m at [-21, -8]; terraced ground 0 m2; land touches the edge of the grid: no
 sites:
   cala_scirocco          [  73,  45]  height   0.6 m,   1.3 m from the coast  ok
   cala_martina           [ -49, -64]  height   0.6 m,   1.1 m from the coast  ok
@@ -62,14 +68,15 @@ springs (height, metres from the water, fall across a 19 m circle, slope at the 
   [  58,  31]  height   5.4 m,  21.8 m from the water, fall  1.6 m, slope   8%,  21 m from the main cove  fit for a well and piazza
   [ -55, -45]  height   4.5 m,  21.0 m from the water, fall  0.9 m, slope   4%, 156 m from the main cove  fit for a well and piazza
 resources:
-  fishing   Fish                         [-127, -36] r 17  height -13.0 m,  -37.3 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
+  fishing   Fish                         [-127, -36] r 17  height -14.7 m,  -37.3 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
   fishing   Fish                         [ 104,  72] r 17  height -16.9 m,  -39.9 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
-  fishing   Fish                         [ -12, -69] r 14  height  -7.2 m,   -6.8 m from the coast,  19% of its circle is land, mean slope there 694%  at sea or on the shore
-  woods     Woods                        [ -80,  -6] r 13  height   2.3 m,   10.5 m from the coast,  96% of its circle is land, mean slope there 111%  on land
-  woods     Woods                        [  39,  -1] r 14  height   7.6 m,   48.2 m from the coast, 100% of its circle is land, mean slope there  68%  on land
-  stone     Quarry rock                  [ -55, -21] r  8  height  18.9 m,   20.3 m from the coast, 100% of its circle is land, mean slope there 255%  on land
+  fishing   Fish                         [ -12, -69] r 14  height -11.0 m,   -6.8 m from the coast,  19% of its circle is land, mean slope there 114%  at sea or on the shore
+  woods     Woods                        [ -80,  -6] r 13  height   2.3 m,   10.5 m from the coast,  96% of its circle is land, mean slope there 113%  on land
+  woods     Woods                        [  39,  -1] r 14  height   7.6 m,   48.2 m from the coast, 100% of its circle is land, mean slope there  91%  on land
+  stone     Quarry rock                  [ -55, -21] r  8  height  19.5 m,   20.3 m from the coast, 100% of its circle is land, mean slope there 185%  on land
   stone     Quarry rock                  [  25,  23] r  8  height  11.7 m,   51.1 m from the coast, 100% of its circle is land, mean slope there  48%  on land
-within 80 m of the main cove [73, 45]: land 9299 m2; slope under 15%: 2676 m2 in all, largest joined-up area 1175 m2; median slope of the land there 20%
+  anchovies Anchovy ground               [ -39, -87] r 14  height  -3.1 m,  -22.1 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
+within 80 m of the main cove [73, 45]: land 9299 m2; slope under 15%: 2728 m2 in all, largest joined-up area 1183 m2; median slope of the land there 20%
 all checks pass
 ```
 
@@ -80,22 +87,21 @@ Capraia: land 45433 m2; buildable (slope up to 0.46, 0.55 above 6 m) 19467 m2; o
   that walkable buildable ground by slope: gentle (under 0.08) 243 m2 (1%), sloping (0.08 to 0.36: houses shrink and may gain a floor) 11214 m2 (58%), steep but buildable (over 0.36) 8010 m2 (41%)
   can the first spring be walked to from the others (no sea, nothing steeper than 1.2)? YES
   and if a walker could manage half as steep again (1.8)? YES
-Gorgona: land 26020 m2; buildable (slope up to 0.46, 0.55 above 6 m) 9814 m2; of the buildable ground a family can walk to from a spring: in reach of a well (effort 140) 9472 m2, beyond 0 m2; families by this measure: 474
-  that walkable buildable ground by slope: gentle (under 0.08) 1068 m2 (11%), sloping (0.08 to 0.36: houses shrink and may gain a floor) 7725 m2 (82%), steep but buildable (over 0.36) 679 m2 (7%)
+Gorgona: land 26020 m2; buildable (slope up to 0.46, 0.55 above 6 m) 11255 m2; of the buildable ground a family can walk to from a spring: in reach of a well (effort 140) 9580 m2, beyond 0 m2; families by this measure: 479
+  that walkable buildable ground by slope: gentle (under 0.08) 1076 m2 (11%), sloping (0.08 to 0.36: houses shrink and may gain a floor) 7802 m2 (81%), steep but buildable (over 0.36) 702 m2 (7%)
   can the first spring be walked to from the others (no sea, nothing steeper than 1.2)? no
   and if a walker could manage half as steep again (1.8)? no
-Gorgona holds 67% of Capraia's most (474 of 702 families)
+Gorgona holds 68% of Capraia's most (479 of 702 families)
 ```
 
 The plan gave about 643 for Capraia and 386 for the draft by this kind of measure; this script gives 702
 and 420. The difference is in what counts as buildable (this script uses the game's present limits: 0.46 at
 the shore, 0.55 above 6 m). The shares are the same: the draft is 60% of Capraia by both. Gorgona as made
-is 67%, inside the 50 to 75% Adam asked for.
+is 68%, inside the 50 to 75% Adam asked for.
 
 ## What is a guess, what reads wrong
 
-- **Heights are Claude's picks.** The mountains are near-vertical walls 40 to 90 m high rising over 23 m.
-  On a height grid that is a very steep, stretched slope; how it looks in the game is not known until N2.
+- **Heights are Claude's picks** (Adam asked for lower ones on 26 Dec 2026: Y10).
 - **The blue lines were read as crests of low banks.** They could be stream gullies. At 1.2 m they are
   lower than the 2 to 3 m first thought of: higher banks made strips too steep for houses on the plains.
 - **The plains are almost all "sloping"** (82% between 0.08 and 0.36; 11% gentle; 7% steep but buildable),
@@ -104,7 +110,6 @@ is 67%, inside the 50 to 75% Adam asked for.
 - **Almost no cistern ground:** all the buildable ground is in reach of the two wells.
 - **The north-west plain is small** (about a fifth of the buildable ground). Its woods lie at the far
   south-west end of its strip of low ground.
-- Nothing has been seen in Godot yet.
 
 ## Anchovy ground (F4, v1.214)
 

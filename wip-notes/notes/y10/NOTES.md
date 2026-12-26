@@ -10,3 +10,4 @@
 
 ## Sonnet helper (routine), 26 Dec
 - Running: farfull y10t1 (y10/t1.out), timing (logs/y10/turns.log, y10/turns.far). Sheet committed; readme.md written; sheet script sheet_final.py.
+- DONE 08:10: farfull all passed; timing 3 rounds in logs/y10/turns.log (needs ENVS=QUIET QUIET=1500 for far.sh, else g.sh stops it); sheet committed (d08b004a); oldtree removed; handed in.
