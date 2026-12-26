@@ -1,6 +1,5 @@
 AT='/home/user/wt/merge'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=2400
+LIMIT=4500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/crash/leftb.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/crash/many2.sh' '3')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '4500' '/tmp/claude-0/s/327723596098/scratchpad/z1/cost/a.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/z1/cost.sh' 'on1:' 'shadows:--oldshadows' 'sea:--flatfloor --oldopen --oldshore --oldwaves --oldisles --oldfloor --oldsea' 'on2:' 'clouds:--noclouds' 'foot:--oldfoot')
