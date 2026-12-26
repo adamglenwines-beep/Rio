@@ -1,5 +1,6 @@
-AT='/home/user/wt/sails'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails'
-LIMIT=1500
+AT='/home/user/wt/merge'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/v14/ng.log' 'xvfb-run' '-a' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v13/time_q.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/v13/isles_turns.sh' '2' '/tmp/claude-0/s/327723596098/scratchpad/v13/time_isles.gd')
+export QUIET='900'

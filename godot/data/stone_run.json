@@ -147,11 +147,11 @@
    "button": "Sea: calmer waves, lace foam",
    "tip": "V13: an open sea of about 1.2 m from dip to crest in place of 2 m, with lighter crests and darker dips, and foam as broken lace in patches that comes up with each wave. Off = the waves and foam of v1.418 (also off with 'Sea: repairs' off)"
   },
-  "sea_shore": {
+  "sea_isles": {
    "on": true,
-   "off": "--oldshore",
-   "button": "Sea: waves run up the shore",
-   "tip": "V14: near land the waves turn to face the beach, break here and not there, run up the sand and draw back; calmer water in coves, behind headlands and behind breakwalls and quays you build. Off = the shore of v1.422 (also off with 'Sea: calmer waves, lace foam' off)"
+   "off": "--oldisles",
+   "button": "Sea: floors of all islands",
+   "tip": "V13: under the water along every shore lie dark beds of stone and weed with lanes of pale sand between them, one lane out from every beach where a gozzo can land. Cala del Ceppo keeps its own floor. Off = the floor of v1.418 there (also off with 'Sea floor at Cala: dark beds' off)"
   }
  }
 }
