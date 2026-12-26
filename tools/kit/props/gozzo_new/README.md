@@ -61,3 +61,8 @@ The same hull with a mast, rudder, tiller, cleats and two oars laid along the si
 `SG_WORK=/tmp/sg sail_bake.py 1024` (the sheet: 1 minute on GitHub's machines, 4 in the cloud), `SG_WORK=/tmp/sg sail_pack.py` (pictures and corners; `--mesh` after a corner only moved), then
 `godot --headless --path godot -s res://tools/bake_sail_gozzo.gd -- --from=/tmp/sg` makes `kit/props/gozzo/sail_gozzo.res` (hull without nets and fish crate, fittings, lighter versions for far off).
 The sail's shape is the old boat's, fitted (11 cm off on average). Pictures: `godot/tests/qa/sail_gozzo.gd`; rule test: `godot/tests/sail_gozzo_test.gd`.
+
+**The rope man's clothes** (26 Dec 2026, `../../people/legs/build.py`): his trousers, boots and shirt are no longer those of the other movements. They are laid out in even squares round his real body
+(`garment.py`, `shirt.py`), let settle on it at every moment (`drape.c`), painted (`cloth.py`: `godot/kit/people/legs_c.webp`, `legs_n.webp`) and kept as bones and 32 folds. It takes the same two files as
+`../../people/bones/pack_bones.py` (the movement and its skeleton) and then `godot/tools/bake_bones.gd`. To dress another movement: write its skeleton down as `toss/skel_toss.py` does, run `build.py`, bake, and
+draw it with `bones_man.gdshader`, one material for each of the two surfaces (`TossShow.way`). `drape.so` is made from `drape.c` first (the line is at the top of `build.py`).

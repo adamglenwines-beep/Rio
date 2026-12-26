@@ -54,7 +54,7 @@ def denim(P,col,s,h,w):
     seam(a,z,.011,False,.0012)                                                   # side seam, laid to the back
     d0=np.where(col>G.N/2,(G.N-col),-col)*.0128;seam(d0,z,.009,True,.0010,(z<G.CROTCH+.02)*1.)      # inside seam
     up=st(top-.4,top+.2,spread(np.arange(G.H+G.P-1)[:,None]*np.ones(G.N+1),(P_rows(P),col),h,w)) if False else (z>G.CROTCH-.004)*1.
-    (seam(-(col-(G.N-G.C))*.0165-.0004,z,.0075,False,.0008,up*(col>G.N/2)*.8) if s==0 else None);(seam((col-G.C)*.0165-.0004,z,.006,False,.0007,up*(col<G.N/2)*.7) if s==0 else None)      # middle seam behind and before
+    for d,o in(((-(col-(G.N-G.C))*.0165-.0004,up*(col>G.N/2)),((col-G.C)*.0165-.0004,up*(col<G.N/2))) if s==0 else ()): dark+=o*.42*bell(d,0,.0011);hg-=o*.0008*bell(d,0,.0013);lines[:]=np.maximum(lines,.6*o*bell(d,.0030,.00055)*(np.sin(2*np.pi*z/.0042)>-.35))      # middle seam behind and before: one plain line
     if s==0: d=(col-G.C)*.0165-np.interp(z,[.86,.885,.92,1.1],[.0,.030,.036,.036]);lines[:]=np.maximum(lines,(bell(d,0,.0006)+bell(d,-.005,.0006))*(np.sin(2*np.pi*z/.0042)>-.35)*(z>.86)*(col<G.N/2))      # the fly
     # back pocket: a patch sewn on, its opening and its worn edges
     m=.110 ;p=np.array([(-.066,.944),(.066,.950),(.062,.842),(.0,.815),(-.062,.838)]);q=np.stack([a-m-.018,z],-1);sd=np.full((h,w),9.)
@@ -109,7 +109,7 @@ def linen(P,h,w,row,col,cols,sleeve,wrap=True):
         d=(z-HEMZ);ln=bell(d,.017,.0007)*(np.sin(xx*2*np.pi/6.)>-.3);c=mix(c,SOIL,ln*.6);hg-=.0005*bell(d,.0175,.0015);hg+=.0006*st(.018,.016,d)
         for q in(cols/4,3*cols/4): d=(col-q)*.0205;u=(z<1.28)*1.;hg-=u*.0008*bell(d,0,.0012);hg+=u*.0006*bell(d,.004,.003);c=c*(1-u*.30*bell(d,0,.0014))[...,None]
         c=c*(1-.16*bell(z,1.27,.035)*(bell(col,cols/4,3.)+bell(col,3*cols/4,3.)))[...,None]
-    else: c=c*(1-.10*st(3.5,0,row)-.13*bell(row,.10,.10))[...,None];hg-=.0008*bell(row,.10,.10);hg+=.0005*bell(row,.45,.2)
+    else: c=c*(1-.03*st(3.5,0,row)-.13*bell(row,.10,.10))[...,None];hg-=.0008*bell(row,.10,.10);hg+=.0005*bell(row,.45,.2)
     return c,np.full((h,w),.93),hg
 HEMZ=.955;P_ROW=[]
 def edging(R,h,w,wrap=True):
