@@ -15,7 +15,7 @@ uniform vec2 shift_b;
 uniform float share_b = 0.4;
 uniform vec2 edge = vec2(0.5, 0.7);       // no shadow under the first, full shadow over the second
 uniform float dark = 0.3;                 // how much of the light goes in full shadow, at this hour
-uniform vec3 deep = vec3(0.015);          // towards this near-black it goes, so what lies in shade already loses less than what the sun shines on
+uniform vec3 deep = vec3(0.007);          // towards this near-black it goes, so what lies in shade already loses less than what the sun shines on
 uniform vec2 far = vec2(900.0, 3200.0);  // it grows even between these distances: far off a patch is thinner than a dot
 
 void vertex() {
