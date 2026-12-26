@@ -49,7 +49,7 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		return {}
 	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
 	if not _paths.has(key):
-		_paths[key] = field.track_way(a, b)
+		_paths[key] = field.seen_way(a, b)
 	var p: PackedVector2Array = _paths[key]
 	var leg := maxf(0.0001, float(ld.arrive) - float(ld.left))
 	var u := clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
@@ -392,6 +392,35 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 	return _ways[key]
 
 
+## P2 (27 Dec 2026): the way of one of a boat's two, in the morning, from the door of his house down to where he takes hold of the boat (BeachHaulShow draws him on it): the way
+## on which their fish goes, the other way round, and the last metres past the bow, the man on the one side and the child on the other. {} = there is none.
+func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
+	var key := "boat>%s>%s>%s" % [hid, str(H.at.round()), boy]
+	if _ways.has(key):
+		return _ways[key]
+	var a = spot_of("home:" + hid, {})
+	if a == null:
+		return {}
+	var b := H.land
+	for T in LiveFish.towns.values():
+		for L in T.get("plan", {}).get("landings", []):
+			if str(L.house).get_slice("#", 0) == hid:
+				b = L.at
+	var p := field.track_way(b, a).duplicate()
+	p.reverse()
+	var C: Dictionary = BeachHaul.cfg.morning
+	while p.size() > 1:                                       # as far as the boat, but not beside it
+		var o := H.own(p[-1])
+		if o.length() > float(C.leaves_way) and (o.length() > float(C.from_the_side) or o.y > float(C.behind_bow)):
+			break
+		p.remove_at(p.size() - 1)
+	var side := -1.0 if boy else 1.0
+	for q in C.past_bow:
+		p.append(H.on_map(Vector2(float(q[0]) * side, float(q[1]))))
+	p.append(H.holds(boy))
+	return _way(key, p)
+
+
 ## RC3: each live carrier as one of the game's walking figures (MoversView draws them). A family's child keeps to its
 ## adult's side of the lane, a step behind; who a carrier is stays the same from day to day.
 func _guests(items: Array) -> Array:
@@ -409,7 +438,39 @@ func _guests(items: Array) -> Array:
 			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
 			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
 		out[-1].merge(own, true)
+		if own.has("crew"):
+			_from_the_boat(out[-1], not bool(it.trip[2]) and float(it.w.get("walked", INF)) < float(BeachHaul.cfg.get("times", {}).get("joins", 0.0)))
 	return out
+
+
+## P2 (26 Dec 2026): the two who pulled their boat up set off from where they stood beside it, and come to the middle of their way within a few steps.
+## by, goes: they are drawn there still (BeachHaulShow.walk), so far on from how they stood into their walk; the child, who has its own cap and shirt, all the way.
+func _from_the_boat(g: Dictionary, starts: bool) -> void:
+	for b in field.boats_node.get_children():
+		if not b.has_meta("haul") or str(b.get_meta("house", "")) != str(g.crew) or b.is_queued_for_deletion():
+			continue
+		var H: BeachHaulShow = b.get_meta("haul")
+		g["by"] = H
+		g["goes"] = 1.0
+		if not starts:
+			return
+		if not H.walks:                                          # (from now on they are drawn here, not at the boat)
+			H.walks = true
+			H.goes = Engine.get_process_frames()
+		var late := float(BeachHaul.cfg.times.apart) if g.kind == "child" else 0.0
+		var k := smoothstep(late, float(BeachHaul.cfg.times.joins), float(g.w.walked))
+		var from := H.leaves_from(g.kind == "child")
+		var at: Vector2 = from.lerp(g.w.at, k)
+		var w: Dictionary = (g.w as Dictionary).duplicate()
+		w.y = float(w.y) + H.high(at) - H.high(g.w.at)
+		w.at = at
+		var turns := smoothstep(0.0, float(BeachHaul.cfg.times.turns), float(g.w.walked))   # and he turns to his way as he takes his first steps, not at once
+		var faces := H.leaves_facing(g.kind == "child")
+		w.dir = faces.rotated(faces.angle_to(g.w.dir) * turns)
+		g["goes"] = turns
+		g.w = w
+		g.aside = float(g.aside) * k
+		return
 
 
 ## H1: a fishing house's own people. The man and the child who carry its fish are the two of its boat, in the same clothes. While that boat
