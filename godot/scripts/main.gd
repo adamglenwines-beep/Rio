@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.433 · Dark gaps at the edge of the paving are closed"
+const VERSION := "v1.435 · Dry boats, and the coin's sums on hover"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2650,6 +2650,11 @@ func _stone_switched(what: String) -> void:
 			field.moorings().refresh()
 			field._land_ways.clear()                                 # (the crew's way round the bow)
 			field.services_changed()                                 # and a ramp has its winch, or its old capstan
+		field._boats_sig = ""
+		field._draw_boats()
+	if what == "boat_ramp" and field:                          # Y6: ramps and quays are drawn again; a tossed loop lies as high as the new stone wants it
+		field.services_changed()
+		field.refresh()
 		field._boats_sig = ""
 		field._draw_boats()
 	if what == "hill" and field:
