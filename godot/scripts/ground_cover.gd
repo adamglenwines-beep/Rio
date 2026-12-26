@@ -436,7 +436,7 @@ func _low_plants(mid: Vector2, W: Dictionary) -> bool:
 				col = Color(0.95, 1.0, 0.9).lerp(Color(1.1, 1.0, 0.78), dry * 0.7) * (0.8 + 0.25 * rng.randf())
 			else:
 				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
-			_cand.append([p, DrawnGround.at(p).x, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
+			_cand.append([p, DrawnGround.at_bare(p).x, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
 			_stand(p, "plants", 0.6)
 	return true
 
@@ -499,7 +499,7 @@ func _bushes(mid: Vector2, W: Dictionary) -> bool:
 			why.kept += 1
 			var size: float = lerpf(B.size[0], B.size[1], rng.randf() * rng.randf())
 			var col := Color(1, 1, 1).lerp(Color(1.1, 1.08, 0.86), rng.randf() * 0.6) * (0.75 + 0.35 * rng.randf())
-			_cand.append([p, DrawnGround.at(p).x, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()])
+			_cand.append([p, DrawnGround.at_bare(p).x, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()])
 			_stand(p, "bush", 0.8)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Hill bushes round ", mid, ": ", why)
@@ -541,7 +541,7 @@ func _beside_cliff(p: Vector2, at: Array) -> float:
 static func _height(x: float, z: float) -> float:
 	if not (PlotField.hill and (PlotField.land == "island" or PlotField.land == "valley")):
 		return PlotField.height(x, z)
-	var g := PlotField.valley_height(x, z)
+	var g := PlotField.bare_height(x, z)                     # (K7: without the player's terraces: _on_terrace says what those change)
 	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)
 
 
@@ -577,7 +577,7 @@ func _stones(mid: Vector2, W: Dictionary) -> bool:
 			var sl := Vector2(gx, gz).length() / 1.6
 			if 1.0 - 1.0 / sqrt(1.0 + sl * sl) > 0.2:
 				continue
-			_cand.append([p, DrawnGround.at(p).x, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
+			_cand.append([p, DrawnGround.at_bare(p).x, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
 			_stand(p, "stone", 0.8)
 	return true
 
@@ -585,6 +585,7 @@ func _stones(mid: Vector2, W: Dictionary) -> bool:
 ## False: broken off (V3), the plants are still the old ones.
 func _scatter() -> bool:
 	var me := field.pace.begin("plants")
+	_late = []                                                # K7
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
 	# each island's town has its own middle (J2): plants thin out with distance from it. With
@@ -636,11 +637,12 @@ func _scatter() -> bool:
 		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
 			now_kept[isle] = was[isle]
 		else:
+			var turn := Terraces.turn
 			var made: Array = await _plant_isle(isle, me)
 			if made.is_empty():                                # V3: not wanted any more
 				_not_wanted(now_kept, was)
 				return false
-			now_kept[isle] = [key, made]
+			now_kept[isle] = [key, made, turn]                 # (K7: and for which terraces)
 		n_all += int(now_kept[isle][1][1])
 	count = n_all
 	_isle_kept = now_kept
@@ -653,7 +655,80 @@ func _scatter() -> bool:
 			for mi in was[isle][1][0]:
 				mi.visible = false                                # (V3: the new ones stand already)
 				mi.queue_free()
+	var late: Array = _late if _late != null else []          # K7: walls that came or went while this was being done
+	_late = null
+	for r in late:
+		on_new_ground(r, null, Terraces.turn)
 	return true
+
+
+# ---------------------------------------------------------------- K7: the terraces the player builds
+var _late = null                         # while plants are being set (_scatter): the ground that has changed meanwhile; else null
+
+## The ground inside `r` has another height now (the sea's metres): the plants whose pieces of ground it touches are set again, and only those.
+## (`pace`: scripts/terrace_view.gd's own, a little in each picture. The old ones stand until the new ones are ready.)
+## `turn`: Terraces.turn when it changed; plants set later than that are right already.
+func on_new_ground(r: Rect2, pace, turn: int) -> void:
+	if not on:
+		return
+	if _late != null:
+		_late.append(r)
+	for isle in _isle_kept.keys():
+		if not _cands.has(isle):
+			continue
+		if _isle_kept[isle][2] >= turn:
+			continue
+		var kept: Array = _isle_kept[isle][1]
+		if not (kept[3] as Array).any(func(key: Array) -> bool: return _piece_of(key).intersects(r)) and not r.grow(200.0).has_point(_cands[isle][0]):
+			continue
+		var made: Array = await _plant_isle(isle, pace.begin("plants") if pace != null else 0, r, pace)
+		if made.is_empty():
+			return
+		if not _isle_kept.has(isle) or not is_same(_isle_kept[isle][1], kept):      # all plants were set anew meanwhile, on the new ground
+			for mi in made[0]:
+				mi.free()
+			continue
+		for i in range(kept[0].size() - 1, -1, -1):
+			if not _piece_of(kept[3][i]).intersects(r):
+				continue
+			var mi: Node3D = kept[0][i]
+			mi.visible = false
+			mi.queue_free()
+			for part in [0, 2, 3]:
+				(kept[part] as Array).remove_at(i)
+		for mi in made[0]:
+			_holder.add_child(mi)
+		for part in [0, 2, 3]:
+			(kept[part] as Array).append_array(made[part])
+		kept[1] = 0
+		for mi in kept[0]:
+			kept[1] += (mi as MultiMeshInstance3D).multimesh.instance_count
+
+
+## The piece of ground that plants of a kind are drawn with: `key` as in _plant_isle.
+func _piece_of(key: Array) -> Rect2:
+	var K := HillPlants.kind(key[2]) if HillPlants.on() else {}
+	var side: float = CHUNK if K.is_empty() else float(K.patch_m)
+	return Rect2(key[0] * side, key[1] * side, side, side)
+
+
+## A plant `wide` metres round on or beside one of the player's terraces: INF = no terrace is near, NAN = it cannot stand there, else its height.
+## On a flat with a crop the few weeds of today's terraces; on a bare one more of them, and no bushes, no stones; nothing in or right under a wall.
+func _on_terrace(p: Vector2, small: bool, wide: float, luck: float) -> float:
+	var L: Dictionary = Terraces.cfg.look
+	var t := Terraces.spot(p)
+	for o: Vector2 in [Vector2(wide, 0), Vector2(-wide, 0), Vector2(0, wide), Vector2(0, -wide)]:
+		if Terraces.spot(p + o).y > float(L.plants_steep):
+			return NAN
+	if t.x <= 0.0:
+		return INF
+	if t.y > float(L.plants_steep) or terraces_rock.is_valid() and terraces_rock.call(p, wide):
+		return NAN
+	if t.x > 0.5 and (not small or luck > (float(cfg.plants.on_terraces) if t.z > 0.5 else float(L.weeds))):
+		return NAN
+	return DrawnGround.at(p).x
+
+var terraces_rock := Callable()          # (spot, how wide) -> is it inside a boulder at the end of one of his walls? (scripts/terrace_view.gd)
 
 
 ## V3: plants made for a town that has changed again meanwhile.
@@ -701,24 +776,31 @@ func _wear_in(r: Rect2) -> int:
 
 
 ## Its nodes (not yet in the picture), how many plants, and where the plants of each node stand. Empty: broken off (V3).
-func _plant_isle(isle: int, me: int) -> Array:
+func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array:      # (`only`: K7, only the pieces of ground this touches)
+	var pace: RefCounted = own_pace if own_pace != null else field.pace
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
 	var nodes := []
 	var spots := []                                           # V3: where the plants of each node stand (give_way)
+	var pieces := []                                          # K7: and which piece of ground each is (as in groups)
 	var n := 0
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, spot, ...]
 	var hill_new := StoneRun.on("hill")
 	var real := HillPlants.on()                               # X3
 	if real:
 		_know_built()
+	var some := only.has_area()
+	var about := only.grow(maxf(CHUNK, HillPlants.widest() if real else 0.0))
+	var walls := Terraces.some
 	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
 	for list in [_cands[isle][3 if real else 1]]:
 		for cnd in list:
-			if field.pace.over() and await field.pace.gone("plants", me):
+			if pace.over() and await pace.gone("plants", me):
 				return []
 			var p: Vector2 = cnd[0]
+			if some and (not about.has_point(p) or not _piece_of(cnd[12] if cnd.size() > 10 else [floori(p.x / CHUNK), floori(p.y / CHUNK), cnd[2]]).intersects(only)):
+				continue
 			if cnd[2] == "stone" and not hill_new:
 				continue
 			if cnd.size() > 10:                                   # X3
@@ -742,6 +824,12 @@ func _plant_isle(isle: int, me: int) -> Array:
 				y = _beside_cliff(p, cnd[9])
 				if is_nan(y):
 					continue
+			if walls:                                             # K7
+				var up := _on_terrace(p, cnd[2] in ["tuft", "weed"], cnd[3] * 0.5, cnd[8])
+				if is_nan(up):
+					continue
+				if up != INF:
+					y = up
 			var size: float = cnd[3] * (1.0 - 0.45 * wear)
 			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
 			var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
@@ -758,7 +846,7 @@ func _plant_isle(isle: int, me: int) -> Array:
 			groups[key].append(p)
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
-		if field.pace.over() and await field.pace.gone("plants", me):
+		if pace.over() and await pace.gone("plants", me):
 			for mi in nodes:
 				mi.free()
 			return []
@@ -798,8 +886,9 @@ func _plant_isle(isle: int, me: int) -> Array:
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		nodes.append(mi)
 		spots.append(at)
+		pieces.append(key)
 		n += mm.instance_count
-	return [nodes, n, spots]
+	return [nodes, n, spots, pieces]
 
 
 ## X3: one of the real plants (HillPlants.places), if it can stand there now: nothing built or trodden where it grows or where its leaves reach; else
@@ -829,11 +918,19 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 		y = _beside_cliff(p, cnd[9])
 		if is_nan(y):
 			return
+	var stands: Basis = cnd[5]
+	if Terraces.some:                                         # K7
+		var K := HillPlants.kind(cnd[2])
+		var up := _on_terrace(p, str(K.make) == "tuft", minf(float(cnd[11]), 0.8), cnd[8])
+		if is_nan(up):
+			return
+		if up != INF:
+			y = up
 	var arr = groups.get(cnd[12])
 	if arr == null:
 		arr = []
 		groups[cnd[12]] = arr
-	(arr as Array).append(Transform3D((cnd[5] as Basis) * size, Vector3(p.x, y - 0.02, p.y) - (cnd[13] as Vector3)))
+	(arr as Array).append(Transform3D(stands * size, Vector3(p.x, y - 0.02, p.y) - (cnd[13] as Vector3)))
 	(arr as Array).append(cnd[4])
 	(arr as Array).append(p)
 
