@@ -102,7 +102,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **V12b, v1.418:** dark beds of stone and weed round a lane of sand, a net of sunlight on the floor, depth. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
 - **T3, v1.419:** second half: hoist and crews on boats that carry goods. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
 - **P2, v1.420:** in heaves over rollers; up a ramp with a hand winch; in the morning they walk down from their door. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
-- Where it is: Adam, 26 Dec: finish the current version of each and put it into the game, he will play and answer: all four are in (v1.417 to v1.420). At work: V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **H2, v1.421:** Two leftovers: made faster in mid-throw he works as fast as the day runs (0 faults, 1,871 before); at the fast speed the child walks to the stern while the gozzo is pulled up.
+- Where it is: Adam, 26 Dec: the four are in (v1.417 to v1.420), he will play and answer. His new wish, T5 (a rope tossed on to a bollard), starts now. At work: V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
