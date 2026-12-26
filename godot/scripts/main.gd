@@ -2640,7 +2640,7 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
 		field.refresh()
-	if what in ["gozzo", "net", "tarnet", "beach_haul"] and field:                     # H1, H2: the fishing boats are drawn again
+	if what in ["gozzo", "net", "tarnet", "beach_haul", "toss"] and field:                     # H1, H2, T5: the fishing boats are drawn again
 		if valley_sea:
 			valley_sea.process_priority = 1 if GozzoNew.on() else 0
 		if what == "beach_haul":                                  # P2: and their courses begin elsewhere
