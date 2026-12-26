@@ -7,8 +7,8 @@ extends SceneTree
 ## pier). from, to: seconds; every: a picture each so many frames. yaw: 0 = from ahead of the boat, 90 from port, 180 from astern; with an "a"
 ## before it, a fixed bearing. As many --view as wanted. --light=dusk or night. --v=tartana,leudo in metres a second.
 
-const START := {"tartana": Vector2(-60, -150), "leudo": Vector2(60, -150)}
-var speeds := {"tartana": 1.55, "leudo": 2.1}
+const START := {"tartana": Vector2(-60, -150), "leudo": Vector2(60, -150), "gozzo": Vector2(0, -150)}
+var speeds := {"tartana": 1.55, "leudo": 2.1, "gozzo": 1.4}
 var cam := Camera3D.new()
 var sea: Sea
 
@@ -56,7 +56,7 @@ func _go() -> void:
 	# the sea as main.gd makes it, with a shore drawn by hand: a beach from z = 0 on, the floor falling away from it, and a pier
 	var mm = load("res://scripts/main.gd").new()
 	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/water.gdshader")
+	mat.shader = SeaMend.shader()
 	mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mat.set_shader_parameter("shore_z", 100000.0)
 	mm.valley_water = mat
@@ -109,7 +109,7 @@ func _go() -> void:
 	w.add_child(pier)
 	if _arg("v") != "":
 		var q := _arg("v").split(",")
-		speeds = {"tartana": float(q[0]), "leudo": float(q[-1])}
+		speeds = {"tartana": float(q[0]), "leudo": float(q[-1]), "gozzo": float(q[-1])}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
 			await _view(w, a.trim_prefix("--view=").split(","))
@@ -140,14 +140,14 @@ func _view(w: Node3D, s: PackedStringArray) -> void:
 	var id := s[1]
 	var course := s[0].get_slice("-", 0)
 	var fps := float(_arg("fps", "12"))
-	var b: Node3D = BigBoats.make(id, "Sailing", {})
+	var b: Node3D = BigBoats.make(id, "Sailing", {}) if id != "gozzo" else GozzoNew.make("Afloat", {})      # (V14: the small boats have one too)
 	w.add_child(b)
 	var half: Vector2 = b.get_meta("hull_half", Vector2(4, 1.4))
 	var c := _course(course, id, -9.0)
 	b.position = Vector3(c[0].x, 0, c[0].y)
 	sea.add_float(b, half.x, half.y)
 	var t0 := Time.get_ticks_msec()
-	var long := 13.0 if id == "tartana" else 19.0
+	var long := {"tartana": 13.0, "leudo": 19.0, "gozzo": 5.0}[id] as float
 	var k := 0
 	var i := 0
 	var from := int(float(s[2]) * fps)

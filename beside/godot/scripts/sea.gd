@@ -24,17 +24,16 @@ static var _meshes := {}             # the grid, built once per set of mesh numb
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
+static var polish := true              # ocean run W3: wave sets and the open-sea look (data: rolling.polish; Test tools, Sea: open-sea polish; flag --nopolish)
 
 var mat: ShaderMaterial
 var rest_y := 0.0
-var _num := {}                       # V13: this sea's own numbers, as setup() put them together
 var strength := 1.0                  # this sea's own share of the wave heights (a harbour is calmer)
 var shore_min := 0.0                 # how much of the waves is left right at the shore
 var calm_from := 2.0
 var calm_to := 34.0
 var shore_img: Image                 # the shore map, kept for height_at
 var shore_rect := Vector4(0, 0, 1, 1)
-var after := Callable()               # H1: called each frame once every boat lies on the water: what hangs between boat and water (Mooring.ride)
 var map_spot := Callable()           # optional: (Vector2) -> the spot's place in the shore map, or (INF, INF)
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
@@ -53,13 +52,7 @@ static func numbers() -> Dictionary:
 	if cfg.is_empty():
 		var all: Dictionary = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
 		cfg = all.get("rolling", {})
-		cfg["calmer"] = all.get("lace", {})
 	return cfg
-
-
-## V13: how much lower and rounder the waves are than the numbers in rolling.presets (data/water.json -> lace: height, sharp).
-static func calmer() -> Dictionary:
-	return numbers().get("calmer", {})
 
 
 ## Sea round one (22 Dec 2026): where the waves think a spot is. Moving it a few metres to and fro along slow curves
@@ -104,28 +97,11 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 			m.set_shader_parameter(key, float(look[key]))
 	m.set_shader_parameter("ripple_tex", load("res://textures/ripple_n.png"))
 	m.set_shader_parameter("lace_tex", load("res://textures/foam_lace.png"))
-	_num = c
-	set_waves()
-	bend_m = float(cfg.get("bend", 0.0))
-	mat.set_shader_parameter("roll_bend", bend_m if bend_on else 0.0)
-	mesh = _grid(cfg.get("mesh", {}))
-	material_override = mat
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	extra_cull_margin = 16000.0
-	position = Vector3(0, y, 0)
-
-
-## The waves from the numbers setup() put together: their heights, their shape and the sets. Called there, and again at the press of "Sea: calmer waves, lace foam" (V13).
-func set_waves() -> void:
-	var c := _num
 	strength = float(c.get("scale", 1.0))
 	shore_min = float(c.get("shore_min", 0.0))
 	calm_from = float(c.get("calm_from", 2.0))
 	calm_to = float(c.get("calm_to", 34.0))
 	var steep := float(c.get("steep", 0.7))
-	if SeaMend.lace():                                       # V13: lower and rounder; everything that asks for the water's height gets the same
-		strength *= float(calmer().get("height", 1.0))
-		steep *= float(calmer().get("sharp", 1.0))
 	var speed := float(c.get("speed", 1.0))
 	waves.clear()
 	var list: Array = c.get("waves", [])
@@ -153,6 +129,8 @@ func set_waves() -> void:
 	while a.size() < MAX_WAVES:
 		a.append(Vector4(0, 1, 1, 0))
 		b.append(Vector4(0, 0, 0, 1.0e6))
+	bend_m = float(cfg.get("bend", 0.0))
+	mat.set_shader_parameter("roll_bend", bend_m if bend_on else 0.0)
 	mat.set_shader_parameter("roll_count", waves.size())
 	mat.set_shader_parameter("roll_a", a)
 	mat.set_shader_parameter("roll_b", b)
@@ -167,6 +145,8 @@ func set_waves() -> void:
 	# W3: sets. Groups of higher and lower long waves, waves_per_set of the longest wave to a group,
 	# travelling the longest wave's way at half its speed (the speed of a group of real waves).
 	var P: Dictionary = cfg.get("polish", {})
+	if not bool(P.get("on", true)) or OS.get_cmdline_user_args().has("--nopolish"):
+		polish = false
 	set_amount = float(P.get("set_amount", 0.0)) if waves.size() > 0 else 0.0
 	set_from = float(P.get("set_from", 25.0))
 	if waves.size() > 0:
@@ -181,7 +161,7 @@ func set_waves() -> void:
 	mat.set_shader_parameter("set_from", set_from)
 	for key in P:
 		var v = P[key]
-		if key.begins_with("_") or key in ["set_amount", "set_from", "waves_per_set"]:
+		if key.begins_with("_") or key in ["on", "set_amount", "set_from", "waves_per_set"]:
 			continue
 		if key == "glitter_turn_deg":
 			mat.set_shader_parameter("glitter_turn", Vector2(cos(deg_to_rad(float(v))), sin(deg_to_rad(float(v)))))
@@ -191,6 +171,11 @@ func set_waves() -> void:
 			mat.set_shader_parameter(key, Color(v[0], v[1], v[2]))
 		else:
 			mat.set_shader_parameter(key, float(v))
+	mesh = _grid(cfg.get("mesh", {}))
+	material_override = mat
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	extra_cull_margin = 16000.0
+	position = Vector3(0, y, 0)
 
 
 ## Hand over the shore map, so height_at can calm the waves near land as the shader does.
@@ -210,19 +195,19 @@ static var _hull_img: Image
 static var hull_reach := PackedFloat32Array() # each kind's half length covered by the picture, in metres as drawn
 const HULL_N := 64
 const HULL_ROWS := 16
-const HULL_KINDS := 8                          # (T1: eight, for whoever turns "New gozzo" and "New big boats" off and on in one sitting; water.gdshader has the same number)
+const HULL_KINDS := 6
 
 
 ## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
 static func hull_kind(node: Node3D) -> int:
-	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.get_meta("hull_key", node.name))
+	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.name)
 	if hull_keys.has(key):
 		return int(hull_keys[key])
 	if _hull_img == null:
 		_hull_img = Image.create_empty(HULL_N, HULL_ROWS * HULL_KINDS, false, Image.FORMAT_RF)
 		hull_reach.resize(HULL_KINDS)
 		hull_reach.fill(1.0)
-	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a ninth kind shares the last one's outline (none yet)
+	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a seventh kind shares the sixth's outline (none yet)
 	if hull_keys.size() < HULL_KINDS:
 		var o := hull_shape(node)
 		for r in HULL_ROWS:
@@ -259,10 +244,6 @@ static func hull_shape(boat: Node3D) -> Dictionary:
 				shown = shown and (n as Node3D).visible
 			n = n.get_parent()
 		if not shown:
-			continue
-		if mi.mesh.has_meta("hull_skin"):                     # H1: one painted sheet for the whole boat: its planking is told apart in the model
-			for q in (mi.mesh.get_meta("hull_skin") as PackedVector3Array):
-				tris.append(q * s)
 			continue
 		for sidx in mi.mesh.get_surface_count():
 			var mat0: Material = mi.mesh.surface_get_material(sidx)
@@ -315,7 +296,7 @@ func _feed_hulls() -> void:
 	var H: Dictionary = cfg.get("hulls", {})
 	if mat == null:
 		return
-	if floats.is_empty():
+	if not bool(H.get("on", true)) or floats.is_empty():
 		mat.set_shader_parameter("boat_count", 0)
 		return
 	var near := []
@@ -355,14 +336,6 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 			return
 
 
-## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
-func set_float_sway(node: Node3D, sway: Vector2) -> void:
-	for f in floats:
-		if f.node == node:
-			f["sway"] = sway
-			return
-
-
 ## R9: how far out of the water a floating thing is: 1 = on a boat ramp (the sea leaves it be), 0 = afloat.
 func set_float_dry(node: Node3D, dry: float) -> void:
 	for f in floats:
@@ -371,12 +344,8 @@ func set_float_dry(node: Node3D, dry: float) -> void:
 			return
 
 
-## T2: how far a floating thing leans by itself, in radians, on top of riding the waves (a boat under sail; + = its port side goes up).
-func set_float_lean(node: Node3D, lean: float) -> void:
-	for f in floats:
-		if f.node == node:
-			f["lean"] = lean
-			return
+func rolling() -> bool:
+	return mat != null and float(mat.get_shader_parameter("roll_on")) > 0.5
 
 
 ## How much of the waves is left at p (x, z): 1 in open water, shore_min at the land's edge.
@@ -401,20 +370,22 @@ func calm_at(p: Vector2) -> float:
 ## boat rides the surface that is drawn, not waves nobody can see. false = every wave, as before.
 func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	_numbers_now()
+	if not _n_roll:
+		return rest_y
 	if t < 0.0:
 		t = now()
 	var q := p
 	var h := 0.0
 	var sp := drawn_square(p) if drawn else 0.0
 	var far := 1.0
-	if drawn and _n_polish and _cam_seen:
+	if drawn and polish and _n_polish and _cam_seen:
 		far = 1.0 - smoothstep(_n_far_from, _n_far_to, p.distance_to(_cam_xz))
 	if far <= 0.0:                                          # the drawn sea is still there
 		return rest_y
 	var fits := PackedFloat32Array()                        # each wave's height here, worked out once (v1.273)
 	for w in waves:
 		fits.append(float(w[2]) * (smoothstep(4.0 * sp, 8.0 * sp, float(w[6])) if drawn else 1.0))
-	var sets: bool = set_amount > 0.0 and _n_polish
+	var sets: bool = polish and set_amount > 0.0 and _n_polish
 	for step in 3:
 		var calm := calm_at(q) * far
 		var off := Vector2.ZERO
@@ -437,6 +408,7 @@ func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 
 ## v1.273: the numbers height_at needs from the material, read once a frame (reading a material is slow).
 var _n_frame := -1
+var _n_roll := false
 var _n_polish := false
 var _n_far_from := 400.0
 var _n_far_to := 1000.0
@@ -444,6 +416,7 @@ func _numbers_now() -> void:
 	if _n_frame == Engine.get_process_frames():
 		return
 	_n_frame = Engine.get_process_frames()
+	_n_roll = rolling()
 	if mat == null:
 		return
 	var v = mat.get_shader_parameter("polish_on")
@@ -488,7 +461,7 @@ func _process(_delta: float) -> void:
 		return
 	var bob: Dictionary = cfg.get("bob", {})
 	var planes: Array = cam3.get_frustum() if cam3 else []
-	var follow := float(bob.get("follow", 1.0))
+	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
 	var tip := float(bob.get("tip", 1.0))
 	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
@@ -510,8 +483,8 @@ func _process(_delta: float) -> void:
 				continue
 		var wet := 1.0 - float(f.get("dry", 0.0))
 		if follow * wet <= 0.0:
-			f.roll = float(f.get("lean", 0.0)) * wet
-			node.transform = base if f.roll == 0.0 else Transform3D(base.basis * Basis(Vector3.BACK, f.roll), base.origin)
+			node.transform = base
+			f.roll = 0.0
 			f.pitch = 0.0
 			continue
 		var c := Vector2(base.origin.x, base.origin.z)
@@ -523,10 +496,7 @@ func _process(_delta: float) -> void:
 		var h_left := height_at(c - sd)
 		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
 		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
-		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
-		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
-		roll += sway.x * wet
-		pitch += sway.y * wet
+		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift
@@ -534,8 +504,6 @@ func _process(_delta: float) -> void:
 		f.roll = roll
 		f.pitch = pitch
 	_feed_hulls()
-	if after.is_valid():
-		after.call()
 
 
 ## Keep the fine middle of the grid under what the camera is looking at.
