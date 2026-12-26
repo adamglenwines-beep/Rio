@@ -244,9 +244,7 @@
     "follow": 0.75,
     "tip": 0.22,
     "slow": 0.6,
-    "settles": 4.0,
-    "big_about": "26 Dec 2026 (Adam, on the leudo at the quay: 'boat should rock a little less when berthed'): these take the place of the same ones above for a tartana and a leudo, which are far heavier than a gozzo.",
-    "big": {"follow": 0.5, "tip": 0.14}
+    "settles": 4.0
    }
   },
   "hulls": {
@@ -406,13 +404,6 @@
   "floor_steps": 6,
   "floor_reach": 12.0
  },
- "pc": {
-  "_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
-  "rough": 0.25,
-  "gloss": 0.25,
-  "glow": 0.3,
-  "mirror": 1.0
- },
  "wet_dark": 0.66,
  "sea3": {
   "_about": "Sea round one (22 Dec 2026, Adam: better ocean, waves and foam; looks only, no depth or rule changes). on: Test tools 'Sea: new foam and open sea', flag --nosea3 = the sea of v1.306. shallow, deep: the water's own colour from body[0] to body[1] metres of smoothed depth; _spread: metres the drop from turquoise to blue is smoothed over (colour only); soften: how far the sea floor's fading follows it. foam: fresh foam's colour; air: bubbly water round it; tile: metres a copy of the foam picture (tools/sea/foam_age.py) covers; caps: how many crests break out at sea; cap_life: seconds their foam lasts; shore, rock: metres the wash reaches at an exposed shore and round rocks and walls; beat: seconds between washes on the shore; gust: how much wind patches show; sparkle: the sun's glitter; chop: how strongly the small waves show as light and dark.",
@@ -490,10 +481,10 @@
   "_about": "V12 (25 Dec 2026): the repairs of the sea (Test tools 'Sea: repairs', flag --oldsea; shaders/water.gdshader, scripts/sea_mend.gd). Looks only.",
   "_sand": "the colour of the shared sand under the water, in place of depth.floor_sand (0.72, 0.70, 0.58). Cala's own sand is a picture (sea2) and stays.",
   "sand": [0.52, 0.505, 0.42],
-  "_mirror": "gloss: how much of the sky the water mirrors, looked at from above (in place of rolling.gloss 0.15; 0.5 is real water at twice this). metal: how much of the mirror takes on the water's own colour. rough: how blurred the mirrored sky is, looked at from above and at a slant (in place of rolling.rough 0.14: with that, mirrored clouds lay on the sea as grey smears; under 0.6 at a slant, whole waves turned pale grey low along the waterfront). rough_far: the same where only sky is seen in it, right along the water. sheen: how rough the sea is for the soft shine of lamps, the sun and the moon, and the share of it the sun and the moon get (their glints do the rest).",
+  "_mirror": "gloss: how much of the sky the water mirrors, looked at from above (in place of rolling.gloss 0.15; 0.5 is real water at twice this). metal: how much of the mirror takes on the water's own colour. rough: how blurred the mirrored sky is, looked at from above and at a slant (in place of rolling.rough 0.14: with that, mirrored clouds lay on the sea as grey smears; under 0.6 at a slant, whole waves turned pale grey low along the waterfront). sheen: how rough the sea is for the soft shine of lamps, the sun and the moon, and the share of it the sun and the moon get (their glints do the rest).",
   "gloss": 0.35,
   "metal": 0.1,
-  "rough": [0.6, 0.8], "rough_far": 0.3,
+  "rough": [0.6, 0.8],
   "_sky": "sky: how much of the clear sky, without its clouds, lies on the water seen at a slant, as on a flat sea: nearly nothing from above, more and more along the water (without it the bays looked green and flat from low down). sky_most: the share of it that is passed nowhere (0 to 1). (V12b: up from 0.6 and 0.15: low down the shallows were still a little green, and late in the day flat.) sky_high: which sky: 0 = its colour at the horizon, 1 = overhead.",
   "sky": 0.9,
   "sky_most": 0.25,
