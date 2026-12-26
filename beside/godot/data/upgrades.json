@@ -1,0 +1,5 @@
+{
+ "about": "M6: upgrades by hand. automatic=false (the game's rule): a house whose families meet every need of their level is only marked 'ready to upgrade'; it moves up when the player clicks Upgrade in its pop-up (or 'Upgrade every ready house' in the town's pop-up at the well) and the town can pay the cost. automatic=true ('Upgrades automatic: on' in Test tools): a ready family moves up by itself as soon as the town can pay, as before v1.113. mark = the marker over a ready house: its words, colour, how high above the roof (metres) and its size. Scripted checks other than the fresh-start game run with automatic upgrades (main.gd).",
+ "automatic": false,
+ "mark": {"text": "▲ upgrade", "colour": [1.0, 0.82, 0.3], "above": 2.5, "size": 0.012}
+}
