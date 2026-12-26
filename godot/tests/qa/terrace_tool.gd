@@ -328,7 +328,6 @@ func _do_time() -> void:
 		f._draw_preview()
 	await span.call("nothing going on", 200, func(_i): pass)
 	await span.call("the tool picked, lines on the hill", 60, func(i): if i == 0: f.set_tool("terrace"))
-	T.choose(QA.arg("crop"))                                   # (--crop=lemons: the walls below are planted with it)
 	await span.call("the mouse over the hill, no wall yet", 120, func(i): to.call(spot + Vector2(sin(i * 0.31) * 14.0, i * 0.2 - 12.0)))
 	for r in 2:
 		to.call(_on(K + r, -14.0))
@@ -336,8 +335,6 @@ func _do_time() -> void:
 		await span.call("wall %d drawn, the mouse along the hill" % (r + 1), 120, func(i): to.call(_on(K + r, -14.0 + i * 0.24)))
 		await span.call("wall %d built (%s)" % [r + 1, "from the click on"], 150, func(i): if i == 0: T.click())
 		print("Tool time   ", T.said, " ", T.last, " ", f.terrace_view.last)
-	if QA.arg("crop") != "":
-		await span.call("the second wall replanted with olives", 150, func(i): if i == 0: T.plant(Terraces.walls[-1], "olives"))
 	await span.call("Ctrl+Z", 150, func(i): if i == 0: T.take_back())
 	f.set_tool("select")
 	await span.call("nothing going on, walls there", 200, func(_i): pass)

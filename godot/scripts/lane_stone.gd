@@ -204,8 +204,12 @@ class Foot:
 				p0.append(q0)
 				p1.append(q1)
 				p2.append(q2)
-				g.append(float(ground.call(q0)))
-				g.append(float(ground.call(q1)))
+				var up := float(ground.call(q0))
+				var by := float(ground.call(q1))
+				if up - by > 0.2:                               # KA4: a quay's paving begins a hand's breadth from this wall and is dug in: the earth left between them is under its edge, and no bank of dirt lies against the wall
+					up = minf(up, float(ground.call(a + o * 0.12)))
+				g.append(up)
+				g.append(by)
 				g.append(float(ground.call(q2)))
 			for c in cuts:
 				var k := from + c

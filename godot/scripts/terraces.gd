@@ -764,13 +764,12 @@ static func new_metres(plan: Dictionary) -> float:
 static func add(plan: Dictionary, more := {}) -> Dictionary:
 	ready()
 	var u := _joined(plan)
-	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "line": u.line, "built": 1.0, "crop": "", "paid": 0, "site": {}, "town": 0, "root": plan.line[plan.line.size() / 2]}
+	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "line": u.line, "built": 1.0, "crop": "", "paid": 0, "site": {}, "town": 0}
 	w.merge(more, true)
 	if not u.with.is_empty():
 		var old: Dictionary = u.with[0]
 		w.id = old.id
-		w.root = old.get("root", w.root)
-		w.crop = joined_crop(u.with, str(w.crop))
+		w.crop = old.crop
 		for o in u.with:
 			w.paid = int(w.paid) + int(o.paid)
 			_take(o)
@@ -778,14 +777,6 @@ static func add(plan: Dictionary, more := {}) -> Dictionary:
 		_next += 1
 	_put(w)
 	return w
-
-
-## What grows on a wall that is joined with these: what grows there already goes on; if they are all bare, what was chosen for the new piece.
-static func joined_crop(with: Array, chosen: String) -> String:
-	for o in with:
-		if str(o.crop) != "":
-			return str(o.crop)
-	return chosen
 
 
 static func remove(id: int) -> void:
@@ -900,8 +891,6 @@ static func of_isle(i: int) -> Dictionary:
 
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
-	for k in ["rows", "fields"]:                               # (worked out again when asked for)
-		w.erase(k)
 	if at < 0:
 		walls.append(w)
 	else:
@@ -1120,160 +1109,6 @@ static func holds(w: Dictionary, stop: Callable) -> String:
 	return ""
 
 
-# ---------------------------------------------------------------- what grows on it (step 3, 26 Dec 2026)
-
-static func crop_of(kind: String) -> Dictionary:
-	ready()
-	return cfg.crops.kinds.get(kind, cfg.crops.kinds[""])
-
-
-## Is this what a grower works on: one of the kinds of ground the player can plant?
-static func is_crop(kind: String) -> bool:
-	ready()
-	return kind != "" and (cfg.crops.kinds as Dictionary).has(kind)
-
-
-## The grounds the trades look for: the islands' own (Island.resources) and the player's planted terraces, which are asked about in the same way:
-## [{kind, name, at, radius, isle, wall (its number), spots (where a picker stands, between the trees)}].
-static func grounds(kind := "") -> Array:
-	var out := Island.resources(kind)
-	if some:
-		for w in walls:
-			if kind == "" or str(w.crop) == kind:
-				out.append_array(fields(w))
-	return out
-
-
-## Can a family work here: planted, finished and large enough?
-static func workable(w: Dictionary) -> bool:
-	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and area(w) >= float(cfg.crops.least_area)
-
-
-## A planted terrace as round fields along its wall; none if nobody can work it.
-static func fields(w: Dictionary) -> Array:
-	if w.has("fields"):
-		return w["fields"]
-	var out := []
-	w["fields"] = out
-	if not workable(w):
-		return out
-	var acc := lengths(w.line)
-	var long: float = acc[acc.size() - 1] - 2.0 * TAPER
-	var n := maxi(1, roundi(long / float(cfg.crops.every)))
-	var trees := rows(w)
-	for i in n:
-		var A := _across(w, at_length(w.line, acc, TAPER + long * (i + 0.5) / n))
-		if A.size() < 2:
-			continue
-		var at: Vector2 = A[A.size() / 2]
-		var spots := []
-		for t in trees:
-			if int(clampf((float(t.s) - TAPER) / maxf(long, 0.01), 0.0, 0.999) * n) == i and t.beside != null:
-				spots.append(t.beside)
-		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": (A.size() - 1) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots})
-	return out
-
-
-const ACROSS := 0.25                      # metres from point to point of _across
-
-## From the top edge of a wall straight up the hill to where its flat ends, at this place on its line: points ACROSS metres apart.
-static func _across(w: Dictionary, p: Vector2) -> PackedVector2Array:
-	var E: float = w.K * H
-	var out := PackedVector2Array()
-	for i in int(float(cfg.limits.most_deep) / ACROSS) + 8:
-		var h := hill(w.isle, p)
-		if h >= E + H:
-			break
-		if h >= E + LEAN:
-			out.append(p)
-		p += grad(w.isle, p).normalized() * ACROSS
-	return out
-
-
-## How full this wall's own flat is at a spot (0 to 1).
-static func _full_here(w: Dictionary, p: Vector2) -> float:
-	var s: Dictionary = Island.isles[w.isle]
-	var n: int = s.n
-	var q: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
-	var k := int(q.y) * n + int(q.x)
-	return full(Vector4(w.w.get(k, 0.0), w.w.get(k + 1, 0.0), w.w.get(k + n + 1, 0.0), w.w.get(k + n, 0.0)), q.x - int(q.x), q.y - int(q.y))
-
-
-## The trees on a terrace, in rows along its wall: [{at, size, turn (0 to 1), shade (0 to 1), s (metres along the wall), beside (where one stands to pick; null = no room)}].
-## Only the flat ground is asked here; what the town has built there is looked at when they are drawn. A tree stays where it is when the wall is made longer (`root`).
-static func rows(w: Dictionary) -> Array:
-	if w.has("rows"):
-		return w["rows"]
-	var out := []
-	w["rows"] = out
-	var C := crop_of(str(w.crop))
-	if not C.has("tree"):
-		return out
-	var line: PackedVector2Array = w.line
-	var acc := lengths(line)
-	if float(w.built) < 1.0:
-		line = piece(line, acc, 0.0, maxf(0.1, float(w.len) * float(w.built)))
-		acc = lengths(line)
-	var long := acc[acc.size() - 1]
-	var ways := []                                             # every metre: from the edge to the back of the flat
-	var deep := PackedFloat32Array()
-	for m in int(long) + 1:
-		ways.append(_across(w, at_length(line, acc, m)))
-		deep.append(maxf(0.0, (ways[m].size() - 1) * ACROSS))
-	var even := PackedFloat32Array()                           # the depth evened out over some metres, so that a row does not wave
-	for m in deep.size():
-		var sum := 0.0
-		var cnt := 0
-		for o in range(maxi(0, m - 3), mini(deep.size(), m + 4)):
-			sum += deep[o]
-			cnt += 1
-		even.append(minf(sum / cnt, deep[m] + 0.4))
-	var step := float(C.along)
-	var root := near_on(line, acc, w.get("root", line[0])).x
-	var most := 1 + int(float(cfg.limits.most_deep) / float(C.row))
-	for r in most:
-		var k0 := -int(root / step) - 1
-		for k in range(k0, int((long - root) / step) + 2):
-			var s := root + (k + 0.5 * (r % 2)) * step
-			if s < 0.0 or s > long:
-				continue
-			var m := clampi(roundi(s), 0, deep.size() - 1)
-			var rest := even[m] - float(C.edge) - float(C.back)
-			var d := even[m] * 0.42                            # one row on a narrow flat: nearer to the edge than to the wall behind
-			if rest > 0.0:
-				var n := 1 + int(rest / float(C.row))
-				if r >= n:
-					continue
-				d = float(C.edge) + (rest - (n - 1) * float(C.row)) * 0.4 + r * float(C.row)
-			elif r > 0:
-				continue
-			var A := _across(w, at_length(line, acc, s))
-			var rng := RandomNumberGenerator.new()
-			rng.seed = hash([w.isle, w.K, k, r, str(w.crop), roundi(Vector2(w.get("root", line[0])).x * 10.0)])
-			var luck := rng.randf()
-			var size := rng.randf_range(C.size[0], C.size[1])
-			var turn := rng.randf()
-			var shade := rng.randf()
-			d += rng.randf_range(-0.5, 0.5) * float(C.nudge)
-			var i := int(d / ACROSS)
-			if luck < float(C.missing) or i < 1 or i >= A.size() - 1:
-				continue
-			var up := (A[i + 1] - A[i]).normalized()
-			var way := up.orthogonal()
-			var at := A[i] + up * (d - i * ACROSS) + way * rng.randf_range(-1.0, 1.0) * float(C.nudge)
-			size = minf(size, ((A.size() - 1) * ACROSS - d + 0.25) / float(C.crown))
-			if size < float(C.least) or _full_here(w, at) < 0.85:
-				continue
-			if out.any(func(t): return (t.at as Vector2).distance_to(at) < step * 0.72):      # (behind a bend the rows come together)
-				continue
-			var beside = null
-			for q: Vector2 in [at + way * 0.9, at - way * 0.9]:
-				if beside == null and _full_here(w, q) > 0.85 and hill(w.isle, q) > w.K * H + LEAN and hill(w.isle, q) < (w.K + 1) * H - 0.1:
-					beside = q
-			out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": beside})
-	return out
-
-
 # ---------------------------------------------------------------- saving
 
 ## A number for all the walls as they stand. 0: there is none.
@@ -1283,7 +1118,7 @@ static func mark() -> int:
 
 static func to_save() -> Dictionary:
 	return {"next": _next, "walls": walls.map(func(w):
-		return {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "root": w.get("root", w.line[0]), "paid": w.paid, "site": w.site, "town": w.town})}
+		return {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "paid": w.paid, "site": w.site, "town": w.town})}
 
 
 ## (Before the scene is built again: main.gd makes the ground from the list. The island's own ground file never changes within a version.)

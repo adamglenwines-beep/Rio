@@ -9,7 +9,6 @@ var draft: Terraces.Draft = null            # the wall in hand, from its first c
 var plan := {}                              # what it would be up to the pointer
 var town := 0                               # the town that pays for it
 var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], stone, parts (where that stone is from), town}]
-var crop := ""                              # what the next wall is planted with ("" = nothing): chosen in the tool's row and kept
 var picked := 0                             # the wall whose card is open
 var _near: Terraces.Draft = null            # the height line under the pointer
 var _near_for := -1                         # ... as the walls were then
@@ -53,14 +52,7 @@ func drawing() -> bool:
 
 ## What the tool's row shows, in a word (it is laid out again when this changes).
 func ui_key() -> String:
-	return "%s%d%s" % [draft != null, built.size(), crop] if in_hand() else ""
-
-
-## The tool's row: what the next walls are planted with.
-func choose(kind: String) -> void:
-	crop = kind
-	_flat = {}
-	_redraw()
+	return "%s%d" % [draft != null, built.size()] if in_hand() else ""
 
 
 func hint() -> String:
@@ -189,7 +181,8 @@ func take_back() -> bool:
 		Origins.gain_parts(book, b.parts)
 		book.stock["stone"] = int(book.stock.get("stone", 0)) + int(b.stone)
 		Records.note(int(book.id), "stone", "back", int(b.stone))
-		_changed(say("back") % int(b.stone))
+		_say(say("back") % int(b.stone))
+		_changed()
 		return true
 	return true
 
@@ -284,20 +277,13 @@ func words(P: Dictionary) -> String:
 	if P.is_empty() or not P.ok or int(P.stone) <= 0:
 		return check(P)
 	var cost := say("stone") % int(P.stone)
-	var with := Terraces.joins(P)
-	var grows := Terraces.joined_crop(with, crop)
-	if not with.is_empty():
-		cost += ", " + (say("joins_crop") % Terraces.crop_of(grows).what if grows != "" and grows != crop else say("joins"))
+	if not Terraces.joins(P).is_empty():
+		cost += ", " + say("joins")
 	var t := say("plan") % [P.long, _span(P.deep), cost, good_for((float(P.deep[0]) + float(P.deep[1])) * 0.5)]
 	if str(P.stops) != "":
 		t += " " + str(Terraces.cfg.say.stops_at.get(P.stops, say("stops") % Terraces.word(P.stops)))
 	elif float(P.asked) > float(Terraces.cfg.limits.most_long):
 		t += " " + say("longest") % int(Terraces.cfg.limits.most_long)
-	if grows != "":
-		if grows == crop:
-			t += say("planted") % Terraces.crop_of(grows).what
-		if with.is_empty() and _flat.has("area") and float(_flat.area) < float(Terraces.cfg.crops.least_area):
-			t += say("small") % [Trades.cfg.trades[Terraces.crop_of(grows).trade].name.trim_suffix(" family"), roundi(_flat.area), int(Terraces.cfg.crops.least_area)]
 	if short(P):
 		t += " " + check(P)
 	return t
@@ -315,7 +301,7 @@ func build(P: Dictionary) -> String:
 	book.stock["stone"] = int(book.stock.get("stone", 0)) - n
 	Records.note(int(book.id), "stone", "building", n)
 	var were := Terraces.joins(P)
-	var w := Terraces.add(P, {"town": town, "paid": n, "crop": crop})
+	var w := Terraces.add(P, {"town": town, "paid": n})
 	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
 	built.append({"wall": w, "were": were, "stone": n, "parts": parts, "town": town})
 	draft = null
@@ -323,7 +309,8 @@ func build(P: Dictionary) -> String:
 	_flat = {}
 	_ghost = _drawn if in_hand() else null
 	_drawn = null
-	_changed(say("built") % [P.long, n])
+	_say(say("built") % [P.long, n])
+	_changed()
 	return ""
 
 
@@ -353,82 +340,21 @@ func pull_down(w: Dictionary) -> bool:
 		Origins.gain(book, str(book.get("stone_origin", "plain")), n)
 		Records.note(int(book.id), "stone", "back", n)
 	picked = 0
-	_changed(say("pulled") % n)
+	_say(say("pulled") % n)
+	_changed()
 	return true
 
 
-## Plant something else on a wall that stands (its card), or clear it ("").
-func plant(w: Dictionary, kind: String) -> void:
-	if w.is_empty() or str(w.crop) == kind:
-		return
-	Terraces.set_crop(w.id, kind)
-	_changed(say("set") % Terraces.crop_of(kind).what if kind != "" else say("cleared"))
-
-
-## A wall came, went or was planted. (The ground, its stones and its plants follow by themselves: TerraceView.) How far every house is from the nearest vines, lemons
-## and olives is measured again; only where that changes what a grower does is the town's day worked out again. `said_`: what to tell the player, with who stands idle now.
-func _changed(said_: String) -> void:
-	var again_ := false
-	var idle := {}                                             # trade -> families that have nowhere to work now
-	for h in f.plots.houses:
-		if h.kind == "annex" or not h.has("near"):
-			continue
-		var was: Dictionary = h.near
-		var now := PlotField.near_dists(h.m)
-		h["near"] = now
-		var use := str(h.get("use", "home"))
-		if not Trades.planted(use) or float(was.get(Trades.cfg.trades[use].near, INF)) == float(now.get(Trades.cfg.trades[use].near, INF)):
-			continue
-		again_ = true
-		if Trades.no_ground(use, now) and not Trades.no_ground(use, was):
-			idle[use] = int(idle.get(use, 0)) + int(h.get("families", 1))
-	for use in idle:
-		var n: int = idle[use]
-		if n > 0:
-			said_ += say("idle") % [n, str(Trades.cfg.trades[use].name).trim_suffix(" family"), "y" if n == 1 else "ies", "s" if n == 1 else "", Terraces.crop_of(str(Trades.cfg.trades[use].near)).patch, int(Trades.cfg.trades[use].near_within)]
-	if again_:
-		f.refresh(false, true)
-	_say(said_)
+## (The ground, its stones and its plants follow by themselves: TerraceView.)
+func _changed() -> void:
 	_redraw()
-
-
-## The families who work on this terrace: growers whose nearest planted ground it is.
-func workers(w: Dictionary) -> int:
-	var n := 0
-	var use := str(Terraces.crop_of(str(w.crop)).get("trade", ""))
-	if use == "" or Terraces.fields(w).is_empty():
-		return 0
-	var all := Terraces.grounds(str(w.crop))
-	for h in f.plots.houses:
-		if h.kind == "annex" or str(h.get("use", "home")) != use or Trades.no_ground(use, h.get("near", {})):
-			continue
-		var best := {}
-		var bd := INF
-		for r in all:
-			var d := maxf(0.0, (r.at as Vector2).distance_to(h.m) - float(r.radius))
-			if d < bd:
-				bd = d
-				best = r
-		if int(best.get("wall", 0)) == int(w.id):
-			n += int(h.get("families", 1))
-	return n
-
-
-## What the card says about what grows there.
-func crop_words(w: Dictionary) -> String:
-	if str(w.crop) == "":
-		return say("bare")
-	var C := Terraces.crop_of(str(w.crop))
-	var T_: Dictionary = Trades.cfg.trades[C.trade]
-	var who := str(T_.name).trim_suffix(" family")
-	return say("grows") % C.what + " " + (say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)] if Terraces.workable(w) else say("card_small") % [who, int(Terraces.cfg.crops.least_area)])
 
 
 ## The card of a finished wall: [title, words, what comes back, why it must stay ("" = it may go)].
 func card(w: Dictionary) -> Array:
 	var long: float = maxf(1.0, w.len - 2.0 * Terraces.TAPER)
 	var D := Terraces.deep_of(w)
-	return [say("title"), "%s\n%s\n%s" % [say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)], crop_words(w), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
+	return [say("title"), "%s\n%s\n%s" % [say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)], say("bare") if str(w.crop) == "" else str(w.crop).capitalize(), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
 
 
 var said := ""                              # the last thing told (for the tests)
@@ -543,10 +469,8 @@ func _wall(mb: MeshBuilder) -> void:
 	var moved: bool = _flat.is_empty() or _flat.side != P.side or absf(_flat.long - float(P.long)) > float(T().snap)
 	var pale := _col("flat") if ok or short(P) else _col("bad")
 	if moved and Time.get_ticks_msec() - _flat_at >= int(T().look_every):
-		var S := Terraces.shape(P)
-		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new(), "area": Terraces.area(S)}
-		f.note = words(P)
-		for t in flat_of(P, S):
+		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new()}
+		for t in flat_of(P):
 			var c := []
 			for q in t:
 				c.append(Color(pale.r, pale.g, pale.b, pale.a * q[1]))
@@ -563,9 +487,8 @@ func _wall(mb: MeshBuilder) -> void:
 
 
 ## The raised ground of a planned wall as triangles in the sea's metres, each corner [where, how full (0 to 1)], each cut to the band the wall raises.
-static func flat_of(P: Dictionary, w := {}) -> Array:
-	if w.is_empty():
-		w = Terraces.shape(P)
+static func flat_of(P: Dictionary) -> Array:
+	var w := Terraces.shape(P)
 	var s: Dictionary = Island.isles[P.isle]
 	var h: PackedFloat32Array = s.h
 	var n: int = s.n
