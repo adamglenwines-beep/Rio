@@ -103,9 +103,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **T3, v1.419:** second half: hoist and crews on boats that carry goods. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
 - **P2, v1.420:** in heaves over rollers; up a ramp with a hand winch; in the morning they walk down from their door. Put in as it stands on Adam's word (26 Dec); he gives his answer after playing.
 - **H2, v1.421:** Two leftovers: made faster in mid-throw he works as fast as the day runs (0 faults, 1,871 before); at the fast speed the child walks to the stern while the gozzo is pulled up.
-- **V13, v1.422:** First part: waves 1.2 m instead of 1.9 m from dip to crest, the swell reads from above, foam as a broken web that comes with the wave. The second part, sea floors for the other islands, is being made.
-- **V13, v1.423:** V13's second part: beds of stone and weed along the shores of all four islands, plain sand before every landing beach; none under steep cliffs.
-- Where it is: At work: V5 (cloud shadows: built, being checked), T5 (rope toss: being filmed and checked), V14 (living shore: being built). Waiting: Z1 (last of all).. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- Where it is: Adam, 26 Dec: the four are in (v1.417 to v1.420), he will play and answer. His new wish, T5 (a rope tossed on to a bollard), starts now. At work: V5 (cloud shadows, first try), V13 (waves and foam, first try). Waiting, and why: V14 (same shader as V13); Z1 (last). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
