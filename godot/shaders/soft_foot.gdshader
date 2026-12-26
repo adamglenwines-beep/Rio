@@ -11,7 +11,7 @@ render_mode blend_mul, depth_draw_never, cull_disabled, fog_disabled, ambient_li
 // Numbers: data/soft_foot.json.
 // UV.x = metres along the wall; UV.y = on the wall: metres above the ground; on the ground: 0 at the wall to 1 at the outer edge.
 // UV2.x = 1 on the wall, 0 on the ground; UV2.y = on the wall: metres above the floor of the house; on the ground: metres to the outer edge.
-// COLOR.r = how much (0 to 1), COLOR.g = 1 where the wall is stone up to its low stone foot's top, COLOR.b = 1 on a lane's paving, COLOR.a = 0 on a wall of bare stone (KA1).
+// COLOR.r = how much (0 to 1), COLOR.g = 1 where the wall is stone up to its low stone foot's top, COLOR.b = 1 on a lane's paving.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D map_tex : repeat_enable, filter_linear_mipmap;     // the lanes' paving: red = height, blue = joint (the same as in paving.gdshader)
@@ -19,9 +19,6 @@ uniform float paving_scale = 0.5;
 uniform vec3 plaster = vec3(0.6, 0.49, 0.36);
 uniform vec3 moss = vec3(0.55, 0.6, 0.38);
 uniform vec3 stone = vec3(0.62, 0.56, 0.44);
-uniform vec3 bare_stone = vec3(0.8, 0.77, 0.69);      // KA1: the damp on a wall of bare stone, and its greenish spots: only a little darker than the stone
-uniform vec3 bare_moss = vec3(0.74, 0.78, 0.62);
-uniform vec2 bare_k = vec2(0.6, 0.9);                // how high it may climb there, metres, and how much of it shows
 uniform vec3 shade_col = vec3(0.4, 0.33, 0.24);
 uniform vec3 soil = vec3(0.5, 0.41, 0.29);
 uniform vec3 joint_soil = vec3(0.5, 0.45, 0.3);
@@ -90,21 +87,16 @@ void fragment() {
 		// Y3 (26 Dec 2026): the damp climbs unevenly: a hand high at most places, knee-high at some, hardly at all at others; it is darkest at the ground and
 		// goes out upwards in blotches, with no line at its top
 		float climb = smoothstep(0.36, 0.66, texture(noise_tex, along * damp.y + vec2(0.31, 0.77), 1.5).r * 0.6 + texture(noise_tex, along * damp.y * 3.7 + vec2(0.05, 0.4), 1.5).b * 0.4);
-		float rough_stone = step(COLOR.a, 0.5);                          // KA1: a house of bare stone
-		float top = mix(k.x, bare_k.x, rough_stone) * mix(damp.x, 1.0, climb * climb) * mix(0.6, 1.0, much);      // how far up it reaches here
+		float top = k.x * mix(damp.x, 1.0, climb * climb) * mix(0.6, 1.0, much);      // how far up it reaches here
 		float left = clamp(1.0 - d / top + ((b - 0.5) * 0.9 + (c - 0.5) * 0.7) * damp.z * smoothstep(0.0, 0.08, d), 0.0, 1.0);
 		al = left * left * (3.0 - 2.0 * left);
-		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.2, top * 0.5, d) * mix(0.3, 0.15, rough_stone));      // single splashes above it
+		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.2, top * 0.5, d) * 0.3);      // single splashes above it
 		float green = smoothstep(0.36, 0.60, a * 0.4 + b * 0.6);
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
 		vec3 bare = mix(plaster, stone, st);
 		col = mix(bare, moss, green * mix(1.0, 0.5, st)) * mix(0.9, 1.08, c);
 		col_shade = mix(bare, moss, smoothstep(0.2, 0.5, a * 0.4 + b * 0.6) * mix(1.0, 0.6, st)) * mix(0.9, 1.08, c);      // (brown on a wall in blue shade was just grey: one saw no damp at all)
-		if (rough_stone > 0.5) {                                           // KA1: none of the plaster's stain: the stone is only a little darker where it is damp
-			col = mix(bare_stone, bare_moss, green) * mix(0.94, 1.05, c);
-			col_shade = col;
-		}
-		al *= mix(k.z, bare_k.y, rough_stone);
+		al *= k.z;
 		al_sun = al;
 	} else {
 		float edge = mix(0.35, 1.0, rough);
