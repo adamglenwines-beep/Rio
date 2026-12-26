@@ -67,6 +67,14 @@ static func marked(of: String, at: Vector2, far := 1.0) -> Dictionary:
 	return best
 
 
+## KA5: the thing whose steps the player made into a ramp was moved: so is the mark.
+static func moved(of: String, from: Vector2, to: Vector2) -> void:
+	for m in made:
+		if str(m.of) == of and (m.at as Vector2).distance_to(from) < 0.3:
+			m.at = to
+			version += 1
+
+
 ## A slope as people say it: "5", "4.4".
 static func one_in(grade: float) -> String:
 	var n := snappedf(1.0 / maxf(grade, 0.001), 0.1)
