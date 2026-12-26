@@ -393,6 +393,15 @@ func calm_at(p: Vector2) -> float:
 	return lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, sd))
 
 
+## Y5 (26 Dec 2026): the highest the water can come at a spot: every wave at its top at once, in a set of high ones. It does not change with the clock, so the
+## camera can keep clear of it without bobbing (orbit_camera.gd).
+func highest_at(p: Vector2) -> float:
+	var h := 0.0
+	for w in waves:
+		h += float(w[2]) * (1.0 + (set_amount if float(w[6]) >= set_from else 0.0))
+	return rest_y + h * calm_at(p)
+
+
 ## Height of the water's surface at the spot (x, z) of the world, now (or at time t).
 ## The waves slide the water sideways as well as lifting it, so the answer is found by stepping
 ## back to the water that has been carried to this spot (two steps is plenty).

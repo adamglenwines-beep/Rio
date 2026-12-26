@@ -251,6 +251,23 @@ uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
 uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
 uniform float net_stone = 0.35;               // how much of it is left on dark stone
 #endif
+#ifndef OLD_ISLES
+// V13 (26 Dec 2026): dark beds of stone and weed with lanes of sand along every shore but Cala's own square (data/sea_beds.json -> isles; tools/sea/isle_beds.py;
+// scripts/sea_beds.gd; Test tools "Sea: floors of all islands"; --oldisles sets OLD_ISLES in this text). Read only where Cala's own picture is not.
+uniform sampler2D isle_plan : repeat_disable, filter_linear;             // laid out like depth_tex: how deep the stony floor lies under sand; how much weed
+uniform sampler2D isle_col : source_color, repeat_enable, filter_linear_mipmap;    // one piece of stony floor: colour, and height in the fourth channel
+uniform sampler2D isle_light : repeat_enable, filter_linear_mipmap;      // from when until when the sun reaches the spot; how it slopes
+uniform float isle_tile = 51.2;               // metres one piece covers
+uniform float isle_hmax = 2.6;                // metres that white stands for in its height
+uniform float isle_buried = 2.6;              // metres of sand over it where there is only sand
+uniform float isle_low = 1.2;                 // a stone's top lies at least so far under the water
+uniform float isle_full = 2.6;                // metres of water over that from which stones have their full height
+uniform float isle_weed = 0.55;               // how high the weed stands where there is most of it
+uniform float isle_bright = 1.0;
+uniform vec2 isle_gone = vec2(4.5, 12.0);     // the depths between which the beds melt into the blue
+uniform vec2 isle_steep = vec2(1.5, 3.2);      // how steep the floor may be, before the stones on it look like drips
+uniform float isle_foot = 0.35;               // how dark the sand is at the foot of a stone
+#endif
 uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
@@ -445,6 +462,9 @@ uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of 
 #ifndef OLD_SHORE
 #include "res://shaders/shore_waves.gdshaderinc"
 #include "res://shaders/shore_sea.gdshaderinc"
+#endif
+#ifndef OLD_OPEN
+#include "res://shaders/open_sea.gdshaderinc"
 #endif
 
 varying vec3 wpos;
@@ -813,6 +833,55 @@ void fragment() {
 			fdep = max(fdep - on_stone, 0.05);
 			fq = wq;
 		}
+#ifndef OLD_ISLES
+		else if (fdep > isle_low && fdep < isle_gone.y) {
+			// V13: the other shores. The plan says how high the sand lies over the stony floor here; where it is low enough the line of sight steps down
+			// through the stones as it does at Cala, in 8 steps (2 + 8 lookups at most, 17 at Cala)
+			vec3 ps = isle_spot(fq);
+			vec2 plan = ps.z > 0.5 ? texture(isle_plan, (ps.xy - shore_rect.xy) * shore_rect.zw).rg * vec2(1.275, 1.0) : vec2(1.0, 0.0);
+			float bare = smoothstep(1.02, 1.2, plan.x);         // a lane or a landing beach: sand, and no weed on it
+			fl = mix(fl, sand, bare * (1.0 - rock));
+			if (plan.x < 0.97 && steep < isle_steep.y) {      // (on a steep drop nothing of the stones is seen: no steps there)
+				float tall = isle_hmax * clamp((fdep - isle_low) / isle_full, 0.0, 1.0);        // (flat stones in shallow water)
+				float buried = plan.x * isle_buried * tall / isle_hmax;
+				vec2 iq = fq / isle_tile;
+				vec2 igx = dFdx(uv) * (1.0 + beds_soft * fdep) / isle_tile;
+				vec2 igy = dFdy(uv) * (1.0 + beds_soft * fdep) / isle_tile;
+				vec2 up_uv = -ray_m / isle_tile;
+				float s_hit = 0.0;
+				vec2 qh = iq;
+				vec4 cc = vec4(0.0);
+				for (int k = 0; k < 8; k++) {                     // (the last one is the floor itself)
+					float s_k = max(tall - buried, 0.0) * (1.0 - float(k) / 7.0);
+					vec2 q = iq + up_uv * s_k;
+					cc = textureGrad(isle_col, q, igx, igy);
+					if (k == 7 || cc.a * tall - buried >= s_k) {
+						s_hit = s_k;
+						qh = q;
+						break;
+					}
+				}
+				float out_of = cc.a * tall - buried;                // metres this bit stands out of the sand
+				float shown = smoothstep(-0.02, 0.05, out_of) * (1.0 - smoothstep(isle_gone.x, isle_gone.y, fdep)) * (1.0 - smoothstep(isle_steep.x, isle_steep.y, steep));      // (or a bed on a steep drop ends in one sharp line against the blue)
+				float grass = smoothstep(-0.12, 0.12, plan.y * isle_weed * (0.6 + wl) - cc.a * isle_hmax) * shown;       // weed over the low stones
+				vec3 sunv = normalize(sun_dir);
+				vec4 li = textureGrad(isle_light, qh, igx, igy);
+				vec2 lean = (li.ba - 0.5) * 5.0 * tall / isle_hmax;
+				float hour = acos(clamp(sunv.x, -1.0, 1.0)) / PI;
+				float cov = shown * (1.0 - 0.7 * grass);
+				sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cov);
+				float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
+				float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
+				vec3 on_it = mix(cc.rgb * lit * isle_bright, weedc * 1.3, grass);
+				dark = (1.0 - pow(clamp(dot(on_it, vec3(0.21, 0.72, 0.07)) / beds_pale.x, 0.0, 1.0), beds_pale.y)) * shown;
+				fl *= 1.0 - isle_foot * smoothstep(-0.35, 0.0, out_of) * (1.0 - shown) * smoothstep(0.95, 0.8, plan.x);
+				fl = mix(fl, on_it, shown);
+				on_stone = s_hit * shown;
+				fq += (qh - iq) * isle_tile;
+				fdep = max(fdep - on_stone, 0.05);
+			}
+		}
+#endif
 	}
 	// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 	float shade = 0.0;
@@ -951,7 +1020,33 @@ void fragment() {
 		slope -= gt * (rise * tall * live_tilt);
 	}
 #endif
-#ifndef OLD_WAVES
+#ifndef OLD_OPEN
+	// Y5: the wind in its patches, and the waves it makes, by which all below is broken up
+	vec2 windw = open_in(uv);
+	float blow = open_blow(noise_tex, windw, roll_time, slant);
+	vec2 warp = (NOISE(uv / sea3_warp_size / 4.0 + vec2(0.23, t * 0.0004)).rg - 0.5) * 2.0 * sea3_warp;      // (the ground they lie on is bent a little, so that no two copies look alike)
+	float lead_ = smoothstep(0.36, 0.64, NOISE(uv / sea3_patch / 4.0 + vec2(t * 0.0008, 0.61)).b);              // which of the two sizes leads
+	vec3 chop = open_chop(windw + warp, roll_time, lead_);
+	float ruffled = mix(open_calm, 1.0, blow) * (0.35 + 0.65 * rc);
+#ifndef OLD_SHORE
+	ruffled *= mix(live_still, 1.0, swell_in);
+#endif
+	{
+		vec2 to_us = normalize(CAMERA_POSITION_WORLD.xz - wpos.xz + vec2(0.001));
+		// the big waves: only their upper part is lighter, with an edge that the small waves break up, and the dips are shallow: wide soft bands of light and dark were
+		// what looked like cloth
+		float hc = hsum + chop.z * ruffled * open_rag;
+		float strong = mix(lace_even, 1.0, blow) * roll_shade * open_swell * mix(1.0, open_far, smoothstep(0.2, 0.7, px));
+		float lean = clamp(dot(slope, to_us) * 2.2, -1.0, 1.0) * lace_face;
+		float up = smoothstep(0.15, 1.05, hc);
+		up = up * up * lace_crest * 1.5 + max(lean, 0.0) * 0.3;
+		float down = smoothstep(0.05, -0.95, hc) * lace_dip + max(-lean, 0.0) * 0.3;
+		col *= 1.0 + up * strong;
+		col += sea3_shallow * 0.20 * smoothstep(0.55, 1.15, hc) * lace_crest * strong * rc;
+		col *= vec3(1.0) - (vec3(1.0) - lace_dip_tint * 0.35) * down * strong;
+		col *= 1.0 - open_dark * (1.0 - blow) * rc;
+	}
+#elif !defined(OLD_WAVES)
 	// V13: lighter tops, darker and bluer dips, and the sides that lean away from the eye a little lighter than those that lean to it. All of it comes and goes in
 	// broad patches, so that the swell never lies there as ploughed rows.
 	{
@@ -987,6 +1082,21 @@ void fragment() {
 	bool weave = sea3_on > 0.5 && sea3_weave > 0.5;
 	vec2 wuv = uv;
 	float lead = 0.5;                                 // which of the two sizes leads here
+#ifndef OLD_OPEN
+	weave = true;
+	wuv += warp;
+	float gust = mix(0.35, 1.0, blow);
+	// the smallest ripples only where a dot of the screen can show them; from further off the wind's own waves (above) are all there is
+	vec2 r1 = px < 0.3 ? texture(ripple_short_tex, wuv / sea3_ripples.x + vec2(t * 0.008, -t * 0.021)).rg - 0.5 : vec2(0.0);
+	vec2 r2 = vec2(0.0);
+	vec2 rip = vec2(0.0);
+	{
+		vec2 gu = vec2(uv.x * glitter_turn.x - uv.y * glitter_turn.y, uv.x * glitter_turn.y + uv.y * glitter_turn.x);
+		vec2 g2 = px < 0.12 ? texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(t * 0.041, -t * 0.029)).rg - 0.5 : vec2(0.0);
+		vec2 fine = vec2(g2.x * glitter_turn.x + g2.y * glitter_turn.y, -g2.x * glitter_turn.y + g2.y * glitter_turn.x) * (1.0 - smoothstep(0.03, 0.12, px));
+		rip = ((r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust - chop.xy * open_slope * 0.25 * ruffled) * (0.45 + 0.55 * rc);
+	}
+#else
 	if (weave) {
 		wuv += (NOISE(uv / sea3_warp_size / 4.0 + vec2(0.23, t * 0.0004)).rg - 0.5) * 2.0 * sea3_warp;
 		lead = smoothstep(0.36, 0.64, NOISE(uv / sea3_patch / 4.0 + vec2(t * 0.0008, 0.61)).b);
@@ -1011,6 +1121,7 @@ void fragment() {
 		fine *= 1.0 - smoothstep(0.03, 0.12, px);   // too small to see far off: leave it to the sparkle's broad path
 		rip = (broad + (r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust) * (0.45 + 0.55 * rc);
 	}
+#endif
 #ifndef OLD_SHORE
 	rip *= mix(live_still, 1.0, swell_in);
 #endif
@@ -1022,6 +1133,19 @@ void fragment() {
 	// ---- sea round one: foam that ages ----
 	float farf = smoothstep(0.14, 0.8, px);
 	vec2 fst = rest / sea3_tile + vec2(t * 0.0021, -t * 0.0013);
+#ifndef OLD_OPEN
+	vec2 eye = normalize(CAMERA_POSITION_WORLD - wpos).xz;
+	// Y5: the wind's waves, seen: the side to the eye shows the deep, the other the sky, the tops are thin and light
+	{
+		// (the wind's waves only as far as he looks along the wind: seen from the side, the joints between their crests lay on the water like threads)
+		float with_it = dot(eye, open_wind);
+		vec2 from = open_wind * (with_it + 0.35 * with_it / (abs(with_it) + 0.12)) * 0.8 + eye * 0.2;
+		float face = (dot(r1, eye) * 0.7 * gust * (0.25 + 0.75 * rc) + dot(chop.xy, from) * open_face * ruffled) * sea3_chop;
+		float tops = smoothstep(0.25, 1.0, chop.z) * open_top * ruffled;
+		col *= clamp(1.0 + face * 1.6 + tops, 0.5, 1.9);
+		col += sea3_shallow * 0.10 * (max(face - 0.12, 0.0) * 4.0 + tops);
+	}
+#else
 	// wind patches: darker where ripples stand, paler and smoother between
 	col *= 1.0 + sea3_gust * (0.62 - gust) * rc;
 	// the small waves, seen: a face tilted to the eye shows the deep, one tilted away shows the sky
@@ -1039,6 +1163,7 @@ void fragment() {
 	float face = dot(r1 * 0.9 + r3 * 1.1, eye) * (0.25 + 0.75 * rc) * (0.45 + 0.55 * gust) * sea3_chop;
 	col *= clamp(1.0 + face * 1.6, 0.55, 1.6);
 	col += sea3_shallow * 0.10 * max(face - 0.12, 0.0) * 4.0;
+#endif
 	vec2 fm = vec2(0.0);
 	float air = 0.0;
 	// whitecaps: each of the two long waves leaves foam where its crest broke; it stays put and wears away
@@ -1052,12 +1177,21 @@ void fragment() {
 			if (ready > 0.04) {
 				vec2 jump = vec2(fract(crest * 0.618 + float(i) * 0.37), fract(crest * 0.414));
 				// V1: at full size, however far off: blurred, hardly a place would reach the number at which a cap breaks
+#ifndef OLD_OPEN
+				// Y5: drawn out along the crest, many where the wind blows and none where it does not
+				vec2 cw = vec2(-roll_a[i].y * rest.x + roll_a[i].x * rest.y, dot(roll_a[i].xy, rest)) * open_cap_long * open_cap_size;
+				vec3 pn = textureLod(noise_tex, cw * 0.019 + jump, 0.0).rgb;
+				float caps = mix(open_caps.x, open_caps.y, blow);
+#else
+				vec2 cw = rest;
+				float caps = 0.16 * sea3_caps;
 				vec3 pn = textureLod(noise_tex, rest * 0.019 + jump, 0.0).rgb;
+#endif
 				float where = pn.g * 0.62;
-				if (where > 0.28 - 0.16 * sea3_caps) {
-					where += textureLod(noise_tex, rest * 0.057 + jump.yx, 0.0).r * 0.38;
+				if (where > 0.28 - caps) {
+					where += textureLod(noise_tex, cw * 0.057 + jump.yx, 0.0).r * 0.38;
 				}
-				float brk = smoothstep(0.66 - 0.16 * sea3_caps, 0.86 - 0.16 * sea3_caps, where);
+				float brk = smoothstep(0.66 - caps, 0.86 - caps, where);
 				float amt = brk * 0.62 * ready * smoothstep(0.0, 0.04, life);
 				if (amt > 0.01) {
 					vec2 w3 = foam_wear(fst * 1.4 + jump, amt, farf) * vec2(0.85, 0.75);
@@ -1286,6 +1420,11 @@ void fragment() {
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
 	glint_lie = vec4(0.0);
 	foam_lies = step(0.5, foam);
+#ifndef OLD_OPEN
+	// Y5: no round sparks but short streaks: they lie on the tops of the wind's small waves, many where the big waves lean just right between the eye and the sun, few
+	// elsewhere, and none in the calm. No places to look for: nothing blinks, a streak wanders with its wave.
+	open_lie = vec4(-slope, chop.z - abs(dot(chop.xy, vec2(-open_wind.y, open_wind.x))) * open_glint_short - abs(r1.x) * open_glint_broken, (1.0 - foam) * smoothstep(0.15, 0.8, blow) * (0.25 + 0.75 * rc));
+#else
 	{
 		vec2 gx = dFdx(uv);
 		vec2 gy = dFdy(uv);
@@ -1316,6 +1455,7 @@ void fragment() {
 			}
 		}
 	}
+#endif
 }
 
 // V12: the light on the sea. The even light is as before; the shine is worked out here, so that shade (ATTENUATION) takes it away: a soft one for every light,
@@ -1324,7 +1464,11 @@ void light() {
 	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	vec3 fall = LIGHT_COLOR * ATTENUATION;
 	DIFFUSE_LIGHT += fall * nl / PI;
+#ifndef OLD_OPEN
+	bool glint_here = LIGHT_IS_DIRECTIONAL && open_lie.w > 0.0;
+#else
 	bool glint_here = LIGHT_IS_DIRECTIONAL && glint_two.x + glint_two.z > 0.0;
+#endif
 	if (nl > 0.0 && (glint_here || !LIGHT_IS_DIRECTIONAL || mend_sheen.y > 0.0)) {      // (most of the sea by day: no shine to work out)
 		vec3 hv = normalize(VIEW + LIGHT);
 		float nh = clamp(dot(NORMAL, hv), 0.0, 1.0);
@@ -1335,12 +1479,20 @@ void light() {
 		vec3 shine = vec3(f * a2 / (PI * q * q) * 0.25 / max(nl, 0.15)) * nl * (LIGHT_IS_DIRECTIONAL ? mend_sheen.y : 1.0) * (1.0 - 0.8 * foam_lies);
 		if (glint_here) {
 			vec3 hw = (INV_VIEW_MATRIX * vec4(hv, 0.0)).xyz;
+#ifndef OLD_OPEN
+			vec2 off = (hw.xz / max(hw.y, 0.05) - open_lie.xy) / open_glint_slope;
+			float need = open_glint.x + open_glint.y * (1.0 - 1.0 / (1.0 + dot(off, off))) + 0.5 * (1.0 - open_lie.w);
+			float lit = smoothstep(need, need + open_glint.z, open_lie.z);
+			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));
+			shine += vec3(lit * open_glint_light * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
+#else
 			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
 			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));      // (sea3_sun is none at night)
 			float o2 = dot(off, off) * 0.5;
 			float chance = moon.y * mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
 			float lit = glint_two.x * smoothstep(0.0, 0.03, chance * (1.0 - glint_lie.w) - glint_two.y) + glint_two.z * smoothstep(0.0, 0.03, chance * glint_lie.w - glint_two.w);
 			shine += vec3(lit * mend_glints * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
+#endif
 		}
 		SPECULAR_LIGHT += fall * SPECULAR_AMOUNT * shine;
 	}

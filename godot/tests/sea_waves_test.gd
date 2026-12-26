@@ -44,7 +44,7 @@ func _init() -> void:
 	for i in sea.waves.size():
 		same = same and dirs[i][0].is_equal_approx(sea.waves[i][0]) and is_equal_approx(dirs[i][1], sea.waves[i][6])
 	ok("directions and lengths stay, and with them the wind", same and Wind.way().is_equal_approx(windy))
-	ok("the old way: its word is in the text", SeaMend.words() == ["OLD_WAVES", "OLD_SHORE"] and SeaMend.shader().code.contains("#define OLD_WAVES"))
+	ok("the old way: its word is in the text", SeaMend.words() == ["OLD_WAVES", "OLD_SHORE", "OLD_OPEN"] and SeaMend.shader().code.contains("#define OLD_WAVES"))
 	StoneRun.set_on("sea_waves", true)
 	ok("and on again: none", SeaMend.words() == [])
 	print("SEA waves: %.2f m from dip to crest now, %.2f m before; one spot goes up and down %.2f and %.2f m in a minute" % [new_h[0], old_h[0], new_h[1], old_h[1]])
