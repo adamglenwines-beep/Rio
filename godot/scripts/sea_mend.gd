@@ -18,7 +18,7 @@ static func lace() -> bool:
 
 
 ## Which words are set in the shader's text: OLD_SEA = the sea before V12 (and then with the floor and the waves it had), OLD_FLOOR = the floor at Cala before V12b,
-## OLD_WAVES = the swell's look and the foam before V13, OLD_ISLES = the floor of the other shores before V13.
+## OLD_WAVES = the swell's look and the foam before V13.
 static func words() -> Array:
 	var w := []
 	if not on():
@@ -27,8 +27,8 @@ static func words() -> Array:
 		w.append("OLD_FLOOR")
 	if not lace():
 		w.append("OLD_WAVES")
-	if not SeaBeds.isles():
-		w.append("OLD_ISLES")
+	if not ShoreWaves.on():
+		w.append("OLD_SHORE")                                  # V14: the shore of before the living one
 	return w
 
 
@@ -46,11 +46,17 @@ static func shader() -> Shader:
 
 ## The numbers of data/water.json -> mend, each as mend_<name>, and of -> lace (V13), each as lace_<name>.
 static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
-	for block in ["mend", "lace"]:
+	for block in ["mend", "lace", "live"]:
 		var d: Dictionary = water.get(block, {})
 		for key in d:
 			var v = d[key]
 			if str(key).begins_with("_") or (block == "lace" and key in ["height", "sharp"]):      # (those two: scripts/sea.gd)
+				continue
+			if block == "live":                                     # V14 (bake: the tool's; land and uneven: scripts/shore_waves.gd)
+				if v is Array:
+					m.set_shader_parameter("live_" + key, Vector2(v[0], v[1]) if v.size() == 2 else (Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3])))
+				elif not v is Dictionary and key != "uneven":
+					m.set_shader_parameter("live_" + key, float(v))
 				continue
 			if v is Array and v.size() == 3:
 				m.set_shader_parameter("%s_%s" % [block, key], Color(v[0], v[1], v[2]))

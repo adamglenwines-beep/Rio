@@ -529,7 +529,7 @@ throwing the net, polished version". If time runs short, H1 and H2 come before F
     a test shows that no crew is ashore while its boat is at sea; and the late save with all its boats out is within the speed rule above,
     old and new taking turns.
 
-- [x] v1.406 **H2 · He throws the net and hauls it in, polished** (needs H1)
+- [x] v1.406, v1.421 **H2 · He throws the net and hauls it in, polished** (needs H1)
   - **Adam wants a polished version, not a first go.** Take the time it needs. Up to **five** tries for this one.
   - **The net** (Claude's pick): the round throwing net of this coast, with lead weights round its edge. A record from Ameglia, near La
     Spezia, tells how it is used (https://sigecweb.beniculturali.it/sigec/item/print/ICCD5537527): gathered neatly over the left arm, the
@@ -624,7 +624,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
     of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
 
-- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+- [x] v1.420 **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
   - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
     "yes to your version". Points marked (Claude's pick) were not in that description.
   - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a
@@ -719,7 +719,7 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there is a film of each boat leaving, turning through the wind and arriving, close and from his usual height; no boat is tied up with
     its sail set; and a check shows that sails, leaning and people change nothing in the rules.
 
-- [ ] v1.415 so far **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
+- [x] v1.415, v1.419 **T3 · They work: the tartana's net and the leudo's cargo** (needs T2 and H2)
   - **The tartana fishes under sail.** In this way of fishing, called "a tartana" after the boat, one boat lay side-on to the wind with a large net stretched
     from two poles, one at the bow and one at the stern, and the wind on the sail pulled boat and net along (https://cris.unibo.it/handle/11585/153616).
     So: the poles go out, the net goes over the side, and the boat drifts slowly sideways, a few metres in all, with the net's lines tight. Then two men haul it
@@ -765,6 +765,19 @@ change to them, so go ahead with them. Read this file again before each T chunk 
   - *Done when* there are pictures before and after, with the sail up at sea, rolled up at a berth and on the beach, close, from 40 m and from his usual height; one
     picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
     triangles, old and new.
+
+- [ ] **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
+  - Adam: "Afterwards, add in a rope toss onto the bollard things at either the quay or harbour or pier, your choose. Just lock one boat typr for ot the moment and
+    do a round one."
+  - So: **one boat, one place, one round**, then into the game for him to try. No second round before he has answered.
+  - Claude's pick: the **fishing gozzo** that has its berth at a **quay**, because the stone bollards stand there and its man and child are aboard already. It comes in
+    with its bow to the quay. A few metres off the man leaves the oars, goes to the bow, takes up a coil with a loop in its end, and tosses it over the bollard. The
+    loop falls over the stone and settles, he pulls the boat in the last bit hand over hand, and makes the rope fast. That rope is then the mooring rope.
+  - The boat is home at the same second as now, so nothing in the town's trade changes. In the morning he lifts the loop off, or the rope just goes, whichever is
+    simple. A berth with no bollard in reach stays as it is. Only at the normal speed, when it can be seen; faster than that it ties up as now.
+  - Movement made the way the net and the pulling-up were (H2, P2). One switch in Test tools, on by default. A real loop round the bollard at rest.
+  - *Done when* a short film from close by and one from 40 m show it, hands on the rope, the loop round the stone, no jump where the thrown rope becomes the mooring rope,
+    and a counted day shows nobody in two places.
 
 **For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
@@ -994,7 +1007,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
     beds", with v1.374's floor behind it.
   - **Honest limit:** about three quarters of the target from his usual height. The rest is painted light that a moving picture will not match. The net and the shadows are the likeliest to need the extra tries.
     The movement has to be judged by Adam on his PC.
-- [ ] **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
+- [ ] v1.422 so far **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
   his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
 - [ ] **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
