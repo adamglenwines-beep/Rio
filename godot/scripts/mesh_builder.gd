@@ -4,8 +4,6 @@ extends RefCounted
 ## Every shape is flat-shaded: each triangle carries the normal it is given.
 
 var surf := {}
-## K-quay (26 Dec 2026): where a quay is laid stone by stone each piece carries when it is laid (scripts/quay_laying.gd); NAN = it carries nothing.
-var num := NAN
 
 
 func _s(mat: String) -> Dictionary:
@@ -44,10 +42,6 @@ func tri(mat: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, col := Col
 	s.n.append(n); s.n.append(n); s.n.append(n)
 	s.uv.append(ua); s.uv.append(ub); s.uv.append(uc)
 	s.c.append(col); s.c.append(col); s.c.append(col)
-	if not is_nan(num):
-		if not s.has("k"):
-			s["k"] = PackedFloat32Array()
-		s.k.append(num); s.k.append(num); s.k.append(num)
 
 
 ## Triangle with its own normal at each corner (smooth shading).
@@ -274,9 +268,6 @@ func commit(mats: Dictionary) -> ArrayMesh:
 		# all zero, written out so that a shader never depends on what a mesh without these numbers reads as
 		var uv2 := PackedVector2Array()
 		uv2.resize(s.v.size())
-		if s.has("k"):                                        # (K-quay: x = when it is laid)
-			for i in s.k.size():
-				uv2[i].x = s.k[i]
 		arr[Mesh.ARRAY_TEX_UV2] = uv2
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		if mats.has(mat):
