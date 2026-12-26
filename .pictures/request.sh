@@ -1,5 +1,7 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
+AT='/tmp/claude-0/s/327723596098/scratchpad/j-steps/base'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps-j'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/t5/y9on.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/toss_day.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t5/y9on' '--looks=near:near:1.8,low:low:4.5')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-tests'
+export J='4'

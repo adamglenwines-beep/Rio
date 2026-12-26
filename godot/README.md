@@ -1179,6 +1179,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.441 · The rope man is drawn from bones
+**The rope man is drawn from bones (Y9, now on).** Adam: "everything approved to put in game". It was the only thing of this run that was built and still switched off.
+- He looks and moves as before, at the same seconds; a judge who did not know which was which could not tell the two apart.
+- His movement takes 0.59 MB in place of 6.22 on the graphics card. In the cloud, where a processor stands in for the card, drawing him took about 8.5 ms in place of 6.5; not measured on Adam's PC. There is one such man at a time at most berths.
+- Only the man who tosses the rope. The hauling, the net and the bigger boats' crews are as they were.
+- Back to the old way: `"bones": {"on": true` to `false` in `godot/data/toss.json`.
+
 ## v1.440 · The winch turns without stopping
 **The winch at a boat ramp turns without stopping (Y13).** Adam: "Make winching animation continuous instead of spurts, but slow winching so it takes same time overall".
 - The man turns the crank evenly and the boat comes up in one steady pull, about 0.7 m a second; it only gets going and stops gently. Before, each turn was a quick pull and a pause.
