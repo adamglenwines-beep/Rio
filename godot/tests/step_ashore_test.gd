@@ -15,16 +15,9 @@ func _initialize() -> void:
 	Berthing.ready()
 	var F: Dictionary = Berthing.cfg.fade
 	ok(StepAshore.on(), "on without a start word")
-	ok(float(F.out) + float(F["in"]) >= 0.9 and float(F.out) + float(F["in"]) <= 1.1, "about a second in all at the normal speed")
-	for fast in [1.0, 5.0, 10.0]:                             # 26 Dec: slower, but nobody is away for long, or walks far while he is half there
-		var o := StepAshore.long("out", fast)
-		var i_ := StepAshore.long("in", fast)
-		ok(o * fast <= 2.5001 and i_ * fast <= 2.5001 and o >= 0.2499 and i_ >= 0.2499, "at %.0fx: %.2f s out, %.2f s in" % [fast, o, i_])
-		ok(StepAshore.aboard(100.0, o, fast) == 1.0 and is_equal_approx(StepAshore.aboard(100.0, o * 0.5, fast), 0.5) and StepAshore.aboard(100.0, 0.0, fast) == 0.0, "at %.0fx: aboard until the fish is ashore, then gone" % fast)
-		ok(is_equal_approx(StepAshore.ashore(0.0, i_ * 0.5, INF, fast), 0.5), "at %.0fx: half there half way" % fast)
-		ok(StepAshore.sets_off(i_ * 0.5 * fast * 1.1, float(F.joins)) < 0.35 * fast, "at %.0fx: he does not walk off while less than half of him is there" % fast)
+	ok(float(F.out) + float(F["in"]) <= 0.5001, "half a second in all")
 	ok(Berthing.seconds("quay") == 9.5 and Berthing.seconds("pier") == 0.0, "the berthing times are what they were")
-	ok(StepAshore.aboard(100.0, float(F.out) + 0.01) == 1.0, "whole until the last half second")
+	ok(StepAshore.aboard(100.0, float(F.out) + 0.01) == 1.0, "whole until the last quarter of a second")
 	ok(StepAshore.aboard(100.0, 0.0) == 0.0, "gone at the second the fish is ashore")
 	ok(is_equal_approx(StepAshore.aboard(100.0, float(F.out) * 0.5), 0.5), "half there half way")
 	ok(StepAshore.aboard(0.0, 100.0) == 0.0 and StepAshore.aboard(float(F.boards), 100.0) == 1.0, "he fades in as the boat leaves")

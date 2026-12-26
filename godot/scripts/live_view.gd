@@ -107,7 +107,7 @@ func _larder_marks(delta: float) -> void:
 		_marks.material_override = mat
 		add_child(_marks)
 	var spots := []
-	if NewTime.on and LiveFish.on():
+	if NewTime.on and LiveFish.on() and Play.on:
 		for h in field.plots.houses:
 			if str(h.get("kind", "")) == "annex":
 				continue
@@ -137,8 +137,8 @@ func _larder_marks(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))   # T5: every live food
-	var want := Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
-	var always := RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
+	var want := Play.on and Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
+	var always := Play.on and RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
 	if always:
 		live_good = true
 	want = want or always
@@ -471,7 +471,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	var left := INF
 	if bool(it.trip[2]):
 		left = (FishingDay.seconds(float(it.trip[1])) - Coin.clock) / fast
-	var much := StepAshore.ashore(float(was[1]), field._sea_real, left, fast)
+	var much := StepAshore.ashore(float(was[1]), field._sea_real, left)
 	_afoot[key] = [now, much]
 	g["seen"] = much
 	if g.kind == "child" and not bool(it.trip[2]):

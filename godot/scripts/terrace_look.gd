@@ -285,12 +285,6 @@ static func wall_material() -> ShaderMaterial:
 		for k in ["patch_hue", "growth", "foot_hue"]:
 			_wall_mat.set_shader_parameter(k, Vector3(W[k][0], W[k][1], W[k][2]))
 		_wall_mat.set_shader_parameter("far_top", float(T.far_light))
-		var B: Dictionary = cfg.blend                          # what makes a wall part of the hill
-		_wall_mat.set_shader_parameter("grass_tex", load("res://textures/hill_grass.webp"))
-		for k in ["grass_m", "creep_m", "top_share", "foot_share", "hang", "climb", "fray", "sink", "creep_most", "far_from", "far_to", "far_by"]:
-			_wall_mat.set_shader_parameter(k, float(B[k]))
-		for k in ["creep_earth", "creep_grass", "far_ground"]:
-			_wall_mat.set_shader_parameter(k, Vector3(B[k][0], B[k][1], B[k][2]))
 	return _wall_mat
 
 

@@ -1,6 +1,6 @@
 class_name PlotField
 extends "res://scripts/field/field_drawing.gd"
-## The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+## The path-drawing test field (v1.18): draws the lanes, yards and houses that scripts/plots.gd
 ## works out, and turns mouse clicks and buttons into calls on it. All the rules are in
 ## plots.gd and data/plots.json; this file only draws and listens.
 ##
@@ -22,6 +22,7 @@ static func on_maps(p: Vector2) -> bool:
 var _click_pos := Vector2.ZERO
 var _planned := []                           # every plot of the plan, untouched (v1.34)
 var _ray := []                              # R1: the line of sight through the pointer: [from, which way]
+var _grow_t := 0.0
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var blocked := 0                             # how many plots are left empty for that reason
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
@@ -80,7 +81,10 @@ func _ready() -> void:
 				if k != "land":
 					back[k] = s[k]
 			services.append(back)
-	tool = "select"                                        # issue 2: the game opens on the neutral tool: a click looks, nothing is drawn
+	if Play.on:
+		Households.on = true
+		Uses.auto = false
+		tool = "select"                                        # issue 2: the game opens on the neutral tool: a click looks, nothing is drawn
 	_point_uses_here()                                        # v1.277: before the first look at the houses, not after it
 	refresh()
 	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
@@ -132,7 +136,7 @@ func refresh(replan := true, by_parts := false) -> void:
 		_fn = FreezeLog.fine("planning", _fn)
 		_planned = asked_only(plots.houses)
 		_plan_key_was = _plan_key()
-	if _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
+	if Play.on and _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
 		_replanned = true
 		plots.fixed = _plan_fixed()
 		_ask_lines()
@@ -142,7 +146,7 @@ func refresh(replan := true, by_parts := false) -> void:
 		_plan_key_was = _plan_key()
 		_fz = FreezeLog.part("planning plots", _fz)
 	if _replanned:
-		if not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
+		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
 			last_moved = Play.match_ids(old_at, _plot_spots(_planned), 3.0).size()   # (for the level test, also with matching off)
 			follow_plots(mv)
@@ -151,32 +155,44 @@ func refresh(replan := true, by_parts := false) -> void:
 	_fn = FreezeLog.fine("cottages, families follow plots", _fn)
 	_owed = _owed or _replanned
 	_replanned = _owed
-	Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
+	if Play.on:
+		Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
 	_fn = FreezeLog.fine("clear and water line", _fn)
 	var T4 := {"clear and water line": Time.get_ticks_usec() - _t4}
 	_usable = usable
-	# the game (v1.58): houses only on approved plots, as families arrive
-	var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
-	Play.origins = {}                                       # T2: later towns fill from their own wells; sites take nobody
-	for tid in Towns.ids(false):
-		if tid != 0 and bool(Towns.book(tid).placed):
-			Play.origins[tid] = Towns.book(tid).at
-	Play.blocked = _by_site
-	var was_arrive := _arrive_refresh
-	_move_settlers(usable)
-	T4["settlers"] = Time.get_ticks_usec() - _t4
-	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
-	T4["settle"] = Time.get_ticks_usec() - _t4
-	_arrivals = {}
-	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
-		_settler_stage = true
-	plots.houses = settled.houses
-	_stand(plots.houses)
-	_empty = settled.empty
-	_level_floors()
+	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
+		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		Play.origins = {}                                       # T2: later towns fill from their own wells; sites take nobody
+		for tid in Towns.ids(false):
+			if tid != 0 and bool(Towns.book(tid).placed):
+				Play.origins[tid] = Towns.book(tid).at
+		Play.blocked = _by_site
+		var was_arrive := _arrive_refresh
+		_move_settlers(usable)
+		T4["settlers"] = Time.get_ticks_usec() - _t4
+		var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+		T4["settle"] = Time.get_ticks_usec() - _t4
+		_arrivals = {}
+		if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
+			_settler_stage = true
+		plots.houses = settled.houses
+		_stand(plots.houses)
+		_empty = settled.empty
+		_level_floors()
+	elif Growth.on:
+		var cap := Callable()
+		if Households.on:                                       # family floors follow household level (v1.54)
+			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		var grown := Growth.apply(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
+		plots.houses = grown.houses
+		_stand(plots.houses)
+		_empty = grown.empty
+	else:
+		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
+		_stand(plots.houses)
 	var t1 := Time.get_ticks_msec()
 	T4["houses copied"] = Time.get_ticks_usec() - _t4
 	_fn = FreezeLog.fine("settling", _fn)
@@ -218,7 +234,7 @@ func rules_due() -> bool:
 
 ## v1.278: the walking distances of the new lanes, before the families' day asks for them (F1: one map, the same for every town).
 func _walks_ahead() -> void:
-	if households == null:
+	if not Households.on or households == null:
 		return
 	walk_map()
 
@@ -242,29 +258,33 @@ func _rest_ground() -> void:
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
-	# the game: functions first, the families' day depends on them
-	for h in plots.houses:
-		if h.kind != "annex":
-			h["shore"] = shore_dist(h)
-			h["near"] = near_dists(h.m)
-	use_counts = Uses.assign(plots.houses)
-	_fz = FreezeLog.part("houses", _fz)
-	_fn = FreezeLog.fine("trades given", _fn)
+	if Play.on:                                               # the game: functions first, the families' day depends on them
+		for h in plots.houses:
+			if h.kind != "annex":
+				h["shore"] = shore_dist(h)
+				h["near"] = near_dists(h.m)
+		use_counts = Uses.assign(plots.houses, plots.lines)
+		_fz = FreezeLog.part("houses", _fz)
+		_fn = FreezeLog.fine("trades given", _fn)
 
 
 ## 2. The towns' trades and the families' needs.
 func _rest_day() -> void:
 	var _fz := Time.get_ticks_usec()
-	var lv_before := str(households.house_levels) if households != null else ""
-	if _sites_due:                                          # W1
-		_clicked_before()
-	_households_turn()
-	if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
-		_level_floors()
-		_floors()
-	if _sites_due:                                          # W1: the houses have had theirs
-		_sites_due = false
-		harbour_sites_day()
+	if Play.on:
+		var lv_before := str(households.house_levels) if households != null else ""
+		if _sites_due:                                          # W1
+			_clicked_before()
+		_households_turn()
+		if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
+			_level_floors()
+			_floors()
+		if _sites_due:                                          # W1: the houses have had theirs
+			_sites_due = false
+			harbour_sites_day()
+	else:
+		_households_turn()
+		use_counts = Uses.assign(plots.houses, plots.lines)
 	_fz = FreezeLog.part("the families' day", _fz)
 
 
@@ -438,7 +458,7 @@ var _standing := []                         # the houses that stand (plots nobod
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
 func _walk_marks() -> int:
-	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no,
+	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no, Play.on,
 		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {})])
 
 
@@ -694,11 +714,11 @@ func _hh_services() -> Array:
 	var svs := []                                            # T2: a site serves nobody; everything is marked with its town
 	for s in services:
 		var c: Dictionary = s
-		if s.has("site") or (not s.has("town")):
+		if s.has("site") or (Play.on and not s.has("town")):
 			c = s.duplicate()
 		if s.has("site"):
 			c.kind = "site"
-		if not s.has("town"):
+		if Play.on and not s.has("town"):
 			c["town"] = 0
 		if Towns.has_piazza(str(s.kind)) and not s.has("site"):    # issue 20: the well stands on its levelled piazza, and its edge can be walked to (B1: a piazzetta too)
 			c = c.duplicate() if c == s else c
@@ -962,7 +982,7 @@ func _keep_watered(list: Array) -> Array:
 	water_stopped = 0
 	water_gone = []
 	water_marks_for = ""
-	if not WaterLine.on() or not Towns.on:
+	if not WaterLine.on() or not Play.on or not Towns.on:
 		return list
 	var t0 := Time.get_ticks_msec()
 	var watered := WaterLine.towns_with_water(services)
@@ -1030,7 +1050,7 @@ func water_marks_now() -> Array:
 		return water_marks
 	water_marks_for = key
 	water_marks = []
-	if not WaterLine.on() or not Towns.on:
+	if not WaterLine.on() or not Play.on or not Towns.on:
 		return water_marks
 	var t0 := Time.get_ticks_msec()
 	var watered := WaterLine.towns_with_water(services)
@@ -1327,7 +1347,7 @@ func sync_pads() -> void:
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 	for s in services:                                        # Q1: a quay's deck is flat ground too
 		if str(s.kind) == "quay" and s.has("poly") and HarbourSite.is_one(s):   # W1: only where its paving is laid
-			var laid := HarbourSiteView.part(s)
+			var laid := HarbourSiteView.bed(s)
 			if not laid.is_empty():
 				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back), "begun": true})
 		elif str(s.kind) == "quay" and s.has("poly"):
@@ -1481,6 +1501,8 @@ func _set_piazza_fronts() -> void:
 	plots.fronts = []
 	plots.keep_out = []
 	var PF: Dictionary = plots.cfg.get("piazza_front", {})
+	if not Play.on:
+		return
 	Households.ready()
 	plots.front_gap = maxf(float(PF.get("gap", 0.75)), float(Households.cfg.services.clear) + 0.15)   # clear of the keep-clear line houses are held to
 	for s in services:
@@ -1564,20 +1586,21 @@ func enlarge_piazza(s: Dictionary) -> String:
 		Towns.well_r[Towns._rkey(s.at)] = float(nx.r)
 		stone += maxi(0, level_cost(s.at, float(s.pad_y)) - was)
 		Towns.set_radii(services)
-	if (stone > int(b.stock.get("stone", 0)) or int(nx.coin) > int(b.purse)):
+	if Play.on and (stone > int(b.stock.get("stone", 0)) or int(nx.coin) > int(b.purse)):
 		return "A piazza of %d m² takes %d stone and %d coin; %s has %d stone and %d coin." % [Towns.area_of(float(nx.r)), stone, int(nx.coin), str(b.name), int(b.stock.get("stone", 0)), int(b.purse)]
-	var taken := approved_under(ring)
+	var taken := approved_under(ring) if Play.on else []
 	if not taken.is_empty() and _grow_warn != s.at:
 		_grow_warn = s.at
 		return "That would take %d approved plot%s with no house yet. Press again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	_grow_warn = Vector2.INF
 	for h in taken:
 		Play.unapprove(h)
-	Origins.spend(b, stone)
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
-	b.purse = int(b.purse) - int(nx.coin)
-	Records.note(int(b.id), "stone", "building", stone)
-	Records.note(int(b.id), "coin", "building", int(nx.coin))
+	if Play.on:
+		Origins.spend(b, stone)
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
+		b.purse = int(b.purse) - int(nx.coin)
+		Records.note(int(b.id), "stone", "building", stone)
+		Records.note(int(b.id), "coin", "building", int(nx.coin))
 	s["piazza_r"] = float(nx.r)
 	_save_services()
 	refresh(true)
@@ -1595,9 +1618,9 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		return "The piazza is already at the %s ground under it." % ("highest" if up else "lowest")
 	var more := maxi(0, Levelling.cost(hs, y) - Levelling.cost(hs, float(s.pad_y)))
 	var b := Towns.book(int(s.get("town", 0)))
-	if more > int(b.stock.get("stone", 0)):
+	if Play.on and more > int(b.stock.get("stone", 0)):
 		return "That takes %d more stone and %s has %d." % [more, str(b.name), int(b.stock.get("stone", 0))]
-	if more > 0:
+	if Play.on and more > 0:
 		Origins.spend(b, more)
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
@@ -1614,8 +1637,8 @@ var _zd_planning := []                   # plot drawing D2: the zones the planne
 
 ## The stored plots the planner works round: approved and built ones, and (G1) hand-made ones and bare ground.
 func _plan_fixed() -> Array:
-	var out: Array = Play.fixed_list()
-	if PlotEdit.on():
+	var out: Array = Play.fixed_list() if Play.on else []
+	if Play.on and PlotEdit.on():
 		out = out + PlotEdit.fixed_extra(Play.fixed)
 	if zd_on():                                               # plot drawing: the zones' planned houses
 		out = out + PlotDraw.fixed_extra(Play.fixed)
@@ -1627,7 +1650,7 @@ func _after_plan() -> void:
 	if zd_on() and _zd_roads_arrive():                        # plot drawing D4: a road reached planned houses: plan round them as they are now
 		plots.fixed = _plan_fixed()
 		plots.generate()
-	if PlotEdit.on() and not PlotEdit.hand.is_empty():
+	if Play.on and PlotEdit.on() and not PlotEdit.hand.is_empty():
 		var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
 		if n > 0:
 			plots.fixed = _plan_fixed()
@@ -1748,14 +1771,14 @@ func _ask_say(t: String) -> void:
 
 ## P1: Clear suggestions: every suggested plot of the shown town that is not approved goes.
 func ask_clear() -> void:
-	Suggest.clear(Towns.active)
+	Suggest.clear(Towns.active if Play.on else 0)
 	replan_plots()
 	_ask_say(str(Suggest.cfg.words.cleared))
 
 
 ## P1 (v1.220): with "Suggest plots: when asked", lanes far from every asked stretch are not planned at all.
 func _ask_lines() -> void:
-	plots.want_line = Callable(Suggest, "near_line") if Suggest.asked() and not zd_on() else Callable()
+	plots.want_line = Callable(Suggest, "near_line") if Play.on and Suggest.asked() and not zd_on() else Callable()
 	plots.zone_only = zd_on()                                 # plot drawing D2: with the switch on, plots only where a zone asks
 	plots.zones = _zd_planning
 	PlotDraw.ready()
@@ -1765,7 +1788,7 @@ func _ask_lines() -> void:
 ## P1: the planned plots with the suggestions nobody asked for taken out. Stored (approved, built,
 ## hand-changed) plots, cottages and plots with a family always stay; a piece added to a house goes with it.
 func asked_only(list: Array) -> Array:
-	if not Suggest.asked():
+	if not Play.on or not Suggest.asked():
 		return list
 	var keep := []
 	var map := {}
@@ -2161,7 +2184,7 @@ func trade_ship_way(tid: int) -> Dictionary:
 ## The hours of a fishing boat's day (trades.json boats.sail, moved to the hours the catch aboard is counted by).
 func fish_hours() -> Dictionary:
 	var S: Dictionary = Trades.cfg.boats.sail
-	if LiveFish.on():                             # L2: out at dawn, home between noon and half past two
+	if Play.on and LiveFish.on():                             # L2: out at dawn, home between noon and half past two
 		S = S.duplicate()
 		var span := float(Coin.cfg.day.dusk_hour) - float(Coin.cfg.day.dawn_hour)
 		var nf := float(Coin.cfg.day.night_from)
@@ -2230,7 +2253,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if is_nan(face):
 			return service_keep(kind, spot, more, turn)
 		return service_shape({"kind": kind, "at": spot, "face": face, "turn": turn}, more)
-	if (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
+	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var on_deck := {}
 	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
@@ -2241,7 +2264,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return str(on_deck.why)
 	else:
 		dry_dir = Vector2.ZERO
-	var chk := Households.place_check(kind, at, springs(), services) if on_deck.is_empty() else {"ok": true, "at": on_deck.at, "why": ""}
+	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere) if on_deck.is_empty() else {"ok": true, "at": on_deck.at, "why": ""}
 	if not chk.ok:
 		return chk.why
 	at = chk.at
@@ -2287,9 +2310,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		var res := outpost_resource(at)
 		if res.is_empty():
 			return "An outpost camp stands at a quarry rock or a wood: click on one, on an island other than the town's own."
-		if Island.which(at.x, at.y) == Island.which((Towns.book(Towns.active).at as Vector2).x, (Towns.book(Towns.active).at as Vector2).y):
+		if Play.on and Island.which(at.x, at.y) == Island.which((Towns.book(Towns.active).at as Vector2).x, (Towns.book(Towns.active).at as Vector2).y):
 			return "An outpost is for a resource across the sea. On %s's own island give a house that trade." % str(Towns.book(Towns.active).name)
-		if _dock_of(Towns.active) == null:
+		if Play.on and _dock_of(Towns.active) == null:
 			return "%s needs a dock first: the outpost's boat sails from it." % str(Towns.book(Towns.active).name)
 		var SS: Dictionary = Households.cfg.services[kind]
 		if SS.has("sit") and hill:                              # K5: the camp goes to the flattest ground near the click
@@ -2302,7 +2325,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		var best := -1
 		for i in services.size():
 			var o: Dictionary = services[i]
-			if str(o.kind) == str(NK.kind) and (o.at as Vector2).distance_to(at) <= float(NK.within) and (int(o.get("town", 0)) == Towns.nearest_id(at, services)):
+			if str(o.kind) == str(NK.kind) and (o.at as Vector2).distance_to(at) <= float(NK.within) and (not Play.on or int(o.get("town", 0)) == Towns.nearest_id(at, services)):
 				if best < 0 or (o.at as Vector2).distance_to(at) < (services[best].at as Vector2).distance_to(at):
 					best = i
 		if best < 0:
@@ -2368,7 +2391,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			if Towns.is_well(kind) or Towns.is_second(kind):
 				return "Houses stand too close to this spring: the piazza needs %.0f m clear all round the well." % float(Towns.cfg.piazza_radius)
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
-	var taken := approved_under(sq)        # F3: approved plots are never taken silently
+	var taken := approved_under(sq) if Play.on else []        # F3: approved plots are never taken silently
 	if not taken.is_empty() and not take_plots:
 		if not dry:
 			_take_warn = {"kind": kind, "at": clicked}
@@ -2397,82 +2420,82 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		var shuts := shut_in_by(placed, own if not Towns.is_stall(kind) else turned_rect(at, float(OpenGround.cfg.stall[0]), float(OpenGround.cfg.stall[1]), turn * PI * 0.5))
 		if shuts != "":
 			return str(OpenGround.cfg.words.shuts) % shuts
-	# F1: every placed thing belongs to one town, which pays for it
-	var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
-	var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
-	var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
-	if Towns.is_stall(kind) or Towns.fronts(kind):
-		var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
-		if tw >= 0:
-			payer = int(services[tw].get("town", 0))
-	if not second_of.is_empty():                            # B4: its own town pays, in coin and in stone for the levelling
-		payer = int(second_of.town)
-		if level_cost(at) + Coin.cost_stone(kind) > int(Towns.book(payer).stock.get("stone", 0)):
+	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
+		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
+		var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
+		var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
+		if Towns.is_stall(kind) or Towns.fronts(kind):
+			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
+			if tw >= 0:
+				payer = int(services[tw].get("town", 0))
+		if not second_of.is_empty():                            # B4: its own town pays, in coin and in stone for the levelling
+			payer = int(second_of.town)
+			if level_cost(at) + Coin.cost_stone(kind) > int(Towns.book(payer).stock.get("stone", 0)):
+				return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
+		if not bool(Towns.book(payer).founded):
+			payer = 0
+		var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
+		if by_boat:
+			payer = int(boat_load.from)
+			var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
+			if bwhy != "":
+				return bwhy
+			var well_coin := 0 if free_well else Coin.cost(kind)
+			if Voyages.coin_needed(boat_load.cargo) + well_coin > int(Towns.book(payer).purse):
+				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
+		elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
+			return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
+		elif later_well and bool(Founding.cfg().on) and second_of.is_empty() and no_land_way(Towns.book(payer).at, at):   # N2: a spring beyond a cliff is reached like one across the sea
+			return str(plots.cfg.lane.cliff.spring_words)
+		if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-	if not bool(Towns.book(payer).founded):
-		payer = 0
-	var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
-	if by_boat:
-		payer = int(boat_load.from)
-		var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
-		if bwhy != "":
-			return bwhy
-		var well_coin := 0 if free_well else Coin.cost(kind)
-		if Voyages.coin_needed(boat_load.cargo) + well_coin > int(Towns.book(payer).purse):
-			return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
-	elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
-		return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
-	elif later_well and bool(Founding.cfg().on) and second_of.is_empty() and no_land_way(Towns.book(payer).at, at):   # N2: a spring beyond a cliff is reached like one across the sea
-		return str(plots.cfg.lane.cliff.spring_words)
-	if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
-		return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-	var poor := "" if free_well else Coin.cannot_afford(kind, payer)   # it costs coin (v1.60)
-	if poor != "":
-		return poor
-	if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
-		return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-	if dry:                                                 # issue 14: the ghost asks "could it go here?" and changes nothing
-		return ""
-	if not free_well:
-		Coin.pay(kind, payer)
-	else:
-		Coin.last_stone = ""
-	if not over_water.is_empty():
-		var pb := Towns.book(payer)
-		pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
-		if Origins.on:
-			Origins.spend(pb, int(over_water.stone))
-		Records.note(payer, "stone", "building", int(over_water.stone))
-	if Coin.last_stone != "":
-		placed["stone"] = Coin.last_stone                    # M1: what it is built of
-		placed["roof"] = Origins.roof_for(Towns.book(payer))   # M2: slate if the paying town holds slate
-	placed["town"] = payer
-	if Towns.is_second(kind):                               # B4: levelled and paid for at once; no site, no book
-		var lv2 := level_cost(at)
-		if hill:
-			placed["pad_y"] = Levelling.default_y(level_heights(at))
-		if lv2 > 0:
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
-			Records.note(payer, "stone", "building", lv2)
-	if Towns.is_well(kind):
-		var as_site := later_well and bool(Founding.cfg().on)
-		var lv_cost := level_cost(at) if later_well else 0     # L1: the first well of a game is levelled for nothing
-		if hill:
-			placed["pad_y"] = Levelling.default_y(level_heights(at))
-		if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
-			Records.note(payer, "stone", "building", lv_cost)
-		placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
-		if as_site:
-			placed["site"] = Founding.new_site()                # a later town starts as a construction site (T2)
-			if lv_cost > 0:
-				placed.site["level_stone"] = lv_cost              # L1: the site wants this much more stone
-			placed.site["from"] = payer
-			if by_boat:                                         # J3: its goods come by sea, not along a lane
-				placed.site["boat"] = true
-				send_boat(at)
-		elif not later_well:
-			show_town(0)
+		var poor := "" if free_well else Coin.cannot_afford(kind, payer)   # it costs coin (v1.60)
+		if poor != "":
+			return poor
+		if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
+			return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
+		if dry:                                                 # issue 14: the ghost asks "could it go here?" and changes nothing
+			return ""
+		if not free_well:
+			Coin.pay(kind, payer)
+		else:
+			Coin.last_stone = ""
+		if not over_water.is_empty():
+			var pb := Towns.book(payer)
+			pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
+			if Origins.on:
+				Origins.spend(pb, int(over_water.stone))
+			Records.note(payer, "stone", "building", int(over_water.stone))
+		if Coin.last_stone != "":
+			placed["stone"] = Coin.last_stone                    # M1: what it is built of
+			placed["roof"] = Origins.roof_for(Towns.book(payer))   # M2: slate if the paying town holds slate
+		placed["town"] = payer
+		if Towns.is_second(kind):                               # B4: levelled and paid for at once; no site, no book
+			var lv2 := level_cost(at)
+			if hill:
+				placed["pad_y"] = Levelling.default_y(level_heights(at))
+			if lv2 > 0:
+				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
+				Records.note(payer, "stone", "building", lv2)
+		if Towns.is_well(kind):
+			var as_site := later_well and bool(Founding.cfg().on)
+			var lv_cost := level_cost(at) if later_well else 0     # L1: the first well of a game is levelled for nothing
+			if hill:
+				placed["pad_y"] = Levelling.default_y(level_heights(at))
+			if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
+				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
+				Records.note(payer, "stone", "building", lv_cost)
+			placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
+			if as_site:
+				placed["site"] = Founding.new_site()                # a later town starts as a construction site (T2)
+				if lv_cost > 0:
+					placed.site["level_stone"] = lv_cost              # L1: the site wants this much more stone
+				placed.site["from"] = payer
+				if by_boat:                                         # J3: its goods come by sea, not along a lane
+					placed.site["boat"] = true
+					send_boat(at)
+			elif not later_well:
+				show_town(0)
 	if dry:
 		return ""
 	if turn != 0:
@@ -2488,7 +2511,10 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	_take_warn = {}
 	services.append(placed)
 	_save_services()
-	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	if Households.on or Towns.has_piazza(kind) or _stands_on_plan(sq):
+		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
+	else:
+		services_changed()
 	return ""
 
 
@@ -2602,6 +2628,14 @@ func _save_services() -> void:
 		saved_services.append(keep)
 
 
+## Does this square touch any plot of the plan (built or not)?
+func _stands_on_plan(sq: Array) -> bool:
+	for h in _planned:
+		if Plots._overlap(h.poly, sq):
+			return true
+	return false
+
+
 ## Materials for kit pieces used by services (the shrine): its stone; other slots keep the
 ## model's own colours.
 func _service_km() -> Dictionary:
@@ -2655,7 +2689,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		return false
 	var gone: Dictionary = services[best]
 	var gt := int(gone.get("town", 0))
-	if Towns.is_well(str(gone.kind)) and not gone.has("site"):   # F1: a town with people or buildings keeps its well
+	if Play.on and Towns.is_well(str(gone.kind)) and not gone.has("site"):   # F1: a town with people or buildings keeps its well
 		var busy := Play.families(gt) > 0
 		for s in services:
 			if s != gone and int(s.get("town", 0)) == gt:
@@ -2678,57 +2712,58 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			game_ui.toast(note)
 		return false
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
-	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
-		var sb := Towns.book(gt)
-		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
-		Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
-		for g in HarbourSite.GOODS:
-			sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
-			if int(sback[g]) > 0:
-				Records.note(int(sb.id), g, "back", int(sback[g]))
-		sb.purse = int(sb.purse) + int(sback.coin)
-		if int(sback.coin) > 0:
-			Records.note(int(sb.id), "coin", "back", int(sback.coin))
-		note = "Gave the %s up: %s came back." % [str(Households.cfg.services[gone.kind].name), Piers.price(sback) if Piers.price(sback) != "free" else "nothing"]
-	elif gone.has("site"):                                  # what was carried there goes back to the town that sent it
-		var fb := Towns.book(int(gone.site.get("from", 0)))
-		fb.purse = int(fb.purse) + int(gone.site.coin)
-		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
-		fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
-		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
-		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
-		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
-	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
-		var qb := Towns.book(gt)
-		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		qb.stock["stone"] = int(qb.stock.get("stone", 0)) + int(qback.stone)
-		qb.purse = int(qb.purse) + int(qback.coin)
-		if int(qback.stone) > 0:
-			Origins.gain(qb, str(qb.get("stone_origin", "plain")), int(qback.stone))
-		Records.note(int(qb.id), "stone", "back", int(qback.stone))
-		Records.note(int(qb.id), "coin", "back", int(qback.coin))
-		note = str(Quay.cfg.words.back) % [int(qback.stone), int(qback.coin)]
-	elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
-		var wb := Towns.book(gt)
-		var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
-		if int(wback.stone) > 0:
-			Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
-		Records.note(int(wb.id), "stone", "back", int(wback.stone))
-		note = str(Breakwall.cfg.words.back) % int(wback.stone)
-	elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
-		var pb2 := Towns.book(gt)
-		var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
-		pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
-		pb2.purse = int(pb2.purse) + int(back.coin)
-		if int(back.stone) > 0:
-			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
-		Records.note(int(pb2.id), "wood", "back", int(back.wood))
-		Records.note(int(pb2.id), "stone", "back", int(back.stone))
-		note = "Took the pier away: %s came back." % Piers.price(back)
-	else:
-		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
+	if Play.on:
+		if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
+			var sb := Towns.book(gt)
+			var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
+			Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
+			for g in HarbourSite.GOODS:
+				sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
+				if int(sback[g]) > 0:
+					Records.note(int(sb.id), g, "back", int(sback[g]))
+			sb.purse = int(sb.purse) + int(sback.coin)
+			if int(sback.coin) > 0:
+				Records.note(int(sb.id), "coin", "back", int(sback.coin))
+			note = "Gave the %s up: %s came back." % [str(Households.cfg.services[gone.kind].name), Piers.price(sback) if Piers.price(sback) != "free" else "nothing"]
+		elif gone.has("site"):                                  # what was carried there goes back to the town that sent it
+			var fb := Towns.book(int(gone.site.get("from", 0)))
+			fb.purse = int(fb.purse) + int(gone.site.coin)
+			Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
+			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
+			Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
+			Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
+			Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
+		elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
+			var qb := Towns.book(gt)
+			var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
+			qb.stock["stone"] = int(qb.stock.get("stone", 0)) + int(qback.stone)
+			qb.purse = int(qb.purse) + int(qback.coin)
+			if int(qback.stone) > 0:
+				Origins.gain(qb, str(qb.get("stone_origin", "plain")), int(qback.stone))
+			Records.note(int(qb.id), "stone", "back", int(qback.stone))
+			Records.note(int(qb.id), "coin", "back", int(qback.coin))
+			note = str(Quay.cfg.words.back) % [int(qback.stone), int(qback.coin)]
+		elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
+			var wb := Towns.book(gt)
+			var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
+			wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
+			if int(wback.stone) > 0:
+				Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
+			Records.note(int(wb.id), "stone", "back", int(wback.stone))
+			note = str(Breakwall.cfg.words.back) % int(wback.stone)
+		elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
+			var pb2 := Towns.book(gt)
+			var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
+			pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
+			pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
+			pb2.purse = int(pb2.purse) + int(back.coin)
+			if int(back.stone) > 0:
+				Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
+			Records.note(int(pb2.id), "wood", "back", int(back.wood))
+			Records.note(int(pb2.id), "stone", "back", int(back.stone))
+			note = "Took the pier away: %s came back." % Piers.price(back)
+		else:
+			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
 		quays().forget()
@@ -2736,14 +2771,17 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) in ["breakwall", "pier"]:                # L4: boats may sail where it stood
 		_pier_sig = "-"
 		_sync_pier_blocks()
-	if Towns.is_well(str(gone.kind)):
+	if Play.on and Towns.is_well(str(gone.kind)):
 		Towns.close_book(gt)
 		Records.drop(gt)
 		for i in Play.approved.size():                          # plots approved for it go to whichever town is nearest now
 			if i < Play.approved_town.size() and int(Play.approved_town[i]) == gt:
 				Play.approved_town[i] = owner_town(Play.approved[i], true)
 	_save_services()
-	refresh(false)                                             # a plot it stood on can be built again
+	if Households.on or Towns.on or _stands_on_plan(sq):
+		refresh(false)                                         # a plot it stood on can be built again
+	else:
+		services_changed()
 	return true
 
 
@@ -2811,7 +2849,7 @@ func piazzetta_plan(poly: PackedVector2Array) -> Dictionary:
 				if run >= float(LP.get("least", 1.0)):
 					out.why = "A lane runs across it. Draw it beside the lane, or up to the lane's edge."
 					return out
-	var tid := owner_town(at)
+	var tid := owner_town(at) if Play.on else Towns.active
 	if not bool(Towns.book(tid).founded):
 		tid = 0
 	out.town = tid
@@ -2833,12 +2871,13 @@ func piazzetta_plan(poly: PackedVector2Array) -> Dictionary:
 			Towns.well_r.erase(key)
 		else:
 			Towns.well_r[key] = had_r
-	var b := Towns.book(tid)
-	var nm := str(b.name) if str(b.name) != "" else "the town"
-	if int(out.coin) > int(b.purse):
-		out.why = "It costs %d coin and %s has %d." % [int(out.coin), nm, int(b.purse)]
-	elif int(out.stone) + int(out.level_stone) > int(b.stock.get("stone", 0)):
-		out.why = "It takes %d stone (%d to pave it, %d to level the slope) and %s has %d." % [int(out.stone) + int(out.level_stone), int(out.stone), int(out.level_stone), nm, int(b.stock.get("stone", 0))]
+	if Play.on:
+		var b := Towns.book(tid)
+		var nm := str(b.name) if str(b.name) != "" else "the town"
+		if int(out.coin) > int(b.purse):
+			out.why = "It costs %d coin and %s has %d." % [int(out.coin), nm, int(b.purse)]
+		elif int(out.stone) + int(out.level_stone) > int(b.stock.get("stone", 0)):
+			out.why = "It takes %d stone (%d to pave it, %d to level the slope) and %s has %d." % [int(out.stone) + int(out.level_stone), int(out.stone), int(out.level_stone), nm, int(b.stock.get("stone", 0))]
 	return out
 
 
@@ -2866,16 +2905,17 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	if plan.has("pad_y"):
 		placed["pad_y"] = float(plan.pad_y)
 		placed.y = float(plan.pad_y)
-	var b := Towns.book(tid)
-	var st := int(plan.stone) + int(plan.level_stone)
-	b.purse = int(b.purse) - int(plan.coin)
-	Records.note(int(b.id), "coin", "building", int(plan.coin))
-	if st > 0:
-		if Origins.on:
-			Origins.spend(b, st)
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - st
-		Records.note(int(b.id), "stone", "building", st)
-	placed["paid"] = {"coin": int(plan.coin), "stone": st}
+	if Play.on:
+		var b := Towns.book(tid)
+		var st := int(plan.stone) + int(plan.level_stone)
+		b.purse = int(b.purse) - int(plan.coin)
+		Records.note(int(b.id), "coin", "building", int(plan.coin))
+		if st > 0:
+			if Origins.on:
+				Origins.spend(b, st)
+			b.stock["stone"] = int(b.stock.get("stone", 0)) - st
+			Records.note(int(b.id), "stone", "building", st)
+		placed["paid"] = {"coin": int(plan.coin), "stone": st}
 	services.append(placed)
 	_save_services()
 	refresh(true)
@@ -3293,30 +3333,41 @@ func _process(delta: float) -> void:
 		_zd_watch_camera()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
-	_play_tick(delta)
-	var _fn := FreezeLog.now()
-	boat_ways().look()                                     # E3
-	FreezeLog.fine("boats' ways", _fn)
-	_sea_clock(delta)                                      # T2
-	_sail_boats()
-	_show_catch(delta)
-	_sail_trade_ships()
-	_sail_route_boats()
-	_sail_voyages()
-	_sail_outposts()
-	_draw_courses()
-	_build_sites(delta)
-	_draw_moored(delta)                                    # overnight 3
-	_draw_found_hints()                                    # overnight 4
-	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
-	_apply_layers()                                        # overnight 5
-	track_view.sync(delta)                                 # plan T3
+	if Play.on:
+		_play_tick(delta)
+		var _fn := FreezeLog.now()
+		boat_ways().look()                                     # E3
+		FreezeLog.fine("boats' ways", _fn)
+		_sea_clock(delta)                                      # T2
+		_sail_boats()
+		_show_catch(delta)
+		_sail_trade_ships()
+		_sail_route_boats()
+		_sail_voyages()
+		_sail_outposts()
+		_draw_courses()
+		_build_sites(delta)
+		harbour_sites().look()                                 # K-quay
+		_draw_moored(delta)                                    # overnight 3
+		_draw_found_hints()                                    # overnight 4
+		MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
+		_apply_layers()                                        # overnight 5
+		track_view.sync(delta)                                 # plan T3
 	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time
 		_water_hover = _hover
 		var wt := tool_hint()
 		if game_ui.strip_hint.text != wt:
 			game_ui.strip_hint.text = wt
 		return
+	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
+		return
+	_grow_t += delta
+	if _grow_t >= Growth.interval():
+		_grow_t = 0.0
+		if Households.on and not Households.family_arrives(Growth.families, float(hh.get("wealth", 0.0))):
+			return                                              # nobody comes while needs go unmet (v1.54)
+		Growth.families += 1
+		refresh(false)
 
 
 ## The approve brush (v1.58): approve, or take back, the outlined plots under the mouse.
@@ -3405,6 +3456,28 @@ func end_stroke() -> String:
 		game_ui.toast(t)
 	_status()
 	return t
+
+
+## Switch the game rules on or off (v1.58). On: houses only on approved plots as families
+## arrive, wealth from needs, no automatic shops. Off: the test field as it was.
+func set_play(on: bool) -> void:
+	Play.on = on
+	Households.on = on
+	Uses.auto = not on
+	if not on and tool == "approve":
+		set_tool("draw")
+	if play_btn:
+		play_btn.text = " Game rules: on " if Play.on else " Game rules: off "
+		hh_btn.text = " Households: on " if Households.on else " Households: off "
+		approve_btn.visible = Play.on
+		brush_btn.visible = Play.on
+		more_box.visible = not Play.on
+		more_btn.text = " Test tools - " if more_box.visible else " Test tools + "
+		_play_buttons()
+	refresh(false)
+	if game_ui:
+		game_ui.set_test(game_ui.test_open)
+		game_ui.update()
 
 
 ## v1.141: save to a slot ("auto", "1" to "3"); the note says how it went.
@@ -3661,12 +3734,12 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
-				if tool != "select":                    # issue 2: Esc always comes back to the neutral tool
+				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
 			KEY_SPACE:
-				# U1
-				pause_or_go()
-				get_viewport().set_input_as_handled()
+				if Play.on:                                           # U1
+					pause_or_go()
+					get_viewport().set_input_as_handled()
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
@@ -3683,7 +3756,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
 			KEY_S:
-				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
+				if (e.ctrl_pressed or e.meta_pressed) and Play.on:   # v1.141: quick save to slot 1
 					save_game(str(Play.cfg.get("quick_save_slot", "1")))
 					get_viewport().set_input_as_handled()
 			_:
@@ -3790,7 +3863,7 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
-	if RealCarry.on and live_view != null:         # RC5: a carrier on the lane: its small card
+	if RealCarry.on and Play.on and live_view != null:         # RC5: a carrier on the lane: its small card
 		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
 		if not cr.is_empty():
 			picked = null
@@ -3838,7 +3911,8 @@ func _click_use() -> void:
 		return
 	picked = h.m
 	note = ""
-	show_town(int(h.get("town", 0)))                       # the top bar shows the town of the house clicked (F1)
+	if Play.on:
+		show_town(int(h.get("town", 0)))                       # the top bar shows the town of the house clicked (F1)
 	_fill_picker()
 	_draw_preview()
 	_status()
@@ -3990,7 +4064,7 @@ func route_round(pts: Array, closed := false) -> Dictionary:
 
 ## R2 (try 2): nor over a ramp down to open ground: where it would still run over one, that stretch is bad. (Its end at the ramp's foot is not.)
 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary:
-	if (r.pts as Array).size() < 2:
+	if not Play.on or (r.pts as Array).size() < 2:
 		return r
 	for g in ramps().on_ground():
 		var S := Ramps.shape(g)
@@ -4090,7 +4164,7 @@ func _route_why(r: Dictionary) -> String:
 
 func _route_round(pts: Array, closed := false) -> Dictionary:
 	var R: Dictionary = plots.cfg.lane.get("round", {})
-	if pts.size() < 2:
+	if not Play.on or pts.size() < 2:
 		return {"pts": pts.duplicate(), "bad": [], "round": 0}
 	if _route_obs == null:
 		var shapes := []
@@ -4255,7 +4329,7 @@ var _zd_cam_key := ""
 
 
 func zd_on() -> bool:
-	return PlotDraw.on()
+	return Play.on and PlotDraw.on()
 
 
 ## Screen points per metre on the ground at a spot (so snapping and line widths feel the same at every zoom).
