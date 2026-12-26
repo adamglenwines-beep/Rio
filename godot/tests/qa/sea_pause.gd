@@ -9,7 +9,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## Without a window (--headless): only the boats and the clock are looked at.
 
 ## name, x, z, yaw, pitch, dist, hour ("ramp...": from the ramp that is laid; "boat": the boat that sails the fastest)
-const VIEWS := [["ramp", 0, 0, 62, -16, 14, 12.0], ["rampwide", 0, 0, 40, -30, 45, 12.0], ["beach", 80, 62, 112, -30, 20, 12.0], ["harbour", 76, 72, 112, -45, 66, 12.0], ["boat", 0, 0, 60, -18, 16, 12.0],
+const VIEWS := [["ramp", 0, 0, 62, -16, 14, 12.0], ["rampwide", 0, 0, 40, -30, 45, 12.0], ["beach", 80, 62, 112, -30, 20, 12.0], ["harbour", 76, 72, 112, -45, 66, 12.0], ["boat", 0, 0, 60, -40, 22, 12.0],
 	["open", 170, 60, 250, -35, 90, 12.0], ["rocks", 98, 44, 112, -40, 35, 12.0], ["night", 92, -74, 180, -35, 70, 21.5]]
 const GAP := 36                          # pictures between the two: 3 seconds at 12 a second
 var m
@@ -95,9 +95,11 @@ func _fastest() -> Node3D:
 		if b.is_queued_for_deletion() or not _was.has(b) or not _is.has(b):
 			continue
 		var d: float = (_is[b] as Vector3).distance_to(_was[b])
-		if d > far and b.is_visible_in_tree():
+		if d > far and d < 0.8 and b.is_visible_in_tree():       # (0.8 m in a twelfth of a second: more than that was set down somewhere else)
 			far = d
 			best = b
+	if best != null:
+		print("Pause: the boat %s goes %.2f m a picture" % [BoatWays.key_of(best), far])
 	return best
 
 
@@ -139,12 +141,18 @@ func _shot(name: String) -> Image:
 			await m.get_tree().process_frame
 		return null
 	m.get_viewport().disable_3d = false
+	print("Pause: picture ", name)
 	return await QA.snap(m, "%s/%s.png" % [out, name], 2)
 
 
 func _still(v: Array) -> void:
 	if seen:
 		await QA.snap(m, "", 3)                                # (near roofs, grass and the sky's light come first)
+		if v[6] != 12.0:                                        # after a change of hour the sky's light goes on for a while
+			m.get_viewport().scaling_3d_scale = 0.25
+			for i in 40:
+				await m.get_tree().process_frame
+			m.get_viewport().scaling_3d_scale = 1.0
 	var p := await _pair("paused", v[0], ["a", "b"])
 	var r := await _pair("slow", v[0], ["c", "d"])
 	if not seen:
@@ -160,6 +168,12 @@ func _mask(name: String) -> Image:
 	Growth.speed = "paused"
 	Engine.time_scale = 0.0
 	var with := await _shot(name + "_e")
+	m.valley_sea.set_process(false)                            # the grid of the sea one step further, as when the camera moves on: the waves stay where they are
+	m.valley_sea.position.x += 8.0 * m.valley_sea.scale.x
+	var further := await _shot(name + "_g")
+	m.valley_sea.set_process(true)
+	var g := _count(with, further, null, 8)
+	print("Pause: %s: the sea's grid one step further: %d of %d dots changed by more than 8 of 255" % [name, g[0], with.get_width() * with.get_height()])
 	m.valley_sea.visible = false
 	var without := await _shot(name + "_f")
 	m.valley_sea.visible = true
@@ -178,7 +192,7 @@ static func _off(a: Color, b: Color) -> int:
 
 
 ## [dots that changed at all, of these on water, dots of water]
-static func _count(a: Image, b: Image, mask: Image) -> Array:
+static func _count(a: Image, b: Image, mask: Image, than := 0) -> Array:
 	var all := 0
 	var wet := 0
 	var water := 0
@@ -186,7 +200,7 @@ static func _count(a: Image, b: Image, mask: Image) -> Array:
 		for x in a.get_width():
 			var w := mask != null and mask.get_pixel(x, y).r > 0.5
 			water += int(w)
-			if _off(a.get_pixel(x, y), b.get_pixel(x, y)) > 0:
+			if _off(a.get_pixel(x, y), b.get_pixel(x, y)) > than:
 				all += 1
 				wet += int(w)
 	return [all, wet, water]
@@ -219,6 +233,8 @@ func _film(v: Array) -> void:
 
 
 func _frame(path: String) -> void:
+	if path.ends_with("0.jpg"):
+		print("Pause: picture ", path.get_file())
 	await m.get_tree().process_frame
 	if not seen:
 		return
