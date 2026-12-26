@@ -239,7 +239,7 @@
   "boatyard",
   "salting_house"
  ],
- "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field.",
+ "services_about": "What the Place button offers.",
  "test_island": {
   "about": "The same scripted game on the island (I1): a shore lane south from the port cove, the brush along both its sides, the fountain on the port-cove spring.",
   "lane": [

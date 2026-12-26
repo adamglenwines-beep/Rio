@@ -9,7 +9,6 @@ var pics
 func _ready() -> void:
 	_materials()
 	_environment()
-	plot_mode = true
 	PlotField.hill = true
 	PlotField.land = "island" if Island.ready() else "valley"
 	var land := StandardMaterial3D.new()

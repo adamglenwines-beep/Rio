@@ -438,16 +438,8 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 
 
 ## A near roof to build later: `draw` re-draws the roof with `near` set. Until then the far roof shows.
-static func later(root: Node3D, draw: Callable, warp := Callable()) -> void:
-	queue.append([root, draw, warp])
-
-
-## R3: a bent house (scripts/crook.gd) bends its roof's tiles too, corner by corner.
-static func bend(s: Sink, warp: Callable) -> void:
-	if not warp.is_valid():
-		return
-	for i in s.v.size():
-		s.v[i] = warp.call(s.v[i])
+static func later(root: Node3D, draw: Callable) -> void:
+	queue.append([root, draw])
 
 
 ## Build queued near roofs for up to per_frame_ms (or all of them with ms < 0).
@@ -469,7 +461,6 @@ static func pump(ms := -2.0) -> void:
 		var s := near
 		near = null
 		far = oldfar
-		bend(s, job[2])
 		attach(root, s, 2)
 		built += 1
 		build_ms += (Time.get_ticks_usec() - t1) / 1000.0
