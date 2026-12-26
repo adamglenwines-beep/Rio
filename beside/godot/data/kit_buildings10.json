@@ -1,0 +1,501 @@
+{
+ "about": "Buildings pack 9 (plan OS1): the osteria's pieces (tools/kit/props/buildings9.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files). Lettering is real text (DejaVu Serif Bold) turned into a mesh.",
+ "textured_slots": [
+  "BldCoppo",
+  "BldIron",
+  "BldPlasterCream",
+  "BldRope",
+  "BldRubble",
+  "BldSand",
+  "BldStone",
+  "BldTimber",
+  "BldTimberDark"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlasterCream": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldSand": "Ground067"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterCream": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldCoppo": {
+   "c": "kit/props/buildings/tex/BldCoppo_c.jpg",
+   "n": "kit/props/buildings/tex/BldCoppo_n.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldSand": {
+   "c": "kit/props/wells/tex/Paving_Earth_c.jpg",
+   "n": "kit/props/wells/tex/Paving_Earth_n.jpg",
+   "r": "kit/props/wells/tex/Paving_Earth_r.jpg"
+  }
+ },
+ "material_factors": {
+  "BldPlasterCream": [
+   0.96,
+   0.8,
+   0.58
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldSand": [
+   1.0,
+   0.9,
+   0.68
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlasterCream": 3.0,
+  "BldStone": 1.5,
+  "BldCoppo": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldSand": 1.2
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings10": {
+   "boatyard_shed": {
+    "file": "kit/props/buildings/boatyard_shed.glb",
+    "description": "Placeholder boatyard shed: open stone shed with a tiled roof. Small (Z2) 6 x 4 m; Big (Z3) 8 x 5 m with a timber rack.",
+    "pivot": "middle of the floor at ground level; the open side faces +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 8.6,
+     "d": 5.96,
+     "h": 5.05,
+     "min_y": -0.0,
+     "max_y": 5.04,
+     "aabb_godot": {
+      "min": [
+       -4.3,
+       -0.0,
+       -2.98
+      ],
+      "max": [
+       4.3,
+       5.04,
+       2.98
+      ]
+     }
+    },
+    "tris": 4532,
+    "file_kb": 366,
+    "materials": [
+     "BldRubble",
+     "BldStone",
+     "BldPlasterCream",
+     "BldTimber",
+     "BldCoppo",
+     "BldTimberDark",
+     "BldIron"
+    ],
+    "variants": {
+     "Small": {
+      "node": "Small",
+      "description": "Z2 shed, 6 x 4 m",
+      "size_m": {
+       "w": 6.6,
+       "d": 4.96,
+       "h": 4.23,
+       "min_y": -0.0,
+       "max_y": 4.22,
+       "aabb_godot": {
+        "min": [
+         -3.3,
+         -0.0,
+         -2.48
+        ],
+        "max": [
+         3.3,
+         4.22,
+         2.48
+        ]
+       }
+      },
+      "tris": 2014,
+      "materials": [
+       "BldRubble",
+       "BldStone",
+       "BldPlasterCream",
+       "BldTimber",
+       "BldCoppo",
+       "BldTimberDark",
+       "BldIron"
+      ]
+     },
+     "Big": {
+      "node": "Big",
+      "description": "Z3 workshop, 8 x 5 m",
+      "size_m": {
+       "w": 8.6,
+       "d": 5.96,
+       "h": 5.05,
+       "min_y": -0.0,
+       "max_y": 5.04,
+       "aabb_godot": {
+        "min": [
+         -4.3,
+         -0.0,
+         -2.98
+        ],
+        "max": [
+         4.3,
+         5.04,
+         2.98
+        ]
+       }
+      },
+      "tris": 2518,
+      "materials": [
+       "BldRubble",
+       "BldStone",
+       "BldPlasterCream",
+       "BldTimber",
+       "BldCoppo",
+       "BldTimberDark",
+       "BldIron"
+      ]
+     }
+    }
+   },
+   "boat_frame": {
+    "file": "kit/props/buildings/boat_frame.glb",
+    "description": "A half-built boat on props: keel, posts, bare ribs and the lowest planks. Gozzo 6 m (Z2); Tartana 9 m, open (Z3). Along X.",
+    "pivot": "middle of the keel at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 9.21,
+     "d": 4.2,
+     "h": 2.38,
+     "min_y": -0.03,
+     "max_y": 2.35,
+     "aabb_godot": {
+      "min": [
+       -4.61,
+       -0.03,
+       -2.1
+      ],
+      "max": [
+       4.61,
+       2.35,
+       2.1
+      ]
+     }
+    },
+    "tris": 5444,
+    "file_kb": 417,
+    "materials": [
+     "BldTimberDark",
+     "BldTimber"
+    ],
+    "variants": {
+     "Gozzo": {
+      "node": "Gozzo",
+      "description": "half-built gozzo",
+      "size_m": {
+       "w": 6.21,
+       "d": 3.13,
+       "h": 1.93,
+       "min_y": -0.03,
+       "max_y": 1.9,
+       "aabb_godot": {
+        "min": [
+         -3.11,
+         -0.03,
+         -1.56
+        ],
+        "max": [
+         3.11,
+         1.9,
+         1.56
+        ]
+       }
+      },
+      "tris": 2324,
+      "materials": [
+       "BldTimberDark",
+       "BldTimber"
+      ]
+     },
+     "Tartana": {
+      "node": "Tartana",
+      "description": "half-built tartana, no deck house, no mast",
+      "size_m": {
+       "w": 9.21,
+       "d": 4.2,
+       "h": 2.38,
+       "min_y": -0.02,
+       "max_y": 2.35,
+       "aabb_godot": {
+        "min": [
+         -4.61,
+         -0.02,
+         -2.1
+        ],
+        "max": [
+         4.61,
+         2.35,
+         2.1
+        ]
+       }
+      },
+      "tris": 3120,
+      "materials": [
+       "BldTimberDark",
+       "BldTimber"
+      ]
+     }
+    }
+   },
+   "boatyard_props": {
+    "file": "kit/props/buildings/boatyard_props.glb",
+    "description": "Boatyard props, one per child node.",
+    "pivot": "each child: its own foot at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.98,
+     "d": 1.09,
+     "h": 1.47,
+     "min_y": -0.02,
+     "max_y": 1.45,
+     "aabb_godot": {
+      "min": [
+       -1.4,
+       -0.02,
+       -0.55
+      ],
+      "max": [
+       1.58,
+       1.45,
+       0.54
+      ]
+     }
+    },
+    "tris": 2992,
+    "file_kb": 229,
+    "materials": [
+     "BldTimberDark",
+     "BldTimber",
+     "BldIron",
+     "BldRope",
+     "BldSand"
+    ],
+    "variants": {
+     "Timber": {
+      "node": "Timber",
+      "description": "timber",
+      "size_m": {
+       "w": 2.98,
+       "d": 0.98,
+       "h": 0.54,
+       "min_y": 0.0,
+       "max_y": 0.54,
+       "aabb_godot": {
+        "min": [
+         -1.4,
+         0.0,
+         -0.53
+        ],
+        "max": [
+         1.58,
+         0.54,
+         0.45
+        ]
+       }
+      },
+      "tris": 828,
+      "materials": [
+       "BldTimberDark",
+       "BldTimber"
+      ]
+     },
+     "Sawhorses": {
+      "node": "Sawhorses",
+      "description": "sawhorses",
+      "size_m": {
+       "w": 1.8,
+       "d": 0.7,
+       "h": 0.96,
+       "min_y": -0.01,
+       "max_y": 0.95,
+       "aabb_godot": {
+        "min": [
+         -0.9,
+         -0.01,
+         -0.35
+        ],
+        "max": [
+         0.9,
+         0.95,
+         0.35
+        ]
+       }
+      },
+      "tris": 144,
+      "materials": [
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "Barrels": {
+      "node": "Barrels",
+      "description": "barrels",
+      "size_m": {
+       "w": 1.1,
+       "d": 0.65,
+       "h": 0.75,
+       "min_y": 0.0,
+       "max_y": 0.75,
+       "aabb_godot": {
+        "min": [
+         -0.25,
+         0.0,
+         -0.4
+        ],
+        "max": [
+         0.85,
+         0.75,
+         0.25
+        ]
+       }
+      },
+      "tris": 640,
+      "materials": [
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "Rope": {
+      "node": "Rope",
+      "description": "rope",
+      "size_m": {
+       "w": 0.69,
+       "d": 0.69,
+       "h": 0.15,
+       "min_y": 0.01,
+       "max_y": 0.16,
+       "aabb_godot": {
+        "min": [
+         -0.34,
+         0.01,
+         -0.34
+        ],
+        "max": [
+         0.34,
+         0.16,
+         0.34
+        ]
+       }
+      },
+      "tris": 664,
+      "materials": [
+       "BldRope"
+      ]
+     },
+     "Winch": {
+      "node": "Winch",
+      "description": "winch",
+      "size_m": {
+       "w": 1.1,
+       "d": 0.9,
+       "h": 1.47,
+       "min_y": -0.02,
+       "max_y": 1.45,
+       "aabb_godot": {
+        "min": [
+         -0.45,
+         -0.02,
+         -0.45
+        ],
+        "max": [
+         0.65,
+         1.45,
+         0.45
+        ]
+       }
+      },
+      "tris": 196,
+      "materials": [
+       "BldTimber",
+       "BldRope",
+       "BldIron"
+      ]
+     },
+     "Shavings": {
+      "node": "Shavings",
+      "description": "shavings",
+      "size_m": {
+       "w": 1.45,
+       "d": 1.09,
+       "h": 0.06,
+       "min_y": 0.01,
+       "max_y": 0.06,
+       "aabb_godot": {
+        "min": [
+         -0.75,
+         0.01,
+         -0.55
+        ],
+        "max": [
+         0.7,
+         0.06,
+         0.54
+        ]
+       }
+      },
+      "tris": 520,
+      "materials": [
+       "BldSand"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

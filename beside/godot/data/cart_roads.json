@@ -1,0 +1,23 @@
+{
+ "about": "Carts plan D1 (v1.194): a cart road is a lane the player draws on purpose with the Cart road tool. It never gets steps, so a cart can always use it. It is refused where the ground is too steep, on two checks made on the island's own ground, smoothed over `smooth` metres (a cart road may smooth small bumps and no more; no ledges are cut): the road's own climb may not be more than `grade` (metres up per metre along: 0.2 = 1 m in 5 m), and the hillside it sits on may not be steeper than `cross`. So on a hillside up to `grade` it can run any way (shaded green while the tool is picked), from `grade` to `cross` only across the slope (amber), and steeper not at all (red). `land` = the least height that counts as land. `step` = how often along a stretch the checks are made, in metres. The numbers and the method are those of tools/island/cart_road_map.py, which made Adam's maps. shade: the colours of the ground shading [r, g, b, alpha], the size of one shaded square in metres and how far it floats over the ground. on=false (or --nocartroads, or Test tools) = no Cart road tool; cart roads already drawn stay and still carry carts.",
+ "on": true,
+ "grade": 0.2,
+ "cross": 0.35,
+ "smooth": 5,
+ "land": 0.3,
+ "step": 1.0,
+ "shade": {
+  "green": [0.30, 0.75, 0.32, 0.42],
+  "amber": [0.96, 0.70, 0.18, 0.46],
+  "red": [0.82, 0.24, 0.18, 0.40],
+  "cell": 2,
+  "lift": 0.35
+ },
+ "words": {
+  "climb": "Too steep for a cart: this stretch climbs 1 m in %.1f m (the red part). A cart road may climb 1 m in 5 m at most. Go across the slope instead of up it.",
+  "hillside": "The hillside is too steep for a cart road there (the red part; it is shaded red). No ledge is cut for one. Keep to the green and amber ground.",
+  "sea": "A cart road stays on land.",
+  "start": "A cart road cannot start there: the hillside is too steep (shaded red).",
+  "hint": "Cart road: click points on the ground, Enter or a right-click finishes. Green ground: any way. Amber: only across the slope. Red: too steep. It never gets steps."
+ }
+}
