@@ -1,0 +1,403 @@
+{
+ "about": "Borgo prop kit (branch kit-props). Made by tools/kit/props/*.py in Blender. Metres. Pivot: bottom-centre on the ground (boats: hull centre at the waterline / ground). Pieces face +Z in Godot. Material names are slots the game recolours; colours in the files are previews. 'AO' = baked ambient occlusion in vertex colour COLOR_0 (linear, multiply into albedo) where ao_baked is true. Variants/fill levels are child nodes: show one. size_m: w = x, d = depth (Godot z), h = height.",
+ "slots": {
+  "Wood": {
+   "preview_rgb": [
+    0.42,
+    0.3,
+    0.19
+   ],
+   "note": "standard kit slot"
+  },
+  "WoodPaint": {
+   "preview_rgb": [
+    0.22,
+    0.42,
+    0.3
+   ],
+   "note": "standard kit slot"
+  },
+  "Stone": {
+   "preview_rgb": [
+    0.56,
+    0.53,
+    0.49
+   ],
+   "note": "standard kit slot"
+  },
+  "Iron": {
+   "preview_rgb": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "note": "standard kit slot"
+  },
+  "Terracotta": {
+   "preview_rgb": [
+    0.66,
+    0.33,
+    0.2
+   ],
+   "note": "standard kit slot"
+  },
+  "Rope": {
+   "preview_rgb": [
+    0.62,
+    0.52,
+    0.36
+   ],
+   "note": "standard kit slot"
+  },
+  "Cloth": {
+   "preview_rgb": [
+    0.66,
+    0.57,
+    0.42
+   ],
+   "note": "standard kit slot"
+  },
+  "Wicker": {
+   "preview_rgb": [
+    0.6,
+    0.46,
+    0.27
+   ],
+   "note": "standard kit slot"
+  },
+  "Glass": {
+   "preview_rgb": [
+    0.1,
+    0.12,
+    0.13
+   ],
+   "note": "standard kit slot"
+  },
+  "LampGlow": {
+   "preview_rgb": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "note": "standard kit slot"
+  },
+  "HullPaint": {
+   "preview_rgb": [
+    0.86,
+    0.86,
+    0.83
+   ],
+   "note": "standard kit slot"
+  },
+  "HullTrim": {
+   "preview_rgb": [
+    0.1,
+    0.33,
+    0.62
+   ],
+   "note": "standard kit slot"
+  },
+  "Fish": {
+   "preview_rgb": [
+    0.55,
+    0.6,
+    0.64
+   ],
+   "note": "standard kit slot"
+  },
+  "Plant": {
+   "preview_rgb": [
+    0.17,
+    0.33,
+    0.12
+   ],
+   "note": "standard kit slot"
+  },
+  "Bark": {
+   "preview_rgb": [
+    0.27,
+    0.21,
+    0.15
+   ],
+   "note": "log bark (Wood is the cut end grain)"
+  },
+  "Fruit": {
+   "preview_rgb": [
+    0.25,
+    0.27,
+    0.12
+   ],
+   "note": "olives / lemons in baskets (preview colour differs per piece)"
+  },
+  "HullBottom": {
+   "preview_rgb": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "note": "antifouling below the boat's waterline"
+  },
+  "Net": {
+   "preview_rgb": [
+    0.55,
+    0.42,
+    0.3
+   ],
+   "note": "fishing net: small embedded RGBA mesh texture, alpha-clipped, double-sided"
+  },
+  "Cork": {
+   "preview_rgb": [
+    0.72,
+    0.52,
+    0.32
+   ],
+   "note": "cork net floats"
+  },
+  "Water": {
+   "preview_rgb": [
+    0.16,
+    0.27,
+    0.27
+   ],
+   "note": "still water surface in wells, fountains and troughs"
+  },
+  "Marble": {
+   "preview_rgb": [
+    0.85,
+    0.84,
+    0.8
+   ],
+   "note": "cafe table top"
+  },
+  "Soil": {
+   "preview_rgb": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "earth in planters"
+  },
+  "WaterMask": {
+   "preview_rgb": [
+    0.2,
+    0.5,
+    0.9
+   ],
+   "note": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat"
+  },
+  "Sail": {
+   "preview_rgb": [
+    0.86,
+    0.8,
+    0.68
+   ],
+   "note": "canvas sail cloth (lateen sails and jibs); thin, draw double-sided"
+  }
+ },
+ "groups": {
+  "boats": {
+   "gozzo_vela": {
+    "file": "kit/props/boats/gozzo_vela.glb",
+    "description": "Sailing gozzo: the 6.6 m gozzo hull with a short forward-raked mast stepped through the forward thwart, a 7.2 m lateen yard and sail, rudder and tiller. Oars, rope coil and fish crate aboard. Afloat: sail furled under the yard; Sailing: sail set, sheeted to starboard; Beached: on two rollers, heeled 5 degrees. Afloat/Sailing have a WaterMask cap.",
+    "slots": [
+     "HullPaint",
+     "HullTrim",
+     "HullBottom",
+     "Wood",
+     "Rope",
+     "Fish",
+     "Iron",
+     "Sail",
+     "WaterMask"
+    ],
+    "size_m": {
+     "w": 2.22,
+     "d": 7.06,
+     "h": 7.66,
+     "min_z": -0.44
+    },
+    "tris": 82585,
+    "tris_unique": 31539,
+    "ao_baked": true,
+    "variants": {
+     "Afloat": {
+      "size_m": {
+       "w": 2.18,
+       "d": 7.06,
+       "h": 7.07,
+       "min_z": -0.44
+      },
+      "tris": 27151,
+      "children": [
+       "Afloat_boat",
+       "Afloat_rig",
+       "Afloat_watermask"
+      ]
+     },
+     "Sailing": {
+      "size_m": {
+       "w": 2.18,
+       "d": 7.04,
+       "h": 7.06,
+       "min_z": -0.44
+      },
+      "tris": 28231,
+      "children": [
+       "Sailing_boat",
+       "Sailing_rig",
+       "Sailing_watermask"
+      ]
+     },
+     "Beached": {
+      "size_m": {
+       "w": 2.17,
+       "d": 7.06,
+       "h": 7.23,
+       "min_z": -0.01
+      },
+      "tris": 27203,
+      "children": [
+       "Beached_boat",
+       "Beached_rig",
+       "Beached_rollers"
+      ]
+     }
+    }
+   },
+   "tartana": {
+    "file": "kit/props/boats/tartana.glb",
+    "description": "Tartana, 13.5 m x 4.3 m decked fishing boat: one big lateen sail on a tall mast, bowsprit and jib, three shrouds a side, cambered planked deck with bulwarks, hatch, windlass, drift nets heaped aft, fish crates, outboard rudder and tiller. Afloat (furled), Sailing (set, sheeted to starboard), Beached (on rollers, heeled).",
+    "slots": [
+     "HullPaint",
+     "HullTrim",
+     "HullBottom",
+     "WoodPaint",
+     "Wood",
+     "Iron",
+     "Rope",
+     "Net",
+     "Cork",
+     "Fish",
+     "Sail"
+    ],
+    "size_m": {
+     "w": 4.53,
+     "d": 18.2,
+     "h": 19.66,
+     "min_z": -1.46
+    },
+    "tris": 96070,
+    "tris_unique": 38030,
+    "ao_baked": true,
+    "variants": {
+     "Afloat": {
+      "size_m": {
+       "w": 4.38,
+       "d": 18.2,
+       "h": 18.15,
+       "min_z": -1.46
+      },
+      "tris": 31108,
+      "children": [
+       "Afloat_boat",
+       "Afloat_rig"
+      ]
+     },
+     "Sailing": {
+      "size_m": {
+       "w": 4.46,
+       "d": 18.2,
+       "h": 18.14,
+       "min_z": -1.46
+      },
+      "tris": 33634,
+      "children": [
+       "Sailing_boat",
+       "Sailing_rig"
+      ]
+     },
+     "Beached": {
+      "size_m": {
+       "w": 4.52,
+       "d": 18.2,
+       "h": 18.22,
+       "min_z": -0.02
+      },
+      "tris": 31328,
+      "children": [
+       "Beached_boat",
+       "Beached_rig",
+       "Beached_rollers"
+      ]
+     }
+    }
+   },
+   "leudo": {
+    "file": "kit/props/boats/leudo.glb",
+    "description": "Leudo, 15.1 m x 5.3 m Ligurian coastal trader (sized from the 1924 leudo Nuovo Aiuto di Dio): mast raked forward (also the cargo derrick), long two-piece lateen yard, bowsprit and jib, strongly cambered deck, cargo hatch, windlass, wine/oil barrels and sacks on deck, outboard rudder and tiller. Afloat (furled), Sailing (set), Beached (on rollers).",
+    "slots": [
+     "HullPaint",
+     "HullTrim",
+     "HullBottom",
+     "WoodPaint",
+     "Wood",
+     "Iron",
+     "Cloth",
+     "Rope",
+     "Sail"
+    ],
+    "size_m": {
+     "w": 5.57,
+     "d": 19.19,
+     "h": 19.93,
+     "min_z": -1.61
+    },
+    "tris": 96310,
+    "tris_unique": 37926,
+    "ao_baked": true,
+    "variants": {
+     "Afloat": {
+      "size_m": {
+       "w": 5.38,
+       "d": 19.19,
+       "h": 18.27,
+       "min_z": -1.61
+      },
+      "tris": 31220,
+      "children": [
+       "Afloat_boat",
+       "Afloat_rig"
+      ]
+     },
+     "Sailing": {
+      "size_m": {
+       "w": 5.38,
+       "d": 19.19,
+       "h": 18.26,
+       "min_z": -1.61
+      },
+      "tris": 33650,
+      "children": [
+       "Sailing_boat",
+       "Sailing_rig"
+      ]
+     },
+     "Beached": {
+      "size_m": {
+       "w": 5.57,
+       "d": 19.19,
+       "h": 18.34,
+       "min_z": -0.02
+      },
+      "tris": 31440,
+      "children": [
+       "Beached_boat",
+       "Beached_rig",
+       "Beached_rollers"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

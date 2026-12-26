@@ -1,7 +1,5 @@
 AT='/home/user/wt/steps'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps-j'
-LIMIT=1500
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/E-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/E-tests'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3300' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/pics.log' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/pics.sh')
