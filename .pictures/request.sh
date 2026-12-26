@@ -1,5 +1,5 @@
-AT='/home/user/wt/sails'
-DATA=''
-LIMIT=1740
+AT='/tmp/claude-0/s/327723596098/scratchpad/j-steps/base'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps-j'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1700' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/c2.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hoist.gd' '--count' '--more' '--nodockhouse')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3300' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/pics4.log' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/pics4.sh')

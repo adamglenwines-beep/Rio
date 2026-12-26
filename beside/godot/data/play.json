@@ -1,0 +1,910 @@
+{
+ "autosave": true,
+ "quick_save_slot": "1",
+ "replan_match_m": 3.0,
+ "lane_surface": {
+  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before.",
+  "near": 14.0,
+  "bare": 1,
+  "looks": {
+   "1": 1,
+   "2": 2,
+   "3": 3,
+   "4": 4,
+   "5": 4
+  },
+  "kerb_from": 3
+ },
+ "place": {
+  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). A whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
+  "snap_m": 6.0,
+  "snap_gap": 0.6,
+  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns.",
+  "ghost_step": 0.4,
+  "ok_colour": [
+   0.4,
+   0.95,
+   0.45,
+   0.45
+  ],
+  "no_colour": [
+   0.95,
+   0.3,
+   0.25,
+   0.45
+  ]
+ },
+ "replan_about": "Issue 12: when the plan is worked out again, each house (its families, their levels, roof, stone, approvals) goes to the nearest new plot within replan_match_m metres.",
+ "saving_about": "v1.141: autosave = the game saves itself to the Autosave slot every rent day. quick_save_slot = where Ctrl+S saves. Saves are in user://saves (the browser keeps them in its own storage for the site).",
+ "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",
+ "approve": {
+  "about": "The brush that approves plots. radius = metres round the mouse: every outlined plot whose middle is inside it is approved (or taken back, with Shift held or the brush set to 'take back'). colour = approved plots waiting for a family: red, green, blue and how solid the fill is. F3: take_again = a second click within this many metres of a refused spot agrees to give up the approved plots a building would take.",
+  "radius": 4.0,
+  "colour": [
+   0.35,
+   0.85,
+   0.35,
+   0.28
+  ],
+  "take_again": 3.0
+ },
+ "arrivals": {
+  "about": "Families arrive on a clock. seconds = the plain wait between two families. The first first_families come at that pace whatever the town is like. After that the pace follows the share of needs the families already there have met: rate_no_needs times the plain pace when none are met, rate_all_needs times when all are, a straight line between. Under stop_below nobody comes at all (0 = somebody always comes, slowly). speeds: how many seconds of the game go by in a real second at each speed of the buttons in the top bar (U1, 25 Dec 2026: paused, 1x, 5x and 10x; it was 4x in place of 5x); families, boats, carts, builders and the days all go by it.",
+  "seconds": 40.0,
+  "first_families": 4,
+  "rate_no_needs": 0.2,
+  "rate_all_needs": 2.0,
+  "stop_below": 0.0,
+  "speeds": {
+   "paused": 0.0,
+   "slow": 1.0,
+   "fast": 5.0,
+   "fastest": 10.0
+  }
+ },
+ "clock": {
+  "about": "U1 (25 Dec 2026): how the rules go by the game's clock (scripts/game_clock.gd). step: the rules look at the town once in this many seconds of the game, at the same moments of the day at every speed, so that the same town comes after the same number of days at 1x, 5x and 10x. count_carriers: how often, in seconds of the game, it is counted afresh who can carry materials to building works. at_most: a computer too slow for the speed chosen falls at most this many seconds of the game behind; then its clock goes slower.",
+  "step": 0.5,
+  "count_carriers": 4.0,
+  "at_most": 12.0
+ },
+ "start_view": [
+  0,
+  6,
+  40,
+  20,
+  -40,
+  85,
+  46
+ ],
+ "start_view_about": "Where the camera looks when the game opens: target x, y, z, turn, tilt, distance, lens angle.",
+ "test": {
+  "about": "What --playtest does (a scripted game for checking and for pictures): the lane it draws (x, z), where it drags the brush, how many families it lets arrive, and what it places (kind, x, z). fishing: spots whose nearest houses are made fishing houses.",
+  "lane": [
+   [
+    2,
+    52
+   ],
+   [
+    3,
+    40
+   ],
+   [
+    -2,
+    26
+   ],
+   [
+    -8,
+    12
+   ],
+   [
+    -10,
+    -2
+   ]
+  ],
+  "brush": [
+   [
+    0,
+    48
+   ],
+   [
+    6,
+    46
+   ],
+   [
+    -1,
+    42
+   ],
+   [
+    7,
+    40
+   ],
+   [
+    -3,
+    36
+   ],
+   [
+    5,
+    34
+   ],
+   [
+    -5,
+    30
+   ],
+   [
+    3,
+    28
+   ],
+   [
+    -7,
+    24
+   ],
+   [
+    1,
+    22
+   ]
+  ],
+  "arrive_first": 5,
+  "services": [
+   [
+    "fountain",
+    -16,
+    40
+   ],
+   [
+    "shrine",
+    14,
+    54
+   ],
+   [
+    "fish_stall",
+    -16,
+    46.2
+   ],
+   [
+    "wood_store",
+    22,
+    42
+   ]
+  ],
+  "arrive_more": 4,
+  "fishing": [
+   [
+    0,
+    48
+   ],
+   [
+    6,
+    46
+   ]
+  ]
+ },
+ "functions": [
+  "home",
+  "fishing",
+  "shellfish",
+  "anchovy",
+  "lemon_grower",
+  "woodcutter",
+  "quarry",
+  "winemaker",
+  "osteria_house",
+  "fibre_gatherer",
+  "clothing_workshop",
+  "clay_digger",
+  "potter",
+  "baker",
+  "olive_grower"
+ ],
+ "functions_about": "What the function picker offers (uses.json has their words and colours).",
+ "services": [
+  "fountain",
+  "piazzetta",
+  "shrine",
+  "lighthouse",
+  "fish_stall",
+  "shellfish_stall",
+  "anchovy_stall",
+  "lemon_stall",
+  "cloth_stall",
+  "luxury_stall",
+  "clothing_stall",
+  "pottery_stall",
+  "bread_stall",
+  "oil_stall",
+  "salted_fish_stall",
+  "osteria",
+  "wood_store",
+  "store_house",
+  "chapel",
+  "church_rustic",
+  "church",
+  "dock",
+  "pier",
+  "breakwall",
+  "quay",
+  "slipway",
+  "dockhouse",
+  "boat_house_tall",
+  "boat_house",
+  "trade_post",
+  "outpost",
+  "olive_press",
+  "mule_stable",
+  "small_mule_stable",
+  "cistern",
+  "cart_shed",
+  "lime_kiln",
+  "mill",
+  "boatyard",
+  "salting_house"
+ ],
+ "services_about": "What the Place button offers.",
+ "test_island": {
+  "about": "The same scripted game on the island (I1): a shore lane south from the port cove, the brush along both its sides, the fountain on the port-cove spring.",
+  "lane": [
+   [
+    72,
+    -58
+   ],
+   [
+    86,
+    -58
+   ],
+   [
+    93,
+    -46
+   ],
+   [
+    95,
+    -28
+   ],
+   [
+    92,
+    -8
+   ],
+   [
+    92,
+    12
+   ]
+  ],
+  "brush": [
+   [
+    74.0,
+    -51.5
+   ],
+   [
+    74.0,
+    -64.5
+   ],
+   [
+    78.0,
+    -51.5
+   ],
+   [
+    78.0,
+    -64.5
+   ],
+   [
+    82.0,
+    -51.5
+   ],
+   [
+    82.0,
+    -64.5
+   ],
+   [
+    81.4,
+    -53.0
+   ],
+   [
+    92.6,
+    -59.5
+   ],
+   [
+    83.4,
+    -49.5
+   ],
+   [
+    94.6,
+    -56.1
+   ],
+   [
+    85.4,
+    -46.1
+   ],
+   [
+    96.7,
+    -52.6
+   ],
+   [
+    86.8,
+    -43.3
+   ],
+   [
+    99.7,
+    -44.7
+   ],
+   [
+    87.2,
+    -39.3
+   ],
+   [
+    100.1,
+    -40.8
+   ],
+   [
+    87.6,
+    -35.3
+   ],
+   [
+    100.6,
+    -36.8
+   ],
+   [
+    88.1,
+    -31.4
+   ],
+   [
+    101.0,
+    -32.8
+   ],
+   [
+    88.5,
+    -27.4
+   ],
+   [
+    101.4,
+    -28.8
+   ],
+   [
+    88.3,
+    -27.0
+   ],
+   [
+    101.1,
+    -25.1
+   ],
+   [
+    87.7,
+    -23.0
+   ],
+   [
+    100.5,
+    -21.1
+   ],
+   [
+    87.1,
+    -19.1
+   ],
+   [
+    99.9,
+    -17.1
+   ],
+   [
+    86.5,
+    -15.1
+   ],
+   [
+    99.4,
+    -13.2
+   ],
+   [
+    85.9,
+    -11.2
+   ],
+   [
+    98.8,
+    -9.2
+   ],
+   [
+    85.5,
+    -6.0
+   ],
+   [
+    98.5,
+    -6.0
+   ],
+   [
+    85.5,
+    -2.0
+   ],
+   [
+    98.5,
+    -2.0
+   ],
+   [
+    85.5,
+    2.0
+   ],
+   [
+    98.5,
+    2.0
+   ],
+   [
+    85.5,
+    6.0
+   ],
+   [
+    98.5,
+    6.0
+   ],
+   [
+    85.5,
+    10.0
+   ],
+   [
+    98.5,
+    10.0
+   ]
+  ],
+  "arrive_first": 14,
+  "services": [
+   [
+    "fountain",
+    66,
+    -66
+   ],
+   [
+    "shrine",
+    62,
+    -54
+   ],
+   [
+    "fish_stall",
+    60.5,
+    -68.5
+   ],
+   [
+    "shellfish_stall",
+    70.5,
+    -68.5
+   ],
+   [
+    "lemon_stall",
+    60.5,
+    -63.5
+   ],
+   [
+    "clothing_stall",
+    71.5,
+    -63.5
+   ],
+   [
+    "wood_store",
+    56,
+    -62
+   ],
+   [
+    "store_house",
+    58,
+    -50
+   ],
+   [
+    "osteria",
+    56,
+    -75
+   ],
+   [
+    "chapel",
+    54,
+    -56
+   ],
+   [
+    "church_rustic",
+    44,
+    -48
+   ]
+  ],
+  "arrive_more": 6,
+  "fishing": [
+   [
+    88,
+    -64
+   ],
+   [
+    98,
+    -44
+   ]
+  ],
+  "trades": {
+   "woodcutter": [
+    [
+     74,
+     -58
+    ]
+   ],
+   "quarry": [
+    [
+     78,
+     -56
+    ]
+   ],
+   "lemon_grower": [
+    [
+     90,
+     -20
+    ]
+   ],
+   "winemaker": [
+    [
+     76,
+     -62
+    ]
+   ],
+   "fibre_gatherer": [
+    [
+     94,
+     -10
+    ]
+   ],
+   "clothing_workshop": [
+    [
+     82,
+     -58
+    ]
+   ]
+  },
+  "harbour": [
+   [
+    "dock",
+    84,
+    -66
+   ],
+   [
+    "dockhouse",
+    84,
+    -66
+   ],
+   [
+    "slipway",
+    97,
+    -52
+   ]
+  ],
+  "buildings": [
+   [
+    "boat_house_tall",
+    90,
+    -60
+   ],
+   [
+    "boat_house",
+    80.8,
+    -40
+   ],
+   [
+    "olive_press",
+    66,
+    -66
+   ]
+  ],
+  "town2": {
+   "about": "T2 (--town2): after the usual script, a well on the Cala del Ceppo spring, a day with no lane, then this lane from the end of the first one, days until the town is founded, the brush along the lane's last `brush_last` metres, and `arrive` more families.",
+   "well": [
+    57,
+    60
+   ],
+   "lane": [
+    [
+     92,
+     12
+    ],
+    [
+     88,
+     30
+    ],
+    [
+     78,
+     46
+    ],
+    [
+     64,
+     56
+    ]
+   ],
+   "brush_last": 60,
+   "arrive": 4
+  },
+  "shellfish": [
+   [
+    86,
+    -62
+   ]
+  ],
+  "church_near": [
+   62,
+   -46
+  ],
+  "church_lane_from": [
+   72,
+   -58
+  ],
+  "trade": {
+   "about": "J6: the scripted trade (--trade): where the trade post is tried first, what the script sets to export and import, and how many days it plays. more_makers = houses the script gives a trade first, so the town makes more than it uses and has something to export. stone = stone the script puts in the stock so a stored good is exported too.",
+   "near": [
+    80,
+    -66
+   ],
+   "export": [
+    "wine",
+    "lemons",
+    "fish",
+    "shellfish",
+    "stone"
+   ],
+   "import": {
+    "fibre": 2
+   },
+   "days": 4,
+   "more_makers": [
+    "winemaker",
+    "winemaker",
+    "winemaker",
+    "winemaker",
+    "lemon_grower",
+    "lemon_grower"
+   ],
+   "stone": 20
+  },
+  "routes": {
+   "about": "J4 (--routes, with --town2): after the second town is founded the script gives it a dock and a fish stall, makes more fishing families in the first town (so fish is left unsold there), sets up one route and plays `days` rent days.",
+   "more_makers": [
+    "fishing",
+    "fishing",
+    "fishing",
+    "fishing"
+   ],
+   "good": "fish",
+   "boat": "gozzo",
+   "days": 3
+  },
+  "outpost": {
+   "about": "J5: the scripted outpost (--outpost): a quarry camp on another island for the first town. at = the spot tried first, in that island's own metres; workers and boat as set in its panel; days played.",
+   "island": "palmaria",
+   "at": [
+    -14,
+    30
+   ],
+   "workers": 3,
+   "boat": "tartana",
+   "days": 2
+  }
+ },
+ "building": {
+  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: the site is drawn with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props).",
+  "on": true,
+  "seconds": 40.0,
+  "footing": 0.2,
+  "walls": 0.78,
+  "floor_height": 3.0
+ },
+ "home_cost": {
+  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed.",
+  "goods": {
+   "stone": 1,
+   "wood": 2
+  },
+  "free_families": 6,
+  "carriers_wanted": 2,
+  "no_carrier_speed": 0.35
+ },
+ "levels_show": {
+  "about": "G7, H1: a house has its level + 1 storeys (two at level 1, six at level 5), up to max_floors, and holds as many families as its level, whatever height the plan drew.",
+  "max_floors": 6
+ },
+ "test_islands": {
+  "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock. N2: an entry may name its island with `island` (Gorgona has two springs, so two entries: gorgona on the south-east plain and gorgona_west on the north-west one); without it the entry's own name is the island.",
+  "brush_side": 6.5,
+  "brush_step": 4.0,
+  "giannutri": {
+   "well": [
+    2,
+    -56
+   ],
+   "lane": [
+    [
+     -28,
+     -66
+    ],
+    [
+     -10,
+     -68
+    ],
+    [
+     10,
+     -68
+    ],
+    [
+     30,
+     -66
+    ],
+    [
+     48,
+     -62
+    ]
+   ],
+   "arrive": 8,
+   "trades": {
+    "fishing": [
+     [
+      40,
+      -58
+     ],
+     [
+      28,
+      -60
+     ]
+    ],
+    "shellfish": [
+     [
+      14,
+      -62
+     ]
+    ]
+   }
+  },
+  "palmaria": {
+   "well": [
+    -2,
+    -36
+   ],
+   "lane": [
+    [
+     38,
+     -50
+    ],
+    [
+     20,
+     -52
+    ],
+    [
+     8,
+     -48
+    ],
+    [
+     9,
+     -32
+    ],
+    [
+     10,
+     -16
+    ],
+    [
+     12,
+     -6
+    ]
+   ],
+   "arrive": 16,
+   "trades": {
+    "quarry": [
+     [
+      12,
+      -8
+     ]
+    ],
+    "fishing": [
+     [
+      30,
+      -56
+     ]
+    ],
+    "woodcutter": [
+     [
+      14,
+      -30
+     ]
+    ]
+   }
+  },
+  "gorgona": {
+   "island": "gorgona",
+   "well": [
+    58,
+    31
+   ],
+   "lane": [
+    [
+     86,
+     28
+    ],
+    [
+     72,
+     42
+    ],
+    [
+     54,
+     45
+    ],
+    [
+     36,
+     42
+    ],
+    [
+     18,
+     40
+    ],
+    [
+     2,
+     46
+    ]
+   ],
+   "arrive": 14,
+   "trades": {
+    "fishing": [
+     [
+      84,
+      30
+     ]
+    ],
+    "woodcutter": [
+     [
+      6,
+      46
+     ]
+    ]
+   }
+  },
+  "gorgona_west": {
+   "island": "gorgona",
+   "well": [
+    -55,
+    -45
+   ],
+   "lane": [
+    [
+     -80,
+     -68
+    ],
+    [
+     -68,
+     -58
+    ],
+    [
+     -62,
+     -44
+    ],
+    [
+     -64,
+     -28
+    ],
+    [
+     -66,
+     -14
+    ]
+   ],
+   "arrive": 10,
+   "trades": {
+    "fishing": [
+     [
+      -80,
+      -68
+     ]
+    ]
+   }
+  }
+ },
+ "test_boat": {
+  "boat": "tartana",
+  "cargo": {
+   "stone": 8,
+   "coin": 50,
+   "food": 6
+  },
+  "settlers": 2
+ },
+ "test_boat_about": "J3: the boat the scripted game loads at the first town's dock to found the town on another island (--playtest --playisland=NAME).",
+ "plan_near": {
+  "about": "Speed plan F4: a road finished or deleted plans again only the island it is on; the plots the last plan gave every other island stay as they were. on: false = everything planned again every time. Flag --noplannear; --nearplantest=<slot> compares the two on 20 roads.",
+  "on": true
+ },
+ "spread": {
+  "about": "v1.274: after a change the rules are worked out at once and the drawing follows over the next frames, so the picture keeps moving. frame_ms: how long the drawing may go on in one frame before it waits for the next (a single step can take longer; since V3, 25 Dec 2026, the long steps stop and go on in the next frame, the end of a day is worked out a part at a time, and only the island where something changed is drawn again; --wholetown on the command line: as before). on: false = all in one go. Scripted tests always draw at once.",
+  "on": true,
+  "frame_ms": 12.0
+ },
+ "redraw_skip": {
+  "about": "Speed plan F2: each drawing step after a rebuild skips itself when what it is drawn from is the same as last time (the families' day always runs). on: false = everything drawn every time. Test tools: Draw only what changed; flag --noredrawskip; --redrawcheck draws again with nothing skipped after each rebuild and reports differences.",
+  "on": true
+ }
+}
