@@ -1,5 +1,5 @@
-AT='/home/user/wt/boats'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods'
-LIMIT=2400
+AT='/home/user/wt/sails'
+DATA=''
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/fso.out' 'bash' 'tools/run/fresh_start.sh' '--old' '/tmp/claude-0/s/327723596098/scratchpad/k-goods/fso.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1700' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/c2.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hoist.gd' '--count' '--more' '--nodockhouse')

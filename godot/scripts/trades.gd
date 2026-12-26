@@ -832,8 +832,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			msold[mk] = int(msold.get(mk, 0)) + 1
 			var came := str(st.from) if st.has("door") else str(cfg.goods[st.good].from)
 			out.had[st.good][p[2]] = came
-			if st.has("door"):                                     # K3: fetched at the maker's own door: no carrier's load, so a live good keeps it too
-				(out.get_or_add("door_had", {}).get_or_add(st.good, {}) as Dictionary)[p[2]] = came
 			if not got.has(p[2]):
 				got[p[2]] = came
 			st.sold += 1
