@@ -1,0 +1,62 @@
+{
+ "about": "P1 (24 Dec 2026): on foot from the boat (scripts/foot_ways.gd). Piers and docks are part of the walking map: along the middle of the deck, over branches, to the foot on the shore, and from there to the nearest lane, piazza or quay by the beach. Whoever steps off a lane, or walks over open ground, keeps out of water deeper than `deepest`, off the sides of decks and round dockhouses. All lengths in metres.",
+ "deepest_about": "how deep the water may be under somebody's feet: about up to the knee, at a beach",
+ "deepest": 0.4,
+ "beside_about": "whoever goes over open ground keeps this far from the corners and sides of decks",
+ "beside": 0.35,
+ "walls": {
+  "about": "where the straight way is not dry, the way that takes its place goes through no house or building, and nobody comes ashore in one: keep = metres kept from their walls; coast = only those within this many metres of the sea matter",
+  "keep": 0.5,
+  "coast": 45.0
+ },
+ "short": {
+  "about": "a crew and a store house beside each other on the beach: up to `most` metres apart and both within `coast` metres of the water, they go straight over the open ground where that is easier than by the lanes",
+  "most": 30.0,
+  "coast": 25.0
+ },
+ "deck": {
+  "about": "every = metres between two places to stand along a deck; edge = how near the edge of the planks somebody's middle may come (they keep to one side of the way as everywhere); end = how near the far end of the head they go; shoulder = the stone landing at the shore end lies this far inland at the height of the deck",
+  "every": 1.2,
+  "edge": 0.3,
+  "end": 0.6,
+  "shoulder": 1.3
+ },
+ "foot": {
+  "about": "the way from a pier's foot over the beach. reach = looked for a lane, piazza or quay as far as this; keep = metres kept from houses and buildings; paving = how far on to a piazza's paving it goes; gap = half the width of the gap it leaves in a lane's low wall",
+  "reach": 45.0,
+  "low_about": "it goes to a place where the lane or paving lies no more than this higher or lower than the beach, if there is one",
+  "low": 0.3,
+  "keep": 0.5,
+  "paving": 1.0,
+  "gap": 1.1
+ },
+ "round": {
+  "about": "the way round water, decks and dockhouses over open ground, where the straight way is not dry. cell = how finely the ground is looked at; beyond = how far to the side of the two ends it may go; most = squares looked at before it gives up; metre = what a metre over open ground costs beside a metre of lane (as off_lane in households.json); step = how much higher or lower the lane or paving may lie than the ground they step on to it from; steep = rises steeper than this (metres up per metre) are not climbed; tries = how many places of a lane are tried from one door before the next lane; far = the longest way over open ground where no lane joins two places at all; lane = a place too far from every lane (a boat far along the beach) looks this far for one over open ground; wade = from a building that stands in the water itself they wade to the nearest dry spot, looked for this far",
+  "cell": 1.5,
+  "beyond": 24.0,
+  "most": 2600,
+  "metre": 2.0,
+  "step": 0.6,
+  "steep": 0.9,
+  "tries": 12,
+  "far": 140.0,
+  "lane": 80.0,
+  "wade": 30.0
+ },
+ "ashore": {
+  "about": "where a crew steps out. ramp = on the ramp beside its boat: metres down from the top, and to the side; beside = on a beach: metres between them and the side of the boat; buoy = a boat on a buoy or at anchor: they come ashore on the beach within this many metres of the boat, where the ground is between low and high over the sea and no steeper than steep; every = how finely such a place is looked for",
+  "ramp": [1.0, 1.3],
+  "past_bow_about": "P2: on a ramp they step out on the side of the winch and go by these points (metres down from the top, and to the side) between the bow and the winch, not through their own boat",
+  "past_bow": [[-1.0, 1.15], [-2.3, 0.85]],
+  "beside": 0.45,
+  "buoy": 120.0,
+  "row_about": "from a buoy they row to the beach: a metre of rowing counts as this much of a metre of carrying when they choose where",
+  "row": 0.35,
+  "low": 0.1,
+  "high": 0.8,
+  "shore_about": "and no further from the water than this",
+  "shore": 2.5,
+  "steep": 0.45,
+  "every": 2.0
+ }
+}
