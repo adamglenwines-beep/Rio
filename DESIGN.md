@@ -626,12 +626,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   how quick the trip is, on the way walked, one way, metres plus climb: green under 120, yellow 120 to 180, red over
   180; a joined stretch takes the average of its trips weighted by what each carries. The places in use get a white
   outline, and a card says each trip in words.
-- **Moving arrows that tell the truth (K3, 26 Dec 2026).** The small arrows glide gently along each line, the way the goods go.
-  A way with goods on it at this moment is in full colour and glides; one where goods go today or tomorrow, but nothing is on
-  it just now, is pale and hardly moves. They come to rest in a pause, as the sea and the people do. The lines of the foods are
-  drawn from the carriers' own rules, played a day ahead (`LiveFish.flows`), never from a second reckoning: change "Deliver to"
-  and the arrow points to the new place at once, while the old one stays until the last load on it has arrived. No way there:
-  no arrow, but a red mark at the place where the goods are stuck.
 - **One picture, one number (v1.219).** A shown good's mark is its picture and one number, how many are there now,
   as Foundation does it. A red number means something is wrong, a plain 0 is normal; red is the trouble colour. Words go
   on the building's card. The food panel says how many families have food (every kind their level asks for) and need it,
@@ -700,18 +694,12 @@ what is seen and what is counted are the same thing. Off = v1.297.
 - **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
   town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave
   fullest goes first; one leaves part full only when nothing more is coming.* (`LiveFish._who`: nothing in it is about fish.)
-- **The player chooses** where each maker of a food delivers (store house, dockhouse, a stall that sells it), which stalls a store house
+- **The player chooses** where a fishing house delivers (store house, dockhouse, fish stall), which stalls a store house
   supplies, and which leg a mule works (by locking it to that house).
-- **All food is carried live (K3, 26 Dec 2026; fish alone before):** fish, tuna, anchovies, shellfish, lemons, bread and salted
-  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
-  starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
-  family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
-  The work of carrying it is taken off what the same people and mules can carry of the other goods that day (fish excepted).
-  Wood, wine, clothes, pottery, oil, cloth, luxuries and the building materials stay on the daily sum, worked out once a
-  sunrise: they have no larder at home and no stock of their own in each store house, which a live good needs.
-- **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
-  way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
-  No place is ever full; a market's daily limit stops loads to its stalls.
+- **How fish joins the other goods:** only fish is carried live (`live_foods`). Every other food, and stone, wood, cloth and
+  the rest, stay on the daily sum, worked out once a sunrise. A family is fed if it ate fish from its larder *or* the daily sum
+  gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
+  live, add it to `live_foods`.
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
   What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
@@ -765,21 +753,6 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
-
-## Terraces built by the player (K7, 26 Dec 2026)
-Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just
-flat. It could be for vines, lemons, olives. The player could potentially even use it for houses, because really they'll decide where they put the terraces."
-- **One rule for the ground.** The bare hill never changes. The town keeps a list of walls; the ground is the hill with those walls, worked out afresh each time. A wall
-  runs along a height line of the bare hill, always at a whole number of wall heights (2.4 m), and everything uphill of it that is less than one height above its foot is filled
-  up level. Nothing is dug away. So walls stack like stairs in whatever order they are built, and a wall pulled down leaves the hill exactly as it was.
-- **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where a wall can be begun (by the very rule a click is asked by, with room for the shortest wall) and red where not. Two clicks: where it begins
-  and where it ends. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
-  A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
-- **Ends:** where a wall ends, its flat runs out into the hill softly over 4 m, behind a bend too: never a step or a pit. It keeps 3 m and more from lanes, houses and quays, so that its end boulder stands whole.
-- **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
-- **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
-- **Not yet:** crops on them (vines, lemons, olives), the map without its own old terraces, building by hand while stone is carried, stairs, fertility.
-- Rules in `godot/scripts/terraces.gd`, the tool in `terrace_tool.gd`, drawing in `terrace_view.gd`, every number and word in `godot/data/terraces.json`.
 
 ## Open questions
 

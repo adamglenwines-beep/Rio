@@ -10,8 +10,6 @@ static var on := true                  # the panel's button; kept while the scen
 static var _meshes := {}               # kind -> {trunk, leaves, far}
 static var _cfg := {}
 
-const MARGIN := 4.0
-
 var cover: GroundCover
 var field: PlotField
 var count := 0                         # trees worked out
@@ -81,8 +79,7 @@ func build() -> void:
 	for r in Island.resources("lemons"):
 		_fill(list, rng2, r, C.lemons, {"lemon": 1.0})
 	_oleanders(list, rng2)
-	_batches = _add(list)
-	planted()
+	_add(list)
 	count = list.size()
 	visible = on
 	rehide()
@@ -105,7 +102,7 @@ func _late_palms() -> void:
 	if list.is_empty():
 		return
 	_palms_from = _batches.size()
-	_batches.append_array(_add(list))
+	_add(list)
 	count += list.size()
 	print("Trees: %d date palms by the piazzas and docks" % list.size())
 
@@ -126,157 +123,75 @@ func new_town() -> void:
 	by_kind.erase("palm")
 
 
-# ---- K7, step 3 (26 Dec 2026): the lemon and olive trees on the terraces the player planted. Where they stand is Terraces.rows. They are drawn in
-# batches of their own, one for each kind and square of ground, shared by all his terraces there.
-
-var _own := {}                         # wall -> {mark, list, keys}
-var _fresh := []                       # K7: nodes just made: near or far is chosen without a margin first (_process)
-var _new_for := 0                      # frames until they get it
-var _own_batches := {}                 # [island, kind, square] -> batch, as in _batches
-
-## The terraces may have changed: trees come, go or are other ones now.
-func planted() -> void:
-	var dirty := {}
-	var there := {}
-	for w in Terraces.walls:
-		if not Terraces.crop_of(str(w.crop)).has("tree"):
-			continue
-		there[w.id] = true
-		var mark := hash([w.isle, w.K, w.line, w.built, w.crop])
-		if _own.has(w.id) and _own[w.id].mark == mark:
-			continue
-		if _own.has(w.id):
-			dirty.merge(_own[w.id].keys)
-		var kind := str(Terraces.crop_of(str(w.crop)).tree)
-		var list := []
-		var keys := {}
-		for t in Terraces.rows(w):
-			var one := [kind, t.at, t.size, float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary)]
-			list.append(one)
-			keys[_key(one)] = true
-		_own[w.id] = {"mark": mark, "list": list, "keys": keys}
-		dirty.merge(keys)
-	for id in _own.keys():
-		if not there.has(id):
-			dirty.merge(_own[id].keys)
-			_own.erase(id)
-	for key in dirty:
-		if _own_batches.has(key):
-			for n in _own_batches[key].nodes:
-				(n as Node3D).visible = false
-				(n as Node).queue_free()
-			_own_batches.erase(key)
-		var trees := []
-		for id in _own:
-			if _own[id].keys.has(key):
-				trees.append_array((_own[id].list as Array).filter(func(t): return _key(t) == key))
-		if trees.is_empty():
-			continue
-		var b := _batch(key, trees)
-		b["own"] = true
-		_own_batches[key] = b
-		for i in b.at.size():
-			_place(b, i)
-
-
-func _all() -> Array:
-	return _batches + _own_batches.values()
-
-
-func _key(t: Array) -> Array:
-	var g := float(cfg().group)
-	return [maxi(Island.which_at(t[1]), 0), t[0], int(floor(t[1].x / g)), int(floor(t[1].y / g))]
-
-
 ## Group trees into batches and make their MultiMeshes.
-func _add(list: Array) -> Array:
+func _add(list: Array) -> void:
+	var C := cfg()
 	var groups := {}
+	var g := float(C.group)
 	for t in list:
-		var key := _key(t)
+		var isle := maxi(Island.which_at(t[1]), 0)
+		var key := [isle, t[0], int(floor(t[1].x / g)), int(floor(t[1].y / g))]
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(t)
 		by_kind[t[0]] = int(by_kind.get(t[0], 0)) + 1
-	return groups.keys().map(func(key): return _batch(key, groups[key]))
-
-
-## K7: a tree changes from its near to its far picture a little later than it changes back (4 m), so that it does not flicker. But Godot shows neither to trees
-## that are made while the camera is just inside those 4 m: they stood without leaves until the camera moved. So they get the margin a few frames later.
-func _process(_dt: float) -> void:
-	_new_for -= 1
-	if _new_for > 0:
-		return
-	for mi in _fresh:
-		if is_instance_valid(mi):
-			if mi.visibility_range_begin > 0.0:
-				mi.visibility_range_begin_margin = MARGIN
-			else:
-				mi.visibility_range_end_margin = MARGIN
-	_fresh = []
-	set_process(false)
-
-
-func _batch(key: Array, trees: Array) -> Dictionary:
-	_new_for = 4
-	set_process(true)
-	var C := cfg()
-	var g := float(C.group)
 	var near := float(C.near_web) if OS.has_feature("web") else float(C.near)
-	var nm := str(Island.isles[key[0]].name)
-	if not holders.has(nm):
-		holders[nm] = Node3D.new()
-		holders[nm].name = "Trees_" + nm
-		add_child(holders[nm])
-	var mid := Vector3((key[2] + 0.5) * g, 0, (key[3] + 0.5) * g)
-	var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": [], "cliff": [], "y": []}
-	for t in trees:
-		b.at.append(t[1])
-		b.size.append(t[2])
-		b.turn.append(t[3])
-		b.slope.append(_slope(t[1]))
-		b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))      # D4: only there the height of the drawn ground depends on the town
-		b.y.append(DrawnGround.at_bare(t[1]).x)
-	var M := meshes(key[1])
-	for part in ["trunk", "leaves", "far"]:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = M[part]
-		mm.instance_count = trees.size()
-		for i in mm.instance_count:
-			var s: float = trees[i][4]
-			mm.set_instance_color(i, Color(s, s, s))
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.position = mid
-		mi.name = "%s_%s_%d_%d" % [key[1], part, key[2], key[3]]
-		var is_new: bool = (C.get("files", {}) as Dictionary).has(key[1])   # T2: one of the three new trees
-		var ND: Dictionary = C.get("new_draw", {})
-		var near_k := near
-		if is_new and not ND.is_empty():
-			near_k = float(ND.near_web) if OS.has_feature("web") else float(ND.near)
-		if part == "trunk":
-			mi.lod_bias = 0.35                             # the bark may thin out early
-		elif is_new and not ND.is_empty():
-			mi.lod_bias = float(ND.leaves_lod_bias)        # T2: Godot's own reduced versions (Adam, 17 Dec)
-		else:
-			mi.lod_bias = 128.0                            # Godot's own reduced versions would delete the leaves (engine-facts.md)
-		if part == "leaves":
-			mi.visibility_range_end = near_k
-			_fresh.append(mi)
-		elif part == "far":
-			mi.visibility_range_begin = near_k
-			_fresh.append(mi)
-		if part != "leaves":
-			mi.visibility_range_end = float(C.range)
-		(holders[nm] as Node3D).add_child(mi)
-		b.mms.append(mm)
-		b.nodes.append(mi)
-	return b
+	for key in groups:
+		var nm := str(Island.isles[key[0]].name)
+		if not holders.has(nm):
+			holders[nm] = Node3D.new()
+			holders[nm].name = "Trees_" + nm
+			add_child(holders[nm])
+		var mid := Vector3((key[2] + 0.5) * g, 0, (key[3] + 0.5) * g)
+		var b := {"mms": [], "nodes": [], "at": [], "size": [], "turn": [], "mid": mid, "slope": [], "cliff": [], "y": []}
+		for t in groups[key]:
+			b.at.append(t[1])
+			b.size.append(t[2])
+			b.turn.append(t[3])
+			b.slope.append(_slope(t[1]))
+			b.cliff.append(DrawnGround.near_cliff(t[1], 1.2))      # D4: only there the height of the drawn ground depends on the town
+			b.y.append(DrawnGround.at(t[1]).x)
+		var M := meshes(key[1])
+		for part in ["trunk", "leaves", "far"]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = M[part]
+			mm.instance_count = groups[key].size()
+			for i in mm.instance_count:
+				var s: float = groups[key][i][4]
+				mm.set_instance_color(i, Color(s, s, s))
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.position = mid
+			mi.name = "%s_%s_%d_%d" % [key[1], part, key[2], key[3]]
+			var is_new: bool = (C.get("files", {}) as Dictionary).has(key[1])   # T2: one of the three new trees
+			var ND: Dictionary = C.get("new_draw", {})
+			var near_k := near
+			if is_new and not ND.is_empty():
+				near_k = float(ND.near_web) if OS.has_feature("web") else float(ND.near)
+			if part == "trunk":
+				mi.lod_bias = 0.35                             # the bark may thin out early
+			elif is_new and not ND.is_empty():
+				mi.lod_bias = float(ND.leaves_lod_bias)        # T2: Godot's own reduced versions (Adam, 17 Dec)
+			else:
+				mi.lod_bias = 128.0                            # Godot's own reduced versions would delete the leaves (engine-facts.md)
+			if part == "leaves":
+				mi.visibility_range_end = near_k
+				mi.visibility_range_end_margin = 4.0
+			elif part == "far":
+				mi.visibility_range_begin = near_k
+				mi.visibility_range_begin_margin = 4.0
+			if part != "leaves":
+				mi.visibility_range_end = float(C.range)
+			(holders[nm] as Node3D).add_child(mi)
+			b.mms.append(mm)
+			b.nodes.append(mi)
+		_batches.append(b)
 
 
 func _slope(p: Vector2) -> float:
-	return Vector2(PlotField.bare_height(p.x + 1.2, p.y) - PlotField.bare_height(p.x - 1.2, p.y), PlotField.bare_height(p.x, p.y + 1.2) - PlotField.bare_height(p.x, p.y - 1.2)).length() / 2.4
+	return Vector2(PlotField.height_raw(p.x + 1.2, p.y) - PlotField.height_raw(p.x - 1.2, p.y), PlotField.height_raw(p.x, p.y + 1.2) - PlotField.height_raw(p.x, p.y - 1.2)).length() / 2.4
 
 
 func _one(rng: RandomNumberGenerator, kind: String, p: Vector2, sz: Array) -> Array:
@@ -300,7 +215,7 @@ func _fill(list: Array, rng: RandomNumberGenerator, r: Dictionary, F: Dictionary
 				if k <= 0.0:
 					break
 			var t := _one(rng, kind, p, F.get("size", C.size.get(kind, [1, 1])))
-			if p.distance_to(r.at) > rad or PlotField.bare_height(p.x, p.y) < float(C.min_height) or (kind != "olive" and _slope(p) > float(C.max_slope) * 1.3):
+			if p.distance_to(r.at) > rad or PlotField.height_raw(p.x, p.y) < float(C.min_height) or (kind != "olive" and _slope(p) > float(C.max_slope) * 1.3):
 				continue
 			list.append(t)
 
@@ -324,7 +239,7 @@ func _wild(list: Array, rng: RandomNumberGenerator) -> void:
 			while want > 0 and tries > 0:
 				tries -= 1
 				var p: Vector2 = s.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(s.half)
-				if PlotField.bare_height(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
+				if PlotField.height_raw(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
 					continue
 				var ok := true
 				for r in res:
@@ -429,64 +344,27 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 	var t0 := Time.get_ticks_msec()
 	_read_boats()
 	var n := 0
-	for b in _all():
+	for b in _batches:
 		for i in b.at.size():
 			if pace != null and pace.over() and await pace.gone("trees", me):
 				return
-			if _place(b, i):
+			var p: Vector2 = b.at[i]
+			var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
+			var y: float = b.y[i]                                  # D4: on the ground as it is drawn
+			var no := taken(p)
+			if not no and b.cliff[i]:
+				var here := DrawnGround.at(p)
+				y = here.x
+				no = _hangs(p, here)
+			if not no:
 				n += 1
+				y -= minf(float(b.slope[i]), 0.8) * 0.35 * float(b.size[i])
+				xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
+			for mm in b.mms:
+				(mm as MultiMesh).set_instance_transform(i, xf)
 	shown = n
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Trees standing: %d of %d, %d ms" % [shown, count, Time.get_ticks_msec() - t0])
-
-
-## One tree where it belongs now, or out of sight. True: it stands.
-func _place(b: Dictionary, i: int) -> bool:
-	var p: Vector2 = b.at[i]
-	var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0))
-	var y: float = b.y[i]                                  # D4: on the ground as it is drawn
-	var slope: float = b.slope[i]
-	var no := taken(p)
-	if not no and b.cliff[i]:
-		var here := DrawnGround.at(p)
-		y = here.x
-		no = _hangs(p, here)
-	if not no and b.has("own"):                            # K7: he planted it: on the flat ground of his terrace
-		y = DrawnGround.at(p).x
-		b.y[i] = y
-		slope = 0.0
-	elif not no and Terraces.some:                         # a terrace of the player's under a tree that grew there before
-		var t := Terraces.spot(p)
-		var L: Dictionary = Terraces.cfg.look
-		no = t.x > float(L.trees_off) and not _crop(p)     # (his to plant: wild trees give way, those of an olive grove stay)
-		for o: Vector2 in [Vector2.ZERO, Vector2(0.7, 0), Vector2(-0.7, 0), Vector2(0, 0.7), Vector2(0, -0.7)]:
-			no = no or Terraces.spot(p + o).y > float(L.plants_steep)
-		if not no and t.x > 0.0:
-			y = DrawnGround.at(p).x
-			slope = t.y
-	if not no:
-		y -= minf(slope, 0.8) * 0.35 * float(b.size[i])
-		xf = Transform3D(Basis(Vector3.UP, b.turn[i]).scaled(Vector3.ONE * float(b.size[i])), Vector3(p.x, y, p.y) - (b.mid as Vector3))
-	for mm in b.mms:
-		(mm as MultiMesh).set_instance_transform(i, xf)
-	return not no
-
-
-static func _crop(p: Vector2) -> bool:
-	for kind in ["olives", "lemons"]:
-		for r in Island.resources(kind):
-			if p.distance_to(r.at) <= float(r.radius):
-				return true
-	return false
-
-
-## K7: the ground inside `r` has another height now.
-func on_new_ground(r: Rect2) -> void:
-	r = r.grow(1.0)
-	for b in _all():
-		for i in b.at.size():
-			if r.has_point(b.at[i]):
-				_place(b, i)
 
 
 ## V3 (25 Dec 2026): the trees that stand where a lane, a house, a quay or a piazza has just come go at once; rehide() looks at all of them later.
@@ -499,7 +377,7 @@ func give_way(new: Array) -> bool:
 		all = all.merge(w[0])
 	all = all.grow(r)
 	var any := false
-	for b in _all():
+	for b in _batches:
 		for i in b.at.size():
 			var p: Vector2 = b.at[i]
 			if not all.has_point(p):
@@ -538,9 +416,9 @@ func _palms(list: Array, rng: RandomNumberGenerator) -> void:
 	HarbourMaster.ready()
 	var low := float(HarbourMaster.cfg.beach.height) + 1.5
 	var ok_at := func(p: Vector2, done: Array) -> bool:
-		if PlotField.bare_height(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
+		if PlotField.height_raw(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
 			return false
-		if PlotField.bare_height(p.x, p.y) < low:
+		if PlotField.height_raw(p.x, p.y) < low:
 			if boats.is_empty():
 				boats.append(_boat_places())
 			for b: PackedVector2Array in boats[0]:
@@ -596,9 +474,9 @@ func _oleanders(list: Array, rng: RandomNumberGenerator) -> void:
 		while want > 0 and tries > 0:
 			tries -= 1
 			var p: Vector2 = s.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(s.half)
-			if PlotField.bare_height(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
+			if PlotField.height_raw(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
 				continue
-			var south := (PlotField.bare_height(p.x, p.y - 1.5) - PlotField.bare_height(p.x, p.y + 1.5)) / 3.0   # ground falling towards the south
+			var south := (PlotField.height_raw(p.x, p.y - 1.5) - PlotField.height_raw(p.x, p.y + 1.5)) / 3.0   # ground falling towards the south
 			if south < float(O.sunny):
 				continue
 			var ok := true

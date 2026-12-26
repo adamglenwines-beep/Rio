@@ -24,17 +24,6 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/trades.json"))
 
 
-## K7: does this trade work a crop that grows on terraces (vines, lemons, olives)?
-static func planted(trade: String) -> bool:
-	ready()
-	return cfg.trades.get(trade, null) is Dictionary and bool(cfg.trades[trade].get("planted", false))
-
-
-## K7: such a grower with no planted terrace near enough to his house: he stands idle.
-static func no_ground(trade: String, near: Dictionary) -> bool:
-	return planted(trade) and float(near.get(cfg.trades[trade].near, INF)) > float(cfg.trades[trade].near_within)
-
-
 ## Can a house `shore` metres from the sea (INF = no sea on this ground) take this trade?
 ## "" if it can, otherwise the reason in plain words.
 static func can(trade: String, shore: float, near := {}) -> String:
@@ -44,8 +33,6 @@ static func can(trade: String, shore: float, near := {}) -> String:
 	var T: Dictionary = cfg.trades[trade]
 	if T.has("near"):                                        # woods or stone (A1): `near` = {kind: metres from the edge of the nearest such area}
 		var d := float(near.get(T.near, INF))
-		if bool(T.get("planted", false)) and d > float(T.near_within):
-			return str(T.none if is_inf(d) else T.far % int(round(d)))
 		if is_inf(d):
 			return "there is no %s on this ground" % str(T.near_name).trim_prefix("an ").trim_prefix("a ")
 		if d > float(T.near_within):
@@ -502,13 +489,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
 		if not T.has("feeds"):
 			continue
-		if h.has("near") and no_ground(fn, h.near):             # K7: his terrace was pulled down or planted with something else
-			out.goods[T.good].makers += fishers
-			if fishers > 0:
-				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers
-				out.why.append({"good": str(T.good), "reason": "no_terrace", "n": fishers, "at": h.at, "id": h.id,
-					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle)]})
-			continue
 		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
 			var hk := str(T.get("boat", "gozzo"))
 			var can_sail := mini(fishers, maxi(0, int(hulls_left.get(hk, 0)) / maxi(1, int(T.boats_per_family))))
@@ -664,13 +644,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				sd = store_eff[k][h.id]
 				store = k
 		var live := bool(town.get("live", {}).has(str(T.good)))   # L2: a live good is carried by its own loads, not out of the day's sum
-		var its := [sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]) if to >= 0 else -1.0,
-			[Carrying.key_house(h.id)] + ([Carrying.key_service(services[stores[store].service].at)] if store >= 0 else ([Carrying.key_service(services[stalls[to].service].at)] if to >= 0 else [])),
-			Carrying.klass(str(T.good), false, str(cfg.goods.get(str(T.good), {}).get("need", "")))]
-		if limited and spare > 0 and (store >= 0 or to >= 0) and live and bool(town.live[str(T.good)]):    # K3: its carriers' work counts
-			Carrying.also.callv([tally, spare, str(T.good)] + its)
-		elif limited and spare > 0 and (store >= 0 or to >= 0) and not live:    # C1: what nobody carries is wasted today
-			var got: int = Carrying.move.callv([tally, spare, str(T.good)] + its)
+		if limited and spare > 0 and (store >= 0 or to >= 0) and not live:    # C1: what nobody carries is wasted today
+			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]),
+				[Carrying.key_house(h.id)] + ([Carrying.key_service(services[stores[store].service].at)] if store >= 0 else ([Carrying.key_service(services[stalls[to].service].at)] if to >= 0 else [])),
+				Carrying.klass(str(T.good), false, str(cfg.goods.get(str(T.good), {}).get("need", ""))))
 			if got < spare:
 				G.no_stall += spare - got
 				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id, "left": spare - got,
@@ -743,13 +720,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				continue
 			for i in to_stalls.size():
 				var share := int(shares[i])
-				var its := [float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)),
-					[Carrying.key_service(services[st.service].at), Carrying.key_service(services[stalls[to_stalls[i].stall].service].at)],
-					Carrying.klass(good, false, str(cfg.goods.get(good, {}).get("need", "")))]
-				if limited and share > 0 and bool(town.get("live", {}).get(str(good), false)):   # K3: its carriers' work counts
-					Carrying.also.callv([tally, share, good] + its)
-				elif limited and share > 0 and not bool(town.get("live", {}).has(str(good))):   # C1: from the store to the stall (L2: not a live good)
-					var got: int = Carrying.move.callv([tally, share, good] + its)
+				if limited and share > 0 and not bool(town.get("live", {}).has(str(good))):   # C1: from the store to the stall (L2: not a live good)
+					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)),
+						[Carrying.key_service(services[st.service].at), Carrying.key_service(services[stalls[to_stalls[i].stall].service].at)],
+						Carrying.klass(good, false, str(cfg.goods.get(good, {}).get("need", ""))))
 					if got < share:
 						held += share - got
 						st["short"] = st.get("short", {})                # issue 15: what waited, by stall
@@ -858,8 +832,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			msold[mk] = int(msold.get(mk, 0)) + 1
 			var came := str(st.from) if st.has("door") else str(cfg.goods[st.good].from)
 			out.had[st.good][p[2]] = came
-			if st.has("door"):                                     # K3: fetched at the maker's own door: no carrier's load, so a live good keeps it too
-				(out.get_or_add("door_had", {}).get_or_add(st.good, {}) as Dictionary)[p[2]] = came
 			if not got.has(p[2]):
 				got[p[2]] = came
 			st.sold += 1

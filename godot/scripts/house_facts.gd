@@ -76,10 +76,10 @@ static func build(inp_in: Dictionary) -> Dictionary:
 	var walks := []
 	for w in inp.get("walks", []):
 		var e := float(w.get("effort", INF))
-		var band := walk_band(e, float(w.get("limit", -1.0))) if not bool(w.get("idle", false)) else "too_far"      # (K7: nowhere to work)
+		var band := walk_band(e, float(w.get("limit", -1.0)))
 		walks.append({"key": str(w.key), "label": str(W.walk_to.get(str(w.key), w.key)), "name": str(w.get("name", "")), "effort": e,
 			"limit": float(w.get("limit", -1.0)), "band": band,
-			"words": str(W.walk_idle) if bool(w.get("idle", false)) else str(W.walk_none) if band == "none" else "%d · %s" % [roundi(e), str(W.pace.get(band, band))]})
+			"words": str(W.walk_none) if band == "none" else "%d · %s" % [roundi(e), str(W.pace.get(band, band))]})
 	out["walks"] = walks
 	# --- the needs of the family the card shows in full (the lowest floor's), then the others in short
 	var rows := []

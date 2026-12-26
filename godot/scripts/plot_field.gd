@@ -99,9 +99,6 @@ func _ready() -> void:
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
 	_f2_no += 1
-	if _walk_due or not Terraces.some:                        # K7
-		_walk_due = false
-		walls_walk = Terraces.mark()
 	by_parts = by_parts and spread and _frames_up > 5
 	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
@@ -317,6 +314,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_fh = FreezeLog.fine("  slabs", _fh)
 			_sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
+		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
 		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
@@ -442,7 +440,7 @@ var _standing_no := 0                       # goes up whenever they are not the 
 
 func _walk_marks() -> int:
 	return hash([plots.lines, plots.paths, plots.half_w, services_still(), pads_still(), hill, well_looks, _standing_no,
-		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {}), walls_walk])
+		StoneRun.on("walk"), StoneRun.on("stone"), Quay.on(), Ramps.version, Households.cfg.get("effort", {})])
 
 
 ## The placed things as they matter for the walking map and the drawing: what comes to a quay, pier or breakwall still being built changes
@@ -481,7 +479,7 @@ func walk_facts() -> Dictionary:
 		var svs := _hh_services()
 		var pz := Households.piazzas_of(svs)
 		feet().look_walls()                                    # P1: and which houses by the sea it goes round
-		var key := hash([Households.map_key(lanes, pz), feet().solid_key] + ([walls_walk] if walls_walk > 0 else []))
+		var key := hash([Households.map_key(lanes, pz), feet().solid_key])
 		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
 			_own_maps = {}
 			_land_ways = {}
@@ -1320,6 +1318,7 @@ func sync_pads() -> void:
 	Levelling.ready()
 	_walk_frame = -1
 	Levelling.pads = []
+	fronts_changed()                                          # (KA7)
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
 			s["y"] = float(s.pad_y)
@@ -2732,7 +2731,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		note = "Took the pier away: %s came back." % Piers.price(back)
 	else:
 		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
-	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
 		quays().forget()
@@ -2940,56 +2938,6 @@ static func forget_heights() -> void:
 	_heights = {}
 
 
-## K7: the player has built a wall or taken one away, and the ground inside `r` has another height. A wall keeps off everything that stands, so nothing is
-## worked out anew; only where it is right beside a lane, a house or something placed, what is drawn at the edge of those is drawn again (over the next
-## pictures). Who is walking there gets his heights again.
-func on_new_ground(r: Rect2) -> void:
-	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
-	var by := r.grow(2.0)
-	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
-	var near: bool = placed or plots.houses.any(func(h): return by.grow(6.0).has_point(h.m))
-	var way := false
-	for L in plots.lines:
-		for p in L.pts:
-			if walk.has_point(p):
-				way = true
-				near = near or by.has_point(p)
-		if near and way:
-			break
-	if way:                                                   # over open ground beside a lane a cart may meet the wall now: the walking map asks how steep it is again. Working that out
-		_walk_due = true                                      # takes 0.4 s in a late town: it is done with the next change of the town, which has to work out as much anyway, not at the click
-		if movers:                                            # who is on his way gets the heights of his steps again
-			movers.dirty = true
-		if live_view != null:
-			live_view._sig_ways = ""
-	if near:
-		walls_near += 1
-		# Behind what is still waiting to be drawn, if anything is. The houses themselves are not among it: a wall never touches one.
-		_steps.append([func():
-			_lane_heights()
-			_f2_begin()                                       # (what each step below is drawn from, asked again)
-			var todo := [
-				[func(): _draw_empty(), "houses", "empty plots"],     # (a plot he has not approved may be built over: its outline lies on the new ground)
-				[func():
-					if not _f2_skip("lanes", _f2_key_lanes()):
-						await _draw_lanes(), "lanes"],
-				[func():
-					if not _f2_skip("yards", _f2_key_yards()):
-						await _draw_yards(), "yards"],
-				[func(): await _draw_house_feet(), "houses", "grass at the walls"],
-				[func():
-					if not _f2_skip("life", _f2_key_life()):
-						await _draw_life(), "town life", "yard things"]]
-			if placed:
-				todo.append([func():
-					if not _f2_skip("buildings", _f2_key_buildings()):
-						await services_changed(), "buildings"])
-			for i in todo.size():
-				_steps.insert(1 + i, todo[i]), "lanes", "a wall beside the town"])
-		if not (spread and _frames_up > 5):
-			finish_steps()
-
-
 ## The height of every lane's surface along its length. A lane is level from side to side, at
 ## the height of the highest ground under it (so it never sinks into the hill; on the low side
 ## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
@@ -2997,7 +2945,7 @@ var _lane_ys_key := 0
 var lane_ys_own := []                       # R2: the same as they would be without the ramps they come up to
 func _lane_heights() -> void:
 	var feet_ := ramps().lane_feet()                          # R2
-	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_, walls_near])      # v1.274: only again when a lane or a levelled piazza changes
+	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_])      # v1.274: only again when a lane or a levelled piazza changes
 	if key == _lane_ys_key and lane_ys.size() == plots.lines.size() and not _f2_checking:
 		return
 	_lane_ys_key = key
@@ -3142,6 +3090,9 @@ func walk_y(p: Vector2) -> float:
 ## The height of what lies there without the quays' ways and the harbour: the ground, a piazza's paving, a lane.
 func paved_y(p: Vector2, lanes := true) -> float:
 	var y := _ground_y(p)
+	var ap := apron_y(p)                                       # KA7: the piazza's paving goes on up to the house
+	if is_finite(ap):
+		return ap + 0.05
 	for P in Levelling.pads:                                   # (a piazza's paving is drawn 5 cm over its level, as the lanes' is)
 		if y == float(P.y) and not P.has("cut") and (P.at as Vector2).distance_squared_to(p) <= float(P.r) * float(P.r):
 			y += 0.05
@@ -3289,6 +3240,9 @@ static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
 func _pave_y(p: Vector2) -> float:
 	if not hill:
 		return 0.0
+	var ap := apron_y(p)                                       # (KA7)
+	if is_finite(ap):
+		return ap
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < 4.5:
 		return maxf(lane_ys[ns[0]][ns[1]], height(p.x, p.y))
@@ -3297,6 +3251,7 @@ func _pave_y(p: Vector2) -> float:
 
 ## Each house's floor height, and which end of its front the door goes (the uphill end).
 func _floors() -> void:
+	fronts_changed()                                          # (KA7)
 	for h in plots.houses:
 		h["floor_y"] = 0.0
 		h["door_at"] = ""
@@ -3678,7 +3633,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
-			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
+			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
 			elif e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
@@ -3691,13 +3646,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_ENTER, KEY_KP_ENTER:
-				if not wall_finish() and not quays().finish() and not terraces().finish():      # L4, Q1, K7
+				if not wall_finish() and not quays().finish():      # L4, Q1
 					finish_path()
 			KEY_BACKSPACE:
-				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
+				if not wall_undo() and not quays().undo():          # L4, Q1
 					undo_point()
 			KEY_ESCAPE:
-				if wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if wall_again() or quays().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -3735,7 +3690,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back():   # K7: the last wall
+				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -3761,9 +3716,6 @@ func _click() -> void:
 	if tool == "logistics":                                   # R1
 		if ramps().on:
 			ramps().click()
-		return
-	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
-		terraces().click()
 		return
 	if tool == "suggest":                                     # P1: a plain click asks for that whole side
 		ask_click(_hover)
@@ -3843,10 +3795,6 @@ func _click() -> void:
 			plan_near = isle_at(n.point)                          # F4
 			plots.remove_path(n.path)
 			refresh()
-		else:                                                  # K7: a terrace wall of his
-			var tw := Terraces.wall_at(_hover)
-			if not tw.is_empty():
-				terraces().pull_down(tw)
 
 
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
@@ -3892,13 +3840,6 @@ func _click_use() -> void:
 				_fill_service_popup(dk2)
 			if game_ui:
 				game_ui.toast(note)
-			_status()
-			return
-		var tw := Terraces.wall_at(_hover) if _hover_ok else {}   # K7: a terrace wall of his, or its flat ground
-		if not tw.is_empty():
-			picked = null
-			note = ""
-			open_terrace(tw)
 			_status()
 			return
 		note = "No house or building there."
@@ -4249,7 +4190,6 @@ func cancel_path() -> void:
 func drop_half_done() -> void:
 	drawing = []
 	quays().drop()                                            # Q1
-	terraces().drop()                                         # K7
 	wall_pts = []
 	wall_tint = []
 	wall_why = ""
@@ -4284,7 +4224,6 @@ func set_tool(t: String) -> void:
 	drop_half_done()                                          # E1
 	tool = t
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
-	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
 		_zd_draw_all()
 	_draw_edit()
