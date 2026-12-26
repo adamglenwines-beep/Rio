@@ -2,8 +2,7 @@
 
 Every number in the game is a guess until you have played it. This sheet lists, chunk by chunk,
 the ones most likely to need your eye, with the file and the key to change. All files are in
-`godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
-ask Claude). Newest chunk first.
+`godot/data/`. Change a number, save, and start the game again (F5 in Godot). Newest chunk first.
 
 ## Production graph and chain screen (v1.170)
 
@@ -18,16 +17,6 @@ All in `ui.json`.
 | Every line of the chain screen | `chain.words` | see file |
 | The time span the chain screen opens on (0 Day, 1 Week, 2 Month, 3 All; v1.172) | `chain.span` | 1 |
 | The words of the "Also" line, per place a good can go (v1.172) | `chain.also` | see file |
-
-## The ocean run's switches (from v1.131)
-
-In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each is one click back to the old water.
-
-| Switch | What it turns off | Since |
-|---|---|---|
-| Sea: open-sea polish / open sea as v1.132 | wave sets (boats ride them too), three clean ripple layers, sun glitter, the far sea calmer and fading to haze (off = v1.132's open sea); flag `--nopolish` | v1.133 |
-| Sea: painted floor / plain floor | the floor drawn from ground pictures along the bent line of sight, boats' shadows on it, caustics (off = v1.131's plain colours); flag `--nopaintedfloor` | v1.132 |
-| Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
 
 ## W3 · Open sea (v1.133)
 All in `godot/data/water.json` -> `rolling` -> `polish`.
@@ -49,18 +38,18 @@ All in `godot/data/water.json` -> `floor`.
 - **Bending of light:** `refract_index` (1 = the floor straight under each spot; 1.33 is real water),
   `ripple_shift` (how much the ripples wobble the floor).
 - **Boat shadows:** `shadow_amount` (0 none, 1 black), `shadow_soft` (softer per metre of depth).
-- **Caustics:** `caustic_amount` (0 = none), `caustic_tile` (bigger = larger net), `caustic_speed`,
-  `caustic_depth` (strongest between these two depths).
+- **Caustics:** `caustic_tile` (bigger = larger net), `caustic_speed`,
+  `caustic_depth` (strongest between these two depths); their strength is `close_caus_amount` (0 = none) under `close`.
 
 ## W1 · Depth-driven sea (v1.131)
 - **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it
   drops, how deep it gets, rocky lumps). After a change run `python3 tools/island/make_island.py
-  tools/island/capraia_source.json` (Capraia) or `make_island2.py` (Giannutri, Palmaria), then rebuild the browser
-  version. Land does not change.
+  tools/island/capraia_source.json` (Capraia) or `make_island2.py` (Giannutri, Palmaria), then start the game
+  again. Land does not change.
 - **The colour:** `godot/data/water.json` -> `depth`. `absorb` (red, green, blue: higher = that colour is lost sooner;
   red highest gives turquoise over pale sand), `path`, `body_depth` (where the palette's shallow blue turns to its
   deep blue), `deep_rich` and `deep_rich_mix` (how far the deep colour is pushed to a rich blue).
-- **What lies on the floor:** `floor_sand`, `floor_pebble`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
+- **What lies on the floor:** `floor_sand`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
   `floor_rock`, `rock_relief`, `rock_steep`.
 - **Where waves break:** `break_ratio` (0.78: a wave breaks where it is higher than 0.78 times the depth) and
   `break_scale` (more = the white break line reaches out over deeper water).
@@ -78,7 +67,6 @@ as it was before that version, so you can turn one system off at a time when som
 | Boats free | towns owning their boats; the boatyard (on = no boat is ever short) | v1.116 |
 | Boat routes | boat routes between towns | J4 |
 | Routes from store houses, at a set frequency | store-to-store routes and the sailing frequency | v1.97 |
-| Boats steer round land | sea lanes round the islands | v1.96 |
 | Sea chart | uncharted islands; exploring boats | v1.128 |
 | Building over water | buildings standing partly over shallow water | v1.129 |
 | Upgrades automatic | approving house upgrades by hand (on = automatic, as before) | v1.113 |
@@ -89,18 +77,9 @@ as it was before that version, so you can turn one system off at a time when som
 | Olive press needed | the press for olive growers | v1.115 |
 | Stone origins | stone remembering its quarry (and the looks and Portoro that follow from it) | v1.108 |
 | Portoro for the fountain and church | the Borgo's and the grand church's Portoro | v1.127 |
-| Piazza levelling | flat, levelled piazzas and their stone | v1.120 |
 | Piazza size counts | piazza size in town levels | v1.121 |
 | Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
 | Production records | the records behind the Production screen | v1.101 |
-| Trade colours | house colours by trade | v1.123 |
-| Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
-| Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
-| Pots by rule | pots round the piazza and its steps, clay colour | v1.124 |
-| Natural terraces | wandering terrace walls | v1.122 |
-| Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
-| Cargo on deck | goods drawn on boats | v1.98 |
-| Stall legs reach the ground | longer stall legs on slopes | v1.99 |
 | Show boat courses | (a view) lines along every boat's course | v1.96 |
 | Frame time shown | (a view) the frame time on screen | v1.100 |
 
@@ -132,10 +111,6 @@ All in `godot/data/chart.json`.
 | The rule on or off | `on` | true |
 | Coin an exploring trip costs | `provisions` | 6 |
 | Boats tried for exploring, in order | `boats` | gozzo, tartana, leudo |
-| Metres of height between contour lines | `look.contour_m` | 3 |
-| Width of the inked coast (metres of height) | `look.coast_m` | 0.9 |
-| How strongly steep ground is hatched | `look.hatch` | 0.55 |
-| Parchment, its darker patches, ink, contour colour (RGB 0 to 1) | `look.paper`, `paper_dark`, `ink`, `contour` | pale tan, darker tan, dark brown, mid brown |
 
 The trip's speed is the boat's `reach` in `boats.json` (gozzo 300 m a day).
 
@@ -164,30 +139,16 @@ All in `godot/data/haul.json`, under `dockhouse`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Is an island dressed (cliff rocks, shore rocks, wall stones, vines) | `sea.json` | `islands[].decoration` | true for all three |
 | Tries at placing a bed of cliff rock | `islands/giannutri.json`, `palmaria.json` | `crags.tries` | 10,000 / 6,500 |
 | Tries at placing a rock at the water's edge; only below ground this high | same | `boulders.tries`, `above_height` | 2,000, 4 m / 1,300, 6 m |
 | Own light on cliff rock away from Capraia (share of its colour) | `ground.json` | `rock.fill_other_islands` | 0.45 |
 
-## V2 · Pots by rule (v1.124)
+## V2 · The colour of pots (v1.124; the pots on piazzas went in v1.355)
 
-All in `godot/data/dressing.json`.
-
-| What it does | Key | Now |
-|---|---|---|
-| Distance between spots tried round the rim | `piazza.spacing` | 1.9 m |
-| How far in from the rim the pots stand | `piazza.inset` | 0.8 m |
-| Kept clear either side of a lane's middle | `piazza.lane_clear` | 2.6 m |
-| Kept clear of house walls | `piazza.wall_clear` | 1.5 m |
-| Kept clear of stalls and buildings | `piazza.thing_clear` | 2.4 m |
-| Most the ground may differ from the middle (unlevelled piazza) | `piazza.slope_most` | 0.45 m |
-| Share of free spots that get a pot, by town level 1 to 6 | `piazza.share` | 0.3, 0.5, 0.65, 0.8, 0.9, 1.0 |
-| Tall pieces beside a lane's mouth: piece, kind, from level | `piazza.gate` | bay tree 2, lemon tree 3, agave urn 2, flowering urns 5 |
-| Other pieces: piece, kind, from level | `piazza.pieces` | 18 entries |
-| Steps: from which level, every how many treads, how far in | `steps.from_level`, `every`, `inset` | 1, 2, 0.28 m |
-| Bowls round the well: from level, how many, how far out | `well.from_level`, `count`, `r` | 4, 4, 3.15 m |
-| Pots take the clay's colour; how much darker the weathered parts | `clay.on`, `clay.aged` | true, 0.22 |
-| Chances of plants on houses by wealth (v1.45) | `plants.json` `wealth` | unchanged |
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Pots take the clay's colour; how much darker the weathered parts | `dressing.json` | `clay.on`, `clay.aged` | true, 0.22 |
+| Chances of plants on houses by wealth (v1.45) | `plants.json` | `wealth` | unchanged |
 
 ## V1 · Trade colours finished (v1.123)
 
@@ -196,7 +157,6 @@ All in `godot/data/dressing.json`.
 | Each trade's shades | `trades.json` | `colours.<trade>.shades` | 5 each |
 | How much each house is nudged from its shade | `trades.json` | `colours.vary` | hue 0.012; strength 0.85 to 1.08; brightness 0.9 to 1.04 |
 | Distance within which neighbours of a trade must differ | `trades.json` | `colours.neighbour_m` | 14 m |
-| Bare stone houses show the trade on their shutters | `trades.json` | `colours.bare_shutters` | true |
 | Share of plain homes in a soft colour | `trades.json` | `colours.home.soft_share` | 0.15 |
 
 ## L3 · Natural terraces (v1.122)
@@ -237,7 +197,7 @@ All in `godot/data/dressing.json`.
 |---|---|---|---|
 | Needs and upgrade cost of levels 4 and 5 | `households.json` | `levels.4`, `levels.5` | see file |
 | Top house level allowed | `households.json` | `levels_most` | 99 (no cap) |
-| A house has level + 1 storeys; most storeys | `play.json` | `levels_show.level_is_storeys`, `max_floors` | true; 6 |
+| A house has level + 1 storeys; most storeys | `play.json` | `levels_show.max_floors` | 6 |
 | Foods that count as a delicacy | `households.json` | `needs.delicacy.goods` | shellfish, salted fish |
 | Town level at which the well counts as a piazza fountain; its reach | `households.json` | `needs.piazza.town_level`, `reach` | 3; 200 |
 | Price of luxuries; families one serves; stall cost | `trade_post.json`, `trades.json`, `coin.json` | `goods.luxuries.buy`, `goods.luxuries.serves`, `costs.luxury_stall` | 4; 4; 40 |
@@ -294,7 +254,6 @@ All in `godot/data/dressing.json`.
 | What the ship pays for oil | `trade_post.json` | `goods.oil.sell` | 1.5 |
 | Cost of the press and the oil stall | `coin.json` | `olive_press`, `oil_stall` | 40; 30 |
 | Where the olive terraces are, and their size | `islands/capraia.json` | `resources` (kind `olives`) | (56, -38), radius 10 |
-| Stand-in olive trees: size, spacing, colour | `trades.json` | `olive_trees` | 1.5 x lemon blobs, grey-green |
 
 ## S1 · Bread (v1.114)
 
@@ -319,7 +278,6 @@ All in `godot/data/dressing.json`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| The look on at start | `households.json` | `shows.wealth_on` | true |
 | Where each band starts (share of needs met) | `households.json` | `bands` | poor 0, getting by 0.3, prosperous 0.8 |
 | Which kit look each band gets | `households.json` | `shows.look` | poor, middle, rich |
 | Plaster wear by look (lowest, highest) | `kit.json` | `rules.house.wear` | poor 0.6–0.9, middle 0.25–0.5, rich 0.08–0.22 |
@@ -359,7 +317,6 @@ All in `godot/data/dressing.json`.
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Looks on at start | `stone.json` | `looks.on` | true |
 | How fully a house's dressed stone takes the stone's colour | `stone.json` | `looks.trim_mix` | 0.85 |
 | The same for the rubble base under a house | `stone.json` | `looks.base_mix` | 0.75 |
 | The same for placed buildings' stone parts | `stone.json` | `looks.building_mix` | 0.7 |
@@ -510,7 +467,6 @@ No new game numbers in this chunk.
 | Size of the squares the sea is cut into (smaller = closer to shore, slower to work out) | `sea_lanes.json` | `cell` | 5 m |
 | How deep the water must be to sail, and how much room each side | `sea_lanes.json` | `depth`, `keep` | 0.7 m · 4 m |
 | How far from a dock's end the nearest sailable water is looked for | `sea_lanes.json` | `snap` | 60 m |
-| Boats steer round land at all | `sea_lanes.json` | `on` | true |
 
 Knock-on: an outpost boat's reach and a founding boat's days are now counted along the course. The quarry camp on
 Palmaria is 357 m from Porto Vecchio's dock either way; Cala dello Spalmatoio is 678 m by sea (510 m straight), so
@@ -519,7 +475,8 @@ the leudo (450 m a day) takes two days, as before.
 ## K1 · The fresh-start game (v1.95)
 
 These were retuned so a new town can pay its way from nothing. The fresh-start game
-(`tools/run/fresh_start.sh`, about a minute and a half) shows what a change does: it prints the coin curve.
+(`tools/run/fresh_start.sh`, three to ten minutes) shows what a change does: it prints the coin curve. Since C1 (23 Dec 2026) it plays
+the way Adam plays: every plot is drawn with the Plots tool by real clicks. `tools/run/fresh_start.sh --old` plays the old way.
 
 | What it does | File | Key | Now (was) |
 |---|---|---|---|
@@ -528,8 +485,12 @@ These were retuned so a new town can pay its way from nothing. The fresh-start g
 | From how many families a town costs more per family, and how much | `coin.json` | `upkeep.crowd_from`, `crowd_extra` | 20 families, 0.5 (12, 0.7) |
 | What the trading ship pays for one unit | `trade_post.json` | `goods.<good>.sell` | fish 0.5 · shellfish 0.75 · lemons 0.5 · wine 0.75 · clothing 1.5 · stone 1 · wood 0.5 (were 2, 3, 3, 5, 6, 2, 1) |
 | What a town pays the ship for stone | `trade_post.json` | `goods.stone.buy` | 4 (5) |
-| The town is worked out again every rent day | `play.json` | `day_turn` | true |
-| What the scripted player does, in order | `fresh_start.json` | `plan` | 55 steps |
+| What the scripted player does, in order | `fresh_start.json` | `plan` | 92 steps |
+| How long the shapes are that the scripted player draws along a lane | `fresh_start.json` | `drawn.along_each`, `along_some`, `along_most`, `along_least` | 7 m for each house wanted, 14 to 34 m; none under 9 m |
+| How deep those shapes are | `fresh_start.json` | `drawn.deep` | 13 m (10 or 8 inside a sharp bend) |
+| How many free places he draws for | `fresh_start.json` | plan steps `free`; `drawn.more` | 6 to 8 a step; 5 more when a town has under 2 |
+| How long the scripted player plays on for something not reached yet, and what he then sells no more of | `fresh_start.json` | `coin.days_more`, `coin.ship_less` | 10 days at most; stone and roof tiles |
+| When the scripted game says the Plots tool is broken | `fresh_start.json` | `drawn.empty_most`, `shared_most` | 3 shapes in a row without a house; two houses sharing over 0.5 m2 |
 | When the scripted player gives a house a trade on its own | `fresh_start.json` | `reflex` | 3 families short of a need |
 | What counts as coin piling up in that game | `fresh_start.json` | `coin` | over 300 coin on more than 6 days, or the dearest building saved for in under 8 days late on |
 
@@ -598,7 +559,6 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 |---|---|---|---|
 | Several islands on (false, or the flag `--oneisland`, gives Capraia alone as before) | `sea.json` | `on` | true |
 | Where each island's square of ground sits in the sea, metres east and south of Capraia | `sea.json` | `islands[].at` | Giannutri 520, 170 · Palmaria 480, -230 |
-| Cliff rocks, fallen rocks and terrace walls with vines built on an island | `sea.json` | `islands[].decoration` | Capraia only |
 | Within how many metres of an island it is drawn in full detail; beyond that plus `margin` it is one coarse piece | `sea.json` | `far.near_within`, `far.margin` | 150 m, 30 m |
 | Spacing of the coarse piece's points | `sea.json` | `far.cell` | 4 m |
 | How far the camera can pull back | `sea.json` | `camera_far` | 1300 m |
@@ -609,18 +569,15 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Market stalls stand on the paving with no pad under them (true gives the pads back) | `households.json` | `services.stall_pads` | false |
 | What the pad under a shrine or wood store is drawn in | `households.json` | `services.pad_material` | stone |
 | Crops inside whose marked area no vine rows are laid | `ground.json` | `vines.skip_in` | lemons |
 | Which picture each build card and house job shows | `ui.json` | `icons.cards`, `icons.jobs` | every stall, the osteria, the churches and the five new jobs have their own |
-| Width of the top-bar items with a name (coin, families) | `ui.json` | `icons.bar_item` | 112 px |
 
 ## G8 · Town levels, development points and perks (v1.87)
 | What it does | File | Key | Now |
 |---|---|---|---|
 | **What each town level asks for** (families; of them at house level 2 or more; at level 3; a landmark) | `towns.json` | `town_levels.levels` | Landing: start. Hamlet: 5 families, a shrine. Village: 12, 4 at level 2, a chapel. Parish: 25, 10 at level 2, 5 at level 3, a church. Borgo: 40, 15 at level 3, a dock |
 | Development points a new level gives | `towns.json` | `town_levels.points_per_level` | 1 |
-| Town levels on (false = the well's look goes by family count as before) | `towns.json` | `town_levels.on` | true |
 | **The perks and what each does** | `towns.json` | `perks.list` | Stonemasons (building stone x0.75), Good nets (+1 family per fishing and shellfish house), Tended terraces (+1 per lemon grower and winemaker), Seasoned timber (1 wood less per home and per upgrade), Word abroad (arrival wait x0.8), Thrifty council (town running cost x0.75) |
 
 ## G7 · Houses cost materials; house levels 2 and 3 (v1.86)
@@ -629,12 +586,9 @@ The holds here match `boats.json` (founding by boat) but are kept apart: change 
 | **Stone and wood a new home takes from the town's stock** | `play.json` | `home_cost.goods` | 1 stone, 2 wood |
 | A town's first families build for nothing (so it can get a quarry and a woodcutter going) | `play.json` | `home_cost.free_families` | 6 |
 | Families without work needed to carry materials at full speed; the slowest a site goes with none | `play.json` | `home_cost.carriers_wanted`, `no_carrier_speed` | 2; 35% |
-| Homes cost nothing (the switch) | `play.json` | `home_cost.on` | true |
 | Wood a woodcutter family adds to the stock a day (on top of the fuel it sells) | `trades.json` | `trades.woodcutter.makes` | 2 |
 | **What each house level asks for** | `households.json` | `levels.1/2/3.needs` | 1: water, food, fuel, shrine. 2: water, food, a second kind of food, fuel, chapel. 3: level 2 plus a third kind of food, church, clothing, wine at the osteria |
 | What moving up costs the town | `households.json` | `levels.2.upgrade`, `levels.3.upgrade` | 2 stone + 2 wood; 4 stone + 4 wood |
-| Storeys a house gains per level, and the tallest a house may get | `play.json` | `levels_show.storey_per_level`, `max_floors` | 1; 5 |
-| Width of the short top-bar items (stone, wood, the four needs: picture and number only) | `ui.json` | `icons.bar_short` | 92 px |
 
 ## G6 · Approval (v1.85)
 
@@ -651,7 +605,7 @@ All in `godot/data/approval.json`. Each town has its own score, 0 to 100.
 | Points lost when the purse is empty and upkeep is more than rent | `broke` | 5 |
 | **Under this approval nobody new comes** | `stop_below` | 35 |
 | **How fast families come**, as a multiple of the plain pace, at 35% and at 100% | `rate_low`, `rate_high` | 0.25 and 2.0 (160 s down to 20 s between families) |
-| **Families leave** a town held very low (set `leaving` to false to switch it off) | `leaving`, `leave_below`, `leave_after_days`, `leave_each` | on; under 25% for 2 rent days running, 1 family a day |
+| **Families leave** a town held very low | `leave_below`, `leave_after_days`, `leave_each` | under 25% for 2 rent days running, 1 family a day |
 | Under this the top bar shows approval in red | `low` | 35 |
 
 ## G5 · Church ladder (v1.84)
@@ -692,7 +646,6 @@ key to rename and where.
 | How near the lemon terraces the house must be; within this it gets the full yield | `trades.json` | `trades.lemon_grower.near_within`, `full_within` | 70 m; 20 m |
 | Price and upkeep of the lemon stall | `coin.json` | `costs.lemon_stall`, `upkeep.lemon_stall` | 30 coin; 2 a day |
 | Where the lemon terraces are on Capraia | `islands/capraia.json` | resources of kind `lemons` | two, on the east slopes: above the port and above Cala del Ceppo |
-| **PLACEHOLDER lemon trees** (a brown stick and a green blob): how many, how big | `islands/capraia.json` | `placeholder_lemon_trees` | see the file; `on` = false removes them |
 
 ## G1 · Shellfish (v1.80)
 | What it does | File | Key | Now |
@@ -707,8 +660,6 @@ key to rename and where.
 ## F4 · Blender versions of code-drawn buildings (v1.79)
 | What it does | File | Key | Now |
 |---|---|---|---|
-| Building sites drawn with the Blender pieces (false = the plain boxes) | `play.json` | `building.kit` | true |
-| The staked-out town site drawn with the Blender pieces | `towns.json` | `founding.kit` | true |
 | Ground a store house, chapel, rustic church, church keeps (half width, half depth) | `households.json` | `services.<kind>.half` | 3 x 3; 3.2 x 5; 6.4 x 10; 7.2 x 11.6 m |
 | Fall of ground a whole building accepts across its footprint | `households.json` | `services.building_drop` | 2.4 m |
 | The same for the two churches, which stand on a built terrace | `households.json` | `services.church_rustic.drop`, `services.church.drop` | 6 m |
@@ -719,7 +670,7 @@ key to rename and where.
 | What it does | File | Key | Now |
 |---|---|---|---|
 | The Build groups and what is in each | `ui.json` | `build_groups` | Town and water; Food and market; Work and stores; Faith; Harbour |
-| Size of a group's button | `ui.json` | `sizes.group_button`, `sizes.group_height` | 150 by 34 px |
+| Size of a group's button | `ui.json` | `bar.group_w`, `bar.group_h` | 60 by 40 px |
 | A second click this near a refused spot agrees to give up the approved plots in the way | `play.json` | `approve.take_again` | 3 m |
 | Clear ground a placed thing keeps round it (a plot touching it is "in the way") | `households.json` | `services.clear` | as before |
 
@@ -760,7 +711,7 @@ key to rename and where.
 | Loads: child, adult, mule, cart | `loads` | 1, 3, 12, 36 | none, 3, 8, 20 |
 | Boats: gozzo, tartana, leudo | `boats` | 24, 72, 144 on every trip | routes and founding 8, 20, 40; outposts 6, 12, 24 |
 | Spaces stone takes in a boat | `live_fish.json` `space.stone` | 2 | 1 |
-| Wait for the next family (after the first 4) | `arrivals.by_day` | 3.43 times longer | 40 s at the plain pace |
+| Wait for the next family (after the first 4) | goes with `day.seconds` | 3.43 times longer | 40 s at the plain pace |
 | Families with other food may buy fish from | `fish.others_from_hour` | 12:00 | 18:00 |
 | Fish spoils | `fish.spoil_hour` | 22:00 the day after landing | the end of that day |
 | Anchovy boats leave, share of the day | `fish.anchovy_boats.from` | 0.875 | 0.78 |

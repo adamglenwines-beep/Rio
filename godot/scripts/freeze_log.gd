@@ -44,13 +44,21 @@ static func ready() -> void:
 		on = bool(cfg.on) and (bool(cfg.get("web", false)) or not OS.has_feature("web"))
 
 
+static func _on_pre_draw() -> void:
+	_pre = Time.get_ticks_usec()
+
+
+static func _on_post_draw() -> void:
+	_post = Time.get_ticks_usec()
+
+
 ## The log's file for this session, started once; older sessions' files beyond `keep` are deleted.
 static func start(version: String) -> void:
 	ready()
 	if not _hooked:
 		_hooked = true
-		RenderingServer.frame_pre_draw.connect(func(): _pre = Time.get_ticks_usec())
-		RenderingServer.frame_post_draw.connect(func(): _post = Time.get_ticks_usec())
+		RenderingServer.frame_pre_draw.connect(_on_pre_draw)      # A4: named functions, never "func(): ..." here. The drawing engine is taken down
+		RenderingServer.frame_post_draw.connect(_on_post_draw)    # after the scripts, and a nameless function it still holds then crashes the game while it closes
 	if not on or _file != "":
 		return
 	var folder := str(cfg.folder)
@@ -83,6 +91,26 @@ static func part(name: String, since: int) -> int:
 	if on:
 		_parts[name] = int(_parts.get(name, 0)) + t - since
 	return t
+
+
+## V3 (25 Dec 2026), for the timing script tests/qa/freezes.gd only: smaller pieces than the parts above, in the game's own computing time, so
+## that other programs on the same machine do not count. Off in play, where now() and fine() do next to nothing.
+static var fine_on := false
+static var fine_parts := {}
+
+static func now() -> int:
+	if not fine_on:
+		return 0
+	var f := FileAccess.open("/proc/self/schedstat", FileAccess.READ)     # (Linux: how long the game's main thread has really been computing, in ns)
+	return int(f.get_line().get_slice(" ", 0)) / 1000 if f != null else Time.get_ticks_usec()
+
+
+static func fine(name: String, since: int) -> int:
+	if not fine_on:
+		return 0
+	var t := now()
+	fine_parts[name] = int(fine_parts.get(name, 0)) + t - since
+	return now()
 
 
 ## A whole redraw ran; `replanned` = it planned the plots again.

@@ -5,6 +5,24 @@
 
 Facts found by testing, so no chat or Code run has to find them again or build around a problem that is not there. Add to this file when something new is measured; say how it was measured.
 
+## Runs on GitHub's machines (measured 25 Dec 2026, chunk C3)
+**Use them for every run of the game that takes more than two minutes or needs the PC renderer.** 4 cores and 16 GB each, free (the repo is public), up to 20 at once, no waiting in line. The trial's numbers:
+`docs/reports/pictures-on-github.md` (15 pictures of a late town: 7.5 minutes there, 33 here with the queue; the pictures are the same).
+
+- From the root of a checkout, saved in git or not: `python3 tools/ci/pictures.py --minutes 45 --log $S/a.log --scratch $S -- <the command, word for word as it would run here>`. `$S` is a folder of your own outside the
+  repo. What the run writes under it, and new files in the checkout, come back to the same places. The command's own exit code comes back too; **98 means GitHub could not be used**, so run it here.
+- Pictures: `... -- xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --audio-driver Dummy -- --play --plotdraw --askplots
+  --qasave=late --qa=res://tests/qa/terraces.gd --out=$S/pics --view=...`. All rule tests: `LOGS=$S/logs J=4 python3 tools/ci/pictures.py ... -- bash tools/run/tests.sh`.
+- Sent along: `godot/` and `tools/`, the scripts and text files under `--scratch` that the command names (and those they name), and the saves in your `XDG_DATA_HOME` that the command names. `--take PATH` for anything more.
+- Start several at once in the background; old beside new is two runs at the same time. Let each write into a folder of its own.
+- A run needs about a minute to set up, 2.5 when nothing was kept yet. What is kept (Godot, the import) is shared only between runs of the **same branch**, which is why all use `pictures/run`.
+- The repo's default branch is not `main`, so a workflow cannot be started by hand (`workflow_dispatch`); a push starts it. `pictures.py --tidy` deletes the branch when a piece of work is done.
+- **Anyone can see the repo and its runs.** No photos of other people, nothing from `Rio-reference`, and look inside a save before it goes there.
+- No timing from there is ever Adam's PC's. For old against new, time both in one run.
+- **Old against new, times:** `--beside COMMIT` (or `--beside FOLDER` of another checkout) puts that version there as `beside/godot`, imported as well, so one run on one quiet machine can start both in turns. The
+  same redraw timed six times differed by 2% there, and by up to 100% in a busy cloud session.
+- A picture run of the whole game takes 9.4 GB there as here; the machine has 16, so one such run a machine.
+
 ## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)
 **Do not build hand-made "far" or low-detail copies of kit pieces.** Adam dropped that requirement for the plants pack on 10 Dec 2026.
 
@@ -32,10 +50,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
-- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
-  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
-  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
-  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
+- **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
+  card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
+  numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
+  `tests/pictures_test.gd` notices a forgotten one. The section "Mipmaps and packed pictures" below has what was measured.
 - **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
   minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
@@ -60,9 +78,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
   in colour as well as brightness. To keep the colour underneath, use the brightness of that
   ratio for the light and dark, and mix in only a little of the colour swing.
-- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
-  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
-  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
+- New textures import uncompressed and without smaller copies by default: run `python3 tools/textures/set_imports.py` after adding one (V1).
 
 ## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
 - A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
@@ -159,7 +175,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 
 ## Sending mouse and key events from a test (measured 14 Dec 2026, v1.192)
 - **A test can play the game by input events only**, in a real window (`xvfb-run`, not `--headless`). The
-  pattern is `main.gd` `_in_move`, `_in_click`, `_in_key`: a pointer move must go in through
+  pattern is `tests/play/play_test.gd` `_in_move`, `_in_click`, `_in_key` (in `main.gd` until v1.358; from a script in
+  `tests/qa/` ask for them with `m.play("play_test")._in_click(at)`): a pointer move must go in through
   `get_viewport().push_input(event, true)`; button presses and keys through `Input.parse_input_event`. Wait two
   frames after each. This reaches panel buttons and the ground alike.
 - **The Build button is a toggle**: a second click on it puts the tool away. A test must not click it when the
@@ -208,7 +225,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **Picture runs of the scripted game need `--play`** (16 Dec 2026). Without it the run never reaches its pictures.
   This works in a cloud session in about 6 minutes (Godot 4.7.2); keep the slash at the end of the folder:
   `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
-  The run ends with exit code 134 at quit; that is harmless.
+  (It ended with exit code 134 at quit until v1.341. That was a real crash, mended 23 Dec 2026: last section of this file.)
 
 ## Trees with leaf cards (measured 16 Dec 2026, v1.230)
 - **Godot's automatic reduced versions delete leaf cards whole.** At game distance all five trees were bare branches. So
@@ -262,3 +279,194 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - Colours given to copies of a mesh (MultiMesh instance colours) are not converted either: use `srgb_to_linear()`.
 - When building the browser version from a script, never cut its output short (`| head`): the export stops half way
   and leaves the old `index.pck` in place with no error.
+
+## A nameless function kept to the end crashes Godot as it closes (found 23 Dec 2026, A4)
+- **Every game since v1.216 crashed after its last frame**: exit code 134, "Aborted", sometimes "corrupted size vs. prev_size in fastbins".
+  In the cloud with and without a window, in both renderers; by the same code most likely on Adam's PC too (not tried there), after the
+  window has gone. Everything was saved and written by then, so nothing was lost, but a real crash looked the same.
+- The cause: a nameless function (`func(...): ...`) that is still held when the scripts are taken down. Tried in Godot 4.7.2 with
+  scripts of five lines, three runs each:
+  - kept in a **static variable of another script** than the one it is written in, straight, in a list, or handed to a function that keeps
+    it (`SeaLanes.setup(func(x, z): ...)`): crashes every time;
+  - connected to a signal of **RenderingServer** (`frame_post_draw.connect(func(): ...)`, as freeze_log.gd did): crashes every time, as
+    that part of the engine goes after the scripts. So does a script's object kept with `Engine.set_meta(...)`;
+  - safe: a **named** function in all those places (`SeaLanes.setup(PlotField.height, r)`), an object in a static variable, a nameless
+    function kept by the script it is written in, and those on the signals of buttons and other nodes, which go first.
+- In the whole game a kept one does not always show (the order in which the scripts go decides). So the rule: **what a static variable or
+  the drawing engine keeps gets a name.** `tests/closing_test.gd` opens the whole game with a small town, names what is still kept, and
+  looks at the exit code.
+- **Every run now ends with 0.** 134 (stopped itself) or 139 (memory that was gone) is a fault again.
+- How it was found, for the next one: `gdb -batch -ex run -ex bt --args <the Godot file> --headless --path godot --quit-after 30 -- --play`.
+  Godot's own functions have no names there, but the memory near the pointers held the script's path and the signal's name in plain letters.
+  `valgrind` works too: half a minute for a tiny project.
+
+## Extra numbers for each corner of a model, without changing the model (found 23 Dec 2026, E2)
+- `VERTEX_ID` with `texelFetch(picture, ivec2(VERTEX_ID % wide, VERTEX_ID / wide), 0)` works in the vertex part of a shader on a MultiMesh, in both
+  renderers. So a small picture (`FORMAT_RGBAH`, one dot for each corner) can hand every corner a second place, and one number of the
+  instance says when it counts. That is how a figure's arms go round a load while the figure itself stays as it was (`shaders/people.gdshader`,
+  `kit/people/holds.res`). The picture belongs to one mesh: import or bake the mesh again and its corners may be numbered differently.
+- A MultiMesh keeps an instance's four custom numbers as half floats: a whole number and a fraction can share one (2 x which hold + how far
+  between two moments of the walk), as long as the whole numbers stay small (steps of 1/256 up to 8).
+- `Color.to_html()` cuts everything above 1.0. Two tints brighter than white get the same text, so it is no key for a store of materials:
+  a pale flour sack was given the plain sack's cloth (`PropKit._mat`).
+- Setting one instance's place, colour and custom numbers takes about 0.6 microseconds here; working out where somebody on a lane is
+  (`Movers.where`) 5, and placing his load 4. So the number of people counts, not the number of numbers handed over.
+
+## Reduced copies of a mesh made by hand (found 23 Dec 2026, the solid cliffs)
+- `ImporterMesh.generate_lods()` measures how the faces are lit as well as their shape. Rock made of flat slabs with sharp edges
+  hardly got any copies from it: the first one was 0.5 to 0.7 m "off", so it came in only beyond 250 m.
+- `SurfaceTool.generate_lod(error, 3)` measures the shape alone and keeps the mesh's outline, so pieces side by side still meet. The
+  error counts in shares of the mesh's longest side: give metres divided by that side. Leaving out points that change the rock by less
+  than 5 cm took away six triangles out of ten with no change to be seen from 16 m.
+- Such copies go into `ArrayMesh.add_surface_from_arrays(..., lods)` as {error in metres: triangles}. Godot takes a copy when its error is
+  smaller than a dot of the screen divided by `lod_bias`. See `tools/pack_cliffs.gd`.
+- A copy is only a list of triangles over the mesh's points, so it may use quite other points than the first one: a bush can be hundreds
+  of small leaves close by, fewer and bigger ones further off, and a few plain lumps far away, all in one mesh with one drawing order
+  (`scripts/cliff_bush.gd`).
+- A static var that holds a function (`SeaLanes._h`) makes a headless run end with an error (134) on closing. Empty it before `quit()`.
+
+## Pictures in the cloud: a display can go on holding a lock (found 23 Dec 2026)
+- `xvfb-run` can leave its Xvfb running when the game ends with an error on closing. Started as `flock <file> xvfb-run ...`, that Xvfb goes on
+  holding the lock (once for 14 minutes). Start it as `flock -o <file> ...`: then only flock itself holds it.
+
+## A picture that is moved along at every repeat shows a dotted line there (found 23 Dec 2026)
+- Where a shader shifts each repeat of a tile (`uv.y + fract(floor(uv.x) * 0.618)`), a card works out the wrong size of the picture right on
+  the seam, also with `textureGrad`. Cure: let the tile be one flat colour in its last few columns, and let the shader put that colour there
+  itself within a dot and a half of the seam (the cliffs' shader did so until 24 Dec 2026).
+
+## A rock's own fine shape in a picture instead of in triangles (found 24 Dec 2026, the solid cliffs)
+- One picture that says which way the fine rock looks, straight in the world's own directions (not in the skin's, "object space"), needs no
+  tangents and hides the triangles: in the shader `NORMAL = (VIEW_MATRIX * vec4(picture * 2 - 1, 0)).xyz`. The skin is cut into charts laid side by
+  side on one picture of 3072 dots, about 9 cm a dot for 44,000 m2 of rock. It works only for things that never turn or get stretched.
+- Import settings that suit it: `compress/mode=2`, `high_quality=true` (BPTC) for pictures of directions; `high_quality=false` for colours (four times
+  quicker to import, half the video memory); `mipmaps/generate=true`; `detect_3d/compress_to=0`, or the editor changes the settings again by itself.
+- `render_mode specular_disabled` does not stop the sky being mirrored: with a low `ROUGHNESS` it also needs `SPECULAR = 0.0`.
+
+## Pictures packed for the card (BPTC) are slow in the cloud only (found 24 Dec 2026, the solid cliffs)
+- A real card unpacks `compress/mode=2` pictures by itself, at no cost, and they take a quarter of the video memory. The cloud has no card: it unpacks
+  every dot it reads by program. One frame of the rock alone took 4.1 s of processor time with them and 0.79 s with the same pictures unpacked
+  (`compress/mode=1`); the v1.339 rock took 0.77 to 1.15 s.
+- So: before comparing speed in the cloud, unpack the BC7 ones (kind `fine_bumps` in `godot/data/pictures.json`). The other packed kinds do no harm (V1, below).
+
+## Mipmaps and packed pictures (V1, 24 Dec 2026)
+- **`textureLod(tex, uv, 20.0)` is not a safe way to ask for a picture's average.** Without mipmaps it gives the one dot in the middle (the pebbles: 0.222 0.212 0.172
+  instead of 0.233 0.196 0.156). With them, and packed for the card (BC1), the one-dot copy is rounded to few colours: up to 14% off, blue most, always
+  darker. Write the average down instead: `shaders/picture_means.gdshaderinc` (checked by `tests/pictures_test.gd`). It also saves the reads.
+- The larger copies hardly shift when packed: the average of a whole picture moves by 0 to 2 levels of 255 (down to the copy of 8 dots).
+- **A normal map packed as one (`compress/normal_map=1`, BC5) has only red and green.** Godot's own materials and `NORMAL_MAP` cope. A shader that turns the
+  bumps by itself must not use `.b`, or must work it out: `z = sqrt(max(0.0, 1.0 - dot(xy, xy)))`.
+- `Image.resize(1, 1, INTERPOLATE_BILINEAR)` does not give an average either, but the middle dot.
+- **In the cloud, without a graphics card, packed pictures and smaller copies are dearer to draw:** old game against new taking turns on one machine: packing 6 to 7% of a frame in the
+  town and nothing at the open sea, smaller copies about 9% at the open sea. A card does both by itself, so this says nothing about Adam's PC (compare it with that in mind when old and new
+  pictures are timed in the cloud). BC7 (`high_quality=true`) is dearer still. Godot packs BC1/BC3/BC5 in well under a second a picture.
+- A dot of an unpacked picture takes 4 bytes on the card even if the file has no alpha (3 bytes counted by `get_data()`); BC1 half a byte, BC3, BC5 and BC7 one.
+- Turning mipmaps on makes numbers work that did nothing before: the sea's blur with depth (`blur_rate`) had never touched the pebbles, whose picture had no
+  smaller copies, and suddenly smeared them. And without that blur they are still softer than before from about 40 m on (see below). Look for `dFdx(..) * exp2(..)` and a third number in `texture()`.
+- **A `Color` given to a plain `vec3` uniform (one without `source_color`) arrives as 0, without a word.** Give a `Vector3`. The sea's pebbles were divided by
+  nothing for that reason until the pictures were held against the old shaders as well as the old pictures (`--shaders`, 25 Dec 2026).
+- **A picture of bumps packed as one (BC5) keeps its full strength in the smaller copies, where a plain one goes flat.** With rows that repeat (tiles, slates) that shows:
+  the dockhouse's roof seen from 40 m had dark rows and changed 21 levels of 255 instead of 13 when the camera moved 5 cm. Those four pictures (`roof_bumps`
+  in `godot/data/pictures.json`) are not packed for that reason. On rubble walls and paving the joints are a touch darker; left so, it reads as stone.
+- **A picture that is asked for at a low slant (the sea towards the horizon) is blurred as much sideways as in depth by its smaller copies**, and what is compared with a number
+  afterwards (`smoothstep(0.66, 0.86, noise)`: white caps, glints) hardly reaches it any more. Three ways, measured on the open sea (25 Dec 2026, cloud, old and new taking
+  turns): reading along the slant (`filter_linear_mipmap_anisotropic`) for all of the sea's reads of noise.png: looks right, a frame +27%; a bias worked out once for each dot
+  from the slant (`NOISE` in `water.gdshader`): looks right, no dearer; reads that decide a yes or no at full size (`textureLod(.., 0.0)`).
+- `textureGrad` with the gradients times 0.4 reads a picture from a finer copy: pebbles under the water stay single stones from 40 m (80% of the detail they had without
+  smaller copies, less sparkle). Anisotropic filtering did not help there (measured by the judge).
+- `QA.snap` takes its quick way only when the 3D picture is drawn at full size. The game's own setting draws at 0.77, and then every waited frame is a whole one.
+- **Old against new in one run:** `tests/qa/pictures.gd` fills the textures in use from another checkout's `.godot/imported`
+  (`CompressedTexture2D.load(path)` on the resource the game already holds). Nothing else differs, and one start is enough. Visit every place once
+  before the first picture: grass and foam are laid bit by bit.
+
+## One more material can make every frame 30 percent slower, in the cloud only (found 25 Dec 2026, the new big boats)
+- In the late save from 45 m over a harbour, the new boats' yard, sails and ropes cost 300 to 500 ms a frame, all or nothing: the same for one boat as for five, with an empty picture shader, with every corner folded into one point,
+  without shadows; nothing with a plain material, nothing from 130 m, nothing in a small town.
+- The cloud's software card (llvmpipe) keeps its translated shaders in a store of limited size. Once a view needs more than fit, it translates some of them again **every frame**. Seen with gdb: the driver's thread was in the
+  compiler (libLLVM) in 6 of 16 looks with the rigs in view and in none of 14 without, with ten times the page faults, while the four painting threads (`llvmpipe-0` to `-3`) had the same work as before. A real card translates once.
+- So when a new material costs the same however little of it is seen, compare the time of the painting threads (`/proc/self/task/*/stat`), not the frame, before making the picture poorer.
+- Seen again with the fisherman's net (H2, 25 Dec 2026), late save from 150 m: drawing the splash drops of 7 boats, a few dots, made a frame 345 ms longer, with the same work for the painting threads (1,833 and 1,834 ms).
+  With the drops not drawn, another view order still gave 330 to 400 ms more, all or nothing, again with the same painting work. What tips it over there was not found. `tests/qa/net.gd --why` and `--time` print the threads' work.
+- In a Godot shader `findLSB()` of a `uint` gives a `uint`: write `int(findLSB(x))`. A shader that does not compile is no error for `--check-only`; only a run that draws shows it.
+
+## Boats at sea and a moving figure without a skeleton (24 Dec 2026, H1)
+- **Whatever moves a floating thing must run before the sea does.** The sea (scripts/sea.gd) lifts boats on the waves in its `_process`; the
+  field set the sailing boats down again, flat at sea level, later in the same frame, so a swell ran over every boat under way. Boats at rest
+  never showed it. Mended with `process_priority = 1` on the sea.
+- **A figure can be blended between ready-made poses with no skeleton:** one mesh a pose, the way to the next pose in CUSTOM0 (and its normal
+  in CUSTOM1), and one instance uniform for how far on it is. Every boat shares the same meshes and materials; nothing is made in play.
+- **Godot's own reduced versions work for such a set:** made once with `ImporterMesh.generate_lods` for one pose, the same index lists fit all
+  the poses, as they share their points. Swapping the mesh then never changes which triangles are drawn.
+- **The sea is drawn solid**, so whatever dips into it is cut off at the surface. To show a thin thing under water, draw it a second time as a
+  see-through pass and set its depth a little nearer to the eye (`POSITION.z` in vertex(), shaders/oar_under.gdshader). It costs no copy of the depth picture.
+- **A rope between something that moves and something that stands still** needs no work each frame: put the fixed end's place in the world in
+  CUSTOM1 and let the vertex shader pull each corner towards it by its share of the length (shaders/rope.gdshader).
+
+## What a picture costs in the cloud, which has no graphics card (measured 24 Dec 2026)
+- **A still picture is finished after one whole frame**: with `Engine.time_scale = 0`, fourteen frames were alike bit for bit. A whole frame of a small town at
+  1600x900 takes 1.5 to 2 seconds there. Only two things need more frames: what is made a few a frame once the camera has moved (near roofs, grass), and the sky's
+  light after a change of hour (about ten frames). `QA.snap()` in `godot/tests/qa/qa.gd` lets the first go by with the 3D view switched off (`disable_3d`), takes
+  the second at a quarter of the size, and then two whole frames: about 5 to 15 seconds a picture instead of 30 or more.
+- So a test that waits for frames before it looks should switch the 3D view off while it waits (`get_viewport().disable_3d = true`).
+- The packed rock pictures (BPTC) make every frame there about a quarter slower. `tools/run/unpack_here.gd` writes the imported copies in `.godot/` again without
+  the packing; nothing in the repo changes and the picture is the same to the last level.
+
+## A step of a quarter in the cloud's frame times that is not the thing you are timing (measured 25 Dec 2026, X3)
+- In the cloud (the PC renderer drawn by the processor, llvmpipe) a frame of the late save from 120 m takes about 1.4 s in some places and about 1.9 s in others, and one more
+  shader in view can tip a place from the first to the second. The hill plants seemed 20 to 30% dearer in 3 of 8 places and no dearer in the other 5; one card of 30 cm with their
+  shader beside the old plants cost the same 0.4 s, and half of the plants, or the shader without its picture tricks, cost no less. In two places the old plants were in the slow
+  group already. The likely reason (not proven) is that the software renderer keeps only so many made-up shaders and makes them again every frame once there are more.
+- Later the same day a second look found most of the step in the leaf-shaped **shadows** of a few bushes nearer than 80 m (without them 1,873 ms, with them 2,331, no plants 1,948). Bushes further than 45 m
+  from the camera cast none since v1.403. At one of four places the step stays with no plant shadow at all: that one is the software renderer's.
+- So before mending something that is dearer in one view only: time it in several views, and time one tiny thing with the same shader. `godot/tests/qa/hill_plants.gd --time=N`
+  takes as many `--view=` as you like.
+
+## A long movement played by the graphics card (24 Dec 2026, H2)
+- **A person and a cloth can play a movement of half a minute with no skeleton and no work in play:** where every point is at some 500 moments
+  goes into one picture of half floats, and the vertex shader reads four moments and runs a smooth curve through them. The script only sends which four
+  and how much each counts (8 numbers a boat a frame). Moments need not be evenly spaced: close together in the throw, far apart in the waiting.
+- Such a point's number goes into UV2; Godot's reduced versions (`generate_lods` on one pose) still fit, as they share the points.
+- `varying` values cannot be passed to a shader function as `out` arguments: give it plain variables and copy them after the call.
+- An include may not write to a varying inside its own function; declare them in the shader itself.
+- **A film run can go on where it was stopped:** `RenderingServer.render_loop_enabled = false` plays frames without drawing them, and
+  `RenderingServer.force_draw(false, seconds)` moves the shaders' TIME on by that much in one go (tests/qa/net.gd).
+- With the PC renderer `PROJECTION_MATRIX[1][1]` is below 0 in a shader (Vulkan's picture is upside down). Whoever works out how big something is
+  on the screen from it must take `abs()`: ours came out negative and the drops were never drawn.
+- **A mesh swapped on a boat must carry the `hull_skin` note** (Sea.hull_shape): without it the sea stands inside the boat.
+
+## How many things may have shader numbers of their own (measured 26 Dec 2026, V11)
+- In the PC renderer too, `set_instance_shader_parameter` works for about 4,095 things at once as Godot comes: of 4,300 panes made in a test, 205 were refused ("Too many instances using shader
+  instance variables"). Each thing takes 16 places in one store, however few numbers it uses. The late save has 629 window panes for 53 houses, so the end was near at about 340 such houses.
+- `rendering/limits/global_shader_variables/buffer_size` in `project.godot` is that store. It is 262144 since V11 (it comes as 65536): room for about 16,000 things, for 3 MB more. The same test
+  then made all 4,300 without a word.
+- A `vec3` uniform without `source_color` is taken as light, not as paint: `vec3(0.07, 0.08, 0.09)` in a shader is ten times as bright as `Color(0.07, 0.08, 0.09)` in a material.
+
+## Drawing programs are made ready ahead only if the project's smoothing is the one really used (V2, 25 Dec 2026; read in its source and counted)
+- Godot makes the drawing programs ("pipelines") of every mesh when it comes into the scene, all kinds that a frame may need, also the plain-depth one that is only used
+  while the corner shade is off. But it makes them for the edge smoothing in **`rendering/anti_aliasing/quality/msaa_3d` of the project settings**, not for `viewport.msaa_3d`.
+  The project says 4 samples, "Picture: smooth" sets 2: so every program made ahead was for nothing, and each was made a second time in the middle of the first
+  picture that needed it, while the picture waited. Late save: 155 of them at the first pictures, 2 more on seeing the next town, 33 when the shade went off for the first time.
+- `scripts/quality.gd` now sets the project setting too, for the session (Godot reads it anew every frame): 0 are made in a picture, in all three cases.
+- What still happens: from its first use Godot also makes a quicker variant of each, on other processor threads, and draws with the general one until it is there. Nothing waits
+  for it. Without a graphics card the same threads paint, so there the first such picture still takes about 700 ms longer.
+- To count: `RenderingServer.get_rendering_info(RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)` = made while a picture waited (should stay 0 in play); `..._SPECIALIZATION` = variants
+  in the background; `..._MESH`, `..._SURFACE` = made ahead.
+
+## What Godot 4.7 paints, and what it hides (V2, 25 Dec 2026; read in its source and counted with `tools/run/dots/`)
+- **In the cloud the soft dark in corners (SSAO) is missing from every PC-renderer picture at the game's own setting "Picture: smooth".** The program
+  that draws there without a graphics card (llvmpipe) smooths edges with 1 or 4 samples, not with 2. Godot then draws with 1 but adds up 2, reads
+  nothing and finds no corners: with and without SSAO the pictures were the same, bit for bit. With 4 samples or none it works. A GTX 1050 Ti has 2, so
+  there it shows. For pictures that have to do with shade set `get_viewport().msaa_3d = Viewport.MSAA_4X` first (as `tests/qa/less_painting.gd` does).
+- With SSAO on (or SSR, SDFGI, SSIL), Godot's first pass over the scene does not only find depths: it works out every dot's direction and roughness, so
+  it runs each material nearly whole, for everything that is not yet hidden at that moment. With SSAO off the first pass is depth only. So switching it
+  off saves more than the effect itself: 7 to 11 ms on a GTX 1050 Ti (measured 19 Dec 2026).
+- In that pass, in the colours and in the sun's shadows things are painted in the order: `render_priority` of the material (0, 1, 2 ...; below 0 comes
+  LAST for solid things), then shader, material and shape, and only among equals near before far. So what hides what is left to chance: the sea was
+  painted under the whole island. Raising `render_priority` of what lies behind (ground 1, sea 2, sea bed 3) does not change the picture and makes no
+  more draw calls. Counted on the late save: 21 to 38 % fewer dots in the first pass from 40 to 200 m (1 to 5 % in a low view), 15 to 32 % fewer in the shadows.
+  **Not settled:** without a graphics card the painting threads worked 4 to 14 % less, and the other threads less too, but the whole picture took 5 to 6 %
+  LONGER (8 rounds in turns, from 200 m and low), all of it in the colour pass, whose dots are the same. Why is not known; it is not shader translation. Time it
+  on a real card. Off: `order`, `"on": false` in `godot/data/less_painting.json`.
+- In the colour pass the depth is known and only the front dot is painted, whatever the shader. `discard` costs nothing there.
+- SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
+- A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes
+  (`set_shader_parameter` with the same value counts too). Lights with `sky_mode` "light only" do not set it off.

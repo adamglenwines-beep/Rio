@@ -1,6 +1,7 @@
-AT='/home/user/Rio-base'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
-LIMIT=1500
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/own/old.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/own/own.gd')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2700' '/tmp/claude-0/s/327723596098/scratchpad/logs/y2/film_new.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/y2/on.sh' 'new' 'film')
+export QUIET='600'
+export VK_ICD_FILENAMES='/usr/share/vulkan/icd.d/lvp_icd.json'

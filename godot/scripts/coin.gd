@@ -39,15 +39,11 @@ static func ready() -> void:
 
 
 ## A new game: the starting purse, the first goal.
+## Every town's book as new, and the purse a game starts with. (All that a new game clears: scripts/new_game.gd.)
 static func reset() -> void:
 	ready()
 	Towns.reset_books()
-	Routes.reset()
-	Records.reset()
-	Suggest.reset()
-	PlotDraw.reset()                                          # plot drawing: a new game has no zones (the switch stays as it is)
-	BuildingWorks.reset()                                     # U1
-	LiveFish.reset()                                          # L2                                           # P1: a new game has asked for no plots yet
+	last_stone = ""
 	purse = int(cfg.start)
 	clock = 0.0
 
@@ -77,8 +73,8 @@ static func cost_lime(kind: String) -> int:
 
 ## "30 coin" or "120 coin + 6 stone".
 static func price(kind: String) -> String:
-	if Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed) and bool(cfg.get("founding_well_free", true)):
-		return "free: founds a new town"                      # issue 21
+	if Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed):
+		return "free: founds a new town"                      # issue 21: no town pays for another (the boat's load and the levelling stone still come from the founding town)
 	if (cfg.get("price_words", {}) as Dictionary).has(kind):   # plan H1: a pier costs by its length
 		return str(cfg.price_words[kind])
 	var t := "%d coin" % cost(kind)
@@ -183,28 +179,6 @@ static func rent(fams: Array) -> int:
 	for fam in fams:
 		sum += int(cfg.rent.get(fam.band, 0))
 	return sum
-
-
-## Time passes (seconds, already multiplied by the game speed). Returns the rent collected if
-## a rent day fell in it, otherwise -1.
-static func tick(seconds: float, fams: Array) -> int:
-	ready()
-	clock += seconds
-	if clock < float(cfg.rent.every_seconds):
-		return -1
-	clock = 0.0
-	return rent_day(fams)
-
-
-## Has a rent day come? Time passes for the whole island (F1): the game then calls rent_day
-## for each town with that town's families.
-static func day_due(seconds: float) -> bool:
-	ready()
-	clock += seconds
-	if clock < float(cfg.rent.every_seconds):
-		return false
-	clock = 0.0
-	return true
 
 
 ## One rent day in one town: rent comes in from its families, upkeep goes out for its
