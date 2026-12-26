@@ -67,7 +67,7 @@ def mean_light(P):
 
 # ---------------------------------------------------------------- the sheets
 def load(n):
-    f = [p for p in sorted(glob.glob(SRC + "gemini-rooms-%d.*" % n)) if p.endswith((".png", ".jpg", ".webp"))][0]
+    f = [p for p in sorted(glob.glob(SRC + "gemini-rooms-%d[-.]*" % n)) if p.endswith((".png", ".jpg", ".webp")) and "enlarged" not in p][0]
     im = Image.open(f)
     big = SRC + "gemini-rooms-%d-enlarged.webp" % n
     if im.width < ENOUGH[n] and os.path.exists(big):
