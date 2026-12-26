@@ -1183,7 +1183,18 @@ copies off its disk?")
   - **The dirt** ("i don't love the current view of the dirt"): the road's stones thin out into earth, the earth into grass, with pebbles and tufts, and no straight edge. No sheet of dirt over steps: it stops at their side, ragged. What draws that
     sheet was not found.
   - People, mules and carts still walk every join: the walking tests pass, and his saved town keeps its ways.
-- **Not in KA3, still waiting for his "go", "talk" or "later":** small gaps beside quays; the boat ramp further out into the water; big doors high above the ground; stone steps running through doors; the odd bright square on the paving.
+
+**Five more, all "go"** (Adam, 26 Dec, 10:48 pm: "Go.", to a list of these five). One version of each, then his feedback. After the jobs already queued, and with room in memory (as KA1). His marked pictures and the save: Rio-reference
+`briefs/adam-marked-up-2026-12-26`. The causes were read in the code at v1.441; nothing was run.
+- [ ] **KA4 · go · Small gaps beside quays are filled.** "Quay should take the "rule" as a soft rule and allow higher building elevation if it would fill in small gaps like this". The paving stops where the ground stands more than `rise_stop` (0.45 m)
+  over the deck (`quay.json`). A small pocket shut in between the quay and a lane, piazza or steps is paved all the same; a real bank or a large open piece of ground stays as it is. After K4, before KA3.
+- [ ] **KA5 · go · The boat ramp further out.** "Boat ramp has gone too far over road and into ground area"; "Where blue line is at the moment should pretty much be down here. So the boat ramp extends out into water more". The landing runs back up to
+  `landing_max` (8 m) until it meets the ground (`harbour.json` slipway). Its inland edge belongs about where the water's edge is now, and the ramp reaches further into the water; the road behind it stays whole. Work out afresh where the boat
+  rests, floats free and is hauled, and where the winch stands. After K5, before KA3.
+- [ ] **KA6 · go · Big doors stand on the ground.** "These big doors don't make sense if they're not touching" (his note is cut off there). `facade.gd` gives a workshop its wide arched door without looking at the ground below. Only where the sill
+  meets the ground; just above it, a small stone step ("Would make sense if small stone step", a "Minor issue"); higher up, another bay or no big door.
+- [ ] **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
+- [ ] **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
 
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
