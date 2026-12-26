@@ -37,6 +37,13 @@ func run(m) -> void:
 			set[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
 		takes.append([tk.get_slice(":", 0), set])
 	QA.prep(m, 12.0)
+	for a in OS.get_cmdline_user_args():                       # V14: --wall=x,z/x,z/... : a breakwall that stands there from the start, to see the calm behind it
+		if a.begins_with("--wall="):
+			var pts := []
+			for q in a.trim_prefix("--wall=").split("/"):
+				pts.append(Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1))))
+			m.field.services.append({"kind": "breakwall", "at": pts[0], "pts": pts, "town": 0, "y": 0.0, "dir": Vector2(0, 1), "island": m.field.isle_name(pts[0])})
+			m.field._draw_breakwall(m.field, m.field.services[-1])
 	if QA.has("info") and m.field:
 		for s in m.field.services:
 			print("SEA %s town %s at %.0f,%.0f" % [s.kind, str(s.get("town", 0)), s.at.x, s.at.y])
