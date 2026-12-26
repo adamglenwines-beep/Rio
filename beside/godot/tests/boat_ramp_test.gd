@@ -149,5 +149,64 @@ func _go() -> void:
 		ok(p.find_children("Bollard", "MeshInstance3D", true, false).size() == 1, "the new bollard is put in the place of the old one: " + v)
 		var q := PropKit.add(root_, "bollard_stone", Vector3(3, 0, 4), 0.0, v)
 		ok((p.get_child(0) as MeshInstance3D).mesh == (q.get_child(0) as MeshInstance3D).mesh, "one mesh for all of a kind: " + v)
+	_lip()
 	print("boat_ramp_test: %d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
+
+
+## K5: the worn upper end at open ground: on a beach that rises away from it, on a steeper hillside, and on one that falls to one side.
+func _lip() -> void:
+	SandEdge.numbers()
+	LaneStone.ready()
+	var L := RampLip.cfg()
+	var hw := RampJoin.half_of({})
+	var lands := {"sand": func(p: Vector2) -> float: return 1.1 - p.y * 0.12, "hillside": func(p: Vector2) -> float: return 1.0 - p.y * 0.42, "aslant": func(p: Vector2) -> float: return 1.12 - p.y * 0.15 - p.x * 0.05}
+	for name: String in lands:
+		var ground: Callable = lands[name]
+		var c := Vector2(0, 0)
+		var t := Vector2(0, -1)                                    # (on past its end is up the beach)
+		var at := Vector2(3, 5)
+		var stops := [RampLip.kerb_stops(at, 0, c - t.orthogonal() * hw, t, 1.2, ground), RampLip.kerb_stops(at, 1, c + t.orthogonal() * hw, t, 1.2, ground)]
+		var mb := MeshBuilder.new()
+		RampLip.paving(mb, "lip", at, c, t, hw, 1.7, func(_s: float) -> float: return 1.15, stops, ground)
+		var mesh := mb.commit({"lip": StandardMaterial3D.new()})
+		var A := mesh.surface_get_arrays(0)
+		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]
+		var gap := -9.0                                             # how far its outermost points hang over the ground
+		var starts := 0.0                                           # and how far off the plain paving's height it is where it joins that
+		var far := -9.0
+		for i in V.size():
+			if U[i].x > 1.55:
+				gap = maxf(gap, V[i].y - float(ground.call(Vector2(V[i].x, V[i].z))))
+			if V[i].z > 1.69 and absf(V[i].x) < hw - 0.3:
+				starts = maxf(starts, absf(V[i].y - 1.15))
+			if U[i].x < 1.0:
+				far = maxf(far, -V[i].z)
+		ok(gap < 0.03, "the outer edge lies in the ground: " + name, "%.3f" % gap)
+		ok(starts < 0.001, "and its beginning on the paving: " + name, "%.3f" % starts)
+		ok(far < 0.5, "the paving is hardly longer than it was: " + name, "%.2f" % far)
+		var foot := LaneStone.Foot.new(ground)
+		var free := func(_p: Vector2) -> bool: return true
+		var S := RampLip.stones(foot, at, c, t, hw, 1.15, stops, ground, Color(0.85, 0.78, 0.65), free)
+		var W: PackedVector3Array = S.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var most := -9.0
+		var least := 9.0
+		for v in W:
+			var up := v.y - float(ground.call(Vector2(v.x, v.z)))
+			most = maxf(most, up)
+			least = minf(least, up)
+		ok(most > 0.0 and most < 0.09, "the single stones stand no more than 9 cm out of the ground: " + name, "%.3f" % most)
+		ok(least < -0.08, "and reach down into it: " + name, "%.3f" % least)
+		ok(foot.plants_at.weed.size() + foot.plants_at.tuft.size() > 4, "something grows there: " + name)
+		var S2 := RampLip.stones(LaneStone.Foot.new(ground), at, c, t, hw, 1.15, stops, ground, Color(0.85, 0.78, 0.65), free)
+		ok(W == S2.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "the same place gives the same stones: " + name)
+		S.free()
+		S2.free()
+	var lo := 9.0
+	var hi := -9.0
+	for i in 41:
+		var e := RampLip.edge(-1.4 + i * 0.07, hw, RampLip.phases(Vector2(3, 5)), [true, true])
+		lo = minf(lo, e)
+		hi = maxf(hi, e)
+	ok(hi - lo > 0.15 and hi - lo < 0.9, "the end is no straight line", "%.2f" % (hi - lo))

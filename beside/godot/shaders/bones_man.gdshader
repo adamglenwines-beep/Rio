@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Y9 (26 Dec 2026, a test, start word --bonetoss): the same man as toss_man.gdshader (T5) while he tosses his rope, bent by bones (bones.gdshaderinc) instead of read from finished points.
+// Y9 (26 Dec 2026): the man of toss_man.gdshader (T5) while he tosses his rope, bent by bones (bones.gdshaderinc) instead of read from finished points.
 // Turned to the bollard by the same sum. UV2.x: which part of him (1 shirt, 2 trousers, 3 cap, 4 skin, 0 its own colour).
 
 #include "res://shaders/bones.gdshaderinc"

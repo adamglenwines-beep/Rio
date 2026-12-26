@@ -1,6 +1,6 @@
 AT='/home/user/wt/merge'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/xdg'
-LIMIT=1500
+LIMIT=3600
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/gui.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/gui.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/gui')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3600' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/tests.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/tests.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/tests')
 export QUIET='1500'
