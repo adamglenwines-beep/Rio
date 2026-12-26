@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.450 · A quay is built stone by stone
+**A quay is built stone by stone (chunk K4: "Please do your best version of 3 and then move ahead with it").** Three ways were tried in the game (`quay-three-ways.jpg`); this one was picked.
+
+- The front wall is laid course by course from one end to the other, the lower stones a little ahead. Earth and rubble come up behind it, then the paving piece by piece, then the edge stones, and the bollards last. The finished quay is exactly the one you know.
+- When the town is short of stone, each day's load is laid from dawn to late afternoon, and the work stands still when nothing comes.
+- **Different from before:** a quay whose stone is all in store used to stand there at once. Now you see it being laid in one to two and a half minutes at normal speed, and boats tie up when the last stone lies. `at_once` = false in the data brings the old way back. Costs and materials are the same.
+- Not perfect: where a lane ends in the water beside the quay, its end looks torn until the paving reaches it. The last load goes in quickly. No masons are seen at work. When the first stone of a very long quay arrives there is one short hitch (about 0.16 s on the cloud machine).
+
+Numbers: `data/quay_build.json`. Code: `scripts/quay_laying.gd`, `shaders/quay_fill.gdshader`. Check: `tests/qa/quay_stones.gd --laycheck`. Pictures: `docs/progress/adam-answers-2026-12-26/quay-stones.jpg`, `quay-stones.mp4`, `quay-three-ways.jpg`.
+
 ## v1.449 · The sunlight on the sea floor moves
 **The net of sunlight on the sea floor moves (chunk KA10: "our sunlight lace doesn't move, it's static").**
 

@@ -1418,7 +1418,10 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
 	if str(s.kind) == "quay":                              # Q1
-		quays().draw(root, s)
+		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
+			harbour_sites().draw_last(root, s)
+		else:
+			quays().draw(root, s)
 		return root
 	if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
 		_draw_breakwall(root, s)
