@@ -771,7 +771,9 @@ func bar_facts(tid: int) -> Dictionary:
 		var cg: Dictionary = days[-1].goods.coin
 		change = int(cg.get("stock", 0)) - int(cg.get("start", 0))
 		whole_day = true
-	out["coin"] = {"purse": int(b.purse), "change": change, "whole_day": whole_day}
+	var by: Dictionary = days[-1].goods.coin.get("by", {}) if whole_day else {"rent": int(b.get("last_rent", 0)), "upkeep": int(b.get("last_upkeep", 0))}
+	var town_part := int(b.get("last_town", -1)) if int(by.get("upkeep", 0)) == int(b.get("last_upkeep", 0)) else -1   # (another sum was paid: the purse was empty, so it is not told apart)
+	out["coin"] = {"purse": int(b.purse), "change": change, "whole_day": whole_day, "sums": TownBar.sums(by, town_part)}
 	# building materials
 	var promised := bar_promised(tid)
 	out["materials"] = TownBar.materials(TownBar.cfg.materials, b.stock, promised)

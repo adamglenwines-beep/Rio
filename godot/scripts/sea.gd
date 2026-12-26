@@ -24,6 +24,9 @@ static var _meshes := {}             # the grid, built once per set of mesh numb
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
+static var stood := 0.0              # Y7: how many seconds it has stood still in pauses so far: for what does not stop with it (the clouds' shadows)
+static var _pace := 1.0              # Y7: how fast it goes just now: 1 as time does, 0 = the game is paused
+static var _step := 0.0              # Y7: by how many seconds it went on in this frame
 
 var mat: ShaderMaterial
 var rest_y := 0.0
@@ -70,9 +73,30 @@ static func bend(p: Vector2) -> Vector2:
 	return p + bend_m * Vector2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017))
 
 
-## The one clock every sea and every boat reads, in seconds.
+## The one clock every sea and every boat reads, in seconds. Since Y7 (26 Dec 2026) it is the ripples', the foam's, the net of light's and the
+## boat ramps' too (their shaders went by Godot's own TIME, which goes on in a pause), and it stands still while the game is paused.
+## It counts from the start of the game and never starts again, so nothing jumps; after ten hours in one sitting a shader still knows it to 0.004 s.
 static func now() -> float:
 	return _clock
+
+
+## Y7: is the water to stand still? Only in the game itself: the scenes for looking at (no play) go on as they always did.
+static func still() -> bool:
+	return Play.on and GameClock.paused()
+
+
+## Y7: how fast the water's clock goes `delta` seconds later (0 to 1): it slows down to nothing within `eases` seconds of a pause and gathers way again after it.
+static func pace(was: float, stop: bool, delta: float, eases: float) -> float:
+	return move_toward(was, 0.0 if stop else 1.0, delta / maxf(eases, 0.001))
+
+
+## Y7: one frame goes by: the one place where the water's clock goes on, and where the shaders that have no sea of their own (boat ramps) are told the time.
+static func tick(delta: float) -> void:
+	_pace = pace(_pace, still(), delta, float(numbers().get("pause", {}).get("eases", 0.4)))
+	_step = delta * _pace
+	_clock += _step
+	stood += delta - _step
+	RenderingServer.global_shader_parameter_set(&"sea_now", _clock)
 
 
 ## m: the water material. y: the height of still water. town: use the sheltered-harbour numbers.
@@ -498,7 +522,7 @@ func _process(_delta: float) -> void:
 		_cam_seen = true
 	if Engine.get_process_frames() != _clock_frame:      # once a frame, however many seas there are
 		_clock_frame = Engine.get_process_frames()
-		_clock += _delta
+		tick(_delta)
 	mat.set_shader_parameter("roll_time", now())
 	_follow_camera()
 	if floats.is_empty():
@@ -523,7 +547,7 @@ func _process(_delta: float) -> void:
 			continue
 		var base: Transform3D = f.base
 		var rests := 1.0 if tied(node) else 0.0                # Y1: goes over into the quiet of its berth in a few seconds, and out of it again
-		f["rest"] = move_toward(float(f.get("rest", rests)), rests, _delta / settles)
+		f["rest"] = move_toward(float(f.get("rest", rests)), rests, _step / settles)      # (Y7: the sea's own seconds: in a pause it stays as it lies)
 		# v1.273: a boat nowhere near the picture (30 m or more outside it) does not bob
 		if cam3 and planes.size() > 0:
 			var out := false
