@@ -1141,7 +1141,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
 - [ ] **K1 · The rope man gets solid legs and better trousers** ("In some places, he looks like his legs or arms are hollow"; "Give the rope man solid legs and betters trousers as one version for me to judge"). The toss only;
   the same man in the net throw, the hauling, the winch and the rowing follows after his feedback.
 - [x] v1.442 **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
-- [ ] **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
+- [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
 - [ ] **K2c · Terrace walls**: the new look a little weaker and more blended into the hill.
 - [ ] **K2d · Old switches**: groups L and Q go.
 - [ ] **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of

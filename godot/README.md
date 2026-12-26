@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.443 · The leudo and the tartana toss a rope
+**The leudo and the tartana, from your document (chunk K2b).**
+
+- **They rock less at a berth.** Tied up, they lean and lift about a third less than before. They are not dead still.
+- **Their men fade in and out** on deck, below and on the pier, instead of being there at once.
+- **They toss a rope too.** Coming alongside a quay with a bollard within 7 m, one of the crew stands at the bow with the coil and tosses the loop over the bollard, with the same movement as the man of the gozzo. The rope stays as her bow rope.
+- Not perfect: the man does not walk to the bow, he fades out at his post and in at the bow. Making fast on board is not really shown. The stern rope is simply there, as before. At piers, docks and buoys, and in a fast game, she is tied up as before.
+- No rule changed: goods and times are the same with and without the toss.
+
+Numbers: `rolling.bob.berth.big` in `data/water.json`, `big` in `data/toss.json`. Code: `scripts/big_toss.gd`. Tests: `tests/big_toss_test.gd`, `tests/hoist_fade_test.gd`. Pictures: `docs/progress/judged-2026-12-26/bigboats-toss-leudo.jpg`, `bigboats-toss-tartana.jpg`, `leudo-men-fade.jpg`.
+
 ## v1.442 · A pause stops everything; clearer cloud shadows; the coin in your words
 Four small things you ticked in your document (chunk K2a).
 

@@ -244,7 +244,9 @@
     "follow": 0.75,
     "tip": 0.22,
     "slow": 0.6,
-    "settles": 4.0
+    "settles": 4.0,
+    "big_about": "26 Dec 2026 (Adam, on the leudo at the quay: 'boat should rock a little less when berthed'): these take the place of the same ones above for a tartana and a leudo, which are far heavier than a gozzo.",
+    "big": {"follow": 0.5, "tip": 0.14}
    }
   },
   "hulls": {
