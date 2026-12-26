@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.437 · The crew fades from the boat on to the quay
+**At a quay or a pier the crew of a fishing boat fades from the boat to the quay (Y8).** Watch a boat that has just tossed its rope on to a bollard, at 1x speed, from close by.
+The man and child go in fine dots, for about a tenth of a second nobody is there, then they come the same way on the quay with crate and basket, and set off slowly.
+- Before, they were gone in one picture and stood ashore in the next. The fade takes about half a second and is inside the berthing time: the fish is ashore at the same second as before.
+- The same goes for the four people of a tartana, for the crew coming aboard in the morning and for the walkers who come back to the quay.
+- The child now stands beside the man at first (before, he stood inside him). Beaches and boat ramps are as before.
+- Times are in `data/berthing.json` under `fade`. The old way: start word `--sharpstep`.
+- Falls short: the fade is made of dots, which show from very close; from his usual height (100 to 150 m) the people are so small that it is hardly to be seen at all.
+- Where a house has two tartanas and the second is home 9 s before the first, its people fade away and nobody appears ashore for about 1.5 s (as before, when they were simply gone).
+
 ## v1.436 · A boat ramp like your picture, and new bollards
 **A boat ramp like his picture, and new bollards (Y6)**
 

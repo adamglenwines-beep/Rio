@@ -1104,7 +1104,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
   - Everything that works on a ramp today goes on working: the haul with the winch, the sea washing up it, its joining a piazza, lane or quay, the rope tossed on to a bollard.
 - [x] v1.434 **Y7 · Water that stops in a pause** (one version)
   - In a pause the sea, foam, net of light and the sea on ramps stand still, and boats with them. No jump when the pause starts or ends.
-- [ ] **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
+- [x] v1.437 **Y8 · At a quay he fades from the boat to the quay** ("rather than that being a sharp disappear, reappear ... a very short fade out, fade in? I'm thinking half a second. But I wouldn't want that to add to the
   berthing time")
   - About half a second in all, inside the 9.5 seconds. The fish is ashore at the same second as before.
 - [ ] **Y9 · A test: the rope toss kept as bones instead of finished points** (Adam, 26 Dec, evening: "ok - test rope toss, allowed up to 2 iterations, then pass to me for comment please"; at most two tries, straight after Y8)
