@@ -1,5 +1,5 @@
-AT='/tmp/claude-0/s/327723596098/scratchpad/j-steps/base'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps-j'
-LIMIT=2400
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls-j'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/j-steps/logs/base-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-walls/pnew/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--qasave=late' '--qa=res://tests/qa/terraces.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/j-walls/pnew' '--as=png' '--marks' '--hours=11.5,17.5' '--view=forty,36,16,66,-22,40' '--view=hill,44,8,60,-27,150' '--view=far,44,8,60,-27,400')
