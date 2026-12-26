@@ -208,7 +208,7 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 	m.set_shader_parameter(&"roll_time", Sea.now())
 	m.set_shader_parameter(&"boat", Vector4(at.x, at.y, head.x, head.y))
 	if w.node != null and is_instance_valid(w.node):          # (how it leans, pitches and rides just now: no foam inside it)
-		m.set_shader_parameter(&"lies", Vector3(float(w.float.get("roll", 0.0)), float(w.float.get("pitch", 0.0)), (w.node as Node3D).global_position.y))
+		m.set_shader_parameter(&"lies", Vector3(Sea.lies((w.node as Node3D).global_basis).x, Sea.lies((w.node as Node3D).global_basis).y, (w.node as Node3D).global_position.y))
 	var g := Vector4(sea.position.x, sea.position.z, sea._zoom, sea.rest_y)
 	if g != w.grid:                                           # (only while the camera moves)
 		w.grid = g

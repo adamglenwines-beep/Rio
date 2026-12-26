@@ -335,6 +335,13 @@ static func hull_shape(boat: Node3D) -> Dictionary:
 
 ## v1.167: tell the sea where the boats are, so it is left out inside them: the nearest to the camera
 ## first, at most hulls.most (the shader holds 32).
+## Y11: how a thing that floats really lies, whatever tipped it (the waves, its sail, a boat ramp or a beach): x roll, y pitch (bow up), radians, as the water shader
+## undoes them. Until 26 Dec 2026 only what the waves did was handed on: a boat drawn up a ramp had the sea in its stern.
+static func lies(b: Basis) -> Vector2:
+	var o := b.orthonormalized()
+	return Vector2(atan2(o.x.y, o.y.y), asin(clampf(o.z.y, -1.0, 1.0)))
+
+
 func _feed_hulls() -> void:
 	var H: Dictionary = cfg.get("hulls", {})
 	if mat == null:
@@ -356,7 +363,8 @@ func _feed_hulls() -> void:
 		var t: Transform3D = e[2]
 		var fz := Vector2((e[1].base as Transform3D).basis.z.x, (e[1].base as Transform3D).basis.z.z).normalized()
 		bs.append(Vector4(t.origin.x, t.origin.z, fz.y, fz.x))
-		tl.append(Vector4(float(e[1].hull), float(e[1].get("roll", 0.0)), float(e[1].get("pitch", 0.0)), t.origin.y))
+		var tip := lies(t.basis)
+		tl.append(Vector4(float(e[1].hull), tip.x, tip.y, t.origin.y))
 	var n := bs.size()
 	while bs.size() < 32:
 		bs.append(Vector4(0, -9999, 1, 0))
