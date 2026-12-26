@@ -23,7 +23,7 @@ func _init() -> void:
 	ok("off gives another shader, the same one each time", old_one != new_one and SeaMend.shader() == old_one)
 	StoneRun.set_on("sea_mend", true)
 	ok("on again gives the first", SeaMend.shader() == new_one)
-	ok("the old one is the same text with OLD_SEA set", old_one.code.replace("\n#define OLD_SEA\n#define OLD_FLOOR\n#define OLD_WAVES\n#define OLD_ISLES\n#define OLD_SHORE\n#define OLD_OPEN", "") == new_one.code and old_one.code.contains("#define OLD_SEA") and not new_one.code.contains("#define OLD_SEA"))
+	ok("the old one is the same text with OLD_SEA set", old_one.code.replace("\n#define OLD_SEA\n#define OLD_FLOOR\n#define OLD_WAVES\n#define OLD_ISLES\n#define OLD_DEPTH\n#define OLD_SHORE\n#define OLD_OPEN", "") == new_one.code and old_one.code.contains("#define OLD_SEA") and not new_one.code.contains("#define OLD_SEA"))
 
 	var water: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 	var mend: Dictionary = water.mend
