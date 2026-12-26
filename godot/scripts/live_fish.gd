@@ -142,6 +142,84 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 			L["landed"] = true
 
 
+## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
+## by one; before this their goods and loads were left under the old numbers, so that they came to lie in the wrong building. `instead` = the nearest
+## other of its kind (its number before the change), or -1: what lies in the old one goes there, and what is on its way to it turns round for it. With no
+## other a load goes back to where it came from, and what lay there is lost (counted as spoiled).
+static func place_gone(i: int, instead := -1) -> void:
+	var no := func(key: String) -> String:                     # the new name of a place, "" = the one that is gone
+		var kind := key.get_slice(":", 0)
+		if not kind in ["store", "stall"]:
+			return key
+		var rest := key.substr(kind.length() + 1)
+		var n := int(rest.get_slice("|", 0))
+		if n < i:
+			return key
+		return "" if n == i else kind + ":" + str(n - 1) + rest.substr(str(n).length())
+	for tid in towns:
+		var T: Dictionary = towns[tid]
+		var to_now := func(key: String) -> String:                # and for goods and loads: the one that stands in for it
+			var k: String = no.call(key)
+			if k == "" and instead >= 0:
+				return no.call("%s:%d" % [key.get_slice(":", 0), instead])
+			return k if k != "" else key.get_slice(":", 0) + ":gone"
+		var places := {}
+		for k in T.places:
+			var kn: String = to_now.call(str(k))
+			if kn.ends_with(":gone"):
+				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
+				continue
+			if not places.has(kn):
+				places[kn] = []
+			(places[kn] as Array).append_array(T.places[k])
+		T.places = places
+		for ld in T.loads + T.get("returns", []):
+			var back: bool = str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "out" and no.call(str(ld.to)) == ""
+			ld.to = "stall:gone" if back else to_now.call(str(ld.to))   # (who was going to shop there finds nothing)
+			ld.from = to_now.call(str(ld.from))
+		for what in ["waiting", "stuck"]:
+			var had: Dictionary = T.get(what, {})
+			var now := {}
+			for k in had:
+				if no.call(str(k)) != "":
+					now[no.call(str(k))] = had[k]
+			T[what] = now
+		var busy := {}
+		for k in T.busy:
+			var p := str(k).split(":")                              # ("mule:store:12:0": the mules of a store house)
+			if p.size() == 4 and p[0] == "mule" and p[1] == "store":
+				var kn: String = no.call("store:" + p[2])
+				if kn != "":
+					busy["mule:%s:%s" % [kn, p[3]]] = T.busy[k]
+			else:
+				busy[k] = T.busy[k]
+		T.busy = busy
+		var P: Dictionary = T.get("plan", {})                     # (the plan itself is made anew as soon as the day's sum has been; until then)
+		if P.is_empty():
+			continue
+		P["places"] = (P.get("places", []) as Array).map(func(k): return no.call(str(k))).filter(func(k): return k != "")
+		P["fallback"] = {}
+		for li in P.get("links", []):
+			li["from"] = no.call(str(li.from))
+			li["to"] = no.call(str(li.to))
+		P["links"] = (P.get("links", []) as Array).filter(func(li): return li.from != "" and li.to != "")
+		for L in P.get("landings", []):
+			L["to"] = to_now.call(str(L.get("to", ""))) if str(L.get("to", "")) != "" else ""
+			if str(L.to).ends_with(":gone"):
+				L["to"] = ""
+		for S in P.get("shoppers", []):
+			S["stall"] = no.call(str(S.stall))
+			if S.has("options"):
+				for o in S.options:
+					o["stall"] = no.call(str(o.stall))
+				S["options"] = (S.options as Array).filter(func(o): return o.stall != "")
+		P["shoppers"] = (P.get("shoppers", []) as Array).filter(func(S): return S.stall != "" or not (S.get("options", []) as Array).is_empty())
+		T["plan_no"] = int(T.get("plan_no", 0)) + 1
+		T["changed"] = true
+	_ahead = {}
+	plans += 1
+
+
 ## v1.280: the hours of a fishing boat's day. It is at its fishing spot from "from" to "to" and back at its mooring by
 ## "home". The boats on the sea (plot_field._sail_boats) and the catch counted aboard both read these, so they agree.
 static func fishing_hours() -> Dictionary:

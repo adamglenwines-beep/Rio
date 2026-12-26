@@ -25,6 +25,10 @@ func sync(delta: float) -> void:
 	var food := Track.shown().any(func(g): return field.is_live_food(str(g)))
 	if food:   # L5: live fish: the marks follow the fish, every five game minutes (K3: and at once when the carriers have a new plan)
 		sig += "|%d|%d" % [int(field.live_hour() * 12.0), LiveFish.plans]
+	_plan_look -= delta
+	if food and _plan_look <= 0.0:
+		_plan_look = float(Track.cfg.clear.move.look_s)
+		field.live_look()                                       # (in a pause: was something built or taken away?)
 	if food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms)):   # K3: the carriers' day ahead is ready: the lines may show all of it
 		look_now()
 	if sig == _sig:
@@ -1043,6 +1047,7 @@ var _busy: ImageTexture                # K3: what is shown of each, for the shad
 var _gone := [0.0, 0.0]                # K3: how many metres the small arrows have glided so far: where goods are on the way, and where none are now
 var _pace := 1.0                       # K3: 1 = they glide, 0 = the game is paused
 var _look := 0.0
+var _plan_look := 0.0
 var _busy_changes := 0                 # for tests and timings: how often the texture was sent
 
 

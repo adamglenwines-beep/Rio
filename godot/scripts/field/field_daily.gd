@@ -99,6 +99,7 @@ func _sync_osteria_houses() -> void:
 	for i in range(services.size() - 1, -1, -1):
 		var sv: Dictionary = services[i]
 		if sv.has("house") and (not want.has(str(sv.house)) or (want[str(sv.house)].at as Vector2).distance_to(sv.at) > 0.5):
+			_place_gone(i)
 			services.remove_at(i)
 			changed = true
 	for id in want:
@@ -1640,9 +1641,10 @@ func live_plan(tid: int) -> Dictionary:
 			if int(so.service) >= idx.size():
 				continue
 			var fk: String = key_of.call("store", int(so.service))
+			var off: Array = services[idx[int(so.service)]].get("off", [])   # K3: from the card itself, not from the day's sum: a switch counts at once
 			for l in so.get("links", []):
 				var ks := int(l.stall)
-				if not bool(l.get("on", true)) or ks >= stalls.size() or not NewTime.foods().has(str(stalls[ks].good)) or int(stalls[ks].service) >= idx.size():
+				if ks >= stalls.size() or not NewTime.foods().has(str(stalls[ks].good)) or int(stalls[ks].service) >= idx.size() or off.has(services[idx[int(stalls[ks].service)]].at):
 					continue
 				var tk: String = key_of.call("stall", int(stalls[ks].service))
 				if not at_key.has(fk) or not at_key.has(tk):
@@ -1981,6 +1983,7 @@ func live_spot(key: String, T: Dictionary):
 ## K3: the player has just changed where a town's goods go (Deliver to, a store house's stalls, a mule's lock): the carriers' plan is made again now, not at
 ## the rules' next step (in a pause there is none), so that the arrows on the map tell the truth at once.
 func live_replan(tid: int) -> void:
+	_live_sig = ""                                             # (and once more when the day's sum has been made again, if the change was one for the sum too)
 	if not Play.on or not LiveFish.on() or not LiveFish.towns.has(tid):
 		return
 	LiveFish.set_plan(LiveFish.towns[tid], live_plan(tid))
@@ -2030,6 +2033,32 @@ func runs_now(good := "") -> Array:
 			out.append({"id": "run:%d:%s" % [k, str(t.good)], "at": w.at, "n": int(t.n), "land": true, "good": str(t.good), "kind": str(t.kind),
 				"at3": Vector3(w.at.x, float(w.y), w.at.y), "from": p[0], "to": p[p.size() - 1], "room": int(Movers.cfg.per_trip.get(str(t.kind), 3))})
 	return out
+
+
+## K3: while the game is paused and the map shows foods: something was built, taken away or switched, and the day's sum has been made again since: the
+## carriers' plan follows at once (with the game going on, live_tick sees to it).
+func live_look() -> void:
+	if Play.on and LiveFish.on() and GameClock.paused() and not _rules_wait() and _live_sig != _live_key():
+		_live_tick(false)
+
+
+## K3: number `i` of the placed things is about to be taken away: what the carriers know of it goes to the nearest other of its kind.
+func _place_gone(i: int) -> void:
+	if not LiveFish.on() or LiveFish.towns.is_empty():
+		return
+	var kind := str(services[i].kind)
+	var store: bool = Trades.cfg.get("stores", {}).has(kind)
+	var best := -1
+	var bd := INF
+	if store or Trades.sells(kind):
+		for k in services.size():
+			var o: Dictionary = services[k]
+			if k == i or int(o.get("town", 0)) != int(services[i].get("town", 0)) or o.has("site"):
+				continue
+			if (Trades.cfg.get("stores", {}).has(str(o.kind)) if store else str(o.kind) == kind) and (o.at as Vector2).distance_to(services[i].at) < bd:
+				bd = (o.at as Vector2).distance_to(services[i].at)
+				best = k
+	LiveFish.place_gone(i, best)
 
 
 ## K3 (26 Dec 2026): is something on this way at this moment? For the arrows (`ln`: a line of Track.marks). A live food: a load of the carriers' rules. The other

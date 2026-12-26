@@ -19,6 +19,8 @@ func run(m_) -> void:
 	await _until(float(QA.arg("until", "10")))
 	if QA.has("shots"):
 		await _shots()
+	elif QA.has("others"):
+		await _others()
 	elif QA.has("film"):
 		await _film()
 	else:
@@ -150,6 +152,74 @@ func _check() -> void:
 		var missing := real.keys().filter(func(k): return not lines.has(k))
 		var extra := lines.keys().filter(func(k): return not real.has(k))
 		_ok(missing.is_empty() and extra.is_empty(), "%s: %d arrows, %d ways really gone over the next day; ways without an arrow %s, arrows without a load %s" % [key, lines.size(), real.size(), str(missing), str(extra)])
+
+
+## --others: a store house that is no longer to serve a stall, the chosen place pulled down, and a boat route set up and stopped. The game stays paused.
+func _others() -> void:
+	var keys := func() -> Array:
+		var out := []
+		for ln in f.track_view.last.lines:
+			out.append(str(ln.get("key", "sea" if ln.has("route") else "?")))
+		return out
+	var wait := func() -> void:
+		for i in 60:
+			await m.get_tree().process_frame
+	Track.good = ""
+	Track.toggle("fish")
+	await wait.call()
+	var way := ""
+	for k in keys.call():
+		if str(k).begins_with("store:"):
+			way = str(k)
+	var si := int(way.get_slice(">", 0).get_slice(":", 1))
+	var st := int(way.get_slice(">", 1).get_slice(":", 1))
+	print("QA goods_moves: lines %s" % str(keys.call()))
+	# (what the card of a store house does: field_screens, the switch beside each stall)
+	f.services[si]["off"] = [f.services[st].at]
+	f.refresh(false)
+	f.live_replan(0)
+	await wait.call()
+	_ok(not keys.call().has(way) or LiveFish.towns[0].loads.any(func(l): return str(l.from) + ">" + str(l.to) == way), "store %d no longer serves stall %d: %s" % [si, st, str(keys.call())])
+	f.services[si].erase("off")
+	f.refresh(false)
+	f.live_replan(0)
+	await wait.call()
+	_ok(keys.call().has(way), "and serves it again: %s" % str(keys.call()))
+	Routes.remove(int(Routes.from_town(0)[-1].id))                # (four is the most a town may send)
+	var r := Routes.add(0, 1, "fish", "gozzo", f.docks_by_town(), {})
+	f.track_view.look_now()
+	for i in 2:
+		await m.get_tree().process_frame
+	_ok(str(r.why) == "" and keys.call().has("sea"), "a boat route for fish set up (%s): %s" % [str(r.why), str(keys.call())])
+	if str(r.why) == "":
+		Routes.remove(int(r.route.id))
+	f.track_view.look_now()
+	for i in 2:
+		await m.get_tree().process_frame
+	_ok(not keys.call().has("sea"), "and stopped: %s" % str(keys.call()))
+	var hid := QA.arg("house", "83.1,-59.9")
+	for k in 1:                                                 # the store house it brings its fish to is pulled down
+		var to := str((_drawn(hid, "fish") + [""])[0])
+		if not to.begins_with("store:"):
+			break
+		LiveFish.deliver[hid] = f.services[int(to.get_slice(":", 1))].at
+		f.live_replan(0)
+		await wait.call()
+		_ok(f.deliver_key(hid) == to and _drawn(hid, "fish").has(to), "chosen by name: %s" % str(_drawn(hid, "fish")))
+		print("QA goods_moves: loads under way %s" % str(LiveFish.towns[0].loads.filter(func(l): return str(l.who) != "shopper").map(func(l): return "%s>%s" % [l.from, l.to])))
+		var held := {}
+		for p in LiveFish.towns[0].places:
+			if LiveFish.held(LiveFish.towns[0], p) > 0 and not str(p).begins_with("land"):
+				held[str(f.services[int(str(p).get_slice(":", 1))].kind)] = LiveFish.held(LiveFish.towns[0], p)
+		print("QA goods_moves: held %s, all counted %s" % [str(held), str(LiveFish.balance(LiveFish.towns[0]).ok)])
+		var gone: bool = f.remove_service(f.services[int(to.get_slice(":", 1))].at)
+		await wait.call()
+		held = {}
+		for p in LiveFish.towns[0].places:
+			if LiveFish.held(LiveFish.towns[0], p) > 0 and not str(p).begins_with("land"):
+				held[str(f.services[int(str(p).get_slice(":", 1))].kind)] = LiveFish.held(LiveFish.towns[0], p)
+		print("QA goods_moves: held %s, all counted %s; loads %s" % [str(held), str(LiveFish.balance(LiveFish.towns[0]).ok), str(LiveFish.towns[0].loads.filter(func(l): return str(l.who) != "shopper").map(func(l): return "%s>%s" % [l.from, l.to]))])
+		_ok(gone and f.deliver_key(hid) == "" and _drawn(hid, "fish").size() == 1, "pulled down (%s): now to %s, a %s" % [str(gone), str(_drawn(hid, "fish")), str(f.services[int(str(_drawn(hid, "fish")[0]).get_slice(":", 1))].kind) if not _drawn(hid, "fish").is_empty() else "-"])
 
 
 func _look(v: PackedStringArray) -> void:
