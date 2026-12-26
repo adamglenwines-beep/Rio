@@ -77,6 +77,7 @@ func _facts_of(keys: Array, V: TrackView, look: String) -> void:
 			V._sig = ""
 			if look == "new" and not QA.has("kept"):
 				V._kept_for = 0                                       # (made anew each time; with --kept as in the game)
+			LiveFish.look_ahead(1e6)                                  # (K3: the day ahead is ready; how long that takes: tests/qa/goods_moves.gd)
 			var t0 := Time.get_ticks_usec()
 			V.build()
 			ms.append((Time.get_ticks_usec() - t0) / 1000.0)
@@ -209,7 +210,7 @@ func _parts() -> void:
 			t = Time.get_ticks_usec()
 			var trips := []
 			for ln in V.last.lines:
-				trips.append({"path": V._seen_part(ln, C), "n": int(ln.n), "effort": 1.0})
+				trips.append({"path": V._seen_part(ln, C), "n": int(ln.n), "effort": 1.0, "line": ln})
 			say.call("4 seen part")
 			t = Time.get_ticks_usec()
 			var N := Track.net(trips, C.clear.net)
@@ -218,7 +219,7 @@ func _parts() -> void:
 				print("QA arrows: same? %s: points %d, ways %d: %s" % [key, N.at.size(), hash(trips.map(func(q): return q.path)), str(trips.map(func(q): return hash(q.path) % 1000))])
 			t = Time.get_ticks_usec()
 			var G := {"solid": TrackView._Paint.new(), "behind": TrackView._Paint.new(), "marks": TrackView._Paint.new()}
-			V._draw_net(N, false, C.clear, C.colours, G)
+			V._draw_net(N, trips, false, C.clear, C.colours, G)
 			say.call("6 draw")
 			t = Time.get_ticks_usec()
 			for q in N.at:

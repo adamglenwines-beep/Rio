@@ -355,7 +355,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 					var by: Dictionary = Records.latest_by([tid], str(g))
 					var up := int(by.get("route_in", 0)) + int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
 					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
-					if up > 0:
+					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.foods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
 						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
 					if down > 0:
 						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
