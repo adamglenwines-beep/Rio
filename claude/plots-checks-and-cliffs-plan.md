@@ -1195,6 +1195,13 @@ copies off its disk?")
   meets the ground; just above it, a small stone step ("Would make sense if small stone step", a "Minor issue"); higher up, another bay or no big door.
 - [ ] **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
 - [ ] **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
+- [ ] **KA10 · go · The sunlight lace on the sea floor moves** (Adam, 26 Dec, 10:51 pm: "our sunlight lace doesn't move, it's static, but in real life it does have movement to it"; 10:58 pm: "yes, please add that sunlight lace improvement to
+  codes run somewhere"). Small: numbers of the sea floor only, so it can go in between two jobs, before KA9.
+  - **His clip:** `docs/reference/cala-light-lace-moving-2026-12-26.mp4`, 4.4 s, an AI film made from the game's own beach. "It's not perfect, but at least it shows you the sunlight lace". Take only how the lace moves; not its colours, foam or waves.
+  - **Why it looks still:** it does change, but one round of its 16 pictures takes 36 s (`net_seconds` in `data/sea_beds.json`), and the second, larger net 1.7 times that. Measured on `sea_net.png`: after 1 s it is still 96% alike, half different only
+    after about 4 s. In his clip the lines are half different after 0.5 to 1 s.
+  - **Try first:** a round of 5 to 8 s. The lines part, meet and shimmer in their place; they never slide along as one sheet, so leave `net_drift` slow. If the lines pulse as one picture melts into the next, make more moments (`nets.steps`, then
+    `tools/sea/caustics.py`). It still stands still in a pause (Y7). All islands. Show him a short clip beside his, from his usual height and from close by. One version, then his feedback.
 - [ ] **KA9 · go, the very last of all · Any placeable building can stand on a quay** (Adam, 26 Dec, 10:52 pm: "add something else to the codes run at the very end. The ability to put any placeable buildings on a key. So I can't place houses, but I
   could place any of the placeable buildings."; "key" is taken as **quay**: he dictates). As the code reads at v1.441, only the dockhouse is placed on one. Houses stay off quays. The building stands flat on the deck, wholly on it, its door towards the paving;
   people and carriers reach it; berths, ways, steps, ramps and piers stay free, and the ghost says why when it does not fit. A quay with a building on it cannot be taken away. A building that needs its own ground (a well on its spring, a mine)
