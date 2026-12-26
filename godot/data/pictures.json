@@ -59,6 +59,7 @@
   ["kit/sea/sea_net.png", "plain_exact"],
   ["textures/foam_age.png", "plain_exact"],
   ["textures/noise.png", "plain"],
+  ["textures/cloud_shadow.png", "plain"],
   ["textures/ripple_*.png", "plain"],
   ["textures/foam_lace.png", "plain"],
   ["textures/Ground*_nh.jpg", "plain"],

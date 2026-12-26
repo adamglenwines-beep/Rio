@@ -152,6 +152,12 @@
    "off": "--oldisles",
    "button": "Sea: floors of all islands",
    "tip": "V13: under the water along every shore lie dark beds of stone and weed with lanes of pale sand between them, one lane out from every beach where a gozzo can land. Cala del Ceppo keeps its own floor. Off = the floor of v1.418 there (also off with 'Sea floor at Cala: dark beds' off)"
+  },
+  "clouds": {
+   "on": true,
+   "off": "--noclouds",
+   "button": "Cloud shadows",
+   "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
   }
  }
 }

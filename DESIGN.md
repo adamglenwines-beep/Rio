@@ -849,6 +849,8 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
   stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.
   Numbers `godot/data/water.json` (`lace`) and `godot/data/sea_beds.json` (`isles`).
+- **Cloud shadows (V5, Dec 2026):** by day large soft shadows of clouds, 100 to 400 m across, drift with the one wind over land, roofs, trees, boats and sea alike, about a sixth
+  darker; a quarter to a third of the map lies in shade. None at night; marks, arrows and numbers are never darkened. Numbers: `godot/data/look.json` (`v5`).
 - **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
   none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
 - **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
