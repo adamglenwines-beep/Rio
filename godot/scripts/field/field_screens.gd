@@ -1304,7 +1304,7 @@ func open_terrace(w: Dictionary) -> void:
 	picker_box.add_child(crops)
 	for kind in Terraces.cfg.crops.order:
 		var K := Terraces.crop_of(str(kind))
-		var cb := _button(crops, " %s " % str(K.name), GameUI.wrap_tip(str(K.tip)), func():
+		var cb := _button(crops, str(K.name), GameUI.wrap_tip(str(K.tip)), func():
 			terraces().plant(Terraces.wall(id), str(kind))
 			if not Terraces.wall(id).is_empty():
 				open_terrace(Terraces.wall(id)))
@@ -1313,7 +1313,7 @@ func open_terrace(w: Dictionary) -> void:
 		cb.icon = load(str(K.icon))
 		cb.expand_icon = true
 		cb.add_theme_constant_override("icon_max_width", 24)
-		cb.custom_minimum_size = Vector2(98, 0)
+		cb.custom_minimum_size = Vector2(100, 0)
 	var row := HBoxContainer.new()
 	picker_box.add_child(row)
 	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():

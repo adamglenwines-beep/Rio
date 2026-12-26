@@ -218,16 +218,26 @@ func _do_town() -> void:
 	f.close_picker()
 	await _crop("Olives")
 	var K: int = Terraces.snap(spot).K
-	await P._in_click(P._in_at(_on(K + 3, -14.0)))
-	await P._in_move(P._in_at(_on(K + 3, 12.0)))
+	await P._in_click(P._in_at(_on(K - 1, -14.0)))
+	await P._in_move(P._in_at(_on(K - 1, 6.0)))
 	await _frames(12)
 	await _pic("tool")
+	# the lemons cleared: the grower's own card
+	f.set_tool("select")
+	f.terraces().plant(Terraces.walls[0], "")
+	await _days(1.0)
+	var home: Vector2 = _growers()["lemon_grower"].m
+	await _cam(home, 60, -40, 50)
+	await P._in_click(P._in_at(home))
+	await _frames(12)
+	await _pic("idle")
+	f.close_picker()
 
 
 func _views(tag: String, views: Array) -> void:
 	f.set_tool("select")
 	_bare(true)
-	for h in [12.0, 17.2]:
+	for h in [12.0, 16.6]:
 		m._set_time(h)
 		for v in views:
 			await _cam(spot + v[1], v[2], v[3], v[4])

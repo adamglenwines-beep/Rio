@@ -924,7 +924,7 @@ func _fill_strip() -> void:
 				cb.icon = load(str(C.icon))
 				cb.expand_icon = true
 				cb.add_theme_constant_override("icon_max_width", 26)
-				cb.custom_minimum_size = Vector2(104, 0)
+				cb.custom_minimum_size = Vector2(112, 0)
 				style_button(cb, field.terraces().crop == str(kind))
 			if field.terraces().drawing():
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)

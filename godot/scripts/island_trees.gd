@@ -10,6 +10,8 @@ static var on := true                  # the panel's button; kept while the scen
 static var _meshes := {}               # kind -> {trunk, leaves, far}
 static var _cfg := {}
 
+const MARGIN := 4.0
+
 var cover: GroundCover
 var field: PlotField
 var count := 0                         # trees worked out
@@ -128,6 +130,8 @@ func new_town() -> void:
 # batches of their own, one for each kind and square of ground, shared by all his terraces there.
 
 var _own := {}                         # wall -> {mark, list, keys}
+var _fresh := []                       # K7: nodes just made: near or far is chosen without a margin first (_process)
+var _new_for := 0                      # frames until they get it
 var _own_batches := {}                 # [island, kind, square] -> batch, as in _batches
 
 ## The terraces may have changed: trees come, go or are other ones now.
@@ -196,7 +200,25 @@ func _add(list: Array) -> Array:
 	return groups.keys().map(func(key): return _batch(key, groups[key]))
 
 
+## K7: a tree changes from its near to its far picture a little later than it changes back (4 m), so that it does not flicker. But Godot shows neither to trees
+## that are made while the camera is just inside those 4 m: they stood without leaves until the camera moved. So they get the margin a few frames later.
+func _process(_dt: float) -> void:
+	_new_for -= 1
+	if _new_for > 0:
+		return
+	for mi in _fresh:
+		if is_instance_valid(mi):
+			if mi.visibility_range_begin > 0.0:
+				mi.visibility_range_begin_margin = MARGIN
+			else:
+				mi.visibility_range_end_margin = MARGIN
+	_fresh = []
+	set_process(false)
+
+
 func _batch(key: Array, trees: Array) -> Dictionary:
+	_new_for = 4
+	set_process(true)
 	var C := cfg()
 	var g := float(C.group)
 	var near := float(C.near_web) if OS.has_feature("web") else float(C.near)
@@ -241,10 +263,10 @@ func _batch(key: Array, trees: Array) -> Dictionary:
 			mi.lod_bias = 128.0                            # Godot's own reduced versions would delete the leaves (engine-facts.md)
 		if part == "leaves":
 			mi.visibility_range_end = near_k
-			mi.visibility_range_end_margin = 4.0
+			_fresh.append(mi)
 		elif part == "far":
 			mi.visibility_range_begin = near_k
-			mi.visibility_range_begin_margin = 4.0
+			_fresh.append(mi)
 		if part != "leaves":
 			mi.visibility_range_end = float(C.range)
 		(holders[nm] as Node3D).add_child(mi)
