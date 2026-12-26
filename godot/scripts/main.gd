@@ -1639,6 +1639,7 @@ func _shore_bake() -> void:
 			var dtex := _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height())
 			valley_water.set_shader_parameter("depth_tex", dtex)
 			valley_water.set_shader_parameter("isle_plan", SeaBeds.plans(dtex.get_width(), dtex.get_height()))      # V13: beds and lanes along every shore
+			valley_water.set_shader_parameter("net_ways", SeaBeds.ways(dtex.get_width(), dtex.get_height()))       # KA10: which way the net of light runs
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()

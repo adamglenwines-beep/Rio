@@ -1,6 +1,5 @@
-AT='/home/user/wt/foot'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-foot'
-LIMIT=1800
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/k-lace-judge/xdg'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/k-foot/fr2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-foot/gh2/fr.gd')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-lace-judge/old.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-lace-judge/old.sh')
