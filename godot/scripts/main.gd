@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.448 · Rooms behind the windows from your two Gemini sheets"
+const VERSION := "v1.449 · The sunlight on the sea floor moves"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -1639,6 +1639,7 @@ func _shore_bake() -> void:
 			var dtex := _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height())
 			valley_water.set_shader_parameter("depth_tex", dtex)
 			valley_water.set_shader_parameter("isle_plan", SeaBeds.plans(dtex.get_width(), dtex.get_height()))      # V13: beds and lanes along every shore
+			valley_water.set_shader_parameter("net_ways", SeaBeds.ways(dtex.get_width(), dtex.get_height()))       # KA10: which way the net of light runs
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()

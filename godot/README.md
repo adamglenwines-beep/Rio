@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.449 · The sunlight on the sea floor moves
+**The net of sunlight on the sea floor moves (chunk KA10: "our sunlight lace doesn't move, it's static").**
+
+- It travels over the sand and stones towards the shore, the way the waves go, on all four islands. Its lines bend, join and part within about half a second, as in your film.
+- It goes about 0.45 m a second in the thinnest water and about a metre a second from a metre deep. It lies on the tops of the stones too.
+- It goes equally fast at every game speed, and stands still in a pause.
+- Not perfect: at Cala, close by, it is a little slower than in your film (about 0.65 of a mesh a second against 0.8 to 1.0) and runs straight at the beach, not slantwise, as the game's own waves come in that way. While one piece of net melts into the next, the meshes look a little crowded for about a second. The picture of the net is 3.7 MB, it was 0.4.
+- Speed: no difference on the cloud machine; not measured on a real graphics card.
+
+Numbers: `net_...`, `nets` and `ways` in `data/sea_beds.json`. Made by `tools/sea/caustics.py` and `tools/sea/lace_ways.py`. Tests: `tests/sea_beds_test.gd`, `tests/qa/lace_speeds.gd`. Films: `docs/progress/adam-answers-2026-12-26/lace-yours-and-ours.mp4`, `lace-before-and-now.mp4`.
+
 ## v1.448 · Rooms behind the windows from your two Gemini sheets
 **The rooms behind the lit windows are made from your two Gemini sheets (chunk K8: "Use combo of these 2 gemini rooms images please").**
 
