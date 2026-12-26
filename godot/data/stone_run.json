@@ -57,12 +57,6 @@
    "button": "Tartana's net",
    "tip": "T3: a fishing tartana lies side-on to the wind, its net goes out between two poles and two men haul it in. Off: it only drifts there"
   },
-  "beach_haul": {
-   "on": true,
-   "off": "--nohaul",
-   "button": "Pull the boats up",
-   "tip": "P2: the man and the child of a fishing gozzo that lives on a beach or a boat ramp climb out, pull it up in short heaves and walk off with the fish, and push it down again in the morning. Off = v1.405: the boat glides up by itself"
-  },
   "stairs": {
    "on": true,
    "off": "--oldstairs",
@@ -98,12 +92,6 @@
    "off": "--oldarrows",
    "button": "Clearer goods arrows",
    "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
-  },
-  "hoist": {
-   "on": true,
-   "off": "--nohoist",
-   "button": "Leudo's hoist, crews",
-   "tip": "T3: at a pier a leudo loads and unloads with a rope from its own mast, and there are men aboard the boats that carry goods, tied up too. Off = nobody aboard a boat that is tied up, and its load comes and goes at once"
   },
   "wakes": {
    "on": true,
@@ -146,6 +134,12 @@
    "off": "--oldwaves",
    "button": "Sea: calmer waves, lace foam",
    "tip": "V13: an open sea of about 1.2 m from dip to crest in place of 2 m, with lighter crests and darker dips, and foam as broken lace in patches that comes up with each wave. Off = the waves and foam of v1.418 (also off with 'Sea: repairs' off)"
+  },
+  "sea_isles": {
+   "on": true,
+   "off": "--oldisles",
+   "button": "Sea: floors of all islands",
+   "tip": "V13: under the water along every shore lie dark beds of stone and weed with lanes of pale sand between them, one lane out from every beach where a gozzo can land. Cala del Ceppo keeps its own floor. Off = the floor of v1.418 there (also off with 'Sea floor at Cala: dark beds' off)"
   }
  }
 }
