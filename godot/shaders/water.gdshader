@@ -223,34 +223,6 @@ uniform float sea2_sun = 0.85;
 uniform float sea2_keep = 0.8;
 uniform int sea2_ncut = 0;
 uniform vec4 sea2_cut[32];
-#ifndef OLD_FLOOR
-// V12b (26 Dec 2026): dark beds of stone at Cala, a real net of sunlight, shadows on the floor (data/sea_beds.json -> look; scripts/sea_beds.gd; Test tools
-// "Sea floor at Cala: dark beds"; --oldfloor sets OLD_FLOOR in this text). sea2_col and sea2_hgt are then the pictures of tools/sea/cala_beds.py.
-uniform sampler2D beds_light : repeat_disable, filter_linear_mipmap;   // from when and until when the sun reaches the spot; how it slopes
-uniform float beds_bright = 1.0;
-uniform float beds_sun = 0.8;                 // how much of the light on the floor comes from the sun (the rest from all of the sky)
-uniform float beds_shadow = 0.8;              // how dark the shadows of stones are (1 = no sun at all in them)
-uniform float beds_edge = 0.02;               // how soft their edges are, as a part of the day
-uniform float beds_soft = 0.1;                // the floor looks this much softer for each metre of water over it
-uniform float beds_deep = 0.4;                // over dark stone the water itself is darker too, for no light comes back up from there
-uniform float beds_rag = 3.0;                  // where the floor drops steeply, the pale water ends raggedly (metres up and down, times the slope)
-uniform vec3 beds_blue = vec3(1.0);              // the water's own colour in Cala's shallows, times this
-uniform vec2 beds_pale = vec2(0.42, 0.6);      // how light the floor must be for no such darkening, and the curve down to black
-uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
-uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
-uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, a few moments of it on top of each other (tools/sea/caustics.py)
-uniform float net_tile = 8.0;                 // metres one copy covers
-uniform float net_steps = 16.0;               // how many moments
-uniform float net_most = 4.0;                 // what white stands for, times the plain light
-uniform float net_seconds = 20.0;             // once round them all
-uniform float net_wander = 1.6;               // how far one place may be ahead of another (in rounds), so that no two copies look alike
-uniform vec2 net_drift = vec2(0.03, 0.02);    // metres a second
-uniform vec2 net_amount = vec2(0.6, 0.4);     // how strong at Cala, and elsewhere
-uniform vec2 net_from = vec2(0.1, 0.9);       // it begins between these depths (metres)
-uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
-uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
-uniform float net_stone = 0.35;               // how much of it is left on dark stone
-#endif
 uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
@@ -367,7 +339,6 @@ uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture 
 #ifndef OLD_SEA
 uniform vec3 mend_sand : source_color = vec3(0.60, 0.58, 0.46);   // the shared sand under the water
 uniform vec3 mend_foam : source_color = vec3(0.88, 0.96, 1.0);   // the foam
-uniform vec2 mend_weed_edge = vec2(0.48, 0.57);  // from where to where in the noise the sea grass begins
 uniform float mend_sky = 0.6;                 // how much of the clear sky lies on the water seen at a slant
 uniform float mend_sky_most = 0.15;           // the share of it that nowhere is passed
 uniform vec3 sky_clear : source_color = vec3(0.0);   // the clear sky's colour at this hour (main.gd, every frame)
@@ -422,23 +393,6 @@ vec2 glint_place(vec2 p, float size, mat2 dots, float r, float t) {
 	float need = hash_four(id * 1.7 + vec2(turn * 0.37, size + turn)).x;
 	return vec2(cover * smoothstep(0.0, 0.25, a) * smoothstep(1.0, 0.6, a), need);
 }
-#endif
-
-#ifndef OLD_WAVES
-// V13 (26 Dec 2026): the swell seen from above, and foam as broken lace (data/water.json -> lace, each as lace_<name>; scripts/sea_mend.gd; Test tools
-// "Sea: calmer waves, lace foam"; --oldwaves sets OLD_WAVES in this text).
-uniform float lace_crest = 0.3;               // how much lighter the tops of the long waves are
-uniform float lace_dip = 0.3;                 // and how much darker the dips
-uniform float lace_face = 0.5;                // a side of a wave that leans to the eye shows the deep, one that leans away the sky: how much
-uniform float lace_even = 0.4;                // how much of that is left where the swell is weakest (it comes and goes in broad patches)
-uniform vec3 lace_dip_tint : source_color = vec3(0.55, 0.78, 1.0);   // the dips lose this much less of red, green and blue
-uniform float lace_most = 0.52;               // the most of the water foam covers where it is thickest (the rest are holes)
-uniform float lace_thin = 0.35;               // how much of the water a thin thread hides (thick foam: nearly all)
-uniform float lace_rim = 0.40;                // the foam that is always there, right at the land or the rock
-uniform float lace_rise = 0.16;               // a wash comes up over this part of its beat (0 = it is there at once)
-uniform vec2 lace_gap = vec2(0.40, 0.56);     // where the soft noise is under the first number there is no foam, over the second all of it: patches with water between
-uniform vec2 lace_reach = vec2(1.6, 1.25);    // how much further than before V13 a wash runs: at the shore, and round rocks and walls (thinner, so there is no more white in all)
-uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of a wash: metres wide, how thick
 #endif
 
 varying vec3 wpos;
@@ -641,9 +595,6 @@ void fragment() {
 	// what lies on the floor: pale sand and pebbles, dark sea-grass meadows, rock on lumps and drops
 	float wn1 = NOISE(fq / (weed_size * 6.0) + vec2(0.53, 0.29)).r * 0.65 + NOISE(fq / (weed_size * 1.7) + vec2(0.17, 0.71)).g * 0.35;
 	float rn = NOISE(fq * 0.31 + vec2(0.41, 0.07)).b;
-#ifndef OLD_FLOOR
-	fdep = max(fdep + clamp(steep - 0.25, 0.0, 1.0) * (rn - 0.47) * beds_rag, min(fdep, 0.3));      // V12b: (the smooth curve off the beach was the edge of a shelf, 2 m deep with 5 m beside it)
-#endif
 	vec3 fl;
 	// W2: the floor painted from ground pictures (gravel sand, pebbles at the edge, rock, sea grass)
 	float fb = min(fdep * blur_rate, blur_max);      // close-up: blur with depth
@@ -699,7 +650,7 @@ void fragment() {
 #ifdef OLD_SEA
 	const vec2 weed_edge = vec2(0.50, 0.56);
 #else
-	vec2 weed_edge = mend_weed_edge;
+	const vec2 weed_edge = vec2(0.48, 0.57);
 #endif
 	float weed = smoothstep(weed_edge.x, weed_edge.y, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 	float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
@@ -723,19 +674,11 @@ void fragment() {
 	rock = clamp(rock * smoothstep(0.3, 1.2, fdep), 0.0, 1.0);
 	fl = mix(sand, weedc, weed);
 	fl = mix(fl, rockc, rock);
-	float sunny = 1.0;                                    // V12b: how much of the sun reaches this bit of floor past the stones round it
-	float dark = 0.0;                                     // and how dark it is: 0 = pale sand, 1 = black
-	float on_stone = 0.0;                                 // how high up a stone it lies (metres)
-	vec2 flat_q = fq;                                     // the plain floor here, without the stones on it
 	if (sea2_on > 0.5) {
 		vec2 cuv = (fq - sea2_rect.xy) / sea2_rect.zw;
 		if (cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
 			vec2 cgx = dFdx(cuv);
 			vec2 cgy = dFdy(cuv);
-#ifndef OLD_FLOOR
-			cgx *= 1.0 + beds_soft * fdep;                      // softer the deeper it lies
-			cgy *= 1.0 + beds_soft * fdep;
-#endif
 			vec2 up_uv = -ray_m / sea2_rect.zw;
 			float top = min(sea2_hmax, fdep);
 			float s_hit = 0.0;
@@ -756,28 +699,15 @@ void fragment() {
 				}
 			}
 			vec4 cc = textureGrad(sea2_col, qh, cgx, cgy);
-			vec3 sunv = normalize(sun_dir);
-#ifdef OLD_FLOOR
 			vec2 e = vec2(1.0 / float(textureSize(sea2_hgt, 0).x), 0.0);
 			float hx = (textureGrad(sea2_hgt, qh + e.xy, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.xy, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.z);
 			float hz = (textureGrad(sea2_hgt, qh + e.yx, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.yx, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.w);
 			vec3 nrm = normalize(vec3(-hx, 1.0, -hz));
+			vec3 sunv = normalize(sun_dir);
 			float flat_l = 1.0 - sea2_sun + sea2_sun * max(sunv.y, 0.0);
 			float lit = (1.0 - sea2_sun + sea2_sun * max(dot(nrm, sunv), 0.0)) / max(flat_l, 0.2);
 			fl = mix(fl, cc.rgb * lit * sea2_bright, cc.a);
-#else
-			// one lookup for the slope and the shadow (it was four for the slope alone): the sun runs along one arc, so two hours say when a spot is in the sun
-			vec4 li = textureGrad(beds_light, qh, cgx, cgy);
-			vec2 lean = (li.ba - 0.5) * 5.0;
-			float hour = acos(clamp(sunv.x, -1.0, 1.0)) / PI;
-			sunny = mix(1.0, smoothstep(-beds_edge, beds_edge, hour - li.r * 1.2 + 0.1) * (1.0 - smoothstep(-beds_edge, beds_edge, hour - li.g * 1.2 + 0.1)), beds_shadow * cc.a);
-			float level = 1.0 - beds_sun + beds_sun * max(sunv.y, 0.0);
-			float lit = (1.0 - beds_sun + beds_sun * max(dot(normalize(vec3(-lean.x, 1.0, -lean.y)), sunv), 0.0) * sunny) / max(level, 0.2);
-			dark = (1.0 - pow(clamp(dot(cc.rgb, vec3(0.21, 0.72, 0.07)) * lit / beds_pale.x, 0.0, 1.0), beds_pale.y)) * cc.a;
-			fl = mix(fl, cc.rgb * lit * beds_bright, cc.a);
-#endif
-			on_stone = s_hit * cc.a;
-			fdep = max(fdep - on_stone, 0.05);
+			fdep = max(fdep - s_hit * cc.a, 0.05);
 			fq = wq;
 		}
 	}
@@ -798,7 +728,6 @@ void fragment() {
 		}
 	}
 	float sun_up = smoothstep(0.05, 0.3, sun_dir.y);
-#ifdef OLD_FLOOR
 	// caustics: the ripples gather sunlight into a moving net of bright lines on the floor
 	float c1 = texture(lace_tex, fq / caustic_tile + vec2(t * caustic_speed, t * caustic_speed * 0.6), fb * 0.7).r;
 	float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57), fb * 0.7).r;
@@ -827,19 +756,6 @@ void fragment() {
 	}
 	fl *= 1.0 - shadow_amount * shade * sun_up;
 	fl += fl * close_caus_amount * caus * sun_up * (1.0 - shade) * 2.0;
-#else
-	// the net of light: two moments of it, one melting into the other; every place a little ahead of or behind its neighbours
-	float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
-	float m0 = floor(moment);
-	vec2 nq = (flat_q + net_drift * t) / net_tile;
-	float wide = (1.0 + net_soft * fdep) / net_tile;
-	vec2 ngx = dFdx(uv) * wide;
-	vec2 ngy = dFdy(uv) * wide;
-	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
-	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone))) * sun_up * sunny * (1.0 - shade);
-	fl *= 1.0 - shadow_amount * shade * sun_up;
-	fl *= max(1.0 + net, 0.0);
-#endif
 	// seen through the water: each colour fades at its own rate on the way down and back
 	fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
 	float s1b = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));
@@ -853,10 +769,6 @@ void fragment() {
 	if (sea3_on > 0.5) {
 		body = body3;
 	}
-#ifndef OLD_FLOOR
-	body *= mix(vec3(1.0), beds_blue, s1b * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep)));
-	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up);
-#endif
 	col = fl * trans + body * (1.0 - trans);
 	col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
 	}
@@ -894,21 +806,6 @@ void fragment() {
 	}
 	vec2 slope = gs / max(den, 0.35) * roll_bump;
 	float hsum = clamp(gh / roll_total * 2.2, -1.0, 1.0);
-#ifndef OLD_WAVES
-	// V13: lighter tops, darker and bluer dips, and the sides that lean away from the eye a little lighter than those that lean to it. All of it comes and goes in
-	// broad patches, so that the swell never lies there as ploughed rows.
-	{
-		vec2 to_us = normalize(CAMERA_POSITION_WORLD.xz - wpos.xz + vec2(0.001));
-		float broad_n = NOISE(rest * 0.019 + vec2(0.4, t * 0.002)).g;
-		float strong = mix(lace_even, 1.0, smoothstep(0.32, 0.62, broad_n)) * roll_shade;
-		float lean = clamp(dot(slope, to_us) * 2.2, -1.0, 1.0) * lace_face;
-		float up = smoothstep(0.0, 0.95, hsum) * lace_crest + max(lean, 0.0) * 0.3;
-		float down = smoothstep(0.05, -0.85, hsum) * lace_dip + max(-lean, 0.0) * 0.3;
-		col *= 1.0 + up * strong;
-		col += sea3_shallow * 0.30 * smoothstep(0.35, 1.0, hsum) * lace_crest * strong * rc;      // (light through the thin tops)
-		col *= vec3(1.0) - (vec3(1.0) - lace_dip_tint * 0.35) * down * strong;
-	}
-#else
 	col *= 1.0 + roll_shade * (0.10 * smoothstep(0.1, 0.9, hsum) - 0.12 * smoothstep(-0.1, -0.8, hsum));
 	if (sea3_on > 0.5) {
 		// light through the thin tops of the waves, in patches, not along whole rows
@@ -916,7 +813,6 @@ void fragment() {
 	} else {
 		col += peak_glow * roll_shade * pale * smoothstep(0.35, 0.95, hsum) * rc;
 	}
-#endif
 
 	// fine ripples, two layers drifting across each other; calmer where the sea is calm
 	// The second layer is the same picture turned by an odd angle and at a size that never lines
@@ -1012,22 +908,6 @@ void fragment() {
 		float n0 = floor(clk);
 		float life = clk - n0;
 		float big = 0.45 + 0.75 * fract(n0 * 0.618 + a1.g * 0.6);             // no two washes alike
-#ifndef OLD_WAVES
-		// V13: a wash comes up (it is not there at once), a thin broken line of white at its front, behind it lace with holes that open as it draws back; and all of it
-		// in patches of one to five metres with plain water between.
-		float lump = smoothstep(lace_gap.x, lace_gap.y, a2.b * 0.62 + a1.b * 0.38 + 0.10 * (expo - 0.5));
-		float sde = sd + (a2.r - 0.5) * 2.2;
-		float reach = shore_w * lace_reach.x * big * (0.25 + 0.75 * sqrt(life)) * (0.5 + 0.5 * lump);
-		float comes = smoothstep(0.0, lace_rise, life);
-		float amt = (1.0 - smoothstep(reach * 0.15, reach, sde)) * comes * pow(1.0 - life, 0.8) * mix(0.55, 1.0, expo) * lace_most * (0.25 + 0.75 * lump);
-		float line = 1.0 - smoothstep(0.0, lace_front.x * (1.0 + life), abs(sde - reach * 0.82));
-		amt = max(amt, line * comes * (1.0 - smoothstep(0.25, 0.7, life)) * lump * lace_front.y * mix(0.4, 1.0, expo));
-		// the next one on its way in: single short crests
-		float fr = sde - shore_w * 1.7 * big * (1.0 - life);
-		float inb = smoothstep(-0.35, 0.0, fr) * (1.0 - smoothstep(0.0, 1.1, fr)) * smoothstep(0.25, 0.75, life) * smoothstep(0.45, 0.62, a2.g + 0.12 * expo) * expo;
-		amt = max(amt, inb * 0.62);
-		amt = max(amt, (1.0 - smoothstep(0.05, 0.6, sde)) * lace_rim * (0.35 + 0.65 * lump));      // always a little at the land itself
-#else
 		float sde = sd + (a2.r - 0.5) * 1.5;
 		float reach = shore_w * big * (0.45 + 0.55 * sqrt(life));
 		float amt = (1.0 - smoothstep(reach * 0.25, reach, sde)) * pow(1.0 - life, 0.9) * mix(0.45, 1.0, expo);
@@ -1037,7 +917,6 @@ void fragment() {
 		amt = max(amt, inb * 0.8);
 		amt = max(amt, (1.0 - smoothstep(0.05, 0.75, sde)) * 0.62);           // always a thin line at the land itself
 		amt = min(amt, 0.94);
-#endif
 		if (amt > 0.01) {
 			fm = max(fm, foam_wear(uv / (sea3_tile * 0.62) + vec2(t * 0.003, a1.b * 0.3), amt, farf));
 			air = max(air, amt * amt * 0.8);
@@ -1053,23 +932,12 @@ void fragment() {
 			float n0 = floor(ph / 6.2832);
 			float life = ph / 6.2832 - n0;
 			float big = 0.5 + 0.7 * fract(n0 * 0.618 + a1.g);
-#ifndef OLD_WAVES
-			// V13: it comes up with the wave (the wave's own phase runs across the rock, so the side it meets first is white first), then spreads and opens into lace
-			float lump = smoothstep(lace_gap.x, lace_gap.y, a2.b * 0.6 + a1.b * 0.4);
-			float wde = wd + (a2.r - 0.5) * 1.6;
-			float comes = smoothstep(0.0, lace_rise, life);
-			float reach = sea3_rock * lace_reach.y * big * (0.12 + 0.88 * sqrt(life)) * (0.5 + 0.5 * lump);
-			float amt = (1.0 - smoothstep(reach * 0.1, reach, wde)) * comes * pow(1.0 - life, 1.1) * lace_most * (0.35 + 0.65 * lump);
-			amt = max(amt, (1.0 - smoothstep(0.0, lace_front.x * 1.6, abs(wde - reach * 0.55))) * comes * (1.0 - smoothstep(0.12, 0.45, life)) * lump * lace_front.y);
-			amt = max(amt, (1.0 - smoothstep(0.0, 0.45, wde)) * lace_rim * (0.4 + 0.6 * lump));
-#else
 			// more on the side the swell comes from
 			float wde = wd + (a2.r - 0.5) * 1.3;
 			float reach = sea3_rock * big * (0.35 + 0.65 * sqrt(life));
 			float amt = (1.0 - smoothstep(reach * 0.1, reach, wde)) * pow(1.0 - life, 1.2) * 0.9;
 			amt = max(amt, (1.0 - smoothstep(0.0, 0.55, wde)) * 0.6);
 			amt = min(amt, 0.94);
-#endif
 			if (amt > 0.01) {
 				fm = max(fm, foam_wear(uv / (sea3_tile * 0.5) + vec2(-t * 0.003, a1.b * 0.4), amt, farf));
 				air = max(air, amt * amt * 0.8);
@@ -1077,11 +945,7 @@ void fragment() {
 		}
 	}
 	col = mix(col, sea3_air, air * 0.45);
-#ifndef OLD_WAVES
-	foam = fm.x * mix(lace_thin, 0.95, smoothstep(0.05, 0.6, fm.y));      // thin threads let the water through, only the thick middle of a patch is white
-#else
 	foam = fm.x * mix(0.62, 0.95, fm.y);
-#endif
 #ifdef OLD_SEA
 	col = mix(col, sea3_foam * mix(0.80, 1.0, fm.y), foam);
 #else
