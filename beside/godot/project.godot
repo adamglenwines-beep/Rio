@@ -1,0 +1,112 @@
+; Borgo: Godot test scene (V1). Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Borgo Godot Test"
+config/description="Small hand-built Ligurian test scene: piazza, lane and six houses."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7")
+
+[debug]
+
+; A10 (25 Dec 2026): Godot's advice about coding style is left out of the debugger's list, where Adam saw it as "Errors (329)": none of it was
+; a fault. What is still listed there is a real error. (Godot's names; 0 = leave out, 1 = list it.)
+gdscript/warnings/unused_variable=0
+gdscript/warnings/unused_private_class_variable=0
+gdscript/warnings/unused_parameter=0
+gdscript/warnings/shadowed_variable=0
+gdscript/warnings/shadowed_variable_base_class=0
+gdscript/warnings/shadowed_global_identifier=0
+gdscript/warnings/confusable_local_declaration=0
+gdscript/warnings/static_called_on_instance=0
+gdscript/warnings/integer_division=0
+gdscript/warnings/incompatible_ternary=0
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+; V11: each window has numbers of its own for the shader, and Godot's store for such numbers holds only about 4,095 things as it comes (now four times as many, 3 MB more)
+limits/global_shader_variables/buffer_size=262144
+limits/opengl/max_lights_per_object=32
+limits/opengl/max_renderable_lights=64
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+textures/default_filters/anisotropic_filtering_level=3
+
+[shader_globals]
+
+shore_waves={
+"type": "sampler2D",
+"value": ""
+}
+shore_lace={
+"type": "sampler2D",
+"value": "res://textures/foam_age.png"
+}
+shore_waves_at={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+shore_isles={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+shore_half={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sea_now={
+"type": "float",
+"value": 0.0
+}
+shore_beat={
+"type": "vec4",
+"value": Vector4(0, 6.8, 0, 0.3)
+}
+shore_run={
+"type": "vec4",
+"value": Vector4(0.5, 1.7, 4, 5)
+}
+shore_sheet={
+"type": "vec4",
+"value": Vector4(0.4, 0.6, 0.9, 0.05)
+}
+shore_damp={
+"type": "float",
+"value": 0.45
+}
+shore_sheet_col={
+"type": "color",
+"value": Color(0.5, 0.66, 0.62, 1)
+}
+
+roof_shade_k={
+"type": "vec4",
+"value": Vector4(0.22, 0.6, 0.8, 0.28)
+}
+roof_shade_col={
+"type": "color",
+"value": Color(0.42, 0.29, 0.21, 1)
+}
+
+
+wall_broken={
+"type": "float",
+"value": 1.0
+}
+wall_stains={
+"type": "float",
+"value": 0.0
+}
