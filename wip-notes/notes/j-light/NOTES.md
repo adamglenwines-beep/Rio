@@ -1,0 +1,2 @@
+# j-light notes (26 Dec): 4 commits on the branch in /home/user/wt/light. 1 pause f01c17d3, 2 clouds 5b8c8531, 3 coin 5973a62c, 4 fade 53cbf752; then a commit with tests/qa/pause_all.gd and the sheets.
+Tests: tests.log 141/141, ng.log new game PASS. Clouds meas.py: new:old 0.973 mean of 12 pictures; full shade 0.81 -> 0.69. Fade film f2new/f2old. Still running at 11:12: counts.sh (k-*.log), qnew/qold (pause pictures; first ones pnew were spoilt by grass still being laid and the sky's light settling).

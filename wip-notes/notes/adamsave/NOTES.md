@@ -1,0 +1,2 @@
+Pictures of Adam's town: stone.gd --view=name,x,z,yaw,pitch,dist with a NEGATIVE pitch; run through pl.sh with HERE=1 NEED=4500 (OpenGL: sea is white, boats yellow, fine for places).
+sheet.jpg: piazza (66,-66,180,-55,45): photos 09 (star-shaped gap, upper left) and 11 (gap by the stairs); ramp12 (84,-80,150,-45,32): 09, 11, 12 (right-hand ramp is service 11 at 65,-84.8); pier13 (62,-97,200,-45,30): 12 and 13; spalm (526,116,180,-45,60): 21, 22.

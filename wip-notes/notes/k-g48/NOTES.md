@@ -1,0 +1,11 @@
+# K6 Godot 4.8 notes (branch wt-j-g48)
+- k-g48/far.sh = far.sh with ci/pictures.yml of my own: ~/godot/godot is 4.7.2 (in beside/godot, commit 07beec4e), ~/godot48/godot is 4.8 (in godot/). v.sh runs a command with both.
+- logs1.sh (stories, fresh, redraw, newgame, play), pics.sh (town, sea; 47, 47b = control, 48), back.sh (project there and back)
+- Facts: NVIDIA workaround GH-121891 is in 4.8's Vulkan driver, not in 4.7.2's source (device lost, VkResult -4, render pass without pipeline and "don't care" store). Docs of streaming: UV based feedback only, world-space shaders need STREAMING_LOD.
+- release notes text: rel.txt, CHANGELOG.md
+- 11:31 DONE: logs: scripted game same word on both, stories, redraw, playtimes, newgame pass; 4.8 gives no new error, and OpenGL "Too many instances" x thousands is gone. back.log: there and back works, 141 tests both ways. turnsh.log: 4.8 8 to 13 % quicker without a window (python3 stat.py log). Committed the pins (8a5f4bfe).
+- WAITING: town, sea (cmp.py), turnsw, stream. THEN: pictures godot48-*.jpg, docs/reports/godot-4.8.md, commit, StructuredOutput
+- town pictures: control 47/47b alike bit for bit; 4.8 differs ~1 level everywhere, and FAR TREES are fuller (Godot 4.7.2's reduced trees went bald), +3 to 8 % triangles. piazza-* view was at the wrong place: run "more" (views2.sh)
+- sea pictures alike too. Cause of fuller trees: meshoptimizer 1.1.1 (4.7.2 wrote "0.00" as error of the leaf cards' reduced copies). Committed the extra line in 252 models' .import so Adam's PC makes them anew; job adam.sh proves it. Left: turnsw, stream, more, two, adam -> report
+- 11:59: models: only the 7 TREES change for real, so only their .import (and their 21 pictures') are committed; adam2 checks. "two"/"stream" were re-started as two2/stream2 (4.7.2 hangs at closing in PC renderer; till.sh ends it). Sheets in docs/progress/adam-answers-2026-12-26/godot48-*.jpg (make < 450 KB). NEXT: report docs/reports/godot-4.8.md
+- two2: at 2 samples 4.8 mends the empty depth picture of the cloud's software renderer (GH-124449): cloud shadows lie right; 22 MB less. adam3 = the right simulation (only changed files written)
