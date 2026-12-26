@@ -1179,6 +1179,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.453 · You build the terraces yourself
+**You build the terraces yourself (chunk K7, first playable version: "Draw one wall at a time").**
+
+- **Terraces** is a new button beside Plots (key I). Lines appear on the hill, one for each height a wall can stand at. Cream: a wall can begin there. Red: it cannot (rock, too steep, too gentle, an old terrace, or no room for the shortest wall of 6 m).
+- Click where the wall begins, move along the hill, click again. You see the wall in brown and its flat ground in grey, with its length, the depth of the flat, the stone it costs and what it is deep enough for. Orange means too little stone.
+- Every wall is 2.4 m high. The ground behind it becomes flat. A wall costs 1 stone for 4 m. Start at the end of a wall to make it longer.
+- Backspace takes the first click back, Esc gives up, Ctrl+Z takes the last wall away while the tool is in hand. Click on a wall later to pull it down: half the stone comes back and the hill is as it was.
+- Lanes and houses can stand on the flat ground. Houses that stand already do not move.
+- **Not there yet:** planting vines, lemons and olives on your terraces, and the map without its old terraces. Both are being built. Until the old ones go, much of the hill is red.
+- Not perfect: the colours do not know about houses and lanes (the words do). Where a lane runs on the edge of a terrace, its own wall takes over and the change is abrupt. People may walk straight across a new wall until the next change in the town. A wall right beside a lane or house in a large town makes a short hitch (about 0.15 s on the cloud machine).
+
+Numbers and words: `data/terraces.json`. Code: `scripts/terraces.gd`, `terrace_view.gd`, `terrace_tool.gd`. Tests: `tests/terraces_test.gd`, `tests/terrace_ground_test.gd`, story 13. Pictures and film: `k7-terraces-*.jpg`, `k7-terraces-drawing.mp4` in `docs/progress/adam-answers-2026-12-26/`.
+
 ## v1.452 · Goods arrows move and tell the truth
 **The goods arrows move, and they show where the goods really go (chunk K3: "Moving goods arrows sounds great. Add that in").**
 
