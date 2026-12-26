@@ -1010,7 +1010,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [x] v1.422, v1.423 **V13 · Sea, second part: waves and foam.** Lighter crests and darker dips, so that the swell reads from 100 m. Foam as broken lace in patches of 1 to 5 m, not solid white: about 14% solid in
   his target, up to 39% now. Foam round rocks arrives with a wave instead of switching on. Every island gets a floor picture with boulders and weed, made V12b's way (dark beds with lanes of sand, sand in front of every landing beach). **Calmer open sea** (Claude's pick; Adam left it to
   Claude): about 1.2 m from dip to crest on an ordinary day, about 2 m now, off this coast usually about 0.6 m. The boats must still bob. The old height is one number away.
-- [ ] **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
+- [x] v1.427 **V14 · Sea, third part: a living shore.** Up to **three** tries. Waves that turn to face the beach, break in short stretches with gaps and run up it; the wet band on sand and rock moves with
   them; calmer water in coves, behind headlands and behind breakwalls and quays built in play. The islands' ground never changes shape, so depth, distance and direction to the shore can be made
   once and stored in one picture (War Thunder's way). Wakes behind boats as flat strips of foam, one kind for all boats, in place of T2's if this is better.
 

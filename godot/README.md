@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.427 · A living shore
+**Sea, third part: a living shore (V14).** Near land the swell now comes in as single waves, one every 6.8 seconds.
+- They turn to face the beach, because they run slower in shallow water. You see them as lines: lighter on top, darker before.
+- They break in some stretches and not in others, and leave lace behind that wears away.
+- On sand a thin sheet of water runs up one to three metres with a white edge, draws back and leaves the sand dark. On rock the wet band climbs with each wave. The wash on boat ramps keeps the same time.
+- The water is calmer in coves and behind headlands, and behind breakwalls and quays you build (it reaches up to about 60 metres behind them, and also counts a half-built one as far as it stands).
+- Small boats leave a wake too now, rowed or under sail: the same strip of foam as the big ones, smaller.
+- Looks only: boats, depths, berths and where you can build are as before.
+- Test tools: "Sea: waves run up the shore". Start word for the old shore: `--oldshore`.
+- Numbers, each with a line in plain words: `data/water.json` -> `live`; the small boats' wake: `data/big_boats.json` -> `wake.kinds.gozzo`.
+- When each wave arrives, and how much of the swell gets in, is worked out once per island by `tools/sea/shore_waves.py`. Run it again after changing the first wave in `rolling`; `tests/shore_waves_test.gd` says so if you forget.
+
 ## v1.426 · Boats lie quiet at a berth
 - Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
   by about one degree where it was up to seven or more. At sea they ride the waves as before.
