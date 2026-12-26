@@ -246,8 +246,9 @@ A **Manor Lords-style hybrid**:
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
-- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2, which Adam still has to judge by playing). The walls are what you notice first, before the vines: single stones in level rows,
-  about twice as light as the soil, a heavy pale top row, big stones along the foot, shade on the ground beside them that still shows in the evening, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
+- **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2). Adam, 26 Dec: he likes the new walls but wants them a little weaker and blended into the landscape a little more. So: single stones in level rows,
+  half as light again as the soil and leaning to its colour, a heavy top row only a little paler than the face, big stones along the foot, soft shade on the ground beside them, earth and grass creeping over top and foot in
+  places, less contrast from afar, and a boulder or two where a wall ends. Single vines on stakes in broken rows.
   Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
   (v1.366, approved by Adam on 24 Dec 2026) **The cliffs are one solid mass, not a heap of boulders**: big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad smooth
@@ -496,6 +497,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A better berth saves time (Y2, 26 Dec 2026).** Adam: "that gives incentive to build. Fish doesn't unload until boat berthed". A fishing boat's catch is ashore only when it has berthed: at once at a pier or dock, after 9.5 seconds at a quay, 16 on a boat ramp, 20 on a beach, steep or gentle. It is a rule of the town, at every speed. Measured: an established town gets the same fish all the same; only a small young one feels it. Numbers: `data/berthing.json`.
 - **Boats lie quiet at a berth (Y1, 26 Dec 2026; Adam approved it the same day).** Adam: "what jumped out was how much the boat was rocking". A boat that is tied up takes part in three quarters of the water's rise and fall, and leans only a little and slowly; at sea it rides the waves as before. Numbers: `data/water.json` bob.berth.
 - **A rope tossed on to a bollard (T5, 26 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
+- **The bigger boats toss their rope too (26 Dec 2026).** When a tartana or a leudo comes alongside a quay with a bollard within reach of her bow, one of her own crew does the same movement from her deck, and that rope stays her bow rope while she lies there. He fades out at his post and in at the bow, and back the same way. No bollard in reach, a pier, a buoy or a fast game: she is tied up as before.
 - **From the boat on to the quay (Y8, 26 Dec 2026).** At a quay or pier the crew fades away in the boat and fades in on the stone with the fish in hand, half a second, inside the berthing time. At a beach or a ramp they step out in plain sight. `data/berthing.json` fade.
 - **Boat ramps and bollards after Adam's pictures (Y6, 26 Dec 2026; first version).** Single worn stones between rows of big blocks, two timbers, a weedy wet foot, iron rings, a trestle winch; one kind of stone bollard with a waist everywhere. In the island's own warm stone. Looks only. `data/boat_ramp.json`.
 - **In a pause the sea stands still (Y7, 26 Dec 2026).** Everything about the water goes by one clock, `Sea.now()`, never by the shader's own time. **The inside of a boat is dry (Y11):** the sea and the foam are told how each hull really lies, on waves, ramp or beach.
@@ -751,6 +753,20 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
+
+## Terraces built by the player (K7, 26 Dec 2026)
+Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just
+flat. It could be for vines, lemons, olives. The player could potentially even use it for houses, because really they'll decide where they put the terraces."
+- **One rule for the ground.** The bare hill never changes. The town keeps a list of walls; the ground is the hill with those walls, worked out afresh each time. A wall
+  runs along a height line of the bare hill, always at a whole number of wall heights (2.4 m), and everything uphill of it that is less than one height above its foot is filled
+  up level. Nothing is dug away. So walls stack like stairs in whatever order they are built, and a wall pulled down leaves the hill exactly as it was.
+- **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where the hill lets a wall run and red where it does not. Two clicks: where it begins
+  and where it ends. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
+  A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
+- **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
+- **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
+- **Not yet:** crops on them (vines, lemons, olives), the map without its own old terraces, building by hand while stone is carried, stairs, fertility.
+- Rules in `godot/scripts/terraces.gd`, the tool in `terrace_tool.gd`, drawing in `terrace_view.gd`, every number and word in `godot/data/terraces.json`.
 
 ## Open questions
 
