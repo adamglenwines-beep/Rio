@@ -6,7 +6,8 @@ extends RefCounted
 ## turns to the eye, with the look of every other mooring rope (shaders/rope.gdshader), and the rope that is thrown ends in the very shape in which the boat then lies tied (strands()).
 ## Everything follows from the clock of the day: a load, a pause or another speed in the middle always end with one rope and one man.
 
-static var parts := {}                 # toss.res
+static var parts := {}                 # toss.res, or toss_bones.res with the start word --bonetoss (Y9)
+static var _ways := {}                 # Y9: false = him as finished points, true = him as bones; what has been read of the two
 static var _coil: ArrayMesh            # the coil as it lies on the little foredeck while the boat is out: the same for every boat
 static var _clip := {}
 static var _sizes := PackedInt32Array()  # _draw: how long the strands were last time, and the triangles that go with them
@@ -22,6 +23,7 @@ var rope: MeshInstance3D               # while he works with it
 var coil: MeshInstance3D               # while the boat is out
 var _does := 0                         # this trip home: 0 not known yet, 1 he tosses, -1 he does not
 var c := -INF                          # which second of his movement it is
+var bent := false                      # Y9: he is drawn from bones
 var _look: Material
 
 
@@ -30,16 +32,42 @@ static func ready() -> void:
 	if not parts.is_empty():
 		return
 	GozzoNew.ready()
-	parts = (load("res://kit/props/gozzo/toss.res") as Resource).get_meta("toss")
+	parts = way(bones())
 	_clip = {"count": parts.count, "seconds": parts.seconds, "row": 0}
+
+
+## Y9 (26 Dec 2026, a test): is he bent by bones, or read from finished points as ever?
+static func bones() -> bool:
+	var B: Dictionary = RopeToss.cfg.bones
+	return bool(B.on) or OS.get_cmdline_user_args().has(str(B.word))
+
+
+## Y9: which row of the bones it is at a second of the movement, with the part of the way to the next one (the rows lie close together where he is swift).
+static func row_at(times: PackedFloat32Array, c_: float) -> float:
+	var i := clampi(times.bsearch(c_, false) - 1, 0, times.size() - 2)
+	return i + clampf((c_ - times[i]) / (times[i + 1] - times[i]), 0.0, 1.0)
+
+
+## Y9: his mesh with its material, and all that goes with the movement, one way or the other. Only what is asked for is read.
+static func way(bent_: bool) -> Dictionary:
+	if _ways.has(bent_):
+		return _ways[bent_]
+	var P: Dictionary = (load("res://kit/props/gozzo/toss_bones.res" if bent_ else "res://kit/props/gozzo/toss.res") as Resource).get_meta("toss")
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/toss_man.gdshader")
+	m.shader = load("res://shaders/bones_man.gdshader" if bent_ else "res://shaders/toss_man.gdshader")
 	m.set_shader_parameter("colour", load("res://kit/people/man_c.webp"))
 	m.set_shader_parameter("bumps", load("res://kit/people/man_n.webp"))
-	m.set_shader_parameter("places", parts.places)
-	m.set_shader_parameter("turns", parts.turns)
-	m.set_shader_parameter("points", int(parts.points))
-	(parts.mesh as ArrayMesh).surface_set_material(0, m)
+	if bent_:
+		for k in ["bones", "folds", "fold_count", "bone_count", "about"]:
+			m.set_shader_parameter(k, P[k])
+		m.set_shader_parameter("dir_part", float(P.dir))
+	else:
+		m.set_shader_parameter("places", P.places)
+		m.set_shader_parameter("turns", P.turns)
+		m.set_shader_parameter("points", int(P.points))
+	(P.mesh as ArrayMesh).surface_set_material(0, m)
+	_ways[bent_] = P
+	return P
 
 
 ## sp: the boat's berth (HarbourMaster), at: the bollard, deck: how high its foot stands, look: the ropes' material. null: this boat is tied up as ever.
@@ -55,6 +83,7 @@ static func make(boat_: Node3D, sp: Dictionary, at: Vector2, deck: float, look: 
 	s.boat = boat_
 	s.crew = boat_.get_meta("crew")
 	s._look = look
+	s.bent = bones()
 	s.rests = RopeToss.rests_at(from_boat.x)
 	s.stone = Vector3(at.x, deck + s.rests, at.y)
 	s.side = 1.0 if from_boat.x > float(RopeToss.cfg.reach.other_side) else -1.0
@@ -121,7 +150,7 @@ func tell(moored: bool) -> void:
 	if on_:
 		R.settled()
 	if on_ and man == null:
-		man = GozzoNew._mesh(boat, "TossMan", parts.mesh, float(Rowing.cfg.look.lighter.crew))
+		man = GozzoNew._mesh(boat, "TossMan", way(bent).mesh, float(Rowing.cfg.look.lighter.crew))
 		man.set_meta("not_hull", true)
 		man.visibility_range_end = float(Rowing.cfg.look.crew_seen)
 		man.set_instance_shader_parameter("pick", GozzoNew.clothes(crew.place))
@@ -146,8 +175,11 @@ func show(t: Transform3D, eye: Vector3) -> void:
 	var inv := t.affine_inverse()
 	var m := BeachHaulShow.moment(_clip, c)
 	var mid := _middle(m)
-	man.set_instance_shader_parameter("rows", m[0])
-	man.set_instance_shader_parameter("part", m[1])
+	if bent:
+		man.set_instance_shader_parameter("row", row_at(way(true).times, c))
+	else:
+		man.set_instance_shader_parameter("rows", m[0])
+		man.set_instance_shader_parameter("part", m[1])
 	man.set_instance_shader_parameter("aim", Vector3(_aim(c, mid, inv * stone), mid.x, mid.y))
 	if c < float(parts.marks.take):
 		return

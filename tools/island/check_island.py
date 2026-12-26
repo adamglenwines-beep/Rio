@@ -13,7 +13,7 @@ import numpy as np
 from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SEA_KINDS = ("fishing", "shellfish", "anchovies")
+SEA_KINDS = ("fishing", "shellfish")
 GENTLE = 0.15          # slope counted as buildable
 NEAR = 80.0            # metres from the main cove
 RING = 9.5             # the well's paved ring, metres radius
