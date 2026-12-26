@@ -1,7 +1,6 @@
 AT='/home/user/wt/light'
 DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-lbare'
-LIMIT=1500
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/lcrops4-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-lcrops4'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/logs/lcrops4-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/327723596098/scratchpad/logs/lcrops4-redraw-out.log'
