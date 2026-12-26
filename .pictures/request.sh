@@ -1,6 +1,7 @@
 AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-merge'
-LIMIT=1200
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-far'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1200' '/tmp/claude-0/s/327723596098/scratchpad/v14j/n/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v14j/n' '--takes=before:|new:' '--only=night,cala100,beach22,o150' '--view=night,260,-60,215,-50,150,21.5' '--view=gian40,527,177,48,-42,45,12' '--view=palm40,429,-245,270,-42,45,12' '--view=portolowmid,92,-74,150,-12,40,12' '--view=beach22,80,62,112,-38,22,12' '--view=beachlow,80,62,150,-14,26,12' '--view=beach40,82,64,112,-45,40,12' '--view=pbeach40,72,-86,112,-45,40,12' '--view=o40,260,-60,215,-45,40' '--view=o100,260,-60,215,-48,100' '--view=o150,260,-60,215,-50,150' '--view=o150n,260,-60,20,-50,150' '--view=o300,260,-60,215,-48,300' '--view=o600,260,-60,215,-45,600' '--view=low,260,-60,190,-9,40' '--view=harb,96,-60,110,-20,110' '--view=e150,260,-60,215,-50,150,17.5' '--view=e600,260,-60,215,-45,600,17.5' '--view=elow,260,-60,250,-10,60,17.5')
-export QUIET='240'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/y5j-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/t-y5j'
+export J='4'
