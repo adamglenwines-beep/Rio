@@ -1,0 +1,211 @@
+class_name QuayStone
+extends RefCounted
+## Q1 (stone and quay run, 23 Dec 2026): a quay drawn: flat cobbles, an upright wall of separate stones with caps along the
+## water, and a low wall behind where the ground stands higher. Drawing only. Numbers in data/quay.json look.
+
+## Draw it under `root` (at the origin). poly = the paving's outline, y = its height; ground(Vector2) -> the ground's height round it;
+## stop(Vector2) -> what stands there ("lane" and "piazza" have cap stones of their own); floor_mat = the cobbles.
+static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, flights: Array, doors: Array, tint: Color, floor_mat: Material) -> void:
+	Quay.ready()
+	StoneWall.ready()
+	var L: Dictionary = Quay.cfg.look
+	var y := float(s.y_deck)
+	var cut := _opened(fine(outward(PackedVector2Array(s.poly)), float(L.cut)), doors)
+	var ring: PackedVector2Array = cut[0]
+	var n := ring.size()
+	var g := PackedFloat32Array()                              # the ground outside, at each point and in the middle of each piece
+	var out := PackedVector2Array()
+	for i in n:
+		var t0 := (ring[i] - ring[(i + n - 1) % n]).normalized()
+		var t1 := (ring[(i + 1) % n] - ring[i]).normalized()
+		var o := (Vector2(t0.y, -t0.x) + Vector2(t1.y, -t1.x)).normalized()
+		out.append(o)
+		g.append(float(ground.call(ring[i] + o * 0.4)))
+	var kind := PackedInt32Array()                             # 0 = the paving meets the ground, 1 = a wall down, 2 = a wall up, 3 = up to a lane or piazza, 5 = another quay
+	for i in n:
+		var j := (i + 1) % n
+		var m := (ring[i] + ring[j]) * 0.5 + (out[i] + out[j]).normalized() * 0.4
+		var gm := float(ground.call(m))
+		var k := 0
+		if y - minf(gm, minf(g[i], g[j])) > float(L.wall_from) and gm < y + 0.05:
+			k = 1
+		elif gm - y > float(L.wall_from):
+			k = 3 if str(stop.call(m)) in ["lane", "piazza"] else 2
+		var here := (ring[i] + ring[j]) * 0.5
+		var along := (ring[j] - ring[i]).normalized()
+		if str(stop.call(here + Vector2(along.y, -along.x) * 0.3)) == "quay":
+			k = 5                                                # D3: another quay goes on here: its paving meets this one's, with no row of stones between
+		if cut[1][i] == 1:
+			k = 4                                                # Q2: its way to a lane leaves here: nothing across it
+		kind.append(k)
+	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "quay"]))
+	sw.datum = y
+	sw.few = 5
+	sw.wet_y = float(L.wet)
+	sw.wet_dark = float(L.wet_dark)
+	var mb := MeshBuilder.new()
+	var tri := Geometry2D.triangulate_polygon(ring)
+	for i in range(0, tri.size(), 3):
+		var a := ring[tri[i]]
+		var b := ring[tri[i + 1]]
+		var c := ring[tri[i + 2]]
+		if (b - a).cross(c - a) < 0.0:
+			var x := b
+			b = c
+			c = x
+		mb.tri("floor", Vector3(a.x, y - 0.03, a.y), Vector3(b.x, y - 0.03, b.y), Vector3(c.x, y - 0.03, c.y), Vector3.UP)
+	var foot := LaneStone.Foot.new(ground)
+	var dark := tint * 0.7
+	dark.a = 1.0
+	var start := 0                                             # the stretches of one kind, whole round the corner where the list begins
+	for i in n:
+		if kind[i] != kind[(i + n - 1) % n]:
+			start = i
+			break
+	var skip := func(p: Vector2) -> bool: return gaps.any(func(o): return (o[0] as Vector2).distance_to(p) < float(o[1]))
+	var i0 := 0
+	while i0 < n:
+		var k := kind[(start + i0) % n]
+		var i1 := i0
+		while i1 < n and kind[(start + i1) % n] == k:
+			i1 += 1
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for q in range(i0, i1 + 1):
+			var at := (start + q) % n
+			line.append(ring[at])
+			match k:
+				1:
+					bot.append(maxf(g[at] - 0.35, -float(L.stone_down)))
+					top.append(y)
+				0, 5:
+					bot.append(y - 0.3)
+					top.append(y)
+				_:
+					bot.append(y - 0.1)
+					top.append(maxf(g[at], y + 0.1) + (float(L.back_over) if k == 2 else 0.0))
+		if k == 4:
+			pass
+		elif k == 1:
+			sw.wall(line, bot, top, 1.0, tint, true, float(L.cap_depth), skip, 0.4)
+			foot.along(line, 1.0)
+			for q in line.size() - 1:                          # a plain sheet behind the stones, down to the sea bed
+				var o: Vector2 = out[(start + i0 + q) % n]
+				var a := line[q] - o * 0.12
+				var b := line[q + 1] - out[(start + i0 + q + 1) % n] * 0.12
+				var ga := float(ground.call(line[q])) - 0.6
+				var gb := float(ground.call(line[q + 1])) - 0.6
+				mb.quad("core", Vector3(a.x, minf(ga, y - 0.2), a.y), Vector3(b.x, minf(gb, y - 0.2), b.y), Vector3(b.x, y - 0.06, b.y), Vector3(a.x, y - 0.06, a.y), Vector3(o.x, 0, o.y), dark)
+		elif k == 0 or k == 5:                                   # flush: a row of edge stones, and the last of the paving lost in the ground
+			if k == 0:
+				sw.caps(line, top, 1.0, tint, float(L.cap_depth) * 0.6)
+				foot.along(line, 1.0)
+			for q in line.size() - 1:
+				var oa: Vector2 = out[(start + i0 + q) % n] * float(L.ragged)
+				var ob: Vector2 = out[(start + i0 + q + 1) % n] * float(L.ragged)
+				var a := line[q]
+				var b := line[q + 1]
+				var most := INF if k == 0 else y                  # (D3: under another quay's paving it lies flat)
+				mb.quad("core", Vector3(a.x, y - 0.05, a.y), Vector3(b.x, y - 0.05, b.y), Vector3(b.x + ob.x, minf(float(ground.call(b + ob)), most) - 0.06, b.y + ob.y), Vector3(a.x + oa.x, minf(float(ground.call(a + oa)), most) - 0.06, a.y + oa.y), Vector3.UP, tint * Color(0.85, 0.82, 0.76))
+		else:                                                    # it holds the ground, a lane or the piazza back
+			sw.wall(line, bot, top, -1.0, tint, k == 2, 0.0, Callable(), 0.2)
+			if k == 2:
+				var behind := PackedVector2Array()
+				for q in line.size():
+					behind.append(line[q] + out[(start + i0 + q) % n] * 0.35)
+				foot.along(behind, 1.0)
+			for q in line.size() - 1:
+				var o: Vector2 = out[(start + i0 + q) % n]
+				var a := line[q] + o * 0.1
+				var b := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.1
+				mb.quad("core", Vector3(a.x, y - 0.3, a.y), Vector3(b.x, y - 0.3, b.y), Vector3(b.x, top[q + 1] - 0.05, b.y), Vector3(a.x, top[q] - 0.05, a.y), Vector3(-o.x, 0, -o.y), dark)
+				var a2 := line[q] + o * 0.6                       # and the bank behind it, over the edge of the cut
+				var b2 := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.6
+				if str(stop.call(a2)) == "quay" or str(stop.call(b2)) == "quay":
+					continue                                        # (D3: another quay's paving, no bank)
+				mb.quad("core", Vector3(a.x, top[q] - 0.06, a.y), Vector3(b.x, top[q + 1] - 0.06, b.y), Vector3(b2.x, float(ground.call(b2)) - 0.05, b2.y), Vector3(a2.x, float(ground.call(a2)) - 0.05, a2.y), Vector3.UP, tint * Color(0.75, 0.72, 0.64))
+		i0 = i1
+	var core := StandardMaterial3D.new()
+	core.vertex_color_use_as_albedo = true
+	core.vertex_color_is_srgb = true
+	core.cull_mode = BaseMaterial3D.CULL_DISABLED
+	core.roughness = 1.0
+	var mi := MeshInstance3D.new()
+	mi.name = "QuayTop"
+	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
+	root.add_child(mi)
+	for k in flights.size():
+		_steps(sw, flights[k], tint, k * 50)
+	foot.commit(root, sw, tint)
+	sw.commit(root, Vector3.ZERO, 32.0)
+
+
+## Q2: a flight of steps up to a lane or piazza, between two low walls of its own stone.
+static func _steps(sw: StoneWall, w: Dictionary, tint: Color, key: int) -> void:
+	LaneStone.ready()
+	var hw := float(w.get("half", Quay.cfg.walk.half))
+	var d: Vector2 = w["in"]
+	var side := d.orthogonal()
+	var n := int(w.n)
+	var tread := float(w.long) / n
+	var rise := (float(w.low) - float(w.y)) / n
+	for k in n:
+		var a: Vector2 = (w.top as Vector2) + d * tread * k
+		sw.step(a, side, a + d * tread, side, hw, float(w.y) + (k + 0.5) * rise, rise, tint, LaneStone.cfg.stairs, key + k)
+	for sd: float in [1.0, -1.0]:
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for k in n + 1:
+			line.append((w.top as Vector2) + d * tread * k + side * hw * sd)
+			bot.append(float(w.low) - 0.12)
+			top.append(maxf(float(w.low) + 0.02, float(w.y) + minf(k, n - 0.5) * rise - 0.03))
+		sw.wall(line, bot, top, -sd, tint, false, 0.0, Callable(), 0.0)
+
+
+## The outline turned so that its outside is on the right of its direction, as StoneWall wants it.
+static func outward(poly: PackedVector2Array) -> PackedVector2Array:
+	var a := 0.0
+	for i in poly.size():
+		a += poly[i - 1].cross(poly[i])
+	var p := poly.duplicate()
+	if a > 0.0:                                                 # x right, z down the screen: this way round the outside is on the right
+		return p
+	p.reverse()
+	return p
+
+
+## D3: the outline with a point where each side of its way to a lane crosses it, so that the walls end just there, under the way's own
+## side stones, and not somewhat before or in it: [the outline, for each piece: 1 = the way leaves over it].
+static func _opened(ring: PackedVector2Array, doors: Array) -> Array:
+	var out := PackedVector2Array()
+	var open := PackedByteArray()
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var near := doors.filter(func(e): return Geometry2D.get_closest_point_to_segment(e[0], a, b).distance_to(e[0]) < float(e[1]) + 1.0)
+		var long := a.distance_to(b)
+		var cuts := maxi(1, floori((long - 0.16) / 0.04)) if not near.is_empty() else 1   # (no piece shorter than 8 cm)
+		var was := -1
+		for c in cuts:
+			var from := 0.08 + 0.04 * c
+			var p := a.move_toward(b, from + 0.02 if cuts > 1 else long * 0.5)
+			var on := 1 if near.any(func(e): return RampJoin.beside(e[2], p)[1] < RampJoin.half_of(e[2]) - 0.12) else 0
+			if on != was:
+				out.append(a if c == 0 else a.move_toward(b, from))
+				open.append(on)
+			was = on
+	return [out, open]
+
+
+## The same outline with a point at least every `step` metres.
+static func fine(poly: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		var cuts := maxi(1, roundi(a.distance_to(b) / step))
+		for c in cuts:
+			out.append(a.lerp(b, float(c) / cuts))
+	return out
