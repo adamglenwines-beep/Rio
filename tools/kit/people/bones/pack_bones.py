@@ -1,7 +1,7 @@
 """pack_bones.py MOVE.bin SKEL.npz OUT.bin [free=32] [folds=8] [rate=24] [table]      (Y9, 26 Dec 2026)
 A movement kept as finished points (the MOVE.bin that haul/pack.py, net/pack.py or toss/pack_toss.py write) told again with bones: how each bone lies at each moment, how much each
 point of him belongs to which four bones, and a few folds of the clothes on top. About a twelfth of the memory. godot/tools/bake_bones.gd makes the .res of it; godot/shaders/bones_man.gdshader draws it.
-What it aims at is what the game draws from MOVE.bin today, also between its moments (the same smooth curve), `rate` times a second.
+What it aims at is what the game draws from MOVE.bin today, also between its moments (the same smooth curve), `rate` times a second on the whole, oftener where he is swift.
 SKEL.npz (toss/skel_toss.py writes it): R, t = every bone's turn and place `fps` times a second (point = R @ rest + t), V = the figure at rest, W = shares of its points in the bones, soft = which
 points are clothes (0 = skin, 1, 2 .. = pieces of clothing that may have bones of their own), BN = names. All in the workshop's space (z up); the same points in the same order as in MOVE.bin.
 1. His skin follows the figure's own bones. They are laid afresh, moment by moment, so that the skin lies as it is drawn today.
@@ -94,9 +94,14 @@ def drawn(R,t,r,n0,w,c,F,a):
     A,b=mats(w,R,t);x=np.repeat(r[None],len(R),0);n=np.repeat(n0[None],len(R),0)
     if len(F): f=np.einsum('tk,kia->tia',a,F);x[:,c]+=f[:,:,:3];n[:,c]+=f[:,:,3:]/DIR
     return np.einsum('tiab,tib->tia',A,x)+b,unit(np.einsum('tiab,tib->tia',cof(A),n))
+def when(P,sec,rows,hands=None):
+    """the seconds of the rows: the card goes in a straight line from row to row, so they lie close together where he is swift and far apart where he is slow (spacing as 1 / root of how much his way bends)"""
+    d=np.linspace(0,sec,int(sec*192)+1);X=curve(P,sec,d);a=np.percentile(np.linalg.norm(X[2:]-2*X[1:-1]+X[:-2],axis=2),97,axis=1)*192**2
+    if hands is not None: h=curve(hands,sec,d);a=np.maximum(a,np.linalg.norm(h[2:]-2*h[1:-1]+h[:-2],axis=2).max(1)*192**2*1.5)      # (his fists are on a rope: they count more)
+    a=np.r_[a[0],a,a[-1]];a=np.sqrt(np.convolve(np.pad(a,12,'edge'),np.ones(25)/25,'valid'));a+=a.mean()*.2;s=np.r_[0,np.cumsum((a[1:]+a[:-1])/2)];return np.interp(np.linspace(0,s[-1],rows),s,d)
 def main():
     a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=') for x in sys.argv[1:] if '=' in x);free,K,rate=int(o.get('free',32)),int(o.get('folds',8)),float(o.get('rate',24));H,get=read(a[0]);k=np.load(a[1]);n,m=H['man']['n'],int(H['count']);sec=H['seconds']
-    P12=get(H['man']['data'],'<f2').reshape(-1,4)[:m*n,:3].reshape(m,n,3).astype(float);N12=get(H['man_n']['data'],'u1').reshape(-1,4)[:m*n,:3].reshape(m,n,3)/127.5-1.;rows=int(round(sec*rate))+1;tf=np.linspace(0,sec,rows);P=curve(P12,sec,tf);N=unit(curve(N12,sec,tf));fps=float(k['fps'])
+    P12=get(H['man']['data'],'<f2').reshape(-1,4)[:m*n,:3].reshape(m,n,3).astype(float);N12=get(H['man_n']['data'],'u1').reshape(-1,4)[:m*n,:3].reshape(m,n,3)/127.5-1.;rows=int(round(sec*rate))+1;tf=when(P12,sec,rows,np.array(H['hands'],float).reshape(m,-1,3) if 'hands' in H else None);P=curve(P12,sec,tf);N=unit(curve(N12,sec,tf));fps=float(k['fps'])
     size=lambda B,K,c:(B*16*(rows+1)+c*K*8+(K+3)//4*8*(rows+1))/1e6
     R,t,V,r0,W,soft=skin(P,k,tf,fps)
     for free in ((0,8,16,32,48) if 'table' in a else (free,)):
@@ -118,5 +123,5 @@ def main():
     M=H['man_mesh'];pt=get(M['pt'],'<f4').reshape(-1,2);ci=pt[:,1].astype(int);place=np.full(n,-1);place[c]=np.arange(len(c))
     head['bones']=dict(w=tex.shape[1],h=rows+1,n=B,data=add(tex.astype(np.float16),'<f2'));head['folds']=dict(w=cell.shape[1],h=len(c),n=K,data=add(cell,'u1'))
     head['man_mesh']=dict(index=add(get(M['index'],'<i4'),'<i4'),uv=add(get(M['uv'],'<f4'),'<f4'),v=add(get(M['v'],'<f4'),'<f4'),n=add(get(M['n'],'<f4'),'<f4'),pt=add(np.c_[pt[:,0],place[ci]],'<f4'),rest=add(rr[ci],'<f4'),rest_n=add(n0[ci],'<f4'),who=add(jj[ci],'u1'),share=add(wi[ci],'u1'),point=add(ci,'<i4'))
-    head.update(rows=rows,about=about.tolist(),dir=DIR);j=json.dumps(head).encode();open(a[2],'wb').write(np.array([len(j)],'<i4').tobytes()+j+b''.join(blob));print('%d bones, %d rows, %d clothes points, written: %.2f MB of pictures'%(B,rows,len(c),(tex.size*2+cell.size)/1e6))
+    head.update(rows=rows,times=np.round(tf,4).tolist(),about=about.tolist(),dir=DIR);j=json.dumps(head).encode();open(a[2],'wb').write(np.array([len(j)],'<i4').tobytes()+j+b''.join(blob));print('%d bones, %d rows, %d clothes points, written: %.2f MB of pictures'%(B,rows,len(c),(tex.size*2+cell.size)/1e6))
 if __name__=='__main__': main()

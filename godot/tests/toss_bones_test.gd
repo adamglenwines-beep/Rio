@@ -55,7 +55,10 @@ func _initialize() -> void:
 			ok(who[i * 4 + k] < int(B.bone_count), "a bone there is") if who[i * 4 + k] >= int(B.bone_count) else null
 		if sum != 255:
 			ok(false, "the shares of point %d are %d parts of 255" % [i, sum])
-	ok(one.size() == int(P.points), "every point of the old way is there")
+	var before := {}
+	for v: Vector2 in A0[Mesh.ARRAY_TEX_UV2]:
+		before[int(v.y + 0.5)] = true
+	ok(one.size() == before.size() and before.has_all(one.keys()), "every point of the old way is there")
 	# what the two say between moments as well: half way between is where an arm would grow short
 	var all := PackedFloat32Array()
 	var skin := PackedFloat32Array()
@@ -161,7 +164,7 @@ func _texel(x: int, y: int) -> Vector4:
 
 ## All bones at a second, blended as the card does it between two rows: [turn, how to get from the rest to there], and how much of each fold.
 func _bones(c: float) -> Dictionary:
-	var row := clampf(c / float(B.seconds), 0.0, 1.0) * (int(B.rows) - 1)
+	var row := TossShow.row_at(B.times, c)
 	var y := mini(int(row), int(B.rows) - 2)
 	var out := []
 	for b in int(B.bone_count):

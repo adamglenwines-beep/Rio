@@ -42,6 +42,12 @@ static func bones() -> bool:
 	return bool(B.on) or OS.get_cmdline_user_args().has(str(B.word))
 
 
+## Y9: which row of the bones it is at a second of the movement, with the part of the way to the next one (the rows lie close together where he is swift).
+static func row_at(times: PackedFloat32Array, c_: float) -> float:
+	var i := clampi(times.bsearch(c_, false) - 1, 0, times.size() - 2)
+	return i + clampf((c_ - times[i]) / (times[i + 1] - times[i]), 0.0, 1.0)
+
+
 ## Y9: his mesh with its material, and all that goes with the movement, one way or the other. Only what is asked for is read.
 static func way(bent_: bool) -> Dictionary:
 	if _ways.has(bent_):
@@ -170,7 +176,7 @@ func show(t: Transform3D, eye: Vector3) -> void:
 	var m := BeachHaulShow.moment(_clip, c)
 	var mid := _middle(m)
 	if bent:
-		man.set_instance_shader_parameter("row", clampf(c / float(_clip.seconds), 0.0, 1.0) * (int(way(true).rows) - 1))
+		man.set_instance_shader_parameter("row", row_at(way(true).times, c))
 	else:
 		man.set_instance_shader_parameter("rows", m[0])
 		man.set_instance_shader_parameter("part", m[1])

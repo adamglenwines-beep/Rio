@@ -1,7 +1,7 @@
 extends "res://tools/bake_net.gd"
 ## Y9 (26 Dec 2026): makes the .res of a movement that is kept as bones from what tools/kit/people/bones/pack_bones.py wrote:
 ##   godot --headless --path godot -s res://tools/bake_bones.gd -- --from=/tmp/.../toss_bones.bin --to=res://kit/props/gozzo/toss_bones.res --meta=toss
-## "mesh" = him at rest (CUSTOM0, CUSTOM1: his four bones), "bones" and "folds" as in shaders/bones.gdshaderinc, "rows" moments of the bones over "seconds"; "point" = which point of the old way each
+## "mesh" = him at rest (CUSTOM0, CUSTOM1: his four bones), "bones" and "folds" as in shaders/bones.gdshaderinc, "rows" moments of the bones, at the seconds "times"; "point" = which point of the old way each
 ## corner is (for the test); everything else (hands, marks ..) as the old way has it.
 
 
@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var mid := PackedVector2Array()
 	for i in range(0, H.middle.size(), 2):
 		mid.append(Vector2(H.middle[i], H.middle[i + 1]))
-	var out := {"mesh": mesh, "bones": _texture(H.bones, Image.FORMAT_RGBAH), "folds": _texture(H.folds, Image.FORMAT_RGBA8), "bone_count": int(H.bones.n), "fold_count": int(H.folds.n), "rows": int(H.rows),
+	var out := {"mesh": mesh, "bones": _texture(H.bones, Image.FORMAT_RGBAH), "folds": _texture(H.folds, Image.FORMAT_RGBA8), "bone_count": int(H.bones.n), "fold_count": int(H.folds.n), "rows": int(H.rows), "times": PackedFloat32Array(H.times),
 		"about": v3.call(H.about)[0], "dir": float(H.dir), "point": _bytes(h.point).to_int32_array(), "count": int(H.count), "seconds": float(H.seconds), "hands": v3.call(H.hands), "axes": v3.call(H.axes),
 		"opens": PackedFloat32Array(H.opens), "middle": mid, "marks": H.marks, "coil": v3.call(H.coil)[0], "post": v3.call(H.post)[0], "lead": v3.call(H.lead)[0], "floor": float(H.floor)}
 	var res := Resource.new()
