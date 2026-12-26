@@ -9,7 +9,7 @@ const POINTS := 24                      # as in the shader
 ## what the strip needs of the sea's own numbers, by the same names
 const FROM_SEA: Array[StringName] = ["noise_tex", "foam_age_tex", "shore_tex", "shore_rect", "isle_n", "isle_home", "isle_box", "isle_shift", "roll_count", "roll_a", "roll_b",
 	"roll_calm_from", "roll_calm_to", "roll_shore_min", "roll_bump", "roll_bend", "polish_on", "set_dir", "set_k", "set_w", "set_amount", "set_from", "wave_far_from", "wave_far_to",
-	"sea3_foam", "sea3_air", "hull_tex", "hull_reach", "hull_low", "hull_high", "hull_inset"]
+	"sea3_foam", "sea3_air", "hull_tex", "hull_reach", "hull_low", "hull_high"]
 
 static var _mesh: ArrayMesh
 
@@ -207,8 +207,6 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 	w.mi.position = Vector3(at.x, sea.rest_y, at.y)
 	m.set_shader_parameter(&"roll_time", Sea.now())
 	m.set_shader_parameter(&"boat", Vector4(at.x, at.y, head.x, head.y))
-	if w.node != null and is_instance_valid(w.node):          # (how it leans, pitches and rides just now: no foam inside it)
-		m.set_shader_parameter(&"lies", Vector3(float(w.float.get("roll", 0.0)), float(w.float.get("pitch", 0.0)), (w.node as Node3D).global_position.y))
 	var g := Vector4(sea.position.x, sea.position.z, sea._zoom, sea.rest_y)
 	if g != w.grid:                                           # (only while the camera moves)
 		w.grid = g

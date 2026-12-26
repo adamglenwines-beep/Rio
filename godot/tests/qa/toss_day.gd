@@ -214,8 +214,9 @@ func _look(b: Node3D) -> void:
 				e["home at"] = snappedf(now, 0.01)
 				if bool(W.tosser):
 					e["step of the boat as it is home"] = snappedf(step, 0.001)
-				if absf(now - ends) > dt + 0.02 and now > ends:
-					_bad(k, "home at %.2f and not at %.2f" % [now, ends])
+				var off := ends + StepAshore.waits(ends)               # Y8: he stays aboard until the rules look and send the fish off
+				if absf(now - off) > dt + 0.02 and now > off:
+					_bad(k, "home at %.2f and not at %.2f" % [now, off])
 	if tosser and not W.get("tosser", false):
 		e.tosses += 1
 		e["he gets up at second"] = snappedf((b.get_meta("toss") as TossShow).c, 0.01)

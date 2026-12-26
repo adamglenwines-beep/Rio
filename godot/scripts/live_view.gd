@@ -59,6 +59,10 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
 	if RealCarry.on and p.size() >= 2:                        # RC3: where on the way, which way it faces and how far it has walked, for the figure
 		var W: Dictionary = _way(key, p, not str(ld.who) in ["mule", "cart"])
+		if str(ld.who) in ["person", "child"] and _at_a_deck(str(ld.from) if str(ld.from).begins_with("land:") else str(ld.to)):   # Y8: he sets off slowly from the boat, and comes to a stop beside it
+			var far := float(W.len)
+			var joins := minf(float(Berthing.cfg.fade.joins), far * 0.5)
+			u = StepAshore.sets_off(u * far, joins) / far if str(ld.from).begins_with("land:") else 1.0 - StepAshore.sets_off((1.0 - u) * far, joins) / far
 		if str(ld.who) == "child":                             # a child walks a little behind its adult
 			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
 		var w := Movers.where(W, u)
@@ -439,8 +443,39 @@ func _guests(items: Array) -> Array:
 			"good": str(it.get("load", "")), "n": int(it.get("load_n", 0))})
 		out[-1].merge(own, true)
 		if own.has("crew"):
+			_comes_ashore(out[-1], it)
 			_from_the_boat(out[-1], not bool(it.trip[2]) and float(it.w.get("walked", INF)) < float(BeachHaul.cfg.get("times", {}).get("joins", 0.0)))
 	return out
+
+
+## Y8: does the boat of this landing ("land:<house>") lie at a quay or a pier, with a crew that is drawn?
+func _at_a_deck(land: String) -> bool:
+	if not StepAshore.on() or not land.begins_with("land:") or not FishingDay.on():
+		return false
+	var c := field.fishing_day().crew(land.trim_prefix("land:"))
+	return not c.is_empty() and Berthing.kind(field.moorings().spot(str(c.key))) in ["quay", "pier"]
+
+
+var _afoot := {}                       # Y8: carrier -> [the frame it was last drawn in, how much of it was there]
+## Y8 (26 Dec 2026): one of a boat's crew on foot from a quay or a pier: he fades in where he steps out, and away again when he is back there (and in once more with the next fish, if there is any left). The child stands beside him at first.
+func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
+	if not _at_a_deck("land:" + str(g.crew)):
+		return
+	var F: Dictionary = Berthing.cfg.fade
+	var key := str(it.carrier)
+	var now := Engine.get_process_frames()
+	var fast := maxf(0.01, field._step_fast)
+	var was: Array = _afoot.get(key, [-9, 1.0])
+	if now - int(was[0]) > 2:                                # not there a moment ago: just stepped out, or a game loaded with him under way
+		was[1] = 0.0 if (Coin.clock - FishingDay.seconds(float(it.trip[0]))) / fast < 1.0 else 1.0
+	var left := INF
+	if bool(it.trip[2]):
+		left = (FishingDay.seconds(float(it.trip[1])) - Coin.clock) / fast
+	var much := StepAshore.ashore(float(was[1]), field._sea_real, left)
+	_afoot[key] = [now, much]
+	g["seen"] = much
+	if g.kind == "child" and not bool(it.trip[2]):
+		g.aside = float(g.aside) - float(F.beside) * (1.0 - smoothstep(0.0, float(F.joins), float(g.w.walked)))
 
 
 ## P2 (26 Dec 2026): the two who pulled their boat up set off from where they stood beside it, and come to the middle of their way within a few steps.
