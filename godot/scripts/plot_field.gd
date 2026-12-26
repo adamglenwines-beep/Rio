@@ -2764,7 +2764,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			note = "Took the pier away: %s came back." % Piers.price(back)
 		else:
 			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
-	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
 		quays().forget()
