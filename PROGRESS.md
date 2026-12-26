@@ -106,7 +106,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **V13, v1.422:** First part: waves 1.2 m instead of 1.9 m from dip to crest, the swell reads from above, foam as a broken web that comes with the wave. The second part, sea floors for the other islands, is being made.
 - **V13, v1.423:** V13's second part: beds of stone and weed along the shores of all four islands, plain sand before every landing beach; none under steep cliffs.
 - **V5, v1.424:** V5: large soft shadows of clouds drift with the wind over land, roofs, trees, boats and sea by day.
-- Where it is: At work: T5 (rope toss: joined and checked, waiting for its film and timing), V14 (living shore: being built). Waiting: Z1 (last of all).. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **T5, v1.425:** a fishing gozzo at a stone quay: the man tosses a loop over the bollard and pulls the boat in; first version, for Adam to look at
+- **Y1, v1.426:** tied-up boats lean about one degree in place of up to seven and settle in four seconds; first version, for Adam to look at
+- Where it is: At work: V14 (living shore: first version done, its checks run), Y2 (berthing), Y3 (walls), Y4 (sea floor), Y5 (open sea and camera), each one version and then shown to Adam. Waiting: Z1 (last of all). Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
