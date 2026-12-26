@@ -24,6 +24,7 @@ static var _meshes := {}             # the grid, built once per set of mesh numb
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
+static var stood := 0.0              # Y7: how many seconds it has stood still in pauses so far: for what does not stop with it (the clouds' shadows)
 static var _pace := 1.0              # Y7: how fast it goes just now: 1 as time does, 0 = the game is paused
 static var _step := 0.0              # Y7: by how many seconds it went on in this frame
 
@@ -74,7 +75,6 @@ static func bend(p: Vector2) -> Vector2:
 
 ## The one clock every sea and every boat reads, in seconds. Since Y7 (26 Dec 2026) it is the ripples', the foam's, the net of light's and the
 ## boat ramps' too (their shaders went by Godot's own TIME, which goes on in a pause), and it stands still while the game is paused.
-## Since 26 Dec 2026 (Adam: "Stop those too") everything else that moves by itself goes by it as well: clouds' shadows, grass and plants, smoke and fires, the lamps in the rooms.
 ## It counts from the start of the game and never starts again, so nothing jumps; after ten hours in one sitting a shader still knows it to 0.004 s.
 static func now() -> float:
 	return _clock
@@ -90,27 +90,12 @@ static func pace(was: float, stop: bool, delta: float, eases: float) -> float:
 	return move_toward(was, 0.0 if stop else 1.0, delta / maxf(eases, 0.001))
 
 
-## How fast that clock goes just now (1 as time does, 0 = the game is paused), and by how many seconds it went on in this frame: for what has a clock of its own (kiln_smoke.gd).
-static func going() -> float:
-	return _pace
-
-
-static func step() -> float:
-	return _step
-
-
-## Once a frame, whoever asks first (main.gd, or a sea where there is no main.gd): so it goes on too where there is no sea to be seen.
-static func beat(delta: float) -> void:
-	if Engine.get_process_frames() != _clock_frame:
-		_clock_frame = Engine.get_process_frames()
-		tick(delta)
-
-
-## Y7: one frame goes by: the one place where the water's clock goes on, and where the shaders that have no sea of their own (boat ramps, plants, windows) are told the time.
+## Y7: one frame goes by: the one place where the water's clock goes on, and where the shaders that have no sea of their own (boat ramps) are told the time.
 static func tick(delta: float) -> void:
 	_pace = pace(_pace, still(), delta, float(numbers().get("pause", {}).get("eases", 0.4)))
 	_step = delta * _pace
 	_clock += _step
+	stood += delta - _step
 	RenderingServer.global_shader_parameter_set(&"sea_now", _clock)
 
 
@@ -543,7 +528,9 @@ func _process(_delta: float) -> void:
 	if cam3:
 		_cam_xz = Vector2(cam3.global_position.x, cam3.global_position.z)
 		_cam_seen = true
-	beat(_delta)                                         # once a frame, however many seas there are
+	if Engine.get_process_frames() != _clock_frame:      # once a frame, however many seas there are
+		_clock_frame = Engine.get_process_frames()
+		tick(_delta)
 	mat.set_shader_parameter("roll_time", now())
 	_follow_camera()
 	if floats.is_empty():

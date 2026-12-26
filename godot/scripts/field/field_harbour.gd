@@ -2800,11 +2800,11 @@ func _sail_boats() -> void:
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
-		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last half second before they step ashore, and in as they leave
+		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last quarter of a second before they step ashore, and in as they leave
 			if _sea_fast > 0.01:
 				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
 			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast, _step_fast)
+			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast)
 			if boat.has_meta("crew"):
 				(boat.get_meta("crew") as GozzoNew).fade(much)
 			elif boat.has_meta(&"sailing"):
