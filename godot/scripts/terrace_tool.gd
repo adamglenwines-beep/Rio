@@ -252,6 +252,9 @@ func check(P: Dictionary) -> String:
 		return say("there")
 	var had := int(Towns.book(town).stock.get("stone", 0))
 	if int(P.stone) > had:
+		var heap := int(Trades.cfg.stores.loose_stone) if Trades.cfg.has("stores") else 9999      # (step 4: he may wait for it for ever)
+		if int(P.stone) > heap and not f.services.any(func(s) -> bool: return str(s.kind) == "store_house" and int(s.get("town", 0)) == town and not s.has("site")):
+			return say("short") % [_payer(), had, int(P.stone)] + " " + say("short_heap") % [heap, floori(heap / float(Terraces.cfg.cost.stone_per_m))]
 		return say("short") % [_payer(), had, int(P.stone)]
 	return ""
 
