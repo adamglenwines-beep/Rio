@@ -1179,6 +1179,61 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.450 · A quay is built stone by stone
+**A quay is built stone by stone (chunk K4: "Please do your best version of 3 and then move ahead with it").** Three ways were tried in the game (`quay-three-ways.jpg`); this one was picked.
+
+- The front wall is laid course by course from one end to the other, the lower stones a little ahead. Earth and rubble come up behind it, then the paving piece by piece, then the edge stones, and the bollards last. The finished quay is exactly the one you know.
+- When the town is short of stone, each day's load is laid from dawn to late afternoon, and the work stands still when nothing comes.
+- **Different from before:** a quay whose stone is all in store used to stand there at once. Now you see it being laid in one to two and a half minutes at normal speed, and boats tie up when the last stone lies. `at_once` = false in the data brings the old way back. Costs and materials are the same.
+- Not perfect: where a lane ends in the water beside the quay, its end looks torn until the paving reaches it. The last load goes in quickly. No masons are seen at work. When the first stone of a very long quay arrives there is one short hitch (about 0.16 s on the cloud machine).
+
+Numbers: `data/quay_build.json`. Code: `scripts/quay_laying.gd`, `shaders/quay_fill.gdshader`. Check: `tests/qa/quay_stones.gd --laycheck`. Pictures: `docs/progress/adam-answers-2026-12-26/quay-stones.jpg`, `quay-stones.mp4`, `quay-three-ways.jpg`.
+
+## v1.449 · The sunlight on the sea floor moves
+**The net of sunlight on the sea floor moves (chunk KA10: "our sunlight lace doesn't move, it's static").**
+
+- It travels over the sand and stones towards the shore, the way the waves go, on all four islands. Its lines bend, join and part within about half a second, as in your film.
+- It goes about 0.45 m a second in the thinnest water and about a metre a second from a metre deep. It lies on the tops of the stones too.
+- It goes equally fast at every game speed, and stands still in a pause.
+- Not perfect: at Cala, close by, it is a little slower than in your film (about 0.65 of a mesh a second against 0.8 to 1.0) and runs straight at the beach, not slantwise, as the game's own waves come in that way. While one piece of net melts into the next, the meshes look a little crowded for about a second. The picture of the net is 3.7 MB, it was 0.4.
+- Speed: no difference on the cloud machine; not measured on a real graphics card.
+
+Numbers: `net_...`, `nets` and `ways` in `data/sea_beds.json`. Made by `tools/sea/caustics.py` and `tools/sea/lace_ways.py`. Tests: `tests/sea_beds_test.gd`, `tests/qa/lace_speeds.gd`. Films: `docs/progress/adam-answers-2026-12-26/lace-yours-and-ours.mp4`, `lace-before-and-now.mp4`.
+
+## v1.448 · Rooms behind the windows from your two Gemini sheets
+**The rooms behind the lit windows are made from your two Gemini sheets (chunk K8: "Use combo of these 2 gemini rooms images please").**
+
+- Both sheets are used for every room: two kitchens, two fishing rooms, two osterias, two bedrooms, two dining rooms and two parlours. Which one a house gets differs from house to house, so neighbours look less alike.
+- They are cut from the full-size sheets. Go close to a lit window in the evening and move sideways: the room shifts behind the glass, and you see the floor under the tables.
+- What Gemini had wrong is mended: stairs on the ceilings, furniture painted on the floors, chairs and jars hanging in the air, electric lamps, leather booths, writing on the slates and daylight in a window.
+- The same windows are lit at the same hours as before. The stone fishing rooms are a little darker than the old white one, on purpose.
+- Not perfect: at the very closest zoom small things still look a little painted. The lamp often hangs just behind the middle bar of the window. Tables have chairs on the far side only, except in the dining rooms.
+- It takes 17 MB more on the graphics card. The speed on a real graphics card was not measured; on the cloud machine there was no difference.
+
+Made by `tools/windows/make_rooms.py`; which rooms go where: `data/window_lights.json`. Test: `tests/window_lights_test.gd`. Pictures: `docs/progress/adam-answers-2026-12-26/rooms-before-after.jpg`, `rooms-street.jpg`.
+
+## v1.447 · A softer upper end for boat ramps
+**The upper end of a boat ramp is softer and less straight (chunk K5: "make the boat ramp lip softer please").**
+
+- The paving behind the slope no longer ends as a slab on a straight line. Its end runs in and out by up to 30 cm, the corners are worn, and it comes down to the ground.
+- Sand and grass come in between the outer stones, and a few single stones lie half sunk before it.
+- Where a ramp joins a quay, a lane or a piazza everything is as you approved it.
+- Not perfect: on a hillside the end is still fairly even. The single stones are a little pale close by. At the very end people walk up to 14 cm above the worn stones, for the last half metre. A lane drawn close past the ramp's side can leave a stone or a tuft on it until the game is loaded again; a lane that stops just before the end brings the straight edge back.
+
+Numbers: `lip` in `data/boat_ramp.json`. Code: `scripts/ramp_lip.gd`. Test: in `tests/boat_ramp_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/ramp-lip.jpg`.
+
+## v1.446 · The rope man has solid legs, new trousers and boots
+**The man who tosses the rope has solid legs, proper trousers and boots (chunk K1; you asked for this one first).** His legs were cut away inside loose tubes of cloth, so you could look into them.
+
+- He has full thighs, knees and calves now. The trousers reach his boots, with turned-up cuffs, back pockets, seams and folds at the knee and hip.
+- New brown lace-up boots, and a new shirt: the old one was torn at the armpits. The sleeves close round his arms.
+- His movement, hands and rope are as they were.
+- The same man tosses the rope on the leudo and the tartana, so he has the new clothes there too.
+- **One version, for you to judge.** Only the rope toss is done. Rowing, the net, hauling and the winch still have the old clothes: where he lets go of the oars and gets up, close by you see rolled-up trousers and black slippers become long trousers and boots. From the usual height you do not see it.
+- Not perfect: the jeans are a little bluer than in Gemini's picture in full sun, and the shirt is smoother.
+
+He is made by `tools/kit/people/legs/build.py`. Pictures: `docs/progress/adam-answers-2026-12-26/rope-man.jpg`, `rope-man.mp4`, `rope-man-switch.jpg`, `rope-man-game.jpg`. Test: `tests/toss_bones_test.gd`. The man as he was: start with `--pointtoss`.
+
 ## v1.445 · Two groups of old switches are out
 **Two groups of old switches are out, as you ticked (chunk K2d).** Nothing changes in play.
 
