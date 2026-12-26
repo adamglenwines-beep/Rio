@@ -1,5 +1,7 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light-j'
-LIMIT=2400
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls-j'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/j-light/pold2.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/j-light/pic.sh' 'old' '/tmp/claude-0/s/327723596098/scratchpad/j-light/pause_all.gd' 'pold' '--kilnsmoke')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/logs/jwalls.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/327723596098/scratchpad/logs/jwalls'
+export J='4'

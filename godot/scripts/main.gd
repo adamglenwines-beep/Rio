@@ -3894,7 +3894,6 @@ func _set_time(h: float) -> void:
 
 
 func _process(delta: float) -> void:
-	Sea.beat(delta)                                      # the one clock of water, plants, smoke, clouds' shadows and lamps: still in a pause
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if field != null:
 		field.night_pump()                                # T8: the night's work, one town a frame (switch off by default)
