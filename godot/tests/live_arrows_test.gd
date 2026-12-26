@@ -252,7 +252,7 @@ func _mends() -> void:
 	for p in [PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(20, 20)]), PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(20, 4), Vector2(0, 4)])]:
 		ok(Track.no_hooks(p, L, sh) == p, "a corner and a bend stay as they are")
 	var view := TrackView.new()
-	view._draw_net({"at": PackedVector2Array(), "ways": [], "links": {}}, [], false, X, Track.cfg.colours, {})
+	view._draw_net({"at": PackedVector2Array(), "ways": [], "links": {}}, false, X, Track.cfg.colours, {})
 	ok(true, "and no line at all is drawn without a word")
 	view.free()
 	# the ground jumps up 1.6 m and down again: the line is a ramp on both sides, never in the ground, never steep

@@ -6,8 +6,6 @@ uniform vec3 shallow : source_color = vec3(0.06, 0.27, 0.33);
 uniform float far_crisp = 1.0;                // V1: see NOISE below (data/water.json, floor)
 uniform float gloss = 0.5;
 uniform float metal = 0.1;
-uniform float mirror = 0.0;         // v1.41: seen at a low angle the water turns to a clear mirror (PC reflections); 0 = off
-uniform float glow = 0.0;           // the water's own colour added as light (v1.41), so deep water is not dull on the PC
 uniform float rough = 0.08;         // how blurred the mirror is (v1.41): higher smooths the reflected sky
 uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 
@@ -144,7 +142,7 @@ uniform float crest_glint = 0.2;      // a thread of light along the wave tops
 
 // Ocean run W1: the sea by depth. depth_tex holds the sea floor's height (metres; under 0 is under
 // water) for every square of the shore map, laid out the same way (shore_rect, isle_spot), from each
-// island's depth file (tools/island/sea_floor.py). depth_on = 0 gives the look by distance above (the valley and the first test town).
+// island's depth file (tools/island/sea_floor.py). depth_on = 0 gives the look by distance above (the valley).
 // The colour is light off the sea floor seen through the water: each colour of light fades with
 // depth at its own rate (absorb; red goes first, so pale pebbles read turquoise in a metre or two),
 // mixed with the water's own colour (the palette's shallow, then its deep made richer).
@@ -238,18 +236,42 @@ uniform vec3 beds_blue = vec3(1.0);              // the water's own colour in Ca
 uniform vec2 beds_pale = vec2(0.42, 0.6);      // how light the floor must be for no such darkening, and the curve down to black
 uniform float beds_boat = 0.3;                 // the water itself is this much darker in a boat's shadow
 uniform vec2 beds_deep_gone = vec2(3.0, 11.0);   // and that is lost between these depths
-uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, a few moments of it on top of each other (tools/sea/caustics.py)
+uniform sampler2DArray net_stack : repeat_enable, filter_linear_mipmap;  // the net of light, many moments of it on top of each other; red: that moment, green: the next (tools/sea/caustics.py)
 uniform float net_tile = 8.0;                 // metres one copy covers
 uniform float net_steps = 16.0;               // how many moments
 uniform float net_most = 4.0;                 // what white stands for, times the plain light
 uniform float net_seconds = 20.0;             // once round them all
 uniform float net_wander = 1.6;               // how far one place may be ahead of another (in rounds), so that no two copies look alike
-uniform vec2 net_drift = vec2(0.03, 0.02);    // metres a second
+uniform sampler2D net_ways : repeat_disable, filter_linear;   // KA10: which way the net runs here, laid out like depth_tex: metres a second to the east and south, -1 to 1 (tools/sea/lace_ways.py)
+uniform float net_fresh = 6.0;                // KA10: every so many seconds the net is taken up afresh at each place, not everywhere at once
+uniform float net_melt = 0.2;                 // over this part of that time the old one melts into the new one
+uniform vec2 net_apart = vec2(0.03, 0.04);    // how far apart in that the places are: rounds for each metre to the east and to the south
+uniform vec2 net_pace = vec2(1.0, 1.12);      // how fast the small and the large net run, times the way
 uniform vec2 net_amount = vec2(0.6, 0.4);     // how strong at Cala, and elsewhere
 uniform vec2 net_from = vec2(0.1, 0.9);       // it begins between these depths (metres)
 uniform vec2 net_to = vec2(3.0, 9.0);         // and is gone between these
 uniform float net_soft = 0.25;                // its lines are this much wider for each metre of water
 uniform float net_stone = 0.35;               // how much of it is left on dark stone
+#ifndef OLD_FLOOR
+// KA10 (26 Dec 2026): one net of light that runs along `go` (metres a second) while its lines part and meet; 0 = as light as without it. Neighbouring places run a
+// little differently, so a net that ran for ever would be pulled out of shape: after net_fresh seconds another piece of it takes over, in one place sooner than in
+// the next (`turn`), and as nothing else tells them apart nobody sees it. `to` turns metres into copies; `moment` is where it is in its round (0 to 1).
+float net_one(vec2 p, vec2 go, mat2 to, float clock_, float turn, float moment, vec2 gx, vec2 gy) {
+	float at = fract(moment) * net_steps;
+	float m0 = min(floor(at), net_steps - 1.0);
+	float c = clock_ / net_fresh + turn;
+	float n = floor(c);
+	float f = c - n;
+	vec2 rg = textureGrad(net_stack, vec3(to * (p - go * (f - 0.5) * net_fresh) + fract(n * vec2(0.618, 0.755)), m0), gx, gy).rg;
+	float a = mix(rg.r, rg.g, at - m0) * net_most - 1.0;
+	float w = smoothstep(1.0 - net_melt, 1.0, f);
+	if (w > 0.0) {
+		rg = textureGrad(net_stack, vec3(to * (p - go * (f - 1.5) * net_fresh) + fract((n + 1.0) * vec2(0.618, 0.755)), m0), gx, gy).rg;
+		a = (a * (1.0 - w) + (mix(rg.r, rg.g, at - m0) * net_most - 1.0) * w) / sqrt(w * w + (1.0 - w) * (1.0 - w));      // (two nets half and half would be fainter than one)
+	}
+	return a;
+}
+#endif
 #endif
 #ifndef OLD_ISLES
 #ifndef OLD_DEPTH
@@ -293,7 +315,7 @@ uniform float floor_gone = 20.0;              // v1.273: metres of water from wh
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
-// Ocean run W3: open-sea polish (data/water.json -> rolling -> polish). polish_on = 0 in the harbour of the first test town.
+// Ocean run W3: open-sea polish (data/water.json -> rolling -> polish).
 // Sets: a slow swell of the swell. Every wave at least set_from metres long is lifted and lowered by
 // 1 + set_amount x sin(set_k x (set_dir . spot) - set_w x time): groups of higher waves pass, then calmer
 // ones. Only the height changes (not how far the water slides), so crests never fold. sea.gd does the same.
@@ -326,7 +348,7 @@ uniform float haze_glow = 0.45;
 uniform float haze_flatten = 0.7;
 uniform vec2 haze_steep = vec2(0.25, 0.6);    // and only where the sea is seen at a low slant (none looking down from above)             // how much of the waves' shape is left out of the light there
 uniform float wave_far_from = 400.0;
-// Soft shore (13 Dec 2026, data/water.json -> soft). soft_on = 0 in the harbour of the first test town.
+// Soft shore (13 Dec 2026, data/water.json -> soft).
 // Far off, the fine foam net and the pebble pictures turn into noise, so the shore swaps to a simpler
 // look by how many metres one dot of the screen covers (soft_far): a smooth foam band and flat sand.
 // The foam is calmer and less white, strongest where the coast is exposed (points and headlands) and
@@ -412,7 +434,6 @@ uniform vec3 sky_clear : source_color = vec3(0.0);   // the clear sky's colour a
 uniform float mend_gloss = 0.35;              // how much of the sky the water mirrors, looked at from above
 uniform float mend_metal = 0.05;              // and how much of that takes on the water's own colour
 uniform vec2 mend_rough = vec2(0.6, 0.8);     // how blurred the mirrored sky is, looked at from above and at a slant (clouds become soft light, no smears)
-uniform float mend_rough_far = 0.3;           // and where only sky is seen in it, right along the water
 uniform float mend_glints = 6.0;              // how bright a glint is, against white in the same sun
 uniform float mend_glint_share = 0.30;        // how many places hold one, where the sea lies just right for it
 uniform float mend_glint_slope = 0.30;        // how far from just right the small waves still tilt it (higher = a wider field of glints)
@@ -1021,35 +1042,23 @@ void fragment() {
 		vec2 gust_at = flat_q + vec2(0.8, 0.6) * y4_gusts.y * t;
 		vec3 gn = NOISE(vec2(gust_at.x * 0.8 + gust_at.y * 0.6, (gust_at.y * 0.8 - gust_at.x * 0.6) * 1.7) / y4_gusts.x).rgb;
 		seen *= mix(y4_gusts.z, y4_gusts.w, smoothstep(0.34, 0.66, gn.r * 0.7 + gn.g * 0.3));
-		float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
-		float m0 = floor(moment);
+		// KA10: both run the way the waves go, the large one a little faster; the light lies on what it falls on, stones too (fq), not on a plain floor under them
+		vec2 go = (textureLod(net_ways, suv, 0.0).rg * 255.0 - 127.5) / 127.5;
 		float small = 1.0 - smoothstep(y4_net.z - 1.0, y4_net.z + 2.0, fdep);
 		float wide = (1.0 + net_soft * fdep);
 		if (small > 0.0) {
-			vec2 nq = (flat_q + net_drift * t) / net_tile;
-			vec2 ngx = dFdx(uv) * wide / net_tile;
-			vec2 ngy = dFdy(uv) * wide / net_tile;
-			net = (mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0) * small;
+			mat2 even = mat2(1.0) / net_tile;
+			net = net_one(fq, go * net_pace.x, even, t, dot(fq, net_apart), t / net_seconds + (pn - 0.5) * net_wander, even * dFdx(uv) * wide, even * dFdy(uv) * wide) * small;
 		}
 		float turned = radians(y4_web.z);
 		mat2 web = mat2(vec2(cos(turned) * y4_web.w, -sin(turned)), vec2(sin(turned) * y4_web.w, cos(turned))) / (net_tile * y4_web.y);
-		float later = fract(t / (net_seconds * 1.7) + 0.4 + (gn.b - 0.5) * net_wander) * net_steps;
-		float l0 = floor(later);
-		vec2 wq = web * (flat_q - net_drift.yx * vec2(1.6, -1.2) * t) + vec2(0.37, 0.71);
-		vec2 wgx = web * dFdx(uv) * wide;
-		vec2 wgy = web * dFdy(uv) * wide;
-		net += (mix(textureGrad(net_stack, vec3(wq, l0), wgx, wgy).r, textureGrad(net_stack, vec3(wq, mod(l0 + 1.0, net_steps)), wgx, wgy).r, later - l0) * net_most - 1.0) * y4_web.x * smoothstep(0.4, 1.6, fdep);
+		net += net_one(fq, go * net_pace.y, web, t, 0.5 - dot(fq, net_apart), t / (net_seconds * 1.7) + 0.4 - (pn - 0.5) * net_wander, web * dFdx(uv) * wide, web * dFdy(uv) * wide) * y4_web.x * smoothstep(0.4, 1.6, fdep);
 		net *= seen;
 	}
 #else
 	// the net of light: two moments of it, one melting into the other; every place a little ahead of or behind its neighbours
-	float moment = fract(t / net_seconds + (pn - 0.5) * net_wander) * net_steps;
-	float m0 = floor(moment);
-	vec2 nq = (flat_q + net_drift * t) / net_tile;
-	float wide = (1.0 + net_soft * fdep) / net_tile;
-	vec2 ngx = dFdx(uv) * wide;
-	vec2 ngy = dFdy(uv) * wide;
-	float net = mix(textureGrad(net_stack, vec3(nq, m0), ngx, ngy).r, textureGrad(net_stack, vec3(nq, mod(m0 + 1.0, net_steps)), ngx, ngy).r, moment - m0) * net_most - 1.0;
+	mat2 even = mat2(1.0) * ((1.0 + net_soft * fdep) / net_tile);
+	float net = net_one(fq, (textureLod(net_ways, suv, 0.0).rg * 255.0 - 127.5) / 127.5, mat2(1.0) / net_tile, t, dot(fq, net_apart), t / net_seconds + (pn - 0.5) * net_wander, even * dFdx(uv), even * dFdy(uv));
 	net *= mix(net_amount.y, net_amount.x, s1w) * smoothstep(net_from.x, net_from.y, fdep) * (1.0 - smoothstep(net_to.x, net_to.y, fdep)) * mix(1.0, net_stone, max(dark, smoothstep(0.15, 0.6, on_stone))) * sun_up * sunny * (1.0 - shade);
 #endif
 	fl *= 1.0 - shadow_amount * shade * sun_up;
@@ -1485,11 +1494,10 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
 #ifdef OLD_SEA
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
-	ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);
-	SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
-	METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
-	EMISSION = col * glow * (1.0 - foam);
+	ROUGHNESS = mix(rough, 0.7, foam);
+	SPECULAR = gloss * (1.0 - 0.7 * foam);
+	METALLIC = metal * (1.0 - foam);
+	EMISSION = vec3(0.0);
 	if (polish_on > 0.5) {
 		// W3: sun glitter, then the haze far out
 		vec3 wv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
@@ -1515,12 +1523,11 @@ void fragment() {
 #else
 	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
 	float along_it = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);             // 0 = looked at from straight above, 1 = along the water
-	float fres = pow(along_it, 2.5) * mirror;
 	// (26 Dec: more blurred at a slant, not less, and never sharp: the big waves are drawn steeper than they are, so each one that leans away mirrored a piece
 	// of low, pale sky, and that lay on the water as a grey patch)
-	ROUGHNESS = mix(mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), mend_rough_far, fres), 0.7, foam);
-	SPECULAR = mix(mend_gloss, 1.0, fres) * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
-	METALLIC = (mend_metal + 0.75 * fres) * (1.0 - foam);
+	ROUGHNESS = mix(mix(mend_rough.x, mend_rough.y, smoothstep(0.25, 0.55, along_it)), 0.7, foam);
+	SPECULAR = mend_gloss * (1.0 - 0.7 * foam) * (1.0 - 0.5 * hz);
+	METALLIC = mend_metal * (1.0 - foam);
 	// the clear sky on the water: as much as a flat sea would mirror from this side, with only the small ripples in it. The big waves do not count: with them, each
 	// wave that leaned away lay there as a pale patch. Next to nothing from above, more and more along the water.
 #ifndef OLD_DEPTH
@@ -1537,7 +1544,7 @@ void fragment() {
 	share *= 1.0 + y4_sky.x * lie;
 	ALBEDO *= 1.0 - y4_sky.y * lie * smoothstep(0.0, 0.25, share);
 #endif
-	EMISSION = mix(col * glow * (1.0 - foam), haze_colour * haze_glow, hz) + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));
+	EMISSION = haze_colour * haze_glow * hz + sky_clear * (share * (1.0 - foam) * (1.0 - 0.5 * hz));
 	// V12: the glints. Until now cream flecks were added to the sea's own light, wherever the noise said so, in the shade of houses and cliffs too. Here only the places
 	// are found; light() below lets one shine where the light of the sun (or the moon) falls on it and the sea leans just right.
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);

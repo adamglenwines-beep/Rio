@@ -1,6 +1,6 @@
 class_name Palette
 ## Town colour palettes (v1.37). The colours live in data/palettes.json; this only picks from them.
-## One palette is active at a time; the "Colours" button on the paths test steps through them.
+## One palette is active at a time; the "Colours" button in Test tools steps through them.
 ## A palette with no "tints" leaves the houses to the colours in data/plots.json (the look before v1.37).
 
 static var cfg := {}

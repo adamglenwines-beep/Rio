@@ -194,19 +194,6 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 	return units - left
 
 
-## K3 (26 Dec 2026): a load of a good that is carried live, a crate at a time. The day's sum does not decide whether it gets there, but the same people and
-## mules carry it, so their work is taken here; else they would carry the wood and the wine as if they had done nothing else.
-static func also(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0, at: Array = [], klass := 0) -> void:
-	var left := units - move(tally, units, good, effort, own, cart_effort, at, klass)
-	if units <= 0 or left <= 0:
-		return
-	tally.goods[good].waited = int(tally.goods[good].waited) - left   # (nothing of it waits: it goes with the next of them who is free)
-	tally.waiting = int(tally.waiting) - left
-	var c := klass if tally.has("phase") else 0
-	if c > 0 and tally.has("by_class"):
-		tally.by_class[c].waited = int(tally.by_class[c].waited) - left
-
-
 ## Mules plan C2: is the carrying order in force?
 static func ordered() -> bool:
 	ready()
