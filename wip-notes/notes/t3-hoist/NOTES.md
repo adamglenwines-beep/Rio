@@ -1,3 +1,16 @@
+# ROUTINE HELPER 3 (26 Dec, after try 3, 52b5aff6): running farfull (t3.out), timing out/r_tim5.log, old scripted game out/fresh_old3.log, films films3.sh -> out/n_* (out/films3.out). Then sheet+clip (mk2.py, clip2.py), readme.md, commit.
+
+# T3-hoist, TRY 3 (sixth helper, 26 Dec, after the judge's round 2): READ THIS FIRST
+Mended: everything of the hoist is drawn AFTER the sea has lifted and tipped the boats. field_harbour._berthed only notes what is asked; HoistShow.Late (a node, process_priority 2) does it; MoversView has priority 3 (it draws the walkers).
+- The hook hangs plumb under the block; the load leans with the deck while it stands there or the mate has hold of it, then hangs level (_lift: lean); the mate's hands follow it on the leaning deck.
+- The plank slides out along the line on which it lies in the end (_lay_plank), so no jump on a tipped boat.
+- No room for the plank: first fewer loads, then no hoist there (_look_round, _plank_fits). The helm man is made where he is needed (_helm). Bench: --short=-0.9.
+- What was put down on a pier stays while one looks (hoist.json "left" is now metres outside the picture); a new load on the same spot takes its place.
+- Numbers out of the code: hoist.json walk.before, walk.fore, plank.aft, up.stand, mouth.seen, slack, ring_seen, left.
+- tests/qa/hoist.gd --count: the eye stays beside --near=route:1 and Probe (process_priority 60) looks at every place on the leaning boat in every frame; bench: --tip=9.
+Counted (late save, a day and the next morning): out/e1.log (10 fps), e2.log (30 fps), e3.log (eye at ship:1), e4.log (5x): block, walkers, plank 0.00 m from their places while the boat leans up to 12.7 degrees at the berth and 17 at sea; a load never under the hatch; 0 kinds of fault.
+Seen and good: out/s_p1.jpg, out/s_p2.jpg (whole game), out/s_j1.jpg, s_j2.jpg (bench, 9 degrees). Left: the routine in CHECKS.md (scripted game, timing in turns, sheet and clip anew).
+
 # JUDGE, round 2 (25 Dec 23:55 UTC): NOT PASSED. Read first
 Morning is mended (seen in the late save, the game's own boat). One big fault: everything of the hoist that is placed in the world (block, hook, ropes, hanging load, plank's inner end, walkers on deck) is worked out
 from the boat LYING FLAT: move_boat() sets it flat, _berthed() reads boat.global_transform, and only then the sea (process_priority 1) lifts and tips it. Block 0.9 m from its place in the middle, 2.3 m at worst; a load sinks
