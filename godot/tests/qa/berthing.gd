@@ -98,7 +98,7 @@ func _day() -> void:
 			if D.is_empty():
 				continue
 			var H: BeachHaulShow = b.get_meta("haul") if b.has_meta("haul") else null
-			var home: bool = absf(H._d) < 0.01 if H != null else at.distance_to(b.get_meta("home")) < 0.02
+			var home: bool = absf(H._d) < 0.01 if H != null else (float(b.get_meta("ramp_u", 0.0)) <= 0.0 if b.has_meta("ramp") else at.distance_to(b.get_meta("home")) < 0.02)
 			if now > float(D.there) and home and float(e.lies) < 0.0:
 				e.lies = now
 			if not home and now > float(D.there):

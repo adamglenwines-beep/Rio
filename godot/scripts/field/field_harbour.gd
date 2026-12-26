@@ -2771,7 +2771,9 @@ func _sail_boats() -> void:
 				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
 			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
 				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
-			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			var runs := crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			if tidies == 0.0:                                     # (Y2: it lies still at the quay while they tidy up)
+				t.origin += t.basis.z * runs
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
 			if toss != null:
