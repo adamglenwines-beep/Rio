@@ -122,6 +122,12 @@
    "off": "--oldfoot",
    "button": "Soft foot at plastered houses",
    "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Off = the old way: a clean edge, flat yards"
+  },
+  "sea_beds": {
+   "on": true,
+   "off": "--oldfloor",
+   "button": "Sea floor at Cala: dark beds",
+   "tip": "V12b: under the water at Cala del Ceppo lie large dark beds of stone and weed with a winding lane of pale sand between them; the stones throw shadows, and a net of sunlight wanders over the sand, there and in the other bays. Off = the floor of v1.417 (also off with 'Sea: repairs' off)"
   }
  }
 }

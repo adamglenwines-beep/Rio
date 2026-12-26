@@ -2396,14 +2396,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		else:
 			m.set_shader_parameter(key, float(fv))
 	SeaMend.numbers(m, wcfg)                                 # V12
-	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
-		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
-		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
-		m.set_shader_parameter("sea2_hgt", load("res://kit/sea/cala_floor_h.png"))
-		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
-		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
-		for key in ["bright", "sun", "keep"]:
-			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
+	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
 	m.set_shader_parameter("ripple_short_tex", load("res://textures/ripple_short_n.png"))
 	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
@@ -2537,7 +2530,7 @@ func _floor_light() -> void:
 		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
 	if sky_due.has("hor_col"):                              # V12: the clear sky the water mirrors at a slant (the hour's own colours: V2 paints the sky itself less often)
-		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, 0.45))
+		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, float((wcfg.get("mend", {}) as Dictionary).get("sky_high", 0.45))))
 	if not depth_ready:
 		return
 	if valley_sea == null:
@@ -2676,10 +2669,11 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what == "sea_mend":                                     # V12: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
+				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
