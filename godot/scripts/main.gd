@@ -2652,6 +2652,11 @@ func _stone_switched(what: String) -> void:
 			field.services_changed()                                 # and a ramp has its winch, or its old capstan
 		field._boats_sig = ""
 		field._draw_boats()
+	if what == "boat_ramp" and field:                          # Y6: ramps and quays are drawn again; a tossed loop lies as high as the new stone wants it
+		field.services_changed()
+		field.refresh()
+		field._boats_sig = ""
+		field._draw_boats()
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
