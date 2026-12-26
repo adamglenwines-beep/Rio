@@ -167,6 +167,11 @@ func tell(moored: bool) -> void:
 func show(t: Transform3D, eye: Vector3) -> void:
 	if man == null or not man.visible:
 		return
+	_work(t, eye)
+
+
+## He and the rope at the second c. t: the frame they are in, as it lies in the world.
+func _work(t: Transform3D, eye: Vector3) -> void:
 	var far := t.origin.distance_to(eye)
 	if far > float(RopeToss.cfg.seen.toss):
 		if rope != null:
@@ -175,16 +180,19 @@ func show(t: Transform3D, eye: Vector3) -> void:
 	var inv := t.affine_inverse()
 	var m := BeachHaulShow.moment(_clip, c)
 	var mid := _middle(m)
-	if bent:
+	if man == null:
+		pass
+	elif bent:
 		man.set_instance_shader_parameter("row", row_at(way(true).times, c))
 	else:
 		man.set_instance_shader_parameter("rows", m[0])
 		man.set_instance_shader_parameter("part", m[1])
-	man.set_instance_shader_parameter("aim", Vector3(_aim(c, mid, inv * stone), mid.x, mid.y))
-	if c < float(parts.marks.take):
+	if man != null:
+		man.set_instance_shader_parameter("aim", Vector3(_aim(c, mid, inv * stone), mid.x, mid.y))
+	if not _has_rope():
 		return
 	if rope == null:
-		rope = _strip(boat, "TossRope", _look)
+		rope = _strip(_holder(), "TossRope", _look)
 		rope.mesh = ArrayMesh.new()
 		rope.custom_aabb = AABB(Vector3(-6, -1, -1), Vector3(12, 6, 12))
 	rope.visible = true
@@ -237,6 +245,61 @@ static func _let_go(c_: float, h: int, holds: float) -> float:
 	return maxf(holds, x)
 
 
+## ---- what differs from boat to boat (scripts/big_toss.gd: a tartana, a leudo): where the coil lies, the bitt it is made fast to, where the rope goes over the rail, when he has it in his hands.
+func _holder() -> Node3D:
+	return boat
+
+
+func _has_rope() -> bool:
+	return c >= float(parts.marks.take)
+
+
+func _coil_at() -> Vector3:
+	return parts.coil
+
+
+func _post_at() -> Vector3:
+	return parts.post
+
+
+func _lead_at() -> Vector3:
+	return Vector3(side * absf(parts.lead.x), parts.lead.y, parts.lead.z)
+
+
+## The rope where it leaves the boat: clear of the wood.
+func _past(bow: Vector3, lead: Vector3) -> Vector3:
+	return Vector3(side * maxf(absf(lead.x), side * bow.x), maxf(bow.y, lead.y), bow.z)
+
+
+func _has_stem() -> bool:
+	return true
+
+
+## How much longer the way over the quay's edge is than straight across it.
+func _slant() -> float:
+	return 1.0
+
+
+## How much his left hand has the coil, and how much his right has the loop.
+func _held(c_: float) -> float:
+	var K: Dictionary = parts.marks
+	return smoothstep(float(K.take) + 0.06, float(K.ready) - 0.05, c_) * (1.0 - smoothstep(float(K.grip) - 0.12, float(K.grip) + 0.04, c_))
+
+
+func _taken(c_: float) -> float:
+	return smoothstep(float(parts.marks.take) + 0.08, float(parts.marks.ready), c_)
+
+
+## How much his hands have a say in where the rope runs at all.
+func _holds(_c: float) -> float:
+	return 1.0
+
+
+## Where the rope runs between coil and bitt, once it is made fast.
+func _lies_down(_a: Vector3, rear: Vector3, front: Vector3, _tie: float) -> Array:
+	return [rear, front]
+
+
 ## ---- the rope's shape, in the boat's own space. A strand = [its points, how much each goes with the bollard instead of the boat (0 to 1)].
 
 ## A ring or part of a coil: middle, which way its beginning lies, which way it faces, its half widths along and across, and how many times round.
@@ -257,17 +320,17 @@ static func ring(mid: Vector3, to: Vector3, up: Vector3, along: float, across: f
 func _lying(turns: float, whole: bool) -> Array:
 	var C: Dictionary = RopeToss.cfg.coil
 	var r := float(C.across) * 0.5
-	var out := [ring(parts.coil, Vector3.LEFT, Vector3.UP, r, r, turns, 0.0, float(C.lies))]
+	var out := [ring(_coil_at(), Vector3.LEFT, Vector3.UP, r, r, turns, 0.0, float(C.lies))]
 	out.append(_inner(out[0][0]))
 	if whole:
-		out.append(ring((parts.coil as Vector3) + Vector3(0.0, float(C.lies) * (turns + 1.0), 0.03), Vector3.LEFT, Vector3.UP, r * 0.8, r * 0.75, 1.0, 0.0))
+		out.append(ring(_coil_at() + Vector3(0.0, float(C.lies) * (turns + 1.0), 0.03), Vector3.LEFT, Vector3.UP, r * 0.8, r * 0.75, 1.0, 0.0))
 	return out
 
 
 ## From the bitt to the last turn of the coil.
-static func _inner(of: PackedVector3Array) -> Array:
+func _inner(of: PackedVector3Array) -> Array:
 	var end := of[-1]
-	var s := ring((parts.post as Vector3) - Vector3(0.0, 0.03, 0.0), Vector3.BACK, Vector3.UP, 0.05, 0.05, 1.5, 0.0, 0.012)
+	var s := ring(_post_at() - Vector3(0.0, 0.03, 0.0), Vector3.BACK, Vector3.UP, 0.05, 0.05, 1.5, 0.0, 0.012)
 	var p: PackedVector3Array = s[0]
 	var g: PackedFloat32Array = s[1]
 	var from := p[-1]
@@ -289,14 +352,14 @@ func strands(c_: float, to_boat: Transform3D, fine: bool) -> Array:
 	var hr: Vector3 = H[1][0]
 	var out := []
 	# the coil: on the foredeck, up with his left hand, and laid down again
-	var held := smoothstep(float(K.take) + 0.06, float(K.ready) - 0.05, c_) * (1.0 - smoothstep(float(K.grip) - 0.12, float(K.grip) + 0.04, c_))
+	var held := _held(c_)
 	var r := float(C.across) * 0.5
 	var turns := RopeToss.curve(C.turns_left, c_)
 	var axis: Vector3 = H[0][1]
 	var hang := _hangs(axis)
 	var lies := Basis(Vector3.LEFT, Vector3.UP, Vector3.LEFT.cross(Vector3.UP))
 	var bc := Basis(lies.get_rotation_quaternion().slerp(hang.get_rotation_quaternion(), held))
-	var mid := (parts.coil as Vector3).lerp(hl - hang.x * r, held)
+	var mid := _coil_at().lerp(hl - hang.x * r, held)
 	var heap := ring(mid, bc.x, bc.y, r, r * lerpf(1.0, 0.8, held), turns, 0.0, float(C.lies))
 	if fine:
 		out.append(heap)
@@ -304,7 +367,7 @@ func strands(c_: float, to_boat: Transform3D, fine: bool) -> Array:
 	var a: Vector3 = heap[0][0]                                  # where the rope leaves it
 	# the loop: on the coil, in his right hand, in the air, over the stone, round it
 	var go := float(K.go)
-	var up := smoothstep(float(K.take) + 0.08, float(K.ready), c_)
+	var up := _taken(c_)
 	var u := clampf((c_ - go) / (float(K.lands) - go), 0.0, 1.0)
 	var fell := clampf((c_ - float(K.lands)) / float(L.falls), 0.0, 1.0)
 	fell *= fell
@@ -321,7 +384,7 @@ func strands(c_: float, to_boat: Transform3D, fine: bool) -> Array:
 	var centre: Vector3
 	if c_ < go:
 		b = Basis(lies.get_rotation_quaternion().slerp((hold[0] as Basis).get_rotation_quaternion(), up))
-		centre = ((parts.coil as Vector3) + Vector3(0.0, float(C.lies) * (turns + 1.0), 0.03)).lerp(from, up)
+		centre = (_coil_at() + Vector3(0.0, float(C.lies) * (turns + 1.0), 0.03)).lerp(from, up)
 	else:
 		b = Basis((hold[0] as Basis).get_rotation_quaternion().slerp(flat.get_rotation_quaternion(), smoothstep(0.0, 0.85, u)))
 		centre = RopeToss.flight(from, top, u) if u < 1.0 else top.lerp(low, fell)
@@ -379,7 +442,8 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	# his hands on it: the one behind, and the one in front
 	var on_ := smoothstep(float(K.lands), grips - 0.02, c_)
 	var pulls := smoothstep(grips + 0.12, grips + 0.3, c_)
-	var two := [[H[0][0], _let_go(c_, 0, float(H[0][2])) * pulls], [H[1][0], _let_go(c_, 1, float(H[1][2])) * on_]]
+	var has := _holds(c_)
+	var two := [[H[0][0], _let_go(c_, 0, float(H[0][2])) * pulls * has], [H[1][0], _let_go(c_, 1, float(H[1][2])) * on_ * has]]
 	if (two[0][0] as Vector3).z > (two[1][0] as Vector3).z:
 		two.reverse()
 	var front := _natural(a, knot, two[1][0])
@@ -388,6 +452,10 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	rear = _natural(a, front, two[0][0]).lerp(two[0][0], two[0][1])
 	rear = a.lerp(rear, on_)                                     # (while the loop flies the rope runs from the coil in his left hand)
 	front = a.lerp(front, on_)
+	var tie := smoothstep(float(K.fast), float(K.fast) + 0.3, c_)
+	var lies := _lies_down(a, rear, front, tie)
+	rear = lies[0]
+	front = lies[1]
 	var s1 := (rear - a).length()
 	for i in 6:
 		var s := i / 6.0
@@ -396,15 +464,14 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	p.append(rear.lerp(front, 0.5))
 	p.append(front)
 	# past the stem, on its own side of it: never through the wood
-	var tie := smoothstep(float(K.fast), float(K.fast) + 0.3, c_)
-	var lead: Vector3 = Vector3(side * absf(parts.lead.x), parts.lead.y, parts.lead.z)
+	var lead := _lead_at()
 	var over := smoothstep(lead.z + 0.15, lead.z + 1.1, knot.z)
 	var bow := _natural(front, knot, lead)
-	bow = bow.lerp(Vector3(side * maxf(absf(lead.x), side * bow.x), maxf(bow.y, lead.y), bow.z), over)
+	bow = bow.lerp(_past(bow, lead), over)
 	bow = bow.lerp(lead, tie)
 	# and round the bitt when he makes it fast
 	if tie > 0.0:
-		var post: Vector3 = parts.post
+		var post := _post_at()
 		var way := Vector3(front.x - post.x, 0.0, front.z - post.z).normalized() if c_ < float(K.turn2) else Vector3.LEFT
 		way = way.lerp(Vector3.FORWARD, smoothstep(float(K.turn1), float(K.turn2), c_)).normalized()
 		var round_: PackedVector3Array = ring(post, way, Vector3.UP, 0.055, 0.055, 2.0 * clampf((c_ - float(K.fast)) / (float(K.turn2) - float(K.fast)), 0.02, 1.0), 0.0, 0.018)[0]
@@ -419,12 +486,13 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	bow = last.lerp(bow, over)
 	p.append(last.lerp(bow, 0.5))
 	g.append(0.0)
-	var edge := low.z - float(L.edge) - (knot - bow).length() / n
+	var edge := low.z - float(L.edge) * _slant() - (knot - bow).length() / n
 	for i in n + 1:
 		var s := float(i) / n
 		var q := bow.lerp(knot, s) - Vector3.UP * sag * 4.0 * s * (1.0 - s)
 		var stem := smoothstep(3.0, 3.2, q.z) * (1.0 - smoothstep(3.5, 3.7, q.z)) * (1.0 - smoothstep(1.42, 1.55, q.y)) * (1.0 - smoothstep(0.8, 1.0, s))
-		q.x = lerpf(q.x, side * maxf(side * q.x, 0.11), stem)
+		if _has_stem():
+			q.x = lerpf(q.x, side * maxf(side * q.x, 0.11), stem)
 		if q.z > edge and u > 0.8:                                # (it lies on the edge of the quay, not in it)
 			q.y = maxf(q.y, low.y - rests + 0.03)
 		p.append(q)
