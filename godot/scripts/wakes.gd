@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 		if not wakes.is_empty():
 			clear()
 		return
-	var dt := 0.0 if Growth.speed == "paused" else delta
+	var dt := 0.0 if Play.on and Growth.speed == "paused" else delta
 	_clock += dt
 	_look -= delta
 	var fresh := _look <= 0.0

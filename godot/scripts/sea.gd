@@ -80,9 +80,9 @@ static func now() -> float:
 	return _clock
 
 
-## Y7: is the water to stand still?
+## Y7: is the water to stand still? Only in the game itself: the scenes for looking at (no play) go on as they always did.
 static func still() -> bool:
-	return GameClock.paused()
+	return Play.on and GameClock.paused()
 
 
 ## Y7: how fast the water's clock goes `delta` seconds later (0 to 1): it slows down to nothing within `eases` seconds of a pause and gathers way again after it.
@@ -99,8 +99,8 @@ static func tick(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"sea_now", _clock)
 
 
-## m: the water material. y: the height of still water.
-func setup(m: ShaderMaterial, y: float) -> void:
+## m: the water material. y: the height of still water. town: use the sheltered-harbour numbers.
+func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	numbers()
 	mat = m
 	rest_y = y
@@ -117,6 +117,12 @@ func setup(m: ShaderMaterial, y: float) -> void:
 			look.merge(cfg.presets[preset].look, true)
 		else:
 			c[key] = cfg.presets[preset][key]
+	if town:
+		for key in cfg.get("town", {}):
+			if key == "look":
+				look.merge(cfg.town.look, true)
+			else:
+				c[key] = cfg.town[key]
 	for key in look:
 		if key != "_about":
 			m.set_shader_parameter(key, float(look[key]))
@@ -538,6 +544,7 @@ func _process(_delta: float) -> void:
 	var B: Dictionary = bob.get("berth", {})                 # Y1: how a boat lies that is tied up
 	var quiet_lift := float(B.get("follow", 1.0))
 	var quiet_tip := float(B.get("tip", 1.0))
+	var G: Dictionary = B.get("big", {})                     # (a tartana or a leudo: heavier, so it moves less)
 	var slow := float(B.get("slow", 1.0))
 	var settles := maxf(0.01, float(B.get("settles", 1.0)))
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
@@ -569,17 +576,20 @@ func _process(_delta: float) -> void:
 		var fw: Vector2 = Vector2(base.basis.z.x, base.basis.z.z).normalized() * float(f.half_len)
 		var sd: Vector2 = Vector2(base.basis.x.x, base.basis.x.z).normalized() * float(f.half_wid)
 		var calm := smoothstep(0.0, 1.0, float(f.rest))        # Y1: 0 = free on the sea, 1 = tied up
+		var big := calm > 0.0 and node.has_meta(&"big_boat")
+		var lifts := float(G.get("follow", quiet_lift)) if big else quiet_lift
+		var tips := float(G.get("tip", quiet_tip)) if big else quiet_tip
 		var h_bow := height_at(c + fw)
 		var h_stern := height_at(c - fw)
 		var h_right := height_at(c + sd)
 		var h_left := height_at(c - sd)
-		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet * lerpf(1.0, quiet_lift, calm)
+		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet * lerpf(1.0, lifts, calm)
 		var up := atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip * (1.0 - calm)
 		var over := atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip * (1.0 - calm)
 		if calm > 0.0:                                         # its ropes hold it: a small share of the lean, on a slower sea
 			var late := now() * slow
-			up += atan2(height_at(c + fw, late) - height_at(c - fw, late), 2.0 * float(f.half_len)) * quiet_tip * calm
-			over += atan2(height_at(c + sd, late) - height_at(c - sd, late), 2.0 * float(f.half_wid)) * quiet_tip * calm
+			up += atan2(height_at(c + fw, late) - height_at(c - fw, late), 2.0 * float(f.half_len)) * tips * calm
+			over += atan2(height_at(c + sd, late) - height_at(c - sd, late), 2.0 * float(f.half_wid)) * tips * calm
 		var pitch := clampf(up, -most, most) * wet
 		var roll := clampf(over, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
 		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
