@@ -2509,6 +2509,9 @@ func _sail_route_boats() -> void:
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		var rday := float(Coin.cfg.rent.every_seconds)             # T3-hoist: the crew, and the hoist at either pier
+		if lies_known:                                           # the bow rope is tossed ashore at a quay
+			var out_ := st == "out" or st == "fishing"
+			_tosses(node, pb if out_ else pa, ((float(S.out_to) if out_ else float(S.back_to)) - phase) * rday if out_ or st == "back" or phase >= float(S.back_to) else INF, tf)
 		if st == "out" and hoists:
 			_berthed(node, "route:%d" % int(r.id), tf, INF, 0.0, false, false, _sea_leg((phase - float(S.out_from)) * rday, (float(S.out_to) - phase) * rday, pb))
 		elif st == "back" and hoists:
@@ -2841,6 +2844,8 @@ func _sail_boats() -> void:
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+		if boat.has_meta(&"big_boat"):                          # the bow rope of a fishing tartana is tossed ashore at a quay
+			_tosses(boat, moorings().spot(BoatWays.key_of(boat)), (float(S.back_to) - ph) * day_len if ph > float(S.back_from) and not (tar != null and tar.behind()) else INF, t)
 		if boat.has_meta(&"sailing"):
 			var sb: SailingBoat = boat.get_meta(&"sailing")
 			sb.stays = tidies > 0.0
@@ -2850,6 +2855,19 @@ func _sail_boats() -> void:
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## 26 Dec 2026: the toss of a tartana or a leudo (scripts/big_toss.gd) for one frame. sp: the berth she comes to or lies at; left: seconds of the game's day until she is there (below 0: since; INF: she lies
+## there from before, or leaves). Asked before the crews are drawn, for one of them does it.
+func _tosses(boat: Node3D, sp: Dictionary, left: float, t: Transform3D) -> void:
+	var B := BigToss.numbers()
+	if left < INF and left > float(B.ahead):
+		left = INF
+	var toss: BigToss = moorings().big_toss(boat, sp) if left < INF else (boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null)
+	if toss != null:
+		toss.go(left, _sea_fast, t, _sea_eye)
+	if boat.has_meta(&"sailing"):
+		(boat.get_meta(&"sailing") as SailingBoat).away(toss.away if toss != null else 1.0)
 
 
 ## T3-net: the net of a fishing tartana (scripts/tar_net.gd), or null. One that was put away (the switch) lets go of its boat at once.
