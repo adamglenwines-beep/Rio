@@ -4,16 +4,17 @@ extends RefCounted
 ##   godot --headless --fixed-fps 30 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/toss_day.gd [--notoss] [--qaspeed=fast] [--midway] [--redraw] [--pause] [--quicker]
 ##     every trip home of a day looked at from what is drawn: one man and one rope at every moment, no jump of the boat, home at its second. --midway: the clock is put into the middle of each toss,
 ##     as after a load; --redraw: every boat is drawn again in the middle of one; --pause, --quicker: the game stops for a while, or runs faster, in the middle of one.
-##   ... --shots=name:view:second,.. --out=DIR   pictures of the first boat (view: near, side, low, forty, usual, stone; second of the movement, 10 = lies tied) at --hour=11
+##   ... --looks=name:view:second,.. --out=DIR   pictures of the first boat, the seconds rising, or walkers of a later hour stand in the way (view: near, side, low, forty, usual, stone; second of the movement, 10 = lies tied) at --hour=11
 ##   ... --film=view,from,to --out=DIR --fixed-fps 12   every frame from one second to another
 const QA := preload("res://tests/qa/qa.gd")
 const VIEWS := {"near": [Vector3(0.6, 1.2, 3.6), 118.0, 16.0, 7.5], "side": [Vector3(0, 1.0, 3.0), -100.0, 12.0, 8.5], "low": [Vector3(0, 1.2, 1.0), 105.0, 4.0, 16.0], "forty": [Vector3(0, 1.0, 2.0), 140.0, 30.0, 40.0],
-	"usual": [Vector3(0, 1.0, 2.0), 150.0, 42.0, 120.0], "stone": [Vector3(0, 1.3, 4.9), 60.0, 24.0, 3.4], "over": [Vector3(0, 0.8, 2.6), 160.0, 55.0, 7.0]}
+	"usual": [Vector3(0, 1.0, 2.0), 150.0, 42.0, 120.0], "stone": [Vector3(0, 1.3, 4.9), 60.0, 24.0, 3.4], "film": [Vector3(0.4, 1.2, 2.2), 122.0, 18.0, 10.5], "over": [Vector3(0, 0.8, 2.6), 160.0, 55.0, 7.0]}
 var m
 var f: PlotField
 var day := 1.0
 var was := {}
 var by := {}
+var gone := {}                                                # boats whose walkers of the hour before the clock was turned have left the list
 var n := 0
 var lines := []
 
@@ -26,8 +27,16 @@ func run(m_) -> void:
 	m.get_viewport().disable_3d = true
 	Growth.speed = "slow"
 	day = FishingDay.day_s()
+	if QA.has("loaded"):                                     # (a game saved in the middle of a toss, --keep=<second>: what is seen from its first frame on)
+		await _loaded()
+		m.get_tree().quit()
+		return
 	await _lay()
 	var mine := _boats()
+	if QA.arg("keep") != "":
+		await _keep(mine[0], float(QA.arg("keep")))
+		m.get_tree().quit()
+		return
 	if QA.has("tell"):                                       # (where every fishing boat lies)
 		for b in f.boats_node.get_children():
 			var sp: Dictionary = f.moorings().spot(BoatWays.key_of(b))
@@ -41,7 +50,7 @@ func run(m_) -> void:
 			print("Toss day: host ", h.id, " ", h.town, " ", h.line.at)
 		print("Toss day: kinds ", f.services.map(func(q): return "%s %s" % [q.kind, (q.at as Vector2).round()]).filter(func(q): return not q.begins_with("piazza")).slice(0, 40))
 	print("Toss day: %d fishing gozzi have a berth at a quay with a bollard in reach" % mine.size())
-	if QA.arg("shots") != "" or QA.arg("film") != "":
+	if QA.arg("looks") != "" or QA.arg("film") != "":
 		await _pictures(mine)
 		m.get_tree().quit()
 		return
@@ -53,6 +62,7 @@ func run(m_) -> void:
 	print("Toss day: a whole day")
 	Coin.clock = day * 0.2
 	was = {}
+	gone = {}
 	var frames := 0
 	while Coin.clock < day * 0.98 and frames < 40000 and not QA.has("short"):
 		await m.get_tree().process_frame
@@ -66,6 +76,33 @@ func run(m_) -> void:
 		await _home(str(o[1]), float(o[0]))
 	_tell("each trip home by itself%s" % "".join(["midway", "redraw", "pause", "quicker"].filter(func(q): return QA.has(q)).map(func(q): return ", " + q)))
 	m.get_tree().quit()
+
+
+## Saves the game in the middle of the first boat's toss, for a second run with --qasave=t5mid --loaded.
+func _keep(b: Node3D, at: float) -> void:
+	var back := float(_hours(b).back_to) * day
+	var key := str(b.get_meta("place"))
+	Coin.clock = back - 60.0
+	while Coin.clock < back - float(RopeToss.cfg.clip.end) + at:
+		await m.get_tree().process_frame
+	b = _boats().filter(func(q): return str(q.get_meta("place")) == key)[0]
+	print("Toss day: saved at %.2f of %s, second %.2f of the toss, tossing %s: %s" % [Coin.clock, key, (b.get_meta("toss") as TossShow).c, b.get_meta("crew").tosser != null and b.get_meta("crew").tosser.visible, SaveGame.save(f, "t5mid")])
+
+
+func _loaded() -> void:
+	print("Toss day: loaded at %.2f; boats with a stone: %d" % [Coin.clock, _boats().size()])
+	var to := Coin.clock + 20.0
+	var said := {}
+	while Coin.clock < to:
+		await m.get_tree().process_frame
+		for b: Node3D in _boats():
+			_look(b)
+			var W: Dictionary = was[str(b.get_meta("place"))]
+			var now := "tossing %s, home %s" % [W.tosser, W.home]
+			if said.get(b.name, "") != now:
+				print("Toss day: %.2f %s: %s" % [Coin.clock, b.get_meta("place"), now])
+				said[b.name] = now
+	_tell("after a load in the middle")
 
 
 func _tell(what: String) -> void:
@@ -98,6 +135,7 @@ func _hours(b: Node3D) -> Dictionary:
 ## The last seconds of one boat's trip home.
 func _home(key: String, back: float) -> void:
 	was = {}
+	gone = {}
 	Coin.clock = back * day - (5.0 if QA.has("midway") else 40.0)
 	var did := false
 	var from := Time.get_ticks_msec()
@@ -146,7 +184,10 @@ func _look(b: Node3D) -> void:
 	var line: Node3D = b.get_node_or_null("MooringLine")
 	var thrown: Node3D = b.get_node_or_null("TossRope")
 	var home: bool = line != null and line.visible
-	var on_foot := f.movers.guests.any(func(g): return g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind == "people")
+	var on_foot: bool = f.movers.guests.any(func(g): return g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind == "people")
+	if not on_foot:
+		gone[k] = true
+	on_foot = on_foot and gone.has(k)                        # (after the clock is turned back the walkers of the later hour stay listed for a while, with --notoss just the same)
 	var tied := int(home) + int(thrown != null and thrown.visible)
 	if int(tosser) + int(sits) + int(on_foot and W.get("foot", false)) > 1:
 		_bad(k, "the man is drawn more than once: tossing %s, in the boat %s, on foot %s" % [tosser, sits, on_foot])
@@ -275,11 +316,11 @@ func _pictures(mine: Array) -> void:
 			i += 1
 		print("Toss day: %d pictures" % i)
 		return
-	for s in QA.arg("shots").split(","):
+	for s in QA.arg("looks").split(","):
 		var p := s.split(":")
 		var c := float(p[2])
 		Growth.speed = "slow"
-		Coin.clock = back - end + c - 3.0
+		Coin.clock = back - end + (c - 3.0 if s != QA.arg("looks").split(",")[0] else minf(c - 3.0, -1.0))      # (a clock that is put into the middle of a toss is no normal speed: he would not toss)
 		while Coin.clock < back - end + c:
 			await m.get_tree().process_frame
 		Growth.speed = "paused"
@@ -298,4 +339,4 @@ func _eye(b: Node3D, view: String) -> void:
 	if view == "stone":
 		var q := _stone(b)
 		at = Vector3(q.x, 1.6, q.y)
-	QA.look(m, at, rad_to_deg(float(sp.yaw)) + float(V[1]) + float(QA.arg("turn", "0")), V[2], V[3])
+	QA.look(m, at, rad_to_deg(float(sp.yaw)) + float(V[1]) + float(QA.arg("turn", "0")), -float(V[2]), V[3])

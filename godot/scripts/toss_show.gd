@@ -94,7 +94,7 @@ func when(S: Dictionary, ph: float, day_s: float, metres: float, fast: float) ->
 		c = float(RopeToss.cfg.clip.end) - (float(S.back_to) - ph) * day_s
 	if c < 0.0:
 		_does = 0
-	elif _does == 0:                                           # (once begun he goes on, whatever the speed does)
+	elif _does == 0 and fast < float(RopeToss.cfg.clip.jump):   # (once begun he goes on, whatever the speed does; right after a load the clock has jumped, which is no speed: the next frame tells)
 		_does = 1 if fast <= float(RopeToss.cfg.clip.fastest) else -1
 	if crew.behind():                                          # it still waits for its net, or is behind its course because of it
 		_does = -1
@@ -144,6 +144,7 @@ func show(t: Transform3D, eye: Vector3) -> void:
 		rope.mesh = ArrayMesh.new()
 		rope.custom_aabb = AABB(Vector3(-6, -1, -1), Vector3(12, 6, 12))
 	rope.visible = true
+	rope.set_instance_shader_parameter("bold", float(RopeToss.cfg.seen.bold) * (1.0 - smoothstep(float(parts.marks.fast), float(RopeToss.cfg.clip.end) - 0.2, c)))
 	_draw(rope.mesh, strands(c, inv, far < float(RopeToss.cfg.seen.loop)), inv * stone, stone)
 
 

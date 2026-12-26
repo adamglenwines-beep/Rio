@@ -1,7 +1,7 @@
 {
  "about": "T5 (28 Dec 2026): the man of a fishing gozzo that has its berth at a quay with a bollard in reach tosses his rope on to it as he comes home (rules: scripts/rope_toss.gd, drawing: scripts/toss_show.gd, the movement: tools/kit/props/gozzo_new/toss). Metres, seconds, degrees. Second 0 is when the oars lie in the boat; the movement ends at the very second the boat is home.",
- "clip_about": "end = how long his movement is (as made: toss.res); fast = when the boat has come to rest; go, lands = when he lets go of the loop and when it is on the stone; fastest = how many times the normal game speed he still does it at: faster than that the boat is simply tied up when it is home.",
- "clip": {"end": 9.45, "fast": 8.2, "go": 4.52, "lands": 5.22, "fastest": 1.5},
+ "clip_about": "end = how long his movement is (as made: toss.res); fast = when the boat has come to rest; go, lands = when he lets go of the loop and when it is on the stone; fastest = how many times the normal game speed he still does it at (more than `jump` times is no speed but a clock that was put forward, as by a load): faster than that the boat is simply tied up when it is home.",
+ "clip": {"end": 9.45, "fast": 8.2, "go": 4.52, "lands": 5.22, "fastest": 1.5, "jump": 100.0},
  "run_about": "How fast the boat runs, [second, metres a second], from the last pull at the oars until it lies still. It goes on by itself, slower and slower, and a little quicker while he pulls. The first speed is only a guess: it is whatever the boat had. To make up for the slow end it is rowed a little faster on the way home, but never faster than `most`; a boat that would have to be keeps its old way and does not toss.",
  "run": [[-3.1, 1.55], [-1.5, 1.15], [0.0, 0.92], [2.0, 0.74], [4.5, 0.6], [5.6, 0.55], [6.1, 0.72], [7.0, 0.55], [7.6, 0.32], [8.2, 0.0]],
  "most": 2.2,
@@ -13,6 +13,6 @@
   "sags": [[4.52, 0.0], [4.8, -0.12], [5.1, -0.1], [5.35, 0.22], [5.6, 0.28], [6.0, 0.07], [6.25, 0.16], [6.6, 0.06], [6.85, 0.15], [7.2, 0.05], [7.45, 0.14], [7.8, 0.06], [8.2, 0.06], [9.2, 0.05]]},
  "coil_about": "The coil: across = how wide each turn is, turns = how many while it lies ready on the foredeck, turns_left = [second, turns] as it runs out of his left hand and comes back in; lies = each turn lies so much higher than the one below.",
  "coil": {"turns": 5.0, "across": 0.34, "lies": 0.016, "turns_left": [[3.1, 5.0], [4.55, 4.6], [5.22, 1.6], [5.6, 1.4], [8.2, 3.2]]},
- "seen_about": "metres from the eye: beyond the first nobody tosses (the boat is simply tied up when it is home), beyond the second the loop and the coil are not drawn.",
- "seen": {"toss": 170.0, "loop": 70.0}
+ "seen_about": "metres from the eye: beyond the first nobody tosses (the boat is simply tied up when it is home), beyond the second the loop and the coil are not drawn. bold = while he works with it the rope is never thinner than this many dots of the screen, so that it can be seen from 40 m and more; it becomes as thin as every other rope while he makes it fast.",
+ "seen": {"toss": 170.0, "loop": 90.0, "bold": 2.4}
 }
