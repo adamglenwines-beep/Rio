@@ -624,7 +624,7 @@ quay or anything else in the game in this sort of category that i missed", then 
     dockhouse; a test holds that for each kind of place; the same fish reach the same places; and there are pictures and a short clip from Porto Vecchio
     of a pier crew and a ramp crew going from boat to store house and back. The late save is within the speed rule above.
 
-- [ ] **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
+- [x] v1.420 **P2 · They pull the gozzo up the beach, instead of it gliding up by itself** (needs P1)
   - Adam, 24 Dec, 10:41 pm: "other gozzo animation issue - they just glide up on the beach themselves". Claude described the movement below; Adam, 10:48 pm:
     "yes to your version". Points marked (Claude's pick) were not in that description.
   - Picture, from his clip on v1.368: `docs/mockups/boat-to-shore/2-now-glides-up-the-beach.jpg`. The boat swings round so close in that its hull seems to pass over a

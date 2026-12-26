@@ -57,6 +57,12 @@
    "button": "Tartana's net",
    "tip": "T3: a fishing tartana lies side-on to the wind, its net goes out between two poles and two men haul it in. Off: it only drifts there"
   },
+  "beach_haul": {
+   "on": true,
+   "off": "--nohaul",
+   "button": "Pull the boats up",
+   "tip": "P2: the man and the child of a fishing gozzo that lives on a beach or a boat ramp climb out, pull it up in short heaves and walk off with the fish, and push it down again in the morning. Off = v1.405: the boat glides up by itself"
+  },
   "stairs": {
    "on": true,
    "off": "--oldstairs",
