@@ -840,7 +840,7 @@ For T1 ask about the sails, the ropes and how the boats look in the game, not ab
 
 ## Part Z: finish
 
-- [ ] **Z1 · Checks and handoff**
+- [x] **Z1 · Checks and handoff** (done 26 Dec 2026: `claude/handoff-2026-12-26-plots-checks-cliffs-run.md`)
   - The full rule tests, the scripted game his way and the old way, the ten stories, the picture check on a late save, and a late save in real
     frames (`--playtimes`). Speed: v1.339 against the last version, taking turns.
   - `claude/handoff-<date>-plots-checks-cliffs-run.md`, in plain words. Adam is not a developer. In it:
