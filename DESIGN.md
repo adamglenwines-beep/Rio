@@ -843,6 +843,9 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   sea floor, an even blue seen low, no pale patches or grey smears. Numbers `godot/data/water.json` (`mend`).
 - **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
   none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
+- **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
+  there, loose flat stones on slopes; yards are earth and fine gravel. Drawing only, close by; from 100 m only a soft shade. Nothing on a quay. Rules
+  `godot/scripts/soft_foot.gd`, numbers `godot/data/soft_foot.json`.
 - **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
   families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
   Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.

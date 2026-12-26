@@ -896,7 +896,7 @@ looks and speed ideas in Claude's report of 24 Dec: "approve all of these". The 
 - [-] PARKED **V8 · Chimney smoke and gulls.** Thin smoke from some chimneys at mealtimes, leaning with the wind. A few gulls over the harbour, not in a flock that repeats.
 - [-] PARKED **V9 · Painted decoration.** Painted window frames, corner stones and a false window here and there, flat on the plaster, as on the Ligurian coast. Only on some
   prosperous painted houses, never on bare stone, with calm wall left between. The wall already knows where its windows are (the fitted stains use it).
-- [ ] **V10 · Houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
+- [x] v1.417 **V10 · Houses meet the ground softly**, with the dirt, weeds and tufts that Level 1 houses have at their foot. Not Godot's "proximity fade": it makes walls
   see-through to the card.
   - **It has a target picture since 26 Dec, 1:56 am: `docs/mockups/house-foot/1-left-now-right-target-MAIN.jpg`.** Left: the game. Right: what Adam wants. He had Gemini change a mock-up of
     Claude's: "I feel like the lines were too dark on the image that you mocked up. [...] This is much closer to the target. Well, actually, I guess this is the target." If a helper is on V10

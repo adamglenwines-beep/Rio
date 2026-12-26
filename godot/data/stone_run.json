@@ -116,6 +116,12 @@
    "off": "--oldsea",
    "button": "Sea: repairs",
    "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
+  },
+  "softfoot": {
+   "on": true,
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Off = the old way: a clean edge, flat yards"
   }
  }
 }
