@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.442 · A pause stops everything; clearer cloud shadows; the coin in your words
+Four small things you ticked in your document (chunk K2a).
+
+- **A pause now stops everything.** Cloud shadows, grass and bushes, the smoke and fire of the lime kiln and the flicker of lamps stand still with the sea. They ease to a stop in under half a second and go on from where they stood.
+- **Cloud shadows are clearly seen.** In full shade it is about 31 % darker than in the sun (it was 19 %). There are fewer of them, so that the day stays bright.
+- **The coin in your words.** Hover over the coin: "Yesterday: +13.", then "+30 exports", "-35 building upkeep", "-51 town upkeep (lanes, wells, watch)" and so on. The sums are the same.
+- **The crew fades ashore in about a second** at 1x (it was half a second), and the same when they go aboard in the morning. At 10x it is half a second as before.
+- Not perfect: while a cloud covers the whole view, it is 7 to 10 % darker than before. Close by, people look a little like a sieve while they fade, now for twice as long.
+
+Numbers: `v5` in `data/look.json`, `fade` in `data/berthing.json`. Pictures: `docs/progress/judged-2026-12-26/j1-pause.jpg`, `j2-cloud-shadows.jpg`, `j3-coin-hover.jpg`, `j4-fade-ashore.jpg`. Check that nothing moves in a pause: `tests/qa/pause_all.gd`.
+
 ## v1.441 · The rope man is drawn from bones
 **The rope man is drawn from bones (Y9, now on).** Adam: "everything approved to put in game". It was the only thing of this run that was built and still switched off.
 - He looks and moves as before, at the same seconds; a judge who did not know which was which could not tell the two apart.
