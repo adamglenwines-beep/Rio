@@ -1,0 +1,35 @@
+{
+ "about": "C3: land and sea joined up. LOADING: a boat's load is carried to the quay by the sending town's carriers and from the quay by the receiving town's, out of what each town's day left over (carrying.json); what they cannot carry is not shipped. At a dock any carrier can load (dock_effort = the haul it counts as). With no dock the boat is beached: only porters can load it, a haul of beach_effort, and at most beach_most units a day. on=false ('Boat loading free'): boats load and land their whole hold as before. LAND ROUTES: a route can go by land between two towns on one island when the ground between them is dry all the way; it has no boat and no upkeep, and moves what the sending town's carriers can take over that distance (land_free_most a day when carrying is free). The effort over open ground is the easiest way found on a grid of `cell` metres (never through the sea, out to land_reach metres), with every metre counted `rough` times (no lane) plus the climb. COMPARING (the route panel's two lines): by land, hours = effort / walk_per_hour and trips = load weight / what one carrier takes (mule_pack, or porter_pack with no mule stable). By sea, hours = metres / sea_per_hour plus the loading time at each end (load_hours_dock or load_hours_beach) and trips = load / the boat's hold. Cheaper = fewer carrier-hours (trips x hours).",
+ "on": true,
+ "dock_effort": 60,
+ "beach_effort": 160,
+ "beach_most": 4,
+ "land_free_most": 20,
+ "rough": 2.5,
+ "walk_per_hour": 1200,
+ "sea_per_hour": 6000,
+ "mule_pack": 4.0,
+ "porter_pack": 1.0,
+ "load_hours_dock": 0.5,
+ "load_hours_beach": 1.0,
+ "cell": 25.0,
+ "cart_pack": 12.0,
+ "roads": {
+  "about": "Carts plan D3 (v1.196): a land route follows the drawn lanes and cart roads where they join its two ends (store house to store house when the route names stores, else dock to dock, or the well with no dock). Road metres count as plain metres plus the climb, not as rough going; open ground is still allowed at the rough rate where there is no road, found on the same grid of `cell` metres, and a way may use both. Where a way with no steps (a cart road, or a lane no steeper than carrying.json cart_grade) joins the two ends without a break and the sending town has a cart, the load goes by cart first, then by mule, then by porter, as inside a town. With no such way all through, the load may change carrier at a store house of either town part-way (D2), when that makes the whole way no more than change_most times as long as going straight. The way is found again whenever a lane or building changes, so a road drawn later helps a route set up earlier. The panel's comparison uses the same way: cart_pack = what one cart takes a trip. on=false (or --nolandroads, or Test tools) = as before v1.196: open ground only, mules and porters only, the effort fixed when the route was set up.",
+  "on": true,
+  "change_most": 1.5,
+  "gap_most": 60.0,
+  "gap_about": "A break in a road is crossed straight over open ground, at the rough rate, from the end of one lane to the nearest point of another no more than gap_most metres off, if the ground between is dry."
+ },
+ "cliff_grade": 1.2,
+ "cliff_grade_about": "N2 (v1.210): a way by land does not go over a cliff: a step of the search that rises or falls more than this many metres for each metre along is left out (the same number as plots.json lane.round.max_grade). 0 = no such rule, as before v1.210. Gorgona's two plains have no way by land between them.",
+ "land_reach": 5000.0,
+ "dockhouse": {
+  "about": "X1: the dock rules (Test tools, Docks matter; off = as before v1.126). crane = units a day the dockhouse's crane loads or lands at its town's dock without carriers (index = level; 0 = a bare dock), shared by all that town's boats that day; the rest is carried as before. speed = how many times as fast a boat loads there, for the route panel's comparison (load_hours_dock is divided by it). The town's highest dockhouse counts, wherever it stands. heavy = goods that a boat route loads and lands only at a dock (large stone and timber): with no dock at either end the route cannot be set up, and if a dock goes the load stays put. A founding voyage's settlers land their few loads by hand, and an outpost camp's own landing counts as its dock (both left as before).",
+  "on": true,
+  "crane": [0, 4, 8, 12, 18, 24],
+  "speed": [1.0, 1.25, 1.5, 2.0, 2.5, 3.0],
+  "heavy": [],
+  "heavy_about": "A3 (v1.185, Adam): stone and timber no longer need a dock; a gozzo may beach them like any other good, so a town can never be stuck with no stone and no way to bring any. The list was [\"stone\", \"wood\"] (X1); put them back to bring the old rule back."
+ }
+}
