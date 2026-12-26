@@ -9,6 +9,7 @@ const QA := preload("res://tests/qa/qa.gd")
 
 const VIEWS := [
 	["cala66", 76, 72, 112, -52, 66, 12.0], ["cala100", 78, 78, 100, -48, 100, 12.0], ["cala150", 78, 78, 100, -48, 150, 12.0],
+	["cala66am", 76, 72, 112, -52, 66, 8.0], ["cala66pm", 76, 72, 112, -52, 66, 17.0], ["calatarget", 84, 80, 118, -40, 50, 12.0], ["calaeast", 98, 60, 60, -45, 45, 12.0], ["calalow8", 84, 72, 160, -12, 40, 8.0], ["calalow12", 84, 72, 160, -12, 40, 12.0],
 	["porto100", 92, -74, 180, -48, 100, 12.0], ["porto40", 92, -74, 150, -40, 40, 12.0],
 	["gian150", 459, 79, 300, -52, 150, 12.0], ["gianbay", 528, 122, 48, -45, 120, 12.0], ["palm150", 424, -185, 270, -52, 150, 12.0], ["palmbay", 480, -300, 172, -45, 120, 12.0],
 	["gorg120", 18, -529, 45, -45, 130, 12.0],
@@ -55,7 +56,10 @@ func run(m) -> void:
 			await _time(m, v[0], int(QA.arg("time", "3")))
 			continue
 		for tk in takes:
-			_repairs(m, not str(tk[0]).begins_with("old"))
+			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves") and not str(tk[0]).begins_with("oldisles")))
+			_switch(m, "sea_isles", not (str(tk[0]).begins_with("oldisles") or str(tk[0]).begins_with("oldwaves")))      # V13: "oldisles" = only the floors as in v1.418, "oldwaves" = all of V13 off
+			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
+			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor
 			var was := {}
 			for p in tk[1]:
 				was[p] = mat.get_shader_parameter(p)
@@ -149,6 +153,10 @@ func _without(parts: String) -> Shader:
 
 
 func _repairs(m, yes: bool) -> void:
-	if (StoneRun.cfg.switches as Dictionary).has("sea_mend") and StoneRun.on("sea_mend") != yes:
-		StoneRun.set_on("sea_mend", yes)
-		m._stone_switched("sea_mend")
+	_switch(m, "sea_mend", yes)
+
+
+func _switch(m, what: String, yes: bool) -> void:
+	if (StoneRun.cfg.switches as Dictionary).has(what) and StoneRun.on(what) != yes:
+		StoneRun.set_on(what, yes)
+		m._stone_switched(what)
