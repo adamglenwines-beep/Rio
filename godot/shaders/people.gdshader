@@ -19,9 +19,12 @@ uniform mat4 chest_next = mat4(1.0);
 varying flat vec3 pick;
 
 #include "res://shaders/clothes.gdshaderinc"
+#include "res://shaders/fades.gdshaderinc"
+varying flat float seen;              // Y8: how much of this one is there (the instance colour's alpha)
 
 void vertex() {
 	pick = INSTANCE_CUSTOM.rgb;
+	seen = COLOR.a;
 	int hold = int(INSTANCE_CUSTOM.a) / 2;
 	float on = INSTANCE_CUSTOM.a - float(hold * 2);
 	VERTEX += CUSTOM0.xyz * on;
@@ -40,6 +43,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (left_out(FRAGCOORD.xy, seen)) { discard; }
 	vec4 t = texture(colour, UV);
 	ALBEDO = clothed(t.rgb, int(UV2.x + 0.5), pick, woman);
 	ROUGHNESS = t.a;
