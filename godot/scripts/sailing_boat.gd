@@ -233,7 +233,15 @@ func fade(much: float) -> void:
 func _tell_seen() -> void:
 	for mi: MeshInstance3D in [helmsman, hand] + children:
 		if mi != null:
-			mi.set_instance_shader_parameter(&"seen", _seen)
+			mi.set_instance_shader_parameter(&"seen", _seen * (_at_post if mi == hand else 1.0))
+
+
+## A fishing tartana: how much of the man at the ropes is there; the rest of him tosses the rope at the bow (scripts/big_toss.gd). The boats with a hoist show do this in hoist_show.gd.
+var _at_post := 1.0
+func away(much: float) -> void:
+	if much != _at_post and _fishes:
+		_at_post = much
+		_tell_seen()
 
 
 ## T3-net: the two families of a fishing tartana, [{"man", "child": their clothes}, ..]: the man at the tiller with one child, the man at the ropes with the other.
