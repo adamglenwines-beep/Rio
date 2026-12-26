@@ -173,11 +173,16 @@ func _init() -> void:
 			told = told and r.c[i].a == 0.0
 	ok("bare stone gets it on paving, as much as a painted front", is_equal_approx(bare_front, front) and (r.i as PackedInt32Array).size() > 0)
 	ok("none in its doorway", bare_door == 0.0)
+	var join := 0.0                                          # (the drawing leaves the first 5 cm of the strip out, so it has to begin 5 cm inside the wall)
+	for i in r.v.size():
+		if r.uv2[i].x < 0.5 and r.uv[i].y == 0.0:
+			join = maxf(join, absf(r.v[i].z - 0.05))
+	ok("the dirt on the paving begins right at the bare stone", join < 0.02)
 	ok("nothing where no paving lies", bare_back == 0)
 	ok("its wall is told from a painted one", told and Array(a.c).all(func(c: Color) -> bool: return c.a == 1.0))
 	ok("no loose stones from here", r.small.chip.is_empty())
 	ok("its weeds stand on the paving, none at the door", (r.small.grass + r.small.leafy).all(func(e: Array) -> bool: return (e[0] as Transform3D).origin.z < 0.0 and absf((e[0] as Transform3D).origin.x - 3.0) > 0.6))
-	ok("the damp on bare stone is only a little darker", Soft.cfg.bare.stone.min() >= 0.6 and Soft.cfg.bare.moss.min() >= 0.55)
+	ok("the damp on bare stone is only a little darker", Soft.cfg.bare.stone[1] >= 0.6 and Soft.cfg.bare.moss[1] >= 0.6 and Soft.cfg.bare.stone[1] > Soft.cfg.wall.stone[1])
 	var kept_paving: Array = t.plots.wedges
 	t.plots.wedges = []
 	s._look_round([])

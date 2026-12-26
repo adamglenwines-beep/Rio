@@ -362,6 +362,8 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 	var most := float(B.batter_max)
 	var wealth := str(h.wealth)
 	var only: Array = cfg.bare.at if bare else []
+	var ledge := 0.004 if bare else 0.045                        # (with 4 cm more the dirt began that far from the bare stone, and a thin line of clean paving lay between)
+	var inside := -0.05 if bare else 0.0                         # (the strip on the ground begins 5 cm inside the wall, and the drawing leaves those 5 cm out)
 	var its_wall := 0.0 if bare else 1.0                         # (the points' alpha tells the drawing which kind of wall it is)
 	var P: Dictionary = cfg.plants
 	var P_most := float((P.clumps_per_m as Dictionary).values().max())
@@ -440,7 +442,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				slant[e] = 0.0
 		for k in [0, n]:                                         # (on a slope the ground at that corner is not that under the plaster's corner)
 			var e := 0 if k == 0 else 1
-			var t := _shift(S[k][1], fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e])) if S[k][0] == "earth" else 0.0
+			var t := _shift(S[k][1], fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]), ledge) if S[k][0] == "earth" else 0.0
 			if t != 0.0:
 				var y := _earth_y(_beside(w, S[k][3]) + (w.dir as Vector2) * t)
 				S[k][1] = clampf(y, float(S[k][1]) - 0.4, float(S[k][1]) + 0.4)
@@ -461,9 +463,9 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var turn := dir * float(slant[e]) if k == 0 or k == n else Vector2.ZERO
 			for r in tall:
 				var y := gy - 0.02 if r == 0 else (gy + high if r == tall - 1 else clampf(rows[r - 1], gy - 0.02, gy + high))
-				var at := c + o * _face(y, fy, lean, most, plinth)
+				var at := c + o * _face(y, fy, lean, most, plinth, ledge)
 				if turn != Vector2.ZERO:
-					at += dir * _shift(y, fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]))
+					at += dir * _shift(y, fy, lean, next_lean[e], most, plinth, slant[e], o.dot(next_out[e]), ledge)
 				V.append(Vector3(at.x, y, at.y))
 				UV.append(Vector2(u, y - gy))
 				UV2.append(Vector2(1.0, y - fy))
@@ -494,9 +496,9 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var s: Array = S[k]
 			var u: float = s[3]
 			var y: float = s[1]
-			var c := p0 + dir * u + o * maxf(0.0, _face(y, fy, lean, most, plinth) - 0.05)
+			var c := p0 + dir * u + o * maxf(inside, _face(y, fy, lean, most, plinth, ledge) - 0.05)
 			if k == 0 or k == n:
-				c += dir * _shift(y, fy, lean, next_lean[0 if k == 0 else 1], most, plinth, slant[0 if k == 0 else 1], o.dot(next_out[0 if k == 0 else 1]))
+				c += dir * _shift(y, fy, lean, next_lean[0 if k == 0 else 1], most, plinth, slant[0 if k == 0 else 1], o.dot(next_out[0 if k == 0 else 1]), ledge)
 			var wide: float = WIDE.get(s[0], 0.3)
 			var e := c + o * wide
 			var mid := c + o * wide * MID
@@ -537,7 +539,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 			var wd := float(cfg.ground.wide.get(last[0], 0.3))
 			var next: Array = ends[after][0]
 			var y := float(last[1]) if last[0] == "earth" else maxf(float(last[1]), float(next[1]))
-			var at: Vector2 = (w.q as Vector2) + o * maxf(0.0, _face(last[1], fy, lean, most, plinth) - 0.05) + (w.dir as Vector2) * _shift(last[1], fy, lean, next_lean[1], most, plinth, slant[1], o.dot(next_out[1]))
+			var at: Vector2 = (w.q as Vector2) + o * maxf(inside, _face(last[1], fy, lean, most, plinth, ledge) - 0.05) + (w.dir as Vector2) * _shift(last[1], fy, lean, next_lean[1], most, plinth, slant[1], o.dot(next_out[1]), ledge)
 			var o2: Vector2 = walls[after].out
 			var j := V.size()
 			var out := {"v": V, "uv": UV, "uv2": UV2, "c": C}
@@ -598,7 +600,7 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 				var dry := clampf(float(P.dry_share[place]) + rng.randf_range(-1.0, 1.0) * minf(0.35, float(P.dry_share[place]) + 0.08), 0.0, 1.0)
 				var light := rng.randf_range(0.8, 1.2) * float(P.light[place])
 				var v := clampf(u + du, 0.05, float(w.len) - 0.05)
-				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth) - 0.03) + away)
+				var p: Vector2 = p0 + dir * v + o * (maxf(0.0, _face(s[1], fy, lean, most, plinth, ledge) - 0.03) + away)
 				var g := 0.0
 				if same and v >= us[k] and v <= us[k + 1]:       # (try 3: between two spots on the same ground its height is known)
 					var x := (v - us[k]) / maxf(us[k + 1] - us[k], 0.01)
@@ -706,18 +708,19 @@ func _part(h: Dictionary, bare := false) -> Dictionary:
 
 
 ## How far out a wall's face lies at height y: leaning out below the floor on its base, a low stone foot above it, then plaster.
-static func _face(y: float, floor_y: float, lean: float, most: float, plinth: bool) -> float:
+## ledge = how far the base stands out before the wall right under the floor (KA1: at a house of bare stone it is flush with the wall).
+static func _face(y: float, floor_y: float, lean: float, most: float, plinth: bool, ledge := 0.045) -> float:
 	if y < floor_y - 0.006:
-		return minf(most, lean * (floor_y - y)) + 0.045
+		return minf(most, lean * (floor_y - y)) + ledge
 	return 0.062 if plinth and y < floor_y + 0.644 else 0.014
 
 
 ## How much further along it a wall goes at an outward corner at height y, as far as the next wall's face there: slant = this wall's way against
 ## where that one looks (0: no such corner), same = how far both look the same way.
-static func _shift(y: float, floor_y: float, lean: float, its_lean: float, most: float, plinth: bool, slant: float, same: float) -> float:
+static func _shift(y: float, floor_y: float, lean: float, its_lean: float, most: float, plinth: bool, slant: float, same: float, ledge := 0.045) -> float:
 	if slant == 0.0:
 		return 0.0
-	return clampf((_face(y, floor_y, its_lean, most, plinth) - _face(y, floor_y, lean, most, plinth) * same) / slant, -0.5, 0.5)
+	return clampf((_face(y, floor_y, its_lean, most, plinth, ledge) - _face(y, floor_y, lean, most, plinth, ledge) * same) / slant, -0.5, 0.5)
 
 
 ## The spot on the ground a hand from a wall, `u` metres along it.
