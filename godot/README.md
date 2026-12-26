@@ -1179,18 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.434 · Water stops in a pause
-**Water that stops in a pause (Y7).** Press pause with water in view, best at a boat ramp or a beach: the swell, ripples, foam,
-the net of light on the sea floor, the waves on beaches and rocks and the sea on a ramp all come to rest, and the boats lie quite still.
-- It slows down over the first 0.4 seconds of a pause and gathers way again over the first 0.4 seconds after it, so nothing jumps.
-- You can still move the camera in a pause. At 5x and 10x the water keeps its normal pace, as before.
-- There is no switch. `data/water.json` -> `rolling` -> `pause` -> `eases` is how long it takes to stop (0 = at once).
-- Falls short: the clouds' shadows still drift over the still water (the most noticeable), and smoke, grass, plants and the flicker of lamps
-  in windows go on in a pause, as before.
-- How: the sea has one clock (`Sea.tick()` in `scripts/sea.gd`) and everything that is water goes by it. Before, foam, ripples and ramps went
-  by Godot's own time, which cannot be stopped and started again every hour (the foam then jumped once; that is gone too).
-- Checks: `tests/sea_pause_test.gd` (rules); `tests/qa/sea_pause.gd` counts the dots of water that change in a pause.
-
 ## v1.433 · Dark gaps at the edge of the paving are closed
 **Dark gaps at the edge of the paving are closed (Y3).** In v1.432 one could look through between the outermost stones of a lane into a black gap, where the ground lies lower right beside the paving (at the west side of Porto Vecchio, for one). Now the sand is measured at the stones as well as further out, and it ends inside the ground. The look is the same otherwise.
 Numbers: `edge` in `data/soft_foot.json` (`gap`, `over`, `dip`). Code: `scripts/sand_edge.gd`. Picture: `docs/progress/plots-checks-cliffs/y3-gaps-closed.jpg`.
