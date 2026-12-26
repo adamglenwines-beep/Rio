@@ -8,6 +8,7 @@ uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 cut_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
 #include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
+#include "res://shaders/shore_waves.gdshaderinc"
 // The valley (v1.30): with relief = 1, steep ground turns to rock, the shore to sand and
 // shingle, and the wild slopes get dark scrub.
 uniform float relief = 0.0;
@@ -141,6 +142,8 @@ float height_mix(float w, float ha, float hb) {
 
 void fragment() {
 	vec3 spot = isle_spot(wp.xz);          // where this ground is in the top-down maps
+	float shore_rough = 0.96;              // V14: wet sand shines
+	float shore_shine = 0.0;
 	if (spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
 		discard;
 	}
@@ -312,9 +315,15 @@ void fragment() {
 		}
 		c = mix(c, sand, relief * smoothstep(1.3, 0.4, wp.y));
 		}
-		c = mix(c, c * 0.55, relief * smoothstep(0.25, -0.3, wp.y));
+		float live = shore_beat.z > 0.5 && wp.y < 2.0 && spot.z > 0.5 ? 1.0 : 0.0;      // V14
+		c = mix(c, c * 0.55, relief * smoothstep(mix(0.25, 0.02, live), -0.3, wp.y));
 		float wet = wet_height > 0.0 ? relief * smoothstep(wet_height * (0.75 + 0.5 * n3), wet_height * 0.35, wp.y) : 0.0;
+		wet *= 1.0 - live * (1.0 - shore_damp);
 		c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), wet);
+		if (live > 0.5 && wp.y < 1.2) {      // V14: the waves run up the sand and draw back
+			vec2 te = textureLod(shore_waves, shore_spot(wp.xz).xy, 0.0).rg;
+			c = mix(c, shore_on_sand(c, wp, te, texture(noise_tex, wp.xz * 0.017 + vec2(0.13, 0.57)).rgb, texture(noise_tex, wp.xz * 0.11 + vec2(0.0, 0.31)).rgb, shore_rough, shore_shine), relief);
+		}
 	} else {
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);
@@ -331,5 +340,6 @@ void fragment() {
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION = c * rock_fill_other * rock_w;
 	}
-	ROUGHNESS = 0.96;
+	ROUGHNESS = shore_rough;
+	SPECULAR = 0.5 * mix(1.0, 1.3, shore_shine);
 }
