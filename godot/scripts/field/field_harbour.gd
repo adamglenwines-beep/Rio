@@ -2744,9 +2744,11 @@ func _sail_boats() -> void:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
 		var toss: TossShow = boat.get_meta(&"toss") if boat.has_meta(&"toss") else null
+		# Y8: the rules look twice a second whether a boat is home, and send the fish off then: until that moment its crew is still aboard, so that nobody is gone meanwhile (nothing in the rules waits for this)
+		var held := StepAshore.waits((float(S.back_to) + float(S.get("rests", 0.0))) * day_len) / day_len if on_land == null and not boat.has_meta("ramp") and float(S.back_to) < 2.0 else 0.0
 		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
 		if toss != null:
-			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0)
+			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0, held)
 		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
@@ -2755,6 +2757,7 @@ func _sail_boats() -> void:
 			w["state"] = "back"
 		var tidies := float(S.get("rests", 0.0))                # Y2: at a quay without a toss it lies at its place, and its crew is still aboard for a while
 		var fast_at := float(S.back_to) + tidies * float(Berthing.cfg.tidies.rope) if tidies > 0.0 else 0.0
+		tidies += held
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
@@ -2762,14 +2765,14 @@ func _sail_boats() -> void:
 			if real > 0.0:
 				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
 			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) - ph) * day_len / _step_fast)
+			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast)
 			if boat.has_meta("crew"):
 				(boat.get_meta("crew") as GozzoNew).fade(much)
 			elif boat.has_meta(&"sailing"):
 				(boat.get_meta(&"sailing") as SailingBoat).fade(much)
 		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
 		if rope != null:
-			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at
+			rope.visible = str(w.state) == "moored" or tidies > 0.0 and ph >= fast_at and not (toss != null and toss.busy())
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")

@@ -19,6 +19,14 @@ static func aboard(since: float, left: float) -> float:
 	return clampf(minf(since / float(F.boards), left / float(F.out)), 0.0, 1.0)
 
 
+## The rules look at the harbour every half second of the game (GameClock.step), and send a boat's fish off at the first look after it is home: so many seconds later than `home` (seconds of the day).
+static func waits(home: float) -> float:
+	if not on():
+		return 0.0
+	var st := GameClock.step()
+	return ceilf(home / st - 0.000001) * st - home
+
+
 ## How far he has walked when the rules say `metres`: he sets off slowly (he is still half there), and has caught up after `joins` metres.
 static func sets_off(metres: float, joins: float) -> float:
 	if metres >= joins or metres <= 0.0:

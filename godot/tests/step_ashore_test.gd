@@ -32,6 +32,11 @@ func _initialize() -> void:
 	ok(absf(t - float(F["in"])) < 0.02, "whole after %.2f s" % t)
 	ok(StepAshore.ashore(0.4, 0.0) == 0.4, "a pause changes nothing")
 	ok(StepAshore.ashore(1.0, 0.1, 0.0) == 0.0 and StepAshore.ashore(1.0, 0.1, 5.0) == 1.0, "away at the end of his way back, whole before")
+	var st := GameClock.step()
+	for h in [205.97, 221.49, 227.57, 174.38, 200.0, 0.01]:    # the rules' next look after he is home
+		var w := StepAshore.waits(h)
+		ok(w >= 0.0 and w < st and absf(fposmod(h + w + st * 0.5, st) - st * 0.5) < 0.001, "aboard until the rules look (%.2f waits %.2f)" % [h, w])
+	ok(StepAshore.waits(200.0) == 0.0, "home at the very moment of a look: no waiting")
 	var L := float(F.joins)
 	var last := 0.0
 	for i in range(1, 400):
