@@ -100,7 +100,7 @@ func _town() -> void:
 	for X in [T, U]:
 		LiveFish.advance(X, 18.0)
 		ok(int(X.count.caught) == 6, "saved and loaded in the middle: the catch once, %d" % int(X.count.caught))
-	ok(str(T.count) == str(U.count), "and the same evening: %s, %s" % [T.count, U.count])
+	ok(T.count == U.count, "and the same evening: %s, %s" % [T.count, U.count])
 
 
 ## The boats' hours (FishTrips): home when the fish is ashore, at its place `berth` seconds sooner, and before that nothing is cut short.

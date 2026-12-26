@@ -141,12 +141,12 @@ func _go() -> void:
 	var crew := GozzoNew.board(boat, int(_arg("place", "5")))
 	var H := BeachHaulShow.make(boat, Vector2.ZERO, Vector2(0, -1), _ramp if kind == "ramp" else _high, Vector2(1.5 * int(_arg("side", "1")), 0) * -1.0, kind != "ramp", 3.0 if kind == "ramp" else 0.0)
 	var morning := _arg("when", "home") == "morn"
-	var have := BeachHaul.whole(H.P)
+	var have := BeachHaul.whole(H.P) if morning else BeachHaul.whole_home(H.P)   # (Y2: each its own)
 	var day := 480.0
 	var out0 := 60.0
 	var back0 := 200.0
 	var row := 40.0
-	var S := {"out_from": out0 / day, "out_to": (out0 + have + row) / day, "back_from": back0 / day, "back_to": (back0 + have + row) / day, "ramp_share": have / (have + row), "gather": 4.0 / row, "drift": 0.7, "turn": 7.0 / day}
+	var S := {"out_from": out0 / day, "out_to": (out0 + have + row) / day, "back_from": back0 / day, "back_to": (back0 + have + row) / day, "ramp_share": have / (have + row), "up_share": have / (have + row), "gather": 4.0 / row, "drift": 0.7, "turn": 7.0 / day}
 	print("QA haul: %s %s, side %d, %d heaves, astern %d, touch %.1f, land %.1f s of %.1f" % [kind, _arg("when", "home"), H.side, H.P.heaves, H.P.astern, H.P.touch, BeachHaul.seconds(H.P, morning), have])
 	var zero := out0 if morning else back0 + row + have - BeachHaul.seconds(H.P)
 	var move := func(b: Node3D, t: Transform3D, dry: float) -> void:

@@ -464,6 +464,12 @@ func _quay_row() -> void:
 	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
+## A trade's tip; Y2 (26 Dec 2026): for a fishing family with the line on where its boat lies.
+static func use_tip(use: String) -> String:
+	var t := str(Uses.cfg.uses[use].get("tip", ""))
+	return t + (" " + Berthing.words("beach") if use == "fishing" else "")
+
+
 ## Y2 (26 Dec 2026): what a dock, a pier, a quay or a slipway means for a fishing boat, as a line of its own in its tip.
 static func berth_tip(k: String) -> String:
 	var t := Berthing.words(k)
@@ -974,7 +980,7 @@ func _fill_strip() -> void:
 				field.set_tool("use")
 				update()), t == "use")
 			for fn in field.function_list():
-				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), str(Uses.cfg.uses[fn].get("tip", ""))], func():
+				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), use_tip(str(fn))], func():
 					field.brush_use = fn
 					field.set_tool("paint")
 					update())
