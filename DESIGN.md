@@ -763,7 +763,7 @@ The plan and its rules are in `claude/island-run-plan.md`.
 - **Springs** are fixed spots (on Capraia one at each town site; its two inland springs were removed on 14 Dec 2026 as too high to use). A well can only go on a spring.
 - **Resources are places on the map**, as in Manor Lords: stone (rock knolls on the east side of the ridge),
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
-  leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
+  leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
@@ -778,7 +778,12 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **Ends:** where a wall ends, its flat runs out into the hill softly over 4 m, behind a bend too: never a step or a pit. It keeps 3 m and more from lanes, houses and quays, so that its end boulder stands whole.
 - **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
-- **Not yet:** crops on them (vines, lemons, olives), the map without its own old terraces, building by hand while stone is carried, stairs, fertility.
+- **What grows there** is chosen before drawing or on the wall's card: bare, vines, lemons or olives; planting is free. A lemon grower, winemaker or olive grower lives of any
+  planted terrace of 40 m2 or more within 70 m; when it is cleared or pulled down the family keeps its trade and stands idle, and its card says why.
+- **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
+  makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
+  card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
+- **Not yet:** building by hand while stone is carried, stairs, fertility.
 - Rules in `godot/scripts/terraces.gd`, the tool in `terrace_tool.gd`, drawing in `terrace_view.gd`, every number and word in `godot/data/terraces.json`.
 
 ## Open questions

@@ -65,6 +65,10 @@ func _init() -> void:
 	var kinds := {"spring": true}
 	for r in Island.resources():
 		kinds[str(r.kind)] = true
+	Terraces.ready()
+	for k: String in Terraces.cfg.crops.order:   # K7, step 4: what the player plants on his terraces has its icon too
+		if k != "":
+			kinds[k] = true
 	ok(kinds.size() >= 11, "all the kinds are found (%d)" % kinds.size())
 	var used := {}
 	for k: String in kinds:
