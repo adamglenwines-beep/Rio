@@ -34,24 +34,6 @@ uniform float far_joint = 0.7;       // brightness of the joints there
 uniform float joint_dark = 0.3;      // brightness of the joints near by, as the pieces were made with
 uniform float far_top = 1.15;        // the top row there, against near by
 uniform float far_foot_up = 1.3;     // the shade at the foot goes up to here there
-// Blending into the hill (Adam, 26 Dec: "a little weaker / blended into the landscape a little more"): earth and grass creep over the
-// top row and up from the foot in places, and far walls take some of the ground's colour. Numbers: data/cliff_look.json blend.
-uniform sampler2D grass_tex : repeat_enable, filter_linear_mipmap;   // the ground's own picture of grass, so what has crept over looks like the strip it came from
-uniform float grass_m = 6.0;         // metres it covers
-uniform vec3 creep_earth = vec3(0.31, 0.215, 0.135);
-uniform vec3 creep_grass = vec3(0.27, 0.26, 0.11);
-uniform float creep_m = 3.0;         // size of the places, metres
-uniform float top_share = 0.4;       // share of the top row where something has crept over
-uniform float foot_share = 0.6;      // share of the foot
-uniform float hang = 0.3;            // so far down from the top edge there, metres
-uniform float climb = 0.45;          // so far up from the foot
-uniform float fray = 0.5;            // how uneven the edge of it is, metres
-uniform float sink = 0.7;            // a top stone lies this much lower where it is grown over (share of its height)
-uniform float creep_most = 0.9;      // never quite hides the stones
-uniform float far_from = 60.0;       // from this many metres off the wall takes the ground's colour ...
-uniform float far_to = 350.0;        // ... most of it from here
-uniform float far_by = 0.35;         // by this share
-uniform vec3 far_ground = vec3(0.29, 0.24, 0.13);
 
 varying flat vec3 tone;
 varying vec3 v_along;
@@ -60,11 +42,6 @@ varying float v_high;                // metres above the foot
 varying vec2 v_uv;
 varying float v_old;                 // 1 in the middle of a weathered patch
 varying float v_moss;                // the same for lichen and moss
-varying vec2 v_there;                // a place on the wall: along it, and with height
-varying vec2 v_creep;                // how much has crept over the top and up the foot here, 0 to 1
-varying float v_green;               // more grass (1) or more earth (0)
-varying float v_down;                // metres below the wall's top edge
-varying float v_far;                 // share of the ground's colour
 varying float v_near;                // 1 near by, 0 where the stones' unevenness is finer than a pixel
 
 float h1(vec2 p) {
@@ -96,17 +73,11 @@ void vertex() {
 		tone = vec3(mix(1.0, far_joint / max(joint_dark, 0.05), calm));      // (the dark sheet behind the stones)
 	}
 	vec3 face = normalize(w.out_dir + vec3(0.0, w.lean, 0.0));
-	vec2 on_map = w.top.xz / (creep_m * 6.0);
-	vec4 patches = textureLod(noise_tex, on_map, 1.0);
-	float other = textureLod(noise_tex, on_map.yx * 1.3 + 0.41, 1.0).r;
-	v_creep = smoothstep(vec2(-0.06), vec2(0.06), vec2(patches.r, other) - mix(vec2(0.7), vec2(0.3), vec2(top_share, foot_share)));
-	v_green = smoothstep(0.4, 0.6, textureLod(noise_tex, on_map * 0.7 + 0.73, 1.0).r);
 	if (z < 0.0) {
 		z -= w.push;                          // what lies behind reaches the ground however far the top stands out
 	}
 	if (top_row) {
 		y *= y > 0.0 ? mix(1.0 - ragged, 1.0 + ragged, r1) * (r3 > 0.94 ? 1.35 : (r3 < 0.05 ? 0.35 : 1.0)) : 1.0;      // no two alike; one in twenty sticks up, one in twenty is gone
-		y *= y > 0.0 ? 1.0 - sink * v_creep.x : 1.0;
 		tone = mix(vec3(1.0), tone, 0.75) * top_light * mix(1.0, far_top, calm);
 		face = w.out_dir;
 	} else if (UV2.x >= 0.75) {
@@ -128,9 +99,6 @@ void vertex() {
 	vec2 there = vec2(p.x + p.z, p.x - p.z) * 0.7 + vec2(p.y * 1.7, -p.y * 0.6);
 	v_old = smoothstep(0.35, 0.68, textureLod(noise_tex, there / (patch_m * 4.0), 2.0).r);
 	v_moss = smoothstep(0.52, 0.7, textureLod(noise_tex, there / patch_m * 0.9 + 0.37, 1.0).r) * (top_row ? 0.55 : 0.4) * mix(1.0, 0.6, r2);
-	v_there = there;
-	v_down = -y;
-	v_far = far_by * smoothstep(far_from, far_to, length((VIEW_MATRIX * vec4(w.top, 1.0)).xyz));
 	v_near = 1.0 - smoothstep(bump_to * 0.4, bump_to, length((VIEW_MATRIX * vec4(w.top, 1.0)).xyz));
 	v_along = (VIEW_MATRIX * vec4(w.along, 0.0)).xyz;
 	v_up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
@@ -144,23 +112,8 @@ void fragment() {
 	c *= mix(vec3(1.0), (1.0 - patch_vary) * patch_hue, v_old);
 	c = mix(c, growth * mix(0.7, 1.3, l * 0.5), v_moss);
 	c *= mix(foot_dark * foot_hue, vec3(1.0), smoothstep(0.0, max(v_foot, 0.01), v_high));
-	// earth and grass that have crept over it
-	float uneven = (texture(noise_tex, v_there * 0.31).r - 0.5) * fray * 2.0;
-	vec2 bare = vec2(v_down, v_high) + uneven - mix(vec2(-fray), vec2(hang, climb), v_creep);
-	vec2 over = 1.0 - smoothstep(vec2(-0.1), vec2(0.1), bare);
-	float creep = max(over.x, over.y) * creep_most;
-	vec2 g_uv = v_there / grass_m;
-	vec2 gx = dFdx(g_uv);
-	vec2 gy = dFdy(g_uv);
-	vec3 n = normalize(NORMAL);
-	if (creep > 0.01) {
-		float tuft = textureGrad(grass_tex, g_uv, gx, gy).r;
-		float green = clamp(v_green + 0.35 * over.x - 0.35 * over.y + 2.0 * uneven, 0.0, 1.0);
-		c = mix(c, mix(creep_earth * (0.55 + 0.45 * l), creep_grass * (0.45 + 1.3 * tuft), green), creep);
-		n = normalize(n + v_up * creep);      // it lies on the wall like a little bank, and has the ground's light
-	}
-	c = mix(c, far_ground, v_far);
 	ALBEDO = c;
+	vec3 n = normalize(NORMAL);
 	if (v_near > 0.02) {
 		vec3 nm = textureGrad(nrm_tex, v_uv, dFdx(v_uv), dFdy(v_uv)).xyz * 2.0 - 1.0;
 		vec3 t = normalize(v_along);

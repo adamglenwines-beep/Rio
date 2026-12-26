@@ -23,8 +23,8 @@ func _init() -> void:
 	var springs := [Vector2(66, -66), Vector2(57, 60)]
 	var none := []
 	# wells only on springs
-	ok(not H.place_check("fountain", Vector2(0, 0), springs, none).ok, "a well away from any spring is refused")
-	var chk := H.place_check("fountain", Vector2(64, -64), springs, none)
+	ok(not H.place_check("fountain", Vector2(0, 0), springs, none, false).ok, "a well away from any spring is refused")
+	var chk := H.place_check("fountain", Vector2(64, -64), springs, none, false)
 	ok(chk.ok and (chk.at as Vector2).distance_to(springs[0]) < 0.01, "a well near a spring goes onto the spring")
 	# no well, no stall
 	ok(T.stall_check("fish_stall", Vector2(60, -68), none, 1.6) != "", "a stall with no well is refused")

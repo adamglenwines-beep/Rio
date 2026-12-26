@@ -489,12 +489,6 @@ func sees(at: Vector3, planes: Array, eye: Vector3) -> bool:
 ## more: "gone": seconds of the game's day since it left its berth, "left": until it is at the next one, "next": how it will lie there, "feet": as in
 ## berth(), "fast": the game's speed.
 func sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more := {}) -> void:
-	_begin()
-	_sea(base, crew, planes, eye, more)
-	_fades(sees(base.origin, planes, eye))
-
-
-func _sea(base: Transform3D, crew: bool, planes: Array, eye: Vector3, more: Dictionary) -> void:
 	if _done != -2:
 		_done = -2
 		plan = {}
@@ -655,14 +649,13 @@ func _sit_at_tiller(him: MeshInstance3D, u: float, faces: Vector2, tiller: float
 
 ## deck: his spot in the boat's own frame while he is aboard (for the checks).
 func _walks(at: Vector3, dir: Vector3, metres: float, which := 0, deck = null) -> void:
-	_afoot[which] = crews.size()
 	var c := SailingBoat._clothes(who + which)
 	var d := Vector2(dir.x, dir.z).normalized()
 	if which == 0:
 		walker = {"at": at, "dir": d, "metres": metres, "deck": deck}
 	else:
 		below.append({"at": at, "dir": d, "deck": deck})
-	crews.append({"which": which, "kind": "people", "who": "man", "aside": 0.0, "tall": 1.0, "step": own, "look": Color(c.x, c.y, c.z, 0.0), "n": 0,
+	crews.append({"kind": "people", "who": "man", "aside": 0.0, "tall": 1.0, "step": own, "look": Color(c.x, c.y, c.z, 0.0), "n": 0,
 		"w": {"at": Vector2(at.x, at.z), "y": at.y, "dir": d, "still": false, "walked": metres, "back": false}})
 
 
@@ -954,12 +947,6 @@ func _helm() -> void:
 		helm.transform = CrewPlay.station(kind, "tiller")
 
 
-func _hand() -> void:
-	if hand == null:
-		hand = _man(CrewPlay.man(SailingBoat._clothes(who + 1)))
-		hand.transform = CrewPlay.station(kind, "rope")
-
-
 func _mate() -> void:
 	if mate == null:
 		mate = _man(HoistMan.man(SailingBoat._clothes(who + 2)))
@@ -974,12 +961,6 @@ func _mate() -> void:
 ## they came with the boat), "down": since they were to go below (below 0: until then), all in seconds of the game's day.
 ## Everything comes from these, so it stands still when the game does.
 func berth(base: Transform3D, since: float, stay: float, fast: float, day: bool, planes: Array, eye: Vector3, feet, came := false, hours := {}) -> void:
-	_begin()
-	_berth(base, since, stay, fast, day, planes, eye, feet, came, hours)
-	_fades(sees(base.origin, planes, eye))
-
-
-func _berth(base: Transform3D, since: float, stay: float, fast: float, day: bool, planes: Array, eye: Vector3, feet, came: bool, hours: Dictionary) -> void:
 	if _done == -2 or _pace == 0.0 or since < _last or (_last < 0.0 and since >= 0.0):   # a new berth, or a new day at it
 		if _done == -2:
 			_done = -1
@@ -1143,7 +1124,9 @@ func _hoist_away() -> void:
 ## The men of the hoist, and its ropes, made when first needed.
 func _ready_men() -> void:
 	_mate()
-	_hand()
+	if hand == null:
+		hand = _man(CrewPlay.man(SailingBoat._clothes(who + 1)))
+		hand.transform = CrewPlay.station(kind, "rope")
 	if guide == null:                                         # the man from the tiller
 		guide = _man(HoistMan.man(SailingBoat._clothes(who)))
 		guide.top_level = true
@@ -1354,7 +1337,9 @@ func _rest(W: Dictionary, base: Transform3D, eye: Vector3) -> void:
 		_rigged(place.get("side", 0.0), eye)
 	var t := SailingBoat.clock + own * FAR
 	var clips: Dictionary = CrewPlay.crew().boats[kind].clips
-	_hand()
+	if hand == null:
+		hand = _man(CrewPlay.man(SailingBoat._clothes(who + 1)))
+		hand.transform = CrewPlay.station(kind, "rope")
 	var r6 := fposmod(t * 0.93 + 2.0, 6.0)
 	HoistMan.show(hand, clips, _sat(r6) if _hand_sits else {"clip": "rest", "t": r6, "was": "", "in": 0.0})
 	hand.visible = true
@@ -1379,116 +1364,6 @@ func _rest(W: Dictionary, base: Transform3D, eye: Vector3) -> void:
 		_third(_sitting and not pier)
 
 
-# ---------------------------------------------------------------- they fade in and out
-
-var _afoot := {}                                           # which of the three walks in this frame -> his place in `crews`
-var _there := {}                                           # everybody who is drawn, whole or in part: a node, or 0 to 2 for somebody on foot -> how much of him is there (0 to 1)
-var _last_walk := {}                                       # the last frame of each who was on foot: he fades away where he was
-var _going := []                                           # those of them who are on their way out
-var _watched := false
-var _fade_t := -INF
-
-
-func _begin() -> void:
-	_afoot = {}
-	for m: Node3D in _going:                                   # (who is still wanted is shown again)
-		m.visible = false
-	_going = []
-
-
-## 26 Dec 2026 (Adam: "when men appear on deck they should fade in"): whoever of a boat's men comes or goes does it as the gozzo's crew does (StepAshore, data/berthing.json "fade").
-## Called when all is settled for this frame. The same man in another picture of himself at the same spot (he sits down, he sets off) is no coming or going, and what was
-## not in the picture a moment ago is there at once. Real seconds: in a pause he stays as he is.
-func _fades(now: bool) -> void:
-	var F: Dictionary = Berthing.cfg.fade if StepAshore.on() else {}
-	var past := maxf(0.0, SailingBoat.clock - _fade_t)
-	var fresh: bool = not now or not _watched or F.is_empty() or past > 1.0
-	_fade_t = SailingBoat.clock
-	_watched = now
-	var b: SailingBoat = boat.get_meta(&"sailing") if boat.has_meta(&"sailing") else null
-	var men := [[helm, guide, b.helmsman if b != null else null, 0], [hand, b.hand if b != null else null, 1], [mate, sitter, 2]]      # each man, and all the ways he is drawn
-	for i in 3:
-		var before := []                                      # as how he was drawn, and is no more
-		var here := []
-		for m in men[i]:
-			var is_on: bool = _afoot.has(i) if m is int else (m != null and m.visible)
-			if is_on:
-				here.append(m)
-			elif m != null and float(_there.get(m, 0.0)) > 0.0:
-				before.append(m)
-		for m in here:
-			if _there.has(m) and not fresh:
-				_there[m] = minf(1.0, float(_there[m]) + past / float(F["in"]))
-				continue
-			_there[m] = 1.0 if fresh else 0.0
-			for q in before:
-				if not fresh and _spot(q).distance_to(_spot(m)) < float(Hoist.cfg.same):
-					_there[m] = _there[q]
-					_there.erase(q)
-					before.erase(q)
-					break
-		for m in before:
-			var left := 0.0 if fresh else float(_there[m]) - past / float(F.out)
-			_there.erase(m)
-			if left <= 0.0:
-				continue
-			if b != null and not m is int and m in [b.helmsman, b.hand]:   # (sailing_boat.gd shows and hides those two itself: the same man in the same place is drawn from here)
-				var own_man := _double(i)
-				own_man.visible = true
-				_there[own_man] = left
-				_going.append(own_man)
-				continue
-			_there[m] = left
-			if m is int:                                        # (he fades away where he was)
-				_afoot[m] = crews.size()
-				crews.append(_last_walk[m])
-			else:
-				m.visible = true
-				_going.append(m)
-	var toss: BigToss = boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null
-	var tosser := [mate, sitter] if kind == "leudo" else ([hand, b.hand] if b != null else [hand])       # (who is at the bow with the rope is not here)
-	for m in _there.keys():
-		if m is int:
-			if _afoot.has(m):
-				_last_walk[m] = crews[_afoot[m]]
-				_last_walk[m]["seen"] = _there[m]
-			else:
-				_there.erase(m)
-		elif not m.visible:
-			_there.erase(m)
-		else:
-			var much: float = _there[m] * (toss.away if toss != null and m in tosser else 1.0)
-			if much != float(m.get_meta(&"fades", 1.0)):
-				m.set_meta(&"fades", much)
-				m.set_instance_shader_parameter(&"seen", much)
-			if m == guide and much < 0.5 and not _rig.is_empty():    # (his line comes and goes with him)
-				for k in ["line", "line2", "line3", "coil"]:
-					_rig[k].visible = false
-
-
-## The man at the tiller (0) or at the rope (1) as he sits or stands there at rest.
-func _double(i: int) -> MeshInstance3D:
-	if i == 0:
-		_helm()
-		CrewPlay.steer(helm, 0.0, 0.0)
-		return helm
-	_hand()
-	HoistMan.show(hand, CrewPlay.crew().boats[kind].clips, {"clip": "rest", "t": 0.0, "was": "", "in": 0.0})
-	return hand
-
-
-## Where on the boat or beside it somebody stands who is drawn that way.
-func _spot(m) -> Vector3:
-	if m is int:
-		return Vector3(_last_walk[m].w.at.x, _last_walk[m].w.y, _last_walk[m].w.at.y) if not _afoot.has(m) else Vector3(crews[_afoot[m]].w.at.x, crews[_afoot[m]].w.y, crews[_afoot[m]].w.at.y)
-	if m == guide or m == mate:
-		return m.global_position
-	var way := Hoist.up_way(kind, "sit" if m == sitter else ("rope" if m.name == "RopeMan" or m == hand else "tiller"))
-	if sits_at != Vector3.INF and not m in [sitter, hand] and m.name != "RopeMan":
-		return boat.global_transform * sits_at
-	return boat.global_transform * way[-1]
-
-
 ## Men to be seen now, aboard or beside it. For the checks.
 func men() -> int:
-	return [mate, guide, hand, helm, sitter].filter(func(m): return m != null and m.visible and not _going.has(m)).size() + (0 if walker.is_empty() else 1) + below.size()
+	return [mate, guide, hand, helm, sitter].filter(func(m): return m != null and m.visible).size() + (0 if walker.is_empty() else 1) + below.size()

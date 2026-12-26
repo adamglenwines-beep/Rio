@@ -282,6 +282,7 @@ All in `godot/data/haul.json`, under `dockhouse`.
 | Which kit look each band gets | `households.json` | `shows.look` | poor, middle, rich |
 | Plaster wear by look (lowest, highest) | `kit.json` | `rules.house.wear` | poor 0.6–0.9, middle 0.25–0.5, rich 0.08–0.22 |
 | Shutter and door paint by look | `kit.json` | `rules.paint` | fade, wear, trim dirt per look |
+| Wall stains | `kit.json` | `rules.stains` | see file |
 
 ## M4 · Lime and bare stone (v1.111)
 
