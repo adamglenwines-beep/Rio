@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.452 · Goods arrows move and tell the truth
+**The goods arrows move, and they show where the goods really go (chunk K3: "Moving goods arrows sounds great. Add that in").**
+
+- Small arrows glide along each line the way the goods go, also where the line runs behind houses and roofs. A bright line has goods on it now. A pale, slow one is a way goods will go today or tomorrow, with nobody on it at this moment. In a pause they come to rest.
+- **You were right to doubt them: the arrows did not follow "Deliver to".** They were drawn from the daily sum. Now they are drawn from the carriers' own rules. Change "Deliver to" and the new arrow is there at once, also in a pause; the old one stays until the last load on its way has arrived. The choice is now on the card of every house that makes a food, not on fishing houses only.
+- **Are all goods live? All seven foods are now; before, only fish was.** Tuna, anchovies, shellfish, lemons, bread and salted fish are really carried, a few crates at a time. Wood, wine, clothes, pottery, oil, cloth and luxuries are still counted once a day, so their line from the maker to the store house is always pale. Making those live needs a new system. The whole table: `docs/progress/adam-answers-2026-12-26/goods.md`.
+- **The game plays differently:** a new town grows faster (104 families instead of 76 after a hundred days played by script), because food no longer gets lost for want of a carrier. Nothing was rebalanced. More spoiled food is counted. In a town saved before this version some families go hungry on the first day after loading (22 of 58 in yours), and none from the second day.
+- Not perfect: over bright roof tiles the arrows are fainter. With two store houses in one town, a boat may take crates from the other one than the one you chose.
+
+Numbers: `data/track.json`, `data/real_carry.json`. Tests: `tests/goods_destination_test.gd`, `tests/live_arrows_test.gd`, `tests/qa/goods_moves.gd`. Pictures and films: `goods-arrows.*`, `goods-arrows-behind.*`, `goods-destination.jpg` in `docs/progress/adam-answers-2026-12-26/`.
+
 ## v1.451 · A soft edge at Level 1 stone houses
 **Level 1 stone houses have the soft edge too (chunk KA1: "Soft edge level 1 is a go").**
 
