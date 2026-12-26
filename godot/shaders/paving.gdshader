@@ -49,9 +49,11 @@ uniform float skirt_gap = 2.0;         // no ragged edge within this many metres
 
 // Y3 (26 Dec 2026), sandy = 1: this paving ends at open ground (scripts/sand_edge.gd). UV = how near two edges this spot is: 0 = `reach` inside, 1 = on the
 // edge, sand_far = on the outer side of the strip beyond it. Sand lies in the joints first, then over the low stones, then over all but a few; beyond the edge
-// where the sand lies nothing is drawn, so it is the ground itself that shows between the last stones.
+// where the sand lies nothing is drawn, so it is the ground itself that shows between the last stones. COLOR.g = how high the paving stands over the ground here
+// (1 = not at all, 0 = 40 cm): as long as it does, the sand itself is drawn, a small bank down to the ground, and the holes begin where that meets the ground.
 uniform float sandy = 0.0;
 uniform float sand_far = 1.7;
+uniform float sand_gap = 0.04;
 uniform vec3 sand_col : source_color = vec3(0.7, 0.6, 0.45);
 uniform vec4 sand_rise = vec4(0.1, 0.6, 1.05, 0.5);     // how high the sand stands inside, on the edge and at the outer side (1 = over the highest stone), and how ragged that is
 
@@ -184,7 +186,8 @@ void fragment() {
 			float stands = (1.0 - smoothstep(0.35, 0.9, m.b)) * (0.22 + 0.42 * id + 0.32 * m.r);     // how high the stones stand: each one its own
 			level = max(level, smoothstep(sand_far - 0.12, sand_far, q) * 1.2);        // (none is cut off by the end of the strip)
 			sand = smoothstep(-0.05, 0.05, level - stands);
-			if (sand > 0.55 && go > 0.85) {
+			float over = (1.0 - COLOR.g) * 0.4 * (1.0 - clamp((q - 1.0) / (sand_far - 1.0), 0.0, 1.0));      // metres over the ground
+			if (sand > 0.55 && go > 0.85 && over < sand_gap * (0.5 + s2)) {
 				discard;
 			}
 			tex *= mix(1.0, 0.84, smoothstep(0.16, 0.02, stands - level) * smoothstep(0.35, 0.6, stands) * detail);      // (a soft shade where a stone goes under)

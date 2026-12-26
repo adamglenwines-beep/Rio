@@ -8,6 +8,8 @@ const SF := preload("res://tests/qa/soft_foot.gd")       # (its views of single 
 const VIEWS := {
 	"street": [525.0, 101.4, -22, -42, 12.0], "street2": [531.0, 101.3, 25, -36, 8.0], "end": [538.0, 103.6, -12, -42, 10.0], "bare": [91.4, 21.6, 112, -42, 11.0],
 	"east": [94.6, -36.5, 125, -40, 11.0], "street40": [525.0, 102.0, -25, -40, 40.0], "street100": [525.0, 102.0, -25, -45, 110.0], "low": [531.0, 101.6, 60, -12, 6.0],
+	# places where a lane's paving really ends in open ground in the late save as it is (--find: "drawn edge"); for the first use --walls=0.16
+	"real": [503.0, 101.0, -22, -42, 11.0], "real_low": [505.0, 100.8, 60, -14, 6.0], "north": [51.5, -77.5, 137, -45, 10.0], "north2": [51.5, -77.5, -43, -45, 10.0], "west": [88.2, 28.5, 90, -48, 10.0], "west2": [88.2, 28.5, -90, -48, 10.0],
 }
 
 
@@ -19,7 +21,7 @@ func run(m) -> void:
 		for h in f.plots.houses:
 			if h.kind != "annex" and not h.has("cottage") and h.m.x > 480.0:
 				var id: String = f.house_id(h)
-				LaneStone.cfg.wall_from = 0.36                # (the lane there lies a hand over the ground and would get a low wall with caps: his street has none)
+				LaneStone.cfg.wall_from = float(QA.arg("walls", "0.36"))                # (the lane there lies a hand over the ground and would get a low wall with caps: his street has none)
 				f.households.house_levels[id] = int(QA.arg("paint", "2"))
 		f.refresh()
 		for i in 60:
@@ -46,6 +48,29 @@ func _find(m, f) -> void:
 			var open: PackedByteArray = f._open_edges(w, beside, met, f.quays().standing())
 			if not open.is_empty():
 				print("QA open %s of %.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f look %d" % [open, w[0].x, w[0].y, w[1].x, w[1].y, w[2].x, w[2].y, w[3].x, w[3].y, f.soft_foot._look_at(w[0])])
+	var seen := {}                                          # where a lane's own paving ends at open ground, as drawn: every 5 m, with how high it stands over the ground
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		if n.mesh == null or not n.mesh is ArrayMesh:
+			continue
+		for q in n.mesh.get_surface_count():
+			var mt = n.mesh.surface_get_material(q)
+			if mt == null:
+				mt = n.get_active_material(q)
+			if not mt is ShaderMaterial or float(mt.get_shader_parameter("sandy") if mt.get_shader_parameter("sandy") != null else 0.0) < 0.5:
+				continue
+			var A: Array = n.mesh.surface_get_arrays(q)
+			for i in A[Mesh.ARRAY_VERTEX].size():
+				if A[Mesh.ARRAY_TEX_UV][i].x > 1.3:
+					var v: Vector3 = n.global_transform * (A[Mesh.ARRAY_VERTEX][i] as Vector3)
+					var k := Vector2i(int(v.x / 5.0), int(v.z / 5.0))
+					var st: float = (1.0 - A[Mesh.ARRAY_COLOR][i].g) * 0.4
+					if not seen.has(k):
+						seen[k] = [v, st, st, 0, f.soft_foot._look_at(Vector2(v.x, v.z))]
+					seen[k][1] = minf(seen[k][1], st)
+					seen[k][2] = maxf(seen[k][2], st)
+					seen[k][3] += 1
+	for k in seen:
+		print("QA drawn edge %.1f,%.1f step %.2f to %.2f, %d corners, look %d" % [seen[k][0].x, seen[k][0].z, seen[k][1], seen[k][2], seen[k][3], seen[k][4]])
 	for h in f.plots.houses:
 		if h.has("cottage"):
 			continue

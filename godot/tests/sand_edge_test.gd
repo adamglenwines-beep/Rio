@@ -63,6 +63,14 @@ func _init() -> void:
 					if open[e] == 1 and Geometry2D.get_closest_point_to_segment(p, w[e], w[(e + 1) % 4]).distance_to(p) < 0.001 and maxf(s.uv[i].x, s.uv[i].y) < 0.999 and M.n <= 2 + n * 2:
 						at_edge = false
 		ok("%s: corners on an open edge are on the edge" % [open], at_edge)
+	ok("level with the ground: no step", SandEdge.step_col(0.0) == Color.WHITE and is_equal_approx(SandEdge.step_col(0.2).g, 0.5) and SandEdge.step_col(3.0).g == 0.0)
+	for up: float in [0.05, 0.3]:                                # the paving says how high it stands over the ground: no holes in the sand there
+		var mh := MeshBuilder.new()
+		SandEdge.piece(mh, "p", w, [2.0 + up, 2.0 + up, 2.0 + up, 2.0 + up], PackedByteArray([1, 0, 0, 0]), ground)
+		var right := true
+		for c1: Color in mh.surf.p.c:
+			right = right and absf(c1.g - SandEdge.step_col(up - float(E.over)).g) < 0.01
+		ok("%.2f m over the ground: every part of it knows" % up, right)
 	# a lane of 3 m width, ten pieces of half a metre, open on one side, with edging stones on the other, and its far end open
 	var P := []
 	var a := PackedByteArray()

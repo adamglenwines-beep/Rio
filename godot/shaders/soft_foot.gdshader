@@ -80,6 +80,7 @@ void fragment() {
 	float x = clamp(1.0 - d / (k.y * mix(0.65, 1.15, r2)), 0.0, 1.0);
 	float sh = x * x * mix(shade_much.x, shade_much.y, r2) * mix(0.75, 1.0, much) * mix(0.85, 1.1, c);
 	vec3 col;
+	vec3 col_shade;                                                   // Y3: the same out of the sun: greener there
 	float al;
 	float al_sun;                                                     // the same where the sun falls
 	if (on_wall > 0.5) {
@@ -92,7 +93,9 @@ void fragment() {
 		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.2, top * 0.5, d) * 0.3);      // single splashes above it
 		float green = smoothstep(0.36, 0.60, a * 0.4 + b * 0.6);
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
-		col = mix(mix(plaster, moss, green), mix(stone, moss, green * 0.5), st) * mix(0.9, 1.08, c);
+		vec3 bare = mix(plaster, stone, st);
+		col = mix(bare, moss, green * mix(1.0, 0.5, st)) * mix(0.9, 1.08, c);
+		col_shade = mix(bare, moss, smoothstep(0.2, 0.5, a * 0.4 + b * 0.6) * mix(1.0, 0.6, st)) * mix(0.9, 1.08, c);      // (brown on a wall in blue shade was just grey: one saw no damp at all)
 		al *= k.z;
 		al_sun = al;
 	} else {
@@ -111,6 +114,9 @@ void fragment() {
 			col = mix(joint_soil, joint_soil * vec3(0.88, 1.04, 0.75), smoothstep(0.48, 0.6, b)) * mix(0.9, 1.08, c);
 		}
 	}
+	if (on_wall < 0.5) {
+		col_shade = col;
+	}
 	al = clamp(al * mix(0.65, 1.0, much), 0.0, 1.0);
 	al_sun = clamp(al_sun * mix(0.65, 1.0, much), 0.0, 1.0);
 	float dist = length(VERTEX);
@@ -118,13 +124,13 @@ void fragment() {
 	float show = here * some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
 	float dark = sh * mix(most, mix(near.w, near.z, on_wall), close);
 	float dark_sun = sh * mix(most, max(mix(sunny.y * mix(0.75, 1.0, COLOR.b), sunny.x, on_wall), mix(near.w, near.z, on_wall)), close);
-	vec3 m = held(mix(vec3(1.0), shade_col, clamp(dark, 0.0, 1.0)) * mix(vec3(1.0), col, al), least);
+	vec3 m = held(mix(vec3(1.0), shade_col, clamp(dark, 0.0, 1.0)) * mix(vec3(1.0), col_shade, al), least);
 	vec3 m_sun = min(m, held(mix(vec3(1.0), shade_col, clamp(dark_sun, 0.0, 1.0)) * mix(vec3(1.0), col, al_sun), mix(least, least_sun, close)));
 	m_sun = mix(m_sun, min(m, vec3(dot(m_sun, vec3(0.3, 0.6, 0.1)))), 0.3 * close);      // (in the sun so much brown at once looked orange)
 	// in the shade, right at the join, the stain on the wall gives its colour and hardly any more dark: the game's own is enough there
 	float only_colour = on_wall * close * smoothstep(0.17, 0.09, d) * corner_dark;
 	float l = dot(m, vec3(0.3, 0.6, 0.1));
-	m *= mix(1.0, max(l, 0.95) / max(l, 0.01), only_colour);
+	m *= mix(1.0, max(l, 0.86) / max(l, 0.01), only_colour);
 	m *= 1.0 + lift.x * close * (1.0 - smoothstep(0.0, lift.y, d));
 	m = mix(vec3(1.0), m, show);
 	m_sun = mix(vec3(1.0), m_sun, show);

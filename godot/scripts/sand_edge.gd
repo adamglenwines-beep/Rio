@@ -5,6 +5,8 @@ extends RefCounted
 ## Only shapes and sums here: nothing reads the game. The picture is made in shaders/paving.gdshader ("sandy"), the numbers are in data/soft_foot.json, "edge".
 ## Every point of the paving carries how near an edge with open ground it is (its UV, two edges at the most): 1 on the edge, 0 at `reach` metres inside
 ## and less further in, more than 1 on the strip outside it. (Nothing else in the lanes' paving uses the UV.)
+## Its colour's green says how high the paving stands over the ground there (step_col): on a lane that lies a hand higher the strip is a small bank of sand from
+## the stones down to the ground; there no holes are made, for one looked down through them into a dark gap (seen in the real game, 26 Dec).
 
 
 const Foot := preload("res://scripts/soft_foot.gd")
@@ -19,6 +21,7 @@ static func set_up(m: ShaderMaterial) -> void:
 	var E := numbers()
 	m.set_shader_parameter("sandy", 1.0)
 	m.set_shader_parameter("sand_far", near(-float(E.out), float(E.reach)))
+	m.set_shader_parameter("sand_gap", float(E.gap))
 	m.set_shader_parameter("sand_col", Color(E.colour[0], E.colour[1], E.colour[2]))
 	m.set_shader_parameter("sand_rise", Vector4(E.rise[0], E.rise[1], E.rise[2], E.ragged))
 
@@ -34,6 +37,11 @@ static func corner(a: Vector2, b: Vector2, wide: float) -> Vector2:
 	if m.length_squared() < 0.09:
 		return a * wide
 	return (m / m.length() * minf(wide / maxf(m.length() * 0.5, 0.01), wide * 2.0))
+
+
+## A paving's step down to the ground, h metres, as a colour (its green: 1 = none, 0 = 40 cm or more).
+static func step_col(h: float) -> Color:
+	return Color(1.0, 1.0 - clampf(h / 0.4, 0.0, 1.0), 1.0)
 
 
 ## One quad of paving, w = its corners, ys = their heights, open[i] = 1 where the edge from corner i to the next has open ground before it.
@@ -59,13 +67,21 @@ static func piece(mb: MeshBuilder, mat: String, w: Array, ys: Array, open: Packe
 		outs.append(o)
 		if open[i] == 1 and ab.length() > 0.05:
 			free.append(i)
+	var step := 0.0                                              # (the strips first: they say how high it stands over the ground)
+	for i in free:
+		var k := (i + 1) % n
+		var before := (i + n - 1) % n
+		var p0: Vector2 = (w[i] as Vector2) + (corner(outs[i], outs[before], wide) if before in free else (outs[i] as Vector2) * wide)
+		var p1: Vector2 = (w[k] as Vector2) + (corner(outs[i], outs[k], wide) if k in free else (outs[i] as Vector2) * wide)
+		step = maxf(step, _strip(mb, mat, w[i], w[k], ys[i], ys[k], p0, p1, 1.0, 1.0, near(-wide, reach), ground))
+	var col := step_col(step)
 	var at := func(e: int, p: Vector2) -> float: return near(((w[e] as Vector2) - p).dot(outs[e]), reach)
 	var both := func(e: int, g: int, p: Vector2) -> Vector2: return Vector2(at.call(e, p) if e >= 0 else 0.0, at.call(g, p) if g >= 0 else 0.0)
 	if free.size() <= 2:
 		var e := free[0] if free.size() > 0 else -1
 		var g := free[1] if free.size() > 1 else -1
 		for t: Array in ([[0, 1, 2], [0, 2, 3]] if n == 4 and (w[2] as Vector2).distance_to(w[3]) > 0.001 else [[0, 1, 2]]):
-			mb.tri(mat, _at(w[t[0]], ys[t[0]]), _at(w[t[1]], ys[t[1]]), _at(w[t[2]], ys[t[2]]), Vector3.UP, Color.WHITE, both.call(e, g, w[t[0]]), both.call(e, g, w[t[1]]), both.call(e, g, w[t[2]]))
+			mb.tri(mat, _at(w[t[0]], ys[t[0]]), _at(w[t[1]], ys[t[1]]), _at(w[t[2]], ys[t[2]]), Vector3.UP, col, both.call(e, g, w[t[0]]), both.call(e, g, w[t[1]]), both.call(e, g, w[t[2]]))
 	else:                                                        # three or four: cut into halves of its edges, each of which is near two of them at the most
 		for i in n:
 			var k := (i + 1) % n
@@ -74,21 +90,17 @@ static func piece(mb: MeshBuilder, mat: String, w: Array, ys: Array, open: Packe
 			var own := i if i in free else -1
 			for t: Array in [[w[i], ys[i], (i + n - 1) % n], [w[k], ys[k], k]]:
 				var g: int = t[2] if t[2] in free else -1
-				mb.tri(mat, _at(t[0], t[1]), _at(m, ym), _at(mid, my), Vector3.UP, Color.WHITE, both.call(own, g, t[0]), both.call(own, g, m), both.call(own, g, mid))
-	for i in free:
-		var k := (i + 1) % n
-		var before := (i + n - 1) % n
-		var p0: Vector2 = (w[i] as Vector2) + (corner(outs[i], outs[before], wide) if before in free else (outs[i] as Vector2) * wide)
-		var p1: Vector2 = (w[k] as Vector2) + (corner(outs[i], outs[k], wide) if k in free else (outs[i] as Vector2) * wide)
-		_strip(mb, mat, w[i], w[k], ys[i], ys[k], p0, p1, 1.0, 1.0, near(-wide, reach), ground)
+				mb.tri(mat, _at(t[0], t[1]), _at(m, ym), _at(mid, my), Vector3.UP, col, both.call(own, g, t[0]), both.call(own, g, m), both.call(own, g, mid))
 
 
-## The strip outside an edge from a to b, out to p0 and p1: it comes down from the paving to the ground.
-static func _strip(mb: MeshBuilder, mat: String, a: Vector2, b: Vector2, ya: float, yb: float, p0: Vector2, p1: Vector2, na: float, nb: float, far: float, ground: Callable) -> void:
+## The strip outside an edge from a to b, out to p0 and p1: it comes down from the paving to the ground. Gives back how far, metres.
+static func _strip(mb: MeshBuilder, mat: String, a: Vector2, b: Vector2, ya: float, yb: float, p0: Vector2, p1: Vector2, na: float, nb: float, far: float, ground: Callable) -> float:
 	var over := float(numbers().over)
 	var g0 := clampf(float(ground.call(p0)) + over, ya - 0.4, ya + 0.15)
 	var g1 := clampf(float(ground.call(p1)) + over, yb - 0.4, yb + 0.15)
-	mb.quad(mat, _at(a, ya), _at(b, yb), _at(p1, g1), _at(p0, g0), Vector3.UP, Color.WHITE, [Vector2(na, 0), Vector2(nb, 0), Vector2(far - 1.0 + nb, 0), Vector2(far - 1.0 + na, 0)])
+	var h := maxf(ya - g0, yb - g1)
+	mb.quad(mat, _at(a, ya), _at(b, yb), _at(p1, g1), _at(p0, g0), Vector3.UP, step_col(h), [Vector2(na, 0), Vector2(nb, 0), Vector2(far - 1.0 + nb, 0), Vector2(far - 1.0 + na, 0)])
+	return h
 
 
 static func _at(p: Vector2, y: float) -> Vector3:
@@ -144,6 +156,10 @@ static func lane(mb: MeshBuilder, P: Array, open: Array, ends: Array, hw: float,
 			in_a = near(whole - done[q], reach)
 			in_b = near(whole - done[q + 1], reach)
 		var past := hw / reach
+		var end_step := 0.0
+		if first or last:
+			var c: Vector2 = P[0][2] - (P[0][3] - P[0][2]).normalized() * wide if first else P[-1][3] + (P[-1][3] - P[-1][2]).normalized() * wide
+			end_step = (P[0][6] if first else P[-1][7]) + 0.05 - float(ground.call(c)) - float(E.over)
 		for s in 2:                                              # each half of its width looks to its own side
 			var sg := 1.0 if s == 0 else -1.0
 			var a1 := a + na * hw * sg
@@ -152,12 +168,13 @@ static func lane(mb: MeshBuilder, P: Array, open: Array, ends: Array, hw: float,
 			var u1 := Vector2(at[s][1], in_b)
 			var m0 := Vector2(at[s][0] - past if open[s][i] > 0 else 0.0, in_a)
 			var m1 := Vector2(at[s][1] - past if open[s][i] > 0 else 0.0, in_b)
-			mb.quad(e[1], _at(a, e[6] + 0.05), _at(a1, e[6] + e[8] * sg + 0.05), _at(b1, e[7] + e[9] * sg + 0.05), _at(b, e[7] + 0.05), e[10], Color.WHITE, [m0, u0, u1, m1])
+			var h := 0.4 if open[s][i] == 2 else (end_step if first or last else 0.0)
 			if open[s][i] == 1:
 				var t := (b - a).normalized()
 				var p0 := a1 + na * sg * wide - (t * wide if q == 0 and ends[0] else Vector2.ZERO)
 				var p1 := b1 + nb * sg * wide + (t * wide if q == P.size() - 1 and ends[1] else Vector2.ZERO)
-				_strip(mb, e[1], a1, b1, e[6] + e[8] * sg + 0.05, e[7] + e[9] * sg + 0.05, p0, p1, at[s][0], at[s][1], near(-wide, reach), ground)
+				h = _strip(mb, e[1], a1, b1, e[6] + e[8] * sg + 0.05, e[7] + e[9] * sg + 0.05, p0, p1, at[s][0], at[s][1], near(-wide, reach), ground)
+			mb.quad(e[1], _at(a, e[6] + 0.05), _at(a1, e[6] + e[8] * sg + 0.05), _at(b1, e[7] + e[9] * sg + 0.05), _at(b, e[7] + 0.05), e[10], step_col(maxf(h, end_step if first or last else 0.0)), [m0, u0, u1, m1])
 	for k in 2:                                                  # and across its ends
 		if not ends[k] or P.is_empty():
 			continue
