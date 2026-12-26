@@ -237,7 +237,7 @@
   "soft_times": 3,
   "nearer": 0.7,
   "behind": 0.42,
-  "behind_marks": 0.4,
+  "behind_marks": 0.7,
   "behind_heads": 0.55,
   "rim": [
    1.0,

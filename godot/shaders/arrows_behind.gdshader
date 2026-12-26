@@ -6,7 +6,7 @@ stencil_mode read, write, compare_not_equal, 2;
 #include "res://shaders/arrows.gdshaderinc"
 uniform float behind = 0.42;                                  // how strong
 
-uniform float behind_marks = 0.4;                              // and its small arrows
+uniform float behind_marks = 0.7;                              // and its small arrows
 varying flat float row;                                       // (one stretch, one row: never something in between)
 
 void vertex() {
