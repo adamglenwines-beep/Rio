@@ -1,5 +1,6 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-steps'
-LIMIT=2400
+AT='/home/user/wt/walls'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/logs/y2/pic_pier.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/y2/pic.sh' 'pier')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1800' '/tmp/claude-0/s/327723596098/scratchpad/y3/ab1.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/turns.sh' '6' 'QA AB' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/y3/ab.gd')
+export QUIET='900'
