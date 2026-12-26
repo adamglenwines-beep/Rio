@@ -11,6 +11,7 @@ render_mode diffuse_lambert_wrap, specular_disabled;         // rough stone: lig
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 #include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
+#include "res://shaders/shore_waves.gdshaderinc"
 uniform sampler2D face_n : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D face_m : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D smooth_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;       // alpha: its thin dark cracks by themselves
@@ -190,7 +191,13 @@ void fragment() {
 		float swash = wp.y + (textureGrad(noise_tex, vec2(q.x * 0.13, 0.7), vec2(qx.x * 0.13, 0.0), vec2(qy.x * 0.13, 0.0)).r - 0.5) * 1.2;
 		c = mix(c, c * band, band_at.z * smoothstep(band_at.y, mix(band_at.x, band_at.y, 0.4), swash));
 		if (wet_height > 0.0) {
-			c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), smoothstep(wet_height, wet_height * 0.35, swash));
+			c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), smoothstep(wet_height, wet_height * 0.35, swash) * (shore_beat.z > 0.5 ? shore_damp : 1.0));
+		}
+		if (shore_beat.z > 0.5 && wp.y < 1.6) {              // V14: the wet band climbs with each wave
+			vec3 ss = shore_spot(wp.xz);
+			if (ss.z > 0.5) {
+				c = shore_on_rock(c, wp.y, textureLod(shore_waves, ss.xy, 0.0).rg, texture(noise_tex, wp.xz * 0.017 + vec2(0.13, 0.57)).rgb, texture(noise_tex, wp.xz * 0.23).rgb);
+			}
 		}
 	}
 	if (plain > 0.5) {

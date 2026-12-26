@@ -2804,7 +2804,7 @@ func _draw_lanes() -> void:
 			return
 		var M: Dictionary = marks.by[isle_no]
 		var key := hash([M.ways, M.places, _f2_sig.look, surf_on, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
-			_lanes_joins, stone, Ramps.version, SoftFoot.on()])
+			_lanes_joins, stone, Ramps.version])
 		if marks.same("lanes", isle_no, key):
 			continue
 		var piece := await _lanes_of(isle_no, me, by_lane, J)
@@ -2819,8 +2819,6 @@ func _draw_lanes() -> void:
 	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
 
 
-var _beside_kept := {}                                         # Y3: island -> what lies beside its lanes (_beside_lanes), as they were last drawn
-
 ## One island's lanes (null: not wanted any more).
 func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> MeshInstance3D:
 	var mb := MeshBuilder.new()
@@ -2834,8 +2832,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 	var looks := {}
 	var M: Dictionary = marks.by[isle_no]
 	var beside := {}
-	var qs := quays().standing()
-	var sandy := stone and hill and SoftFoot.on()             # Y3: sand between the outer stones where the paving ends at open ground
 	if stone:
 		beside = _beside_lanes(true, M)
 		for sv in services:                                     # G5: nor where the slope of a breakwall does
@@ -2850,7 +2846,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		for r in ramps().on_ground():                            # R2: nor where a ramp comes down on open ground
 			if isle_at(r.top) == isle_no:
 				_note_beside(beside, Ramps.shape(r, 0.0, 0.6))
-		_beside_kept[isle_no] = beside                          # Y3: for the paving before the houses
 	for pi: int in M.lanes:
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
@@ -2865,11 +2860,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 		var stairs := []                                        # S3: the lane's steps, for LaneStone
 		var was_step := false
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
-		var pieces := []                                        # Y3: its floor, piece by piece, and what lies along each side
-		var sides := [PackedByteArray(), PackedByteArray()]
-		if sandy:
-			sides[0].resize(pts.size())
-			sides[1].resize(pts.size())
 		var made := ramps().lane_ramp(pi)                        # R1: which of its pieces the player made a ramp of
 		for i in pts.size() - 1:
 			if i % 8 == 7 and pace.over() and await pace.gone("lanes", me):
@@ -2908,7 +2898,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				if stone:                                         # S2: each island's lanes in its own stone: look + 10 for each island
 					lk[i] = look + 10 * (absi(hash(isle)) % 1000)
 					if not lane_mats.has(lk[i]):
-						lane_mats[lk[i]] = _lane_floor(int(LaneStone.cfg.paving_levels[look - 1]), {"at": pts[0]})
+						lane_mats[lk[i]] = _floor_mat(int(LaneStone.cfg.paving_levels[look - 1]), true, str(LaneStone.cfg.paving), false, {"at": pts[0]})
 				elif not lane_mats.has(look):
 					lane_mats[look] = _paving_mat(look, false)
 			var mc := (a + b) * 0.5
@@ -2922,8 +2912,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 					stairs.append([a.lerp(b, f0), na.lerp(nb, f0), a.lerp(b, f1), na.lerp(nb, f1), lerpf(ys[i], ys[i + 1], (f0 + f1) * 0.5) + 0.05, (ys[i + 1] - ys[i]) / sub])
 			elif stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
-			elif sandy:                                          # Y3: put down when both its edges are known all along
-				pieces.append([i, "cobble_warm" if look == 0 else "lane_%d" % lk[i], a, b, na, nb, ya, yb, ta, tb, up])
 			else:
 				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya - ta + 0.05), _v3(a + na * hw, ya + ta + 0.05), _v3(b + nb * hw, yb + tb + 0.05), _v3(b - nb * hw, yb - tb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
@@ -2958,8 +2946,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 								kd = 1
 							elif stepped:
 								kd = 3
-							if sandy and not stepped and kd < 2 and _earth_beside(c + n * 0.35, (ya + yb) * 0.5, qs):
-								sides[0 if side > 0.0 else 1][i] = 1 + kd      # Y3: open earth lies here (2 = with edging stones before it)
 						if hill:
 							E.low = minf(E.low, gl)
 					var step_up := absf(ys[i + 1] - ys[i]) * 0.5 if stepped else 0.0
@@ -2991,9 +2977,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				var i0 := a + na * (side * (hw - 0.26))
 				var i1 := b + nb * (side * (hw - 0.26))
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
-		if not pieces.is_empty():
-			var ends := [pieces[0][0] == 0 and _lane_ends(pts[0], pts[0] - pts[1], others, beside, lane_ys[pi][0], qs), pieces[-1][0] == pts.size() - 2 and _lane_ends(pts[-1], pts[-1] - pts[-2], others, beside, lane_ys[pi][-1], qs)]
-			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_drawn)
 		if stone and pts.size() > 1:
 			for E in edges:
 				_lane_runs(E, others)
@@ -3021,84 +3004,6 @@ static func _lane_ribs(pts: PackedVector2Array, nrm: PackedVector2Array, ys: Pac
 		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
 		var k := from + i - 1
 		return [pts[k].lerp(pts[k + 1], u), nrm[k].lerp(nrm[k + 1], u).normalized(), lerpf(ys[k], ys[k + 1], u) + 0.05])
-
-
-## Y3: the floor of the lanes: the same as before, and it knows of the sand at its edges.
-func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial:
-	var base := _floor_mat(lvl, true, str(LaneStone.cfg.paving), false, s)
-	if not SoftFoot.on():
-		return base
-	var key := "floor_lane_%d_%s" % [lvl, isle_name(s.at)]
-	if not mats.has(key):
-		var m: ShaderMaterial = base.duplicate()
-		SandEdge.set_up(m)
-		if paving_hook.is_valid():
-			paving_hook.call(m)
-		mats[key] = m
-	return mats[key]
-
-
-## Y3: the height of the ground as it is drawn (triangles a metre wide), a finger or two off what the rules know: the sand's outer end hung over it and threw a thin line.
-func _ground_drawn(p: Vector2) -> float:
-	return DrawnGround.at(p).x
-
-
-## Y3: is there open earth at p, at about the height y of the paving that ends beside it? qs = the quays that stand. (Whoever asks has made sure that no paving, lane or house is there.)
-func _earth_beside(p: Vector2, y: float, qs: Array) -> bool:
-	if absf(_ground_y(p) - y) > 0.35 or cut_at(p) or _on_pad(p):
-		return false
-	for q in qs:
-		if (q.poly[0] as Vector2).distance_squared_to(p) < 22500.0 and Geometry2D.is_point_in_polygon(p, PackedVector2Array(q.poly)):
-			return false
-	return true
-
-
-## Y3: does a lane end at open earth here? way = on past its end.
-func _lane_ends(p: Vector2, way: Vector2, others: int, beside: Dictionary, y: float, qs: Array) -> bool:
-	var t := way.normalized()
-	var o := Vector2(-t.y, t.x) * plots.half_w * 0.6
-	for q: Vector2 in [p + t * 0.4, p + t * 0.4 + o, p + t * 0.4 - o]:
-		if plots.lane_at(q) & others != 0 or _paved_beside(beside, q) or not _earth_beside(q, y, qs):
-			return false
-	return true
-
-
-## Y3: the middles of all the edges of the paving before houses: one met twice lies between two pieces and is no end of the paving (asked first: it settles most of them).
-func _met_edges(wedges: Array) -> Dictionary:
-	var out := {}
-	for w: Array in wedges:
-		for i in 4:
-			var k := Vector2i(((w[i] as Vector2) + w[(i + 1) % 4]) * 8.0)
-			out[k] = int(out.get(k, 0)) + 1
-	return out
-
-
-## Y3: which edges of a piece of paving before a house have open earth before them, all along? [] = none, else 1 for each that has.
-func _open_edges(w: Array, beside: Dictionary, met: Dictionary, qs: Array) -> PackedByteArray:
-	var out := PackedByteArray()
-	var mid: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
-	for i in 4:
-		var a: Vector2 = w[i]
-		var b: Vector2 = w[(i + 1) % 4]
-		var ab := b - a
-		if ab.length_squared() < 0.04 or met[Vector2i((a + b) * 8.0)] > 1:
-			continue
-		var o := Vector2(ab.y, -ab.x).normalized()
-		if o.dot(a - mid) < 0.0:
-			o = -o
-		if plots.lane_at((a + b) * 0.5 + o * 0.45) != 0:
-			continue
-		var free := true
-		for f: float in [0.5, 0.12, 0.88]:
-			var p := a.lerp(b, f)
-			if plots.lane_at(p + o * 0.15) != 0 or _paved_beside(beside, p + o * 0.12) or plots.lane_at(p + o * 0.45) != 0 or not _earth_beside(p + o * 0.35, _pave_y(p), qs):
-				free = false
-				break
-		if free:
-			if out.is_empty():
-				out.resize(4)
-			out[i] = 1
-	return out
 
 
 ## S2: one side of a lane, to be filled piece by piece (LaneStone.lane).
@@ -3226,13 +3131,6 @@ func _draw_yards() -> void:
 		# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
 		# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
 		var built := _beside_lanes(false, M) if StoneRun.on("stone") and hill else {}
-		var beside := {}                                      # Y3: the paving as well as the houses
-		if StoneRun.on("stone") and hill and SoftFoot.on():
-			beside = _beside_kept.get(isle, {})                 # (as the lanes found it: they are drawn afresh whenever any of it changes)
-			if beside.is_empty():
-				beside = _beside_lanes(true, M)
-		var met := _met_edges(M.wedges) if not beside.is_empty() else {}
-		var qs := quays().standing() if not beside.is_empty() else []
 		for w in M.wedges:
 			if pace.over() and await pace.gone("yards", me):
 				return
@@ -3244,19 +3142,9 @@ func _draw_yards() -> void:
 				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
 				if look > 0:
 					wm = "lane_%d" % look
-			var c0 := _v3(w[0], _pave_y(w[0]) + 0.036)            # (Y3: each corner's height is asked for once; it was up to twice)
-			var c1 := _v3(w[1], _pave_y(w[1]) + 0.036)
-			var c2 := _v3(w[2], _pave_y(w[2]) + 0.036)
-			var four: bool = (w[2] as Vector2).distance_to(w[3]) > 0.001
-			var c3 := _v3(w[3], _pave_y(w[3]) + 0.036) if four else c2
-			if not beside.is_empty() and wm != "cobble_warm":      # Y3: sand between its outer stones where it ends at open ground
-				var open := _open_edges(w, beside, met, qs)
-				if not open.is_empty():
-					SandEdge.piece(mb, wm, w, [c0.y, c1.y, c2.y, c3.y], open, _ground_drawn)
-					continue
-			mb.tri(wm, c0, c1, c2, Vector3.UP)
-			if four:
-				mb.tri(wm, c0, c2, c3, Vector3.UP)
+			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
+			if (w[2] as Vector2).distance_to(w[3]) > 0.001:
+				mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 		_fn = FreezeLog.fine("  paving", _fn)
 		_draw_backyards(mb, mine)
 		_fn = FreezeLog.fine("  back yards", _fn)

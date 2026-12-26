@@ -35,6 +35,8 @@ var sea_key := KEY_M              # data/sea.json -> jump.overview_key
 var isle_now := 0
 var ground := Callable()          # optional: func(x: float, z: float) -> float, the ground height there
 
+var water := Callable()           # Y5 (26 Dec 2026), optional: func(x: float, z: float) -> Vector2, the height of the still water there and of its highest crest
+
 var cur_target := Vector3(0, 0, -4)
 var cur_yaw := 0.0
 var cur_pitch := -0.5
@@ -48,6 +50,20 @@ func _ready() -> void:
 
 func ground_h(x: float, z: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else 0.0
+
+
+## Y5 (26 Dec 2026): what the view turns round: the ground, and over the sea the still water. Until now it was the floor of the sea there, 24 m down, and zoomed
+## right in the camera went under the water with it.
+func top_h(x: float, z: float) -> float:
+	var g := ground_h(x, z)
+	return maxf(g, (water.call(x, z) as Vector2).x) if g < 0.0 and water.is_valid() else g
+
+
+## And what the camera stays MIN_ABOVE over: the ground, and over the sea the highest crest that can come by there. That height does not change with the single
+## waves, so the view does not bob.
+func clear_h(x: float, z: float) -> float:
+	var g := ground_h(x, z)
+	return maxf(g, (water.call(x, z) as Vector2).y) if g < 0.0 and water.is_valid() else g
 
 
 ## Jump straight to a view (no easing): the numbered buttons and the screenshot mode.
@@ -71,7 +87,12 @@ func _snap() -> void:
 
 func _place() -> void:
 	var rot := Basis(Vector3.UP, cur_yaw) * Basis(Vector3.RIGHT, cur_pitch)
-	global_transform = Transform3D(rot, cur_target + rot * Vector3(0, 0, cur_dist))
+	var p := cur_target + rot * Vector3(0, 0, cur_dist)
+	if not _preset_view and p.y < 8.0 and water.is_valid():      # Y5: on its way from one place to the next it stays over the water too
+		var g := ground_h(p.x, p.z)
+		if g < 0.0:
+			p.y = maxf(p.y, clear_h(p.x, p.z) + MIN_ABOVE - 0.1)
+	global_transform = Transform3D(rot, p)
 
 
 ## Keep the view within its limits. (Also called by the + and - buttons.)
@@ -80,14 +101,14 @@ func _apply() -> void:
 	if _preset_view:
 		pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(8.0))
 		return
-	target.y = ground_h(target.x, target.z)
+	target.y = top_h(target.x, target.z)
 	# never flatter than TILT_FLATTEST, and steep enough that the camera clears the ground it is over
 	var flattest := deg_to_rad(TILT_FLATTEST)
 	for i in 3:
 		pitch = clampf(pitch, deg_to_rad(TILT_STEEPEST), flattest)
 		var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 		var p := target + rot * Vector3(0, 0, dist)
-		var need := ground_h(p.x, p.z) + MIN_ABOVE - target.y
+		var need := clear_h(p.x, p.z) + MIN_ABOVE - target.y
 		if p.y - target.y >= need - 0.01:
 			break
 		flattest = -asin(clampf(need / dist, 0.0, 0.999)) - 0.01
@@ -102,10 +123,10 @@ func _take_over() -> void:
 	var p := global_position
 	var f := -global_transform.basis.z
 	if f.y < -0.14:
-		var t := (p.y - ground_h(target.x, target.z)) / -f.y
+		var t := (p.y - top_h(target.x, target.z)) / -f.y
 		for i in 2:
 			var hit := p + f * t
-			t = (p.y - ground_h(hit.x, hit.z)) / -f.y
+			t = (p.y - top_h(hit.x, hit.z)) / -f.y
 		target = p + f * t
 		dist = t
 		cur_target = target
@@ -124,6 +145,19 @@ func ground_under(pos: Vector2):
 		var hit := o + d * t
 		t = (o.y - ground_h(hit.x, hit.z)) / -d.y
 	return o + d * t
+
+
+## The same, but on the sea the spot on the water and not on its floor (Y5): what the wheel zooms towards.
+func top_under(pos: Vector2):
+	var g = ground_under(pos)
+	if g == null or not water.is_valid():
+		return g
+	var w: Vector2 = water.call(g.x, g.z)
+	if g.y >= w.x:
+		return g
+	var o := project_ray_origin(pos)
+	var d := project_ray_normal(pos)
+	return o + d * ((o.y - w.x) / -d.y)
 
 
 func _zoom(factor: float, at) -> void:
@@ -152,11 +186,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			_apply()
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_zoom(0.88, ground_under(e.position))
+			_zoom(0.88, top_under(e.position))
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom(1.0 / 0.88, ground_under(e.position))
+			_zoom(1.0 / 0.88, top_under(e.position))
 	elif e is InputEventMagnifyGesture:
-		_zoom(1.0 / e.factor, ground_under(e.position))
+		_zoom(1.0 / e.factor, top_under(e.position))
 	elif e is InputEventPanGesture:
 		_take_over()
 		yaw -= e.delta.x * 0.02

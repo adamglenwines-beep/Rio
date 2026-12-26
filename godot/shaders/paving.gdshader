@@ -47,16 +47,6 @@ uniform float track_light = 0.12;      // how much paler a worn track is
 uniform float track_smooth = 0.5;      // how far a track's stones are worn toward one even colour
 uniform float skirt_gap = 2.0;         // no ragged edge within this many metres of an entrance
 
-// Y3 (26 Dec 2026), sandy = 1: this paving ends at open ground (scripts/sand_edge.gd). UV = how near two edges this spot is: 0 = `reach` inside, 1 = on the
-// edge, sand_far = on the outer side of the strip beyond it. Sand lies in the joints first, then over the low stones, then over all but a few; beyond the edge
-// where the sand lies nothing is drawn, so it is the ground itself that shows between the last stones. COLOR.g = how high the paving stands over the ground here
-// (1 = not at all, 0 = 40 cm): as long as it does, the sand itself is drawn, a small bank down to the ground, and the holes begin where that meets the ground.
-uniform float sandy = 0.0;
-uniform float sand_far = 1.7;
-uniform float sand_gap = 0.04;
-uniform vec3 sand_col : source_color = vec3(0.7, 0.6, 0.45);
-uniform vec4 sand_rise = vec4(0.1, 0.6, 1.05, 0.5);     // how high the sand stands inside, on the edge and at the outer side (1 = over the highest stone), and how ragged that is
-
 varying vec3 wpos;
 varying vec2 edge_uv;                  // x: 0 a metre or more inside, 1 at the edge; y: 0 on the floor, 0 to 1 across the ragged strip outside it
 
@@ -174,26 +164,6 @@ void fragment() {
 			ed = 1.0;
 		}
 	}
-	float sand = 0.0;                                       // Y3: how much sand lies here
-	if (sandy > 0.5) {
-		float q = max(edge_uv.x, edge_uv.y);
-		if (q > 0.0) {
-			float s1 = texture(noise_tex, wpos.xz * 0.23 + vec2(0.17, 0.43), 1.0).g;       // it creeps further in at some places than at others
-			float s2 = texture(noise_tex, wpos.xz * 0.9 + vec2(0.61, 0.05)).r;
-			float go = q + ((s1 - 0.5) * 1.6 + (s2 - 0.5) * 0.7) * sand_rise.w * smoothstep(0.0, 0.5, q);
-			float level = go < 1.0 ? mix(sand_rise.x, sand_rise.y, max(go, 0.0)) : mix(sand_rise.y, sand_rise.z, min((go - 1.0) / (sand_far - 1.0), 1.0));
-			level *= smoothstep(0.0, 0.25, q);
-			float stands = (1.0 - smoothstep(0.35, 0.9, m.b)) * (0.22 + 0.42 * id + 0.32 * m.r);     // how high the stones stand: each one its own
-			level = max(level, smoothstep(sand_far - 0.12, sand_far, q) * 1.2);        // (none is cut off by the end of the strip)
-			sand = smoothstep(-0.05, 0.05, level - stands);
-			float over = (1.0 - COLOR.g) * 0.4 * (1.0 - clamp((q - 1.0) / (sand_far - 1.0), 0.0, 1.0));      // metres over the ground
-			if (sand > 0.55 && go > 0.85 && over < sand_gap * (0.5 + s2)) {
-				discard;
-			}
-			tex *= mix(1.0, 0.84, smoothstep(0.16, 0.02, stands - level) * smoothstep(0.35, 0.6, stands) * detail);      // (a soft shade where a stone goes under)
-			tex = mix(tex, sand_col, 0.28 * smoothstep(0.2, 1.2, q));                    // dust on the stones
-		}
-	}
 	// earth in the joints, and over the lower stones when there is more of it
 	float e_noise = texture(noise_tex, wpos.xz * 0.09).b;
 	float earth_here = (earth + ed * edge_earth) * (1.0 - 0.7 * tr);
@@ -207,8 +177,6 @@ void fragment() {
 	tex = mix(tex, tint * (1.0 + track_light), tr * track_smooth);                  // feet wear the stones pale and even
 	tex *= 1.0 - dirt * ed;                                                         // dirt gathers at the edge
 	tex = mix(tex, soil, e * step(0.001, earth_here));
-	tex = mix(tex, sand_col * (0.86 + 0.28 * texture(noise_tex, wpos.xz * 1.7).b), sand);      // Y3
-	e = max(e, sand);
 	float grow = ed * weeds * smoothstep(0.3, 0.6, texture(noise_tex, wpos.xz * 0.37 + vec2(0.3, 0.8)).r) * max(max(m.b, e), strip * 0.6);
 	tex = mix(tex, weed_col * (0.7 + 0.6 * wn), clamp(grow, 0.0, 1.0));
 	vec3 col = mix(calm_col, tex, clamp(contrast * mix(keep_far, 1.0, detail), 0.0, 1.0));

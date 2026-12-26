@@ -135,7 +135,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	yard = move_toward(yard, S.yard, step)
 	open = move_toward(open, S.open, step)
 	jib = move_toward(jib, S.jib, step)
-	aboard = not tied or open > 0.02 or yard > 0.02
+	aboard = not tied or open > 0.02 or yard > 0.02 or bool(W.get("stays", false))   # Y2: (or it lies at a quay and they tidy up)
 	task = S.task
 	# where the wind is
 	var wind := Wind.way()
@@ -191,7 +191,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	if not tied:
 		want = clampf(_turn * float(T.for_turn) * (-1.0 if astern else 1.0) + float(T.steady[0]) * sin((clock + _own * 31.0) * TAU / float(T.steady[1])), -float(T.most), float(T.most))
 	tiller = want if at_once else move_toward(tiller, want, real * float(T.rate))
-	settled = tied and yard <= 0.0 and open <= 0.0 and jib <= 0.0 and lean == 0.0 and tiller == 0.0 and _over == _to and is_equal_approx(sheet, float(BigBoats.numbers().states.berth.sheet)) and full <= 0.0 and flutter <= 0.0
+	settled = tied and not bool(W.get("stays", false)) and yard <= 0.0 and open <= 0.0 and jib <= 0.0 and lean == 0.0 and tiller == 0.0 and _over == _to and is_equal_approx(sheet, float(BigBoats.numbers().states.berth.sheet)) and full <= 0.0 and flutter <= 0.0
 
 
 ## The next go() puts everything at once as it must be (the boat was out of the picture).

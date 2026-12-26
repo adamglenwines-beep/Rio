@@ -1305,7 +1305,7 @@ func _fill_picker() -> void:
 		fn_box = grid
 	for use in function_list():
 		var why := Uses.can(h, use)
-		var b := GameUI.style_button(_button(fn_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
+		var b := GameUI.style_button(_button(fn_box, "", GameUI.use_tip(str(use)), func(): choose_function(use)), use == h.use)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
