@@ -1,6 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48/xdg'
-LIMIT=7020
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/k-terr/xdg'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '7000' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/stream.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/stream.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48/log/stream')
-export QUIET='1700'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-terr/p4.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--nostages' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-terr/homes.gd' '--trial=/tmp/claude-0/s/327723596098/scratchpad/k-terr/trial.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-terr/p4')
