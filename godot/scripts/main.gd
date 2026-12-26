@@ -226,8 +226,6 @@ var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
 var grade_tex: GradientTexture1D
-var tone_idx := 2                 # v1.55: Filmic is the default (Adam, 10 Dec); --tone=0 is ACES
-const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
 const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
 var base := {}
 var time_h := START_TIME
@@ -249,7 +247,6 @@ var valley_water: ShaderMaterial          # the sea of the valley on the paths t
 static var wcfg := {}                    # data/water.json
 static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --nosea2)
 static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --nosea1)
-static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
 var town_sea: Sea                        # the harbour's sea
 var valley_sea: Sea                      # the valley's sea on the paths test
@@ -278,9 +275,6 @@ var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
 var bed_mat: ShaderMaterial              # V2: a copy of it for the flat sea bed far out, only while the painting order is on (data/less_painting.json); else null
 var shot_views := PackedStringArray()
-var lighting_full := false
-const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
-var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var bushes_btn: Button
 var shade_btn: Button
 var sea1_btn: Button
@@ -293,7 +287,6 @@ var newtime_btn: Button
 var rcarry_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var cam: Camera3D
-var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
 var other_tris := 0
 var other_far_tris := 0
@@ -394,7 +387,6 @@ func _ready() -> void:
 			mi.rotation_degrees.y = spec.rot
 			add_child(mi)
 			_reg_crook(mi, spec)
-			_see_through(mi, KitHouse.footprint(spec), House.height(spec))
 		_props(wall_shader)
 		_texture_houses()
 		_extra_buildings(wall_shader)
@@ -426,22 +418,6 @@ func _ready() -> void:
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
 			cam.target = Vector3(at.x, PlotField.height(at.x, at.y), at.y)
-	fader.cam = cam
-	fader.cursor = plot_mode
-	add_child(fader)
-	for arg in OS.get_cmdline_user_args():
-		if arg == "--nofade":
-			fader.enabled = false
-		if arg == "--fade":
-			fader.enabled = true
-		if arg.begins_with("--mouse="):            # a pretend mouse position for screenshots: x,y in pixels
-			var mp := arg.trim_prefix("--mouse=").split(",")
-			fader.fixed_mouse = Vector2(float(mp[0]), float(mp[1]))
-		if arg.begins_with("--shots="):
-			fader.instant = true
-			if not "--mouse=" in " ".join(OS.get_cmdline_user_args()):
-				fader.cursor = false
-
 	cam.current = true
 	_island_views()
 	Coin.ready()
@@ -478,20 +454,10 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
 			shot_views = arg.trim_prefix("--views=").split(",")
-		if arg.begins_with("--tone="):
-			tone_idx = int(arg.trim_prefix("--tone="))
-			_apply_lighting(lighting_full)
 		if arg.begins_with("--time="):
 			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
-		if arg == "--fulllight":
-			_apply_lighting(true)
-		if arg == "--stains":
-			walls_stained = true
-		if arg == "--nostains":
-			walls_stained = false
-			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
@@ -512,8 +478,6 @@ func _ready() -> void:
 	if not RS.is_empty():
 		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
 		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
-	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
-	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
@@ -797,7 +761,7 @@ func _harbour() -> void:
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water_mat = water
 	_water_numbers(water)
-	_apply_lighting(lighting_full)
+	_apply_lighting()
 	var qw := ShaderMaterial.new()
 	qw.shader = load("res://shaders/plaster_tex.gdshader")
 	qw.set_shader_parameter("gain", 0.95)
@@ -923,11 +887,6 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
-	Kit.ready()
-	var S: Dictionary = Kit.rules.get("stains", {})
-	if not S.is_empty():
-		wm.set_shader_parameter("stain_a", Vector4(float(S.sill_streaks), float(S.fitted_patches), float(S.rust), float(S.flaking)))
-		wm.set_shader_parameter("stain_b", Vector4(float(S.blank_wall), float(S.streak_length), float(S.brick_keeps_clear), 0.0))
 	return wm
 
 
@@ -2366,8 +2325,6 @@ func map_icon_under(pos: Vector2) -> String:
 func _water_numbers(m: ShaderMaterial) -> void:
 	if wcfg.is_empty():
 		wcfg = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
-		if OS.get_cmdline_user_args().has("--nopcwater"):
-			pc_water = false
 	if OS.get_cmdline_user_args().has("--nosea3") or not bool(wcfg.get("sea3", {}).get("on", true)):
 		sea3_look = false
 		Sea.bend_on = false
@@ -2397,6 +2354,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	for key in ["rough", "gloss"]:                           # (soft: the rolling sea is steep, and a sharp mirror shows the painted sky as hard-edged blots)
+		m.set_shader_parameter(key, float(wcfg.rolling[key]))
 	SeaMend.numbers(m, wcfg)                                 # V12
 	SeaBeds.numbers(m, wcfg)                                 # SEA2, V12b: the floor at Cala and the net of light
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
@@ -2603,21 +2562,6 @@ func _depth_bake(w: int, h: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## The PC renderer's own water numbers (v1.41, water.json -> pc); off = the browser's.
-func _water_pc(on: bool) -> void:
-	if wcfg.is_empty():
-		return
-	for m in [water_mat, valley_water]:
-		if m:
-			# the rolling sea tilts the surface far more than the old ripples did, and a sharp mirror
-			# then shows the painted sky as hard-edged blots: it has its own, softer numbers
-			var roll: Dictionary = wcfg.get("rolling", {})
-			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else float(roll.rough))
-			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else float(roll.gloss))
-			m.set_shader_parameter("glow", float(wcfg.pc.glow) if on else 0.0)
-			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
-
-
 ## The stone and quay run: one of its switches was pressed in Test tools.
 ## L1: the hillside's switch, for the ground and the grass on it. The shrubs and stones follow at the next redraw.
 var hill_grass: HillGrass
@@ -2728,7 +2672,6 @@ func _shore_switch() -> void:
 				m.set_shader_parameter("sea2_cut", cuts)
 			m.set_shader_parameter("soft_on", 1.0 if m == valley_water else 0.0)
 			m.set_shader_parameter("polish_on", 1.0 if m == valley_water else 0.0)
-	_water_pc(lighting_full and pc_water)
 	if field_mat:
 		var sw: Dictionary = wcfg.get("soft", {})
 		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", 0.0)))
@@ -3111,18 +3054,7 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
-	_see_through(root, KitHouse.footprint(spec), KitHouse.height(spec))
 	return root
-
-
-## Tell the see-through-buildings helper (scripts/view_fader.gd) about a building: its node,
-## its outline in its own coordinates (x, z) and the height of its walls.
-func _see_through(node: Node3D, outline: Array, wall_h: float) -> void:
-	var world := PackedVector2Array()
-	for q in outline:
-		var w: Vector3 = node.transform * Vector3((q as Vector2).x, 0, (q as Vector2).y)
-		world.append(Vector2(w.x, w.z))
-	fader.add(node, world, node.position.y + wall_h, node.position.y)
 
 
 ## Three copies of one house, poor / middle / rich, side by side (v1.14). See WEALTH_ROW.
@@ -3698,7 +3630,7 @@ func _environment() -> void:
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
-	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
+	_apply_lighting()
 
 
 var cloud_shadows: CloudShadows                          # V5 (26 Dec 2026): null without the PC renderer
@@ -3759,17 +3691,16 @@ func _apply_time() -> void:
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
 	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
-	if not lighting_full:
-		sun.light_energy *= lerpf(1.0, sh.sun, day)
-		sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
-		fill.light_energy *= lerpf(1.0, sh.fill, day)
-		bounce.light_energy *= lerpf(1.0, sh.bounce, day)
-		_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
-		corner_full = lerpf(2.2, sh.strength, day)
-		env.ssao_radius = lerpf(1.2, sh.reach, day)
-		env.ssao_power = lerpf(1.5, sh.power, day)
-		env.adjustment_saturation = lerpf(1.22, sh.colour, day)
-	env.ssao_light_affect = float(sh.in_sun) * day if not lighting_full else 0.12
+	sun.light_energy *= lerpf(1.0, sh.sun, day)
+	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
+	fill.light_energy *= lerpf(1.0, sh.fill, day)
+	bounce.light_energy *= lerpf(1.0, sh.bounce, day)
+	_sun_blur = lerpf(1.4, sh.blur, day)            # V4: _shadow_reach() gives it to the sun
+	corner_full = lerpf(2.2, sh.strength, day)
+	env.ssao_radius = lerpf(1.2, sh.reach, day)
+	env.ssao_power = lerpf(1.5, sh.power, day)
+	env.adjustment_saturation = lerpf(1.22, sh.colour, day)
+	env.ssao_light_affect = float(sh.in_sun) * day
 	_corner_shade()
 
 	var wind := Wind.way()                                   # V5: the sky's clouds run the way the wind blows, like their shadows (before: to the north-west)
@@ -3793,13 +3724,8 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
-	if lighting_full:
-		env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
-	var amb_day := Color(0.66, 0.64, 0.80)
-	if not lighting_full:                                # v1.282: the colour of shade by day (less violet)
-		amb_day = sh.shade_colour
-	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
-	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
+	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
 	if absf(day - _fill_day) > 0.001:
 		_rock_fill(day)
@@ -3811,10 +3737,9 @@ func _apply_time() -> void:
 			Look.ground(bed_mat, day)
 		if hill_grass:                                         # L1: the grass follows the ground
 			Look.ground(hill_grass.mat, day)
-	if not lighting_full:                                # S1
-		env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)
+	env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)                            # S1
 	env.glow_intensity = base.glow + 0.55 * lamps
-	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
+	env.tonemap_exposure = lerpf(1.25, 1.0, day)
 
 	var lamp_mat: StandardMaterial3D = mats["lamp"]
 	lamp_mat.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
@@ -3868,7 +3793,7 @@ func _sky_seen() -> bool:
 ## (scripts/less_painting.gd). corner_full: its strength at this hour, for a camera close by.
 var corner_full := 2.2
 func _corner_shade() -> void:
-	if env == null or lighting_full:
+	if env == null:
 		return
 	env.ssao_intensity = corner_full
 	if cam == null or not full_renderer:
@@ -3948,28 +3873,8 @@ func _lamp_lights() -> void:
 	_apply_time()
 
 
-## Two lighting set-ups. "Basic" is the original (and what the browser build uses).
-## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
-func _apply_lighting(full: bool) -> void:
-	_lighting_base(full)
-	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
-	if lighting_full:
-		env.tonemap_mode = TONES[tone_idx][1]
-		if TONES[tone_idx][0] == "AgX":
-			env.tonemap_exposure = 1.1
-			if "tonemap_agx_contrast" in env:
-				env.set("tonemap_agx_contrast", 1.3)
-	env.adjustment_color_correction = grade_tex
-	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
-		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
-	if plot_mode:
-		base.fog *= 0.4          # the field is looked at from further away than the town
-	_apply_time()
-
-
-func _lighting_base(full: bool) -> void:
-	full = full and full_renderer
-	lighting_full = full
+## The light as it is before the hour of the day has its say (_apply_time).
+func _apply_lighting() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.66, 0.64, 0.80)
 	env.ambient_light_sky_contribution = 0.25
@@ -3980,70 +3885,21 @@ func _lighting_base(full: bool) -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
-	env.ssil_enabled = false
 	env.fog_aerial_perspective = 0.0
-	env.volumetric_fog_enabled = false
-	env.sdfgi_enabled = false
-	env.ssr_enabled = false
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.adjustment_saturation = 1.22
 	env.adjustment_contrast = 1.04
 	sun.light_energy = 1.7
-	sun.light_angular_distance = 0.0
-	_water_pc(full and pc_water)
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
-	if not full:
-		return
-	# real bounced light replaces most of the flat ambient and the two fake fill lights
-	env.sdfgi_enabled = true
-	env.sdfgi_cascades = 4
-	env.sdfgi_min_cell_size = 0.25
-	env.sdfgi_use_occlusion = true
-	env.sdfgi_bounce_feedback = 0.6
-	env.sdfgi_energy = 1.0
-	env.sdfgi_read_sky_light = true
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_energy = 0.30
-	fill.light_energy = 0.06
-	bounce.light_energy = 0.0
-	sun.light_energy = 2.0
-	sun.light_angular_distance = 0.8   # softer shadow edges further from the caster
-	# contact shading: a tight dark line where things meet, plus a broader soft one
-	env.ssao_radius = 0.9
-	env.ssao_intensity = 2.6
-	env.ssao_power = 1.6
-	env.ssao_detail = 0.6
-	env.ssao_light_affect = 0.12
-	env.ssil_enabled = true
-	env.ssil_radius = 4.0
-	env.ssil_intensity = 1.0
-	env.ssr_enabled = true
-	env.ssr_max_steps = 96
-	env.ssr_fade_in = 0.1
-	env.ssr_fade_out = 2.5
-	env.ssr_depth_tolerance = 0.5
-	env.fog_density = 0.0022
-	# air: far things take on the sky's colour, plus a thin fog that catches the sun
-	env.fog_aerial_perspective = 0.6
-	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.004
-	env.volumetric_fog_albedo = Color(0.92, 0.95, 1.0)
-	env.volumetric_fog_anisotropy = 0.65
-	env.volumetric_fog_length = 160.0
-	env.volumetric_fog_gi_inject = 0.6
-	env.volumetric_fog_ambient_inject = 0.25
-	env.volumetric_fog_sky_affect = 0.0
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 6.0
-	env.tonemap_exposure = 1.0
-	env.adjustment_saturation = 1.12
-	env.adjustment_contrast = 1.08
-	env.glow_intensity = 0.25
-	if water_mat:
-		water_mat.set_shader_parameter("gloss", 0.35)
+	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
+	env.adjustment_color_correction = grade_tex
+	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
+		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
+	if plot_mode:
+		base.fog *= 0.4          # the field is looked at from further away than the town
+	_apply_time()
 
 
 func _ground() -> void:
@@ -4201,24 +4057,6 @@ func _ui() -> void:
 			cam.dist *= z[1]
 			cam._apply())
 		row.add_child(b2)
-	var fb := Button.new()
-	fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off "
-	fb.tooltip_text = "Buildings between the camera and what you are looking at turn into a faint ghost (v1.21)"
-	fb.focus_mode = Control.FOCUS_NONE
-	fb.pressed.connect(func():
-		fader.set_enabled(not fader.enabled)
-		fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off ")
-	row.add_child(fb)
-	if full_renderer:
-		var lb := Button.new()
-		lb.text = " Lighting: new " if lighting_full else " Lighting: old "
-		lb.tooltip_text = "Switch between the new full lighting and the original basic lighting"
-		lb.focus_mode = Control.FOCUS_NONE
-		lb.pressed.connect(func():
-			_apply_lighting(not lighting_full)
-			lb.text = " Lighting: new " if lighting_full else " Lighting: old ")
-		lb.name = "LightingToggle"
-		row.add_child(lb)
 	var trow := HBoxContainer.new()
 	trow.anchor_top = 1.0
 	trow.anchor_bottom = 1.0
@@ -4266,16 +4104,6 @@ func _ui() -> void:
 		follow.toggled.connect(func(on: bool): sun_follows = on)
 		trow.add_child(follow)
 	_apply_time()
-	if full_renderer:
-		var tb2 := Button.new()
-		tb2.text = " Tone: %s " % TONES[tone_idx][0]
-		tb2.tooltip_text = "How bright light values are squeezed onto the screen: ACES, AgX or Filmic"
-		tb2.focus_mode = Control.FOCUS_NONE
-		tb2.pressed.connect(func():
-			tone_idx = (tone_idx + 1) % TONES.size()
-			_apply_lighting(lighting_full)
-			tb2.text = " Tone: %s " % TONES[tone_idx][0])
-		row.add_child(tb2)
 	var wb := Button.new()
 	var wi := 2
 	for i in WONK_LEVELS.size():
@@ -4422,15 +4250,6 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
-	var stb := Button.new()
-	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
-	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
-	stb.focus_mode = Control.FOCUS_NONE
-	stb.pressed.connect(func():
-		walls_stained = not walls_stained
-		RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
-		stb.text = " Stains: fitted " if walls_stained else " Stains: as before ")
-	row.add_child(stb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
@@ -4470,16 +4289,6 @@ func _ui() -> void:
 			_vine_look()
 			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
 		row.add_child(vnb)
-	if full_renderer:
-		var pcb := Button.new()
-		pcb.text = " PC water: new " if pc_water else " PC water: old "
-		pcb.tooltip_text = "The PC renderer's water (v1.41): smoother reflected sky, the water's own colour lifted, a mirror at low angles. Old = v1.40"
-		pcb.focus_mode = Control.FOCUS_NONE
-		pcb.pressed.connect(func():
-			pc_water = not pc_water
-			_water_pc(lighting_full and pc_water)
-			pcb.text = " PC water: new " if pc_water else " PC water: old ")
-		row.add_child(pcb)
 	layer.name = "UI"
 
 
