@@ -63,7 +63,7 @@ func run(m_) -> void:
 		m.get_viewport().disable_3d = false
 		if DisplayServer.get_name() != "headless":
 			await QA.snap(m, "%s/%02d_%s_%s.jpg" % [QA.arg("out", "/tmp"), n, v[0], v[1]], 5)
-			if QA.has("reel") and v.size() > 8:                       # every frame from this view's second on, for so many seconds
+			if QA.arg("reel", "") != "" and v.size() > 8:                       # every frame from this view's second on, for so many seconds
 				Engine.time_scale = 1.0
 				for i in int(float(QA.arg("reel", "11")) * float(QA.arg("fps", "12"))):
 					await m.get_tree().process_frame

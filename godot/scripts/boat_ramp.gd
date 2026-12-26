@@ -553,7 +553,7 @@ static func _bollard(kind: int, roped: bool) -> Mesh:
 			var nn := (o * d.y - Vector3.UP * d.x).normalized() if i < shape.size() - 1 else Vector3.UP
 			var sh := 0.62 if i == 0 else (0.8 if i == 1 else (0.72 if shape[i][1] > 0.44 and shape[i][1] < 0.49 else 1.0))      # dark where it stands on its foot and under its head
 			var cl := 0.55 if i == 0 else 1.0
-			b.put(Vector3(o.x * r * worn, y + 0.006 * sin(t + out[1]) * float(i > 7), o.z * r * worn), nn, Color(tint.r * sh, tint.g * sh, tint.b * sh, cl), own, 0.0)
+			b.put(Vector3(o.x * r * worn, y + 0.006 * sin(t + out[1]) * float(i > 7) * minf(1.0, r * 5.0), o.z * r * worn), nn, Color(tint.r * sh, tint.g * sh, tint.b * sh, cl), own, 0.0)
 	for i in shape.size() - 1:
 		for k in n:
 			var p := s + i * (n + 1) + k
