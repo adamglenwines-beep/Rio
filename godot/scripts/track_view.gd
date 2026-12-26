@@ -22,23 +22,14 @@ func _init() -> void:
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
 	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, -99 if clearer() else _zoom_step()]   # L1c: and the zoom, a step at a time (X4: the clearer lines need no making again for that)
-	var food := Track.shown().any(func(g): return field.is_live_food(str(g)))
-	if food:   # L5: live fish: the marks follow the fish, every five game minutes (K3: and at once when the carriers have a new plan)
-		sig += "|%d|%d" % [int(field.live_hour() * 12.0), LiveFish.plans]
-	if food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms)):   # K3: the carriers' day ahead is ready: the lines may show all of it
-		look_now()
+	if Track.shows("fish") and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
+		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
 		return
 	if Track.good != "" and _wait > 0.0 and _sig.begins_with(Track.good + "|%d|" % Track.version):
 		return                                                # the town changed a moment ago: not again yet
 	_sig = sig
 	build()
-
-
-## K3: the player has just changed where goods go: look again in the next frame, however short a while ago the last time was.
-func look_now() -> void:
-	_sig = ""
-	_wait = 0.0
 
 
 func build() -> void:
@@ -165,7 +156,7 @@ static func _bold() -> FontVariation:
 	return _font
 
 
-static func _col(a: Array) -> Color:
+func _col(a: Array) -> Color:
 	return Color(a[0], a[1], a[2], a[3] if a.size() > 3 else 1.0)
 
 
@@ -494,7 +485,7 @@ func _clear_lines(C: Dictionary) -> void:
 	for ln in last.lines:                                     # how hard each trip is: as before
 		_effort(ln)
 	var ends := _in_use_roots()
-	var key := hash([last.lines.map(func(l): return [l.path, l.n, l.sea, l.kind, l.get("good", ""), l.get("key", ""), l.get("route", -1)]), field.track_tick, ends.map(func(r): return r.get_instance_id())])
+	var key := hash([last.lines.map(func(l): return [l.path, l.n, l.sea, l.kind]), field.track_tick, ends.map(func(r): return r.get_instance_id())])
 	if key == _kept_for and _kept.all(func(n): return is_instance_valid(n)):
 		last.merge(_kept_last, true)
 		return
@@ -507,7 +498,6 @@ func _clear_lines(C: Dictionary) -> void:
 			(had.get_or_add(n.get_meta("round"), []) as Array).append(n)
 	_kept = []
 	_kept_for = key
-	_rows = []
 	lines_made += 1
 	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
 	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": []}
@@ -519,9 +509,8 @@ func _clear_lines(C: Dictionary) -> void:
 				if p.size() >= 2:
 					trips.append({"path": p, "n": int(ln.n), "effort": float(ln.get("effort", 0.0)), "line": ln})
 		if not trips.is_empty():
-			_draw_net(Track.net(trips, C.clear.sea if sea else C.clear.net), trips, sea, C.clear, C.colours, G)
+			_draw_net(Track.net(trips, C.clear.sea if sea else C.clear.net), sea, C.clear, C.colours, G)
 	last.merge(_kept_last, true)
-	_look_who_moves(true)
 	var mesh := ArrayMesh.new()
 	for what in ["behind", "marks", "solid"]:
 		(G[what] as _Paint).add_to(mesh, _arrow_mat(what))
@@ -629,32 +618,37 @@ class _Paint:
 	var off := PackedColorArray()                                # (four plain numbers a corner; a "colour" because that goes in in one go)
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
-	var uv := PackedVector2Array()                               # K3: see arrows.gdshaderinc: how far along the way, how far across the line;
-	var uv2 := PackedVector2Array()                              # which row of _busy, and whether the small arrows glide here
-	var row := -1.0                                              # what goes into those (-1 = always in full colour)
-	var glide := Vector2.INF                                     # (along, across) of the next corner
 
-	## A corner: its place on the middle of the line, and how far from there it lies (near by).
-	func put(m: Vector3, o: Vector3, c: Color) -> int:
+	## A corner: its place on the middle of the line, and how far from there it lies (near by). gone: see arrows.gdshaderinc.
+	func put(m: Vector3, o: Vector3, c: Color, gone := 0.0) -> int:
 		at.append(m)
-		off.append(Color(o.x, o.y, o.z, 0.0))
+		off.append(Color(o.x, o.y, o.z, gone))
 		col.append(c)
-		uv.append(Vector2.ZERO if glide == Vector2.INF else glide)
-		uv2.append(Vector2(row, 0.0 if glide == Vector2.INF else 1.0))
 		return at.size() - 1
 
-	func tri(m: Vector3, a: Vector3, b: Vector3, c: Vector3, k: Color) -> void:
+	func tri(m: Vector3, a: Vector3, b: Vector3, c: Vector3, k: Color, gone := 0.0) -> void:
 		for o in [a, b, c]:
-			idx.append(put(m, o, k))
+			idx.append(put(m, o, k, gone))
 
-	## What another has, too.
-	func add(o: _Paint) -> void:
+	func quad(m: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, k: Color, gone := 0.0) -> void:
+		var i := at.size()
+		at.append_array(PackedVector3Array([m, m, m, m]))
+		off.append_array(PackedColorArray([Color(a.x, a.y, a.z, gone), Color(b.x, b.y, b.z, gone), Color(c.x, c.y, c.z, gone), Color(d.x, d.y, d.z, gone)]))
+		col.append_array(PackedColorArray([k, k, k, k]))
+		idx.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+
+	## What another has, too; one_colour: all of it in that colour.
+	func add(o: _Paint, one_colour = null) -> void:
 		var first := at.size()
 		at.append_array(o.at)
 		off.append_array(o.off)
-		uv.append_array(o.uv)
-		uv2.append_array(o.uv2)
-		col.append_array(o.col)
+		if one_colour == null:
+			col.append_array(o.col)
+		else:
+			var c := PackedColorArray()
+			c.resize(o.col.size())
+			c.fill(one_colour)
+			col.append_array(c)
 		if first == 0:
 			idx.append_array(o.idx)
 			return
@@ -668,8 +662,6 @@ class _Paint:
 		A.resize(Mesh.ARRAY_MAX)
 		A[Mesh.ARRAY_VERTEX] = at
 		A[Mesh.ARRAY_COLOR] = col
-		A[Mesh.ARRAY_TEX_UV] = uv
-		A[Mesh.ARRAY_TEX_UV2] = uv2
 		A[Mesh.ARRAY_CUSTOM0] = off.to_byte_array().to_float32_array()
 		A[Mesh.ARRAY_INDEX] = idx
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
@@ -700,14 +692,6 @@ static func _arrow_mat(what: String) -> ShaderMaterial:
 				m.set_shader_parameter(k, float(X[k]))
 			if what == "behind":
 				m.set_shader_parameter("behind", float(X.behind))
-				m.set_shader_parameter("behind_marks", float(X.behind_marks))
-			var M: Dictionary = X.marks                              # K3
-			m.set_shader_parameter("every", float(M.every))
-			m.set_shader_parameter("sea_apart", float(M.sea))
-			m.set_shader_parameter("mark_shape", Vector4(float(M.long) * 0.5, float(M.thick), float(M.wide) * 2.0, float(M.thin)))
-			m.set_shader_parameter("mark_colour", _col(X.mark))
-			m.set_shader_parameter("idle_colour", _col(X.move.idle_colour))
-			m.set_shader_parameter("idle_marks", float(X.move.idle_marks))
 		_mats[what] = m
 	return _mats[what]
 
@@ -716,7 +700,7 @@ const EDGES := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 
 
 ## One net of ways: its lines, small marks, heads and dots.
-func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
+func _draw_net(N: Dictionary, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
 	if (N.ways as Array).is_empty():
 		return
 	var at: PackedVector2Array = N.at
@@ -765,9 +749,8 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 	var behind: _Paint = G.behind
 	var marks: _Paint = G.marks
 	var B := _Paint.new()                                       # the lines themselves, over every pale edge
+	var small := _Paint.new()                                   # over those the small marks,
 	var top := _Paint.new()                                     # and over those the dots and heads
-	var row_of := _rows_of(N, trips, sea)                       # K3: for each stretch, which row of _busy tells whether something is on it now
-	var gone := {}                                              # K3: and how far along its way each end of it lies, so that the small arrows glide on over every join
 	var H: Dictionary = X.head
 	var done := {}
 	var marked := []
@@ -792,7 +775,7 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 			while j < n - 1 and not done.has(Vector2i(row[j], row[j + 1])):
 				done[Vector2i(row[j], row[j + 1])] = true
 				j += 1
-			_stretch(maxi(0, i - 1), mini(n - 1, j + 1), i, j, row, mids, looks, X, sea, [solid, B], rim, marked, row_of, gone)
+			_stretch(maxi(0, i - 1), mini(n - 1, j + 1), i, j, row, mids, looks, X, sea, [solid, B, small], rim, marked)
 			i = j
 		var first: Array = looks[Vector2i(row[0], row[1])]
 		var end: Array = looks[Vector2i(row[n - 2], row[n - 1])]
@@ -802,8 +785,6 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		if not heads.any(func(q): return (q[0] as Vector2).distance_to(tip) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > float(H.same_way)):
 			heads.append([tip, hd])
 			_kept_last.heads.append({"tip": tip, "dir": hd, "at": tip, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[n - 2], row[n - 1])].effort), sea)})
-			top.row = float(row_of[Vector2i(row[n - 2], row[n - 1])])
-			marks.row = top.row
 			var rise := clampf((mids[row[n - 1]].y - mids[back].y) / maxf(0.3, tip.distance_to(at[back])), -0.8, 0.8)
 			_head(top, mids[row[n - 1]], hd, rise, end[1], H, end[2], rim)
 			_head(marks, mids[row[n - 1]], hd, rise, end[1], H, Color(end[2], float(X.behind_heads)), Color(0, 0, 0, 0))
@@ -813,8 +794,6 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 			dots[row[0]] = true
 			_kept_last.dots.append({"at": at[row[0]], "sea": sea})
 			var D: Dictionary = X.dot
-			top.row = float(row_of[Vector2i(row[0], row[1])])
-			marks.row = top.row
 			var so := Vector3(sd.y, 0.0, -sd.x) * float(first[1])
 			_dot(top, mids[row[0]], so, float(D.radius) + float(D.rim), rim)
 			_dot(top, mids[row[0]], so, float(D.radius), first[2])
@@ -823,6 +802,8 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		_kept_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
 	behind.add(B)                                               # (how faint: the shader knows)
 	solid.add(B)
+	solid.add(small)
+	marks.add(small, Color(_col(X.mark), float(X.behind_marks)))
 	solid.add(top)
 	_kept_last["links"].merge(links)
 
@@ -911,15 +892,15 @@ static func _soft_rise(up: PackedFloat32Array, at: PackedVector2Array, links: Di
 
 ## Part of one way: the pale edge and the line from point a to point b of its row (one more at either end than what is new, so that nothing
 ## gapes where it meets what is there), and the small marks on the new part, from i to j. P = [where the edges, the lines and the marks go].
-func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: PackedVector3Array, looks: Dictionary, X: Dictionary, sea: bool, P: Array, rim: Color, marked: Array, row_of: Dictionary, gone: Dictionary) -> void:
+func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: PackedVector3Array, looks: Dictionary, X: Dictionary, sea: bool, P: Array, rim: Color, marked: Array) -> void:
 	var n := row.size()
 	var edge := float(X.width.rim)
 	var under := float(X.head.long) * float(X.head.under)          # at its end the line stops short: under the head
 	var S: _Paint = P[0]
 	var B: _Paint = P[1]
 	var dirs := PackedVector3Array()
+	var ws := PackedFloat32Array()
 	var os := PackedFloat32Array()
-	_along(a, b, i, j, row, mids, X, sea, gone)
 	var before: Array = looks[Vector2i(row[maxi(0, a - 1)], row[a])] if a > 0 else looks[Vector2i(row[0], row[1])]
 	for q in range(a, b + 1):                                 # at each point: which way on, how wide, how far aside, which colour
 		var here := row[q]
@@ -935,25 +916,17 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 		var m := mids[here]
 		var k := S.put(m, l * (o - w - edge) + short, rim)
 		S.put(m, l * (o + w + edge) + short, rim)
+		var e := B.put(m, l * (o - w) + short, c)
+		B.put(m, l * (o + w) + short, c)
 		if q > a:
 			S.idx.append_array([k - 2, k - 1, k + 1, k - 2, k + 1, k])
-		for side in 2:                                           # K3: each stretch has its own corners: the same place, its own row and its own metres
-			if (side == 0 and q == a) or (side == 1 and q == b):
-				continue
-			var link := Vector2i(row[q - 1], here) if side == 0 else Vector2i(here, row[q + 1])
-			var s := float(gone[link][1 - side])
-			B.row = float(row_of[link])
-			B.glide = Vector2(s, -1.0)
-			var e := B.put(m, l * (o - w) + short, c)
-			B.glide.x = s
-			B.glide.y = 1.0
-			B.put(m, l * (o + w) + short, c)
-			if side == 0:
-				B.idx.append_array([e - 2, e - 1, e + 1, e - 2, e + 1, e])
+			B.idx.append_array([e - 2, e - 1, e + 1, e - 2, e + 1, e])
 		dirs.append(d)
+		ws.append(w * 2.0)
 		os.append(o)
 		before = after
-	var M: Dictionary = X.marks                                # where the small marks stand when nothing moves (for the tests; the shader paints them)
+	var M: Dictionary = X.marks                                # the small marks, evenly along; every other one goes when seen from far off
+	var dark := _col(X.mark)
 	var same := float(X.head.same_way)
 	var every := float(M.every) * (float(M.sea) if sea else 1.0)
 	var total := 0.0
@@ -975,6 +948,7 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 			var d3 := dirs[q - a].lerp(dirs[q - a + 1], u).normalized()
 			var d := Vector2(d3.x, d3.z)
 			var o := lerpf(os[q - a], os[q - a + 1], u)
+			var w := lerpf(ws[q - a], ws[q - a + 1], u)
 			var p := p0.lerp(p1, u)
 			said += 1
 			next += every
@@ -988,6 +962,9 @@ func _stretch(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: Packe
 			if near:
 				continue
 			marked.append([spot, d])
+			var rise := (p1.y - p0.y) / maxf(0.1, Vector2(p1.x - p0.x, p1.z - p0.z).length())
+			var gone := 0.0 if said % 2 == 1 else float(M.thin)
+			_mark(P[2], p, d, rise, w, o, M, dark, gone)
 		run += seg
 
 
@@ -999,105 +976,15 @@ func _dot(P: _Paint, at: Vector3, aside: Vector3, r: float, col: Color) -> void:
 		P.idx.append_array([mid, mid + 1 + q, mid + 1 + (q + 1) % 14])
 
 
-## K3 (26 Dec 2026): how far along its way (in metres) each new stretch from i to j begins and ends: on from the line it leaves, and stretched by a hair so
-## that it meets the line it joins in step. So the small arrows glide on over a join without a jump.
-func _along(a: int, b: int, i: int, j: int, row: PackedInt32Array, mids: PackedVector3Array, X: Dictionary, sea: bool, gone: Dictionary) -> void:
-	var s := 0.0
-	if i > a and gone.has(Vector2i(row[i - 1], row[i])):
-		s = float(gone[Vector2i(row[i - 1], row[i])][1])
-	var long := 0.0
-	for q in range(i, j):
-		long += mids[row[q]].distance_to(mids[row[q + 1]])
-	var by := 1.0
-	if b > j and gone.has(Vector2i(row[j], row[j + 1])) and long > 0.1:
-		var turn := float(X.marks.every) * (float(X.marks.sea) if sea else 1.0) * 2.0
-		var more := wrapf(float(gone[Vector2i(row[j], row[j + 1])][0]) - s - long, -turn * 0.5, turn * 0.5)
-		if absf(more) < long * float(X.move.stretch):
-			by = (long + more) / long
-	for q in range(i, j):
-		var on := s + mids[row[q]].distance_to(mids[row[q + 1]]) * by
-		gone[Vector2i(row[q], row[q + 1])] = [s, on]
-		s = on
-
-
-## K3: which trips go over each stretch of a net: {stretch: its row in _rows}. Stretches with the same trips share a row.
-func _rows_of(N: Dictionary, trips: Array, sea: bool) -> Dictionary:
-	var by := {}
-	for w in N.ways:
-		var row: PackedInt32Array = w.i
-		for q in row.size() - 1:
-			(by.get_or_add(Vector2i(row[q], row[q + 1]), []) as Array).append(int(w.trip))
-	var had := {}
-	var out := {}
-	for k in by:
-		var name := str(by[k])
-		if not had.has(name):
-			had[name] = _rows.size()
-			_rows.append({"lines": (by[k] as Array).map(func(t): return trips[t].line), "sea": sea, "to": 0.0, "is": 0.0})
-		out[k] = had[name]
-	return out
-
-
-var _rows := []                        # K3: [{"lines": the trips of one or more stretches, "sea", "to" (1 = something is on its way there now), "is" (what is shown: eased)}]
-var _busy: ImageTexture                # K3: what is shown of each, for the shader: red = something is on its way, green = by sea
-var _gone := [0.0, 0.0]                # K3: how many metres the small arrows have glided so far: where goods are on the way, and where none are now
-var _pace := 1.0                       # K3: 1 = they glide, 0 = the game is paused
-var _look := 0.0
-var _busy_changes := 0                 # for tests and timings: how often the texture was sent
-
-
-## K3: is something on each way now? (field_daily.moving_on: the carriers' own loads.) at_once: no easing (the lines are new).
-func _look_who_moves(at_once := false) -> void:
-	_look = float(Track.cfg.clear.move.look_s)
-	if _rows.is_empty():
-		return
-	var ends := field.moving_ends()
-	for r in _rows:
-		r.to = 1.0 if (r.lines as Array).any(func(l): return field.moving_on(l, ends)) else 0.0
-		if at_once:
-			r.is = r.to
-	if at_once:
-		_send_busy()
-
-
-func _send_busy() -> void:
-	var img := Image.create_empty(_rows.size(), 1, false, Image.FORMAT_RG8)
-	for i in _rows.size():
-		img.set_pixel(i, 0, Color(smoothstep(0.0, 1.0, float(_rows[i].is)), 1.0 if bool(_rows[i].sea) else 0.0, 0.0))
-	if _busy != null and _busy.get_width() == _rows.size():
-		_busy.update(img)
-	else:
-		_busy = ImageTexture.create_from_image(img)
-	_busy_changes += 1
-	for what in ["solid", "behind", "marks"]:
-		_arrow_mat(what).set_shader_parameter("busy", _busy)
-
-
-## K3: one frame of gliding: two numbers for the shader. Only while there are lines on show (_process); in a pause they come to rest as the sea does.
-func _glide(delta: float) -> void:
-	if _rows.is_empty():
-		return
-	var V: Dictionary = Track.cfg.clear.move
-	_look -= delta
-	if _look <= 0.0:
-		_look_who_moves()
-	var turned := false
-	for r in _rows:
-		if float(r.is) != float(r.to):
-			r.is = move_toward(float(r.is), float(r.to), delta / maxf(0.01, float(V.eases_s)))
-			turned = true
-	if turned:
-		_send_busy()
-	_pace = Sea.pace(_pace, bool(V.pause_stops) and Sea.still(), delta, float(V.pause_s))
-	if _pace <= 0.0:
-		return
-	var turn := float(Track.cfg.clear.marks.every) * float(Track.cfg.clear.marks.sea) * 2.0   # (after so many metres it looks the same again)
-	for k in 2:
-		_gone[k] = fposmod(float(_gone[k]) + delta * _pace * float(V.busy if k == 0 else V.idle), turn)
-	for what in ["solid", "behind"]:
-		var m := _arrow_mat(what)
-		m.set_shader_parameter("gone_busy", _gone[0])
-		m.set_shader_parameter("gone_idle", _gone[1])
+## A small dark arrow on the line. rise: how steep the way is there.
+func _mark(P: _Paint, at: Vector3, d: Vector2, rise: float, w: float, o: float, M: Dictionary, col: Color, gone: float) -> void:
+	var f := Vector3(d.x, rise, d.y)
+	var l := Vector3(d.y, 0.0, -d.x)
+	var h := float(M.long) * 0.5
+	var t := float(M.thick)
+	var side := w * float(M.wide)
+	for sg: float in [1.0, -1.0]:
+		P.quad(at, l * (o + side * sg) - f * h, l * (o + side * sg) - f * (h - t), l * o + f * h, l * o + f * (h - t), col, gone)
 
 
 ## A head: its point where the line ends, so that it stays outside the building from near and far.
@@ -1225,7 +1112,6 @@ func _process(delta: float) -> void:
 			_spread = NumberSpread.new()
 		return
 	_roofs_came()
-	_glide(delta)
 	var C: Dictionary = Track.cfg
 	var size := get_viewport().get_visible_rect().size
 	var tall := tan(deg_to_rad(cam.fov * 0.5))

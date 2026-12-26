@@ -196,7 +196,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	elif who == "cart":
 		key = "cart"
 	elif who == "mule":
-		key = "town_mule" if id.begins_with("mule:town") else ("store_mule" if id.begins_with("mule:") else "boat_mule")
+		key = "store_mule" if id.begins_with("mule:") else "boat_mule"
 	elif id.begins_with("p1:"):
 		key = "fisher"
 	var out := PackedStringArray([str(W.who[key])])
@@ -220,8 +220,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 
 ## RC4: a fishing house's chosen drop-off ("Deliver to"), as a LiveFish place key ("store:12", "stall:7"), or "" for
 ## the nearest (as before). Kept in LiveFish.deliver (house id -> the service's spot), saved with live fish.
-## K3: the same for every food carried live (`good`: a stall takes only its own; a store house takes all).
-func deliver_key(hid: String, good := "fish") -> String:
+func deliver_key(hid: String) -> String:
 	if not RealCarry.on:
 		return ""
 	for h in plots.houses:
@@ -232,40 +231,26 @@ func deliver_key(hid: String, good := "fish") -> String:
 					var k := str(services[i].kind)
 					if Trades.cfg.get("stores", {}).has(k):
 						return "store:%d" % i
-					if Trades.sells(k) and _stall_takes(k, good):
+					if Towns.is_stall(k):
 						return "stall:%d" % i
 	return ""
 
 
-## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
-static func _stall_takes(kind: String, good: String) -> bool:
-	return Trades.sells(kind) and (str(Trades.cfg.stalls[kind].good) == good or (Trades.cfg.stalls[kind].get("also", []) as Array).has(good))
-
-
-## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
-func live_good_of(use: String) -> String:
-	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
-	return g if RealCarry.on and LiveFish.on() and NewTime.foods().has(g) else ""
-
-
-## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
+## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first.
 func deliver_options(h: Dictionary) -> Array:
 	var out := []
 	var tid := int(h.get("town", 0))
-	var good := live_good_of(str(h.get("use", "home")))
-	if good == "":
-		return out
 	for i in services.size():
 		var sv: Dictionary = services[i]
 		if int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
 		var k := str(sv.kind)
-		if Trades.cfg.get("stores", {}).has(k) or _stall_takes(k, good):
+		if Trades.cfg.get("stores", {}).has(k) or k == "fish_stall":
 			var way := track_way(h.m, sv.at)                    # in reach along the lanes, as for the trade's own carrying
 			var ys := PackedFloat32Array()
 			for q in way:
 				ys.append(maxf(0.0, height(q.x, q.y)))
-			if Track.effort_of(way, ys) > float(Trades.cfg.trades[str(h.use)].get("carry_reach", 220.0)):
+			if Track.effort_of(way, ys) > float(Trades.cfg.trades.fishing.get("carry_reach", 220.0)):
 				continue
 			out.append({"at": sv.at, "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
 	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
@@ -283,13 +268,13 @@ func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
 			if (opts[i].at as Vector2).distance_to(LiveFish.deliver[hid]) < 0.5:
 				cur = i
 				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
-	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes what it brings: a store house or a stall of its town that sells it. Click for the next one; after the last comes 'the nearest' again.", func():
+	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes its catch: a store house or a fish stall of its town. Click for the next one; after the last comes 'the nearest' again.", func():
 		var nx := cur + 1
 		if nx >= opts.size():
 			LiveFish.deliver.erase(hid)
 		else:
 			LiveFish.deliver[hid] = opts[nx].at
-		live_replan(int(h.get("town", 0)))
+		_live_sig = ""
 		_fill_picker()))
 	b.name = "DeliverTo"
 
@@ -368,15 +353,15 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
 		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
+		_live_sig = ""                                         # RC4: the live carriers hear of it now, not at the next sunrise
 		refresh(false)
-		live_replan(tid)                                       # RC4: the live carriers hear of it now, not at the next sunrise
 		again.call()))
 	less.name = "MuleLess"
 	less.disabled = here <= 0
 	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
 		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
+		_live_sig = ""
 		refresh(false)
-		live_replan(tid)
 		again.call()))
 	more.name = "MuleMore"
 	more.disabled = free <= 0
@@ -560,12 +545,12 @@ func food_panel_lines(tid: int) -> Array:
 		if g == "about" or not Records.is_food(str(g)):
 			continue
 		var n := int(now.get(str(g), 0)) + (int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0)
-		if is_live_food(str(g)) and LiveFish.towns.has(tid):     # L5: the fish in the town's stores and on its stalls now (K3: every live food)
-			n = int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0
+		if str(g) == "fish" and Play.on and LiveFish.on() and LiveFish.towns.has(tid):   # L5: the fish in the town's stores and on its stalls now
+			n = 0
 			var LT: Dictionary = LiveFish.towns[tid]
 			for pk in LT.places:
 				if str(pk).begins_with("store:") or str(pk).begins_with("stall:"):
-					n += LiveFish.held_food(LT, str(pk), str(g))
+					n += LiveFish.held(LT, str(pk))
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
@@ -601,11 +586,6 @@ func _place_name(at: Vector2) -> String:
 		if (sv.at as Vector2).distance_to(at) < 1.0:
 			return "the " + str(Households.cfg.services[str(sv.kind)].name).to_lower()
 	return "a house"
-
-
-## K3: is this good carried live, a crate at a time?
-func is_live_food(key: String) -> bool:
-	return Play.on and LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.foods().has(key)))
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
@@ -703,8 +683,8 @@ func track_facts(tid: int, key: String) -> Dictionary:
 		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
 			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
 				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
-	if Play.on and LiveFish.on() and is_live_food(key) and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
-		_live_marks(F, tid, key)
+	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
+		_live_marks(F, tid)
 	Routes.ready()
 	for r in Routes.list:                                     # the routes that carry it from here, by sea or by land
 		if int(r.from) != tid or str(r.good) != key or int(r.get("last", 0)) <= 0:
@@ -716,10 +696,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			var db = _dock_of(int(r.to))
 			if da != null and db != null:
 				var off := 5.0 + 3.0 * (int(r.id) % 3)
-				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": int(r.last), "sea": true, "route": int(r.id)})
-	for h in F.hauls:                                         # K3
-		h["good"] = key
-		h["town"] = tid
+				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": int(r.last), "sea": true})
 	return F
 
 
@@ -1295,7 +1272,7 @@ func _fill_picker() -> void:
 			_card_for = cid
 		picker.add_theme_stylebox_override("panel", HouseCardNew.frame_style())
 		HouseCardNew.fill(self, h, picker_box, card_tab)
-		if live_good_of(str(h.get("use", "home"))) != "" and h.has("pid"):   # RC4: where the catch goes (K3: every live food)
+		if RealCarry.on and str(h.get("use", "home")) == "fishing" and h.has("pid"):   # RC4: where the catch goes
 			deliver_row(picker_box, h)
 		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
 			mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
@@ -1578,9 +1555,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 			else:
 				off.append(sv.at)
 			s["off"] = off
+			_live_sig = ""                                       # RC4: at once
 			_save_services()
 			refresh(false)
-			live_replan(int(s.get("town", 0)))                   # RC4: at once
 			_fill_service_popup(s)), bool(l.on))
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), store_link_words(store_mine, l)]
