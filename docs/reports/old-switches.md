@@ -3,11 +3,10 @@
 Chunk F4 of `claude/plots-checks-and-cliffs-plan.md`, 23 December 2026. Read from the game at v1.346.
 **Brought up to date on 25 December 2026.** On 24 December you said yes to groups A to K. **They are gone**, one group in one version: K in v1.373, J in v1.374, I in v1.380, E in v1.384, B in v1.385, D in v1.386, G in v1.387, C in v1.388, F in v1.389, A in v1.390, H in v1.391.
 Everything looks and plays as it did; only the old ways, their buttons, start flags, data lines and help texts went. L to Q and "Should stay" are as they were.
-**On 26 December you ticked L and Q as well.** Both have gone. M, N, O and P are as they were: you did not tick them.
 
 ## In short
 
-When something in the game changed, the old way often stayed behind a switch, so that you could compare. There were 224 of these switches on 23 December. **127 of them could go and went by 25 December; 11 more (L and Q) went on 26 December.** 45 are in doubt and 41 should stay.
+When something in the game changed, the old way often stayed behind a switch, so that you could compare. There were 224 of these switches on 23 December. **127 of them could go and have gone**, 56 are in doubt and 41 should stay.
 
 **What it came to.** 5,083 lines went and 1,475 came in; most of the new ones are old lines moved one step to the left, now that nothing asks which way is on. "Pots by rule" (H) had gone before, in v1.355. Your yes to group C also answered three older questions: the piazza's new shape, lanes that meet a piazza at its corners, and no lanes over cliffs all stay for good.
 
@@ -17,13 +16,11 @@ On 15 December you said: "We have a lot of toggles now. I think a lot of them ca
 |---|---|---|
 | **Can go**: groups A to J | 108 | about 2,500 |
 | **Do nothing any more**: group K | 19 | about 40 |
-| **Gone on 26 December**: group L | 5 | 590 went, 51 came in |
-| **Gone on 26 December**: group Q | 6 | 4,576 went, 819 came in |
-| **In doubt**: groups M to P, one question for each group | 45 | about 700 if all of them go |
+| **In doubt**: groups L to Q, one question for each group | 56 | about 3,400 if all of them go |
 | **Should stay** | 41 | none |
 | **All** | **224** | |
 
-**What is left to answer:** groups M to P, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
+**What is left to answer:** groups L to Q, further down. Write the letters that may go. Each group can go without the others. Nothing is lost for good: the old ways stay in the history of the project, and a session can bring one back.
 
 **Speed: the same.** Timed on 25 December on one quiet machine without a graphics card, v1.372 (before the first group) and v1.391 (after the last) in turns, six times each, your late town: a redraw of the whole
 town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both times. (Six other chunks went out in between, D4 to D8, G7, U2 and U3 among them, so the two numbers hold them too.) Those are not your PC's times.
@@ -44,7 +41,7 @@ town took 384 ms before and 387 ms after, a frame without drawing 6.8 ms both ti
 | **J** (gone in v1.374) | Old rules that only a line in a data file can bring back | 14 | about 20 | Nothing you can reach in the game. Someone who edits the data files could no longer switch these off. |
 | **K** (gone in v1.373) | Start flags that do nothing any more | 19 | about 40 | Nothing |
 
-## What stayed of the groups that went, and why
+## What stayed of groups A to K, and why
 
 The switches are gone, but these pieces of the old ways are still in the code, because something still needs them:
 
@@ -57,10 +54,7 @@ The switches are gone, but these pieces of the old ways are still in the code, b
 | The paler ground colours (H) | Today's ground still eases towards them at dusk. |
 | "Softer (v1.282)" under Test tools, "Shade" (I) | The way back you asked for with chunk D8. |
 | `dressing.json`: `clay.on` (F) | It is a fact about the clay, not an old way. |
-| The older way boats lie, the dockhouse at the shore, the even terraces and the simpler sea colours (A, D, H, G) | The valley has no harbour master and no map of the sea's depth. |
-| Two harbour houses, the olive press and the wall paint they wear (Q) | They stood in the first test town, and the game places them too (`EXTRA` in `main.gd`, named in `households.json`). |
-| `polish_on` and `soft_on` in the sea's shader (Q) | Always 1 now. `sea_sets_test` compares with 0. |
-| The place of every window in the wall pieces' models (L) | `tools/kit/make_kit.py` writes it. Nothing reads it any more. Taking it out means baking every wall piece again, for nothing you could see. |
+| The older way boats lie, the dockhouse at the shore, the even terraces and the simpler sea colours (A, D, H, G) | The valley and the first test town have no harbour master and no map of the sea's depth. |
 | Painted roofs (F) | Houses far away still wear them. |
 
 **How it was checked.** After each group: all rule tests; the scripted game with the same coin, goods, families and levels to the last number; the picture check on the late save, the same after each of its 25 changes; everything drawn, by day, from afar and by night; every button left in Test tools pressed; and a search for the names that went.
@@ -291,11 +285,14 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 `--paintedwalls`, `--nohaze`, `--newground`, `--bushes`, `--edges`, `--stonebumps`, `--stonemix`, `--tiledroofs`, `--paleroofs`, `--softcolours`, `--realcarry`, `--gather`, `--livefish`, `--cleanview`, `--sea1`, `--sea2`, `--searocks`, `--depthsea`, `--basic`.
 
-### L · Looks you turned down on 10 December · gone on 26 December
+## In doubt
 
-**5 switches; 590 lines went and 51 came in.** These are not old ways but new work that is switched off. They were left in, in case you wanted another look.
+### L · Looks you turned down on 10 December
 
-**What the game wears is what it wore:** the first kind of light, Filmic, the sea as it is, plain plaster, houses that stay solid. The numbers of the light are written once now, in `_apply_lighting` (`main.gd`).
+**5 switches, about 410 lines.** These are not old ways but new work that is switched off. They were left in, in case you wanted another look.
+
+- **My suggestion:** remove.
+- **Question:** Do you want to see any of them once more? If not, they can go.
 
 | Switch | Where | What it does | Since | Still used by |
 |---|---|---|---|---|
@@ -304,25 +301,6 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | PC water | button "PC water", `--nopcwater` | Clearer water that only shows with Lighting: new. | v1.41 | Nothing. |
 | Stains: fitted | button "Stains", `--stains`, `--nostains` | Stains on walls that follow the windows: streaks under sills, rust under balconies. | v1.51 | Nothing. |
 | See-through buildings | button "See-through buildings", `--fade`, `--nofade` | A building in front of what you look at turns into a faint ghost. | v1.21 | `qa.gd` has two lines for it. |
-
-### Q · The first test field · gone on 26 December
-
-**6 switches; 4,576 lines went and 819 came in** (most of the new ones are old lines moved to the left). What the game was before the first playable version of 10 December: a small ready-made town, and a field where every plot is built at once.
-
-**Every start is the game now**, whatever words are added: on the island, or with `--valley` in the valley, which stays as the test ground (so do "Ground", `--hill` and the ready-made layouts in Test tools). `--plots`, `--colours=` for the first town, `--straight`, `--crooked=`, `--grow=` and `--householdson` are gone.
-
-**What went with it:** five scripts only it used (`crook.gd`, `church.gd`, `breakwater.gd`, `filler.gd`, `pier.gd`), the automatic choice of shops and workshops, the small sheltered harbour's own numbers for the sea, 13 pictures of plaster, wood and roof tiles (2.3 MB), and `fixed_views.sh`, which nothing used. `island_views.sh` takes its pictures in the game now, with the town the scripted game builds.
-
-| Switch | Where | What it does | Since | Still used by |
-|---|---|---|---|---|
-| First test town | button "< Back to the town" | The ready-made town of the first days. | v1.0 | `fixed_views.sh` takes pictures of it. |
-| Crooked | button "Crooked", `--straight`, `--crooked=` | Bends the walls of houses. It only reaches the first test town, so on the island it does nothing. | v1.11 | Nothing. |
-| Game rules | button "Game rules" | Every plot is built at once, and nobody has to approve it. | v1.58 | `island_views.sh` starts without the rules. |
-| Growth | button "Growth", `--grow=` | With the game rules off: families arrive one at a time, or all at once. | v1.34 | Nothing. |
-| Households | button "Households", `--householdson` | With the game rules off: houses do not show how their families fare. | v1.54 | Nothing. |
-| Fountains anywhere | button "Fountains", `households.json`: `springs.anywhere` | A well can be placed away from a spring. | v1.53 | Check `--placetest`. |
-
-## In doubt
 
 ### M · Rules for trade, carrying and boats
 
@@ -408,6 +386,22 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 | Plants | button "Plants", `--noplants`, `plants.json`: `on` | No flower boxes and pots at the houses. (`--noplants` takes the ground plants away too.) | v1.45 | Nothing. |
 | Hill bushes | button "Hill bushes", `--nobushes`, `look.json`: `b1.on` | No bushes on the hills. You said yes to them on 17 Dec. | v1.247 | Handoff of 17 Dec names it. |
 | Parallax | button "Parallax", `--parallax=` | Paving stones drawn flat, not raised. | v1.7 | Nothing. |
+
+### Q · The first test field
+
+**6 switches, about 2,300 lines.** What the game was before the first playable version of 10 December: a small ready-made town, and a field where every plot is built at once. A few picture scripts still start in it (`fixed_views.sh`, `island_views.sh`).
+
+- **My suggestion:** remove, as a job of its own.
+- **Question:** Do you ever go "Back to the town" in Test tools? If not, the first town can go.
+
+| Switch | Where | What it does | Since | Still used by |
+|---|---|---|---|---|
+| First test town | button "< Back to the town" | The ready-made town of the first days. | v1.0 | `fixed_views.sh` takes pictures of it. |
+| Crooked | button "Crooked", `--straight`, `--crooked=` | Bends the walls of houses. It only reaches the first test town, so on the island it does nothing. | v1.11 | Nothing. |
+| Game rules | button "Game rules" | Every plot is built at once, and nobody has to approve it. | v1.58 | `island_views.sh` starts without the rules. |
+| Growth | button "Growth", `--grow=` | With the game rules off: families arrive one at a time, or all at once. | v1.34 | Nothing. |
+| Households | button "Households", `--householdson` | With the game rules off: houses do not show how their families fare. | v1.54 | Nothing. |
+| Fountains anywhere | button "Fountains", `households.json`: `springs.anywhere` | A well can be placed away from a spring. | v1.53 | Check `--placetest`. |
 
 ## Should stay
 
@@ -501,7 +495,7 @@ These change how the work is done, not what you see.
 
 - A script searched the game's code for every start flag, the data files for every on/off line, and the Test tools panel for every button. I then read what each of them does.
 - The search found **490 start flags, 443 on/off lines and 171 buttons**. Of these, 180 flags, 176 lines and 124 buttons belong to the 224 switches above. The other 310 flags, 267 lines and 47 buttons are left out as "not old switches": tests, pictures, views, tools, amounts, and lines that state a fact (such as "this workshop needs a spring").
-- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it went with "Lighting: new" in group L).
+- At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it goes with "Lighting: new" in group L).
 - A second session then searched again by itself and held this page against that. It looked at every place where the game, its scripts and its tests use a switch from groups A to K. It tried two old ways in the game ("Old piazza walls" and "Stone that does not show"), and the first three faults under "Small faults found on the way". It also took four switches out of a copy: three rule tests then failed, and this page now names them (`town_bar_test`, `households_test`, `sea_sets_test`).
 
 **Where I am not sure**
@@ -535,7 +529,7 @@ This page only lists them. The five buttons and the help text of "Live fish" wer
 | In a game that has just started, five buttons in Test tools say "off" while the thing is on: Real carrying, New time, Tiled roofs, Clear sea at Cala, Sea floor at Cala. One press then switches the thing off, and the button still says "off". After you load a save they are right. **Mended in v1.353.** | Tried in the game |
 | "Cliff rocks" pressed twice brings the old rocks back on top of the new cliffs, until the cliffs are drawn again. | Tried in the game |
 | "New time" switches off a part of Real carrying and leaves the rest on. | Tried in the game |
-| "Stone walls: bumps" and "Stone walls: mix" do nothing while "Level 1 stone houses" is on. "Crooked" does nothing on the island (it is gone). | Read in the code |
+| "Stone walls: bumps" and "Stone walls: mix" do nothing while "Level 1 stone houses" is on. "Crooked" does nothing on the island. | Read in the code |
 | The help text of "Live fish" says that off is the game's rule. It is on. **Mended in v1.353.** | Read in the code |
 | The help text of "Piazza stonework" speaks only of a piazza's walls and kerb. The switch also reaches the piazza's floor, lanes, garden walls, breakwalls and boat ramps. | Lanes and garden walls tried in the game, the rest read in the code |
 | Work for nothing at every start: the first figures for people are loaded (1.2 MB) and never shown, and the old cliff rocks are placed and hidden. | Read in the code |
@@ -562,8 +556,6 @@ Groups A, B and F take away most of the work for nothing.
 | H | `dressing_test`. |
 | I | None. |
 | J | `keeping_test`, `households_test`. |
-| L (gone) | `sea_mend_test` (the line about far blur), `sea_repairs.gd`, `qa.gd`, `harbour_sites.gd` and four benches: only lines that set a switch. New: `switches_gone_test`. |
-| Q (gone) | `households_test`, `towns_test`, `coin_tuning_test`, `sea_pause_test`, `hand_loads_test`, checks `--placetest` and `--switchtest`, `test_tools.gd`. |
 | K | The message of the check `--k1test`, and the "about" texts that name the flags. |
 
 ## The new switches of this run (added at its end)
