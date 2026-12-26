@@ -64,3 +64,9 @@ OPEN, in this order:
 4. Big boats choose berths first (tartane, leudi): on a short quay the gozzi get none, and the edge must stand ~4 m out to be deep enough. Tell Adam (README.txt does).
 5. Times (CHECKS 6). The rope is rebuilt every frame while he works with it and the eye is within 170 m: strands() calls hands() 3 times and lays ~150 points; make fine false sooner if it is dear.
 6. The routine of CHECKS.md.
+## Third helper (26 Dec, 01:40 to ~02:45 UTC): looked at in the game, mended, films
+- Seen in the real game by day and at night, near, 40 m, usual height (pic.sh NAME WxH --hour= --looks=name:view:second,..; the word was --shots before: main.gd takes that and --film itself, so now --looks and --reel): good.
+- Mended: the rope could not be seen from 40 m: while he works with it it is never thinner than 2.4 dots (toss.json seen.bold, rope.gdshader `bold`), back to every rope's thinness while he makes it fast. After a REAL save and load in the
+  middle of a toss nobody tossed (the first frame after a load has the clock jump, counted as a speed): clip.jump. Now he goes on (day.sh k1 --keep=5; SLOT=t5mid day.sh k2 --loaded: 0 faults).
+- The faults "on foot true" after the clock is turned back are the check's own: there with --notoss as well; the check now waits until those walkers have left the list. --short --redraw --pause: 0; --short --quicker: 0.
+- Times (t.gd, headless, old and new in turns in one game, 6 rounds): NOTES of the answer. _draw made three times cheaper.

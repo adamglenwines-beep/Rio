@@ -106,6 +106,8 @@ All timings below are from the cloud machine, which has no graphics card. They s
 | v1.421 | H2, P2 | two small repairs: a throw when the game is made faster in the middle of it; the child walks to the stern at the fast speed | nothing known |
 | v1.422 | V13, first part | calmer sea (1.2 m from dip to crest), the swell reads from above, foam like lace that comes with the wave | from high up a little like soft cloth; foam round the rocks thin |
 | v1.423 | V13 | second part: beds of stone and weed on the sea floor along all four islands, plain sand before every landing beach; none under steep cliffs. Fainter than Cala's; frame times in the cloud the same within a few per cent. |
+| v1.424 | V5 | cloud shadows by day over land, roofs, trees, boats and sea alike | very gentle; shade gets darker too; not seen on a real graphics card yet (look: tall house fronts under a cloud); cost in the cloud about 1%, inside the noise |
+| v1.425 | T5 | a fishing gozzo at a stone quay is tied up by its man, who tosses a loop over the bollard (first version) | only that boat, only at the normal speed; in the morning the rope just goes; needs a quay about 4 m out over the water |
 | tools | B6 | the whole of Part B checked | |
 | tools | C2 | the rule tests and stories run by themselves on GitHub at every push | none |
 | tools | C3 | picture runs on GitHub's free machines: **worth it** (the same 15 pictures in 7.5 minutes instead of 33, and they look the same); used from now on ([report](../docs/reports/pictures-on-github.md)) | your late town was sent there after a look inside; it holds only the game's own words |

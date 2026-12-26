@@ -1179,6 +1179,42 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.426 · Boats lie quiet at a berth
+- Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
+  by about one degree where it was up to seven or more. At sea they ride the waves as before.
+- A boat settles in about four seconds as it ties up, and begins to rock again as it casts off, without a jump.
+- The leudo's plank, the men on it and the load on the rope move with the boat, so they are quieter too.
+- Numbers: `data/water.json`, block `bob`, `berth`: how much it goes up and down, how much it leans, how slowly, and how long it takes to settle.
+- What falls short: a tied-up boat is equally quiet everywhere. Water that is calmer behind a breakwall comes with the living shore.
+
+## v1.425 · A rope tossed on to a bollard
+- A fishing gozzo that has its berth at a stone quay now comes in slowly, and its man ties it up himself. A few metres off he leaves the oars, steps to the
+  bow and takes up a coil of rope with a loop in its end. He swings it twice and tosses it over the nearest bollard. The loop drops over the stone, he pulls
+  the boat in hand over hand and makes the rope fast. The boat then lies on that very rope, with a real loop round the stone. The child stays in its seat.
+- How to see it: lay a stone quay with a fishing house near it, about 4 metres out over the water (nearer in it is too shallow for a berth) and long enough,
+  as tartane and leudi choose their berths first. Watch at the normal speed when the boat comes home. At the faster speeds it is simply tied up.
+- The boat is home at the same second as before. Boats at docks, on beaches and on buoys are as before.
+- Test tools has a switch "Rope tossed to the bollard" (on). Starting the game with `--notoss` leaves it out. Numbers: `data/toss.json`.
+- What falls short: this is a first version for one kind of boat. Nothing is tossed in the morning: the rope simply goes when the boat leaves.
+
+## v1.424 · Cloud shadows
+- By day, large soft shadows of clouds drift over the islands and the sea. One shadow lies over everything at once: hills, terraces, roofs, trees, boats
+  and water all go a little darker together (about a sixth), and brighten again as it passes.
+- They drift the way the wind blows, the same wind that fills the sails, at about 5 metres a second. At 5x and 10x speed they do not hurry.
+- The patches are 100 to 400 metres across and slowly change shape. About a quarter to a third of the map lies in shade; some minutes are clearer, some cloudier.
+- They fade in after sunrise and are gone before sunset. There are none at night.
+- The clouds in the sky now move the way the wind blows, too.
+- The lines, arrows, numbers and badges of the game are never darkened.
+- Test tools has a switch "Cloud shadows" (on). Starting the game with `--noclouds` leaves them out.
+- For whoever tunes it: strength, size, speed and softness are in `data/look.json` under `v5`, each with a plain word on what it does. The picture the
+  patches are cut from is made by `tools/clouds/make_cloud_shadow.py`.
+- Seen best while you watch for half a minute, low along the waterfront or from 150 to 250 m. They are gentle: in a still picture you hardly notice them. From 150 m one patch is about as large as the picture, so the whole view just goes a little darker and brighter again.
+- Rules and numbers: `scripts/cloud_shadows.gd`; drawing: `shaders/cloud_shadow.gdshader`, one sheet over the finished picture. Check: `tests/cloud_shadows_test.gd` (62 checks).
+- **Speed in the cloud:** within 1% at 150 m and low by the water, by night nothing. On your card one to two per cent is a guess: it belongs to the speed check at the end.
+- **Checked:** 130 rule tests, 12 stories, the scripted game day for day as before, the picture check on the late save, a clean new game.
+- **Pictures:** `docs/progress/plots-checks-cliffs/v5-cloud-shadows.jpg`, `V5-clouds.mp4`.
+- **Falls short:** very gentle (the number to raise is `dark` in `data/look.json`, `v5`); shade under a cloud gets darker too, which it hardly does in nature; the depth picture it needs could not be tried on a real graphics card: if tall house fronts stay bright under a cloud on yours, say so.
+
 ## v1.423 · A stony sea floor along every shore
 **The sea: a floor for the other shores (V13, second part).** Dark beds of stone and weed, with plain sand between, now lie along the shores of all four islands, not only at Cala del Ceppo.
 - Seen best off Palmaria, Gorgona and in Giannutri's bay. From 100 m up the difference is small in places; on Capraia outside Cala there is hardly any to see, because the shore drops away so fast.

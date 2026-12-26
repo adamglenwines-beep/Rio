@@ -15,3 +15,5 @@ Runs of several helpers (V4, V10, V5) sometimes hang when the game closes, after
 - Side find: with the game's 2 samples the cloud's pictures have NO soft dark in corners (SSAO) either (bench.gd --opt=ssao-bare: 2 samples no change at all, 4 samples yes): matters for every picture judged in the cloud.
 - p11/p12 (4 samples): right: the shade lies on whole house fronts, hills, trees, boats, sails and sea with one edge. After them deep 0.015 -> 0.007 (black window holes had become a little lighter).
 - Running when I handed in, or just done: t3 (time), p13 (final numbers, 110 s), p14 (7, 17, 22 o'clock). c4 = the clip with 4 samples -> V5-clouds.mp4.
+- Checking helper, 26 Dec ~02:45: all checks run (t1.out): 123/124 rule tests, pictures_test FAILS 2 checks on textures/cloud_shadow.png import settings (compress/mode 0 should be 2; mipmaps off). Not mended.
+  Timing t10 (+0.64 %, +0.99 %), pictures m1 m2 n1 p13, clip c5, sheet by mk.py, readme.md. Committed on wt-light.

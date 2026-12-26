@@ -283,6 +283,7 @@ func _sail_outposts() -> void:
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		node.set_meta(&"crew_key", "outpost:" + key)
 		_show_cargo(node, model, oload)
+		node.set_meta(&"lies", not str(w.state) in ["out", "back"])   # Y1: it has no rope of its own to tell the sea by
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2618,6 +2619,7 @@ func _sail_trade_ships() -> void:
 			h.stow("on", {} if str(w.state) == "in" else takes, most, false)
 		else:
 			_show_cargo(node, "leudo", sload)
+		node.set_meta(&"lies", str(w.state) == "docked")          # Y1
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2741,7 +2743,11 @@ func _sail_boats() -> void:
 		if course.size() < 2:
 			course = PackedVector2Array([boat.get_meta("home"), spot])
 		course = boat_ways().way(BoatWays.key_of(boat), "out" if ph < float(S.back_from) else "back", course)   # E3
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
+		var toss: TossShow = boat.get_meta(&"toss") if boat.has_meta(&"toss") else null
+		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
+		if toss != null:
+			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0)
+		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var tar: TarNet = _tar_net(boat)                        # T3-net
@@ -2753,6 +2759,8 @@ func _sail_boats() -> void:
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if boat.has_meta("crew"):                               # H1: the man rows it; it runs on a little after each pull
 			var crew: GozzoNew = boat.get_meta("crew")
+			if toss != null:
+				toss.tell(str(w.state) == "moored")
 			crew.rowing.backs = on_land != null and str(w.state) == "out"   # P2: off a beach or a ramp he takes the oars at once and backs away with them
 			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
 			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
@@ -2763,6 +2771,8 @@ func _sail_boats() -> void:
 			t.origin += t.basis.z * crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
 				t = crew.net.place(t, st, real)
+			if toss != null:
+				toss.show(t, _sea_eye)
 		if tar != null:
 			_tar_boat = boat
 			t = _tar_works(tar, t, w, S, ph, real)

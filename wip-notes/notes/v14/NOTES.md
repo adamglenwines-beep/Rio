@@ -1,6 +1,6 @@
-# STATE, 26 Dec 02:18 (second helper, handing in): BUILT, all three tries used and looked at (t3 = first, f2/f2b = second, f3/f3b/p3 = third, the numbers that stand). What is left is in CHECKS.md.
+# STATE, 26 Dec 02:18 (second helper, handing in): BUILT, all three tries used and looked at (t3 = first, f2/f2b = second, f3/f3b/p3 = third, the numbers that stand). What is left is in CHECKS.md. Timing done: time_1.log (3 turns; the first old run was a slow start, leave it out): +0.5 to +4 %.
 - After try 1 waves could not be seen: they broke only 1 to 5 m from land. Now break [3.4, 1.3] m of water, run 1.05, show/dip = the crest's light over pale floor.
-- Known weak points: from 100 m the crest line is quiet; what breaks further out is patches of 2 to 8 m, not long lines (live.part, and the 0.8/0.2 mix in shore_sea.gdshaderinc live_foam); calm behind a wall looked at only with try 1's numbers.
+- Known weak points: from 100 m the crest line is quiet; what breaks further out is patches of 2 to 8 m, not long lines (live.part, and the 0.8/0.2 mix in shore_sea.gdshaderinc live_foam); calm behind a wall: s_w4.jpg (left = before the calm is worked out, right = with it; w1, w2, w3 were taken within 20 frames and show none).
 - tests/qa/wakes_bench.gd and net_bench.gd draw no sea any more (also with --oldshore: older than V14). wakes.gd: use --looks=, not --shots= (the game itself takes --shots).
 - sea_repairs.gd: until 02:01 a take "oldshore" also switched the sea back to before V12; mended; w1's old pictures and o1 are therefore wrong, o2 is right.
 
