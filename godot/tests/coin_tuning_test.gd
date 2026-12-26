@@ -70,7 +70,7 @@ func _init() -> void:
 	# (b) the chapel can be placed and serves established families' faith
 	ok(H.cfg.services.has("chapel") and (P.cfg.services as Array).has("chapel"), "the chapel is a placeable thing in the game")
 	ok((H.cfg.needs.chapel.from as Array).has("chapel") and (H.cfg.needs.faith.from as Array).has("chapel"), "a chapel meets faith at both levels")
-	ok(H.place_check("chapel", Vector2(5, 5), [], [], false).ok, "a chapel needs no spring")
+	ok(H.place_check("chapel", Vector2(5, 5), [], []).ok, "a chapel needs no spring")
 	# things that need stone
 	C.reset()
 	T.reset()

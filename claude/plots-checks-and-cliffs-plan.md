@@ -1143,7 +1143,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
 - [x] v1.442 **K2a · Small ones he ticked**: a pause also stops cloud shadows, plants, smoke and lamps; cloud shadows stronger; his words for the coin's sums; the fade ashore about one second.
 - [x] v1.443 **K2b · Bigger boats**: the leudo rocks less at its berth and its men fade in; tartana and leudo toss a rope too.
 - [x] v1.444 **K2c · Terrace walls**: the new look a little weaker and more blended into the hill.
-- [ ] **K2d · Old switches**: groups L and Q go.
+- [x] v1.445 **K2d · Old switches**: groups L and Q go.
 - [ ] **K3 · Goods arrows that move, and tell the truth** ("Please also check that all goods are now live, and that if I change the delivery destination of the good, the arrows are updated and are a true representation of
   where the goods are actually moving").
 - [ ] **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").

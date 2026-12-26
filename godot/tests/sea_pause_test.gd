@@ -33,7 +33,6 @@ func _run() -> void:
 	var eases := float(P.get("eases", -1.0))
 	ok("the numbers say what they are", str(P.get("_about", "")).contains("Y7") and eases >= 0.0 and eases <= 1.0)
 	var step := 1.0 / 60.0
-	Play.on = true
 	for sp in ["slow", "fast", "fastest"]:                     # 1x, 5x, 10x: the water keeps its own pace
 		Growth.speed = sp
 		go(60, step)
@@ -68,10 +67,6 @@ func _run() -> void:
 	at = Sea.now()
 	Sea.tick(3.0)
 	ok("one very long frame in a pause does not move it", Sea.now() == at)
-	# the scenes for looking at: no play, no pause
-	Play.on = false
-	go(60, step)
-	ok("without play it goes on though the speed says paused", absf(go(1, step)[0] - step) < 0.000001)
 
 	# a boat that floats: it rides in running and lies quite still in a pause, also one that has just tied up
 	var sea := Sea.new()
@@ -85,7 +80,6 @@ func _run() -> void:
 	root.add_child(boat)
 	boat.position = Vector3(0, 0, 90)
 	sea.add_float(boat, 2.6, 0.9)
-	Play.on = true
 	Growth.speed = "slow"
 	go(60, step)
 	var frame := func() -> Transform3D:

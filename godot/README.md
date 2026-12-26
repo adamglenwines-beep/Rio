@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.445 · Two groups of old switches are out
+**Two groups of old switches are out, as you ticked (chunk K2d).** Nothing changes in play.
+
+- Group L, looks that were turned down on 10 December: Lighting: new, Tone, PC water, Stains: fitted, See-through buildings.
+- Group Q, the first test field: the first test town, Crooked, Game rules, Growth, Households and Fountains anywhere.
+- About 5,500 lines and 13 pictures less. `main.gd` went from 4,622 to 2,921 lines.
+- The scripted game of 110 days gives the same town, coin and goods to the last number as before.
+- `tools/run/island_views.sh` now takes its pictures in the scripted game's first town; `fixed_views.sh` is gone.
+
+What is left: groups M to P (`docs/reports/old-switches.md`). Test: `tests/switches_gone_test.gd`.
+
 ## v1.444 · Terrace walls that sit in the hill
 **The terrace walls keep their new look, a little weaker, and sit in the hill (chunk K2c, from your document).**
 

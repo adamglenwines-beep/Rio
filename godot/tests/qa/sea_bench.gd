@@ -9,7 +9,6 @@ var pics
 func _ready() -> void:
 	_materials()
 	_environment()
-	plot_mode = true
 	PlotField.hill = true
 	PlotField.land = "island" if Island.ready() else "valley"
 	var land := StandardMaterial3D.new()
@@ -75,7 +74,7 @@ func _ready() -> void:
 	cam.presets = PLOT_VIEWS
 	add_child(cam)
 	cam.make_current()
-	_apply_lighting(false)
+	_apply_lighting()
 	print("SEA bench ready after %d s" % (Time.get_ticks_msec() / 1000))
 	pics = load("res://tests/qa/sea_repairs.gd").new()      # (kept, or it stops at its first wait)
 	pics.run(self)
