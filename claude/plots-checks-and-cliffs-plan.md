@@ -1089,7 +1089,7 @@ I'll give you feedback and direction." So: build one version, put it in the game
 - [ ] **Y3 · The houses' foot, softer and uneven** (after v1.417; his picture is the target)
   - The damp at the wall is wider and fainter (20 to 40 cm), creeps higher in some places and fades out in others. Weeds, tufts of moss and small stones along the seam, not everywhere.
   - Where paving ends at the dirt: no hard straight edge; sand between the outer stones.
-- [ ] **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
+- [x] v1.430 **Y4 · The sea floor, with more depth** (after V14; "good, but not great ... I would love if it could be pushed a little further")
   - Deep stones lose their sharpness and colour with depth, shallow ones stay crisp. The two dark clumps less solid. The net of light in two or three sizes that move at their own pace, fading with depth and
     distance. The foam at rocks and quays ragged, not an even halo. A touch more sky at low angles.
 - [x] v1.428 **Y5 · The open sea less like a soft cloth, and the camera above the water** (after V14)
