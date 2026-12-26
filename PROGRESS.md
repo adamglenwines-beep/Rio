@@ -123,7 +123,14 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **Y9, v1.439:** the man who tosses his rope can be drawn from how his bones turn: 0.59 MB in place of 6.22, about 8.5 ms in place of 6.5 to draw him on a machine without a graphics card, and a blind judge could not tell the two apart in 38 pairs. Off unless started with --bonetoss; without it nothing changes, dot for dot. One try of two used, stopped for Adam's comment. 141 rule tests, stories, redraw check, clean start and scripted game pass.
 - **Y13, v1.440:** on a boat ramp the crank turns evenly and the boat comes up in one steady pull, 0.7 m a second, in the same 16 seconds as before; the child steps along with his hands on the rail. Beaches keep their heaves. 141 rule tests, stories, redraw check, clean start, scripted game and the hauling day pass. First version, waits for Adam's word.
 - **Y9, v1.441:** the man who tosses the rope is drawn from bones, a tenth of the memory, same look and same seconds; on because Adam wrote "everything approved to put in game". 141 rule tests, stories, redraw check, clean start, scripted game and a day of tosses pass.
-- Where it is: **finished, 26 Dec 2026, at v1.441.** Every box is ticked except V6 to V9, which Adam parked. Handoff: `claude/handoff-2026-12-26-plots-checks-cliffs-run.md`. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **K2a, v1.442:** pause, cloud shadows, coin words and a slower fade ashore, as Adam ticked.
+- **K2b, v1.443:** the bigger boats rock less at a berth, their men fade in and out, and one of them tosses the bow rope.
+- **K2c, v1.444:** the terrace walls a little weaker and blended into the hill.
+- **K2d, v1.445:** switch groups L and Q are gone; nothing changes in play.
+- **K1, v1.446:** solid legs, trousers, boots and shirt for the man who tosses the rope; one version for Adam to judge.
+- **K5, v1.447:** the boat ramp's upper end is worn, uneven and lies in the ground.
+- **K8, v1.448:** twelve rooms behind the lit windows, cut from Adam's two Gemini sheets at full size.
+- Where it is: Part K: K1, K2, K5 and K8 are out (v1.442 to v1.448); next arrows, quay, then KA1 to KA10; terraces (K7) are being built. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

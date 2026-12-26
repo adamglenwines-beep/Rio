@@ -107,7 +107,7 @@ func _larder_marks(delta: float) -> void:
 		_marks.material_override = mat
 		add_child(_marks)
 	var spots := []
-	if NewTime.on and LiveFish.on() and Play.on:
+	if NewTime.on and LiveFish.on():
 		for h in field.plots.houses:
 			if str(h.get("kind", "")) == "annex":
 				continue
@@ -137,8 +137,8 @@ func _larder_marks(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))   # T5: every live food
-	var want := Play.on and Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
-	var always := Play.on and RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
+	var want := Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
+	var always := RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
 	if always:
 		live_good = true
 	want = want or always
@@ -276,12 +276,7 @@ func _process(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
-	boats = [] if (not numbers if RealCarry.on else not live_good) else (field.boats_catch(Track.good) if not RealCarry.on else [])
-	if RealCarry.on and numbers:                              # K3: every catch that is shown: fish, tuna, anchovies
-		for g in Track.shown():
-			if NewTime.foods().has(str(g)):
-				boats.append_array(field.boats_catch(str(g)))
-	# v1.280: the catch aboard each fishing boat, going up as it fishes
+	boats = field.boats_catch("fish" if RealCarry.on else Track.good) if (numbers if RealCarry.on else live_good) else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
 	picks = []
 	for rn in field.runs_now():                               # RC5: the other goods' carriers can be clicked too
 		carriers.append({"tid": -1, "carrier": str(rn.id), "ld": rn, "back": false, "at": rn.at3, "run": rn})
@@ -476,7 +471,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	var left := INF
 	if bool(it.trip[2]):
 		left = (FishingDay.seconds(float(it.trip[1])) - Coin.clock) / fast
-	var much := StepAshore.ashore(float(was[1]), field._sea_real, left)
+	var much := StepAshore.ashore(float(was[1]), field._sea_real, left, fast)
 	_afoot[key] = [now, much]
 	g["seen"] = much
 	if g.kind == "child" and not bool(it.trip[2]):
