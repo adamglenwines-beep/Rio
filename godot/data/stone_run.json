@@ -13,12 +13,6 @@
    "button": "New stonework",
    "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
   },
-  "boat_ramp": {
-   "on": true,
-   "off": "--oldramp",
-   "button": "New boat ramp and bollards",
-   "tip": "Y6: a boat ramp of uneven setts between big worn stones, with two timbers in iron straps and its lower part wet and green; stone mushroom bollards; a trestle winch with two cranks. Off = v1.433"
-  },
   "toss": {
    "on": true,
    "off": "--notoss",
