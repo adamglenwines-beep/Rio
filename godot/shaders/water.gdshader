@@ -245,7 +245,7 @@ uniform float net_wander = 1.6;               // how far one place may be ahead 
 uniform sampler2D net_ways : repeat_disable, filter_linear;   // KA10: which way the net runs here, laid out like depth_tex: metres a second to the east and south, -1 to 1 (tools/sea/lace_ways.py)
 uniform float net_fresh = 6.0;                // KA10: every so many seconds the net is taken up afresh at each place, not everywhere at once
 uniform float net_melt = 0.2;                 // over this part of that time the old one melts into the new one
-uniform vec2 net_apart = vec2(0.03, 0.04);    // how far apart in that the places are: rounds for each metre to the east and to the south
+uniform vec2 net_apart = vec2(0.016, 0.022);  // how far apart in that the places are: rounds for each metre to the east and to the south
 uniform vec2 net_pace = vec2(1.0, 1.12);      // how fast the small and the large net run, times the way
 uniform vec2 net_amount = vec2(0.6, 0.4);     // how strong at Cala, and elsewhere
 uniform vec2 net_from = vec2(0.1, 0.9);       // it begins between these depths (metres)
