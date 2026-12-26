@@ -189,7 +189,7 @@ func _pull(d: float, crew: GozzoNew, real: float, move: Callable, morning := fal
 		if who == "man" and rest > 0.0 and not morning:
 			_at_crank(crew)
 			continue
-		_figure(who, {"clip": "push" if morning else "loop", "t": u * one, "d": d + (-went if morning else went), "back": 0.0, "aboard": 0.0}, crew)
+		_figure(who, {"clip": "push" if morning else "loop", "t": u * one, "d": d + (-went if morning else went), "back": BeachHaul.goes_astern(P, d) if who == "boy" and not morning else 0.0, "aboard": 0.0}, crew)
 	_rope(0.0 if morning else 1.0)
 	return true
 

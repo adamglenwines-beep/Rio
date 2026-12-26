@@ -260,6 +260,14 @@ static func piece(P: Dictionary, a: Dictionary, boy: bool, side: int, starts: fl
 	return {"clip": ("leaves" if k < n else "end") + end, "t": maxf(0.0, float(a.t) + (float(P.after) if boy and P.ramp else 0.0)), "d": 0.0, "back": 0.0, "aboard": 0.0}
 
 
+## In the one long pull (a faster game): how far back along the boat the child has gone by the time its middle is at `d`: over the same two heaves in which he
+## walks to the stern at the normal speed, so that he does not change places in one step.
+static func goes_astern(P: Dictionary, d: float) -> float:
+	if int(P.heaves) - int(P.astern) < int(cfg.child.least):
+		return 0.0
+	return float(cfg.child.astern_by) * clampf(((float(P.touch) - d) / float(cfg.heave.metres) - int(P.astern)) * 0.5, 0.0, 1.0)
+
+
 ## Where the logs lie while the boat's middle is at `d`: under the keel a log goes half as far as the boat does. "at" = metres on the line, "turned" = radians.
 static func rollers(G: Dictionary, d: float) -> Array:
 	var R: Dictionary = cfg.rollers
