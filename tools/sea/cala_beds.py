@@ -1,6 +1,7 @@
 """V12b (26 Dec 2026): the sea floor at Cala del Ceppo with dark beds of stone and a winding lane of pale sand (Adam's picture, docs/reference/cala-sea-target.jpg,
 its letters A, B, D and E in cala-sea-floor-key.jpg). It takes the place of cala_floor.py's picture, which is still there for Test tools' "off".
     python3 tools/sea/cala_beds.py            reads godot/data/sea_beds.json -> cala; about 3 minutes; the same numbers give the same pictures
+    python3 tools/sea/cala_beds.py --deep     Y4: the floor of now, its beds broken up (sea_beds.json -> cala, with cala_deep over it) -> cala_deep_c, _h, _s.png
 Three pictures from straight above, all of the same square:
   godot/kit/sea/cala_beds_c.png   colour (RGB) and how much of it shows (A), 7.5 cm a dot. No sun in it, only the soft dark of gaps and stones' feet.
   godot/kit/sea/cala_beds_h.png   height over the plain sea floor, 0 to hmax metres, 16 bit.
@@ -17,6 +18,10 @@ from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = HERE + '/../../godot/'
 C = json.load(open(G + 'data/sea_beds.json'))['cala']
+NAME = 'cala_beds'
+if '--deep' in sys.argv:                                      # Y4 (26 Dec 2026): the same floor with its beds broken up (cala_deep_*.png): Adam: "the two dark clumps less solid"
+    C = {**C, **json.load(open(G + 'data/sea_beds.json'))['cala_deep']}
+    NAME = 'cala_deep'
 X0, Z0, SIZE = C['square']
 PX, HMAX, KEEP = 2048, 4.0, C['keep']
 CELL = SIZE / PX
@@ -93,6 +98,13 @@ for r in ROCKS:
 near_rock = np.maximum(near_rock, 0)
 bed = np.minimum(bed, near_rock - 1.0 + 0.5 * wob)
 bed -= step(1.2, 1.9, noise(C['pockets'][0], 36)) * C['pockets'][1]        # small pockets of sand in the beds, so that none is one even carpet
+whole = bed.copy()
+for size, lo, hi, takes in C.get('open', []):                 # Y4: and pockets of several sizes, that open the bed right down to the sand and bite into its edge
+    bed -= step(lo, hi, noise(size, 200 + int(size * 10))) * takes
+full = np.ones((PX, PX), np.float32)                          # Y4: how closely the ground of a bed is grown and strewn: 1 = all over, 0 = hardly
+if 'thin' in C:
+    q = noise(C['thin'][0], 71) * 0.6 + noise(C['thin'][0] * 0.33, 72) * 0.4
+    full = C['thin'][1] + (1 - C['thin'][1]) * step(-0.9, 0.7, q)
 big_d = np.full((PX, PX), 1e3, np.float32)                    # sand round most of each single boulder, more to the north, where its shadow falls: so it is seen by itself
 for x, z, d, h in C['boulders']:
     big_d = np.minimum(big_d, np.hypot(XX - x, ZZ - z + C['apart']) - d * 0.5 - C['apart'] * 0.6)
@@ -180,13 +192,16 @@ for small, large, many in C['stones']:
             continue
         if rng.random() > (0.3 + 0.7 * blocky[i, j] if large > 1.3 else 1.0 - 0.45 * blocky[i, j]):
             continue
+        if dia < 2.0 and rng.random() > full[i, j]:           # Y4: (few of the small ones where the bed is thin)
+            continue
         got += stone(xs[j], zs[i], dia, rng.uniform(0.32, 0.58), 0.30)
     count.append('%.1f to %.1f m: %d' % (small, large, got))
-loose = np.nonzero((bed < 0) & (bed > -3.0) & (free > 0.8) & wet & (depth > 1.45))      # single small stones on the sand beside a bed
-for t in range(int(len(loose[0]) * CELL * CELL / 100 * 7)):
+far, many, thins, most_ = C.get('loose', [3.0, 7, 1.1, 1.15])
+loose = np.nonzero((bed < 0) & (bed > -far) & (free > 0.8) & wet & (depth > 1.45))      # single small stones on the sand beside a bed
+for t in range(int(len(loose[0]) * CELL * CELL / 100 * many)):
     k = rng.integers(len(loose[0]))
-    if rng.random() < math.exp(bed[loose[0][k], loose[1][k]] * 1.1):
-        stone(xs[loose[1][k]], zs[loose[0][k]], 0.25 + 0.9 * rng.random() ** 2.5, rng.uniform(0.3, 0.5), 0.1)
+    if rng.random() < math.exp(bed[loose[0][k], loose[1][k]] * thins):
+        stone(xs[loose[1][k]], zs[loose[0][k]], 0.25 + (most_ - 0.25) * rng.random() ** 2.5, rng.uniform(0.3, 0.5), 0.1)
 H = ndimage.gaussian_filter(H, 0.05 / CELL)
 
 # ---- colour
@@ -198,6 +213,11 @@ weed_c = np.array(C['weed'], np.float32) * (1 + 0.55 * noise(0.2, 61) + 0.45 * n
 # the ground of a bed: weed and small dark stones, thinning out raggedly at its edge
 tuft = noise(0.9, 63) * 0.55 + noise(0.3, 64) * 0.45
 under = step(-1.0, 0.7, bed + tuft * 1.0) * step(0.0, 1.0, free - 0.5 * np.abs(tuft)) * step(0.9, 1.5, depth)
+if 'thin' in C:                                               # Y4: thin places show the sand between the tufts; and thin weed by itself on the sand beside a bed
+    under *= np.clip(full + (1 - full) * step(-0.1, 0.9, tuft), 0, 1)
+    out_, share = C['tufts']
+    lone = step(-out_, -0.4, whole) * step(1.0 - share, 1.6 - share, noise(1.1, 73) * 0.6 + tuft * 0.7) * step(0.3, 1.4, free) * step(1.2, 1.9, depth)
+    under = np.maximum(under, 0.8 * lone)
 col = col * (1 - under[..., None]) + weed_c * under[..., None]
 picture = np.asarray(Image.open(G + 'textures/rock_pebble.png').convert('L')).astype(np.float32) / 255
 n = picture.shape[0]
@@ -269,10 +289,10 @@ calm = 1 - 0.9 * ((flare > 0.02) & (which == 0)).reshape(half, 2, half, 2).mean(
 hx2 *= calm; hz2 *= calm
 sl = lambda g: np.clip(0.5 + g / 5.0, 0, 1)                   # slopes up to 2.5 up for 1 along
 
-Image.fromarray((np.dstack([np.clip(col, 0, 1), alpha]) * 255 + 0.5).astype(np.uint8), 'RGBA').save(G + 'kit/sea/cala_beds_c.png')
-Image.fromarray((np.clip(H / HMAX, 0, 1) * 65535).astype(np.uint16)).save(G + 'kit/sea/cala_beds_h.png')
-Image.fromarray((np.dstack([(first + 0.1) / 1.2, (last + 0.1) / 1.2, sl(hx2), sl(hz2)]) * 255 + 0.5).astype(np.uint8), 'RGBA').save(G + 'kit/sea/cala_beds_s.png')
-json.dump({"rect": [X0, Z0, SIZE, SIZE], "hmax": HMAX, "stones": len(tint) - 1}, open(G + 'kit/sea/cala_beds.json', 'w'))
+Image.fromarray((np.dstack([np.clip(col, 0, 1), alpha]) * 255 + 0.5).astype(np.uint8), 'RGBA').save(G + 'kit/sea/%s_c.png' % NAME)
+Image.fromarray((np.clip(H / HMAX, 0, 1) * 65535).astype(np.uint16)).save(G + 'kit/sea/%s_h.png' % NAME)
+Image.fromarray((np.dstack([(first + 0.1) / 1.2, (last + 0.1) / 1.2, sl(hx2), sl(hz2)]) * 255 + 0.5).astype(np.uint8), 'RGBA').save(G + 'kit/sea/%s_s.png' % NAME)
+json.dump({"rect": [X0, Z0, SIZE, SIZE], "hmax": HMAX, "stones": len(tint) - 1}, open(G + 'kit/sea/%s.json' % NAME, 'w'))
 sh = (depth > 1.3) & (depth < 9)
 print('; '.join(count), '| stones', len(tint) - 1, '| beds are %.0f%% of the floor between 1.3 and 9 m' % (100 * inbed[sh].mean()),
       '| nearest top to the surface %.2f m' % (depth - H)[(which > 0) & (H > 0.03)].min(), '| lit at noon %.0f%%' % (100 * lit[STEPS // 2].mean()))

@@ -29,6 +29,8 @@ static func words() -> Array:
 		w.append("OLD_WAVES")
 	if not SeaBeds.isles():
 		w.append("OLD_ISLES")
+	if not SeaBeds.deep():
+		w.append("OLD_DEPTH")                                  # Y4: the floor as sharp and dark in the deep as in the shallows, one even net of light
 	if not ShoreWaves.on():
 		w.append("OLD_SHORE")                                  # V14: the shore of before the living one
 	return w

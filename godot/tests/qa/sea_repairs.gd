@@ -67,12 +67,13 @@ func run(m) -> void:
 			_switch(m, "sea_isles", not (str(tk[0]).begins_with("oldisles") or str(tk[0]).begins_with("oldwaves")))      # V13: "oldisles" = only the floors as in v1.418, "oldwaves" = all of V13 off
 			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
 			_switch(m, "sea_shore", not str(tk[0]).begins_with("oldshore"))    # V14: "oldshore" = v1.422's shore
+			_switch(m, "sea_depth", not str(tk[0]).begins_with("flat"))      # Y4: a take whose name begins with "flat" has the floor of before Y4
 			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor
 			var was := {}
 			for p in tk[1]:
 				was[p] = mat.get_shader_parameter(p)
 				var w := str(tk[1][p]).split("/")
-				mat.set_shader_parameter(p, float(w[0]) if w.size() == 1 else (Vector2(float(w[0]), float(w[1])) if w.size() == 2 else Vector3(float(w[0]), float(w[1]), float(w[2]))))
+				mat.set_shader_parameter(p, float(w[0]) if w.size() == 1 else (Vector2(float(w[0]), float(w[1])) if w.size() == 2 else (Vector3(float(w[0]), float(w[1]), float(w[2])) if w.size() == 3 else Vector4(float(w[0]), float(w[1]), float(w[2]), float(w[3])))))
 			Sea._clock = float(QA.arg("clock", "30"))
 			await QA.snap(m, "%s/%s%s.jpg" % [out, v[0], "" if tk[0] == "now" else "-" + tk[0]], 6)
 			print("SEA picture %s %s after %d s" % [v[0], tk[0], Time.get_ticks_msec() / 1000])      # (a run that says nothing for five minutes is stopped)
