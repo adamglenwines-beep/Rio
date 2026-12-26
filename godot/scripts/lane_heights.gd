@@ -113,7 +113,7 @@ static func _own(f: PlotField, A: Meets, li: int, feet: Array) -> PackedFloat32A
 		var cnt := 0
 		for j in range(i - reach, i + reach + 1):
 			var jj := posmod(j, n - 1) if L.closed else j
-			if jj >= 0 and jj < n and (Meets.cfg.get("pull", true) or on[jj] < 0):
+			if jj >= 0 and jj < n:
 				sum += raw[jj]
 				cnt += 1
 		ys.append(sum / cnt)
