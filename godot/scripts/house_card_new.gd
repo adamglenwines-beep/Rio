@@ -740,7 +740,7 @@ static func _function(field, h: Dictionary, T: Dictionary, body: VBoxContainer) 
 	var now := str(h.get("use", "home"))
 	for use in field.function_list():
 		var why := Uses.can(h, use)
-		var b: Button = field._button(grid, "", GameUI.use_tip(str(use)), func(): field.choose_function(use))
+		var b: Button = field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use))
 		b.name = "Fn_" + str(use)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var short := str(Uses.cfg.uses[use].pick).get_slice(" (", 0).trim_prefix("A ").trim_prefix("An ")

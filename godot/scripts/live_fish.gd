@@ -173,11 +173,6 @@ static func ready_hour(hid: String, good: String) -> float:
 	return float(NewTime.cfg.get("ready_at", {}).get(good, 9.0)) + 0.5 * own_share(hid)
 
 
-## The hour at which a landing's fish is ashore. Y2 (26 Dec 2026): not as its boat arrives (hour + row) but when it has berthed (scripts/berthing.gd).
-static func lands(L: Dictionary) -> float:
-	return float(L.ashore) if L.has("ashore") else float(L.hour) + float(L.get("row", 0.0))
-
-
 static func own_share(hid: String) -> float:
 	return float(abs(hash(hid)) % 101) / 100.0
 
@@ -315,7 +310,7 @@ static func _next_event(T: Dictionary, t: float) -> float:
 	for L in T.get("plan", {}).get("landings", []):
 		if bool(L.get("landed", false)):
 			continue
-		var h := lands(L)
+		var h := float(L.hour) + float(L.get("row", 0.0))
 		for x in [h, h - soon]:
 			if x > after:
 				e = minf(e, x)
@@ -332,7 +327,7 @@ static func _step(T: Dictionary, t: float) -> void:
 	var day := int(T.day)
 	# 1. boats land where they park; the family keeps its own share first, the salting works takes its share
 	for L in P.get("landings", []):
-		if bool(L.get("landed", false)) or t < lands(L):
+		if bool(L.get("landed", false)) or t < float(L.hour) + float(L.get("row", 0.0)):
 			continue
 		L["landed"] = true
 		var own: Array = L.get("own", [])
@@ -486,7 +481,7 @@ static func _store_pass(T: Dictionary, t: float) -> bool:
 			continue
 		var coming := false
 		for L in P.get("landings", []):
-			if str(L.to) == from and (held(T, "land:" + str(L.house)) > 0 or (not bool(L.get("landed", false)) and lands(L) <= soon)):
+			if str(L.to) == from and (held(T, "land:" + str(L.house)) > 0 or (not bool(L.get("landed", false)) and float(L.hour) + float(L.get("row", 0.0)) <= soon)):
 				coming = true
 		for ld in T.loads:
 			coming = coming or str(ld.to) == from
