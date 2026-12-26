@@ -394,17 +394,17 @@ func tool_press(id: String) -> void:
 		field.set_view("houses" if field.view == "boxes" else "boxes")
 	elif id == "draw" or id == "cart":                      # carts plan D1: two road tools; the chosen one again = back to looking
 		var cart: bool = id == "cart"
-		var again: bool = field.tool == "draw" and field.cart_mode == cart and Play.on
+		var again: bool = field.tool == "draw" and field.cart_mode == cart
 		field.set_cart_mode(cart and not again)
 		field.set_tool("select" if again else "draw")
 	else:
-		field.set_tool("select" if field.tool == id and Play.on else id)   # issue 2: the chosen tool again = back to looking
+		field.set_tool("select" if field.tool == id else id)   # issue 2: the chosen tool again = back to looking
 	update()
 
 
 ## B1: the tool whose letter this is, if its button is showing. True when a tool took the key.
 func tool_key(code: int) -> bool:
-	if not visible or not Play.on:
+	if not visible:
 		return false
 	for t in cfg.tools:
 		if tool_buttons.has(t.id) and (tool_buttons[t.id] as Control).visible and OS.find_keycode_from_string(str(t.key)) == code:
@@ -674,14 +674,14 @@ func set_test(on: bool) -> void:
 	if test_window != null:                                   # overnight 6: one window; nothing else spread over the game
 		test_window.visible = on and not hidden
 		if field and field.old_panel:
-			field.old_panel.visible = not Play.on
+			field.old_panel.visible = false
 		if test_tools.is_valid():
-			test_tools.call(not Play.on and not hidden)
+			test_tools.call(false)
 		return
 	if field and field.old_panel:
-		field.old_panel.visible = on or not Play.on
+		field.old_panel.visible = on
 	if test_tools.is_valid():
-		test_tools.call((on or not Play.on) and not hidden)
+		test_tools.call(on and not hidden)
 
 
 ## Overnight 6: gather every test switch (the row across the top, the time strip, the old right-hand
@@ -813,11 +813,9 @@ func detail(id: String) -> String:
 func update() -> void:
 	if field == null or tool_bar == null:
 		return
-	visible = Play.on and not hidden
+	visible = not hidden
 	if field.old_panel:
-		field.old_panel.visible = (test_open and test_window == null) or not Play.on   # overnight 6: in the game its switches live in the Test tools window
-	if not Play.on:
-		return
+		field.old_panel.visible = (test_open and test_window == null)   # overnight 6: in the game its switches live in the Test tools window
 	Coin.ready()
 	if movers_btn:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
@@ -846,6 +844,8 @@ func _tool_style(id: String) -> void:
 	square_style(tool_buttons[id], chosen, true)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
+	if id == "terrace":                                    # K7
+		tool_buttons[id].visible = TerraceTool.on()
 
 
 func _fill_goal() -> void:
@@ -870,7 +870,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -884,9 +884,11 @@ func _fill_strip() -> void:
 				_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
 				_key_hint(["Backspace"], "Undo point", field.undo_point)
 				_key_hint(["Esc"], "Give up", field.cancel_path)
-			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
+			var del := _button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing or a terrace wall to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
-				update()), t == "delete")
+				update())
+			del.name = "DeletePath"
+			style_button(del, t == "delete")
 		elif t == "suggest":                                   # P1: asking for plots along one side of a stretch
 			var sl := style_label(Label.new(), "text")
 			sl.name = "Suggest_tip"
@@ -912,6 +914,17 @@ func _fill_strip() -> void:
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
+		elif t == "terrace":                                   # K7: the keys of drawing a wall
+			if field.terraces().drawing():
+				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
+				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
+				_key_hint(["Esc"], "Give up", field.terraces().again)
+			else:
+				if not field.terraces().built.is_empty():
+					_key_hint(["Ctrl+Z"], "Take the last wall back", field.terraces().take_back)
+				_key_hint(["Esc"], "Done", func():
+					field.set_tool("select")
+					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or taken away.", func():
 				field.zd_undo()
@@ -1640,7 +1653,7 @@ func _bar_go(at: Vector2, words: String) -> void:
 
 func bar_lines(id: String) -> Array:
 	if id == "food" and bool(TownBar.cfg.get("food_cols", 0)):   # live goods L1b: the short food panel
-		var fl: Array = field.food_panel_lines(Towns.active if Play.on else 0)
+		var fl: Array = field.food_panel_lines(Towns.active)
 		if cfg.production.bar_goods.has(id):
 			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":

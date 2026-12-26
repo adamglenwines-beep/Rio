@@ -1,7 +1,5 @@
-AT='/home/user/wt/merge'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/xdg'
-LIMIT=5400
+AT='/home/user/wt/arrows'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-kterr'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '5400' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/four.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/v.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/log/four' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--audio-driver' 'Dummy' '--fixed-fps' '12' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/j48.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-g48-judge/pics/four-VER' '--samples=4' '--v=roofs,72,-58,20,-20,14,9' '--v=hill,0,-40,330,-20,200,9' '--v=olives,20,-20,10,-22,75,15' '--v=noon,72,-58,200,-45,45,13' '--v=late,66,-69,200,-25,90,16.5' '--v=dusk,72,-58,250,-20,45,19.6')
-export QUIET='1500'
-export VERS='47 48'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/k-terr/build/pa.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/terrace_tool.gd' '--do=tool,walls' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-terr/build/pa')

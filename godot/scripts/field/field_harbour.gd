@@ -28,6 +28,8 @@ static var _setts_mat: StandardMaterial3D
 var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
+var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
+var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
 	get:
@@ -1423,8 +1425,8 @@ func _draw_boats() -> void:
 	if land == "island":                # M1: the harbour master says where each lies
 		_draw_boats_moored()
 		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}   # F2
+	var boats: Dictionary = trade.get("boats", {})
+	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {})   # F2
 	var sig := str(boats) + str(boat_kinds_shown) + str(show_houses or view == "boxes") + str(services.size())
 	if sig == _boats_sig:
 		return
@@ -1517,6 +1519,12 @@ func quays() -> QuayTool:
 	return _quays
 
 
+func terraces() -> TerraceTool:                                  # K7
+	if _terraces == null:
+		_terraces = TerraceTool.new(self)
+	return _terraces
+
+
 func ramps() -> RampTool:                                       # R1
 	if _ramps == null:
 		_ramps = RampTool.new(self)
@@ -1558,7 +1566,7 @@ func _harbour_ahead() -> void:
 	FreezeLog.fine("  the harbour master", _fn)
 	if _boats_now() == _boats_sig:
 		return
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
+	var boats: Dictionary = trade.get("boats", {})
 	var pick := 0
 	var for_v := hm.version
 	hm._grounds = {}
@@ -1632,12 +1640,12 @@ func _boats_aside() -> void:
 
 
 func _boats_now() -> String:
-	return "%s%s%s%d" % [str(trade.get("boats", {}) if Play.on else {}), str(trade.get("boat_kinds", {}) if Play.on else {}), str(show_houses or view == "boxes"), moorings().version]
+	return "%s%s%s%d" % [str(trade.get("boats", {})), str(trade.get("boat_kinds", {})), str(show_houses or view == "boxes"), moorings().version]
 
 
 func _draw_boats_moored() -> void:
-	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
+	var boats: Dictionary = trade.get("boats", {})
+	var kinds_shown: Dictionary = trade.get("boat_kinds", {})
 	var hm := moorings()
 	var _fn := FreezeLog.now()
 	hm.refresh()
@@ -1859,7 +1867,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 
 func moored_boats() -> Array:
 	var out := []                                             # [{"town", "kind", "loaded"}]
-	if not Play.on or not Boatyard.on:
+	if not Boatyard.on:
 		return out
 	for tid in Towns.ids():
 		var b := boat_book(tid)
@@ -2294,15 +2302,14 @@ func raise_dockhouse(s: Dictionary) -> String:
 		return "the dockhouse is at its top level"
 	var c := int(LV[lv].coin)
 	var st := int(LV[lv].stone)
-	if Play.on and (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
+	if (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
 		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
-	if Play.on:
-		Coin.purse -= c
-		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
-		if Origins.on:
-			Origins.spend(Towns.book(), st)
-		Records.note(int(Towns.book().id), "coin", "building", c)
-		Records.note(int(Towns.book().id), "stone", "building", st)
+	Coin.purse -= c
+	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+	if Origins.on:
+		Origins.spend(Towns.book(), st)
+	Records.note(int(Towns.book().id), "coin", "building", c)
+	Records.note(int(Towns.book().id), "stone", "building", st)
 	s["level"] = lv + 1
 	_save_services()
 	services_changed()
@@ -2509,6 +2516,9 @@ func _sail_route_boats() -> void:
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, 0.0, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		var rday := float(Coin.cfg.rent.every_seconds)             # T3-hoist: the crew, and the hoist at either pier
+		if lies_known:                                           # the bow rope is tossed ashore at a quay
+			var out_ := st == "out" or st == "fishing"
+			_tosses(node, pb if out_ else pa, ((float(S.out_to) if out_ else float(S.back_to)) - phase) * rday if out_ or st == "back" or phase >= float(S.back_to) else INF, tf)
 		if st == "out" and hoists:
 			_berthed(node, "route:%d" % int(r.id), tf, INF, 0.0, false, false, _sea_leg((phase - float(S.out_from)) * rday, (float(S.out_to) - phase) * rday, pb))
 		elif st == "back" and hoists:
@@ -2800,11 +2810,11 @@ func _sail_boats() -> void:
 		tidies = float(S.back_to) + tidies if tidies > 0.0 and str(w.state) == "moored" and ph >= float(S.back_to) and ph < float(S.back_to) + tidies else 0.0
 		if tidies > 0.0:
 			w["state"] = "back"
-		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last quarter of a second before they step ashore, and in as they leave
+		if on_land == null and not boat.has_meta("ramp"):       # Y8: they fade out in the last half second before they step ashore, and in as they leave
 			if _sea_fast > 0.01:
 				_step_fast = _sea_fast                              # (kept in a pause: they stay as they are then)
 			var kept_ := tar != null and tar.behind() or boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind()
-			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast)
+			var much := 1.0 if kept_ else StepAshore.aboard((ph - float(S.out_from)) * day_len / _step_fast, (float(S.back_to) + float(S.get("rests", 0.0)) + held - ph) * day_len / _step_fast, _step_fast)
 			if boat.has_meta("crew"):
 				(boat.get_meta("crew") as GozzoNew).fade(much)
 			elif boat.has_meta(&"sailing"):
@@ -2841,6 +2851,8 @@ func _sail_boats() -> void:
 			move_boat.call(boat, t)
 		else:
 			boat.transform = t
+		if boat.has_meta(&"big_boat"):                          # the bow rope of a fishing tartana is tossed ashore at a quay
+			_tosses(boat, moorings().spot(BoatWays.key_of(boat)), (float(S.back_to) - ph) * day_len if ph > float(S.back_from) and not (tar != null and tar.behind()) else INF, t)
 		if boat.has_meta(&"sailing"):
 			var sb: SailingBoat = boat.get_meta(&"sailing")
 			sb.stays = tidies > 0.0
@@ -2850,6 +2862,19 @@ func _sail_boats() -> void:
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## 26 Dec 2026: the toss of a tartana or a leudo (scripts/big_toss.gd) for one frame. sp: the berth she comes to or lies at; left: seconds of the game's day until she is there (below 0: since; INF: she lies
+## there from before, or leaves). Asked before the crews are drawn, for one of them does it.
+func _tosses(boat: Node3D, sp: Dictionary, left: float, t: Transform3D) -> void:
+	var B := BigToss.numbers()
+	if left < INF and left > float(B.ahead):
+		left = INF
+	var toss: BigToss = moorings().big_toss(boat, sp) if left < INF else (boat.get_meta(&"big_toss") if boat.has_meta(&"big_toss") else null)
+	if toss != null:
+		toss.go(left, _sea_fast, t, _sea_eye)
+	if boat.has_meta(&"sailing"):
+		(boat.get_meta(&"sailing") as SailingBoat).away(toss.away if toss != null else 1.0)
 
 
 ## T3-net: the net of a fishing tartana (scripts/tar_net.gd), or null. One that was put away (the switch) lets go of its boat at once.
@@ -3068,7 +3093,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 	out["len"] = Piers.length(n)
 	out["cost"] = Piers.cost(n, parent == null)
 	var L := {"at": at, "dir": dir, "walk": n * Piers.unit(), "len": Piers.length(n)}
-	if Play.on and land == "island" and not charted_at(at):
+	if land == "island" and not charted_at(at):
 		out.why = "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 		return out
 	if parent == null and dir.dot(sea) < 0.2:                  # along the shore or inland
@@ -3132,16 +3157,15 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		if shut:
 			out.why = str(Z.words.course)
 			return out
-	if Play.on:
-		var b := Towns.book(int(out.town))
-		var whose := "the town" if str(b.name) == "" else str(b.name)
-		out["short"] = HarbourSite.short_words(out.cost, b.stock, whose)   # W1: only stone or wood is short: it may be begun
-		if int(out.cost.wood) > int(b.stock.get("wood", 0)) and not HarbourSite.on():
-			out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
-		elif int(out.cost.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
-			out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
-		elif int(out.cost.coin) > int(b.purse):
-			out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
+	var b := Towns.book(int(out.town))
+	var whose := "the town" if str(b.name) == "" else str(b.name)
+	out["short"] = HarbourSite.short_words(out.cost, b.stock, whose)   # W1: only stone or wood is short: it may be begun
+	if int(out.cost.wood) > int(b.stock.get("wood", 0)) and not HarbourSite.on():
+		out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
+	elif int(out.cost.stone) > int(b.stock.get("stone", 0)) and not HarbourSite.on():
+		out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
+	elif int(out.cost.coin) > int(b.purse):
+		out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
 	return out
 
 
@@ -3151,34 +3175,30 @@ func place_pier(plan: Dictionary) -> String:
 		return str(plan.why)
 	var tid := int(plan.town)
 	var placed := {"kind": "pier", "at": plan.at, "y": 0.0, "dir": plan.dir, "n": int(plan.n), "from": str(plan.from), "town": tid, "level": 1}
-	if Play.on and str(plan.get("short", "")) != "":           # W1: marked out now, and finished as the materials come
+	if str(plan.get("short", "")) != "":           # W1: marked out now, and finished as the materials come
 		placed["site"] = HarbourSite.begin(plan.cost)
 		var said := begin_site(placed)
 		note = said
 		if game_ui:
 			game_ui.toast(said)
 		return ""
-	if Play.on:
-		var b := Towns.book(tid)
-		var c: Dictionary = plan.cost
-		b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
-		Records.note(int(b.id), "wood", "building", int(c.wood))
-		if int(c.stone) > 0:
-			if Origins.on:
-				Origins.spend(b, int(c.stone))
-			b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-			Records.note(int(b.id), "stone", "building", int(c.stone))
-		if int(c.coin) > 0:
-			b.purse = int(b.purse) - int(c.coin)
-			Records.note(int(b.id), "coin", "building", int(c.coin))
-		placed["paid"] = c.duplicate()
+	var b := Towns.book(tid)
+	var c: Dictionary = plan.cost
+	b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
+	Records.note(int(b.id), "wood", "building", int(c.wood))
+	if int(c.stone) > 0:
+		if Origins.on:
+			Origins.spend(b, int(c.stone))
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		Records.note(int(b.id), "stone", "building", int(c.stone))
+	if int(c.coin) > 0:
+		b.purse = int(b.purse) - int(c.coin)
+		Records.note(int(b.id), "coin", "building", int(c.coin))
+	placed["paid"] = c.duplicate()
 	services.append(placed)
 	_save_services()
 	_sync_pier_blocks()
-	if Households.on:
-		refresh(false)                                         # fishing houses near it land their catch
-	else:
-		services_changed()
+	refresh(false)                                             # fishing houses near it land their catch
 	return ""
 
 
@@ -3445,12 +3465,11 @@ func wall_check(pts: Array) -> String:
 	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
 	if why != "":
 		return why
-	if Play.on:
-		var tid := owner_town(pts[0], true)
-		var b := Towns.book(tid)
-		var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
-		if need > int(b.stock.get("stone", 0)) and not HarbourSite.on():
-			return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
+	var tid := owner_town(pts[0], true)
+	var b := Towns.book(tid)
+	var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
+	if need > int(b.stock.get("stone", 0)) and not HarbourSite.on():
+		return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
 	if wall_shuts(pts):
 		return str(Breakwall.cfg.words.shut)
 	return ""
@@ -3458,7 +3477,7 @@ func wall_check(pts: Array) -> String:
 
 ## W1: what is short of stone for a wall along these corners, in words, when that is all that is missing ("" = nothing is).
 func wall_short(pts: Array) -> String:
-	if not Play.on or pts.size() < 2:
+	if pts.size() < 2:
 		return ""
 	var b := Towns.book(owner_town(pts[0], true))
 	return HarbourSite.short_words(Breakwall.cost(Breakwall.length(pts)), b.stock, str(b.name) if str(b.name) != "" else "the town")
@@ -3563,11 +3582,11 @@ func wall_finish() -> bool:
 			game_ui.toast(why)
 		_status()
 		return true
-	var tid := owner_town(wall_pts[0], true) if Play.on else 0
+	var tid := owner_town(wall_pts[0], true)
 	var len := Breakwall.length(wall_pts)
 	var c := Breakwall.cost(len)
 	var placed := {"kind": "breakwall", "at": wall_pts[0], "y": 0.0, "pts": wall_pts.duplicate(), "town": tid, "level": 1}
-	if Play.on and wall_short(wall_pts) != "":                 # W1: marked out now, and finished as the stone comes
+	if wall_short(wall_pts) != "":                 # W1: marked out now, and finished as the stone comes
 		placed["site"] = HarbourSite.begin(c)
 		placed["land"] = breakwalls().outline(breakwalls().of(PackedVector2Array(wall_pts), breakwalls().all()))   # (the slope up to it is kept free from the start)
 		wall_pts = []
@@ -3576,13 +3595,12 @@ func wall_finish() -> bool:
 		if game_ui:
 			game_ui.toast(note)
 		return true
-	if Play.on:
-		var b := Towns.book(tid)
-		if Origins.on:
-			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-		Records.note(int(b.id), "stone", "building", int(c.stone))
-		placed["paid"] = c.duplicate()
+	var b := Towns.book(tid)
+	if Origins.on:
+		Origins.spend(b, int(c.stone))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	Records.note(int(b.id), "stone", "building", int(c.stone))
+	placed["paid"] = c.duplicate()
 	services.append(placed)
 	_save_services()
 	_pier_sig = "-"
@@ -3595,10 +3613,7 @@ func wall_finish() -> bool:
 			note += " " + breakwalls().words(e[1])
 	if game_ui:
 		game_ui.toast(note)
-	if Households.on:
-		refresh(false)                                         # boats plan their courses round it
-	else:
-		services_changed()
+	refresh(false)                                             # boats plan their courses round it
 	return true
 
 
