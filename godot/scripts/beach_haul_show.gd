@@ -526,7 +526,10 @@ func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: f
 	var at_boat := 1.0 - smoothstep(0.0, out_, t) if there_ else smoothstep(T - in_, T, t)
 	var mix := float(B.mixes)
 	var crank := smoothstep(T - mix, T, t) if there_ else 1.0 - smoothstep(0.0, mix, t)
-	_walks("man", p, f, s / float(parts.man.stride), crank, at_boat, high(p))
+	var up := 0.0
+	if BoatRamp.on():                                           # Y6: he steps on to the kerb and the landing where his way goes over them
+		up = BoatRamp.step_up((p - top).dot(side_), (p - top).dot(dir), 0.3)
+	_walks("man", p, f, s / float(parts.man.stride), crank, at_boat, high(p) + up)
 
 
 ## The walk of one of the two (y: the ground under him; steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.

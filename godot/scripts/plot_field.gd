@@ -3169,7 +3169,8 @@ func stand_height(p: Vector2) -> float:
 		if str(s.kind) == "slipway":
 			var SL: Dictionary = harbour_cfg().slipway
 			if ramp_joins_on():                                    # W2: on its landing and the way behind it, which may bend
-				y = maxf(y, _ramp_way_y(s, p))
+				if not (BoatRamp.on() and out > 0.0 and side < BoatRamp.half()):   # (Y6: the slope begins right at the ramp's top)
+					y = maxf(y, _ramp_way_y(s, p))
 				if out < 0.0:
 					continue
 			if out > -float(SL.get("landing_max", 8.0)) - 3.0 and out < 7.0 and side < float(SL.get("landing_half", 2.5)):
