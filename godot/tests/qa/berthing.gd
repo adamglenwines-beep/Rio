@@ -33,6 +33,7 @@ func run(m_) -> void:
 			if k.begins_with("fish:") and sp.how == "buoy":
 				sp["how"] = "deck"
 				sp["id"] = {"how": "deck", "host": "quay:test"}
+				sp["tie"] = []
 		f.moorings().version += 1
 		LiveFish.towns.clear()
 		f._live_sig = ""
@@ -70,9 +71,10 @@ func _bad(what: String) -> void:
 
 func _day() -> void:
 	var day := FishingDay.day_s()
-	Coin.clock = day * 0.97
+	if not QA.has("rest"):                                     # (--rest: go on from where the save is, as after a load in the middle of a berthing)
+		Coin.clock = day * 0.97
 	Growth.speed = QA.arg("qaspeed", "slow")
-	var start := Records.today
+	var start := Records.today - (1 if QA.has("rest") else 0)
 	var by := {}
 	var last := Coin.clock
 	while Records.today <= start or Records.today == start + 1 and Coin.clock < day * 0.86:
@@ -90,7 +92,7 @@ func _day() -> void:
 				continue
 			var kind := _kind(b)
 			var nth := FishingDay._nth(b)
-			var e: Dictionary = by.get_or_add(k, {"kind": kind, "boat": str(b.get_meta("big_boat", "gozzo")), "arrives": NewTime.real_at(float(L.hour) + float(L.row)) - 9.0 * nth, "lies": -1.0, "ashore": -1.0, "crew off": -1.0, "alone": 0.0})
+			var e: Dictionary = by.get_or_add(k, {"kind": kind, "boat": str(b.get_meta("big_boat", "gozzo")), "arrives": NewTime.real_at(float(L.hour) + float(L.row)) - 9.0 * nth, "lies": -1.0, "ashore": -1.0 if not bool(L.get("landed", false)) or not by.is_empty() and not QA.has("rest") else 0.0, "crew off": -1.0, "alone": 0.0})
 			var at := Vector2(b.position.x, b.position.z)
 			var D: Dictionary = b.get_meta("trip", {})
 			if D.is_empty():
@@ -106,7 +108,8 @@ func _day() -> void:
 			var there: bool = aboard or H != null and H._who.has("man") and (H._who.man as Node3D).visible
 			if now > float(D.there) and float(e["crew off"]) < 0.0 and not there and home:
 				e["crew off"] = now
-			if home and not there and now > float(D.there) and now < float(D.home) - dt - 0.05:
+			var S := f.boat_hours(b, f.fish_hours())                 # (a second boat may be home sooner, out of another's way)
+			if home and not there and now > float(D.there) and now < (float(S.back_to) + float(S.rests)) * day - dt - 0.05:
 				e.alone += dt
 			if nth == 0 and bool(L.get("landed", false)) and float(e.ashore) < 0.0:
 				e.ashore = now

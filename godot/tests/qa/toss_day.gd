@@ -184,7 +184,7 @@ func _look(b: Node3D) -> void:
 	var sits: bool = crew.man.visible or crew.net != null and (crew.net.man.visible or crew.net.oars.visible)
 	var line: Node3D = b.get_node_or_null("MooringLine")
 	var thrown: Node3D = b.get_node_or_null("TossRope")
-	var home: bool = line != null and line.visible and not (Coin.clock >= float(S.back_to) * day and Coin.clock < ends)
+	var home: bool = line != null and line.visible and not (Coin.clock >= float(S.back_to) * day and Coin.clock < ends - 0.01)
 	var on_foot: bool = f.movers.guests.any(func(g): return g.has("crew") and g.crew == str(b.get_meta("house", "")) and g.kind == "people")
 	if not on_foot:
 		gone[k] = true
