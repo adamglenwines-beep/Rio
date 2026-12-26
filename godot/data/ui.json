@@ -360,6 +360,13 @@
    "tip": "Draw plots: click points round a piece of ground, then the tick. The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
   },
   {
+   "id": "terrace",
+   "key": "I",
+   "icon": "res://ui/tools/terraces.svg",
+   "name": "Terraces",
+   "tip": "Build terraces: click where a wall begins, move along the hill, click where it ends. The ground above the wall becomes flat. 1 stone for each 4 m of wall."
+  },
+  {
    "id": "approve",
    "key": "O",
    "icon": "res://ui/tools/approve.svg",
@@ -409,7 +416,7 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nQuays: the same; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or pull it down.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",

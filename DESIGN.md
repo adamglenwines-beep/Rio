@@ -233,8 +233,6 @@ A **Manor Lords-style hybrid**:
   foam and price follow the drawn line. Gozzi lie square to it everywhere; a big boat needs a stretch that is nearly straight.
   (v1.379, Adam 24 Dec 2026: "loosen restrictions around where a quay can be drawn") The edge may stand up to 16 m out from the land, in water up to 8 m deep, and on ground up to 1.65 m
   over the sea. A click further up or further out counts as the nearest place that will do. Where the edge stands on dry land it gets a low wall and no boats tie up there.
-  (KA4, 26 Dec 2026) Small scraps of ground left between a quay and the street, piazza, stairs or house beside it are paved with it, also at quays that already stand, at no cost. A bank and
-  any open piece of ground of more than about 16 m² stay as they are (`quay.json` gaps).
 - **Breakwater** (v1.363 to v1.365): its rocks close all the way round the outer end. The land end comes down in a slope (0.13 to 0.185, so that a cart can take it) to the lane, the ground or
   the quay it starts from; people, mules and carts can go along it. Where no slope fits it may still be built, and the game says that nobody can go out on it.
 - **Boats keep out of each other's way** (v1.362): each keeps 4 m or more to the right of its course, and leaves a little later or is home a little sooner if that keeps it clear of another.
@@ -247,8 +245,6 @@ A **Manor Lords-style hybrid**:
 - **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
-- **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
-  further out; a road behind it is met, never covered. On a quay it starts at the quay's edge. Older ramps move out once when a town is loaded, their boat with them (`harbour.json` slipway.out).
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are pale dry-stone walls holding level soil** (v1.333; bolder since v1.367, chunk D2). Adam, 26 Dec: he likes the new walls but wants them a little weaker and blended into the landscape a little more. So: single stones in level rows,
   half as light again as the soil and leaning to its colour, a heavy top row only a little paler than the face, big stones along the foot, soft shade on the ground beside them, earth and grass creeping over top and foot in
@@ -757,6 +753,21 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
+
+## Terraces built by the player (K7, 26 Dec 2026)
+Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just
+flat. It could be for vines, lemons, olives. The player could potentially even use it for houses, because really they'll decide where they put the terraces."
+- **One rule for the ground.** The bare hill never changes. The town keeps a list of walls; the ground is the hill with those walls, worked out afresh each time. A wall
+  runs along a height line of the bare hill, always at a whole number of wall heights (2.4 m), and everything uphill of it that is less than one height above its foot is filled
+  up level. Nothing is dug away. So walls stack like stairs in whatever order they are built, and a wall pulled down leaves the hill exactly as it was.
+- **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where a wall can be begun (by the very rule a click is asked by, with room for the shortest wall) and red where not. Two clicks: where it begins
+  and where it ends. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
+  A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
+- **Ends:** where a wall ends, its flat runs out into the hill softly over 4 m, behind a bend too: never a step or a pit. It keeps 3 m and more from lanes, houses and quays, so that its end boulder stands whole.
+- **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
+- **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
+- **Not yet:** crops on them (vines, lemons, olives), the map without its own old terraces, building by hand while stone is carried, stairs, fertility.
+- Rules in `godot/scripts/terraces.gd`, the tool in `terrace_tool.gd`, drawing in `terrace_view.gd`, every number and word in `godot/data/terraces.json`.
 
 ## Open questions
 

@@ -183,6 +183,9 @@ var _zd_spot_shown := Vector2(-1e5, -1e5)
 static var f2_on := true
 static var _f2_read := false
 var _f2_keys := {}
+var walls_walk := 0                      # K7: Terraces.mark() when the town was last worked out: part of the walking map's key (over open ground people go round a wall)
+var _walk_due := Terraces.some           # it is another one now, and somebody may walk there
+var walls_near := 0                      # K7: goes up when a terrace wall comes or goes right beside the town (on_new_ground): part of every key of what is drawn there
 var _f2_checking := false
 var f2_faults := []                      # the redraw check's differences
 var _f2_no := 0                          # rebuilds so far
@@ -196,7 +199,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
-@abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
 @abstract func pad_stairs(s: Dictionary) -> Array
@@ -260,9 +262,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func remove_service(at: Vector2, that := {}) -> bool
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
-@abstract func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial
-@abstract func _ground_drawn(p: Vector2) -> float
-@abstract func cut_at(p: Vector2) -> bool
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
@@ -410,12 +409,6 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 		return service_square(s.pts[0], extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
 		return service_square(s.at, extra)
-	if str(s.kind) == "slipway" and s.has("dir") and float(s.get("out", 0.0)) > 0.0:   # KA5: from the water's edge out to its top
-		var r := float(Households.cfg.services.pad) + extra
-		var d: Vector2 = (s.dir as Vector2).normalized()
-		var foot: Vector2 = (s.at as Vector2) - d * (float(s.out) + r)
-		var side := d.orthogonal() * r
-		return [foot - side, foot + side, (s.at as Vector2) + d * r + side, (s.at as Vector2) + d * r - side]
 	if s.has("face"):
 		var hf := svc_half(str(s.kind))
 		return turned_rect(s.at, float(hf[0]) + extra, float(hf[1]) + extra, svc_yaw(s))
@@ -571,17 +564,21 @@ static func height_raw(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
 	if land == "valley" or land == "island":
+		if Terraces.some and land == "island":               # K7: on a terrace the player built (never written down, so that nothing has to be forgotten when a wall comes or goes)
+			var up := Terraces.ground(x, z)
+			if not is_nan(up):
+				return up
 		if not keep_heights:
-			return valley_height(x, z)
+			return bare_height(x, z)
 		var at := Vector2(x, z)                              # v1.274: the land never moves: a spot asked before is remembered
 		if at.x != x or at.y != z:                           # (a number finer than the list can hold: worked out as it is)
-			return valley_height(x, z)
+			return bare_height(x, z)
 		var was = _heights.get(at)
 		if was != null:
 			return was
 		if _heights.size() > 300000:
 			_heights.clear()
-		var y := valley_height(x, z)
+		var y := bare_height(x, z)
 		_heights[at] = y
 		return y
 	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
@@ -592,6 +589,16 @@ static func height_raw(x: float, z: float) -> float:
 
 
 static func valley_height(x: float, z: float) -> float:
+	if Terraces.some and land == "island":
+		var up := Terraces.ground(x, z)
+		if not is_nan(up):
+			return up
+	return bare_height(x, z)
+
+
+## The same without the walls the player built (K7): the land as it always was. What grows and lies on the hill is strewn over this one, so that a wall
+## moves nothing anywhere else.
+static func bare_height(x: float, z: float) -> float:
 	var p := valley_parts(x, z)
 	return terraced(p.x, p.y) * p.z - (1.0 - p.z) * float(V.sea_depth)
 
@@ -599,6 +606,7 @@ static func valley_height(x: float, z: float) -> float:
 ## The valley in its parts: x = the smooth height before terraces, y = how much the ground is
 ## terraced here (0 to 1), z = the coast (1 on land, falling to 0 out to sea, in ledges where
 ## the land is high). main.gd builds the ground from these so terrace walls come out crisp.
+## (K7: the terraces the player builds are not in it: Terraces.spot says how full those are.)
 static func valley_parts(x: float, z: float) -> Vector3:
 	if V.is_empty():
 		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley

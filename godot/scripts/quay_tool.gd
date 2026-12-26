@@ -134,7 +134,6 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 			if Geometry2D.get_closest_point_to_segment(mid, p[i], p[i + 1]).distance_to(mid) < far + hw:
 				lanes.append([p[i], p[i + 1]])
 	var own := PackedVector2Array(but.get("poly", []))
-	var walls := {}                                            # KA4: what may shut a small gap in, laid together once and only when it is asked for
 	var cells := {}                                            # D3: what is near each 2 m square, looked up once: hardly any has something
 	return {
 		"ground": func(p: Vector2) -> float:
@@ -142,10 +141,6 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 				return PlotField.height_raw(p.x, p.y)
 			return PlotField.height(p.x, p.y),
 		"land": func(p: Vector2) -> float: return PlotField.height_raw(p.x, p.y),
-		"walls": func(box: Rect2) -> Dictionary:
-			if walls.is_empty() or not (walls.box as Rect2).encloses(box):
-				walls.merge(_walls(box.grow(4.0), list), true)          # (a little more: the pointer moves on)
-			return walls,
 		"stop": func(p: Vector2) -> String:
 			var c := Vector2i((p * 0.5).floor())
 			if not cells.has(c):
@@ -160,125 +155,6 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 				if Geometry2D.get_closest_point_to_segment(p, l[0], l[1]).distance_squared_to(p) < hw * hw:
 					return "lane"
 			return ""}
-
-
-## KA4: what stands round a place, for Quay.gaps_filled(): all that `world` knows of, the lanes in pieces, and the steps down from a piazza (those the
-## paving goes under when it is drawn over them, but does not leave a hole beside).
-func _walls(box: Rect2, list: Array) -> Dictionary:
-	var by := float(Quay.cfg.gaps.mouth) * 0.5
-	var each := []                                              # [outline, name, its box]
-	for e in list:
-		if box.intersects(e[1]):
-			each.append([Quay._facing(e[0]), e[2], e[1]])
-	var wide := f.plots.half_w + float(Quay.cfg.lane_keep)
-	for L in f.plots.lines:
-		var p: PackedVector2Array = L.pts
-		var i := 0
-		while i < p.size() - 1:
-			var piece := p.slice(i, i + 9)
-			i += 8
-			if Quay.box_of(piece).grow(wide).intersects(box):
-				for q in Geometry2D.offset_polyline(piece, wide, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND):
-					if not Geometry2D.is_polygon_clockwise(q):
-						each.append([q, "lane", Quay.box_of(q)])
-	for s in f.services:
-		if not Towns.has_piazza(str(s.kind)) or s.has("site") or not box.grow(30.0).has_point(s.at):
-			continue
-		for st in f.pad_flights_all(s):
-			var side: Vector2 = (st[3] as Vector2).orthogonal() * float(Levelling.cfg.step_width) * 0.5
-			var foot: Vector2 = (st[0] as Vector2) - (st[3] as Vector2) * 0.4
-			var q := Quay._facing(PackedVector2Array([(st[2] as Vector2) - (st[3] as Vector2) * 0.3 + side, (st[2] as Vector2) - (st[3] as Vector2) * 0.3 - side, foot - side, foot + side]))
-			each.append([q, "steps", Quay.box_of(q)])
-	for r in f.ramps().on_ground():
-		var q := Quay._facing(Ramps.shape(r))
-		if box.intersects(Quay.box_of(q)):
-			each.append([q, "steps", Quay.box_of(q)])
-	var rings := []
-	for e in each:
-		if str(e[1]) in ["slipway", "pier", "dock", "breakwall"]:
-			continue
-		for q in Geometry2D.offset_polygon(e[0], by, Geometry2D.JOIN_ROUND):
-			Quay.laid_on(rings, q)
-	return {"rings": rings, "each": each, "box": box}
-
-
-## KA4: the quays that stand get their small gaps paved too, for nothing, when the game is loaded or something beside them has changed. True when one grew.
-var _mended := {}                           # a quay's spot -> what stood beside it when it was last looked at (0: that of all of them together)
-func mend() -> bool:
-	if not bool(Quay.cfg.gaps.on):
-		return false
-	var lanes := []                                             # [its box, what it is], one for each lane
-	for L in f.plots.lines:
-		lanes.append([Quay.box_of(L.pts), hash(L.pts)] if L.pts.size() > 1 else [Rect2(), 0])
-	var things_ := []
-	for o in f.services:
-		things_.append([o.at, hash([o.at, o.kind, o.has("site"), HarbourSite.still_laid(o), o.get("pad_y", 0.0), o.get("dir", 0), o.get("piazza_r", 0.0), o.get("poly", []).size(), o.get("lane_entries", [])])])
-	var all := hash([lanes, things_, Ramps.version, f._standing.map(func(h): return h.poly[0])])
-	if int(_mended.get(0, 0)) == all:
-		return false
-	_mended[0] = all
-	var grew := false
-	for s in standing():
-		if HarbourSite.still_laid(s):                              # (while its stones are being laid its outline stays: afterwards)
-			continue
-		var far := float(s.far) + 14.0
-		var box := Rect2((s.at as Vector2) - Vector2.ONE * far, Vector2.ONE * far * 2.0)
-		var sig := hash([lanes.filter(func(l): return box.intersects(l[0])), things_.filter(func(o): return box.grow(20.0).has_point(o[0])), f.houses_near(s.at, far)])
-		if int(_mended.get(s.at, 0)) == sig:
-			continue
-		_mended[s.at] = sig
-		var poly := PackedVector2Array(s.poly)
-		var more := Quay.gaps_filled(poly, s.pts, float(s.y_deck), world(s.at, far, s))
-		if Quay.size(more) < Quay.size(poly) + float(Quay.cfg.gaps.least_m2):
-			continue
-		s["held"] = _to_hold(s)
-		if not s.has("bare"):
-			s["bare"] = s.poly
-		s.poly = Array(more)
-		s.area = Quay.size(more)
-		for q in more:
-			s.far = maxf(float(s.far), (s.at as Vector2).distance_to(q))
-		grew = true
-	return grew
-
-
-## KA4: the steps and the ramps down on to a quay as they stand, written down before its outline is mended: they stay where they are and go the way they
-## went as long as that still fits (_held_steps, RampTool.of_quay). (With a gap beside its head paved there was room straight out for a ramp that
-## ran along the wall, and it turned by a quarter.)
-func _to_hold(s: Dictionary) -> Array:
-	var out := []
-	for w in ways(s):
-		var was: Dictionary = w.get("was", w)
-		if str(was.kind) == "steps":
-			out.append({"top": was.top, "in": (was["in"] as Vector2) * (1.0 if float(was.ys[0]) > float(s.y_deck) else -1.0), "off": was.off, "how": was.how, "from": was.pts[0]})
-		if str(w.kind) == "slope" and str(was.kind) in ["steps", "stairs"]:
-			out.append({"top": w.top, "in": w["in"], "turn": w.turn, "clear": w.clear, "long": w.long})
-	return out
-
-
-## Where a lane or piazza touches it, just at one of the spots written down: that one as _flight_at wants it.
-func _held_steps(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
-	for h in s.get("held", []):
-		if h.has("turn"):
-			continue
-		var c := held_at(h, at_)
-		if not c.is_empty() and (c[3] as Vector2).distance_to(h.from) < 0.8:       # (from the same lane: two may touch it there)
-			var out := _flight_at(s, at_, solid, float(h.off), h.how, [c])
-			if not out.is_empty():
-				return out
-	return {}
-
-
-## Its head among the places `at_` (as _touch gives them), the height and the spot before it from the nearest of them; [] = nothing touches the quay there now.
-static func held_at(h: Dictionary, at_: Array) -> Array:
-	var best := 0.4
-	var out := []
-	for c in at_:
-		var d := (c[0] as Vector2).distance_to(h.top)
-		if d < best:
-			best = d
-			out = [h.top, -(h["in"] as Vector2), c[2], c[3], c[4]]
-	return out
 
 
 static func _grown(poly: Array, by: float) -> Array:
@@ -482,13 +358,9 @@ func build(P: Dictionary) -> String:
 	for q in P.poly:
 		far = maxf(far, mid.distance_to(q))
 	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "turns": (P.turns as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
-	if P.has("bare"):                                           # KA4
-		placed["bare"] = P.bare
 	if short(P) != "":                                          # W1: marked out now, and finished as the stone comes
 		placed["site"] = HarbourSite.begin(c)
 		var store := f.works_spot(tid)
-		if QuayLaying.on():
-			HarbourSite.lay_from(placed.site, 0.0)
 		placed.site["far_end"] = (P.pts[-1] as Vector2).distance_to(store) < (P.pts[0] as Vector2).distance_to(store)
 		drop()
 		_say(f.begin_site(placed))
@@ -501,9 +373,6 @@ func build(P: Dictionary) -> String:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
-	if QuayLaying.on() and bool(QuayLaying.cfg.at_once):   # K-quay: the rules have it finished, the stones are seen going in
-		var shop := f.works_spot(tid)
-		placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
 	f.services.append(placed)
 	f._save_services()
 	f.quays_changed()
@@ -626,11 +495,9 @@ func preview(mb: MeshBuilder) -> void:
 
 
 ## Its stonework, laid once and then copied until something about it or beside it changes.
-## W1: bare = one still being built: no ways on to it, and nothing on it yet.
-## K-quay (26 Dec 2026): stone by stone, while it is being laid: a second one is kept, in which each stone has its turn (QuayLaying). Returns that, or null.
+## W1: bare = the part that stands of one still being built: no ways on to it, and nothing on it yet.
 var _laid := {}
-var _laying := {}                           # a quay's spot -> [key, node, QuayLaying]
-func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> QuayLaying:
+func draw(root: Node3D, s: Dictionary, bare := false) -> void:
 	root.position = Vector3.ZERO
 	var W := world(s.at, float(s.far) + 3.0, s, false)
 	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 1.2)
@@ -639,61 +506,37 @@ func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> Qua
 		var t := (ring[(i + 1) % ring.size()] - ring[i]).normalized()
 		var p := ring[i] + Vector2(t.y, -t.x) * 0.4
 		near.append([snappedf(W.ground.call(p), 0.02), W.stop.call(p)])
-	var plain := bare or by_stones                               # (K-quay: its ways on to a lane or a ramp come when the last stone lies)
-	var open := gaps(s) if not plain else []
-	var ds := doors(s) if not plain else []
-	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not plain else []
-	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not plain else []   # R1
+	var open := gaps(s) if not bare else []
+	var ds := doors(s) if not bare else []
+	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not bare else []
+	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not bare else []   # R1
 	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes])
-	var kept := _laying if by_stones else _laid
-	if kept.has(s.at) and kept[s.at][0] != key:
-		kept[s.at][1].free()
-		kept.erase(s.at)
-	if not kept.has(s.at):
+	if _laid.has(s.at) and _laid[s.at][0] != key:
+		_laid[s.at][1].free()
+		_laid.erase(s.at)
+	if not _laid.has(s.at):
 		var node := Node3D.new()
 		f._hold_laid().add_child(node)
+		_laid[s.at] = [key, node]
 		LaneStone.ready()
-		kept[s.at] = [key, node, QuayLaying.new(s, W.ground) if by_stones else null]
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
-			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2])
+			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 		for r in slopes:
 			RampStone.draw(node, r, W.ground, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 				f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 		for e in ds:                                             # Q2: its way to the lane
 			f._lay_ramp(node, {"at": e[0], "dir": Vector2.ZERO, "poly": PackedVector2Array(s.poly)}, e[2], float(s.y_deck) - 0.05)
-	var lay: QuayLaying = kept[s.at][2]
-	if lay != null and lay.left and float(HarbourSite.laid(s)[0]) > 0.02:   # (a saved game half way through it: all of it now)
-		lay.more(INF)
-	var copy := (kept[s.at][1] as Node3D).duplicate()
-	root.add_child(copy)
-	if lay != null:
-		lay.home = copy                                        # (what is made later is put there too)
+	root.add_child((_laid[s.at][1] as Node3D).duplicate())
 	if StoneRun.on("quay") and not bare:                        # Q2: what stands on it
-		var T := things(s)
-		var no := 0
-		for t in T:
+		for t in things(s):
 			for e in t.props:
-				var put := PropKit.add(root, e[0], Vector3(e[2].x, float(s.y_deck) + float(e[4]), e[2].y), float(e[3]), str(e[1]))
-				if by_stones and put:
-					QuayLaying.at_turn(put, 0.95 + 0.04 * no / T.size())
-			no += 1
-	return lay
-
-
-## K-quay: the last stone of it lies: the copy in which each stone has its turn is no longer wanted.
-func laid(s: Dictionary) -> void:
-	if _laying.has(s.at):
-		_laying[s.at][1].free()
-		_laying.erase(s.at)
+				PropKit.add(root, e[0], Vector3(e[2].x, float(s.y_deck) + float(e[4]), e[2].y), float(e[3]), str(e[1]))
 
 
 func forget() -> void:
 	for k in _laid:
 		_laid[k][1].free()
 	_laid = {}
-	for k in _laying:
-		_laying[k][1].free()
-	_laying = {}
 
 
 ## ---- Q3: boats at it
@@ -912,7 +755,7 @@ func doors(s: Dictionary) -> Array:
 
 
 ## The piazzas and lanes that touch it: {name: {"of" (the piazza), "at": [[middle of the edge piece, way out, height there, the spot
-## to walk from, the piece's number, KA4: does it touch only because a small gap was paved], ...]}}
+## to walk from, the piece's number], ...]}}
 func _touch(s: Dictionary) -> Dictionary:
 	var W: Dictionary = Quay.cfg.walk
 	var ring := QuayStone.fine(QuayStone.outward(PackedVector2Array(s.poly)), 0.5)
@@ -930,7 +773,6 @@ func _touch(s: Dictionary) -> Dictionary:
 				some.append(k)
 		close.append(some)
 	var touch := {}
-	var gap := func(p: Vector2) -> bool: return s.has("bare") and Quay.away(s.bare, p) > float(W.near)
 	for i in n:
 		var p := (ring[i] + ring[(i + 1) % n]) * 0.5
 		var pz := false
@@ -941,7 +783,7 @@ func _touch(s: Dictionary) -> Dictionary:
 			var m := (float(Levelling.cfg.margin) if o.has("pad_y") else 0.0) + float(Quay.cfg.lane_keep)
 			if d.length() < Towns.rim(o.at, d.angle()) + m + float(W.near):
 				pz = true
-				touch.get_or_add("p%s" % str(o.at), {"of": o, "at": []}).at.append([p, outs[i], float(o.pad_y) if o.has("pad_y") else PlotField.height_raw(o.at.x, o.at.y), p + outs[i] * 1.2, i, gap.call(p)])
+				touch.get_or_add("p%s" % str(o.at), {"of": o, "at": []}).at.append([p, outs[i], float(o.pad_y) if o.has("pad_y") else PlotField.height_raw(o.at.x, o.at.y), p + outs[i] * 1.2, i])
 		if pz:
 			continue
 		for li in f.plots.lines.size():
@@ -956,16 +798,14 @@ func _touch(s: Dictionary) -> Dictionary:
 					continue
 				bd = q.distance_to(p)
 				var u := q.distance_to(L[k]) / maxf(0.01, L[k].distance_to(L[k + 1]))
-				best = [p, outs[i], lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y), q, i, gap.call(p)]
+				best = [p, outs[i], lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y), q, i]
 			if not best.is_empty():
 				touch.get_or_add("l%d" % li, {"at": []}).at.append(best)
 	return touch
 
 
 ## The ways on to it from one of those: straight on where it is level, a piazza's own stairs, or a flight of steps.
-## KA4: where only a small gap that was paved touches it no steps are laid, as long as the quay has another way on to it (gaps_too): else every
-## gap that is filled would bring one more flight beside the ones that are there.
-func _on_from(s: Dictionary, T: Dictionary, solid: Array, gaps_too := false) -> Array:
+func _on_from(s: Dictionary, T: Dictionary, solid: Array) -> Array:
 	var W: Dictionary = Quay.cfg.walk
 	var y := float(s.y_deck)
 	var out := []
@@ -984,9 +824,7 @@ func _on_from(s: Dictionary, T: Dictionary, solid: Array, gaps_too := false) -> 
 		var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
 		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y], "head": st[2], "head_y": float(T.of.pad_y)})
 	if down.is_empty():
-		var w := _held_steps(s, T.at, solid)
-		if w.is_empty():
-			w = _flight(s, T.at if gaps_too else T.at.filter(func(c): return not c[5]), solid)
+		var w := _flight(s, T.at, solid)
 		if not w.is_empty():
 			out.append(w)
 	return out
@@ -1009,11 +847,6 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 		for w in _on_from(s, touch[k], solid):
 			w["touch"] = k                                         # (R1: which lane or piazza it comes from)
 			out.append(w)
-	if out.is_empty() and s.has("bare"):
-		for k in touch:
-			for w in _on_from(s, touch[k], solid, true):
-				w["touch"] = k
-				out.append(w)
 	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
 		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
 			continue
@@ -1097,8 +930,8 @@ func _flight(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
 
 
 ## off = how ragged the edge may be under the head of the flight; how = [one step's height, its depth, half the width, metres to step
-## off at its foot]. only = the places its head may be, if not every one (KA4).
-func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array, only := []) -> Dictionary:
+## off at its foot].
+func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array) -> Dictionary:
 	var W: Dictionary = Quay.cfg.walk
 	var half := float(how[2])
 	var room := float(how[3])
@@ -1108,7 +941,7 @@ func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array,
 	var mid := Vector2.ZERO
 	for c in at_:
 		mid += (c[0] as Vector2) / at_.size()
-	for c in (at_ if only.is_empty() else only):
+	for c in at_:
 		var dy := float(c[2]) - y
 		if dy > float(W.most) or dy < -float(W.below):
 			continue
@@ -1143,7 +976,7 @@ func _flight_at(s: Dictionary, at_: Array, solid: Array, off: float, how: Array,
 				ys.append(maxf(float(c[2]), y) - absf(dy) * k / cuts)
 			pts.append(top + way * (long + 0.5))
 			ys.append(minf(float(c[2]), y))
-			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long, "half": half, "off": off, "how": how}
+			best = {"kind": "steps", "top": top, "in": way, "pts": pts, "ys": ys, "y": maxf(float(c[2]), y), "low": minf(float(c[2]), y), "n": steps, "long": long, "half": half}
 	return best
 
 
