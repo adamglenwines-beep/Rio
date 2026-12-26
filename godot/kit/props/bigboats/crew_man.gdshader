@@ -6,8 +6,6 @@ render_mode cull_disabled;
 // rows: the four moments round now; part: how much each counts (crew_play.gd works both out, once a frame).
 
 #include "res://shaders/clothes.gdshaderinc"
-#include "res://shaders/fades.gdshaderinc"
-instance uniform float seen : instance_index(10) = 1.0;                       // Y8: how much of him is there
 
 uniform sampler2D places : filter_nearest, repeat_disable;
 uniform sampler2D turns : filter_nearest, repeat_disable;
@@ -46,7 +44,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (left_out(FRAGCOORD.xy, seen)) { discard; }
 	vec4 t = texture(colour, UV);
 	ALBEDO = clothed(t.rgb, int(UV2.x + 0.5), pick, false);
 	ROUGHNESS = t.a;
