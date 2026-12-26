@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5tt5ffncaclt"
-path="res://.godot/imported/cala_deep_s.png-0e6616f06f946dbe474e8a0d9b1c8376.ctex"
+uid="uid://kj2yeak40idk"
+path="res://.godot/imported/wind_waves_n.png-e47ce6cab4611876f434a4e69ec0b922.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://kit/sea/cala_deep_s.png"
-dest_files=["res://.godot/imported/cala_deep_s.png-0e6616f06f946dbe474e8a0d9b1c8376.ctex"]
+source_file="res://textures/wind_waves_n.png"
+dest_files=["res://.godot/imported/wind_waves_n.png-e47ce6cab4611876f434a4e69ec0b922.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

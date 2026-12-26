@@ -422,6 +422,8 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
+		if valley_sea:                                          # Y5: and never under the water, nor under the crests
+			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
 			cam.target = Vector3(at.x, PlotField.height(at.x, at.y), at.y)
 	fader.cam = cam
@@ -2679,7 +2681,7 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
