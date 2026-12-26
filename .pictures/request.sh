@@ -1,5 +1,6 @@
-AT='/home/user/wt/sails'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/rooms'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-rooms'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/g11.log' 'godot' '--headless' '--fixed-fps' '12' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/big_toss_day.gd' '--fishing' '--noroutes' '--notoss')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '3000' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/logs/s1-0.log' 'bash' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/enl.sh' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/in/s1-0.png' '/tmp/claude-0/s/327723596098/scratchpad/k-rooms/in/s1-0-big.webp')
+export QUIET='1500'

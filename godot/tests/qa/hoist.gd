@@ -463,7 +463,6 @@ class Probe extends Node:
 			var ph: float = q.f.day_phase()
 			var where := "at sea" if h._done == -2 else "at a berth"
 			note("the boat leans, degrees, " + where, tip)
-			note("it lies higher or lower than still water, metres, " + where, absf(T.origin.y))
 			if h._rig.has("block") and h._rig.block.visible:
 				var B := Hoist.v3(Hoist.cfg.block)
 				var off := (T * Vector3(B.x * h._side, B.y, B.z)).distance_to(h._rig.block.global_position)
