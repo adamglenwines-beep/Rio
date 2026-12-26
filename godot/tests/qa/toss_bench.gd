@@ -138,5 +138,9 @@ func _init() -> void:
 	if DisplayServer.get_name() != "headless" and _arg("memory", "") != "":
 		for bent: bool in [false, true]:
 			var P := TossShow.way(bent)
-			print("Toss bench: ", "bones" if bent else "points", " ", ["bones", "folds"].map(func(k): return P[k].get_image().get_data_size()) if bent else ["places", "turns"].map(func(k): return P[k].get_image().get_data_size()))
+			var l: Array = [P.bones, P.folds[0].folds, P.folds[1].folds] if bent else [P.places, P.turns]
+			print("Toss bench: ", "bones" if bent else "points", " ", l.map(func(x): return x.get_image().get_data_size()))
+			for i in (P.mesh as ArrayMesh).get_surface_count():
+				var pm := (P.mesh as ArrayMesh).surface_get_material(i) as ShaderMaterial
+				print("Toss bench: picture ", i, " ", ["colour", "bumps"].map(func(k): return (pm.get_shader_parameter(k) as Texture2D).get_image().get_data_size()))
 	quit()

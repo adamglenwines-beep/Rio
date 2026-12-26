@@ -2,11 +2,11 @@ class_name TossShow
 extends RefCounted
 ## T5 (29 Dec 2026): draws the man of a fishing gozzo who tosses his rope on to a bollard as he comes home to a quay, the coil, the rope, the loop that flies and the loop round the
 ## stone at rest. One of these for each fishing gozzo that has its berth at a quay with a bollard in reach (make(), called by Mooring.tie). When and how fast: scripts/rope_toss.gd.
-## His movement was made beforehand (kit/props/gozzo/toss.res, tools/bake_toss.gd); the rope is worked out here from where his two hands are at that moment. It is one flat strip that
+## His movement was made beforehand (kit/props/gozzo/toss_bones.res, tools/bake_bones.gd; his clothes: tools/kit/people/legs); the rope is worked out here from where his two hands are at that moment. It is one flat strip that
 ## turns to the eye, with the look of every other mooring rope (shaders/rope.gdshader), and the rope that is thrown ends in the very shape in which the boat then lies tied (strands()).
 ## Everything follows from the clock of the day: a load, a pause or another speed in the middle always end with one rope and one man.
 
-static var parts := {}                 # toss_bones.res, or toss.res with the start word --pointtoss (Y9)
+static var parts := {}                 # toss_bones.res, or toss.res (the man before his new clothes) with the start word --pointtoss (Y9)
 static var _ways := {}                 # Y9: false = him as finished points, true = him as bones; what has been read of the two
 static var _coil: ArrayMesh            # the coil as it lies on the little foredeck while the boat is out: the same for every boat
 static var _clip := {}
@@ -53,7 +53,7 @@ static func way(bent_: bool) -> Dictionary:
 	if _ways.has(bent_):
 		return _ways[bent_]
 	var P: Dictionary = (load("res://kit/props/gozzo/toss_bones.res" if bent_ else "res://kit/props/gozzo/toss.res") as Resource).get_meta("toss")
-	for i in (P.mesh as ArrayMesh).get_surface_count():                       # 0: him; 1: his trousers and boots, with a picture of their own (tools/kit/people/legs)
+	for i in (P.mesh as ArrayMesh).get_surface_count():                       # 0: his head, arms and hands; 1: his clothes and boots, with a picture of their own (tools/kit/people/legs)
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/bones_man.gdshader" if bent_ else "res://shaders/toss_man.gdshader")
 		m.set_shader_parameter("colour", load("res://kit/people/man_c.webp" if i == 0 else "res://kit/people/legs_c.webp"))
