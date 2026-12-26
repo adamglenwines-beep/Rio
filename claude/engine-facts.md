@@ -470,3 +470,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - SSAO fades out by itself from 50 to 300 m from the camera and does nothing beyond (project settings, `ssao/fadeout_from`, `fadeout_to`), but its whole cost stays.
 - A sky whose shader reads LIGHT0_... or has numbers of its own is worked into its light picture over eight frames each time any of them changes
   (`set_shader_parameter` with the same value counts too). Lights with `sky_mode` "light only" do not set it off.
+
+## Painting models with Blender on GitHub's machines (measured 26 Dec 2026, T4)
+**Blender on GitHub's machines works, and is worth it** (T4, 26 Dec 2026; measured). The runner has no Blender, but `uv pip install bpy==5.3.1` (with
+`--extra-index-url https://download.blender.org/pypi/`, Python 3.13 made by `uv venv`) is there **7 seconds** after the start of the step. The same painting of a sheet of 1024 dots
+(mast, rudder, tiller and oars of the sailing gozzo; Cycles on the processor) took **64 s there** with 4 threads and **241 s in our own cloud machine** with 3 threads while other runs were going; from asking to having
+the pictures back: 2 minutes. The result is the same picture. How: `tools/ci/pictures.py` with a script that installs Blender when there is none and then runs the painting script, such as `tools/kit/props/gozzo_new/sail_bake.py`. The scripts must find everything from the repo (no paths of one machine), and nothing private may go along: the repo and its runs are public.
+
+## Pictures from the cloud lack what a real card draws at 2 samples (found 25 and 26 Dec 2026, V2 and V5)
+The project smooths edges with 2 samples; the cloud's drawing program knows 1 or 4. At 2 it leaves out the corner shade (SSAO) and reads the picture of depths as empty,
+so everything that is laid over the finished picture by its depth (cloud shadows) falls in the wrong place or not at all. **For such pictures start with `--samples=4`**; they take longer, so ask for a few views only.
+A real card has 2 samples and does both. What rests on the depth picture has to be looked at once on Adam's PC.
+
+## A run in the cloud can hang as the game closes (seen 24 to 26 Dec 2026)
+With the software card (llvmpipe) a game that has made all its pictures sometimes does not end, or ends with an abort (rc 134; v1.339 always). The pictures are good. Give every run a time limit and judge it by its pictures and
+its own last line, not by the way it ended. Stop the `godot` process itself: its wrapper alone leaves it running.

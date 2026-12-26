@@ -52,7 +52,7 @@ def runs():
     with open(f + '.lock', 'w') as l:
         fcntl.flock(l, fcntl.LOCK_EX)
         if not os.path.exists(f) or time.time() - os.path.getmtime(f) > 15:
-            d = api('actions/runs?branch=%s&per_page=60' % BRANCH)
+            d = api('actions/runs?branch=%s&per_page=100' % BRANCH)
             slim = [{k: x[k] for k in ('id', 'head_sha', 'status', 'conclusion', 'created_at', 'run_started_at', 'updated_at')} for x in d['workflow_runs']]
             open(f + '.new', 'w').write(json.dumps(slim)); os.replace(f + '.new', f)
         return json.load(open(f))
@@ -151,7 +151,10 @@ def main():
     run = None; was = ''
     while True:
         time.sleep(5 if not run else 8)
-        try: x = [r for r in runs() if r['head_sha'] == c]
+        try:
+            x = [r for r in runs() if r['head_sha'] == c]
+            # (a long run can drop off the list of the newest hundred while many others are sent: then ask for it by its number)
+            if not x and run and not time.sleep(20): x = [api('actions/runs/%s' % run['id'])]
         except RuntimeError as e: say(e); continue
         if not x:
             if time.time() - t1 > 600: give_up('GitHub started no run in ten minutes')
