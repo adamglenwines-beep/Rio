@@ -1079,7 +1079,7 @@ His answers came in a document and in the chat. "Great / agree - please do: 1 wa
 **One version each, for this whole part and for T5 and V14 too** (Adam, 26 Dec): "Anything that you're working on, please show me a version 1 before proceeding to version 2, because
 I'll give you feedback and direction." So: build one version, put it in the game, show it in the chat with what is not right yet, go on with the next chunk. No second version before he has answered.
 
-- [ ] **Y1 · Boats lie quieter at a berth** (his words: "what jumped out was how much the boat was rocking"; "Keen to start with what's easy for now")
+- [x] v1.426 **Y1 · Boats lie quieter at a berth** (his words: "what jumped out was how much the boat was rocking"; "Keen to start with what's easy for now")
   - Every boat rides the waves in full and leans 1.6 times as much as the water, tied up or not. A boat that is tied up (quay, pier, dock, buoy) gets a small share of that, and slower.
   - At sea nothing changes. It must come to rest without a jump as it ties up. The hoist's plank, men and load follow by themselves. Calm water behind breakwalls comes with V14.
 - [ ] **Y2 · How long it takes to berth, and no fish before that** ("keep pier or dock as instant, aim for quay 9.5, ramp 16, beach 20 (regardless of steepness) > that gives incentive to build.

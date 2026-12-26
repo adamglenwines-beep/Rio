@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.426 · Boats lie quiet at a berth
+- Boats that are tied up at a quay, pier, dock or buoy no longer rock as if they were out at sea. They still go gently up and down with the water, and lean
+  by about one degree where it was up to seven or more. At sea they ride the waves as before.
+- A boat settles in about four seconds as it ties up, and begins to rock again as it casts off, without a jump.
+- The leudo's plank, the men on it and the load on the rope move with the boat, so they are quieter too.
+- Numbers: `data/water.json`, block `bob`, `berth`: how much it goes up and down, how much it leans, how slowly, and how long it takes to settle.
+- What falls short: a tied-up boat is equally quiet everywhere. Water that is calmer behind a breakwall comes with the living shore.
+
 ## v1.425 · A rope tossed on to a bollard
 - A fishing gozzo that has its berth at a stone quay now comes in slowly, and its man ties it up himself. A few metres off he leaves the oars, steps to the
   bow and takes up a coil of rope with a loop in its end. He swings it twice and tosses it over the nearest bollard. The loop drops over the stone, he pulls
